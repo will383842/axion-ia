@@ -9,7 +9,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { pageNouvelle } from "@/lib/refonte/choix";
-import { MAILTO_DROITS } from "./_v2027/contenu-2027";
+import { MAILTO_DROITS } from "./mailto-droits";
 
 interface Props {
   params: Promise<{ locale: string }>;

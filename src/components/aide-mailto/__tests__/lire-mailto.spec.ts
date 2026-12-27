@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAILTO_DROITS } from "@/app/[locale]/mes-donnees/_v2027/contenu-2027";
+import { MAILTO_DROITS } from "@/app/[locale]/mes-donnees/mailto-droits";
 import { lienGmail, lienOutlook, lireMailto } from "../lire-mailto";
 
 describe("lireMailto", () => {

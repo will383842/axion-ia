@@ -8,7 +8,8 @@ import {
 } from "@/components/pages-2027/donnees/GabaritDonnees";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { DROITS, ETAPES, LIENS, MAIL, MAILTO_DROITS } from "./contenu-2027";
+import { MAILTO_DROITS } from "../mailto-droits";
+import { DROITS, ETAPES, LIENS, MAIL } from "./contenu-2027";
 
 export function MesDonnees2027() {
   return (

@@ -66,13 +66,11 @@
   flex: 1 1 140px;
 }
 
+/* Ligne réservée : le panneau ne grandit pas quand le message arrive. */
 .panneau .etat {
+  min-height: 1.5em;
   margin-top: 8px;
   color: var(--color-fg-soft, #524b41);
-}
-
-.panneau .etat:empty {
-  margin: 0;
 }
 
 .fermer {
