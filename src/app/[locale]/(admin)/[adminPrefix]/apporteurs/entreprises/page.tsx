@@ -50,6 +50,9 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
+import { lireComplementsATraiter } from "@/features/apporteurs-reseau/completer/complements";
+import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
+import { SectionComplements } from "./_completer/SectionComplements";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
 import { LIBELLE_ORIGINE_ADRESSE } from "@/features/apporteurs-reseau/origines-adresse";
 import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporteurs-reseau/regles";
@@ -74,7 +77,11 @@ import {
 } from "@/components/admin/apporteurs/v10/EntreprisesOngletsV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutAgirSurLesApporteurs,
+  peutEngager,
+  peutOuvrirDossierApporteur,
+} from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
 
 export const metadata: Metadata = { title: "Entreprises présentées | Axion-IA.com Admin" };
@@ -137,6 +144,11 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
       validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
     ]);
   const lignes = pagePresentations.lignes;
+  // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
+  const complements =
+    completerActif() && acces.peutEcrire && peutAgirSurLesApporteurs(acces.role)
+      ? await lireComplementsATraiter()
+      : null;
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -265,6 +277,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           aujourdhuiLocal={toParisLocalInput(maintenant)}
         />
       ) : null}
+
+      {complements ? <SectionComplements aTraiter={complements} /> : null}
 
       <ZoneConfirmation />
 

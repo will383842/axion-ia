@@ -299,6 +299,10 @@
       "slug": "trouver-des-entreprises-a-presenter"
     },
     {
+      "type": "page",
+      "slug": "etudiant-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"

@@ -47,6 +47,16 @@ export interface RelectureDroit {
 /** Inscrit par les deux relecteurs seulement. Une page [D] absente d'ici ne peut pas s'ouvrir. */
 export const DROIT_VERIFIE: ReadonlyArray<RelectureDroit> = [
   {
+    slug: "etudiant-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["Relecture Opus", "Seconde lecture de la source"],
+  },
+  {
+    slug: "teleprospecteur-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["Relecture Opus", "Seconde lecture de la source"],
+  },
+  {
     slug: "siren-apporteur-d-affaires",
     date: "2026-12-27",
     relecteurs: ["relecture-droit-1", "relecture-droit-2"],
