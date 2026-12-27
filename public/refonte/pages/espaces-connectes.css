@@ -24,11 +24,13 @@
 .esp :focus-visible{outline:3px solid var(--mocha);outline-offset:2px}
 .esp .skip{position:absolute;left:12px;top:-100px;z-index:50;background:var(--ink);color:var(--color-paper);padding:12px 16px;border-radius:var(--r-s);font-weight:700;text-decoration:none}
 .esp .skip:focus{top:8px}
+/* Un seul lien d'évitement par page : celui de l'espace, qui passe aussi son en-tête (placé dans `#main`). */
+body:has(.esp .skip)>a[href="#main"]{display:none}
 .esp .sh{min-height:70vh;display:flex;flex-direction:column;background:var(--bg)}
 /* Espace ressources (et espace client, même repère) : un seul en-tête et un seul pied, ceux de l'espace, comme sur la
-   maquette. Ceux du site ne sont pas affichés ; la vérification d'attestation, page publique, les garde. */
-body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
-.p27[data-page="espace-ressources"] .esp .sh{min-height:100vh;min-height:100dvh}
+   maquette ; de même pour la vérification d'attestation. Ceux du site ne sont pas affichés. */
+body:has(.p27:is([data-page="espace-ressources"],[data-page="verifier-attestation"])) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
+.p27:is([data-page="espace-ressources"],[data-page="verifier-attestation"]) .esp .sh{min-height:100vh;min-height:100dvh}
 .esp .hd{background:var(--paper);border-bottom:1px solid var(--sand-deep)}
 .esp .hd-in{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;min-height:64px}
 .esp .logo{display:flex;align-items:center;min-height:44px;line-height:0;border-radius:6px;flex:none}
@@ -50,6 +52,10 @@ body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],
 .esp .ft-in{max-width:1120px;margin:0 auto;padding:20px 16px;display:grid;gap:10px;font-size:.875rem;color:var(--fg-soft)}
 .esp .ft-q{font-weight:700;color:var(--mocha);font-size:.9375rem}
 .esp .ft-q a{color:var(--tc-deep);font-weight:800}
+/* Cible de 44 px sans rien déplacer : la marge négative rend à la ligne sa hauteur d'origine (1,55em). L'espace client
+   (`sh-cli`) et le téléphone de l'espace ressources (`min-h-11`) ont déjà la leur. */
+.esp .sh:not(.sh-cli) .ft-q a:not(.min-h-11){display:inline-flex;align-items:center;min-height:44px;margin-block:calc((1.55em - 44px)/2)}
+@media (min-width:768px){.esp .sh:not(.sh-cli) .ft-q a.min-h-11{min-height:44px;margin-block:calc((1.55em - 44px)/2)}}
 .esp .ft-l{display:flex;flex-wrap:wrap;gap:0 18px}
 .esp .ft-l a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-soft);font-weight:600}
 .esp .ft-c{color:var(--fg-muted)}
@@ -160,10 +166,18 @@ body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],
 .esp .sk.t{height:30px;width:60%;margin-top:0}
 .esp .sk.b{height:88px;border-radius:12px}
 @media (prefers-reduced-motion:no-preference){
-.esp .sk{animation:pulse 1.6s ease-in-out infinite}
-.esp @keyframes pulse{50%{opacity:.5}}
+.esp .sk{animation:esp-pulse 1.6s ease-in-out infinite}
 }
+@keyframes esp-pulse{50%{opacity:.5}}
 .esp .sans-js-ok{}
+/* Au téléphone, « Mes documents » et « Mes ressources » passent sur une seconde ligne, seulement s'il y a les deux. */
+@media (max-width:767px){
+.esp .hd-in:has(.n2 .ni + .ni){flex-wrap:wrap;row-gap:0}
+.esp .hd-in:has(.n2 .ni + .ni) .hd-lbl{flex:1 1 0}
+.esp .nav-d.n2:has(.ni + .ni){display:flex;order:3;flex:1 0 100%}
+.esp .n2 .ni{flex:1;white-space:nowrap;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;font-weight:700;text-decoration:none;color:var(--fg-soft);border-bottom:3px solid transparent}
+.esp .n2 .ni[aria-current=page]{color:var(--tc-deep);border-bottom-color:var(--tc);font-weight:800}
+}
 @media (max-width:359px){
 .esp .hd-user .av{display:none}
 .esp .hd-in{gap:8px;padding:8px 12px}
@@ -254,7 +268,7 @@ body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],
 .esp .sh-stag:has(.ouvert:nth-child(10) .formu>p:only-child){--f10:1}
 .esp .sh-stag:has(.ouvert:nth-child(11) .formu>p:only-child){--f11:1}
 .esp .sh-stag:has(.ouvert:nth-child(12) .formu>p:only-child){--f12:1}
-.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:"(" counter(reste) ")"}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:" (" counter(reste) ")"}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .ni .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .ni .pastille{display:none}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .af-suite{display:inline}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .af-fini{display:inline}
@@ -268,6 +282,8 @@ body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],
 .esp .reprise label:has(>input:is([type=checkbox],[type=radio])){min-height:44px}
 .esp .reprise fieldset .flex-wrap>label{display:inline-flex;align-items:center;gap:8px;margin-right:8px}
 .esp .reprise a.underline{display:inline-flex;align-items:center;min-height:44px}
+/* « Lire » (conditions générales) : 44 px de large, texte à la même place. */
+.esp .reprise p.flex>a.underline{padding-inline:10px;margin-inline:-10px}
 .esp .reprise summary{min-height:44px;padding-block:12px}
 .esp .reprise fieldset .flex-wrap>button{min-height:44px}
 .esp .reprise .text-xs{font-size:.875rem;line-height:1.5}

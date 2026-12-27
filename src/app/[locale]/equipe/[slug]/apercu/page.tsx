@@ -24,6 +24,7 @@ import { paletteDe } from "@/lib/equipe/palette";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { prisma } from "@/lib/prisma";
 import { buildProductMetadata } from "@/lib/seo";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
 export const dynamic = "force-dynamic";
@@ -118,11 +119,19 @@ export default async function ApercuSigneEquipePage({ params, searchParams }: Pr
   const r = await lireApercu(slug, unSeul((await searchParams).apercu));
   if (!r) redirect(slugBienForme(slug) ? `/fr/equipe/${slug}` : CIBLE_REPLI);
   const { fiche, contenu } = r.apercu;
+  // Même réglage que la fiche publique : sans lui, la section « Écrire à … » n'a aucun bouton dans l'aperçu.
+  const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
   return (
     <>
       <JsonLdGraph schemas={buildGrapheCollaborateur(fiche, contenu)} />
       <FicheAvecPalette palette={paletteDe(r.categoryAnswers)}>
-        <ProfilCollaborateur filAriane fiche={fiche} contenu={contenu} indexable={false} />
+        <ProfilCollaborateur
+          filAriane
+          contactPage={contactPage}
+          fiche={fiche}
+          contenu={contenu}
+          indexable={false}
+        />
       </FicheAvecPalette>
     </>
   );
