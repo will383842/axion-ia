@@ -244,7 +244,7 @@ export function EmargementGroupe({
             >
               <span>
                 <span className="font-medium text-neutral-900">
-                  {d.jourLisible} — {d.demiJourneeLisible}
+                  {d.jourLisible}, {d.demiJourneeLisible}
                 </span>
                 <span className="efb-t ml-2 text-sm text-neutral-600">
                   {horairesLisibles(d)}
@@ -577,11 +577,11 @@ function ContresignatureControl({
   return (
     <div
       role="dialog"
-      aria-label={`Contresignature — ${demiJournee.jourLisible} ${demiJournee.demiJourneeLisible}`}
+      aria-label={`Contresignature : ${demiJournee.jourLisible} ${demiJournee.demiJourneeLisible}`}
       className="efb-carte rounded-lg border border-neutral-900 bg-white p-4"
     >
       <p className="mb-3 font-medium text-neutral-900">
-        Votre contresignature — {demiJournee.jourLisible}{" "}
+        Votre contresignature : {demiJournee.jourLisible}{" "}
         {demiJournee.demiJourneeLisible.toLowerCase()}
       </p>
 

@@ -2,6 +2,8 @@
 // base, aucune horloge ; la dernière version ENREGISTRÉE, jamais une donnée d'apporteur.
 import type { ChallengeConsole, VueEncartChallenge } from "./challenge-donnees";
 import { reglementDitNonCumul } from "./challenge-encart";
+import { lireConditionDePrix } from "./challenge-regles";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
   return {
@@ -15,5 +17,10 @@ export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
     paiementJusquAu: c.paiementJusquAu,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: c.affiche ?? null,
+    ...(c.niveaux ? { niveaux: c.niveaux } : {}),
+    ...(c.aTaire ? { aTaire: true } : {}),
+    ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
+      ? { prixMinimum: true }
+      : {}),
   };
 }

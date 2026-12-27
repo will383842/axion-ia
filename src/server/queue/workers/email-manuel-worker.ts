@@ -349,7 +349,11 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
       // Jugé sur CE contact, comme à l'envoi.
-      const information = await informationDue({ ...duContact, clientId });
+      const information = await informationDue({
+        ...duContact,
+        clientId,
+        fiche: { entiteType: ligne.entiteType, entiteId: ligne.entiteId },
+      });
       if (information.due && information.effacee) {
         return retenir(
           ligne.id,

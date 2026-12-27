@@ -104,8 +104,6 @@ import {
   PAGES_POUR,
 } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
 import { communiqueRetire } from "@/lib/presse/communiques-retires";
-import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
-import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
 import { avisPublies } from "@/server/reviews/presence";
 import { WHERE_ARTICLE_DANS_LE_PLAN_BLOG } from "@/lib/seo/indexabilite-article";
@@ -712,7 +710,6 @@ async function construireSitemap(props: {
           await dateDernierArticleBlog(),
           await avisPublies(),
           await hubsTypeSitemap(),
-          await lastmodPageFondateur(),
         ),
       );
     case "blog":
@@ -861,8 +858,8 @@ export function buildExcludeSlugsByType(): ReadonlyMap<string, ReadonlySet<strin
 // Static routes — declared in `routing.pathnames` minus excluded + slug templates.
 // Priority 1.0 (home) > 0.8 (depth 2) > 0.6 (depth ≥ 3). changefreq weekly.
 /**
- * Fiches équipe indexables. Une lecture en échec ne doit pas faire tomber tout `pages.xml` :
- * sans ces fiches le plan reste valide (elles reviennent à la régénération suivante).
+ * Fiches équipe indexables : elles datent le hub `/equipe` (leurs adresses sont dans `equipe.xml`).
+ * Une lecture en échec ne doit pas faire tomber tout `pages.xml`.
  */
 async function fichesEquipeSitemap(): Promise<Array<{ slug: string; lastModified: Date }>> {
   try {
@@ -967,6 +964,9 @@ const PORTEES_PAR_UN_AUTRE_PLAN: ReadonlySet<string> = new Set([
   "/implantations",
 ]);
 
+/** Pages en `noindex` (ou 404) tant qu'aucun avis n'est publié : même condition que `avisPublies`. */
+const PAGES_AVIS: ReadonlySet<string> = new Set(["/avis", "/avis/charte", "/avis/deposer"]);
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -974,7 +974,6 @@ function buildPagesSitemap(
   dernierArticleBlog: Date | null = null,
   avisAffiches = true,
   hubsType: ReadonlyArray<{ hubSlug: string; lastModified: Date | null }> = [],
-  lastmodFondateur: Date = new Date(WILLIAMS_REVISION_DATE),
 ): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
@@ -984,7 +983,8 @@ function buildPagesSitemap(
     if (!pageStatiqueAuPlan(key)) continue;
     // Vérification en ligne du 04/12/2026 : `/fr/avis` répond 404 tant qu'aucun avis n'est publié
     // (règle automatique de `avisPublies`) mais figurait dans pages.xml. Il revient seul au 1er avis.
-    if (key === "/avis" && !avisAffiches) continue;
+    // `/avis/charte` et `/avis/deposer` restent ouvertes mais passent en `noindex` dans le même cas.
+    if (!avisAffiches && PAGES_AVIS.has(key as string)) continue;
     if (isSlugTemplate(key)) continue;
     if (PORTEES_PAR_UN_AUTRE_PLAN.has(key as string)) continue;
     // V1-17 : hub /guides vide = noindex, donc hors pages.xml (revient seul avec le 1er guide).
@@ -1041,38 +1041,10 @@ function buildPagesSitemap(
       });
     }
   }
-  // Fiche fondateur `/equipe/williams` — page d'autorité d'entité (E-E-A-T /
-  // Knowledge Panel), servie statiquement (FR only, `williams-person.ts`). Le
-  // template `/equipe/[slug]` est exclu du sitemap (slug template) ; on ajoute
-  // donc explicitement l'URL réelle pour la rendre découvrable par Google
-  // (audit sitelinks 2026-07-06). FR uniquement (doctrine content-gen v1.2).
-  //
-  // Priorité 0.8 (2026-08-19) : c'est la page d'entité du dirigeant, refondue
-  // en fiche d'autorité complète. 0.6 la classait au niveau d'une sous-page de
-  // service, sous les hubs de premier niveau — pour une URL que l'on veut voir
-  // rattachée à l'entité de marque dans le Knowledge Graph.
-  entries.push({
-    url: `${SITE_URL}/fr/equipe/williams`,
-    // Date de révision éditoriale (celle de la fiche et du JSON-LD), pas « maintenant » : un
-    // `lastModified` qui avance à chaque génération n'est plus un signal de fraîcheur.
-    // F1 allumé : la date de la page v8 (= `dateModified` = date visible) ; éteint : inchangé.
-    lastModified: lastmodFondateur,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  });
   entries.push(...pourEntries());
   entries.push(...casUsageEntries());
-  // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
-  // déclarée plus haut (`/fr/equipe/williams`).
-  // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
-  for (const f of fichesEquipe) {
-    entries.push({
-      url: `${SITE_URL}/fr/equipe/${f.slug}`,
-      lastModified: f.lastModified,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    });
-  }
+  // Les fiches `/equipe/<slug>` (Williams compris, cible du `@id` d'auteur) ne sont PAS ici : leur
+  // plan est `sitemaps/equipe.xml`. Une adresse ne figure que dans un seul plan.
   // F2 : hubs par type indexables (lastmod = dernière publication ou modification d'une fiche du type).
   for (const h of hubsType) {
     entries.push({
@@ -1108,7 +1080,7 @@ function buildPagesSitemap(
       });
     }
   }
-  // Une URL ne sort qu'UNE fois au plan (`/fr/equipe/williams` sortait deux fois) : la première entrée, la plus riche, est gardée.
+  // Une URL ne sort qu'UNE fois au plan : la première entrée, la plus riche, est gardée.
   const vues = new Set<string>();
   for (let i = 0; i < entries.length; i++) {
     const u = entries[i]!.url;
