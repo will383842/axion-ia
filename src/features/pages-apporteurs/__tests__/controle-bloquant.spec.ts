@@ -383,6 +383,34 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     }
   });
 
+  it("challenges : le même texte ne sert jamais à deux pages", () => {
+    const bloc = (intertitre: string, texte: string) => ({ intertitre, texte });
+    const commun = bloc(
+      "Quelle prime pour ce mois ?",
+      "Un challenge du moment ajoute une prime à votre commission, sur des Journées IA facturées puis payées, et la participation reste libre.",
+    );
+    const autre = bloc(
+      "Et les challenges, comment ça marche ?",
+      "Le règlement est publié dans votre espace. Chaque challenge récompense les présentations réussies par une prime prévue dans un avenant signé.",
+    );
+    const erreurs = (x: typeof commun, y: typeof commun) => {
+      const [un, deux] = [temoin(), temoin()];
+      un.challenges = x;
+      deux.challenges = y;
+      deux.slug = "simulateur-commission-apporteur-d-affaires";
+      const [r] = controler(
+        [
+          { slug: un.slug, brut: un },
+          { slug: deux.slug, brut: deux },
+        ],
+        OPTIONS,
+      );
+      return r!.erreurs.join("\n");
+    };
+    expect(erreurs(commun, commun)).toMatch(/challenges : texte trop proche/);
+    expect(erreurs(commun, autre)).not.toMatch(/trop proche/);
+  });
+
   it("sommaire et lien vers une page fermée : rien n'est rendu", async () => {
     const page = temoin();
     page.sections = [

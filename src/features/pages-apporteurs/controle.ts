@@ -502,6 +502,14 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
       if (n.length > PHRASES_COMMUNES_MAX) {
         d.r.erreurs.push(`${n.length} phrases identiques avec ${x.r.slug} (3 au plus)`);
       }
+      const [ici, la] = [d.page.challenges, x.page.challenges];
+      if (ici && la) {
+        for (const champ of ["intertitre", "texte"] as const) {
+          if (proches(ici[champ], la[champ])) {
+            d.r.erreurs.push(`challenges : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
+      }
       for (const champ of ["titre", "description", "h1", "reponse"] as const) {
         if (normaliser(d.page[champ]) === normaliser(x.page[champ])) {
           d.r.erreurs.push(`${champ} identique à ${x.r.slug}`);
