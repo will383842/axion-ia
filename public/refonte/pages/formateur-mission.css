@@ -223,3 +223,7 @@
     padding: 26px;
   }
 }
+/* Message après délai : même bouton que le formulaire de réponse. */
+.p27 .fm-form button[type="submit"] {
+  border-radius: var(--radius-pill);
+}
