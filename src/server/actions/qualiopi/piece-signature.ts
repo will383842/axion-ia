@@ -244,6 +244,8 @@ const entreeContresignatureSchema = z.object({
   documentGenereId: z.string().uuid(),
   methode: z.enum(["trace", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -1126,6 +1128,7 @@ export async function contresignerPieceAction(input: {
   documentGenereId: string;
   methode: "trace" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignaturePiece> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) return { ...REFUS_ROLE_ORGANISME };
@@ -1304,6 +1307,7 @@ async function contresignerUne(
     documentGenereId: string;
     methode: "trace" | "confirmation_accessible";
     imageDataUrl?: string;
+    mentionVersionAffichee?: string;
   },
 ): Promise<ResultatSignaturePiece> {
   const parse = entreeContresignatureSchema.safeParse(input);
@@ -1355,6 +1359,14 @@ async function contresignerUne(
       };
     }
   }
+
+  // La mention scellée doit être celle que l'écran a montrée. AVANT l'objection : sur un
+  // contrat-cadre, celle-ci relit le registre et inscrit une ligne de contrôle.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const objection = await objectionAvantSignature({
     documentGenereId: donnees.documentGenereId,
@@ -1433,12 +1445,18 @@ export type ResultatLotContresignature =
       signees: number;
       refusees: number;
     }
-  | { ok: false; raison: "role_insuffisant" | "requete_invalide"; message: string };
+  | {
+      ok: false;
+      raison: "role_insuffisant" | "requete_invalide" | "mention_perimee";
+      message: string;
+    };
 
 const entreeLotSchema = z.object({
   ids: z.array(z.string().uuid()).min(1).max(TAILLE_MAX_LOT),
   methode: z.enum(["trace", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -1457,6 +1475,7 @@ export async function contresignerParLotAction(input: {
   ids: string[];
   methode: "trace" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatLotContresignature> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) {
@@ -1470,7 +1489,12 @@ export async function contresignerParLotAction(input: {
       message: `Sélectionnez entre 1 et ${TAILLE_MAX_LOT} pièces.`,
     };
   }
-  const { ids, methode, imageDataUrl } = parse.data;
+  const { ids, methode, imageDataUrl, mentionVersionAffichee } = parse.data;
+
+  // Une seule mention affichée pour le lot, comparée avant la PREMIÈRE pièce : page périmée,
+  // aucune pièce n'est signée.
+  const mentionPerimee = refusSiMentionPerimee(mentionVersionAffichee, MENTION_VERSION_DOCUMENT);
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const resultats: Array<{ documentGenereId: string } & ResultatSignaturePiece> = [];
   // Séquentiel, et c'est voulu : la chaîne de hachage des signatures est
@@ -1482,6 +1506,7 @@ export async function contresignerParLotAction(input: {
         documentGenereId,
         methode,
         ...(imageDataUrl === undefined ? {} : { imageDataUrl }),
+        ...(mentionVersionAffichee === undefined ? {} : { mentionVersionAffichee }),
       });
     } catch {
       r = {

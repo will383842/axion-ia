@@ -75,6 +75,7 @@ describe("contresignerParLotAction (i)", () => {
     const r = await contresignerParLotAction({
       ids: [A, B, C],
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -95,7 +96,11 @@ describe("contresignerParLotAction (i)", () => {
     h.signer.mockImplementationOnce(async () => {
       throw new Error("base");
     });
-    const r = await contresignerParLotAction({ ids: [A, C], methode: "confirmation_accessible" });
+    const r = await contresignerParLotAction({
+      ids: [A, C],
+      methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
+    });
     expect(r.ok && r.resultats.map((x) => x.ok)).toEqual([false, true]);
   });
 

@@ -3,6 +3,7 @@
 
 import { useState, useTransition } from "react";
 
+import { MentionAvantSignature } from "@/components/admin/qualiopi/MentionAvantSignature";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import {
@@ -11,6 +12,7 @@ import {
   refuserDossierFormateurAction,
   type ResultatW4,
 } from "@/server/actions/qualiopi/formateurs-verifier-contresigner";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import type { EcranW4 } from "@/server/qualiopi/formateurs-independants/verifier-contresigner-lecture";
 import {
   MOTIFS_COMPLEMENT,
@@ -43,11 +45,13 @@ const LIBELLE: Record<Pastille, string> = {
 
 interface Props {
   ecran: EcranW4;
+  /** Mention que la contresignature scelle ; `null` s'il n'y a plus rien à contresigner. */
+  mention: MentionASigner | null;
   peutContresigner: boolean;
   peutVerifier: boolean;
 }
 
-export function VerifierContresigner({ ecran, peutContresigner, peutVerifier }: Props) {
+export function VerifierContresigner({ ecran, mention, peutContresigner, peutVerifier }: Props) {
   const f = ecran.faits;
   const [code, setCode] = useState(f.attestation?.code ?? "");
   const [authentique, setAuthentique] = useState(false);
@@ -220,6 +224,7 @@ export function VerifierContresigner({ ecran, peutContresigner, peutVerifier }: 
       </AdminCard>
 
       <AdminCard>
+        {f.actif ? null : <MentionAvantSignature mention={mention} />}
         <button
           type="button"
           className="admin-button admin-button-block"
@@ -231,6 +236,7 @@ export function VerifierContresigner({ ecran, peutContresigner, peutVerifier }: 
                 ...saisie,
                 formationIds: [...saisie.formationIds],
                 motifOrange: saisie.motifOrange as (typeof MOTIFS_ORANGE)[number] | null,
+                ...(mention === null ? {} : { mentionVersionAffichee: mention.version }),
               }),
             )
           }

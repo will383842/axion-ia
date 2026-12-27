@@ -76,6 +76,7 @@ describe("contresignature d'un contrat-cadre : le refus d'activation arrive à l
     const r = await contresignerPieceAction({
       documentGenereId: DOC,
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(r).toMatchObject({ ok: true, statutSignature: "signee" });
     expect("activationRefusee" in r && r.activationRefusee).toBe(ATTENDU);
@@ -86,6 +87,7 @@ describe("contresignature d'un contrat-cadre : le refus d'activation arrive à l
     const r = await contresignerPieceAction({
       documentGenereId: DOC,
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(r.ok).toBe(true);
     expect("activationRefusee" in r ? r.activationRefusee : undefined).toBeUndefined();
@@ -93,7 +95,11 @@ describe("contresignature d'un contrat-cadre : le refus d'activation arrive à l
 
   it("par lot : la pièce est comptée signée, et le refus d'activation est dans le résultat", async () => {
     (apresSignature as unknown as Mock).mockResolvedValue({ activationRefusee: REFUS });
-    const r = await contresignerParLotAction({ ids: [DOC], methode: "confirmation_accessible" });
+    const r = await contresignerParLotAction({
+      ids: [DOC],
+      methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
+    });
     expect(r).toMatchObject({ ok: true, signees: 1, refusees: 0 });
     const ligne = r.ok ? r.resultats[0] : undefined;
     expect(ligne && "activationRefusee" in ligne && ligne.activationRefusee).toBe(ATTENDU);
