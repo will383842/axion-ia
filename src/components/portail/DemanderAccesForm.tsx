@@ -7,23 +7,16 @@
  * révèle jamais si l'email correspond à un stagiaire).
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { demanderAccesPortailAction } from "@/server/actions/qualiopi/portail";
+
+/** Au montage, le clavier suit le contenu qui remplace le bouton activé. Référence stable : jamais rappelée ensuite. */
+const prendreLeFocus = (element: HTMLElement | null): void => element?.focus();
 
 /** `v2027` : après l'envoi, un bouton « Saisir une autre adresse ». Même action, même message pour toute adresse. */
 export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "loading" | "done">("idle");
-  const message = useRef<HTMLDivElement>(null);
-  const champ = useRef<HTMLInputElement>(null);
-  const retour = useRef(false);
-
-  // 2027 : le bouton activé disparaît avec son écran, le clavier suit donc le contenu qui le remplace.
-  useEffect(() => {
-    if (!v2027) return;
-    if (state === "done") message.current?.focus();
-    else if (state === "idle" && retour.current) champ.current?.focus();
-  }, [v2027, state]);
+  const [state, setState] = useState<"idle" | "loading" | "done" | "retour">("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,9 +33,8 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
   if (state === "done") {
     return (
       <div
-        ref={message}
         role="status"
-        {...(v2027 ? { tabIndex: -1 } : {})}
+        {...(v2027 ? { ref: prendreLeFocus, tabIndex: -1 } : {})}
         className="rounded-lg border border-emerald-200 bg-emerald-50 px-6 py-6 text-center"
       >
         <p className="text-sm font-semibold text-emerald-800">Demande enregistrée</p>
@@ -55,9 +47,8 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
             type="button"
             className="btn s mt-4"
             onClick={() => {
-              retour.current = true;
               setEmail("");
-              setState("idle");
+              setState("retour");
             }}
           >
             Saisir une autre adresse
@@ -74,7 +65,7 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
           Votre adresse e-mail
         </label>
         <input
-          ref={champ}
+          ref={state === "retour" ? prendreLeFocus : null}
           id="portail-email"
           type="email"
           required

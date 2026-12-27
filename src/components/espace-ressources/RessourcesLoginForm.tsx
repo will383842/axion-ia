@@ -1,11 +1,14 @@
 "use client";
 // use-client: formulaire de connexion passwordless espace ressources (useActionState).
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   sendRessourcesMagicLinkAction,
   type RessourcesAuthState,
 } from "@/server/actions/ressources/auth.actions";
+
+/** Au montage, le clavier suit le contenu qui remplace le bouton activé. Référence stable : jamais rappelée ensuite. */
+const prendreLeFocus = (element: HTMLElement | null): void => element?.focus();
 
 /**
  * `v2027` : habillage de la maquette (carte, champ, bouton, message) ; `avant` (message d'état) et `apres`
@@ -18,11 +21,16 @@ export function RessourcesLoginForm({
   entete = null,
   avant = null,
   apres = null,
+  iconeEnvoi = null,
+  iconeEnvoye = null,
 }: {
   v2027?: boolean;
   entete?: React.ReactNode;
   avant?: React.ReactNode;
   apres?: React.ReactNode;
+  /** Icônes dessinées par la page (serveur) : leur tracé ne pèse pas dans le JavaScript. */
+  iconeEnvoi?: React.ReactNode;
+  iconeEnvoye?: React.ReactNode;
 } = {}): React.ReactElement {
   const [state, formAction, pending] = useActionState<RessourcesAuthState | undefined, FormData>(
     sendRessourcesMagicLinkAction,
@@ -31,36 +39,13 @@ export function RessourcesLoginForm({
 
   // Envoi dont la personne a quitté l'écran (« Saisir une autre adresse ») : on revient au formulaire, vide.
   const [quitte, setQuitte] = useState<RessourcesAuthState | null>(null);
-  const titre = useRef<HTMLHeadingElement>(null);
-  const champ = useRef<HTMLInputElement>(null);
   const envoye = v2027 && state?.ok === true && state !== quitte;
-
-  // Le bouton activé disparaît avec son écran : le clavier suit le contenu qui le remplace.
-  useEffect(() => {
-    if (envoye) titre.current?.focus();
-    else if (quitte !== null) champ.current?.focus();
-  }, [envoye, quitte]);
 
   if (envoye) {
     return (
       <section className="etat ok">
-        <span className="ico">
-          <svg
-            className="i"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M8 12.5l2.7 2.7L16 9.5" />
-          </svg>
-        </span>
-        <h1 ref={titre} tabIndex={-1} className="et-t" aria-describedby="lien-suite">
+        <span className="ico">{iconeEnvoye}</span>
+        <h1 ref={prendreLeFocus} tabIndex={-1} className="et-t" aria-describedby="lien-suite">
           Votre lien est parti
         </h1>
         <p id="lien-suite" className="et-l">
@@ -87,7 +72,7 @@ export function RessourcesLoginForm({
             <div className="ch" style={alerte ? undefined : { marginTop: 0 }}>
               <label htmlFor="email">Votre adresse e-mail</label>
               <input
-                ref={champ}
+                ref={quitte === null ? null : prendreLeFocus}
                 id="email"
                 name="email"
                 type="email"
@@ -99,20 +84,7 @@ export function RessourcesLoginForm({
             </div>
             <div className="fin">
               <button type="submit" disabled={pending} className="btn full">
-                <svg
-                  className="i"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="M3 7l9 6 9-6" />
-                </svg>
+                {iconeEnvoi}
                 {pending ? "Envoi…" : "Recevoir mon lien"}
               </button>
             </div>

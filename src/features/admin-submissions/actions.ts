@@ -17,6 +17,13 @@ import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  ecrireTrace,
+  preparerTrace,
+  preparerTraces,
+  type LigneTrace,
+  type RegleTrace,
+} from "@/server/email-manuel/trace-effacement";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -293,9 +300,17 @@ export async function bulkEffacerCandidatsAction(
   const details: ResultatLot["details"] = [];
   // Doublons écartés (un même id deux fois ne s'efface pas deux fois) ; un échec isolé
   // n'interrompt pas le lot : chaque fiche rend son propre `{ id, ok, raison }`.
-  for (const id of new Set(lot.data)) {
+  const uniques = [...new Set(lot.data)];
+  // Échec de la lecture groupée : chaque fiche prépare la sienne (et échoue seule s'il le faut).
+  const traces = await tracesDuLot(uniques, m.data).catch(() => null);
+  for (const id of uniques) {
     try {
-      const r = await effacerUneSubmission(session.user.id, id, { motif: m.data, detail });
+      const r = await effacerUneSubmission(
+        session.user.id,
+        id,
+        { motif: m.data, detail },
+        traces?.get(id),
+      );
       details.push(r.ok ? { id, ok: true } : { id, ok: false, raison: r.error });
     } catch (err) {
       Sentry.captureException(err, { tags: { action: "bulkEffacerCandidatsAction" } });
@@ -310,11 +325,34 @@ const REFUS_PAS_A_LA_CORBEILLE = "Mettez d'abord la fiche à la corbeille.";
 /** Refus métier levé DANS la transaction (annule le delete) puis rendu en réponse propre. */
 class RefusEffacement extends Error {}
 
+const regleDuMotif = (motif: MotifEffacement): RegleTrace =>
+  motif === "demande_personne" ? "toujours" : "si_interdite";
+
+/**
+ * Les traces d'un lot, avec UNE lecture groupée (une fiche seule en fait une centaine). Une fiche
+ * introuvable ou une adresse illisible part sans adresse : la demande mène à la sienne.
+ */
+async function tracesDuLot(
+  ids: ReadonlyArray<string>,
+  motif: MotifEffacement,
+): Promise<Map<string, LigneTrace[]>> {
+  const traces = await preparerTraces(
+    ids.map((id) => ({
+      depart: { fiches: [{ entiteType: "Submission", entiteId: id }] },
+      regle: regleDuMotif(motif),
+      origine: "demande",
+      cibleId: id,
+    })),
+  );
+  return new Map(ids.map((id, i) => [id, traces[i]!]));
+}
+
 /** Effacement d'UNE fiche (partagé entre l'action unitaire et le lot). Le seul `.delete(` du fichier. */
 async function effacerUneSubmission(
   userId: string,
   id: string,
   motifSaisi: { motif: MotifEffacement; detail?: string | undefined },
+  tracePreparee?: LigneTrace[],
 ): Promise<EraseSubmissionState> {
   // Journal : le CODE du motif et la longueur du détail seulement, jamais le texte libre
   // (il peut nommer la personne dont on efface la fiche).
@@ -375,6 +413,15 @@ async function effacerUneSubmission(
     }
   }
 
+  // Trace durable, lue AVANT d'effacer : « Demande de la personne » bloque toujours ; les autres
+  // motifs ne bloquent que qui était déjà opposé ou effacé.
+  const trace =
+    tracePreparee ??
+    (await preparerTrace(
+      { adresses: [adresseClaire], fiches: [{ entiteType: "Submission", entiteId: id }] },
+      { regle: regleDuMotif(parsed.data.motif), origine: "demande", cibleId: id },
+    ));
+
   // Pièces jointes du formulaire de contact (2026-10-15) : les lignes partent en
   // cascade avec la demande, pas les objets R2. Clés lues AVANT, objets retirés
   // APRÈS la transaction — même raison que le CV ci-dessous.
@@ -407,6 +454,7 @@ async function effacerUneSubmission(
       cheminCv = lireCvCandidat(sub.details)?.fichier?.storagePath ?? null;
 
       await tx.submission.delete({ where: { id: parsed.data.id } });
+      await ecrireTrace(tx, trace);
 
       // La fiche prospect née de ce message N'EST PAS supprimée. L'alerte part APRÈS le commit
       // (voir plus bas) : une alerte déjà ouverte pour la même fiche ne doit jamais annuler l'effacement.

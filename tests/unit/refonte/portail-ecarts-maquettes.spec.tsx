@@ -25,6 +25,7 @@ import { Connexion2027 } from "@/app/[locale]/espace-ressources/connexion/_v2027
 import { RessourcesLoginForm } from "@/components/espace-ressources/RessourcesLoginForm";
 import { DemanderAccesForm } from "@/components/portail/DemanderAccesForm";
 import { EmargementForm, type CreneauAffiche } from "@/components/portail/EmargementForm";
+import { etiqueter2027 } from "@/components/portail/EtiquetteEmargement2027";
 import { EnqueteEntrepriseForm } from "@/components/portail/EnqueteEntrepriseForm";
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -59,7 +60,7 @@ const emargement = (v2027?: boolean, creneaux = CRENEAUX) =>
       stagiaireNom="Prénom Nom"
       formationIntitule="Formation IA"
       organisme="Organisme Exemple"
-      creneaux={creneaux}
+      creneaux={v2027 ? creneaux.map(etiqueter2027) : creneaux}
       signerAction={signer}
       {...(v2027 === undefined ? {} : { v2027 })}
     />,
@@ -308,6 +309,9 @@ describe("🔴 sans l'habillage 2027, rien ne change", () => {
     expect(screen.getByText("Terminée, signature fermée. Prévenez votre organisme.")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Signer" })).toHaveLength(2);
     expect(container.textContent).not.toMatch(/À signer|Fermée|régulariser/);
+    expect(lire("src/app/[locale]/portail/emarger/[token]/page.tsx")).toContain(
+      "creneaux={habillage2027 ? creneaux.map(etiqueter2027) : creneaux}",
+    );
   });
 
   it("enquête : cinq lignes avec leur libellé", () => {

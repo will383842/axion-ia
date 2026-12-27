@@ -15,6 +15,14 @@ import {
 } from "../retrait-personne";
 import { creerJetonSuppression, DUREE_JETON_SUPPRESSION_MS } from "../suppression-jeton";
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
+
 const PID = "55555555-5555-4555-8555-555555555555";
 const CID = "11111111-1111-4111-8111-111111111111";
 const ADMIN = "44444444-4444-4444-8444-444444444444";

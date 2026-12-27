@@ -16,6 +16,7 @@
 
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { cleSetting, lireValeur } from "@/server/qualiopi/formateurs-independants/interrupteurs";
 
 /** Marqueur d'effacement (même valeur que `rgpd-erase.ts`). */
@@ -373,6 +374,11 @@ export async function effacerFormateurIndependant(
   const etat = await etatDroitsFormateur();
   // `illisible` est rendu tel quel : jamais déclaré fait en silence.
   if (etat !== "actif") return { formateur: etat, piecesMasquees: 0, piecesLegalesIntactes: 0 };
+  // Lue AVANT : la fiche perd ensuite ses adresses. Avec ou sans contrat.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "Trainer", entiteId: trainerId }] },
+    { regle: "toujours", origine: "formateur", cibleId: trainerId },
+  );
   return prisma.$transaction(async (tx): Promise<EffacementFormateurResult> => {
     // Lu DANS la transaction : le lien contractuel est jugé sur l'état écrit.
     const t = await tx.trainer.findFirst({
@@ -387,6 +393,7 @@ export async function effacerFormateurIndependant(
     });
     if (!t) return { formateur: "aucun", piecesMasquees: 0, piecesLegalesIntactes: 0 };
     const lien = aUnLienContractuel(t);
+    await ecrireTrace(tx, trace);
     const pieces = await tx.trainerDocument.findMany({
       where: { trainerId: t.id },
       select: { id: true, type: true, archiveAt: true },

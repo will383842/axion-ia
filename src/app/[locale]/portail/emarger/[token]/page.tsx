@@ -22,6 +22,7 @@ import { mentionComplete } from "@/server/qualiopi/emargement/mentions";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { signerDepuisPortailAction } from "@/server/actions/qualiopi/emargement-public";
 import { EmargementForm, type CreneauAffiche } from "@/components/portail/EmargementForm";
+import { etiqueter2027 } from "@/components/portail/EtiquetteEmargement2027";
 import { emargementParDemiJourneePour } from "@/server/qualiopi/emargement/demi-journee/activation";
 import {
   fenetreSignature,
@@ -176,7 +177,7 @@ export default async function EmargerPage({ params }: PageProps) {
       stagiaireNom={feuille.stagiaireNom}
       formationIntitule={feuille.formationIntitule}
       organisme={feuille.organisme}
-      creneaux={creneaux}
+      creneaux={habillage2027 ? creneaux.map(etiqueter2027) : creneaux}
       accessibleAutorise={accessibleAutorise}
       v2027={habillage2027}
       signerAction={signerDepuisPortailAction}

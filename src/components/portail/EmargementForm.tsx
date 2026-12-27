@@ -37,6 +37,9 @@ export interface CreneauAffiche {
   horairesDemiJournee?: string;
   /** Mentions propres À CE créneau — jamais celles d'un autre. */
   mentions: string[];
+  /** Habillage 2027 : dessinées par la page (`EtiquetteEmargement2027.tsx`), affichage seulement. */
+  etiquette?: React.ReactNode;
+  precision?: React.ReactNode;
 }
 
 export interface EmargementFormProps {
@@ -63,29 +66,6 @@ export interface EmargementFormProps {
     imageDataUrl?: string;
     nomConfirme?: string;
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
-}
-
-/** Étiquettes d'état de la maquette 2027 ; l'état lui-même vient de la page. Icônes : sprite du châssis. */
-const ETIQUETTES_2027: Record<
-  CreneauAffiche["etat"],
-  { ton: string; icone: string; libelle: string }
-> = {
-  deja_signe: { ton: "ok", icone: "ok", libelle: "Signée" },
-  signable: { ton: "att", icone: "clock", libelle: "À signer" },
-  clos: { ton: "att", icone: "lock", libelle: "Fermée" },
-  pas_encore_commence: { ton: "neu", icone: "info", libelle: "Pas encore commencé" },
-};
-
-function Etiquette2027({ etat }: { etat: CreneauAffiche["etat"] }): React.ReactElement {
-  const { ton, icone, libelle } = ETIQUETTES_2027[etat];
-  return (
-    <span className={`tag ${ton}`}>
-      <svg className="i" aria-hidden="true" focusable="false">
-        <use href={`#i-${icone}`} />
-      </svg>
-      {libelle}
-    </span>
-  );
 }
 
 export function EmargementForm({
@@ -193,14 +173,10 @@ export function EmargementForm({
                     Signature ouverte pendant la demi-journée : {c.horairesDemiJournee}
                   </p>
                 )}
-                {v2027 && c.etat === "clos" && (
-                  <p className="text-sm text-gray-600">
-                    Cette demi-journée est terminée. Écrivez-nous pour la régulariser.
-                  </p>
-                )}
+                {c.precision}
               </div>
 
-              {v2027 && <Etiquette2027 etat={c.etat} />}
+              {c.etiquette}
               {!v2027 && c.etat === "deja_signe" && (
                 <span className="text-sm font-medium text-green-700">Signé</span>
               )}

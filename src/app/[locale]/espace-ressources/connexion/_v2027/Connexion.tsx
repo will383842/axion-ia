@@ -15,6 +15,8 @@ export function Connexion2027({ lienInvalide }: { lienInvalide: boolean }) {
     >
       <RessourcesLoginForm
         v2027
+        iconeEnvoi={<Icone nom="mail" />}
+        iconeEnvoye={<Icone nom="ok" />}
         entete={
           <header className="pt">
             <h1>

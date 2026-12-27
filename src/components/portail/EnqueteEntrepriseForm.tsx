@@ -9,7 +9,6 @@
  */
 
 import React, { useState, useTransition } from "react";
-import { BoutsEchelle, SigneNote } from "@/components/portail/EchelleNote";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
@@ -76,49 +75,46 @@ export function EnqueteEntrepriseForm({
         <legend className="mb-2 text-sm font-medium text-gray-900">
           Globalement, votre entreprise est… <span aria-hidden="true">*</span>
         </legend>
+        <div className={v2027 ? "note-r" : "flex flex-col gap-2"}>
+          {NOTES.map((n) => (
+            <label
+              key={n.valeur}
+              className={
+                v2027
+                  ? undefined
+                  : `flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
+                      note === n.valeur
+                        ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
+                        : "border-gray-200 text-gray-700 hover:border-gray-400"
+                    }`
+              }
+            >
+              <input
+                type="radio"
+                name="note"
+                value={n.valeur}
+                checked={note === n.valeur}
+                onChange={() => setNote(n.valeur)}
+                className={v2027 ? undefined : "h-4 w-4"}
+                aria-label={v2027 ? n.libelle : undefined}
+              />
+              {v2027 ? (
+                <span className="note-chiffre" aria-hidden="true">
+                  {n.valeur}
+                </span>
+              ) : (
+                n.libelle
+              )}
+            </label>
+          ))}
+        </div>
+        {/* Écrit ici et non importé d'`EchelleNote` : l'étoile de ce module n'a rien à faire dans cette page. */}
         {v2027 ? (
-          <>
-            <div className="note-r">
-              {NOTES.map((n) => (
-                <label key={n.valeur}>
-                  <input
-                    type="radio"
-                    name="note"
-                    value={n.valeur}
-                    checked={note === n.valeur}
-                    onChange={() => setNote(n.valeur)}
-                    aria-label={n.libelle}
-                  />
-                  <SigneNote valeur={n.valeur} />
-                </label>
-              ))}
-            </div>
-            <BoutsEchelle />
-          </>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {NOTES.map((n) => (
-              <label
-                key={n.valeur}
-                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
-                  note === n.valeur
-                    ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
-                    : "border-gray-200 text-gray-700 hover:border-gray-400"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="note"
-                  value={n.valeur}
-                  checked={note === n.valeur}
-                  onChange={() => setNote(n.valeur)}
-                  className="h-4 w-4"
-                />
-                {n.libelle}
-              </label>
-            ))}
-          </div>
-        )}
+          <p className="rate-e">
+            <span>Pas du tout satisfait</span>
+            <span>Très satisfait</span>
+          </p>
+        ) : null}
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm">
