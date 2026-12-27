@@ -78,8 +78,8 @@ export function VueMesCommissionsV10({
           c={l.c}
           entreprise={l.entreprise}
           contexte={contexte}
-          origine={l.c.numeroFacture ? challenges?.origines.get(l.c.numeroFacture) : undefined}
-          prime={challenges ? (challenges.primes.get(l.c.numeroFacture ?? "") ?? null) : undefined}
+          origine={challenges?.origines.get(l.c)}
+          prime={challenges ? (challenges.primes.get(l.c) ?? null) : undefined}
         />
       ))}
     </ul>

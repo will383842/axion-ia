@@ -10,10 +10,21 @@ import {
   texteEtat,
   TEXTES_COMMISSIONS_V10 as T,
 } from "../textes-v10/commissions";
+import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
+
 import type { PrimeExpliquee } from "./lecture-challenges";
 
 /** La nature d'une prime de challenge dans la vue. */
 export const NATURE_PRIME = "Prime exceptionnelle";
+
+/** Prime en attente de quelque chose : aucune date de versement n'est promise. */
+const VERSEMENT_BLOQUE = new Set<CommissionVue["etat"]>([
+  "suspendue",
+  "suspendue_recompte",
+  "en_attente_pieces",
+  "en_attente_fiche",
+  "en_attente_fiche_solde_negatif",
+]);
 
 /** Un jour « AAAA-MM-JJ » en toutes lettres (midi UTC : le même jour à Paris). */
 const jourLong = (j: string): string => dateLongue(new Date(`${j}T12:00:00Z`));
@@ -36,7 +47,10 @@ function Lignes({ lignes }: { lignes: Array<[string, React.ReactNode]> }) {
   );
 }
 
-function lignesDeLaPrime(prime: PrimeExpliquee | null): Array<[string, React.ReactNode]> {
+function lignesDeLaPrime(
+  prime: PrimeExpliquee | null,
+  ligneCents: number,
+): Array<[string, React.ReactNode]> {
   if (!prime) return [[T.tiroir.prestation, T.prime.sansTitre]];
   const lignes: Array<[string, React.ReactNode]> = [[T.prime.challenge, prime.titre]];
   if (prime.niveau)
@@ -45,12 +59,33 @@ function lignesDeLaPrime(prime: PrimeExpliquee | null): Array<[string, React.Rea
       T.prime.niveauDe(prime.niveau.seuil, euros(prime.niveau.montantHtCents)),
     ]);
   lignes.push([T.prime.total, T.prime.montant(euros(prime.montantHtCents))]);
+  // Un complément, ou le premier versement d'une prime montée de niveau : la ligne n'est qu'une part.
+  if (ligneCents !== prime.montantHtCents)
+    lignes.push([T.prime.cetteLigne, T.prime.part(euros(ligneCents))]);
   const j = prime.journees;
   if (j)
     lignes.push([
       T.prime.comptees(j.total),
       <ul key="comptees">
         {j.comptees.map((l, i) => (
+          <li key={i}>{T.prime.facture(jourLong(l.jour), l.nombre)}</li>
+        ))}
+      </ul>,
+    ]);
+  if (j && j.retirees.length > 0)
+    lignes.push([
+      T.prime.retirees,
+      <ul key="retirees">
+        {j.retirees.map((l, i) => (
+          <li key={i}>{T.prime.ecartee(jourLong(l.jour), T.prime.motifs[l.motif])}</li>
+        ))}
+      </ul>,
+    ]);
+  if (j && j.ajoutees.length > 0)
+    lignes.push([
+      T.prime.ajoutees,
+      <ul key="ajoutees">
+        {j.ajoutees.map((l, i) => (
           <li key={i}>{T.prime.facture(jourLong(l.jour), l.nombre)}</li>
         ))}
       </ul>,
@@ -91,11 +126,14 @@ export function aUnTiroir(c: CommissionVue): boolean {
 export function TiroirPourquoi({
   c,
   entreprise,
+  origine,
   prime,
 }: {
   c: CommissionVue;
   /** `null` : ligne hors entreprise (parrainage). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
+  /** Origine de la vente (lot 5-E8). Absente : la phrase d'avant. */
+  origine?: OrigineAffichee | undefined;
   /** Lot 5-E8 : absent (réglages éteints) = le tiroir d'avant ; `null` = prime sans détail lisible. */
   prime?: PrimeExpliquee | null | undefined;
 }) {
@@ -116,7 +154,14 @@ export function TiroirPourquoi({
           }) ?? T.versementAVenir)
         : T.versementAVenir;
   if (prime !== undefined && parrainage && c.nature === NATURE_PRIME)
-    return <Lignes lignes={[...lignesDeLaPrime(prime), [T.tiroir.versement, versement]]} />;
+    return (
+      <Lignes
+        lignes={[
+          ...lignesDeLaPrime(prime, c.montantCents!),
+          [T.tiroir.versement, VERSEMENT_BLOQUE.has(c.etat) ? T.sansDateDeVersement : versement],
+        ]}
+      />
+    );
   const lignes: Array<[string, string]> = [
     [
       T.tiroir.prestation,
@@ -127,7 +172,9 @@ export function TiroirPourquoi({
   if (!parrainage && CLIENT_A_PAYE.has(c.etat)) lignes.push([T.tiroir.paiement, T.paiementOui]);
   lignes.push([
     T.tiroir.origine,
-    parrainage ? T.origineParrainage : T.origineVous(dateLongue(entreprise.presenteeLe)),
+    parrainage
+      ? T.origineParrainage
+      : `${T.origineVous(dateLongue(entreprise.presenteeLe))}${origine === "trouvee_par_axion" ? ` ${T.venteAxion}` : ""}`,
   ]);
   lignes.push([T.tiroir.versement, versement]);
 

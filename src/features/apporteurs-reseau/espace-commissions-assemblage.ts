@@ -337,6 +337,11 @@ export function assemblerEspaceCommissions(e: {
    * Jamais lu pour une part de parrainage (silence : voir plus bas).
    */
   examen?: ExamenAffiche;
+  /**
+   * Lot 5-E8 : reçoit, À CÔTÉ de la vue (jamais dedans), l'identifiant de la commission derrière chaque
+   * ligne d'entreprise ou de prime. La clé est l'objet de la vue lui-même : ne pas le recopier.
+   */
+  lignes?: Map<CommissionVue, string>;
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -354,6 +359,11 @@ export function assemblerEspaceCommissions(e: {
   const hors: CommissionVue[] = [];
   const parrainages = new Map<string, CommissionLue[]>();
 
+  const suivie = (l: CommissionLue, ligne: CommissionVue): CommissionVue => {
+    e.lignes?.set(ligne, l.id);
+    return ligne;
+  };
+
   for (const c of mes) {
     const etat = etatDe(c);
     if (etat === "masquee") continue;
@@ -366,26 +376,31 @@ export function assemblerEspaceCommissions(e: {
     }
     if (c.activite === "prime_challenge") {
       if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
-        hors.push({
-          ...vueLigne(
-            c,
-            etat === "suspendue" && c.geleeParRecompte ? "suspendue_recompte" : etat,
-            `h${hors.length}`,
-            e.paiementsIntegraux,
-          ),
-          nature: "Prime exceptionnelle",
-        });
+        hors.push(
+          suivie(c, {
+            ...vueLigne(
+              c,
+              etat === "suspendue" && c.geleeParRecompte ? "suspendue_recompte" : etat,
+              `h${hors.length}`,
+              e.paiementsIntegraux,
+            ),
+            nature: "Prime exceptionnelle",
+          }),
+        );
       continue;
     }
     if (c.presentationId === null || !propres.has(c.presentationId)) continue;
     parPresentation.set(c.presentationId, [
       ...(parPresentation.get(c.presentationId) ?? []),
-      vueLigne(
+      suivie(
         c,
-        etat,
-        `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
-        e.paiementsIntegraux,
-        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
+        vueLigne(
+          c,
+          etat,
+          `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
+          e.paiementsIntegraux,
+          verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
+        ),
       ),
     ]);
   }

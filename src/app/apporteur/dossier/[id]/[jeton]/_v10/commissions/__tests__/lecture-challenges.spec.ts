@@ -3,6 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+const signaler = vi.hoisted(() => vi.fn());
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: signaler }));
 
 const base = vi.hoisted(() => ({
   commissions: [] as Array<Record<string, unknown>>,
@@ -17,19 +19,29 @@ const primes = vi.hoisted(() => ({
   appels: [] as unknown[],
   challenge: { niveau: "mensuel" as string | null, version: 2 as number | null },
   lignes: [] as Array<{ id: string; commissionId: string }>,
+  versements: [] as Array<{ primeId: string; commissionId: string }>,
+  ou: [] as unknown[],
+  lectures: new Set<unknown>(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/challenge-pourquoi", () => ({
-  expliquerPrimePourApporteur: vi.fn(async (id, apporteurId) => {
+  lectureDesVentesPartagee: () => () => undefined,
+  expliquerPrimePourApporteur: vi.fn(async (id, apporteurId, lireVentes) => {
     primes.appels.push([id, apporteurId]);
+    primes.lectures.add(lireVentes);
     return primes.reponse;
   }),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    challengePrime: { findMany: vi.fn(async () => primes.lignes) },
-    challengePrimeVersement: { findMany: vi.fn(async () => []) },
+    challengePrime: {
+      findMany: vi.fn(async ({ where }) => {
+        primes.ou.push(where);
+        return primes.lignes;
+      }),
+    },
+    challengePrimeVersement: { findMany: vi.fn(async () => primes.versements) },
     challengeApporteur: { findUnique: vi.fn(async () => primes.challenge) },
     commissionApporteur: {
       findMany: vi.fn(async ({ where }) => {
@@ -37,7 +49,8 @@ vi.mock("@/lib/prisma", () => ({
         return base.commissions.filter(
           (c) =>
             c.apporteurId === where.apporteurId &&
-            where.autofactureNumero.in.includes(c.autofactureNumero),
+            where.id.in.includes(c.id) &&
+            (!where.activite || c.activite === where.activite),
         );
       }),
     },
@@ -61,21 +74,25 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
 import { lireChallengesDesCommissions } from "../lecture-challenges";
 
-const vue = (...numeros: string[]) =>
-  ({
-    entreprises: [{ commissions: numeros.map((n) => ({ numeroFacture: n })) }],
-    horsEntreprise: [],
-  }) as unknown as EspaceCommissionsVue;
+/** Les lignes affichées, et l'identifiant de commission gardé à côté. Une ligne par identifiant. */
+const objets = new Map<string, CommissionVue>();
+const objet = (id: string, etat = "facturee"): CommissionVue => {
+  if (!objets.has(id)) objets.set(id, { cle: id, etat } as unknown as CommissionVue);
+  return objets.get(id)!;
+};
+const vue = (...ids: string[]) => new Map(ids.map((id) => [objet(id), id]));
+const parId = <T>(m: ReadonlyMap<CommissionVue, T>) =>
+  Object.fromEntries([...m].map(([c, v]) => [c.cle, v]));
 
 /** Une commission, sa facture et son devis. */
 function vente(n: string, o: { apporteur?: string; jour?: string; journee?: boolean } = {}) {
   base.commissions.push({
+    id: n,
     apporteurId: o.apporteur ?? "a1",
-    autofactureNumero: n,
     factureId: `f-${n}`,
     parrainage: false,
   });
@@ -88,11 +105,12 @@ function vente(n: string, o: { apporteur?: string; jour?: string; journee?: bool
 }
 
 const lues = async (...n: string[]) =>
-  Object.fromEntries((await lireChallengesDesCommissions("a1", vue(...n)))!.origines);
+  parId((await lireChallengesDesCommissions("a1", vue(...n)))!.origines);
 
 beforeEach(() => {
   process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+  objets.clear();
   for (const k of ["commissions", "factures", "devis", "origines", "lectures"] as const)
     base[k].length = 0;
 });
@@ -138,14 +156,29 @@ describe("origine d'une vente", () => {
     expect(await lues("A1", "A2")).toEqual({});
   });
 
-  it("un numéro qui mêle des ventes différentes ne reçoit rien", async () => {
+  it("facture groupée : chaque vente a SA propre étiquette", async () => {
     vente("A1");
-    base.commissions.push({
-      apporteurId: "a1",
-      autofactureNumero: "A1",
-      factureId: "inconnue",
-      parrainage: false,
+    vente("A2");
+    for (const c of base.commissions) c.autofactureNumero = "MEME";
+    base.origines.push({ factureId: "f-A2", origine: "trouvee_par_axion" });
+    expect(await lues("A1", "A2")).toEqual({
+      A1: "trouvee_par_apporteur",
+      A2: "trouvee_par_axion",
     });
+  });
+
+  it.each(["annulee", "retenue", "sans_commission", "reprise_a_deduire", "reprise_deduite"])(
+    "ligne %s : aucune étiquette",
+    async (etat) => {
+      vente("A1");
+      objet("A1", etat);
+      expect(await lues("A1")).toEqual({});
+    },
+  );
+
+  it("une part de parrainage ne reçoit aucune étiquette", async () => {
+    vente("A1");
+    base.commissions[0]!.parrainage = true;
     expect(await lues("A1")).toEqual({});
   });
 
@@ -169,21 +202,31 @@ const explication = (o: Record<string, unknown> = {}) => ({
     montantHtCents: 11_100,
     nbJournees: 2,
     comptees: [{ jourFacture: "2027-02-03", journees: 2, numero: "NUMERO-CLIENT" }],
-    comparaison: { ecartees: [{ jourFacture: "2027-02-05", motif: "remboursee" }] },
+    comparaison: {
+      nouvelles: [{ jourFacture: "2027-02-20", journees: 1 }],
+      ecartees: [
+        { jourFacture: "2027-01-20", motif: "hors_periode", etaitComptee: false },
+        { jourFacture: "2027-02-03", motif: "commission_annulee", etaitComptee: true },
+        { jourFacture: "2027-02-05", motif: "remboursee", etaitComptee: false },
+      ],
+    },
     ...o,
   },
 });
 
 describe("explication d'une prime", () => {
-  const primeDe = async () =>
-    (await lireChallengesDesCommissions("a1", vue("P1")))!.primes.get("P1");
+  const primeDe = async (id = "com-1") =>
+    (await lireChallengesDesCommissions("a1", vue(id)))!.primes.get(objet(id));
 
   beforeEach(() => {
     primes.appels.length = 0;
+    primes.ou.length = 0;
+    primes.versements = [];
+    primes.lectures.clear();
     primes.reponse = explication();
     primes.challenge = { niveau: "mensuel", version: 2 };
     primes.lignes = [{ id: "p1", commissionId: "com-1" }];
-    base.commissions.push({ id: "com-1", apporteurId: "a1", autofactureNumero: "P1" });
+    base.commissions.push({ id: "com-1", apporteurId: "a1", activite: "prime_challenge" });
   });
 
   it("passe par la porte de l'espace avec l'identifiant de l'apporteur, et ne recopie que l'affiché", async () => {
@@ -196,10 +239,51 @@ describe("explication d'une prime", () => {
       journees: {
         total: 2,
         comptees: [{ jour: "2027-02-03", nombre: 2 }],
+        retirees: [{ jour: "2027-02-03", motif: "commission_annulee" }],
+        ajoutees: [{ jour: "2027-02-20", nombre: 1 }],
         ecartees: [{ jour: "2027-02-05", motif: "remboursee" }],
       },
     });
+    expect(primes.ou).toEqual([{ apporteurId: "a1", commissionId: { in: ["com-1"] } }]);
     expect(JSON.stringify(p)).not.toContain("NUMERO-CLIENT");
+  });
+
+  it("prime et complément : deux lignes, une seule explication", async () => {
+    primes.versements = [{ primeId: "p1", commissionId: "com-2" }];
+    base.commissions.push({ id: "com-2", apporteurId: "a1", activite: "prime_challenge" });
+    const c = (await lireChallengesDesCommissions("a1", vue("com-1", "com-2")))!;
+    expect(c.primes.get(objet("com-2"))).toEqual(c.primes.get(objet("com-1")));
+    expect(c.primes.size).toBe(2);
+    expect(primes.appels).toHaveLength(1);
+    expect(primes.lectures.size).toBe(1);
+  });
+
+  it("facture groupée (deux primes et une vente sur un numéro) : chaque ligne garde la sienne", async () => {
+    primes.lignes.push({ id: "p9", commissionId: "com-9" });
+    base.commissions.push({ id: "com-9", apporteurId: "a1", activite: "prime_challenge" });
+    vente("A1");
+    for (const x of base.commissions) x.autofactureNumero = "MEME";
+    const c = (await lireChallengesDesCommissions("a1", vue("com-1", "com-9", "A1")))!;
+    expect(primes.appels.map((a) => (a as string[])[0])).toEqual(["p1", "p9"]);
+    expect(c.primes.size).toBe(2);
+    expect(parId(c.origines)).toEqual({ A1: "trouvee_par_apporteur" });
+  });
+
+  it("saisie à la main : aucun décompte", async () => {
+    primes.reponse = explication({ manuelle: true });
+    expect((await primeDe())!.journees).toBeNull();
+  });
+
+  it("panne de l'explication : signalée, et les étiquettes restent", async () => {
+    signaler.mockClear();
+    primes.reponse = explication();
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.challengePrime.findMany).mockRejectedValueOnce(new Error("base"));
+    vente("A1");
+    const c = (await lireChallengesDesCommissions("a1", vue("com-1", "A1")))!;
+    expect(c.primes.size).toBe(0);
+    expect(parId(c.origines)).toEqual({ A1: "trouvee_par_apporteur" });
+    expect(signaler).toHaveBeenCalledTimes(1);
   });
 
   it("refus de la porte (prime pas montrée, autre apporteur) : rien", async () => {

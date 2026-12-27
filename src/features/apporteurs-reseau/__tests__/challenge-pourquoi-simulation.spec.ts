@@ -447,6 +447,7 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
     await constater();
     const ecartees = (await expliquer(A1)).comparaison!.ecartees;
     expect(ecartees.map((e) => [e.factureId, e.motif])).toEqual([[tard, "payee_trop_tard"]]);
+    expect(ecartees[0]!.etaitComptee).toBe(false);
     expect(JSON.stringify(ecartees)).not.toContain(loin);
   });
 
@@ -456,6 +457,8 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
     h.e.commissions.find((c) => c["factureId"] === f)!["statut"] = "retenue";
     const c = (await expliquer(A1)).comparaison!;
     expect(c.ecartees.map((e) => [e.factureId, e.motif])).toEqual([[f, "commission_annulee"]]);
+    // Comptée au constat, plus aujourd'hui : l'espace ne la range pas avec les jamais comptées.
+    expect(c.ecartees[0]!.etaitComptee).toBe(true);
   });
 
   it("prime de présentation : pas de compte en Journées", async () => {

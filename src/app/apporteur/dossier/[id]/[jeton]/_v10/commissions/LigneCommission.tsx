@@ -111,7 +111,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} prime={prime} />
+      <TiroirPourquoi c={c} entreprise={entreprise} origine={origine} prime={prime} />
     </li>
   );
 }

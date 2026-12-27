@@ -103,6 +103,8 @@ export const TEXTES_COMMISSIONS_V10 = {
       "Trouvée par Axion-IA.com : payée selon votre contrat, elle ne compte pas pour les challenges 2027.",
     a_verifier: "Origine de cette vente : à vérifier.",
   },
+  sansDateDeVersement: "Aucune date de versement pour le moment.",
+  venteAxion: "Cette vente-ci a été trouvée par Axion-IA.com.",
   /** « Pourquoi ce montant ? » d'une prime de challenge (lot 5-E8). */
   prime: {
     challenge: "Challenge",
@@ -114,6 +116,10 @@ export const TEXTES_COMMISSIONS_V10 = {
     comptees: (n: number) => `Journées IA comptées : ${n}`,
     facture: (le: string, n: number) =>
       `Facture du ${le} : ${n} ${n > 1 ? "Journées IA" : "Journée IA"}`,
+    cetteLigne: "Cette ligne",
+    part: (montant: string) => `${montant} hors taxes, une partie de cette prime.`,
+    retirees: "Comptées alors, plus maintenant",
+    ajoutees: "Comptées depuis",
     ecartees: "Non comptées",
     ecartee: (le: string, motif: string) => `Facture du ${le} : ${motif}`,
     sansTitre: "Prime de challenge",

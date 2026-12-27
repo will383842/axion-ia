@@ -7,15 +7,19 @@
 // De l'explication console, seuls sortent : titre, niveau, montant de la prime, et les Journées (jour,
 // nombre, motif d'écart). Jamais la décision, son auteur, un motif libre, un prix ni un identifiant.
 //
-// La vue des commissions ne porte aucun identifiant : une ligne se retrouve par son numéro de facture
-// d'apporteur, relu parmi les commissions de CET apporteur seulement. Aucun prix de client n'est lu.
+// La vue des commissions ne porte aucun identifiant : la lecture de l'espace rend, À CÔTÉ d'elle,
+// l'identifiant de la commission de chaque ligne (`lignes`). Relu parmi les commissions de CET apporteur
+// seulement. Un numéro de facture d'apporteur groupe plusieurs ventes : il ne désigne pas une ligne.
+// Aucun prix de client n'est lu, et aucun identifiant n'entre dans le rendu.
 
 import {
   expliquerPrimePourApporteur,
+  lectureDesVentesPartagee,
+  type LectureDesVentes,
   type MotifEcart,
   type ResultatExplicationEspace,
 } from "@/features/apporteurs-reseau/challenge-pourquoi";
-import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
@@ -24,6 +28,7 @@ import {
   type OrigineAffichee,
 } from "@/features/apporteurs-reseau/origine-vente-types";
 import { ACTIVITE_PRIME_CHALLENGE } from "@/features/apporteurs-reseau/prime-challenge";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 
 /** Premier jour qui puisse compter pour un challenge 2027 : avant, l'étiquette ne veut rien dire. */
@@ -37,24 +42,32 @@ export interface PrimeExpliquee {
   journees: {
     total: number;
     comptees: Array<{ jour: string; nombre: number }>;
+    /** Comptées à l'époque, plus aujourd'hui (remboursées depuis, par exemple). */
+    retirees: Array<{ jour: string; motif: MotifEcart }>;
+    /** Comptées depuis le calcul de la prime, sans la changer. */
+    ajoutees: Array<{ jour: string; nombre: number }>;
+    /** Jamais comptées, factures de la période seulement. */
     ecartees: Array<{ jour: string; motif: MotifEcart }>;
   } | null;
 }
 
 export interface ChallengesDesCommissions {
-  /** Par numéro de facture d'apporteur. Absent : pas d'explication détaillée. */
-  primes: ReadonlyMap<string, PrimeExpliquee>;
-  /** Par numéro de facture d'apporteur. Absent : aucune étiquette (jamais devinée). */
-  origines: ReadonlyMap<string, OrigineAffichee>;
+  /** Par ligne de la vue. Absent : pas d'explication détaillée. */
+  primes: ReadonlyMap<CommissionVue, PrimeExpliquee>;
+  /** Par ligne de la vue. Absent : aucune étiquette (jamais devinée). */
+  origines: ReadonlyMap<CommissionVue, OrigineAffichee>;
 }
 
-const numerosDe = (vue: EspaceCommissionsVue): string[] => [
-  ...new Set(
-    [...vue.entreprises.flatMap((e) => e.commissions), ...vue.horsEntreprise]
-      .map((c) => c.numeroFacture)
-      .filter((n): n is string => !!n),
-  ),
-];
+type Lignes = ReadonlyMap<CommissionVue, string>;
+
+/** Annulée, retenue, sans commission ou reprise : une étiquette « payée selon votre contrat » mentirait. */
+const SANS_ETIQUETTE: ReadonlySet<CommissionVue["etat"]> = new Set([
+  "annulee",
+  "retenue",
+  "sans_commission",
+  "reprise_a_deduire",
+  "reprise_deduite",
+]);
 
 /** L'origine d'une commande : « Axion » l'emporte, puis une valeur inconnue, sinon l'apporteur. */
 function origineDeLaCommande(valeurs: readonly OrigineAffichee[]): OrigineAffichee {
@@ -63,19 +76,17 @@ function origineDeLaCommande(valeurs: readonly OrigineAffichee[]): OrigineAffich
   return "trouvee_par_apporteur";
 }
 
-/**
- * Les numéros dont TOUTES les lignes sont des Journées IA de 2027 de même origine. Un numéro qui mêle
- * des ventes différentes ne reçoit rien : on ne saurait pas dire à quelle ligne va l'étiquette.
- */
+/** L'étiquette de chaque ligne qui est une Journée IA de 2027. */
 async function lireOrigines(
   apporteurId: string,
-  numeros: string[],
-): Promise<Map<string, OrigineAffichee>> {
-  const out = new Map<string, OrigineAffichee>();
-  if (numeros.length === 0) return out;
+  lignesVue: Lignes,
+): Promise<Map<CommissionVue, OrigineAffichee>> {
+  const out = new Map<CommissionVue, OrigineAffichee>();
+  const ventes = [...lignesVue].filter(([c]) => !SANS_ETIQUETTE.has(c.etat));
+  if (ventes.length === 0) return out;
   const commissions = await prisma.commissionApporteur.findMany({
-    where: { apporteurId, autofactureNumero: { in: numeros } },
-    select: { autofactureNumero: true, factureId: true, parrainage: true },
+    where: { apporteurId, id: { in: ventes.map(([, id]) => id) } },
+    select: { id: true, factureId: true, parrainage: true },
   });
   const factures = await prisma.factureFormation.findMany({
     where: { id: { in: commissions.map((c) => c.factureId) } },
@@ -113,11 +124,10 @@ async function lireOrigines(
     );
   };
 
-  for (const numero of numeros) {
-    const siennes = commissions.filter((c) => c.autofactureNumero === numero);
-    const lues = siennes.map((c) => (c.parrainage ? null : origineDe(c.factureId)));
-    const premiere = lues[0];
-    if (premiere && lues.every((o) => o === premiere)) out.set(numero, premiere);
+  for (const [ligne, id] of ventes) {
+    const c = commissions.find((x) => x.id === id);
+    const origine = c && !c.parrainage ? origineDe(c.factureId) : null;
+    if (origine) out.set(ligne, origine);
   }
   return out;
 }
@@ -130,10 +140,17 @@ function decompte(e: Explication): PrimeExpliquee["journees"] {
   const somme = e.comptees.reduce((s, j) => s + j.journees, 0);
   // Une photographie qui ne porte pas toutes les Journées du niveau ne se montre pas à moitié.
   if (e.palier?.seuil !== undefined && somme < e.palier.seuil) return null;
+  const refus = e.comparaison?.ecartees ?? [];
+  const ligne = (j: (typeof refus)[number]) => ({ jour: j.jourFacture, motif: j.motif });
   return {
     total: e.nbJournees,
     comptees: e.comptees.map((j) => ({ jour: j.jourFacture, nombre: j.journees })),
-    ecartees: (e.comparaison?.ecartees ?? []).map((j) => ({ jour: j.jourFacture, motif: j.motif })),
+    retirees: refus.filter((j) => j.etaitComptee).map(ligne),
+    ajoutees: (e.comparaison?.nouvelles ?? []).flatMap((j) =>
+      j.journees === null ? [] : [{ jour: j.jourFacture, nombre: j.journees }],
+    ),
+    // Une vente d'un autre mois compte peut-être pour un AUTRE challenge : la dire « non comptée » tromperait.
+    ecartees: refus.filter((j) => !j.etaitComptee && j.motif !== "hors_periode").map(ligne),
   };
 }
 
@@ -144,8 +161,9 @@ function decompte(e: Explication): PrimeExpliquee["journees"] {
 async function expliquerPourLEspace(
   primeId: string,
   apporteurId: string,
+  lireVentes: LectureDesVentes,
 ): Promise<PrimeExpliquee | null> {
-  const r = await expliquerPrimePourApporteur(primeId, apporteurId);
+  const r = await expliquerPrimePourApporteur(primeId, apporteurId, lireVentes);
   if (!r.ok) return null;
   const e = r.explication;
   const challenge = await prisma.challengeApporteur.findUnique({
@@ -166,20 +184,20 @@ async function expliquerPourLEspace(
   };
 }
 
-/** La prime derrière chaque numéro : une seule, sinon aucune explication. */
+/** La prime derrière chaque ligne de prime (la prime ou l'un de ses compléments). */
 async function lirePrimes(
   apporteurId: string,
-  numeros: string[],
-): Promise<Map<string, PrimeExpliquee>> {
-  const out = new Map<string, PrimeExpliquee>();
-  if (numeros.length === 0) return out;
+  lignesVue: Lignes,
+): Promise<Map<CommissionVue, PrimeExpliquee>> {
+  const out = new Map<CommissionVue, PrimeExpliquee>();
+  if (lignesVue.size === 0) return out;
   const commissions = await prisma.commissionApporteur.findMany({
     where: {
       apporteurId,
-      autofactureNumero: { in: numeros },
+      id: { in: [...lignesVue.values()] },
       activite: ACTIVITE_PRIME_CHALLENGE,
     },
-    select: { id: true, autofactureNumero: true },
+    select: { id: true },
   });
   if (commissions.length === 0) return out;
   const ids = commissions.map((c) => c.id);
@@ -195,31 +213,39 @@ async function lirePrimes(
     ...versements.map((v) => [v.commissionId!, v.primeId] as const),
     ...primes.map((p) => [p.commissionId!, p.id] as const),
   ]);
-  for (const numero of numeros) {
-    const siennes = commissions.filter((c) => c.autofactureNumero === numero);
-    const [primeId, ...autres] = [...new Set(siennes.map((c) => primeDe.get(c.id)))];
-    if (!primeId || autres.length > 0) continue;
-    const explication = await expliquerPourLEspace(primeId, apporteurId);
-    if (explication) out.set(numero, explication);
+  // Une lecture des ventes pour toute la page (elle lit les commissions de tout le réseau), et une
+  // explication par prime : la prime et son complément sont deux lignes.
+  const lireVentes = lectureDesVentesPartagee();
+  const faites = new Map<string, PrimeExpliquee | null>();
+  for (const [ligne, id] of lignesVue) {
+    const primeId = primeDe.get(id);
+    if (!primeId) continue;
+    if (!faites.has(primeId))
+      faites.set(primeId, await expliquerPourLEspace(primeId, apporteurId, lireVentes));
+    const explication = faites.get(primeId);
+    if (explication) out.set(ligne, explication);
   }
   return out;
 }
 
 export async function lireChallengesDesCommissions(
   apporteurId: string,
-  vue: EspaceCommissionsVue,
+  lignes: Lignes,
 ): Promise<ChallengesDesCommissions | null> {
   if (!challengesEspaceActifs() || !challengesPaliersActifs()) return null;
   if (!apporteurId) return null;
   try {
-    const numeros = numerosDe(vue);
     const [origines, primes] = await Promise.all([
-      lireOrigines(apporteurId, numeros),
+      lireOrigines(apporteurId, lignes),
       // Une panne de l'explication ne retire pas les étiquettes d'origine.
-      lirePrimes(apporteurId, numeros).catch(() => new Map<string, PrimeExpliquee>()),
+      lirePrimes(apporteurId, lignes).catch((err) => {
+        signalerErreurReseau("mes commissions : explication des primes", err);
+        return new Map<CommissionVue, PrimeExpliquee>();
+      }),
     ]);
     return { origines, primes };
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("mes commissions : origine des ventes", err);
     return null;
   }
 }

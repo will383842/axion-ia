@@ -2921,3 +2921,107 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
     }
   });
 });
+
+describe("« Mes commissions » V10 à paliers allumés (lot 5-E8) : des primes facturées, deux apporteurs", () => {
+  const REGLAGES = [
+    "APPORTEUR_ESPACE_V10_ENABLED",
+    "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+    "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+    // L'explication d'une prime (lot 5-C5) exige aussi la console des challenges.
+    "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
+  ] as const;
+  let avant: Array<string | undefined> = [];
+
+  beforeAll(() => {
+    avant = REGLAGES.map((r) => process.env[r]);
+    for (const r of REGLAGES) process.env[r] = "true";
+  });
+  afterAll(() => {
+    REGLAGES.forEach((r, i) => {
+      if (avant[i] === undefined) delete process.env[r];
+      else process.env[r] = avant[i];
+    });
+  });
+
+  it("chacun lit le titre de ses challenges, même groupés sur une facture, rien de l'autre", async () => {
+    const moi = await semer("primes-moi");
+    const autre = await semer("primes-autre");
+    const titres = new Map<string, string[]>();
+    // Deux primes pour `moi` sur UNE facture (la facturation groupe tout ce qui est dû), une pour l'autre.
+    for (const [a, combien] of [
+      [moi, 2],
+      [autre, 1],
+    ] as const) {
+      const numero = await numeroLibre("AXI-APP-2027-", 100000, 400000, async (n) =>
+        Boolean(await prisma.commissionApporteur.findFirst({ where: { autofactureNumero: n } })),
+      );
+      for (let i = 0; i < combien; i++) {
+        const titre = `${PREFIXE_SOCIETE}prime-${a.court}-${i}`;
+        titres.set(a.id, [...(titres.get(a.id) ?? []), titre]);
+        const reglement = `Règlement d'essai ${titre}.`;
+        const challenge = await prisma.challengeApporteur.create({
+          data: {
+            titre,
+            niveau: "temps_fort",
+            // Une seule prime par apporteur et par période : un mois par challenge.
+            debutLe: new Date(`2027-0${i + 2}-01`),
+            finLe: new Date(`2027-0${i + 2}-28`),
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: 1,
+            primeHtCents: 11100,
+            reglement,
+            reglementSha256: sha256(reglement),
+            statut: "publie",
+            publieAt: new Date("2027-01-25T00:00:00Z"),
+            acceptationRequise: true,
+          },
+          select: { id: true },
+        });
+        challengesCrees.push(challenge.id);
+        const commission = await prisma.commissionApporteur.create({
+          data: {
+            apporteurId: a.id,
+            factureId: randomUUID(),
+            activite: "prime_challenge",
+            factureHtCents: 0,
+            montantCents: 11100,
+            statut: "due",
+            autofactureNumero: numero,
+            autofactureEmiseAt: new Date("2027-03-10T10:00:00Z"),
+          },
+          select: { id: true },
+        });
+        await prisma.challengePrime.create({
+          data: {
+            challengeId: challenge.id,
+            apporteurId: a.id,
+            statut: "validee",
+            atteintLe: new Date(`2027-0${i + 2}-03`),
+            nbJournees: 1,
+            preuves: [],
+            montantHtCents: 11100,
+            commissionId: commission.id,
+          },
+        });
+      }
+    }
+
+    const { default: Page } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/mes-commissions/page");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    for (const [a, b] of [
+      [moi, autre],
+      [autre, moi],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        (await Page({
+          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
+        })) as React.ReactElement,
+      );
+      for (const titre of titres.get(a.id)!) expect(html).toContain(titre);
+      for (const titre of titres.get(b.id)!) expect(html).not.toContain(titre);
+      expect(html).not.toContain(b.id);
+    }
+  });
+});
