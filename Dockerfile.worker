@@ -95,6 +95,10 @@ COPY --from=builder --chown=worker:nodejs /app/public/fonts ./public/fonts
 # les fichiers de l'import en masse (`.import-tmp`).
 RUN mkdir -p /var/data/image-bank && chown worker:nodejs /var/data/image-bank
 
+# Commit de l'image. Vide quand Coolify bâtit depuis les sources : SOURCE_COMMIT prend alors le relais.
+ARG BUILD_SHA
+ENV AXION_IMAGE_SHA=${BUILD_SHA:-}
+
 USER worker
 
 # Tini = init process pour graceful SIGTERM (Coolify SIGKILL @ 30s,
