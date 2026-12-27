@@ -20,7 +20,7 @@ void (async () => {
   // Le faux site sert le plan du site tel quel (pour que le contrôle ne le juge pas « indisponible ») mais répond
   // 500 sur la page : trois essais espacés, puis l'alerte n° 18.
   const faux = createServer((q, r) => {
-    if (q.url?.startsWith("/sitemap/pages.xml")) {
+    if (q.url?.startsWith("/sitemaps/equipe.xml")) {
       void fetch(`${site}${q.url}`).then(async (x) => r.writeHead(200).end(await x.text()));
       return;
     }

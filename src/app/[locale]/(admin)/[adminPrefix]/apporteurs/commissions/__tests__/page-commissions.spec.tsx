@@ -4,6 +4,7 @@
 // aucun ton bleu ; date « réalisée le » au jour de Paris.
 
 import { anneeDas2Permise } from "@/features/apporteurs-reseau/annees-das2";
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +13,7 @@ const h = vi.hoisted(() => ({
   ongletLu: [] as string[],
   gel: false,
   examen: [] as unknown[],
+  attente: null as string | null,
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -110,8 +112,8 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         factureHtCents: 150_000,
         parrainage: true,
         palier: null,
-        autofactureNumero: "AXI-APP-1",
-        autofactureAttenteMotif: null,
+        autofactureNumero: h.attente ? null : "AXI-APP-1",
+        autofactureAttenteMotif: h.attente,
         autofactureAttenteDepuis: null,
         avoirNumero: null,
         emissionAt: new Date("2026-11-20"),
@@ -146,6 +148,7 @@ beforeEach(() => {
   h.ongletLu.length = 0;
   h.gel = false;
   h.examen = [];
+  h.attente = null;
 });
 
 describe("page des commissions", () => {
@@ -251,5 +254,18 @@ describe("page des commissions", () => {
   it("un statut inconnu retombe sur l'onglet par défaut", async () => {
     await rendre("super_admin", "n-importe-quoi");
     expect(h.ongletLu).toEqual(["a_qualifier"]);
+  });
+});
+
+describe("prime sans autofacture", () => {
+  it("dit de demander la facture, sans annoncer de départ automatique", async () => {
+    h.attente = MOTIF_FACTURE_APPORTEUR;
+    const html = await rendre("super_admin");
+    expect(html).toContain("Prime sans autofacture : demandez sa facture à la personne.");
+    expect(html).not.toContain("Autofacture en attente");
+  });
+  it("un autre motif garde sa phrase", async () => {
+    h.attente = "le SIRET";
+    expect(await rendre("super_admin")).not.toContain("Prime sans autofacture");
   });
 });

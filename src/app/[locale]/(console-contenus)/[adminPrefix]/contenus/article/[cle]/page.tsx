@@ -27,6 +27,7 @@ import {
 } from "@/features/console-contenus/fiche/actions";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
+import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { peutEcrire } from "@/server/auth/habilitations";
@@ -236,8 +237,22 @@ export default async function PageFiche({
             <VoirSurLeSite lienSite={fiche.lienSite} />
           </div>
         ) : null}
+        {fiche.genre === "j" && fiche.aRelire ? (
+          <PointsEnDoute points={fiche.points ?? []} notes={fiche.notes} />
+        ) : null}
         {peutDecider && fiche.genre === "j" ? (
           <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />
+        ) : null}
+        {peutDecider &&
+        fiche.genre === "j" &&
+        fiche.statutRelecture === "pending" &&
+        fiche.relectureId ? (
+          <p className="cc-meta">
+            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
+              Corriger un passage
+            </a>{" "}
+            (retoucher le texte à la main avant d&apos;approuver)
+          </p>
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">{libelleRelecture(fiche.statutRelecture)}</p>

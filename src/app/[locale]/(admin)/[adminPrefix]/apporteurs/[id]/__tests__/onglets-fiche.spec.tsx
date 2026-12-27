@@ -6,6 +6,7 @@
  * plan). Si un bloc change d'onglet, apparaît deux fois ou disparaît, un test rougit.
  */
 
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +15,7 @@ const d = vi.hoisted(() => ({
   retrait: null as Date | null,
   role: "admin",
   historique: [] as unknown[],
+  commissions: [] as unknown[],
   lireConnexions: vi.fn(),
   resumeConnexions: vi.fn(),
 }));
@@ -46,6 +48,9 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission", () => ({
+  PourquoiMontantDeLaCommission: () => null,
+}));
 vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   EnvoiLienDossier: () => <span>[[EnvoiLienDossier]]</span>,
   ParrainEtNote: () => <span>[[ParrainEtNote]]</span>,
@@ -235,7 +240,7 @@ function ficheDe(statut: string) {
     noteInterne: null,
     signature: null,
     entreprises: [],
-    commissions: [],
+    commissions: d.commissions,
     vigilance: { cumulCents: 0, seuilCents: 500000, piecesConformes: false, piecesEnAttente: 0 },
   };
 }
@@ -245,6 +250,7 @@ beforeEach(() => {
   d.retrait = null;
   d.role = "admin";
   d.historique = [];
+  d.commissions = [];
   d.lireConnexions.mockReset().mockResolvedValue({ indisponible: true });
   d.resumeConnexions.mockReset().mockResolvedValue({ indisponible: true });
 });
@@ -557,5 +563,33 @@ describe("fiche apporteur : « Connexions » réservé à peutVoirConnexionsAppo
   it("onglet inactif : la liste des connexions n'est pas lue", async () => {
     await rendre("dossier");
     expect(d.lireConnexions).not.toHaveBeenCalled();
+  });
+});
+
+describe("fiche apporteur : commission due sans autofacture", () => {
+  const due = (motif: string) => ({
+    id: "11111111-1111-4111-8111-111111111111",
+    statut: "due",
+    activite: "prime_challenge",
+    palier: null,
+    parrainage: false,
+    creeAt: new Date("2026-12-18T10:00:00Z"),
+    factureHtCents: 0,
+    montantCents: 12_300,
+    autofactureAttenteMotif: motif,
+  });
+
+  it("prime sur facture de la personne : rien ne partira tout seul", async () => {
+    d.statut = "signe";
+    d.commissions = [due(MOTIF_FACTURE_APPORTEUR)];
+    const html = await rendre("activite");
+    expect(html).toContain("Prime sans autofacture : demandez sa facture à la personne.");
+    expect(html).not.toContain("Elle partira");
+  });
+
+  it("fiche incomplète : la phrase d'origine reste", async () => {
+    d.statut = "signe";
+    d.commissions = [due("le SIRET")];
+    expect(await rendre("activite")).toContain("il manque le SIRET");
   });
 });

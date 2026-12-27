@@ -3,7 +3,7 @@ import { Carte } from "../../blocs/Carte";
 import { EnTeteSection } from "../../blocs/EnTeteSection";
 import { EtatErreur } from "../../blocs/EtatErreur";
 import { EtatVide } from "../../blocs/EtatVide";
-import { Feuille } from "../../blocs/Feuille";
+import { Feuille } from "../../../_communs/Feuille";
 import { OngletsSoulignes } from "../../blocs/OngletsSoulignes";
 import { PastilleInitiales } from "../../blocs/PastilleInitiales";
 import { TuilesResume } from "../../blocs/TuilesResume";
@@ -21,7 +21,7 @@ export function PageDemoV10() {
       <OngletsSoulignes
         etiquette="Sections de démonstration"
         onglets={[
-          { href: "#a", libelle: "Mes déclarations", actif: true },
+          { href: "#a", libelle: "Vos déclarations", actif: true },
           { href: "#b", libelle: "Demandes reçues" },
           { href: "#c", libelle: "Un onglet de plus" },
           { href: "#d", libelle: "Encore un onglet" },

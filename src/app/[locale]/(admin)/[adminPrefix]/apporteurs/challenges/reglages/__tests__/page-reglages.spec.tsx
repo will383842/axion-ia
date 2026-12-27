@@ -30,6 +30,7 @@ vi.mock("@/features/apporteurs-reseau/challenge-reglages", async (orig) => ({
   ecrireReglageChallenge: h.ecrire,
 }));
 
+import { CLES_REGLAGES, REGLAGES_LUS } from "@/features/apporteurs-reseau/challenge-reglages";
 import ReglagesChallengesPage from "../page";
 
 const rendre = () =>
@@ -95,5 +96,12 @@ describe("page des réglages", () => {
     expect(renderToStaticMarkup(await rendre())).not.toContain("<form");
     await expect(action(saisie())).rejects.toThrow("erreur=role");
     expect(h.ecrire).not.toHaveBeenCalled();
+  });
+
+  it("chaque réglage que rien ne lit encore le dit", async () => {
+    const html = renderToStaticMarkup(await rendre());
+    expect(html.split("pas encore utilisé par l").length - 1).toBe(
+      CLES_REGLAGES.length - REGLAGES_LUS.length,
+    );
   });
 });

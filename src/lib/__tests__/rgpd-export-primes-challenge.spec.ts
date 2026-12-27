@@ -7,6 +7,8 @@ const m = vi.hoisted(() => ({ primes: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseauSiret: { findUnique: async () => null },
+    submission: { findMany: async () => [] },
+    presentationContact: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: {
       findUnique: async () => ({

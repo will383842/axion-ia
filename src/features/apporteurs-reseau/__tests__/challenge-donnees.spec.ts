@@ -366,6 +366,7 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
     ["son produit", { produit: "formation" }],
     ["sa liste de produits", { produitsEligibles: ["journee-ia", "formation"] }],
     ["une liste illisible", { produitsEligibles: "journee-ia" }],
+    ["une liste vide", { produitsEligibles: [] }],
   ])("une formation dans %s : refus, rien n'est écrit", async (_nom, ajout) => {
     h.ligne = { ...h.ligne, ...ajout };
     expect(await publier()).toMatchObject({ ok: false, code: "formation" });
@@ -408,6 +409,12 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
     ["le premier diffère du challenge", [marche(1, 3, 11_100), marche(2, 4, 33_300)]],
   ])("niveaux illisibles (%s) : refus, rien n'est écrit", async (_n, paliers) => {
     h.paliers = paliers;
+    expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("niveaux éteints, niveau posé sans aucun palier : refus, rien n'est écrit", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    h.paliers = [];
     expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });

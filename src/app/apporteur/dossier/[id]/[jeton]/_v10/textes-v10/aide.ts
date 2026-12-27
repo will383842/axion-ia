@@ -17,7 +17,7 @@ export const TEXTES_AIDE_V10 = {
     },
     {
       q: "Comment changer de compte bancaire ?",
-      r: "Dans « Mon compte », carte « Mon compte bancaire » : demandez le changement, confirmez par l'e-mail que nous vous envoyons, puis nous vérifions votre RIB.",
+      r: "Dans « Mes documents », carte « Mon compte bancaire » : demandez le changement, confirmez par l'e-mail que nous vous envoyons, puis nous vérifions votre RIB.",
     },
     {
       q: "J'ai perdu mon lien d'accès. Que faire ?",
@@ -25,7 +25,7 @@ export const TEXTES_AIDE_V10 = {
     },
     {
       q: "Comment modifier ma photo ou ma page publique ?",
-      r: "Dans « Ma page » : la photo et les informations montrées sur votre page se changent au même endroit.",
+      r: "Dans « Ma page web » : la photo et les informations montrées sur votre page se changent au même endroit.",
     },
   ],
 } as const;

@@ -327,7 +327,8 @@ export function sectionCollaborateursLlms(
       : []),
     ...(surplus
       ? [
-          `- [Plan du site des pages](${siteUrl}/sitemap/pages.xml): la liste complète des fiches et des villes.`,
+          `- [Plan du site des fiches](${siteUrl}/sitemaps/equipe.xml): la liste complète des fiches.`,
+          `- [Plan du site des pages](${siteUrl}/sitemap/pages.xml): les pages du site.`,
         ]
       : []),
   ];

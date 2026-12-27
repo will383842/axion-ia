@@ -32,8 +32,10 @@ describe("palette ⌘K et console V10 (IMP-17)", () => {
     expect(readFileSync(join(racine, "AdminCommandPalette.tsx"), "utf8")).toMatch(
       /buildAdminNav\(adminPrefix, \{ apporteursV10 \}\)/,
     );
-    expect(readFileSync(join(racine, "layout.tsx"), "utf8")).toMatch(
-      /apporteursV10=\{entreesApporteursV10\(\)\}/,
-    );
+    // Lot 6-D : le layout ajoute au passage ce que le rôle peut ouvrir ; la même valeur sert au rail.
+    const layout = readFileSync(join(racine, "layout.tsx"), "utf8");
+    expect(layout).toMatch(/const entrees = entreesApporteursV10\(\);/);
+    expect(layout).toMatch(/rubriqueOuverte: peutOuvrirRubriqueApporteurs\(roleSession\)/);
+    expect(layout).toMatch(/apporteursV10=\{apporteursV10\}/);
   });
 });
