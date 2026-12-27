@@ -72,7 +72,9 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   },
   paiement: {
     titre: "Un paiement daté",
-    texte: fixe("Commission payée au plus tard 30 jours après le paiement complet du client."),
+    texte: fixe(
+      "Commission payée au plus tard 30 jours après le paiement complet du client, si vos pièces sont à jour.",
+    ),
   },
   "arret-libre": {
     titre: "Vous arrêtez quand vous voulez",

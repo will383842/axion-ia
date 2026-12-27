@@ -239,7 +239,7 @@
   "questions": [
     {
       "question": "Est-ce un métier à plein temps ?",
-      "reponse": "Pas forcément. Le contrat n'exige aucune durée de travail : certains n'indiquent un nom que lorsque l'occasion se présente.",
+      "reponse": "Pas forcément. Le contrat n'exige aucune durée de travail : vous pouvez n'indiquer un nom que lorsque l'occasion se présente.",
       "sources": [
         {
           "type": "plan12A",
