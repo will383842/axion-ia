@@ -53,7 +53,7 @@ export async function noterDepartFormAction(fd: FormData): Promise<void> {
     // l'autre. « Annuler le départ » ne rend pas l'accès. L'accès d'abord : fiche et membres se
     // verrouillent avant la personne, comme dans la fusion.
     const { issue, contactFacturation } = await prisma.$transaction(async (tx) => {
-      await retirerMembresEspaceClient(tx, { clientId, contactId }, "contact_parti");
+      await retirerMembresEspaceClient(tx, { clientId, contactId }, "contact_parti", acteur.userId);
       return noterDepart(tx, {
         contactId,
         clientId,

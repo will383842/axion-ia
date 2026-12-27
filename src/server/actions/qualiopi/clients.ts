@@ -590,6 +590,7 @@ async function fermerAccesSiAutreEntreprise(
   tx: Prisma.TransactionClient,
   id: string,
   ecrit: { readonly siren: string | null | undefined; readonly siret: string | null | undefined },
+  parAdminId: string,
 ) {
   const enBase = await tx.client.findUnique({
     where: { id },
@@ -616,7 +617,7 @@ async function fermerAccesSiAutreEntreprise(
   const accesEspaceClientRetires =
     sirenAvant === null
       ? 0
-      : await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
+      : await retirerMembresEspaceClient(tx, { clientId: id }, "entreprise_changee", parAdminId);
   // Mal formé, le SIREN en base compte comme vide ; la trace garde ce qui était écrit.
   const malForme = sirenBrut !== null && sirenDuClient({ siren: sirenBrut }) === null;
   return {
@@ -850,10 +851,8 @@ export async function updateClientAction(
       let traceSiren: Awaited<ReturnType<typeof fermerAccesSiAutreEntreprise>> = null;
       if (identifiantTransmis) {
         await tx.$queryRaw`SELECT 1 FROM clients WHERE id = ${id}::uuid FOR UPDATE`;
-        traceSiren = await fermerAccesSiAutreEntreprise(tx, id, {
-          siren: sirenAEcrire,
-          siret: fields.siret,
-        });
+        const ecrit = { siren: sirenAEcrire, siret: fields.siret };
+        traceSiren = await fermerAccesSiAutreEntreprise(tx, id, ecrit, session.userId);
         accesFermes = traceSiren?.accesEspaceClientRetires ?? 0;
       }
       // Axion Partners (INT-T03) : la charge AVANT l'écriture (rien n'est lu canal fermé).
@@ -1131,7 +1130,12 @@ export async function changerTypeClientAction(
       const avant = await chargeClientAvant(tx, id);
       // Espace client (ADR 0086) : un particulier n'en a pas. Les accès se ferment pour de bon, sinon
       // une ancienne session revivrait au retour en entreprise. La fiche est déjà verrouillée.
-      const accesRetires = await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
+      const accesRetires = await retirerMembresEspaceClient(
+        tx,
+        { clientId: id },
+        "entreprise_changee",
+        session.userId,
+      );
       await tx.client.update({
         where: { id },
         data: {

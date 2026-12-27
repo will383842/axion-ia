@@ -8,12 +8,22 @@
  * Rien n'est effacé : un membre se date et se motive (`retireLe`, `retireMotif`), un lien et une
  * session se révoquent. Rien n'est jamais rendu : après « Défaire », on invite de nouveau.
  *
+ * Chaque membre RÉELLEMENT retiré laisse une ligne `membre_retire` au journal des accès (lot L6), dans la
+ * même transaction : ici, et nulle part ailleurs.
+ *
  * Toute table `espace_client_*` doit être traitée ici (garde :
  * `__tests__/la-fusion-coupe-les-acces-de-l-espace-client.spec.ts`).
  */
 
 import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import {
+  acteurConsole,
+  SYSTEME,
+  tracerAcces,
+  type ActeurAcces,
+  type MotifDeRetrait,
+} from "@/server/espace-client/acces/journal";
 
 import type { BaseTransactionnelle, Tx } from "./base";
 
@@ -56,24 +66,78 @@ async function revoquerLiensEtSessions(
   await tx.espaceClientSession.updateMany({ where: aRevoquer, data: { revokedAt: le } });
 }
 
+interface MembreLu {
+  readonly id: string;
+  readonly clientId: string;
+  readonly retireLe: Date | null;
+}
+const MEMBRE_LU = { id: true, clientId: true, retireLe: true } as const;
+
+/**
+ * La table du journal existe-t-elle ? Un `try/catch` ne suffirait pas : une table absente condamne toute la
+ * transaction (42P01). Or un effacement, une fusion ou un départ ne doit jamais être bloqué parce que la
+ * migration n'est pas passée, ou a été retirée.
+ */
+async function journalPresent(tx: Tx): Promise<boolean> {
+  const lu = await tx.$queryRaw<{ present: boolean }[]>`
+    SELECT to_regclass('public.espace_client_journal') IS NOT NULL AS present`;
+  return lu[0]?.present === true;
+}
+
+/**
+ * Retire les membres ENCORE VIVANTS parmi ceux-ci, et écrit une ligne au journal pour chacun ; rend leur
+ * nombre. Révoque les liens et les sessions de TOUS, déjà retirés compris : leur date et leur motif de
+ * retrait ne changent pas, et ils n'ont pas de seconde ligne. Les membres sont DÉJÀ verrouillés, et lus
+ * après le verrou. Journal en échec (hors table absente) : l'erreur remonte, rien n'est retiré.
+ */
+async function retirerEtRevoquer(
+  tx: Tx,
+  membres: readonly MembreLu[],
+  motif: MotifDeRetrait,
+  acteur: ActeurAcces,
+): Promise<number> {
+  if (membres.length === 0) return 0;
+  const le = new Date();
+  await revoquerLiensEtSessions(tx, membres, le);
+  const vivants = membres.filter((m) => m.retireLe === null);
+  if (vivants.length === 0) return 0;
+  const { count } = await tx.espaceClientMembre.updateMany({
+    where: { id: { in: vivants.map((m) => m.id) }, retireLe: null },
+    data: { retireLe: le, retireMotif: motif },
+  });
+  if (!(await journalPresent(tx))) {
+    console.warn("[espace-client] table du journal absente : accès retirés sans trace");
+    return count;
+  }
+  for (const m of vivants) {
+    await tracerAcces(tx, {
+      action: "membre_retire",
+      clientId: m.clientId,
+      membreId: m.id,
+      motif,
+      acteur,
+    });
+  }
+  return count;
+}
+
 /** Fusion : tous les membres de la fiche absorbée perdent leur accès. Aucun rôle n'est hérité. */
 export async function couperAccesAvantFusion(
   tx: Tx,
-  f: { readonly absorbeeId: string; readonly absorbanteId: string },
+  f: {
+    readonly absorbeeId: string;
+    readonly absorbanteId: string;
+    readonly parAdminId?: string | null;
+  },
 ): Promise<void> {
   await verrouillerFiches(tx, [f.absorbeeId, f.absorbanteId]);
   await verrouillerMembres(tx, [f.absorbeeId]);
-  const le = new Date();
   // Membres déjà retirés compris : aucun lien ni aucune session ne leur survit.
   const membres = await tx.espaceClientMembre.findMany({
     where: { clientId: f.absorbeeId },
-    select: { id: true },
+    select: MEMBRE_LU,
   });
-  await revoquerLiensEtSessions(tx, membres, le);
-  await tx.espaceClientMembre.updateMany({
-    where: { clientId: f.absorbeeId, retireLe: null },
-    data: { retireLe: le, retireMotif: "fusion" },
-  });
+  await retirerEtRevoquer(tx, membres, "fusion", acteurConsole(f.parAdminId));
 }
 
 interface Defusion {
@@ -121,21 +185,19 @@ export async function verrouillerAvantDefusion(tx: Tx, f: Defusion): Promise<Rea
  */
 export async function couperAccesAvantDefusion(
   tx: Tx,
-  f: Defusion & { readonly contactsRendus: readonly string[] },
+  f: Defusion & {
+    readonly contactsRendus: readonly string[];
+    readonly parAdminId?: string | null;
+  },
 ): Promise<void> {
   const restees = await verrouillerAvantDefusion(tx, f);
   await verrouillerMembres(tx, [f.absorbeeId, ...restees], f.contactsRendus);
 
-  const le = new Date();
-  const perdus = {
-    OR: [{ clientId: f.absorbeeId }, { contactId: { in: [...f.contactsRendus] } }],
-  };
-  const membres = await tx.espaceClientMembre.findMany({ where: perdus, select: { id: true } });
-  await revoquerLiensEtSessions(tx, membres, le);
-  await tx.espaceClientMembre.updateMany({
-    where: { ...perdus, retireLe: null },
-    data: { retireLe: le, retireMotif: "fusion" },
+  const membres = await tx.espaceClientMembre.findMany({
+    where: { OR: [{ clientId: f.absorbeeId }, { contactId: { in: [...f.contactsRendus] } }] },
+    select: MEMBRE_LU,
   });
+  await retirerEtRevoquer(tx, membres, "fusion", acteurConsole(f.parAdminId));
 
   const restes = await tx.espaceClientMembre.findMany({
     where: { clientId: { in: [...restees] } },
@@ -143,43 +205,29 @@ export async function couperAccesAvantDefusion(
   });
   await tx.espaceClientSession.updateMany({
     where: { membreId: { in: restes.map((m) => m.id) }, revokedAt: null },
-    data: { revokedAt: le },
+    data: { revokedAt: new Date() },
   });
 }
 
-export type MotifRetraitAcces =
-  "retrait" | "contact_parti" | "fiche_archivee" | "effacement" | "dormant" | "acces_coupes";
-
-/** Les membres sont DÉJÀ verrouillés par l'appelant. Rend le nombre de retraits. */
-async function retirerEtRevoquer(
-  tx: Tx,
-  membres: readonly { readonly id: string }[],
-  motif: MotifRetraitAcces,
-): Promise<number> {
-  if (membres.length === 0) return 0;
-  const le = new Date();
-  await revoquerLiensEtSessions(tx, membres, le);
-  const r = await tx.espaceClientMembre.updateMany({
-    where: { id: { in: membres.map((m) => m.id) }, retireLe: null },
-    data: { retireLe: le, retireMotif: motif },
-  });
-  return r.count;
-}
+/** `fusion` ne s'écrit que par les deux fonctions ci-dessus. */
+export type MotifRetraitAcces = Exclude<MotifDeRetrait, "fusion">;
 
 /**
  * Retire des membres et révoque TOUS leurs liens et sessions (lot L4). Membres déjà retirés compris
  * pour la révocation ; leur date et leur motif de retrait ne changent pas. Rend le nombre de retraits.
- * Verrouille la fiche, puis ses membres, comme la fusion.
+ * Verrouille la fiche, puis ses membres, comme la fusion. `parAdminId` : le compte de la console dont le
+ * geste retire l'accès ; absent, le journal dit `systeme`.
  */
 export async function retirerMembresEspaceClient(
   tx: Tx,
   qui: { readonly clientId: string; readonly id?: string; readonly contactId?: string },
   motif: MotifRetraitAcces,
+  parAdminId?: string | null,
 ): Promise<number> {
   await verrouillerFiches(tx, [qui.clientId]);
   await verrouillerMembres(tx, [qui.clientId]);
-  const membres = await tx.espaceClientMembre.findMany({ where: { ...qui }, select: { id: true } });
-  return retirerEtRevoquer(tx, membres, motif);
+  const membres = await tx.espaceClientMembre.findMany({ where: { ...qui }, select: MEMBRE_LU });
+  return retirerEtRevoquer(tx, membres, motif, acteurConsole(parAdminId));
 }
 
 /**
@@ -196,13 +244,17 @@ export async function verrouillerFichePourAcces(tx: Tx, clientId: string): Promi
  * refuse, mais l'adresse ressaisie rouvrirait une ancienne session ou un ancien lien. Dernier Responsable
  * compris : l'équipe réinvite la nouvelle adresse. Rend le nombre de retraits.
  */
-export async function retirerMembresSansLeurAdresse(tx: Tx, clientId: string): Promise<number> {
+export async function retirerMembresSansLeurAdresse(
+  tx: Tx,
+  clientId: string,
+  parAdminId?: string | null,
+): Promise<number> {
   await verrouillerFichePourAcces(tx, clientId);
   await verrouillerMembres(tx, [clientId]);
   const vivants = await tx.espaceClientMembre.findMany({
     where: { clientId, retireLe: null },
     select: {
-      id: true,
+      ...MEMBRE_LU,
       emailHash: true,
       contact: { select: { adresses: { where: { effaceLe: null }, select: { emailHash: true } } } },
     },
@@ -210,7 +262,7 @@ export async function retirerMembresSansLeurAdresse(tx: Tx, clientId: string): P
   const orphelins = vivants.filter(
     (m) => !m.contact.adresses.some((a) => a.emailHash === m.emailHash),
   );
-  return retirerEtRevoquer(tx, orphelins, "retrait");
+  return retirerEtRevoquer(tx, orphelins, "retrait", acteurConsole(parAdminId));
 }
 
 /** Au-delà, une fusion en rafale : on rend la main à `reessayerSiInterblocage`. */
@@ -255,9 +307,9 @@ export async function retirerPersonnesEspaceClient(
   await verrouillerMembres(tx, [], contacts);
   const membres = await tx.espaceClientMembre.findMany({
     where: { contactId: { in: [...contacts] } },
-    select: { id: true },
+    select: MEMBRE_LU,
   });
-  return retirerEtRevoquer(tx, membres, motif);
+  return retirerEtRevoquer(tx, membres, motif, SYSTEME);
 }
 
 /**
