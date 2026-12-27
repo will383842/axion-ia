@@ -74,6 +74,16 @@ describe("worker : écriture au démarrage", () => {
     expect(JSON.parse(brut)).toMatchObject({ sha: null });
   });
 
+  it("AXION_IMAGE_SHA prime sur SOURCE_COMMIT", async () => {
+    const brut = await releve({ ...ALLUME, AXION_IMAGE_SHA: AUTRE });
+    expect(JSON.parse(brut)).toMatchObject({ sha: AUTRE });
+  });
+
+  it("AXION_IMAGE_SHA vide : SOURCE_COMMIT", async () => {
+    const brut = await releve({ ...ALLUME, AXION_IMAGE_SHA: "" });
+    expect(JSON.parse(brut)).toMatchObject({ sha: SHA });
+  });
+
   it("une panne Redis (client, écriture, effacement) ne remonte jamais", async () => {
     const panne = async () => {
       throw new Error("ECONNREFUSED");

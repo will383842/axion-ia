@@ -1,0 +1,284 @@
+{
+  "slug": "commercial-salarie-ou-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Commercial salarié ou apporteur d'affaires : que choisir ?",
+  "description": "Deux cadres comparés : salaire et employeur d'un côté, commission sans fixe de l'autre. Objectifs, frais et liberté, ligne par ligne.",
+  "h1": "Commercial salarié ou apporteur d'affaires : que choisir ?",
+  "h1Accent": "choisir",
+  "reponse": "Ce sont deux cadres différents : un salaire et un employeur d'un côté, une commission et aucun revenu promis de l'autre. Le choix dépend de ce que vous voulez conserver.",
+  "fil": "Salarié ou apporteur",
+  "illustration": {
+    "nom": "balance",
+    "mots": ["Poste salarié", "Activité indépendante"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "tableau",
+      "intertitre": "Qu'est-ce qui sépare les deux cadres ?",
+      "accent": "sépare",
+      "fond": "ivoire",
+      "chapo": "La colonne de droite décrit le cas courant : votre contrat de travail peut prévoir autre chose.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun compte rendu d'activité ne lui est demandé"
+          }
+        ],
+        "entetes": ["Critère", "Apporteur chez Axion-IA.com", "Commercial salarié"],
+        "lignes": [
+          ["Lien", "Un contrat d'apporteur, sans mandat ni exclusivité", "Un contrat de travail"],
+          ["Objectifs", "Aucun objectif, aucun quota", "Fixés par l'employeur, le cas échéant"],
+          ["Rémunération", "Une commission quand le client a payé", "Un salaire prévu au contrat"],
+          ["Frais", "À votre charge", "Selon les règles de l'entreprise"],
+          ["Comptes rendus", "Aucun n'est demandé", "Selon les consignes de l'employeur"],
+          ["Matériel", "Le vôtre", "Le plus souvent fourni par l'employeur"]
+        ]
+      }
+    },
+    {
+      "id": "libre",
+      "intertitre": "Qui fixe vos objectifs et vos journées ?",
+      "accent": "objectifs",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun compte rendu d'activité ne lui est demandé"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "paragraphes": [
+          "Comme apporteur, personne ne vous fixe d'agenda. Vous décidez si vous signalez une entreprise cette semaine, ce trimestre ou jamais.",
+          "Cette liberté a une contrepartie : aucune présence payée, aucune paie régulière, aucun congé rémunéré par Axion-IA.com. Ce cadre ne remplace pas un salaire du jour au lendemain.",
+          "Si vous gardez votre poste en parallèle, votre contrat de travail reste à relire. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "paie",
+      "intertitre": "Comment est-on payé d'un côté et de l'autre ?",
+      "accent": "payé",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Apporteur chez Axion-IA.com",
+            "points": [
+              "La commission naît du paiement complet du client.",
+              "Aucun montant n'est promis : sans vente, rien n'est dû.",
+              "La société établit la facture à votre nom."
+            ]
+          },
+          {
+            "titre": "Salarié en poste",
+            "points": [
+              "Les règles de paie se lisent dans votre contrat de travail.",
+              "Les avantages du poste, s'il y en a, restent ceux de votre employeur.",
+              "Les frais professionnels suivent vos règles internes."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "perte",
+      "intertitre": "Que perd-on en quittant le salariat ?",
+      "accent": "perd",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          }
+        ],
+        "paragraphes": [
+          "Un salaire régulier, d'abord : la commission seule ne le remplace pas. Un départ se prépare à tête reposée, en comptant tout ce que votre emploi vous apporte.",
+          "Regardez aussi vos droits sociaux et votre couverture : les organismes publics les détaillent. Commencer à côté de son poste, quand le contrat de travail le permet, évite un saut sans filet."
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles avant de choisir ?",
+      "accent": "règles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Cumul d'un emploi salarié et d'une micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+            "texte": "La fiche à lire si vous envisagez les deux à la fois."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Le site à consulter pour les cotisations d'une activité indépendante."
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quels contacts un ancien du terrain garde-t-il ?",
+      "accent": "contacts",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un distributeur de matériel médical",
+            "texte": "Tournées, commandes et suivi après-vente : des informations à ressaisir souvent.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une société d'économie mixte",
+            "texte": "Dossiers d'aménagement et réunions à préparer, portés par une petite équipe.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un commercial avant de trancher ?",
+  "questions": [
+    {
+      "question": "Puis-je essayer sans démissionner ?",
+      "reponse": "Cela dépend de votre contrat de travail, à relire avant tout. Du côté d'Axion-IA.com, rien ne vous impose d'être disponible à plein temps.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Une clause de non-concurrence continue-t-elle après mon départ ?",
+      "reponse": "Elle peut continuer : relisez la clause, puis demandez un avis. En signant avec nous, vous déclarez que rien de tel ne s'oppose à l'activité. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "travailler-a-la-commission-sans-fixe"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous pesez les deux cadres ?",
+    "accent": "pesez",
+    "texte": "Posez vos questions au rendez-vous, avec notre contrat sous les yeux."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "Si vous gardez votre poste en parallèle, votre contrat de travail reste à relire.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

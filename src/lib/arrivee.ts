@@ -34,13 +34,13 @@ const FORME_CHEMIN = /^\/(?:[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*\/?)?$/;
 
 /**
  * Pages dont l'adresse peut porter un JETON SECRET ou qui relèvent de l'espace privé d'une personne
- * (signature, émargement, présence, enquête, mission, questionnaire, retrait, avis, accès, RGPD,
- * désinscription…). Jamais enregistrées : le chemin partirait dans le cookie, puis EN CLAIR en base.
+ * (signature, émargement, présence, enquête, mission, espace client, questionnaire, retrait, avis,
+ * accès, RGPD, désinscription…). Jamais enregistrées : le chemin partirait dans le cookie, puis EN CLAIR en base.
  * Liste NOIRE sur le premier segment (après `fr`/`en` éventuel) ; sous-chemins pour `avis` et `equipe`,
  * dont la racine est publique. Source unique, aussi sérialisée dans le script de la bannière.
  */
 export const CHEMIN_PRIVE_SOURCE =
-  "^/(?:(?:fr|en)/)?(?:portail|espace-formateur|espace-ressources|mes-donnees|mes-ressources|rgpd|desabonnement|desinscription|verifier-attestation|completer-ma-candidature|vivier-opposition|confirmation|corrections|reclamations|avis/(?:donner|collaborateur)|equipe/(?:questionnaire|retrait))(?:/|$)";
+  "^/(?:(?:fr|en)/)?(?:portail|espace-client|espace-formateur|espace-ressources|mes-donnees|mes-ressources|rgpd|desabonnement|desinscription|verifier-attestation|completer-ma-candidature|vivier-opposition|confirmation|corrections|reclamations|avis/(?:donner|collaborateur)|equipe/(?:questionnaire|retrait))(?:/|$)";
 
 /**
  * Un segment qui ressemble à un jeton : 20 caractères ou plus, majuscule ET chiffre sans tiret

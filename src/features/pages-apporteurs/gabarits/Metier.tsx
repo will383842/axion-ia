@@ -32,7 +32,7 @@ export default function Metier({ ctx, entree }: ProprietesGabarit) {
       {page.faitMetier ? (
         <aside className="aa-fait">
           <div className="p27-in">
-            <Picto nom="atelier" />
+            <Picto nom="carnet" />
             <p>{page.faitMetier.texte}</p>
           </div>
         </aside>

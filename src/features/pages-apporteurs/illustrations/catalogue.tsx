@@ -20,7 +20,7 @@ export function IllustrationHero({
 }: DonneesDessin & { famille: FamilleDessinee; nom: string }) {
   switch (famille) {
     case "profil":
-      return <HeroProfil {...donnees} />;
+      return <HeroProfil {...donnees} nom={nomRetenu(famille, nom)} />;
     case "metier":
       return <HeroMetier {...donnees} nom={nomRetenu(famille, nom)} />;
     case "situation":

@@ -74,4 +74,16 @@ describe("jeton Sentry de build", () => {
     const wf = lire(".github/workflows/sentry-query.yml");
     expect(wf).toContain("secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN");
   });
+  it("les cartes de source sont coupées sauf SENTRY_ENVOI_CARTES=true, release intacte", () => {
+    const wf = lire(".github/workflows/deploy-coolify.yml");
+    expect(wf).toContain("SENTRY_DISABLE_AUTO_UPLOAD=${{ vars.SENTRY_ENVOI_CARTES != 'true' }}");
+    const env = sansCommentaires.indexOf(
+      "ENV SENTRY_DISABLE_AUTO_UPLOAD=${SENTRY_DISABLE_AUTO_UPLOAD:-false}",
+    );
+    expect(sansCommentaires).toMatch(/^ARG SENTRY_DISABLE_AUTO_UPLOAD$/m);
+    expect(env).toBeGreaterThan(0);
+    expect(env).toBeLessThan(sansCommentaires.indexOf("pnpm build && find"));
+    expect(sansCommentaires).toContain('NEXT_PUBLIC_SENTRY_RELEASE="${BUILD_SHA:-dev}"');
+    expect(lire("next.config.ts")).not.toMatch(/create:\s*false/);
+  });
 });

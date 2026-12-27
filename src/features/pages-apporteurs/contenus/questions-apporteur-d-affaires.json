@@ -10,7 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "mosaique",
-    "mots": ["Argent", "Statut", "Déroulé", "Offre"],
+    "mots": ["L'argent", "Le statut", "Le déroulé", "La Journée IA", "Votre cas"],
     "taille": "pme"
   },
   "sections": [
@@ -26,7 +26,15 @@
             "titre": "L'argent : quel montant, à quel moment",
             "slugs": [
               "combien-gagne-un-apporteur-d-affaires",
-              "simulateur-commission-apporteur-d-affaires"
+              "simulateur-commission-apporteur-d-affaires",
+              "commission-fixe-ou-pourcentage-apporteur-d-affaires",
+              "pourquoi-un-montant-fixe-et-public",
+              "commission-pour-recommander-une-journee-d-ia",
+              "client-rembourse-commission-apporteur-d-affaires",
+              "primes-et-challenges-apporteur-d-affaires",
+              "travailler-a-la-commission-sans-fixe",
+              "apport-d-affaires-complement-de-revenu",
+              "vivre-de-l-apport-d-affaires"
             ]
           },
           {
@@ -35,7 +43,14 @@
               "siren-apporteur-d-affaires",
               "apporteur-d-affaires-definition",
               "vdi-ou-apporteur-d-affaires",
-              "agent-commercial-ou-apporteur-d-affaires"
+              "agent-commercial-ou-apporteur-d-affaires",
+              "creer-une-micro-entreprise-apporteur-d-affaires",
+              "code-ape-apporteur-d-affaires",
+              "facturer-une-commission-d-apporteur-d-affaires",
+              "impot-sur-les-commissions-d-apporteur-d-affaires",
+              "assurance-et-responsabilite-apporteur-d-affaires",
+              "contrat-apporteur-d-affaires-clause-par-clause",
+              "glossaire-apporteur-d-affaires"
             ]
           },
           {
@@ -43,7 +58,14 @@
             "slugs": [
               "comment-fonctionne-l-apport-d-affaires",
               "offre-apporteur-d-affaires-independant",
-              "offre-apporteur-d-affaires-serieuse"
+              "offre-apporteur-d-affaires-serieuse",
+              "duree-de-reservation-d-une-entreprise-presentee",
+              "deux-apporteurs-presentent-la-meme-entreprise",
+              "accord-du-dirigeant-avant-de-donner-son-contact",
+              "apporteur-d-affaires-sans-exclusivite",
+              "ce-que-nous-fournissons-aux-apporteurs",
+              "comparer-les-offres-d-apporteur-d-affaires",
+              "entreprises-qui-recherchent-des-apporteurs-d-affaires"
             ]
           },
           {
@@ -51,15 +73,33 @@
             "slugs": [
               "la-journee-ia-ce-que-vous-recommandez",
               "devenir-apporteur-d-affaires-dans-l-ia",
-              "recommander-la-journee-ia-industriel",
-              "recommander-la-journee-ia-transporteur"
+              "secteurs-apporteur-d-affaires",
+              "a-quelle-entreprise-proposer-la-journee-ia",
+              "trouver-des-entreprises-a-presenter",
+              "presenter-un-dirigeant-sans-rien-vendre",
+              "message-pour-presenter-un-dirigeant",
+              "parler-d-ia-a-un-dirigeant-que-vous-connaissez",
+              "dirigeant-pense-que-l-ia-n-est-pas-pour-lui",
+              "contact-deja-equipe-prestataire-informatique",
+              "parler-de-l-offre-sur-les-reseaux-sociaux"
             ]
           },
           {
             "titre": "Votre cas : votre métier, vos relations",
             "slugs": [
               "qui-peut-devenir-apporteur-d-affaires",
-              "situations-types-apporteur-d-affaires"
+              "situations-types-apporteur-d-affaires",
+              "ou-devenir-apporteur-d-affaires-en-france",
+              "apporteur-d-affaires-sans-experience",
+              "apporteur-d-affaires-sans-demarchage",
+              "presenter-un-proche-ou-sa-propre-entreprise",
+              "salarie-apporteur-d-affaires",
+              "fonctionnaire-apporteur-d-affaires",
+              "demandeur-d-emploi-apporteur-d-affaires",
+              "commercial-salarie-ou-apporteur-d-affaires",
+              "vrp-ou-apporteur-d-affaires",
+              "revendeur-ia-ou-apporteur-d-affaires",
+              "prescripteur-definition"
             ]
           }
         ]
