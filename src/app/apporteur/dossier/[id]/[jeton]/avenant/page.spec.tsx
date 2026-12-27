@@ -101,16 +101,30 @@ describe("la page d'acceptation de l'avenant", () => {
       () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })),
       () => avenantPropose(),
     ],
-    ["aucun avenant", () => void (h.dossier = dossierSigne()), () => void (h.avenant = null)],
-    [
-      "avenant retiré",
-      () => void (h.dossier = dossierSigne()),
-      () => void (h.avenant = avenantPropose({ statut: "retire" })),
-    ],
   ])("%s : page neutre (404)", async (_cas, preparerDossier, preparerAvenant) => {
     preparerDossier();
     preparerAvenant();
     await expect(Page(params())).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it.each([
+    ["aucun avenant", () => null],
+    ["avenant retiré", () => avenantPropose({ statut: "retire" })],
+  ])("%s : « Aucune mise à jour ne vous attend. », sans formulaire", async (_cas, avenant) => {
+    h.avenant = avenant();
+    const html = renderToStaticMarkup(await Page(params()));
+    expect(texte(html)).toContain("Aucune mise à jour ne vous attend.");
+    expect(html).not.toContain('data-testid="acceptation"');
+    expect(html).not.toContain("CONTRAT-2.8-COMPLET");
+  });
+
+  it("le titre du texte de l'avenant s'affiche en titre, sans le signe #", async () => {
+    h.avenant = avenantPropose({
+      texteAvenant: `# Avenant n° 1 — titre de test\n\n${TEXTE_AVENANT}`,
+    });
+    const html = renderToStaticMarkup(await Page(params()));
+    expect(html).toMatch(/<h3[^>]*>Avenant n° 1 — titre de test<\/h3>/);
+    expect(texte(html)).not.toContain("# Avenant");
   });
 
   it("IMP-34 : « Ce qui change » en 3 lignes, en tête, avant les changements détaillés", async () => {

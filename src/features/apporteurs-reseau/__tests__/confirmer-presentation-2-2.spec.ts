@@ -28,6 +28,12 @@ const h = vi.hoisted(() => ({
   recueAt: new Date("2026-10-04T00:00:00Z"),
   updateMany: vi.fn(async (_a?: unknown) => ({ count: 1 })),
   reservations: [] as Array<Record<string, unknown>>,
+  aDecider: [] as string[],
+}));
+// Le jugement lui-même est testé dans `validation-rendez-vous.spec.ts`.
+vi.mock("../validation-rendez-vous", () => ({
+  lireRendezVousADecider: async (ids: readonly string[]) =>
+    new Set(ids.filter((id) => h.aDecider.includes(id))),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -44,6 +50,20 @@ import { confirmerPresentation } from "../presentations";
 beforeEach(() => {
   vi.clearAllMocks();
   h.reservations = [];
+  h.aDecider = [];
+});
+
+it("un rendez-vous réservé attend une décision : la confirmation à la main est refusée, puis reprend", async () => {
+  const confirmer = () =>
+    confirmerPresentation("P1", new Date("2026-11-20T10:00:00Z"), new Date("2026-11-21T10:00:00Z"));
+  h.aDecider = ["P1"];
+  expect(await confirmer()).toMatchObject({
+    ok: false,
+    message: expect.stringContaining("écartez"),
+  });
+  expect(h.updateMany).not.toHaveBeenCalled();
+  h.aDecider = [];
+  expect(await confirmer()).toEqual({ ok: true });
 });
 
 describe("confirmation saisie en console (contrat 2.2)", () => {

@@ -10,7 +10,10 @@ const VERSEE = new Date("2026-11-05T10:00:00Z");
 const h = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
+vi.mock("../paiement-integral", () => ({
+  paiementIntegralLe: async () => null,
+  paiementsIntegrauxParFacture: async () => new Map(),
+}));
 vi.mock("../examen-commission", () => ({
   detailExamenPresentations: async () => ({
     enExamen: new Set(),
@@ -94,6 +97,29 @@ h.commissions = [
     montantCents: 88_800,
   }),
 ];
+
+describe("reprise déduite, à deux apporteurs", () => {
+  it("retire seulement la sienne du « Versé »", async () => {
+    const avant = h.commissions;
+    const deduite = { statut: "reprise", activite: "reprise", releveMois: "2026-11" };
+    h.commissions = [
+      ...avant,
+      ligne("0007", { ...deduite, montantCents: -3_000 }),
+      ligne("0008", {
+        ...deduite,
+        apporteurId: AUTRE,
+        presentationId: null,
+        presentation: null,
+        montantCents: -5_000,
+      }),
+    ];
+    const moi = await lireStatsEspace(MOI, NOW, 6);
+    const autre = await lireStatsEspace(AUTRE, NOW, 6);
+    h.commissions = avant;
+    expect(moi).toMatchObject({ reprisesCentsPeriode: 3_000, verseCentsPeriode: 208_000 });
+    expect(autre.reprisesCentsPeriode).toBe(5_000);
+  });
+});
 
 describe("total versé : statistiques = « Mes commissions »", () => {
   it("parrainage et prime comptés, reprise et autre apporteur jamais", async () => {

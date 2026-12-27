@@ -16,7 +16,13 @@
  * au plus).
  */
 
-import { TAUX_BPS, PALIERS_FORMATION, type GrilleCommission } from "../regles";
+import {
+  PALIERS_FORMATION,
+  PARRAINAGE_BPS,
+  PARRAINAGE_MOIS,
+  TAUX_BPS,
+  type GrilleCommission,
+} from "../regles";
 import { APPROCHE_VIGILANCE_CENTS, SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 // ── Grille et taux ─────────────────────────────────────────────────────────
@@ -25,6 +31,12 @@ import { APPROCHE_VIGILANCE_CENTS, SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance
 export function libelleTauxBps(bps: number): string {
   return `${(bps / 100).toLocaleString("fr-FR")} %`;
 }
+
+/** Part de parrainage (art. 4.6) : taux et durée en mots, depuis les règles. */
+export const PART_PARRAINAGE_AFFICHEE = {
+  taux: libelleTauxBps(PARRAINAGE_BPS),
+  duree: `${PARRAINAGE_MOIS} mois`,
+} as const;
 
 export type LigneGrilleAffichee =
   | {

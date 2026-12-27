@@ -144,6 +144,18 @@ describe("le constat", () => {
   });
 });
 
+describe("ce qui n'est pas lisible n'est pas une formation", () => {
+  it.each([
+    ["Journée en quantité non entière", [{ offreCode: "journee-ia", quantite: 0.5 }]],
+    ["lignes illisibles", {}],
+  ])("%s, case non cochée : ne compte pas", async (_, lignes) => {
+    regler(["journee-ia", "formation"]);
+    formation({ origine: APPORTEUR });
+    h.e.devis.at(-1)!["lignes"] = lignes;
+    expect(await constaterChallenges(APRES)).toBe(0);
+  });
+});
+
 describe("le recompte et la lecture", () => {
   it("recompte avec la liste : même compte que le constat ; sans la liste : Journées seules", async () => {
     regler(["journee-ia", "formation"]);
@@ -233,5 +245,40 @@ describe("le rapport", () => {
       ],
     });
     expect(code).toBe("rapport_non_date");
+  });
+
+  it("un dossier de Journée du même client prouve la Journée, jamais la formation", async () => {
+    const j = commande(h.e, { apporteurId: A1, journees: 1 });
+    h.e.devis.at(-1)!["clientId"] = "C1";
+    const f = formation({ origine: APPORTEUR });
+    h.e.devis.at(-1)!["clientId"] = "C1";
+    h.e.garanties = [
+      {
+        clientId: "C1",
+        devisId: null,
+        factureId: null,
+        auditMissionId: null,
+        dateJournee: new Date("2026-12-12"),
+        rapportRemisLe: new Date("2026-12-20"),
+        demandeRecueLe: null,
+        decision: null,
+        archiveLe: null,
+      },
+    ];
+    const preuve = {
+      numero: "FA",
+      jourFacture: "2026-12-10",
+      journees: 1,
+      payeeIntegralementLe: "2026-12-20",
+    };
+    const codes = await controlerRapports({
+      reglement: "La prime attend 30 jours après la remise du rapport de chaque Journée comptée.",
+      aujourdhui: "2027-06-01",
+      preuves: [
+        { ...preuve, factureId: j },
+        { ...preuve, factureId: f, produit: "formation" },
+      ],
+    });
+    expect(codes).toEqual([null, "rapport_non_date"]);
   });
 });

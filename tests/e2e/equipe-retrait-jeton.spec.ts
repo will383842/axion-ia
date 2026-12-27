@@ -128,7 +128,7 @@ test.describe("retrait d'une page de collaborateur par lien personnel", () => {
     expect(inconnue.status()).toBe(404);
     expect(inconnue.headers()["location"] ?? "").toBe("");
 
-    for (const chemin of ["/fr/equipe", "/sitemap/pages.xml"]) {
+    for (const chemin of ["/fr/equipe", "/sitemaps/equipe.xml"]) {
       await expect
         .poll(async () => (await (await request.get(chemin)).text()).includes(f.slug), {
           timeout: 30_000,

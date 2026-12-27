@@ -3,8 +3,8 @@
  * aucun JavaScript client. Source : maquette `maquette-prestation-ville.html` (37-implantations).
  *
  * Mobile et ordinateur sont deux mises en page distinctes (feuille `prestation-ville.css`) : sur téléphone, un
- * bandeau-visuel, des étapes en frise verticale, une barre d'appel fixe en bas ; sur ordinateur, un héros en deux
- * colonnes, des étapes en frise horizontale et des tâches en grille.
+ * bandeau-visuel, des étapes en cartes empilées, une barre d'appel fixe en bas ; sur ordinateur, un héros en deux
+ * colonnes, trois cartes d'étapes côte à côte et des tâches en grille.
  *
  * Règles : un seul h1 ; pas de FAQPage (les questions restent visibles) ; aucun prix hors Journée IA (« sur devis
  * écrit ») ; aucune fausse présence locale ; le texte local n'est rendu que s'il existe pour ce couple et passe le
@@ -21,6 +21,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { RDV } from "@/components/nav/v2027/nav-registre";
+import { lienPageVille } from "@/components/sections/lien-page-ville";
 import { REGLE_REMBOURSEMENT, remplacerJetons } from "@/content/journee-ia-commun";
 import { getRegion } from "@/content/regions";
 import type { Ville } from "@/content/villes";
@@ -36,7 +37,7 @@ import { fmtPopulation } from "@/lib/intl";
 import { FAMILLES, avecVille, type FamillePrestation } from "./contenu";
 import { aContenuLocal, copieDeLaFamille, localReel } from "./donnees";
 import { jsonLdPrestationVille } from "./jsonld";
-import { Coche, Picto } from "./Pictos";
+import { Cachet, Fleche, Picto, PictoEtape } from "./Pictos";
 
 export const CLE_FEUILLE = "prestation-ville";
 const adresse = (href: string): string => `/fr${href === "/" ? "" : href}`;
@@ -77,6 +78,7 @@ export function CorpsPrestationVille2027({
     ? `/implantations/${region.slug}/${ville.slug}`
     : "/journee-ia";
   const appel = `/fr${RDV.href}`;
+  const pageVille = lienPageVille(ville);
   const depuisBarre = `pv-${famille}-${ville.slug}`.slice(0, 60);
   return (
     <CadrePage2027 cle="prestation-ville">
@@ -117,6 +119,7 @@ export function CorpsPrestationVille2027({
               </div>
             </div>
             <div className="pv-carte" role="img" aria-label={`${f.nom} ${a}`}>
+              <Cachet />
               <span className="pv-carte-picto">
                 <Picto nom={f.picto} />
               </span>
@@ -136,7 +139,7 @@ export function CorpsPrestationVille2027({
             {f.etapes.map((e, i) => (
               <li key={e.titre}>
                 <span className="pv-num" aria-hidden="true">
-                  {i + 1}
+                  <PictoEtape nom={f.picto} rang={i} />
                 </span>
                 <strong>{e.titre}</strong>
                 <span>{e.texte}</span>
@@ -154,7 +157,9 @@ export function CorpsPrestationVille2027({
           <ul className="pv-taches">
             {f.taches.map((t) => (
               <li key={t}>
-                <Coche />
+                <span className="pv-tache-i">
+                  <Picto nom={f.picto} />
+                </span>
                 <span>{t}</span>
               </li>
             ))}
@@ -235,6 +240,7 @@ export function CorpsPrestationVille2027({
                     </span>
                     <strong>{FAMILLES[o].nom}</strong>
                     <span>{a}</span>
+                    <Fleche />
                   </Link>
                 </li>
               ))}
@@ -257,6 +263,11 @@ export function CorpsPrestationVille2027({
               <Link href={adresse("/contact")} prefetch={false} className="pv-lien">
                 Une question ? Nous écrire
               </Link>
+              {pageVille ? (
+                <Link href={adresse(pageVille.href)} prefetch={false} className="pv-lien">
+                  {pageVille.ancre}
+                </Link>
+              ) : null}
             </div>
           </div>
         </Section>

@@ -22,6 +22,8 @@ export type IssuePorteABlanc =
       readonly retenue: false;
       /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
       readonly notesForme?: ReadonlyArray<string>;
+      /** La porte n'a pas pu être lue : ouvert (le worker reste fermé), mais l'écran doit le dire. */
+      readonly illisible?: true;
     }
   | {
       /** Retenue = FOND seulement (décision unique, C50) : la forme ne retient jamais. */
@@ -59,40 +61,80 @@ export async function porteABlancPourFiche(reviewId: string): Promise<IssuePorte
     if (article) return OUVERT;
 
     const brut = await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, null);
-    if (!reglagesStockesValides(brut)) {
-      return {
-        retenue: true,
-        ids: ["REGLAGES"],
-        message:
-          "Retenue par la porte qualité : réglages de la porte illisibles, aucune publication possible. Rien n'est approuvé.",
-      };
-    }
-    const entreeJob =
-      typeof job.inputPayload === "object" && job.inputPayload !== null
-        ? (job.inputPayload as Record<string, unknown>)
-        : null;
-    const { echecs, inexploitable, notesForme } = evaluerTexteABlanc({
-      contentType: job.contentType,
-      sortie: sortie as Record<string, unknown>,
-      entreeJob,
-      catalogue: getCatalogue(),
-      reglages: reglagesDepuisConfig(brut),
-      maintenant: new Date(),
-      env: process.env,
-    });
-    if (inexploitable) {
-      return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
-    }
-    if (echecs.length === 0) {
-      return notesForme && notesForme.length > 0 ? { retenue: false, notesForme } : OUVERT;
-    }
-    return {
-      retenue: true,
-      ids: echecs.map((e) => e.id),
-      message: `${messageRetenue(echecs)} Rien n'est approuvé.`,
-    };
+    return juger(job, sortie as Record<string, unknown>, brut);
   } catch {
     console.warn(JSON.stringify({ event: "porte_a_blanc_erreur", reviewId }));
-    return OUVERT;
+    return { retenue: false, illisible: true };
   }
+}
+
+function juger(
+  job: { contentType: string; inputPayload: unknown },
+  sortie: Record<string, unknown>,
+  brut: unknown,
+): IssuePorteABlanc {
+  if (!reglagesStockesValides(brut)) {
+    return {
+      retenue: true,
+      ids: ["REGLAGES"],
+      message:
+        "Retenue par la porte qualité : réglages de la porte illisibles, aucune publication possible. Rien n'est approuvé.",
+    };
+  }
+  const entreeJob =
+    typeof job.inputPayload === "object" && job.inputPayload !== null
+      ? (job.inputPayload as Record<string, unknown>)
+      : null;
+  const { echecs, inexploitable, notesForme } = evaluerTexteABlanc({
+    contentType: job.contentType,
+    sortie,
+    entreeJob,
+    catalogue: getCatalogue(),
+    reglages: reglagesDepuisConfig(brut),
+    maintenant: new Date(),
+    env: process.env,
+  });
+  if (inexploitable) {
+    return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
+  }
+  if (echecs.length === 0) {
+    return notesForme && notesForme.length > 0 ? { retenue: false, notesForme } : OUVERT;
+  }
+  return {
+    retenue: true,
+    ids: echecs.map((e) => e.id),
+    message: `${messageRetenue(echecs)} Rien n'est approuvé.`,
+  };
+}
+
+/** La porte à blanc pour toute une liste : réglages et articles lus UNE fois. Clé : `reviewId`. */
+export async function porteABlancDesJobs(
+  fiches: ReadonlyArray<{
+    reviewId: string;
+    jobId: string;
+    contentType: string;
+    inputPayload: unknown;
+    outputJsonRaw: unknown;
+  }>,
+): Promise<Map<string, IssuePorteABlanc>> {
+  const issues = new Map<string, IssuePorteABlanc>();
+  if (process.env.CONTENT_PORTE_QUALITE !== "true") return issues;
+  const articles = await prisma.article.findMany({
+    where: { generatedByJobId: { in: fiches.map((f) => f.jobId) } },
+    select: { generatedByJobId: true },
+  });
+  const publies = new Set(articles.map((a) => a.generatedByJobId));
+  const brut = await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, null);
+  for (const f of fiches) {
+    const sortie = f.outputJsonRaw;
+    if (publies.has(f.jobId) || typeof sortie !== "object" || !sortie || Array.isArray(sortie)) {
+      continue;
+    }
+    try {
+      issues.set(f.reviewId, juger(f, sortie as Record<string, unknown>, brut));
+    } catch {
+      issues.set(f.reviewId, { retenue: false, illisible: true });
+    }
+  }
+  return issues;
 }

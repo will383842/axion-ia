@@ -14,13 +14,10 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { reglementExclutVentesAxion } from "./challenge-regles";
+import { estOrigine, ORIGINES_VENTE, type OrigineVente } from "./origine-vente-types";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 
-export const ORIGINES_VENTE = ["trouvee_par_apporteur", "trouvee_par_axion"] as const;
-export type OrigineVente = (typeof ORIGINES_VENTE)[number];
-
-export const estOrigine = (v: unknown): v is OrigineVente =>
-  (ORIGINES_VENTE as readonly unknown[]).includes(v);
+export { estOrigine, ORIGINES_VENTE, type OrigineVente };
 
 /** Liste fermée : seule chose écrite dans le motif de l'historique. */
 export type EvenementOrigine = "pose" | "correction" | "reprise";
@@ -36,6 +33,7 @@ export type CodeErreurOrigine =
   | "deja_posee"
   | "non_posee"
   | "inchangee"
+  | "modifiee"
   | "periode_constatee";
 
 export type ResultatOrigine = { ok: true } | { ok: false; code: CodeErreurOrigine };
@@ -258,6 +256,10 @@ export async function corrigerOrigineVente(e: {
   origine: unknown;
   motif: unknown;
   preuve?: unknown;
+  /** L'origine affichée à la personne : si elle a changé depuis, rien n'est écrit. */
+  attendue?: unknown;
+  /** Nombre d'écritures vues dans l'historique de la commande : une confirmation, qui garde la même valeur, se voit ainsi. */
+  ecrituresVues?: unknown;
   adminId: string;
   maintenant: Date;
 }): Promise<ResultatOrigine> {
@@ -276,6 +278,15 @@ export async function corrigerOrigineVente(e: {
       select: { factureId: true, origine: true },
     });
     if (lignes.length === 0) return refus("non_posee");
+    if (e.attendue !== undefined && lignes.some((l) => l.origine !== e.attendue))
+      return refus("modifiee");
+    if (e.ecrituresVues !== undefined) {
+      const ecritures = await tx.challengeHistorique.findMany({
+        where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: vente.commandeIds } },
+        select: { id: true },
+      });
+      if (ecritures.length !== e.ecrituresVues) return refus("modifiee");
+    }
     if (
       lignes.every((l) => l.origine === origine) &&
       !(await seulementReprises(

@@ -2,6 +2,8 @@
 // d'action (un fichier « use server » n'exporte que des fonctions asynchrones). Lu par le
 // formulaire (navigateur) ET par l'action : aucune dépendance serveur ici.
 
+import { LIEN_AIDE } from "./demande-aide-lien";
+
 export const SUJETS_AIDE = [
   { cle: "dossier", libelle: "Mon dossier" },
   { cle: "contrat", libelle: "Mon contrat" },
@@ -17,7 +19,7 @@ export const MESSAGE_AIDE_MIN = 10;
 export const MESSAGE_AIDE_MAX = 2000;
 
 export const TEXTES_AIDE = {
-  lien: "Besoin d'aide ?",
+  lien: LIEN_AIDE,
   titre: "Besoin d'aide ?",
   intro: "Une question, un blocage ? Écrivez-nous ici : nous vous répondons par e-mail.",
   sujet: "Votre question porte sur",

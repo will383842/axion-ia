@@ -18,9 +18,9 @@ import {
 export const PHRASE_REGIONS =
   "Plusieurs collaborateurs par région, sans exclusivité. Aucun frais d’entrée.";
 
-export const TITRE_PAGE = "Devenir apporteur d’affaires chez Axion-IA.com";
+export const TITRE_PAGE = "Devenir apporteur d’affaires IA · Axion-IA.com";
 export const DESCRIPTION_PAGE =
-  "Devenez apporteur d’affaires indépendant chez Axion-IA.com : commission, page web à votre nom, espace personnel. Voyez qui est déjà dans votre région.";
+  "Devenez apporteur d’affaires indépendant pour Axion-IA.com : une commission sur chaque Journée IA payée, sans exclusivité ni frais d’entrée. Postulez.";
 
 /** Date de la dernière mise à jour des textes de cette page : affichée, et `dateModified` du JSON-LD. */
 export const DATE_MAJ = { iso: "2026-12-25", lisible: "25 décembre 2026" } as const;

@@ -1,0 +1,240 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "vrp-ou-apporteur-d-affaires",
+  "titre": "VRP ou apporteur d'affaires : quelle différence ?",
+  "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
+  "h1": "VRP ou apporteur d'affaires : quelle différence ?",
+  "h1Accent": "différence",
+  "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
+  "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
+  "fil": "VRP ou apporteur",
+  "illustration": {
+    "nom": "balance",
+    "mots": ["Salarié", "Indépendant"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "tableau",
+      "intertitre": "Quels points séparent les deux statuts ?",
+      "accent": "séparent",
+      "fond": "ivoire",
+      "chapo": "La colonne du VRP reprend la définition officielle, sans aller au-delà.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "c'est une condition de la signature du présent contrat"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**L'Apporteur n'est investi d'aucun mandat.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "entetes": ["Critère", "Apporteur chez Axion-IA.com", "VRP"],
+        "lignes": [
+          ["Statut", "Indépendant, avec un SIREN actif", "Salarié"],
+          ["Cadre", "Un contrat d'apporteur", "Le code du travail, à partir de l'article L7311-1"],
+          ["Rôle", "Présenter une entreprise, puis s'arrêter là", "Vendre pour son employeur"],
+          [
+            "Exclusivité",
+            "Aucune exclusivité consentie",
+            "Métier de représentant exercé de façon exclusive et constante"
+          ],
+          ["Secteur", "Aucun territoire réservé", "Un secteur ou des clients fixés au contrat"],
+          [
+            "Paie",
+            "Une commission quand le client a payé",
+            "Un taux de rémunération fixé au contrat"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "vendre",
+      "intertitre": "Qui vend, et qui présente ?",
+      "accent": "présente",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Le VRP est un salarié : il exerce de façon exclusive et constante le métier de représentant, pour un ou plusieurs employeurs, sans opération commerciale pour son propre compte.",
+          "Celui qui apporte une affaire n'obtient pas de commande. Il nomme une personne, lui demande son accord pour le contact, puis laisse Axion-IA.com discuter du prix et du contenu.",
+          "L'un défend une offre devant un client. L'autre ouvre seulement la porte, ce qui ne demande pas les mêmes compétences.",
+          "Ces définitions sont une information générale, pas un conseil sur votre contrat."
+        ]
+      }
+    },
+    {
+      "id": "cumul",
+      "intertitre": "Un VRP peut-il aussi apporter des affaires ?",
+      "accent": "apporter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "La réponse se trouve dans votre contrat de travail, pas ici. La définition du métier parle d'une activité exclusive et constante : relisez-la avec vos clauses avant toute démarche.",
+          "Et l'entreprise qui vous emploie ne se présente jamais chez nous. En cas d'hésitation sur un contact, interrogez votre employeur par écrit avant de le citer.",
+          "L'activité indépendante demande en plus un SIREN actif, que le salariat ne fournit pas à lui seul."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels contacts chercher hors de votre tournée ?",
+      "accent": "contacts",
+      "fond": "sable",
+      "chapo": "Laissez de côté les clients que vous suivez pour votre employeur. Les exemples ci-dessous viennent d'ailleurs.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un distributeur de matériel médical",
+            "texte": "Un ancien collègue en dirige l'équipe administrative, sans lien avec ce que vous vendez aujourd'hui.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un fabricant de mobilier de bureau",
+            "texte": "Votre cousine y gère les achats et cherche à gagner du temps sur ses relevés.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite société de bricolage à domicile",
+            "texte": "Un voisin la mène et rédige seul ses devis, le soir venu.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les textes officiels ?",
+      "accent": "textes",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Code du travail numérique : article L7311-3",
+            "adresse": "https://code.travail.gouv.fr/code-du-travail/l7311-3",
+            "texte": "La définition du VRP, publiée par le ministère du Travail."
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
+  "questions": [
+    {
+      "question": "Quand l'apporteur touche-t-il sa part ?",
+      "reponse": "Quand le client a payé toute sa facture. Aucun acompte ne déclenche de commission partielle, et un avoir la réduit ou l'annule.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur a-t-il un objectif comme un représentant ?",
+      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, et aucun compte rendu d'activité n'est demandé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun compte rendu d'activité ne lui est demandé"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercial-salarie-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous connaissez le terrain et voulez essayer ?",
+    "accent": "terrain",
+    "texte": "Un rendez-vous pour lire ensemble le contrat d'apporteur, avant toute décision."
+  },
+  "droit": [
+    {
+      "phrase": "Le VRP est un salarié : il exerce de façon exclusive et constante le métier de représentant, pour un ou plusieurs employeurs, sans opération commerciale pour son propre compte.",
+      "adresseOfficielle": "https://code.travail.gouv.fr/code-du-travail/l7311-3",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

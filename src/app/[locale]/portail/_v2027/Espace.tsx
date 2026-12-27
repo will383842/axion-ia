@@ -195,7 +195,7 @@ const ETATS: Record<string, { libelle: string; ton: "att" | "neu"; icone: "clock
   abandon: { libelle: "Interrompue", ton: "neu", icone: "info" },
   exclu: { libelle: "Interrompue", ton: "neu", icone: "info" },
 };
-const TERMINEE = { libelle: "Terminée", ton: "neu", icone: "info" } as const;
+const TERMINEE = { libelle: "Terminée", ton: "ok", icone: "ok" } as const;
 
 export function Formations2027({
   espace,
@@ -377,7 +377,7 @@ export function Documents2027({
             {groupes.length > 1 ? "Documents de mes formations" : "Documents de ma formation"}
           </h2>
           {groupes.map((g) => (
-            <div key={g.titre}>
+            <div className="gr-doc" key={g.titre}>
               {groupes.length > 1 && g.titre !== "" ? <h3 className="surt">{g.titre}</h3> : null}
               <ul className="liste">
                 {g.pieces.map((p) => (

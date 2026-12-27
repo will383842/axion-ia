@@ -4,6 +4,7 @@ import { libelleRetenuePorte } from "@/server/content-gen/porte-qualite/libelles
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import { familleDe, type Famille } from "../famille";
+import { estEnQuarantaine } from "@/server/content-gen/publication/motifs-retenue";
 
 export type FiltreRelire = "tous" | "guides" | "villes" | "actualites";
 
@@ -40,6 +41,10 @@ export interface FicheARelire {
   readonly empreinte: string | null;
   /** « Retenu par la porte qualité : … » ; `null` si la porte n'a rien retenu. */
   readonly retenuePorte: string | null;
+  /** « Publier quand même » (super_admin seulement) : problèmes à lire avant de confirmer. */
+  readonly problemes?: ReadonlyArray<string>;
+  /** Job en quarantaine : motif affiché dans « Bloqués » (super_admin seulement). */
+  readonly quarantaine?: string;
 }
 
 /** Un job `needs_review` tel que la page le lit (voir `filtreARelire()`). */
@@ -55,6 +60,9 @@ export interface LigneBrute {
   readonly reviewQueue: { readonly id: string; readonly status: string } | null;
   /** Message du job (`porte_…` quand la porte a retenu la fiche). Absent chez un appelant ancien. */
   readonly errorMessage?: string | null;
+  readonly inputPayload?: unknown;
+  readonly status?: string;
+  readonly outputBlogPostId?: string | null;
 }
 
 export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
@@ -68,6 +76,7 @@ export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
     creeLe: l.completedAt ?? l.createdAt,
     empreinte: empreinteSortie(l.outputJsonRaw),
     retenuePorte: libelleRetenuePorte(l.errorMessage),
+    ...(estEnQuarantaine(l.status) ? { quarantaine: "rejeté par le contrôle qualité" } : {}),
   };
 }
 

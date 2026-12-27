@@ -440,3 +440,40 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* Fin de formation et évaluation finale : même bouton que le reste de la page, choix au contour visible (3:1), 16 px au téléphone. */
+.p27 .fn button.efb-envoi:not(.efb-contour) {
+  min-height: 56px;
+  padding-inline: 28px;
+  border-color: var(--color-terracotta);
+  border-radius: var(--radius-pill);
+  background: var(--color-terracotta);
+}
+.p27 .fn button.efb-envoi:not(.efb-contour):hover:not(:disabled) {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-deep);
+  opacity: 1;
+}
+.p27 .fn button.efb-envoi:disabled {
+  border-color: var(--color-sand-deep);
+  background: var(--color-sand-deep);
+  color: var(--color-mocha-soft);
+  opacity: 1;
+}
+.p27 .fn input.peer:not(:checked) + span {
+  border-color: var(--color-border-field);
+}
+.p27 .fn .efb-carte li > p:first-child {
+  font-weight: 800;
+}
+.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha) {
+  border-radius: var(--radius-pill);
+}
+@media (max-width: 767px) {
+  .p27 .fn .efb-carte :is(legend, input.peer + span, label > span) {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .p27 .fn input.peer + span {
+    padding-inline: 4px;
+  }
+}

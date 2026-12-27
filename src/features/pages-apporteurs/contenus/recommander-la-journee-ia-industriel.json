@@ -1,0 +1,254 @@
+{
+  "slug": "recommander-la-journee-ia-industriel",
+  "titre": "Comment recommander La Journée IA à un industriel ?",
+  "description": "Chiffrage, réclamations, matières : trois exemples types d'atelier pour recommander La Journée IA à un industriel sans parler de technique.",
+  "h1": "Comment recommander La Journée IA à un industriel ?",
+  "h1Accent": "industriel",
+  "reponse": "Partez d'un accroc que l'atelier connaît bien, comme un devis chiffré au jugé ou un défaut qui revient. Puis proposez au dirigeant d'être présenté à Axion-IA.com, sans lui expliquer la technique.",
+  "fil": "Auprès d'un industriel",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "atelier",
+    "mots": ["Devis", "Qualité", "Stock"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type du chiffrage sur mesure, le responsable commercial et l'atelier valident chaque prix avant envoi.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le responsable commercial et l'atelier valident chaque prix avant envoi."
+      }
+    ]
+  },
+  "casLies": ["SP-05", "SP-07", "SP-08"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples types parlent à un atelier ?",
+      "accent": "atelier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le sur mesure chiffré d'après ce que vous avez déjà fabriqué"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Chaque réclamation suivie jusqu'à l'action qui évite le défaut"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les matières à commander lancées d'après le carnet de commandes"
+          }
+        ],
+        "intro": "Trois fiches publiées sur le site, rédigées comme des exemples : le prix d'une pièce sur mesure, le suivi d'une plainte jusqu'à sa cause, et l'achat des matières à la bonne date."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Quelles questions poser entre deux machines ?",
+      "accent": "questions",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "finit par chiffrer au jugé, trop haut ou trop bas"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "le même défaut revient trois mois plus tard"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une matière arrive trop tard et arrête une ligne"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Pour une pièce proche d'un ancien travail, où retrouvez-vous les heures passées ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Quand un client se plaint, qui sait si la cause a été traitée ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Une ligne s'est-elle déjà arrêtée faute de matière ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qu'est-ce que votre responsable qualité recopie encore à la main ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles usines et quels ateliers viser ?",
+      "accent": "viser",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "atelier de chaudronnerie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau qualité près de l'atelier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "entrepôt de matières premières"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une plasturgie de plusieurs dizaines de salariés",
+            "texte": "Production, qualité et achats ont chacun leurs fichiers, et le dirigeant cherche à les faire parler ensemble.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un fabricant de mobilier avec bureau d'études",
+            "texte": "Les lots se suivent d'un service à l'autre, et une réclamation peut se perdre en route.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite chaudronnerie",
+            "texte": "Le responsable de l'atelier établit lui-même les prix, souvent le soir, avec ses anciens dossiers.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "eviter",
+      "intertitre": "Que vaut-il mieux ne pas dire à l'usine ?",
+      "accent": "pas",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "N'annoncez aucune économie sur les rebuts : vous n'avez aucun chiffre pour le soutenir.",
+          "Ne promettez pas qu'une machine sera pilotée. Les exemples cités portent sur des informations de bureau.",
+          "Vous fournissez déjà cette usine ? Tenez la recommandation à l'écart de vos commandes en cours et de vos prix."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que laissez-vous expliquer par Axion-IA.com ?",
+      "accent": "expliquer",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se déroule sur place, chez l'industriel. Son programme, son tarif et ses conditions sont détaillés sur la page de l'offre : renvoyez-y le dirigeant.",
+          "Votre part s'arrête à la présentation. Un chef d'entreprise industrielle posera sûrement des questions pointues : laissez-les à l'équipe."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous si l'industriel achète ?",
+      "accent": "achète",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-05"
+    },
+    {
+      "type": "cas",
+      "id": "SP-07"
+    },
+    {
+      "type": "cas",
+      "id": "SP-08"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-atelier-d-usinage"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous avez un industriel en tête ?",
+    "accent": "industriel",
+    "texte": "Parlons-en en rendez-vous, avec le métier de son usine et le souci que vous avez entendu chez lui."
+  }
+}

@@ -110,8 +110,13 @@ describe("image principale = image de partage", () => {
       // Le nœud complété est bien celui de la page (même `@id`), pas un nœud orphelin.
       const idPage = noeuds.find((n) => n["primaryImageOfPage"])!["@id"];
       expect(noeuds.filter((n) => n["@id"] === idPage).length).toBeGreaterThanOrEqual(
-        chemin === "/faq/par-thematique" ? 1 : 2,
+        ["/faq", "/faq/par-thematique"].includes(chemin) ? 1 : 2,
       );
+
+      // Hub FAQ : un seul nœud de page, jamais deux `CollectionPage`.
+      if (chemin === "/faq") {
+        expect(noeuds.filter((n) => n["@type"] === "CollectionPage")).toHaveLength(1);
+      }
 
       // L'image existe vraiment, aux dimensions annoncées.
       const url = new URL(og.url);
