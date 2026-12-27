@@ -45,9 +45,18 @@ import {
 import { signerDocument } from "@/server/qualiopi/documents/signature/document-signature-service";
 import { emettreLienSignature } from "@/server/qualiopi/documents/signature/emettre-lien-signature";
 import { apresSignature } from "@/server/qualiopi/documents/signature/apres-signature";
-import { CONSENTEMENT_VERSION_DOCUMENT_CODE } from "@/server/qualiopi/documents/signature/mentions-document";
+import { refusSiMentionPerimee } from "@/server/qualiopi/documents/signature/mention-affichee";
+import {
+  mentionPourPartie,
+  type MentionASigner,
+} from "@/server/qualiopi/documents/signature/mention-contresignature";
+import {
+  CONSENTEMENT_VERSION_DOCUMENT_CODE,
+  MENTION_VERSION_DOCUMENT,
+} from "@/server/qualiopi/documents/signature/mentions-document";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import { verifierTokenDocument } from "@/server/qualiopi/documents/signature/token-document";
+import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { versionGabaritInstantane } from "@/server/qualiopi/documents/templates/gabarit-versions";
 import {
   lireEtablissementParSiret,
@@ -321,11 +330,15 @@ function jetonDuLien(url: string): string | null {
 /**
  * « Signer mon contrat ». Un contrat déjà signé par le formateur rend `ok` sans rien
  * re-signer : l'envoi du dossier peut reprendre après une panne.
+ *
+ * `mentionVersionAffichee` : la version que la page a montrée au formateur. Absente ou
+ * différente de celle que l'on scelle : refus, avant le registre et avant de consommer le code.
  */
 export async function signerContratDuDossier(
   d: FormateurDuDossier,
   code: string,
   maintenant: Date,
+  mentionVersionAffichee: string | undefined,
   lire: (siret: string) => Promise<ResultatRegistre> = (s) =>
     lireEtablissementParSiret(s, { enrichi: true }),
 ): Promise<ResultatContratDossier> {
@@ -334,6 +347,9 @@ export async function signerContratDuDossier(
   const contrat = await contratVivant(d.id, mode.version);
   if (contrat === null) return { ok: false, message: MESSAGES_CONTRAT_DOSSIER.pasDeContrat };
   if (contrat.signeParLeFormateur) return { ok: true, documentId: contrat.id };
+
+  const perimee = refusSiMentionPerimee(mentionVersionAffichee, MENTION_VERSION_DOCUMENT);
+  if (perimee !== null) return { ok: false, message: perimee.message };
 
   // 🔴 À LA SIGNATURE, avant de consommer le code : le registre est relu EN DIRECT sur
   // le SIRET porté par le contrat (registre muet = refus), puis l'objection commune.
@@ -421,10 +437,31 @@ export async function lienPdfContratDossier(trainerId: string): Promise<string |
   }
 }
 
+/**
+ * La mention que le formateur lit avant de signer, telle que `signerContratDuDossier` la scelle
+ * (partie sous-traitante, consentement « avec code »). `null` tant qu'aucun contrat n'est créé,
+ * ou quand il est déjà signé.
+ */
+export async function mentionContratDossier(trainerId: string): Promise<MentionASigner | null> {
+  const mode = await modeContratDossier();
+  if (mode.mode !== "a_signer") return null;
+  const c = await contratVivant(trainerId, mode.version);
+  if (c === null || c.signeParLeFormateur) return null;
+  const piece = await prisma.documentGenere.findUnique({
+    where: { id: c.id },
+    select: { type: true, numero: true },
+  });
+  if (piece === null) return null;
+  const { raisonSociale } = await getOrganismeIdentite();
+  return mentionPourPartie(PARTIE, piece, raisonSociale, true);
+}
+
+export type EtatContratDossier =
+  | { mode: "sans_contrat" }
+  | { mode: "a_signer"; signe: boolean; pdfUrl: string | null; mention: MentionASigner | null };
+
 /** Ce que l'étape 4 affiche : le contrat est-il déjà signé par le formateur ? */
-export async function etatContratDossier(
-  trainerId: string,
-): Promise<{ mode: "sans_contrat" } | { mode: "a_signer"; signe: boolean; pdfUrl: string | null }> {
+export async function etatContratDossier(trainerId: string): Promise<EtatContratDossier> {
   const mode = await modeContratDossier();
   if (mode.mode !== "a_signer") return { mode: "sans_contrat" };
   const c = await contratVivant(trainerId, mode.version);
@@ -432,5 +469,6 @@ export async function etatContratDossier(
     mode: "a_signer",
     signe: c?.signeParLeFormateur ?? false,
     pdfUrl: c === null ? null : await lienPdfContratDossier(trainerId),
+    mention: await mentionContratDossier(trainerId),
   };
 }

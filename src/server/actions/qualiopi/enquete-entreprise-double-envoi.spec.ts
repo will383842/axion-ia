@@ -32,7 +32,7 @@ describe("enquête entreprise envoyée deux fois en même temps", () => {
       .mockResolvedValueOnce({ ...LIBRE, reponduAt: new Date() });
     h.soumettre.mockResolvedValue(null);
 
-    expect(await envoyer()).toEqual({ error: "Cette enquête a déjà été renseignée, merci !" });
+    expect(await envoyer()).toEqual({ error: "Cette enquête a déjà été renseignée, merci\u00a0!" });
   });
 
   it("un lien remplacé entre-temps reste « pas valide »", async () => {

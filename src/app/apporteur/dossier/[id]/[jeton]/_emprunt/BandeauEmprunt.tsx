@@ -1,10 +1,10 @@
 // « Voir en tant que » (2026-12-11) : le bandeau PERMANENT en haut de l'espace emprunté par un
 // administrateur. Rendu par le layout de l'espace, seulement sous `voir-en-tant-que`.
 //
-//   · « Vous voyez l'espace de <Prénom Nom> comme lui » + « Quitter » ;
+//   · « Vous voyez l'espace de <Prénom Nom> » + « Quitter » ;
 //   · l'échéance de la session (30 min) et « Prolonger » ;
 //   · apporteur RÉEL en consultation : les actions qui écrivent sont bloquées (serveur), et
-//     « Agir comme lui » demande une case de confirmation ; en mode action, « Revenir en
+//     « Agir à sa place » demande une case de confirmation ; en mode action, « Revenir en
 //     consultation » ;
 //   · dossier d'ESSAI : tout est actif, comme pour lui.
 //
@@ -33,7 +33,7 @@ export interface BandeauEmpruntProps {
 }
 
 const BOUTON =
-  "min-h-[44px] rounded-lg border border-current px-4 py-2 text-[15px] font-semibold hover:underline underline-offset-2";
+  "min-h-[44px] rounded-lg border border-current px-4 py-2 text-[18px] font-semibold hover:underline underline-offset-2";
 
 function heureParis(expireA: number): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -66,7 +66,7 @@ export function BandeauEmprunt(p: BandeauEmpruntProps): React.JSX.Element {
       <div className="mx-auto flex max-w-[1280px] flex-col gap-3 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between">
         <div>
           <p className="text-[18px] font-bold">{TEXTES_EMPRUNT.titre(nomComplet)}</p>
-          <p className="text-mocha-fg-muted mt-1 text-[15px]">
+          <p className="text-mocha-fg-muted mt-1 text-[18px]">
             {p.essai
               ? TEXTES_EMPRUNT.essai
               : p.mode === "action"
@@ -99,8 +99,8 @@ export function BandeauEmprunt(p: BandeauEmpruntProps): React.JSX.Element {
         </div>
       </div>
       {bloque ? (
-        <details id="emprunt-agir" className="mx-auto mt-3 max-w-[1280px] text-[15px]">
-          <summary className="cursor-pointer font-semibold underline underline-offset-2">
+        <details id="emprunt-agir" className="mx-auto mt-3 max-w-[1280px] text-[18px]">
+          <summary className="cursor-pointer py-2 leading-7 font-semibold underline underline-offset-2">
             {TEXTES_EMPRUNT.agirCommeLui}
           </summary>
           <form
@@ -109,8 +109,14 @@ export function BandeauEmprunt(p: BandeauEmpruntProps): React.JSX.Element {
             className="mt-2 flex flex-col gap-2 min-[700px]:flex-row min-[700px]:items-center"
           >
             <Champs apporteurId={p.apporteurId} />
-            <label className="flex items-start gap-2">
-              <input type="checkbox" name="confirmation" value="oui" required className="mt-1" />
+            <label className="flex min-h-[44px] items-center gap-3">
+              <input
+                type="checkbox"
+                name="confirmation"
+                value="oui"
+                required
+                className="size-6 shrink-0"
+              />
               <span>{TEXTES_EMPRUNT.confirmation(nomComplet)}</span>
             </label>
             <button type="submit" className={BOUTON}>

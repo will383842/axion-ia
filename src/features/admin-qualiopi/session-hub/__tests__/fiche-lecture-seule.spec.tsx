@@ -420,6 +420,7 @@ function Fiche(): React.ReactElement {
         pieceLibelle="Convention de formation"
         parties={["client", "axionia"]}
         signatures={[]}
+        mentionOrganisme={null}
         emettreAction={nop as never}
         contresignerAction={nop as never}
         envoyerParEmailAction={nop as never}
@@ -999,7 +1000,9 @@ describe("écran formateur : « Faire signer » un stagiaire est masqué sur un 
       commencee: true,
       contresigneeParMoi: false,
       mentions: [],
+      mentionVersion: "v3",
       mentionsContresignature: [],
+      mentionVersionContresignature: "cs-v2",
       lignes: [
         {
           creneauId: "c-1",

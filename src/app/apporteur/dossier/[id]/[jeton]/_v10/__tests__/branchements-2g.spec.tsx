@@ -45,7 +45,7 @@ describe("lot 2-G : branchements", () => {
     expect(lire(fichier)).toMatch(motif);
   });
 
-  it("anneau : un montant de plus de sept chiffres passe sous le dessin", () => {
+  it("anneau : un montant de plus de quatre chiffres passe sous le dessin", () => {
     const h = (centre: string) =>
       renderToStaticMarkup(
         <Anneau
@@ -56,7 +56,10 @@ describe("lot 2-G : branchements", () => {
           segments={[{ libelle: "a", valeur: 1, texte: "1", couleur: 1 }] as never}
         />,
       );
-    expect(h("824,00 €")).toContain("absolute inset-0");
+    expect(h("24,00 €")).toContain("absolute inset-0");
+    // 7-B1 (N1) : dès 999,99 €, le texte est plus large que le trou.
+    expect(h("999,99 €")).not.toMatch(/data-centre="" class="[^"]*absolute inset-0/);
+    expect(h("2 155,56 €")).not.toMatch(/data-centre="" class="[^"]*absolute inset-0/);
     expect(h("1 234 567,89 €")).not.toMatch(/data-centre="" class="[^"]*absolute inset-0/);
   });
 

@@ -353,6 +353,7 @@ describe("défauts de la recette", () => {
     formateurNom: "Formateur Exemple",
     etat: "signable" as const,
     mentions: ["Mention."],
+    mentionVersion: "v3",
   });
   const emarger = (n: number) =>
     renderToStaticMarkup(

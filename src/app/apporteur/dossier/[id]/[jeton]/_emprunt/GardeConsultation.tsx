@@ -45,11 +45,14 @@ export function GardeConsultation({
   return (
     <p
       role="alert"
-      className="border-terracotta mx-auto mt-3 max-w-[1280px] rounded-lg border-2 px-3 py-2 text-[15px] font-semibold"
+      className="border-terracotta mx-auto mt-3 max-w-[1280px] rounded-lg border-2 px-3 py-2 text-[18px] font-semibold"
     >
       {message}{" "}
-      <a href="#emprunt-agir" className="underline underline-offset-2">
-        « Agir comme lui »
+      <a
+        href="#emprunt-agir"
+        className="inline-flex min-h-[44px] items-center underline underline-offset-2"
+      >
+        « Agir à sa place »
       </a>
     </p>
   );

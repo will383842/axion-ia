@@ -24,10 +24,11 @@ const logCreate = vi.fn();
 const annuler = vi.fn();
 const alerteCreate = vi.fn();
 const sentryCapture = vi.fn();
+const preparer = vi.fn();
 
 // La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
 vi.mock("@/server/email-manuel/trace-effacement", () => ({
-  preparerTrace: async () => [],
+  preparerTrace: () => preparer(),
   preparerTraces: async () => [],
   ecrireTrace: async () => {},
   operationsTrace: () => [],
@@ -104,6 +105,7 @@ beforeEach(() => {
   del.mockResolvedValue({});
   logCreate.mockResolvedValue({});
   annuler.mockResolvedValue(2);
+  preparer.mockResolvedValue([]);
 });
 
 describe("eraseSubmissionAction", () => {
@@ -112,6 +114,16 @@ describe("eraseSubmissionAction", () => {
     expect(r).toEqual({ ok: true });
     expect(annuler).toHaveBeenCalledWith("Nadia@Exemple.fr", "Envoi annulé : effacement RGPD.");
     expect(ordre).toEqual(["annuler", "delete"]);
+  });
+
+  it("🔴 trace impossible à préparer : refus, ni envoi annulé ni effacement", async () => {
+    preparer.mockRejectedValue(new Error("table absente"));
+    const r = await eraseSubmissionAction({ ok: true }, formulaire());
+    expect(r).toEqual({
+      ok: false,
+      error: "Rien n'a été effacé : la trace n'a pas pu être préparée. Réessayez.",
+    });
+    expect(ordre).toEqual([]);
   });
 
   it("🔴 l'empreinte d'audit porte sur l'adresse CLAIRE, pas sur le texte chiffré", async () => {

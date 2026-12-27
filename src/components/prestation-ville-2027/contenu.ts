@@ -5,7 +5,7 @@
  *
  * RÈGLES. Aucun prix ici (« sur devis écrit » ; le seul montant, celui de la Journée IA, est lu de `journee-ia-commun`
  * par le corps). Aucun chiffre inventé. Aucune présence locale affirmée : « nous venons chez vous », jamais « notre
- * agence ». `{a}` = la ville avec sa préposition (« à Rennes », « au Havre »).
+ * agence ». Espace insécable (`\u00a0`) devant « : », « ? » et « ! » : jamais un signe seul en début de ligne. `{a}` = la ville avec sa préposition (« à Rennes », « au Havre »).
  */
 
 export type FamillePrestation =
@@ -50,21 +50,21 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       "Tri et réponses aux e-mails",
       "Préparation des réunions et synthèses",
       "Notes de frais",
-      "Recrutement : offres d’emploi et réponses aux candidats",
+      "Recrutement\u00a0: offres d’emploi et réponses aux candidats",
     ],
-    enBref: "Formations IA {a} : vos équipes formées sur leurs tâches.",
+    enBref: "Formations IA {a}\u00a0: vos équipes formées sur leurs tâches.",
     faq: [
       {
-        q: "Où se déroule la formation ?",
+        q: "Où se déroule la formation\u00a0?",
         r: "Dans vos locaux, {a} ou ailleurs, ou à distance. Le format se choisit avec vous.",
       },
       {
-        q: "Combien coûte-t-elle ?",
+        q: "Combien coûte-t-elle\u00a0?",
         r: "Sur devis écrit, après un premier échange gratuit. Pour commencer, la Journée IA reste le point de départ.",
       },
       {
-        q: "Qui peut la suivre ?",
-        r: "Toute équipe : dirigeants, encadrants, salariés, agents, bénévoles.",
+        q: "Qui peut la suivre\u00a0?",
+        r: "Toute équipe\u00a0: dirigeants, encadrants, salariés, agents, bénévoles.",
       },
     ],
   },
@@ -80,7 +80,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     etapes: [
       { titre: "Vos services", texte: "Nous passons vos services en revue, un à un." },
       { titre: "Vos gains", texte: "Chaque gain est chiffré en heures et en euros." },
-      { titre: "Vos priorités", texte: "Un classement clair : par où commencer." },
+      { titre: "Vos priorités", texte: "Un classement clair\u00a0: par où commencer." },
     ],
     taches: [
       "Factures fournisseurs et rapprochements",
@@ -88,18 +88,18 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       "Tableaux de bord et reporting",
       "Planning des équipes",
     ],
-    enBref: "Audit IA {a} : où l’IA vous fait gagner du temps, tâche par tâche.",
+    enBref: "Audit IA {a}\u00a0: où l’IA vous fait gagner du temps, tâche par tâche.",
     faq: [
       {
-        q: "En quoi diffère-t-il de la Journée IA ?",
+        q: "En quoi diffère-t-il de la Journée IA\u00a0?",
         r: "La Journée IA est l’audit d’une journée, avec la formation de vos équipes. Un audit sur mesure va plus loin, sur le périmètre que vous choisissez.",
       },
       {
-        q: "Que reçois-je à la fin ?",
+        q: "Que reçois-je à la fin\u00a0?",
         r: "Un rapport chiffré et des priorités classées. Le prix est donné sur devis écrit.",
       },
       {
-        q: "Comment démarrer ?",
+        q: "Comment démarrer\u00a0?",
         r: "Par un échange, en visio ou par téléphone, gratuit et sans engagement.",
       },
     ],
@@ -111,7 +111,8 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     picto: "mise-en-place",
     h1: { avant: "Mise en place de l’IA " },
     accroche: "l’IA branchée sur vos tâches",
-    appui: "Les tâches répétitives se préparent sans vous : l’IA branchée sur vos outils, {a}.",
+    appui:
+      "Les tâches répétitives se préparent sans vous\u00a0: l’IA branchée sur vos outils, {a}.",
     etapesSousTitre: "Du plus simple au plus complexe.",
     etapes: [
       { titre: "Le choix", texte: "Nous retenons ce qui vous fait gagner le plus." },
@@ -127,16 +128,16 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       "Fiches produits et catalogue",
       "Suivi de chantier ou d’intervention",
     ],
-    enBref: "Mise en place de l’IA {a} : l’IA branchée sur vos tâches de tous les jours.",
+    enBref: "Mise en place de l’IA {a}\u00a0: l’IA branchée sur vos tâches de tous les jours.",
     faq: [
       {
-        q: "Combien de temps faut-il ?",
+        q: "Combien de temps faut-il\u00a0?",
         r: "De quelques jours pour un projet simple à plusieurs mois pour une intégration complexe ; le délai est précisé au devis.",
       },
-      { q: "Quel est le prix ?", r: "Le prix se fixe au cas par cas, sur devis écrit." },
+      { q: "Quel est le prix\u00a0?", r: "Le prix se fixe au cas par cas, sur devis écrit." },
       {
-        q: "Faut-il d’abord une Journée IA ?",
-        r: "C’est le meilleur point de départ : elle classe vos priorités. Vous pouvez aussi commencer directement par la mise en place.",
+        q: "Faut-il d’abord une Journée IA\u00a0?",
+        r: "C’est le meilleur point de départ\u00a0: elle classe vos priorités. Vous pouvez aussi commencer directement par la mise en place.",
       },
     ],
   },
@@ -145,7 +146,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     chemin: "/un-a-un",
     cheminVille: "/un-a-un/par-ville",
     picto: "coaching",
-    h1: { avant: "Coaching IA ", apres: " : une journée à deux, sur vos vraies tâches" },
+    h1: { avant: "Coaching IA ", apres: "\u00a0: une journée à deux, sur vos vraies tâches" },
     accroche: "une journée à deux",
     appui: "Une journée en tête-à-tête, pour un dirigeant ou un collaborateur, {a}.",
     etapesSousTitre: "Dans vos locaux ou à distance.",
@@ -160,17 +161,17 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       "Analyse des comptes et de la marge",
       "Traduction et documents",
     ],
-    enBref: "Coaching IA {a} : une journée en tête-à-tête, sur vos dossiers.",
+    enBref: "Coaching IA {a}\u00a0: une journée en tête-à-tête, sur vos dossiers.",
     faq: [
       {
-        q: "Où se passe le coaching ?",
-        r: "Chez vous, {a} ou ailleurs, ou à distance : selon ce qui vous convient.",
+        q: "Où se passe le coaching\u00a0?",
+        r: "Chez vous, {a} ou ailleurs, ou à distance\u00a0: selon ce qui vous convient.",
       },
       {
-        q: "À qui s’adresse-t-il ?",
+        q: "À qui s’adresse-t-il\u00a0?",
         r: "Aux dirigeants et encadrants qui veulent avancer vite sur l’IA, à leur rythme.",
       },
-      { q: "Quel prix ?", r: "Sur devis écrit, après un premier échange gratuit." },
+      { q: "Quel prix\u00a0?", r: "Sur devis écrit, après un premier échange gratuit." },
     ],
   },
   "sites-web-augmentes": {
@@ -193,19 +194,19 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       "Réponses aux demandes des clients, même le soir",
       "Documents à l’international",
     ],
-    enBref: "Sites web IA {a} : un site qui travaille pour vous.",
+    enBref: "Sites web IA {a}\u00a0: un site qui travaille pour vous.",
     faq: [
       {
-        q: "Faut-il refaire tout mon site ?",
-        r: "Non, pas forcément : nous regardons d’abord ce qui existe et ce qui vous sert.",
+        q: "Faut-il refaire tout mon site\u00a0?",
+        r: "Non, pas forcément\u00a0: nous regardons d’abord ce qui existe et ce qui vous sert.",
       },
       {
-        q: "Combien coûte un site ?",
+        q: "Combien coûte un site\u00a0?",
         r: "Sur devis écrit, selon votre besoin, après un premier échange gratuit.",
       },
       {
-        q: "Intervenez-vous {a} ?",
-        r: "Nous intervenons {a} comme partout en France : à distance ou chez vous, selon votre projet.",
+        q: "Intervenez-vous {a}\u00a0?",
+        r: "Nous intervenons {a} comme partout en France\u00a0: à distance ou chez vous, selon votre projet.",
       },
     ],
   },

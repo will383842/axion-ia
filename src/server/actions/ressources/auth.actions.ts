@@ -11,6 +11,7 @@ import { executerApresReponse } from "@/lib/apres-reponse";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { signalerLienNonEnvoye } from "@/server/email/signaler-lien-non-envoye";
 import { enqueueEmail } from "@/server/queue/queues";
 import { createRessourcesMagicLink } from "@/server/ressources/magic-link";
 import { buildRessourcesMagicLinkUrl } from "@/server/ressources/routes";
@@ -81,12 +82,7 @@ async function envoyerLienRessources(email: string, ip: string): Promise<void> {
     magicLink: buildRessourcesMagicLinkUrl(token),
     expiresInMin: 15,
   });
-  if (envoi.enqueued !== true && envoi.garePourValidation !== true) {
-    console.error(
-      `[ressources:lien] lien créé mais e-mail non accepté pour le destinataire ${recipient.id} ` +
-        "(file indisponible, ou adresse sur liste de suppression).",
-    );
-  }
+  signalerLienNonEnvoye(envoi, { origine: "ressources:lien", destinataireId: recipient.id });
 }
 
 export async function logoutRessourcesAction(): Promise<void> {

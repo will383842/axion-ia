@@ -5,6 +5,9 @@
 // cartes ; les commissions de « Terminées » sont lues telles qu'enregistrées, jamais recalculées.
 // Vue administrateur : même rendu, sans feuille ni formulaire.
 
+import { cookies } from "next/headers";
+
+import { lireMesComplements } from "@/features/apporteurs-reseau/completer/complements";
 import {
   lireDeclarationsDe,
   type DeclarationVue,
@@ -24,11 +27,13 @@ import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
+import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
+import { COOKIE_COMPLEMENT, lireRetourComplement } from "./entreprises/textes-completer";
 
 export async function VueEntreprisesV10({
   dossier,
@@ -80,6 +85,27 @@ export async function VueEntreprisesV10({
   const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
   const commissions =
     idsTerminees.length > 0 ? await lireCommissionsDesPresentations(idsTerminees) : new Map();
+
+  // « Compléter » : `null` interrupteur éteint (aucune lecture) ; jamais en console.
+  const complements = contexte.mode === "apporteur" ? await lireMesComplements(dossier.id) : null;
+  const retour = complements
+    ? lireRetourComplement((await cookies()).get(COOKIE_COMPLEMENT)?.value)
+    : null;
+  const completer =
+    complements && contexte.mode === "apporteur"
+      ? (presentation: string) => {
+          const propositions = complements.get(presentation);
+          return propositions ? (
+            <CompleterEntreprise
+              id={dossier.id}
+              jeton={contexte.jeton}
+              presentation={presentation}
+              propositions={propositions}
+              retour={retour?.presentation === presentation ? retour : null}
+            />
+          ) : null;
+        }
+      : undefined;
 
   return (
     <EspaceCadre
@@ -142,6 +168,8 @@ export async function VueEntreprisesV10({
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
             {...(liens ? { liens } : {})}
             prenomApporteur={dossier.prenom}
+            {...(completer ? { completer } : {})}
+            ouverte={retour?.presentation}
           />
         )}
       </div>

@@ -17,7 +17,15 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
-import { operationsTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
+import {
+  operationsTrace,
+  preparerTrace,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  ErreurTraceNonPreparee,
+  journaliserTraceImpossible,
+} from "@/server/email-manuel/trace-refus";
 import { decryptPii } from "@/lib/pii-crypto";
 import { supprimerImageSignature } from "@/server/qualiopi/emargement/storage";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -211,6 +219,7 @@ function restituerPrecisionAdaptation(reponses: unknown): unknown {
  * appliqué sous contrainte de conservation légale (art. 17§3b).
  *
  * Stub-aware : lève si DATABASE_URL contient "stub.invalid".
+ * Trace impossible à préparer : lève `ErreurTraceNonPreparee`, rien n'est effacé.
  */
 export async function supprimerStagiaire(traineeId: string): Promise<void> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
@@ -224,10 +233,16 @@ export async function supprimerStagiaire(traineeId: string): Promise<void> {
   const now = new Date();
 
   // Lue AVANT : après l'anonymisation, l'adresse ne se retrouve plus.
-  const trace = await preparerTrace(
-    { fiches: [{ entiteType: "Trainee", entiteId: traineeId }] },
-    { regle: "toujours", origine: "stagiaire", cibleId: traineeId },
-  );
+  let trace: LigneTrace[];
+  try {
+    trace = await preparerTrace(
+      { fiches: [{ entiteType: "Trainee", entiteId: traineeId }] },
+      { regle: "toujours", origine: "stagiaire", cibleId: traineeId },
+    );
+  } catch (err) {
+    journaliserTraceImpossible("stagiaire", err);
+    throw new ErreurTraceNonPreparee();
+  }
 
   await prisma.$transaction([
     ...operationsTrace(prisma, trace),

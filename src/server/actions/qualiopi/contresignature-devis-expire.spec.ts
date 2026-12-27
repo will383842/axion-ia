@@ -80,7 +80,11 @@ beforeEach(() => {
 });
 
 const contresigner = () =>
-  contresignerPieceAction({ documentGenereId: DOC, methode: "confirmation_accessible" });
+  contresignerPieceAction({
+    documentGenereId: DOC,
+    methode: "confirmation_accessible",
+    mentionVersionAffichee: "doc-v4",
+  });
 
 describe("contresignature d'un devis expiré", () => {
   it("contresigne_expire_signe_client_sans_successeur", async () => {
@@ -166,12 +170,17 @@ describe("contresignature d'un devis expiré", () => {
     const refus = await contresignerParLotAction({
       ids: [DOC],
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(refus.ok && refus.refusees).toBe(1);
     expect(signer).not.toHaveBeenCalled();
 
     etat({ statut: "expire", signeClient: 1, successeurs: 0 });
-    const ok = await contresignerParLotAction({ ids: [DOC], methode: "confirmation_accessible" });
+    const ok = await contresignerParLotAction({
+      ids: [DOC],
+      methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
+    });
     expect(ok.ok && ok.signees).toBe(1);
   });
 

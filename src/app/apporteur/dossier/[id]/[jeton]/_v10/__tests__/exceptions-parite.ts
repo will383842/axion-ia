@@ -113,13 +113,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     dossiers: ["preavis", "sansSiren", "signe"],
     note: "Le nouvel écran « Mes supports » n'a pas cette ancre : le lien mène à « #fiches ».",
   },
-  { manque: "accueil | date | 2026-12-31", ligne: "V-27", depuis, dossiers: ["sansSiren"] },
-  {
-    manque: "accueil | lien | ~/challenge/reglement/defi-courant",
-    ligne: "V-27",
-    depuis,
-    dossiers: ["sansSiren"],
-  },
   {
     manque: "accueil | lien | ~/contrat?dl=1",
     ligne: "FORME",
@@ -273,12 +266,5 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     depuis,
     dossiers: ["signe"],
     note: "Sur le nouvel espace, la pièce et le relevé sont sur « Mes factures » (sous-onglet).",
-  },
-  {
-    manque: "stats | lien | ~/entreprises",
-    ligne: "FORME",
-    depuis,
-    dossiers: ["preavis", "sansSiren"],
-    note: "État vide : le lien vers les entreprises est porté par le menu.",
   },
 ];

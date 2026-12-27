@@ -82,7 +82,7 @@ const STATIQUES_CANONIQUE_AILLEURS: ReadonlySet<string> = new Set([
 
 /** Sans connexion ou sans jeton, ces pages redirigent ou répondent 404 : les trois réponses sont voulues. */
 const PRIVEES =
-  /^\/(?:portail|espace-formateur|espace-ressources|mes-ressources|appel\/(?:annuler|confirme|reporter)|reclamations\/deposer)(?:\/|$)/;
+  /^\/(?:portail|espace-client|espace-formateur|espace-ressources|mes-ressources|appel\/(?:annuler|confirme|reporter)|reclamations\/deposer)(?:\/|$)/;
 
 /** Pages servies SANS préfixe de langue (hors du proxy) et volontairement hors index. */
 export const PAGES_SANS_LANGUE_HORS_INDEX: ReadonlySet<string> = new Set([
@@ -120,6 +120,10 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/candidature/supprimer",
   "/carrieres/candidature-spontanee",
   "/completer-ma-candidature",
+  "/espace-client",
+  "/espace-client/acces/entrer",
+  "/espace-client/acces-invalide",
+  "/espace-client/demander-acces",
   "/espace-formateur",
   "/espace-formateur/connexion",
   "/espace-formateur/dossier",
