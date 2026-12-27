@@ -30,6 +30,9 @@ vi.mock("@/features/apporteurs-reseau/console/interrupteurs-lecture", () => ({
 vi.mock("@/server/actions/apporteurs/interrupteurs", () => ({
   basculerInterrupteurEquipeAction: async () => undefined,
 }));
+vi.mock("../interrupteurs/_v2/PanneauOuverturePages", () => ({
+  PanneauOuverturePages: () => null,
+}));
 
 import InterrupteursPage, { generateMetadata } from "../interrupteurs/page";
 import Page, { metadata } from "./page";

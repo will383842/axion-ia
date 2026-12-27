@@ -7,7 +7,7 @@
 // atteinte du seuil), sa version en vigueur prévoit les primes OU le règlement les doit sans avenant
 // (alors sans autofacture : la personne établit sa facture), l'entreprise est active au registre (sans
 // cache ; fermée, seulement si le texte la paie) et aucune commission retenue n'est en litige. La validation et la création de
-// la commission sont écrites dans UNE transaction sérialisable : deux clics ne créent qu'une
+// la commission sont écrites dans UNE transaction, sous verrou : deux clics ne créent qu'une
 // commission. L'autofacture part au passage horaire suivant, le relevé mensuel la reprend (H).
 //
 // Seule la demande de pièces de vigilance peut partir d'ici, APRÈS la transaction réussie, quand le
@@ -15,6 +15,8 @@
 // est tracé au journal d'audit, sans jamais bloquer le geste.
 
 "use server";
+
+import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -27,26 +29,70 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
-import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
-import { controlerComptage } from "./challenge-controle-comptage";
+import {
+  constaterChallengesAvecEtat,
+  leverGelPrime,
+  niveauxPubliesIntacts,
+  recompterPrime,
+} from "./challenge-constat";
+import {
+  controlerComptage,
+  controlerRapports,
+  lienAvecUnClient,
+  premierRefus,
+} from "./challenge-controle-comptage";
 import {
   challengeConstatable,
   jourParisDe,
+  estPrimeRetablie,
+  MARQUE_PRIME_RETABLIE,
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
+  PREFIXES_GEL_RECOMPTE,
   seuilAtteint,
 } from "./challenge-regles";
+import {
+  annulerRemiseLot,
+  marquerLotCommande,
+  marquerLotRemis,
+  refuserLot,
+} from "./challenge-recompenses";
+import type { ResultatLot } from "./challenge-recompenses";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { retenir } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
-import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
+import { preuveEcarteeSousVerrou } from "./origine-vente";
+import {
+  contratCourait,
+  jourAtteint,
+  journeesPretes,
+  lirePaliers,
+  paliersCouverts,
+  type Palier,
+} from "./challenge-paliers";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  aDesVersements,
+  commissionsDeLaPrime,
+  dejaEngageCents,
+  MOTIF_COMPLEMENT_RETIRE,
+  MOTIF_EFFACEMENT_RGPD,
+  PREFIXE_PALIER_CHALLENGE,
+  rangerVersementsAnnules,
+  retirerComplements,
+  STATUTS_COMMISSION_ETEINTE,
+  suivreEtatDesVersements,
+} from "./prime-challenge";
 import {
   MESSAGE_CHALLENGE_FERME,
   MESSAGE_CONTRAT_ILLISIBLE,
@@ -55,6 +101,7 @@ import {
   reglementRegardeLaCommande,
 } from "./contrat-primes-reglement";
 import {
+  CONTRAT_DEJA_REGARDE,
   contratEnCoursAuJour,
   recompteDeLaPrimeValidee,
   recompteSousContrat,
@@ -79,6 +126,7 @@ export type CodeErreurPrime =
   | "avenant_refuse"
   | "registre"
   | "sous_seuil"
+  | "niveaux_modifies"
   | "litige"
   | "challenge_annule"
   | "source"
@@ -87,6 +135,7 @@ export type CodeErreurPrime =
   | "constat_prix_minimum"
   | "constat_paliers"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -98,6 +147,8 @@ export type CodeErreurPrime =
   | "origine_non_controlee"
   | "prime_acquise"
   | "pas_versee"
+  | "rien_a_ramener"
+  | "lot_commande"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -117,6 +168,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  niveaux_modifies:
+    "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   litige: "Une commission retenue est en litige : validation impossible.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible (source manquante) : validation impossible.",
@@ -129,13 +182,15 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   commission_non_gardable:
     "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
   rapport_non_date:
-    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+    "Il manque un rapport daté pour une Journée comptée : dossier de garantie absent, non daté, ou non rattaché à la commande. Vérifiez les dossiers du client et indiquez le devis.",
   attente_rapport:
     "Trop tôt : la prime attend le nombre de jours écrit au règlement, après la remise du rapport de chaque Journée comptée.",
   demande_en_cours:
@@ -147,6 +202,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   prime_acquise:
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
+  rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -176,6 +233,24 @@ async function sessionPrime(): Promise<Session> {
   return { ok: true, adminId: session.user.id };
 }
 
+/**
+ * Le complément d'une prime validée qui attend une décision (le plus haut), sinon `null`. `vise` : celui
+ * que l'écran a montré ; `null` quand il n'en montrait aucun (une page ouverte avant le constat ne décide
+ * jamais d'un complément que personne n'a vu).
+ */
+async function complementEnAttente(
+  primeId: string,
+  vise: string | null | undefined,
+): Promise<{ id: string; palierRang: number } | null> {
+  const l = await prisma.challengePrimeVersement.findMany({
+    where: { primeId, statut: "a_valider" },
+    orderBy: { palierRang: "desc" },
+    select: { id: true, palierRang: true },
+  });
+  const v = l[0] ?? null;
+  return v && (vise === undefined || v.id === vise) ? v : null;
+}
+
 /** Une collision de sérialisation ou d'unicité signifie qu'un autre clic a déjà décidé. */
 function estDejaDecidee(err: unknown): boolean {
   if (err instanceof Error && err.message === MESSAGE_DEJA_DECIDEE) return true;
@@ -189,13 +264,14 @@ async function tracer(
   id: string,
   adminId: string,
   changes: Record<string, unknown>,
+  targetType: "challenge_prime" | "challenge_lot" = "challenge_prime",
 ): Promise<void> {
   try {
     await prisma.activityLog.create({
       data: {
         adminUserId: adminId,
         action,
-        targetType: "challenge_prime",
+        targetType,
         targetId: id,
         changes: changes as object,
       },
@@ -208,14 +284,63 @@ async function tracer(
   }
 }
 
+/** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). */
+const factureCle = (p: { factureId: string; factureCleId?: string }) =>
+  p.factureCleId ?? p.factureId;
+
+/** Parmi ces Journées, les factures dont la commission est retenue par un litige. */
+async function facturesContestees(
+  apporteurId: string,
+  preuves: ReadonlyArray<{ factureId: string; factureCleId?: string }>,
+): Promise<Set<string>> {
+  const litiges = await prisma.commissionApporteur.findMany({
+    where: {
+      apporteurId,
+      parrainage: false,
+      factureId: { in: [...new Set(preuves.map(factureCle))] },
+      litigeDepuis: { not: null },
+    },
+    select: { id: true, factureId: true },
+  });
+  return new Set(litiges.map((l) => l.factureId));
+}
+
+type LigneVersement = {
+  id: string;
+  statut: string;
+  motif: string | null;
+  decideePar: string | null;
+};
+/** Une ligne qui peut encore être versée : en attente, ou retirée par le constat seul (baisse comprise). */
+const versementLibre = (v: LigneVersement): boolean =>
+  v.statut === "a_valider" ||
+  (v.motif === MOTIF_COMPLEMENT_RETIRE &&
+    (v.statut === "reprise" || (v.statut === "refusee" && v.decideePar === null)));
+
+/** Les paliers qu'un clic sur ce complément peut verser : lui, ou un plus bas pas encore payé ni refusé. */
+async function paliersOuverts(
+  prime: { id: string; commissionId: string | null; palierRang?: number | null },
+  complement: { palierRang: number },
+  paliers: readonly Palier[],
+): Promise<Palier[]> {
+  const lignes = await prisma.challengePrimeVersement.findMany({ where: { primeId: prime.id } });
+  const pris = new Set(lignes.filter((v) => !versementLibre(v)).map((v) => v.palierRang));
+  const engage = await dejaEngageCents(prisma, prime);
+  return paliers.filter(
+    (p) => p.marche <= complement.palierRang && !pris.has(p.marche) && p.montantHtCents > engage,
+  );
+}
+
 /**
- * Valide une prime `a_valider` : recompte, registre, litige, puis écrit `validee` + la commission
- * `prime_challenge` dans une transaction sérialisable (un seul clic ne peut créer qu'une commission).
+ * Valide une prime `a_valider` (ou le complément d'une prime validée) : recompte, contrat, contrôle,
+ * registre, litige, puis écrit l'état et la commission `prime_challenge` sous le verrou de la prime (un
+ * seul clic ne peut créer qu'une commission).
  */
 export async function validerPrime(
   id: string,
   origineControlee = false,
   lienVerifie = "",
+  complementVise?: string | null,
 ): Promise<ResultatPrime> {
   const s = await sessionPrime();
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
@@ -226,7 +351,13 @@ export async function validerPrime(
   try {
     const prime = await prisma.challengePrime.findUnique({ where: { id } });
     if (!prime) return refus("inconnu");
-    if (prime.statut !== "a_valider") return refus("deja_decidee");
+    // Avec des paliers, une prime validée peut attendre un COMPLÉMENT : c'est lui qu'on valide.
+    const paliersActifs = challengesPaliersActifs();
+    const complement =
+      paliersActifs && prime.statut === "validee"
+        ? await complementEnAttente(id, complementVise)
+        : null;
+    if (prime.statut !== "a_valider" && !complement) return refus("deja_decidee");
 
     const challenge = await prisma.challengeApporteur.findUnique({
       where: { id: prime.challengeId },
@@ -255,20 +386,45 @@ export async function validerPrime(
     });
     if (!apporteur) return refus("inconnu");
 
+    let paliers: readonly Palier[] | null = null;
+    if (paliersActifs) {
+      paliers =
+        (
+          await lirePaliers([
+            {
+              id: challenge.id,
+              version: challenge.version ?? null,
+              niveau: challenge.niveau ?? null,
+              seuil: challenge.seuil,
+              primeHtCents: challenge.primeHtCents,
+            },
+          ])
+        ).get(challenge.id) ?? null;
+      if (!paliers) return refus("source");
+      // Mêmes conditions que le constat. D'avant les niveaux, à un seul seuil : rien n'est vérifié.
+      const aNiveaux = challenge.version != null || challenge.niveau != null || paliers.length > 1;
+      if (aNiveaux && !niveauxPubliesIntacts(challenge, paliers)) return refus("niveaux_modifies");
+    }
+    const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
+
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
     let recompte = await recompterPrime(
       {
         debutLe: challenge.debutLe,
         finLe: challenge.finLe,
         paiementJusquAu: challenge.paiementJusquAu,
-        seuil: challenge.seuil,
+        seuil,
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
+        prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
+      estPrimeRetablie(prime.motif),
     );
-    if (!seuilAtteint(recompte.nbJournees, challenge.seuil) || recompte.atteintLe === null)
+    if (!seuilAtteint(recompte.nbJournees, seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
 
     // La version EN VIGUEUR au clic (avenants enregistrés compris) prévoit les primes, ou le règlement
@@ -287,35 +443,95 @@ export async function validerPrime(
     // du RECOMPTE (règle d'origine). Le contrat qui prévoit les primes garde aussi celles dont les
     // commandes ont été signées avant sa fin.
     const parCommande = reglementRegardeLaCommande(challenge.reglement);
+    // Journées hors contrat sorties du compte AVANT les niveaux : aucun autre jour n'est à regarder.
+    let contrat: Parameters<typeof journeesPretes>[1] = apporteur;
     if (parCommande || !contratEnCoursAuJour(apporteur, recompte.atteintLe)) {
       if (!parCommande && !couvert) return refus("contrat");
-      recompte = await recompteSousContrat(recompte, apporteur, challenge.seuil);
+      recompte = await recompteSousContrat(recompte, apporteur, seuil);
       if (recompte.atteintLe === null) return refus("contrat");
+      contrat = CONTRAT_DEJA_REGARDE;
     }
-    const atteintLeRecompte = new Date(`${recompte.atteintLe}T00:00:00.000Z`);
+    // Le contrat se vérifie au jour d'atteinte du RECOMPTE (celui du clic), pas au jour enregistré.
+    const preuves = recompte.preuves;
+    // Avec des paliers : ceux franchis pendant que le contrat courait, et pas encore décidés.
+    let candidats: Array<{ palier: Palier; atteintLe: string }> = [];
+    if (paliers) {
+      const possibles = complement
+        ? await paliersOuverts(prime, complement, paliers)
+        : [...paliers];
+      if (possibles.length === 0) return refus("deja_decidee");
+      if (!possibles.some((p) => jourAtteint(preuves, p.seuil) !== null))
+        return refus("sous_seuil");
+      candidats = paliersCouverts(possibles, preuves, contrat);
+      if (candidats.length === 0) return refus("contrat");
+    } else if (!contratCourait(contrat, recompte.atteintLe)) return refus("contrat");
 
-    // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement.
-    const controle = await controlerComptage({
+    // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement. Un challenge à niveaux
+    // se contrôle NIVEAU PAR NIVEAU : il paie le plus haut que ses Journées vérifiées atteignent, sans
+    // attendre les autres. Un challenge d'avant les niveaux garde sa règle : toutes ses Journées.
+    const parNiveau =
+      paliers !== null &&
+      (paliers.length > 1 || challenge.niveau != null || challenge.version != null);
+    const jourDuClic = jourParisDe(new Date());
+    const comptage = {
       reglement: challenge.reglement,
       apporteurId: prime.apporteurId,
-      preuves: recompte.preuves,
-      aujourdhui: jourParisDe(new Date()),
-    });
+      preuves: preuves,
+      aujourdhui: jourDuClic,
+    };
+    let retenu = candidats.at(-1) ?? null;
+    let controle: CodeErreurPrime | null;
+    if (parNiveau) {
+      const contestees = await facturesContestees(prime.apporteurId, recompte.preuves);
+      const codes: Array<CodeErreurPrime | null> = (await controlerRapports(comptage)).map(
+        (code, i) => (contestees.has(factureCle(preuves[i]!)) ? "litige" : code),
+      );
+      const pretes = journeesPretes(preuves, contrat, (_, i) => codes[i] === null);
+      retenu = candidats.filter((c) => pretes >= c.palier.seuil).at(-1) ?? null;
+      controle = retenu
+        ? (await lienAvecUnClient({
+            ...comptage,
+            preuves: preuves.filter((_, i) => codes[i] === null),
+          }))
+          ? "lien_client"
+          : null
+        : (premierRefus(codes) ?? "contrat");
+    } else controle = await controlerComptage(comptage);
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
-      await prisma.challengePrime.updateMany({
-        where: { id, statut: "a_valider" },
-        data: { motif: `[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300) },
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
+      // La marque « rétablie » survit au motif du contrôle.
+      const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
+      const motif = `${`[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300 - marque.length)}${marque}`;
+      if (complement)
+        await prisma.challengePrimeVersement.updateMany({
+          where: { id: complement.id, statut: "a_valider" },
+          data: { motif },
+        });
+      else
+        await prisma.challengePrime.updateMany({
+          where: { id, statut: "a_valider" },
+          data: { motif },
+        });
+      await tracer("challenge_prime.validation_refusee", id, s.adminId, {
+        controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
+        ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      await tracer("challenge_prime.validation_refusee", id, s.adminId, { controle });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
+    const palier = retenu?.palier ?? null;
+    const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refuserAuControle("reglement_non_accepte");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
@@ -333,26 +549,16 @@ export async function validerPrime(
     // Sans mandat (avenant absent, ou activité cessée), aucune autofacture : la personne établit sa facture.
     const surFacture = !couvert || entrepriseFermee;
 
-    // Aucune commission retenue ne doit être en litige.
-    // La commission est rangée sous la facture clé (la dernière d'une commande en plusieurs factures) ;
-    // les preuves écrites avant ce champ n'ont que `factureId`.
-    const factureIds = [...new Set(recompte.preuves.map((p) => p.factureCleId ?? p.factureId))];
-    const litiges = await prisma.commissionApporteur.findMany({
-      where: {
-        apporteurId: prime.apporteurId,
-        parrainage: false,
-        factureId: { in: factureIds },
-        litigeDepuis: { not: null },
-      },
-      select: { id: true },
-    });
-    if (litiges.length > 0) return refus("litige");
+    // Aucune commission retenue ne doit être en litige (à niveaux : déjà regardé, Journée par Journée).
+    if (!parNiveau && (await facturesContestees(prime.apporteurId, recompte.preuves)).size > 0)
+      return refus("litige");
 
-    const vigilance = await statutApresVigilance(
-      prime.apporteurId,
-      challenge.primeHtCents,
-      new Date(),
-    );
+    // Un palier paie son TOTAL : un complément n'est que la différence avec le déjà engagé.
+    const total = palier ? palier.montantHtCents : challenge.primeHtCents;
+    const montant = complement ? total - (await dejaEngageCents(prisma, prime)) : total;
+    if (montant <= 0) return refus("deja_decidee");
+
+    const vigilance = await statutApresVigilance(prime.apporteurId, montant, new Date());
     const maintenant = new Date();
     // Les valeurs du constat, figées AVANT l'écriture du recompte (elles vont dans la trace).
     const avant = {
@@ -361,60 +567,166 @@ export async function validerPrime(
       preuves: prime.preuves,
     };
 
-    const ecrit = await prisma.$transaction(
-      async (tx): Promise<{ commissionId: string } | null> => {
+    const commissionNeuve = (tx: Tx, factureId: string, montantCents: number) =>
+      tx.commissionApporteur.create({
+        data: {
+          apporteurId: prime.apporteurId,
+          presentationId: null,
+          factureId,
+          parrainage: false,
+          activite: ACTIVITE_PRIME_CHALLENGE,
+          palier: `${PREFIXE_PALIER_CHALLENGE}${challenge.id}`,
+          prixPublicHtCents: null,
+          factureHtCents: 0,
+          montantCents,
+          statut: vigilance.statut,
+          regleAppliquee: "prime_challenge",
+          versionContrat,
+          // Chaque versement, complément compris : sans mandat, aucune autofacture.
+          ...(surFacture
+            ? {
+                autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+                autofactureAttenteDepuis: maintenant,
+              }
+            : {}),
+        },
+        select: { id: true },
+      });
+    // Ce que la prime retient du palier payé (montant TOTAL), avec la version qui le fonde.
+    const marquePalier = palier
+      ? {
+          palierRang: palier.marche,
+          montantHtCents: palier.montantHtCents,
+          versionReglement: challenge.version ?? 1,
+          empreinteReglement: challenge.reglementSha256 ?? null,
+        }
+      : {};
+
+    let origineChangee = false;
+    // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
+    const ecrit = await sousVerrouPrime(
+      id,
+      async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
+        // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
+        if (
+          challengesPaliersActifs() &&
+          (await preuveEcarteeSousVerrou(tx, id, challenge.reglement, recompte.preuves))
+        ) {
+          origineChangee = true;
+          return null;
+        }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
+        const recompteEcrit = {
+          nbJournees: recompte.nbJournees,
+          preuves: recompte.preuves as unknown as Prisma.InputJsonValue,
+        };
+        if (complement && palier) {
+          if (!relue || relue.statut !== "validee" || !relue.commissionId) return null;
+          const premiere = await tx.commissionApporteur.findUnique({
+            where: { id: relue.commissionId },
+          });
+          if (!premiere || STATUTS_COMMISSION_ETEINTE.includes(premiere.statut)) return null;
+          await rangerVersementsAnnules(tx, relue);
+          const reste = total - (await dejaEngageCents(tx, relue));
+          if (reste <= 0) return null;
+          const lignes = await tx.challengePrimeVersement.findMany({ where: { primeId: id } });
+          const attendu = lignes.find((v) => v.id === complement.id);
+          if (attendu?.statut !== "a_valider") return null;
+          const existant = lignes.find((v) => v.palierRang === palier.marche);
+          if (existant && !versementLibre(existant)) return null;
+          // La prime d'abord : la base refuse un total de versements validés au-dessus de son montant.
+          await tx.challengePrime.updateMany({
+            where: { id, statut: "validee" },
+            data: {
+              ...marquePalier,
+              ...recompteEcrit,
+              // « Garder la prime » portait sur l'ancienne somme : elle ne protège pas ce complément.
+              ...((relue.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE)
+                ? { motif: motifGardantLaMarque(relue.motif, "complément validé") }
+                : {}),
+            },
+          });
+          // Un palier plus bas que celui en attente se verse sur sa propre ligne ; l'autre reste à valider.
+          const versement =
+            existant ??
+            (await tx.challengePrimeVersement.create({
+              data: {
+                primeId: id,
+                palierRang: palier.marche,
+                montantHtCents: reste,
+                statut: "a_valider",
+              },
+            }));
+          // Rangée sous l'identifiant du VERSEMENT : l'unicité de la première n'est jamais touchée. Un
+          // complément rouvert après une baisse a déjà une ligne (annulée) sous cet identifiant.
+          const deja = await tx.commissionApporteur.findFirst({
+            where: { factureId: versement.id, apporteurId: relue.apporteurId },
+            select: { id: true },
+          });
+          const commission = await commissionNeuve(tx, deja ? randomUUID() : versement.id, reste);
+          const maj = await tx.challengePrimeVersement.updateMany({
+            where: { id: versement.id, statut: versement.statut },
+            data: {
+              statut: "validee",
+              montantHtCents: reste,
+              commissionId: commission.id,
+              decideePar: s.adminId,
+              decideeAt: maintenant,
+              motif: null,
+            },
+          });
+          if (maj.count !== 1) throw new Error(MESSAGE_DEJA_DECIDEE);
+          const plusHaut = paliers?.find((p) => p.marche === complement.palierRang);
+          if (versement.id !== complement.id && plusHaut)
+            await tx.challengePrimeVersement.updateMany({
+              where: { id: complement.id, statut: "a_valider" },
+              data: { montantHtCents: plusHaut.montantHtCents - total },
+            });
+          return { commissionId: commission.id, montantCents: reste };
+        }
         if (!relue || relue.statut !== "a_valider") return null;
-        const commission = await tx.commissionApporteur.create({
-          data: {
-            apporteurId: prime.apporteurId,
-            presentationId: null,
-            factureId: prime.id,
-            parrainage: false,
-            activite: ACTIVITE_PRIME_CHALLENGE,
-            palier: `${PREFIXE_PALIER_CHALLENGE}${challenge.id}`,
-            prixPublicHtCents: null,
-            factureHtCents: 0,
-            montantCents: challenge.primeHtCents,
-            statut: vigilance.statut,
-            regleAppliquee: "prime_challenge",
-            versionContrat,
-            ...(surFacture
-              ? {
-                  autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
-                  autofactureAttenteDepuis: maintenant,
-                }
-              : {}),
-          },
-          select: { id: true },
-        });
+        const commission = await commissionNeuve(tx, prime.id, montant);
         const maj = await tx.challengePrime.updateMany({
           where: { id, statut: "a_valider" },
           data: {
             statut: "validee",
             decideePar: s.adminId,
             decideeAt: maintenant,
-            motif: null,
+            motif: estPrimeRetablie(relue.motif) ? MARQUE_PRIME_RETABLIE : null,
             commissionId: commission.id,
+            ...marquePalier,
             // Les valeurs du recompte remplacent celles du constat (les anciennes sont dans la trace).
             atteintLe: atteintLeRecompte,
-            nbJournees: recompte.nbJournees,
-            preuves: recompte.preuves as unknown as Prisma.InputJsonValue,
+            ...recompteEcrit,
           },
         });
         if (maj.count !== 1) throw new Error(MESSAGE_DEJA_DECIDEE);
-        return { commissionId: commission.id };
+        if (palier)
+          await tx.challengePrimeVersement.create({
+            data: {
+              primeId: prime.id,
+              palierRang: palier.marche,
+              montantHtCents: montant,
+              statut: "validee",
+              commissionId: commission.id,
+              decideePar: s.adminId,
+              decideeAt: maintenant,
+            },
+          });
+        return { commissionId: commission.id, montantCents: montant };
       },
-      { isolationLevel: "Serializable" },
     );
+    // « Réessayez » : le clic suivant recompte sans la vente retirée.
+    if (origineChangee) return refus("technique");
     if (!ecrit) return refus("deja_decidee");
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",
       challengeId: challenge.id,
       apporteurId: prime.apporteurId,
       commissionId: ecrit.commissionId,
-      montantCents: challenge.primeHtCents,
+      montantCents: ecrit.montantCents,
+      ...(palier ? { palierRang: palier.marche, complement: !!complement } : {}),
       nbJournees: recompte.nbJournees,
       atteintLe: atteintLeRecompte.toISOString(),
       avant,
@@ -446,8 +758,247 @@ export async function validerPrime(
   }
 }
 
+/**
+ * « Ramener au niveau atteint » : une ligne déjà sur autofacture, suspendue parce que le niveau a baissé
+ * avant le virement, est neutralisée par un avoir d'autofacture, puis remplacée par UNE ligne neuve de ce
+ * qui manque pour atteindre le total du niveau. Ce qui est viré reste acquis. Sous le verrou de la prime.
+ *
+ * L'avoir est écrit hors de la transaction du verrou : s'il passe et que la suite échoue, la suspension
+ * reste posée sur la ligne retenue, et un second clic termine sans reprendre deux fois.
+ */
+export async function ramenerAuNiveau(id: string, motif: string): Promise<ResultatPrime> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!challengesPaliersActifs()) return refus("eteint");
+  if (!UUID.test(id)) return refus("inconnu");
+  const m = motifValide(motif);
+  if (!m) return refus("motif");
+  try {
+    const prime = await prisma.challengePrime.findUnique({ where: { id } });
+    if (!prime) return refus("inconnu");
+    if (prime.statut !== "validee") return refus("deja_decidee");
+    const challenge = await prisma.challengeApporteur.findUnique({
+      where: { id: prime.challengeId },
+    });
+    if (!challenge) return refus("inconnu");
+    const apporteur = await prisma.apporteurReseau.findUnique({
+      where: { id: prime.apporteurId },
+      select: { signatureApporteur: true, signeParSocieteAt: true, resilieAt: true },
+    });
+    if (!apporteur) return refus("inconnu");
+    const paliers = (
+      await lirePaliers([
+        {
+          id: challenge.id,
+          version: challenge.version ?? null,
+          niveau: challenge.niveau ?? null,
+          seuil: challenge.seuil,
+          primeHtCents: challenge.primeHtCents,
+        },
+      ])
+    ).get(challenge.id);
+    if (!paliers) return refus("source");
+
+    // Le compte est relu AU CLIC, par la même source que le constat : le niveau couvert par le contrat.
+    const recompte = await recompterPrime(
+      {
+        debutLe: challenge.debutLe,
+        finLe: challenge.finLe,
+        paiementJusquAu: challenge.paiementJusquAu,
+        seuil: paliers[0]!.seuil,
+        reglement: challenge.reglement,
+        statut: challenge.statut,
+        archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
+        prixNetMinimumCents: challenge.prixNetMinimumCents,
+      },
+      prime.apporteurId,
+      estPrimeRetablie(prime.motif),
+    );
+    const couverts = paliersCouverts(paliers, recompte.preuves, apporteur).map((x) => x.palier);
+    const plusHaut = couverts.at(-1);
+    if (!plusHaut) return refus("sous_seuil");
+
+    const vigilance = await statutApresVigilance(
+      prime.apporteurId,
+      plusHaut.montantHtCents,
+      new Date(),
+    );
+    const versionContrat = versionContratSignee(apporteur.signatureApporteur);
+
+    const decision = await sousVerrouPrime(id, async (tx) => {
+      const relue = await tx.challengePrime.findUnique({ where: { id } });
+      if (!relue || relue.statut !== "validee" || !relue.commissionId)
+        return { fin: refus("deja_decidee") };
+      // Jamais plus que la somme VALIDÉE : si le compte est remonté au-dessus depuis un premier essai échoué,
+      // le reste est un complément, qui passe par la validation et ses contrôles.
+      const niveau =
+        [...couverts].reverse().find((x) => x.montantHtCents <= (relue.montantHtCents ?? 0)) ??
+        couverts[0]!;
+      const versements = await tx.challengePrimeVersement.findMany({ where: { primeId: id } });
+      // TOUTES les lignes de la prime, versement retiré compris : un premier essai a pu échouer après
+      // l'avoir, et le constat a alors déjà rangé le versement.
+      const ids = [
+        ...new Set(
+          [relue.commissionId, ...versements.map((v) => v.commissionId)].filter(
+            (x): x is string => !!x,
+          ),
+        ),
+      ];
+      const lignes: Commission[] = [];
+      for (const cid of ids) {
+        const c = await tx.commissionApporteur.findUnique({ where: { id: cid } });
+        if (c) lignes.push(c);
+      }
+      const aRamener = lignes.filter(
+        (c) =>
+          c.statut !== "versee" &&
+          !!c.litigeDepuis &&
+          (c.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER),
+      );
+      if (aRamener.length === 0) return { fin: refus("rien_a_ramener") };
+      const vivante = (c: Commission) => !STATUTS_COMMISSION_ETEINTE.includes(c.statut);
+      const somme = (l: Commission[]) => l.reduce((n, c) => n + (c.montantCents ?? 0), 0);
+      const vivantes = lignes.filter(vivante);
+      const dejaNeutralisee = aRamener.some((c) => !vivante(c));
+      if (!dejaNeutralisee && somme(vivantes) <= niveau.montantHtCents)
+        return { fin: refus("compte_remonte") };
+
+      const maintenant = new Date();
+      const neutralisees = new Set(aRamener.map((c) => c.id));
+      for (const c of aRamener) {
+        const r = await reprendreCommission(tx, c, {
+          motif: m,
+          annulationLe: c.litigeDepuis!,
+          maintenant,
+          adminId: s.adminId,
+          prevenir: true,
+        });
+        if ("fin" in r) return { fin: r.fin };
+      }
+
+      // Les versements d'abord, la prime en dernier : la base refuse un total au-dessus d'elle.
+      const sorties = versements.filter(
+        (v) => !!v.commissionId && neutralisees.has(v.commissionId),
+      );
+      if (sorties.length > 0)
+        await tx.challengePrimeVersement.updateMany({
+          where: { id: { in: sorties.map((v) => v.id) } },
+          data: { statut: "reprise", motif: MOTIF_COMPLEMENT_RETIRE, decideeAt: maintenant },
+        });
+      const restantes = vivantes.filter((c) => !neutralisees.has(c.id));
+      const neuveCents = Math.max(0, niveau.montantHtCents - somme(restantes));
+      let neuve: string | null = null;
+      if (neuveCents > 0) {
+        const commission = await tx.commissionApporteur.create({
+          data: {
+            apporteurId: relue.apporteurId,
+            presentationId: null,
+            factureId: randomUUID(),
+            parrainage: false,
+            activite: ACTIVITE_PRIME_CHALLENGE,
+            palier: `${PREFIXE_PALIER_CHALLENGE}${challenge.id}`,
+            prixPublicHtCents: null,
+            factureHtCents: 0,
+            montantCents: neuveCents,
+            statut: vigilance.statut,
+            regleAppliquee: "prime_challenge",
+            versionContrat,
+          },
+          select: { id: true },
+        });
+        neuve = commission.id;
+        // Une ligne par marche : celle du niveau atteint, sauf si une somme restante la porte ; alors
+        // celle que la ligne neutralisée vient de libérer.
+        const portee = (v: { commissionId: string | null }) =>
+          restantes.some((c) => c.id === v.commissionId);
+        const auNiveau = versements.find((v) => v.palierRang === niveau.marche);
+        const place = auNiveau && !portee(auNiveau) ? auNiveau : auNiveau ? sorties.at(-1) : null;
+        const valide = {
+          statut: "validee",
+          motif: null,
+          montantHtCents: neuveCents,
+          commissionId: neuve,
+          decideePar: s.adminId,
+          decideeAt: maintenant,
+        } as const;
+        if (place)
+          await tx.challengePrimeVersement.updateMany({ where: { id: place.id }, data: valide });
+        else if (!auNiveau)
+          await tx.challengePrimeVersement.create({
+            data: { primeId: id, palierRang: niveau.marche, ...valide },
+          });
+        else throw new Error("prime : aucune marche libre pour la ligne ramenée");
+      }
+
+      const reste = somme(restantes) + neuveCents;
+      const premiere = neutralisees.has(relue.commissionId)
+        ? (neuve ?? restantes[0]!.id)
+        : relue.commissionId;
+      const rang =
+        reste <= niveau.montantHtCents
+          ? niveau.marche
+          : Math.max(
+              niveau.marche,
+              ...versements
+                .filter((v) => restantes.some((c) => c.id === v.commissionId))
+                .map((v) => v.palierRang),
+            );
+      const maj = await tx.challengePrime.updateMany({
+        where: { id, statut: "validee" },
+        data: { commissionId: premiere, montantHtCents: reste, palierRang: rang },
+      });
+      if (maj.count !== 1) throw new Error(MESSAGE_DEJA_DECIDEE);
+      // La suspension a fait son office : la ligne neutralisée ne doit plus être reprise par un clic.
+      await tx.commissionApporteur.updateMany({
+        where: { id: { in: [...neutralisees] } },
+        data: { litigeDepuis: null, litigeMotif: null },
+      });
+      return {
+        avant: {
+          montantCents: relue.montantHtCents,
+          palierRang: relue.palierRang,
+          commissionId: relue.commissionId,
+        },
+        apres: { montantCents: reste, palierRang: rang, commissionId: premiere },
+        niveauAtteint: niveau.marche,
+        neutralisees: [...neutralisees],
+        commissionNeuve: neuve,
+        neuveCents,
+      };
+    });
+    if ("fin" in decision) return decision.fin!;
+    await tracer("challenge_prime.ramenee_au_niveau", id, s.adminId, {
+      motif: m,
+      ...decision,
+    });
+    if (decision.commissionNeuve && vigilance.demander) {
+      try {
+        await demanderVigilance(prime.apporteurId, "premiere");
+      } catch (err) {
+        Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+          tags: { action: "apporteurs-prime-vigilance" },
+        });
+      }
+    }
+    return { ok: true };
+  } catch (err) {
+    if (estDejaDecidee(err)) return refus("deja_decidee");
+    if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-ramener" },
+    });
+    return refus("technique");
+  }
+}
+
 /** Refuse une prime `a_valider` : le motif est obligatoire, de 3 à 300 caractères. */
-export async function refuserPrime(id: string, motif: string): Promise<ResultatPrime> {
+export async function refuserPrime(
+  id: string,
+  motif: string,
+  complementVise?: string | null,
+): Promise<ResultatPrime> {
   const s = await sessionPrime();
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
   if (!UUID.test(id)) return refus("inconnu");
@@ -458,7 +1009,26 @@ export async function refuserPrime(id: string, motif: string): Promise<ResultatP
       where: { id, statut: "a_valider" },
       data: { statut: "refusee", motif: m, decideePar: s.adminId, decideeAt: new Date() },
     });
-    if (r.count !== 1) return refus("deja_decidee");
+    if (r.count !== 1) {
+      // Prime déjà validée : c'est son complément en attente qu'on refuse, pas la prime.
+      const v = challengesPaliersActifs() ? await complementEnAttente(id, complementVise) : null;
+      if (!v) return refus("deja_decidee");
+      const fait = await sousVerrouPrime(id, (tx) =>
+        tx.challengePrimeVersement.updateMany({
+          where: { id: v.id, statut: "a_valider" },
+          data: { statut: "refusee", motif: m, decideePar: s.adminId, decideeAt: new Date() },
+        }),
+      );
+      if (fait.count !== 1) return refus("deja_decidee");
+      await tracer("challenge_prime.complement_refuse", id, s.adminId, {
+        statut: "refusee",
+        motif: m,
+        complement: true,
+        versementId: v.id,
+        palierRang: v.palierRang,
+      });
+      return { ok: true };
+    }
     await tracer("challenge_prime.refusee", id, s.adminId, { statut: "refusee", motif: m });
     return { ok: true };
   } catch (err) {
@@ -469,10 +1039,100 @@ export async function refuserPrime(id: string, motif: string): Promise<ResultatP
   }
 }
 
+/**
+ * Rétablit ce qu'un refus a écarté : une prime refusée (refus automatique après un avoir sur une commande
+ * mixte, ou refus d'une personne) redevient « à valider », ou un complément refusé par une personne. Geste
+ * humain motivé, tracé. RIEN n'est versé : la validation reste à faire, avec tous ses contrôles. Sur une
+ * prime rétablie, l'avoir mixte est porté sur l'autre prestation si le reste payé couvre les Journées,
+ * SEULEMENT si la personne atteste avoir lu l'avoir (`avoirHorsJournees`).
+ */
+export async function retablirPrime(
+  id: string,
+  motif: string,
+  versementId?: string | null,
+  avoirHorsJournees = false,
+): Promise<ResultatPrime> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!challengesPaliersActifs()) return refus("eteint");
+  if (!UUID.test(id) || (versementId && !UUID.test(versementId))) return refus("inconnu");
+  const m = motifValide(motif);
+  if (!m) return refus("motif");
+  try {
+    // La décision effacée, gardée pour la trace.
+    let avant: Record<string, unknown> = {};
+    const decision = (d: {
+      motif: string | null;
+      decideePar: string | null;
+      decideeAt: Date | null;
+    }) => ({
+      motif: d.motif,
+      decideePar: d.decideePar,
+      decideeAt: d.decideeAt?.toISOString() ?? null,
+    });
+    const fait = await sousVerrouPrime(id, async (tx) => {
+      const prime = await tx.challengePrime.findUnique({ where: { id } });
+      if (!prime) return "inconnu" as const;
+      avant = decision(prime);
+      // Après une demande d'effacement, plus rien ne se rouvre.
+      if ((prime.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) return "deja_decidee" as const;
+      if (versementId) {
+        if (prime.statut !== "validee") return "deja_decidee" as const;
+        // Refusé par une personne seulement : ce que le constat retire, il le rouvre lui-même.
+        const v = (await tx.challengePrimeVersement.findMany({ where: { primeId: id } })).find(
+          (x) => x.id === versementId,
+        );
+        if (
+          !v ||
+          v.statut !== "refusee" ||
+          v.decideePar === null ||
+          (v.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)
+        )
+          return "deja_decidee" as const;
+        avant = decision(v);
+        const u = await tx.challengePrimeVersement.updateMany({
+          where: { id: versementId, statut: "refusee" },
+          data: { statut: "a_valider", motif: null, decideePar: null, decideeAt: null },
+        });
+        return u.count === 1 ? null : ("deja_decidee" as const);
+      }
+      const marque = avoirHorsJournees ? ` ${MARQUE_PRIME_RETABLIE}` : "";
+      const u = await tx.challengePrime.updateMany({
+        where: { id, statut: "refusee" },
+        data: {
+          statut: "a_valider",
+          motif: `${m.slice(0, 300 - marque.length)}${marque}`,
+          decideePar: null,
+          decideeAt: null,
+        },
+      });
+      return u.count === 1 ? null : ("deja_decidee" as const);
+    });
+    if (fait) return refus(fait);
+    await tracer("challenge_prime.retablie", id, s.adminId, {
+      statut: "a_valider",
+      motif: m,
+      avant,
+      ...(versementId ? { complement: true, versementId } : { avoirHorsJournees }),
+    });
+    return { ok: true };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-retablir" },
+    });
+    return refus("technique");
+  }
+}
+
 export async function validerPrimeAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const challengeId = texte(fd, "challengeId");
-  const r = await validerPrime(id, texte(fd, "origine") === "on", texte(fd, "lien"));
+  const r = await validerPrime(
+    id,
+    texte(fd, "origine") === "on",
+    texte(fd, "lien"),
+    texte(fd, "versement") || null,
+  );
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=validee`);
@@ -509,7 +1169,7 @@ export async function relancerConstatAction(fd: FormData): Promise<void> {
 export async function refuserPrimeAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const challengeId = texte(fd, "challengeId");
-  const r = await refuserPrime(id, texte(fd, "motif"));
+  const r = await refuserPrime(id, texte(fd, "motif"), texte(fd, "versement") || null);
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=refusee`);
@@ -589,6 +1249,100 @@ async function reprendreVersee(
   return { ok: true };
 }
 
+/** Un nouveau motif n'efface ni la marque d'une demande d'effacement, ni celle d'une prime rétablie. */
+const motifGardantLaMarque = (ancien: string | null, motif: string): string => {
+  const marques = [
+    (ancien ?? "").includes(MOTIF_EFFACEMENT_RGPD) && !motif.includes(MOTIF_EFFACEMENT_RGPD)
+      ? ` (${MOTIF_EFFACEMENT_RGPD})`
+      : "",
+    estPrimeRetablie(ancien) && !estPrimeRetablie(motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "",
+  ].join("");
+  return `${motif.slice(0, 300 - marques.length)}${marques}`;
+};
+
+type Argent = "rien" | "annulee" | "retenue" | "reprise";
+
+/**
+ * Reprend UNE commission de prime selon son état : pas encore facturée → annulée ; facturée mais pas
+ * virée → retenue par un avoir d'autofacture ; déjà virée → reprise sur la prochaine autofacture.
+ * Déjà éteinte (rejeu après un échec partiel) : rien. Une seule fonction pour toutes les reprises.
+ */
+async function reprendreCommission(
+  tx: Tx,
+  commission: Commission,
+  o: { motif: string; annulationLe: Date; maintenant: Date; adminId: string; prevenir: boolean },
+): Promise<{ argent: Argent } | { fin: ResultatPrime }> {
+  const montant = commission.montantCents ?? 0;
+  const echec = (message: string) => ({
+    fin: { ok: false, code: "reprise_impossible", message } as const,
+  });
+  if (commission.statut === "versee") {
+    const r = await reprendreVersee(
+      tx,
+      commission,
+      o.motif,
+      o.annulationLe,
+      o.maintenant,
+      o.prevenir,
+    );
+    return r.ok ? { argent: "reprise" } : { fin: r };
+  }
+  if (commission.statut === "due" && commission.autofactureNumero) {
+    const r = await retenir(
+      {
+        id: commission.id,
+        apporteurId: commission.apporteurId,
+        statut: commission.statut,
+        montantCents: montant,
+        autofactureNumero: commission.autofactureNumero,
+        autofactureEmiseAt: commission.autofactureEmiseAt,
+        parrainage: commission.parrainage,
+      },
+      o.motif,
+      o.maintenant,
+      `reprise de prime de challenge au ${jourParis(o.maintenant)}`,
+    );
+    if (!r.ok || !r.numero)
+      return echec(r.avertissement ?? "La retenue n'a pas pu être enregistrée.");
+    const numeroAvoir = r.numero;
+    if (o.prevenir)
+      await sansBloquer(() => prevenirRetenue(commission.apporteurId, numeroAvoir, r.avoir));
+    return { argent: "retenue" };
+  }
+  if (["a_qualifier", "due", "en_attente_vigilance"].includes(commission.statut)) {
+    const r = await annulerCommission(commission.id, o.motif, o.adminId);
+    if (!r.ok) return echec(r.message);
+    if (o.prevenir)
+      await sansBloquer(() =>
+        prevenirAjustement({
+          apporteurId: commission.apporteurId,
+          ligneId: commission.id,
+          type: "annulee",
+          avantCents: montant,
+          annulationLe: o.annulationLe,
+        }),
+      );
+    return { argent: "annulee" };
+  }
+  if (commission.statut !== "annulee" && commission.statut !== "retenue")
+    return echec("La commission de cette prime n'est pas dans un état qui permet la reprise.");
+  return { argent: "rien" };
+}
+
+/** Les versements repris passent à « reprise », APRÈS l'argent : un échec partiel reste visible. */
+async function marquerVersementsRepris(
+  tx: Tx,
+  prime: { id: string; palierRang?: number | null; commissionId: string | null },
+  ids: ReadonlyArray<string | null>,
+): Promise<void> {
+  const repris = ids.filter((v): v is string => v !== null);
+  if (!aDesVersements(prime) || repris.length === 0) return;
+  await tx.challengePrimeVersement.updateMany({
+    where: { id: { in: repris } },
+    data: { statut: "reprise" },
+  });
+}
+
 /** Le motif d'une décision sur une prime : 3 à 300 caractères, sinon `null`. */
 function motifValide(motif: string): string | null {
   const m = motif.trim();
@@ -596,10 +1350,10 @@ function motifValide(motif: string): string | null {
 }
 
 /**
- * Confirme la reprise d'une prime `a_reprendre` : l'argent suit la règle des commissions (pas encore
- * facturée → annulée ; facturée mais pas virée → retenue par un avoir d'autofacture ; déjà virée →
- * reprise sur la prochaine autofacture). Une prime est un tout : la reprise est TOTALE. La prime ne
- * passe à `reprise` que si l'argent a suivi ; sinon elle reste `a_reprendre`, message d'échec tel quel.
+ * Confirme la reprise d'une prime `a_reprendre` : CHACUNE de ses commissions pas encore virées suit la
+ * règle des commissions. Ce qui est déjà viré reste acquis : la prime redevient alors « validée », réduite à
+ * cette somme. La prime ne change d'état que si tout l'argent a suivi ; sinon elle reste `a_reprendre`,
+ * message d'échec tel quel, et un second clic termine sans rien reprendre deux fois.
  */
 export async function confirmerReprisePrime(id: string, motif: string): Promise<ResultatPrime> {
   const s = await sessionPrime();
@@ -626,8 +1380,12 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
+        prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
+      estPrimeRetablie(prime.motif),
     );
     const recompte = await recompteDeLaPrimeValidee(
       recompteBrut,
@@ -643,79 +1401,98 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
       const relue = await tx.challengePrime.findUnique({ where: { id } });
       if (!relue || relue.statut !== "a_reprendre") return { fin: refus("deja_decidee") };
       const maintenant = new Date();
-      const commission = relue.commissionId
-        ? await tx.commissionApporteur.findUnique({ where: { id: relue.commissionId } })
-        : null;
-      let argent: "rien" | "annulee" | "retenue" | "reprise" = "rien";
-      if (commission) {
-        const montant = commission.montantCents ?? 0;
-        const annulationLe = relue.majAt; // jour où le constat a écrit « à reprendre »
-        const echec = (message: string): ResultatPrime => ({
-          ok: false,
-          code: "reprise_impossible",
-          message,
-        });
-        if (commission.statut === "versee") {
-          if (!(await repriseLiee(tx, commission))) return { fin: refus("prime_acquise") };
-          const r = await reprendreVersee(tx, commission, m, annulationLe, maintenant);
-          if (!r.ok) return { fin: r };
-          argent = "reprise";
-        } else if (commission.statut === "due" && commission.autofactureNumero) {
-          const r = await retenir(
-            {
-              id: commission.id,
-              apporteurId: commission.apporteurId,
-              statut: commission.statut,
-              montantCents: montant,
-              autofactureNumero: commission.autofactureNumero,
-              autofactureEmiseAt: commission.autofactureEmiseAt,
-              parrainage: commission.parrainage,
-            },
-            m,
-            maintenant,
-            `reprise de prime de challenge au ${jourParis(maintenant)}`,
-          );
-          if (!r.ok || !r.numero)
-            return { fin: echec(r.avertissement ?? "La retenue n'a pas pu être enregistrée.") };
-          argent = "retenue";
-          const numeroAvoir = r.numero;
-          await sansBloquer(() => prevenirRetenue(commission.apporteurId, numeroAvoir, r.avoir));
-        } else if (["a_qualifier", "due", "en_attente_vigilance"].includes(commission.statut)) {
-          const r = await annulerCommission(commission.id, m, s.adminId);
-          if (!r.ok) return { fin: echec(r.message) };
-          argent = "annulee";
-          await sansBloquer(() =>
-            prevenirAjustement({
-              apporteurId: prime.apporteurId,
-              ligneId: commission.id,
-              type: "annulee",
-              avantCents: montant,
-              annulationLe,
-            }),
-          );
-        } else if (commission.statut !== "annulee" && commission.statut !== "retenue") {
-          return {
-            fin: echec(
-              "La commission de cette prime n'est pas dans un état qui permet la reprise.",
-            ),
-          };
-        }
+      const annulationLe = relue.majAt; // jour où le constat a écrit « à reprendre »
+      const lignes = await commissionsDeLaPrime(tx, relue);
+      const acquises: typeof lignes = [];
+      const aReprendre: typeof lignes = [];
+      for (const l of lignes) {
+        const acquise = l.commission.statut === "versee" && !(await repriseLiee(tx, l.commission));
+        (acquise ? acquises : aReprendre).push(l);
       }
-
+      if (acquises.length > 0 && aReprendre.length === 0) return { fin: refus("prime_acquise") };
+      // Un lot commandé et pas encore réglé serait donné sans rien reprendre : la commande d'abord.
+      const lotCommande = await tx.challengeRemiseLot.findFirst({
+        where: { primeId: id, statut: "commande" },
+        select: { id: true },
+      });
+      if (lotCommande && aReprendre.some((l) => l.commission.id === relue.commissionId))
+        return { fin: refus("lot_commande") };
+      const argents: Argent[] = [];
+      for (const l of aReprendre) {
+        const r = await reprendreCommission(tx, l.commission, {
+          motif: m,
+          annulationLe,
+          maintenant,
+          adminId: s.adminId,
+          prevenir: true,
+        });
+        if ("fin" in r) return { fin: r.fin };
+        argents.push(r.argent);
+      }
+      // Les versements d'abord, le montant de la prime ensuite : elle ne passe jamais sous ce qui est versé.
+      await retirerComplements(tx, relue, maintenant);
+      await marquerVersementsRepris(
+        tx,
+        relue,
+        aReprendre.map((l) => l.versementId),
+      );
+      const gardeCents = acquises.reduce((n, l) => n + l.montantCents, 0);
+      if (acquises.length > 0) await suivreEtatDesVersements(tx, relue, "a_reprendre", "validee");
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: "a_reprendre" },
-        data: { statut: "reprise", motif: m, decideePar: s.adminId, decideeAt: maintenant },
+        data: {
+          ...(acquises.length > 0
+            ? {
+                statut: "validee",
+                ...(aDesVersements(relue)
+                  ? {
+                      montantHtCents: gardeCents,
+                      palierRang: Math.max(...acquises.map((l) => l.palierRang ?? 1)),
+                    }
+                  : {}),
+              }
+            : { statut: "reprise" }),
+          motif: motifGardantLaMarque(relue.motif, m),
+          decideePar: s.adminId,
+          decideeAt: maintenant,
+        },
       });
       if (maj.count !== 1) return { fin: refus("deja_decidee") };
-      return { commissionId: relue.commissionId, argent };
+      // Reprise décidée : ces lignes ne sont plus « à ramener », même si le compte remonte ensuite.
+      if (aDesVersements(relue))
+        await tx.commissionApporteur.updateMany({
+          where: {
+            id: {
+              in: aReprendre
+                .map((l) => l.commission)
+                .filter((x) => (x.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER))
+                .map((x) => x.id),
+            },
+          },
+          data: { litigeDepuis: null, litigeMotif: null },
+        });
+      // Un lot pas encore commandé ne se commandera plus : il est refusé avec le motif de la reprise.
+      await tx.challengeRemiseLot.updateMany({
+        where: { primeId: id, statut: "lot_a_commander" },
+        data: { statut: "refuse", motif: m, modifiePar: s.adminId },
+      });
+      return {
+        commissionId: relue.commissionId,
+        argent: argents[0] ?? ("rien" as Argent),
+        ...(lignes.length > 1
+          ? {
+              commissions: aReprendre.map((l, i) => ({
+                commissionId: l.commission.id,
+                argent: argents[i],
+              })),
+              gardeCents,
+            }
+          : {}),
+        statut: acquises.length > 0 ? "validee" : "reprise",
+      };
     });
     if ("fin" in decision) return decision.fin;
-    await tracer("challenge_prime.reprise", id, s.adminId, {
-      statut: "reprise",
-      motif: m,
-      commissionId: decision.commissionId,
-      argent: decision.argent,
-    });
+    await tracer("challenge_prime.reprise", id, s.adminId, { ...decision, motif: m });
     return { ok: true };
   } catch (err) {
     if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
@@ -749,25 +1526,24 @@ export async function garderPrime(id: string, motif: string): Promise<ResultatPr
       if (!relue || relue.statut !== "a_reprendre") return { fin: refus("deja_decidee") };
       // L'argent a pu bouger avant (échec partiel d'une confirmation : commission annulée, retenue
       // ou reprise, prime restée « à reprendre ») : on ne garde alors RIEN, on le dit clairement.
-      if (relue.commissionId) {
-        const commission = await tx.commissionApporteur.findUnique({
-          where: { id: relue.commissionId },
-        });
-        if (commission) {
-          const perdue =
-            commission.statut === "annulee" ||
-            commission.statut === "retenue" ||
-            commission.statut === "reprise" ||
-            (commission.statut === "versee" && (await repriseLiee(tx, commission)) !== null);
-          if (perdue) return { fin: refus("commission_non_gardable") };
-        }
+      for (const { commission } of await commissionsDeLaPrime(tx, relue)) {
+        const perdue =
+          STATUTS_COMMISSION_ETEINTE.includes(commission.statut) ||
+          (commission.statut === "versee" && (await repriseLiee(tx, commission)) !== null);
+        if (perdue) return { fin: refus("commission_non_gardable") };
       }
       // Le gel est levé d'abord : une prime gardée dont la commission resterait gelée ne serait plus
       // reprise par aucun passage.
-      await leverGelPrime({ id: relue.id, commissionId: relue.commissionId }, maintenant);
+      await leverGelPrime(relue, maintenant, PREFIXES_GEL_RECOMPTE);
+      await suivreEtatDesVersements(tx, relue, "a_reprendre", "validee");
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: "a_reprendre" },
-        data: { statut: "validee", motif: complet, decideePar: s.adminId, decideeAt: maintenant },
+        data: {
+          statut: "validee",
+          motif: motifGardantLaMarque(relue.motif, complet),
+          decideePar: s.adminId,
+          decideeAt: maintenant,
+        },
       });
       return { fin: maj.count === 1 ? ({ ok: true } as const) : refus("deja_decidee") };
     });
@@ -784,7 +1560,8 @@ export async function garderPrime(id: string, motif: string): Promise<ResultatPr
 
 /**
  * Reprend une prime dont le virement est fait : pour FRAUDE seulement, geste humain motivé du super
- * administrateur, tracé. Aucun recompte : une prime acquise ne change d'état que par ce geste.
+ * administrateur, tracé. TOUTES ses commissions suivent, virées ou non. Aucun recompte : une prime acquise
+ * ne change d'état que par ce geste.
  */
 export async function reprendrePrimePourFraude(id: string, motif: string): Promise<ResultatPrime> {
   const s = await sessionPrime();
@@ -799,27 +1576,43 @@ export async function reprendrePrimePourFraude(id: string, motif: string): Promi
       if (!relue) return { fin: refus("inconnu") };
       if (relue.statut !== "validee" && relue.statut !== "a_reprendre")
         return { fin: refus("deja_decidee") };
-      const commission = relue.commissionId
-        ? await tx.commissionApporteur.findUnique({ where: { id: relue.commissionId } })
-        : null;
-      if (!commission || commission.statut !== "versee") return { fin: refus("pas_versee") };
+      const lignes = await commissionsDeLaPrime(tx, relue);
+      if (!lignes.some((l) => l.commission.statut === "versee"))
+        return { fin: refus("pas_versee") };
       const maintenant = new Date();
       const annulationLe = relue.statut === "a_reprendre" ? relue.majAt : maintenant;
-      // L'e-mail de reprise parle d'un avoir du client : faux pour une fraude, il ne part pas.
-      const r = await reprendreVersee(tx, commission, complet, annulationLe, maintenant, false);
-      if (!r.ok) return { fin: r };
+      for (const l of lignes) {
+        // L'e-mail de reprise parle d'un avoir du client : faux pour une fraude, il ne part pas.
+        const r = await reprendreCommission(tx, l.commission, {
+          motif: complet,
+          annulationLe,
+          maintenant,
+          adminId: s.adminId,
+          prevenir: false,
+        });
+        if ("fin" in r) return { fin: r.fin };
+      }
+      await retirerComplements(tx, relue, maintenant);
+      await marquerVersementsRepris(
+        tx,
+        relue,
+        lignes.map((l) => l.versementId),
+      );
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: relue.statut },
         data: { statut: "reprise", motif: complet, decideePar: s.adminId, decideeAt: maintenant },
       });
       if (maj.count !== 1) return { fin: refus("deja_decidee") };
-      return { commissionId: commission.id };
+      return {
+        commissionId: relue.commissionId,
+        ...(lignes.length > 1 ? { commissions: lignes.map((l) => l.commission.id) } : {}),
+      };
     });
     if ("fin" in decision) return decision.fin;
     await tracer("challenge_prime.reprise_fraude", id, s.adminId, {
       statut: "reprise",
       motif: complet,
-      commissionId: decision.commissionId,
+      ...decision,
     });
     return { ok: true };
   } catch (err) {
@@ -852,4 +1645,64 @@ export async function garderPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=gardee`);
+}
+
+// ── Récompenses en nature (lot 5-G1) : commande, remise, refus d'un lot. Éteint : aucun effet. ──
+
+async function gesteSurLot(
+  fd: FormData,
+  action: string,
+  geste: (id: string, adminId: string) => Promise<ResultatLot>,
+): Promise<never> {
+  const challengeId = texte(fd, "challengeId");
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${primesListe(challengeId)}?erreur=${s.code}`);
+  const id = texte(fd, "lotId");
+  if (!UUID.test(id)) return redirect(`${primesListe(challengeId)}?erreur=inconnu`);
+  let r: ResultatLot | null = null;
+  try {
+    r = await geste(id, s.adminId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-lot" },
+    });
+  }
+  if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
+  revalidatePath(primesListe(challengeId));
+  return redirect(`${primesListe(challengeId)}?retour=lot`);
+}
+
+export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.commande", (id, adminId) =>
+    marquerLotCommande(id, adminId, {
+      fournisseur: texte(fd, "fournisseur"),
+      commandeLe: texte(fd, "commandeLe"),
+      montantTtcCents: Number(texte(fd, "montantTtcCents")),
+    }),
+  );
+}
+
+export async function marquerLotRemisAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remis", (id, adminId) =>
+    marquerLotRemis(id, adminId, {
+      remisLe: texte(fd, "remisLe"),
+      preuve: texte(fd, "preuve"),
+      factureNumero: texte(fd, "factureNumero"),
+      factureAuNomDeLApporteur: texte(fd, "factureAuNom") === "on",
+      coutReelTtcCents: Number(texte(fd, "coutReelTtcCents")),
+    }),
+  );
+}
+
+export async function annulerRemiseLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remise_annulee", (id, adminId) =>
+    annulerRemiseLot(id, adminId, texte(fd, "motif")),
+  );
+}
+
+export async function refuserLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
+    refuserLot(id, adminId, texte(fd, "motif"), texte(fd, "commandeRemboursee") === "on"),
+  );
 }

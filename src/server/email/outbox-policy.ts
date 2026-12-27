@@ -22,6 +22,11 @@ import {
   estGabaritFormateurIndependant,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import {
+  NOM_ESPACE_CLIENT_INVITATION,
+  NOM_ESPACE_CLIENT_LIEN,
+  NOMS_ESPACE_CLIENT,
+} from "@/lib/email/templates/espace-client-noms";
 
 /**
  * Emails soumis à validation par défaut : ceux qui engagent la relation
@@ -184,6 +189,10 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // E-mail écrit à la main depuis la console : sa validation est l'aperçu relu par son auteur, le
   // garer une seconde fois en corbeille serait un double contrôle. Gabarit prêt, aucun émetteur.
   "email-manuel",
+  // Espace client entreprise (ADR 0086, Q15) : exception ÉCRITE à « rien ne part à un client sans
+  // validation ». Aucun texte libre, rien à relire ; retenus, le lien expirerait (24 h ou 7 jours) et
+  // resterait en clair dans la corbeille. Aucun émetteur avant le lot L4.
+  ...NOMS_ESPACE_CLIENT,
 ] as const;
 
 /**
@@ -339,6 +348,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "qualiopi-adaptation-formateur": "Fiche d'adaptation transmise au formateur",
   "qualiopi-attestation-disponible": "Attestation disponible",
   "qualiopi-portail-acces": "Accès au portail",
+  [NOM_ESPACE_CLIENT_INVITATION]: "Espace client : invitation",
+  [NOM_ESPACE_CLIENT_LIEN]: "Espace client : lien d'accès redemandé",
   "qualiopi-emargement-lien": "Lien de signature de présence",
   "qualiopi-presence-confirmation": "Demande de confirmation de présence (stagiaire)",
   "qualiopi-presence-entreprise": "Information de l'entreprise : présence non confirmée",
@@ -507,6 +518,20 @@ export function reglesRetenantDesEnvoisReglementaires(
     )
     .map((r) => r.template as string);
   return [...new Set(natures)];
+}
+
+export const PHRASE_RETENUE_ESPACE_CLIENT =
+  "Les e-mails d'accès à l'espace client ne peuvent pas être mis « à valider » : leur lien expirerait et resterait lisible dans la corbeille.";
+
+/**
+ * Espace client entreprise (ADR 0086, Q15) : ces e-mails portent un lien d'accès, jamais garé dans la
+ * corbeille. Rend le message de refus si `mode` les y retiendrait, sinon `null`. Lu à l'enregistrement
+ * d'une règle et par `garerPourValidation` (option `exigerValidation`, qui ne lit aucune règle). Une
+ * règle générale reste permise : `resoudreModeEnvoi` ne la leur applique pas.
+ */
+export function refusRetenueEspaceClient(template: string | null, mode: ModeEnvoi): string | null {
+  if (mode !== "validation" || template === null) return null;
+  return NOMS_ESPACE_CLIENT.includes(template) ? PHRASE_RETENUE_ESPACE_CLIENT : null;
 }
 
 /**

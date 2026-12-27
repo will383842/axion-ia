@@ -22,6 +22,7 @@ import { mentionComplete } from "@/server/qualiopi/emargement/mentions";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { signerDepuisPortailAction } from "@/server/actions/qualiopi/emargement-public";
 import { EmargementForm, type CreneauAffiche } from "@/components/portail/EmargementForm";
+import { etiqueter2027 } from "@/components/portail/EtiquetteEmargement2027";
 import { emargementParDemiJourneePour } from "@/server/qualiopi/emargement/demi-journee/activation";
 import {
   fenetreSignature,
@@ -168,20 +169,22 @@ export default async function EmargerPage({ params }: PageProps) {
     }),
   }));
 
+  // Refonte 2027 : même formulaire (signature, jeton, action, mentions inchangés), posé dans le nouveau châssis.
+  const habillage2027 = await pageNouvelle("portail", "fr");
   const formulaire = (
     <EmargementForm
       token={token}
       stagiaireNom={feuille.stagiaireNom}
       formationIntitule={feuille.formationIntitule}
       organisme={feuille.organisme}
-      creneaux={creneaux}
+      creneaux={habillage2027 ? creneaux.map(etiqueter2027) : creneaux}
       accessibleAutorise={accessibleAutorise}
+      v2027={habillage2027}
       signerAction={signerDepuisPortailAction}
     />
   );
 
-  // Refonte 2027 : même formulaire (signature, jeton, action inchangés), posé dans le nouveau châssis.
-  if (await pageNouvelle("portail", "fr")) {
+  if (habillage2027) {
     const { FeuilleEmargement2027 } = await import("../../_v2027/Ecrans");
     return <FeuilleEmargement2027>{formulaire}</FeuilleEmargement2027>;
   }

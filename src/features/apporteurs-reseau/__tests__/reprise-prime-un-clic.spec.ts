@@ -27,6 +27,8 @@ const h = vi.hoisted(() => ({
   pause: false,
   /** Ligne de reprise déjà posée sur la commission (échec partiel d'une confirmation). */
   repriseLiee: null as { id: string } | null,
+  /** Lot choisi à la place du virement (lot 5-G1), s'il y en a un. */
+  lot: null as Record<string, unknown> | null,
 }));
 
 const remettreAZero = () => {
@@ -69,6 +71,7 @@ const remettreAZero = () => {
   h.file = Promise.resolve();
   h.pause = false;
   h.repriseLiee = null;
+  h.lot = null;
 };
 // Les horloges sont fausses ici : on cède la main par micro-tâches, pas par `setTimeout`.
 const cede = async () => {
@@ -141,6 +144,7 @@ vi.mock("@/lib/prisma", () => {
       }
     },
     $executeRaw: async () => 1,
+    challengePrimeVersement: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.prime["id"] ? h.prime : null,
@@ -156,6 +160,21 @@ vi.mock("@/lib/prisma", () => {
           return { count: 1 };
         }
         return { count: 0 };
+      },
+    },
+    challengeRemiseLot: {
+      findFirst: async ({ where }: { where: { statut: string } }) =>
+        h.lot?.["statut"] === where.statut ? h.lot : null,
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { statut: string };
+        data: Record<string, unknown>;
+      }) => {
+        if (h.lot?.["statut"] !== where.statut) return { count: 0 };
+        Object.assign(h.lot, data);
+        return { count: 1 };
       },
     },
     challengeApporteur: {
@@ -307,6 +326,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+      expect.any(Boolean),
     );
   });
 
@@ -528,5 +548,23 @@ describe("prime versée acquise (CH-23)", () => {
     expect(appel("enregistrerReprise")).toHaveLength(1);
     expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
+  });
+});
+
+describe("reprise d'une prime réglée en lot (lot 5-G1)", () => {
+  it("lot pas encore commandé : refusé avec le motif de la reprise", async () => {
+    h.lot = { id: "L1", statut: "lot_a_commander" };
+    expect((await confirmerReprisePrime(PRIME, "client remboursé")).ok).toBe(true);
+    expect(h.lot).toMatchObject({ statut: "refuse", motif: "client remboursé" });
+  });
+
+  it("lot commandé pas encore réglé : reprise refusée, rien ne bouge", async () => {
+    h.lot = { id: "L1", statut: "commande" };
+    expect(await confirmerReprisePrime(PRIME, "client remboursé")).toMatchObject({
+      ok: false,
+      code: "lot_commande",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+    expect(appel("annulerCommission")).toHaveLength(0);
   });
 });

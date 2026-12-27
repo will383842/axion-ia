@@ -172,6 +172,7 @@ export async function VueMonCompteV10({
                 />
               ) : (
                 <DepotPiece
+                  corps18
                   key={t}
                   id={ctx.id}
                   jeton={ctx.jeton}
@@ -192,9 +193,15 @@ export async function VueMonCompteV10({
         {compte ? (
           <Carte className="[&>section]:mt-0">
             {enConsole ? (
-              <CompteEtat vue={compte} />
+              <CompteEtat vue={compte} aConfirmer={T.compteBancaire.aConfirmer} />
             ) : (
-              <MonCompteBancaire id={ctx.id} jeton={ctx.jeton} vue={compte} />
+              <MonCompteBancaire
+                corps18
+                id={ctx.id}
+                jeton={ctx.jeton}
+                vue={compte}
+                aConfirmer={T.compteBancaire.aConfirmer}
+              />
             )}
           </Carte>
         ) : (

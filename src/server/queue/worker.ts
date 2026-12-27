@@ -83,6 +83,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startAvisWorker } from "./workers/avis-worker";
 import { startCasConcretsVaguesWorker } from "./workers/cas-concrets-vagues-worker";
+import { startPagesApporteursVaguesWorker } from "./workers/pages-apporteurs-vagues-worker";
 import { startPagesCollaborateursWorker } from "./workers/content-pages-collaborateurs-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
@@ -241,6 +242,8 @@ async function main() {
     startAvisWorker(),
     // Cas concrets : horloge de l'ouverture automatique des vagues (arrêtée tant que la console ne dit rien).
     startCasConcretsVaguesWorker(),
+    // Pages d'apporteurs : horloge de l'ouverture automatique (arrêt possible depuis la console).
+    startPagesApporteursVaguesWorker(),
     // Pages des collaborateurs (RED-1b) — TOUJOURS démarré, ÉTEINT par défaut : sans
     // `equipe.redaction_auto` la tâche ne lit rien et n'appelle rien.
     startPagesCollaborateursWorker(),

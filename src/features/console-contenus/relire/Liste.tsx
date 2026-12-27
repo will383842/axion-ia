@@ -68,6 +68,7 @@ export function Liste({
   seuil,
   maintenant,
   peutEcrire,
+  superAdmin = false,
   message = null,
 }: {
   adminPrefix: string;
@@ -75,6 +76,8 @@ export function Liste({
   seuil: number;
   maintenant: Date;
   peutEcrire: boolean;
+  /** « Publier quand même » : toujours proposé à ce rôle. */
+  superAdmin?: boolean;
   /** Retour de la dernière décision : affiché sous la fiche concernée si son id y correspond. */
   message?: MessageRelire | null;
 }) {
@@ -153,7 +156,9 @@ export function Liste({
                 </form>
               </details>
             ) : null}
-            {peutEcrire && ficheAUnRefus(f, message) ? <ApprouverQuandMeme fiche={f} /> : null}
+            {peutEcrire && ficheAUnRefus(f, message, superAdmin) ? (
+              <ApprouverQuandMeme fiche={f} superAdmin={superAdmin} />
+            ) : null}
             <RefusFiche message={message} reviewId={f.reviewId} />
           </div>
         </li>

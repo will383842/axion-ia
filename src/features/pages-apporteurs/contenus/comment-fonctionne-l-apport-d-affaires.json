@@ -6,6 +6,7 @@
   "h1Accent": "fonctionne",
   "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
   "fil": "Le déroulé de l'apport",
+  "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
@@ -165,7 +166,7 @@
         ],
         "paragraphes": [
           "La signature sert à calculer votre part, une seule fois. Le paiement de toute la facture la rend due.",
-          "Le virement suit au plus tard 30 jours après cet encaissement, sans paiement anticipé sur un acompte."
+          "Le virement suit au plus tard 30 jours après cet encaissement si vos pièces sont à jour, sans paiement anticipé sur un acompte."
         ]
       }
     },
@@ -194,6 +195,7 @@
         "points": [
           "Aucun rendez-vous pris ni commande signée pendant les 60 jours",
           "Un rendez-vous fixé avant l'enregistrement de votre fiche : il ne valide pas l'attribution",
+          "Un rendez-vous réservé par vous : seule l'entreprise peut le réserver",
           "Une structure déjà cliente ou déjà réservée par un autre apporteur",
           "Une déclaration envoyée par courriel au lieu du formulaire"
         ],
@@ -284,7 +286,7 @@
   "questions": [
     {
       "question": "Que se passe-t-il si le rendez-vous a lieu après les soixante jours ?",
-      "reponse": "S'il a été pris pendant la réservation, il peut se tenir plus tard et valider quand même l'attribution.",
+      "reponse": "Rien ne change : l'attribution est acquise dès que l'entreprise réserve son rendez-vous pendant les soixante jours, même s'il se tient plus tard.",
       "sources": [
         {
           "type": "plan12A",

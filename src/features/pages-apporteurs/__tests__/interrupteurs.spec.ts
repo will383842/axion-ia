@@ -11,11 +11,13 @@ import {
 import { developper } from "../jetons";
 import {
   blocagesOuverture,
+  etatReel,
   lireContenu,
   pageOuverteParSlug,
   pagesOuvertes,
   type EtatPublication,
 } from "../publication";
+import { liensCommission, liensComprendre } from "../liens-entree";
 import { REGISTRE, entreeParSlug } from "../registre";
 import { TEMOIN, temoin } from "./essais";
 
@@ -40,14 +42,56 @@ const tout: EtatPublication = {
   lire: async (slug) => (slug === TEMOIN ? datee() : lireContenu(slug)),
 };
 
-describe("tout est éteint", () => {
-  it("aucun interrupteur à vrai", async () => {
-    expect(PAGES_APPORTEURS_ALLUMEES).toBe(false);
-    expect(Object.values(FAMILLES_ALLUMEES).some(Boolean)).toBe(false);
-    expect(PAGES_OUVERTES).toEqual([]);
-    expect(DROIT_VERIFIE).toEqual([]);
-    expect(await pagesOuvertes()).toEqual([]);
-    for (const e of REGISTRE) expect(await pageOuverteParSlug(e.slug)).toBeNull();
+describe("première ouverture", () => {
+  it("exactement les treize pages de la liste, aucune autre", async () => {
+    expect(PAGES_APPORTEURS_ALLUMEES).toBe(true);
+    expect(PAGES_OUVERTES).toHaveLength(13);
+    expect((await pagesOuvertes()).map((p) => p.entree.slug).sort()).toEqual(
+      [...PAGES_OUVERTES].sort(),
+    );
+    for (const e of REGISTRE) {
+      const page = await pageOuverteParSlug(e.slug);
+      expect(page !== null, e.slug).toBe(PAGES_OUVERTES.includes(e.slug));
+    }
+  });
+
+  it("toutes les familles sont allumées : seule la liste des pages décide", () => {
+    expect(Object.values(FAMILLES_ALLUMEES).every(Boolean)).toBe(true);
+  });
+
+  it("droit : toute page de droit ouverte est relue, toute relecture vise une page de droit", () => {
+    const relues = DROIT_VERIFIE.map((r) => r.slug);
+    expect(new Set(relues).size).toBe(relues.length);
+    for (const s of PAGES_OUVERTES.filter((x) => entreeParSlug(x)!.droit))
+      expect(relues).toContain(s);
+    for (const r of DROIT_VERIFIE) {
+      expect(entreeParSlug(r.slug)?.droit, r.slug).toBe(true);
+      expect(entreeParSlug(r.slug)?.numero, r.slug).not.toBe("102");
+      expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Set(r.relecteurs).size).toBe(2);
+    }
+  });
+
+  it("interrupteur général éteint : plus aucune page", async () => {
+    const eteint = { ...etatReel(), allumees: false };
+    expect(await pagesOuvertes(eteint)).toEqual([]);
+    for (const e of REGISTRE) expect(await pageOuverteParSlug(e.slug, eteint)).toBeNull();
+  });
+
+  it("liens de la page d'entrée : seulement vers des pages ouvertes", () => {
+    const liens = [...liensCommission(), ...liensComprendre()];
+    expect(liens).toHaveLength(5);
+    for (const l of liens) expect(PAGES_OUVERTES).toContain(l.href.split("/").pop());
+    const etat = {
+      allumees: true,
+      familles: FAMILLES_ALLUMEES,
+      ouvertes: PAGES_OUVERTES,
+      montants: true,
+    };
+    expect(liensCommission({ ...etat, allumees: false })).toEqual([]);
+    expect(liensCommission({ ...etat, ouvertes: [] })).toEqual([]);
+    expect(liensCommission({ ...etat, montants: false })).toEqual([]);
+    expect(liensComprendre({ ...etat, familles: { guide: true } })).toHaveLength(1);
   });
 });
 

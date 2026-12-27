@@ -1,0 +1,300 @@
+{
+  "slug": "ou-devenir-apporteur-d-affaires-en-france",
+  "titre": "Où devenir apporteur d'affaires en France ? Les régions",
+  "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com.",
+  "h1": "Où devenir apporteur d'affaires en France ? Les régions",
+  "h1Accent": "France",
+  "reponse": "Partout en France métropolitaine, aux mêmes conditions. Vous pouvez aussi présenter une entreprise d'une autre région que la vôtre.",
+  "fil": "Où exercer",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "reperes",
+    "mots": ["Métropole", "Vos relations", "Aucune zone réservée"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "habiter",
+      "intertitre": "Faut-il habiter une région précise ?",
+      "accent": "région",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "13 régions métropolitaines (Corse comprise)"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**, ni au profit de l'Apporteur sur un territoire, un secteur"
+          }
+        ],
+        "paragraphes": [
+          "Non. Vous pouvez vivre dans une grande agglomération comme dans un bourg : ce qui compte, c'est de connaître des responsables d'entreprise, d'association ou de collectivité.",
+          "Une structure située loin de chez vous peut aussi être présentée, dès lors que vous avez rencontré ou joint l'un de ses représentants."
+        ]
+      }
+    },
+    {
+      "id": "reperes",
+      "intertitre": "Quelles règles valent d'une région à l'autre ?",
+      "accent": "règles",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**, ni au profit de l'Apporteur sur un territoire, un secteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "points": [
+          "Aucun secteur géographique ne vous est attribué, et personne n'en reçoit un.",
+          "La protection porte sur l'établissement que vous déclarez, pas sur une ville ni un département.",
+          "Le contrat est le même, que vous soyez au nord ou au sud.",
+          "Une autre personne peut présenter des entreprises près de chez vous."
+        ]
+      }
+    },
+    {
+      "id": "cartes",
+      "intertitre": "Qu'a chaque région de particulier ?",
+      "accent": "région",
+      "fond": "peche",
+      "chapo": "Voici les régions de métropole, chacune avec un trait de son économie.",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "PME tech à Boulogne-Billancourt et Saint-Denis"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "PME mécaniques de la Loire et de la plasturgie d'Oyonnax"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "écosystème PME diversifié — tourisme, maritime, aérospatial, tech"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "capitale aéronautique européenne (Airbus, ATR)"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "ETP du bois landais"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "hub logistique européen (port de Dunkerque, Eurotunnel), industrie automobile, distribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "négoces transfrontaliers"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "industries familiales (Le Mans, Cholet, Vendée), naval"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "agro-alimentaire (1ère région de France), tech (Rennes), maritime"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "pétrochimie, automobile, élevage"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "PME de la microtechnique du Doubs"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "cosmétique (vallée des parfums), pharma (Tours), logistique"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/regions.ts",
+            "citation": "agro-alimentaire (clémentines, charcuterie)"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Île-de-France",
+            "texte": "Pensez aux PME technologiques et aux professions libérales."
+          },
+          {
+            "titre": "Auvergne-Rhône-Alpes",
+            "texte": "La mécanique et la plasturgie y côtoient le conseil et le commerce en ligne."
+          },
+          {
+            "titre": "Provence-Alpes-Côte d'Azur",
+            "texte": "Le tourisme, le maritime et l'aéronautique marquent son tissu économique."
+          },
+          {
+            "titre": "Occitanie",
+            "texte": "L'aéronautique, la santé et l'agroalimentaire y pèsent fortement."
+          },
+          {
+            "titre": "Nouvelle-Aquitaine",
+            "texte": "Les domaines viticoles y voisinent avec la filière du bois des Landes."
+          },
+          {
+            "titre": "Hauts-de-France",
+            "texte": "La logistique, l'industrie automobile et la distribution y sont très présentes."
+          },
+          {
+            "titre": "Grand Est",
+            "texte": "Des frontières avec plusieurs pays : le négoce transfrontalier y compte."
+          },
+          {
+            "titre": "Pays de la Loire",
+            "texte": "Des industries familiales et la construction navale."
+          },
+          {
+            "titre": "Bretagne",
+            "texte": "L'agroalimentaire et les activités de la mer y occupent une grande place."
+          },
+          {
+            "titre": "Normandie",
+            "texte": "La pétrochimie, l'automobile et l'élevage y structurent l'activité."
+          },
+          {
+            "titre": "Bourgogne-Franche-Comté",
+            "texte": "La microtechnique du Doubs y accompagne le vignoble."
+          },
+          {
+            "titre": "Centre-Val de Loire",
+            "texte": "La cosmétique, la pharmacie et la logistique y sont des filières connues."
+          },
+          {
+            "titre": "Corse",
+            "texte": "Le tourisme et les produits du terroir, comme la clémentine et la charcuterie."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lieu",
+      "intertitre": "Où se déroule La Journée IA ?",
+      "accent": "Journée",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "La Journée IA a lieu dans vos locaux, partout en France, en français."
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Chez le client, dans ses locaux. Si l'entreprise a plusieurs sites, le site de départ est choisi avec Axion-IA.com.",
+          "La carte des zones où l'équipe intervient figure sur la page des implantations du site."
+        ]
+      }
+    },
+    {
+      "id": "echange",
+      "intertitre": "Comment commencer depuis chez vous ?",
+      "accent": "chez",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise"
+          }
+        ],
+        "paragraphes": [
+          "Vous réservez un créneau en ligne pour parler de votre réseau de relations. Après signature, vous déclarez les entreprises depuis votre lien personnel, où que vous soyez."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Qui présenter, près de vous ou plus loin ?",
+      "accent": "présenter",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un transporteur de la vallée du Rhône",
+            "texte": "Vous habitez ailleurs, mais son directeur est un ancien collègue : la distance ne change rien.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un atelier de mécanique de précision",
+            "texte": "Situé près de chez vous, il vous a parlé de ses plans à classer.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération professionnelle",
+            "texte": "Son secrétaire général, que vous avez rencontré grâce à une relation commune, couvre plusieurs départements.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-independant"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-exclusivite"
+    },
+    {
+      "type": "site",
+      "href": "/fr/implantations",
+      "libelle": "Nos lieux d'intervention en France"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vos relations sont-elles loin de votre domicile ?",
+    "accent": "relations",
+    "texte": "Prenez un créneau et racontez-nous où elles se trouvent : nous verrons comment les déclarer."
+  }
+}

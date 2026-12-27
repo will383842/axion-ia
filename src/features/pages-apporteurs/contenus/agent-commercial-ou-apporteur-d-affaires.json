@@ -75,7 +75,7 @@
           [
             "Comment se termine la relation ?",
             "Courriel et préavis de 30 jours",
-            "Une indemnité de fin de contrat peut exister : voyez la fiche"
+            "En principe une indemnité est due, sauf exceptions : voyez la fiche"
           ]
         ]
       }
@@ -290,7 +290,7 @@
     },
     {
       "question": "La commission d'apport remplace-t-elle mes commissions d'agent ?",
-      "reponse": "Non, les deux contrats restent séparés. Le nôtre ne porte que sur les ventes d'Axion-IA.com aux structures que vous avez déclarées.",
+      "reponse": "Non, les deux contrats restent séparés. Le nôtre porte sur des ventes d'Axion-IA.com, selon ses propres règles.",
       "sources": [
         {
           "type": "plan12A",

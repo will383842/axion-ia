@@ -44,6 +44,7 @@ const marqueur = (n: number): string =>
 const FORMES = [
   (m: string) => `https://axion-ia.com/portail/signer/${m}`,
   (m: string) => `https://axion-ia.com/portail/emarger/${m}`,
+  (m: string) => `https://axion-ia.com/fr/portail/documents/${m}`,
   (m: string) => `https://axion-ia.com/formateur/connexion/${m}`,
   (m: string) => `https://axion-ia.com/api/guide-ia/telecharger?t=${encodeURIComponent(m)}`,
   (m: string) => `https://axion-ia.com/fr/confirmation/newsletter?token=${m}`,
@@ -80,6 +81,28 @@ describe("masquerSecretsTexte — la règle", () => {
     expect(sortie).toBe(`href="https://axion-ia.com/portail/signer/${MASQUE_SECRET}"`);
     expect(masques).toBe(1);
   });
+
+  it.each(["signer", "documents"])(
+    "masque le jeton de /portail/%s sous toutes ses formes",
+    (page) => {
+      const jeton = `${marqueur(1)}.${marqueur(2)}`;
+      const chemin = `/fr/portail/${page}/${jeton}`;
+      for (const url of [
+        `https://axion-ia.com${chemin}`,
+        `https://axion-ia.com/portail/${page}/${jeton}`,
+        `https://axion-ia.com${chemin}?utm_source=email&amp;x=1`,
+        `https://axion-ia.com${encodeURIComponent(chemin)}`,
+        `https://axion-ia.com/fr/x?suite=${encodeURIComponent(chemin)}`,
+        encodeURIComponent(`https://axion-ia.com${chemin}`),
+      ]) {
+        const { sortie } = masquerSecretsTexte(`<a href="${url}">Ouvrir</a>`);
+        expect(sortie, url).not.toContain(marqueur(1));
+        expect(sortie, url).not.toContain(marqueur(2));
+        expect(sortie, url).toContain(MASQUE_SECRET);
+        expect(masquerSecretsTexte(sortie).sortie).toBe(sortie);
+      }
+    },
+  );
 
   it("masque la valeur d'un paramètre nommé `token`, même courte, et garde les autres", () => {
     const { sortie } = masquerSecretsTexte(

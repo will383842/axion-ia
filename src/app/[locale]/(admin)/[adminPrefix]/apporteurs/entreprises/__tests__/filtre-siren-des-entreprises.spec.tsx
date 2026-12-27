@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   suite: false,
 }));
 
+vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin", peutEcrire: true }),
 }));

@@ -22,7 +22,7 @@
       }
     ]
   },
-  "casLies": ["SP-33", "SP-36", "SP-35"],
+  "casLies": ["SP-33", "SP-36", "SP-35", "TR-11", "NV-11", "ME-26", "ME-41"],
   "sections": [
     {
       "id": "cas",
@@ -139,6 +139,42 @@
       }
     },
     {
+      "id": "entrepot",
+      "intertitre": "Et pour un entrepôt ou un déménageur ?",
+      "accent": "entrepôt",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les intérimaires : commandes aux agences, relevés d'heures et contrôle des factures"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Réduisez l'intérim d'urgence en voyant les besoins à trois mois"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La livraison prouvée sur le téléphone, la tournée préparée la veille"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client prévenu quand sa livraison prend du retard"
+          }
+        ],
+        "paragraphes": [
+          "En entrepôt, la main-d'œuvre de renfort pèse lourd pendant les pics. Un exemple type suit les missions demandées à plusieurs agences, les relevés d'heures ramassés le vendredi et la facture d'intérim comparée aux heures faites.",
+          "Un second décrit le renfort commandé le vendredi pour le lundi, faute d'avoir vu un congé posé de longue date. Les absences prévues y sont mises en face de la charge des semaines suivantes.",
+          "Chez un déménageur, évoquez plutôt le bon de livraison introuvable le jour où quelqu'un conteste, ou le camion en retard que personne n'annonce. Deux fiches portent sur la preuve gardée dans le téléphone et le message d'information."
+        ]
+      }
+    },
+    {
       "id": "prudence",
       "intertitre": "Quelles promesses éviter avec un exploitant ?",
       "accent": "éviter",
@@ -228,6 +264,10 @@
       "type": "cas",
       "id": "SP-35"
     },
+    { "type": "cas", "id": "TR-11" },
+    { "type": "cas", "id": "NV-11" },
+    { "type": "cas", "id": "ME-26" },
+    { "type": "cas", "id": "ME-41" },
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-industriel"

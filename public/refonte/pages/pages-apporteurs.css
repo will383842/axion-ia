@@ -404,13 +404,21 @@
   gap: 12px;
 }
 .p27 .aa .aa-exclus li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
   padding: 16px 20px;
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--color-paper);
   font-weight: 800;
-  text-decoration: line-through;
-  text-decoration-color: var(--color-terracotta);
-  text-decoration-thickness: 3px;
+}
+/* Une croix devant le texte : un texte barré sur trois lignes ne se lit plus. */
+.p27 .aa .aa-exclus li::before {
+  content: "×";
+  content: "×" / "";
+  flex: none;
+  color: var(--color-terracotta);
+  font-weight: 800;
 }
 .p27 .aa .aa-coches {
   display: grid;
@@ -429,6 +437,9 @@
 }
 .p27 .aa .aa-sec .aa-h2 + .p27-faq {
   margin-top: 24px;
+}
+.p27 .aa .aa-sec:not(.aa-sec--sable):not(.aa-sec--peche):not(.aa-sec--mocha) + .aa-lire {
+  padding-top: 0;
 }
 .p27 .aa .aa-lire ul {
   display: grid;
@@ -584,5 +595,49 @@
   .p27 .aa .aa-btn {
     justify-self: stretch;
     padding-inline: 1.1rem;
+  }
+  /* Tableau de critères au téléphone : une fiche par ligne, l'en-tête répété devant chaque réponse. */
+  .p27 .aa .aa-table--fiches,
+  .p27 .aa .aa-table--fiches tbody,
+  .p27 .aa .aa-table--fiches tr,
+  .p27 .aa .aa-table--fiches th,
+  .p27 .aa .aa-table--fiches td {
+    display: block;
+  }
+  .p27 .aa .aa-table--fiches {
+    border-radius: 0;
+    background: none;
+  }
+  .p27 .aa .aa-table--fiches thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .p27 .aa .aa-table--fiches tr {
+    margin-bottom: 14px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--color-paper);
+  }
+  .p27 .aa .aa-table--fiches tbody th {
+    padding: 14px 18px;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+  }
+  .p27 .aa .aa-table--fiches td {
+    padding: 12px 18px;
+  }
+  .p27 .aa .aa-table--fiches td:last-child {
+    border-bottom: 0;
+  }
+  .p27 .aa .aa-table--fiches td::before {
+    content: attr(data-entete);
+    content: attr(data-entete) / "";
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-fg-muted);
+    font-weight: 700;
   }
 }

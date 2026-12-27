@@ -1,5 +1,6 @@
 {
   "slug": "consultant-apporteur-d-affaires",
+  "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
   "titre": "Consultant : recommander La Journée IA à vos clients ?",
   "description": "Consultant indépendant : recommander La Journée IA à un client, dire votre commission et vérifier les règles de votre activité.",
@@ -108,7 +109,7 @@
           },
           {
             "titre": "Poursuivre votre mission",
-            "texte": "Votre lettre de mission ne change pas et aucun suivi ne vous est demandé."
+            "texte": "Aucun suivi ne vous est demandé. Vérifiez ce que prévoit votre lettre de mission."
           }
         ]
       }

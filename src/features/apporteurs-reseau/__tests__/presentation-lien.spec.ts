@@ -89,6 +89,7 @@ vi.mock("@/lib/security/email-hash", () => ({
 }));
 
 import {
+  DELAI_RATTACHEMENT_MS,
   codeSaisi,
   enregistrerPresentation,
   lienPresentation,
@@ -148,6 +149,7 @@ describe("le lien personnel", () => {
   it("ne porte que le code tiré au hasard : rien de l'apporteur n'est montré au visiteur", async () => {
     const lien = await lienPresentation(A);
     expect(lien).toBe(urlPresentation(CODE_A));
+    expect(new URL(lien!).pathname).toBe("/fr/devenir-commercial-ia/candidature");
     expect(new URL(lien!).search).toBe(`?presente-par=${CODE_A}`);
     expect(lien).not.toMatch(/alix|durand|exemple\.invalid/i);
   });
@@ -182,7 +184,7 @@ describe("le lien personnel", () => {
       codeDuLien: CODE_A,
     });
     expect(h.limite).toHaveBeenCalledWith(expect.stringMatching(/^presentation:[0-9a-f]{16,}$/), {
-      limit: 10,
+      limit: 20,
       windowSec: 3600,
       surPanne: "laisser-passer",
     });
@@ -255,10 +257,37 @@ describe("« présenté par »", () => {
     expect(h.etat.liens[0]).toMatchObject({ coupeMotif: "auto-présentation" });
     const coupeLe = h.etat.liens[0]!.coupeLe;
     expect(coupeLe).toBeInstanceOf(Date);
-    h.prisma.presentationContact.update.mockClear();
+    h.prisma.presentationContact.updateMany.mockClear();
     await rattacherPresentation("f-c");
-    expect(h.prisma.presentationContact.update).not.toHaveBeenCalled();
+    expect(h.prisma.presentationContact.updateMany).not.toHaveBeenCalled();
     expect(await listerContactsPresentes(A)).toEqual([]);
+  });
+
+  it("fiche ouverte avec le SIREN du présentateur : présentation écartée ET reliée à la fiche", async () => {
+    h.etat.apporteurs[0]!.siren = "123456789";
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    h.etat.apporteurs.push(fiche("f-c", "c@exemple.invalid", { siren: "123456789" }));
+    await rattacherPresentation("f-c");
+    expect(h.etat.liens[0]).toMatchObject({ presenteId: "f-c", coupeMotif: "auto-présentation" });
+  });
+
+  it("effacement passé entre la lecture et l'écriture : le lien ne revient pas", async () => {
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    h.etat.apporteurs.push(fiche("f-c", "c@exemple.invalid", { submissionId: "s1" }));
+    const lien = h.etat.liens[0]!;
+    h.prisma.presentationContact.findFirst.mockImplementationOnce(async () => {
+      const lu = { ...lien };
+      Object.assign(lien, { coupeLe: new Date(), coupeMotif: "effacement RGPD" });
+      return lu;
+    });
+    await rattacherPresentation("f-c");
+    expect(lien).toMatchObject({ presenteId: null, coupeMotif: "effacement RGPD" });
   });
 
   it("ne touche jamais au parrainage du contrat", async () => {
@@ -406,6 +435,23 @@ describe("pannes et limite", () => {
     h.prisma.presentationContact.findUnique.mockRejectedValueOnce(new Error("panne"));
     await expect(rattacherPresentation("f-c")).resolves.toBeUndefined();
     expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+
+  it("base qui ne répond pas : l'appelant n'attend que le délai, et le retard est signalé", async () => {
+    vi.useFakeTimers();
+    try {
+      h.sentry.mockClear();
+      h.prisma.presentationContact.findUnique.mockReturnValueOnce(new Promise(() => {}));
+      const fini = vi.fn();
+      void rattacherPresentation("f-c").then(fini);
+      await vi.advanceTimersByTimeAsync(DELAI_RATTACHEMENT_MS - 1);
+      expect(fini).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fini).toHaveBeenCalledTimes(1);
+      expect(h.sentry).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("limite de débit atteinte : rien d'enregistré, signalé sans donnée personnelle", async () => {

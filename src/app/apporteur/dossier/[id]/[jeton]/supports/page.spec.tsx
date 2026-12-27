@@ -40,7 +40,7 @@ vi.mock("@/features/apporteurs-reseau/carte-visite-donnees", () => ({
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
-import Page, { metadata } from "./page";
+import Page, { generateMetadata } from "./page";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const params = (id = ID) => ({ params: Promise.resolve({ id, jeton: "jeton-valide" }) });
@@ -80,8 +80,17 @@ beforeEach(() => {
 });
 
 describe("accès", () => {
-  it("noindex, nofollow", () => {
-    expect(metadata.robots).toMatchObject({ index: false, follow: false });
+  it("noindex, nofollow ; le titre suit l'onglet « La Journée IA », allumé seulement", async () => {
+    const titre = (vue?: string) =>
+      generateMetadata({ ...params(), searchParams: Promise.resolve(vue ? { vue } : {}) });
+    expect((await titre("journee-ia")).title).toEqual({ absolute: "Mes supports — Axion-IA.com" });
+    vi.stubEnv("APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    expect((await titre()).title).toEqual({ absolute: "Mes supports — Axion-IA.com" });
+    const m = await titre("journee-ia");
+    expect(m.title).toEqual({ absolute: "La Journée IA — Axion-IA.com" });
+    expect(m.robots).toMatchObject({ index: false, follow: false });
+    vi.unstubAllEnvs();
   });
   it.each([
     [

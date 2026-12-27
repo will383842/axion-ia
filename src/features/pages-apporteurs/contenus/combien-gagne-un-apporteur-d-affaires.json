@@ -6,7 +6,8 @@
   "h1Accent": "gagne",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
-  "misAJour": "2026-12-26",
+  "publieLe": "2026-12-27",
+  "misAJour": "2026-12-27",
   "illustration": {
     "nom": "recu",
     "mots": ["Journée IA payée", "Mise en service payée"],
@@ -136,7 +137,7 @@
           },
           {
             "titre": "Vous êtes payé",
-            "texte": "Le virement part au plus tard 30 jours après cet encaissement complet."
+            "texte": "Le virement part au plus tard 30 jours après cet encaissement complet, si vos pièces sont à jour."
           }
         ]
       }

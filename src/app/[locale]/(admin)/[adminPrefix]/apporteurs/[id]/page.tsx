@@ -90,6 +90,7 @@ import {
   lireSuiviEnvoiContrat,
 } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
+import { lirePresentePar, PresentePar, type PresenteParVu } from "./presente-par";
 import {
   PiecesVerification,
   type DemandePiecesAffichee,
@@ -392,6 +393,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         parrainage: v10 ? { base, adminPrefix } : null,
         suiviCrm,
         lienCrm,
+        base,
+        presentePar: await lirePresentePar(d.id, voitPii),
       });
       break;
     case "contrat":
@@ -618,6 +621,8 @@ async function OngletDossier({
   parrainage,
   suiviCrm,
   lienCrm,
+  base,
+  presentePar,
 }: {
   fiche: Fiche;
   baseEmails: string;
@@ -631,6 +636,9 @@ async function OngletDossier({
   parrainage: { base: string; adminPrefix: string } | null;
   suiviCrm: SuiviReseau | null;
   lienCrm: string | null;
+  base: string;
+  /** Null : réglage éteint ou rôle qui ne voit pas les noms. */
+  presentePar: PresenteParVu | null;
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
@@ -806,6 +814,8 @@ async function OngletDossier({
             {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
           </AdminCard>
         </div>
+
+        {presentePar ? <PresentePar vu={presentePar} base={base} /> : null}
 
         {parrainage ? (
           <CarteParrainage
@@ -1119,12 +1129,8 @@ async function OngletActivite({
       : [];
   // Section « E-mails envoyés » : administrateurs seulement ; une panne se dit, elle ne casse pas la fiche.
   const emailsEnvoyes = voitEmails && !v10 ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
-  const totalVerse = fiche.commissions
-    .filter((c) => c.statut === "versee")
-    .reduce((s, c) => s + (c.montantCents ?? 0), 0);
-  const totalDu = fiche.commissions
-    .filter((c) => c.statut === "due" || c.statut === "en_attente_vigilance")
-    .reduce((s, c) => s + (c.montantCents ?? 0), 0);
+  // Les mêmes totaux que la liste : lus au serveur, jamais resommés ici.
+  const { commissionsDuesCents: totalDu, commissionsVerseesCents: totalVerse } = fiche;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
