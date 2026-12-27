@@ -38,6 +38,29 @@ export interface Resolution {
   page?: PageBarre;
 }
 
+/** Les quatre écrans des niveaux, chacun selon le droit que sa page exige. */
+function pagesDesNiveaux(o: {
+  rubriqueOuverte?: boolean;
+  peutFacturer: boolean;
+  peutValiderPrime?: boolean;
+}): PageBarre[] {
+  if (o.rubriqueOuverte === false) return [];
+  return [
+    ...(o.peutValiderPrime
+      ? [{ cle: "origine", libelle: "Origine des ventes", chemin: "/apporteurs/ventes-origine" }]
+      : []),
+    ...(o.peutFacturer
+      ? [{ cle: "budget", libelle: "Budget des primes", chemin: "/apporteurs/challenges/budget" }]
+      : []),
+    { cle: "etat", libelle: "État du programme", chemin: "/apporteurs/challenges/etat" },
+    {
+      cle: "reglages-challenges",
+      libelle: "Réglages des challenges",
+      chemin: "/apporteurs/challenges/reglages",
+    },
+  ];
+}
+
 export function sectionsConsoleV10(o: {
   challengesActifs: boolean;
   annee: number;
@@ -51,6 +74,10 @@ export function sectionsConsoleV10(o: {
   peutVoirCartesQr?: boolean;
   /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seule « Challenges et primes » reste. */
   rubriqueOuverte?: boolean;
+  /** Niveaux allumés : « État » et « Réglages » du programme (à qui la rubrique est ouverte). */
+  paliersActifs?: boolean;
+  /** Niveaux allumés : droit « valider_prime », pour « Origine des ventes ». */
+  peutValiderPrime?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -177,7 +204,10 @@ export function sectionsConsoleV10(o: {
     sections.push({
       cle: "challenges",
       libelle: "Challenges et primes",
-      pages: [{ cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" }],
+      pages: [
+        { cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" },
+        ...(o.paliersActifs ? pagesDesNiveaux(o) : []),
+      ],
       autres: [],
     });
   }

@@ -10,6 +10,7 @@ import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSe
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
@@ -27,6 +28,9 @@ export default async function CandidatsLayout({
   if (!peutOuvrirRubriqueApporteurs(role)) return <>{children}</>;
   const sections = sectionsConsoleV10({
     challengesActifs: challengesConsoleActifs(),
+    paliersActifs: challengesPaliersActifs(),
+    peutValiderPrime: peutEngager(role, "valider_prime"),
+    rubriqueOuverte: peutOuvrirRubriqueApporteurs(role),
     annee: new Date().getFullYear(),
     peutFacturer: peutEngager(role, "facturer"),
     peutContresigner: peutEngager(role, "contresigner"),
