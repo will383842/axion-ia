@@ -1296,6 +1296,17 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "entreprises/trouver",
+    v10: true,
+    charger: () => {
+      // Annuaire allumé pour ces cas ; sans cookie de recherche, rien n'est demandé au CRM.
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/trouver/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "photo",
     v10: true,
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
@@ -1874,6 +1885,47 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
+  },
+  // ── _v10/annuaire/actions.ts (lot 10-F3) ───────────────────────────────────
+  {
+    nom: "chercherEntreprisesAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { chercherEntreprisesAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await chercherEntreprisesAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver#resultats",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "voirFicheAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { voirFicheAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await voirFicheAction(formulaire({ id: c.id, jeton: c.jeton, siret: "123" }));
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver?vue=fiche",
+      ),
+    ecrit: false,
   },
   // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
   {

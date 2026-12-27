@@ -1,0 +1,244 @@
+// « Trouver des entreprises » (lot 10-F3) : éteint, deux apporteurs, aucun nombre ni distance,
+// aucun SIRET ni SIREN dans une adresse. Données inventées.
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const h = vi.hoisted(() => ({
+  cookies: new Map<string, string>(),
+  poses: [] as Array<{ nom: string; valeur: string; options: Record<string, unknown> }>,
+  rechercher: vi.fn(),
+  lireFiche: vi.fn(),
+}));
+
+const DOSSIERS = {
+  "jeton-a": { id: "a1", statut: "signe", prenom: "Alix", adresse: "1 rue Test, 69003 Lyon" },
+  "jeton-b": { id: "b2", statut: "signe", prenom: "Billie", adresse: null },
+  "jeton-attente": { id: "c3", statut: "dossier_en_cours", prenom: "Cam", adresse: null },
+  "jeton-restreint": { id: "d4", statut: "signe", restreint: true, prenom: "Dom", adresse: null },
+} as Record<string, { id: string }>;
+const lien = (id: string, jeton: string) => (DOSSIERS[jeton]?.id === id ? DOSSIERS[jeton] : null);
+
+vi.mock("next/navigation", () => ({
+  useParams: () => ({}),
+  notFound: () => {
+    throw new Error("404");
+  },
+  redirect: (url: string) => {
+    throw new Error(`> ${url}`);
+  },
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (n: string) => (h.cookies.has(n) ? { value: h.cookies.get(n)! } : undefined),
+    set: (nom: string, valeur: string, options: Record<string, unknown>) => {
+      h.poses.push({ nom, valeur, options });
+      h.cookies.set(nom, valeur);
+    },
+  }),
+}));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  lireDossierParLien: async (id: string, jeton: string) => lien(id, jeton),
+}));
+vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
+  lireDossierOuAccueil: async (id: string, jeton: string) => lien(id, jeton),
+}));
+vi.mock("@/features/apporteurs-reseau/annuaire/lecture", () => ({
+  rechercherEntreprises: h.rechercher,
+  lireFicheEntreprise: h.lireFiche,
+}));
+vi.mock("../../../EspaceCadre", () => ({
+  EspaceCadre: ({ titre, children }: { titre: string; children: React.ReactNode }) => (
+    <main>
+      <h1>{titre}</h1>
+      {children}
+    </main>
+  ),
+}));
+
+import TrouverPage from "../../../entreprises/trouver/page";
+import { chercherEntreprisesAction, voirFicheAction } from "../actions";
+import { COOKIE_FICHE, COOKIE_RECHERCHE, ecrireRecherche, lireRecherche } from "../demande";
+import { VueTrouver } from "../VueTrouver";
+
+const entreprise = (n: number, disponibilite: string | null, denomination: string) => ({
+  siren: `90000000${n}`,
+  siret: `90000000${n}00012`,
+  denomination,
+  enseigne: null,
+  secteurLibelle: "Menuiserie",
+  naf: "16.23Z",
+  nafLibelle: "Fabrication de charpentes",
+  commune: "Bron",
+  departement: "69",
+  trancheEffectif: "11",
+  siteWeb: "exemple.test",
+  disponibilite,
+});
+
+const page = async (id: string, jeton: string, vue?: string) =>
+  renderToStaticMarkup(
+    await TrouverPage({
+      params: Promise.resolve({ id, jeton }),
+      searchParams: Promise.resolve(vue ? { vue } : {}),
+    }),
+  );
+
+const formulaire = (champs: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(champs)) fd.set(k, v);
+  return fd;
+};
+
+const texteVisible = (html: string) =>
+  html.replace(/<option[\s\S]*?<\/option>/g, " ").replace(/<[^>]+>/g, " ");
+
+beforeEach(() => {
+  h.cookies.clear();
+  h.poses.length = 0;
+  h.rechercher.mockReset().mockResolvedValue({
+    etat: "ok",
+    entreprises: [
+      entreprise(1, "disponible", "Atelier Exemple"),
+      entreprise(2, "non_disponible", "Garage Exemple"),
+      entreprise(3, "deja_a_vous", "Imprimerie Exemple"),
+    ],
+    suite: true,
+    tropLarge: false,
+  });
+  h.lireFiche.mockReset().mockResolvedValue({
+    etat: "ok",
+    fiche: { ...entreprise(1, "disponible", "Atelier Exemple"), dateCreation: "2015-03-09" },
+  });
+  vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+  vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("accès", () => {
+  it.each([
+    ["APPORTEUR_ANNUAIRE_ENABLED", "a1", "jeton-a"],
+    ["APPORTEUR_ESPACE_V10_ENABLED", "a1", "jeton-a"],
+    [null, "a1", "jeton-b"],
+    [null, "c3", "jeton-attente"],
+    [null, "d4", "jeton-restreint"],
+  ])("refus neutre (%s éteint, %s, %s) : ni écran, ni cookie, ni lecture", async (r, id, jeton) => {
+    if (r) vi.stubEnv(r, "");
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
+    await expect(page(id, jeton)).rejects.toThrow("404");
+    await expect(chercherEntreprisesAction(formulaire({ id, jeton }))).rejects.toThrow("404");
+    await expect(voirFicheAction(formulaire({ id, jeton }))).rejects.toThrow("404");
+    expect(h.poses).toEqual([]);
+    expect(h.rechercher).not.toHaveBeenCalled();
+    expect(h.lireFiche).not.toHaveBeenCalled();
+  });
+
+  it("deux apporteurs : la lecture porte l'identifiant du lien vérifié, jamais celui de l'autre", async () => {
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "", texte: "menui", page: 1 }));
+    await page("a1", "jeton-a");
+    await page("b2", "jeton-b");
+    expect(h.rechercher.mock.calls.map((c) => c[0])).toEqual(["a1", "b2"]);
+    expect(h.rechercher.mock.calls[0]![1].departementReference).toBe("69");
+    expect(h.rechercher.mock.calls[1]![1].departementReference).toBeNull();
+    await expect(page("b2", "jeton-a")).rejects.toThrow("404");
+    expect(h.rechercher).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("écran", () => {
+  it("sans recherche : le formulaire seul, rien n'est lu", async () => {
+    const html = await page("a1", "jeton-a");
+    expect(html).toContain("Toute la France");
+    expect(h.rechercher).not.toHaveBeenCalled();
+  });
+
+  it("résultats : les trois états, la ville, aucun nombre de résultats ni distance, pas de carnet", async () => {
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "", texte: "menui", page: 1 }));
+    const html = await page("a1", "jeton-a");
+    const texte = texteVisible(html);
+    for (const t of ["Disponible", "Non disponible", "Déjà à vous", "Bron", "Voir les suivantes"])
+      expect(texte).toContain(t);
+    expect(texte).not.toMatch(/\d+\s*(résultats?|entreprises?|km)\b/i);
+    expect(texte).not.toContain("Ajouter à mon carnet");
+  });
+
+  it("aucun SIRET ni SIREN dans une adresse de page", async () => {
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 2 }));
+    h.cookies.set(COOKIE_FICHE, "90000000100012");
+    for (const html of [await page("a1", "jeton-a"), await page("a1", "jeton-a", "fiche")]) {
+      const adresses = [...html.matchAll(/(?:href|action)="([^"]*)"/g)].map((m) => m[1]!);
+      expect(adresses.length).toBeGreaterThan(0);
+      for (const a of adresses) expect(a).not.toMatch(/\d{9}/);
+    }
+  });
+
+  it("la fiche : lue pour l'apporteur du lien, depuis le cookie seulement", async () => {
+    h.cookies.set(COOKIE_FICHE, "90000000100012");
+    const texte = texteVisible(await page("a1", "jeton-a", "fiche"));
+    expect(h.lireFiche).toHaveBeenCalledWith("a1", "90000000100012");
+    for (const t of ["900 000 001 00012", "10 à 19 salariés", "9 mars 2015", "Revenir aux"])
+      expect(texte).toContain(t);
+  });
+
+  it("l'emplacement du carnet rend ce qu'on lui donne, sur la carte et sur la fiche", async () => {
+    const commun = {
+      dossier: DOSSIERS["jeton-a"] as never,
+      jeton: "jeton-a",
+      contexte: { mode: "apporteur" as const, id: "a1", jeton: "jeton-a", base: "/x" },
+      recherche: { departement: "69", texte: "", page: 1 },
+      carnet: () => <button type="button">Ajouter à mon carnet</button>,
+    };
+    for (const fiche of [null, "90000000100012"]) {
+      const html = renderToStaticMarkup(await VueTrouver({ ...commun, fiche }));
+      expect(html).toContain("Ajouter à mon carnet");
+    }
+  });
+
+  it.each([
+    ["critere_requis", "Choisissez un département"],
+    ["indisponible", "ne répond pas"],
+    ["plafond", "Réessayez demain."],
+    ["trop_vite", "dans une minute"],
+  ])("%s : une phrase neutre, sans chiffre de plafond", async (etat, phrase) => {
+    h.rechercher.mockResolvedValue({ etat });
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "", texte: "", page: 1 }));
+    const texte = texteVisible(await page("a1", "jeton-a"));
+    expect(texte).toContain(phrase);
+    expect(texte).not.toMatch(/300|400/);
+  });
+});
+
+describe("actions", () => {
+  it("la recherche part en cookie court et `httpOnly`, jamais dans l'adresse", async () => {
+    await expect(
+      chercherEntreprisesAction(
+        formulaire({ id: "a1", jeton: "jeton-a", departement: "38", texte: "900000001" }),
+      ),
+    ).rejects.toThrow("> /apporteur/dossier/a1/jeton-a/entreprises/trouver#resultats");
+    expect(h.poses).toHaveLength(1);
+    expect(h.poses[0]!.options).toMatchObject({
+      httpOnly: true,
+      sameSite: "strict",
+      path: "/apporteur/dossier/a1/jeton-a/entreprises/trouver",
+      maxAge: 600,
+    });
+    expect(lireRecherche(h.poses[0]!.valeur)).toEqual({
+      departement: "38",
+      texte: "900000001",
+      page: 1,
+    });
+  });
+
+  it("la fiche : le SIRET en cookie, l'adresse ne le porte pas", async () => {
+    await expect(
+      voirFicheAction(formulaire({ id: "a1", jeton: "jeton-a", siret: "90000000100012" })),
+    ).rejects.toThrow("> /apporteur/dossier/a1/jeton-a/entreprises/trouver?vue=fiche");
+    expect(h.poses[0]).toMatchObject({ nom: COOKIE_FICHE, valeur: "90000000100012" });
+  });
+
+  it("un cookie abîmé ne lit rien", () => {
+    for (const brut of [undefined, "", "x", "{}", '["69",1,1]', '["69","",0]'])
+      expect(lireRecherche(brut)).toBeNull();
+  });
+});
