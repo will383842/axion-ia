@@ -35,6 +35,14 @@ import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
 import {
+  constaterPresentations,
+  controlerPresentation,
+  lireIndicateurDuJalon,
+  recompterPresentation,
+  type CodePresentation,
+  type ControlePresentation,
+} from "./challenge-cooptation";
+import {
   controlerComptage,
   controlerRapports,
   lienAvecUnClient,
@@ -133,6 +141,7 @@ export type CodeErreurPrime =
   | "prime_acquise"
   | "pas_versee"
   | "rien_a_ramener"
+  | CodePresentation
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -184,6 +193,16 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
   technique: "Validation impossible. Réessayez.",
+  presentation_coupee:
+    "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
+  plafond_presentes:
+    "Le plafond annuel de personnes présentées est atteint : la prime n'est pas validable.",
+  regle_du_tiers:
+    "La prime et la part de parrainage dépasseraient un tiers des commissions de ces Journées : à trancher avant de valider.",
+  jalon_rouge:
+    "Primes de présentation suspendues : les ventes complémentaires des personnes présentées ne couvrent pas leurs coûts. La prime reste « à valider », rien n'est annulé.",
+  indicateur_absent:
+    "Primes de présentation suspendues : l'indicateur du jalon ne peut pas être lu. La prime reste « à valider », rien n'est annulé.",
 };
 
 const refus = (code: CodeErreurPrime): { ok: false; code: CodeErreurPrime; message: string } => ({
@@ -364,8 +383,29 @@ export async function validerPrime(
     });
     if (!apporteur) return refus("inconnu");
 
+    // Prime de présentation : les Journées comptées sont celles de la personne PRÉSENTÉE, et ce sont
+    // ses contrôles à elle (lot 5-F3). Sans niveaux ni complément.
+    let presentation: Extract<ControlePresentation, { ok: true }> | null = null;
+    if (prime.presenteId) {
+      const c = await controlerPresentation(
+        { ...prime, presenteId: prime.presenteId },
+        challenge,
+        new Date(),
+        lireIndicateurDuJalon,
+      );
+      if (!c.ok) {
+        await prisma.challengePrime.updateMany({
+          where: { id, statut: "a_valider" },
+          data: { motif: `[contrôle] ${c.code} : ${MESSAGES[c.code]}`.slice(0, 300) },
+        });
+        await tracer("challenge_prime.validation_refusee", id, s.adminId, { controle: c.code });
+        return refus(c.code);
+      }
+      presentation = c;
+    }
+
     let paliers: readonly Palier[] | null = null;
-    if (paliersActifs) {
+    if (paliersActifs && !presentation) {
       paliers =
         (
           await lirePaliers([
@@ -383,20 +423,22 @@ export async function validerPrime(
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
 
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
-    let recompte = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
-      prime.apporteurId,
-      estPrimeRetablie(prime.motif),
-    );
+    let recompte =
+      presentation ??
+      (await recompterPrime(
+        {
+          debutLe: challenge.debutLe,
+          finLe: challenge.finLe,
+          paiementJusquAu: challenge.paiementJusquAu,
+          seuil,
+          reglement: challenge.reglement,
+          statut: challenge.statut,
+          archiveAt: challenge.archiveAt,
+          prixNetMinimumCents: challenge.prixNetMinimumCents,
+        },
+        prime.apporteurId,
+        estPrimeRetablie(prime.motif),
+      ));
     if (!seuilAtteint(recompte.nbJournees, seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
 
@@ -418,7 +460,9 @@ export async function validerPrime(
     const parCommande = reglementRegardeLaCommande(challenge.reglement);
     // Journées hors contrat sorties du compte AVANT les niveaux : aucun autre jour n'est à regarder.
     let contrat: Parameters<typeof journeesPretes>[1] = apporteur;
-    if (parCommande || !contratEnCoursAuJour(apporteur, recompte.atteintLe)) {
+    // Présentation : contrats des deux personnes déjà regardés, Journée par Journée.
+    if (presentation) contrat = CONTRAT_DEJA_REGARDE;
+    else if (parCommande || !contratEnCoursAuJour(apporteur, recompte.atteintLe!)) {
       if (!parCommande && !couvert) return refus("contrat");
       recompte = await recompteSousContrat(recompte, apporteur, seuil);
       if (recompte.atteintLe === null) return refus("contrat");
@@ -454,7 +498,8 @@ export async function validerPrime(
     };
     let retenu = candidats.at(-1) ?? null;
     let controle: CodeErreurPrime | null;
-    if (parNiveau) {
+    if (presentation) controle = presentation.lienClient ? "lien_client" : null;
+    else if (parNiveau) {
       const contestees = await facturesContestees(prime.apporteurId, recompte.preuves);
       const codes: Array<CodeErreurPrime | null> = (await controlerRapports(comptage)).map(
         (code, i) => (contestees.has(factureCle(preuves[i]!)) ? "litige" : code),
@@ -516,8 +561,12 @@ export async function validerPrime(
     // Sans mandat (avenant absent, ou activité cessée), aucune autofacture : la personne établit sa facture.
     const surFacture = !couvert || entrepriseFermee;
 
-    // Aucune commission retenue ne doit être en litige (à niveaux : déjà regardé, Journée par Journée).
-    if (!parNiveau && (await facturesContestees(prime.apporteurId, recompte.preuves)).size > 0)
+    // Aucune commission retenue ne doit être en litige (à niveaux et présentation : déjà regardé).
+    if (
+      !presentation &&
+      !parNiveau &&
+      (await facturesContestees(prime.apporteurId, recompte.preuves)).size > 0
+    )
       return refus("litige");
 
     // Un palier paie son TOTAL : un complément n'est que la différence avec le déjà engagé.
@@ -733,6 +782,8 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
     const prime = await prisma.challengePrime.findUnique({ where: { id } });
     if (!prime) return refus("inconnu");
     if (prime.statut !== "validee") return refus("deja_decidee");
+    // Une prime de présentation n'a pas de niveaux.
+    if (prime.presenteId) return refus("rien_a_ramener");
     const challenge = await prisma.challengeApporteur.findUnique({
       where: { id: prime.challengeId },
     });
@@ -1109,8 +1160,12 @@ export async function relancerConstat(
   try {
     const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
     if (interrompu) return refus(`constat_${interrompu}`);
-    await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
-    return { ok: true, creees };
+    // Réglage des présentations éteint : rien n'est lu.
+    const presentations = await constaterPresentations(new Date(), { challengeId });
+    if (presentations.interrompu) return refus("constat_technique");
+    const total = creees + presentations.creees;
+    await tracer("challenge.constat_relance", challengeId, s.adminId, { creees: total });
+    return { ok: true, creees: total };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-prime-relancer-constat" },
@@ -1310,6 +1365,61 @@ function motifValide(motif: string): string | null {
   return m.length < 3 || m.length > 300 ? null : m;
 }
 
+type ChallengeLu = NonNullable<Awaited<ReturnType<typeof prisma.challengeApporteur.findUnique>>>;
+
+/** Prime ordinaire : le seuil est-il encore atteint ? */
+async function compteOrdinaireDu(
+  challenge: ChallengeLu,
+  apporteurId: string,
+  retablie: boolean,
+): Promise<boolean> {
+  const brut = await recompterPrime(
+    {
+      debutLe: challenge.debutLe,
+      finLe: challenge.finLe,
+      paiementJusquAu: challenge.paiementJusquAu,
+      seuil: challenge.seuil,
+      reglement: challenge.reglement,
+      statut: challenge.statut,
+      archiveAt: challenge.archiveAt,
+      prixNetMinimumCents: challenge.prixNetMinimumCents,
+    },
+    apporteurId,
+    retablie,
+  );
+  const r = await recompteDeLaPrimeValidee(brut, apporteurId, challenge.reglement, challenge.seuil);
+  return seuilAtteint(r.nbJournees, challenge.seuil) && r.atteintLe !== null;
+}
+
+/** Prime de présentation : ce sont les Journées de la personne présentée qui comptent. */
+async function comptePresentationDu(
+  challenge: ChallengeLu,
+  presenteId: string,
+  retablie: boolean,
+): Promise<boolean> {
+  const select = {
+    id: true,
+    siren: true,
+    email: true,
+    telephone: true,
+    iban: true,
+    signeParSocieteAt: true,
+    resilieAt: true,
+    effaceLe: true,
+  } as const;
+  const lien = await prisma.presentationContact.findUnique({
+    where: { presenteId },
+    select: { presentateurId: true },
+  });
+  const presente = await prisma.apporteurReseau.findUnique({ where: { id: presenteId }, select });
+  if (!presente) throw new Error("prime : personne présentée introuvable");
+  const presentateur = lien?.presentateurId
+    ? await prisma.apporteurReseau.findUnique({ where: { id: lien.presentateurId }, select })
+    : null;
+  const r = await recompterPresentation(challenge, presente, presentateur, retablie);
+  return seuilAtteint(r.nbJournees, challenge.seuil);
+}
+
 /**
  * Confirme la reprise d'une prime `a_reprendre` : CHACUNE de ses commissions pas encore virées suit la
  * règle des commissions. Ce qui est déjà viré reste acquis : la prime redevient alors « validée », réduite à
@@ -1332,28 +1442,10 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
     if (!challenge) return refus("inconnu");
 
     // Le compte est relu AU CLIC, par la même source que le constat.
-    const recompteBrut = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil: challenge.seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
-      prime.apporteurId,
-      estPrimeRetablie(prime.motif),
-    );
-    const recompte = await recompteDeLaPrimeValidee(
-      recompteBrut,
-      prime.apporteurId,
-      challenge.reglement,
-      challenge.seuil,
-    );
-    if (seuilAtteint(recompte.nbJournees, challenge.seuil) && recompte.atteintLe !== null)
-      return refus("compte_remonte");
+    const du = prime.presenteId
+      ? await comptePresentationDu(challenge, prime.presenteId, estPrimeRetablie(prime.motif))
+      : await compteOrdinaireDu(challenge, prime.apporteurId, estPrimeRetablie(prime.motif));
+    if (du) return refus("compte_remonte");
 
     const decision = await sousVerrouPrime(id, async (tx) => {
       // Relue SOUS VERROU, AVANT tout mouvement d'argent : « garder » a pu passer entre-temps.
