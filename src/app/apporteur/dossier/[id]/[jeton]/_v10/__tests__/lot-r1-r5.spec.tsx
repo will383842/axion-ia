@@ -93,9 +93,13 @@ it("fiche d'appel : la légende prend la largeur (iOS 16.4 à 18.1)", () => {
 
 it("A3 : un champ faux est atteint, marqué et relié à son message", () => {
   const { container } = render(<DeclarationEntreprise id="c" jeton="j" lignesComment={[]} />);
+  // Safari : la mise au point seule laisse le champ sous l'en-tête de la feuille.
+  const defiler = vi.fn();
+  Element.prototype.scrollIntoView = defiler;
   envoyer(container, { siret: "1" });
   const siret = container.querySelector<HTMLInputElement>('input[name="siret"]')!;
   expect(document.activeElement).toBe(siret);
+  expect(defiler.mock.contexts).toContain(siret);
   expect(siret.getAttribute("aria-invalid")).toBe("true");
   expect(document.getElementById(siret.getAttribute("aria-describedby")!)?.textContent).toMatch(
     /SIRET/,

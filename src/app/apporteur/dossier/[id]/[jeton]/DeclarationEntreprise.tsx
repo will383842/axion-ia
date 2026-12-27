@@ -236,6 +236,7 @@ export function DeclarationEntreprise({
         setErreur(null);
         setFaute({ champ: controle.champ, message: controle.message });
         fautif.focus();
+        fautif.scrollIntoView?.({ block: "center" });
       } else setErreur(controle.message);
       return;
     }
