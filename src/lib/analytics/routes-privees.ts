@@ -49,7 +49,8 @@ const ROUTES_A_SECRET =
  */
 export function urlPorteUnSecret(pathname: string | null | undefined): boolean {
   if (typeof pathname !== "string" || pathname.length === 0) return false;
-  return ROUTES_A_SECRET.test(pathname);
+  // Une adresse mal recopiée (`/fr/portail%2Fsigner%2F<jeton>`) rend une 404, mesurée elle aussi.
+  return ROUTES_A_SECRET.test(pathname.replace(/%(?:25)*2F/gi, "/"));
 }
 
 /**

@@ -51,7 +51,10 @@ const SECRET_PATTERNS: ReadonlyArray<RegExp> = [
   // Lien de signature maison (`/portail/signer/<payloadB64>.<sigB64>`) : jeton porteur à
   // 2 segments, que ni le motif JWT (3 segments) ni le motif hex n'attrapent. On masque toute
   // l'URL / le chemin contenant `/signer/`, jusqu'au prochain espace ou délimiteur.
-  /(?:https?:\/\/)?[^\s"'<>()]*\/signer\/[^\s"'<>()]*/gi,
+  // Séparateur `/` ou encodé (`%2F`, `%252F`), comme pour le motif suivant.
+  /(?:https?:\/\/)?[^\s"'<>()]*(?:\/|%(?:25)*2F)signer(?:\/|%(?:25)*2F)[^\s"'<>()]*/gi,
+  // Documents du devis (`/portail/documents/<jeton>`) : MÊME jeton que la page de signature.
+  /(?:https?:\/\/)?[^\s"'<>()]*(?:\/|%(?:25)*2F)portail(?:\/|%(?:25)*2F)documents(?:\/|%(?:25)*2F)[^\s"'<>()]*/gi,
   // Lien d'accès à l'espace client (`/espace-client/acces/<jeton>`) : jeton porteur, sans forme fixe.
   /(?:https?:\/\/)?[^\s"'<>()]*\/espace-client\/acces\/[^\s"'<>()]*/gi,
   // Postgres URL passwords (postgres://user:PASSWORD@host)

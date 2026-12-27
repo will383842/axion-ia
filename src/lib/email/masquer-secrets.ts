@@ -96,6 +96,13 @@ export function aFormeDeJeton(brut: string): boolean {
  */
 const URL_DANS_TEXTE = /https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g;
 
+/**
+ * Lien de signature ou de documents ENCODÉ (`%2Fportail%2Fsigner%2F<jeton>`), hors d'une URL
+ * lisible : `URL_DANS_TEXTE` ne le reconnaît pas (pas de `://`, ou hôte collé au chemin).
+ */
+const LIEN_PORTAIL_ENCODE =
+  /(%(?:25)*2Fportail%(?:25)*2F(?:signer|documents)%(?:25)*2F)[A-Za-z0-9._~%-]+/gi;
+
 interface Compteur {
   n: number;
 }
@@ -164,7 +171,12 @@ function masquerUneUrl(url: string, c: Compteur): string {
 /** Masque les liens personnels d'une chaîne (HTML ou texte). */
 export function masquerSecretsTexte(entree: string): { sortie: string; masques: number } {
   const c: Compteur = { n: 0 };
-  const sortie = entree.replace(URL_DANS_TEXTE, (url) => masquerUneUrl(url, c));
+  const sortie = entree
+    .replace(URL_DANS_TEXTE, (url) => masquerUneUrl(url, c))
+    .replace(LIEN_PORTAIL_ENCODE, (_, chemin: string) => {
+      c.n += 1;
+      return `${chemin}${MASQUE_SECRET}`;
+    });
   return { sortie, masques: c.n };
 }
 

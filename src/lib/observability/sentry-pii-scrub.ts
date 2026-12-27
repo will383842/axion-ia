@@ -157,6 +157,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/portail\/signer\/)[^/?#\s"']+/gi,
   // Documents d'un devis : `/portail/documents/<jeton>`, même jeton que la page de signature.
   /(\/portail\/documents\/)[^/?#\s"']+/gi,
+  // Les deux mêmes, adresse encodée une ou plusieurs fois (`?suite=%2Fportail%2Fsigner%2F<jeton>`).
+  /(%(?:25)*2Fportail%(?:25)*2F(?:signer|documents)%(?:25)*2F)[^/?#\s"']+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
