@@ -1,12 +1,14 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
+import { lireOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   estTableAbsente,
   estTableOuColonneAbsente,
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -96,6 +98,8 @@ export interface ExportReseauApporteur {
     }>;
     /** Preuve de sa signature : sans le texte complet du contrat (seulement son empreinte). */
     readonly preuveSignature: PreuveSignatureExport | null;
+    /** « Compléter » : ses propositions ; absent sans proposition. */
+    readonly complementsProposes?: ReadonlyArray<ComplementExport>;
     readonly commissions: ReadonlyArray<{
       readonly activite: string;
       readonly parrainage: boolean;
@@ -115,8 +119,9 @@ export interface ExportReseauApporteur {
     /** Primes de challenge qui le concernent (statut, jour où le seuil est atteint, nombre de Journées). */
     readonly primesChallenge?: ReadonlyArray<{
       readonly statut: string;
-      readonly atteintLe: Date;
-      readonly nbJournees: number;
+      /** Absents quand la prime vient des Journées d'une personne présentée : son activité ne sort pas. */
+      readonly atteintLe?: Date;
+      readonly nbJournees?: number;
       readonly creeLe: Date;
       /** Prime née d'une présentation. L'autre personne n'est jamais désignée. */
       readonly nature?: "prime de présentation";
@@ -128,6 +133,21 @@ export interface ExportReseauApporteur {
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
     }>;
+    /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    readonly originesVentes?: ReadonlyArray<{
+      readonly origine: string;
+      readonly preuve: string | null;
+      readonly motif: string | null;
+      readonly poseeLe: Date;
+      readonly historique: ReadonlyArray<{
+        readonly avant: unknown;
+        readonly apres: unknown;
+        readonly evenement: string | null;
+        readonly le: Date;
+      }>;
+    }>;
+    /** Lots reçus à la place du virement d'une prime, adresse et preuve de remise comprises. */
+    readonly lotsChallenge?: Awaited<ReturnType<typeof lireLotsDe>>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
       readonly palierRang: number;
@@ -294,6 +314,8 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
+    /** « Compléter » : ce qui a été proposé sur son entreprise ; absent sans proposition. */
+    readonly complements?: ReadonlyArray<ComplementExport>;
     /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
     readonly dementi?: {
       readonly par: string;
@@ -301,6 +323,37 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** « Compléter » : ce qui a été proposé sur une entreprise, sans jamais dire par qui. */
+export interface ComplementExport {
+  readonly type: string;
+  readonly valeur: string | null;
+  readonly statut: string;
+  readonly proposeLe: Date;
+  readonly decideLe: Date | null;
+  /** Dénomination de l'entreprise : dans les propositions de l'apporteur seulement. */
+  readonly entreprise?: string;
+}
+
+async function complementsDe(
+  where: { apporteurId: string } | { presentationId: { in: string[] } },
+): Promise<Array<ComplementExport & { presentationId: string }>> {
+  const lignes = await lireSiPresente(() =>
+    prisma.presentationComplement.findMany({
+      where,
+      orderBy: { proposeLe: "asc" },
+      select: {
+        presentationId: true,
+        type: true,
+        valeur: true,
+        statut: true,
+        proposeLe: true,
+        decideLe: true,
+      },
+    }),
+  );
+  return lignes.map((l) => ({ ...l, valeur: decryptPii(l.valeur) }));
 }
 
 /** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
@@ -580,6 +633,31 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       if (!estTableOuColonneAbsente(err)) throw err;
     }
   }
+  const complementsPresentes =
+    presentee.length > 0
+      ? await complementsDe({ presentationId: { in: presentee.map((p) => p.id) } })
+      : [];
+  const complementsProposes = a ? await complementsDe({ apporteurId: a.id }) : [];
+  // Sans la dénomination, l'apporteur ne sait pas sur quelle entreprise portait sa proposition.
+  const entreprises = new Map(
+    complementsProposes.length > 0
+      ? (
+          await prisma.presentationEntreprise.findMany({
+            where: { id: { in: complementsProposes.map((c) => c.presentationId) } },
+            select: { id: true, denomination: true },
+          })
+        ).map((p) => [p.id, p.denomination])
+      : [],
+  );
+  const sansPresentation = (
+    l: ComplementExport & { presentationId: string },
+  ): ComplementExport => ({
+    type: l.type,
+    valeur: l.valeur,
+    statut: l.statut,
+    proposeLe: l.proposeLe,
+    decideLe: l.decideLe,
+  });
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
         where: { apporteurId: a.id },
@@ -757,7 +835,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
+  const lots = a ? await lireLotsDe(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -910,6 +990,16 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             annuleeLe: x.annuleeAt,
           })),
           contactsPresentes,
+          ...(complementsProposes.length > 0
+            ? {
+                complementsProposes: complementsProposes.map((c) => ({
+                  ...sansPresentation(c),
+                  ...(entreprises.has(c.presentationId)
+                    ? { entreprise: entreprises.get(c.presentationId)! }
+                    : {}),
+                })),
+              }
+            : {}),
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
             : null,
@@ -946,6 +1036,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({
@@ -956,18 +1047,22 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 })),
               }
             : {}),
+          ...(lots.length ? { lotsChallenge: lots } : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
-            atteintLe: p.atteintLe,
-            nbJournees: p.nbJournees,
+            ...(p.presenteId == null || p.presenteId === a.id
+              ? { atteintLe: p.atteintLe, nbJournees: p.nbJournees }
+              : {}),
             creeLe: p.creeAt,
             ...(p.presenteId != null ? { nature: "prime de présentation" as const } : {}),
             // Colonnes des paliers : rendues quand elles sont remplies.
             ...(p.palierRang != null ? { palierRang: p.palierRang } : {}),
             ...(p.montantHtCents != null ? { montantHtCents: p.montantHtCents } : {}),
             ...(p.versionReglement != null ? { versionReglement: p.versionReglement } : {}),
-            ...(p.payableLe != null ? { payableLe: p.payableLe } : {}),
+            ...(p.payableLe != null && (p.presenteId == null || p.presenteId === a.id)
+              ? { payableLe: p.payableLe }
+              : {}),
             ...(p.fenetreDebutLe != null ? { fenetreDebutLe: p.fenetreDebutLe } : {}),
             ...(p.fenetreFinLe != null ? { fenetreFinLe: p.fenetreFinLe } : {}),
             ...(p.fenetrePaiementJusquAu != null
@@ -1063,6 +1158,13 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       : null,
     presenteePar: presentee.map((p) => ({
       ...(dementis.has(p.id) ? { dementi: dementis.get(p.id)! } : {}),
+      ...(complementsPresentes.some((c) => c.presentationId === p.id)
+        ? {
+            complements: complementsPresentes
+              .filter((c) => c.presentationId === p.id)
+              .map(sansPresentation),
+          }
+        : {}),
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
       prenom: coordonnees.get(p.id)?.prenom ?? null,

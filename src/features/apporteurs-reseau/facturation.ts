@@ -88,7 +88,11 @@ import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { paiementIntegralLe } from "./paiement-integral";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
-import { ACTIVITE_PRIME_CHALLENGE, facturesClientDesLignes } from "./prime-challenge";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  facturesClientDesLignes,
+  STATUTS_VERSEMENT_ENGAGE,
+} from "./prime-challenge";
 import {
   figerPiece,
   dateEmissionDeLaPiece,
@@ -1387,22 +1391,34 @@ export async function rejeterEncaissement(e: {
             apporteurId: { in: [...new Set(lignes.map((l) => l.apporteurId))] },
             commissionId: { not: null },
           },
-          select: { commissionId: true, preuves: true },
+          select: { id: true, commissionId: true, preuves: true },
         });
         const primesTouchees = primes.flatMap((p) =>
           Array.isArray(p.preuves) &&
           (p.preuves as Array<{ factureId?: string; factureCleId?: string } | null>).some(
             (x) => ids.has(x?.factureId ?? "") || ids.has(x?.factureCleId ?? ""),
           )
-            ? [p.commissionId!]
+            ? [p]
             : [],
         );
+        // Une prime à plusieurs niveaux a une commission par versement : toutes sont suspendues.
+        const complements = primesTouchees.length
+          ? await tx.challengePrimeVersement.findMany({
+              where: {
+                primeId: { in: primesTouchees.map((p) => p.id) },
+                statut: { in: [...STATUTS_VERSEMENT_ENGAGE] },
+                commissionId: { not: null },
+              },
+              select: { commissionId: true },
+            })
+          : [];
+        const sommesTouchees = [...primesTouchees, ...complements].map((x) => x.commissionId!);
         const u = await tx.commissionApporteur.updateMany({
           where: {
             OR: [
               commande,
               { palier: { in: lignes.map((l) => `${PREFIXE_PALIER_COMPLEMENT}${l.id}`) } },
-              { id: { in: primesTouchees }, activite: ACTIVITE_PRIME_CHALLENGE },
+              { id: { in: sommesTouchees }, activite: ACTIVITE_PRIME_CHALLENGE },
             ],
             litigeDepuis: null,
             statut: { in: [...SUSPENDABLES_APRES_REJET] },

@@ -144,10 +144,10 @@ const declarerHandicapSchema = z.object({
  */
 async function resolveTraineeIdFromCookie(): Promise<{ traineeId: string } | { error: string }> {
   const cookieToken = await getPortailToken();
-  if (!cookieToken) return { error: "Session portail absente — veuillez vous reconnecter" };
+  if (!cookieToken) return { error: "Session portail absente : veuillez vous reconnecter" };
 
   const result = await verifierToken(cookieToken);
-  if (!result) return { error: "Session portail expirée ou révoquée — veuillez vous reconnecter" };
+  if (!result) return { error: "Session portail expirée ou révoquée : veuillez vous reconnecter" };
 
   return { traineeId: result.traineeId };
 }

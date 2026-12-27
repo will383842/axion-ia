@@ -47,6 +47,12 @@ function libelleRelecture(statut: string | null): string {
   return "Ce contenu n'est plus à relire.";
 }
 
+function libelleHorsListe(statut: string | null, quarantaine: boolean): string {
+  return quarantaine
+    ? "Ce contenu est en quarantaine (rejet du contrôle qualité) : il n'est pas publié."
+    : libelleRelecture(statut);
+}
+
 function un(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
 }
@@ -255,7 +261,20 @@ export default async function PageFiche({
           </p>
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
-          <p className="cc-meta">{libelleRelecture(fiche.statutRelecture)}</p>
+          <p className="cc-meta">
+            {libelleHorsListe(fiche.statutRelecture, fiche.quarantaine === true)}
+          </p>
+        ) : null}
+        {session?.user?.role === "super_admin" &&
+        fiche.genre === "j" &&
+        (fiche.aRelire || fiche.quarantaine) &&
+        fiche.relectureId ? (
+          <p className="cc-meta">
+            <a href={lienConsole(adminPrefix, "relire", undefined, `fiche-${fiche.relectureId}`)}>
+              Publier quand même
+            </a>{" "}
+            (depuis la liste « À relire », avec les problèmes à lire et un motif)
+          </p>
         ) : null}
         <ApercuSite
           view={fiche.view}

@@ -54,6 +54,19 @@ async function casLies(page: PageApporteur): Promise<Contexte["cas"]> {
     }));
 }
 
+/** Un lien déjà montré dans le corps (sommaire ou cas concrets) n'est pas répété dans « À lire aussi ». */
+export function liensSansDoublon(page: PageApporteur): PageApporteur["liens"] {
+  const dansLeSommaire = new Set(
+    page.sections.flatMap((s) =>
+      s.bloc.type === "sommaire" ? s.bloc.themes.flatMap((t) => t.slugs) : [],
+    ),
+  );
+  const casMontres = page.sections.some((s) => s.bloc.type === "cas-concrets");
+  return page.liens.filter(
+    (l) => !(l.type === "cas" && casMontres) && !(l.type === "page" && dansLeSommaire.has(l.slug)),
+  );
+}
+
 export async function PageApporteurs({
   page: brute,
   entree,
@@ -72,7 +85,12 @@ export async function PageApporteurs({
   };
   const Gabarit = charge.default;
   const feuille = FEUILLE_DE_FAMILLE[entree.famille];
-  const ctx: Contexte = { page, c: chiffres, ouvertes, cas: await casLies(page) };
+  const ctx: Contexte = {
+    page: { ...page, liens: liensSansDoublon(page) },
+    c: chiffres,
+    ouvertes,
+    cas: await casLies(page),
+  };
   return (
     <div className="p27" data-refonte="2027" data-page={CLE_FEUILLE} data-gabarit={entree.famille}>
       <FeuillePages2027 />

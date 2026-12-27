@@ -58,6 +58,7 @@ import {
   sourceConnueDepuisUtm,
 } from "@/lib/commercial-application/lead-apporteur";
 import { annulerRelancesLeadApporteur } from "./relances-lead-apporteur";
+import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 
 export type CommercialApplicationState =
   { ok: true; submissionId: string } | { ok: false; error: string };
@@ -409,6 +410,14 @@ export async function submitCommercialApplicationAction(
 
     // Rendez-vous déjà pris par cette personne (avant sa fiche) : rattachement rétroactif. Ne lève jamais.
     await rattacherOrphelinsDeLaFiche(submission.id);
+
+    // « Présenté par » : après la réponse, ne lève jamais, sans effet réglage éteint ou sans code.
+    presenterApresLaReponse({
+      submissionId: submission.id,
+      codeDuLien: codeDeLAdresse((await headers()).get("referer")),
+      candidat: { email: d.email, telephone: d.telephone },
+      entetes: await headers(),
+    });
 
     // 5 bis (a). Tunnel Facebook (2026-09-03) — le dossier complet est arrivé :
     // les rappels « ton dossier t'attend » posés par le premier contact n'ont

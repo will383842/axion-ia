@@ -140,6 +140,9 @@ export type EmailJobName =
   | "qualiopi-attestation-disponible"
   | "qualiopi-relance-impayee"
   | "qualiopi-portail-acces"
+  // Espace client entreprise (ADR 0086, lot L3) : sans émetteur avant le lot L4, jamais de repli.
+  | "espace-client-invitation"
+  | "espace-client-lien"
   | "qualiopi-alerte-interne"
   // Documents interventions — notification de nouvelle version publiée
   | "documents-nouvelle-version"

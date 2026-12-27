@@ -6,6 +6,7 @@
 // elle reste hors `.p27`, pour garder exactement son rendu. Chaque `.p27` reçoit `STYLE_TYPO`, car le
 // socle y repose ses propres `--fs-*` (sans cela, la taille des titres changerait).
 import Image from "next/image";
+import LienComplet from "next/link";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import {
@@ -21,6 +22,7 @@ import { Container } from "@/components/layout/Container";
 import { FaqListe } from "@/components/pages-2027/socle/FaqListe";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
 import { CarteRegions } from "./CarteRegions";
 import { STYLE_TYPO, T_BOUTON, T_CHIFFRE, T_CORPS, T_H1, T_H2, T_H3, T_PETIT } from "./echelle";
@@ -269,6 +271,14 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
                   Présenter la Journée IA : la page des apporteurs
                 </Link>
               </li>
+              {[...liensComprendre(), ...liensCommission()].map((l) => (
+                <li key={l.href}>
+                  {/* Adresse déjà complète (/fr/…) : le Link d'i18n ajouterait la langue une seconde fois. */}
+                  <LienComplet href={l.href} prefetch={false}>
+                    {l.libelle}
+                  </LienComplet>
+                </li>
+              ))}
             </ul>
             <p className={`text-fg-muted mt-4 ${T_PETIT}`}>
               Page mise à jour le <time dateTime={DATE_MAJ.iso}>{DATE_MAJ.lisible}</time>.

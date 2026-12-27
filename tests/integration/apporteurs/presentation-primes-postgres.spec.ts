@@ -114,7 +114,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
 
   const presenter = async (presentateurId: string, presenteId: string) =>
     prisma.presentationContact.create({
-      data: { presentateurId, presenteId, source: "lien" },
+      data: { presentateurId, presenteId, source: "lien", presenteLe: new Date("2019-06-01") },
     });
 
   const nouveauChallenge = async (data: Record<string, unknown> = {}) => {
@@ -389,13 +389,13 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect(await sommes(parrain)).toHaveLength(0);
   });
 
-  it("fenêtre de 6 mois : commande la veille de l'échéance oui, le jour même non", async () => {
-    // Contresignature le 01/12/2019 : la fenêtre ferme au 01/06/2020.
-    await journee(presente, { commandee: "2020-05-31T10:00:00Z" });
-    const tard = await journee(presente, { commandee: "2020-06-01T10:00:00Z" });
+  it("fenêtre de 6 mois : commande le jour de l'échéance oui, le lendemain non", async () => {
+    // Contresignature le 01/12/2019 : le 01/06/2020 est le dernier jour.
+    await journee(presente, { commandee: "2020-06-01T10:00:00Z" });
+    const tard = await journee(presente, { commandee: "2020-06-02T10:00:00Z" });
     expect((await constater()).creees).toBe(0);
     await prisma.commissionApporteur.update({ where: { id: tard }, data: { statut: "annulee" } });
-    await journee(presente, { commandee: "2020-05-31T10:00:00Z" });
+    await journee(presente, { commandee: "2020-06-01T10:00:00Z" });
     expect((await constater()).creees).toBe(2);
   });
 
@@ -796,5 +796,214 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     }
     expect((await primes()).filter((p) => p.apporteurId === parrain)).toHaveLength(1);
     expect((await primes()).filter((p) => p.apporteurId !== parrain)).toHaveLength(2);
+  });
+
+  it("2e Journée remboursée, la suivante commandée après la fin d'un contrat : à reprendre", async () => {
+    await journee(presente);
+    const b = await journee(presente, { payee: new Date("2020-01-21T10:00:00Z") });
+    await journee(presente, {
+      commandee: "2020-02-10T10:00:00Z",
+      emise: "2020-02-11T10:00:00Z",
+      payee: new Date("2020-02-20T10:00:00Z"),
+      rapport: "2020-02-15",
+    });
+    await maj(parrain, { resilieAt: new Date("2020-02-01T10:00:00Z") });
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    await prisma.commissionApporteur.update({ where: { id: b }, data: { statut: "annulee" } });
+    await constater();
+    const { id, statut } = await primeDe(parrain);
+    expect(statut).toBe("a_reprendre");
+    expect(await actions.confirmerReprisePrime(id, "contrat fini")).toEqual({ ok: true });
+  });
+
+  it("suspendue à la main puis levée : comptée sur les Journées de la personne présentée", async () => {
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
+    try {
+      const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+      await deux();
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      const { id } = (await sommes(parrain))[0]!;
+      await prisma.commissionApporteur.update({
+        where: { id },
+        data: { litigeDepuis: new Date(), litigeMotif: "à la main" },
+      });
+      expect(await leverSuspension(id)).toEqual({ ok: true });
+    } finally {
+      vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "false");
+    }
+  });
+
+  const jumeau = async (de: string, champ: "siren" | "iban" | "telephone") => {
+    const val =
+      champ === "siren"
+        ? (await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: de } })).siren
+        : champ === "iban"
+          ? "FR7600000000000000000000099"
+          : "+33600000099";
+    await maj(de, { [champ]: val });
+    return nouvelApporteur({ ...signe("2019-12-01T10:00:00Z"), [champ]: val });
+  };
+  const couper = (id: string) =>
+    prisma.presentationContact.updateMany({
+      where: { presenteId: id },
+      data: { coupeLe: new Date(), coupeMotif: "auto-présentation" },
+    });
+  for (const champ of ["siren", "iban", "telephone"] as const)
+    it(`deux comptes (${champ}) pour une personne : une prime par personne`, async () => {
+      await coop();
+      const p2 = await jumeau(presente, champ);
+      await presenter(parrain, p2);
+      await deux();
+      await deux(p2);
+      await constater();
+      for (const p of await primes()) await actions.validerPrime(p.id, true);
+      expect((await sommes(parrain)).length).toBe(1);
+    });
+  it("second compte d'une personne déjà sous contrat, non présentée : rien", async () => {
+    await coop();
+    const ancien = await nouvelApporteur({ signeParSocieteAt: new Date("2018-01-01") });
+    const { siren } = await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: ancien } });
+    await maj(presente, { siren });
+    await deux();
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("lien enregistré APRÈS la signature : rien", async () => {
+    await coop();
+    await prisma.presentationContact.updateMany({
+      where: { presenteId: presente },
+      data: { presenteLe: new Date("2020-01-05"), source: "console" },
+    });
+    await deux();
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("client de la personne présentée elle-même : ne compte pas", async () => {
+    await coop();
+    const { siren } = await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: presente } });
+    await deux(presente, { client: await nouveauClient(siren!) });
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("lien coupé : sa prime en attente ne prend pas de place au plafond", async () => {
+    challengeId = await nouveauChallenge({ plafondBeneficiaires: 1 });
+    await deux();
+    await constater();
+    await couper(presente);
+    const p2 = await nouvelApporteur(signe("2019-12-01T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux(p2);
+    await constater();
+    expect(
+      (await primes()).filter((p) => p.apporteurId === parrain && p.presenteId === p2),
+    ).toHaveLength(1);
+  });
+  it("à reprendre, puis qui présente est effacé : le gel tient", async () => {
+    const c2 = await nouveauClient();
+    await journee(presente);
+    await journee(presente, { client: c2 });
+    await constater();
+    expect(await valider(presente)).toEqual({ ok: true });
+    const { siren } = await prisma.apporteurReseau.findUniqueOrThrow({ where: { id: parrain } });
+    await prisma.client.update({ where: { id: c2 }, data: { siren } });
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("a_reprendre");
+    await prisma.presentationContact.updateMany({
+      where: { presenteId: presente },
+      data: { coupeLe: new Date(), coupeMotif: "effacement RGPD", presentateurId: null },
+    });
+    await maj(parrain, { effaceLe: new Date() });
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("a_reprendre");
+    expect((await sommes(presente))[0]!.litigeDepuis).not.toBeNull();
+  });
+  it("lien coupé pendant la validation : pas de versement", async () => {
+    await deux();
+    await constater();
+    const { id } = await primeDe(parrain);
+    let clic: Promise<unknown> = Promise.resolve();
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`prime-challenge:${id}`}))`;
+        clic = actions.validerPrime(id, true);
+        for (let i = 0; i < 100; i++) {
+          const [r] = await tx.$queryRaw<
+            Array<{ n: bigint }>
+          >`SELECT count(*) n FROM pg_locks l JOIN pg_database d ON d.oid = l.database WHERE locktype = 'advisory' AND NOT granted AND d.datname = current_database()`;
+          if (Number(r!.n) > 0) break;
+          await new Promise((f) => setTimeout(f, 50));
+        }
+        await couper(presente);
+      },
+      { timeout: 20000 },
+    );
+    await clic;
+    expect(await sommes(parrain)).toHaveLength(0);
+  });
+  it("passage rejoué, simultané avec les deux validations : deux sommes, pas plus", async () => {
+    await deux();
+    await constater();
+    const a = await primeDe(parrain);
+    const b = await primeDe(presente);
+    await Promise.all([
+      constater(),
+      actions.validerPrime(a.id, true),
+      actions.validerPrime(b.id, true),
+      constater(),
+      actions.validerPrime(a.id, true),
+      actions.validerPrime(b.id, true),
+    ]);
+    await constater();
+    await constater();
+    expect(await primes()).toHaveLength(2);
+    expect(await sommes(parrain)).toHaveLength(1);
+    expect(await sommes(presente)).toHaveLength(1);
+  });
+  for (const [nom, data] of [
+    ["effacée", { effaceLe: new Date() }],
+    ["dossier d'essai", { noteInterne: "ESSAI recette du jour" }],
+  ] as const)
+    for (const qui of ["presente", "parrain"] as const)
+      it(`${qui} ${nom} après le constat : validation refusée des deux côtés`, async () => {
+        await deux();
+        await constater();
+        await maj(qui === "presente" ? presente : parrain, data);
+        expect(await valider(parrain)).toMatchObject({ ok: false, code: "presentation_coupee" });
+        expect(await valider(presente)).toMatchObject({ ok: false, code: "presentation_coupee" });
+      });
+  it("auto-présentation découverte après le constat (même IBAN) : refus", async () => {
+    await deux();
+    await constater();
+    await maj(parrain, { iban: "FR7600000000000000000000099" });
+    await maj(presente, { iban: "FR76 0000 0000 0000 0000 0000 099" });
+    expect(await valider(parrain)).toMatchObject({ ok: false, code: "presentation_coupee" });
+  });
+  it("une personne présentée, deux challenges de présentation : une seule prime par côté", async () => {
+    await deux();
+    await constater();
+    await valider(parrain);
+    const premier = challengeId;
+    challengeId = await nouveauChallenge();
+    await constater();
+    expect(await primes()).toHaveLength(0);
+    challengeId = premier;
+    expect(await primes()).toHaveLength(2);
+  });
+  it("export RGPD de qui présente : ni date ni nombre de Journées de l'autre personne", async () => {
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const { exporterReseauApporteurPour } = await import("@/lib/rgpd-reseau-apporteur");
+    const email = `${parrain}@exemple.invalid`;
+    await maj(parrain, { emailHash: hashEmailForLookup(email)! });
+    await journee(presente);
+    await deux();
+    await constater();
+    const x = await exporterReseauApporteurPour(email);
+    const p = (x.apporteur as unknown as { primesChallenge: Array<Record<string, unknown>> })
+      .primesChallenge[0]!;
+    expect(p).not.toHaveProperty("atteintLe");
+    expect(p).not.toHaveProperty("nbJournees");
+    expect(p).not.toHaveProperty("payableLe");
   });
 });

@@ -1,0 +1,354 @@
+{
+  "slug": "ce-que-nous-fournissons-aux-apporteurs",
+  "titre": "Que fournit Axion-IA.com à ses apporteurs d'affaires ?",
+  "description": "L'inventaire de ce qui vous est remis : espace personnel, déclaration des entreprises, suivi des commissions, documents et usage de la marque.",
+  "h1": "Que fournit Axion-IA.com à ses apporteurs d'affaires ?",
+  "h1Accent": "fournit",
+  "reponse": "Un espace personnel en ligne pour déclarer les entreprises et suivre vos commissions, avec les documents du contrat. Leur usage est libre et jamais obligatoire.",
+  "fil": "Ce que nous fournissons",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Accès", "Déclaration", "Suivi"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "depart",
+      "intertitre": "Comment passe-t-on du premier accès à la première fiche ?",
+      "accent": "fiche",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au moyen du seul formulaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La date de fin de la réservation est indiquée à l'Apporteur"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Le lien personnel",
+            "texte": "Vous entrez par un lien qui vous est propre, distinct de celui des autres apporteurs."
+          },
+          {
+            "titre": "Les documents",
+            "texte": "Contrat signé, guide de démarrage et livret d'accueil se consultent avant toute démarche."
+          },
+          {
+            "titre": "La déclaration",
+            "texte": "Un formulaire recueille l'établissement, la personne rencontrée, le moyen de la joindre et la date du contact."
+          },
+          {
+            "titre": "La confirmation",
+            "texte": "La date de fin de réservation vous est indiquée au moment de l'enregistrement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ecrans",
+      "intertitre": "Que trouve-t-on dans l'espace personnel ?",
+      "accent": "l'espace",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "accessible depuis son lien personnel"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Entreprises",
+            "texte": "Le formulaire de déclaration et la liste de ce que vous avez déjà signalé."
+          },
+          {
+            "titre": "Mes commissions",
+            "texte": "Un état de compte en lecture, pour savoir ce qui est attendu et ce qui est payé."
+          },
+          {
+            "titre": "Factures",
+            "texte": "Les autofactures établies en votre nom, les avoirs et les relevés du mois, à télécharger."
+          },
+          {
+            "titre": "Documents",
+            "texte": "Le contrat signé, la fiche des commissions, le guide, le livret et la charte de marque."
+          }
+        ]
+      }
+    },
+    {
+      "id": "suivre",
+      "intertitre": "Comment suivre une entreprise présentée ?",
+      "accent": "suivre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La date de fin de la réservation est indiquée à l'Apporteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "en indiquant la date de la validation et le terme de l'attribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur est informé de la prolongation."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "est informé que l'entreprise n'est pas disponible"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+          }
+        ],
+        "points": [
+          "Dès l'enregistrement, vous connaissez le jour où la réservation s'arrête.",
+          "Quand l'entreprise est validée, la société vous l'écrit par courriel, avec la date et le terme de l'attribution.",
+          "Si cette attribution est prolongée, vous en êtes informé.",
+          "Si l'établissement n'est pas disponible, vous l'apprenez aussi, sans savoir qui l'a déclaré avant vous.",
+          "Vous n'avez personne à relancer : la société conduit la suite avec l'entreprise."
+        ]
+      }
+    },
+    {
+      "id": "partage",
+      "intertitre": "Qu'est-ce qui est fourni, et qu'est-ce qui reste à votre charge ?",
+      "accent": "charge",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "sont proposés à son usage"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.5** L'Apporteur supporte seul ses frais."
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Fourni par nous",
+            "points": [
+              "L'accès à l'espace en ligne",
+              "Des documents de présentation des prestations",
+              "La documentation et des réunions d'information"
+            ]
+          },
+          {
+            "titre": "À votre charge",
+            "points": [
+              "Vos déplacements et votre téléphone",
+              "Vos cotisations et votre comptabilité",
+              "Votre statut et son immatriculation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "marque",
+      "intertitre": "Pouvez-vous communiquer sous notre marque ?",
+      "accent": "marque",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**22 bis.2 — Licence de marque.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La Société remet à l'Apporteur des documents de présentation"
+          }
+        ],
+        "paragraphes": [
+          "Le contrat vous accorde un droit gratuit d'utiliser notre nom et notre logo, dans les formes de la charte remise, pour la durée de la collaboration.",
+          "Vous vous présentez toujours comme apporteur d'affaires indépendant, sans annoncer de prix ni de résultat. Aucun compte ni aucune page ne s'ouvre au nom de la société.",
+          "Les documents de présentation se transmettent tels quels, sans modification, et vous les rendez ou les détruisez quand le contrat prend fin."
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "À quoi servent ces moyens ?",
+      "accent": "moyens",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "paragraphes": [
+          "Ils servent à faire connaître La Journée IA à des organisations que vous côtoyez. Vous transmettez, nous expliquons l'offre et nous répondons à toutes les questions du responsable."
+        ]
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Quels repères gardez-vous sous la main ?",
+      "accent": "repères",
+      "fond": "peche",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          }
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "intertitre": "Comment ces outils s'emploient-ils selon l'interlocuteur ?",
+      "accent": "l'interlocuteur",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de formation professionnelle",
+            "texte": "Vous remettez le document de présentation à sa direction, puis vous déclarez l'établissement avec son accord.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une épicerie fine",
+            "texte": "Une simple conversation au comptoir, notée le soir même dans le formulaire avec la date.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande-t-on sur ces outils ?",
+  "questions": [
+    {
+      "question": "Suis-je obligé de me connecter régulièrement ?",
+      "reponse": "Non. Aucune fréquence de connexion n'est demandée, et un message resté sans réponse n'entraîne rien.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est tenu à aucune fréquence de connexion"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il rédiger un bilan de ses visites ?",
+      "reponse": "Aucun compte rendu d'activité n'est réclamé. Seules les informations nécessaires à la déclaration d'une entreprise sont recueillies.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.3** **Aucun compte rendu d'activité ne lui est demandé**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-independant"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "Le métier d'apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous voir à quoi ressemble le point de départ ?",
+    "accent": "départ",
+    "texte": "Au premier échange, demandez-nous de décrire la déclaration d'une entreprise du début à la fin."
+  },
+  "avantages": ["espace-personnel", "pas-de-frais", "contrat-lisible"]
+}

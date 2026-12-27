@@ -44,3 +44,44 @@ export async function refusFaitDementi(db: unknown, reviewId: string): Promise<s
   }
   return faits.length > 0 ? messageFaitsContredits([...new Set(faits)]) : null;
 }
+
+interface JobAFaits {
+  readonly reviewId: string;
+  readonly jobId: string;
+  readonly outputJsonRaw: unknown;
+  readonly outputBlogPostId?: string | null | undefined;
+}
+
+/** La même règle pour toute une liste, en UNE requête. Clé : `reviewId`. */
+export async function refusFaitsDementisGroupes(
+  db: unknown,
+  jobs: ReadonlyArray<JobAFaits>,
+): Promise<Map<string, string>> {
+  const lecteur = db as LecteurFaits;
+  const jobIds = jobs.map((j) => j.jobId).filter(Boolean);
+  const articleIds = jobs.flatMap((j) => (j.outputBlogPostId ? [j.outputBlogPostId] : []));
+  const claims = (await lecteur.factCheckClaim.findMany({
+    where: {
+      status: "contradicted",
+      article: { OR: [{ generatedByJobId: { in: jobIds } }, { id: { in: articleIds } }] },
+    },
+    select: { claim: true, article: { select: { id: true, generatedByJobId: true } } },
+  })) as ReadonlyArray<{
+    claim: string;
+    article: { id: string; generatedByJobId: string | null } | null;
+  }>;
+  const messages = new Map<string, string>();
+  for (const j of jobs) {
+    const faits = faitsContredits(j.outputJsonRaw);
+    for (const c of claims) {
+      if (
+        c.article &&
+        (c.article.generatedByJobId === j.jobId || c.article.id === j.outputBlogPostId)
+      ) {
+        faits.push(c.claim.trim());
+      }
+    }
+    if (faits.length > 0) messages.set(j.reviewId, messageFaitsContredits([...new Set(faits)]));
+  }
+  return messages;
+}

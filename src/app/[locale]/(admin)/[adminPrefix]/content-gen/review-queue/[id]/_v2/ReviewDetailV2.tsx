@@ -34,6 +34,12 @@ import { analyserReserves } from "@/server/content-gen/fact-check/derogation-res
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { pointsEnDoute } from "@/features/console-contenus/relire/points-en-doute";
+import {
+  MESSAGE_PART_EN_PUBLICATION,
+  NOTE_DELAI_PUBLICATION,
+} from "@/features/console-contenus/relire/message";
+import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
+import { porteMarqueDerogation } from "@/server/content-gen/publication/derogation-totale";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
@@ -73,6 +79,7 @@ interface ReviewData {
     outputJsonRaw: unknown;
     qualityImprovementAttempts: number;
     outputBlogPostId?: string | null;
+    errorMessage?: string | null;
   };
 }
 
@@ -169,6 +176,19 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       empreinteVue(formData),
     );
   }
+  async function publierQuandMeme(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    // Le serveur revérifie le rôle, le motif et le texte vu ; la case est la confirmation exigée.
+    if (formData.get("confirme") !== "oui") {
+      return { ok: false as const, message: "Cochez la case de confirmation avant d'envoyer." };
+    }
+    return approveReviewEnForcant(
+      id,
+      String(formData.get("motifForcage") ?? ""),
+      empreinteVue(formData),
+      true,
+    );
+  }
   async function approveDespiteReserves(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
@@ -251,6 +271,22 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   const enDoute = estEnAttente
     ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw, adresse)
     : [];
+  // « Publier quand même » (super_admin) : la liste complète de ce que la publication ignorera.
+  let problemes: string[] = [];
+  if (estSuperAdmin && estEnAttente) {
+    // Seuil illisible : la liste le dit (« Contrôle impossible à lire »).
+    const seuilLu = await readContentGenConfigDirect<unknown>("quality_loop", {})
+      .then(seuilMinDepuisReglage)
+      .catch(() => null);
+    const listes = await listerProblemesDesFiches(
+      [{ ...review.job, reviewId: id, jobId: review.jobId, inputPayload: review.job.inputPayload }],
+      { seuil: seuilLu },
+    );
+    problemes = listes.get(id) ?? [];
+  }
+  // Retour de « Publier quand même » : le formulaire est démonté dès que la fiche est approuvée.
+  const partEnPublication =
+    review.status === "approved" && !articleId && porteMarqueDerogation(review.reviewNotes);
   const sortieSansVersions: Record<string, unknown> =
     typeof review.job.outputJsonRaw === "object" &&
     review.job.outputJsonRaw !== null &&
@@ -281,6 +317,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
 
   return (
     <AdminPageShell>
+      {partEnPublication ? (
+        <p role="status" className="admin-meta-block">
+          {MESSAGE_PART_EN_PUBLICATION} {NOTE_DELAI_PUBLICATION}
+        </p>
+      ) : null}
       <AdminPageHeader
         title={`Relecture · ${contentTypeLabelFr(review.job.contentType)}${review.job.anchorVilleSlug ? ` · ${review.job.anchorVilleSlug}` : ""}`}
         description={`Statut : ${REVIEW_STATUS_LABELS_FR[review.status as keyof typeof REVIEW_STATUS_LABELS_FR] ?? review.status} · Qualité ${review.job.qualityScore ?? "—"}/100 · SEO ${review.job.seoScore ?? "—"}/100`}
@@ -484,7 +525,60 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {estEnAttente ? (
+        {estEnAttente && estSuperAdmin ? (
+          <details className="mb-[var(--space-admin-6)]">
+            <summary className="admin-link">Publier quand même</summary>
+            <FormulaireAvecRefus action={publierQuandMeme}>
+              <p className="admin-meta-block">
+                Publie l&apos;article quel que soit le résultat des contrôles. Restent refusés : un
+                texte absent ou en cours de réécriture, un texte qui a changé depuis cet affichage,
+                une fiche déjà traitée. Votre identité, la date, votre motif et la liste ci-dessous
+                sont enregistrés.
+              </p>
+              {problemes.length > 0 ? (
+                <ul className="admin-meta-block list-disc pl-5">
+                  {problemes.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="admin-meta-block">Aucun problème relevé sur ce texte.</p>
+              )}
+              <label htmlFor="motif-forcage" className="admin-label">
+                Motif (obligatoire)
+              </label>
+              <textarea
+                id="motif-forcage"
+                name="motifForcage"
+                required
+                minLength={MOTIF_FORCAGE_MIN}
+                maxLength={MOTIF_FORCAGE_MAX}
+                rows={3}
+                title={MESSAGE_MOTIF_FORCAGE}
+                className="admin-input"
+              />
+              {empreinteAffichee ? (
+                <input type="hidden" name="empreinteTexte" value={empreinteAffichee} />
+              ) : null}
+              <label className="admin-label" htmlFor="derogation-confirme">
+                <input
+                  id="derogation-confirme"
+                  type="checkbox"
+                  name="confirme"
+                  value="oui"
+                  required
+                />{" "}
+                J&apos;ai lu ces points, je publie quand même
+              </label>
+              <SubmitButton className="admin-button" pendingLabel="Publication…">
+                Publier quand même
+              </SubmitButton>
+              <p className="admin-meta-block">{NOTE_DELAI_PUBLICATION}</p>
+            </FormulaireAvecRefus>
+          </details>
+        ) : null}
+
+        {estEnAttente && !estSuperAdmin ? (
           <details className="mb-[var(--space-admin-6)]">
             <summary className="admin-link">Approuver quand même</summary>
             <FormulaireAvecRefus action={approveEnForcant}>

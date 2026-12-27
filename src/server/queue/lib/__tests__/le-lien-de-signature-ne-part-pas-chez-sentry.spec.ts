@@ -32,6 +32,29 @@ describe("le lien de signature ne part pas chez Sentry", () => {
     expect(JSON.stringify(out)).not.toContain(JETON);
   });
 
+  // La page de documents du devis porte le MÊME jeton que la page de signature.
+  const formes = (page: string): ReadonlyArray<string> => [
+    `https://axion-ia.com/fr/portail/${page}/${JETON}`,
+    `/fr/portail/${page}/${JETON}`,
+    `/en/portail/${page}/${JETON}`,
+    `/portail/${page}/${JETON}`,
+    `Échec sur /fr/portail/${page}/${JETON}?utm_source=x hier`,
+    `/fr/portail/${page}/${JETON}/pdf`,
+    `/fr/connexion?suite=${encodeURIComponent(`/fr/portail/${page}/${JETON}?a=1`)}`,
+    encodeURIComponent(`https://axion-ia.com/fr/portail/${page}/${JETON}`),
+    encodeURIComponent(encodeURIComponent(`/fr/portail/${page}/${JETON}`)),
+  ];
+  it.each([...formes("signer"), ...formes("documents")])("🔴 lien masqué : %s", (v) => {
+    const out = JSON.stringify(sanitizeJobData({ lienQuelconque: v, liste: [v] }));
+    expect(out).not.toContain(JETON);
+    expect(out).toContain("[REDACTED]");
+  });
+
+  it("contre-témoin : une page publique « documents » reste lisible", () => {
+    const url = "https://axion-ia.com/documents/catalogue-2026.pdf";
+    expect(sanitizeJobData({ url })?.["url"]).toBe(url);
+  });
+
   it("contre-témoin : une URL sans /signer/ et une clé voisine restent lisibles", () => {
     const out = sanitizeJobData({ url: "https://axion-ia.com/fr/formations", jobId: "abc" });
     expect(out?.["url"]).toBe("https://axion-ia.com/fr/formations");

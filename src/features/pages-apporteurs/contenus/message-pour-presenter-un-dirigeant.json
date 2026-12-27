@@ -1,0 +1,240 @@
+{
+  "slug": "message-pour-presenter-un-dirigeant",
+  "titre": "Quel message envoyer pour présenter un dirigeant ?",
+  "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
+  "h1": "Quel message envoyer pour présenter un dirigeant ?",
+  "h1Accent": "message",
+  "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
+  "fil": "Le message au dirigeant",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "bulles",
+    "mots": ["Votre message", "Son accord"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "contenu",
+      "intertitre": "Que doit contenir votre message ?",
+      "accent": "contenir",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Trois éléments : la raison pour laquelle vous pensez à cette personne, une phrase sur La Journée IA, puis une question claire sur la transmission de ses coordonnées.",
+          "La phrase sur la journée peut rester simple : une journée dans ses locaux, les tâches regardées le matin, les équipes formées l'après-midi.",
+          "Écrivez à une personne à la fois, avec vos mots. Un envoi identique à tout un carnet d'adresses n'a pas sa place ici."
+        ]
+      }
+    },
+    {
+      "id": "eviter",
+      "intertitre": "Qu'est-ce qui n'a rien à faire dans ces lignes ?",
+      "accent": "rien",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société, n'utilise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Un tarif, une remise ou un remboursement annoncé par vous.",
+          "Un résultat promis, en temps comme en argent.",
+          "Une signature qui laisserait croire que vous êtes salarié d'Axion-IA.com.",
+          "Une pièce jointe de votre fabrication sur l'offre."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "modeles",
+      "intertitre": "Quels mots adapter selon votre lien ?",
+      "accent": "lien",
+      "fond": "peche",
+      "chapo": "Trois bases à reprendre à votre façon : un ancien client, une connaissance de club, un voisin de zone d'activité.",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société, n'utilise"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Bonjour Madame, nous avions travaillé ensemble sur vos plannings. Une équipe propose une journée sur l'IA dans les entreprises. Puis-je lui transmettre vos coordonnées ?",
+            "origine": "piste"
+          },
+          {
+            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez du temps perdu en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
+            "origine": "piste"
+          },
+          {
+            "question": "Bonjour, nous sommes voisins de zone. Si le sujet de l'IA vous intéresse, je vous propose de vous présenter à Axion-IA.com. Êtes-vous d'accord ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "transparence",
+      "intertitre": "Faut-il parler de votre commission ?",
+      "accent": "commission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "paragraphes": [
+          "Une phrase suffit, et mieux vaut l'écrire que la laisser deviner : « Si cela aboutit, Axion-IA.com me rémunère ; vous ne me payez rien. »",
+          "Votre interlocuteur sait ainsi ce que vous faites et peut répondre librement."
+        ]
+      }
+    },
+    {
+      "id": "etapes",
+      "intertitre": "Comment passer du message à la présentation ?",
+      "accent": "présentation",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Envoyer",
+            "texte": "Vous écrivez à la personne que vous avez déjà rencontrée ou jointe."
+          },
+          {
+            "titre": "Attendre son accord",
+            "texte": "Sans réponse favorable, ses coordonnées restent chez vous."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "Avec son accord, vous saisissez la fiche depuis votre espace personnel ou votre lien."
+          },
+          {
+            "titre": "Laisser faire",
+            "texte": "Axion-IA.com écrit ensuite à la personne et répond à ses questions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "silence",
+      "intertitre": "Que faire sans réponse ?",
+      "accent": "réponse",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "paragraphes": [
+          "Un seul rappel, quelques jours après, en laissant la porte ouverte. S'il reste muet, n'insistez pas : votre relation vaut mieux qu'une présentation forcée.",
+          "S'il dit oui, confirmez-lui que quelqu'un d'Axion-IA.com va lui écrire, pour que le message ne le surprenne pas."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "À qui pourriez-vous écrire ainsi ?",
+      "accent": "écrire",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de maintenance d'ascenseurs",
+            "texte": "La directrice d'agence vous a parlé des comptes rendus d'intervention à recopier.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un grossiste en fournitures de bureau",
+            "texte": "Son responsable commercial, que vous croisez souvent, se plaint des devis à refaire.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un artisan couvreur",
+            "texte": "Vous le connaissez depuis un chantier : un message bref, sans formalité, lui convient.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "presenter-un-dirigeant-sans-rien-vendre"
+    },
+    {
+      "type": "page",
+      "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un doute sur la formulation de votre message ?",
+    "accent": "message",
+    "texte": "Réservez un créneau et lisez-le-nous : nous vous dirons ce qui relève d'Axion-IA.com."
+  }
+}

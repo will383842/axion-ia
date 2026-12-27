@@ -184,6 +184,9 @@ describe("le catalogue décrit le code réel", () => {
       "cancellation-confirmed-by-user",
       // En sommeil tant que `EMAIL_MANUEL_ACTIF` est éteint.
       "email-manuel",
+      // Espace client entreprise (ADR 0086, lot L3) : sans émetteur avant le lot L4.
+      "espace-client-invitation",
+      "espace-client-lien",
       // En sommeil tant que la certification n'est pas obtenue (`sommeil.ts`).
       ENDORMIS[1],
       "force-majeure-notice",

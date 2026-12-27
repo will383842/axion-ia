@@ -95,6 +95,12 @@ import {
 } from "./qualiopi-adaptation-formateur";
 import { QualiopiPortailAccesEmail, qualiopiPortailAccesSubject } from "./qualiopi-portail-acces";
 import {
+  EspaceClientInvitationEmail,
+  EspaceClientLienEmail,
+  espaceClientInvitationSubject,
+  espaceClientLienSubject,
+} from "./espace-client-acces";
+import {
   QualiopiEmargementLienEmail,
   qualiopiEmargementLienSubject,
 } from "./qualiopi-emargement-lien";
@@ -651,6 +657,16 @@ const TEMPLATES: TemplateMap = {
   "qualiopi-portail-acces": {
     subject: qualiopiPortailAccesSubject,
     component: QualiopiPortailAccesEmail,
+  },
+  // Espace client entreprise (ADR 0086, lot L3) : connus du worker, émis par personne avant le lot L4.
+  // Jamais de `gabaritRepli` (exception écrite dans AGENTS.md).
+  "espace-client-invitation": {
+    subject: espaceClientInvitationSubject,
+    component: EspaceClientInvitationEmail,
+  },
+  "espace-client-lien": {
+    subject: espaceClientLienSubject,
+    component: EspaceClientLienEmail,
   },
   // Lien personnel de signature de présence. Gabarit DÉDIÉ : réemployer
   // `qualiopi-portail-acces` ferait dire au message « vous pouvez ignorer cet
