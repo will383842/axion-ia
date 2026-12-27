@@ -823,6 +823,12 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
 
       const maintenant = new Date();
       const neutralisees = new Set(aRamener.map((c) => c.id));
+      // Le motif couvre le second clic : la facture déjà retirée, la ligne n'en porte plus la référence.
+      const surFacture = aRamener.some(
+        (c) =>
+          estFactureRecue(c.autofactureNumero) ||
+          c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
+      );
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
           motif: m,
@@ -861,6 +867,13 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
             statut: vigilance.statut,
             regleAppliquee: "prime_challenge",
             versionContrat,
+            // Sans mandat, la ligne ramenée attend elle aussi la facture de la personne.
+            ...(surFacture
+              ? {
+                  autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+                  autofactureAttenteDepuis: maintenant,
+                }
+              : {}),
           },
           select: { id: true },
         });
