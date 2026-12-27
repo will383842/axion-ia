@@ -1242,45 +1242,21 @@ describe("effacement, export, essai", () => {
     );
   });
 
-  it("la purge du pilote passe sur une fiche de test qui a un membre", async () => {
+  it("purge du pilote : qui a eu un accès est GARDÉ et le perd, même déjà retiré ; les autres partent", async () => {
     const test = await fiche({ test: true });
-    const m = await invite(test.id);
-    await connecter(m.lien);
-    await purgerPilote();
-    expect(await prisma.espaceClientMembre.count({ where: { clientId: test.id } })).toBe(0);
-    expect(await prisma.clientContact.count({ where: { id: m.contactId } })).toBe(0);
-  });
-
-  it("purge du pilote : une personne GARDÉE perd son accès, dont la trace reste", async () => {
-    const test = await fiche({ test: true });
-    const [gardee, partie] = [await invite(test.id), await invite(test.id, "lecteur")];
-    const s = await connecter(gardee.lien);
-    // Un e-mail écrit à la main la vise : la purge garde la personne.
-    const email = await prisma.emailManuel.create({
-      data: {
-        cleIdempotence: randomUUID(),
-        entiteType: "Client",
-        entiteId: test.id,
-        clientId: test.id,
-        contactId: gardee.contactId,
-        destinataireChiffre: "chiffre-de-test",
-        destinataireHash: "a".repeat(64),
-        expediteurNom: "Axion-IA",
-        objet: MARQUE,
-        corpsSource: "Bonjour,",
-        ecritParNom: "Test",
-      },
-      select: { id: true },
-    });
-    try {
+    const [vivant, retire] = [await invite(test.id), await invite(test.id, "lecteur")];
+    const jamaisInvite = await personne(test.id);
+    const s = await connecter(vivant.lien);
+    await retirerMembre({ clientId: test.id, membreId: retire.membreId });
+    // Deux passages : le second ne change plus rien.
+    for (let i = 0; i < 2; i++) {
       await purgerPilote();
-      expect(await prisma.clientContact.count({ where: { id: gardee.contactId } })).toBe(1);
-      expect(await etatDuMembre(gardee.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+      const restent = await prisma.clientContact.findMany({ where: { clientId: test.id } });
+      expect(restent.map((c) => c.id).sort()).toEqual([vivant.contactId, retire.contactId].sort());
+      expect(await prisma.clientContact.count({ where: { id: jamaisInvite.contactId } })).toBe(0);
+      expect(await etatDuMembre(vivant.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+      expect(await etatDuMembre(retire.membreId)).toEqual({ motif: "retrait", ouverts: 0 });
       expect(await lireSession(s)).toBeNull();
-      expect(await prisma.espaceClientMembre.count({ where: { id: partie.membreId } })).toBe(0);
-      expect(await prisma.clientContact.count({ where: { id: partie.contactId } })).toBe(0);
-    } finally {
-      await prisma.emailManuel.deleteMany({ where: { id: email.id } });
     }
   });
 });

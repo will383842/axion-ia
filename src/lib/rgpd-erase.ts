@@ -1911,19 +1911,21 @@ interface PerimetrePilote {
 }
 
 /**
- * Personnes d'essai visées par au moins un e-mail écrit à la main (`contact_id`, RESTRICT) : elles ne
- * sont pas supprimées par la purge du pilote.
+ * Personnes d'essai GARDÉES par la purge du pilote : visées par au moins un e-mail écrit à la main
+ * (`contact_id`, RESTRICT), ou ayant eu un accès à l'espace client, même retiré (ADR 0086 : la trace de
+ * qui avait accès ne se supprime pas).
  */
-async function personnesPiloteAvecEmailManuel(
-  db: Pick<Prisma.TransactionClient, "emailManuel">,
+async function personnesPiloteAGarder(
+  db: Pick<Prisma.TransactionClient, "emailManuel" | "espaceClientMembre">,
   contactIds: readonly string[],
 ): Promise<Set<string>> {
   if (contactIds.length === 0) return new Set();
-  const lignes = await db.emailManuel.findMany({
-    where: { contactId: { in: [...contactIds] } },
-    select: { contactId: true },
-  });
-  return new Set(lignes.flatMap((l) => (l.contactId === null ? [] : [l.contactId])));
+  const visees = { where: { contactId: { in: [...contactIds] } }, select: { contactId: true } };
+  const [emails, acces] = [
+    await db.emailManuel.findMany(visees),
+    await db.espaceClientMembre.findMany(visees),
+  ];
+  return new Set([...emails, ...acces].flatMap((l) => (l.contactId === null ? [] : [l.contactId])));
 }
 
 /**
@@ -1963,10 +1965,10 @@ async function supprimerDonneesPilote(
 }> {
   // Fiche F1b : seule la clé `contact_id` (RESTRICT) d'un e-mail écrit à la main compte ici ; aucune
   // fiche n'est supprimée, donc `client_id` ne bloque rien. Une personne d'essai visée par au moins un
-  // e-mail écrit à la main est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
+  // e-mail écrit à la main, ou qui a eu un accès à l'espace client, est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
   // la purge et le rejeu ne lèvent jamais à cause d'elle.
   await verrouillerFichesDesPersonnes(tx, p.contactIds);
-  const gardees = await personnesPiloteAvecEmailManuel(tx, p.contactIds);
+  const gardees = await personnesPiloteAGarder(tx, p.contactIds);
   const contactsASupprimer = p.contactIds.filter((id) => !gardees.has(id));
   // Même règle pour un PROJET visé par un e-mail (`projet_id`, RESTRICT) : la ligne du projet est
   // gardée et signalée ; ses documents et son suivi d'essai partent comme ceux des autres.
@@ -1997,19 +1999,8 @@ async function supprimerDonneesPilote(
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
   await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
-  // Espace client (ADR 0086) : clés RESTRICT vers la personne, donc avant elle. Seuls les accès des
-  // personnes supprimées partent ; une personne gardée perd le sien, dont la trace reste.
+  // Espace client (ADR 0086) : une personne qui a eu un accès est gardée ; elle le perd, la trace reste.
   await retirerPersonnesEspaceClient(tx, [...gardees], "acces_coupes");
-  const membres = await tx.espaceClientMembre.findMany({
-    where: { contactId: { in: contactsASupprimer } },
-    select: { id: true },
-  });
-  if (membres.length > 0) {
-    const ids = membres.map((m) => m.id);
-    await tx.espaceClientLien.deleteMany({ where: { membreId: { in: ids } } });
-    await tx.espaceClientSession.deleteMany({ where: { membreId: { in: ids } } });
-    await tx.espaceClientMembre.deleteMany({ where: { id: { in: ids } } });
-  }
   await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
   return {
     faits: faits.count,
@@ -2690,6 +2681,22 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "EmpreinteInterdite",
     motif:
       "empreintes seules (jamais d'adresse) qui empêchent d'écrire à nouveau à une personne effacée : les effacer rouvrirait l'envoi. Durée et base légale à confirmer avant la mise en service.",
+  },
+  // Espace client (ADR 0086) : fermé par `retirerPersonnesEspaceClient` (`couper-acces-espace-client.ts`),
+  // jamais supprimé. Les lignes sont la preuve de qui avait accès ; purge à 12 mois au lot L11a.
+  {
+    modele: "EspaceClientMembre",
+    motif:
+      "l'accès est retiré et daté (`effacement`) ; la ligne ne porte ni nom ni adresse, seulement l'empreinte à clé de l'adresse invitée",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif: "les liens sont révoqués ; la ligne ne porte que l'empreinte d'un jeton et des dates",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "les sessions sont révoquées ; la ligne ne porte que l'empreinte d'un jeton et des dates",
   },
   {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
@@ -3549,6 +3556,7 @@ export async function rejouerEffacements(
     | "enregistrementConsentement"
     | "emailManuel"
     | "emailManuelPieceJointe"
+    | "espaceClientMembre"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
     | "emailOutbox"
@@ -3583,9 +3591,9 @@ export async function rejouerEffacements(
     return { destinataire, contenu, illisibles };
   };
 
-  /** Personnes d'essai gardées : visées par un e-mail écrit à la main (jamais une levée). */
+  /** Personnes d'essai gardées : e-mail écrit à la main ou accès à l'espace client (jamais une levée). */
   const personnesGardees = async (db: Lecteur): Promise<Set<string>> =>
-    personnesPiloteAvecEmailManuel(db, contactsPilote);
+    personnesPiloteAGarder(db, contactsPilote);
   const projetsGardes = async (db: Lecteur): Promise<Set<string>> =>
     projetsPiloteAvecEmailManuel(db, projetsPilote);
 
