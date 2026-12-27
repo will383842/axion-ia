@@ -191,3 +191,13 @@ describe("D8b · notify et jobs aval", () => {
     }
   });
 });
+
+describe("relevé de l'état Coolify (site et worker)", () => {
+  it("garde une file considérée gelée après 5 min, pour le site comme pour le worker", () => {
+    const intervalles = [...WORKFLOW.matchAll(/POLL_INTERVAL=(\d+)/g)].map((m) => Number(m[1]));
+    const maximums = [...WORKFLOW.matchAll(/QUEUED_MAX=(\d+)/g)].map((m) => Number(m[1]));
+    expect(intervalles).toEqual([10, 10]);
+    expect(maximums).toHaveLength(2);
+    expect(intervalles.map((v, i) => v * maximums[i]!)).toEqual([300, 300]);
+  });
+});

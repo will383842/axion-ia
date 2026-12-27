@@ -55,3 +55,44 @@ describe("garerPourValidation — base muette", () => {
     expect(id).toBeNull();
   });
 });
+
+describe("espace client — un lien d'accès n'est jamais garé", () => {
+  // C'est le chemin de l'option `exigerValidation` : `enqueueEmail` gare sans lire aucune règle.
+  it.each(["espace-client-invitation", "espace-client-lien"])(
+    "%s : rien n'est écrit dans la corbeille, avec ou sans clé",
+    async (template) => {
+      create.mockResolvedValue({ id: "o-1" });
+      const email = {
+        template,
+        recipient: "a@exemple.invalid",
+        locale: "fr" as const,
+        payload: {},
+        sujet: "Votre accès",
+      };
+      expect(await garerPourValidation(email)).toBeNull();
+      expect(await garerPourValidation({ ...email, jobId: "cle-1" })).toBeNull();
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
+
+  it("une règle générale de relecture ne les retient pas", async () => {
+    findMany.mockResolvedValue([
+      { scope: "global", template: null, mode: "validation" },
+      { scope: "client", template: null, mode: "validation" },
+    ]);
+    expect(await resoudreMode("espace-client-lien", "c-1")).toBe("auto");
+    expect(await resoudreMode("espace-client-invitation", "c-1")).toBe("auto");
+  });
+
+  it("un autre e-mail se gare toujours", async () => {
+    create.mockResolvedValue({ id: "o-2" });
+    const id = await garerPourValidation({
+      template: "devis-envoi",
+      recipient: "a@exemple.invalid",
+      locale: "fr",
+      payload: {},
+      sujet: "Votre devis",
+    });
+    expect(id).toBe("o-2");
+  });
+});

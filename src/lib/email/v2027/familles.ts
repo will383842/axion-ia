@@ -201,6 +201,8 @@ const PAR_MOTIF: ReadonlyArray<readonly [RegExp, FamilleEmail2027]> = [
   [/^(payment|cancellation-confirmed|force-majeure)-/, "facturation"],
   [/^rgpd-effacement-/, "transactionnel"],
   [/^newsletter-/, "informatif"],
+  // Espace client entreprise (ADR 0086, lot L3) : sans émetteur avant le lot L4.
+  [/^espace-client-/, "transactionnel"],
   [/^apporteur-/, "apporteurs"],
   // Gabarits qu'une garde interdit de nommer en toutes lettres hors de leurs fichiers (envoi unique,
   // sollicitation soumise à l'opposition, financement par un tiers en sommeil) : classés par motif,

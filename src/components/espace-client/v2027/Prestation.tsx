@@ -1,0 +1,217 @@
+/** Page d'une prestation : la frise, ce que le client a à faire, la suite, le contact, les documents. */
+import type { ReactNode } from "react";
+
+import { EtiquetteStatut } from "./CartePrestation";
+import { ChassisClient } from "./ChassisClient";
+import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
+import { Etiquette, LienAction } from "./Elements";
+import { Picto } from "./Pictos";
+import { Restitution, type RestitutionFormation } from "./Restitution";
+import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
+
+export interface EtapeFrise {
+  readonly nom: string;
+  readonly etat: "faite" | "en_cours" | "a_venir";
+  readonly texte?: string;
+  /** Étape en cours qui attend le client. */
+  readonly aFaire?: boolean;
+}
+
+export interface PrestationProps {
+  cadre: CadreEspace;
+  type: TypePrestation;
+  libelle: string;
+  numero: string;
+  statut: StatutPrestation;
+  /** Ignorées pour un coaching : aucun avancement en V1 (Q13). */
+  etapes: readonly EtapeFrise[];
+  tache?: { readonly titre: string; readonly texte?: string; readonly action: Lien };
+  ensuite?: readonly string[];
+  documentsFinaux?: readonly DocumentClient[];
+  restitution?: RestitutionFormation;
+  contact: { readonly nom: string; readonly initiales: string };
+  documents: readonly DocumentClient[];
+}
+
+function Frise({ etapes }: { etapes: readonly EtapeFrise[] }) {
+  return (
+    <div className="card cadre">
+      <ol className="fr h" aria-label={`Les ${etapes.length} étapes`}>
+        {etapes.map((e, i) => (
+          <li
+            key={e.nom}
+            className={e.etat === "faite" ? "f" : e.etat === "en_cours" ? "c" : "a"}
+            {...(e.etat === "en_cours" ? { "aria-current": "step" as const } : {})}
+          >
+            <span className="dq" aria-hidden="true">
+              {e.etat === "faite" ? <Picto nom="check" /> : i + 1}
+            </span>
+            <div>
+              <p className="t">
+                <span>
+                  <span className="sr">{`Étape ${i + 1}, `}</span>
+                  {e.nom}
+                  {e.etat === "faite" ? <span className="sr">, terminée</span> : null}
+                </span>
+                {e.aFaire ? (
+                  <Etiquette ton="att" picto="clock">
+                    À faire
+                  </Etiquette>
+                ) : null}
+              </p>
+              {e.texte ? <p className="x">{e.texte}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Bloc({ id, titre, children }: { id: string; titre: string; children: ReactNode }) {
+  return (
+    <section className="bloc" aria-labelledby={id}>
+      <h2 id={id}>{titre}</h2>
+      {children}
+    </section>
+  );
+}
+
+function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
+  return (
+    <ul className="docs-c">
+      {documents.map((d) => (
+        <li key={d.cle}>
+          <span className="pic sd" aria-hidden="true">
+            <Picto nom="doc" />
+          </span>
+          <div className="grow">
+            <b>{d.remplaceePar ? <s>{d.titre}</s> : d.titre}</b>
+            <EtiquetteDocument document={d} />
+            <MentionRemplacement document={d} />
+          </div>
+          {d.hrefTelechargement ? (
+            <a
+              className="dlc"
+              href={d.hrefTelechargement}
+              aria-label={`Télécharger ${d.titreAvecArticle}, PDF`}
+            >
+              <Picto nom="dl" />
+            </a>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Prestation({
+  cadre,
+  type,
+  libelle,
+  numero,
+  statut,
+  etapes,
+  tache,
+  ensuite = [],
+  documentsFinaux = [],
+  restitution,
+  contact,
+  documents,
+}: PrestationProps) {
+  const terminee = statut === "terminee";
+  const ecrire = cadre.liens.ecrire;
+  // La facturation ne voit ni présence ni satisfaction (matrice des rôles).
+  const avecRestitution = type === "formation" && terminee && cadre.role !== "facturation";
+  return (
+    <ChassisClient cadre={cadre} courant="accueil" sousPage>
+      <header className="pt pp">
+        <a className="retour" href={cadre.liens.accueil}>
+          <Picto nom="chev" /> Accueil
+        </a>
+        <span className="type">{`N°\u00a0${numero}`}</span>
+        <h1>{libelle}</h1>
+        <EtiquetteStatut statut={statut} />
+      </header>
+      <div className="pp-g">
+        <div className="g-l">
+          {type !== "coaching" && etapes.length > 0 ? <Frise etapes={etapes} /> : null}
+          {tache && !terminee ? (
+            <Bloc id="ec-a-faire" titre="À faire de votre côté">
+              <div className="card tache-c ouvert">
+                <p className="t2">{tache.titre}</p>
+                {tache.texte ? <p className="m">{tache.texte}</p> : null}
+                <LienAction lien={tache.action} />
+              </div>
+            </Bloc>
+          ) : null}
+          {!terminee && ensuite.length > 0 ? (
+            <Bloc id="ec-ensuite" titre="Ensuite">
+              <ul className="suite">
+                {ensuite.map((texte) => (
+                  <li key={texte}>
+                    <Picto nom="chev" />
+                    <span>{texte}</span>
+                  </li>
+                ))}
+              </ul>
+            </Bloc>
+          ) : null}
+          {avecRestitution && restitution ? <Restitution {...restitution} /> : null}
+          {terminee ? (
+            <>
+              {documentsFinaux.length > 0 ? (
+                <Bloc id="ec-finaux" titre="Vos documents finaux">
+                  <div className="card">
+                    <ListeCourte documents={documentsFinaux} />
+                  </div>
+                </Bloc>
+              ) : null}
+              <div className="nouveau">
+                <p className="micro">Un nouveau projet&nbsp;?</p>
+                <LienAction lien={{ libelle: "Nous écrire", href: ecrire, picto: "mail" }} large />
+              </div>
+            </>
+          ) : null}
+        </div>
+        <div className="g-r">
+          <Bloc id="ec-contact" titre="Votre contact pour cette prestation">
+            <div className="card ctc">
+              <div className="row">
+                <span className="pic sd" aria-hidden="true">
+                  {contact.initiales}
+                </span>
+                <div className="grow">
+                  <p className="nom">{contact.nom}</p>
+                  <p className="fct">
+                    Spécialiste de l’équipe <span className="nw">Axion-IA.com</span>
+                  </p>
+                </div>
+              </div>
+              {terminee ? null : (
+                <LienAction
+                  lien={{ libelle: "Nous écrire", href: ecrire, picto: "mail" }}
+                  allure="contour"
+                />
+              )}
+            </div>
+          </Bloc>
+          <Bloc id="ec-documents" titre="Documents de cette prestation">
+            <div className="card">
+              {documents.length > 0 ? (
+                <ListeCourte documents={documents} />
+              ) : (
+                <p className="m">Aucun document pour l’instant.</p>
+              )}
+              <p className="tous">
+                <a className="lnk" href={cadre.liens.documents}>
+                  Voir tous les documents
+                </a>
+              </p>
+            </div>
+          </Bloc>
+        </div>
+      </div>
+    </ChassisClient>
+  );
+}
