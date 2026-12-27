@@ -70,6 +70,15 @@ vi.mock("@/server/qualiopi/formateurs-independants/envois", () => ({
 vi.mock("@/features/admin-planning/queries", () => ({ getTrainerConflicts: vi.fn() }));
 vi.mock("@/server/qualiopi/trainers/documents", () => ({ getTrainerConformite: vi.fn() }));
 
+// Base simulée sans la table des traces : la trace a ses tests sur un vrai Postgres
+// (`tests/integration/emails-manuels/adresse-remplacee.spec.ts`). Ici, personne n'est opposé.
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTraceRemplacement: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+  ErreurTraceAdresse: class extends Error {},
+}));
+
 import { updateTrainerAction } from "./trainers";
 
 const ID = "22222222-2222-2222-2222-222222222222";

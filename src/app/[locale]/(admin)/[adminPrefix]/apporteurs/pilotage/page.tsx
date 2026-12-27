@@ -1,6 +1,8 @@
-// Pilotage du réseau par période : des NOMBRES seulement, aucun nom. C'est pourquoi le lecteur et le
-// rédacteur le consultent (décision du 09/12 : « Pilotage et Challenges seulement, aucun nom »).
+// Pilotage du réseau par période : des NOMBRES pour le lecteur et le rédacteur, aucun nom (décision du 09/12 :
+// « Pilotage et Challenges seulement, aucun nom »). Seuls les rôles qui ouvrent déjà les fiches voient, sous une
+// incohérence, les noms et les liens. Lecture seule.
 
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -13,9 +15,11 @@ import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilot
 import { lirePilotage } from "@/features/apporteurs-reseau/console/pilotage/lecture";
 import { lirePeriodePilotage } from "@/features/apporteurs-reseau/console/pilotage/periode";
 import type { Mesure } from "@/features/apporteurs-reseau/console/pilotage/calculs";
+import type { PointCohorte } from "@/features/apporteurs-reseau/console/pilotage/cohortes";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { montantSigne } from "@/features/apporteurs-reseau/stats-espace";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +37,26 @@ const jourEnClair = (j: string): string =>
       timeZone: "UTC",
     })
     .replace(/^1 /, "1er ");
+
+const moisEnClair = (m: string): string =>
+  new Date(`${m}-15T12:00:00Z`).toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** « de janvier 2027 », « d'août 2026 ». */
+const duMois = (m: string): string => {
+  const clair = moisEnClair(m);
+  return /^[ao]/.test(clair) ? `d'${clair}` : `de ${clair}`;
+};
+
+const direPoint = (p: PointCohorte): string =>
+  p.etat === "a-venir"
+    ? "à venir"
+    : p.etat === "masque"
+      ? "taux masqué"
+      : `${p.pourCent} % actifs (${p.actifs})`;
 
 const montant = (cents: number): string => montantSigne(cents, euros);
 
@@ -66,7 +90,9 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
 
   const maintenant = new Date();
   const periode = lirePeriodePilotage(await searchParams, maintenant);
-  const vue = await lirePilotage(periode, maintenant);
+  const avecNoms = peutOuvrirRubriqueApporteurs(acces.role);
+  const vue = await lirePilotage(periode, maintenant, { avecNoms });
+  const fiches = `/fr/${adminPrefix}/apporteurs`;
   const r = vue.recrutement;
   const a = vue.activite;
   const plusHaut = Math.max(1, ...(vue.courbe ?? []).map((p) => Math.abs(p.cents ?? 0)));
@@ -78,7 +104,7 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="Pilotage du réseau"
-        description={`Du ${jourEnClair(periode.du)} au ${jourEnClair(periode.au)}, heure de Paris. Des nombres seulement, aucun nom. Dossiers d'essai écartés.`}
+        description={`Du ${jourEnClair(periode.du)} au ${jourEnClair(periode.au)}, heure de Paris. ${avecNoms ? "" : "Des nombres seulement, aucun nom. "}Dossiers d'essai écartés.`}
       />
       <form method="get" className="flex flex-wrap items-end gap-[var(--space-admin-3)]">
         <label className="flex flex-col gap-1">
@@ -111,6 +137,16 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
           Afficher ces dates
         </button>
       </form>
+      {avecNoms ? (
+        <p className="m-0">
+          <a
+            href={`${fiches}/pilotage/export?periode=${periode.type}&du=${periode.du}&au=${periode.au}`}
+            className="inline-flex min-h-[44px] items-center underline"
+          >
+            Exporter en CSV (des nombres, sans nom)
+          </a>
+        </p>
+      ) : null}
       {periode.refusee ? (
         <p role="alert">Dates illisibles ou à l&apos;envers : le mois en cours est affiché.</p>
       ) : null}
@@ -193,6 +229,76 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
           </ul>
         ) : (
           nonMesure
+        )}
+      </section>
+      <section aria-labelledby="pilotage-cohortes">
+        <h2 id="pilotage-cohortes" className="admin-h2">
+          {GLOSSAIRE.cohorte.mot}
+        </h2>
+        <p>{GLOSSAIRE.cohorte.definition}</p>
+        {vue.cohortes === null ? (
+          nonMesure
+        ) : vue.cohortes.length === 0 ? (
+          <p>Aucun contrat signé par Axion-IA.com pour le moment.</p>
+        ) : (
+          <ul className={`${grille} list-none p-0`}>
+            {vue.cohortes.map((c) => (
+              <li key={c.mois}>
+                <AdminCard>
+                  <h3 className="m-0 text-[length:var(--text-admin-sm)] font-semibold">
+                    Contrats {duMois(c.mois)} : {c.effectif}{" "}
+                    {c.effectif > 1 ? "personnes" : "personne"}
+                  </h3>
+                  <dl className="m-0">
+                    {c.points.map((p) => (
+                      <div key={p.rang} className="flex flex-wrap justify-between gap-x-3">
+                        <dt>{p.rang === 1 ? "1er" : `${p.rang}e`} mois suivant</dt>
+                        <dd className="m-0">{direPoint(p)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </AdminCard>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="pilotage-incoherences">
+        <h2 id="pilotage-incoherences" className="admin-h2">
+          {GLOSSAIRE.incoherences.mot}
+        </h2>
+        <p>{GLOSSAIRE.incoherences.definition}</p>
+        {vue.incoherences === null ? (
+          nonMesure
+        ) : vue.incoherences.length === 0 ? (
+          <p>Aucun écart.</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-[var(--space-admin-3)] p-0">
+            {vue.incoherences.map((i) => (
+              <li key={i.regle}>
+                <AdminCard>
+                  <p className="m-0 font-semibold">
+                    {i.libelle} : {i.nombre}
+                  </p>
+                  {i.fiches.length > 0 ? (
+                    <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0">
+                      {i.fiches.map((f) => (
+                        <li key={f.id}>
+                          <Link
+                            href={`${fiches}/${f.id}`}
+                            className="inline-flex min-h-[44px] items-center break-all underline"
+                          >
+                            {f.nom}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </AdminCard>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
       <p className="text-[length:var(--text-admin-sm)]">
