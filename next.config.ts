@@ -711,7 +711,7 @@ const bundleAnalyzer = withBundleAnalyzer({
 //
 // Toggle d'opt-out pour les builds d'audit / dev / CI :
 //   SENTRY_DISABLE_AUTO_UPLOAD=true npx next build
-// désactive l'upload + le release-creation mais garde le SDK runtime.
+// coupe la génération et l'envoi des cartes ; la release reste injectée.
 const sentryDisableAutoUpload =
   process.env["SENTRY_DISABLE_AUTO_UPLOAD"] === "true" ||
   process.env["NEXT_PUBLIC_SENTRY_RELEASE_DISABLE"] === "true";

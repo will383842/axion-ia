@@ -503,6 +503,7 @@ jobs:
             REDIS_URL=redis://stub.invalid:6379
             BUILD_SSG_VILLES_INDEXABLE_ONLY=true
             SKIP_NEXT_TYPECHECK=true
+            SENTRY_DISABLE_AUTO_UPLOAD=${{ vars.SENTRY_ENVOI_CARTES != 'true' }}
             # F32 — lus par des pages SSG, donc évalués AU BUILD. Sans eux,
             # `notFound()` est figé dans l'image et aucun réglage Coolify ne peut
             # le lever. Pilotés par des variables de dépôt pour rester
