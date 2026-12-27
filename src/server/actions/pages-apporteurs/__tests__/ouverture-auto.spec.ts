@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ session: vi.fn(), upsert: vi.fn(), journal: vi.fn() }));
 vi.mock("@/server/actions/knowledge/_guards", () => ({ requireAdminRead: h.session }));
 vi.mock("@/server/journal/journaliser", () => ({ journaliser: h.journal }));
-vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({ contexteRequeteQualiopi: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
   const tx = { setting: { findUnique: async () => null, upsert: h.upsert } };

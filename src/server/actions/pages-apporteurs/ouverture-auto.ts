@@ -6,15 +6,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import { CLE_OUVERTURE_AUTO, lireModePages } from "@/features/pages-apporteurs/vagues/etat";
 import { adminPath } from "@/lib/admin-path";
+import { ipVisiteurOuNull } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
+import { hashIp } from "@/lib/security/ip-hash";
 import { requireAdminRead } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
-import { journaliser } from "@/server/journal/journaliser";
-import { contexteRequeteQualiopi } from "@/server/qualiopi/journal/contexte-requete";
+import { journaliser, type ContexteJournal } from "@/server/journal/journaliser";
 
 export interface ResultatOuverturePages {
   readonly ok: boolean;
@@ -27,6 +29,12 @@ const MESSAGES = {
   arret: "Ouvertures arrêtées. Les pages déjà en ligne le restent.",
   marche: "Ouvertures automatiques en marche.",
 } as const;
+
+/** Contexte du journal : IP hachée avant stockage, par les règles communes du site. */
+async function contexteRequete(): Promise<ContexteJournal> {
+  const h = await headers();
+  return { ipAddress: hashIp(ipVisiteurOuNull(h)), userAgent: h.get("user-agent") || null };
+}
 
 export async function changerOuverturePagesAction(mode: string): Promise<ResultatOuverturePages> {
   let session;
@@ -54,7 +62,7 @@ export async function changerOuverturePagesAction(mode: string): Promise<Resulta
           changes: { avant: lireModePages(avant?.value), apres: lu.data },
           session: { userId },
         },
-        { exiger: true, contexte: contexteRequeteQualiopi },
+        { exiger: true, contexte: contexteRequete },
       );
       await tx.setting.upsert({
         where: { key: CLE_OUVERTURE_AUTO },
