@@ -105,6 +105,8 @@ export interface PreuveJournee {
   factureCleId?: string;
   /** Présent seulement pour une formation (lot 5-C2) : une commande = une unité. Absent : Journées IA. */
   produit?: ProduitQuiCompte;
+  /** Comptée à la main par une personne (lot 5-D12) : la décision passe avant le rapport daté. */
+  forcee?: boolean;
 }
 
 /** Une Journée IA facturée qui ne compte pas (case non cochée, ou facture sans devis). */
@@ -174,9 +176,14 @@ export function compterParApporteur(
       const pris = c.prises?.get(l.apporteurId)?.get(l.factureId);
       return pris ? { ...l, journees: Math.max(0, l.journees - pris) } : l;
     })
+    // Comptée à la main : un paiement après la date limite ne l'écarte plus. Il la faut toujours payée.
     .filter((l) => {
       const f = c.fenetres?.get(l.apporteurId);
-      return l.journees >= 1 && f !== null && journeeCompte({ ...l, ...c, ...f });
+      return (
+        l.journees >= 1 &&
+        f !== null &&
+        journeeCompte({ ...l, ...c, ...f, ...(l.forcee ? { paiementJusquAu: null } : {}) })
+      );
     })
     .sort(
       (a, b) =>
@@ -200,10 +207,64 @@ export function compterParApporteur(
       ...(l.journeesDevis !== undefined ? { journeesDevis: l.journeesDevis } : {}),
       ...(l.factureCleId !== undefined ? { factureCleId: l.factureCleId } : {}),
       ...(l.produit !== undefined ? { produit: l.produit } : {}),
+      ...(l.forcee ? { forcee: true } : {}),
     });
     out.set(l.apporteurId, cur);
   }
   return out;
+}
+
+/** Une Journée comptée ou écartée à la main (lot 5-D12), telle que la base la garde. */
+export interface DecisionJournee {
+  apporteurId: string;
+  factureId: string;
+  decision: string;
+  /** Nombre de Journées visées ; nul = toutes. */
+  journees: number | null;
+}
+
+export async function lireDecisionsJournees(challengeId: string): Promise<DecisionJournee[]> {
+  return prisma.challengeDecisionJournee.findMany({
+    where: { challengeId, annuleeLe: null },
+    select: { apporteurId: true, factureId: true, decision: true, journees: true },
+  });
+}
+
+/** Pur : les décisions à la main, posées sur les Journées lues AVANT le compte (un seul calcul). */
+export function appliquerDecisions(
+  lues: readonly JourneeLue[],
+  decisions: readonly DecisionJournee[],
+): JourneeLue[] {
+  if (decisions.length === 0) return [...lues];
+  return lues.flatMap((l) => {
+    const d = decisions.find(
+      (x) =>
+        x.apporteurId === l.apporteurId &&
+        (x.factureId === (l.factureCleId ?? l.factureId) || x.factureId === l.factureId),
+    );
+    if (!d) return [l];
+    if (d.decision === "compter") return [{ ...l, forcee: true }];
+    const total = l.journeesDevis ?? l.journees;
+    const retirees = d.journees ?? total;
+    if (retirees >= total || retirees >= l.journees) return [];
+    // La part d'argent des Journées restantes baisse d'autant : le prix minimum ne devient pas plus facile.
+    const part = (n: number | null | undefined) =>
+      n == null ? n : Math.floor((n * (total - retirees)) / total);
+    return [
+      {
+        ...l,
+        journees: l.journees - retirees,
+        ...(l.journeesDevis !== undefined ? { journeesDevis: total - retirees } : {}),
+        netHtCents: part(l.netHtCents)!,
+        ...(l.netJourneesCents !== undefined
+          ? { netJourneesCents: part(l.netJourneesCents)! }
+          : {}),
+        ...(l.brutJourneesCents !== undefined
+          ? { brutJourneesCents: part(l.brutJourneesCents)! }
+          : {}),
+      },
+    ];
+  });
 }
 
 const STATUTS_SANS_EFFET = ["brouillon", "annulee"];
@@ -687,11 +748,18 @@ async function ajusterComplement(
   du: Palier | null,
   ficheEffacee: boolean,
   maintenant: Date,
-): Promise<{ nouveau: string | null; efface: boolean; regagne?: number }> {
+): Promise<{ nouveau: string | null; efface: boolean; regagne?: number; corrigee?: number }> {
   const rien = { nouveau: null, efface: false };
   return sousVerrouPrime(primeId, async (tx) => {
     const prime = await tx.challengePrime.findUnique({ where: { id: primeId } });
     if (!prime || prime.statut !== "validee" || !prime.commissionId) return rien;
+    // Montant fixé à la main (lot 5-D12) : aucun complément ne le défait tout seul.
+    if (prime.montantCorrigeHtCents != null) {
+      await retirerComplements(tx, prime, maintenant);
+      return du && du.montantHtCents > prime.montantCorrigeHtCents
+        ? { ...rien, corrigee: du.marche }
+        : rien;
+    }
     const commission = await tx.commissionApporteur.findUnique({
       where: { id: prime.commissionId },
     });
@@ -778,7 +846,9 @@ async function baisserAvantVersement(
       (l) => !STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
     );
     const total = lignes.reduce((n, l) => n + (l.commission.montantCents ?? 0), 0);
-    let trop = total - du.montantHtCents;
+    // Corrigée à la main : tant que le niveau payé reste atteint, la somme décidée ne bouge pas.
+    const tenue = prime.montantCorrigeHtCents != null && du.marche >= (prime.palierRang ?? 1);
+    let trop = tenue ? 0 : total - du.montantHtCents;
     // La ligne qui porte déjà la marche atteinte (une par marche). Éteinte, elle reprend la somme baissée :
     // sinon le niveau quitté resterait pris, et ne pourrait plus jamais être payé.
     const place = (
@@ -851,6 +921,10 @@ async function baisserAvantVersement(
         data: {
           montantHtCents: reste,
           palierRang: reste <= du.montantHtCents ? du.marche : rangGarde,
+          // Le montant corrigé à la main suit la baisse : c'est lui que lisent la base et le budget.
+          ...(prime.montantCorrigeHtCents != null && reste > 0
+            ? { montantCorrigeHtCents: reste }
+            : {}),
         },
       });
     }
@@ -938,6 +1012,9 @@ export async function lireVentes(
  */
 export async function recompterPrime(
   challenge: {
+    /** Sans lui, les décisions à la main sur les Journées ne sont pas lues, et (lot 5-D5) les Journées des
+     *  autres primes du même niveau ne sont pas écartées. */
+    id?: string;
     prixNetMinimumCents?: number | null;
     debutLe: Date;
     finLe: Date;
@@ -956,8 +1033,6 @@ export async function recompterPrime(
     entrantsJusquAu?: Date | null;
     /** La fenêtre enregistrée sur la prime à sa création : elle ne rétrécit jamais. */
     fenetreEnregistree?: Fenetre | null;
-    /** Lot 5-D5 : avec `id`, les Journées des autres primes du même niveau sont écartées. */
-    id?: string;
     niveau?: string | null;
     /** Prime créée à la main : les factures de ses pièces seules, sans condition de période. */
     pieces?: readonly string[];
@@ -981,9 +1056,13 @@ export async function recompterPrime(
   const paliersActifs = challengesPaliersActifs();
   const produits = paliersActifs ? produitsQuiComptent(challenge) : (["journee-ia"] as const);
   if (!produits) throw new Error("liste des produits du challenge illisible");
-  const lues = ventes
+  const brutes = ventes
     ? await ventes()
     : await lireVentes(excluAutoAchat, produits.includes("formation"), paliersActifs);
+  // Les décisions à la main sont propres à CE challenge : posées après la lecture, partagée entre challenges.
+  const lues = paliersActifs
+    ? appliquerDecisions(brutes, challenge.id ? await lireDecisionsJournees(challenge.id) : [])
+    : brutes;
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -1658,6 +1737,10 @@ export async function constaterChallengesAvecEtat(
         });
       }
       const prixMinimumCents = illisible ? 1 : condition;
+      // Décisions à la main de CE challenge (lot 5-D12) : le constat les respecte.
+      const luesDuChallenge = paliersActifs
+        ? appliquerDecisions(lues, await lireDecisionsJournees(c.id))
+        : lues;
       const bloque = illisible || sansPaliers;
       const periode: Periode = {
         debutLe: jour(c.debutLe),
@@ -1715,12 +1798,15 @@ export async function constaterChallengesAvecEtat(
       // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
       const comptes = compterParApporteur(
         illisible
-          ? lues.map((l) => ({ ...l, netJourneesCents: l.netJourneesCents ?? l.netHtCents }))
-          : lues,
+          ? luesDuChallenge.map((l) => ({
+              ...l,
+              netJourneesCents: l.netJourneesCents ?? l.netHtCents,
+            }))
+          : luesDuChallenge,
         periode,
       );
       if (typeof condition === "number") {
-        for (const l of lues) {
+        for (const l of luesDuChallenge) {
           if (periode.excluAutoAchat && l.autoAchat) continue;
           if (periode.excluVentesAxion && l.origineAxion) continue;
           const f = fenetres.get(l.apporteurId);
@@ -1774,7 +1860,9 @@ export async function constaterChallengesAvecEtat(
       );
       if (retablies.size > 0 && !illisible) {
         const corriges = compterParApporteur(
-          lues.map((l) => (retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l)),
+          luesDuChallenge.map((l) =>
+            retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l,
+          ),
           periode,
         );
         for (const id of retablies) {
@@ -1801,6 +1889,32 @@ export async function constaterChallengesAvecEtat(
             }
           : {}),
       });
+      /**
+       * Écrit le recompte d'une prime encore à décider. Montant corrigé à la main : le montant n'est
+       * plus jamais réécrit (la condition le tient même si la correction arrive pendant ce passage).
+       */
+      const ecrireRecompte = async (
+        prime: { id: string; montantCorrigeHtCents?: number | null },
+        where: Prisma.ChallengePrimeWhereInput,
+        data: ReturnType<typeof donneesDe> & Prisma.ChallengePrimeUpdateManyMutationInput,
+      ): Promise<{ count: number }> => {
+        const { montantHtCents, ...sansMontant } = data;
+        const corrigee = prime.montantCorrigeHtCents != null;
+        const proteger = !corrigee && montantHtCents !== undefined && paliersActifs;
+        const r = await prisma.challengePrime.updateMany({
+          where: {
+            id: prime.id,
+            ...where,
+            ...(proteger ? { montantCorrigeHtCents: null } : {}),
+          },
+          data: corrigee ? sansMontant : data,
+        });
+        if (r.count > 0 || !proteger) return r;
+        return prisma.challengePrime.updateMany({
+          where: { id: prime.id, ...where },
+          data: sansMontant,
+        });
+      };
       for (const [apporteurId, r] of comptes) {
         if (bloque) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
@@ -1846,10 +1960,7 @@ export async function constaterChallengesAvecEtat(
             }
           } else if (prime.statut === "a_valider") {
             // Conditionnelle : une prime validée ou refusée entre-temps garde son palier et son montant.
-            await prisma.challengePrime.updateMany({
-              where: { id: prime.id, statut: "a_valider" },
-              data: donnees,
-            });
+            await ecrireRecompte(prime, { statut: "a_valider" }, donnees);
           } else if (
             prime.statut === "refusee" &&
             prime.motif === MOTIF_REFUS_RECOMPTE &&
@@ -1857,15 +1968,11 @@ export async function constaterChallengesAvecEtat(
           ) {
             // Refus posé par le constat (aucune personne ne l'a décidé) et compte remonté. L'écriture
             // reprend ces trois conditions : une décision arrivée entre-temps n'est pas écrasée.
-            const rouverte = await prisma.challengePrime.updateMany({
-              where: {
-                id: prime.id,
-                statut: "refusee",
-                motif: MOTIF_REFUS_RECOMPTE,
-                decideePar: null,
-              },
-              data: { statut: "a_valider", motif: null, decideeAt: null, ...donnees },
-            });
+            const rouverte = await ecrireRecompte(
+              prime,
+              { statut: "refusee", motif: MOTIF_REFUS_RECOMPTE, decideePar: null },
+              { statut: "a_valider", motif: null, decideeAt: null, ...donnees },
+            );
             if (rouverte.count === 1)
               await alerteInterne({
                 jobId: `challenge-prime-rouverte-${prime.id}-${maintenant.getTime()}`,
@@ -1978,7 +2085,7 @@ export async function constaterChallengesAvecEtat(
                   : null;
               if (atteint) await ajusterALaBaisse(p.id, atteint, maintenant);
               if (paliers && c.paiementJusquAu && !p.creeePar) {
-                const { nouveau, efface, regagne } = await ajusterComplement(
+                const { nouveau, efface, regagne, corrigee } = await ajusterComplement(
                   p.id,
                   atteint,
                   !!fiche?.effaceLe,
@@ -1993,6 +2100,19 @@ export async function constaterChallengesAvecEtat(
                       "Un niveau plus haut est atteint après la validation : un complément (la différence, pas une somme) attend votre validation.",
                     cibleType: "challenge_prime",
                     cibleId: p.id,
+                    maintenant,
+                  });
+                if (corrigee)
+                  // Sans date : une seule fois par prime et par niveau.
+                  await alerteInterne({
+                    jobId: `challenge-niveau-apres-correction-${p.id}-${corrigee}`,
+                    code: "challenge_niveau_apres_correction",
+                    titre: "Prime de challenge : niveau plus haut après une correction",
+                    message:
+                      "Un niveau plus haut est atteint, mais le montant de cette prime a été corrigé à la main : aucun complément n'est créé. Si la correction ne tient plus, retirez-la depuis les primes du challenge : le complément sera proposé.",
+                    cibleType: "challenge_prime",
+                    cibleId: p.id,
+                    niveau: "critique",
                     maintenant,
                   });
                 if (regagne)
@@ -2026,10 +2146,7 @@ export async function constaterChallengesAvecEtat(
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
             const du = paliers && !creationOuverte(p.apporteurId) ? palierDu(paliers, r) : null;
             if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
-              await prisma.challengePrime.updateMany({
-                where: { id: p.id, statut: "a_valider" },
-                data: donneesDe(r, du),
-              });
+              await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r, du));
             continue;
           }
           // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.

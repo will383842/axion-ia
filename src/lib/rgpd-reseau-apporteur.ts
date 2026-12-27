@@ -132,6 +132,10 @@ export interface ExportReseauApporteur {
       readonly fenetreDebutLe?: Date;
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
+      readonly montantCorrigeHtCents?: number;
+      readonly correctionCode?: string | null;
+      readonly correctionMotif?: string | null;
+      readonly corrigeeLe?: Date | null;
     }>;
     /** Règlements de challenge qu'il a acceptés (version, empreinte du texte, date, voie). */
     readonly reglementsAcceptes?: ReadonlyArray<{
@@ -158,6 +162,8 @@ export interface ExportReseauApporteur {
     }>;
     /** Lots reçus à la place du virement d'une prime, adresse et preuve de remise comprises. */
     readonly lotsChallenge?: Awaited<ReturnType<typeof lireLotsDe>>;
+    /** Journées comptées ou écartées à la main pour ses primes : décision, motif écrit, dates. */
+    readonly decisionsJourneesChallenge?: Awaited<ReturnType<typeof lireDecisionsDeJournees>>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
       readonly palierRang: number;
@@ -529,6 +535,20 @@ async function lireVersementsDeChallenge(apporteurId: string) {
   }
 }
 
+/** Les décisions à la main sur ses Journées. Table pas encore migrée : liste vide. */
+async function lireDecisionsDeJournees(apporteurId: string) {
+  try {
+    return await prisma.challengeDecisionJournee.findMany({
+      where: { apporteurId },
+      orderBy: { decideeAt: "asc" },
+      select: { decision: true, journees: true, motif: true, decideeAt: true, annuleeLe: true },
+    });
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return [];
+    throw e;
+  }
+}
+
 /**
  * Ses primes de challenge. Table pas encore migrée (fenêtre app/worker) : liste vide ; colonnes des
  * paliers pas encore migrées : les primes sans elles.
@@ -552,6 +572,10 @@ async function lirePrimesDeChallenge(apporteurId: string) {
       fenetreDebutLe: true,
       fenetreFinLe: true,
       fenetrePaiementJusquAu: true,
+      montantCorrigeHtCents: true,
+      correctionCode: true,
+      correctionMotif: true,
+      corrigeeAt: true,
     });
   } catch (e) {
     if (estTableAbsente(e)) return [];
@@ -567,6 +591,10 @@ async function lirePrimesDeChallenge(apporteurId: string) {
       fenetreDebutLe: null,
       fenetreFinLe: null,
       fenetrePaiementJusquAu: null,
+      montantCorrigeHtCents: null,
+      correctionCode: null,
+      correctionMotif: null,
+      corrigeeAt: null,
     }));
   }
 }
@@ -878,6 +906,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const lots = a ? await lireLotsDe(a.id) : [];
+  const decisions = a ? await lireDecisionsDeJournees(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -1092,6 +1121,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
               }
             : {}),
           ...(lots.length ? { lotsChallenge: lots } : {}),
+          ...(decisions.length ? { decisionsJourneesChallenge: decisions } : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
@@ -1111,6 +1141,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             ...(p.fenetreFinLe != null ? { fenetreFinLe: p.fenetreFinLe } : {}),
             ...(p.fenetrePaiementJusquAu != null
               ? { fenetrePaiementJusquAu: p.fenetrePaiementJusquAu }
+              : {}),
+            // Montant corrigé à la main avant le versement.
+            ...(p.montantCorrigeHtCents != null
+              ? {
+                  montantCorrigeHtCents: p.montantCorrigeHtCents,
+                  correctionCode: p.correctionCode,
+                  correctionMotif: p.correctionMotif,
+                  corrigeeLe: p.corrigeeAt,
+                }
               : {}),
           })),
           prenom: decryptPii(a.prenom) ?? "",
