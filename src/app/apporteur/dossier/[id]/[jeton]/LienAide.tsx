@@ -7,7 +7,7 @@
 
 import { useParams } from "next/navigation";
 
-import { TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
+import { LIEN_AIDE } from "@/features/apporteurs-reseau/demande-aide-lien";
 
 export function LienAide() {
   const { id, jeton } = useParams<{ id?: string; jeton?: string }>() ?? {};
@@ -18,7 +18,7 @@ export function LienAide() {
         href={`/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/aide`}
         className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
       >
-        {TEXTES_AIDE.lien}
+        {LIEN_AIDE}
       </a>
     </p>
   );

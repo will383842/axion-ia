@@ -26,6 +26,7 @@
 
 import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { decryptPii } from "@/lib/pii-crypto";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
@@ -363,6 +364,12 @@ async function supprimerLeDossier(
   adminId: string,
   nomTape: string,
 ): Promise<Issue> {
+  // Ménage : aucune trace, sauf si la personne est déjà opposée ou effacée (le ménage couperait les
+  // liens qui portent son refus). Lue avant la transaction.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "ApporteurReseau", entiteId: apporteurId }] },
+    { regle: "si_interdite", origine: "dossier_apporteur", cibleId: apporteurId },
+  );
   try {
     return await prisma.$transaction(async (tx) => {
       // 🔴 VERROU sur la ligne AVANT tout contrôle : une signature qui arrive pendant la
@@ -423,6 +430,7 @@ async function supprimerLeDossier(
         },
       });
       if (count !== 1) throw new DossierModifie();
+      await ecrireTrace(tx, trace);
       // « Présenté par » : la candidature reste, le lien y revient ; un nouveau dossier pourra s'y rattacher.
       await tx.presentationContact.updateMany({
         where: { presenteId: apporteurId, submissionId: { not: null } },

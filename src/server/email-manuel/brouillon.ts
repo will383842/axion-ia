@@ -36,10 +36,11 @@ import {
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, type ChoixFiche } from "./fiche";
 import { empreintesEffacees, memeNomRenseigne } from "./information";
-import { empreintesDeLaPersonne } from "./personne";
+import { suivrePersonne } from "./personne";
 import { estFicheClient } from "./type-fiche";
 import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
+import { lireTrace } from "./trace-effacement";
 
 export interface VueBrouillon {
   readonly id: string;
@@ -97,8 +98,8 @@ const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixFiche>) =>
 /**
  * La personne de la LIGNE est-elle effacée, ou a-t-elle demandé l'effacement ? Jugé sur son
  * CONTACT (une adresse effacée sur la fiche, même si ce n'est plus celle de la ligne) et sur toutes
- * les adresses connues de la personne, anciennes comprises (`personne.ts`) ; sans contact sur la
- * ligne, sur son empreinte. Une adresse corrigée ou retirée ne masque pas, ni la même adresse effacée
+ * les adresses connues de la personne, anciennes comprises (`personne.ts`) ; une fiche liée vidée
+ * par un effacement masque aussi ; sans contact sur la ligne, sur son empreinte. Une adresse corrigée ou retirée ne masque pas, ni la même adresse effacée
  * sur une autre fiche. Contact introuvable, liste incomplète ou lecture impossible : masquer.
  */
 async function personneEffacee(
@@ -119,11 +120,15 @@ async function personneEffacee(
         })
       : { adresses: [] };
     if (!contact) return true;
-    const connues = await empreintesDeLaPersonne({
+    const personne = await suivrePersonne({
       empreintes: [l.destinataireHash, ...deLaFiche, ...contact.adresses.map((a) => a.emailHash)],
       contactId: l.contactId,
+      fiche: l,
     });
-    if (connues === null) return true;
+    if (personne === null || personne.ficheVidee) return true;
+    const trace = await lireTrace(personne);
+    if (trace === "effacement" || trace === "inconnu") return true;
+    const connues = personne.empreintes;
     const [effacee, demande, constatees] = await Promise.all([
       prisma.clientContactAdresse.findFirst({
         where: {

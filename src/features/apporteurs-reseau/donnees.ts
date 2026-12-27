@@ -29,6 +29,7 @@ import type {
 
 import { alerteInterne } from "./alerte-interne";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
+import { rattacherPresentation } from "./presentation-lien";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
@@ -238,6 +239,8 @@ export async function ouvrirDossierDepuisCandidature(
   );
   if ("refus" in resultat) return { ok: false, message: resultat.refus as string };
   const cree = resultat.cree;
+  // Après la transaction : ne lève jamais, et ne fait rien si le réglage est éteint.
+  await rattacherPresentation(cree.id);
   return {
     ok: true,
     apporteurId: cree.id,

@@ -28,6 +28,9 @@ import {
   VARIABLES_NON_BRANCHEES,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { CLES_EQUIPE, LIBELLES_INTERRUPTEURS } from "@/server/equipe/interrupteurs";
+// Le panneau d'ouverture des pages est un composant serveur asynchrone, éprouvé à part.
+vi.mock("../_v2/PanneauOuverturePages", () => ({ PanneauOuverturePages: () => null }));
+
 import Page from "../page";
 
 async function rendre(): Promise<string> {
@@ -100,7 +103,6 @@ describe("Interrupteurs du réseau (console)", () => {
     expect([...VARIABLES_NON_BRANCHEES].sort()).toEqual(
       [
         "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-        "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
         "APPORTEUR_RETOURS_ENABLED",
         "APPORTEURS_PURGE_RGPD",
       ].sort(),

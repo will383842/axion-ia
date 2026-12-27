@@ -298,8 +298,8 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     it("1 sur 3 accepté", () => {
       expect(fautes(["pme", "petite", "pme"])).toEqual([]);
     });
-    it("2 sur 8 refusé", () => {
-      expect(fautes(["pme", "petite", "pme", "pme", "petite", "pme", "pme", "pme"])).toEqual([
+    it("2 sur 4 refusé", () => {
+      expect(fautes(["pme", "petite", "pme", "petite"])).toEqual([
         "plus d'un exemple de taille « petite »",
       ]);
     });
@@ -328,7 +328,7 @@ describe("chaque règle rougit sur un contenu fautif", () => {
 
   it("page [D] : droit, mention et adresse officielle exigés ; ouverture bloquée sans relecture", () => {
     const slug = "simulateur-commission-apporteur-d-affaires";
-    const sans = rapport(() => undefined, slug);
+    const sans = rapport(() => undefined, slug, { droitVerifie: [] });
     expect(sans.erreurs.join("\n")).toMatch(/droit\[\] absent/);
     expect(sans.erreurs.join("\n")).toMatch(/information générale/);
     expect(sans.blocages.join()).toMatch(/DROIT_VERIFIE/);

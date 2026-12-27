@@ -85,6 +85,9 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+const rattache = vi.hoisted(() => vi.fn(async (_id: string) => {}));
+vi.mock("../presentation-lien", () => ({ rattacherPresentation: rattache }));
+
 import {
   envoyerLien,
   ouvrirDossierManuel,
@@ -204,6 +207,11 @@ describe("12) « Nouvel apporteur » : dossier relié à la fiche candidat de la
     expect(h.cree).toHaveBeenCalledWith(expect.objectContaining({ submissionId: "sub-1" }));
   });
 
+  it("« présenté par » : la fiche créée à la main est rattachée", async () => {
+    const r = await nouveau();
+    expect(rattache).toHaveBeenCalledWith((r as { apporteurId: string }).apporteurId);
+  });
+
   it("fiche déjà reliée à un autre dossier : pas de second lien", async () => {
     h.candidatures = [
       { id: "sub-1", details: { unifiedType: "recrutement", subType: "candidature-commerciale" } },
@@ -233,7 +241,7 @@ describe("12) « Nouvel apporteur » : dossier relié à la fiche candidat de la
     expect(h.sortie).toHaveBeenCalledTimes(1);
   });
 
-  it("menu « Apporteurs » ; page : « Actifs » par défaut, puis « Dossier en cours »", () => {
+  it("menu « Apporteurs » ; page : « Sous contrat » par défaut, puis « Dossier en cours »", () => {
     const nav = readFileSync(resolve(__dirname, "../../../lib/admin-nav.ts"), "utf8");
     expect(nav).toContain('label: "Apporteurs",');
     expect(nav).not.toContain('label: "Apporteurs signés"');
@@ -241,7 +249,7 @@ describe("12) « Nouvel apporteur » : dossier relié à la fiche candidat de la
       resolve(__dirname, "../../../app/[locale]/(admin)/[adminPrefix]/apporteurs/page.tsx"),
       "utf8",
     );
-    expect(page).toContain('{ cle: "actifs", libelle: "Actifs", statuts: ["signe"] }');
+    expect(page).toContain('{ cle: "actifs", libelle: "Sous contrat", statuts: ["signe"] }');
     expect(page).toContain('statuts: ["dossier_en_cours", "a_verifier", "a_completer"]');
     expect(page).toContain('const ongletParDefaut = "actifs";');
   });

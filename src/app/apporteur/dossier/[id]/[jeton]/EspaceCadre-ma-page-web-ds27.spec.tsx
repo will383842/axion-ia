@@ -120,7 +120,8 @@ describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (nom, rendre) => {
     // Ancien cadre : 4 liens. V10 : 3 liens (Accueil, Entreprises, Commissions) + le bouton « Plus » = 4 cases à 18 px.
     const v10 = nom === "cadre V10";
     expect((casesBarre.match(/<a /g) ?? []).length).toBe(v10 ? 3 : 4);
-    if (v10) expect(casesBarre).toContain("Plus");
+    // Lot 2-G : le HTML du serveur porte « Plus » en <details> (il s'ouvre sans JavaScript).
+    if (v10) expect(bas).toContain(">Plus</span>");
     expect(casesBarre).not.toContain("Ma page web");
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] as string;
     expect(entete).toContain(`href="${HREF}"`);

@@ -1,0 +1,273 @@
+{
+  "slug": "recommander-la-journee-ia-reseau-de-magasins",
+  "titre": "Comment présenter La Journée IA à un réseau de magasins ?",
+  "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau.",
+  "h1": "Comment présenter La Journée IA à un réseau de magasins ?",
+  "h1Accent": "magasins",
+  "reponse": "Partez d'une tâche qui se répète dans chaque point de vente, pas de la technique. Vous présentez la direction à Axion-IA.com, qui explique l'offre.",
+  "fil": "Auprès d'un réseau de magasins",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "magasin",
+    "mots": ["Rayon", "Caisse", "Siège"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur la marge par magasin, les chiffres des points de vente de taille et de zone proches sont comparés dans un même tableau.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Des chiffres rassemblés dans un même tableau, comparés entre points de vente de taille et de zone semblables, avec les écarts expliqués et les bonnes pratiques de ceux qui réussissent."
+      }
+    ]
+  },
+  "casLies": ["OR-31", "OR-33", "OR-34", "OC-46"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quelles tâches reviennent dans chaque point de vente ?",
+      "accent": "tâches",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La promotion démarre lundi, et tous les magasins sont prêts"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La bonne idée d'un magasin qui profite à tous les autres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Voir où part la marge de chaque magasin, et agir"
+          }
+        ],
+        "intro": "Le catalogue d'exemples du site décrit des réseaux : une promotion annoncée à tous, des idées qui restent dans une seule boutique, des marges qui diffèrent d'une adresse à l'autre."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Par quoi commencer avec la direction du réseau ?",
+      "accent": "commencer",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Lundi matin, un client la demande dans un magasin où personne n'en a entendu parler."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Deux magasins du même réseau, même taille, même genre de quartier."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le lendemain, il loue une machine de sa poche."
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Lundi, chaque magasin sait-il quelle offre il lance et avec quelles affiches ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Comment expliquez-vous que deux boutiques de même taille n'aient pas la même marge ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Quand un matériel manque ici, savez-vous s'il dort dans un autre dépôt ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decideur",
+      "intertitre": "Qui prend la décision quand il y a plusieurs adresses ?",
+      "accent": "décision",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La direction du réseau valide chaque consigne ; un animateur appelle les magasins qui ne sont pas prêts."
+          }
+        ],
+        "paragraphes": [
+          "Cherchez la personne qui fixe les règles communes : direction générale, direction du réseau ou responsable de l'animation. Un responsable de boutique peut vous orienter, mais il ne choisit pas toujours.",
+          "Chez des commerçants indépendants regroupés, chacun garde la main sur son affaire. Demandez alors qui représente le groupement avant de proposer un nom."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quels réseaux pouvez-vous avoir en tête ?",
+      "accent": "réseaux",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "commerce à plusieurs magasins"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une chaîne de magasins de bricolage",
+            "texte": "Des rayons identiques, des équipes différentes, et un siège qui rassemble les chiffres à la main.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une enseigne régionale de prêt-à-porter",
+            "texte": "Chaque saison, les mêmes consignes de vitrine partent vers toutes les boutiques.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un opticien à plusieurs magasins",
+            "texte": "Montures, verres à commander et dossiers de mutuelle suivent un circuit différent selon l'adresse, et la gérante recolle le tout.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une famille qui tient deux boutiques",
+            "texte": "Les commandes et les plannings passent par la même personne, le soir.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Quels sujets laisser à Axion-IA.com face à un réseau ?",
+      "accent": "laisser",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Le prix pour un ou plusieurs magasins : n'annoncez aucun chiffre.",
+          "Le nombre de sites concernés et la date de la journée : la direction en parle avec Axion-IA.com.",
+          "Les résultats à attendre sur les ventes ou les stocks : aucune promesse de votre part.",
+          "La façon dont les franchisés seront associés : ce n'est pas à vous de la proposer."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que découvre ce dirigeant pendant La Journée IA ?",
+      "accent": "découvre",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "La Journée IA a lieu dans vos locaux, partout en France, en français."
+          }
+        ],
+        "paragraphes": [
+          "La journée se tient sur place : les tâches sont regardées le matin, les équipes sont formées l'après-midi.",
+          "Pour un réseau, le site de départ se choisit avec Axion-IA.com. La page de La Journée IA détaille le déroulé."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que vous rapporte une présentation qui aboutit ?",
+      "accent": "rapporte",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "OR-31"
+    },
+    {
+      "type": "cas",
+      "id": "OR-33"
+    },
+    {
+      "type": "cas",
+      "id": "OR-34"
+    },
+    {
+      "type": "cas",
+      "id": "OC-46"
+    },
+    {
+      "type": "page",
+      "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Les cas concrets du site"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-grossiste"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-vente-en-ligne"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une enseigne vous vient-elle à l'esprit ?",
+    "accent": "esprit",
+    "texte": "Réservez un créneau pour en parler. Nous regardons avec vous comment la déclarer."
+  }
+}

@@ -38,8 +38,9 @@
 // + liens d'avis à jeton (chantier « Avis », M19) : `/avis/donner/<id>/<jeton>` et
 // `/avis/collaborateur/<id>/<jeton>`. Les pages publiques `/avis/**` restent mesurées.
 // + liens à jeton de l'équipe : `/equipe/questionnaire/<jeton>` et `/equipe/retrait/<jeton>`. Les pages publiques `/equipe/<slug>` restent mesurées.
+// + espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`, et tout l'espace comme le portail.
 const ROUTES_A_SECRET =
-  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
+  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|espace-client(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.
@@ -48,7 +49,8 @@ const ROUTES_A_SECRET =
  */
 export function urlPorteUnSecret(pathname: string | null | undefined): boolean {
   if (typeof pathname !== "string" || pathname.length === 0) return false;
-  return ROUTES_A_SECRET.test(pathname);
+  // Une adresse mal recopiée (`/fr/portail%2Fsigner%2F<jeton>`) rend une 404, mesurée elle aussi.
+  return ROUTES_A_SECRET.test(pathname.replace(/%(?:25)*2F/gi, "/"));
 }
 
 /**

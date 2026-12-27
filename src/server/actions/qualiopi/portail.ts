@@ -45,6 +45,7 @@ import {
   revoquerAcces,
   demanderAccesParEmail,
 } from "@/server/qualiopi/portail/portail-service";
+import { executerApresReponse } from "@/lib/apres-reponse";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -144,10 +145,10 @@ const declarerHandicapSchema = z.object({
  */
 async function resolveTraineeIdFromCookie(): Promise<{ traineeId: string } | { error: string }> {
   const cookieToken = await getPortailToken();
-  if (!cookieToken) return { error: "Session portail absente — veuillez vous reconnecter" };
+  if (!cookieToken) return { error: "Session portail absente : veuillez vous reconnecter" };
 
   const result = await verifierToken(cookieToken);
-  if (!result) return { error: "Session portail expirée ou révoquée — veuillez vous reconnecter" };
+  if (!result) return { error: "Session portail expirée ou révoquée : veuillez vous reconnecter" };
 
   return { traineeId: result.traineeId };
 }
@@ -181,7 +182,13 @@ async function resolveTraineeIdFromCookie(): Promise<{ traineeId: string } | { e
  * - PUBLIC (aucun cookie/admin requis).
  * - Anti-énumération : retourne TOUJOURS le même résultat, que l'email existe
  *   ou non (l'envoi éventuel se fait côté service, silencieusement).
- * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing.
+ * - Même DURÉE aussi : la recherche, la création de l'accès et la mise en file
+ *   se font après la réponse. Un échec est tracé, il ne change pas la réponse.
+ * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing, puis par
+ *   adresse (10 / 15 min) quand les demandes viennent de plusieurs IP. L'adresse n'est
+ *   comptée que si l'IP passe, et son plafond dépasse celui d'une IP : une seule
+ *   machine ne peut pas priver quelqu'un de son lien. Compteur en panne = demande
+ *   refusée, avec la même réponse.
  */
 export async function demanderAccesPortailAction(input: {
   email: string;
@@ -189,21 +196,30 @@ export async function demanderAccesPortailAction(input: {
   const generic: ActionResult<{ ok: true }> = { data: { ok: true } };
   const parsed = demanderAccesSchema.safeParse(input);
   if (!parsed.success) return generic;
+  const { email } = parsed.data;
 
   try {
     const hdrs = await headers();
     const ip = ipDepuisEntetes(hdrs);
-    const rl = await checkRateLimit(`portail:reacces:${ip}`, { limit: 5, windowSec: 900 });
+    const rl = await checkRateLimit(`portail:reacces:${ip}`, {
+      limit: 5,
+      windowSec: 900,
+      surPanne: "refuser",
+    });
     if (!rl.allowed) return generic; // silencieux
-  } catch {
-    // fail-open : un rate-limit indisponible ne doit pas bloquer la demande
+    const rlEmail = await checkRateLimit(`portail:reacces:email:${email.trim().toLowerCase()}`, {
+      limit: 10,
+      windowSec: 900,
+      surPanne: "refuser",
+    });
+    if (!rlEmail.allowed) return generic; // silencieux
+  } catch (err) {
+    // Sans verdict de débit, on n'envoie rien : même réponse neutre.
+    Sentry.captureException(err, { tags: { area: "portail", action: "demanderAccesPortail" } });
+    return generic;
   }
 
-  try {
-    await demanderAccesParEmail(parsed.data.email);
-  } catch {
-    // fail-soft : ne jamais révéler d'erreur interne au public
-  }
+  executerApresReponse(() => demanderAccesParEmail(email), "portail:reacces");
   return generic;
 }
 

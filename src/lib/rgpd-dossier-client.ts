@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes techniques (adresse ou fiche, jamais en clair) qui empêchent de vous écrire à nouveau après un effacement ; aucune donnée lisible à restituer.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
@@ -295,17 +300,18 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
   {
     modele: "VenteOrigine",
-    motif: "origine d'une vente : table créée avant sa mise en service, rien n'y est écrit.",
+    motif:
+      "origine d'une vente d'apporteur : pas dans la partie « dossier client » ; si vous êtes cet apporteur, elle est rendue dans la partie « reseauApporteurs » de cet export (`originesVentes`).",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures des challenges (réglages de la console) : identifiants d'administrateur et valeurs de réglage, aucune donnée d'apporteur.",
+      "journal des écritures des challenges (réglages de la console et origine des ventes : identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
   },
   {
     modele: "ChallengeAcceptation",
     motif:
-      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "acceptation du règlement d'un challenge : pas dans la partie « dossier client » ; rendue avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`reglementsAcceptes`).",
   },
   {
     modele: "PresentationContact",
@@ -315,7 +321,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+      "lot remis à la place d'une prime : exporté avec le dossier du réseau d'apporteurs (`lotsChallenge`), pas avec le dossier client.",
   },
   {
     modele: "ChallengeDecisionJournee",
@@ -330,7 +336,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationComplement",
     motif:
-      "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
+      "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
   },
   {
     modele: "ApporteurListe",
@@ -345,6 +351,27 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : la fusion de fiches peut RETIRER un accès, aucun
+    // code n'en crée. L'export est livré avant l'ouverture (lot L11).
+    modele: "EspaceClientMembre",
+    motif:
+      "accès à l'espace client de l'entreprise (rôle, empreinte de l'adresse invitée, jamais l'adresse, " +
+      "dates d'invitation, de retrait et de dernière connexion) : l'espace n'est pas ouvert, aucun accès " +
+      "n'est donné à ce jour.",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "liens d'entrée dans l'espace client (dates et empreinte du jeton, jamais le jeton) : l'espace " +
+      "n'est pas ouvert, aucun lien n'est émis à ce jour.",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "sessions de l'espace client (dates et empreinte du jeton, sans adresse IP ni navigateur) : " +
+      "l'espace n'est pas ouvert, aucune session n'existe à ce jour.",
   },
 ];
 
@@ -361,23 +388,22 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (origine des ventes et historique : lot 5-C1). */
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal n'a aucune donnée d'apporteur). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  "VenteOrigine",
-  "ChallengeHistorique",
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
-  "ChallengeAcceptation",
-  "ChallengeRemiseLot",
+  // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",
-  // « Compléter » : à retirer avec son export (lot 10-C2).
+  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
   // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
   "ApporteurListe",
   "ApporteurListeInterlocuteur",
   "ApporteurTransmission",
+  // Espace client entreprise : à retirer avec leur export (ADR 0086, lot L11).
+  "EspaceClientMembre",
+  "EspaceClientLien",
+  "EspaceClientSession",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

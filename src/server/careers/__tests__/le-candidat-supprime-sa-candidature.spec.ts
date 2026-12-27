@@ -29,8 +29,18 @@ const activityCreate = vi.fn();
 const notify = vi.fn();
 const checkRateLimit = vi.fn();
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    async $transaction(f: (tx: unknown) => unknown) {
+      return f((await import("@/lib/prisma")).prisma);
+    },
     jobApplication: {
       findUnique: (...a: unknown[]) => findUnique(...a),
       deleteMany: (...a: unknown[]) => {

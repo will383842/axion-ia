@@ -23,8 +23,19 @@ const CHEMINS: ReadonlyArray<[string, string]> = [
   ["mission formateur", `/fr/espace-formateur/mission/${V}`],
   ["connexion ressources", `/fr/espace-ressources/connexion/${V}`],
   ["accès stagiaire", `/fr/portail/acces/${V}`],
+  ["accès à l'espace client", `/fr/espace-client/acces/${V}`],
   ["enquête stagiaire", `/fr/portail/enquete/${V}`],
   ["signature", `/fr/portail/signer/${V}`],
+  ["documents du devis", `/fr/portail/documents/${V}`],
+  ...["signer", "documents"].flatMap((page): Array<[string, string]> => [
+    [`${page}, sans langue`, `/portail/${page}/${V}`],
+    [`${page}, en anglais, avec requête`, `/en/portail/${page}/${V}?utm_source=x`],
+    [`${page}, encodé`, `/fr/x?suite=${encodeURIComponent(`/fr/portail/${page}/${V}?a=1`)}`],
+    [
+      `${page}, encodé deux fois`,
+      `/x?suite=${encodeURIComponent(encodeURIComponent(`/portail/${page}/${V}`))}`,
+    ],
+  ]),
   ["avis collaborateur", `/fr/avis/collaborateur/${ID}/${V}`],
   ["avis invité", `/fr/avis/donner/${ID}/${V}`],
   ["document", `/document/${ID}/${V}`],
@@ -86,6 +97,7 @@ describe("rapports d'erreur : nettoyage de l'évènement entier", () => {
     `/fr/avis/donner/${ID}/${V}`,
     `/questionnaire/rappels/${ID}/${V}`,
     `/fr/portail/enquete/${V}`,
+    `/fr/portail/documents/${V}`,
     `/fr/espace-formateur/mission/${V}`,
     `/api/qualiopi/suivi-opco/${V}`,
   ])("le corps de la requête n'est pas lu : %s", (chemin) => {
@@ -124,5 +136,74 @@ describe("rapports d'erreur : nettoyage de l'évènement entier", () => {
     expect(sortie?.transaction).toBe("GET /fr/formations");
     expect(sortie?.contexts?.["trace"]?.["trace_id"]).toBe(trace);
     expect(sortie?.exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename).toBe(fichier);
+  });
+});
+
+describe("espace client : aucun cookie, sur aucun chemin", () => {
+  const TEMOIN = "temoinInvente";
+  const evt = (url: string | undefined, transaction?: string) =>
+    ({
+      ...(transaction ? { transaction } : {}),
+      request: {
+        ...(url ? { url } : {}),
+        cookies: { session_client: TEMOIN },
+        headers: { Cookie: `session_client=${TEMOIN}`, "user-agent": "x" },
+      },
+    }) as never;
+  const nettoyages = [
+    ["erreur", (e: never) => piiScrubBeforeSend(e)],
+    ["transaction", (e: never) => piiScrubBeforeSendTransaction(e)],
+  ] as const;
+
+  describe.each(nettoyages)("%s", (_, nettoyer) => {
+    it.each([
+      "/fr/espace-client",
+      "/espace-client",
+      "/en/espace-client/documents",
+      "/espace-client/documents/12",
+      "/fr/espace-client?page=2",
+      `/fr/espace-client/acces/${V}`,
+      `/espace-client/acces/${V}`,
+      "https://exemple.invalid/fr/espace-client/equipe",
+      "https://exemple.invalid/espace-client#haut",
+    ])("%s : supprimés", (url) => {
+      const requete = nettoyer(evt(url))?.request;
+      expect(requete).not.toHaveProperty("cookies.session_client");
+      expect(Object.keys(requete?.headers ?? {})).toEqual(["user-agent"]);
+      expect(JSON.stringify(requete)).not.toContain(TEMOIN);
+    });
+
+    it.each(["GET /fr/espace-client/documents", "POST /[locale]/espace-client"])(
+      "nom de transaction « %s », sans adresse : supprimés",
+      (transaction) => {
+        const requete = nettoyer(evt(undefined, transaction))?.request;
+        expect(requete).not.toHaveProperty("cookies.session_client");
+        expect(Object.keys(requete?.headers ?? {})).toEqual(["user-agent"]);
+      },
+    );
+
+    it("les cookies recopiés en attributs de mesure sont supprimés aussi", () => {
+      const attributs = {
+        "http.request.header.cookie.session_client": TEMOIN,
+        "http.response.header.set_cookie": TEMOIN,
+        "http.method": "GET",
+      };
+      const sortie = nettoyer({
+        request: { url: "/espace-client/documents" },
+        contexts: { trace: { data: { ...attributs } } },
+        spans: [{ data: { ...attributs } }],
+      } as never) as unknown as {
+        contexts: { trace: { data: object } };
+        spans: { data: object }[];
+      };
+      expect(sortie.contexts.trace.data).toEqual({ "http.method": "GET" });
+      expect(sortie.spans[0]?.data).toEqual({ "http.method": "GET" });
+    });
+
+    it("une page voisine garde son traitement habituel", () => {
+      const requete = nettoyer(evt("/fr/espace-client-presentation"))?.request;
+      expect(requete).toHaveProperty("cookies.session_client");
+      expect(requete?.headers).toHaveProperty("Cookie", "[REDACTED]");
+    });
   });
 });

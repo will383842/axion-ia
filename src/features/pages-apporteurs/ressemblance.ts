@@ -1,4 +1,13 @@
-/** Ressemblance par suites de 3 mots, texte propre et phrases communes (plan 13, B.8). Module pur. */
+/**
+ * Ressemblance entre deux pages par suites de 3 mots, texte propre par suites de 5 mots, phrases
+ * communes (plan 13, B.8). Module pur.
+ *
+ * Le texte propre compare une page à TOUTES les autres : à 3 mots, « la Journée IA » ou « un
+ * rendez-vous » suffisent à le faire baisser à chaque page ajoutée. À 5 mots, il ne reste que les
+ * vraies reprises.
+ */
+export const TAILLE_TEXTE_PROPRE = 5;
+
 export function mots(texte: string): string[] {
   return texte
     .toLowerCase()
@@ -7,12 +16,12 @@ export function mots(texte: string): string[] {
     .filter(Boolean);
 }
 
-export function suites(textes: ReadonlyArray<string>): Set<string> {
+export function suites(textes: ReadonlyArray<string>, taille = 3): Set<string> {
   const s = new Set<string>();
   // Une suite ne passe jamais d'un bloc de texte au suivant.
   for (const t of textes) {
     const m = mots(t);
-    for (let i = 0; i + 2 < m.length; i++) s.add(`${m[i]} ${m[i + 1]} ${m[i + 2]}`);
+    for (let i = 0; i + taille <= m.length; i++) s.add(m.slice(i, i + taille).join(" "));
   }
   return s;
 }

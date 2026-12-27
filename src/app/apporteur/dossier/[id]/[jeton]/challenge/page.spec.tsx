@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   avenir: null as Record<string, unknown> | null,
   commissions: true,
   challenges: true,
+  aAccepter: [] as Array<{ id: string; titre: string }>,
   lire: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
@@ -26,6 +27,9 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => h.challenges,
+}));
+vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
+  reglementsAAccepter: async () => h.aAccepter,
 }));
 vi.mock("../actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 vi.mock("./EncartChallenge", () => ({
@@ -61,6 +65,7 @@ beforeEach(() => {
   h.commissions = true;
   h.challenges = true;
   h.avenir = null;
+  h.aAccepter = [];
   h.encart = {
     id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
     titre: "Challenge de test",
@@ -100,6 +105,14 @@ describe("accès", () => {
 });
 
 describe("rendu", () => {
+  it("règlement à accepter : la demande et son lien en haut ; rien à accepter : absente", async () => {
+    expect(texte(await rendre())).not.toContain("Règlement à accepter");
+    h.aAccepter = [{ id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e", titre: "Essai" }];
+    const html = await rendre();
+    expect(texte(html)).toContain("Règlement à accepter");
+    expect(html).toContain(`${BASE}/challenge/reglement/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e`);
+  });
+
   it("un challenge publié : l'affiche, ses deux liens, puis les règlements passés", async () => {
     const html = await rendre();
     expect(texte(html)).toContain("Challenge de test");

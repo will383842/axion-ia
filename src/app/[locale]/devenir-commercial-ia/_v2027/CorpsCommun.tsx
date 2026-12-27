@@ -21,6 +21,8 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";
+
 import { CAPTURES, type CaptureEcran } from "./captures-2027";
 import {
   APPEL_FINAL,
@@ -271,6 +273,13 @@ export function CorpsCommunApporteurs2027({
             {LIENS.journee.libelle}
           </Link>
         </p>
+        {liensCommission().map((l) => (
+          <p key={l.href} className="lap-lien">
+            <Link href={l.href} prefetch={false}>
+              {l.libelle}
+            </Link>
+          </p>
+        ))}
       </Section>
 
       {/* 7. Pour commencer, questions */}
@@ -289,6 +298,13 @@ export function CorpsCommunApporteurs2027({
           <h3 className="lap-faq-t">{FAQ_TITRE}</h3>
           <FaqListe id="faq-apporteurs" questions={FAQ} />
         </div>
+        {liensComprendre().map((l) => (
+          <p key={l.href} className="lap-lien">
+            <Link href={l.href} prefetch={false}>
+              {l.libelle}
+            </Link>
+          </p>
+        ))}
       </Section>
 
       {/* 8. Appel final */}

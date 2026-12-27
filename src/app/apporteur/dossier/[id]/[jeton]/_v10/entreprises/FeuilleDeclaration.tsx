@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { Feuille } from "../../_communs/Feuille";
+import { PiegeFeuille } from "../../demandes/appel/PiegeFeuille";
 import { TEXTES_COMMUNS } from "../../_communs/textes-communs";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
@@ -49,8 +50,11 @@ export function FeuilleDeclaration({
       >
         {TEXTES_COMMUNS.fermer}
       </a>
-      <Feuille titre={T.feuilleTitre} ouverture={T.declarer}>
-        {formulaire}
+      <Feuille titre={T.feuilleTitre} ouverture={T.declarer} piege={<PiegeFeuille />}>
+        {/* La feuille porte déjà le titre : le formulaire ne l'écrit pas une seconde fois. */}
+        {isValidElement<{ sansTitre?: boolean }>(formulaire) && typeof formulaire.type !== "string"
+          ? cloneElement(formulaire, { sansTitre: true })
+          : formulaire}
       </Feuille>
     </div>
   );

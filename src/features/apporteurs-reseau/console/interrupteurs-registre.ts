@@ -117,7 +117,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
   "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",
@@ -216,6 +215,18 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_COMPLETER_ENABLED",
+    libelle: "Compléter une entreprise",
+    effet:
+      "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+  },
+  {
+    nom: "APPORTEUR_VERIFIER_ENABLED",
+    libelle: "Vérifier une entreprise",
+    effet:
+      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Le contrat attache un effet à cette vérification, qui n'est pas encore enregistrée : ne pas allumer avant.",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
     libelle: "Challenges : console",
     effet: "La console propose la gestion des challenges.",
@@ -230,6 +241,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : primes",
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
@@ -258,10 +270,17 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
+    libelle: "Challenges : récompenses en nature",
+    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
     risque: "envois",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHANGEMENT_EMAIL_ENABLED",
@@ -285,6 +304,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Encaissement rejeté",
     effet:
       "Le super administrateur peut rouvrir une facture client dont le paiement a été rejeté ; aucun versement ne part sur une facture dont les encaissements ne sont pas enregistrés.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
+    libelle: "Versement mensuel",
+    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

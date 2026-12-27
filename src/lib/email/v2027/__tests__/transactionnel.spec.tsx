@@ -44,7 +44,7 @@ describe("transactionnel : l'interrupteur reste éteint", () => {
 });
 
 describe("transactionnel : chaque message rendu en 2027", () => {
-  it("la famille compte les 18 noms du plan, dont les deux messages de sécurité", () => {
+  it("la famille compte les 18 noms du plan, dont les messages de sécurité", () => {
     for (const n of [
       "audit-confirmed",
       "implementation-confirmed",
@@ -67,7 +67,13 @@ describe("transactionnel : chaque message rendu en 2027", () => {
     ]) {
       expect(NOMS, n).toContain(n);
     }
-    expect(SECURITE.sort()).toEqual(["gdpr-export-link", "ressources-magic-link"]);
+    expect(SECURITE.sort()).toEqual([
+      // Espace client entreprise (ADR 0086, lot L3).
+      "espace-client-invitation",
+      "espace-client-lien",
+      "gdpr-export-link",
+      "ressources-magic-link",
+    ]);
   });
 
   it("sécurité : aucun réseau, aucun lien d'opposition, estampille « non »", () => {

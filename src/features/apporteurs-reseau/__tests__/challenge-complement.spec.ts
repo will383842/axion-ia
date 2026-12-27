@@ -185,6 +185,25 @@ const empreinte = (c: Record<string, unknown>) => {
 };
 
 describe("palier puis complément", () => {
+  it("accord demandé par le règlement : exigé aussi pour le complément", async () => {
+    const c = h.e.challenges[0]!;
+    c["reglement"] = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    c["acceptationRequise"] = true;
+    c["reglementSha256"] = empreinte(c);
+    h.e.acceptations = [{ challengeId: c["id"], apporteurId: A1, accepteLe: new Date() }];
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    h.e.acceptations = [];
+    expect(await valider()).toMatchObject({ ok: false, code: "reglement_non_accepte" });
+    expect(verse()).toBe(11_100);
+    h.e.acceptations = [{ challengeId: c["id"], apporteurId: A1, accepteLe: new Date() }];
+    expect(await valider()).toEqual({ ok: true });
+    expect(verse()).toBe(33_300);
+  });
+
   it("premier palier versé, puis la différence seulement, deux fois de suite", async () => {
     commande(h.e, { apporteurId: A1, journees: 2 });
     await constater();

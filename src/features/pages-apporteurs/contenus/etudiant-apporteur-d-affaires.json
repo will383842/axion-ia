@@ -1,0 +1,377 @@
+{
+  "slug": "etudiant-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Un étudiant peut-il être apporteur d'affaires ?",
+  "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de s'inscrire.",
+  "h1": "Un étudiant peut-il être apporteur d'affaires ?",
+  "h1Accent": "étudiant",
+  "reponse": "Oui si vous êtes majeur et que vous avez un numéro SIREN actif, demandé pour signer chez Axion-IA.com. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance si vous en avez un.",
+  "chapo": "Un stage, une alternance ou votre famille vous ont déjà fait croiser des dirigeants. Voici ce qu'il faut regarder avant d'en présenter un.",
+  "fil": "Étudiant et apport d'affaires",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Vos études d'abord", "Puis un SIREN"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "depart",
+      "intertitre": "Que vérifier avant de vous inscrire ?",
+      "accent": "vérifier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "qu'il a vérifié sa situation"
+          }
+        ],
+        "points": [
+          "Vous êtes majeur.",
+          "Vous avez, ou vous prévoyez, un numéro SIREN en activité.",
+          "Votre titre de séjour, si vous en avez un, autorise une activité professionnelle.",
+          "Votre bourse reste compatible : la question se pose à votre Crous.",
+          "En alternance, votre contrat de travail a été relu."
+        ]
+      }
+    },
+    {
+      "id": "regles",
+      "intertitre": "Que disent les fiches officielles pour un étudiant ?",
+      "accent": "fiches officielles",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "La fiche officielle l'indique : un étudiant majeur peut créer une micro-entreprise. Elle précise aussi qu'un mineur non émancipé ne peut pas exercer d'activité commerciale. Cette page s'adresse donc aux étudiants majeurs.",
+          "Selon la même fiche, un titre de séjour portant la mention étudiant ne permet pas ce cumul. Dans ce cas, attendez d'avoir un titre qui autorise une activité professionnelle avant de vous inscrire.",
+          "Pour la bourse sur critères sociaux, la fiche officielle admet en principe le cumul avec une activité, à condition de rester assidu aux cours et aux examens.",
+          "Elle exclut ce cumul dans certains cas, dont l'inscription à France Travail, l'apprentissage et le contrat de professionnalisation. Elle ne détaille pas la micro-entreprise : interrogez votre Crous.",
+          "Les fiches figurent plus bas. Information générale, pas un conseil : Axion-IA.com ne tranche pas votre situation."
+        ]
+      }
+    },
+    {
+      "id": "rencontres",
+      "intertitre": "Où un étudiant rencontre-t-il des dirigeants ?",
+      "accent": "dirigeants",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Le stage",
+            "texte": "Votre tuteur et les responsables croisés pendant la mission, une fois le stage terminé et avec leur accord."
+          },
+          {
+            "titre": "L'alternance",
+            "texte": "L'entreprise qui vous emploie ne peut pas être présentée : le contrat l'exclut. Pour ses clients, relisez votre contrat de travail."
+          },
+          {
+            "titre": "La famille et les proches",
+            "texte": "Un parent, un voisin ou un ancien employeur d'été qui dirige une entreprise."
+          },
+          {
+            "titre": "La vie associative",
+            "texte": "Une junior-entreprise, un club, un forum des métiers : des responsables d'entreprise y passent chaque année."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Comment avancer pendant vos études ?",
+      "accent": "études",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Vérifier",
+            "texte": "Bourse, titre de séjour, contrat d'alternance : une question écrite à chaque organisme concerné."
+          },
+          {
+            "titre": "Obtenir un SIREN",
+            "texte": "La micro-entreprise se déclare en ligne, au guichet des formalités des entreprises."
+          },
+          {
+            "titre": "Lire puis signer",
+            "texte": "Le contrat d'Axion-IA.com se lit en entier avant la signature."
+          },
+          {
+            "titre": "Présenter une entreprise",
+            "texte": "Un dirigeant que vous avez rencontré, et qui accepte d'être présenté."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que dites-vous à un dirigeant ?",
+      "accent": "dirigeant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA a lieu dans les locaux de l'entreprise, avec son équipe. Vous n'avez rien à démontrer sur l'IA : vous signalez seulement son existence à un dirigeant que le sujet concerne.",
+          "Ensuite, Axion-IA.com prend le relais avec l'entreprise. Vos cours passent avant : personne ne vous demande de suivre le dossier."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Que prévoit le contrat pour la commission ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles pour un étudiant ?",
+      "accent": "règles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Étudiant et micro-entrepreneur",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+            "texte": "La fiche publique sur le cumul des études et d'une micro-entreprise."
+          },
+          {
+            "nom": "Bourse sur critères sociaux",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18291",
+            "texte": "Les aides, emplois et stages compatibles ou non avec la bourse."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Les cotisations et déclarations d'une activité indépendante."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quelles entreprises un étudiant peut-il présenter ?",
+      "accent": "entreprises",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de logistique",
+            "texte": "Dirigée par un proche de votre famille : bons de livraison et tournées s'y préparent à la main.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un bureau d'études",
+            "texte": "Votre ancien lieu de stage : les réponses aux consultations y prennent des soirées entières.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association sportive",
+            "texte": "Vous y êtes bénévole : inscriptions et convocations reposent sur une seule salariée.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et pour l'impôt, la formation et vos parents ?",
+  "questions": [
+    {
+      "question": "Mes commissions vont-elles sur la déclaration de mes parents ?",
+      "reponse": "D'après la fiche officielle, un étudiant rattaché au foyer de ses parents voit ses revenus de micro-entrepreneur portés sur leur déclaration. Sinon, il fait la sienne. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il une formation commerciale ?",
+      "reponse": "Non. Vous ne vendez rien et vous n'expliquez pas l'offre en détail : vous signalez une entreprise dont vous avez rencontré un responsable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter l'entreprise de mes parents ?",
+      "reponse": "Oui si elle ne porte pas votre numéro SIREN et si elle ne vous emploie pas. Précisez ce lien avant de la déclarer : le cacher fait perdre la commission, même après paiement.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-experience"
+    },
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous étudiez et vous connaissez un dirigeant ?",
+    "accent": "dirigeant",
+    "texte": "Un rendez-vous en ligne permet de lire le contrat avec nous, avant toute signature."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "La fiche officielle l'indique : un étudiant majeur peut créer une micro-entreprise.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Elle précise aussi qu'un mineur non émancipé ne peut pas exercer d'activité commerciale.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Selon la même fiche, un titre de séjour portant la mention étudiant ne permet pas ce cumul.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Pour la bourse sur critères sociaux, la fiche officielle admet en principe le cumul avec une activité, à condition de rester assidu aux cours et aux examens.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18291",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Elle exclut ce cumul dans certains cas, dont l'inscription à France Travail, l'apprentissage et le contrat de professionnalisation.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18291",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "D'après la fiche officielle, un étudiant rattaché au foyer de ses parents voit ses revenus de micro-entrepreneur portés sur leur déclaration.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
     archiveAt?: Date | null;
     debutLe: Date;
     finLe: Date;
+    reglement?: string;
   }>,
   count: 1,
   updateMany: vi.fn(),
@@ -28,12 +29,15 @@ vi.mock("@/lib/prisma", () => ({
       findMany: h.findMany,
       findUnique: h.findUnique,
     },
+    challengePalier: { findMany: async () => h.paliers, count: async () => 0 },
     $transaction: h.transaction,
   },
 }));
 
 import {
   lireChallengeDuMois,
+  lireAfficheChallenge,
+  lireAnnonceChallenge,
   lireEncartChallenge,
   lireReglementChallenge,
   listerReglementsPasses,
@@ -83,28 +87,33 @@ beforeEach(() => {
         updateMany: h.updateMany,
       },
       challengePalier: { count: async () => h.paliers.length, findMany: async () => h.paliers },
+      challengeHistorique: { create: async () => undefined },
     }),
   );
 });
 
 describe("modification : brouillon seulement", () => {
   it("le filtre de l'update porte statut « brouillon »", async () => {
-    await modifierBrouillon(ID, {
-      titre: "T",
-      debutLe: "2026-12-01",
-      finLe: "2026-12-31",
-      paiementJusquAu: null,
-      produit: "journee-ia",
-      critere: "facturees_dans_la_periode",
-      seuil: 1,
-      primeHtCents: 100,
-      reglement: "R",
-    });
+    await modifierBrouillon(
+      ID,
+      {
+        titre: "T",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: null,
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 100,
+        reglement: "R",
+      },
+      "a1",
+    );
     expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
   });
   it("aucune ligne touchée (plus un brouillon) : refus", async () => {
     h.count = 0;
-    const r = await modifierBrouillon(ID, {} as never);
+    const r = await modifierBrouillon(ID, {} as never, "a1");
     expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
   });
 });
@@ -169,7 +178,7 @@ describe("publication", () => {
     expect(await publier()).toEqual({ ok: true });
   });
   it("un brouillon sans date limite s'enregistre toujours", async () => {
-    const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never);
+    const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never, "a1");
     expect(r).toEqual({ ok: true });
   });
   it("réussit, filtre le brouillon, fige l'empreinte de la règle complète", async () => {
@@ -327,6 +336,72 @@ describe("publication", () => {
 });
 
 // Montants INVENTÉS.
+describe("publication : la demande d'accord se lit dans le texte (lot 5-E1)", () => {
+  const PHRASE = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+  const publier = () => publierChallenge(ID, "a", MAJ.toISOString(), OPTS);
+  const ecrit = () => h.updateMany.mock.calls[0]![0].data as Record<string, unknown>;
+  beforeEach(() => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+  });
+  afterEach(() => {
+    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+  });
+
+  it("phrase connue : publié, et la demande est écrite avec l'empreinte", async () => {
+    h.ligne = { ...brouillon(), reglement: PHRASE };
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).toMatchObject({ acceptationRequise: true });
+    expect(ecrit()["reglementSha256"]).toEqual(expect.any(String));
+  });
+
+  it("sans demande : la colonne n'est pas touchée ; un « oui » resté là repasse à « non »", async () => {
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).not.toHaveProperty("acceptationRequise");
+    h.updateMany.mockClear();
+    h.ligne = { ...brouillon(), acceptationRequise: true };
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).toMatchObject({ acceptationRequise: false });
+  });
+
+  it("acceptation écrite autrement : refus « accord_non_lu », rien n'est écrit", async () => {
+    h.ligne = { ...brouillon(), reglement: "Vous devez accepter le règlement." };
+    expect(await publier()).toMatchObject({ ok: false, code: "accord_non_lu" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each(["APPORTEUR_CHALLENGES_PALIERS_ENABLED", "APPORTEUR_CHALLENGES_ESPACE_ENABLED"])(
+    "accord demandé mais %s éteint : refus « accord_eteint »",
+    async (cle) => {
+      delete process.env[cle];
+      h.ligne = { ...brouillon(), reglement: PHRASE };
+      expect(await publier()).toMatchObject({ ok: false, code: "accord_eteint" });
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it("l'encart lit la demande : l'affiche ne dira pas « aucune inscription »", async () => {
+    const ligne = {
+      ...brouillon(),
+      statut: "publie",
+      reglement: PHRASE,
+      publieAt: new Date("2026-11-21T10:00:00Z"),
+      archiveAt: null,
+    };
+    h.findFirst.mockResolvedValue(ligne);
+    // Niveaux allumés : l'encart lit tous les challenges en cours (`findMany`).
+    h.publies = [ligne];
+    expect(await lireEncartChallenge("2026-12-10")).toMatchObject({ acceptationRequise: true });
+    expect(await lireAnnonceChallenge("2026-11-25")).toMatchObject({ acceptationRequise: true });
+    expect(await lireAfficheChallenge(ID, "2026-12-10")).toMatchObject({
+      acceptationRequise: true,
+    });
+    h.findFirst.mockResolvedValue({ ...ligne, reglement: "Sans inscription." });
+    h.publies = [{ ...ligne, reglement: "Sans inscription." }];
+    expect(await lireEncartChallenge("2026-12-10")).not.toHaveProperty("acceptationRequise");
+    h.findFirst.mockReset();
+  });
+});
+
 describe("publication d'un challenge à plusieurs niveaux", () => {
   const REGLEMENT =
     "Le montant dépend du nombre de Journées : 111 € HT en tout, 333 € HT en tout, 777 € HT en tout.";
@@ -508,18 +583,18 @@ describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
 
 describe("archivage et lectures", () => {
   it("archiver un challenge dont l'annonce est a_envoyer l'annule (annulee)", async () => {
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     const b = h.updateMany.mock.calls[1]![0];
     expect(b.where).toEqual({ id: ID, annonceDecision: "a_envoyer" });
     expect(b.data).toEqual({ annonceDecision: "annulee" });
   });
   it("rien archivé : la décision n'est pas touchée", async () => {
     h.count = 0;
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     expect(h.updateMany).toHaveBeenCalledTimes(1);
   });
   it("archive un publié seulement", async () => {
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     const a = h.updateMany.mock.calls[0]![0];
     expect(a.where).toEqual({ id: ID, statut: "publie" });
     expect(a.data.statut).toBe("archive");
@@ -673,18 +748,22 @@ describe("affiche : cartes figées avec la règle (B2)", () => {
 
   it("modifier les cartes d'un challenge publié : refus pas_brouillon", async () => {
     h.count = 0;
-    const r = await modifierBrouillon(ID, {
-      titre: "T",
-      debutLe: "2026-12-01",
-      finLe: "2026-12-31",
-      paiementJusquAu: null,
-      produit: "journee-ia",
-      critere: "facturees_dans_la_periode",
-      seuil: 1,
-      primeHtCents: 100,
-      reglement: "R",
-      affiche: { cartes: [{ cle: "une-fois" }] },
-    });
+    const r = await modifierBrouillon(
+      ID,
+      {
+        titre: "T",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: null,
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 100,
+        reglement: "R",
+        affiche: { cartes: [{ cle: "une-fois" }] },
+      },
+      "a1",
+    );
     expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
     expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
     expect(h.updateMany.mock.calls[0]![0].data.affiche).toEqual({
@@ -692,7 +771,7 @@ describe("affiche : cartes figées avec la règle (B2)", () => {
     });
   });
   it("sans carte, la colonne reçoit NULL SQL (Prisma.DbNull), jamais un JSON « null »", async () => {
-    await modifierBrouillon(ID, { reglement: "R" } as never);
+    await modifierBrouillon(ID, { reglement: "R" } as never, "a1");
     const v = h.updateMany.mock.calls[0]![0].data.affiche;
     expect(v).not.toBeNull();
     expect(String(v)).toMatch(/DbNull/);
