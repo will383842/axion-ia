@@ -31,6 +31,17 @@ describe("Challenges et primes : les écrans des niveaux", () => {
     expect(cles({ paliersActifs: true })).toEqual(["challenges", "etat", "reglages-challenges"]);
     expect(cles({ paliersActifs: true, rubriqueOuverte: false })).toEqual(["challenges"]);
   });
+  it("rubrique fermée, pilotage allumé : « Pilotage » garde son onglet (recette 99, N3)", () => {
+    const s = sectionsConsoleV10({
+      challengesActifs: true,
+      pilotageActif: true,
+      rubriqueOuverte: false,
+      annee: 2026,
+      peutFacturer: false,
+    });
+    expect(s.map((x) => x.cle)).toEqual(["pilotage", "challenges"]);
+    expect(resoudre(s, "/apporteurs/pilotage").section.cle).toBe("pilotage");
+  });
   it("niveaux éteints : rien de plus", () => {
     expect(cles({ peutFacturer: true, peutValiderPrime: true })).toEqual(["challenges"]);
   });

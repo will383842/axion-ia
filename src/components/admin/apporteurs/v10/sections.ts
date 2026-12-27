@@ -74,7 +74,7 @@ export function sectionsConsoleV10(o: {
   peutVoirAppels?: boolean;
   /** `false` : les cartes QR sont refusées à ce rôle. Absent = montrées. */
   peutVoirCartesQr?: boolean;
-  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seule « Challenges et primes » reste. */
+  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seules « Pilotage » et « Challenges et primes » restent. */
   rubriqueOuverte?: boolean;
   /** Niveaux allumés : « État » et « Réglages » du programme (à qui la rubrique est ouverte). */
   paliersActifs?: boolean;
@@ -221,7 +221,9 @@ export function sectionsConsoleV10(o: {
       autres: [],
     });
   }
-  return o.rubriqueOuverte === false ? sections.filter((s) => s.cle === "challenges") : sections;
+  return o.rubriqueOuverte === false
+    ? sections.filter((s) => s.cle === "challenges" || s.cle === "pilotage")
+    : sections;
 }
 
 export function hrefDe(base: string, p: PageBarre): string {
