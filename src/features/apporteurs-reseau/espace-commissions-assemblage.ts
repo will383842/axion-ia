@@ -499,16 +499,20 @@ export function assemblerEspaceCommissions(e: {
       reservationPourAffichage(p.recueAt, r) ?? undefined,
     );
     if (!etat) continue;
-    const pris = etat.etat === "reservee" && (e.rendezVousPris?.has(p.id) ?? false);
+    // Terme passé mais rendez-vous à trancher : l'échéance est suspendue, l'entreprise reste réservée.
+    const suspendue = etat.etat === "expiree" && !!r;
+    const pris = (etat.etat === "reservee" || suspendue) && (e.rendezVousPris?.has(p.id) ?? false);
+    const affiche = pris ? "reservee" : etat.etat;
+    const jusquAu = pris && suspendue ? null : etat.jusquAu;
     entreprises.push({
       cle: `e${i}`,
       denomination: p.denomination,
       presenteeLe: p.recueAt,
-      etat: etat.etat,
+      etat: affiche,
       // Une date seulement si elle vient de `PresentationReservation` (jamais des 6 mois de `protegeeJusquAt`).
-      reserveeJusquAu: r && etat.etat === "reservee" ? etat.jusquAu : null,
+      reserveeJusquAu: r && affiche === "reservee" ? jusquAu : null,
       // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
-      jusquAu: r ? etat.jusquAu : null,
+      jusquAu: r ? jusquAu : null,
       // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
       joursRestants: r && !pris ? (etat.joursRestants ?? null) : null,
       ...(pris ? { rendezVousPris: true as const } : {}),

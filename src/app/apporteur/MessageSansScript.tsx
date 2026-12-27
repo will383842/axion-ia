@@ -6,6 +6,7 @@
 // `not-found.tsx`). Une page normale, ou avec JavaScript, ne change pas. Statut et cas inchangés.
 
 import { useServerInsertedHTML } from "next/navigation";
+import { useRef } from "react";
 
 /** Posé par `not-found.tsx` dans la tête du document : une panne (500) ne le porte pas. */
 const CIBLE = 'html#__next_error__:has(meta[name="axion-lien-introuvable"]) body';
@@ -23,10 +24,19 @@ export function regleSansScript(titre: string, texte: string): string {
 }
 
 export function MessageSansScript({ titre, texte }: { titre: string; texte: string }) {
-  useServerInsertedHTML(() => (
-    <noscript>
-      <style>{regleSansScript(titre, texte)}</style>
-    </noscript>
-  ));
+  // Next rappelle cette fonction à chaque envoi d'un morceau de page : on n'écrit qu'une fois. Le
+  // document d'erreur est un autre rendu, avec son propre repère.
+  const ecrit = useRef(false);
+  useServerInsertedHTML(() => {
+    if (ecrit.current) return null;
+    ecrit.current = true;
+    return (
+      <noscript>
+        {/* Le document d'erreur de Next n'a pas de `lang` : sans lui, lecture dans la mauvaise voix. */}
+        <meta httpEquiv="content-language" content="fr" />
+        <style>{regleSansScript(titre, texte)}</style>
+      </noscript>
+    );
+  });
   return null;
 }

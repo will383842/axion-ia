@@ -19,16 +19,26 @@ const MOTIFS_SURS = ["lien_declaration", "email_exact"];
 export async function lireRendezVousPris(
   reservations: ReadonlyMap<
     string,
-    { rendezVousPrisAt?: Date | null; valideeAt?: Date | null; echueAt?: Date | null }
+    {
+      reserveeJusquAt?: Date;
+      rendezVousPrisAt?: Date | null;
+      valideeAt?: Date | null;
+      echueAt?: Date | null;
+    }
   >,
   ids: readonly string[],
 ): Promise<Set<string>> {
   const pris = new Set<string>();
+  // Comme l'échéance : un rendez-vous pris APRÈS le terme de la réservation ne la retient pas.
+  const apresTerme = (id: string, prisAt: Date | null | undefined) => {
+    const terme = reservations.get(id)?.reserveeJusquAt;
+    return !!terme && !!prisAt && prisAt.getTime() > terme.getTime();
+  };
   const aChercher: string[] = [];
   for (const id of ids) {
     const r = reservations.get(id);
     if (r?.valideeAt || r?.echueAt) continue;
-    if (r?.rendezVousPrisAt) pris.add(id);
+    if (r?.rendezVousPrisAt && !apresTerme(id, r.rendezVousPrisAt)) pris.add(id);
     else aChercher.push(id);
   }
   if (aChercher.length === 0) return pris;
@@ -40,10 +50,10 @@ export async function lireRendezVousPris(
         retenueAt: null,
         motif: { in: MOTIFS_SURS },
       },
-      select: { presentationId: true, rendezVousCle: true },
+      select: { presentationId: true, rendezVousCle: true, prisAt: true },
     });
     for (const p of propositions) {
-      if (pris.has(p.presentationId)) continue;
+      if (pris.has(p.presentationId) || apresTerme(p.presentationId, p.prisAt)) continue;
       const source = await lireSourceRendezVous(prisma, p.rendezVousCle);
       // Annulé, non honoré ou introuvable : on ne dit pas « pris ».
       if (source && !rendezVousNonTenu(source)) pris.add(p.presentationId);

@@ -132,14 +132,16 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
           new Date(),
           reservationPourAffichage(p.recueAt, reservations.get(p.id)),
         );
-    const pris = e?.etat === "reservee" && rendezVousPris.has(p.id);
+    // Terme passé mais rendez-vous à trancher : l'échéance est suspendue, l'entreprise reste réservée.
+    const suspendue = e?.etat === "expiree" && reservations.has(p.id);
+    const pris = (e?.etat === "reservee" || suspendue) && rendezVousPris.has(p.id);
     if (e)
       out.push({
         id: p.id,
         denomination: p.denomination,
         recueAt: p.recueAt,
-        etat: e.etat,
-        jusquAu: e.jusquAu,
+        etat: pris ? "reservee" : e.etat,
+        jusquAu: pris && suspendue ? null : e.jusquAu,
         joursRestants: pris ? null : (e.joursRestants ?? null),
         ...(pris ? { rendezVousPris: true as const } : {}),
         prestation: etatPrestation(commissions.get(p.id) ?? []),
