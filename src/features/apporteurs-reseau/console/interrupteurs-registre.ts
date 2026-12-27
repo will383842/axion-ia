@@ -205,6 +205,11 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
   },
   {
+    nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
+    libelle: "Onglet « La Journée IA »",
+    effet: "Le nouvel espace propose l'onglet « La Journée IA ».",
+  },
+  {
     nom: "APPORTEUR_MES_COMMISSIONS_ENABLED",
     libelle: "Page « Mes commissions »",
     effet: "L'apporteur voit ses commissions dans son espace.",
@@ -236,6 +241,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
