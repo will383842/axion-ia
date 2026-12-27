@@ -63,6 +63,18 @@ describe("« offre » mot commun : l'exemple étiqueté reste accepté", () => {
   ])("passe : %s", (_nom, html) => expect(juger(html).preuves).toEqual([]));
 });
 
+describe("vrai tarif de la journée dans un bloc fermé", () => {
+  it.each([
+    "Une journée chez vous, groupes de 12 et 1 490 € HT.",
+    "Journée IA du 12/01/2027 - 1 490 € HT.",
+  ])("passe : %s", (phrase) => expect(juger(bloc(phrase)).preuves).toEqual([]));
+
+  it.each([
+    "Une journée chez vous, entre 90 et 1 490 € HT.",
+    "Une journée chez vous, 950 et 1 490 € HT.",
+  ])("échoue : %s", (phrase) => expect(juger(bloc(phrase)).statut).toBe("echec"));
+});
+
 describe("restent refusés", () => {
   it.each([
     ["prix maison inventé", `<p>Notre offre commerciale coûte 90 € HT.</p>`],
@@ -207,7 +219,35 @@ describe("montants d'exemple montrés au relecteur, sans bloquer", () => {
     }
   });
 
-  it("rien à montrer sans exemple admis", () => {
+  it.each([
+    "Une journée chez vous : 950 €.",
+    "La journée : 950 €.",
+    "Demi-journée sur site, 650 euros.",
+  ])("journée vendue sans HT ni TTC : montrée, jamais muette : %s", (phrase) => {
+    const sortie = enBase(`<p>${ETIQUETTE} ${phrase}</p>`);
+    for (const lire of [pointsEnDoute, problemesAvantPublication]) {
+      const vus = lire("guide", sortie).filter((p) => p.motif.startsWith(MOTIF));
+      expect(vus.map((p) => p.phrase).join(" ")).toContain(phrase.slice(0, -1));
+    }
+  });
+
+  it("reste visible quand la liste est coupée", () => {
+    const doctrineHardFaults = Array.from({ length: 80 }, (_, i) => ({
+      pattern: `x${i}`,
+      reason: `Raison ${i} « extrait ${i} »`,
+    }));
+    const sortie = { ...enBase(`<p>${ETIQUETTE} Un jour : 950 €.</p>`), doctrineHardFaults };
+    for (const [lire, plafond] of [
+      [pointsEnDoute, 30],
+      [problemesAvantPublication, 50],
+    ] as const) {
+      const points = lire("guide", sortie);
+      expect(points).toHaveLength(plafond);
+      expect(points.some((p) => p.motif.startsWith(MOTIF))).toBe(true);
+    }
+  });
+
+  it("rien à montrer sans exemple étiqueté", () => {
     const vus = pointsEnDoute("guide", enBase(`<p>${CALCUL}</p>`));
     expect(vus.filter((p) => p.motif.startsWith(MOTIF))).toEqual([]);
   });

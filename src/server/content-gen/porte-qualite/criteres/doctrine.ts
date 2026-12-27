@@ -375,6 +375,9 @@ const BORNE_DE_FOURCHETTE = new RegExp(
   `(${NOMBRE})${MULTIPLICATEUR}\\s*(?:à|et|ou|-|–|—|/)\\s*$`,
   "i",
 );
+/** Lus à tort comme premier terme : une date, un petit effectif (« groupes de 12 et 1 490 € »). */
+const FAUX_PREMIERS_TERMES =
+  /(?<!\d)\d{1,2}\/\d{1,2}\/\d{2,4}(?!\d)|(?<!entre\s)(?<!\d\s?)\d{1,2}\s+et\s+(?=\d)/giu;
 const NOMBRE_EN_LETTRES =
   /(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|quinze|vingt|trente|quarante|cinquante|soixante|cents?|mille|milliers?|millions?|milliards?|dizaines?|centaines?)\b/i;
 
@@ -437,7 +440,7 @@ function prixFautifs({ texte, exemple, ferme }: Phrase): string[] {
     }
   }
   const bornes = ferme
-    ? (lireMontants(texte) ?? []).filter(
+    ? (lireMontants(texte.replace(FAUX_PREMIERS_TERMES, " ")) ?? []).filter(
         (m) =>
           m.borneDe !== undefined &&
           estMontantAffichable(m.borneDe) &&
@@ -509,12 +512,12 @@ export interface MontantsDExemple {
 }
 
 /**
- * Ce que l'exception des exemples étiquetés laisse passer : chaque phrase d'exemple qui porte un
- * montant absent de la grille des tarifs, à montrer au relecteur. Ne bloque rien.
+ * Chaque phrase d'un exemple étiqueté, admis ou refusé, qui porte un montant absent de la grille
+ * des tarifs, à montrer au relecteur : sans « HT » ni « TTC », B03 ne la juge pas. Ne bloque rien.
  */
 export function montantsDesExemples(c: ContenuPorte): MontantsDExemple[] {
   return phrasesSituees(c)
-    .filter((p) => p.exemple)
+    .filter((p) => p.exemple || p.ferme)
     .flatMap(({ texte }) => {
       const lus = lireMontants(texte);
       const montants = (lus ?? [])

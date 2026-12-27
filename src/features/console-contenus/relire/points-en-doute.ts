@@ -179,10 +179,10 @@ export function pointsEnDoute(
       phrase,
       motif: `À corriger avant d'approuver. ${motif}`,
     })),
+    ...montantsDExempleAVerifier(contentType, s),
     ...corrections(s),
     ...barrieres(s),
     ...fautesDures(s),
-    ...montantsDExempleAVerifier(contentType, s),
   ];
   if (obj(s.chaine).relectureObligatoire === true) {
     points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
@@ -228,6 +228,7 @@ export function problemesAvantPublication(
   const points: PointEnDoute[] = [];
   const nonForcables = pointsNonForcables(contentType, s, adresse);
   for (const p of nonForcables) points.push({ phrase: p.phrase, motif: p.motif });
+  points.push(...montantsDExempleAVerifier(contentType, s));
   for (const fait of faitsContredits(s)) {
     points.push({ phrase: fait, motif: "Affirmation contredite par la vérification des faits" });
   }
@@ -273,12 +274,7 @@ export function problemesAvantPublication(
       motif: "Une page a déjà cette adresse : l'article sera publié à une adresse numérotée",
     });
   }
-  points.push(
-    ...corrections(s),
-    ...barrieres(s),
-    ...fautesDures(s),
-    ...montantsDExempleAVerifier(contentType, s),
-  );
+  points.push(...corrections(s), ...barrieres(s), ...fautesDures(s));
   if (obj(s["chaine"])["relectureObligatoire"] === true) {
     points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
   }
