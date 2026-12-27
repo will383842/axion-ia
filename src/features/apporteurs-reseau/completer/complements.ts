@@ -1,0 +1,183 @@
+// « Compléter une entreprise » : seul module qui propose, lit et décide un complément.
+// La valeur est chiffrée ; elle n'entre ni dans les journaux ni dans les erreurs.
+// Aucun envoi d'ici : un complément validé attend en base.
+
+import "server-only";
+
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+
+import { completerActif } from "../interrupteur-completer";
+import { normaliserComplement, TYPES_COMPLEMENT, type TypeComplement } from "./regles";
+
+export type ResultatComplement = { ok: true } | { ok: false; message: string };
+
+export interface ComplementATraiter {
+  id: string;
+  entreprise: string;
+  siren: string;
+  type: TypeComplement;
+  valeur: string;
+  proposeLe: Date;
+}
+
+export const LIMITE_COMPLEMENTS = 50;
+/** Présentations sur lesquelles un complément peut être proposé puis validé. */
+const STATUTS_OUVERTS = ["reservee", "confirmee"] as const;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const INDISPONIBLE: ResultatComplement = { ok: false, message: "Indisponible pour le moment." };
+const DEJA_TRAITE: ResultatComplement = { ok: false, message: "Déjà traité." };
+
+const codeDe = (e: unknown): unknown => (e as { code?: unknown } | null)?.code;
+/** Table ou colonne pas encore migrée (fenêtre app/worker). */
+const absente = (e: unknown): boolean => codeDe(e) === "P2021" || codeDe(e) === "P2022";
+
+/** Présentation ouverte, à CET apporteur, lui-même sous contrat actif. */
+async function presentationOuverte(presentationId: string, apporteurId: string): Promise<boolean> {
+  const [apporteur, presentation] = await Promise.all([
+    prisma.apporteurReseau.findFirst({
+      where: {
+        id: apporteurId,
+        statut: "signe",
+        signeParSocieteAt: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+      select: { id: true },
+    }),
+    prisma.presentationEntreprise.findFirst({
+      where: { id: presentationId, apporteurId, statut: { in: [...STATUTS_OUVERTS] } },
+      select: { id: true },
+    }),
+  ]);
+  return apporteur !== null && presentation !== null;
+}
+
+/** `apporteurId` vient de la session de l'apporteur, jamais du formulaire. */
+export async function proposerComplement(entree: {
+  apporteurId: string;
+  presentationId: string;
+  type: string;
+  valeur: string;
+}): Promise<ResultatComplement> {
+  const { apporteurId, presentationId } = entree;
+  if (!completerActif() || !UUID.test(apporteurId) || !UUID.test(presentationId))
+    return INDISPONIBLE;
+  const c = normaliserComplement(entree.type, entree.valeur);
+  if (!c.ok) return c;
+  if (!(await presentationOuverte(presentationId, apporteurId))) return INDISPONIBLE;
+  try {
+    await prisma.presentationComplement.create({
+      data: { presentationId, apporteurId, type: c.type, valeur: encryptPii(c.valeur) },
+    });
+    return { ok: true };
+  } catch (e) {
+    // Index unique partiel : une seule proposition en attente par entreprise et par type.
+    if (codeDe(e) === "P2002") return { ok: false, message: "Déjà proposé." };
+    if (absente(e)) return INDISPONIBLE;
+    throw e;
+  }
+}
+
+export async function lireComplementsATraiter(): Promise<ComplementATraiter[]> {
+  if (!completerActif()) return [];
+  try {
+    const lignes = await prisma.presentationComplement.findMany({
+      where: { statut: "propose", valeur: { not: null } },
+      orderBy: [{ proposeLe: "asc" }, { id: "asc" }],
+      take: LIMITE_COMPLEMENTS,
+      select: { id: true, presentationId: true, type: true, valeur: true, proposeLe: true },
+    });
+    if (lignes.length === 0) return [];
+    const presentations = await prisma.presentationEntreprise.findMany({
+      where: { id: { in: lignes.map((l) => l.presentationId) } },
+      select: { id: true, denomination: true, siren: true },
+    });
+    const parId = new Map(presentations.map((p) => [p.id, p]));
+    return lignes.flatMap((l) => {
+      const p = parId.get(l.presentationId);
+      const type = TYPES_COMPLEMENT.find((t) => t === l.type);
+      const valeur = decryptPii(l.valeur);
+      return p && type && valeur
+        ? [
+            {
+              id: l.id,
+              entreprise: p.denomination,
+              siren: p.siren,
+              type,
+              valeur,
+              proposeLe: l.proposeLe,
+            },
+          ]
+        : [];
+    });
+  } catch (e) {
+    if (absente(e)) return [];
+    throw e;
+  }
+}
+
+/** Écrit la décision et sa ligne de journal ensemble. Le premier qui décide gagne. */
+async function decider(
+  id: string,
+  type: string,
+  statut: "valide" | "refuse",
+  acteurId: string,
+): Promise<ResultatComplement> {
+  return prisma.$transaction(async (tx) => {
+    const r = await tx.presentationComplement.updateMany({
+      where: { id, statut: "propose", ...(statut === "valide" ? { valeur: { not: null } } : {}) },
+      data: { statut, decideLe: new Date(), decideParId: acteurId },
+    });
+    if (r.count !== 1) return DEJA_TRAITE;
+    await tx.activityLog.create({
+      data: {
+        adminUserId: acteurId,
+        action: `apporteur_reseau.complement_${statut}`,
+        targetType: "presentation_complement",
+        targetId: id,
+        changes: { type },
+      },
+    });
+    return { ok: true } as const;
+  });
+}
+
+async function trancher(
+  id: string,
+  statut: "valide" | "refuse",
+  acteurId: string,
+): Promise<ResultatComplement> {
+  if (!completerActif() || !UUID.test(id)) return INDISPONIBLE;
+  try {
+    const l = await prisma.presentationComplement.findUnique({
+      where: { id },
+      select: {
+        presentationId: true,
+        apporteurId: true,
+        type: true,
+        valeur: true,
+        statut: true,
+      },
+    });
+    if (!l || l.statut !== "propose") return DEJA_TRAITE;
+    if (statut === "valide") {
+      const valeur = decryptPii(l.valeur);
+      if (!valeur || !normaliserComplement(l.type, valeur).ok)
+        return { ok: false, message: "Valeur illisible ou non acceptée : refusez-la." };
+      if (!(await presentationOuverte(l.presentationId, l.apporteurId)))
+        return {
+          ok: false,
+          message: "La présentation ou le contrat n'est plus actif : refusez cette proposition.",
+        };
+    }
+    return await decider(id, l.type, statut, acteurId);
+  } catch (e) {
+    if (absente(e)) return INDISPONIBLE;
+    throw e;
+  }
+}
+
+export const validerComplement = (id: string, acteurId: string) => trancher(id, "valide", acteurId);
+export const refuserComplement = (id: string, acteurId: string) => trancher(id, "refuse", acteurId);
