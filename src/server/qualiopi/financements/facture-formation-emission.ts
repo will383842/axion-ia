@@ -68,7 +68,11 @@ import type { FactureData } from "@/server/qualiopi/documents/templates/facture"
 import { lireAvoirOrigine } from "@/server/qualiopi/financements/avoir-instantane-origine";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
-import { facturesAvantReport } from "@/server/qualiopi/sessions/reaffectation";
+import {
+  SELECT_REMPLACANTE,
+  facturesAvantReport,
+  refusSessionReportee,
+} from "@/server/qualiopi/sessions/reaffectation";
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 import {
   emettreFaitFacture,
@@ -234,11 +238,7 @@ async function emettreSansVerrou(
     where: { id: sessionId },
     select: {
       statut: true,
-      sessionRemplacement: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { numero: true },
-      },
+      sessionRemplacement: SELECT_REMPLACANTE,
       estTestInterne: true,
       financementType: true,
       opcoStatut: true,
@@ -326,15 +326,8 @@ async function emettreSansVerrou(
 
   // ── Validations bloquantes ────────────────────────────────────────────────
 
-  // Reportée : la prestation a lieu, et se facture, sur la session de remplacement.
-  if (trainingSession.statut === "reportee") {
-    const remplacante = trainingSession.sessionRemplacement[0]?.numero;
-    return {
-      error: remplacante
-        ? `Cette session a été reportée : facturez la session ${remplacante}, qui la remplace.`
-        : "Cette session a été reportée : facturez la session qui la remplace.",
-    };
-  }
+  const reportee = refusSessionReportee(trainingSession);
+  if (reportee !== null) return { error: reportee };
 
   // OPCO accord BLOQUANT
   if (

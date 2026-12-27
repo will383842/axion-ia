@@ -391,6 +391,25 @@ export async function refusChangementEmployeur(
   return pieces.some(pieceValable) ? REFUS_PIECE : null;
 }
 
+/** Le numéro de la session qui remplace celle-ci, pour `refusSessionReportee`. */
+export const SELECT_REMPLACANTE = {
+  orderBy: { createdAt: "desc" },
+  take: 1,
+  select: { numero: true },
+} satisfies Prisma.TrainingSession$sessionRemplacementArgs;
+
+/** Reportée : la prestation a lieu, et se facture, sur la session de remplacement. */
+export function refusSessionReportee(session: {
+  statut: string;
+  sessionRemplacement: ReadonlyArray<{ numero: string }>;
+}): string | null {
+  if (session.statut !== "reportee") return null;
+  const remplacante = session.sessionRemplacement[0]?.numero;
+  return remplacante
+    ? `Cette session a été reportée : facturez la session ${remplacante}, qui la remplace.`
+    : "Cette session a été reportée : facturez la session qui la remplace.";
+}
+
 /** Verrouille la session et rend son état ACTUEL ; `null` si elle n'existe pas. */
 export async function verrouillerSession(
   tx: Tx,
@@ -411,11 +430,15 @@ export async function verrouillerSession(
 export async function retenirSession(
   tx: Tx,
   sessionId: string,
-): Promise<{ interEntreprises: boolean } | null> {
+): Promise<{
+  interEntreprises: boolean;
+  statut: string;
+  sessionRemplacement: Array<{ numero: string }>;
+} | null> {
   await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${sessionId}::uuid FOR KEY SHARE`;
   return tx.trainingSession.findUnique({
     where: { id: sessionId },
-    select: { interEntreprises: true },
+    select: { interEntreprises: true, statut: true, sessionRemplacement: SELECT_REMPLACANTE },
   });
 }
 

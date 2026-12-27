@@ -746,6 +746,32 @@ describe("émettre une facture pendant un retour en intra", () => {
     expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
   });
 
+  it("session reportée, avant ou pendant l'émission : la place restée dessus ne se facture pas", async () => {
+    const reporterSession = (id: string) =>
+      prisma.trainingSession.update({ where: { id }, data: { statut: "reportee" } });
+    const sans = await placeFacturable();
+    await reporterSession(sans.sessionId);
+    const refus = { error: "Cette session a été reportée : facturez la session qui la remplace." };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: sans.id })).toEqual(refus);
+
+    const avec = await placeFacturable();
+    const remplacante = await session({ inter: true, clientId: ids.a });
+    const { numero } = await prisma.trainingSession.update({
+      where: { id: remplacante },
+      data: { sessionReporteeId: avec.sessionId },
+      select: { numero: true },
+    });
+    h.pendantEmission = async () => {
+      await reporterSession(avec.sessionId);
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: avec.id })).toEqual({
+      error: `Cette session a été reportée : facturez la session ${numero}, qui la remplace.`,
+    });
+    for (const e of [sans, avec]) {
+      expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+    }
+  });
+
   it("la place change de session entre la lecture et l'émission : refus, aucune facture", async () => {
     const e = await placeFacturable();
     const autre = await session({ inter: true, clientId: ids.a });

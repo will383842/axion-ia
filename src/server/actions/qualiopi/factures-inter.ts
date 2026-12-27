@@ -52,8 +52,10 @@ import {
 import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
   REFUS_EMISSION_EN_COURS,
+  SELECT_REMPLACANTE,
   facturesVivantesDeLaPlace,
   refusFactureGlobale,
+  refusSessionReportee,
   retenirSession,
   verrouillerInscription,
 } from "@/server/qualiopi/sessions/reaffectation";
@@ -117,6 +119,8 @@ export async function genererFactureParInscriptionAction(
       session: {
         select: {
           id: true,
+          statut: true,
+          sessionRemplacement: SELECT_REMPLACANTE,
           estTestInterne: true,
           interEntreprises: true,
           financementType: true,
@@ -148,6 +152,9 @@ export async function genererFactureParInscriptionAction(
       error: "Session non inter-entreprises : utiliser la facturation au niveau session.",
     };
   }
+
+  const reportee = refusSessionReportee(enrollment.session);
+  if (reportee !== null) return { error: reportee };
 
   const resolved = resolveEnrollmentFinancement(enrollment, {
     financementType: enrollment.session.financementType,
@@ -287,6 +294,8 @@ export async function genererFactureParInscriptionAction(
               "Cette session vient de repasser en intra-entreprise : utilisez la facturation au niveau session.",
             );
           }
+          const reporteeDepuis = refusSessionReportee(sessionActuelle);
+          if (reporteeDepuis !== null) throw new EmissionRefusee(reporteeDepuis);
           if (actuelle.clientId !== enrollment.clientId) {
             throw new EmissionRefusee(
               "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
