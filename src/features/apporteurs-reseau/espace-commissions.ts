@@ -156,23 +156,20 @@ export async function lireEspaceCommissions(
   );
 
   // Contrat 2.13 : sur une pièce qui porte aussi une prime, l'examen suit les seules commissions.
-  const echeancesVerification = new Map(echeancesContrat);
   const avecPrime = [...parAutofacture].filter(([, ls]) => ls.some(estPrimeChallenge));
-  if (avecPrime.length > 0) {
-    const sansPrime = await echeancesContratParPiece(
-      avecPrime.map(([numero, lignes]) => ({
-        numero,
-        apporteurId,
-        lignes: lignes.filter((l) => !estPrimeChallenge(l)),
-        emission: dateEmissionDeLaPiece(lignes),
-      })),
-    );
-    for (const [numero] of avecPrime) {
-      echeancesVerification.delete(numero);
-      const d = sansPrime.get(numero);
-      if (d) echeancesVerification.set(numero, d);
-    }
-  }
+  const sansPrime = await echeancesContratParPiece(
+    avecPrime.map(([numero, lignes]) => ({
+      numero,
+      apporteurId,
+      lignes: lignes.filter((l) => !estPrimeChallenge(l)),
+      emission: dateEmissionDeLaPiece(lignes),
+    })),
+  );
+  const avecPrimeNumeros = new Set(avecPrime.map(([numero]) => numero));
+  const echeancesVerification = new Map([
+    ...[...echeancesContrat].filter(([numero]) => !avecPrimeNumeros.has(numero)),
+    ...sansPrime,
+  ]);
 
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(

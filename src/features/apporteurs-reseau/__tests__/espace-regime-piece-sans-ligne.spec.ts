@@ -38,7 +38,11 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => h.commissions },
     pieceAutofactureApporteur: { findFirst: async () => null, findMany: async () => [] },
-    apporteurReseau: { findUnique: async () => ({ regimeTva: "assujetti", numeroTva: null }) },
+    apporteurReseau: {
+      findUnique: async () => ({ regimeTva: "assujetti", numeroTva: null }),
+      findMany: async () => [],
+    },
+    apporteurAvenant: { findMany: async () => [] },
     apporteurRegimeTvaChangement: {
       findFirst: async ({ where }: { where: { effetAu: { lte: Date } } }) => {
         h.lectures.push("findFirst");

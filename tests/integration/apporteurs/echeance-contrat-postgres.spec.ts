@@ -6,7 +6,7 @@
  *
  * Sème ses propres lignes et les supprime. Sans `DATABASE_URL` jetable, il est sauté.
  */
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -383,7 +383,7 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
     const presentation = await prisma.presentationEntreprise.create({
       data: {
         apporteurId: a,
-        siren: "123456782",
+        siren: String(randomInt(100_000_000, 999_999_999)),
         denomination: "Essai-examen-contrat",
         personneNom: "x",
         personneEmail: "x",
@@ -413,11 +413,6 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
       );
     } finally {
       examen.presentation = null;
-      await prisma.commissionApporteur.update({
-        where: { id: commissionId },
-        data: { presentationId: null },
-      });
-      await prisma.presentationEntreprise.delete({ where: { id: presentation.id } });
     }
   });
 
