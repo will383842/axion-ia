@@ -35,7 +35,7 @@
         ],
         "points": [
           "Cumuler des allocations et une activité indépendante est possible sous conditions.",
-          "L'activité et les revenus qu'elle procure se déclarent chaque mois à France Travail.",
+          "L'activité se signale à France Travail, et ses revenus se déclarent en principe chaque mois.",
           "Parlez-en à votre conseiller avant de créer quoi que ce soit, et notez sa réponse.",
           "Demandez quel effet une activité indépendante aurait sur votre propre situation.",
           "Créez ensuite une structure : le contrat ne se signe pas sans SIREN actif."
@@ -150,7 +150,7 @@
           }
         ],
         "paragraphes": [
-          "Une facture à payer ce mois-ci ne peut pas reposer sur cette activité : aucune date n'est prévue pour vous, et rien ne dit qu'une entreprise commandera.",
+          "Une facture à payer ce mois-ci ne peut pas reposer sur cette activité : aucune date ne peut vous être annoncée d'avance, et rien ne dit qu'une entreprise commandera.",
           "Traitez-la comme un complément possible, à côté de vos recherches, et non à leur place. Ceci est une information générale, pas un conseil."
         ]
       }
@@ -271,13 +271,13 @@
       "phrase": "Cumuler des allocations et une activité indépendante est possible sous conditions.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36613",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     },
     {
-      "phrase": "L'activité et les revenus qu'elle procure se déclarent chaque mois à France Travail.",
-      "adresseOfficielle": "https://www.francetravail.fr/candidat/je-creereprends-une-entreprise.html",
+      "phrase": "L'activité se signale à France Travail, et ses revenus se déclarent en principe chaque mois.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36613",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     }
   ]
 }

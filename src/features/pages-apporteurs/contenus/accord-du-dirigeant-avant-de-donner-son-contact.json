@@ -35,7 +35,7 @@
           }
         ],
         "paragraphes": [
-          "Le premier message qu'elle recevra dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom. Si elle l'ignore, ce message tombe mal et votre relation en souffre.",
+          "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom. Si elle l'ignore, ce message tombe mal et votre relation en souffre.",
           "Prévenue, elle reconnaît l'expéditeur et lit avec un autre regard. Vous protégez la confiance qui vous a valu son numéro, et vous lui laissez le choix.",
           "Selon l'article sept du contrat, vous confirmez avoir donné cette information. Il porte sur des coordonnées professionnelles, celles d'une personne dans son rôle au travail."
         ]
@@ -115,7 +115,7 @@
     },
     {
       "id": "cas",
-      "intertitre": "Et si le dirigeant préfère dire non ?",
+      "intertitre": "Que faire selon sa réponse, oui ou non ?",
       "accent": "non",
       "fond": "peche",
       "chapo": "Un refus ferme la porte pour aujourd'hui, rien de plus. Trois situations pour s'y retrouver.",
@@ -145,7 +145,7 @@
           },
           {
             "titre": "Une petite agence de communication",
-            "texte": "La gérante préfère appeler elle-même : donnez-lui votre lien personnel et laissez-la réserver quand elle veut.",
+            "texte": "La gérante préfère prendre contact elle-même : donnez-lui votre lien personnel et laissez-la réserver quand elle veut.",
             "taille": "petite"
           }
         ]
@@ -167,7 +167,7 @@
         "sites": [
           {
             "nom": "CNIL : la prospection par courrier électronique",
-            "adresse": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique",
+            "adresse": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel",
             "texte": "La page de l'autorité sur les coordonnées utilisées pour écrire à quelqu'un."
           }
         ]
@@ -192,7 +192,7 @@
           }
         ],
         "paragraphes": [
-          "La CNIL indique que, pour un courrier de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+          "La CNIL indique que, pour un courrier électronique de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
           "Ce résumé ne remplace pas la page officielle, qui fait foi et précise les cas. Ceci est une information générale, pas un conseil.",
           "Lorsque vous prévenez quelqu'un, restez vous-même : vous n'êtes ni son salarié ni notre représentant. Une phrase simple suffit, comme à un ami."
         ]
@@ -249,10 +249,10 @@
   },
   "droit": [
     {
-      "phrase": "La CNIL indique que, pour un courrier de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
-      "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique",
+      "phrase": "La CNIL indique que, pour un courrier électronique de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+      "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

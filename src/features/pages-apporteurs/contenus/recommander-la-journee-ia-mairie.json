@@ -4,7 +4,7 @@
   "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
   "h1": "Comment présenter La Journée IA à une mairie ?",
   "h1Accent": "mairie",
-  "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie choisit ensuite sa procédure d'achat, sans que vous ayez à la guider.",
+  "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie applique ensuite ses règles d'achat, sans que vous ayez à la guider.",
   "fil": "Auprès d'une mairie",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -42,7 +42,7 @@
           }
         ],
         "paragraphes": [
-          "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence. La mairie choisit elle-même sa procédure : information générale, pas un conseil.",
+          "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence. La mairie suit les règles d'achat qui s'appliquent à elle : information générale, pas un conseil.",
           "Votre rôle reste d'indiquer à qui présenter La Journée IA. Vous ne montez aucun dossier d'achat et ne commentez aucune règle.",
           "Cherchez la personne qui fait tourner les services : direction générale, secrétaire de mairie ou responsable technique. Elle connaît les tâches qui débordent.",
           "Ne pressez personne : dans une commune, les élus et les services avancent selon leur propre calendrier."
@@ -189,7 +189,7 @@
         "points": [
           "Un agent de la mairie : son employeur ne se déclare pas, et le contrat le refuse.",
           "Un élu de la commune : par prudence, abstenez-vous, même si vous croyez bien faire.",
-          "Aucune déclaration pour une administration déjà en relation avec Axion-IA.com et inscrite sur la liste tenue à cet effet : elle est refusée.",
+          "Une administration déjà en relation avec Axion-IA.com et inscrite sur la liste prévue : la déclaration est refusée.",
           "Un proche d'un décideur qui n'annoncerait pas ce lien."
         ]
       }
@@ -244,7 +244,8 @@
         ],
         "paragraphes": [
           "Avec l'accord de votre contact, enregistrez la collectivité dans votre espace : la réservation porte sur soixante jours.",
-          "Si la collectivité réserve un rendez-vous pendant cette période, l'attribution vaut six mois. Axion-IA.com échange alors avec elle sur La Journée IA et sa procédure."
+          "Si la collectivité réserve un rendez-vous pendant cette période, l'attribution vaut six mois. Axion-IA.com échange alors avec elle sur La Journée IA et sa procédure.",
+          "Nous n'affichons pas de montant ici : avec un acheteur public, parlons d'abord de votre situation. Le contrat précise quand une commission est due."
         ]
       }
     }

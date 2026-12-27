@@ -21,6 +21,7 @@ export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
   "orias.fr",
   "impots.gouv.fr",
   "francetravail.fr",
+  "code.travail.gouv.fr",
   "insee.fr",
   "economie.gouv.fr",
   "cnil.fr",

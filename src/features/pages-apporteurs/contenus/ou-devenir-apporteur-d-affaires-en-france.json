@@ -70,7 +70,7 @@
       "intertitre": "Qu'a chaque région de particulier ?",
       "accent": "région",
       "fond": "peche",
-      "chapo": "Voici les régions de métropole, avec un trait économique tiré des fiches du site.",
+      "chapo": "Voici les régions de métropole, chacune avec un trait de son économie.",
       "bloc": {
         "type": "cartes",
         "sources": [
@@ -143,7 +143,7 @@
         "cartes": [
           {
             "titre": "Île-de-France",
-            "texte": "Des PME technologiques et des professions libérales figurent parmi les profils cités."
+            "texte": "Pensez aux PME technologiques et aux professions libérales."
           },
           {
             "titre": "Auvergne-Rhône-Alpes",
@@ -265,7 +265,7 @@
           },
           {
             "titre": "Une fédération professionnelle",
-            "texte": "Son secrétaire général, joint par une relation commune, couvre plusieurs départements.",
+            "texte": "Son secrétaire général, que vous avez rencontré grâce à une relation commune, couvre plusieurs départements.",
             "taille": "association-collectivite"
           }
         ]

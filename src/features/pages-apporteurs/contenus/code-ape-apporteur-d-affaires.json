@@ -153,8 +153,8 @@
             "taille": "pme"
           },
           {
-            "titre": "Une consultante indépendante",
-            "texte": "Elle ajoute l'apport d'affaires à son métier et garde sa description principale telle quelle.",
+            "titre": "Une petite agence de voyages",
+            "texte": "Peu importe son code : avec l'accord de sa direction, déclarez le numéro SIRET de l'établissement que vous connaissez.",
             "taille": "petite"
           }
         ]
@@ -237,13 +237,13 @@
       "phrase": "Le code APE compte quatre chiffres suivis d'une lettre et désigne l'activité principale d'une entreprise.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     },
     {
       "phrase": "Au premier janvier 2027, les codes de toutes les entreprises changent pour suivre la nouvelle nomenclature, la NAF 2025.",
-      "adresseOfficielle": "https://www.insee.fr/fr/information/2406147",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     }
   ]
 }

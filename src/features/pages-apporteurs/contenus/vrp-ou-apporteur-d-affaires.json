@@ -6,7 +6,7 @@
   "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
   "h1": "VRP ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "reponse": "Le VRP est un salarié, avec un secteur et une rémunération fixés par son cadre de travail. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
+  "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
   "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
   "fil": "VRP ou apporteur",
   "illustration": {
@@ -49,9 +49,17 @@
           ["Statut", "Indépendant, avec un SIREN actif", "Salarié"],
           ["Cadre", "Un contrat d'apporteur", "Le code du travail, à partir de l'article L7311-1"],
           ["Rôle", "Présenter une entreprise, puis s'arrêter là", "Vendre pour son employeur"],
-          ["Exclusivité", "Aucune exclusivité consentie", "Activité exclusive et constante"],
-          ["Secteur", "Aucun territoire réservé", "Un secteur fixé"],
-          ["Paie", "Une commission quand le client a payé", "Une rémunération fixée"]
+          [
+            "Exclusivité",
+            "Aucune exclusivité consentie",
+            "Métier de représentant exercé de façon exclusive et constante"
+          ],
+          ["Secteur", "Aucun territoire réservé", "Un secteur ou des clients fixés au contrat"],
+          [
+            "Paie",
+            "Une commission quand le client a payé",
+            "Un taux de rémunération fixé au contrat"
+          ]
         ]
       }
     },
@@ -74,7 +82,7 @@
           }
         ],
         "paragraphes": [
-          "Le VRP est un salarié : il travaille de façon exclusive et constante pour un ou plusieurs employeurs, et ne fait pas d'opérations pour son propre compte.",
+          "Le VRP est un salarié : il exerce de façon exclusive et constante le métier de représentant, pour un ou plusieurs employeurs, sans opération commerciale pour son propre compte.",
           "Celui qui apporte une affaire n'obtient pas de commande. Il nomme une personne, lui demande son accord pour le contact, puis laisse Axion-IA.com discuter du prix et du contenu.",
           "L'un défend une offre devant un client. L'autre ouvre seulement la porte, ce qui ne demande pas les mêmes compétences.",
           "Ces définitions sont une information générale, pas un conseil sur votre contrat."
@@ -113,7 +121,7 @@
     },
     {
       "id": "cas",
-      "intertitre": "Quels contacts restent hors de votre tournée ?",
+      "intertitre": "Quels contacts chercher hors de votre tournée ?",
       "accent": "contacts",
       "fond": "sable",
       "chapo": "Laissez de côté les clients que vous suivez pour votre employeur. Les exemples ci-dessous viennent d'ailleurs.",
@@ -164,9 +172,9 @@
         ],
         "sites": [
           {
-            "nom": "Décision publiée sur Légifrance",
-            "adresse": "https://www.legifrance.gouv.fr/juri/id/JURITEXT000038762910",
-            "texte": "Une décision de justice qui rappelle la définition du VRP dans le code du travail."
+            "nom": "Code du travail numérique : article L7311-3",
+            "adresse": "https://code.travail.gouv.fr/code-du-travail/l7311-3",
+            "texte": "La définition du VRP, publiée par le ministère du Travail."
           }
         ]
       }
@@ -223,10 +231,10 @@
   },
   "droit": [
     {
-      "phrase": "Le VRP est un salarié : il travaille de façon exclusive et constante pour un ou plusieurs employeurs, et ne fait pas d'opérations pour son propre compte.",
-      "adresseOfficielle": "https://www.legifrance.gouv.fr/juri/id/JURITEXT000038762910",
+      "phrase": "Le VRP est un salarié : il exerce de façon exclusive et constante le métier de représentant, pour un ou plusieurs employeurs, sans opération commerciale pour son propre compte.",
+      "adresseOfficielle": "https://code.travail.gouv.fr/code-du-travail/l7311-3",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }
