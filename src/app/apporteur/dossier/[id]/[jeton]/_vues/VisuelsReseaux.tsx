@@ -12,10 +12,7 @@
 import { lienTelechargement } from "@/lib/content-disposition";
 import { dimensionsApercu } from "@/features/apporteurs-reseau/supports/miniatures";
 import { visuelExigePhoto } from "@/features/apporteurs-reseau/supports/kit-reseaux-photo";
-import {
-  insecable,
-  KIT_RESEAUX as T,
-} from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienApercuKit, lienDocument, type ContexteEspace } from "./contexte";
@@ -51,12 +48,14 @@ function UnVisuel({
   reseau,
   v,
   rond = false,
+  afficher,
 }: {
   ctx: ContexteEspace;
   kit: KitPersonne;
   reseau: Reseau;
   v: Visuel;
   rond?: boolean;
+  afficher: (texte: string) => string;
 }): React.JSX.Element {
   const sansPhoto =
     visuelExigePhoto(v.gabarit) && !kit.personne.sansPage && !kit.personne.jetonPhoto;
@@ -89,7 +88,7 @@ function UnVisuel({
         />
       )}
       <figcaption className="text-[18px] font-bold">
-        {insecable(v.libelle)}
+        {afficher(v.libelle)}
         <span className="text-fg-soft block font-normal">{`${v.largeur} × ${v.hauteur} px`}</span>
       </figcaption>
       {telechargement && !sansPhoto ? (
@@ -117,10 +116,13 @@ export function VisuelsReseaux({
   ctx,
   kit,
   tous = false,
+  afficher = (s) => s,
 }: {
   ctx: ContexteEspace;
   kit: KitPersonne;
   tous?: boolean;
+  /** Mise en forme des légendes (nouvel espace : espaces insécables). */
+  afficher?: (texte: string) => string;
 }): React.JSX.Element {
   return (
     <div className="mt-4 grid gap-6" data-visuels-reseaux="">
@@ -140,13 +142,17 @@ export function VisuelsReseaux({
               {r.nom}
             </h3>
             <div className="mt-3 grid gap-5 min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
-              {principal ? <UnVisuel ctx={ctx} kit={kit} reseau={r} v={principal} /> : null}
-              {profil ? <UnVisuel ctx={ctx} kit={kit} reseau={r} v={profil} rond /> : null}
+              {principal ? (
+                <UnVisuel afficher={afficher} ctx={ctx} kit={kit} reseau={r} v={principal} />
+              ) : null}
+              {profil ? (
+                <UnVisuel afficher={afficher} ctx={ctx} kit={kit} reseau={r} v={profil} rond />
+              ) : null}
             </div>
             {autres.length > 0 ? (
               <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-5">
                 {autres.map((v) => (
-                  <UnVisuel key={v.id} ctx={ctx} kit={kit} reseau={r} v={v} />
+                  <UnVisuel afficher={afficher} key={v.id} ctx={ctx} kit={kit} reseau={r} v={v} />
                 ))}
               </div>
             ) : null}

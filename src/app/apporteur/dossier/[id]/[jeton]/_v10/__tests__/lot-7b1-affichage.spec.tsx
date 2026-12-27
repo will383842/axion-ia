@@ -49,10 +49,14 @@ describe("lot 7-B1 : affichage", () => {
     expect(insecable("Touchez « Modifier ». Prêt ?")).toBe(
       "Touchez «\u00a0Modifier\u00a0». Prêt\u00a0?",
     );
-    const vue = (f: string) => readFileSync(join(__dirname, "../../_vues", f), "utf8");
+    const vue = (f: string) => readFileSync(join(__dirname, "../..", f), "utf8");
     for (const texte of ["a", "e.titre", "e.texte", "T.champ(c.champ, c.max)"])
-      expect(vue("EcranReseauKit.tsx")).toContain(`insecable(${texte})`);
-    expect(vue("VisuelsReseaux.tsx")).toContain("insecable(v.libelle)");
+      expect(vue("_vues/EcranReseauKit.tsx")).toContain(`afficher(${texte})`);
+    // Seulement dans le nouvel espace : l'espace actuel reste identique (références figées).
+    expect(vue("_vues/VueKitReseaux.tsx")).toContain(
+      "const afficher = v10 ? insecable : undefined",
+    );
+    expect(vue("supports/kit-reseaux/page.tsx")).toContain("v10={espaceV10Pour(dossier.id)}");
   });
 
   it("N7 : titre du compte bancaire en gras dans le nouvel espace seulement", () => {

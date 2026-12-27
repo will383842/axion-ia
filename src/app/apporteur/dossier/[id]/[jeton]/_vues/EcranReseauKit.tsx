@@ -3,10 +3,7 @@
 // Il ne lit que l'entrée du réseau fournie par `kitDe` (API de la session du moteur de rendu) : rien n'est
 // reconstruit ici, ni le nom des fichiers (donné par le serveur), ni les textes. Composant SERVEUR.
 
-import {
-  insecable,
-  KIT_RESEAUX as T,
-} from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import type { ContexteEspace } from "./contexte";
@@ -20,11 +17,14 @@ export type ReseauAdapte = KitPersonne["reseaux"][number];
 export function EcranReseauKit({
   reseau,
   kit,
+  afficher = (s) => s,
 }: {
   /** Gardé pour les appelants ; le détail ne porte plus de lien (les images sont au-dessus). */
   readonly ctx?: ContexteEspace;
   readonly reseau: ReseauAdapte;
   readonly kit: KitPersonne;
+  /** Mise en forme à l'affichage (nouvel espace : espaces insécables). Jamais les textes à copier. */
+  readonly afficher?: (texte: string) => string;
 }): React.JSX.Element {
   const { descriptif, personne } = kit;
   return (
@@ -33,14 +33,14 @@ export function EcranReseauKit({
         {reseau.nom}
       </h2>
       {reseau.pourquoi ? (
-        <p className="mt-2 text-[18px] leading-relaxed">{insecable(reseau.pourquoi)}</p>
+        <p className="mt-2 text-[18px] leading-relaxed">{afficher(reseau.pourquoi)}</p>
       ) : null}
       {reseau.dureeEstimee ? (
         <p className="text-fg-soft mt-1 text-[18px]">{T.duree(reseau.dureeEstimee)}</p>
       ) : null}
       {reseau.avertissements.map((a) => (
         <p key={a} className="mt-2 text-[18px] leading-relaxed" data-avertissement="">
-          {insecable(a)}
+          {afficher(a)}
         </p>
       ))}
 
@@ -52,10 +52,10 @@ export function EcranReseauKit({
           {reseau.etapesAdaptees.map((e) => (
             <li key={e.numero} className="text-[18px] leading-relaxed">
               <span className="text-fg-soft block font-bold">{T.etape(e.numero)}</span>
-              <span className="block font-bold">{insecable(e.titre)}</span>
-              <span className="block">{insecable(e.texte)}</span>
+              <span className="block font-bold">{afficher(e.titre)}</span>
+              <span className="block">{afficher(e.texte)}</span>
               {e.repereEcran ? (
-                <span className="text-fg-soft block">{insecable(T.repere(e.repereEcran))}</span>
+                <span className="text-fg-soft block">{afficher(T.repere(e.repereEcran))}</span>
               ) : null}
             </li>
           ))}
@@ -66,7 +66,7 @@ export function EcranReseauKit({
       <p className="text-fg-soft mt-1 text-[18px]">{T.textesAide}</p>
       {reseau.champs.map((c) => (
         <div key={`${c.champ}-${c.longueur}`} className="mt-4">
-          <p className="text-[18px] font-bold">{insecable(T.champ(c.champ, c.max))}</p>
+          <p className="text-[18px] font-bold">{afficher(T.champ(c.champ, c.max))}</p>
           <textarea
             readOnly
             rows={c.longueur === "long" ? 8 : 3}

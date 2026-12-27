@@ -8,6 +8,7 @@
 import type { Metadata } from "next";
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 
@@ -79,6 +80,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
             : undefined
         }
         reseauDemande={reseau}
+        v10={espaceV10Pour(dossier.id)}
       />
     </EspaceCadre>
   );
