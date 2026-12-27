@@ -56,6 +56,7 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
       return { mot: c.prime ? T.pastille.primeDue : T.pastille.due, fini: false };
     case "suspendue":
     case "suspendue_recompte":
+    case "suspendue_paiement":
       return { mot: T.pastille.suspendue, fini: false };
     case "annulee":
       return { mot: T.pastille.annulee, fini: false };

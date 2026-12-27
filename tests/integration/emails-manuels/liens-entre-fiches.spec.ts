@@ -431,14 +431,25 @@ describe("ce qui ne relie pas", () => {
     ] as const) {
       await rdv(adresse, { linkedSubmissionId: await demande(adresse, empreinte, videe) });
     }
+    // Deux rendez-vous vidés, chacun lié à la demande d'une personne différente.
+    for (const adresse of [a, b]) {
+      await rdv(videe, { linkedSubmissionId: await demande(adresse) });
+    }
+    await demanderLEffacement(a);
+    await refusee("Client", (await client(a)).clientId);
+    // `b` n'hérite pas de la demande d'effacement de `a` : il est refusé pour sa seule demande vidée.
+    await refusee("Client", (await client(b)).clientId, {
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
+  });
+
+  it("une candidature vidée ne relie pas deux personnes", async () => {
+    const [a, b] = [neuve(), neuve()];
     for (const adresse of [a, b]) {
       await formateur(adresse, {
         candidatureId: await candidature("[erased-rgpd-art17]", {}, null),
       });
-    }
-    // Deux rendez-vous vidés, chacun lié à la demande d'une personne différente.
-    for (const adresse of [a, b]) {
-      await rdv(videe, { linkedSubmissionId: await demande(adresse) });
     }
     await demanderLEffacement(a);
     await refusee("Client", (await client(a)).clientId);

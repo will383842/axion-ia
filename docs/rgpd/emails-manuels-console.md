@@ -85,6 +85,7 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 | `emails_manuels`                             | `destinataire_hash`, `destinataire_chiffre`, `contact_id`, fiche d'origine (sauf fiche client)                       |
 | `client_contact_adresses`                    | `email_hash`, `email`, `contact_id`                                                                                  |
 | `rencontre_participants`                     | `email_hash` avec `contact_id` (adresse du contact relevée à un rendez-vous)                                         |
+| `rencontres`                                 | `calendly_event_id` avec les participants (`contact_id`, `email_hash`) : contact, rencontre, rendez-vous             |
 | `trainers`                                   | `email`, `email_remplace`, `candidature_id`                                                                          |
 | `job_applications`                           | `email_hash`, `email`, `trainer_id`                                                                                  |
 | `job_interviews`                             | `application_id` avec `calendly_event_id`                                                                            |
@@ -97,6 +98,8 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 | `team_members`, `team_questionnaire_invites` | `contact_email_hash`, `contact_email_enc`, `apporteur_reseau_id` ; `email_hash`, `contact_email_enc` des invitations |
 
 Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relue en clair pour recalculer la sienne. Une adresse ou une empreinte neutralisée ne relie jamais deux personnes. Adresse illisible, lignes trop nombreuses ou lecture impossible : refus.
+
+`rgpd_demandes` (demandes des stagiaires) est lue à la composition et au départ, sans rien écrire : suppression demandée ou traitée = refus ; demande d'accès ou suppression refusée = pas de blocage ; type ou état inconnu, ou lecture impossible = refus (`src/server/email-manuel/suppression-stagiaire.ts`).
 
 **Écartées**, avec la raison :
 
@@ -126,6 +129,7 @@ Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relu
 - **Changement d'apporteur annulé (`annulee_retour`) : non suivi.** La personne a déclaré que le changement n'était pas d'elle, donc la nouvelle adresse peut être celle d'un tiers. Si elle était en réalité la sienne, une demande posée sur cette seule adresse n'est pas vue depuis l'ancienne. Rien en base ne distingue les deux cas.
 - **Copies figées non lues** : adresse du signataire (`emargement_signatures`, `document_signatures`, `coaching_seance_signatures`, jetons de signature et d'émargement) et journaux d'envoi (`email_logs`, `email_outbox`, `emails_suivi`, `emails_zoho_envoyes`). Elles peuvent porter une ancienne adresse de stagiaire que sa fiche n'a plus.
 - **Adresse que la base n'a plus** : ancienne adresse d'un stagiaire ou d'un rendez-vous à qui rien n'a été écrit d'ici, avant-dernière adresse d'un formateur, demande liée dont l'adresse a déjà été effacée.
+- **Stagiaire déjà anonymisé** : sa fiche ne porte plus son adresse. Sa demande traitée n'est retrouvée depuis une autre fiche que si un e-mail lui avait été écrit depuis la sienne.
 - **Adresse partagée** : elle relie ses porteurs. L'opposition de l'un bloque les autres ; c'est voulu.
 
 ## 2. Ligne à importer dans Conformité RGPD
@@ -181,6 +185,7 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
 - **Règle des 23 h du worker, à coder.** Le verrou d'envoi dure 24 heures. Si le worker s'arrête en plein envoi et ne revient qu'après, une tâche reprise peut renvoyer l'e-mail, et la ligne peut dire à tort « rien n'est parti ». La veille applique déjà cette règle (`PREUVE_ABSENCE_VERROU_MS` dans `src/server/email/veille-reponses-en-cours.ts`), pas le worker.
 - **Migration `20261226100000_emails_manuels_projet_origine`.** Dès que le code qui la porte est en ligne, vérifier en production qu'elle est passée. `src/server/email-manuel/envoyer.ts` lit la ligne entière : une colonne absente ferait échouer tous les envois.
 - **Masquage d'un ancien lien `op1`, à corriger dans le code.** Les stagiaires étant ouverts par #5044, `masquerAdresseDansTexte` (`src/lib/rgpd-erase.ts`) doit aussi retirer l'adresse codée dans le lien.
+- **Aucune demande sans empreinte.** Une seule demande sans empreinte et illisible, ou 2 000 sans empreinte, bloquent tous les envois (cause au journal : « envois bloqués »). À lire en production, résultat attendu `0` : `SELECT count(*) FROM submissions WHERE contact_email_hash IS NULL AND contact_email NOT LIKE 'erased:%';`. Sinon, `pnpm backfill:cle-personne` (essai à blanc), puis `--appliquer` sur décision du fondateur ; il saute les lignes effacées.
 - Les autres points de la liste privée « à faire avant tout allumage » du chantier.
 
 ### Les trois variables

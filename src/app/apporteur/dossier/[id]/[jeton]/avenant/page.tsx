@@ -187,8 +187,9 @@ export default async function AvenantPage({ params }: PageProps) {
       : quatre
         ? { actif: contrat2_13Actif, markdown: CONTRAT_V2_13_MARKDOWN }
         : null;
+  const fiche = quatre ? await ficheEnService() : null;
   const texteContrat = gabarit
-    ? gabarit.actif() && (!quatre || (await ficheEnService()) !== null)
+    ? gabarit.actif() && (!quatre || fiche !== null)
       ? rempliEnAttente(gabarit.markdown)
       : null
     : VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
@@ -327,7 +328,7 @@ export default async function AvenantPage({ params }: PageProps) {
             {AVENANT.ficheTitre}
           </h2>
           <a
-            href={`/apporteur/dossier/${id}/${jeton}/fiche-commissions`}
+            href={`/apporteur/dossier/${id}/${jeton}/fiche-commissions?quel=proposee`}
             target="_blank"
             rel="noopener"
             className="text-terracotta-deep focus-visible:outline-terracotta mt-2 inline-flex min-h-[44px] items-center text-[18px] font-bold underline focus-visible:outline-2"
@@ -342,6 +343,7 @@ export default async function AvenantPage({ params }: PageProps) {
           id={dossier.id}
           jeton={jeton}
           empreinteLue={empreinteLue}
+          {...(fiche ? { ficheLue: fiche.sha256 } : {})}
           version={avenant.versionCible}
           {...(cases ? { cases } : {})}
         />
