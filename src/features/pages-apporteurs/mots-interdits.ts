@@ -11,7 +11,10 @@ const PRENOMS =
 
 const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
   { nom: "garantie", motif: /\bgaranti/i },
-  { nom: "revenu par mois ou par an", motif: /\bpar (mois|an)\b|revenus? (mensuels?|annuels?)/i },
+  {
+    nom: "revenu par mois ou par an",
+    motif: /(?<!\bune fois )\bpar (mois|an)\b|revenus? (mensuels?|annuels?)/i,
+  },
   {
     nom: "vente promise",
     motif: /facile à vendre|se vend(ent)? tou[st]e?s? seules?|se vend tout seul|vente assurée/i,

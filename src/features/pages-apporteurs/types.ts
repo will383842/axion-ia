@@ -61,6 +61,12 @@ export const blocSchema = z.discriminatedUnion("type", [
   bloc("formule", { forme: z.enum(["longue", "courte"]) }),
   bloc("tableau-commission", { legende: texte, notes: textes }),
   bloc("simulateur", { etiquette: texte, notes: textes }),
+  /** Un montant calculé par nombre de Journées IA payées (« Vous connaissez un dirigeant ? »). */
+  bloc("paliers", {
+    paliers: z
+      .array(z.object({ question: texte, nombre: z.number().int().min(1).max(10) }).strict())
+      .length(2),
+  }),
   bloc("exemple-contrat", {
     etiquette: texte,
     paragraphes: textes,

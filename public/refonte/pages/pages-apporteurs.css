@@ -899,3 +899,198 @@
     border-left: 0;
   }
 }
+
+/* « Vous connaissez un dirigeant ? » : deux cartes, le montant en très grand */
+.p27 .aa .aa-pal-g {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .aa .aa-pal-g li {
+  display: grid;
+  gap: 20px;
+  align-content: space-between;
+  padding: 30px 26px;
+  border-radius: 28px;
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-pal-g li:last-child {
+  background: var(--color-mocha);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-g h3 {
+  margin: 0;
+  font-size: var(--aa-t-h3);
+  line-height: 1.2;
+}
+.p27 .aa .aa-pal-g li:last-child h3 {
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-d {
+  width: min(100%, 300px);
+  height: auto;
+}
+.p27 .aa .aa-pal-oui {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-pal-g li:last-child .aa-pal-oui {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-pal-non {
+  fill: currentcolor;
+  opacity: 0.16;
+}
+.p27 .aa .aa-pal-g p {
+  margin: 0;
+}
+.p27 .aa .aa-pal-g b {
+  display: block;
+  font-size: var(--aa-t-h1);
+  line-height: 1;
+  white-space: nowrap;
+}
+.p27 .aa .aa-pal-g span {
+  display: block;
+  margin-top: 10px;
+}
+.p27 .aa .aa-pal-plus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  margin: 22px 0 0;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-plus b {
+  font-size: var(--aa-t-h2);
+  line-height: 1;
+  white-space: nowrap;
+}
+.p27 .aa .aa-pal-plus span {
+  flex: 1 1 260px;
+}
+@media (min-width: 760px) {
+  .p27 .aa .aa-pal-g {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Appel final : deux bandeaux inclinés et un cachet rond */
+.p27 .aa .aa-final {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(120px, 14vw, 190px);
+}
+.p27 .aa .aa-final::before,
+.p27 .aa .aa-final::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: clamp(30px, 4vw, 52px);
+}
+.p27 .aa .aa-final::before {
+  top: clamp(34px, 4vw, 56px);
+  background: var(--color-terracotta-deep);
+  transform: rotate(2deg);
+}
+.p27 .aa .aa-final::after {
+  top: clamp(30px, 3.6vw, 50px);
+  background: var(--color-pep-safran);
+  transform: rotate(-1.5deg);
+}
+.p27 .aa .aa-final .aa-btn {
+  margin-top: 26px;
+}
+.p27 .aa .aa-cachet {
+  width: clamp(150px, 20vw, 230px);
+  height: auto;
+  transform: rotate(-10deg);
+}
+.p27 .aa .aa-cachet circle {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-cachet .aa-cachet-r {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+  stroke-dasharray: 2 13;
+  stroke-linecap: round;
+}
+.p27 .aa .aa-cachet-t {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La carte des challenges ressort parmi les avantages */
+.p27 .aa .aa-carte--phare {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-carte--phare .aa-duo-ic {
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+
+/* Liste de points en tuiles */
+.p27 .aa .aa-coches--tuiles {
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.p27 .aa .aa-coches--tuiles li {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: clamp(1.15rem, 0.9rem + 1vw, 2rem);
+  border-radius: 24px;
+  background: var(--color-paper);
+}
+.p27 .aa .aa-coches--tuiles .aa-ic {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-sec--mocha .aa-coches--tuiles li {
+  background: var(--color-mocha-soft);
+}
+
+/* Deux colonnes face à face : une claire et chaude, une sombre */
+.p27 .aa .aa-cotes > .aa-carte:first-child {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-cotes > .aa-carte:last-child {
+  background: var(--color-mocha);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-sec--mocha .aa-cotes > .aa-carte:last-child {
+  background: var(--color-mocha-soft);
+}
+.p27 .aa .aa-cotes > .aa-carte :is(.aa-h3, li, .aa-coches .aa-ic) {
+  color: inherit;
+}
+.p27 .aa .aa-cotes > .aa-carte:first-child > .aa-duo-ic {
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+.p27 .aa .aa-cotes > .aa-carte:last-child > .aa-duo-ic {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+
+/* Les bulles blanches des dessins se détachent sur la carte */
+.p27 .aa .aa-carte--dessin > .aa-scene-d {
+  background: var(--color-sand);
+}

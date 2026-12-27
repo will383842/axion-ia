@@ -3,14 +3,16 @@
  */
 import { avantagesVisibles } from "./avantages";
 import type { ChiffresPages } from "./chiffres";
-import { lignesTableau } from "./chiffres";
+import { euros, lignesTableau } from "./chiffres";
 import {
   conditions,
   formuleCourte,
   formuleLongue,
+  mentionPaliers,
   mentionReperes,
   reperes,
   TEMPS_DU_CHALLENGE,
+  textePalier,
 } from "./formules";
 import type { PageApporteur } from "./types";
 
@@ -70,6 +72,11 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     chaines(b, t);
     if (b.type === "formule") {
       t.push(b.forme === "longue" ? formuleLongue(c) : formuleCourte(c), ...conditions(c));
+    }
+    if (b.type === "paliers" && c.affiches) {
+      for (const p of b.paliers)
+        t.push(`${euros(p.nombre * c.commissionEur)} HT ${textePalier(p.nombre)}`);
+      t.push(`+ ${c.taux} ${mentionPaliers()}`);
     }
     if (b.type === "avantages") {
       for (const a of avantagesVisibles(page.avantages, c)) t.push(a.titre, a.texte);

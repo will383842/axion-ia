@@ -38,7 +38,7 @@ export function reperes(c: ChiffresPages): readonly Repere[] {
           { fort: c.taux, texte: "des frais de mise en service payés" },
         ]
       : [{ fort: "Une commission", texte: "sur chaque Journée IA payée" }]),
-    { fort: "Des challenges", texte: "chaque mois, avec des primes en plus" },
+    { fort: "Challenges", texte: "chaque mois, avec des primes en plus" },
     { fort: "Entrée libre", texte: "sans frais d'entrée ni exclusivité" },
   ];
 }
@@ -53,3 +53,14 @@ export const TEMPS_DU_CHALLENGE = [
   "Vos Journées IA sont payées",
   "La prime s'ajoute à la commission",
 ] as const;
+
+/** Sous le montant d'un palier : la condition fait partie de la phrase. */
+export function textePalier(nombre: number): string {
+  return nombre === 1
+    ? "pour 1 Journée IA payée par le client"
+    : `pour ${nombre} Journées IA payées par les clients`;
+}
+
+export function mentionPaliers(): string {
+  return "des frais de mise en service payés par le client, comptés à part. À titre indicatif, selon le contrat.";
+}

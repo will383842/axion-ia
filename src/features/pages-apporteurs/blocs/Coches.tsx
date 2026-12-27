@@ -27,12 +27,14 @@ export function estCroix(rang: number, croixDes: number | undefined): boolean {
 export function Coches({
   points,
   croixDes,
+  classe = "aa-coches",
 }: {
   points: ReadonlyArray<string>;
   croixDes?: number | undefined;
+  classe?: string;
 }) {
   return (
-    <ul className="aa-coches">
+    <ul className={classe}>
       {points.map((p, i) => (
         <li key={p}>
           <Signe croix={estCroix(i, croixDes)} classe="aa-ic" />

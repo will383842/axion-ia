@@ -1,5 +1,5 @@
 /** Rend n'importe quel bloc du catalogue (`types.ts`). Les gabarits ne font que mettre en page. */
-import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { PictoTrait, type NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
 import { avantagesVisibles } from "../avantages";
@@ -11,6 +11,7 @@ import type { Bloc as BlocPage, PageApporteur, Taille } from "../types";
 import { Coches } from "./Coches";
 import { Formule } from "./Formule";
 import type { Cible } from "./Liens";
+import { Paliers } from "./Paliers";
 import { Simulateur } from "./Simulateur";
 import { TableauCommission, TableauCriteres } from "./Tableau";
 
@@ -89,13 +90,21 @@ function Cartes({
     etiquette?: string;
     href?: string | undefined;
     dessin?: NomScene | undefined;
+    picto?: NomPictoTrait | undefined;
+    phare?: boolean;
   }>;
   classe?: string;
 }) {
   return (
     <ul className={classe}>
       {cartes.map((x) => (
-        <li key={x.titre} className={x.dessin ? "aa-carte aa-carte--dessin" : "aa-carte"}>
+        <li
+          key={x.titre}
+          className={["aa-carte", x.dessin && "aa-carte--dessin", x.phare && "aa-carte--phare"]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {x.picto ? <PictoTrait nom={x.picto} classe="aa-duo-ic" /> : null}
           {x.dessin ? <Scene rang={0} dessin={x.dessin} /> : null}
           {x.etiquette ? <p className="aa-etq">{x.etiquette}</p> : null}
           <h3 className="aa-h3">{x.href ? <a href={x.href}>{x.titre}</a> : x.titre}</h3>
@@ -105,6 +114,25 @@ function Cartes({
     </ul>
   );
 }
+
+/** Un pictogramme par avantage, le même sur toutes les pages. */
+const PICTOS_AVANTAGES: Readonly<Record<string, NomPictoTrait>> = {
+  "deux-commissions": "courbe",
+  challenges: "etincelle",
+  "espace-personnel": "livre",
+  "page-a-votre-nom": "stylo",
+  "outils-prets": "porteVoix",
+  liberte: "boussole",
+  "pas-de-frais": "coche",
+  "entreprise-reservee": "drapeau",
+  paiement: "calendrier",
+  "arret-libre": "boucle",
+  "pas-technicien": "cible",
+  "contrat-lisible": "oeil",
+};
+
+/** Cartes par rangée selon leur nombre : jamais une carte seule sur sa ligne quand on peut l'éviter. */
+const COLONNES: Readonly<Record<number, number>> = { 2: 2, 4: 4 };
 
 export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
   const { c, page, ouvertes } = ctx;
@@ -119,6 +147,8 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return <TableauCommission legende={bloc.legende} notes={bloc.notes} c={c} />;
     case "simulateur":
       return <Simulateur etiquette={bloc.etiquette} notes={bloc.notes} c={c} />;
+    case "paliers":
+      return <Paliers paliers={bloc.paliers} c={c} />;
     case "exemple-contrat":
       return (
         <div className="aa-carte">
@@ -147,9 +177,10 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return <Duo textes={bloc.paragraphes} dessin={bloc.dessin ?? dessin(0)} rang={rang} />;
     case "colonnes":
       return (
-        <div className="aa-g aa-g--2">
-          {bloc.colonnes.map((col) => (
+        <div className="aa-g aa-g--2 aa-cotes">
+          {bloc.colonnes.map((col, i) => (
             <div key={col.titre} className="aa-carte">
+              <PictoTrait nom={PICTOS_DUO[(rang + i) % PICTOS_DUO.length]!} classe="aa-duo-ic" />
               <h3 className="aa-h3">{col.titre}</h3>
               <Coches points={col.points} croixDes={col.croix ? 0 : undefined} />
             </div>
@@ -157,9 +188,20 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
         </div>
       );
     case "coches":
-      return <Coches points={bloc.points} croixDes={bloc.croixDes} />;
+      return (
+        <Coches
+          classe="aa-coches aa-coches--tuiles"
+          points={bloc.points}
+          croixDes={bloc.croixDes}
+        />
+      );
     case "cartes":
-      return <Cartes cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))} />;
+      return (
+        <Cartes
+          classe={`aa-g aa-g--${COLONNES[bloc.cartes.length] ?? 3}`}
+          cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))}
+        />
+      );
     case "tableau":
       return <TableauCriteres entetes={bloc.entetes} lignes={bloc.lignes} />;
     case "exemples":
@@ -178,7 +220,11 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
         <>
           {bloc.intro ? <p className="aa-intro">{bloc.intro}</p> : null}
           <Cartes
-            cartes={avecEspacesInsecables(avantagesVisibles(page.avantages, c))}
+            cartes={avecEspacesInsecables(avantagesVisibles(page.avantages, c)).map((a) => ({
+              ...a,
+              picto: PICTOS_AVANTAGES[a.id],
+              phare: a.id === "challenges",
+            }))}
             classe="aa-g aa-g--3"
           />
         </>

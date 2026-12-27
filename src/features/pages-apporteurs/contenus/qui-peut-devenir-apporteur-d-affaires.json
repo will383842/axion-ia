@@ -1,24 +1,149 @@
 {
   "slug": "qui-peut-devenir-apporteur-d-affaires",
   "titre": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
-  "description": "Consultant, informaticien, membre de club, commercial à son compte, retraité : les profils d'apporteur d'affaires et ce qu'il faut pour signer.",
+  "description": "Commerçant, chef d'entreprise, société en B2B, consultant, retraité : qui peut devenir apporteur d'affaires, et ce que vous y gagnez.",
   "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "Qui",
-  "reponse": "Une personne qui côtoie des dirigeants et détient un SIREN actif pour signer. Connaître l'intelligence artificielle n'est pas nécessaire.",
+  "reponse": "Toute personne qui connaît des dirigeants et détient un SIREN actif : commerçant, chef d'entreprise, société en B2B, consultant ou retraité. Une fois par an ou 500 fois, le rythme vous appartient.",
   "fil": "Qui peut le devenir",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": ["Vous conseillez", "Réseau local", "À votre compte", "Après le salariat", "En poste"],
+    "mots": ["Commerçant", "Chef d'entreprise", "Société en B2B", "Consultant", "Retraité"],
     "taille": "pme"
   },
   "sections": [
     {
-      "id": "profils",
-      "intertitre": "Quel profil se rapproche du vôtre ?",
-      "accent": "vôtre",
+      "id": "dirigeants",
+      "intertitre": "Combien de dirigeants connaissez-vous ?",
+      "accent": "dirigeants",
       "fond": "ivoire",
+      "bloc": {
+        "type": "paliers",
+        "paliers": [
+          {
+            "question": "Vous connaissez un dirigeant ?",
+            "nombre": 1
+          },
+          {
+            "question": "Vous en connaissez dix ?",
+            "nombre": 10
+          }
+        ],
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trois-profils",
+      "intertitre": "Commerçant, dirigeant ou société B2B ?",
+      "accent": "dirigeant",
+      "fond": "peche",
+      "bloc": {
+        "type": "cartes",
+        "cartes": [
+          {
+            "titre": "Vous êtes commerçant",
+            "texte": "Des dirigeants d'entreprises passent votre porte chaque semaine. Une conversation au comptoir suffit pour parler de la Journée IA.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Vous dirigez une entreprise",
+            "texte": "Vos pairs, vos fournisseurs et vos partenaires sont aussi des décideurs. Vous leur ouvrez une piste utile, hors de votre propre société.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Votre société vend déjà en B2B",
+            "texte": "Vos équipes rencontrent des entreprises toute l'année. La Journée IA complète votre offre, sans rien à produire de votre côté.",
+            "dessin": "reunion"
+          }
+        ],
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rythme",
+      "intertitre": "Une fois par an, ou 500 fois ?",
+      "accent": "500 fois",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "colonnes": [
+          {
+            "titre": "De temps en temps",
+            "points": [
+              "Un nom vous vient à l'esprit au détour d'un repas d'affaires.",
+              "Vous présentez l'entreprise, nos équipes prennent la suite.",
+              "Aucun objectif ne vous attend le mois suivant."
+            ]
+          },
+          {
+            "titre": "Toute l'année",
+            "points": [
+              "Votre métier vous fait croiser des décideurs chaque jour.",
+              "Chaque Journée IA payée ouvre une nouvelle commission.",
+              "Le nombre d'entreprises présentées n'a pas de plafond."
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Que recevez-vous en plus des commissions ?",
+      "accent": "en plus",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.6"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "profils",
+      "intertitre": "Quel autre profil vous ressemble ?",
+      "accent": "ressemble",
+      "fond": "sable",
       "bloc": {
         "type": "sommaire",
         "themes": [
@@ -62,49 +187,6 @@
               "salarie-apporteur-d-affaires",
               "fonctionnaire-apporteur-d-affaires",
               "demandeur-d-emploi-apporteur-d-affaires"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "compte",
-      "intertitre": "Qu'est-ce qui compte vraiment au départ ?",
-      "accent": "vraiment",
-      "fond": "sable",
-      "bloc": {
-        "type": "colonnes",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
-          },
-          {
-            "type": "plan12A",
-            "ref": "B.2"
-          },
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          }
-        ],
-        "colonnes": [
-          {
-            "titre": "Ce qui vous sert",
-            "points": [
-              "Des responsables qui décrochent quand vous les sollicitez.",
-              "Une idée nette des soucis de bureau qu'ils racontent.",
-              "Une immatriculation en cours de validité au moment de signer."
-            ]
-          },
-          {
-            "titre": "Ce qui n'est pas exigé",
-            "croix": true,
-            "points": [
-              "Des compétences en informatique.",
-              "Un nombre minimal de dossiers à remplir.",
-              "Un emploi du temps fixé par quelqu'un d'autre.",
-              "Une somme à régler pour commencer."
             ]
           }
         ]
@@ -156,30 +238,6 @@
           "Cette page n'affirme rien sur votre statut. Elle indique seulement ce qu'Axion-IA.com demande pour signer : un SIREN actif."
         ]
       }
-    },
-    {
-      "id": "public",
-      "intertitre": "Vers qui pouvez-vous vous tourner ?",
-      "accent": "qui",
-      "fond": "ivoire",
-      "bloc": {
-        "type": "coches",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.9"
-          },
-          {
-            "type": "plan12A",
-            "ref": "B.3"
-          }
-        ],
-        "points": [
-          "Des sociétés de plusieurs services, où le dirigeant arbitre entre atelier, bureau et terrain.",
-          "Des structures plus modestes, quand vous connaissez bien celui ou celle qui décide.",
-          "Des associations employeuses, des collectivités et des administrations de votre entourage."
-        ]
-      }
     }
   ],
   "liens": [
@@ -202,8 +260,116 @@
     }
   ],
   "appel": {
-    "intertitre": "Vous reconnaissez-vous dans une de ces situations ?",
-    "accent": "situations",
-    "texte": "Un rendez-vous permet de parler de votre carnet d'adresses et de lire le contrat avant de décider."
-  }
+    "intertitre": "À quel dirigeant pensez-vous en premier ?",
+    "accent": "premier",
+    "texte": "Prenez rendez-vous : nous parlons de votre entourage professionnel, des commissions, des challenges du mois et du contrat."
+  },
+  "avantages": [
+    "challenges",
+    "espace-personnel",
+    "liberte",
+    "pas-technicien",
+    "pas-de-frais",
+    "entreprise-reservee"
+  ],
+  "challenges": {
+    "intertitre": "Et les primes, qui peut les gagner ?",
+    "accent": "primes",
+    "texte": "Commerçant ou consultant, chacun participe aux mêmes challenges mensuels. Leur règlement est publié dans votre espace personnel, et chaque prime obtenue s'ajoute à vos commissions."
+  },
+  "questionsIntertitre": "Vous vous demandez si c'est pour vous ?",
+  "questions": [
+    {
+      "question": "Un commerçant peut-il devenir apporteur d'affaires ?",
+      "reponse": "Oui, son commerce possède déjà un SIREN actif. Il présente les chefs d'entreprise de sa clientèle, et nos équipes s'occupent du reste.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un chef d'entreprise peut-il recommander un autre dirigeant et être rémunéré ?",
+      "reponse": "Oui, avec un contrat signé au nom de sa société. La commission naît quand l'entreprise présentée a payé sa Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Une société qui vend en B2B peut-elle ajouter cette activité à la sienne ?",
+      "reponse": "Oui, elle signe avec son propre SIREN et garde ses offres. Le contrat ne demande aucune exclusivité.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on présenter une seule entreprise dans l'année ?",
+      "reponse": "Oui. Aucun nombre minimal n'est fixé : une seule présentation compte autant que la première d'une longue série.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Y a-t-il un nombre maximal d'entreprises à présenter ?",
+      "reponse": "Non. Chaque entreprise déclarée ouvre droit à sa propre commission dès lors qu'elle commande et règle la Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un diplôme ou une expérience commerciale ?",
+      "reponse": "Ni l'un ni l'autre. Votre atout est la confiance des responsables que vous côtoyez ; la partie technique revient à nos équipes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Quel document faut-il pour signer quand on débute ?",
+      "reponse": "Un SIREN actif. Une micro-entreprise convient, et la demande d'immatriculation se fait en ligne sur le guichet officiel.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on participer depuis n'importe quelle région ?",
+      "reponse": "Oui, partout en France, outre-mer compris. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    }
+  ]
 }
