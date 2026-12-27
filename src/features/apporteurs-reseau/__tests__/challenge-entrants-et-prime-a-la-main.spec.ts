@@ -364,6 +364,20 @@ describe("niveaux changés hors publication (contrôle d'empreinte)", () => {
   });
 });
 
+describe("la répartition ne perd aucune vente due (5245-4)", () => {
+  it("niveaux de décembre changés hors publication : janvier garde ses ventes", async () => {
+    for (let i = 0; i < 10; i += 1) vente(A1, "2027-01-12");
+    await constaterChallenges(FEVRIER);
+    h.e.primes = [];
+    (h.e.paliers as ReturnType<typeof paliers>).find(
+      (p) => p.challengeId === DEC && p.rang === 3,
+    )!.montantHtCents = 99_999_900;
+    await constaterChallenges(FEVRIER);
+    expect(prime(DEC)).toBeUndefined();
+    expect(prime(JAN)?.["nbJournees"]).toBe(10);
+  });
+});
+
 describe("R11 : prime créée à la main", () => {
   const numero = (f: string) => String(h.e.factures.find((x) => x["id"] === f)!["numero"]);
 

@@ -61,7 +61,12 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
-import { preuvesSousContrat, recompteDeLaPrimeValidee } from "./prime-contrat-commande";
+import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
+import {
+  commandesHorsContrat,
+  preuvesSousContrat,
+  recompteDeLaPrimeValidee,
+} from "./prime-contrat-commande";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -267,7 +272,7 @@ function devisDeFormation(
  * origine « trouvée par l'apporteur » ÉCRITE sur une facture de la commande. Les Journées passent sans
  * changement.
  */
-async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
+export async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
   const cle = (l: JourneeLue) => l.factureCleId ?? l.factureId;
   const ids = lues.filter((l) => l.produit === "formation").map(cle);
   if (ids.length === 0) return lues;
@@ -913,6 +918,20 @@ export interface RecomptePrime {
 }
 
 /**
+ * Les ventes de tout le réseau, telles que le recompte les compte. Elles dépendent du réseau, pas du
+ * challenge : une page qui affiche plusieurs challenges peut les lire une seule fois.
+ */
+export async function lireVentes(
+  avecAutoAchat: boolean,
+  avecFormations: boolean,
+  paliersActifs: boolean,
+): Promise<JourneeLue[]> {
+  const toutes = (await lireJournees(avecAutoAchat, avecFormations)).lues;
+  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
+  return paliersActifs ? sansFormationsNonConfirmees(await marquerVentesAxion(toutes)) : toutes;
+}
+
+/**
  * Recompter un apporteur avec la MÊME source et la MÊME règle que le constat, sans rien écrire.
  * Une source manquante ou incomplète LÈVE (le clic refuse, rien n'est validé) ; un apporteur hors
  * du compte rend `{ nbJournees: 0, atteintLe: null, preuves: [] }`.
@@ -946,6 +965,11 @@ export async function recompterPrime(
   apporteurId: string,
   /** Prime rétablie par une personne : l'avoir d'une commande mixte est porté sur l'autre prestation. */
   retablie = false,
+  /**
+   * Ventes déjà lues pour la page (auto-achats marqués, formations comprises, paliers allumés). La
+   * validation et le constat ne le passent jamais : ils relisent.
+   */
+  ventes?: () => Promise<JourneeLue[]>,
 ): Promise<RecomptePrime> {
   const prixMinimumCents = conditionDePrix(challenge.reglement, challenge.prixNetMinimumCents);
   if (prixMinimumCents === "illisible") {
@@ -957,11 +981,9 @@ export async function recompterPrime(
   const paliersActifs = challengesPaliersActifs();
   const produits = paliersActifs ? produitsQuiComptent(challenge) : (["journee-ia"] as const);
   if (!produits) throw new Error("liste des produits du challenge illisible");
-  const toutes = (await lireJournees(excluAutoAchat, produits.includes("formation"))).lues;
-  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
-  const lues = paliersActifs
-    ? await sansFormationsNonConfirmees(await marquerVentesAxion(toutes))
-    : toutes;
+  const lues = ventes
+    ? await ventes()
+    : await lireVentes(excluAutoAchat, produits.includes("formation"), paliersActifs);
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -1213,18 +1235,11 @@ async function repartirEntreChallenges(
   lues: readonly JourneeLue[],
   signatures: Map<string, string | null>,
   aujourdhui: string,
+  /** Niveaux déjà contrôlés contre l'empreinte publiée (`null` : illisibles ou changés). */
+  paliersDe: ReadonlyMap<string, readonly Palier[] | null>,
 ): Promise<Map<string, Map<string, Map<string, number>>>> {
   const out = new Map<string, Map<string, Map<string, number>>>();
   if (!challenges.some((c) => aDesFenetresIndividuelles(reglesFenetreDe(c)))) return out;
-  const paliersDe = await lirePaliers(
-    challenges.map((c) => ({
-      id: c.id,
-      version: c.version ?? null,
-      niveau: c.niveau,
-      seuil: c.seuil,
-      primeHtCents: c.primeHtCents!,
-    })),
-  );
   const ids = [...new Set(lues.map((l) => l.apporteurId))];
   const manquants = ids.filter((a) => !signatures.has(a));
   for (const [a, le] of await lireSignatures(manquants)) signatures.set(a, le);
@@ -1248,7 +1263,15 @@ async function repartirEntreChallenges(
     );
   }
 
+  // Une vente commandée hors contrat ne sera jamais payée : elle ne prend la place d'aucune autre.
+  const horsContrat = await commandesHorsContrat(lues);
+
   const comptes = ordonnes.map((c) => {
+    const parCommande = reglementRegardeLaCommande(c.reglement);
+    const ecartee = (l: JourneeLue) => {
+      const motif = horsContrat.get(`${l.apporteurId}:${l.factureId}`);
+      return motif === "fini" || (motif === "avant" && parCommande);
+    };
     const paliers = paliersDe.get(c.id) ?? null;
     const condition = conditionDePrix(c.reglement, c.prixNetMinimumCents);
     const produits = produitsDuConstat(c, true);
@@ -1265,19 +1288,22 @@ async function repartirEntreChallenges(
     // Un challenge illisible ne reçoit aucune vente : on ne suppose rien de ce qu'il compterait.
     const lisible = !!paliers && !!produits && condition !== "illisible";
     const eligibles = lisible
-      ? compterParApporteur(lues, {
-          debutLe: jour(c.debutLe),
-          finLe: finEffectiveDe(c),
-          paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-          seuil: paliers[0]!.seuil,
-          prixMinimumCents: condition,
-          excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
-          excluVentesAxion: reglementExclutVentesAxion(c.reglement),
-          produits,
-          fenetres,
-        })
+      ? compterParApporteur(
+          lues.filter((l) => !ecartee(l)),
+          {
+            debutLe: jour(c.debutLe),
+            finLe: finEffectiveDe(c),
+            paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+            seuil: paliers[0]!.seuil,
+            prixMinimumCents: condition,
+            excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
+            excluVentesAxion: reglementExclutVentesAxion(c.reglement),
+            produits,
+            fenetres,
+          },
+        )
       : null;
-    return { c, paliers, fenetres, eligibles };
+    return { c, paliers, fenetres, eligibles, ecartees: lues.filter(ecartee) };
   });
 
   for (const famille of new Set(ordonnes.map((c) => familleDAttribution(c.niveau)))) {
@@ -1346,6 +1372,9 @@ async function repartirEntreChallenges(
           const reste = (s.eligibles.get(f) ?? 0) - aLui;
           if (reste > 0) exclues.set(f, reste);
         }
+        for (const l of s.x.ecartees)
+          if (l.apporteurId === apporteurId)
+            exclues.set(l.factureId, Math.max(l.journees, l.journeesDevis ?? 0));
         const parApporteur = out.get(s.x.c.id) ?? new Map<string, Map<string, number>>();
         parApporteur.set(apporteurId, exclues);
         out.set(s.x.c.id, parApporteur);
@@ -1364,7 +1393,7 @@ export async function constaterChallenges(
 }
 
 /** Réglage des paliers éteint : les Journées IA seules, la liste du challenge n'est pas lue. */
-function produitsDuConstat(
+export function produitsDuConstat(
   c: { produit?: string; produitsEligibles?: unknown },
   paliersActifs: boolean,
 ): readonly ProduitQuiCompte[] | null {
@@ -1380,7 +1409,20 @@ function produitsDuConstat(
  * par la validation d'une prime : l'un ne doit pas payer ce que l'autre refuse de recompter.
  */
 export function niveauxPubliesIntacts(
-  f: Prisma.ChallengeApporteurGetPayload<object>,
+  f: Pick<
+    Prisma.ChallengeApporteurGetPayload<object>,
+    | "titre"
+    | "debutLe"
+    | "finLe"
+    | "paiementJusquAu"
+    | "produit"
+    | "critere"
+    | "seuil"
+    | "primeHtCents"
+    | "reglement"
+    | "affiche"
+    | "reglementSha256"
+  >,
   paliers: readonly Palier[],
 ): boolean {
   return verifierEmpreinteChallenge(
@@ -1549,7 +1591,7 @@ export async function constaterChallengesAvecEtat(
     // Lot 5-D5 : quand deux périodes du même niveau se recoupent (entrants), chaque vente est donnée à
     // UN challenge avant tout calcul de prime.
     const prises = paliersActifs
-      ? await repartirEntreChallenges(aLire, lues, signatures, aujourdhui)
+      ? await repartirEntreChallenges(aLire, lues, signatures, aujourdhui, paliersDe)
       : new Map<string, Map<string, Map<string, number>>>();
     // Écrites après la boucle, toutes ensemble pour une même personne.
     const aEcrire = new Map<string, VentesAEcrire[]>();

@@ -42,6 +42,9 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
           Si un espace est associé à cette adresse, un e-mail contenant votre lien d&apos;accès
           vient d&apos;être envoyé. Pensez à vérifier vos indésirables.
         </p>
+        <p className="mt-2 text-sm text-emerald-700">
+          Rien reçu après quelques minutes ? Réessayez dans un quart d&apos;heure.
+        </p>
         {v2027 ? (
           <button
             type="button"

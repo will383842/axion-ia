@@ -13,6 +13,7 @@
 
 import {
   estPrimeRetablie,
+  fenetreDeLaPrime,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
@@ -235,7 +236,18 @@ async function refusDeLiberer(commissionId: string): Promise<string | null> {
       where: { id: prime.challengeId },
     });
     const { nbJournees } = await recompterPrime(
-      challenge,
+      {
+        ...challenge,
+        // La fenêtre de la prime et, créée à la main, ses seules pièces : comme au constat et au clic.
+        fenetreEnregistree: fenetreDeLaPrime(prime),
+        ...(prime.creeePar
+          ? {
+              pieces: (Array.isArray(prime.preuves) ? prime.preuves : []).map((p) =>
+                String((p as { numero?: unknown }).numero),
+              ),
+            }
+          : {}),
+      },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );

@@ -334,6 +334,81 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     await prisma.$disconnect();
   });
 
+  it("niveaux de décembre changés hors publication : janvier garde ses ventes", async () => {
+    await decembreEtJanvier(
+      [[2, 22_200]],
+      [
+        [2, 11_100],
+        [6, 12_000],
+      ],
+    );
+    await ventes("2027-01-12", 6);
+    await constater();
+    expect((await prime(jan))?.montantHtCents).toBe(22_200);
+    await prisma.challengePalier.updateMany({
+      where: { challengeId: dec, rang: 2 },
+      data: { montantHtCents: 99_900 },
+    });
+    await constater();
+    expect((await prime(jan))?.statut).toBe("a_valider");
+    expect((await prime(jan))?.montantHtCents).toBe(22_200);
+  });
+
+  it("contrat fini : une vente commandée après ne prend pas la place d'une vente due", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 11_100]]);
+    for (const id of [dec, jan]) {
+      await prisma.challengeApporteur.update({
+        where: { id },
+        data: {
+          reglement: "Le contrat doit être en cours le jour où le client signe la commande.",
+        },
+      });
+      await figer(id);
+    }
+    // Rangs : sans la règle, décembre prendrait la vente « 1 » et rien ne serait payable.
+    for (const [jour, rang, commandee] of [
+      ["2026-12-10", "5", "2026-12-09"],
+      ["2027-01-12", "f", "2027-01-10"],
+      ["2027-01-20", "1", "2027-01-18"],
+      ["2027-01-20", "2", "2027-01-18"],
+    ] as const) {
+      const { factureId } = await vente(jour, 1, a1, rang);
+      const { devisId } = await prisma.factureFormation.findUniqueOrThrow({
+        where: { id: factureId },
+      });
+      await prisma.devis.update({
+        where: { id: devisId! },
+        data: { acceptedAt: new Date(`${commandee}T10:00:00Z`) },
+      });
+    }
+    await prisma.apporteurReseau.update({
+      where: { id: a1 },
+      data: { resilieAt: new Date("2027-01-15T10:00:00Z") },
+    });
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await prime(jan)).toBeNull();
+    expect(await du()).toBe(11_100);
+  });
+
+  it("prime à la main contestée puis libérée : ses pièces font foi", async () => {
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
+    await decembreEtJanvier();
+    const v = await vente("2027-02-10", 2);
+    expect(await aLaMain(dec, [v.numero])).toEqual({ ok: true });
+    expect(await valider(dec)).toEqual({ ok: true });
+    const id = (await prime(dec))!.commissionId!;
+    await prisma.commissionApporteur.update({
+      where: { id },
+      data: { litigeDepuis: new Date(), litigeMotif: "Le client conteste" },
+    });
+    const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+    const r = await leverSuspension(id, null, FEVRIER);
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "false");
+    expect(r).toMatchObject({ ok: true });
+    expect(await du()).toBe(11_100);
+  });
+
   it("prime à la main, client remboursé avant le virement : à reprendre, somme gelée", async () => {
     await decembreEtJanvier();
     const v = await vente("2027-02-10", 2);

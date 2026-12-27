@@ -29,6 +29,7 @@ export function Chassis({
   cle,
   libelle,
   courant = null,
+  avecMesRessources = courant === "ressources",
   personne,
   deconnexion,
   large = false,
@@ -49,8 +50,13 @@ export function Chassis({
   scene?: NomSceneUsage;
   cle: PageRefonte;
   libelle: string;
-  /** Navigation « Mon espace » (deux entrées) : montrée seulement si `courant` est défini ou `avecNav`. */
+  /** Navigation « Mon espace » : montrée seulement si `courant` est défini. */
   courant?: Courant;
+  /**
+   * Entrée « Mes ressources » : la page demande une session de la console (`auth()`), que le lien reçu par e-mail
+   * n'ouvre pas. À ne passer à vrai que si cette session existe ; toujours montrée sur la page elle-même.
+   */
+  avecMesRessources?: boolean;
   personne?: string | null;
   deconnexion?: ReactNode;
   large?: boolean;
@@ -97,14 +103,16 @@ export function Chassis({
                   >
                     Mes documents
                   </Link>
-                  <Link
-                    prefetch={false}
-                    className="ni"
-                    href="/fr/mes-ressources"
-                    {...(courant === "ressources" ? { "aria-current": "page" as const } : {})}
-                  >
-                    Mes ressources
-                  </Link>
+                  {avecMesRessources ? (
+                    <Link
+                      prefetch={false}
+                      className="ni"
+                      href="/fr/mes-ressources"
+                      {...(courant === "ressources" ? { "aria-current": "page" as const } : {})}
+                    >
+                      Mes ressources
+                    </Link>
+                  ) : null}
                 </nav>
               ) : null}
               {navigation}
