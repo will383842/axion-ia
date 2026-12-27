@@ -52,7 +52,7 @@ export interface EmargementFormProps {
    */
   accessibleAutorise?: boolean;
   /**
-   * Habillage 2027 : étiquettes d'état et première demi-journée à signer ouverte d'avance. AFFICHAGE seulement :
+   * Habillage 2027 : étiquettes d'état et demi-journée ouverte d'avance s'il n'en reste qu'une. AFFICHAGE seulement :
    * mentions, tracé et données envoyées sont les mêmes. Absent = la page actuelle, inchangée.
    */
   v2027?: boolean;
