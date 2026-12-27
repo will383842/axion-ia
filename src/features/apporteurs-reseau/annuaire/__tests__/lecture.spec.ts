@@ -12,6 +12,9 @@ const h = vi.hoisted(() => ({
   zsets: new Map<string, Map<string, number>>(),
   panneMemoire: false,
   debit: { allowed: true, panne: false },
+  debits: [] as { cle: string; limit: number; surPanne?: string }[],
+  jourPlein: false,
+  duree: vi.fn((_ms: number, f: () => unknown) => f()),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -26,11 +29,16 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("../../verifier-disponibilite", () => ({
-  DUREE_REPONSE_MS: 0,
-  aDureeFixe: (_: number, f: () => unknown) => f(),
+  DUREE_REPONSE_MS: 2000,
+  aDureeFixe: h.duree,
   verifierDisponibilite: h.calcul,
 }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => h.debit }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: async (cle: string, c: { limit: number; surPanne?: string }) => {
+    h.debits.push({ cle, ...c });
+    return h.jourPlein && cle.includes(":jour:") ? { allowed: false, panne: false } : h.debit;
+  },
+}));
 vi.mock("@/lib/redis", () => {
   const ensemble = (cle: string) => {
     if (!h.zsets.has(cle)) h.zsets.set(cle, new Map());
@@ -65,6 +73,8 @@ vi.mock("@/lib/redis", () => {
   };
 });
 
+import { captureException } from "@sentry/nextjs";
+
 import { CHEMIN_FICHE, CHEMIN_RECHERCHE, configAnnuaire, corpsRecherche } from "../format";
 import {
   lireFicheEntreprise,
@@ -98,6 +108,9 @@ beforeEach(() => {
   h.panneMemoire = false;
   h.debit = { allowed: true, panne: false };
   h.zsets.clear();
+  h.debits.length = 0;
+  h.jourPlein = false;
+  h.duree.mockClear();
   h.lectures.mockClear();
   h.calcul.mockReset().mockResolvedValue("disponible");
   viderMemoireAnnuaire();
@@ -158,6 +171,72 @@ describe("canal signé", () => {
   });
 });
 
+describe("chaque essai est neuf", () => {
+  it("nonce, horodatage et signature neufs après 503, 409, 429 et coupure", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const suite = [503, 503, 409, 429, 0, 200];
+    crm = vi.fn(async () => {
+      const statut = suite.shift()!;
+      if (statut === 0) throw new TypeError("coupure");
+      return new Response(JSON.stringify(RESULTAT), { status: statut });
+    });
+    const instants: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      vi.setSystemTime(Date.now() + 1000);
+      instants.push(String(Math.floor(Date.now() / 1000)));
+      const r = await rechercherEntreprises("a", demande);
+      expect(r.etat).toBe(i < 5 ? "indisponible" : "ok");
+    }
+    const entetes = crm.mock.calls.map((c) => (c[1] as RequestInit).headers) as Record<
+      string,
+      string
+    >[];
+    expect(entetes.map((e) => e["X-Espace-Timestamp"])).toEqual(instants);
+    expect(new Set(entetes.map((e) => e["X-Espace-Nonce"])).size).toBe(6);
+    expect(new Set(entetes.map((e) => e["X-Espace-Signature"])).size).toBe(6);
+    // Le CRM n'accepte qu'un UUID.
+    for (const e of entetes)
+      expect(e["X-Espace-Nonce"]).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  });
+
+  it("deux demandes différentes ne partagent jamais une réponse gardée", async () => {
+    await rechercherEntreprises("a", demande);
+    await rechercherEntreprises("a", { departements: ["69"] });
+    expect(crm).toHaveBeenCalledTimes(2);
+  });
+
+  it("la réponse attend la durée commune", async () => {
+    await rechercherEntreprises("a", demande);
+    await lireFicheEntreprise("a", SIRET);
+    expect(h.duree.mock.calls.map((c) => c[0])).toEqual([2000, 2000]);
+  });
+});
+
+describe("canal fermé ou mal réglé", () => {
+  it("404 du canal lui-même : indisponible et signalé, jamais « introuvable »", async () => {
+    crm = repondre(404);
+    vi.mocked(captureException).mockClear();
+    expect(await lireFicheEntreprise("a", SIRET)).toEqual({ etat: "indisponible" });
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it("réglage absent : signalé", async () => {
+    vi.stubEnv("CRM_ESPACE_SECRET", "");
+    vi.mocked(captureException).mockClear();
+    expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it("400 (texte trop vague pour le CRM) : demande à revoir, pas une panne", async () => {
+    crm = repondre(400, { erreur: "requete_invalide" });
+    vi.mocked(captureException).mockClear();
+    expect(await rechercherEntreprises("a", { texte: "SAS" })).toEqual({
+      etat: "demande_invalide",
+    });
+    expect(captureException).not.toHaveBeenCalled();
+  });
+});
+
 describe("demande", () => {
   it("sans critère : rien n'est envoyé", async () => {
     expect(await rechercherEntreprises("a", { departementReference: "38", texte: "ab" })).toEqual({
@@ -203,7 +282,9 @@ describe("réponse", () => {
   });
 
   it("404 sur une fiche : introuvable ; sur la recherche : indisponible", async () => {
-    crm = repondre(404);
+    crm = vi.fn(
+      async () => new Response("", { status: 404, headers: { "X-Request-Id": "essai" } }),
+    );
     expect(await lireFicheEntreprise("a", SIRET)).toEqual({ etat: "introuvable" });
     expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
   });
@@ -270,8 +351,36 @@ describe("plafonds", () => {
 
   it("débit par minute dépassé : aucun appel au CRM", async () => {
     h.debit = { allowed: false, panne: false };
+    expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "trop_vite" });
+    expect(crm).not.toHaveBeenCalled();
+  });
+
+  it("demandes du jour épuisées : aucun appel au CRM", async () => {
+    h.jourPlein = true;
     expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "plafond" });
     expect(crm).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [undefined, 400],
+    ["0", 400],
+    ["1,5", 400],
+    ["50", 50],
+  ])("demandes par jour réglées à %j : %i", async (valeur, attendu) => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_PLAFOND", valeur);
+    await rechercherEntreprises("a", demande);
+    expect(h.debits.find((d) => d.cle.includes(":jour:"))?.limit).toBe(attendu);
+  });
+
+  it("chaque compteur est propre à l'apporteur et refuse sur panne", async () => {
+    await rechercherEntreprises("a", demande);
+    await lireFicheEntreprise("b", SIRET);
+    expect(h.debits.map((d) => [d.cle.split(":").slice(1).join(":"), d.limit, d.surPanne])).toEqual(
+      ["a", "b"].flatMap((id) => [
+        [`debit:${id}`, 30, "refuser"],
+        [`jour:${id}`, 400, "refuser"],
+      ]),
+    );
   });
 
   it("mémoire partagée coupée : refus", async () => {

@@ -45,7 +45,13 @@ const ATTENTE_CRM_MS = 4000;
 const DISPONIBILITES_DE_FRONT = 4;
 
 export type Refus =
-  "eteint" | "indisponible" | "plafond" | "critere_requis" | "demande_invalide" | "introuvable";
+  | "eteint"
+  | "indisponible"
+  | "plafond"
+  | "trop_vite"
+  | "critere_requis"
+  | "demande_invalide"
+  | "introuvable";
 
 /** `null` : le CRM ne connaît pas l'établissement ; rien n'est alors affirmé. */
 type AvecDisponibilite<T> = T & { disponibilite: Disponibilite | null };
@@ -78,15 +84,18 @@ function garder(cle: string, brut: string, maintenant: number): void {
   memoire.set(cle, { expire: maintenant + MEMOIRE_MS, brut });
 }
 
-type ReponseCrm = { statut: 200; brut: string } | { statut: 404 } | null;
+type ReponseCrm = { statut: 200; brut: string } | { statut: 400 } | { statut: 404 } | null;
 
 async function demanderCrm<T>(
   chemin: string,
   corps: string,
   lire: (brut: string) => T | null,
-): Promise<T | "introuvable" | null> {
+): Promise<T | "introuvable" | "demande_invalide" | null> {
   const config = configAnnuaire();
-  if (!config) return null;
+  if (!config) {
+    signaler("réglage absent ou refusé");
+    return null;
+  }
   const maintenant = Date.now();
   const cle = createHash("sha256").update(`${config.origine}${chemin}\n${corps}`).digest("hex");
   const gardee = memoire.get(cle);
@@ -100,6 +109,7 @@ async function demanderCrm<T>(
   );
   if (!reponse) return null;
   if (reponse.statut === 404) return "introuvable";
+  if (reponse.statut === 400) return "demande_invalide";
   const lue = lire(reponse.brut);
   if (lue === null) {
     signaler("réponse hors contrat");
@@ -124,7 +134,10 @@ async function appeler(
       redirect: "error",
       signal: AbortSignal.timeout(ATTENTE_CRM_MS),
     });
-    if (r.status === 404) return { statut: 404 };
+    // Le CRM marque ses vraies réponses de `X-Request-Id` : sans lui, un 404 vient du canal lui-même
+    // (éteint, ou signature refusée) et ne dit rien de l'entreprise.
+    if (r.status === 404 && r.headers.get("X-Request-Id")) return { statut: 404 };
+    if (r.status === 400) return { statut: 400 };
     if (r.status !== 200) {
       signaler(`statut ${r.status}`);
       return null;
@@ -222,6 +235,7 @@ export async function rechercherEntreprises(
     );
     // Un 404 sur la recherche : canal fermé ou signature refusée.
     if (lue === null || lue === "introuvable") return { etat: "indisponible" };
+    if (lue === "demande_invalide") return { etat: lue };
     const compte = await compterFiches(
       apporteurId,
       lue.entreprises.map((e) => e.siren),
@@ -252,7 +266,7 @@ export async function lireFicheEntreprise(
       lireReponseFiche(brut, demande.siret),
     );
     if (lue === null) return { etat: "indisponible" };
-    if (lue === "introuvable") return { etat: "introuvable" };
+    if (lue === "introuvable" || lue === "demande_invalide") return { etat: lue };
     const compte = await compterFiches(apporteurId, [lue.siren]);
     if (compte !== "ok") return { etat: compte };
     const [fiche] = await disponibilites(apporteurId, [lue]);

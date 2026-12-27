@@ -3,7 +3,8 @@
  *
  * - 300 fiches par apporteur sur 24 h glissantes : une « fiche » est une entreprise DIFFÉRENTE
  *   montrée (résultat de recherche ou fiche ouverte). La revoir ne compte pas deux fois.
- * - 30 demandes par apporteur et par minute.
+ * - 30 demandes par apporteur et par minute, 400 sur 24 h (réglable) : le CRM a un quota commun à
+ *   tous.
  *
  * Mémoire injoignable ou lente : refus, rien n'est montré.
  * Le numéro de l'entreprise n'entre jamais dans la mémoire : seulement une empreinte.
@@ -15,6 +16,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { redis } from "@/lib/redis";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
+import { plafondDemandesAnnuaire } from "../interrupteur-annuaire";
+
 export const PLAFOND_FICHES_PAR_JOUR = 300;
 export const PLAFOND_DEMANDES_PAR_MINUTE = 30;
 const JOUR_MS = 86_400_000;
@@ -22,14 +25,21 @@ const ATTENTE_MAX_MS = 800;
 
 export type Verdict = "ok" | "plafond" | "indisponible";
 
-export async function debitDemandes(apporteurId: string): Promise<Verdict> {
+/** « trop_vite » : réessayer dans une minute ; « plafond » : demain. */
+export async function debitDemandes(apporteurId: string): Promise<Verdict | "trop_vite"> {
   const d = await checkRateLimit(`apporteur-annuaire:debit:${apporteurId}`, {
     limit: PLAFOND_DEMANDES_PAR_MINUTE,
     windowSec: 60,
     surPanne: "refuser",
   });
-  if (d.allowed) return "ok";
-  return d.panne ? "indisponible" : "plafond";
+  if (!d.allowed) return d.panne ? "indisponible" : "trop_vite";
+  const jour = await checkRateLimit(`apporteur-annuaire:jour:${apporteurId}`, {
+    limit: plafondDemandesAnnuaire(),
+    windowSec: 86_400,
+    surPanne: "refuser",
+  });
+  if (jour.allowed) return "ok";
+  return jour.panne ? "indisponible" : "plafond";
 }
 
 const empreinte = (siren: string) =>
