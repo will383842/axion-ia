@@ -42,11 +42,11 @@
     },
     {
       "id": "anciens",
-      "intertitre": "Ancien dirigeant, ancien cadre : est-ce utile ?",
-      "accent": "utile",
+      "intertitre": "Ancien dirigeant ou cadre : quel atout ?",
+      "accent": "atout",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -58,9 +58,22 @@
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Un ancien chef d'entreprise parle la langue de ses pairs. Un ancien cadre sait à qui s'adresser dans une maison de plusieurs services.",
-          "Le carnet ne suffit pas : il faut avoir réellement rencontré ou joint la personne que vous inscrivez."
+        "cartes": [
+          {
+            "titre": "Ancien chef d'entreprise",
+            "texte": "Vous parlez la langue de vos pairs et connaissez leurs soucis du quotidien.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Ancien cadre",
+            "texte": "Vous savez à qui vous adresser dans une maison de plusieurs services.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Une rencontre réelle",
+            "texte": "La personne que vous inscrivez est quelqu'un que vous avez réellement vu ou joint.",
+            "dessin": "telephone"
+          }
         ]
       }
     },
@@ -151,8 +164,8 @@
           }
         ],
         "paragraphes": [
-          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités. Interrogez vos caisses.",
-          "Le contrat vous demande de déclarer que vous avez vérifié votre situation auprès de votre caisse de retraite.",
+          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités.",
+          "Interrogez vos caisses, puis déclarez au contrat que vous avez vérifié votre situation.",
           "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
         ]
       }
@@ -201,22 +214,26 @@
           {
             "titre": "Une fonderie où vous avez travaillé",
             "texte": "Des devis techniques, un service qualité et des expéditions.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un réparateur de matériel agricole à deux sites",
             "texte": "Atelier, magasin de pièces et dépannages en plein champ.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "La fédération sportive que vous avez présidée",
             "texte": "Des licences, des subventions et des salariés à épauler.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Le garage de votre ancien voisin",
             "texte": "Une équipe réduite où les papiers attendent le samedi.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -274,8 +291,38 @@
   "questionsIntertitre": "Que demandent les jeunes retraités ?",
   "questions": [
     {
-      "question": "Faut-il avancer de l'argent pour commencer ?",
-      "reponse": "Aucune somme n'est demandée à l'entrée. Vos déplacements et vos repas restent à votre charge.",
+      "question": "Peut-on être apporteur d'affaires à la retraite ?",
+      "reponse": "Oui sous conditions : une activité indépendante déclarée, un SIREN actif et une vérification préalable auprès de votre caisse de retraite.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de sa caisse de retraite"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment un retraité peut-il recommander La Journée IA à d'anciennes relations ?",
+      "reponse": "Reprenez contact, écoutez ce qui occupe l'entreprise, puis, si le sujet de l'IA vient, demandez l'accord avant de la déclarer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il avancer de l'argent pour démarrer cette activité à la retraite ?",
+      "reponse": "Aucune somme n'est demandée à l'entrée. Vos déplacements et vos repas restent à votre charge, au rythme que vous choisissez.",
       "sources": [
         {
           "type": "plan12A",
@@ -289,8 +336,8 @@
       ]
     },
     {
-      "question": "Que se passe-t-il si je ne présente personne pendant des mois ?",
-      "reponse": "Rien. Une longue pause n'est pas un manquement au contrat.",
+      "question": "Un retraité doit-il prospecter régulièrement pour rester apporteur d'affaires ?",
+      "reponse": "Non, aucune cadence n'est imposée. Une longue pause, pour un voyage ou la famille, n'est pas un manquement au contrat.",
       "sources": [
         {
           "type": "site",
@@ -300,13 +347,27 @@
       ]
     },
     {
-      "question": "Un associé ou un sous-traitant peut-il m'aider ?",
-      "reponse": "Vous pouvez vous faire aider, à condition de déclarer cette personne si elle rencontre des contacts en votre nom, et d'en répondre seul.",
+      "question": "Puis-je me faire aider par un proche quand je présente une entreprise ?",
+      "reponse": "Vous pouvez, à condition de déclarer cette personne si elle rencontre des contacts en votre nom, et d'en répondre seul.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**de recourir aux moyens humains de son choix"
+        }
+      ]
+    },
+    {
+      "question": "Que rapporte une recommandation à un retraité ancien commercial ?",
+      "reponse": "Une commission quand l'entreprise présentée paie sa Journée IA, puis une autre sur les frais de mise en service payés, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -337,9 +398,9 @@
   "appel": {
     "intertitre": "Envie de revoir d'anciennes relations ?",
     "accent": "relations",
-    "texte": "Réservez un rendez-vous, après avoir noté les questions à poser à votre caisse."
+    "texte": "Prenez rendez-vous après avoir noté les questions à poser à votre caisse de retraite."
   },
-  "avantages": ["arret-libre", "pas-technicien", "paiement"],
+  "avantages": ["arret-libre", "pas-technicien"],
   "droit": [
     {
       "phrase": "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités.",
@@ -347,5 +408,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Une prime à la retraite, sans pression ?",
+    "accent": "prime",
+    "texte": "Personne ne vous fixe de cadence : le challenge reste facultatif. Ses dates et son règlement sont dans l'espace apporteur, et la prime s'ajoute pour les Journées IA facturées puis payées."
+  }
 }

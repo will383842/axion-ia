@@ -107,11 +107,11 @@
     },
     {
       "id": "brefs",
-      "intertitre": "Quelles réponses tiennent en une ligne ?",
-      "accent": "ligne",
+      "intertitre": "Quels repères retenir en premier ?",
+      "accent": "repères",
       "fond": "sable",
       "bloc": {
-        "type": "coches",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -122,13 +122,22 @@
             "ref": "B.2"
           }
         ],
-        "points": [
-          "Faut-il maîtriser l'intelligence artificielle ? Non, la partie technique reste chez Axion-IA.com.",
-          "Une somme est-elle demandée pour entrer ? Non. Vos dépenses du quotidien restent à votre charge.",
-          "Un volume d'entreprises est-il imposé ? Non, aucun seuil n'est fixé, ni à l'entrée ni ensuite.",
-          "Devez-vous lâcher votre activité actuelle ? Non, notre contrat ne le demande pas. Relisez toutefois celui qui vous lie déjà à un employeur ou à un mandant.",
-          "Comment mettre fin au contrat ? Un courriel suffit, avec un préavis de 30 jours.",
-          "Faut-il habiter une région précise ? Non, l'activité est ouverte partout en France."
+        "cartes": [
+          {
+            "titre": "Vous présentez",
+            "texte": "Un dirigeant que vous connaissez, avec son accord. La technique reste chez Axion-IA.com.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Nous réalisons",
+            "texte": "Rendez-vous, devis, journée sur place et facture sont menés par Axion-IA.com.",
+            "dessin": "table"
+          },
+          {
+            "titre": "Vous êtes payé",
+            "texte": "La commission suit le paiement complet du client, comme l'écrit votre contrat.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -150,9 +159,10 @@
           }
         ],
         "paragraphes": [
-          "Notez-la telle que vous la diriez à voix haute. Le rendez-vous sert justement à la poser à quelqu'un, avant toute signature.",
-          "Pour un point juridique précis, le texte du contrat fait foi sur ces pages. Lisez-le en entier, à tête reposée."
-        ]
+          "Notez-la comme vous la diriez à voix haute, puis posez-la pendant le rendez-vous.",
+          "Pour un point juridique, le texte du contrat fait foi."
+        ],
+        "dessin": "agenda"
       }
     }
   ],
@@ -179,6 +189,93 @@
   "appel": {
     "intertitre": "Une question reste sans réponse ?",
     "accent": "question",
-    "texte": "Choisissez un créneau et venez avec votre liste. Rien ne vous engage tant que rien n'est signé."
-  }
+    "texte": "Prenez rendez-vous et venez avec votre liste : vous décidez ensuite, à votre rythme."
+  },
+  "challenges": {
+    "intertitre": "Une question sur les challenges et primes ?",
+    "accent": "challenges",
+    "texte": "Envie de savoir comment marche un challenge ? Son règlement et ses dates figurent dans l'espace apporteur, il porte sur des Journées IA payées, sa prime s'ajoute, et participer reste libre."
+  },
+  "questions": [
+    {
+      "question": "Comment devenir apporteur d'affaires chez Axion-IA.com, par où commencer ?",
+      "reponse": "Prenez un premier rendez-vous, lisez le contrat, puis signez avec un SIREN actif. Vous pouvez alors déclarer les entreprises que vous connaissez.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien rapporte l'apport d'affaires en recommandant La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat, {{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer quelque chose pour devenir apporteur d'affaires chez Axion-IA.com ?",
+      "reponse": "Aucun droit ni frais d'entrée n'est demandé. Vos dépenses courantes, déplacements et repas, restent à votre charge comme pour toute activité indépendante.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur supporte seul ses frais"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on cumuler l'apport d'affaires avec un autre métier ?",
+      "reponse": "Oui, le contrat ne demande aucune exclusivité. Vérifiez auprès de votre employeur ou de votre ordre que vos engagements actuels le permettent.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+        }
+      ]
+    },
+    {
+      "question": "Y a-t-il un objectif de ventes à tenir comme apporteur d'affaires ?",
+      "reponse": "Aucun objectif, quota ni volume minimum ne vous est fixé. Vous présentez au rythme qui vous convient, parfois après une longue pause.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires doit-il connaître l'intelligence artificielle pour démarrer ?",
+      "reponse": "Non. Vous ouvrez la conversation avec un dirigeant ; Axion-IA.com explique l'offre, répond aux questions techniques et anime la journée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    }
+  ],
+  "questionsIntertitre": "Quelles sont les premières questions d'un futur apporteur ?"
 }
