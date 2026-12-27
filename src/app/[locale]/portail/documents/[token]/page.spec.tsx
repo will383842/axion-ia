@@ -77,8 +77,8 @@ const ligneDevis = (over: Record<string, unknown> = {}, piece: Record<string, un
   ...over,
 });
 
-async function rendu(token: string): Promise<string> {
-  const el = await DocumentsDevisPage({ params: Promise.resolve({ locale: "fr", token }) });
+async function rendu(token: string, locale = "fr"): Promise<string> {
+  const el = await DocumentsDevisPage({ params: Promise.resolve({ locale, token }) });
   return renderToStaticMarkup(el as never);
 }
 
@@ -225,6 +225,60 @@ describe("essai", () => {
   it("jeton refusé : même écran neutre", async () => {
     m.jeton.mockResolvedValue(ligneJeton({ revokedAt: new Date() }));
     expect(await rendu(await emettre())).toContain("Ce lien n’est plus valable");
+  });
+});
+
+describe("premier usage du lien : écrit seulement quand la page montre les documents", () => {
+  beforeEach(() => m.jeton.mockResolvedValue(ligneJeton({ usedAt: null })));
+
+  it("essai, client réel : refusé sans aucune écriture", async () => {
+    m.reglage.mockResolvedValue({ value: { etat: "essai" } });
+    await expect(rendu(await emettre())).rejects.toThrow("NOT_FOUND");
+    expect(m.ficheEssai).toHaveBeenCalledTimes(1);
+    expect(m.jetonMaj).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["devis refusé", () => m.devis.mockResolvedValue(ligneDevis({ statut: "refuse" }))],
+    [
+      "autre partie que le client",
+      () => m.jeton.mockResolvedValue(ligneJeton({ usedAt: null, partie: "axionia" })),
+    ],
+  ])("%s : aucune écriture", async (_, preparer) => {
+    preparer();
+    expect(await rendu(await emettre())).toContain("Ce lien n’est plus valable");
+    expect(m.jetonMaj).not.toHaveBeenCalled();
+  });
+  it("essai, fiche d'essai : écrit une fois, après le contrôle", async () => {
+    m.reglage.mockResolvedValue({ value: { etat: "essai" } });
+    m.ficheEssai.mockResolvedValue({ clientId: "x" });
+    await rendu(await emettre());
+    expect(m.jetonMaj).toHaveBeenCalledTimes(1);
+    expect(m.ficheEssai.mock.invocationCallOrder[0]!).toBeLessThan(
+      m.jetonMaj.mock.invocationCallOrder[0]!,
+    );
+  });
+  it("actif : écrit une fois, sans écraser une date déjà posée", async () => {
+    await rendu(await emettre());
+    expect(m.jetonMaj).toHaveBeenCalledTimes(1);
+    expect(m.jetonMaj).toHaveBeenCalledWith({
+      where: { id: ligneJeton().id, usedAt: null },
+      data: { usedAt: expect.any(Date) },
+    });
+  });
+});
+
+describe("langue de l'adresse", () => {
+  it.each(["de", "xx", "FR", "", "videos"])(
+    "« %s » inconnue : page introuvable, rien n'est lu",
+    async (locale) => {
+      await expect(rendu(await emettre(), locale)).rejects.toThrow("NOT_FOUND");
+      for (const lecture of [m.reglage, m.jeton, m.jetonMaj, m.devis]) {
+        expect(lecture).not.toHaveBeenCalled();
+      }
+    },
+  );
+  it.each(routing.locales)("« %s » connue : la page s'affiche", async (locale) => {
+    expect(await rendu(await emettre(), locale)).toContain("Devis AXI-DEV-0000-000");
   });
 });
 
