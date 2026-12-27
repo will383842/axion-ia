@@ -311,7 +311,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           {siren ? "Aucune présentation pour ce SIREN dans cet onglet." : "Rien ici."}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-[var(--space-admin-3)] lg:grid-cols-2">
+        <div className="grid gap-[var(--space-admin-3)] lg:grid-cols-2">
           {lignes.map((p) => (
             <Carte
               key={p.id}
@@ -398,7 +398,7 @@ function Carte({
           </AdminBadge>
         </div>
 
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-[var(--space-admin-3)] gap-y-1 text-[length:var(--text-admin-sm)] [overflow-wrap:anywhere]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-[var(--space-admin-3)] gap-y-1 text-[length:var(--text-admin-sm)]">
           <dt className="text-[color:var(--color-admin-fg-muted)]">Contact</dt>
           <dd>
             {p.personneNom}

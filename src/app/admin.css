@@ -1811,6 +1811,14 @@
   .admin-ton-apporteurs h1.truncate {
     white-space: normal;
   }
+  /* « Entreprises présentées » : une adresse longue ne pousse plus la carte hors de l'écran. */
+  .admin-ton-apporteurs .grid > :is(article, section) {
+    min-width: 0;
+  }
+  .admin-ton-apporteurs article dl {
+    grid-template-columns: auto minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
   .admin-table-cartes tbody td[data-libelle]::before {
     content: attr(data-libelle) " : ";
     color: var(--color-admin-fg-muted);
