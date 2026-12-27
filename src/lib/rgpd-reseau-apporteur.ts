@@ -871,6 +871,31 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         ).map((c) => [c.id, c.titre]),
   );
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
+  // Factures reçues de la personne (lot 4-F1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  // Sans commission de prime, aucune facture ne peut exister : rien n'est lu.
+  const facturesRecues =
+    a && commissions.some((c) => c.activite === "prime_challenge")
+      ? await Promise.resolve(
+          prisma.apporteurFactureRecue.findMany({
+            where: { apporteurId: a.id },
+            orderBy: { saisieAt: "asc" },
+            select: {
+              numeroFournisseur: true,
+              dateFacture: true,
+              recueLe: true,
+              statut: true,
+              totalHtCents: true,
+              totalTvaCents: true,
+              totalTtcCents: true,
+              motifCode: true,
+              motif: true,
+            },
+          }),
+        ).catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+      : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const lots = a ? await lireLotsDe(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
@@ -1124,6 +1149,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             autofacture: c.autofactureNumero,
             avoir: c.avoirNumero,
           })),
+          ...(facturesRecues.length > 0 ? { facturesRecues } : {}),
           siren: a.siren,
           siret:
             (

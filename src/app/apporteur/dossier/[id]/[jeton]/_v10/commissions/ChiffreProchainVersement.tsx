@@ -60,7 +60,7 @@ export function ChiffreProchainVersement({
           {dateMax ? <p className="text-[18px]">{T.auPlusTardLe(dateLongue(dateMax))}</p> : null}
         </>
       )}
-      {href === null ? (
+      {v.factureRecue ? null : href === null ? (
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
         <a

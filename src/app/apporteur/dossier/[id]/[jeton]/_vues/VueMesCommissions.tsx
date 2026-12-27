@@ -85,7 +85,7 @@ function Virement({ v, ctx }: { v: VirementAVenirVue; ctx: ContexteEspace }) {
       )}
       <p className="text-fg-soft">{T.netApresAvoirs}</p>
       <p>{T.echeance(date(v.echeanceLe))}</p>
-      {lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
+      {v.factureRecue ? null : lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
     </div>
   );
 }
@@ -138,7 +138,13 @@ export function VueMesCommissions({
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
                   {e.etat === "reservee"
-                    ? texteEtatDeclaration(e.etat, e.jusquAu, e.joursRestants, date)
+                    ? texteEtatDeclaration(
+                        e.etat,
+                        e.jusquAu,
+                        e.joursRestants,
+                        date,
+                        e.rendezVousPris,
+                      )
                     : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (

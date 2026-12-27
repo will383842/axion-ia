@@ -942,6 +942,109 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       expect(await vives()).toEqual([11_100, 22_200]);
     });
 
+    it("payée sur la facture de la personne : aucun avoir, et la ligne neuve attend SA facture", async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      const { id } = (await sommes())[0]!;
+      const reference = `AXI-FRA-2020-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+      await prisma.commissionApporteur.update({
+        where: { id },
+        data: {
+          autofactureNumero: reference,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          apporteurId: a1,
+          numeroFournisseur: "F-1",
+          numeroNorme: "F-1",
+          dateFacture: new Date("2020-02-04"),
+          recueLe: new Date("2020-02-05"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 33_300,
+          totalTvaCents: 0,
+          totalTtcCents: 33_300,
+          commissionIds: [id],
+          cleR2: `essai/${id}.pdf`,
+          sha256: "a".repeat(64),
+          taille: 10,
+          saisiePar: "adm-1",
+          statut: "conforme",
+          reference,
+          echeanceLe: new Date("2020-03-06"),
+          mentions: ["personne", "societe", "numero_date", "objet", "montants", "paiement"],
+          decideePar: "adm-1",
+          decideeAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await annuler(c);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      const lignes = await sommes();
+      expect(lignes.filter((l) => l.avoirNumero !== null)).toEqual([]);
+      expect(await vives()).toEqual([11_100]);
+      const neuve = lignes.find((l) => l.statut === "due")!;
+      expect(neuve.autofactureAttenteMotif).toBe("la facture à établir par l'apporteur");
+    });
+
+    it("une seule facture de la personne pour trois versements : un clic suffit", async () => {
+      await commande(a1, 2);
+      await constater();
+      await valider();
+      const c2 = await commande(a1, 4);
+      await constater();
+      await valider();
+      const c3 = await commande(a1, 4);
+      await constater();
+      await valider();
+      const ids = (await sommes()).map((l) => l.id);
+      const reference = `AXI-FRA-2020-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+      await prisma.commissionApporteur.updateMany({
+        where: { id: { in: ids } },
+        data: {
+          autofactureNumero: reference,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          apporteurId: a1,
+          numeroFournisseur: "F-3",
+          numeroNorme: "F-3",
+          dateFacture: new Date("2020-02-04"),
+          recueLe: new Date("2020-02-05"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 77_700,
+          totalTvaCents: 0,
+          totalTtcCents: 77_700,
+          commissionIds: ids,
+          cleR2: "essai/F-3.pdf",
+          sha256: "c".repeat(64),
+          taille: 10,
+          saisiePar: "adm-1",
+          statut: "conforme",
+          reference,
+          echeanceLe: new Date("2020-03-06"),
+          mentions: ["personne", "societe", "numero_date", "objet", "montants", "paiement"],
+          decideePar: "adm-1",
+          decideeAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await annuler(c2);
+      await annuler(c3);
+      await constater();
+      const { prevenirAjustement } = await import("@/features/apporteurs-reseau/avoir-client");
+      vi.mocked(prevenirAjustement).mockClear();
+      expect(await ramener()).toEqual({ ok: true });
+      // Facture retirée : la console demande de prévenir la personne, aucun e-mail partiel.
+      expect(prevenirAjustement).not.toHaveBeenCalled();
+      expect(await vives()).toEqual([11_100]);
+      expect((await sommes()).filter((l) => l.avoirNumero !== null)).toEqual([]);
+    });
+
     it("complément facturé après une somme virée : la somme virée reste, le manque seul repart", async () => {
       await commande(a1, 2);
       await constater();

@@ -66,6 +66,8 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
+  reprise_facture:
+    "Reprise confirmée, facture retirée. Rien n'a été envoyé à la personne : prévenez-la et demandez-lui un avoir. Si la facture couvrait une autre prime, demandez-lui aussi une nouvelle facture.",
   gardee: "Prime gardée : la commission reprend son cours.",
   constat: "Constat relancé.",
   lot: "Lot mis à jour.",

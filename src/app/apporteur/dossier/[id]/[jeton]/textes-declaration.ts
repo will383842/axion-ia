@@ -54,6 +54,8 @@ export const TEXTES_DECLARATION = {
   resteJours: (n: number, date: string) =>
     `Il reste ${n} ${n > 1 ? "jours" : "jour"} pour un rendez-vous (jusqu'au ${date})`,
   dernierJour: "Dernier jour : un rendez-vous réservé avant minuit compte.",
+  // Rendez-vous pris et pas encore validé (N8) : remplace le compte à rebours.
+  rendezVousPris: "Rendez-vous pris",
   prestationEnAttente: "Prestation commandée, en attente de réalisation",
   prestationRealisee: (date: string) => `Prestation réalisée le ${date}`,
   // Annexe 1, A1.7 : produit hors grille, qualifié dans les soixante jours de l'encaissement.
@@ -95,8 +97,11 @@ export function texteEtatAvecReste(
   jusquAu: Date | null,
   joursRestants: number | null | undefined,
   formatDate: (d: Date) => string,
+  rendezVousPris?: boolean,
 ): string {
   const T = TEXTES_DECLARATION;
+  if (etat === "reservee" && rendezVousPris)
+    return `${LIBELLE_ETAT_DECLARATION.reservee} · ${T.rendezVousPris}`;
   if (etat === "reservee" && jusquAu && typeof joursRestants === "number") {
     const base = LIBELLE_ETAT_DECLARATION.reservee;
     return joursRestants === 0
