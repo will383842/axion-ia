@@ -45,6 +45,26 @@ describe("AcceptationAvenant", () => {
     expect(h.refresh).toHaveBeenCalled();
   });
 
+  it.each([
+    ["avenant n° 4 : l'empreinte de la fiche montrée part avec la réponse", "FICHE"],
+    ["autres avenants : aucune fiche dans la réponse", undefined],
+  ])("%s", async (_nom, ficheLue) => {
+    h.accepter.mockResolvedValue({ ok: true });
+    render(
+      <AcceptationAvenant
+        id="ID"
+        jeton="J"
+        empreinteLue="SHA"
+        version="2.13"
+        {...(ficheLue ? { ficheLue } : {})}
+      />,
+    );
+    for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
+    fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+    await screen.findByText("Votre acceptation est bien reçue");
+    expect((h.accepter.mock.calls[0]![0] as FormData).get("ficheLue")).toBe(ficheLue ?? null);
+  });
+
   it("après acceptation, l'écran ne dit jamais « enregistrée »", async () => {
     h.accepter.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);
@@ -67,6 +87,21 @@ describe("AcceptationAvenant", () => {
     // Article 8.4 : le refus n'est pas définitif, l'écran le dit.
     expect(screen.getByText(/nous vous proposerons à nouveau la mise à jour/)).toBeInTheDocument();
     expect(h.decliner).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["2.8", /cela n'a aucune conséquence pour vous/, /challenges publiés après votre refus/],
+    ["2.13", /challenges publiés après votre refus/, /aucune conséquence/],
+  ])("refus de la %s : la phrase dit ce que dit l'avenant", async (version, dit, taire) => {
+    h.decliner.mockResolvedValue({ ok: true });
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version={version} />);
+    fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
+    const oui = await screen.findByRole("button", { name: "Oui, je refuse" });
+    expect(screen.queryByText(/ne s'appliqueront pas à vous/) !== null).toBe(version === "2.13");
+    fireEvent.click(oui);
+    await screen.findByText(/C'est noté/);
+    expect(screen.getByText(dit)).toBeInTheDocument();
+    expect(screen.queryByText(taire)).toBeNull();
   });
 
   it("« Annuler » referme la confirmation sans rien envoyer", () => {

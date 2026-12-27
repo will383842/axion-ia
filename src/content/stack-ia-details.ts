@@ -66,7 +66,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
       summary:
         "Claude est l'IA-pivot d'Axion-IA.com depuis sa création. Son moteur de raisonnement profond, sa fenêtre de contexte de 1 million de tokens et son ton naturel en font le coéquipier par défaut pour tout travail qui demande nuance, structure et fiabilité.",
       pros: [
-        "Contexte 1M tokens — un dossier client entier d'un coup",
+        "Contexte 1M tokens : un dossier client entier d'un coup",
         "Raisonnement nuancé supérieur sur sujets complexes",
         "Excellente discipline de sécurité (refus assumés, pas d'hallucination de sources)",
       ],
@@ -134,7 +134,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
         "Onboarder une équipe non technique sur l'usage IA quotidien",
       ],
       axionVerdict:
-        "Indispensable pour la culture interne et la production quotidienne — mais on enchaîne presque toujours sur Claude pour la version qui passe en prod.",
+        "Indispensable pour la culture interne et la production quotidienne, mais on enchaîne presque toujours sur Claude pour la version qui passe en prod.",
     },
     en: {
       summary:
@@ -166,7 +166,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     comparableSlugs: ["chatgpt", "claude"],
     fr: {
       summary:
-        "Microsoft Copilot 365 est l'IA déjà câblée à Outlook, Word, Excel, Teams et PowerPoint. Pour toute entreprise déjà sur la suite Microsoft, c'est le moyen le plus rapide d'introduire de l'IA dans les outils du quotidien — sans onboarding séparé.",
+        "Microsoft Copilot 365 est l'IA déjà câblée à Outlook, Word, Excel, Teams et PowerPoint. Pour toute entreprise déjà sur la suite Microsoft, c'est le moyen le plus rapide d'introduire de l'IA dans les outils du quotidien, sans onboarding séparé.",
       pros: [
         "Friction d'adoption nulle dans une stack Microsoft 365",
         "Résumés Teams + assistance Excel/Word natives",
@@ -184,7 +184,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
         "Génération d'une trame PowerPoint depuis un brief Word",
       ],
       axionVerdict:
-        "À déployer immédiatement si vous êtes déjà sur Microsoft 365 — la valeur vient de l'intégration native, pas du moteur IA. Sinon Gemini ou Claude couvrent mieux.",
+        "À déployer immédiatement si vous êtes déjà sur Microsoft 365 : la valeur vient de l'intégration native, pas du moteur IA. Sinon Gemini ou Claude couvrent mieux.",
     },
     en: {
       summary:
@@ -225,7 +225,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
         "Intégrations Notion / Slack / Linear natives",
       ],
       cons: [
-        "Hébergement US — vigilance RGPD pour calls sensibles",
+        "Hébergement US : vigilance RGPD pour calls sensibles",
         "Pas encore d'auto-host enterprise",
         "Friction lancement < 15 min de réunion",
       ],
@@ -236,7 +236,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
         "Préparer un mémo de suivi client immédiatement après le call",
       ],
       axionVerdict:
-        "Indispensable dès trois calls clients par semaine. La friction d'un call sans Granola — enregistrer, transcrire, copier-coller — fait perdre 20 minutes par réunion.",
+        "Indispensable dès trois calls clients par semaine. La friction d'un call sans Granola (enregistrer, transcrire, copier-coller) fait perdre 20 minutes par réunion.",
     },
     en: {
       summary:
@@ -277,7 +277,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
       cons: [
         "Moins doué que Claude ou GPT pour la création pure",
         "Quelques sources de basse qualité passent encore le filtre",
-        "Hébergement US uniquement — vigilance sujets régulés",
+        "Hébergement US uniquement : vigilance sujets régulés",
       ],
       useCases: [
         "Veille concurrentielle hebdomadaire sur un secteur",
@@ -372,7 +372,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     comparableSlugs: ["cursor", "v0"],
     fr: {
       summary:
-        "Claude Code est le CLI agentique d'Anthropic : il lit, écrit, teste, débugge et ouvre des PR sur votre repo en autonomie supervisée. On l'utilise pour les chantiers longs — audit sécurité, migration framework, refactoring d'archi — là où Cursor reste plus rapide pour la micro-itération.",
+        "Claude Code est le CLI agentique d'Anthropic : il lit, écrit, teste, débugge et ouvre des PR sur votre repo en autonomie supervisée. On l'utilise pour les chantiers longs (audit sécurité, migration framework, refactoring d'archi), là où Cursor reste plus rapide pour la micro-itération.",
       pros: [
         "Agentique : exécute des chantiers de plusieurs heures",
         "S'intègre nativement aux hooks Git, CI/CD",
@@ -381,7 +381,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
       cons: [
         "Code review humaine systématique indispensable",
         "Coût élevé sur sessions longues sans cache prompt",
-        "Pas de GUI — uniquement CLI / éditeur",
+        "Pas de GUI : uniquement CLI / éditeur",
       ],
       useCases: [
         "Migration d'un framework majeur (Next 14 → 16)",

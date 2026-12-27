@@ -34,6 +34,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { mettreContactsAEcart } from "@/server/guides-reseau/mise-a-l-ecart";
 import { ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
+import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
 
 import {
   ACTION_DEMANDE_EFFACEMENT,
@@ -78,6 +79,7 @@ export interface DemandeEcart {
 export type EtapeEcart =
   | "opposition"
   | "marque"
+  | "presentations"
   | "lettre"
   | "contacts-guide"
   | "rapports-avant-audit"
@@ -187,6 +189,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
   // avant. Désabonner la lettre et annuler les rapports avant audit sur la seule parole d'un tiers
   // permettrait de nuire à une autre personne. Ces deux étapes se font à la vérification (console).
   const prouvee = !ORIGINES_SANS_MARQUE.has(d.origine);
+  // « Présenté par » : le lien entre deux personnes est coupé (rien n'est vidé).
+  if (prouvee) await couperPresentationsPourEmail(d.email).catch(echec("presentations"));
   const [lettre, contacts, rapports] = await Promise.all([
     prouvee
       ? prisma.newsletterSubscriber

@@ -50,6 +50,10 @@ export default async function NouvelleGarantiePage({ params, searchParams }: Pag
           <input name="clientId" className="admin-input" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
+          Identifiant du devis (facultatif, utile si le client a plusieurs commandes)
+          <input name="devisId" className="admin-input" />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
           Date de la journée
           <input name="dateJournee" type="date" className="admin-input" />
         </label>

@@ -232,7 +232,12 @@ describe("produireParChaine", () => {
         const ports = await creerPortsChaine(jobId, contentType);
         return lancerContenu(
           { contenuId: jobId, strateg: { besoin: { question: sujet.question } } } as never,
-          { ...ports, journaliser: async () => undefined, relireBrief: async () => null },
+          {
+            ...ports,
+            journaliser: async () => undefined,
+            relireBrief: async () => null,
+            relireDepotSecours: async () => null,
+          },
         );
       },
     });

@@ -192,6 +192,7 @@ describe("envoi automatique « m'a parlé de vous »", () => {
     for (const s of [
       { type: "deja_presentee", apporteur: "X", statut: "reservee", jusquAu: null },
       { type: "facture_recente", nombre: 1, posterieureA: MAINTENANT },
+      { type: "devis_signe_non_facture", nombre: 1, soldeAnnule: true },
     ]) {
       m.signalements.mockResolvedValue([s]);
       expect(await passerContactAuto("p1", MAINTENANT)).toBe("signalement");

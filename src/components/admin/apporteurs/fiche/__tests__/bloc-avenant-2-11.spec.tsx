@@ -222,3 +222,27 @@ describe("« Proposer à tous » : un bloc par avenant", () => {
     await waitFor(() => expect(m.proposerTous).toHaveBeenCalledWith());
   });
 });
+
+describe("avenant n° 4 sur la fiche", () => {
+  it("nomme le n° 4 et son PDF", () => {
+    const html = renderToStaticMarkup(
+      bloc({
+        ligne: ligne({ statut: "enregistre", versionCible: "2.13", pdfHref: "/pdf" }),
+        aProposer: null,
+      }),
+    );
+    expect(html).toContain("version 2.13");
+    expect(html).toContain("Avenant n° 4 (PDF)");
+    expect(html).not.toContain("Avenant 2.8 (PDF)");
+  });
+
+  it("refusé : la preuve gardée est celle du refus, jamais une acceptation", () => {
+    const rendu = (statut: LigneAvenantAffichee["statut"]) =>
+      renderToStaticMarkup(
+        bloc({ ligne: ligne({ statut, versionCible: "2.13", aPreuve: true }), aProposer: null }),
+      );
+    expect(rendu("decline")).toContain("Preuve du refus enregistrée.");
+    expect(rendu("decline")).not.toContain("acceptation");
+    expect(rendu("accepte")).toContain("acceptation enregistrée.");
+  });
+});

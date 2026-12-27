@@ -100,7 +100,12 @@ export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
       {lienExemple ? (
         <Text style={para}>
           {c.exemple}
-          <Link href={lienExemple}>{c.exempleLien}</Link>
+          <Link
+            href={lienExemple}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
+            {c.exempleLien}
+          </Link>
         </Text>
       ) : null}
       <Text style={para}>{date ? c.validite(date) : c.validiteSansDate}</Text>

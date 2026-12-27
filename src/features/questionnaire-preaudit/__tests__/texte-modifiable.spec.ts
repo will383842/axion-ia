@@ -12,18 +12,24 @@ const m = vi.hoisted(() => ({
   acces: vi.fn(),
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    setting: {
-      findUnique: async () => {
-        if (m.casse) throw new Error("base indisponible");
-        return m.ligne;
-      },
-      upsert: m.upsert,
+vi.mock("@/lib/prisma", () => {
+  const setting = {
+    findUnique: async () => {
+      if (m.casse) throw new Error("base indisponible");
+      return m.ligne;
     },
-    emailLog: { findMany: m.findMany },
-  },
-}));
+    upsert: m.upsert,
+  };
+  const activityLog = { create: async () => ({}) };
+  return {
+    prisma: {
+      setting,
+      emailLog: { findMany: m.findMany },
+      $transaction: async (f: (tx: unknown) => unknown) =>
+        f({ setting, activityLog, $executeRaw: async () => 0 }),
+    },
+  };
+});
 
 vi.mock("@/features/dossier-client/acces", () => ({
   exigerAccesEchanges: m.acces,
@@ -80,7 +86,11 @@ describe("texte de base", () => {
     ];
     expect(arg[0].where.key).toBe(CLE_GABARIT_INVITATION);
     expect(arg[0].update).toEqual({
-      value: { objet: "Votre audit Bcc: x", corps: "Texte\n\nde base" },
+      value: {
+        objet: "Votre audit Bcc: x",
+        corps: "Texte\n\nde base",
+        empreinteOrigine: expect.any(String),
+      },
       updatedBy: "u1",
     });
   });
@@ -147,28 +157,28 @@ describe("enregistrerGabaritInvitationAction : l'écriture est réservée à Wil
     for (const [k, v] of Object.entries(o)) fd.set(k, v);
     return fd;
   };
-  const lancer = async (fd: FormData): Promise<string> => {
-    try {
-      await enregistrerGabaritInvitationAction(fd);
-    } catch (e) {
-      return (e as Error).message;
-    }
-    return "";
-  };
+  const lancer = (fd: FormData) => enregistrerGabaritInvitationAction(null, fd);
 
-  it("un autre profil est refusé : rien n'est écrit", async () => {
+  it("un autre profil est refusé : rien n'est écrit, la saisie est rendue", async () => {
     m.acces.mockResolvedValue({ userId: "u2", role: "admin" });
     const sortie = await lancer(form({ base_objet: "x", base_corps: "y" }));
-    expect(sortie).toMatch(/^REDIRECT:.*erreur=/);
+    expect(sortie).toMatchObject({ ok: false, saisie: { objet: "x", corps: "y" } });
     expect(m.upsert).not.toHaveBeenCalled();
   });
 
   it("Williams écrit, avec son identifiant en updatedBy", async () => {
     m.acces.mockResolvedValue({ userId: "u1", role: "super_admin" });
-    const sortie = await lancer(form({ base_objet: "Objet", base_corps: "Corps" }));
-    expect(sortie).toMatch(/^REDIRECT:.*message=/);
+    const sortie = await lancer(form({ base_objet: "Objet", base_corps: "Corps{audit}" }));
+    expect(sortie).toMatchObject({ ok: true });
+    expect(sortie.message).not.toContain("Attention");
     const arg = m.upsert.mock.calls[0] as unknown as [{ update: { updatedBy: string } }];
     expect(arg[0].update.updatedBy).toBe("u1");
+  });
+
+  it("sans {audit} : le message de retour avertit", async () => {
+    m.acces.mockResolvedValue({ userId: "u1", role: "super_admin" });
+    const sortie = await lancer(form({ base_objet: "Objet", base_corps: "Corps" }));
+    expect(sortie.message).toMatch(/Attention : .*\{audit\}/);
   });
 
   it("« revenir au texte d'origine » écrit des valeurs vides", async () => {

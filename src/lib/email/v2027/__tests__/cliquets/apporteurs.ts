@@ -1,7 +1,7 @@
 /**
  * Cliquet de délivrabilité 2027 de la famille « apporteurs » (lot E5, mesuré le 2026-12-17).
  *
- * Restent deux listes de dettes (bleu, objet trop long), toutes deux dans le TEXTE ou le STYLE d'un gabarit de la zone V10/S3 (lecture seule pour
+ * Restent deux listes de dettes (poids, objet trop long), toutes deux dans le TEXTE d'un gabarit de la zone V10/S3 (lecture seule pour
  * ce lot) : l'habillage de la famille ne peut pas les solder. Une violation nouvelle rougit ; une dette soldée
  * (par le lot V10/S3, dans le gabarit) rougit tant qu'elle reste listée : il faudra alors la retirer d'ici.
  */
@@ -17,8 +17,7 @@ export const CLIQUET_APPORTEURS: CliquetFamille = {
     images: [],
     lienHttp: [],
     domaineHorsListe: [],
-    // liens du corps (`<Link>` sans couleur dans `apporteur-compte.tsx` et `apporteur-page-en-ligne.tsx`, zone V10) : le HTML garde le bleu par défaut de la bibliothèque d'e-mail (#067df7), la carte les remet en brique à l'écran. À solder en donnant une couleur au lien dans ces deux gabarits (demande à V10)
-    bleu: ["apporteur-compte-a-confirmer", "apporteur-page-en-ligne"],
+    bleu: [],
     reseauHorsLinkedin: [],
     titreEtLangue: [],
     opposition: [],

@@ -25,9 +25,7 @@ export type { EtatBasculeInterrupteur } from "./interrupteurs-bascule";
 /** Interrupteurs `equipe.*` sensibles. Une clé absente de cette table n'a pas d'avertissement. */
 export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> = {
   [CLES_EQUIPE.affectationForcee]: "argent",
-  [CLES_EQUIPE.affectationAutoPage]: "argent",
   [CLES_EQUIPE.fichesDepartement]: "argent",
-  [CLES_EQUIPE.accordV3]: "argent",
   [CLES_EQUIPE.invitationAuto]: "envois",
   [CLES_EQUIPE.rappels]: "envois",
   [CLES_EQUIPE.invitationGroupee]: "envois",
@@ -72,11 +70,8 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.preparationAuto]: "redaction",
   [C.analyseLocale]: "redaction",
   [C.antiDoublon]: "redaction",
-  [C.antiDoublonActif]: "redaction",
   [C.examenPages]: "redaction",
   [C.controleApresPublication]: "redaction",
-  [C.modificationPage]: "redaction",
-  [C.accordV3]: "redaction",
   [C.accordProvisoireSignature]: "provisoire",
   [C.pageProvisoire]: "provisoire",
   [C.fichesDepartement]: "provisoire",
@@ -86,8 +81,6 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",
   [C.affectationForcee]: "demandes",
-  [C.affectationAutoPage]: "demandes",
-  [C.suiviDemandePage]: "demandes",
   [C.gardeDemandes]: "demandes",
   [C.appelReception]: "demandes",
   [C.avenantAppel]: "demandes",
@@ -110,16 +103,10 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
 };
 
 /**
- * Interrupteurs sans lecteur dans le code : les allumer ne change rien aujourd'hui (audit du 18/12/2026).
- * À retirer d'ici dès qu'un lecteur est branché.
+ * Interrupteurs `equipe.*` sans lecteur dans le code : les allumer ne change rien. Vide depuis le retrait des cinq
+ * clés jamais lues (lot 6-A). Une clé qui n'a pas encore de lecteur se déclare ici.
  */
-export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
-  C.antiDoublonActif,
-  C.modificationPage,
-  C.suiviDemandePage,
-  C.accordV3,
-  C.affectationAutoPage,
-]);
+export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>();
 
 /** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */
 export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
@@ -240,6 +227,24 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
+    libelle: "Challenges : présenter un contact",
+    effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+    libelle: "Challenges : plusieurs niveaux",
+    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
+    libelle: "Challenges : pages publiques",
+    effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
@@ -261,6 +266,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Commission d'essai",
     effet: "Le calcul de commission d'essai est disponible.",
     risque: "argent",
+  },
+  {
+    nom: "APPORTEUR_ENCAISSEMENT_REJETE_ENABLED",
+    libelle: "Encaissement rejeté",
+    effet:
+      "Le super administrateur peut rouvrir une facture client dont le paiement a été rejeté ; aucun versement ne part sur une facture dont les encaissements ne sont pas enregistrés.",
+    risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_ENABLED",
@@ -297,6 +310,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Contrat version 2.12",
     effet:
       "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.12 (paragraphe « Garantie ») et l'avenant n° 3 peut être proposé, accepté et enregistré.",
+    risque: "argent",
+    conteneur: "site",
+  },
+  {
+    nom: "APPORTEURS_CONTRAT_2_13",
+    libelle: "Contrat version 2.13",
+    effet:
+      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
     risque: "argent",
     conteneur: "site",
   },

@@ -37,6 +37,7 @@ import type {
   EvenementJournal,
   RepriseApresEcriture,
   CorrectionARelire,
+  ContenuARelire,
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
@@ -64,6 +65,8 @@ import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adap
 
 /** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
 export const NOTE_RELECTURE_OBLIGATOIRE = "[C44] fond non corrigé, relecture humaine";
+/** C44 : note quand l'article n'est retenu que pour un avis « à nuancer » (aucun défaut de fond). */
+export const NOTE_RELECTURE_AVIS = "[C44] avis « à nuancer », relecture humaine";
 
 const SITE_DEFAUT = "https://axion-ia.com";
 const DELAI_LIEN_MS = 5000;
@@ -303,6 +306,7 @@ async function memoriserArticle(
   article: ArticleRedige,
   reecritures: number,
   avis?: ReadonlyArray<CorrectionARelire>,
+  autreMotif?: true,
 ): Promise<void> {
   // Un nouvel article invalide le verdict d'avant : on repart d'une reprise sans verdict.
   await fusionnerReprise(jobId, () => ({
@@ -310,11 +314,68 @@ async function memoriserArticle(
     article,
     reecritures,
     ...(avis && avis.length > 0 ? { avis } : {}),
+    ...(autreMotif ? { autreMotif } : {}),
   }));
 }
 
 async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<void> {
   await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
+}
+
+/** Dépôt de secours, rangé à côté de `reprise` (clé ajoutée : aucune migration). */
+async function memoriserDepotSecours(jobId: string, contenu: ContenuARelire): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, brief: true },
+  });
+  const env =
+    typeof ligne?.brief === "object" && ligne.brief !== null
+      ? (ligne.brief as Record<string, unknown>)
+      : {};
+  const brief = { ...env, depotSecours: { version: 1, contenu } } as never;
+  // Voie dépôt arrêtée avant le dossier de preuves : aucune ligne n'existe encore.
+  if (ligne) await prisma.contenuBrief.update({ where: { id: ligne.id }, data: { brief } });
+  else await prisma.contenuBrief.create({ data: { jobId, statut: "valide", brief } });
+}
+
+/** Dépôt de secours relu : forme vérifiée, sinon `null` (on rejoue la chaîne). */
+export function depotSecoursDepuisJson(brief: unknown): ContenuARelire | null {
+  if (typeof brief !== "object" || brief === null) return null;
+  const d = (brief as Record<string, unknown>)["depotSecours"] as
+    Record<string, unknown> | undefined;
+  if (!d || typeof d !== "object" || d["version"] !== 1) return null;
+  const c = d["contenu"] as Record<string, unknown> | undefined;
+  const a = c?.["article"] as Record<string, unknown> | undefined;
+  if (
+    !c ||
+    !a ||
+    typeof a["directAnswer"] !== "string" ||
+    typeof a["bodyHtml"] !== "string" ||
+    !Array.isArray(a["faq"]) ||
+    typeof c["titre"] !== "string" ||
+    typeof c["metaDescription"] !== "string" ||
+    !Array.isArray(c["faits"]) ||
+    typeof c["note"] !== "number" ||
+    typeof c["versionPorte"] !== "string" ||
+    typeof c["reecrituresFaites"] !== "number" ||
+    typeof c["coutUsd"] !== "number" ||
+    typeof c["relectureObligatoire"] !== "boolean" ||
+    (c["correctionsARelire"] !== undefined &&
+      !(Array.isArray(c["correctionsARelire"]) && c["correctionsARelire"].every(estAvisRelu)))
+  ) {
+    return null;
+  }
+  return c as unknown as ContenuARelire;
+}
+
+async function relireDepotSecours(jobId: string): Promise<ContenuARelire | null> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  return ligne ? depotSecoursDepuisJson(ligne.brief) : null;
 }
 
 const estAvisRelu = (x: unknown): boolean => {
@@ -361,6 +422,7 @@ export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
   if (avis !== undefined && !(Array.isArray(avis) && avis.every(estAvisRelu))) return null;
   return {
     ...(avis !== undefined ? { avis: avis as ReadonlyArray<CorrectionARelire> } : {}),
+    ...(r["autreMotif"] === true ? { autreMotif: true as const } : {}),
     article: a as unknown as ArticleRedige,
     reecritures: r["reecritures"],
     ...(verdictValide ? { verdict: v as unknown as SortiePorte } : {}),
@@ -651,10 +713,14 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
       // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
       // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
       if (contenu.relectureObligatoire) {
+        const note =
+          contenu.motifRelecture === "avis_a_nuancer"
+            ? NOTE_RELECTURE_AVIS
+            : NOTE_RELECTURE_OBLIGATOIRE;
         await prisma.reviewQueue.upsert({
           where: { jobId },
-          create: { jobId, status: "pending", reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
-          update: { reviewNotes: NOTE_RELECTURE_OBLIGATOIRE },
+          create: { jobId, status: "pending", reviewNotes: note },
+          update: { reviewNotes: note },
         });
       }
     },
@@ -662,10 +728,12 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     relireFaits: () => relireFaits(jobId),
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
-    memoriserArticle: (_id, article, reecritures, avis) =>
-      memoriserArticle(jobId, article, reecritures, avis),
+    memoriserArticle: (_id, article, reecritures, avis, autreMotif) =>
+      memoriserArticle(jobId, article, reecritures, avis, autreMotif),
     memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
     relireReprise: () => relireReprise(jobId),
+    memoriserDepotSecours: (_id, contenu) => memoriserDepotSecours(jobId, contenu),
+    relireDepotSecours: () => relireDepotSecours(jobId),
     verifierAvantEcriture: () => verifierAvantEcriture(),
   };
 }

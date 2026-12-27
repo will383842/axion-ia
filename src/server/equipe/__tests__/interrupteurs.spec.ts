@@ -173,9 +173,9 @@ it("fiche locale : trois clés, éteintes par défaut, coupe-circuit sans prére
   }
 });
 
-it("(10) 52 clés, toutes préfixées equipe.", () => {
+it("(10) 47 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(52);
+  expect(v.length).toBe(47);
   expect(v).toContain("equipe.e_mails_demande_appel");
   expect(v).toContain("equipe.e_mail_reponse_client");
   expect(v).toContain("equipe.console_appels");
@@ -190,6 +190,16 @@ it("(10) 52 clés, toutes préfixées equipe.", () => {
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");
+  // Cinq clés jamais lues, retirées.
+  for (const morte of [
+    "equipe.affectation_auto_page",
+    "equipe.suivi_demande_page",
+    "equipe.anti_doublon_actif",
+    "equipe.accord_v3",
+    "equipe.modification_page",
+  ]) {
+    expect(v).not.toContain(morte);
+  }
 });
 
 describe("mention « nouvel arrivant » : derrière son interrupteur, ÉTEINT par défaut", () => {
@@ -205,15 +215,13 @@ describe("mention « nouvel arrivant » : derrière son interrupteur, ÉTEINT pa
   });
 });
 
-describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEINTS par défaut", () => {
+describe("socle page provisoire, trois interrupteurs ÉTEINTS par défaut", () => {
   const NOUVEAUX = [
     "equipe.accord_provisoire_signature",
     "equipe.page_provisoire",
     "equipe.provisoire_sur_carte",
-    "equipe.affectation_auto_page",
-    "equipe.suivi_demande_page",
   ] as const;
-  it("les cinq clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
+  it("les trois clés existent, avec un libellé, et ne font pas partie de l'allumage des pages", () => {
     const v = Object.values(CLES_EQUIPE) as string[];
     for (const k of NOUVEAUX) {
       expect(v).toContain(k);
@@ -221,7 +229,7 @@ describe("socle page provisoire, affectation et suivi : cinq interrupteurs ÉTEI
     }
     expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.pageProvisoire].nom).toMatch(/provisoire/i);
   });
-  it("aucune ligne en base ⇒ les cinq sont éteintes", async () => {
+  it("aucune ligne en base ⇒ les trois sont éteintes", async () => {
     h.lignes = [];
     const r = await lireInterrupteursEquipe([...NOUVEAUX]);
     for (const k of NOUVEAUX) expect(r[k].actif).toBe(false);
@@ -370,20 +378,14 @@ describe("Lot 4 : six interrupteurs « Ma page web », éteints par défaut", ()
   const nouvelles = [
     CLES_EQUIPE.preparationAuto,
     CLES_EQUIPE.analyseLocale,
-    CLES_EQUIPE.antiDoublonActif,
-    CLES_EQUIPE.accordV3,
     CLES_EQUIPE.redactionChoix,
-    CLES_EQUIPE.modificationPage,
   ] as const;
 
   it("noms exacts", () => {
     expect(nouvelles).toEqual([
       "equipe.preparation_auto",
       "equipe.analyse_locale",
-      "equipe.anti_doublon_actif",
-      "equipe.accord_v3",
       "equipe.redaction_choix",
-      "equipe.modification_page",
     ]);
   });
 

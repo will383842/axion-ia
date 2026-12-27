@@ -4,7 +4,7 @@
 // Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
 // Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
 // Deux voies d'écriture : la commande `cli/interrupteur.ts` (pilote) et l'écran « Interrupteurs » de la console
-// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 52 clés de la liste fermée). Les deux passent
+// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, clés de la liste fermée). Les deux passent
 // par `ecrireInterrupteurEquipe`.
 
 import { prisma } from "@/lib/prisma";
@@ -47,16 +47,10 @@ export const CLES_EQUIPE = {
   preparationAuto: "equipe.preparation_auto",
   /** Analyste local (mots-clés de la ville). Éteint par défaut. */
   analyseLocale: "equipe.analyse_locale",
-  /** Anti-doublon actif (réécriture ciblée puis blocage). Éteint par défaut. */
-  antiDoublonActif: "equipe.anti_doublon_actif",
-  /** Accord v3 (« nos agents IA rédigent »). Éteint par défaut. */
-  accordV3: "equipe.accord_v3",
   /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
   redactionChoix: "equipe.redaction_choix",
   /** Consigne du rédacteur v3 (`pc-redaction-v3`, Journée IA d'abord) et contrôles de formation. Éteint par défaut. */
   redactionV3: "equipe.redaction_v3",
-  /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
-  modificationPage: "equipe.modification_page",
   /**
    * L'AFFICHE A4 de la Journée IA dans « Mes supports » (PDF rempli au nom de l'apporteur). Éteint par défaut, à
    * n'allumer qu'une fois les quatre conditions réunies : Le Bras droit IA réel et nom vérifié (INPI), page
@@ -69,10 +63,6 @@ export const CLES_EQUIPE = {
   pageProvisoire: "equipe.page_provisoire",
   /** Socle page provisoire : la page provisoire visible figure sur la carte et les pages de département. Éteint par défaut. */
   provisoireSurCarte: "equipe.provisoire_sur_carte",
-  /** Affectation automatique des demandes de page. Sans effet : aucun code ne lit cette clé. Éteint par défaut. */
-  affectationAutoPage: "equipe.affectation_auto_page",
-  /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
-  suiviDemandePage: "equipe.suivi_demande_page",
   /** Demandes de clients : offre de priorité (« Je prends cette demande » avant une heure limite). Éteint par défaut. */
   gardeDemandes: "equipe.garde_demandes",
   /** Demandes de clients : réception sous le régime « appel » (offre, appel réel). Éteint par défaut. */
@@ -149,6 +139,7 @@ export const PREREQUIS_ALLUMAGE: Readonly<
   [REGLAGES_EQUIPE.examenPagesRelectureEcriture]: CLES_EQUIPE.examenPages,
   [REGLAGES_EQUIPE.photoAutoVision]: CLES_EQUIPE.photoAuto,
   [CLES_EQUIPE.provisoireSurCarte]: CLES_EQUIPE.pageProvisoire,
+  [CLES_EQUIPE.appelReception]: CLES_EQUIPE.gardeDemandes,
 };
 
 /**
@@ -458,17 +449,6 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume: "la page provisoire visible apparaît sur la carte et sur la page de son département",
     eteint: "seules les pages publiées figurent sur la carte",
   },
-  [CLES_EQUIPE.affectationAutoPage]: {
-    nom: "Affectation automatique des demandes de page",
-    allume: "sans effet aujourd'hui : aucun code ne lit cet interrupteur",
-    eteint: "sans effet : allumé ou éteint, rien ne change",
-  },
-  [CLES_EQUIPE.suiviDemandePage]: {
-    nom: "Suivi des demandes de page par la personne",
-    allume:
-      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : suivi des demandes de page noté par la personne)",
-    eteint: "sans effet : allumé ou éteint, rien ne change",
-  },
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
     allume:
@@ -520,18 +500,6 @@ export const LIBELLES_INTERRUPTEURS: Record<
     eteint:
       "la tâche `analyse_locale` rend « éteinte » : la ligne en attente passe à « éteinte », aucune autre écriture, aucun appel au modèle",
   },
-  [CLES_EQUIPE.antiDoublonActif]: {
-    nom: "Anti-doublon actif",
-    allume:
-      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : réécriture ciblée puis blocage d'une page trop ressemblante)",
-    eteint: "sans effet : allumé ou éteint, rien ne change",
-  },
-  [CLES_EQUIPE.accordV3]: {
-    nom: "Accord v3 de publication",
-    allume:
-      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : accord de publication v3)",
-    eteint: "sans effet : allumé ou éteint, rien ne change",
-  },
   [CLES_EQUIPE.redactionChoix]: {
     nom: "Choix à cliquer pour la rédaction",
     allume: "les questions de rédaction proposent des choix à cliquer",
@@ -547,12 +515,6 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "Affiche Journée IA des apporteurs",
     allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
     eteint: "affiche absente de « Mes supports », son adresse répond 404",
-  },
-  [CLES_EQUIPE.modificationPage]: {
-    nom: "Demander une modification de sa page",
-    allume:
-      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : demander une modification de sa page)",
-    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",

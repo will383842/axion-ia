@@ -188,7 +188,12 @@ export function RdvSalonEmail({
         {salon && m !== "j1" ? (
           <Text style={emailStyles.paragraphStyle}>
             {salon.entree}
-            <Link href={salon.urlInscription}>gofab.fr</Link>
+            <Link
+              href={salon.urlInscription}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              gofab.fr
+            </Link>
           </Text>
         ) : null}
       </Section>
@@ -201,9 +206,24 @@ export function RdvSalonEmail({
         décommander ne prévient pas — il ne vient pas.
       */}
       <Text style={emailStyles.paragraphStyle}>
-        Un imprévu ? {deplacer ? <Link href={deplacer}>Déplacer ce rendez-vous</Link> : null}
+        Un imprévu ?{" "}
+        {deplacer ? (
+          <Link
+            href={deplacer}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
+            Déplacer ce rendez-vous
+          </Link>
+        ) : null}
         {deplacer && annuler ? " ou " : null}
-        {annuler ? <Link href={annuler}>l&apos;annuler</Link> : null}
+        {annuler ? (
+          <Link
+            href={annuler}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
+            l&apos;annuler
+          </Link>
+        ) : null}
         {!deplacer && !annuler
           ? "Vous pouvez déplacer ou annuler ce rendez-vous depuis l'invitation d'agenda reçue à la réservation"
           : null}
@@ -211,7 +231,13 @@ export function RdvSalonEmail({
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Vous ne pouvez finalement pas venir au salon ?{" "}
-        <Link href={URL_VISIO}>Réservez plutôt un échange en visio</Link>.
+        <Link
+          href={URL_VISIO}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          Réservez plutôt un échange en visio
+        </Link>
+        .
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Une question d&apos;ici là ? Répondez simplement à cet e-mail.

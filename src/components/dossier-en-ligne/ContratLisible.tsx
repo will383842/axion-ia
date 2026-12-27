@@ -6,6 +6,8 @@
 
 import type { ReactNode } from "react";
 
+import { alineasDuBloc } from "@/lib/alineas-contrat";
+
 function enLigne(texte: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(\*\*[^*]+\*\*|\*[^*\n]+\*)/g;
@@ -33,6 +35,7 @@ function enLigne(texte: string): ReactNode[] {
 export function ContratLisible({
   texte,
   tableauxAuClavier = false,
+  alineasSepares = false,
 }: {
   texte: string;
   /**
@@ -40,13 +43,25 @@ export function ContratLisible({
    * `scrollable-region-focusable`). Absent : le rendu d'avant, octet pour octet.
    */
   tableauxAuClavier?: boolean;
+  /** Contrat 2.13 : puces et alinéas rendus à part. Absent : le rendu d'avant, octet pour octet. */
+  alineasSepares?: boolean;
 }) {
   const blocs: ReactNode[] = [];
   let n = 0;
   for (const brut of texte.split(/\n{2,}/)) {
     const b = brut.trim();
     if (!b || b === "---") continue;
-    if (b.startsWith("## ")) {
+    if (alineasSepares && b.startsWith("# ")) {
+      // Titre de l'avenant : même rendu que « ## », jamais un dièse affiché (le PDF fait de même).
+      blocs.push(
+        <h3
+          key={n++}
+          className="mt-6 mb-3 text-center font-serif text-[20px] font-medium first:mt-0"
+        >
+          {b.slice(2).trim()}
+        </h3>,
+      );
+    } else if (b.startsWith("## ")) {
       blocs.push(
         <h3
           key={n++}
@@ -117,6 +132,22 @@ export function ContratLisible({
             </tbody>
           </table>
         </div>,
+      );
+    } else if (alineasSepares) {
+      const alineas = alineasDuBloc(b).map((a, i) => (
+        <p key={i} className={a.puce ? "my-2 flex gap-2 pl-2" : "my-2"}>
+          {a.puce ? <span aria-hidden="true">•</span> : null}
+          <span>{enLigne(a.texte)}</span>
+        </p>
+      ));
+      blocs.push(
+        b.startsWith(">") ? (
+          <blockquote key={n++} className="bg-sand my-2 rounded-lg p-3">
+            {alineas}
+          </blockquote>
+        ) : (
+          <div key={n++}>{alineas}</div>
+        ),
       );
     } else if (b.startsWith(">")) {
       blocs.push(
