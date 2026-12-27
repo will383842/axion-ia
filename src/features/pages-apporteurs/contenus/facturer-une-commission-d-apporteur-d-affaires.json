@@ -324,7 +324,7 @@
     },
     {
       "question": "Puis-je émettre moi-même la facture ?",
-      "reponse": "Non, tant que le mandat est en cours : la société l'établit à votre nom. Après la fin du mandat, vous facturez vous-même. Le paiement suit dans les 30 jours de la réception d'une facture conforme.",
+      "reponse": "Non, tant que le mandat est en cours : la société l'établit à votre nom. Après la fin du mandat, vous facturez vous-même. Le paiement suit la réception d'une facture conforme, à l'échéance prévue au contrat.",
       "sources": [
         {
           "type": "site",

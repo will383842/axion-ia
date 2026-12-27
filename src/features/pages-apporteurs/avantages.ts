@@ -34,7 +34,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   challenges: {
     titre: "Des challenges chaque mois",
     texte: fixe(
-      "Des challenges différents chaque mois. Ils portent sur les Journées IA apportées par vous et payées en entier. Participer est libre : aucun objectif n'est imposé.",
+      "Chaque challenge a son règlement et porte sur des commandes payées en entier. Participer est libre : aucun objectif n'est imposé.",
     ),
   },
   "espace-personnel": {

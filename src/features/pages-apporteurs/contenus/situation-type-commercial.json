@@ -205,7 +205,7 @@
     },
     {
       "question": "Peut-il donner un tarif si le responsable insiste ?",
-      "reponse": "Non. Il renvoie la question à la société, seule habilitée à répondre sur le prix et le contenu.",
+      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Il ne discute rien : la société répond aux questions.",
       "sources": [
         {
           "type": "site",
