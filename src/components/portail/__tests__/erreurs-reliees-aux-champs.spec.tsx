@@ -41,6 +41,8 @@ async function attendreFautif(message: RegExp, champ: () => HTMLElement, cible =
   expect(marques()).toEqual([champ()]);
   expect(champ().getAttribute("aria-invalid")).toBe("true");
   expect(champ().getAttribute("aria-describedby")).toBe(alerte.id);
+  // Répété à côté du champ par la feuille du portail : l'alerte peut être hors de l'écran.
+  expect(champ().getAttribute("data-erreur")).toBe(alerte.textContent);
   await waitFor(() => expect(document.activeElement).toBe(cible()));
 }
 
