@@ -361,6 +361,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           rows={lignes}
           getRowId={(l) => l.id}
           caption="Primes à valider ou à refuser"
+          // Les libellés masqués restent dans le tableau : sans cela, la page déborde sur téléphone.
+          className="relative"
           emptyState={<p>Aucune prime pour ce challenge.</p>}
           {...(peutDecider
             ? {
