@@ -11,7 +11,7 @@ import {
 } from "@/server/qualiopi/espace-client/acces-membre";
 
 import { tracerAcces } from "./journal";
-import { creerLien, envoyerLien } from "./liens";
+import { creerLien, envoyerOuEteindre, type Remise } from "./liens";
 import {
   effacementDemande,
   espaceOuvertPourFiche,
@@ -35,7 +35,7 @@ export type RefusInvitation =
   | "responsable_d_abord";
 
 export type ResultatInvitation =
-  | { readonly ok: true; readonly membreId: string; readonly emailEnFile: boolean }
+  | ({ readonly ok: true; readonly membreId: string } & Remise)
   | { readonly ok: false; readonly refus: RefusInvitation };
 
 export async function inviterMembre(e: {
@@ -108,8 +108,7 @@ export async function inviterMembre(e: {
   });
   if (!cree.ok) return cree;
 
-  // Après la transaction : un e-mail parti ne se rappelle pas. S'il n'est pas parti, la personne peut
-  // demander un lien elle-même, et la console le dit (`emailEnFile`).
-  const emailEnFile = await envoyerLien({ ...cree, nature: "invitation" });
-  return { ok: true, membreId: cree.membre.id, emailEnFile };
+  // Après la transaction : un e-mail parti ne se rappelle pas. S'il n'est pas parti, le lien est éteint,
+  // la console le dit, et « Renvoyer un lien » marche aussitôt.
+  return { ok: true, membreId: cree.membre.id, ...(await envoyerOuEteindre(cree)) };
 }

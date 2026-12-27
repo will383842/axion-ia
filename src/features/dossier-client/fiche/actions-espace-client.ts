@@ -20,7 +20,12 @@ import { estRoleConnu, inviterDepuisLaFiche } from "@/server/espace-client/acces
 import { changerAdresse, changerRole, renvoyerLien } from "@/server/espace-client/acces/modifier";
 import { couperTousLesAcces, retirerMembre } from "@/server/espace-client/acces/retirer";
 
-import { EMAIL_NON_PARTI, PHRASE_AVERTISSEMENT, PHRASE_DU_REFUS } from "./messages-espace-client";
+import {
+  ADRESSE_RETENUE,
+  phraseDeRemise,
+  PHRASE_AVERTISSEMENT,
+  PHRASE_DU_REFUS,
+} from "./messages-espace-client";
 
 const uuid = z.string().uuid();
 
@@ -84,10 +89,7 @@ export async function inviterEspaceClientFormAction(fd: FormData): Promise<void>
       invitePar: acteurId,
     });
     if (!resultat.ok) return refuser(resultat.refus);
-    const message = resultat.emailEnFile
-      ? "Accès ouvert, invitation envoyée."
-      : `Accès ouvert. ${EMAIL_NON_PARTI}`;
-    return avecPrudence(message, email ?? "");
+    return avecPrudence(`Accès ouvert. ${phraseDeRemise(resultat)}`, email ?? "");
   });
 }
 
@@ -107,6 +109,7 @@ export async function renvoyerLienEspaceClientFormAction(fd: FormData): Promise<
   await agir(fd, async (clientId) => {
     const r = await renvoyerLien({ clientId, membreId: identifiant(fd, "membreId") });
     if (!r.ok) return refuser(r.refus);
+    if (r.adresseRetenue) throw new MessagePourWill(ADRESSE_RETENUE);
     if (!r.emailEnFile) throw new MessagePourWill("L'e-mail n'est pas parti. Réessayez.");
     return "Nouveau lien envoyé.";
   });
@@ -139,12 +142,7 @@ export async function changerAdresseEspaceClientFormAction(fd: FormData): Promis
       inviter: champ(fd, "inviter") === "oui",
     });
     if (!r.ok) return refuser(r.refus);
-    const suite =
-      r.emailEnFile === null
-        ? "Aucun e-mail n'est parti."
-        : r.emailEnFile
-          ? "Invitation envoyée."
-          : EMAIL_NON_PARTI;
+    const suite = r.remise === null ? "Aucun e-mail n'est parti." : phraseDeRemise(r.remise);
     return avecPrudence(`Adresse changée, anciens liens fermés. ${suite}`, r.adresse);
   });
 }

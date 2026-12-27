@@ -1,6 +1,7 @@
 /** Espace client (ADR 0086, lot L5) : les phrases de l'onglet, une par issue. Aucun mot technique. PUR. */
 import type { AvertissementAdresse } from "@/server/espace-client/acces/avertissements";
 import type { RefusInvitation } from "@/server/espace-client/acces/inviter";
+import type { Remise } from "@/server/espace-client/acces/liens";
 import type { RefusModification } from "@/server/espace-client/acces/modifier";
 
 const FERME = "L'espace client est fermé : aucun e-mail ne peut partir pour le moment.";
@@ -38,3 +39,11 @@ export const PHRASE_AVERTISSEMENT: Readonly<Record<AvertissementAdresse, string>
 };
 
 export const EMAIL_NON_PARTI = "L'e-mail n'est pas parti. Utilisez « Renvoyer un lien ».";
+export const ADRESSE_RETENUE =
+  "Aucun e-mail n'est parti : cette adresse ne reçoit pas nos e-mails. Indiquez une autre adresse.";
+
+/** Ce qu'il est advenu de l'invitation, en une phrase. */
+export function phraseDeRemise(r: Remise): string {
+  if (r.emailEnFile) return "Invitation envoyée.";
+  return r.adresseRetenue ? ADRESSE_RETENUE : EMAIL_NON_PARTI;
+}

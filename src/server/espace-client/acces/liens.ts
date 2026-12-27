@@ -43,17 +43,45 @@ export async function creerLien(
   return jeton;
 }
 
-/**
- * Met l'e-mail en file. Ne lève jamais : `false` si rien n'est parti, avec une ligne au journal du
- * serveur (le demandeur, lui, n'en saura rien). L'interrupteur est relu ici, juste avant l'envoi.
- */
-export async function envoyerLien(e: {
+interface Envoi {
   readonly membre: MembreComplet;
   readonly nature: NatureLien;
   readonly jeton: string;
   readonly adresse: string;
-}): Promise<boolean> {
+}
+
+/** `adresseRetenue` : l'adresse ne reçoit plus nos e-mails (rebond, opposition). Réessayer ne sert à rien. */
+export interface Remise {
+  readonly emailEnFile: boolean;
+  readonly adresseRetenue: boolean;
+}
+
+/**
+ * Met l'e-mail en file. Ne lève jamais : `false` si rien n'est parti, avec une ligne au journal du
+ * serveur (le demandeur, lui, n'en saura rien). L'interrupteur est relu ici, juste avant l'envoi.
+ */
+export async function envoyerLien(e: Envoi): Promise<boolean> {
+  return (await remettre(e)).emailEnFile;
+}
+
+/**
+ * L'invitation de la console, même pour un second envoi : l'autre gabarit dit « vous avez demandé un
+ * lien ». Un lien non remis est ÉTEINT : personne ne l'a reçu, et l'on doit pouvoir recommencer aussitôt.
+ */
+export async function envoyerOuEteindre(e: Omit<Envoi, "nature">): Promise<Remise> {
+  const remise = await remettre({ ...e, nature: "invitation" });
+  if (!remise.emailEnFile) {
+    await prisma.espaceClientLien.updateMany({
+      where: { tokenHash: hacherToken(e.jeton), usedAt: null, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+  return remise;
+}
+
+async function remettre(e: Envoi): Promise<Remise> {
   const { membre } = e;
+  let adresseRetenue = false;
   let motif = "accès fermé";
   try {
     // Un lien ne part que vers l'adresse INVITÉE (ADR 0086).
@@ -75,15 +103,16 @@ export async function envoyerLien(e: {
           ...OPTIONS_TACHE_LIEN_ESPACE_CLIENT,
         },
       );
-      if (r.enqueued) return true;
-      motif = r.retenu ? "adresse retenue" : "file d'e-mails indisponible";
+      if (r.enqueued) return { emailEnFile: true, adresseRetenue };
+      adresseRetenue = r.retenu !== undefined;
+      motif = adresseRetenue ? "adresse retenue" : "file d'e-mails indisponible";
     }
   } catch (erreur) {
     // Le NOM seul : le message d'une erreur de file peut reprendre la charge, donc le lien.
     motif = erreur instanceof Error ? erreur.name : "erreur inconnue";
   }
   console.error(`[espace-client] lien créé mais NON REMIS, membre ${membre.id} : ${motif}`);
-  return false;
+  return { emailEnFile: false, adresseRetenue };
 }
 
 export interface LienVerifie {

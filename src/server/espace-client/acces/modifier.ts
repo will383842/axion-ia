@@ -16,12 +16,12 @@ import {
   ROLES_ESPACE_CLIENT,
   type RoleEspaceClient,
 } from "@/server/qualiopi/espace-client/acces-membre";
-import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
 import { tracerAcces } from "./journal";
-import { creerLien, envoyerLien } from "./liens";
+import { creerLien, envoyerOuEteindre, type Remise } from "./liens";
 import {
   effacementDemande,
+  empreintesDeLaPersonne,
   espaceOuvertPourFiche,
   estLeDernierResponsable,
   ficheOuvrable,
@@ -138,27 +138,7 @@ async function refusDEnvoi(tx: Tx, membre: MembreComplet): Promise<RefusModifica
   return ficheOuvrable(membre.client) ? null : "fiche_sans_espace";
 }
 
-/**
- * Envoie, et éteint le lien s'il n'est pas parti : personne ne l'a reçu, et l'on doit pouvoir
- * recommencer tout de suite.
- */
-async function envoyerOuEteindre(e: {
-  readonly membre: MembreComplet;
-  readonly jeton: string;
-  readonly adresse: string;
-}): Promise<boolean> {
-  // L'invitation, même pour un second envoi : l'autre gabarit dit « vous avez demandé un lien ».
-  if (await envoyerLien({ ...e, nature: "invitation" })) return true;
-  await prisma.espaceClientLien.updateMany({
-    where: { tokenHash: hacherToken(e.jeton), usedAt: null, revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
-  return false;
-}
-
-export async function renvoyerLien(
-  e: Vise,
-): Promise<{ readonly ok: true; readonly emailEnFile: boolean } | Refus> {
+export async function renvoyerLien(e: Vise): Promise<({ readonly ok: true } & Remise) | Refus> {
   const cree = await prisma.$transaction(async (tx) => {
     const membre = await membreVivant(tx, e);
     if (estRefus(membre)) return membre;
@@ -168,7 +148,15 @@ export async function renvoyerLien(
     if (refus) return non(refus);
     const adresse = await adresseInvitee(tx, membre.id, membre.emailHash);
     if (adresse === null) return non("adresse_introuvable");
-    if (await effacementDemande(tx, [membre.emailHash])) return non("effacement_demande");
+    // La marque vaut pour la personne : toutes ses adresses, pas seulement l'invitée.
+    const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
+      where: { id: membre.id },
+      select: { contactId: true },
+    });
+    const portees = await empreintesDeLaPersonne(tx, contactId);
+    if (await effacementDemande(tx, [membre.emailHash, ...portees])) {
+      return non("effacement_demande");
+    }
     const jeton = await creerLien(tx, membre.id, "invitation", maintenant);
     await tracerAcces(tx, {
       action: "lien_envoye",
@@ -178,7 +166,7 @@ export async function renvoyerLien(
     return { ok: true, membre, jeton, adresse } as const;
   });
   if (!cree.ok) return cree;
-  return { ok: true, emailEnFile: await envoyerOuEteindre(cree) };
+  return { ok: true, ...(await envoyerOuEteindre(cree)) };
 }
 
 // ── L'adresse ────────────────────────────────────────────────────────────────
@@ -197,7 +185,7 @@ export async function changerAdresse(
       readonly ok: true;
       readonly adresse: string;
       /** `null` : aucune invitation demandée. */
-      readonly emailEnFile: boolean | null;
+      readonly remise: Remise | null;
     }
   | Refus
 > {
@@ -227,11 +215,8 @@ export async function changerAdresse(
       select: { contactId: true },
     });
     // La marque vaut pour la personne : ni sa nouvelle adresse, ni aucune des siennes.
-    const portees = await tx.clientContactAdresse.findMany({
-      where: { contactId },
-      select: { emailHash: true },
-    });
-    if (await effacementDemande(tx, [empreinte, ...portees.map((a) => a.emailHash)])) {
+    const portees = await empreintesDeLaPersonne(tx, contactId);
+    if (await effacementDemande(tx, [empreinte, ...portees])) {
       return non("effacement_demande");
     }
     const connues = await tx.clientContactAdresse.findMany({
@@ -271,6 +256,6 @@ export async function changerAdresse(
   });
   if (!fait.ok) return fait;
   const { membre, jeton } = fait;
-  const emailEnFile = jeton === null ? null : await envoyerOuEteindre({ membre, jeton, adresse });
-  return { ok: true, adresse, emailEnFile };
+  const remise = jeton === null ? null : await envoyerOuEteindre({ membre, jeton, adresse });
+  return { ok: true, adresse, remise };
 }

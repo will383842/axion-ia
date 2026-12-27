@@ -369,6 +369,38 @@ describe("inviter depuis la fiche", () => {
     muet.mockRestore();
     expect(r.message).toMatch(/n'est pas parti/);
   });
+
+  it("invitation non partie : le lien est éteint, « Renvoyer un lien » marche aussitôt", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.file.mockResolvedValueOnce({ enqueued: false });
+    expect((await inviter(f.id, p.adresseId, "responsable")).message).toMatch(/Renvoyer un lien/);
+    muet.mockRestore();
+    const m = await prisma.espaceClientMembre.findFirstOrThrow({ where: { clientId: f.id } });
+    expect((await lire(m.id)).liens.map((l) => l.revokedAt !== null)).toEqual([true]);
+    const r = await jouer(A.renvoyerLienEspaceClientFormAction, { clientId: f.id, membreId: m.id });
+    expect(r).toMatchObject({ erreur: null, message: "Nouveau lien envoyé." });
+    expect(await lireSession(await connecter(jetonEnvoye() as string))).not.toBeNull();
+  });
+
+  it("adresse retenue : on dit qu'elle ne reçoit pas nos e-mails, jamais « Réessayez »", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.file.mockResolvedValue({ enqueued: false, retenu: "rebond_dur" });
+    const invitation = await inviter(f.id, p.adresseId, "responsable");
+    const m = await prisma.espaceClientMembre.findFirstOrThrow({ where: { clientId: f.id } });
+    const renvoi = await jouer(A.renvoyerLienEspaceClientFormAction, {
+      clientId: f.id,
+      membreId: m.id,
+    });
+    muet.mockRestore();
+    for (const texte of [invitation.message, renvoi.erreur]) {
+      expect(texte).toMatch(/ne reçoit pas nos e-mails/);
+      expect(texte).not.toMatch(/Réessayez|Renvoyer un lien/);
+    }
+  });
 });
 
 // ── Rôles ────────────────────────────────────────────────────────────────────
@@ -702,6 +734,28 @@ describe("effacement demandé, adresse retirée, fiche archivée", () => {
       expect(r.erreur).toMatch(/demandé l'effacement/);
     }
     await prisma.emailOpposition.deleteMany({ where: { emailHash: { in: empreintes } } });
+    expect(d.envois).toEqual([]);
+  });
+
+  it("effacement demandé depuis une AUTRE adresse de la personne : aucun nouveau lien", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await vieillirLiens(m.membreId);
+    const autre = `autre-${randomUUID()}@exemple.invalid`;
+    const emailHash = hashEmailForLookup(autre) as string;
+    await prisma.clientContactAdresse.create({
+      data: { contactId: m.contactId, email: autre, emailHash, nature: "pro" },
+    });
+    await prisma.emailOpposition.create({
+      data: { emailHash, source: "essai", effacementDemandeLe: new Date() } as never,
+    });
+    d.envois.length = 0;
+    const r = await jouer(A.renvoyerLienEspaceClientFormAction, {
+      clientId: f.id,
+      membreId: m.membreId,
+    });
+    await prisma.emailOpposition.deleteMany({ where: { emailHash } });
+    expect(r.erreur).toMatch(/demandé l'effacement/);
     expect(d.envois).toEqual([]);
   });
 

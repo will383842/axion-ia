@@ -103,6 +103,18 @@ export async function effacementDemande(
   return marque !== null;
 }
 
+/** Toutes les adresses de la personne, effacées comprises : la demande d'effacement vaut pour elle. */
+export async function empreintesDeLaPersonne(
+  tx: Pick<Tx, "clientContactAdresse">,
+  contactId: string,
+): Promise<string[]> {
+  const adresses = await tx.clientContactAdresse.findMany({
+    where: { contactId },
+    select: { emailHash: true },
+  });
+  return adresses.map((a) => a.emailHash);
+}
+
 /**
  * Les Responsables de la fiche qui peuvent VRAIMENT entrer : la règle d'entrée, et aucune demande
  * d'effacement sur l'adresse invitée (elle ne reçoit plus de lien). Un Responsable parti ou sans adresse
