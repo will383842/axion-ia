@@ -125,3 +125,12 @@ describe("liens, cadre et console", () => {
     );
   });
 });
+
+describe("les règles affichées sont en mots simples", () => {
+  it("ni « prorata » ni repère d'annexe (« A1.5 »), et le coaching dit depuis quel contrat", () => {
+    const t = texte(rendre());
+    expect(t).not.toMatch(/prorata|\bA1\.\d/i);
+    expect(t).toContain("(coaching), à la séance ou à la journée, à partir du contrat 2.8");
+    expect(t).toContain("Aucune commission sur les conférences à partir du contrat 2.8.");
+  });
+});

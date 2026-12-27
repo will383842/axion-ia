@@ -25,6 +25,8 @@ export async function lireStatsEspace(
   apporteurId: string,
   maintenant: Date,
   periode: number,
+  /** `sansNonMontrees` : écarte les présentations que la liste de l'apporteur ne montre pas. */
+  options: { readonly sansNonMontrees?: boolean } = {},
 ): Promise<StatsEspaceVue> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) {
     return assemblerStats(apporteurId, maintenant, periode, [], [], [], false);
@@ -33,7 +35,11 @@ export async function lireStatsEspace(
   const debut = debutDeRequete(maintenant, periode);
 
   const presentations = await prisma.presentationEntreprise.findMany({
-    where: { apporteurId, recueAt: { gte: debut } },
+    where: {
+      apporteurId,
+      recueAt: { gte: debut },
+      ...(options.sansNonMontrees ? { statut: { not: "dementie" as const } } : {}),
+    },
     select: { id: true, recueAt: true, statut: true, confirmeeAt: true },
     orderBy: { recueAt: "desc" },
     take: BORNE_STATS + 1,

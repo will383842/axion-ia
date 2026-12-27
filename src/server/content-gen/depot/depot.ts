@@ -24,7 +24,7 @@ import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { evaluerBarrieresRelecture } from "../quality/barrieres-publication";
 import { fautesDures, surfaceDepuisSortie } from "../quality/doctrine-surface";
 import type { DoctrineCheckResult } from "../quality/doctrine-check";
-import { doctrinePasseePourLaNote } from "../quality/note-doctrine";
+import { causePerteDoctrine, doctrinePasseePourLaNote } from "../quality/note-doctrine";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import {
@@ -46,7 +46,7 @@ import { apportsAConserver, retirerMarqueursApport } from "../porte-qualite/appo
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { buildExpertQuote, pickInternalExpert } from "../brand/expert-bank";
 import { validateDataQuality } from "../quality/data-quality-gate";
-import { detectHallucinations } from "@/data/external-links/helpers";
+import { compterSourcesPourPorte } from "../quality/compter-sources";
 import { assainirEnGardantApports, lireDepotMarkdown, texteBrut } from "./format";
 
 export const CREATEUR_DEPOT = "depot-manuel";
@@ -158,6 +158,49 @@ export function trouverSujet(
   id: string,
 ): SujetPlan365 | undefined {
   return plan.find((s) => s.id === id.trim());
+}
+
+const PERTE = "note : 30 points perdus,";
+
+/** Une ligne par cause de la perte des 30 points de doctrine ; aucune quand la note est intacte. */
+function lignesPerteDoctrine(
+  contentType: string,
+  sortie: unknown,
+  doctrine: DoctrineCheckResult,
+): string[] {
+  const cause = causePerteDoctrine(contentType, sortie, doctrine);
+  if (!cause) return [];
+  switch (cause.genre) {
+    case "sans-detail":
+      return [`${PERTE} doctrine non respectée, sans phrase ni règle signalée`];
+    case "regles": {
+      // Un montant en cause en même temps qu'une règle se dit aussi.
+      const montants = doctrine.blockingViolations.filter((v) => !cause.violations.includes(v));
+      return [
+        ...cause.violations.map((v) =>
+          v.origine === "phrase-base"
+            ? `${PERTE} phrase bloquée dans la console « ${v.pattern} » (${v.occurrences} fois) : ${v.reason}`
+            : `${PERTE} règle de publication « ${v.pattern} » (${v.occurrences} fois) : ${v.reason}`,
+        ),
+        ...(montants.length > 0
+          ? lignesPerteDoctrine(contentType, sortie, {
+              ...doctrine,
+              blockingViolations: montants,
+            })
+          : []),
+      ];
+    }
+    case "prix-offre":
+      return cause.violations.map(
+        (v) =>
+          `${PERTE} le texte annonce le prix d'une offre ; montant hors grille « ${v.pattern.replace("prix-non-SSOT:", "")} »`,
+      );
+    case "point-non-forcable":
+      return cause.points.map(
+        (p) =>
+          `${PERTE} point à corriger avant toute approbation : ${p.motif}${p.phrase ? ` (« ${p.phrase} »)` : ""}`,
+      );
+  }
 }
 
 /** Ports des contrôles gratuits seuls (lecture) : ceux que le remplacement de texte réutilise. */
@@ -345,7 +388,8 @@ export async function preparerDepot(
     expertQuote: expertQuote ? { name: expertQuote.name, text: expertQuote.text } : null,
     faqJson: sortie.faq,
     directAnswer: article.reponseDirecte,
-    citationCount: detectHallucinations(bodyHtml).valid.length,
+    // Même comptage que le worker de publication ; personne n'a encore approuvé.
+    citationCount: compterSourcesPourPorte(false, bodyHtml, false),
   });
   for (const raison of completude.reasons) avertissements.push(`complétude : ${raison}`);
   if (internalLinkCount < 3) {
@@ -359,6 +403,8 @@ export async function preparerDepot(
     readability.score,
     doctrinePasseePourLaNote("blog_from_title", sortie, doctrine),
   );
+  // Affichage seul : dire ce qui coûte les 30 points (aucune règle n'est changée ici).
+  avertissements.push(...lignesPerteDoctrine("blog_from_title", sortie, doctrine));
   const soft404 = evaluateSoft404({
     wordCount,
     hasFullLocalBusinessJsonLd: false,
