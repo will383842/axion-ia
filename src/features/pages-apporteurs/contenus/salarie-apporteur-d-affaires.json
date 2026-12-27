@@ -252,7 +252,7 @@
     },
     {
       "question": "Un commercial salarié peut-il se servir de son fichier clients ?",
-      "reponse": "Pas de celui de son employeur sans un accord écrit. Tenez-vous à vos relations personnelles, et demandez un avis si vous hésitez. Information générale, pas un conseil.",
+      "reponse": "Non, ne prenez pas celui de votre employeur. La fiche officielle rappelle que le salarié ne doit pas divulguer les informations secrètes de l'entreprise. Tenez-vous à vos relations personnelles. Information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",
@@ -307,6 +307,12 @@
     },
     {
       "phrase": "Relisez votre contrat de travail avant de commencer.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "La fiche officielle rappelle que le salarié ne doit pas divulguer les informations secrètes de l'entreprise.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
