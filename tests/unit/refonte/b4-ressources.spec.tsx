@@ -17,8 +17,17 @@ vi.mock("@/components/espace-ressources/RessourcesLogoutButton", () => ({
   RessourcesLogoutButton: () => <button data-test="quitter" />,
 }));
 vi.mock("@/components/espace-ressources/RessourcesLoginForm", () => ({
-  RessourcesLoginForm: ({ avant }: { avant?: React.ReactNode }) => (
-    <form data-test="connexion">{avant}</form>
+  RessourcesLoginForm: ({
+    entete,
+    avant,
+  }: {
+    entete?: React.ReactNode;
+    avant?: React.ReactNode;
+  }) => (
+    <>
+      {entete}
+      <form data-test="connexion">{avant}</form>
+    </>
   ),
 }));
 vi.mock("@/app/questionnaire/rappels/[id]/[jeton]/actions", () => ({

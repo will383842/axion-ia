@@ -103,9 +103,9 @@ describe("la page « Tunnel apporteurs »", () => {
     expect(total).toHaveLength(0);
   });
 
-  it("dit en clair que le coût par apporteur actif ne se lit qu'à 45-60 jours", async () => {
+  it("dit en clair que le coût par apporteur actif se lit tard", async () => {
     const html = await rendre();
-    expect(html).toContain("45-60 jours");
+    expect(html).toContain("se lit tard");
     expect(html).toContain("lisez les marches du haut");
   });
 

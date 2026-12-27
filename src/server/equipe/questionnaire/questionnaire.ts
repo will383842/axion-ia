@@ -51,8 +51,11 @@ const IP_PAR_HEURE = 5;
 const TENTATIVES_PAR_JETON = 3;
 const HEURE = 3600;
 
-export const MESSAGE_NEUTRE =
-  "Ce lien n'est plus valable. Si vous pensez qu'il s'agit d'une erreur, demandez-en un nouveau à la personne qui vous l'a envoyé.";
+/** Suite du message neutre, sans sa première phrase : à afficher sous un titre qui la dit déjà. */
+export const SUITE_MESSAGE_NEUTRE =
+  "Si vous pensez qu'il s'agit d'une erreur, demandez-en un nouveau à la personne qui vous l'a envoyé.";
+/** Message neutre complet, affiché seul (sans titre). */
+export const MESSAGE_NEUTRE = `Ce lien n'est plus valable. ${SUITE_MESSAGE_NEUTRE}`;
 
 export interface InvitationOuverte {
   readonly id: string;

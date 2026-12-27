@@ -19,6 +19,14 @@ import {
 } from "../suppression-manuelle";
 import { creerJetonSuppression, empreinteBilan } from "../suppression-jeton";
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
+
 type Ligne = Record<string, unknown>;
 
 const CID = "11111111-1111-4111-8111-111111111111";

@@ -40,6 +40,7 @@ import { suivrePersonne } from "./personne";
 import { estFicheClient } from "./type-fiche";
 import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
+import { lireTrace } from "./trace-effacement";
 
 export interface VueBrouillon {
   readonly id: string;
@@ -125,6 +126,8 @@ async function personneEffacee(
       fiche: l,
     });
     if (personne === null || personne.ficheVidee) return true;
+    const trace = await lireTrace(personne);
+    if (trace === "effacement" || trace === "inconnu") return true;
     const connues = personne.empreintes;
     const [effacee, demande, constatees] = await Promise.all([
       prisma.clientContactAdresse.findFirst({

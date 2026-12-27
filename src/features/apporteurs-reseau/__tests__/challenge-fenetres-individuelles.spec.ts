@@ -26,6 +26,7 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 import { constaterChallenges, recompterPrime } from "../challenge-constat";
 import {
   derniereFenetre,
+  empreinteChallenge,
   fenetreDeLaPrime,
   fenetreIndividuelle,
   reunirFenetres,
@@ -68,6 +69,15 @@ beforeEach(() => {
   h.e.paliers = [
     { challengeId: CH, versionReglement: 1, rang: 1, seuilJournees: 1, montantHtCents: 1_000 },
   ];
+  // L'empreinte posée à la publication : le constat la vérifie avant de recompter.
+  const c = h.e.challenges[0]!;
+  const jour = (v: unknown) => (v as Date).toISOString().slice(0, 10);
+  c["reglementSha256"] = empreinteChallenge({
+    ...c,
+    debutLe: jour(c["debutLe"]),
+    finLe: jour(c["finLe"]),
+    paiementJusquAu: jour(c["paiementJusquAu"]),
+  } as never);
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;

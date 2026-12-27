@@ -154,7 +154,10 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return (
         <Cartes
           classe={`aa-g aa-g--${bloc.exemples.length}`}
-          cartes={bloc.exemples.map((x) => ({ ...x, etiquette: NOM_TAILLE[x.taille] }))}
+          cartes={bloc.exemples.map((x) => ({
+            ...x,
+            etiquette: `Exemple · ${NOM_TAILLE[x.taille]}`,
+          }))}
         />
       );
     case "avantages":

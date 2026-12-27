@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   erreurAvenants: false,
   lecturesAvenants: 0,
   reglement: "",
+  accords: [] as Array<{ apporteurId: string }>,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -69,9 +70,14 @@ vi.mock("@/lib/prisma", () => ({
         finLe: new Date("2026-12-31T00:00:00Z"),
         dureeIndividuelleJours: null,
         departAuPlusTotLe: null,
+        id: CH,
+        acceptationRequise: true,
+        version: null,
+        reglement: h.reglement,
       }),
     },
     challengePrime: { findMany: async () => h.primes },
+    challengeAcceptation: { findMany: async () => h.accords },
     apporteurReseau: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         h.apporteurs.filter((a) => where.id.in.includes(a["id"] as string)),
@@ -118,6 +124,8 @@ beforeEach(() => {
   h.erreurAvenants = false;
   h.lecturesAvenants = 0;
   h.reglement = "";
+  h.accords = [];
+  delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
   h.apporteurs = [
     { id: "APP1", prenom: "Zoe", nom: "Zeta" },
     { id: "APP2", prenom: "Alice", nom: "Adam" },
@@ -227,5 +235,23 @@ describe("primes de la console : tri par nom, jamais de classement", () => {
   it("aucun rang, aucune médaille, aucun « top »", async () => {
     const html = await rendre();
     expect(html).not.toMatch(/\brang\b|\bmédaille\b|\bmedaille\b|\btop\b|🥇|🥈|🥉/i);
+  });
+});
+
+describe("primes de la console : accord du règlement", () => {
+  const compte = (html: string) => html.split("Accord pas encore donné").length - 1;
+
+  it("demandé : la ligne le dit avant tout clic, pour celui qui ne l'a pas donné", async () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    h.reglement = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    h.accords = [{ apporteurId: "APP1" }];
+    // APP3 n'a rien donné ; APP1 l'a donné ; la prime d'APP2 est déjà validée.
+    expect(compte(await rendre())).toBe(1);
+  });
+
+  it("non demandé ou niveaux éteints : rien de plus à l'écran", async () => {
+    expect(compte(await rendre())).toBe(0);
+    h.reglement = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    expect(compte(await rendre())).toBe(0);
   });
 });

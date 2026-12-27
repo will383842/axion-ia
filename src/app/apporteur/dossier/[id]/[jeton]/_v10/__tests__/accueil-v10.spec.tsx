@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
   virementsEnPanne: false,
   virementsCoupes: false,
   htCents: 100000 as number | null,
+  factureLe: new Date("2026-12-20T10:00:00Z"),
+  prime: false,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
   carte: null as string | null,
@@ -148,7 +150,9 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
         : [
             {
               numero: "V1",
+              factureLe: h.factureLe,
               echeanceLe: new Date("2027-01-15T10:00:00Z"),
+              ...(h.prime ? { prime: true } : {}),
               montants:
                 h.htCents === null
                   ? null
@@ -204,7 +208,11 @@ vi.mock("../../actions-deconnexion", () => ({
 vi.mock("../../DepotPiece", () => ({ DepotPiece: () => <div id="depot-mock" /> }));
 vi.mock("../../DossierEnLigne", () => ({ DossierEnLigne: () => <div id="dossier-mock" /> }));
 vi.mock("../../ContratLisible", () => ({ ContratLisible: () => null }));
-vi.mock("../../MonCompteBancaire", () => ({ MonCompteBancaire: () => <div id="compte-mock" /> }));
+vi.mock("../../MonCompteBancaire", () => ({
+  MonCompteBancaire: (p: { aConfirmer?: { titre: string } }) => (
+    <div id="compte-mock">{p.aConfirmer?.titre}</div>
+  ),
+}));
 vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
   lireSectionCompte: vi.fn(async () => ({
     fin4: null,
@@ -217,6 +225,7 @@ import {
   pageProvisoireEnLigne,
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
+import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
@@ -291,6 +300,8 @@ beforeEach(() => {
   h.fin = null;
   h.encart = null;
   h.htCents = 100000;
+  h.factureLe = new Date("2026-12-20T10:00:00Z");
+  h.prime = false;
   h.verses = [0, 20000, 0, 50000, 50000, 0];
   h.pageEnLigne = false;
   h.annonce = null;
@@ -317,6 +328,7 @@ beforeEach(() => {
   delete process.env.APPORTEUR_ESPACE_V10_PILOTES;
 });
 afterEach(() => {
+  vi.useRealTimers();
   for (const k of [
     "APPORTEUR_SUPPORTS_FICHES_ENABLED",
     "APPORTEUR_CARTE_VISITE_ENABLED",
@@ -393,6 +405,8 @@ describe("Accueil V10 : le contenu", () => {
   });
 
   it("prochain versement : la même valeur que l'ancien accueil, jamais recalculée", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-26T09:00:00Z"));
     delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
     const ancien = texte(await rendre());
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
@@ -402,9 +416,34 @@ describe("Accueil V10 : le contenu", () => {
     const t = texte(principal(html));
     expect(t).toContain("Mon activité en bref");
     expect(t).toContain(montant![1]!.replace(/ HT$/, ""));
-    expect(t).toContain(montant![2]!);
+    // Jamais un jour ferme : « au plus tard », comme « Mes commissions ».
+    expect(t).toContain(`au plus tard le ${montant![2]!}`);
     expect(principal(html)).toContain(`href="${BASE}/stats"`);
     expect(t).toContain("Voir mon activité");
+  });
+
+  it("échéance au-delà de la limite : aucune date, le libellé neutre", async () => {
+    h.factureLe = new Date("2026-10-01T10:00:00Z");
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("au plus tard 30 jours après l'encaissement");
+  });
+
+  it("prime : sa date vient du règlement, aucun jour écrit", async () => {
+    h.prime = true;
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("sa date est fixée par le règlement du challenge");
+  });
+
+  it("échéance : montrée le jour même, plus jamais le lendemain (jour de Paris)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-15T22:30:00Z"));
+    expect(texte(principal(await rendre()))).toContain("au plus tard le 15 janvier 2027");
+    vi.setSystemTime(new Date("2027-01-15T23:30:00Z"));
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("Aucune date de versement pour le moment.");
   });
 
   it("virement en vérification : le mot, aucun montant", async () => {
@@ -499,6 +538,20 @@ describe("Accueil V10 : le contenu", () => {
     const html = await rendre();
     expect(html).toContain('id="depot"');
     expect(html).toContain('id="compte"');
+  });
+
+  it("changement de compte en attente : le bloc partagé reçoit les textes du nouvel espace", async () => {
+    vi.mocked(lireSectionCompte).mockResolvedValueOnce({
+      fin4: "1234",
+      demandeId: "d",
+      etat: { etat: "a-confirmer" },
+      demandeeAt: null,
+      confirmeeAt: null,
+    } as never);
+    vi.stubEnv("APPORTEUR_CHANGEMENT_IBAN_ENABLED", "true");
+    const html = await rendre();
+    vi.unstubAllEnvs();
+    expect(html).toContain("Confirmez votre nouveau compte bancaire");
   });
 
   it("deux boutons pleins au plus, aucun point d'exclamation", async () => {
@@ -992,7 +1045,7 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
       h.declarations = declarations;
       const html = await rendre();
       expect(html).not.toContain("/supports/fiche/journee-ia/pdf");
-      expect(html).toContain(`href="${BASE}/supports#remettre"`);
+      expect(html).toContain(`href="${BASE}/supports#fiches"`);
     }
   });
 

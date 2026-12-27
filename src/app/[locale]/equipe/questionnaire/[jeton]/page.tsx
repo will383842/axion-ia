@@ -8,7 +8,11 @@ import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { ChampsQuestionnaire } from "@/components/equipe/questionnaire/ChampsQuestionnaire";
 import { FormulaireQuestionnaire } from "@/components/equipe/questionnaire/FormulaireQuestionnaire";
 import { envoyerQuestionnaireAction } from "@/server/actions/equipe/questionnaire";
-import { MESSAGE_NEUTRE, lireInvitation } from "@/server/equipe/questionnaire/questionnaire";
+import {
+  MESSAGE_NEUTRE,
+  SUITE_MESSAGE_NEUTRE,
+  lireInvitation,
+} from "@/server/equipe/questionnaire/questionnaire";
 
 // Page PRIVÉE, atteinte par le seul lien personnel : jamais dans le sitemap, aucun lien depuis le site,
 // jamais indexée, et le jeton (dans l'adresse) ne part dans aucun en-tête Referer.
@@ -59,7 +63,7 @@ export default async function QuestionnaireEquipePage({ params }: Props) {
             ouverte ? null : (
               <div role="alert" className="eql-fin eql-mort">
                 <h1>Ce lien n&apos;est plus valable.</h1>
-                <p>{MESSAGE_NEUTRE}</p>
+                <p>{SUITE_MESSAGE_NEUTRE}</p>
               </div>
             )
           }

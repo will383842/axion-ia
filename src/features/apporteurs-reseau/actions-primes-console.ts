@@ -29,10 +29,12 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
 import {
   constaterChallengesAvecEtat,
@@ -144,6 +146,7 @@ export type CodeErreurPrime =
   | "constat_prix_minimum"
   | "constat_paliers"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -193,6 +196,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -526,10 +531,11 @@ export async function validerPrime(
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
       // La marque « rétablie » survit au motif du contrôle.
       const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
-      const motif = `${`[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300 - marque.length)}${marque}`;
+      const motif = `${`[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300 - marque.length)}${marque}`;
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -541,17 +547,22 @@ export async function validerPrime(
           data: { motif },
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
-        controle,
+        controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refuserAuControle("reglement_non_accepte");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
@@ -1757,6 +1768,8 @@ export async function creerPrimeManuelle(
       ])
     ).get(challenge.id);
     if (!paliers) return refus("source");
+    const aNiveaux = challenge.version != null || challenge.niveau != null || paliers.length > 1;
+    if (aNiveaux && !niveauxPubliesIntacts(challenge, paliers)) return refus("niveaux_modifies");
     const tenues = enTexte(await journeesTenuesAilleurs(prisma, challenge, apporteurId));
     const recompte = await recompterPrime(
       { ...challenge, seuil: paliers[0]!.seuil, pieces },
@@ -1853,6 +1866,8 @@ export async function appliquerAmelioration(
     await rattraperPaliers([lu]);
     const paliers = (await lirePaliers([lu])).get(c.id);
     if (!paliers) return refus("source");
+    const aNiveaux = c.version != null || c.niveau != null || paliers.length > 1;
+    if (aNiveaux && !niveauxPubliesIntacts(c, paliers)) return refus("niveaux_modifies");
     // La plus haute marche déjà engagée : elle et celles d'en dessous ne bougent plus.
     const primes = await prisma.challengePrime.findMany({ where: { challengeId } });
     const versements = await prisma.challengePrimeVersement.findMany({
@@ -1880,7 +1895,8 @@ export async function appliquerAmelioration(
     if (!apres.ok) return { ok: false, code: "amelioration", message: apres.erreur };
     const version = (c.version ?? 1) + 1;
     const premier = apres.paliers[0]!;
-    const empreinte = empreinteChallenge({
+    // Les mêmes entrées qu'à la publication, niveaux compris : le constat et la validation les relisent.
+    const regle = {
       titre: c.titre,
       debutLe: enJour(c.debutLe)!,
       finLe: enJour(c.finLe)!,
@@ -1890,8 +1906,9 @@ export async function appliquerAmelioration(
       seuil: premier.seuil,
       primeHtCents: premier.montantHtCents,
       reglement: apres.reglement,
-      affiche: c.affiche as never,
-    });
+      affiche: afficheDepuisBase(c.affiche),
+    };
+    const empreinte = empreinteChallenge(regle, apres.paliers);
     const fait = await prisma.$transaction(async (tx) => {
       const u = await tx.challengeApporteur.updateMany({
         where: { id: challengeId, statut: "publie", version: c.version ?? null },

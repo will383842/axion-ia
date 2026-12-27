@@ -182,7 +182,7 @@ describe("REQ-INT-007 — face VERTE : le dépôt réel", () => {
       expect(client.fautes).toEqual([]);
       expect(client.ecrivains.map((e) => `${e.fichier} (${e.fonction})`).sort()).toEqual([
         "src/features/dossier-client/defaire-fusion.ts (defaireDansUneTransaction › travail de db.$transaction())",
-        "src/features/dossier-client/fusionner.ts (fusionnerFiches › travail de db.$transaction())",
+        "src/features/dossier-client/fusionner.ts (fusionnerDansUneTransaction › travail de db.$transaction())",
         // 25/10/2026 : champs VIDES de la fiche complétés depuis la réponse du dirigeant.
         "src/features/questionnaire-preaudit/completer-fiche.ts (completerFicheDepuisReponse › travail de reessayerSiInterblocage() › travail de prisma.$transaction())",
         // 27/10/2026 : « Compléter la fiche » d'une demande du Tour France IA, à la main, ce qui est VIDE.
