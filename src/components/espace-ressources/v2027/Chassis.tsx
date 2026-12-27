@@ -17,6 +17,20 @@ const FEUILLE_CHASSIS = "espaces-connectes";
 /** Scènes d'illustration : écrite en dernier. */
 const FEUILLE_USAGE = "pages-usage";
 
+/** Logo vectoriel de la marque, comme le pied v2027. `alt` vide quand le lien qui l'entoure porte déjà le nom. */
+function logo(alt: string) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- fichier vectoriel, rien à optimiser
+    <img
+      className="logo-img"
+      src="/images/axion-ia-logo-vectoriel-couleur.svg"
+      width={88}
+      height={37}
+      alt={alt}
+    />
+  );
+}
+
 function initiales(texte: string): string {
   const base = texte.split("@")[0] ?? texte;
   const mots = base.split(/[\s._-]+/).filter(Boolean);
@@ -70,6 +84,9 @@ export function Chassis({
   children: ReactNode;
 }) {
   const avecNav = courant !== null;
+  // L'en-tête et le pied du site sont masqués sur ces pages (`espaces-connectes.css`, repère `data-page`) : le logo de
+  // l'espace est alors le seul retour à l'accueil. Ailleurs (questionnaire à jeton, vérification), il reste une image.
+  const seulEnTete = cle === "espace-ressources" && !courrierSeulement;
   // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
   // châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes, sans répétition.
   const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus, FEUILLE_USAGE])];
@@ -84,14 +101,18 @@ export function Chassis({
         >
           <header className="hd">
             <div className="hd-in">
-              {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}
-              <img
-                className="logo-img"
-                src="/images/axion-ia-logo-vectoriel-couleur.svg"
-                width={88}
-                height={37}
-                alt="Axion-IA.com"
-              />
+              {seulEnTete ? (
+                <Link
+                  prefetch={false}
+                  className="logo"
+                  href="/fr"
+                  aria-label="Axion-IA.com, accueil"
+                >
+                  {logo("")}
+                </Link>
+              ) : (
+                logo("Axion-IA.com")
+              )}
               <span className="hd-lbl">{libelle}</span>
               {avecNav ? (
                 <nav className="nav-d n2" aria-label="Mon espace">
