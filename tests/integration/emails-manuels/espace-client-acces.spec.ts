@@ -906,7 +906,12 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     expect(await entrerParLien(vise.lien)).toBeNull();
     expect(await etatDuMembre(vise.membreId)).toEqual({ motif: "retrait", ouverts: 0 });
     expect(await lignes()).toEqual(avant);
-    // Rien ne bloque une nouvelle invitation, à la même adresse.
+    // Rien ne bloque une nouvelle invitation, à la même adresse, une fois passé le plafond de trois liens
+    // par heure et par personne (il vaut aussi à l'invitation).
+    await prisma.espaceClientLien.updateMany({
+      where: { membreId: vise.membreId },
+      data: { creeLe: new Date(Date.now() - 2 * 3_600_000) },
+    });
     expect(await ouvert(await ouvrir(f.clientId, { ...f, email }, "responsable"))).toEqual(OUI);
   });
 
