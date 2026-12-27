@@ -112,7 +112,7 @@ La liste blanche contient le programme, avec les conventions dont il est l'annex
 
 Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L1, qui n'a le droit ni à Prisma ni aux e-mails). Le module Edge est `src/server/espace-client/routes.ts`.
 
-1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint. Son existence peut pourtant se deviner : les en-têtes protecteurs (`no-store`, `no-referrer`, `noindex`) restent posés même éteint, et le dépôt est public. Aucune donnée n'est exposée : ni page, ni nom, ni compte.
+1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint. Son existence peut pourtant se deviner : les en-têtes protecteurs (`no-store`, `no-referrer`, `noindex`) restent posés même éteint, un GET sur une adresse réservée au POST répond 405, et le dépôt est public. Aucune donnée n'est exposée : ni page, ni nom, ni compte.
 2. **Verrous** dans l'ordre de L2 : la fiche, puis le membre, relu après. Une entrée pendant un retrait attend sa fin, puis échoue.
 3. **Entrer éteint les autres liens en attente** du même membre, et révoque la session que le navigateur avait déjà, même d'une autre entreprise. Les autres navigateurs gardent la leur.
 4. **Adresse déjà invitée** sur la fiche par une autre personne : refus en clair (`adresse_deja_invitee`), avant l'index unique.
