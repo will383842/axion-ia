@@ -10,7 +10,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
-import { recompterPrime, type PreuveJournee } from "./challenge-constat";
+import { lireVentes, recompterPrime, type PreuveJournee } from "./challenge-constat";
 import { controlerRapports } from "./challenge-controle-comptage";
 import {
   attenteApresRapport,
@@ -31,6 +31,7 @@ import {
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
+import { apporteursCouvertsParLesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
 
 /** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
@@ -249,6 +250,7 @@ const NEUTRE = { etat: "neutre", verseeLe: null } as const;
 /**
  * Ce que la base dit de la prime de CET apporteur : ses commissions, et un complément à valider. Ce qui reste à
  * valider ne dépasse jamais `couvert`, le plus haut niveau que la validation accepterait (compte et contrat).
+ * Première commission éteinte : la validation refuse tout complément, il n'est pas annoncé.
  */
 async function argentEnregistre(
   challengeId: string,
@@ -313,13 +315,14 @@ async function argentEnregistre(
     };
 
   const engage = somme(vivantes);
+  const premiereVit = vivantes.some((l) => l.commission.id === prime.commissionId);
   const complement = (
     await prisma.challengePrimeVersement.findMany({
       where: { primeId: prime.id, statut: "a_valider" },
       select: { palierRang: true, montantHtCents: true },
     })
   )
-    .filter((v) => v.palierRang <= (couvert?.marche ?? 0))
+    .filter((v) => premiereVit && v.palierRang <= (couvert?.marche ?? 0))
     .sort((a, b) => b.palierRang - a.palierRang)[0];
   const total = engage + (complement?.montantHtCents ?? 0);
   // Commission annulée ou retenue à la main : plus rien n'est dû.
@@ -350,9 +353,23 @@ async function argentEnregistre(
   };
 }
 
+/** Par instant de page : un objet `Date` neuf relit ; l'entrée disparaît avec lui. */
+const ventesDeLaPage = new WeakMap<Date, ReturnType<typeof lireVentes>>();
+
+function ventesUneSeuleFois(maintenant: Date): ReturnType<typeof lireVentes> {
+  let lues = ventesDeLaPage.get(maintenant);
+  if (!lues) {
+    // Auto-achats et formations toujours lus : chaque challenge écarte ensuite selon son règlement.
+    lues = lireVentes(true, true, true);
+    ventesDeLaPage.set(maintenant, lues);
+  }
+  return lues;
+}
+
 /**
  * La ligne d'avancement d'UN challenge pour UN apporteur. `apporteurId` vient du jeton vérifié par la page :
- * jamais d'une saisie.
+ * jamais d'une saisie. Une page passe le MÊME objet `maintenant` pour tous ses challenges : les ventes
+ * ne sont alors lues qu'une fois.
  */
 export async function avancementChallenge(
   apporteurId: string,
@@ -419,13 +436,21 @@ async function calculer(
     return { etat: "absent" };
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { signeParSocieteAt: true, resilieAt: true },
+    select: { signeParSocieteAt: true, resilieAt: true, signatureApporteur: true },
   });
   if (!apporteur) return { etat: "absent" };
   const paliers = (await lirePaliers([c])).get(c.id);
   if (!paliers) return { etat: "indisponible" };
-  const { preuves, nbJournees } = await recompterPrime(c, apporteurId);
-  const couverts = paliersCouverts(paliers, preuves, apporteur);
+  const { preuves, nbJournees } = await recompterPrime(c, apporteurId, () =>
+    ventesUneSeuleFois(maintenant),
+  );
+  // Même garde que la validation : sans contrat en vigueur qui prévoit les primes, rien ne se promet.
+  const prevues = await apporteursCouvertsParLesPrimes(
+    [{ id: apporteurId, signatureApporteur: apporteur.signatureApporteur }],
+    maintenant,
+  );
+  if (prevues === null) return { etat: "indisponible" };
+  const couverts = prevues.has(apporteurId) ? paliersCouverts(paliers, preuves, apporteur) : [];
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
   // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
@@ -444,7 +469,8 @@ async function calculer(
     const dater =
       etat !== "neutre" &&
       !verseeLe &&
-      !(etat === "atteinte" && argent.retenue) &&
+      // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
+      !argent.retenue &&
       couverts.some((x) => x.palier.marche === p.marche);
     const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, apporteur) : null;
     return {

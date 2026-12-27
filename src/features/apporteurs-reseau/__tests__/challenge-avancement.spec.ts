@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   delai: null as unknown,
   lectures: 0,
   select: {} as Record<string, boolean>,
+  prevues: true as boolean | null,
 }));
 vi.mock("@/lib/prisma", async () => {
   const f = await import("./challenge-constat-faux");
@@ -42,6 +43,10 @@ vi.mock("@/lib/prisma", async () => {
 vi.mock("../paiement-integral", () => ({
   lirePaiementsIntegrauxParFacture: async (ids: string[]) =>
     new Map(ids.map((i) => [i, h.e.paiements.get(i) ?? null])),
+}));
+vi.mock("../primes-contrat-en-vigueur", () => ({
+  apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) =>
+    h.prevues === null ? null : new Set(h.prevues ? l.map((a) => a.id) : []),
 }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
@@ -110,6 +115,7 @@ async function ligne(apporteurId = A1, le = "2027-02-21"): Promise<LigneAvanceme
 const constater = (le: string) => constaterChallenges(new Date(`${le}T07:00:00Z`));
 
 beforeEach(() => {
+  h.prevues = true;
   Object.assign(h.e, neuf(), {
     challenges: [janvier()],
     paliers: PALIERS.map(([rang, seuilJournees, montantHtCents]) => ({
@@ -454,6 +460,106 @@ describe("rien n'est promis que la validation refuserait", () => {
     const l = await ligne();
     expect([l.prime?.etat, l.totalEnregistreHtCents]).toEqual(["en_verification", null]);
     expect(l.marches.every((m) => m.etat === "neutre")).toBe(true);
+  });
+
+  it("contrat qui ne prévoit pas les primes : en vérification, ni total ni date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    h.prevues = false;
+    const l = await ligne();
+    expect([l.releve.nombre, l.prime?.etat, l.totalEnregistreHtCents]).toEqual([
+      2,
+      "en_verification",
+      null,
+    ]);
+    expect(l.marches.every((m) => m.etat === "neutre" && m.verseeAuPlusTard === null)).toBe(true);
+  });
+
+  it("avenants illisibles : indisponible", async () => {
+    h.prevues = null;
+    const r = await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
+    expect(r).toEqual({ etat: "indisponible" });
+  });
+
+  const COMPLEMENT = {
+    id: "v-2",
+    palierRang: 2,
+    montantHtCents: 20_000,
+    statut: "a_valider",
+    commissionId: null,
+  };
+  /** Quatre Journées, première marche validée, complément de la deuxième en attente. */
+  const avecComplement = async (o: Record<string, unknown>) => {
+    journees(A1, 4);
+    await constater("2027-02-21");
+    validee(o);
+    h.e.versements!.push({ ...COMPLEMENT, primeId: h.e.primes[0]!["id"] });
+    return ligne();
+  };
+
+  it("première somme annulée : le complément en attente n'est pas annoncé", async () => {
+    const l = await avecComplement({ statut: "annulee" });
+    expect([l.prime?.etat, l.totalEnregistreHtCents]).toEqual(["non_retenue", null]);
+    expect(l.marches.every((m) => m.etat === "neutre")).toBe(true);
+  });
+
+  it("première somme suspendue : le niveau du dessus, « en tout », n'a pas de date non plus", async () => {
+    const l = await avecComplement({ litigeDepuis: new Date("2027-02-22T10:00:00Z") });
+    expect(l.marches.map((m) => [m.etat, m.verseeAuPlusTard])).toEqual([
+      ["atteinte", null],
+      ["en_cours", null],
+      ["neutre", null],
+    ]);
+  });
+
+  it("complément d'un niveau que le contrat ne couvre plus : pas annoncé", async () => {
+    fiche()["resilieAt"] = new Date("2027-01-20T10:00:00Z");
+    journees(A1, 2);
+    const id = journees(A1, 2);
+    h.e.factures.find((f) => f["id"] === id)!["emiseAt"] = new Date("2027-01-25T10:00:00Z");
+    await constater("2027-02-21");
+    validee();
+    h.e.versements!.push({ ...COMPLEMENT, primeId: h.e.primes[0]!["id"] });
+    const l = await ligne();
+    expect([l.totalEnregistreHtCents, l.marches[1]!.etat]).toEqual([10_000, "neutre"]);
+  });
+
+  it("prime validée, contrat signé après les ventes : la date n'est plus promise", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    validee();
+    fiche()["signeParSocieteAt"] = new Date("2027-01-20T10:00:00Z");
+    expect((await ligne()).marches[0]!.verseeAuPlusTard).toBeNull();
+  });
+
+  it.each([{ apporteurId: A2 }, { parrainage: true }])(
+    "litige d'une autre commission sur la même facture (%o) : la date reste",
+    async (o) => {
+      journees(A1, 2);
+      await constater("2027-02-21");
+      const litigeDepuis = new Date("2027-02-20T10:00:00Z");
+      h.e.commissions.push({ ...vente(), id: "com-autre", litigeDepuis, ...o });
+      expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+    },
+  );
+
+  it("plusieurs challenges d'une même page : les ventes du réseau ne sont lues qu'une fois", async () => {
+    journees(A1, 2);
+    const { prisma } = await import("@/lib/prisma");
+    const espion = vi.spyOn(prisma.commissionApporteur, "findMany");
+    const duReseau = () =>
+      espion.mock.calls.filter(([a]) => a?.where && !("apporteurId" in a.where)).length;
+    const page = new Date("2027-02-21T12:00:00Z");
+    const [x, y] = await Promise.all([
+      avancementChallenge(A1, CH, page),
+      avancementChallenge(A1, CH, page),
+    ]);
+    expect([x.etat, y]).toEqual(["ok", x]);
+    expect(duReseau()).toBe(1);
+    // Une autre page relit : rien n'est gardé d'une visite à l'autre.
+    await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
+    expect(duReseau()).toBe(2);
+    espion.mockRestore();
   });
 
   it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
