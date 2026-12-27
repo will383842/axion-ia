@@ -4,7 +4,7 @@
  * compteur de débit (ses pannes se commandent). Sans `DATABASE_URL`, il ÉCHOUE. Rangé ici, à côté de
  * `espace-client-et-fusion.spec.ts`, car Gate D joue ce dossier.
  */
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -40,6 +40,7 @@ const d = vi.hoisted(() => ({
   }>,
   limite: vi.fn(),
   file: vi.fn(),
+  panneFait: false,
 }));
 vi.mock("next/server", async (o) => ({
   ...(await o<typeof import("next/server")>()),
@@ -50,6 +51,17 @@ vi.mock("@/lib/rate-limit", async (o) => ({
   checkRateLimit: d.limite,
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: d.file }));
+// La dernière étape de « Modifier la fiche » : une panne commandée y annule toute la transaction.
+vi.mock("@/server/partners-sync/producteurs/client", async (o) => {
+  const reel = await o<typeof import("@/server/partners-sync/producteurs/client")>();
+  return {
+    ...reel,
+    emettreFaitClient: async (...a: Parameters<typeof reel.emettreFaitClient>) => {
+      if (d.panneFait) throw new Error("panne du fait");
+      return reel.emettreFaitClient(...a);
+    },
+  };
+});
 
 /** GARDE : ce test écrit et supprime. Base locale jetable seulement. */
 function verifierBaseJetable(): void {
@@ -73,6 +85,7 @@ const { prisma } = await import("../../../src/lib/prisma");
 const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
 const { hacherToken } = await import("../../../src/server/qualiopi/tokens/hacher-token");
 const { SITE_URL } = await import("../../../src/lib/site-url");
+const { luhnValid } = await import("../../../src/lib/siret");
 const { inviterMembre } = await import("../../../src/server/espace-client/acces/inviter");
 const { entrerParLien } = await import("../../../src/server/espace-client/acces/entrer");
 const { verifierLien } = await import("../../../src/server/espace-client/acces/liens");
@@ -999,6 +1012,130 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     const r = await changerTypeClientAction({ id: f.id, type: "particulier", raisonSociale: "X" });
     expect(r).toHaveProperty("error");
     expect(await ouvert(a)).toEqual(OUI);
+  });
+
+  // ── SIREN remplacé (ADR 0086, point 13) ────────────────────────────────────
+  /** Complète par la clé de Luhn. */
+  const avecCle = (base: string) => {
+    for (let c = 0; c < 10; c++) if (luhnValid(`${base}${c}`)) return `${base}${c}`;
+    throw new Error("clé introuvable");
+  };
+  /** Un SIREN au hasard, à clé juste : deux fiches ne partagent jamais le même. */
+  const unSiren = () => avecCle(`9${String(randomInt(1e7)).padStart(7, "0")}`);
+  const siretDe = (siren: string) => avecCle(`${siren}0001`);
+  /** Une fiche identifiée, son Responsable, un lecteur, et le Responsable d'une autre entreprise. */
+  const ficheIdentifiee = async (champs: { siren?: string; siret?: string }) => {
+    const [a, b] = [await fiche(), await fiche()];
+    await prisma.client.update({ where: { id: a.id }, data: champs });
+    await prisma.client.update({ where: { id: b.id }, data: { siren: unSiren() } });
+    const acces = [
+      await ouvrir(a.id, await personne(a.id), "responsable"),
+      await ouvrir(a.id, await personne(a.id), "lecteur"),
+      await ouvrir(b.id, await personne(b.id), "responsable"),
+    ];
+    return { id: a.id, acces, etats: () => Promise.all(acces.map(ouvert)) };
+  };
+  const identifiants = (id: string) =>
+    prisma.client.findUniqueOrThrow({ where: { id }, select: { siren: true, siret: true } });
+  const fermesPourDeBon = async (acces: readonly Acces[]) => {
+    for (const m of acces.slice(0, 2)) {
+      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+    }
+  };
+
+  it("SIREN remplacé : accès, liens et sessions fermés ; l'ancien remis ne rend rien ; l'autre fiche reste", async () => {
+    const siren = unSiren();
+    const f = await ficheIdentifiee({ siren });
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+    const nouveau = unSiren();
+    await modifier(f.id, { siren: nouveau });
+    expect((await identifiants(f.id)).siren).toBe(nouveau);
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
+    await fermesPourDeBon(f.acces);
+    await modifier(f.id, { siren });
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
+    expect(await ouvert(await ouvrir(f.id, await personne(f.id), "responsable"))).toEqual(OUI);
+  });
+
+  it("SIREN vidé : fermés aussi, et le ressaisir ne rend rien", async () => {
+    const siren = unSiren();
+    const f = await ficheIdentifiee({ siren });
+    await modifier(f.id, { siren: null });
+    expect((await identifiants(f.id)).siren).toBeNull();
+    await fermesPourDeBon(f.acces);
+    await modifier(f.id, { siren });
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
+  });
+
+  it("fiche connue par son seul SIRET : un SIRET d'une autre entreprise ferme, un autre établissement non", async () => {
+    const siren = unSiren();
+    const f = await ficheIdentifiee({ siret: siretDe(siren) });
+    await modifier(f.id, { siret: avecCle(`${siren}0002`) });
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+    // Ce premier enregistrement a posé le SIREN : la fiche redevient connue par son seul SIRET.
+    await prisma.client.update({ where: { id: f.id }, data: { siren: null } });
+    const autre = unSiren();
+    await modifier(f.id, { siret: siretDe(autre) });
+    expect(await identifiants(f.id)).toEqual({ siren: autre, siret: siretDe(autre) });
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
+    await fermesPourDeBon(f.acces);
+  });
+
+  it("premier SIREN posé, puis le même réécrit : les accès restent", async () => {
+    const f = await ficheIdentifiee({});
+    const siren = unSiren();
+    await modifier(f.id, { siren });
+    expect((await identifiants(f.id)).siren).toBe(siren);
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+    await modifier(f.id, { siren });
+    await modifier(f.id, { siret: siretDe(siren) });
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+  });
+
+  it("le remplacement du SIREN échoue : SIREN et accès restent (une seule transaction)", async () => {
+    const siren = unSiren();
+    const f = await ficheIdentifiee({ siren });
+    // La panne vient de la dernière étape de la transaction, après le retrait et l'écriture du SIREN.
+    d.panneFait = true;
+    try {
+      await expect(updateClientAction({ id: f.id, siren: unSiren() })).rejects.toThrow(
+        "panne du fait",
+      );
+    } finally {
+      d.panneFait = false;
+    }
+    expect((await identifiants(f.id)).siren).toBe(siren);
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+  });
+
+  it("un accès créé pendant le remplacement du SIREN est attendu, puis fermé", async () => {
+    const f = await fiche();
+    await prisma.client.update({ where: { id: f.id }, data: { siren: unSiren() } });
+    const p = await personne(f.id);
+    let valider = () => {};
+    const feu = new Promise<void>((r) => (valider = r));
+    let cree = (_id: string) => {};
+    const membre = new Promise<string>((r) => (cree = r));
+    const invitation = prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM clients WHERE id = ${f.id}::uuid FOR NO KEY UPDATE`;
+      const m = await tx.espaceClientMembre.create({
+        data: {
+          clientId: f.id,
+          contactId: p.contactId,
+          emailHash: hashEmailForLookup(p.email) as string,
+          role: "responsable",
+        },
+      });
+      cree(m.id);
+      await feu;
+    });
+    const id = await membre;
+    const remplacement = updateClientAction({ id: f.id, siren: unSiren() });
+    await attendreUnVerrou();
+    valider();
+    await invitation;
+    expect(await remplacement).toMatchObject({ data: { id: f.id } });
+    expect((await etatDuMembre(id)).motif).toBe("acces_coupes");
   });
 });
 
