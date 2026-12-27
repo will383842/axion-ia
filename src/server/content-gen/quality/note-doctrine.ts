@@ -23,9 +23,14 @@ const SUITE =
 const PRIX_NU = /^(?:tarifs?|prix)\s*(?:[:;=]|a partir de|des\b)/;
 /** « Budget : 3 500 € HT », « Dès 900 € HT par mois » : même chose, si « HT » le confirme. */
 const PRIX_NU_HT = /^(?:(?:investissement|budget)\s*[:;=]|(?:a partir de|des)\s+\d).*\bht\b/;
+/** « 3 500 € HT pour deux jours. » : un montant nu se lit avec l'intertitre qui nomme l'offre. */
+const MONTANT_EN_TETE = /^\d[\d\s.,]*k?\s*(?:€|euros?\b|eur\b)(?!\s*(?:de\s|d'))/;
+/** Après une question, ces sujets-là parlent encore du prix demandé. */
+const SUJET_DE_REPONSE =
+  /^une?\s+(?:budget|enveloppe|journee|demi-journee|seance|session|investissement|forfait|tarif|prix)\b/;
 /** « Contrairement aux agences, », « sous le marché » : le tiers sert à comparer, le prix est le nôtre. */
 const COMPARAISON =
-  /\b(?:contrairement a(?:ux?)?|a la difference d(?:es?|u)|par rapport a(?:ux?)?|face a(?:ux?)?|moins cher(?:e|s|es)? qu[e']|(?:en )?dessous d(?:es?|u)|sous|sans)\s[^,;:.]*/g;
+  /\b(?:contrairement a(?:ux?)?|a la difference d(?:es?|u)|par rapport a(?:ux?)?|face a(?:ux?)?|moins (?:cher(?:e|s|es)? )?qu[e']|(?:en )?dessous d(?:es?|u)|sous|sans)(?:\s|(?<='))[^,;:.]*/g;
 /** Le prix est celui d'un autre, ou d'un exemple annoncé comme tel. */
 const TIERS =
   /\b(?:prestataires?|cabinets?|consultants?|agences?|concurrents?|confreres?|fournisseurs?|editeurs?|organismes?|marches?|exemples?|imagin(?:ons|ez)|suppos(?:ons|ez))\b|\b(?:logiciels?|outils?|abonnements?|licences?)\s+(?:[\w-]+\s+)?(?:d'|de\s+)/;
@@ -62,9 +67,14 @@ function prixDUneOffre(phrase: string, precedente: string): boolean {
   if (!citeUnMontantHorsGrille(phrase)) return false;
   // « Combien coûte un audit ? » « 3 500 €. » : la réponse se lit avec sa question.
   // « Nous réalisons un audit IA. Il coûte 3 500 €. » : le prix se lit avec l'offre nommée avant.
-  const suite = SUITE.test(phrase) && !nommeUneOffre(phrase) && nommeUneOffre(precedente);
+  const suite =
+    (SUITE.test(phrase) || MONTANT_EN_TETE.test(phrase)) &&
+    !nommeUneOffre(phrase) &&
+    nommeUneOffre(precedente);
   // « Un artisan facture 80 €. » après une question : une phrase qui a son propre sujet.
-  const reponse = precedente.endsWith("?") && (!/^une?\s/.test(phrase) || /\bht\b/.test(phrase));
+  const reponse =
+    precedente.endsWith("?") &&
+    (!/^une?\s/.test(phrase) || /\bht\b/.test(phrase) || SUJET_DE_REPONSE.test(phrase));
   const t = reponse || suite ? `${precedente} ${phrase}` : phrase;
   if (TIERS.test(t.replace(COMPARAISON, " "))) return false;
   if (PAS_UN_PRIX.test(t) && !MOT_DE_PRIX.test(t)) return false;
