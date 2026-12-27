@@ -823,6 +823,8 @@ export function familleDAttribution(niveau: string | null | undefined): string {
 export interface Candidat {
   /** Journées qu'il tient déjà (validées) : elles ne se redistribuent pas. */
   acquis: number;
+  /** Total qu'il doit garder avant toute autre chose (niveau déjà validé). */
+  plancher?: number;
   /** Montant dû pour `n` Journées en tout. */
   gain: (n: number) => number;
 }
@@ -859,7 +861,13 @@ export function repartirJournees(
       etats = suite;
     }
   }
-  const valeur = (e: Etat) => e.totaux.reduce((n, t, i) => n + candidats[i]!.gain(t), 0);
+  // Bien au-dessus de toute somme de primes : un plancher tenu passe avant le montant.
+  const PLANCHER_TENU = 1e13;
+  const valeur = (e: Etat) =>
+    e.totaux.reduce((n, t, i) => {
+      const { plancher, gain } = candidats[i]!;
+      return n + gain(t) + (plancher && t >= plancher ? PLANCHER_TENU : 0);
+    }, 0);
   const devant = (a: Etat, b: Etat) => {
     for (const [i, t] of a.totaux.entries()) if (t !== b.totaux[i]) return t > b.totaux[i]!;
     return false;

@@ -7,7 +7,9 @@
 import { paliersLisibles, type Palier } from "./challenge-paliers";
 import {
   attenteApresRapport,
+  clauseNonLue,
   lireConditionDePrix,
+  prixCiteSansEtreLu,
   reglementExclutLAutoAchat,
   reglementExclutVentesAxion,
 } from "./challenge-regles";
@@ -92,6 +94,14 @@ export function verifierAmelioration(
   if (!complement) return non("Écrivez le paragraphe ajouté au règlement.");
   if (formulesInterdites(complement).length > 0)
     return non("Le complément contient une formule de pression ou interdite.");
+  if (
+    clauseNonLue(complement) ||
+    prixCiteSansEtreLu(
+      complement,
+      paliers.map((p) => p.montantHtCents),
+    )
+  )
+    return non("Le complément cite un montant qui n'est celui d'aucune marche, ou une condition.");
   const reglement = `${avant.reglement}\n\n${complement}`;
   if (reglement.length > 20_000) return non("Le règlement est trop long (20 000 caractères).");
   if (conditions(reglement) !== conditions(avant.reglement))

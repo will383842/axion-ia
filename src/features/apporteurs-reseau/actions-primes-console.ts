@@ -38,6 +38,7 @@ import {
   journeesTenuesAilleurs,
   leverGelPrime,
   recompterPrime,
+  verrouDesVentes,
 } from "./challenge-constat";
 import {
   controlerComptage,
@@ -131,6 +132,7 @@ export type CodeErreurPrime =
   | "pas_versee"
   | "rien_a_ramener"
   | "pieces"
+  | "pieces_manquantes"
   | "amelioration"
   | "technique";
 
@@ -181,6 +183,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
   pieces:
     "Chaque numéro de facture doit être celui d'une vente de cette personne, payée en entier, qui compte et qu'aucune autre prime du même niveau ne tient.",
+  pieces_manquantes:
+    "Avec ses autres ventes de la période, cette personne atteint un niveau plus haut : ajoutez les factures manquantes, ou laissez le constat créer la prime.",
   amelioration:
     "Seule une amélioration est permise : rien ne baisse, rien ne se retire, et une marche déjà versée ne change pas (ajoutez une marche de plus).",
   technique: "Validation impossible. Réessayez.",
@@ -280,11 +284,6 @@ function propreALaPrime(
 
 /** Empreinte des Journées tenues par les autres primes : elle doit être la même à l'écriture. */
 const enTexte = (m: ReadonlyMap<string, number>) => JSON.stringify([...m].sort());
-
-/** Verrou des ventes d'UN apporteur : deux primes différentes ne les prennent jamais ensemble. */
-async function verrouDesVentes(tx: Prisma.TransactionClient, apporteurId: string): Promise<void> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ventes-challenge:${apporteurId}`}))`;
-}
 
 /** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). */
 const factureCle = (p: { factureId: string; factureCleId?: string }) =>
@@ -1570,6 +1569,8 @@ export async function creerPrimeManuelle(
   try {
     const challenge = await prisma.challengeApporteur.findUnique({ where: { id: challengeId } });
     if (!challenge || !["publie", "archive"].includes(challenge.statut)) return refus("inconnu");
+    // Une présentation ne se prouve pas par des Journées IA.
+    if (challenge.niveau === "cooptation") return refus("pieces");
     const apporteur = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { id: true },
@@ -1597,6 +1598,18 @@ export async function creerPrimeManuelle(
     if (pieces.some((n) => !comptees.has(n))) return refus("pieces");
     const du = palierDu(paliers, recompte);
     if (!du) return refus("sous_seuil");
+    // Une prime à la main ferme le constat de ce challenge pour cette personne : jamais pour moins que son dû.
+    const automatique = palierDu(
+      paliers,
+      await recompterPrime({ ...challenge, seuil: paliers[0]!.seuil }, apporteurId),
+    );
+    if (automatique && automatique.palier.marche > du.palier.marche)
+      return refus("pieces_manquantes");
+    const debut = challenge.debutLe.toISOString().slice(0, 10);
+    const fin = challenge.finLe.toISOString().slice(0, 10);
+    const horsPeriode = recompte.preuves
+      .filter((p) => p.jourFacture < debut || p.jourFacture > fin)
+      .map((p) => p.numero);
     const id = randomUUID();
     const ecrit = await sousVerrouPrime(id, async (tx) => {
       await verrouDesVentes(tx, apporteurId);
@@ -1629,6 +1642,7 @@ export async function creerPrimeManuelle(
       apporteurId,
       motif: m,
       pieces,
+      horsPeriode,
       nbJournees: recompte.nbJournees,
       palierRang: du.palier.marche,
     });

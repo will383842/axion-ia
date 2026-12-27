@@ -86,6 +86,14 @@ describe("fenetreIndividuelle (pur)", () => {
     expect(fenetreIndividuelle(duree, "2027-04-01")?.finLe).toBe("2027-07-10");
   });
 
+  it("la fenêtre s'arrête à la fin du challenge, avec sa date de paiement", () => {
+    expect(fenetreIndividuelle(duree, "2027-11-01")).toEqual({
+      debutLe: "2027-11-01",
+      finLe: "2027-12-31",
+      paiementJusquAu: "2028-02-14",
+    });
+  });
+
   it("jamais signé, ou hors des bornes de signature : le challenge ne lui est pas ouvert", () => {
     expect(fenetreIndividuelle(duree, null)).toBeNull();
     expect(

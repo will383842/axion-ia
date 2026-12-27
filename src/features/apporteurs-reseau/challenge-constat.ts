@@ -17,7 +17,6 @@ import { alerteInterne } from "./alerte-interne";
 import {
   challengeConstatable,
   dernierJourDeCreation,
-  fenetreDeConstat,
   fenetreDeCreation,
   finEffective,
   journeeCompte,
@@ -958,11 +957,13 @@ export async function recompterPrime(
   if (challenge.pieces) {
     // Prime créée à la main : ses pièces font foi, la période ne s'applique pas.
     Object.assign(periode, { debutLe: "0000-01-01", finLe: "9999-12-31", paiementJusquAu: null });
-  } else if (paliersActifs && (enregistree || aDesFenetresIndividuelles(regles))) {
+  } else if (enregistree || (paliersActifs && aDesFenetresIndividuelles(regles))) {
     const signatures = await lireSignatures([apporteurId]);
     const f = reunirFenetres(
       enregistree,
-      fenetreIndividuelle(regles, signatures.get(apporteurId) ?? null),
+      paliersActifs || !enregistree
+        ? fenetreIndividuelle(regles, signatures.get(apporteurId) ?? null)
+        : enregistree,
     );
     periode.fenetres = new Map([[apporteurId, f && bornerALArchivage(f, challenge)]]);
   }
@@ -979,6 +980,20 @@ export async function recompterPrime(
   );
 }
 
+/** Le compte d'une prime créée à la main : ses seules factures, sans condition de période. */
+function compteDesPieces(
+  p: { apporteurId: string; preuves: unknown },
+  lues: readonly JourneeLue[],
+  periode: Periode,
+): RecomptePrime | undefined {
+  const pieces = journeesDesPreuves(p.preuves);
+  const { fenetres: _f, prises: _p, ...regle } = periode;
+  return compterParApporteur(
+    lues.filter((l) => l.apporteurId === p.apporteurId && pieces.has(l.factureId)),
+    { ...regle, debutLe: "0000-01-01", finLe: "9999-12-31", paiementJusquAu: null },
+  ).get(p.apporteurId);
+}
+
 const STATUTS_PRIME_VIVANTE = ["a_valider", "validee", "a_reprendre"];
 
 /**
@@ -989,9 +1004,10 @@ export async function journeesTenuesAilleurs(
   client: Pick<typeof prisma, "challengePrime" | "challengeApporteur">,
   challenge: { id: string; niveau?: string | null | undefined },
   apporteurId: string,
+  statuts: readonly string[] = STATUTS_PRIME_VIVANTE,
 ): Promise<Map<string, number>> {
   const primes = await client.challengePrime.findMany({
-    where: { apporteurId, statut: { in: STATUTS_PRIME_VIVANTE } },
+    where: { apporteurId, statut: { in: [...statuts] } },
   });
   const autres = primes.filter((p) => p.challengeId !== challenge.id);
   const tenues = new Map<string, number>();
@@ -1010,6 +1026,62 @@ export async function journeesTenuesAilleurs(
     for (const [f, n] of journeesDesPreuves(p.preuves)) tenues.set(f, (tenues.get(f) ?? 0) + n);
   }
   return tenues;
+}
+
+/** Verrou des ventes d'UN apporteur : deux primes différentes ne les prennent jamais ensemble. */
+export async function verrouDesVentes(
+  tx: Prisma.TransactionClient,
+  apporteurId: string,
+): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ventes-challenge:${apporteurId}`}))`;
+}
+
+/**
+ * Une prime VALIDÉE à qui la répartition vient de donner d'autres ventes (remboursement, complément
+ * promis) les écrit sur elle : sinon le clic sur l'autre challenge les prendrait aussi. Sous le verrou des
+ * ventes ; une vente qu'une autre prime validée tient déjà ne se prend pas, le prochain passage tranche.
+ */
+async function ecrireVentesTenues(
+  challenge: { id: string; niveau: string | null },
+  prime: { id: string; apporteurId: string; preuves: unknown },
+  r: RecomptePrime,
+  lues: readonly JourneeLue[],
+): Promise<void> {
+  const texte = (m: ReadonlyMap<string, number>) => JSON.stringify([...m].sort());
+  const voulues = journeesDesPreuves(r.preuves);
+  if (texte(voulues) === texte(journeesDesPreuves(prime.preuves))) return;
+  const ecrit = await prisma.$transaction(async (tx) => {
+    await verrouDesVentes(tx, prime.apporteurId);
+    const ailleurs = await journeesTenuesAilleurs(tx, challenge, prime.apporteurId, [
+      "validee",
+      "a_reprendre",
+    ]);
+    const prise = [...voulues].some(([f, n]) => {
+      const porte = lues.find((l) => l.apporteurId === prime.apporteurId && l.factureId === f);
+      return n + (ailleurs.get(f) ?? 0) > (porte?.journeesDevis ?? porte?.journees ?? 0);
+    });
+    if (prise) return false;
+    const u = await tx.challengePrime.updateMany({
+      where: { id: prime.id, statut: "validee" },
+      data: {
+        nbJournees: r.nbJournees,
+        preuves: r.preuves as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return u.count === 1;
+  });
+  if (!ecrit) return;
+  await prisma.activityLog
+    .create({
+      data: {
+        adminUserId: null,
+        action: "challenge_prime.ventes_tenues",
+        targetType: "challenge_prime",
+        targetId: prime.id,
+        changes: { avant: prime.preuves, apres: r.preuves } as object,
+      },
+    })
+    .catch((err: unknown) => signalerErreurReseau("constat challenge : trace non écrite", err));
 }
 
 export type InterruptionConstat = null | "source" | "technique" | "prix_minimum" | "paliers";
@@ -1065,8 +1137,8 @@ type ChallengeACompter = {
  * Journées qu'il ne doit PAS compter. Vide quand aucun challenge n'ouvre de fenêtre individuelle (les
  * périodes d'un même niveau ne se recoupent alors pas).
  *
- * Une prime validée garde ses Journées (et peut en recevoir d'autres) ; une prime créée à la main ou que
- * ce passage ne peut plus recalculer les garde sans en recevoir ; une prime à valider est redistribuée.
+ * Une prime validée garde les Journées qui tiennent son niveau (et peut en recevoir d'autres) ; une prime
+ * créée à la main ou que ce passage ne peut plus recalculer les garde sans en recevoir ; une prime à valider est redistribuée.
  */
 async function repartirEntreChallenges(
   challenges: ChallengeACompter[],
@@ -1094,6 +1166,19 @@ async function repartirEntreChallenges(
   const ordonnes = [...challenges].sort(
     (a, b) => a.debutLe.getTime() - b.debutLe.getTime() || a.id.localeCompare(b.id),
   );
+
+  // Ce qui est déjà viré reste acquis : une vente de plus ne le paie pas une deuxième fois.
+  const vire = new Map<string, number>();
+  for (const p of primes) {
+    if (p.creeePar || !["validee", "a_reprendre"].includes(p.statut)) continue;
+    const lignes = (await commissionsDeLaPrime(prisma, p)).filter(
+      (l) => l.commission.statut === "versee",
+    );
+    vire.set(
+      p.id,
+      lignes.reduce((n, l) => n + (l.commission.montantCents ?? 0), 0),
+    );
+  }
 
   const comptes = ordonnes.map((c) => {
     const paliers = paliersDe.get(c.id) ?? null;
@@ -1148,17 +1233,33 @@ async function repartirEntreChallenges(
         );
         // Ce qu'elle garde quoi qu'il arrive : une prime vivante que la répartition ne refait pas.
         const tenues =
-          vivante && !(libre && !!x.eligibles)
+          vivante && !((libre || validee) && !!x.eligibles)
             ? journeesDesPreuves(prime!.preuves)
             : new Map<string, number>();
-        return { x, eligibles, tenues, recoit: !!x.eligibles && (validee || libre) };
+        // Validée : elle garde de quoi tenir son niveau, avec ce qui compte ENCORE de ses ventes. Le
+        // surplus, et une Journée remboursée depuis, ne la retiennent pas.
+        const restent = [...journeesDesPreuves(prime?.preuves)].reduce(
+          (n, [f, j]) => n + Math.min(j, eligibles.get(f) ?? 0),
+          0,
+        );
+        const seuilValide = x.paliers?.find((q) => q.marche === (prime?.palierRang ?? 1))?.seuil;
+        return {
+          x,
+          eligibles,
+          tenues,
+          plancher: validee ? Math.min(seuilValide ?? restent, restent) : 0,
+          vire: (prime && vire.get(prime.id)) || 0,
+          recoit: !!x.eligibles && (validee || libre),
+        };
       });
       const prisesPar = new Map<string, number>();
       for (const s of situations)
         for (const [f, n] of s.tenues) prisesPar.set(f, (prisesPar.get(f) ?? 0) + n);
       const candidats = situations.map((s) => ({
         acquis: [...s.tenues.values()].reduce((a, b) => a + b, 0),
-        gain: (n: number) => (s.recoit ? (palierAtteint(s.x.paliers!, n)?.montantHtCents ?? 0) : 0),
+        plancher: s.plancher,
+        gain: (n: number) =>
+          s.recoit ? Math.max(s.vire, palierAtteint(s.x.paliers!, n)?.montantHtCents ?? 0) : 0,
       }));
       const factures = new Set(situations.flatMap((s) => [...s.eligibles.keys()]));
       const lots = [...factures].sort().map((cle) => ({
@@ -1251,15 +1352,16 @@ export async function constaterChallengesAvecEtat(
           : {}),
       },
     });
-    const challenges = lus.filter(
-      (c) =>
-        (options.challengeId === undefined || c.id === options.challengeId) &&
-        challengeConstatable({
-          debutLe: jour(c.debutLe),
-          finLe: jour(c.finLe),
-          statut: c.statut,
-          archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
-        }),
+    const constatables = lus.filter((c) =>
+      challengeConstatable({
+        debutLe: jour(c.debutLe),
+        finLe: jour(c.finLe),
+        statut: c.statut,
+        archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+      }),
+    );
+    const challenges = constatables.filter(
+      (c) => options.challengeId === undefined || c.id === options.challengeId,
     );
     const reglesDe = (c: (typeof challenges)[number]): ReglesFenetre =>
       paliersActifs
@@ -1284,13 +1386,14 @@ export async function constaterChallengesAvecEtat(
           (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe))),
     );
     if (aConstater.length === 0) return { creees: 0, interrompu };
-    // Lot 5-D5 : la répartition des ventes regarde aussi les challenges que ce passage ne constate pas.
+    // Lot 5-D5 : la répartition des ventes regarde aussi les challenges que ce passage ne constate pas
+    // (pas encore finis, ou hors de la relance d'UN seul challenge).
     const aLire = paliersActifs
-      ? challenges.filter((c) => niveauDe(c) !== "cooptation")
+      ? constatables.filter((c) => niveauDe(c) !== "cooptation")
       : aConstater;
     let paliersDe = new Map<string, readonly Palier[] | null>();
     if (paliersActifs) {
-      const aPaliers = aConstater.map((c) => ({
+      const aPaliers = aLire.map((c) => ({
         id: c.id,
         version: c.version ?? null,
         niveau: c.niveau ?? null,
@@ -1339,12 +1442,7 @@ export async function constaterChallengesAvecEtat(
     // Lot 5-D5 : quand deux périodes du même niveau se recoupent (entrants), chaque vente est donnée à
     // UN challenge avant tout calcul de prime.
     const prises = paliersActifs
-      ? await repartirEntreChallenges(
-          challenges.filter((c) => niveauDe(c) !== "cooptation"),
-          lues,
-          signatures,
-          aujourdhui,
-        )
+      ? await repartirEntreChallenges(aLire, lues, signatures, aujourdhui)
       : new Map<string, Map<string, Map<string, number>>>();
     for (const c of aConstater) {
       const produits = produitsDuConstat(c, paliersActifs);
@@ -1423,7 +1521,8 @@ export async function constaterChallengesAvecEtat(
       // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
       const regles = reglesDe(c);
       const fenetres = new Map<string, Fenetre | null>();
-      const enregistrees = paliersActifs && existantes.some((p) => fenetreDeLaPrime(p) !== null);
+      // Lue même réglage éteint : une fenêtre écrite sur une prime reste acquise.
+      const enregistrees = existantes.some((p) => fenetreDeLaPrime(p) !== null);
       if (aDesFenetresIndividuelles(regles) || enregistrees) {
         const inconnus = existantes.map((p) => p.apporteurId).filter((a) => !signatures.has(a));
         for (const [id, le] of await lireSignatures(inconnus)) signatures.set(id, le);
@@ -1444,7 +1543,9 @@ export async function constaterChallengesAvecEtat(
       };
       const creationOuverte = (id: string) => {
         const f = fenetreDe(id);
-        return !!f && fenetreDeCreation(f, aujourdhui);
+        // Entrants : leur fin recule, jamais le jour où une prime déjà gagnée peut naître (fin publiée).
+        const finie = regles.dureeIndividuelleJours ? f?.finLe : regles.finLe;
+        return !!f && aujourdhui > finie! && aujourdhui <= dernierJourDeCreation(f);
       };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({
@@ -1577,7 +1678,8 @@ export async function constaterChallengesAvecEtat(
               data: { challengeId: c.id, apporteurId, statut: "a_valider", ...donnees },
             });
             creees += 1;
-            if (!fenetreDeConstat(fenetreDe(apporteurId)!, aujourdhui)) {
+            const f = fenetreDe(apporteurId)!;
+            if (aujourdhui > lendemainDe(f.paiementJusquAu ?? f.finLe)) {
               await alerteInterne({
                 jobId: `challenge-prime-rattrapage-${nouvelle.id}`,
                 code: "challenge_prime_rattrapage",
@@ -1672,9 +1774,11 @@ export async function constaterChallengesAvecEtat(
         try {
           if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
             continue;
-          if (p.creeePar) continue;
+          // Créée à la main : jamais montée ni refusée par le constat. Validée, ses pièces doivent encore
+          // compter : un client remboursé avant le virement la fait baisser ou la met à reprendre.
+          if (p.creeePar && p.statut === "a_valider") continue;
           if (bloque && p.statut !== "validee") continue;
-          const r = comptes.get(p.apporteurId);
+          const r = p.creeePar ? compteDesPieces(p, lues, periode) : comptes.get(p.apporteurId);
           const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
           if (p.statut === "a_reprendre") {
             // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
@@ -1692,13 +1796,14 @@ export async function constaterChallengesAvecEtat(
             // passage en retard) : lui seul est levé.
             if (p.statut === "validee" && !bloque) {
               await leverGelPrime(p, maintenant);
+              if (prises.has(c.id) && !p.creeePar) await ecrireVentesTenues(c, p, r!, lues);
               const fiche = fiches.get(p.apporteurId);
               // Le niveau franchi pendant le contrat, comme à la validation.
               const atteint = paliers
                 ? (paliersCouverts(paliers, r!.preuves, fiche).at(-1)?.palier ?? null)
                 : null;
               if (atteint) await ajusterALaBaisse(p.id, atteint, maintenant);
-              if (paliers && c.paiementJusquAu) {
+              if (paliers && c.paiementJusquAu && !p.creeePar) {
                 const { nouveau, efface } = await ajusterComplement(
                   p.id,
                   atteint,
