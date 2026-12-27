@@ -271,6 +271,14 @@ describe("la rubrique Documents suit la maquette", () => {
     expect(html).toContain('value="2026-10-01"');
   });
 
+  it("« Gardé en interne » est coché d'office, « Envoyé au client » ne l'est pas", () => {
+    const cotes = rendre([]).match(/<input[^>]*name="cote"[^>]*>/g) ?? [];
+    expect(cotes).toHaveLength(2);
+    const coches = cotes.filter((balise) => /\schecked/.test(balise));
+    expect(coches).toHaveLength(1);
+    expect(coches[0]).toContain('value="interne"');
+  });
+
   it("un message d'erreur rouvre le formulaire, en alerte", () => {
     const html = rendre(TELEOS, { erreur: "Collez un lien ou choisissez un fichier." });
     expect(html).toMatch(/role="alert"[^>]*>Collez un lien ou choisissez un fichier\./);
