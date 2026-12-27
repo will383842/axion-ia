@@ -19,7 +19,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
-import { datePromisePrime, type PreuvePayee } from "./date-promise-prime";
+import type { PreuvePayee } from "./date-promise-prime";
+import { datePromise } from "./echeance-prime";
 import {
   CASES_CONTROLE,
   controlerSaisie,
@@ -137,7 +138,10 @@ export async function lirePrimesAttendues(
       nbJournees: prime?.nbJournees ?? 0,
       atteintLe: prime ? jourParis(prime.atteintLe) : null,
       preuves,
-      datePromise: c ? datePromisePrime({ reglement: c.reglement, seuil: c.seuil, preuves }) : null,
+      // Le même lecteur que l'échéance des autofactures (`echeance-prime.ts`).
+      datePromise: c
+        ? (datePromise(c.reglement, preuves, c.seuil)?.toISOString().slice(0, 10) ?? null)
+        : null,
     };
   });
 }
