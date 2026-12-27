@@ -16,8 +16,13 @@ export function destinatairesFermes(role: string | null | undefined): boolean {
   return !peutOuvrirRubriqueApporteurs(role);
 }
 
-const PREFIXE_GABARIT = "apporteur-";
+/** Gabarits adressés à un candidat ou à un apporteur, ou qui parlent de l'un d'eux à un tiers. */
+const PREFIXES_GABARIT = ["apporteur-", "lead-apporteur-", "candidature-commercial-"];
+const GABARITS = ["entreprise-prise-de-contact-apporteur"];
 const PREFIXE_ENTITE = "Apporteur";
+const ENTITES = ["CandidatApporteur", "CommissionApporteur", "PresentationEntreprise"];
+/** Copie interne d'un message écrit depuis la page d'un collaborateur : son nom est dans l'objet. */
+const COPIE_INTERNE = "alerte-demande-client";
 
 export interface LigneReconnaissable {
   recipient: string;
@@ -31,8 +36,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Reconnaissable à la ligne seule : gabarit d'apporteur ou rattachement à un dossier apporteur. */
 function parLaLigne(l: LigneReconnaissable): boolean {
   return (
-    (l.template?.startsWith(PREFIXE_GABARIT) ?? false) ||
-    (l.entityType?.startsWith(PREFIXE_ENTITE) ?? false)
+    PREFIXES_GABARIT.some((p) => l.template?.startsWith(p)) ||
+    GABARITS.includes(l.template ?? "") ||
+    (l.entityType?.startsWith(PREFIXE_ENTITE) ?? false) ||
+    ENTITES.includes(l.entityType ?? "") ||
+    (l.template === COPIE_INTERNE && l.entityType === "Submission")
   );
 }
 
@@ -116,11 +124,23 @@ export async function clauseSansProteges(perimetre: Record<string, unknown>): Pr
     _count: { _all: true },
   });
   const protegee = await reconnaitreProtegees(groupes);
-  const adresses = [...new Set(groupes.filter(protegee).map((g) => g.recipient))];
+  // Une ligne reconnue par elle-même s'écarte seule : son adresse peut être une adresse interne.
+  const adresses = [
+    ...new Set(groupes.filter((g) => !parLaLigne(g) && protegee(g)).map((g) => g.recipient)),
+  ];
   return [
     { recipient: { notIn: adresses } },
-    { NOT: { template: { startsWith: PREFIXE_GABARIT } } },
+    ...PREFIXES_GABARIT.map((p) => ({ NOT: { template: { startsWith: p } } })),
+    { template: { notIn: GABARITS } },
     // `entityType: null` dit à part : en SQL, `NOT` perdrait ces lignes.
     { OR: [{ entityType: null }, { NOT: { entityType: { startsWith: PREFIXE_ENTITE } } }] },
+    { OR: [{ entityType: null }, { entityType: { notIn: ENTITES } }] },
+    {
+      OR: [
+        { template: { not: COPIE_INTERNE } },
+        { entityType: null },
+        { entityType: { not: "Submission" } },
+      ],
+    },
   ];
 }
