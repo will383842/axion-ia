@@ -3,12 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const etat = vi.hoisted(() => ({
   session: null as null | { user: { id: string; role: string } },
   appels: [] as string[],
+  manque: null as string | null,
 }));
 
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => etat.session) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => true }));
+vi.mock("../../interrupteur-contrat-2-13", () => ({ contrat2_13Actif: () => true }));
 vi.mock("../console", () => ({
+  ficheManquante: vi.fn(async () => etat.manque),
   proposerAvenant: vi.fn(async () => {
     etat.appels.push("proposer");
     return { ok: true, message: "ok" };
@@ -92,6 +96,17 @@ describe("actions avenant : session et droit « contresigner »", () => {
     expect(await apercuTousEligiblesAction()).toMatchObject({ ok: true });
     expect(await proposerAvenantATousAction()).toMatchObject({ ok: true });
     expect(etat.appels).toEqual(["apercu", "tous"]);
+  });
+});
+
+describe("avenant n° 4 : l'aperçu « à tous »", () => {
+  it("fiche des commissions absente : refus dès l'aperçu, aucune liste lue", async () => {
+    etat.session = { user: { id: "U1", role: "super_admin" } };
+    etat.manque = "fiche absente";
+    expect(await apercuTousEligiblesAction(4)).toEqual({ ok: false, message: "fiche absente" });
+    expect(etat.appels).toEqual([]);
+    etat.manque = null;
+    expect(await apercuTousEligiblesAction(4)).toMatchObject({ ok: true });
   });
 });
 

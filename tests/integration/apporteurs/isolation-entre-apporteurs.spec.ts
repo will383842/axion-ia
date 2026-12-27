@@ -138,7 +138,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9", "user-agent": "vitest" }),
-  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    has: () => false,
+    set: () => undefined,
+  }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
 vi.mock("next/server", async (importOriginal) => ({
@@ -1170,6 +1175,8 @@ type PageDef = {
   neutre: "404" | "reserve" | "invalide";
   /** Écran V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
   v10?: true;
+  /** La même page dans le nouveau design : hors du compte « un cas par page.tsx », et sa vue est rendue. */
+  nouvelEspace?: true;
 };
 
 const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
@@ -1349,6 +1356,11 @@ const PAGES: PageDef[] = [
   },
 ];
 
+for (const nom of ["accueil", "entreprises", "demandes"]) {
+  const actuel = PAGES.find((p) => p.nom === nom)!;
+  PAGES.push({ ...actuel, v10: true, nouvelEspace: true });
+}
+
 describe("isolation A/B : pages de l'espace", () => {
   it("la liste des pages couvre chaque page.tsx de l'espace (aucune oubliée)", async () => {
     const { readdirSync } = await import("node:fs");
@@ -1360,7 +1372,11 @@ describe("isolation A/B : pages de l'espace", () => {
       .map((f) => f.replace(/\/?page\.tsx$/, ""))
       .map((f) => (f === "" ? "accueil" : f))
       .sort();
-    expect(PAGES.map((p) => p.nom).sort()).toEqual(trouvees);
+    expect(
+      PAGES.filter((p) => !p.nouvelEspace)
+        .map((p) => p.nom)
+        .sort(),
+    ).toEqual(trouvees);
   });
 
   const appeler = (def: PageDef, id: string, jeton: string) => async () => {
@@ -1372,7 +1388,7 @@ describe("isolation A/B : pages de l'espace", () => {
   };
 
   for (const def of PAGES) {
-    describe(def.nom, () => {
+    describe(def.nouvelEspace ? `${def.nom} (nouvel espace)` : def.nom, () => {
       avecV10(def.v10);
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
@@ -1399,6 +1415,16 @@ describe("isolation A/B : pages de l'espace", () => {
           const texte = JSON.stringify(sortie, (_k, v) => (typeof v === "bigint" ? String(v) : v));
           expect(texte).not.toContain(B.id);
           expect(texte).not.toContain(B.facture);
+        }
+        if (def.nouvelEspace) {
+          // La page ne rend que « <Vue …/> » : sans rendre la vue, ses lectures ne seraient pas jouées.
+          const vue = sortie as { type: (props: unknown) => Promise<unknown>; props: unknown };
+          const { renderToStaticMarkup } = await import("react-dom/server");
+          const html = renderToStaticMarkup((await vue.type(vue.props)) as never);
+          expect(html).toContain(BASE(A));
+          expect(html).not.toContain(B.id);
+          expect(html).not.toContain(B.facture);
+          expect(html).not.toContain(B.jeton);
         }
       });
 
@@ -1841,6 +1867,29 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
+  },
+  // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
+  {
+    nom: "verifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { verifierEntrepriseAction } = await import(`${D}/_v10/verifier/actions`);
+      process.env["APPORTEUR_VERIFIER_ENABLED"] = "true";
+      try {
+        // SIRET invalide : le lien est contrôlé AVANT, aucune vérification n'est faite.
+        return await verifierEntrepriseAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_VERIFIER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
+      ),
+    ecrit: false,
   },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {
@@ -2344,6 +2393,18 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
+    ecrit: true,
+  },
+  // ── _communs/retirer-photo-action.ts ───────────────────────────────────────
+  {
+    nom: "retirerPhotoCommuneAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoCommuneAction } = await import(`${D}/_communs/retirer-photo-action`);
+      return retirerPhotoCommuneAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Nouvel espace éteint : la photo de la fiche DU dossier est retirée, retour à « Mes documents ».
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/documents"),
     ecrit: true,
   },
   // ── _v10/photo/actions-photo.ts ────────────────────────────────────────────

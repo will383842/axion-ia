@@ -33,6 +33,7 @@ export type CodeErreurOrigine =
   | "deja_posee"
   | "non_posee"
   | "inchangee"
+  | "modifiee"
   | "periode_constatee";
 
 export type ResultatOrigine = { ok: true } | { ok: false; code: CodeErreurOrigine };
@@ -43,12 +44,10 @@ const refus = (code: CodeErreurOrigine): ResultatOrigine => ({ ok: false, code }
 export const compteAuxChallenges = (origine: string | null | undefined): boolean =>
   origine == null || origine === "trouvee_par_apporteur";
 
-/**
- * Parmi ces factures, celles dont la COMMANDE porte une origine qui ne compte pas : une ligne posée
- * sur n'importe quelle facture du même devis vaut pour la commande.
- */
-export async function facturesEcarteesParOrigine(
+/** Parmi ces factures, celles dont la COMMANDE (tout le devis) porte une ligne d'origine retenue par `garde`. */
+async function facturesDontLaCommandePorte(
   factureIds: readonly string[],
+  garde: (origine: string) => boolean,
 ): Promise<Set<string>> {
   if (factureIds.length === 0) return new Set();
   const lues = await prisma.factureFormation.findMany({
@@ -66,18 +65,27 @@ export async function facturesEcarteesParOrigine(
     where: { factureId: { in: [...new Set([...factureIds, ...soeurs.map((f) => f.id)])] } },
     select: { factureId: true, origine: true },
   });
-  const ecartees = new Set(
-    origines.filter((o) => !compteAuxChallenges(o.origine)).map((o) => o.factureId),
-  );
-  if (ecartees.size === 0) return ecartees;
-  const devisEcartes = new Set(
-    soeurs.filter((f) => ecartees.has(f.id)).map((f) => f.devisId as string),
+  const portees = new Set(origines.filter((o) => garde(o.origine)).map((o) => o.factureId));
+  if (portees.size === 0) return portees;
+  const devisPortes = new Set(
+    soeurs.filter((f) => portees.has(f.id)).map((f) => f.devisId as string),
   );
   return new Set([
-    ...factureIds.filter((id) => ecartees.has(id)),
-    ...lues.filter((f) => f.devisId && devisEcartes.has(f.devisId)).map((f) => f.id),
+    ...factureIds.filter((id) => portees.has(id)),
+    ...lues.filter((f) => f.devisId && devisPortes.has(f.devisId)).map((f) => f.id),
   ]);
 }
+
+/**
+ * Parmi ces factures, celles dont la COMMANDE porte une origine qui ne compte pas : une ligne posée
+ * sur n'importe quelle facture du même devis vaut pour la commande.
+ */
+export const facturesEcarteesParOrigine = (factureIds: readonly string[]) =>
+  facturesDontLaCommandePorte(factureIds, (o) => !compteAuxChallenges(o));
+
+/** Parmi ces factures, celles dont la commande porte une origine « trouvée par l'apporteur » ÉCRITE. */
+export const facturesConfirmeesParApporteur = (factureIds: readonly string[]) =>
+  facturesDontLaCommandePorte(factureIds, (o) => o === "trouvee_par_apporteur");
 
 /** Marque les Journées dont la commande est « trouvée par Axion » ; chaque règlement décide si elles comptent. */
 export async function marquerVentesAxion<T extends { factureId: string; factureCleId?: string }>(
@@ -178,20 +186,24 @@ async function venteFigee(tx: Tx, vente: Vente): Promise<boolean> {
 }
 
 /**
- * Appelé DANS la transaction qui valide une prime : prend son verrou, puis dit si une Journée comptée vient
- * d'être écartée (corrigée entre le recompte et l'écriture). Relu hors de la transaction : son instantané
- * peut dater d'avant l'attente du verrou.
+ * Appelé DANS la transaction qui valide une prime : prend son verrou, puis dit si une vente comptée vient
+ * d'être écartée (corrigée entre le recompte et l'écriture). Une formation est relue même si le règlement
+ * est muet sur l'origine. Relu hors de la transaction : son instantané peut dater d'avant l'attente du verrou.
  */
 export async function preuveEcarteeSousVerrou(
   tx: Tx,
   primeId: string,
   reglement: string,
-  preuves: ReadonlyArray<{ factureId: string; factureCleId?: string }>,
+  preuves: ReadonlyArray<{ factureId: string; factureCleId?: string; produit?: string }>,
 ): Promise<boolean> {
-  if (!reglementExclutVentesAxion(reglement)) return false;
+  const cle = (p: { factureId: string; factureCleId?: string }) => p.factureCleId ?? p.factureId;
+  const formations = [...new Set(preuves.filter((p) => p.produit === "formation").map(cle))];
+  const exclut = reglementExclutVentesAxion(reglement);
+  if (!exclut && formations.length === 0) return false;
   await verrouPrime(tx, primeId);
-  const cles = [...new Set(preuves.map((p) => p.factureCleId ?? p.factureId))];
-  return (await facturesEcarteesParOrigine(cles)).size > 0;
+  const relues = exclut ? [...new Set(preuves.map(cle))] : formations;
+  if ((await facturesEcarteesParOrigine(relues)).size > 0) return true;
+  return (await facturesConfirmeesParApporteur(formations)).size < formations.length;
 }
 
 const propre = (v: unknown, max: number): string | null => {
@@ -244,6 +256,10 @@ export async function corrigerOrigineVente(e: {
   origine: unknown;
   motif: unknown;
   preuve?: unknown;
+  /** L'origine affichée à la personne : si elle a changé depuis, rien n'est écrit. */
+  attendue?: unknown;
+  /** Nombre d'écritures vues dans l'historique de la commande : une confirmation, qui garde la même valeur, se voit ainsi. */
+  ecrituresVues?: unknown;
   adminId: string;
   maintenant: Date;
 }): Promise<ResultatOrigine> {
@@ -262,6 +278,15 @@ export async function corrigerOrigineVente(e: {
       select: { factureId: true, origine: true },
     });
     if (lignes.length === 0) return refus("non_posee");
+    if (e.attendue !== undefined && lignes.some((l) => l.origine !== e.attendue))
+      return refus("modifiee");
+    if (e.ecrituresVues !== undefined) {
+      const ecritures = await tx.challengeHistorique.findMany({
+        where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: vente.commandeIds } },
+        select: { id: true },
+      });
+      if (ecritures.length !== e.ecrituresVues) return refus("modifiee");
+    }
     if (
       lignes.every((l) => l.origine === origine) &&
       !(await seulementReprises(

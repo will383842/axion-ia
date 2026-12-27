@@ -34,6 +34,11 @@ describe("registre des interrupteurs", () => {
     expect(LIBELLES_INTERRUPTEURS["equipe.console_appels"].eteint).toContain("sans aucune requête");
   });
 
+  it("l'annonce d'un challenge est lue par le site et par le worker", () => {
+    const v = VARIABLES_APPORTEUR.find((x) => x.nom === "APPORTEUR_CHALLENGES_ANNONCE_ENABLED");
+    expect(v?.conteneur).toBe("site-et-worker");
+  });
+
   it("variable absente ou autre que « true » exact = éteinte", () => {
     const vide = lireVariables({});
     expect(vide.every((v) => !v.actif)).toBe(true);

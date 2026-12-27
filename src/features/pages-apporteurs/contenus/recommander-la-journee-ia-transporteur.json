@@ -1,0 +1,290 @@
+{
+  "slug": "recommander-la-journee-ia-transporteur",
+  "titre": "Comment recommander La Journée IA à un transporteur ?",
+  "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
+  "h1": "Comment recommander La Journée IA à un transporteur ?",
+  "h1Accent": "transporteur",
+  "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
+  "fil": "Auprès d'un transporteur",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "plateforme",
+    "mots": ["Tournée", "Quai", "Facture"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur le prix d'une ligne, le coût est rapproché des kilomètres, de l'attente, du retour à vide et du carburant.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le prix de chaque ligne est rapproché du coût réel : kilomètres, temps de conduite, attente, retour à vide, carburant."
+      }
+    ]
+  },
+  "casLies": ["SP-33", "SP-36", "SP-35", "TR-11", "NV-11", "ME-26", "ME-41"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Sur quels exemples d'exploitation s'appuyer ?",
+      "accent": "exploitation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le prix d'un transport calculé sur son coût réel"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les prestations annexes (attente, stockage, manutention) facturées au lieu d'être offertes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La réception des marchandises contrôlée par rapport aux commandes"
+          }
+        ],
+        "intro": "Le site publie des fiches d'exemple sur la marge d'une ligne régulière, les services rendus mais oubliés à la facturation, et le contrôle des marchandises dès leur arrivée dans l'entrepôt."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Comment lancer la conversation au dépôt ?",
+      "accent": "conversation",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "sans savoir si le trajet retour est à vide"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Rien n'est noté, donc rien n'est facturé"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le cariste compte, signe vite"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Savez-vous quelles lignes roulent à perte une fois le retour compté ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les heures passées à patienter chez vos clients finissent-elles sur une facture ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui découvre qu'un carton manque, et au bout de combien de jours ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Comment le planning du matin se refait-il quand un chauffeur est absent ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles entreprises de logistique approcher ?",
+      "accent": "approcher",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau d'exploitation d'un transporteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "quai avec palettes en attente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "quai de réception d'un entrepôt"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un transporteur avec bureau d'exploitation",
+            "texte": "Plusieurs personnes affectent les camions, répondent aux clients et préparent la facturation de fin de mois.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un entrepôt qui reçoit et réexpédie",
+            "texte": "Palettes, délais des fournisseurs et litiges à l'arrivée occupent une équipe entière.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite société de déménagement",
+            "texte": "Le gérant chiffre chaque trajet, conduit parfois et relance les règlements le week-end.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "entrepot",
+      "intertitre": "Et pour un entrepôt ou un déménageur ?",
+      "accent": "entrepôt",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les intérimaires : commandes aux agences, relevés d'heures et contrôle des factures"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Réduisez l'intérim d'urgence en voyant les besoins à trois mois"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La livraison prouvée sur le téléphone, la tournée préparée la veille"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client prévenu quand sa livraison prend du retard"
+          }
+        ],
+        "paragraphes": [
+          "En entrepôt, la main-d'œuvre de renfort pèse lourd pendant les pics. Un exemple type suit les missions demandées à plusieurs agences, les relevés d'heures ramassés le vendredi et la facture d'intérim comparée aux heures faites.",
+          "Un second décrit le renfort commandé le vendredi pour le lundi, faute d'avoir vu un congé posé de longue date. Les absences prévues y sont mises en face de la charge des semaines suivantes.",
+          "Chez un déménageur, évoquez plutôt le bon de livraison introuvable le jour où quelqu'un conteste, ou le camion en retard que personne n'annonce. Deux fiches portent sur la preuve gardée dans le téléphone et le message d'information."
+        ]
+      }
+    },
+    {
+      "id": "prudence",
+      "intertitre": "Quelles promesses éviter avec un exploitant ?",
+      "accent": "éviter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "Pas de litres de gazole économisés ni de tournées raccourcies : rien ne permet de les annoncer.",
+          "Aucun mot sur la surveillance des chauffeurs. Ce sujet demande des précautions qui ne sont pas de votre ressort.",
+          "Vous travaillez déjà avec ce transporteur ? Ne mêlez pas cette suggestion à vos propres tarifs ni à vos chargements."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qui répond aux questions sur la journée ?",
+      "accent": "répond",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Envoyez le gérant vers la page de La Journée IA pour le déroulé, le montant à régler et les conditions qui l'entourent.",
+          "Ensuite, Axion-IA.com échange avec lui. Vous n'avez ni devis à rédiger ni démonstration à préparer."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Combien vaut une présentation qui aboutit ?",
+      "accent": "aboutit",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-33"
+    },
+    {
+      "type": "cas",
+      "id": "SP-36"
+    },
+    {
+      "type": "cas",
+      "id": "SP-35"
+    },
+    { "type": "cas", "id": "TR-11" },
+    { "type": "cas", "id": "NV-11" },
+    { "type": "cas", "id": "ME-26" },
+    { "type": "cas", "id": "ME-41" },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "page",
+      "slug": "devenir-apporteur-d-affaires-dans-l-ia"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un transporteur vous a-t-il déjà confié un souci ?",
+    "accent": "souci",
+    "texte": "Prenez un créneau pour le décrire. Vous verrez avec nous s'il relève de cette journée."
+  }
+}

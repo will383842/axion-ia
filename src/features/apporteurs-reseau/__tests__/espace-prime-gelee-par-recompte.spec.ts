@@ -12,7 +12,10 @@ const NOW = new Date("2026-11-15T12:00:00Z");
 const h = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
+vi.mock("../paiement-integral", () => ({
+  paiementIntegralLe: async () => null,
+  paiementsIntegrauxParFacture: async () => new Map(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationEntreprise: { findMany: async () => [] },
@@ -20,13 +23,21 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({
         where,
       }: {
-        where: { id?: { in: string[] }; litigeMotif?: { startsWith: string } };
+        where: {
+          id?: { in: string[] };
+          OR?: Array<{ litigeMotif: { startsWith: string } }>;
+          litigeMotif?: { startsWith: string };
+        };
       }) =>
         h.commissions.filter(
           (c) =>
             (!where.id || where.id.in.includes(c["id"] as string)) &&
             (!where.litigeMotif ||
-              String(c["litigeMotif"] ?? "").startsWith(where.litigeMotif.startsWith)),
+              String(c["litigeMotif"] ?? "").startsWith(where.litigeMotif.startsWith)) &&
+            (!where.OR ||
+              where.OR.some((o) =>
+                String(c["litigeMotif"] ?? "").startsWith(o.litigeMotif.startsWith),
+              )),
         ),
     },
   },
@@ -85,6 +96,12 @@ describe("prime gelée", () => {
     expect(JSON.stringify(r.vue)).not.toContain(PREFIXE_MOTIF_PRIME_A_REPRENDRE);
   });
 
+  it("niveau à vérifier : jamais « le client conteste »", async () => {
+    h.commissions = [prime("0001", "[niveau à vérifier] déjà sur autofacture")];
+    expect((await phrase()).texte).toBe(
+      "Suspendue : nous vérifions le nombre de Journées IA comptées.",
+    );
+  });
   it("par un vrai litige : le texte ne change pas", async () => {
     h.commissions = [prime("0001", "Contestation reçue par courrier")];
     expect((await phrase()).texte).toBe(

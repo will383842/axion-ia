@@ -1,0 +1,319 @@
+{
+  "slug": "primes-et-challenges-apporteur-d-affaires",
+  "titre": "Primes et challenges d'apporteur : comment ça marche ?",
+  "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
+  "h1": "Primes et challenges : comment ça marche ?",
+  "h1Accent": "challenges",
+  "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Sa prime s'ajoute à la commission selon un règlement propre, à lire dans votre espace.",
+  "fil": "Primes et challenges",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "journee",
+    "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "deroule",
+      "intertitre": "Comment se déroule un challenge, du début à la fin ?",
+      "accent": "déroule",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "Un challenge est une INVITATION LIBRE"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "La page du règlement : publié (ou archivé après publication)"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "Ce que l'encart affiche et ce que le calcul de la prime lira est couvert."
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Le règlement s'ouvre",
+            "texte": "Il est publié dans l'espace apporteur, au plus tôt le 20 du mois qui précède la période."
+          },
+          {
+            "titre": "La période court",
+            "texte": "Ses premier et dernier jours sont écrits. Il n'y a ni relance ni compteur pour vous presser."
+          },
+          {
+            "titre": "Les factures sont établies",
+            "texte": "Seules comptent les Journées IA facturées entre ces deux dates, auprès d'entreprises qui vous sont attribuées."
+          },
+          {
+            "titre": "Le client règle",
+            "texte": "La Journée IA doit être payée en entier. Le règlement peut fixer une date limite pour ce paiement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "difference",
+      "intertitre": "En quoi est-ce différent de la commission ?",
+      "accent": "différent",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.6"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-primes.ts",
+            "citation": "quelles versions du contrat prévoient les primes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "La commission",
+            "points": [
+              "Écrite dans le contrat et sa grille",
+              "Liée à chaque vente prévue par cette grille",
+              "Sans date de début ni de fin propre"
+            ]
+          },
+          {
+            "titre": "Le challenge",
+            "points": [
+              "Décrit par son propre règlement",
+              "Limité à La Journée IA",
+              "Borné par une période annoncée",
+              "Soumis à un nombre de journées que le règlement indique"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "libre",
+      "intertitre": "Êtes-vous obligé de participer ?",
+      "accent": "obligé",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.6"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "aucun objectif imposé, aucun classement nominatif"
+          }
+        ],
+        "points": [
+          "Non : vous pouvez l'ignorer sans aucune conséquence sur votre contrat.",
+          "Aucun objectif ne vous est assigné, même pendant la période.",
+          "Il n'y a pas de rang entre apporteurs et aucun nom n'est affiché."
+        ]
+      }
+    },
+    {
+      "id": "regle",
+      "intertitre": "Que vérifier dans le règlement avant de compter dessus ?",
+      "accent": "règlement",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "Le règlement est obligatoire."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+            "citation": "La date limite de paiement ne peut pas précéder le dernier jour."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-primes.ts",
+            "citation": "quelles versions du contrat prévoient les primes"
+          }
+        ],
+        "paragraphes": [
+          "Lisez les dates, le nombre de journées demandé et l'éventuelle date limite de paiement. Ces trois points décident du résultat.",
+          "La version 2.11 du contrat ne prévoit pas les primes : il faut un avenant signé. Sans lui, aucune prime n'est validée à votre nom.",
+          "La page du règlement reste lisible après la fin : gardez-la comme référence."
+        ]
+      }
+    },
+    {
+      "id": "absent",
+      "intertitre": "Que ne trouverez-vous pas sur cette page publique ?",
+      "accent": "trouverez",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.6"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Les primes et les\n * challenges changent chaque mois"
+          }
+        ],
+        "paragraphes": [
+          "Aucune somme : elle change d'un challenge à l'autre et un chiffre ancien vous tromperait.",
+          "Aucune règle en cours non plus. Elle se lit là où elle est tenue à jour, dans votre espace."
+        ]
+      }
+    },
+    {
+      "id": "declarer",
+      "intertitre": "Comment une somme reçue en plus se déclare-t-elle ?",
+      "accent": "déclare",
+      "fond": "sable",
+      "chapo": "Information générale, pas un conseil.",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Autoentrepreneur.urssaf.fr",
+            "adresse": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html",
+            "texte": "Pour la déclaration de vos recettes en micro-entreprise, le site de l'Urssaf est la référence à consulter."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Pourquoi un challenge porte-t-il sur La Journée IA ?",
+      "accent": "porte",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.6"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "C'est l'offre la plus simple à faire connaître : une journée, chez le client. Axion-IA.com en explique le prix et le contenu. Les autres ventes gardent leur commission et n'entrent pas dans le décompte."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Comment un challenge croise-t-il le calendrier d'un client ?",
+      "accent": "calendrier",
+      "fond": "peche",
+      "chapo": "Le bon moment reste celui du dirigeant, pas celui de la période en cours.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un grossiste alimentaire",
+            "texte": "Il fixe sa journée après les fêtes : sa facture peut tomber dans la période suivante.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une maison de retraite associative",
+            "texte": "Son conseil se réunit à dates fixes, et la décision attend la prochaine séance.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels cas limites faut-il connaître ?",
+  "questions": [
+    {
+      "question": "Une journée facturée après le dernier jour compte-t-elle ?",
+      "reponse": "Non. Le critère est la date de facture dans la période. La commission, elle, suit sa propre règle.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "facturees_dans_la_periode"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il attendre le prochain challenge pour présenter quelqu'un ?",
+      "reponse": "Non. La commission ne dépend d'aucun challenge, et un dirigeant prêt maintenant ne gagne rien à attendre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.6"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous voir comment un règlement se lit ?",
+    "accent": "règlement",
+    "texte": "Posez la question en rendez-vous, avant de signer quoi que ce soit."
+  },
+  "avantages": ["espace-personnel", "liberte"],
+  "droit": [
+    {
+      "phrase": "Pour la déclaration de vos recettes en micro-entreprise, le site de l'Urssaf est la référence à consulter.",
+      "adresseOfficielle": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    }
+  ]
+}

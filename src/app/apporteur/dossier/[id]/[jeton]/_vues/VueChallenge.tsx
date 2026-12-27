@@ -5,6 +5,8 @@
 // Mode `apporteur` : liens vers le règlement et la page A4. Mode `console` : les liens (qui
 // portent le jeton) deviennent des `LienInerte`. Composant SERVEUR, aucune donnée d'apporteur.
 
+import { Fragment } from "react";
+
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { LIBELLES_AFFICHE } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
@@ -38,11 +40,21 @@ export function VueChallenge({
   const aVenir = affiche?.aVenir ?? null;
   return (
     <>
-      {enCours ? afficher(ctx, enCours, "titre-challenge") : null}
+      {enCours
+        ? [enCours, ...(enCours.autres ?? [])].map((v, i) => (
+            <Fragment key={v.id}>
+              {afficher(ctx, v, i === 0 ? "titre-challenge" : `titre-challenge-${i + 1}`)}
+            </Fragment>
+          ))
+        : null}
       {aVenir ? (
         <div className="mt-8">
           <p className="font-serif text-[22px] font-medium">{LIBELLES_AFFICHE.avenir}</p>
-          {afficher(ctx, aVenir, "titre-challenge-avenir")}
+          {[aVenir, ...(aVenir.suivants ?? [])].map((v, i) => (
+            <Fragment key={v.id}>
+              {afficher(ctx, v, i === 0 ? "titre-challenge-avenir" : `titre-challenge-avenir-${i}`)}
+            </Fragment>
+          ))}
         </div>
       ) : null}
       {!enCours && !aVenir ? (

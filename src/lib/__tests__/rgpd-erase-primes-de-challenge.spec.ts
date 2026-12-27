@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   primes: [] as Array<Record<string, unknown>>,
   versements: [] as Array<Record<string, unknown>>,
+  lots: [] as Array<Record<string, unknown>>,
 }));
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -45,10 +46,15 @@ const table = vi.hoisted(() => (lignes: () => Array<Record<string, unknown>>) =>
   };
 });
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
+    $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     apporteurReseauSiret: { findUnique: async () => null },
     crmReseauSynchro: { findUnique: async () => null },
     teamPageBrouillon: { findUnique: async () => null },
@@ -56,6 +62,8 @@ vi.mock("@/lib/prisma", () => ({
     challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     challengePrime: table(() => h.primes),
     challengePrimeVersement: table(() => h.versements),
+    challengeRemiseLot: table(() => h.lots),
+    $executeRaw: async () => 0,
     apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAvenant: { findMany: async () => [] },
     teamPageAvenant: { findMany: async () => [] },
@@ -80,12 +88,15 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: async () => ({ count: 0 }),
     },
     presentationEntreprise: { updateMany: async () => ({ count: 0 }), findMany: async () => [] },
+    presentationContact: { updateMany: async () => ({ count: 0 }) },
+    apporteurCarteCode: { updateMany: async () => ({ count: 0 }) },
     pieceApporteurContenu: { deleteMany: async () => ({ count: 0 }) },
     pieceApporteur: { updateMany: async () => ({ count: 0 }), findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
     apporteurConnexion: { updateMany: async () => ({ count: 0 }) },
-  },
-}));
+  };
+  return { prisma };
+});
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -101,6 +112,12 @@ vi.mock("@/server/partners-sync/producteurs/client", () => ({
 import { eraseReseauApporteurForEmail } from "../rgpd-erase";
 
 beforeEach(() => {
+  const lot = { adresseLivraison: "enc:x", adresseVideeLe: null, motif: null };
+  h.lots = [
+    { ...lot, id: "l1", primeId: "p1", statut: "remis" },
+    { ...lot, id: "l2", primeId: "p2", statut: "lot_a_commander" },
+    { ...lot, id: "l4", primeId: "p4", statut: "commande" },
+  ];
   h.primes = [
     { id: "p1", apporteurId: ID, statut: "validee", commissionId: "c1", motif: null },
     {
@@ -118,6 +135,19 @@ beforeEach(() => {
     { id: "v2", primeId: "p1", statut: "a_valider", commissionId: null, motif: null },
     { id: "v4", primeId: "p4", statut: "a_valider", commissionId: null, motif: null },
   ];
+});
+
+describe("effacement d'un apporteur qui a un lot", () => {
+  it("adresse vidée et datée, pièce gardée, lot pas commandé refusé, l'autre personne intacte", async () => {
+    await eraseReseauApporteurForEmail("c@e.fr");
+    expect(
+      h.lots.map((l) => [l["statut"], l["adresseLivraison"], l["adresseVideeLe"] !== null]),
+    ).toEqual([
+      ["remis", null, true],
+      ["refuse", null, true],
+      ["commande", "enc:x", false],
+    ]);
+  });
 });
 
 describe("effacement d'un apporteur qui a une prime à plusieurs niveaux", () => {

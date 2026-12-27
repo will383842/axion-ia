@@ -76,6 +76,32 @@ beforeEach(() =>
   Object.assign(h, { commissions: true, challenges: false, carte: false, fiches: true }),
 );
 
+describe("CadreV10 : « La Journée IA »", () => {
+  const adresse = `${BASE}/supports?vue=journee-ia`;
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("allumé : juste après « Accueil », en tête de « Plus », seul actif sur sa page", () => {
+    vi.stubEnv("APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", "true");
+    const html = cadre("supports", { surJourneeIa: true });
+    const colonne = [...aside(html).matchAll(/<a href="([^"]*)"/g)].map((m) => m[1]);
+    expect(colonne[colonne.indexOf(BASE) + 1]).toBe(adresse);
+    expect(barre(html)).toContain("<details");
+    expect(
+      barre(html)
+        .split("<details")[1]!
+        .match(/<li><a href="([^"]*)"/)?.[1],
+    ).toBe(adresse);
+    expect(aside(html).match(/aria-current="page"/g)).toHaveLength(1);
+    expect(aside(html)).toContain(`href="${adresse}" aria-current="page"`);
+  });
+
+  it("éteint, ou en console même allumé : absent", () => {
+    expect(cadre()).not.toContain("journee-ia");
+    vi.stubEnv("APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", "true");
+    expect(cadre("accueil", console_)).not.toContain("journee-ia");
+  });
+});
+
 describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
   for (const fiches of [false, true])
     for (const commissions of [false, true])
@@ -88,19 +114,26 @@ describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
           for (const o of attendus) expect(liens).toContain(`${BASE}${SUFFIXES[o]}`);
           // Un lien par entrée (+ « Déclarer une entreprise », qui mène à /entreprises#declarer).
           const entrees = liens.filter((l) => !l!.endsWith("#declarer"));
-          expect(entrees.length).toBe(attendus.length);
+          // Lot 2-G : « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
+          expect(entrees.length).toBe(attendus.length + (attendus.includes("aide") ? 0 : 1));
         });
       }
 
-  it("menu de 5 entrées : « Mon compte » au pied, deux groupes titrés", () => {
+  it("menu de 5 entrées : « Mes documents » au pied, deux groupes titrés", () => {
     const colonne = aside(cadre());
     expect(colonne).toContain("Mon travail");
     expect(colonne).toContain("Mes ressources");
-    for (const l of ["Accueil", "Mes entreprises", "Mes commissions", "Mes supports", "Mon compte"])
+    for (const l of [
+      "Accueil",
+      "Mes entreprises",
+      "Mes commissions",
+      "Mes supports",
+      "Mes documents",
+    ])
       expect(colonne).toContain(l);
     expect(colonne.indexOf("Mon travail")).toBeLessThan(colonne.indexOf("Mes ressources"));
-    expect(colonne.indexOf("Mes ressources")).toBeLessThan(colonne.indexOf("Mon compte"));
-    expect(colonne.indexOf("Mon compte")).toBeLessThan(colonne.indexOf("Se déconnecter"));
+    expect(colonne.indexOf("Mes ressources")).toBeLessThan(colonne.indexOf("Mes documents"));
+    expect(colonne.indexOf("Mes documents")).toBeLessThan(colonne.indexOf("Se déconnecter"));
   });
 
   it("l'entrée active porte aria-current ; « stats » allume « Mes commissions »", () => {
@@ -145,10 +178,10 @@ describe("CadreV10 : carte d'identité", () => {
 describe("CadreV10 : téléphone", () => {
   it("barre du bas : 18 px, quatre cases (Accueil, Entreprises, Commissions, Plus), nowrap, lettres non resserrées", () => {
     const bas = barre(cadre());
-    const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<button[^>]*>[\s\S]*?<\/button>/g)];
+    const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<summary[^>]*>[\s\S]*?<\/summary>/g)];
     const libelles = cases
       .slice(0, 4)
-      .map((m) => />([^<>]+)<\/span><\/(?:a|button)>/.exec(m[0])?.[1]);
+      .map((m) => />([^<>]+)<\/span><\/(?:a|summary)>/.exec(m[0])?.[1]);
     expect(libelles).toEqual(["Accueil", "Entreprises", "Commissions", "Plus"]);
     expect(bas).toContain("text-[1.125rem]");
     expect(bas).toContain("font-semibold");
@@ -178,14 +211,14 @@ describe("CadreV10 : téléphone", () => {
     expect(html).toContain("max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))]");
   });
 
-  it("« Plus » : une feuille native (dialog) qui porte les autres rubriques et la déconnexion", () => {
-    const bas = barre(cadre());
-    expect(bas).toContain("<dialog");
-    expect(bas).toContain('aria-haspopup="dialog"');
+  it("« Plus » : un <details> dans le HTML du serveur, avec les autres rubriques et la déconnexion", () => {
+    const bas = cadre();
+    expect(barre(bas)).toContain("<details");
+    expect(barre(bas)).not.toContain("<dialog");
     for (const adresse of ["/ma-page", "/supports", "/documents"])
       expect(bas).toContain(`href="${BASE}${adresse}"`);
-    expect(bas).toContain("Mon compte");
-    expect(cadre()).toMatch(/<dialog[\s\S]*Se déconnecter \?[\s\S]*<\/dialog>/);
+    expect(bas).toContain("Mes documents");
+    expect(cadre()).toMatch(/<details[\s\S]*Se déconnecter \?[\s\S]*<\/details>/);
   });
 
   it("Mes supports n'est plus dans la barre (18 px : 4 cases) : un seul lien, dans la feuille « Plus »", () => {
@@ -212,11 +245,12 @@ describe("CadreV10 : téléphone", () => {
     expect(bas).not.toMatch(/<button|<form|Se déconnecter/);
   });
 
-  it("en-tête : initiales vers Mon compte, « Aide » seulement si l'onglet aide existe", () => {
+  it("en-tête : initiales vers Mes documents, « Aide » dans les deux menus", () => {
     const html = cadre();
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
     expect(entete).toContain(`href="${BASE}/documents"`);
-    expect(entete).not.toContain(">Aide<");
+    // Lot 2-G : « Aide » est aussi dans l'en-tête du menu simplifié.
+    expect(entete).toContain(">Aide<");
     h.fiches = false;
     const ancien = /<header[\s\S]*?<\/header>/.exec(cadre())?.[0] ?? "";
     expect(ancien).toContain(`href="${BASE}/aide"`);
@@ -247,9 +281,9 @@ describe("CadreV10 : sous-onglets et challenges", () => {
     }
   });
 
-  it("interrupteur challenges allumé : l'onglet « Challenge du mois » apparaît sous « Mon compte »", () => {
+  it("interrupteur challenges allumé : l'onglet « Challenge » apparaît sous « Mes documents »", () => {
     h.challenges = true;
-    expect(cadre("documents")).toContain("Challenge du mois");
+    expect(cadre("documents")).toContain(">Challenge<");
   });
 });
 

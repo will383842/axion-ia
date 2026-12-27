@@ -247,6 +247,17 @@ export async function creerTokenDocument(input: {
 }
 
 /**
+ * Trace du premier usage. `updateMany` conditionnel : deux onglets ouverts
+ * simultanément ne doivent pas s'écraser l'un l'autre.
+ */
+export async function tracerPremierUsageDocument(tokenId: string): Promise<void> {
+  await prisma.documentSignatureToken.updateMany({
+    where: { id: tokenId, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+}
+
+/**
  * Vérifie un jeton et rend l'identité FIGÉE du signataire. Ne consomme rien.
  *
  * Le motif de refus est différencié — « votre lien a expiré » est actionnable
@@ -265,8 +276,15 @@ export async function creerTokenDocument(input: {
  * branche `expire` du bas de cette fonction MORTE pour tout jeton JWT périmé.
  * C'est exactement le défaut constaté le 2026-07-27 côté émargement — on ne le
  * reproduit pas.
+ *
+ * `tracerUsage: false` : aucune écriture. L'appelant qui a encore un contrôle à passer
+ * (page de documents du devis) appelle ensuite `tracerPremierUsageDocument` lui-même.
+ * `usedAt` n'est pas neutre : une relance dont le lien « a déjà servi » ne part plus.
  */
-export async function verifierTokenDocument(token: string): Promise<VerificationTokenDocument> {
+export async function verifierTokenDocument(
+  token: string,
+  { tracerUsage = true }: { tracerUsage?: boolean } = {},
+): Promise<VerificationTokenDocument> {
   if (estStub()) return { ok: false, raison: "inconnu" };
 
   const verified = await verifyMagicToken(token, { scope: "document_signature" });
@@ -296,14 +314,7 @@ export async function verifierTokenDocument(token: string): Promise<Verification
   if (ligne.revokedAt !== null) return { ok: false, raison: "revoque" };
   if (ligne.expiresAt.getTime() <= Date.now()) return { ok: false, raison: "expire" };
 
-  if (ligne.usedAt === null) {
-    // Trace du premier usage. `updateMany` conditionnel : deux onglets ouverts
-    // simultanément ne doivent pas s'écraser l'un l'autre.
-    await prisma.documentSignatureToken.updateMany({
-      where: { id: ligne.id, usedAt: null },
-      data: { usedAt: new Date() },
-    });
-  }
+  if (tracerUsage && ligne.usedAt === null) await tracerPremierUsageDocument(ligne.id);
 
   return {
     ok: true,

@@ -225,7 +225,9 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 119 : `session-changement` (L5d, deux gabarits dans un fichier, sans émetteur) ; champs
     // facultatifs, mais `cas` et `changements` ont leur valeur d'exemple (le rendu échoue sans eux).
     // RELEVÉ À 120 : `email-manuel` (message écrit à la main) ; tous ses champs sont facultatifs.
-    expect(tous.length).toBe(120);
+    // RELEVÉ À 121 : `espace-client-acces` (espace client, lot L3, deux gabarits dans un fichier, sans émetteur) ;
+    // son seul champ requis, `lienEspaceClient`, a sa valeur d'exemple.
+    expect(tous.length).toBe(121);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

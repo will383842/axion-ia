@@ -205,10 +205,27 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
   },
   {
+    nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
+    libelle: "Onglet « La Journée IA »",
+    effet: "Le nouvel espace propose l'onglet « La Journée IA ».",
+  },
+  {
     nom: "APPORTEUR_MES_COMMISSIONS_ENABLED",
     libelle: "Page « Mes commissions »",
     effet: "L'apporteur voit ses commissions dans son espace.",
     risque: "argent",
+  },
+  {
+    nom: "APPORTEUR_COMPLETER_ENABLED",
+    libelle: "Compléter une entreprise",
+    effet:
+      "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+  },
+  {
+    nom: "APPORTEUR_VERIFIER_ENABLED",
+    libelle: "Vérifier une entreprise",
+    effet:
+      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Le contrat attache un effet à cette vérification, qui n'est pas encore enregistrée : ne pas allumer avant.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
@@ -225,6 +242,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : primes",
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
+    libelle: "Challenges : présenter un contact",
+    effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
@@ -240,10 +263,17 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
+    libelle: "Challenges : récompenses en nature",
+    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
     risque: "envois",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHANGEMENT_EMAIL_ENABLED",
@@ -261,6 +291,21 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Commission d'essai",
     effet: "Le calcul de commission d'essai est disponible.",
     risque: "argent",
+  },
+  {
+    nom: "APPORTEUR_ENCAISSEMENT_REJETE_ENABLED",
+    libelle: "Encaissement rejeté",
+    effet:
+      "Le super administrateur peut rouvrir une facture client dont le paiement a été rejeté ; aucun versement ne part sur une facture dont les encaissements ne sont pas enregistrés.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
+    libelle: "Versement mensuel",
+    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
+    risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_ENABLED",

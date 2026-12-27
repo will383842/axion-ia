@@ -3,6 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin", peutEcrire: true }),
 }));

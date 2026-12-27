@@ -25,3 +25,13 @@
 .esp button.rounded-md.border-gray-300{min-height:44px}
 /* Émargement : « Valider ma signature » / « Signer » à 44 px de haut (CSS seulement, composant de signature intact). */
 .esp .reprise button[type="button"]:not([aria-label]){min-height:44px}
+/* Notes de 1 à 5 des avis : les cinq cases chiffrées de la maquette, à la place des étoiles de la page actuelle.
+   Une seule case est pleine : la note choisie (`aria-pressed`). */
+.esp .note-r{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.esp .note-r>button[aria-label]{width:100%;min-height:56px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--mocha);font:800 1.25rem/1 var(--font-sans);cursor:pointer}
+@media (hover:hover){.esp .note-r>button:hover{background:var(--sand)}}
+.esp .note-r>button[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:var(--color-paper)}
+.esp .note-etoile{display:none}
+.esp .note-chiffre{display:inline}
+/* Bouton-lien sur deux lignes (320 px) : aligné à gauche comme le texte autour, pas centré. */
+.esp .reprise button.underline{text-align:left}

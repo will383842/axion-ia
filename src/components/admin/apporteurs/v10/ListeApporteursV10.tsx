@@ -12,6 +12,7 @@ import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFi
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import { AdminBadge, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -23,6 +24,7 @@ import {
   type listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 
 import {
@@ -34,6 +36,8 @@ import {
   type CleTriListe,
   type CriteresListe,
 } from "./criteres-liste";
+import { STATUTS_GROUPABLES, gesteDeLOnglet, lireRefus } from "./masse-liste";
+import { BarreMasseV10, RefusMasseV10 } from "./MasseListeV10";
 import { OutilsListeV10, type VuesListe } from "./OutilsListeV10";
 import { TuilesATraiter } from "./TuilesATraiter";
 
@@ -96,10 +100,13 @@ export interface ListeApporteursV10Props {
   preavis?: Record<string, string>;
   groupe: boolean;
   identiteSeulement: boolean;
+  /** Actions groupées : fournies aux seuls administrateurs. */
+  masse?: ((fd: FormData) => Promise<void>) | undefined;
   retour: {
     retrait?: string | undefined;
     groupe?: string | undefined;
     message?: string | undefined;
+    refus?: string | undefined;
   };
 }
 
@@ -145,6 +152,9 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
   const actifs = onglet.cle === "actifs";
   const aVerifier = compte(["a_verifier"]);
   const lien = (cle: string) => adresseListe(base, cle, criteres);
+  const geste = p.masse ? gesteDeLOnglet(onglet.cle) : null;
+  const cochable = (statut: string) => geste !== null && STATUTS_GROUPABLES.includes(statut);
+  const avecCases = p.groupe || lignes.some((a) => cochable(a.statut));
   return (
     <AdminPageShell width="wide">
       <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -170,6 +180,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             {p.retour.message.slice(0, 600)}
           </p>
         ) : null}
+        <RefusMasseV10 base={base} refus={lireRefus(p.retour.refus)} lignes={lignes} />
         <section aria-label="À traiter" className="flex flex-col gap-[var(--space-admin-3)]">
           <TuilesATraiter
             tuiles={[
@@ -227,6 +238,17 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
           identiteSeulement={p.identiteSeulement}
           vues={p.vues}
         />
+        {p.masse ? (
+          // Même droit que les actions groupées : administrateurs seulement. Lien simple (fichier).
+          <p>
+            <a
+              href={`${base}/export?${new URLSearchParams({ onglet: onglet.cle, ...parametresDe(criteres) }).toString()}`}
+              className="admin-button-secondary"
+            >
+              Exporter la liste (tableur)
+            </a>
+          </p>
+        ) : null}
         {q || filtres > 0 ? (
           <p role="status">
             {p.total === 0 ? "Aucun résultat" : `${p.total} résultat${p.total > 1 ? "s" : ""}`}
@@ -252,9 +274,11 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             <table className="w-full text-left text-[length:var(--text-admin-md)] max-md:block">
               <thead className="bg-[color:var(--color-admin-surface-sunken)] max-md:hidden">
                 <tr>
-                  {p.groupe ? (
+                  {avecCases ? (
                     <th className={ENTETE}>
-                      <span className="sr-only">Sélection pour l&apos;invitation</span>
+                      <span className="sr-only">
+                        {p.groupe ? "Sélection pour l'invitation" : "Sélection"}
+                      </span>
                     </th>
                   ) : null}
                   <Entete {...tete} tri="nom" />
@@ -286,6 +310,19 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                           className="size-5"
                         />
                       </td>
+                    ) : cochable(a.statut) ? (
+                      <td className="p-[var(--space-admin-3)]">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={a.id}
+                          form="actions-masse"
+                          aria-label={`Sélectionner ${a.nom}`}
+                          className="size-5"
+                        />
+                      </td>
+                    ) : avecCases ? (
+                      <td className="max-md:hidden" />
                     ) : null}
                     <td className="p-[var(--space-admin-3)]">
                       <Link
@@ -330,12 +367,14 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                     ) : null}
                     {voir("a_verser") ? (
                       <Cel libelle="À verser" droite>
-                        {euros(a.commissionsDuesCents)}
+                        <span className="whitespace-nowrap">{euros(a.commissionsDuesCents)}</span>
                       </Cel>
                     ) : null}
                     {voir("verse") ? (
                       <Cel libelle="Versé" droite>
-                        {euros(a.commissionsVerseesCents)}
+                        <span className="whitespace-nowrap">
+                          {euros(a.commissionsVerseesCents)}
+                        </span>
                       </Cel>
                     ) : null}
                     {voir("entree") ? <Cel libelle="Entrée">{fr(a.creeAt)}</Cel> : null}
@@ -361,6 +400,21 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </table>
           </div>
         )}
+        {lignes.length > 0 ? (
+          <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
+            {DEFINITION_VERSE_CONSOLE}
+          </p>
+        ) : null}
+        {p.masse && geste && lignes.some((a) => cochable(a.statut)) ? (
+          <BarreMasseV10
+            geste={geste}
+            action={p.masse}
+            adminPrefix={p.adminPrefix}
+            onglet={onglet.cle}
+            requete={new URLSearchParams(parametresDe(criteres)).toString()}
+            page={p.page}
+          />
+        ) : null}
         <AdminPagination
           page={p.page}
           totalPages={p.pages}
@@ -389,6 +443,12 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                       <div className="flex flex-col gap-[var(--space-admin-2)]">
                         <h2 className="font-semibold">Avenant n° 3 (version 2.12)</h2>
                         <ProposerAvenantATous numero={3} />
+                      </div>
+                    ) : null}
+                    {contrat2_13Actif() ? (
+                      <div className="flex flex-col gap-[var(--space-admin-2)]">
+                        <h2 className="font-semibold">Avenant n° 4 (version 2.13)</h2>
+                        <ProposerAvenantATous numero={4} />
                       </div>
                     ) : null}
                   </>

@@ -410,3 +410,67 @@
   color: var(--color-fg-muted);
   text-align: center;
 }
+
+/*
+ * ---- Pages à jeton seulement (questionnaire, retrait) : écarts avec la maquette « pages à jeton » ----
+ * « Écrire à » garde son propre dessin (equipe-contact.css) : rien ici ne la touche.
+ */
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql {
+  --eql-ico-alerte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2zM12 10v5M12 18v.5'/%3E%3C/svg%3E");
+  --eql-ico-envoi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l16-8-6 16-3-7z'/%3E%3C/svg%3E");
+}
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql :is(label:not(.eql-choix), legend) {
+  font-weight: 800;
+}
+/* La carte du formulaire suffit : pas de second cadre autour des choix. */
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql fieldset {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+/* Bouton : pleine largeur à toutes les tailles ; pendant l'envoi, sable et texte foncé (jamais délavé). */
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql form .eql-btn {
+  align-self: stretch;
+  width: 100%;
+}
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql .eql-btn:disabled {
+  border-color: var(--color-sand-deep);
+  background: var(--color-sand-deep);
+  color: var(--color-mocha);
+  opacity: 1;
+}
+.p27[data-page="equipe-questionnaire"] .eql .eql-btn::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentcolor;
+  -webkit-mask: var(--eql-ico-envoi) center / contain no-repeat;
+  mask: var(--eql-ico-envoi) center / contain no-repeat;
+}
+/* Téléphone étroit : sans pictogramme, le libellé tient sur une ligne. */
+@media (max-width: 359px) {
+  .p27[data-page="equipe-questionnaire"] .eql .eql-btn::before {
+    display: none;
+  }
+}
+/* Écrans de fin et lien non valable : carte de 520 px, plus aérée à l'ordinateur. */
+.p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql .eql-fin {
+  max-width: 520px;
+}
+@media (min-width: 768px) {
+  .p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql {
+    padding-block: var(--s-5) var(--s-7);
+  }
+  .p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql .eql-fin {
+    --eql-haut: 44px;
+    padding: var(--eql-haut) 40px;
+  }
+  .p27:is([data-page="equipe-questionnaire"], [data-page="equipe-retrait"]) .eql .eql-fin::after {
+    top: calc(var(--eql-haut) + 15px);
+  }
+}

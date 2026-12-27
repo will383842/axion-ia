@@ -22,6 +22,7 @@ import {
   lireVentesDuChallenge,
   periodeDuChallenge,
   SELECTION_CHALLENGE,
+  ventesDesRetablies,
   type ChallengeLu,
 } from "./challenge-simulation";
 import { OBJET_HISTORIQUE_ORIGINE, type OrigineVente } from "./origine-vente";
@@ -323,17 +324,19 @@ async function annuleesDe(
 
 async function comparer(
   c: ChallengeLu,
-  apporteurId: string,
+  prime: { apporteurId: string; motif: string | null },
   seuil: number,
   photo: readonly PreuveJournee[],
   nbPhoto: number,
   lireVentes: LectureDesVentes,
 ): Promise<ExplicationPrime["comparaison"]> {
+  const { apporteurId } = prime;
   const periode = periodeDuChallenge(c, seuil);
   if (!periode) return null;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   try {
     lu = await lireVentes(c);
+    lu = { ...lu, lues: ventesDesRetablies(lu.lues, [prime]) };
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
     return null;
@@ -470,7 +473,7 @@ export async function expliquerPrime(
           ? null
           : await comparer(
               c,
-              prime.apporteurId,
+              prime,
               paliers?.[0]?.seuil ?? c.seuil,
               photo,
               prime.nbJournees,

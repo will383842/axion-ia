@@ -137,6 +137,12 @@ export const LOTS_INTERRUPTEURS: ReadonlyArray<LotInterrupteur> = [
     description:
       "Remplace le formulaire de devis par l'assistant pas à pas ; éteint, les formulaires actuels restent en place.",
   },
+  {
+    lot: "devis_documents",
+    libelle: "Page de documents du devis",
+    description:
+      "Ouvre au client, par son lien personnel, une page qui liste les documents de son devis ; éteinte, la page n'existe pas.",
+  },
 ];
 
 const LOTS_CONNUS: ReadonlySet<string> = new Set(LOTS_INTERRUPTEURS.map((l) => l.lot));

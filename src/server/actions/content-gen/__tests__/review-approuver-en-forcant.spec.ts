@@ -14,6 +14,8 @@ const porteABlanc = vi.fn();
 const claimFindMany = vi.fn();
 const journalCreate = vi.fn();
 
+import { avecCorps } from "./corps-neutre";
+
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
@@ -21,14 +23,14 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     reviewQueue: {
-      findUnique: (a: unknown) => reviewFindUnique(a),
+      findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
       updateMany: (a: unknown) => reviewUpdateMany(a),
     },
     factCheckClaim: { findMany: (a: unknown) => claimFindMany(a) },
     $transaction: async (fn: (t: unknown) => Promise<unknown>) =>
       fn({
         reviewQueue: {
-          findUnique: (a: unknown) => reviewFindUnique(a),
+          findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
           updateMany: (a: unknown) => reviewUpdateMany(a),
         },
         factCheckClaim: { findMany: (a: unknown) => claimFindMany(a) },
@@ -204,6 +206,8 @@ describe("approveReviewEnForcant (C52)", () => {
       job: {
         contentType: "blog_article",
         outputJsonRaw: {
+          title: "Titre",
+          bodyHtml: "<p>Texte neutre.</p>",
           barrieresRelecture: [
             { code: "fact-check-claude", detail: { contredites: 0, non_verifiees: 1, constats } },
           ],
