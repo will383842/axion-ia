@@ -21,7 +21,7 @@ describe("panneau d'ouverture des pages", () => {
     expect(html).toContain("Arrêter les ouvertures");
   });
 
-  it("état : pages sur 100, attente, Google non mesuré, droit en attente", async () => {
+  it("état : pages sur 103, attente, Google non mesuré, droit en attente", async () => {
     h.etat.mockResolvedValue({
       mode: "arret",
       ouvertes: new Array(13).fill({ slug: "a" }),
@@ -36,7 +36,7 @@ describe("panneau d'ouverture des pages", () => {
       contrat: "2.11",
     });
     const html = await rendre();
-    expect(html).toContain("Pages ouvertes : 13 sur 100.");
+    expect(html).toContain("Pages ouvertes : 13 sur 103.");
     expect(html).toContain("vague 2, 2 pages");
     expect(html).toContain("Google : non mesuré.");
     expect(html).toContain("en attente de relecture : 1");
