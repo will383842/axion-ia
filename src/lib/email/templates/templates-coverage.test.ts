@@ -59,6 +59,8 @@ const PAYLOAD: Record<string, unknown> = {
   intituleFormation: "IA appliquée aux entreprises",
   // Le gabarit de demande de présence refuse de se rendre sans lien (jamais de repli).
   lienPresence: "https://axion-ia.com/fr/portail/presence/jeton",
+  // Espace client (L3) : le rendu refuse de partir sans son lien d'accès (jamais de repli).
+  lienEspaceClient: `https://${new URL(SITE_URL).host}/fr/espace-client/acces/jeton-de-demonstration`,
   // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
   cas: "modification",
   changements: ["dates"],

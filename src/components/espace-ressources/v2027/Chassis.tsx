@@ -29,6 +29,7 @@ export function Chassis({
   cle,
   libelle,
   courant = null,
+  avecMesRessources = courant === "ressources",
   personne,
   deconnexion,
   large = false,
@@ -36,14 +37,26 @@ export function Chassis({
   feuillesEnPlus = [],
   courrierSeulement,
   scene,
+  classe,
+  navigation,
+  onglets,
   children,
 }: {
+  /** Espace qui porte son propre menu (espace client) : classe du cadre, menu de l'en-tête, onglets du téléphone. */
+  classe?: string;
+  navigation?: ReactNode;
+  onglets?: ReactNode;
   /** Illustration propre à la page (écrans sans menu) : à droite à l'ordinateur, vignette au téléphone. */
   scene?: NomSceneUsage;
   cle: PageRefonte;
   libelle: string;
-  /** Navigation « Mon espace » (deux entrées) : montrée seulement si `courant` est défini ou `avecNav`. */
+  /** Navigation « Mon espace » : montrée seulement si `courant` est défini. */
   courant?: Courant;
+  /**
+   * Entrée « Mes ressources » : la page demande une session de la console (`auth()`), que le lien reçu par e-mail
+   * n'ouvre pas. À ne passer à vrai que si cette session existe ; toujours montrée sur la page elle-même.
+   */
+  avecMesRessources?: boolean;
   personne?: string | null;
   deconnexion?: ReactNode;
   large?: boolean;
@@ -66,7 +79,9 @@ export function Chassis({
         <FeuillePage2027 key={f} cle={f} />
       ))}
       <div className="esp">
-        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"} ${large ? "large" : ""}`}>
+        <div
+          className={`sh ${classe ?? (avecNav ? "sh-res" : "sh-jeton")} ${large ? "large" : ""}`}
+        >
           <header className="hd">
             <div className="hd-in">
               {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}
@@ -88,16 +103,19 @@ export function Chassis({
                   >
                     Mes documents
                   </Link>
-                  <Link
-                    prefetch={false}
-                    className="ni"
-                    href="/fr/mes-ressources"
-                    {...(courant === "ressources" ? { "aria-current": "page" as const } : {})}
-                  >
-                    Mes ressources
-                  </Link>
+                  {avecMesRessources ? (
+                    <Link
+                      prefetch={false}
+                      className="ni"
+                      href="/fr/mes-ressources"
+                      {...(courant === "ressources" ? { "aria-current": "page" as const } : {})}
+                    >
+                      Mes ressources
+                    </Link>
+                  ) : null}
                 </nav>
               ) : null}
+              {navigation}
               {personne ? (
                 <div className="hd-user">
                   <span className="av" aria-hidden="true">
@@ -177,6 +195,7 @@ export function Chassis({
               </p>
             </div>
           </footer>
+          {onglets}
         </div>
       </div>
     </CadrePage2027>

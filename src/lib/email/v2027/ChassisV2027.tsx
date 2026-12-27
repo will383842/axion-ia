@@ -38,7 +38,7 @@ import type { ContexteHabillage, Habillage } from "./habillage";
 import type { FamilleEmail2027 } from "./interrupteur";
 import { COULEURS, LARGEUR, LOGO, POLICE_TEXTE, TAILLES } from "./jetons";
 import { Pied } from "./pied";
-import { decisionPied } from "./regles";
+import { decisionPied, piedNeutreRepris } from "./regles";
 import { TEXTES, type TextesChassis } from "./textes";
 import { avecUtm, APPEL_URL, LINKEDIN_SOCIETE, REVIEW_URL, SITE_URL_PARTAGE } from "./utm";
 
@@ -77,6 +77,7 @@ export function ChassisV2027(
     children,
     cta,
     ctaSecret,
+    piedNeutre,
     eyebrow,
     trust,
     snowball,
@@ -395,6 +396,7 @@ export function ChassisV2027(
                           t={t}
                           decision={decision}
                           familleAncienne={famille}
+                          piedNeutre={piedNeutreRepris(contexte.nom, piedNeutre)}
                           footerComplet={regime.footerComplet}
                           espaceApporteur={donnees.espaceApporteur === true}
                           unsubscribeLabel={unsubscribeLabel}

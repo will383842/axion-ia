@@ -215,6 +215,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_COMPLETER_ENABLED",
+    libelle: "Compléter une entreprise",
+    effet:
+      "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+  },
+  {
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
@@ -254,6 +260,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : pages publiques",
     effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",
     conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
+    libelle: "Challenges : récompenses en nature",
+    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    risque: "argent",
   },
   {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",

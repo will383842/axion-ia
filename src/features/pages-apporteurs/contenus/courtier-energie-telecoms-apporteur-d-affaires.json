@@ -1,0 +1,307 @@
+{
+  "slug": "courtier-energie-telecoms-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Courtier en énergie : ajouter l'apport d'affaires ?",
+  "description": "Courtier en énergie ou en télécoms : un sujet de plus chez les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours.",
+  "h1": "Courtier en énergie : ajouter l'apport d'affaires ?",
+  "h1Accent": "ajouter",
+  "reponse": "Oui, le contrat ne demande aucune exclusivité. Vous êtes déjà payé à la commission et vous voyez déjà les dirigeants pour leurs contrats.",
+  "chapo": "Factures d'électricité, forfaits de lignes, renouvellements : vos visites ouvrent souvent sur la manière dont la maison travaille.",
+  "fil": "Courtier en énergie",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Déjà dans le bureau", "Un sujet de plus", "Des factures ouvertes"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "acquis",
+      "intertitre": "Qu'apportez-vous déjà à cette activité ?",
+      "accent": "déjà",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "points": [
+          "Un accès direct à la personne qui signe les contrats de fourniture.",
+          "Une habitude des échéances, donc des bons moments pour revenir.",
+          "Un numéro SIREN, dont vous vérifiez qu'il est actif avant de signer."
+        ]
+      }
+    },
+    {
+      "id": "comparer",
+      "intertitre": "Qu'est-ce qui change par rapport à votre commission habituelle ?",
+      "accent": "change",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la commission ne naît que dans les conditions de l'article 4"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Ni la réservation provisoire ni l'attribution définitive **ne se renouvellent**"
+          }
+        ],
+        "paragraphes": [
+          "Vous êtes peut-être rémunéré tant qu'un contrat d'énergie court. Ici, la commission porte sur des commandes de l'entreprise attribuée, pendant la réservation ou l'attribution.",
+          "Ces périodes ne se renouvellent pas d'elles-mêmes. À leur terme, une entreprise qui n'est pas devenue cliente peut être déclarée de nouveau, après un nouveau contact.",
+          "Rien n'est dû sur un paiement partiel : il faut que la facture soit entièrement réglée."
+        ]
+      }
+    },
+    {
+      "id": "visite",
+      "intertitre": "Quand en parler pendant un rendez-vous ?",
+      "accent": "parler",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**Validation par la réservation d'un rendez-vous.**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Finir votre sujet",
+            "texte": "Traitez d'abord la facture ou le renouvellement pour lequel on vous a reçu."
+          },
+          {
+            "titre": "Entendre la plainte",
+            "texte": "Une remarque sur des saisies en double ou des relances oubliées ouvre la porte."
+          },
+          {
+            "titre": "Demander l'accord",
+            "texte": "Dites que vous transmettrez le contact et attendez une réponse claire."
+          },
+          {
+            "titre": "Laisser réserver",
+            "texte": "L'entreprise prend elle-même son rendez-vous ; vous ne le prenez pas à sa place."
+          }
+        ]
+      }
+    },
+    {
+      "id": "prix",
+      "intertitre": "Qui parle du prix ?",
+      "accent": "prix",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Jamais vous. Contrairement à une grille de tarifs d'énergie, vous ne comparez rien, ne chiffrez rien et n'annoncez aucune remise.",
+          "Contentez-vous de dire qu'il existe une journée dans l'entreprise, avec un regard sur le travail et une formation des équipes."
+        ]
+      }
+    },
+    {
+      "id": "cartes",
+      "intertitre": "Pouvez-vous garder vos autres cartes ?",
+      "accent": "cartes",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "Fournisseurs, opérateurs et éditeurs que vous représentez restent les vôtres. Le contrat ne réserve ni secteur ni clientèle.",
+          "Relisez tout de même vos mandats : l'un d'eux peut limiter ce que vous proposez à sa clientèle."
+        ]
+      }
+    },
+    {
+      "id": "portefeuille",
+      "intertitre": "Quels clients de votre portefeuille regarder ?",
+      "accent": "portefeuille",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une fonderie d'aluminium",
+            "texte": "Fours, équipes en rotation et dossiers de qualité à classer.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un réseau de résidences de tourisme",
+            "texte": "Arrivées, ménage et réclamations répartis entre plusieurs sites.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une régie municipale",
+            "texte": "Usagers, interventions et courriers à traiter chaque semaine.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "paiement",
+      "intertitre": "Quand êtes-vous payé ?",
+      "accent": "payé",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "cadre",
+      "intertitre": "Qu'est-ce que le contrat ne vous impose pas ?",
+      "accent": "impose",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demandent les courtiers avant d'ajouter cette activité ?",
+  "questions": [
+    {
+      "question": "Puis-je passer par mes commerciaux ?",
+      "reponse": "Oui, à condition de déclarer à Axion-IA.com les personnes qui rencontrent des contacts pour vous. Vous répondez d'elles.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**de recourir aux moyens humains de son choix"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "Mon client doit-il citer mon nom pour que cela compte ?",
+      "reponse": "Non. Axion-IA.com retrouve les rendez-vous et les commandes dans ses propres données.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La validation n'est pas subordonnée à ce que l'entreprise cite l'Apporteur"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-exclusivite"
+    },
+    {
+      "type": "page",
+      "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vos prochaines visites sont déjà planifiées ?",
+    "accent": "visites",
+    "texte": "Un rendez-vous permet de vérifier comment ce contrat se range à côté de vos mandats actuels."
+  },
+  "avantages": ["paiement", "entreprise-reservee"]
+}

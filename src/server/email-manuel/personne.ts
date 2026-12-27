@@ -24,7 +24,7 @@
  * Une fiche liée vidée par un effacement ne mène plus à son adresse : la personne qui y est liée est
  * signalée (`ficheVidee`) et l'appelant refuse. Comptent : demande, rendez-vous, stagiaire, formateur
  * (fiche ou ligne d'annuaire), apporteur (fiche, ou changement d'adresse vidé) et participation d'un
- * contact. Un dossier apporteur jamais engagé et effacé par ménage (`efface_le`) ne compte pas.
+ * contact, et contact client au nom effacé (sans rendez-vous aussi). Un dossier apporteur jamais engagé et effacé par ménage (`efface_le`) ne compte pas.
  *
  * L'adresse de la personne qui a réservé un rendez-vous n'est suivie que si ce rendez-vous est rattaché
  * à la personne : pris par un tiers, il ne fait pas entrer les siens.
@@ -39,7 +39,8 @@
  *     la nouvelle adresse peut être celle d'un tiers. Si elle était vraiment la sienne, une demande
  *     posée sur cette seule adresse n'est pas vue ;
  *   · une adresse que la base n'a plus (écrasée sans trace, ou d'une fiche SUPPRIMÉE) ne se suit
- *     pas ; les copies figées (signatures, journaux d'envoi) ne sont pas lues.
+ *     pas ; les copies figées ne sont pas lues (journaux d'envoi), sauf les feuilles de présence
+ *     signées par un stagiaire.
  */
 
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
@@ -60,6 +61,8 @@ export interface PersonneVisee {
    * sa ligne mène à sa fiche.
    */
   readonly fiche?: { readonly entiteType: string; readonly entiteId: string };
+  /** D'autres fiches de départ (trace d'un effacement), mêmes règles. */
+  readonly fiches?: ReadonlyArray<{ readonly entiteType: string; readonly entiteId: string }>;
 }
 
 const PAS_MAX = 10;
@@ -232,6 +235,7 @@ async function fichesActuelles(
     candidatures,
     annuaire,
     equipe,
+    signatures,
   ] = await Promise.all([
     prisma.apporteurChangementEmail.findMany({
       where: {
@@ -347,6 +351,21 @@ async function fichesActuelles(
       },
       take: FICHES_MAX,
     }),
+    // Stagiaire anonymisé : sa fiche n'a plus d'adresse, ses feuilles de présence scellées si.
+    // Lecture seule ; la colonne garde la casse.
+    prisma.emargementSignature.findMany({
+      where: {
+        enrollmentId: { not: null },
+        signataireEmail: { not: null },
+        OR: [
+          { signataireEmail: { in: [...adresses], mode: "insensitive" } },
+          { enrollment: { traineeId: ids("Trainee") } },
+        ],
+      },
+      distinct: ["enrollmentId", "signataireEmail"],
+      select: { signataireEmail: true, enrollment: { select: { traineeId: true } } },
+      take: FICHES_MAX,
+    }),
   ]);
   const lectures = [
     changements,
@@ -358,6 +377,7 @@ async function fichesActuelles(
     candidatures,
     annuaire,
     equipe,
+    signatures,
   ];
   if (lectures.some((l) => l.length >= FICHES_MAX)) return null;
   const vider = (type: string, id: string | null, brute: string | null) => {
@@ -424,6 +444,9 @@ async function fichesActuelles(
       ),
     ),
     ...stagiaires.map((s) => groupe([["Trainee", s.id]], [lue(s.email)])),
+    ...signatures.map((s) =>
+      groupe([["Trainee", s.enrollment?.traineeId]], [lue(s.signataireEmail)]),
+    ),
     ...rendezVous.map((r) =>
       groupe(
         [
@@ -477,7 +500,7 @@ async function suivreLesContacts(
   const empreintes = [...new Set(suivis.flatMap((s) => [...s.empreintes]))];
   const contacts = [...new Set(suivis.flatMap((s) => [...s.contacts]))];
   const OR = [{ emailHash: { in: empreintes } }, { contactId: { in: contacts } }];
-  const [actuelles, relevees, effacees] = await Promise.all([
+  const [actuelles, relevees, effacees, effaces] = await Promise.all([
     prisma.clientContactAdresse.findMany({
       where: { OR },
       select: { contactId: true, emailHash: true, email: true },
@@ -498,8 +521,17 @@ async function suivreLesContacts(
           select: { contactId: true },
           take: LIGNES_MAX,
         }),
+    // Contact effacé sans aucun rendez-vous : son nom seul le dit (`efface_le` ne suffit pas).
+    contacts.length === 0
+      ? []
+      : prisma.clientContact.findMany({
+          where: { id: { in: contacts }, nom: PERSONNE_EFFACEE },
+          select: { id: true },
+          take: LIGNES_MAX,
+        }),
   ]);
-  if ([actuelles, relevees, effacees].some((l) => l.length >= LIGNES_MAX)) return false;
+  if ([actuelles, relevees, effacees, effaces].some((l) => l.length >= LIGNES_MAX)) return false;
+  for (const { id } of effaces) videes.add(cleFiche("ClientContact", id));
   for (const { contactId } of effacees) {
     if (contactId) videes.add(cleFiche("ClientContact", contactId));
   }
@@ -551,6 +583,9 @@ export interface PersonneSuivie {
   readonly ficheVidee: boolean;
   /** Ses fiches stagiaire : leurs demandes de suppression se lisent (`suppression-stagiaire.ts`). */
   readonly stagiaires: string[];
+  /** Fiches, demandes, candidatures et pages « Équipe » (`Type:identifiant`), jamais une fiche client. */
+  readonly fiches: string[];
+  readonly contacts: string[];
 }
 
 /** Une lecture groupée par pas, quel que soit le nombre de personnes. */
@@ -558,9 +593,9 @@ async function suivre(personnes: ReadonlyArray<PersonneVisee>): Promise<Personne
   const suivis: Suivi[] = personnes.map((p) => ({
     empreintes: new Set(p.empreintes),
     fiches: new Set(
-      p.fiche && !estFicheClient(p.fiche.entiteType)
-        ? [cleFiche(p.fiche.entiteType, p.fiche.entiteId)]
-        : [],
+      [...(p.fiche ? [p.fiche] : []), ...(p.fiches ?? [])]
+        .filter((f) => !estFicheClient(f.entiteType))
+        .map((f) => cleFiche(f.entiteType, f.entiteId)),
     ),
     contacts: new Set(p.contactId ? [p.contactId] : []),
   }));
@@ -628,10 +663,19 @@ async function suivre(personnes: ReadonlyArray<PersonneVisee>): Promise<Personne
         stagiaires: [...s.fiches]
           .filter((f) => f.startsWith("Trainee:"))
           .map((f) => f.slice("Trainee:".length)),
+        fiches: [...s.fiches],
+        contacts: [...s.contacts],
       }));
     }
   }
   return null;
+}
+
+/** La même lecture groupée pour plusieurs personnes (trace d'un effacement en lot). */
+export async function suivrePersonnes(
+  personnes: ReadonlyArray<PersonneVisee>,
+): Promise<PersonneSuivie[] | null> {
+  return suivre(personnes);
 }
 
 /** Les seules adresses : le masque et l'historique ne jugent rien d'autre. */

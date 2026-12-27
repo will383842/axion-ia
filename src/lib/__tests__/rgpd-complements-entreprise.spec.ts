@@ -9,6 +9,13 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+// La trace durable (table `empreintes_interdites`) a ses propres tests.
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => {
   // Toute autre table est vide : seules les tables utiles au test répondent.
   const vide = {

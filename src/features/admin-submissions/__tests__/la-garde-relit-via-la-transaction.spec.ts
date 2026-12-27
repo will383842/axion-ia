@@ -9,6 +9,13 @@ const maj = vi.fn();
 const dossierGlobal = vi.fn();
 const dossierTx = vi.fn();
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => {
   const faits = (dossier: () => unknown) => ({
     apporteurReseau: { findFirst: () => Promise.resolve(dossier()) },

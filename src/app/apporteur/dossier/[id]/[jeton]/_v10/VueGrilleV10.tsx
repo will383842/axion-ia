@@ -143,7 +143,11 @@ export function VueGrilleV10({
   /** Branche signée hors mode restreint : le cadre complet ; sinon la coquille simple. */
   sousContrat: boolean;
 }): React.JSX.Element {
-  const grille = grilleDeReference();
+  // La phrase des conférences de la règle commune est remplacée ici : vraie pour toutes les versions signées.
+  const grille = grilleDeReference().map((t) => {
+    const regle = T.regles[t.cle];
+    return regle === undefined ? t : { ...t, regle };
+  });
   const fiche = lienDocument(contexte, "/fiche-commissions?dl=1");
   const contenu = (
     <>

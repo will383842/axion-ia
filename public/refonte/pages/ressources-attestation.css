@@ -8,3 +8,15 @@
 /* Vérification d'un document : l'en-tête du site porte déjà le logo, et « Une question ? Nous écrire. » le contact. */
 .p27[data-page="verifier-attestation"] .hd .logo-img,.p27[data-page="verifier-attestation"] .ft-l a[href$="/contact"]{display:none}
 .p27[data-page="verifier-attestation"] .hd-lbl{padding-left:0;border-left:0}
+/* « Mes documents » : la note de version passe sous le numéro de version, jamais collée à lui. */
+.esp .lst-r .grow>span{display:block}
+.esp .lst-r .grow>.mono+span{margin-top:2px;color:var(--fg-soft);font-size:.9375rem}
+/* Au téléphone, les liens (« Télécharger », « Source ») passent sous le titre : à côté, ils ne lui laissaient
+   qu'une lettre par ligne. */
+@media (max-width:599px){
+.esp .lst-r li:has(>.acts){flex-wrap:wrap;gap:4px 16px}
+.esp .lst-r li>.grow{flex-basis:100%}
+}
+/* « Votre lien est parti » : le titre reçoit le focus après l'envoi ; il s'arrête sous l'en-tête collant du site, avec
+   l'icône d'état au-dessus de lui. */
+.esp .etat .et-t[tabindex]{scroll-margin-top:calc(var(--header-total-h,65px) + 120px)}

@@ -10,9 +10,13 @@
 import { useState } from "react";
 import { demanderAccesPortailAction } from "@/server/actions/qualiopi/portail";
 
-export function DemanderAccesForm() {
+/** Au montage, le clavier suit le contenu qui remplace le bouton activé. Référence stable : jamais rappelée ensuite. */
+const prendreLeFocus = (element: HTMLElement | null): void => element?.focus();
+
+/** `v2027` : après l'envoi, un bouton « Saisir une autre adresse ». Même action, même message pour toute adresse. */
+export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "done" | "retour">("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,6 +34,7 @@ export function DemanderAccesForm() {
     return (
       <div
         role="status"
+        {...(v2027 ? { ref: prendreLeFocus, tabIndex: -1 } : {})}
         className="rounded-lg border border-emerald-200 bg-emerald-50 px-6 py-6 text-center"
       >
         <p className="text-sm font-semibold text-emerald-800">Demande enregistrée</p>
@@ -37,6 +42,21 @@ export function DemanderAccesForm() {
           Si un espace est associé à cette adresse, un e-mail contenant votre lien d&apos;accès
           vient d&apos;être envoyé. Pensez à vérifier vos indésirables.
         </p>
+        <p className="mt-2 text-sm text-emerald-700">
+          Rien reçu après quelques minutes ? Réessayez dans un quart d&apos;heure.
+        </p>
+        {v2027 ? (
+          <button
+            type="button"
+            className="btn s mt-4"
+            onClick={() => {
+              setEmail("");
+              setState("retour");
+            }}
+          >
+            Saisir une autre adresse
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -48,6 +68,7 @@ export function DemanderAccesForm() {
           Votre adresse e-mail
         </label>
         <input
+          ref={state === "retour" ? prendreLeFocus : null}
           id="portail-email"
           type="email"
           required

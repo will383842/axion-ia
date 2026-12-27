@@ -63,6 +63,11 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { prisma } from "@/lib/prisma";
+import {
+  ecrireTrace,
+  preparerTrace,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
 import { purgerOutboxCrm } from "@/server/newsletter/retention";
 import { deleteCv } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
@@ -302,6 +307,20 @@ export async function executerPurgeRetention(): Promise<void> {
         counts.candidaturesFormateursEpargnees += 1;
         continue;
       }
+      // Ménage automatique : trace seulement si la personne est déjà opposée ou effacée. Lue avant
+      // les fichiers ; impossible à établir = on garde la candidature, reprise demain.
+      let trace: LigneTrace[];
+      try {
+        trace = await preparerTrace(
+          { fiches: [{ entiteType: "JobApplication", entiteId: c.id }] },
+          { regle: "si_interdite", origine: "purge_candidature", cibleId: c.id },
+        );
+        if (trace.some((l) => !l.complete)) throw new Error("trace incomplète");
+      } catch (err) {
+        console.error(`[retention-purge][candidatures] trace de ${c.id} : reprise demain.`);
+        captureWorkerError("retention-purge", "retention-purge", undefined, err);
+        continue;
+      }
       // Fichiers d'abord : si la suppression disque échoue, la ligne reste et
       // la passe de demain réessaie. L'inverse perdrait le chemin du fichier
       // et le rendrait introuvable — donc ineffaçable.
@@ -314,7 +333,10 @@ export async function executerPurgeRetention(): Promise<void> {
         captureWorkerError("retention-purge", "retention-purge", undefined, err);
         continue;
       }
-      await prisma.jobApplication.delete({ where: { id: c.id } });
+      await prisma.$transaction(async (tx) => {
+        await ecrireTrace(tx, trace);
+        await tx.jobApplication.delete({ where: { id: c.id } });
+      });
       counts.candidatures += 1;
     }
   } catch (err) {

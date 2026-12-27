@@ -5,15 +5,17 @@ import { pageSchema } from "../types";
 import { temoin } from "./essais";
 
 describe("registre et schéma", () => {
-  it("27 pages, sujets, numéros et étiquettes uniques", () => {
-    expect(REGISTRE).toHaveLength(27);
+  it("104 pages (27, 41, 16 puis 20), sujets, numéros et étiquettes uniques", () => {
+    expect(REGISTRE).toHaveLength(104);
     for (const cle of ["slug", "numero", "depuis"] as const) {
-      expect(new Set(REGISTRE.map((e) => e[cle])).size).toBe(27);
+      expect(new Set(REGISTRE.map((e) => e[cle])).size).toBe(104);
     }
   });
 
-  it("7 pages [D] : 5, 7, 11, 13, 15, 20, 61", () => {
-    const d = REGISTRE.filter((e) => e.droit).map((e) => Number(e.numero));
+  it("7 pages [D] en vague 1 : 5, 7, 11, 13, 15, 20, 61", () => {
+    const d = REGISTRE.slice(0, 27)
+      .filter((e) => e.droit)
+      .map((e) => Number(e.numero));
     expect(d.sort((a, b) => a - b)).toEqual([5, 7, 11, 13, 15, 20, 61]);
   });
 

@@ -5,7 +5,7 @@ import { AUTEUR, filAriane } from "../seo";
 import type { EntreeRegistre, PageApporteur } from "../types";
 import { Bouton } from "./Appel";
 import { Fil } from "./Fil";
-import { Titre } from "./Titre";
+import { insecable, Titre } from "./Titre";
 
 const MOIS = [
   "janvier",
@@ -42,8 +42,8 @@ export function Hero({
         <div className="aa-hero-t">
           <Fil niveaux={filAriane(page)} />
           <Titre niveau={1} texte={page.h1} accent={page.h1Accent} />
-          <p className="aa-reponse">{page.reponse}</p>
-          {page.chapo ? <p className="aa-chapo">{page.chapo}</p> : null}
+          <p className="aa-reponse">{insecable(page.reponse)}</p>
+          {page.chapo ? <p className="aa-chapo">{insecable(page.chapo)}</p> : null}
           <Bouton depuis={entree.depuis} />
           <p className="aa-maj">
             Par <a href={AUTEUR.chemin}>{AUTEUR.nom}</a> · Mis à jour le{" "}
