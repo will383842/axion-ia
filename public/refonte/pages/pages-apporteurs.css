@@ -1094,3 +1094,10 @@
 .p27 .aa .aa-carte--dessin > .aa-scene-d {
   background: var(--color-sand);
 }
+
+/* À lire aussi : un dernier lien impair prend toute la largeur, jamais de trou */
+@media (min-width: 760px) {
+  .p27 .aa .aa-lire li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
