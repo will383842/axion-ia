@@ -6,7 +6,7 @@ import { Star, User } from "lucide-react";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { OFFRES } from "@/lib/reviews/offres";
 import { TAILLES_ENTREPRISE, libelleTailleEntreprise } from "@/lib/reviews/config";
-import { REVIEW_COMMENT_MAX, REVIEW_COMMENT_MIN } from "@/lib/schemas/review-submission-schema";
+import { REVIEW_COMMENT_MAX, REVIEW_COMMENT_MIN } from "@/lib/forms/review-submission-limites";
 import { NoteEtoiles } from "@/components/reviews/NoteEtoiles";
 import { ChampPhoto } from "@/components/reviews/ChampPhoto";
 import type { SaisieAvis } from "@/components/reviews/etat-formulaire";

@@ -2,7 +2,7 @@
 // use-client: les champs reprennent la saisie rendue par l'action (`CadreFormulaireAvis`).
 // Formulaire de la page `/avis/collaborateur/<id>/<jeton>` : le prénom vient de l'invitation quand il est connu.
 
-import { AVIS_COLLABORATEUR_COMMENT_MIN } from "@/lib/schemas/avis-collaborateur-schema";
+import { AVIS_COLLABORATEUR_COMMENT_MIN } from "@/lib/forms/avis-collaborateur-limites";
 import { CadreFormulaireAvis, type EnvoiAvis } from "./CadreFormulaireAvis";
 import { ChampPhoto } from "./ChampPhoto";
 import { NoteEtoiles } from "./NoteEtoiles";

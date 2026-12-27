@@ -10,7 +10,7 @@ import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { SOURCE_CONTACT_DEFAUT, sourceContactDepuis } from "@/lib/equipe/source-contact";
 import { telephoneEstLisible } from "@/lib/telephone";
-import { UNIFIED_CONTACT_TYPES } from "@/lib/schemas/unified-contact-schema";
+import { UNIFIED_CONTACT_TYPES } from "@/lib/forms/unified-contact-types";
 
 /**
  * Formulaire de « Nous écrire » v2027 (maquette 30-contact-recherche) : TROIS champs (nom, e-mail, message), le

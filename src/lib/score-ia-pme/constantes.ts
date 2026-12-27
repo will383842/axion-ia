@@ -51,3 +51,10 @@ export const SNAPSHOT_KEY_SCORE = SCORE_VERSION;
 
 /** Préfixe de la clé de limite de débit (suivi de l'empreinte d'IP, jamais l'IP). */
 export const RATE_LIMIT_PREFIX = "score-obs";
+
+/**
+ * Slug « Autre secteur », ajouté par le Score. Ici, et non dans `libelles.ts` : le
+ * parcours (navigateur) n'a besoin que de cette valeur, et `libelles.ts` entraîne
+ * les tables de secteurs et de régions de l'Observatoire.
+ */
+export const SECTEUR_AUTRE = "autre";

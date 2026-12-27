@@ -2,7 +2,8 @@
 // Table FIXE `frein → piste` : une entrée par valeur de `BARRIER_VALUES_SCORE`.
 // Aucun chiffre, aucune promesse de résultat, aucun mot interdit (test T-7).
 
-import { BARRIER_VALUES_SCORE } from "@/lib/score-ia-pme/libelles";
+// `import type` : la liste elle-même entraînerait les tables de l'Observatoire dans le navigateur.
+import type { BARRIER_VALUES_SCORE } from "@/lib/score-ia-pme/libelles";
 
 export const PISTES: Readonly<Record<(typeof BARRIER_VALUES_SCORE)[number], string>> = {
   skills: "Commencez par former l'équipe sur un seul outil et un seul usage, avant d'en ajouter.",

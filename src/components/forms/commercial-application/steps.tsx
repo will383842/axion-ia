@@ -22,7 +22,7 @@ import {
   SOURCE_OPTIONS,
   STATUT_OPTIONS,
   TYPES_CLIENTS_OPTIONS,
-} from "@/lib/commercial-application/model";
+} from "@/lib/commercial-application/options";
 import {
   Chip,
   ChipGroup,

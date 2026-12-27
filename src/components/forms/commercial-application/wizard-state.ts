@@ -6,10 +6,8 @@
 // la reprise à mi-parcours. La conversion stricte se fait dans
 // `buildSubmissionPayload`, et le serveur re-valide tout de toute façon.
 
-import {
-  COMMERCIAL_APPLICATION_STORAGE_KEY,
-  type CommercialApplicationInput,
-} from "@/lib/commercial-application/model";
+import type { CommercialApplicationInput } from "@/lib/commercial-application/model";
+import { COMMERCIAL_APPLICATION_STORAGE_KEY } from "@/lib/commercial-application/options";
 
 // ── Types d’état ────────────────────────────────────────────────────────────
 

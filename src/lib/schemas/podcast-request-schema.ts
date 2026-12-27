@@ -10,9 +10,9 @@
 //   (indicatifs internationaux, espaces, points, tirets, parenthèses).
 
 import { z } from "zod";
+import { PODCAST_ACTIVITY_MIN, PODCAST_ACTIVITY_MAX } from "@/lib/forms/podcast-request-limites";
 
-export const PODCAST_ACTIVITY_MIN = 20;
-export const PODCAST_ACTIVITY_MAX = 800;
+export { PODCAST_ACTIVITY_MIN, PODCAST_ACTIVITY_MAX } from "@/lib/forms/podcast-request-limites";
 
 // Téléphone : on valide le VOCABULAIRE (chiffres + séparateurs usuels) et le
 // NOMBRE DE CHIFFRES, pas la position des caractères. Un motif positionnel
