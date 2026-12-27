@@ -424,6 +424,15 @@ export function periodeEnLettres(debutLe: string, finLe: string): string {
   return `entre le ${jourEnLettres(debutLe, true)} et le ${jourEnLettres(finLe, true)}`;
 }
 
+/** « en décembre » pour un mois ENTIER, sinon les deux jours : « entre le 6 et le 7 décembre 2031 ». */
+export function facturationEnLettres(debutLe: string, finLe: string): string {
+  const [a, m] = finLe.split("-").map(Number) as [number, number];
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const moisEntier =
+    debutLe === `${finLe.slice(0, 7)}-01` && finLe === `${finLe.slice(0, 7)}-${dernier}`;
+  return moisEntier ? `en ${MOIS[m - 1]}` : periodeEnLettres(debutLe, finLe);
+}
+
 export function nombreEnLettres(n: number): string {
   return n >= 0 && n <= 20 ? NOMBRES[n]! : String(n);
 }
@@ -610,7 +619,7 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
   // Le calcul est en HT : un montant TTC serait lu de travers.
-  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
     String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,

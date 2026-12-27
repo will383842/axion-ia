@@ -58,6 +58,7 @@ export function AcceptationAvenant({
   id,
   jeton,
   empreinteLue,
+  ficheLue,
   version,
   cases: liste,
 }: {
@@ -65,6 +66,8 @@ export function AcceptationAvenant({
   jeton: string;
   /** SHA-256 du texte de l'avenant affiché : renvoyé tel quel à l'acceptation. */
   empreinteLue: string;
+  /** Avenant n° 4 : SHA-256 de la fiche des commissions jointe, telle qu'affichée. */
+  ficheLue?: string;
   /** Version cible de l'avenant (celle de la ligne en base). */
   version: string;
   /**
@@ -106,6 +109,7 @@ export function AcceptationAvenant({
     fd.set("id", id);
     fd.set("jeton", jeton);
     fd.set("empreinteLue", empreinteLue);
+    if (ficheLue) fd.set("ficheLue", ficheLue);
     for (const c of cochees) fd.append("cases", c);
     demarrer(async () => {
       try {
@@ -158,9 +162,12 @@ export function AcceptationAvenant({
           Vous gardez votre version actuelle
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement, et cela
-          n&apos;a aucune conséquence pour vous. Si vous changez d&apos;avis, répondez simplement à
-          notre e-mail : nous vous proposerons à nouveau la mise à jour.
+          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement
+          {version === "2.13"
+            ? ". La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous."
+            : ", et cela n'a aucune conséquence pour vous."}{" "}
+          Si vous changez d&apos;avis, répondez simplement à notre e-mail : nous vous proposerons à
+          nouveau la mise à jour.
         </p>
       </section>
     );
@@ -244,8 +251,11 @@ export function AcceptationAvenant({
       {confirmeRefus ? (
         <div className="mt-5 grid gap-3">
           <p className="text-fg-soft text-[15px]" role="status">
-            Vous garderez alors votre version actuelle, sans changement. Confirmez-vous votre refus
-            ?
+            Vous garderez alors votre version actuelle, sans changement.
+            {version === "2.13"
+              ? " Les challenges publiés après votre refus ne s'appliqueront pas à vous."
+              : null}{" "}
+            Confirmez-vous votre refus ?
           </p>
           <button
             type="button"

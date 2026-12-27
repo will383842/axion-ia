@@ -34,6 +34,21 @@ describe("images retirées de la galerie", () => {
     expect(DESTINATION_IMAGE_RETIREE).toBe("/fr/galerie");
   });
 
+  it("la photo de réunion de travail est retirée elle aussi, page et téléchargement", () => {
+    const slug = "williams-jullin-reunion-de-travail-en-salle-de-reunion";
+    expect(estImageRetiree(slug)).toBe(true);
+    for (const chemin of [
+      `/fr/galerie/${slug}`,
+      `/fr/galerie/${slug}/telecharger`,
+      `/en/gallery/${slug}`,
+    ]) {
+      expect(cheminRedirectionGalerie(chemin)).toBe(DESTINATION_IMAGE_RETIREE);
+    }
+    expect(JSON.stringify(SANS_IMAGES_RETIREES)).toContain(slug);
+    expect(JSON.stringify(TRADUCTION_SANS_RETIREES)).toContain(slug);
+    expect(existsSync(join(RACINE, "public", "images", `${slug}-thumb.webp`))).toBe(false);
+  });
+
   it("les autres images ne sont pas redirigées", () => {
     expect(
       cheminRedirectionGalerie("/fr/galerie/axion-ia-williams-jullin-reunion-dirigeant"),

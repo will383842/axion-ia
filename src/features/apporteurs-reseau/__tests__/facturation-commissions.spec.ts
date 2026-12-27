@@ -145,6 +145,8 @@ type Valeur = unknown;
 function correspond(l: Record<string, Valeur>, where: Record<string, Valeur>): boolean {
   return Object.entries(where).every(([cle, cond]) => {
     if (cle === "OR") return (cond as Array<Record<string, Valeur>>).some((w) => correspond(l, w));
+    if (cle === "AND")
+      return (cond as Array<Record<string, Valeur>>).every((w) => correspond(l, w));
     const v = l[cle];
     if (cond === null) return v === null;
     // Une date se compare par sa valeur, comme en base.
@@ -152,7 +154,8 @@ function correspond(l: Record<string, Valeur>, where: Record<string, Valeur>): b
     if (typeof cond === "object" && !(cond instanceof Date)) {
       const c = cond as Record<string, Valeur>;
       if ("in" in c) return (c["in"] as Valeur[]).includes(v);
-      if ("not" in c) return c["not"] === null ? v !== null : v !== c["not"];
+      // Comme en SQL : « différent de » écarte aussi les valeurs nulles.
+      if ("not" in c) return v !== null && v !== c["not"];
       if ("gt" in c) return typeof v === "string" && v > String(c["gt"]);
       if ("startsWith" in c) return typeof v === "string" && v.startsWith(String(c["startsWith"]));
       return true;
@@ -198,6 +201,8 @@ vi.mock("@/lib/prisma", () => {
         // Mandat d'autofacturation (annexe 2) : contrat signé par les deux parties (#2464, point 34).
         signeParApporteurAt: new Date("2026-09-01T10:00:00Z"),
         signeParSocieteAt: new Date("2026-09-01T11:00:00Z"),
+        signatureApporteur: { version: "2.6" },
+        contratSigneCle: "contrat-signe.pdf",
         denomination: null,
         siren: "123456782",
         adresse: "1 rue des Lilas, 69000 Lyon",
@@ -299,6 +304,7 @@ import {
 } from "../facturation";
 import { annulerCommission, reduireCommission } from "../ajustement";
 import { grilleDeLaLigne } from "../commissions";
+import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
 import { prisma } from "@/lib/prisma";
 import { oublierPiecesFigeesDisponible } from "../tva-pieces";
 import { MESSAGE_GRILLE_INCONNUE } from "../regles";
@@ -523,6 +529,24 @@ describe("autofacture dès que la commission est due", () => {
     expect(etat.alertes.map((a) => a.payload["code"])).toContain(
       "apporteur_mandat_autofacture_non_signe",
     );
+  });
+
+  it("dates posées mais aucune signature : aucune autofacture, une alerte", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    etat.apporteurs["APP1"] = { signatureApporteur: null, contratSigneCle: null };
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(0);
+    expect(lignes()[0]!.autofactureNumero).toBeNull();
+    expect(
+      etat.alertes.filter((a) => a.payload["code"] === "apporteur_mandat_autofacture_non_signe"),
+    ).toHaveLength(1);
+  });
+
+  it("signature d'avant les numéros de version : autofacture comme avant", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    etat.apporteurs["APP1"] = { signatureApporteur: { nom: "x" }, contratSigneCle: null };
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(1);
   });
 
   it("attestation périmée et cumul au-delà de 5 000 € : rien n'est facturé, les commissions repassent en attente", async () => {
@@ -1504,5 +1528,22 @@ describe("L1 — l'alerte « À virer » et l'e-mail disent le régime de TVA de
     expect(m).toContain("sans TVA, franchise 293 B");
     expect(m).not.toContain("TVA comprise");
     expect(etat.envoyes[0]!["payload"]).toMatchObject({ regimeTva: "franchise_293b" });
+  });
+});
+
+describe("prime sans autofacture (facture établie par la personne)", () => {
+  it("la commission ordinaire sans motif est facturée, la prime sans mandat ne l'est pas", async () => {
+    etat.lignes = [
+      ligne("ordinaire", "due", 10_000),
+      ligne("prime", "due", 12_300, {
+        activite: "prime_challenge",
+        autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+        autofactureAttenteDepuis: new Date("2026-10-01T00:00:00Z"),
+      }),
+    ];
+    const bilan = await facturerCommissionsDues(MARDI);
+    expect(bilan.autofactures).toBe(1);
+    expect(lignes().find((l) => l.id === "ordinaire")?.autofactureNumero).not.toBeNull();
+    expect(lignes().find((l) => l.id === "prime")?.autofactureNumero).toBeNull();
   });
 });

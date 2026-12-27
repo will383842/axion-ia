@@ -10,6 +10,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async () => h.lignes,
       findFirst: async () => h.lignes[0] ?? null,
     },
+    challengePalier: { findMany: async () => [], count: async () => 0 },
   },
 }));
 

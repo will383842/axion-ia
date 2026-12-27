@@ -15,6 +15,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { luhnValid } from "@/lib/siret";
+import { factureEteinteSansPaiement } from "@/server/qualiopi/financements/facture-vivante";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { ajouterMois } from "./regles";
@@ -234,17 +235,32 @@ export async function exclusionsDeLExtension(
           montantTotalHtCents: true,
           facturesFormation: {
             where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
-            select: { montantHtCents: true },
+            select: {
+              statut: true,
+              montantHtCents: true,
+              avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+              payments: { select: { status: true } },
+            },
           },
         },
       }),
     ]);
-    const nonFacture = devisSignes.some(
-      (d) => d.facturesFormation.reduce((s, f) => s + f.montantHtCents, 0) < d.montantTotalHtCents,
+    type Signe = (typeof devisSignes)[number];
+    const sousTotal = (d: Signe, factures: Signe["facturesFormation"]) =>
+      factures.reduce((s, f) => s + f.montantHtCents, 0) < d.montantTotalHtCents;
+    const nonFacture = devisSignes.some((d) => sousTotal(d, d.facturesFormation));
+    // Même règle que les signalements : un solde annulé par avoir reste à facturer.
+    const soldeAnnule = devisSignes.some((d) =>
+      sousTotal(
+        d,
+        d.facturesFormation.filter((f) => !factureEteinteSansPaiement(f)),
+      ),
     );
     if (factures > 0) exclusions.set(siret, "déjà client (facture de moins de 24 mois)");
     else if (devisRecents > 0) exclusions.set(siret, "devis de moins de 6 mois");
     else if (nonFacture) exclusions.set(siret, "devis signé non entièrement facturé");
+    // Raison la plus faible : elle n'en remplace jamais une autre (deux fiches au même SIRET).
+    else if (soldeAnnule && !exclusions.has(siret)) exclusions.set(siret, "solde annulé par avoir");
   }
   const autres = await prisma.presentationEntreprise.findMany({
     where: {

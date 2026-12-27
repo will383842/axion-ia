@@ -49,7 +49,7 @@ export const DEFINITIONS_REGLAGES = {
   },
   plafond_annuel_cents: {
     libelle: "Plafond annuel de primes par apporteur (€ HT)",
-    aide: "Seuil d'alerte : aucune prime gagnée n'est coupée. Pas encore utilisé.",
+    aide: "Seuil d'alerte : aucune prime gagnée n'est coupée.",
     type: "euros",
     min: 1,
     max: 1_000_000_000,
@@ -105,7 +105,7 @@ export const DEFINITIONS_REGLAGES = {
   },
   delai_rattrapage_jours: {
     libelle: "Jours de rattrapage du constat après la date limite",
-    aide: "Délai après lequel le constat ne créerait plus de prime. Pas encore utilisé.",
+    aide: "Délai après lequel le constat ne créerait plus de prime.",
     type: "entier",
     min: 1,
     max: 365,

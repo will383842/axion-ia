@@ -21,13 +21,19 @@ export function NavigationSectionV10({
 }: {
   adminPrefix: string;
   sections: ReadonlyArray<SectionBarre>;
-}): React.ReactElement {
+}): React.ReactElement | null {
   const chemin = usePathname() ?? "";
+  // Lot 6-D : rôle limité et challenges éteints = rien à montrer.
+  if (sections.length === 0) return null;
   const resolution = resoudre(sections, cheminRelatif(chemin, adminPrefix));
   const base = `/fr/${adminPrefix}`;
   return (
     <>
-      <FilApporteurs base={base} resolution={resolution} />
+      <FilApporteurs
+        base={base}
+        resolution={resolution}
+        rubriqueOuverte={sections.some((s) => s.cle === "apporteurs")}
+      />
       <BarreSection base={base} resolution={resolution} />
     </>
   );

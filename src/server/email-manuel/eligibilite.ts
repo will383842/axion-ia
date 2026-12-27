@@ -3,8 +3,9 @@
  * Le worker relit tout au départ : ceci ne dispense de rien.
  *
  * Refus : adresse effacée ; opposition ou demande d'effacement sur UNE des adresses connues de la
- * personne ; adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition
- * sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
+ * personne, anciennes comprises (`personne.ts`), ou liste de ces adresses impossible à compléter ;
+ * demande liée vidée par un effacement ; demande de suppression d'un stagiaire ;
+ * adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
  * d'abord être informée de l'origine de ses coordonnées (art. 14), quand le rendu figé ne porte pas
  * le bloc d'information du premier contact (avant l'aperçu, rien ne part : on laisse écrire).
  * Toute lecture impossible = refus.
@@ -21,6 +22,8 @@ import { chercher, surPlusieursFiches } from "./connues";
 import type { ChoixDestinataire } from "./destinataires";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { blocInformationPresent, informationDue } from "./information";
+import { suivrePersonne } from "./personne";
+import { suppressionDemandee } from "./suppression-stagiaire";
 
 export const BLOCAGES = {
   effacee: "Cette adresse a été effacée : on ne peut plus lui écrire.",
@@ -58,7 +61,7 @@ export interface EntreeEligibilite {
 export const AVANT_APERCU = "avant_apercu";
 
 async function blocage(e: EntreeEligibilite): Promise<string | null> {
-  const { adresse, empreinte, empreintesDeLaPersonne } = e.choix;
+  const { adresse, empreinte } = e.choix;
   const basse = normalizeEmail(adresse);
   if (
     basse.startsWith("erased:") ||
@@ -67,13 +70,21 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   ) {
     return BLOCAGES.effacee;
   }
-  const empreintes = [...new Set([empreinte, ...empreintesDeLaPersonne])];
+  const personne = await suivrePersonne({
+    empreintes: [empreinte, ...e.choix.empreintesDeLaPersonne],
+    contactId: e.choix.contactId,
+    fiche: e,
+  });
+  if (personne === null) return BLOCAGES.verification;
+  const { empreintes } = personne;
   const oppositions = await prisma.emailOpposition.findMany({
     where: { emailHash: { in: empreintes } },
     select: { effacementDemandeLe: true },
   });
   if (oppositions.some((o) => o.effacementDemandeLe !== null)) return BLOCAGES.effacement;
   if (oppositions.length > 0) return BLOCAGES.oppose;
+  if (personne.demandeVidee) return BLOCAGES.personneEffacee;
+  if (await suppressionDemandee(personne.stagiaires)) return BLOCAGES.effacement;
   if ((await lireRebondDur(adresse)) !== null) return BLOCAGES.rebond;
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",
@@ -116,7 +127,11 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
     return BLOCAGES.essai;
   }
   // En dernier : une opposition ou un effacement l'emportent.
-  const information = await informationDue({ ...e.choix, clientId: e.clientId });
+  const information = await informationDue({
+    ...e.choix,
+    empreintesDeLaPersonne: empreintes,
+    clientId: e.clientId,
+  });
   if (information.due) {
     if (information.origine === null) {
       if (information.effacee) return BLOCAGES.personneEffacee;

@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (point 25) — le JOURNAL des autofactures, pour l'expert-comptable.
 // Lecture seule : période « du / au », tableau, totaux, trous de numérotation, exports CSV et FEC.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -15,6 +16,8 @@ import {
 import { jourValide, totauxAbsents } from "@/features/apporteurs-reseau/journal-autofactures-types";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "Journal des autofactures | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

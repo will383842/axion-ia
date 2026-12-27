@@ -40,7 +40,13 @@ export function VueChallenge({
   const aVenir = affiche?.aVenir ?? null;
   return (
     <>
-      {enCours ? afficher(ctx, enCours, "titre-challenge") : null}
+      {enCours
+        ? [enCours, ...(enCours.autres ?? [])].map((v, i) => (
+            <Fragment key={v.id}>
+              {afficher(ctx, v, i === 0 ? "titre-challenge" : `titre-challenge-${i + 1}`)}
+            </Fragment>
+          ))
+        : null}
       {aVenir ? (
         <div className="mt-8">
           <p className="font-serif text-[22px] font-medium">{LIBELLES_AFFICHE.avenir}</p>

@@ -7,7 +7,7 @@ import { ETATS_PHOTO_ESPACE } from "@/server/equipe/photo-auto/etats";
 
 import { TEXTES_PHOTO_V10, TITRE_ETAT } from "../../textes-v10/photo";
 import { CarteEtat, messageEtat } from "../EtatsPhoto";
-import { adresseResultat, lireResultat } from "../resultat";
+import { adresseResultat, lireResultat } from "../../../_communs/resultat-photo";
 
 const INTERDITS = [/!/, /il vous reste/i, /plus que/i, /encore \d/i, /bravo/i, /Axion-IA(?!\.com)/];
 

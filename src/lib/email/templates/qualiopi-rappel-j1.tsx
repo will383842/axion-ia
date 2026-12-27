@@ -103,7 +103,13 @@ export function QualiopiRappelJ1Email({
       {p.lienVisio ? (
         <>
           <Text style={emailStyles.paragraphStyle}>
-            <strong>Pour vous connecter :</strong> <a href={p.lienVisio}>{p.lienVisio}</a>
+            <strong>Pour vous connecter :</strong>{" "}
+            <a
+              href={p.lienVisio}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              {p.lienVisio}
+            </a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
             Testez votre micro et votre caméra quelques minutes avant l&apos;heure : c&apos;est le
@@ -124,7 +130,12 @@ export function QualiopiRappelJ1Email({
         <>
           <Text style={emailStyles.paragraphStyle}>
             <strong>Votre lien personnel de signature de présence :</strong>{" "}
-            <a href={p.lienEmargement}>Signer ma présence</a>
+            <a
+              href={p.lienEmargement}
+              style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+            >
+              Signer ma présence
+            </a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
             Ce lien est strictement personnel : il vaut signature, ne le transférez à personne. Il

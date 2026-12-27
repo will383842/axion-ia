@@ -57,7 +57,7 @@ const REGLEMENT = genererReglement({
     { seuil: 3, montantHtCents: 11100, typeRecompense: "argent", libelleRecompense: null },
     { seuil: 7, montantHtCents: 44400, typeRecompense: "argent", libelleRecompense: null },
   ],
-  prixNetMinimumCents: null,
+  prixNetMinimumCents: 77700,
   carenceJours: 30,
 });
 
@@ -93,6 +93,7 @@ beforeEach(() => {
   h.reglages = [];
   vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+  vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "77700");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -116,7 +117,7 @@ describe("créer un challenge à niveaux", () => {
           seuil: 3,
           primeHtCents: 11100,
           carenceJours: 30,
-          prixNetMinimumCents: null,
+          prixNetMinimumCents: 77700,
         }),
       }),
     );
@@ -147,6 +148,16 @@ describe("créer un challenge à niveaux", () => {
     const r = await creerChallengePaliersAction(initial, formulaire("generer"));
     expect(r.etat === "saisie" && r.message).toContain("celui du serveur");
   });
+
+  it.each(["generer", "enregistrer"] as const)(
+    "aucun prix minimum réglé : « %s » refusé",
+    async (g) => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "");
+      const r = await creerChallengePaliersAction(initial, formulaire(g));
+      expect(r.etat === "saisie" && r.message).toContain("n'est pas réglé");
+      expect(h.challenge).not.toHaveBeenCalled();
+    },
+  );
 
   it("un règlement qui ne dit pas la même chose que la saisie n'est pas enregistré", async () => {
     const fd = formulaire("enregistrer");
