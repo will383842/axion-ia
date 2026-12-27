@@ -91,7 +91,14 @@ vi.mock("@/lib/prisma", () => {
         { id: "a2", prenom: "Charlie", nom: "Essai" },
       ]),
       challengeApporteur: table(() => h.challenges),
-      challengePrime: table(() => h.primes),
+      challengePrime: {
+        findMany: async (a: { where: { statut: { in: string[] } } }) => {
+          h.lectures += 1;
+          return h.primes.filter((p) =>
+            a.where.statut.in.includes(String(p["statut"] ?? "validee")),
+          );
+        },
+      },
     },
   };
 });
@@ -332,6 +339,17 @@ describe("la date de la commande est celle du constat", () => {
     expect((await vente(F1)).primeAVerifier).toBe(false);
     h.primes = [{ challengeId: "autre", preuves: [{ factureId: F1 }] }];
     expect((await vente(F1)).primeAVerifier).toBe(true);
+    h.primes = [{ challengeId: "ch", statut: "refusee", preuves: [{ factureId: F1 }] }];
+    expect((await vente(F1)).primeAVerifier).toBe(true);
+  });
+
+  it("acompte non payé, rendu par avoir : il ne fixe pas la date", async () => {
+    const a = { ...acompte("d1", "2020-01-20"), statut: "emise" };
+    const avoir = { id: "44444444-4444-4444-8444-444444444444", numero: "AV-1", devisId: null };
+    h.acomptes = [a];
+    expect((await vente(F1)).jour).toBe("2020-01-20");
+    h.acomptes = [a, { ...avoir, statut: "emise", avoirDeId: a.id, montantHtCents: -100 }];
+    expect((await vente(F1)).jour).toBe("2099-01-10");
   });
 
   it("la première commande est celle du premier acompte, pas du premier solde", async () => {
@@ -437,6 +455,35 @@ describe("formation déclarée par l'apporteur", () => {
   });
 });
 
+describe("ce que l'écran envoie et dit", () => {
+  it("activité à classer, vente déclarée : en tête, avec la mention", async () => {
+    h.devis = [
+      { id: "d1", journeeIa: false, lignes: [{ designation: "Prestation", quantite: 1 }] },
+      { id: "d2", journeeIa: true },
+    ];
+    h.commissions = [
+      { apporteurId: "a1", factureId: F1, presentationId: "p1", activite: "inconnue" },
+      { apporteurId: "a2", factureId: F2, presentationId: null, activite: "formation" },
+    ];
+    expect((await lireVentes())[0]!.raisons).toContain("activite_a_classer");
+  });
+
+  it("la correction dit combien d'écritures la personne a vues", async () => {
+    h.corriger.mockResolvedValue({ ok: true });
+    h.commissions = [{ apporteurId: "a1", factureId: F1, presentationId: "p1" }];
+    h.lignes = [ligne(F1, "trouvee_par_apporteur")];
+    h.journal = [entree(F1, "reprise", null, "trouvee_par_apporteur", "2099-02-01")];
+    await rendre();
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Origine" }),
+      "trouvee_par_axion",
+    );
+    await userEvent.type(screen.getByLabelText(/Motif/), "vérifié");
+    await userEvent.click(screen.getByRole("button", { name: "Corriger" }));
+    expect(h.corriger).toHaveBeenCalledWith(expect.objectContaining({ ecrituresVues: 1 }));
+  });
+});
+
 describe("règles gardées une à une", () => {
   const challenge = (reglement: string) => ({
     id: "ch",
@@ -515,6 +562,30 @@ describe("règles gardées une à une", () => {
 });
 
 describe("le message reste lisible", () => {
+  it("la carte remontée après l'écriture n'emporte pas le message, qui reçoit le clavier", async () => {
+    h.corriger.mockResolvedValue({ ok: true });
+    const carte = (n: number) => (
+      <ZoneVentes>
+        <FormulaireOrigine key={n} factureId={F1} posee actuelle="trouvee_par_axion" journee />
+      </ZoneVentes>
+    );
+    const { rerender } = render(carte(1));
+    await userEvent.selectOptions(screen.getByRole("combobox"), "trouvee_par_apporteur");
+    await userEvent.type(screen.getByLabelText(/Motif/), "erreur de saisie");
+    await userEvent.click(screen.getByRole("button", { name: "Corriger" }));
+    await screen.findByRole("status");
+    rerender(carte(2));
+    expect(screen.getByRole("status").textContent).toBe("Origine enregistrée.");
+    expect(document.activeElement?.contains(screen.getByRole("status"))).toBe(true);
+  });
+
+  it("geste d'une personne dont le compte est supprimé : pas « Passage automatique »", async () => {
+    h.lignes = [
+      { ...ligne(F1, "trouvee_par_axion"), poseePar: "55555555-5555-4555-8555-555555555555" },
+    ];
+    expect((await vente(F1)).poseePar).toBe("Compte supprimé");
+  });
+
   it("la dernière vente quitte la liste : la zone du message reste en place", async () => {
     h.commissions = [];
     const { container } = await rendre();

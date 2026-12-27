@@ -90,10 +90,13 @@ export async function reprendreOrigines(adminId: string, maintenant: Date): Prom
       (c) => c.presentationId !== null && factureIds.includes(c.factureId),
     );
     const lues = analyserLignesJourneeIa(devisId ? lignesDuDevis.get(devisId) : premiere.lignes);
-    // Une formation déclarée par l'apporteur n'est jamais écrite « Axion » d'office.
+    // Une formation déclarée par l'apporteur n'est jamais écrite « Axion » d'office. « inconnue » : activité
+    // pas encore classée, ce peut être une formation.
     const formation =
       declaree &&
-      commissions.some((c) => c.activite === "formation" && factureIds.includes(c.factureId));
+      commissions.some(
+        (c) => ["formation", "inconnue"].includes(c.activite) && factureIds.includes(c.factureId),
+      );
     const incertaine = journee ? !declaree : formation || lues.journees >= 1 || lues.ambigue;
     const deja = posees.filter((o) => commandeIds.includes(o.factureId));
     if (deja.length > 0) {

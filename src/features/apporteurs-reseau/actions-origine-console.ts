@@ -102,6 +102,7 @@ export async function corrigerOrigineVenteAction(e: {
   motif: string;
   preuve?: string;
   attendue?: string;
+  ecrituresVues?: number;
 }): Promise<ResultatAction> {
   const s = await superAdmin();
   if (typeof s === "string") return refus(s);
@@ -113,6 +114,7 @@ export async function corrigerOrigineVenteAction(e: {
       motif: e.motif,
       preuve: e.preuve,
       attendue: e.attendue,
+      ecrituresVues: e.ecrituresVues,
       adminId: s.adminId,
       maintenant: new Date(),
     });

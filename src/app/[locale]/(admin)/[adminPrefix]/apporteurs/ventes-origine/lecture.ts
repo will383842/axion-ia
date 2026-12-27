@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 
 export type Raison =
   | "formation_declaree"
+  | "activite_a_classer"
   | "valeur_inconnue"
   | "deuxieme_commande"
   | "sans_entreprise"
@@ -265,12 +266,13 @@ export async function lireVentes(): Promise<Vente[]> {
       const raisons: Raison[] = [];
       if (!confirmee) {
         // La reprise n'écrit rien sur elle : on dit pourquoi elle attend.
-        if (
+        const attend = (activite: string) =>
           !posee &&
           !journee &&
-          siennes.some((c) => c.presentationId && c.activite === "formation")
-        )
-          raisons.push("formation_declaree");
+          declarees.length > 0 &&
+          siennes.some((c) => c.activite === activite);
+        if (attend("formation")) raisons.push("formation_declaree");
+        if (attend("inconnue")) raisons.push("activite_a_classer");
         if (ligne && !connue(ligne.origine)) raisons.push("valeur_inconnue");
         if (declarees.some((p) => vues.has(p))) raisons.push("deuxieme_commande");
         if (journee && declarees.length === 0) raisons.push("sans_entreprise");
@@ -334,7 +336,8 @@ export async function lireVentes(): Promise<Vente[]> {
       };
     });
   const doute = (v: Vente) => {
-    if (v.raisons.includes("formation_declaree")) return 2;
+    if (v.raisons.includes("formation_declaree") || v.raisons.includes("activite_a_classer"))
+      return 2;
     return v.raisons.some((r) => r !== "jamais_confirmee" && r !== "reprise") ? 1 : 0;
   };
   return ventes.sort((a, b) => doute(b) - doute(a) || b.jour.localeCompare(a.jour));

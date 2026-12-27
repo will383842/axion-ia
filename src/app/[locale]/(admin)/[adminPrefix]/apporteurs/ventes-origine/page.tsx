@@ -97,6 +97,7 @@ function CarteVente({ v }: { v: Vente }) {
         actuelle={v.uniforme ? v.origine : null}
         confirmable={v.confirmable}
         journee={v.journee}
+        ecrituresVues={v.historique.length}
       />
     </AdminCard>
   );

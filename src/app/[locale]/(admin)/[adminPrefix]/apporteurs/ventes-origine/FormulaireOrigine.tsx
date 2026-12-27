@@ -61,6 +61,7 @@ export function FormulaireOrigine({
   actuelle,
   confirmable = false,
   journee,
+  ecrituresVues,
 }: {
   factureId: string;
   posee: boolean;
@@ -69,6 +70,8 @@ export function FormulaireOrigine({
   /** Posée par la reprise seule : la choisir de nouveau la confirme. */
   confirmable?: boolean;
   journee: boolean;
+  /** Longueur de l'historique affiché : le serveur refuse si quelqu'un a écrit depuis. */
+  ecrituresVues?: number;
 }) {
   const router = useRouter();
   const annoncer = useContext(Annonce);
@@ -91,6 +94,7 @@ export function FormulaireOrigine({
               ...base,
               motif,
               ...(actuelle ? { attendue: actuelle } : {}),
+              ...(ecrituresVues !== undefined ? { ecrituresVues } : {}),
             })
           : await poserOrigineVenteAction(base);
         if (!r.ok) {

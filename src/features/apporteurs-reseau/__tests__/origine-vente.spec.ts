@@ -311,6 +311,30 @@ it("confirmation sur un écran périmé : la décision d'une autre personne n'es
   expect(origines()[0]).toMatchObject({ origine: AXION });
 });
 
+it("activité pas encore classée, vente déclarée : jamais « Axion » d'office", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1, journeeIa: false });
+  h.e.devis[0]!["lignes"] = [{ designation: "Prestation", quantite: 1 }];
+  declarees();
+  h.e.commissions[0]!["activite"] = "inconnue";
+  expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, aVerifier: [f] } });
+  expect(origines()).toEqual([]);
+});
+
+it("retrait sur un écran périmé : la confirmation d'une autre personne n'est pas écrasée", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1 });
+  declarees();
+  await reprendreOriginesAction();
+  const e = { factureId: f, motif: "vérifié", attendue: APPORTEUR, ecrituresVues: 1 };
+  expect(await corrigerOrigineVenteAction({ ...e, origine: APPORTEUR })).toEqual({ ok: true });
+  expect(await corrigerOrigineVenteAction({ ...e, origine: AXION })).toMatchObject({
+    code: "modifiee",
+  });
+  expect(origines()[0]).toMatchObject({ origine: APPORTEUR });
+  expect(await corrigerOrigineVenteAction({ ...e, origine: AXION, ecrituresVues: 2 })).toEqual({
+    ok: true,
+  });
+});
+
 describe("deux gestes à la fois", () => {
   it("deux corrections identiques : une seule passe, une seule écriture d'historique", async () => {
     const f = commande(h.e, { apporteurId: A1, journees: 2 });

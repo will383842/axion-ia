@@ -250,6 +250,8 @@ export async function corrigerOrigineVente(e: {
   preuve?: unknown;
   /** L'origine affichée à la personne : si elle a changé depuis, rien n'est écrit. */
   attendue?: unknown;
+  /** Nombre d'écritures vues dans l'historique de la commande : une confirmation, qui garde la même valeur, se voit ainsi. */
+  ecrituresVues?: unknown;
   adminId: string;
   maintenant: Date;
 }): Promise<ResultatOrigine> {
@@ -270,6 +272,13 @@ export async function corrigerOrigineVente(e: {
     if (lignes.length === 0) return refus("non_posee");
     if (e.attendue !== undefined && lignes.some((l) => l.origine !== e.attendue))
       return refus("modifiee");
+    if (e.ecrituresVues !== undefined) {
+      const ecritures = await tx.challengeHistorique.findMany({
+        where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: vente.commandeIds } },
+        select: { id: true },
+      });
+      if (ecritures.length !== e.ecrituresVues) return refus("modifiee");
+    }
     if (
       lignes.every((l) => l.origine === origine) &&
       !(await seulementReprises(
