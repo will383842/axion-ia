@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => {
     findFirst: async () => null,
     findUnique: async () => null,
     count: async () => 0,
+    createMany: async () => ({ count: 0 }),
     updateMany: async () => ({ count: 0 }),
     deleteMany: async () => ({ count: 0 }),
     update: async () => ({}),
@@ -56,7 +57,8 @@ describe("effacement", () => {
     h.presentations = [{ id: "p1" }];
     await eraseReseauApporteurForEmail("personne@exemple.test");
     const ecritures = h.maj.mock.calls.map((c) => c[0]);
-    expect(ecritures).toHaveLength(2);
+    // Deux passages : avant et après le marquage de la présentation.
+    expect(ecritures).toHaveLength(4);
     for (const e of ecritures) {
       expect(e.where.presentationId).toEqual({ in: ["p1"] });
       expect(e.data.valeur).toBeNull();

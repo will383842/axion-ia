@@ -152,12 +152,17 @@ test("@apporteur parcours 35.a — le dossier non pilote garde les pages actuell
   await refuserCookies(page);
   const changees: string[] = [];
   const ouvertes: string[] = [];
+  const accueils: string[] = [];
+  let accueil = "";
   for (const suite of PAGES) {
     // Une première visite peut écrire (« dernière visite ») : on la fait avant de comparer.
     await rendu(page, temoin!, autre, suite);
     await rendu(page, temoin!, pilote, suite);
     const reference = await rendu(page, temoin!, autre, suite);
     if (reference.startsWith("200 ")) ouvertes.push(suite);
+    const adresse = reference.split("\n")[0]!;
+    if (suite === "") accueil = adresse;
+    else if (adresse === accueil) accueils.push(suite);
     expect
       .soft(await rendu(page, essai!, autre, suite), `non pilote, page « ${suite} »`)
       .toBe(reference);
@@ -168,8 +173,11 @@ test("@apporteur parcours 35.a — le dossier non pilote garde les pages actuell
   }
   // Le réglage pilote agit vraiment : au moins l'accueil et les pages principales changent pour le pilote.
   const principales = ["", "/entreprises", "/demandes", "/documents", "/supports"];
-  // Fermées pour ce dossier ; « /avenant » répond « aucune mise à jour », elle est donc comparée aussi.
-  const fermees = ["/photo", "/photo/recentes", "/avenant-appel"];
+  // Fermée pour ce dossier ; « /avenant » répond « aucune mise à jour », et les pages photo, éteintes,
+  // ramènent à l'accueil du dossier : elles sont donc comparées aussi.
+  const fermees = ["/avenant-appel"];
+  for (const suite of ["/photo", "/photo/recentes"])
+    expect(accueils, `« ${suite} » éteinte ramène à l'accueil`).toContain(suite);
   expect(ouvertes).toEqual(PAGES.filter((p) => !fermees.includes(p)));
   expect(changees).toEqual(expect.arrayContaining(principales));
 });

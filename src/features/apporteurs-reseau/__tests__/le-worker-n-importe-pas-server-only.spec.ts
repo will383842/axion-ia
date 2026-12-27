@@ -22,6 +22,9 @@ const ATTEINTS_PAR_LE_WORKER = [
   "marqueur-registre.ts",
   "carte-code.ts",
   "etape-code-carte.ts",
+  "etape-presentations.ts",
+  "presentation-lien.ts",
+  "interrupteur-challenges-cooptation.ts",
   // Lot 4 (envoi automatique) : sortis de presentations.ts, qui garde `server-only`.
   "contact-auto.ts",
   "reponse-presentation.ts",

@@ -92,6 +92,9 @@ vi.mock("@/lib/prisma", () => {
     "questionnaireQuestion",
     "emailSuivi",
     "projetContact",
+    "espaceClientMembre",
+    "espaceClientLien",
+    "espaceClientSession",
     "clientTache",
     "preRemplissage",
     "enregistrementConsentement",
@@ -240,6 +243,15 @@ function restaurer(): void {
       { id: "pr1", cible: "email_suivi", cibleId: "e-alice", valeurProposee: "Chère Alice" },
     ],
     projetContact: [{ id: "pc1", contactId: "alice" }],
+    espaceClientMembre: [
+      { id: "m-alice", contactId: "alice", retireLe: null },
+      { id: "m-bob", contactId: "bob", retireLe: null },
+    ],
+    espaceClientLien: [{ id: "l-alice", membreId: "m-alice", revokedAt: null }],
+    espaceClientSession: [
+      { id: "s-alice", membreId: "m-alice", revokedAt: null },
+      { id: "s-bob", membreId: "m-bob", revokedAt: null },
+    ],
   };
 }
 
@@ -342,6 +354,16 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect((etat.tables["emailSuivi"] ?? []).map((e) => e["id"])).toEqual(["e-bob"]);
     expect(etat.tables["preRemplissage"]?.[0]).toMatchObject({ valeurProposee: "" });
     expect(etat.tables["projetContact"]).toEqual([]);
+    // Espace client (ADR 0086) : l'accès revenu avec la sauvegarde se referme ; celui de Bob reste.
+    expect(etat.tables["espaceClientMembre"]).toEqual([
+      expect.objectContaining({ retireLe: expect.any(Date), retireMotif: "effacement" }),
+      { id: "m-bob", contactId: "bob", retireLe: null },
+    ]);
+    expect(etat.tables["espaceClientLien"]?.[0]?.["revokedAt"]).toEqual(expect.any(Date));
+    expect(etat.tables["espaceClientSession"]?.map((x) => x["revokedAt"] === null)).toEqual([
+      false,
+      true,
+    ]);
     // Tâches de fiche : neutralisées (jamais supprimées) pour la personne effacée seulement.
     const taches = etat.tables["clientTache"] ?? [];
     expect(taches.find((t) => t["id"] === "t-alice")).toEqual({

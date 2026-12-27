@@ -97,6 +97,9 @@ const HORS_AUDIT = [
   "/formations/entreprise",
   "/formations/tarifs",
   "/portail/mon-espace",
+  // Espace client (ADR 0086) : 404 partout tant que `espace_client.actif` est éteint (défaut) ; l'audit E2E
+  // exige un 200. Les pages d'accès sont à inscrire dans routes-publiques.json le jour de l'ouverture.
+  "/espace-client",
   "/espace-formateur",
   "/appel/reserver",
   "/appel/confirme",

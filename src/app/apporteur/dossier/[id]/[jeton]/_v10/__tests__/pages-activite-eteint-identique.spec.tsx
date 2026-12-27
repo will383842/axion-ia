@@ -169,9 +169,10 @@ describe("photo, V10 éteint", () => {
     expect(refus).toMatch(/^NEXT_REDIRECT \/apporteur\/dossier\/[^/]+\/[^/]+$/);
     figer("photo", "NEXT_REDIRECT accueil du dossier");
   });
-  it("« Photos récentes »", async () => {
-    await expect(RecentesPage({ params: PARAMS() })).rejects.toThrow("NEXT_NOT_FOUND");
-    figer("photo-recentes", "NEXT_NOT_FOUND");
+  it("« Photos récentes » : retour à l'accueil du dossier (Q7)", async () => {
+    const refus = await RecentesPage({ params: PARAMS() }).catch((e: Error) => e.message);
+    expect(refus).toMatch(/^NEXT_REDIRECT \/apporteur\/dossier\/[^/]+\/[^/]+$/);
+    figer("photo-recentes", "NEXT_REDIRECT accueil du dossier");
   });
 });
 

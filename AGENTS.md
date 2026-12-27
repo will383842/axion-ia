@@ -445,10 +445,13 @@ fois L3 en ligne sur le site **et** dans le contenu du worker (`grep` de `espace
 (`src/server/queue/options-lien-espace-client.ts` : rien n'est gardé dans la file, ni après succès, ni
 après échec ; `removeOnFail: true` et jamais `{ age, count }`, que BullMQ appliquerait à **toute** la file
 des échecs). **Ces deux e-mails ne se renvoient donc pas depuis la file** : le motif de l'échec reste dans
-`EmailLog`, et l'on redemande un lien. Ils ne sont jamais garés dans « E-mails à valider » : la règle est
+`EmailLog`, et l'on redemande un lien. Y compris si le worker est tué deux fois en pleine tâche : BullMQ
+fait alors échouer la tâche sans rappeler le processeur, et l'événement `failed` du worker passe la ligne
+« en attente » en échec, avec un motif fixe (`src/server/email/tache-espace-client-bloquee.ts`). Ils ne sont jamais garés dans « E-mails à valider » : la règle est
 refusée à l'enregistrement, et `garerPourValidation` ne les écrit pas, même avec `exigerValidation`
-(l'e-mail ne part alors pas). D'ici là,
-`src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts` rougit si un émetteur apparaît.
+(l'e-mail ne part alors pas). Un seul émetteur, éteint par `espace_client.actif` :
+`src/server/espace-client/acces/liens.ts` ; `src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts`
+rougit si un second apparaît.
 
 ### Retour arrière du site, sur demande (R15)
 

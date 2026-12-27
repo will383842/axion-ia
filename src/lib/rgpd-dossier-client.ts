@@ -532,6 +532,26 @@ export interface ExportDossierClient {
     readonly payload: unknown;
     readonly ficheLien: string;
   }>;
+  /**
+   * Ses accès à l'espace client de son entreprise (ADR 0086) : rôle et dates. Ni jeton, ni empreinte, ni
+   * l'identifiant de la personne qui l'a invitée.
+   */
+  readonly accesEspaceClient: ReadonlyArray<{
+    readonly entreprise: string;
+    readonly role: string;
+    readonly inviteLe: Date;
+    readonly retireLe: Date | null;
+    readonly derniereConnexionLe: Date | null;
+    readonly liensEnvoyes: ReadonlyArray<{
+      readonly creeLe: Date;
+      readonly utiliseLe: Date | null;
+    }>;
+    readonly sessions: ReadonlyArray<{
+      readonly ouverteLe: Date;
+      readonly derniereUtilisationLe: Date | null;
+      readonly fermeeLe: Date | null;
+    }>;
+  }>;
   readonly avertissements: readonly string[];
 }
 
@@ -558,6 +578,7 @@ const VIDE: ExportDossierClient = {
   questionnairesPreaudit: [],
   rapportsAvantAudit: [],
   brouillonsDevis: [],
+  accesEspaceClient: [],
   avertissements: [],
 };
 
@@ -851,6 +872,39 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             orderBy: { createdAt: "asc" },
           });
 
+    const accesEspace =
+      contactIds.length === 0
+        ? []
+        : await prisma.espaceClientMembre.findMany({
+            where: { contactId: { in: contactIds } },
+            select: {
+              id: true,
+              role: true,
+              inviteLe: true,
+              retireLe: true,
+              derniereConnexionLe: true,
+              client: { select: { raisonSociale: true } },
+            },
+            orderBy: { inviteLe: "asc" },
+          });
+    const desAcces = { membreId: { in: accesEspace.map((m) => m.id) } };
+    const liensEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientLien.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, usedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+    const sessionsEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientSession.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, lastUsedAt: true, revokedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+
     const siens = new Set(contactIds);
     // « Elle l'a dit » exige un locuteur VALIDÉ (plan §3.15 : « ses citations
     // (locuteur validé) ») : `contactLocuteurId` n'est posé qu'après la
@@ -1008,6 +1062,23 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         statut: b.statut,
         payload: b.payload,
         ficheLien: `client:${b.clientId}`,
+      })),
+      accesEspaceClient: accesEspace.map((m) => ({
+        entreprise: m.client.raisonSociale,
+        role: m.role,
+        inviteLe: m.inviteLe,
+        retireLe: m.retireLe,
+        derniereConnexionLe: m.derniereConnexionLe,
+        liensEnvoyes: liensEspace
+          .filter((l) => l.membreId === m.id)
+          .map((l) => ({ creeLe: l.creeLe, utiliseLe: l.usedAt })),
+        sessions: sessionsEspace
+          .filter((x) => x.membreId === m.id)
+          .map((x) => ({
+            ouverteLe: x.creeLe,
+            derniereUtilisationLe: x.lastUsedAt,
+            fermeeLe: x.revokedAt,
+          })),
       })),
       avertissements,
     };
