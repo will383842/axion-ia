@@ -417,6 +417,9 @@ const FICHIERS_PERMIS = [
     "session.ts",
   ].map((f) => `${SERVICES}acces/${f}`),
   ...CREATEURS,
+  // L7 : lisent le membre connecté, et lui seul.
+  `${SERVICES}lecture/compte.ts`,
+  `${SERVICES}pieces/servir.ts`,
   // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
   `${DOSSIER}suppression-manuelle.ts`,
   // Le NOM du gabarit d'e-mail « espace-client-lien », pas la table.
