@@ -18,6 +18,13 @@ describe("date promise par le règlement", () => {
     expect(jour(datePromise(r, PREUVES, 2))).toBe("2027-02-19");
   });
 
+  it("sans ordre écrit, retient la plus proche : Journée payée ou Journée facturée", () => {
+    const r = "Versée au plus tard 30 jours après le paiement intégral de la deuxième Journée.";
+    // La deuxième facturée est payée le 10/02 ; deux Journées étaient déjà payées le 20/01.
+    const tardive = [preuve("2027-01-05"), preuve("2027-02-10"), preuve("2027-01-20")];
+    expect(jour(datePromise(r, tardive, 2))).toBe("2027-02-19");
+  });
+
   it("suit l'ordre des paiements quand le règlement le dit", () => {
     const r =
       "Il est versé au plus tard 35 jours après le paiement en entier de la Journée qui le fait atteindre, ou 65 jours après la remise du dernier rapport. Les Journées se comptent dans l’ordre où elles sont payées en entier.";

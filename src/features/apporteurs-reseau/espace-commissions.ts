@@ -17,6 +17,8 @@ import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commi
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { departDeLaPiece } from "./echeance-prime";
+import { paiementIntegralLe } from "./paiement-integral";
+import { facturesClientDesLignes } from "./prime-challenge";
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
 import {
   dateEmissionDeLaPiece,
@@ -133,6 +135,11 @@ export async function lireEspaceCommissions(
   const paiementsIntegraux = new Map<string, Date | null>();
   for (const [numero, lignes] of parAutofacture)
     paiementsIntegraux.set(numero, (await departDeLaPiece(lignes)).depart);
+  // L'examen d'une commission suit le paiement de SON client, jamais la date d'une prime de la même pièce.
+  const paiementsClient = new Map<string, Date | null>();
+  for (const [numero, lignes] of parAutofacture)
+    if (lignes.some((l) => l.activite === "prime_challenge"))
+      paiementsClient.set(numero, await paiementIntegralLe(facturesClientDesLignes(lignes)));
 
   // Le régime de TVA FIGÉ de chaque pièce de CET apporteur : le virement affiché suit le PDF, pas la
   // fiche. Table absente : carte vide, repli sur la fiche.
@@ -222,6 +229,7 @@ export async function lireEspaceCommissions(
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
+    paiementsClient,
     maintenant,
     presentations: mesPresentations,
     reservations,

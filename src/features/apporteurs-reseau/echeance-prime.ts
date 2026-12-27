@@ -48,6 +48,16 @@ const jourEnDate = (jour: string, plus = 0): Date => {
   return midi(a!, m!, j! + plus);
 };
 
+/** Le jour de paiement de la Journée qui atteint le seuil dans cet ordre ; `null` s'il manque. */
+function jourDuSeuil(preuves: readonly PreuveDePrime[], seuil: number): string | null {
+  let total = 0;
+  for (const p of preuves) {
+    total += p.journees ?? 0;
+    if (total >= seuil) return p.payeeIntegralementLe ?? null;
+  }
+  return null;
+}
+
 /**
  * La date de virement promise (midi UTC du jour), ou `null` si le règlement ou les preuves ne la
  * disent pas. Quand le règlement ajoute « ou … après la remise du rapport, si plus tardive », on
@@ -61,18 +71,15 @@ export function datePromise(
   const texte = reglement.replace(/\s+/g, " ");
   const delai = DELAI.exec(texte);
   if (delai) {
-    const rangees = ORDRE_DE_PAIEMENT.test(texte)
-      ? [...preuves].sort((a, b) =>
-          (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
-        )
-      : preuves; // déjà dans l'ordre des factures, comme le compte
-    let total = 0;
-    for (const p of rangees) {
-      total += p.journees ?? 0;
-      if (total >= seuil)
-        return p.payeeIntegralementLe ? jourEnDate(p.payeeIntegralementLe, Number(delai[1])) : null;
-    }
-    return null;
+    const parPaiement = [...preuves].sort((a, b) =>
+      (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
+    );
+    // « La dixième Journée » : la dixième payée, ou la dixième facturée (ordre des preuves). Le règlement
+    // qui ne choisit pas se lit dans les deux sens : on retient la date la plus proche.
+    const ordres = ORDRE_DE_PAIEMENT.test(texte) ? [parPaiement] : [parPaiement, preuves];
+    const jours = ordres.map((o) => jourDuSeuil(o, seuil));
+    if (jours.some((j) => j === null)) return null;
+    return jourEnDate((jours as string[]).sort()[0]!, Number(delai[1]));
   }
   const fixe = DATE_FIXE.exec(texte);
   if (!fixe) return null;

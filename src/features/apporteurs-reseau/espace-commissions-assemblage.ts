@@ -177,6 +177,7 @@ function verificationDe(
   examen: ExamenAffiche | undefined,
   maintenant: Date,
   paiements?: PaiementsIntegraux,
+  paiementsClient?: PaiementsIntegraux,
 ): { verification: VerificationVue } | Record<string, never> {
   if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
   if (examen.enCours.has(l.presentationId)) {
@@ -185,7 +186,11 @@ function verificationDe(
     const limite = echeanceExamen({
       ouvertAt: examen.ouvertures?.get(l.presentationId),
       emissionAutofacture: l.autofactureNumero ? emission(l) : null,
-      paiementIntegral: l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null,
+      paiementIntegral: l.autofactureNumero
+        ? (paiementsClient?.has(l.autofactureNumero) ? paiementsClient : paiements)?.get(
+            l.autofactureNumero,
+          )
+        : null,
     });
     return {
       verification: {
@@ -322,6 +327,8 @@ export function assemblerEspaceCommissions(e: {
   regimeTva: RegimeTva;
   regimes?: RegimesLus;
   paiementsIntegraux?: PaiementsIntegraux;
+  /** Pièces qui portent aussi une prime : le paiement du client seul, pour la date d'un examen. */
+  paiementsClient?: PaiementsIntegraux;
   maintenant: Date;
   presentations: readonly PresentationLue[];
   reservations: readonly ReservationLue[];
@@ -385,7 +392,7 @@ export function assemblerEspaceCommissions(e: {
         etat,
         `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
         e.paiementsIntegraux,
-        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
+        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux, e.paiementsClient),
       ),
     ]);
   }

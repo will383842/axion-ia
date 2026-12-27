@@ -22,7 +22,8 @@ import {
   CONTROLE_EN_EXAMEN,
   detailExamenPresentations,
 } from "./examen-commission";
-import { departLePlusAncien, departsEcheance } from "./echeance-prime";
+import { paiementsIntegrauxParFacture } from "./paiement-integral";
+import { facturesClientDesLignes } from "./prime-challenge";
 
 /** À partir de ce nombre de jours (ou moins) avant la date limite de virement, l'équipe en est prévenue. */
 export const JOURS_AVANT_LIMITE_VIREMENT = 7;
@@ -116,14 +117,18 @@ export async function lireVersementsEnExamen(
       majAt: true,
     },
   });
-  const paiements = await departsEcheance(toutes);
+  const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
 
   const out: VersementEnExamen[] = [];
   for (const numero of numeros) {
     const ls = tenues.filter((l) => l.autofactureNumero === numero);
     const piece = toutes.filter((l) => l.autofactureNumero === numero);
     const premiere = ls[0]!;
-    const paiement = departLePlusAncien(piece, paiements);
+    const dates = facturesClientDesLignes(piece).flatMap((f) => {
+      const d = paiements.get(f);
+      return d ? [d] : [];
+    });
+    const paiement = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
     const limiteLe = etatEcheances(dateEmissionDeLaPiece(piece), maintenant, paiement).echeance;
     out.push({
       numero,
@@ -210,7 +215,7 @@ export async function passerBornesVersementsEnExamen(
         majAt: true,
       },
     });
-    const paiements = await departsEcheance(toutes);
+    const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
 
     // Une présentation est libérée à la première borne atteinte de TOUTES les pièces qui la portent.
     const aLiberer = new Map<string, string>(); // présentation → demande
@@ -220,7 +225,11 @@ export async function passerBornesVersementsEnExamen(
       const ouvertAt = examen.ouvertLe.get(pid);
       if (!demandeId || !ouvertAt) continue;
       const piece = toutes.filter((x) => x.autofactureNumero === l.autofactureNumero);
-      const paiement = departLePlusAncien(piece, paiements);
+      const dates = facturesClientDesLignes(piece).flatMap((f) => {
+        const d = paiements.get(f);
+        return d ? [d] : [];
+      });
+      const paiement = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
       const borne = echeanceExamen({
         ouvertAt,
         emissionAutofacture: dateEmissionDeLaPiece(piece),

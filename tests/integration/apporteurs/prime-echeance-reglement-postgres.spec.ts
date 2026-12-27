@@ -106,7 +106,7 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
     return c.id;
   }
 
-  /** La date limite imprimée sur la facture, et celle de la console « à virer ». */
+  /** La date limite sur la facture, dans la console (« à virer » et liste), l'espace et le relevé. */
   async function echeances(commissionId: string, numero: string, emise: Date) {
     const { genererPdfAutofacture } = await import("@/features/apporteurs-reseau/commissions");
     const { lireVirementsAFaire } = await import("@/features/apporteurs-reseau/facturation");
@@ -123,10 +123,35 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
     });
     expect(pdf).not.toBeNull();
     const v = (await lireVirementsAFaire()).find((x) => x.numero === numero)!;
-    return {
-      facture: pieces.at(-1)!["dateEcheance"],
-      console: dateFr(etatEcheances(v.emissionAt, emise, v.paiementIntegralAt).echeance),
-    };
+    const { lireCommissions } = await import("@/features/apporteurs-reseau/commissions");
+    const { lireEspaceCommissions } =
+      await import("@/features/apporteurs-reseau/espace-commissions");
+    const { lireEntreeReleve } =
+      await import("@/features/apporteurs-reseau/releve-mensuel/lecture");
+    const { calculerReleve } = await import("@/features/apporteurs-reseau/releve-mensuel/calcul");
+    const l = (await lireCommissions(null)).find((x) => x.id === commissionId)!;
+    const espace = await lireEspaceCommissions(
+      { id: apporteurId, regimeTva: "franchise_293b" },
+      emise,
+    );
+    const releve = calculerReleve(
+      await lireEntreeReleve(
+        apporteurId,
+        emise.toISOString().slice(0, 7),
+        new Date("2027-07-02T08:00:00Z"),
+      ),
+    ).contenu.facturees.lignes.find((x) => x.pieceNumero === numero)!;
+    expect(releve.encaissementIntegralLe).toBeNull(); // aucun client n'a payé « ce jour-là »
+    const dates = [
+      pieces.at(-1)!["dateEcheance"],
+      dateFr(etatEcheances(v.emissionAt, emise, v.paiementIntegralAt).echeance),
+      dateFr(etatEcheances(l.emissionAt, emise, l.paiementIntegralAt).echeance),
+      dateFr(espace.virements.find((x) => x.numero === numero)!.echeanceLe),
+      releve.statut?.code === "facturee"
+        ? dateFr(new Date(`${releve.statut.echeanceLe}T12:00:00Z`))
+        : null,
+    ];
+    return [...new Set(dates)];
   }
 
   beforeAll(async () => {
@@ -167,28 +192,19 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
 
   it("dixième Journée payée le 20/01, facture du 16/02 : échéance au 19/02", async () => {
     const id = await semer("ESSAI-1", REGLEMENT, LE_16_FEVRIER);
-    expect(await echeances(id, "ESSAI-1", LE_16_FEVRIER)).toEqual({
-      facture: "19 février 2027",
-      console: "19 février 2027",
-    });
+    expect(await echeances(id, "ESSAI-1", LE_16_FEVRIER)).toEqual(["19 février 2027"]);
   });
 
   it("date promise déjà passée à l'émission : échéance le jour même", async () => {
     const le = new Date("2027-03-02T09:00:00Z");
     const id = await semer("ESSAI-2", REGLEMENT, le);
-    expect(await echeances(id, "ESSAI-2", le)).toEqual({
-      facture: "2 mars 2027",
-      console: "2 mars 2027",
-    });
+    expect(await echeances(id, "ESSAI-2", le)).toEqual(["2 mars 2027"]);
   });
 
   it("date promise après le délai légal : émission + 30 jours, comme avant", async () => {
     const le = new Date("2027-01-10T09:00:00Z");
     const id = await semer("ESSAI-3", REGLEMENT, le);
-    expect(await echeances(id, "ESSAI-3", le)).toEqual({
-      facture: "9 février 2027",
-      console: "9 février 2027",
-    });
+    expect(await echeances(id, "ESSAI-3", le)).toEqual(["9 février 2027"]);
   });
 
   it("complément d'une prime à niveaux : le délai part de la Journée qui atteint CE niveau", async () => {
@@ -214,9 +230,6 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
     });
     await prisma.commissionApporteur.update({ where: { id }, data: { factureId: versement.id } });
     // Neuvième Journée payée le 05/01 : promis le 04/02, déjà passé le 16/02.
-    expect(await echeances(id, "ESSAI-4", le)).toEqual({
-      facture: "16 février 2027",
-      console: "16 février 2027",
-    });
+    expect(await echeances(id, "ESSAI-4", le)).toEqual(["16 février 2027"]);
   });
 });
