@@ -46,7 +46,7 @@ export function CarteResultat({
     .join(" · ");
   return (
     <Carte className="[overflow-wrap:anywhere]">
-      <h3 className="text-fg text-[20px] leading-tight font-bold">{entreprise.denomination}</h3>
+      <h2 className="text-fg text-[20px] leading-tight font-bold">{entreprise.denomination}</h2>
       {entreprise.enseigne ? (
         <p className="text-fg-soft text-[18px]">{entreprise.enseigne}</p>
       ) : null}
