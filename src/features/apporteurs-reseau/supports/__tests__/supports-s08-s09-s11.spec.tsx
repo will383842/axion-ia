@@ -145,7 +145,7 @@ describe("S08 : fidèle à la maquette validée par Will (S08-dirigeants)", () =
   it("déroulé en 4 étapes dont l’échange avec l’équipe, trois repères, sur devis", () => {
     expect(MAQUETTE_DIRIGEANTS.etapes).toEqual([
       "Préparation sur votre poste",
-      "Un échange avec l’équipe",
+      "Un échange gratuit avec l’équipe",
       "Journée de 7 à 8 h",
       "Livrable écrit",
     ]);

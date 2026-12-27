@@ -11,7 +11,7 @@ export const MAQUETTE_DIRIGEANTS = {
   /** Les quatre étapes de la frise ; la deuxième porte l'appel à l’échange avec l’équipe, gratuit. */
   etapes: [
     "Préparation sur votre poste",
-    "Un échange avec l’équipe",
+    "Un échange gratuit avec l’équipe",
     "Journée de 7 à 8 h",
     "Livrable écrit",
   ],
