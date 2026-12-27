@@ -25,6 +25,7 @@ const bd = vi.hoisted(() => ({
   panne: false,
 }));
 
+vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(bd.session) }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {

@@ -1286,7 +1286,7 @@ export async function bulkRejectReviews(
       await tx.contentGenJob.updateMany({
         where: {
           reviewQueue: { id: { in: rejetees.map((r) => r.id) } },
-          status: { in: ["needs_review", "quality_improving", "failed"] },
+          status: { in: ["needs_review", "quality_improving", "failed", "quarantined_critical"] },
         },
         data: { status: "cancelled", errorMessage: "review_rejected", completedAt: reviewedAt },
       });
@@ -1334,7 +1334,7 @@ export async function rejectReview(id: string, notes: string): Promise<ResultatA
       await tx.contentGenJob.updateMany({
         where: {
           reviewQueue: { id },
-          status: { in: ["needs_review", "quality_improving", "failed"] },
+          status: { in: ["needs_review", "quality_improving", "failed", "quarantined_critical"] },
         },
         data: { status: "cancelled", errorMessage: "review_rejected", completedAt: new Date() },
       });

@@ -30,7 +30,11 @@ vi.mock("@/lib/prisma", () => {
   };
   return {
     prisma: {
-      challengeApporteur: { findMany: async () => h.publies, updateMany: h.update },
+      challengeApporteur: {
+        findMany: async () => h.publies,
+        findUnique: async () => ({ version: 1 }),
+        updateMany: h.update,
+      },
       challengePalier: { count: h.compte },
       challengeReglage: { findMany: async () => h.reglages },
       activityLog: { create: vi.fn() },

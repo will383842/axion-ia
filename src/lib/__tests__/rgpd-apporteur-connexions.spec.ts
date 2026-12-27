@@ -29,6 +29,10 @@ vi.mock("@/lib/prisma", () => ({
         signeParSocieteAt: null,
       }),
     },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: { findMany: async () => [] },
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
