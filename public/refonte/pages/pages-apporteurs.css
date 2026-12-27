@@ -430,6 +430,9 @@
 .p27 .aa .aa-sec .aa-h2 + .p27-faq {
   margin-top: 24px;
 }
+.p27 .aa .aa-sec:not(.aa-sec--sable):not(.aa-sec--peche):not(.aa-sec--mocha) + .aa-lire {
+  padding-top: 0;
+}
 .p27 .aa .aa-lire ul {
   display: grid;
   gap: 12px;

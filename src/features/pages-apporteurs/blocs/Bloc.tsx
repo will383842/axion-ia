@@ -88,10 +88,12 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return (
         <div className="aa-carte">
           <p className="aa-etq">{bloc.etiquette}</p>
-          <p className="aa-equation" aria-hidden="true">
-            <b>{c.exempleBase}&nbsp;HT</b> <span>×</span> <b>{c.taux}</b> <span>=</span>{" "}
-            <b className="aa-acc-n">{c.exempleResultat}&nbsp;HT</b>
-          </p>
+          {bloc.sansCalcul ? null : (
+            <p className="aa-equation" aria-hidden="true">
+              <b>{c.exempleBase}&nbsp;HT</b> <span>×</span> <b>{c.taux}</b> <span>=</span>{" "}
+              <b className="aa-acc-n">{c.exempleResultat}&nbsp;HT</b>
+            </p>
+          )}
           <Paragraphes textes={bloc.paragraphes} />
         </div>
       );

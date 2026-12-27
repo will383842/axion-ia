@@ -132,15 +132,15 @@
         ],
         "bulles": [
           {
-            "question": "Je connais une équipe qui passe une journée dans les entreprises autour de l'IA, ça vous intéresserait d'en parler avec eux ?",
+            "question": "Je connais une équipe qui passe une journée sur l'IA dans les entreprises. Voulez-vous en parler avec elle ?",
             "origine": "piste"
           },
           {
-            "question": "Voulez-vous que je leur donne vos coordonnées, pour qu'ils vous expliquent eux-mêmes ?",
+            "question": "Voulez-vous que je lui donne vos coordonnées, pour qu'elle vous explique ?",
             "origine": "piste"
           },
           {
-            "question": "Pour le tarif et le programme, ce sont eux qui répondent, pas moi.",
+            "question": "Pour le tarif et le programme, c'est elle qui répond, pas moi.",
             "origine": "piste"
           }
         ]

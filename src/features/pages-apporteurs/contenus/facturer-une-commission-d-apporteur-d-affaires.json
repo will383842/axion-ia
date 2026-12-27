@@ -105,7 +105,7 @@
           {
             "titre": "Reste à vous",
             "points": [
-              "Vérifier le document reçu et signaler une erreur dans les trente jours.",
+              "Vérifier le document : trente jours pour contester ses mentions, douze mois pour contester le calcul.",
               "Tenir à jour votre régime de taxe et vos coordonnées bancaires.",
               "Déclarer vos sommes et payer vos cotisations."
             ]
@@ -195,7 +195,7 @@
           {
             "etat": "annulee",
             "titre": "Avoir total au client",
-            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée."
+            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée. Sans nouvelle commission sous un an, Axion-IA.com peut réclamer ce montant par écrit."
           },
           {
             "etat": "reduite",
@@ -319,7 +319,7 @@
     },
     {
       "question": "Puis-je émettre moi-même la facture ?",
-      "reponse": "Le contrat prévoit que la société l'établit à votre nom. La fin du mandat ne supprime pas la commission : un autre circuit prend alors le relais.",
+      "reponse": "Le contrat prévoit que la société l'établit à votre nom. La fin du mandat ne supprime pas la commission : seule la façon d'établir la facture change.",
       "sources": [
         {
           "type": "site",
@@ -358,7 +358,7 @@
       "phrase": "Le document porte la mention d'autofacturation.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
       "luLe": "2026-12-27",
-      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

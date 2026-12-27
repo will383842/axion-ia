@@ -33,7 +33,7 @@
         ],
         "paragraphes": [
           "La Journée IA commence par un audit des tâches, puis forme les équipes. Une structure où personne ne répète rien aura peu de matière à examiner.",
-          "Le secteur vient après. Un bureau d'études comme une coopérative peuvent réunir ce signe, à condition que des gens y ressaisissent, relancent ou classent souvent."
+          "Le secteur vient après. Un bureau d'études comme une coopérative peuvent présenter ce signe, à condition que des gens y ressaisissent, relancent ou classent souvent."
         ]
       }
     },
@@ -124,7 +124,7 @@
           }
         ],
         "paragraphes": [
-          "Aucun seuil n'est posé ici. Les sociétés de plusieurs services sont les plus faciles à reconnaître, car les mêmes tâches y passent de main en main.",
+          "Aucun seuil n'est posé ici. Les sociétés organisées en plusieurs services sont les plus faciles à reconnaître, car les mêmes tâches y passent de main en main.",
           "Pour une grande organisation, la journée peut se tenir par site, par service ou par équipe. Associations, collectivités et administrations sont aussi concernées."
         ]
       }
@@ -159,7 +159,7 @@
         ],
         "lignes": [
           "Un client facturé au cours des vingt-quatre derniers mois, ou un devis de moins de six mois.",
-          "Une administration inscrite sur la liste des organismes en relation avec la société.",
+          "Une administration inscrite sur la liste des organismes déjà en relation avec Axion-IA.com.",
           "Un établissement fermé administrativement.",
           "Votre propre société, ou celle qui vous emploie."
         ]
@@ -230,7 +230,7 @@
   "questions": [
     {
       "question": "Une entreprise en difficulté est-elle un bon choix ?",
-      "reponse": "Présentez-la seulement si vous la connaissez bien. Axion-IA.com appréciera la suite avec son dirigeant.",
+      "reponse": "Présentez-la seulement si vous la connaissez bien. Axion-IA.com verra avec son dirigeant s'il est utile d'aller plus loin.",
       "sources": [
         {
           "type": "plan12A",

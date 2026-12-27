@@ -209,7 +209,7 @@
           "Ne dites pas qu'une machine rédigera les conclusions ou dira le droit.",
           "N'annoncez aucune heure gagnée ni aucune hausse d'honoraires.",
           "Ne citez jamais une affaire en cours pour illustrer votre idée.",
-          "Si ce cabinet vous défend, séparez nettement votre dossier de cette proposition."
+          "Si ce cabinet vous défend, séparez nettement votre dossier de cette proposition. Signalez aussi cette relation à Axion-IA.com, comme le contrat l'exige."
         ],
         "croixDes": 0
       }
@@ -299,7 +299,7 @@
       "phrase": "La profession d'avocat a sa fiche sur Service-Public. Ce qui figure ici reste une information générale, pas un conseil.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2153",
       "luLe": "2026-12-27",
-      "relecteurs": ["à relire : premier relecteur", "à relire : second relecteur"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

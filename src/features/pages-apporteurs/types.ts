@@ -59,7 +59,12 @@ export const blocSchema = z.discriminatedUnion("type", [
   bloc("formule", { forme: z.enum(["longue", "courte"]) }),
   bloc("tableau-commission", { legende: texte, notes: textes }),
   bloc("simulateur", { etiquette: texte, notes: textes }),
-  bloc("exemple-contrat", { etiquette: texte, paragraphes: textes }),
+  bloc("exemple-contrat", {
+    etiquette: texte,
+    paragraphes: textes,
+    /** Article cité sans rapport avec le calcul : le calcul chiffré ne s'affiche pas. */
+    sansCalcul: z.boolean().optional(),
+  }),
   bloc("frise", { etapes: z.array(etape).min(2) }),
   bloc("cas-commission", {
     cas: z
@@ -87,7 +92,8 @@ export const blocSchema = z.discriminatedUnion("type", [
           .object({ titre: texte, texte, taille: z.enum(TAILLES), artisan: z.boolean().optional() })
           .strict(),
       )
-      .min(2),
+      .min(2)
+      .max(4),
   }),
   bloc("avantages", { intro: texte.optional() }),
   bloc("offre", { paragraphes: textes }),

@@ -189,7 +189,7 @@
           "Rien sur les aides, les registres à tenir ou les règles de vente du vin.",
           "Aucune bouteille vendue en plus, aucun rendement amélioré : ce serait inventé.",
           "Pas de conseil sur la conduite des vignes ni sur la vinification.",
-          "Vous lui achetez du vin ou lui en vendez les étiquettes ? Ne liez pas la suggestion à vos commandes."
+          "Vous lui achetez du vin ou vous lui vendez ses étiquettes ? Ne liez pas la suggestion à vos commandes, et parlez-nous de ce lien : notre contrat le demande."
         ],
         "croixDes": 0
       }
@@ -216,7 +216,7 @@
           }
         ],
         "paragraphes": [
-          "Vous déclarez le domaine dans votre espace avant tout échange de sa part avec nous. La réservation dure soixante jours.",
+          "Avec son accord, vous déclarez le domaine dans votre espace, avant qu'il échange avec nous. La réservation dure soixante jours.",
           "La Journée IA se tient dans ses locaux. Axion-IA.com lui en détaille le contenu et les conditions, sans que vous ayez à le faire."
         ]
       }
@@ -279,7 +279,7 @@
       "phrase": "Service-Public a ses pages sur les déclarations des viticulteurs, non traitées ici : ceci est une information générale, pas un conseil.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/R33065",
       "luLe": "2026-12-27",
-      "relecteurs": ["à relire : premier relecteur", "à relire : second relecteur"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

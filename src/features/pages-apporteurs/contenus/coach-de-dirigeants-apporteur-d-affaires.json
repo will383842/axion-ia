@@ -59,8 +59,8 @@
           }
         ],
         "paragraphes": [
-          "Une formule simple suffit : si vous donnez suite et achetez, je touche une commission d'Axion-IA.com. Vous jugez ensuite en connaissance de cause.",
-          "Ne vous présentez pas comme membre de la société. Vous êtes apporteur d'affaires indépendant, et elle ne vous paie rien pour ce conseil."
+          "Une formule simple suffit : « Si vous donnez suite et achetez, je touche une commission d'Axion-IA.com. » La personne juge ensuite en connaissance de cause.",
+          "Ne vous présentez pas comme membre de la société. Vous êtes apporteur d'affaires indépendant, et la personne accompagnée ne vous paie rien pour cette présentation."
         ]
       }
     },
@@ -151,8 +151,8 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA se déroule chez l'entreprise : audit le matin, formation des équipes l'après-midi.",
-          "Votre coaching n'est pas concerné : un accompagnement individuel n'ouvre aucune commission, et cette recommandation ne le transforme pas."
+          "La Journée IA se déroule dans l'entreprise : audit le matin, formation des équipes l'après-midi.",
+          "Votre coaching n'est pas concerné : un accompagnement individuel acheté à Axion-IA.com n'ouvre aucune commission. Le vôtre reste facturé par vous, comme avant."
         ]
       }
     },
@@ -210,7 +210,7 @@
           },
           {
             "titre": "Une fondation qui gère plusieurs établissements",
-            "texte": "Vous épaulez sa direction générale, prise entre les rapports et les conseils.",
+            "texte": "Vous épaulez sa direction générale, prise entre les rapports et les conseils d'administration.",
             "taille": "association-collectivite"
           }
         ]
@@ -250,8 +250,8 @@
   "questionsIntertitre": "Que se demande un coach avant de signer ?",
   "questions": [
     {
-      "question": "La société contactera-t-elle la personne que j'accompagne sans la prévenir ?",
-      "reponse": "Le premier message qu'elle reçoit cite vos prénom et nom comme source de ses coordonnées.",
+      "question": "La société dira-t-elle à la personne que ses coordonnées viennent de moi ?",
+      "reponse": "Oui. Le premier message qu'elle reçoit cite vos prénom et nom comme source de ses coordonnées.",
       "sources": [
         {
           "type": "site",

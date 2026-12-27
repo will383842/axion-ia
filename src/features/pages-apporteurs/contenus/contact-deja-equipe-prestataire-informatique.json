@@ -99,11 +99,11 @@
             "origine": "piste"
           },
           {
-            "question": "Il peut entendre le sujet avec vous, si cela vous rassure.",
+            "question": "Votre prestataire peut découvrir le sujet avec vous, si cela vous rassure.",
             "origine": "piste"
           },
           {
-            "question": "Pour savoir ce que la journée touche ou non, demandez-leur directement.",
+            "question": "Pour savoir ce que la journée touche ou non, posez la question à Axion-IA.com.",
             "origine": "piste"
           }
         ]
@@ -161,7 +161,7 @@
           }
         ],
         "points": [
-          "Dire clairement que vous ne connaissez pas son contrat d'infogérance.",
+          "Dire clairement que vous ne connaissez pas son contrat avec son prestataire.",
           "Critiquer le travail du prestataire en place.",
           "Affirmer que la journée remplacera un logiciel ou un fournisseur.",
           "Assurer qu'aucune question technique ne se posera."

@@ -55,7 +55,7 @@
         ],
         "paragraphes": [
           "Les stagiaires se confient à un intervenant qui repart le soir. Vous recueillez les irritants de plusieurs services à la fois, sans la retenue qu'impose une réunion avec la hiérarchie.",
-          "Ce que vous avez entendu en salle ne se rapporte pas. La déclaration se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date."
+          "Les propos des stagiaires entendus en salle ne se rapportent pas. La déclaration se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date."
         ]
       }
     },
@@ -84,7 +84,7 @@
             "texte": "Au bilan, après avoir rendu vos évaluations, et non au milieu d'un exercice avec les stagiaires."
           },
           {
-            "titre": "Parler au nom de votre regard",
+            "titre": "Donner votre point de vue",
             "texte": "Dites ce que vous avez constaté chez lui, sans commenter la journée ni son tarif."
           },
           {
@@ -122,7 +122,7 @@
         ],
         "paragraphes": [
           "La Journée IA est menée par Axion-IA.com chez le client : un audit le matin, les équipes formées l'après-midi. Ce n'est pas un module que vous ajoutez à votre offre.",
-          "Gardez les deux noms bien distincts. Votre programme reste le vôtre ; la journée est celle d'un autre, et le client doit le savoir."
+          "Gardez les deux offres bien distinctes. Votre programme reste le vôtre ; la journée est celle d'un autre, et le client doit le savoir."
         ]
       }
     },

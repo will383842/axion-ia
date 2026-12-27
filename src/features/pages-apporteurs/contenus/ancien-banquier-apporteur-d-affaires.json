@@ -73,6 +73,7 @@
       "id": "engagements",
       "intertitre": "Et vos engagements envers votre ancienne banque ?",
       "accent": "engagements",
+      "chapo": "Relisez votre ancien contrat de travail : une clause de confidentialité ou de non-concurrence peut encore s'appliquer. Ce que vous savez des clients de la banque ne se réutilise pas.",
       "fond": "peche",
       "bloc": {
         "type": "sites-officiels",

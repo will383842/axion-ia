@@ -1,5 +1,6 @@
-/** « devient-il », « a-t-il », « qu'est-ce », « Axion-IA.com » : jamais coupés au trait d'union en fin de ligne. */
-const INVERSION = /(\S*-(?:IA\.com|je|tu|il|elle|on|nous|vous|ils|elles|ce)(?![\p{L}-])[^\s]*)/iu;
+/** « devient-il », « a-t-il », « qu'est-ce », « au-delà », « Axion-IA.com » : jamais coupés au trait d'union en fin de ligne. */
+const INVERSION =
+  /(\S*-(?:IA\.com|je|tu|il|elle|on|nous|vous|ils|elles|ce|delà)(?![\p{L}-])[^\s]*)/iu;
 
 function insecable(texte: string) {
   return texte.split(INVERSION).map((bout, i) =>

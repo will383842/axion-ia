@@ -1,8 +1,8 @@
 {
   "slug": "primes-et-challenges-apporteur-d-affaires",
-  "titre": "Primes et challenges : comment s'ajoutent-ils ?",
+  "titre": "Primes et challenges d'apporteur : comment ça marche ?",
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
-  "h1": "Primes et challenges : comment s'ajoutent-ils ?",
+  "h1": "Primes et challenges : comment ça marche ?",
   "h1Accent": "challenges",
   "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Sa prime s'ajoute à la commission selon un règlement propre, à lire dans votre espace.",
   "fil": "Primes et challenges",
@@ -122,7 +122,7 @@
         "points": [
           "Non : vous pouvez l'ignorer sans aucune conséquence sur votre contrat.",
           "Aucun objectif ne vous est assigné, même pendant la période.",
-          "Personne n'est rangé derrière un autre et aucun nom n'est affiché."
+          "Il n'y a pas de rang entre apporteurs et aucun nom n'est affiché."
         ]
       }
     },
@@ -152,7 +152,7 @@
         ],
         "paragraphes": [
           "Lisez les dates, le nombre de journées demandé et l'éventuelle date limite de paiement. Ces trois points décident du résultat.",
-          "Vérifiez aussi que votre contrat, ou un avenant, prévoit les primes : sans cela, aucune n'est validée à votre nom.",
+          "La version 2.11 du contrat ne prévoit pas les primes : il faut un avenant signé. Sans lui, aucune prime n'est validée à votre nom.",
           "La page du règlement reste lisible après la fin : gardez-la comme référence."
         ]
       }
@@ -222,7 +222,7 @@
           }
         ],
         "paragraphes": [
-          "C'est l'offre que vous pouvez présenter le plus simplement : une date, un lieu, un prix fixe. Les autres ventes gardent leur commission et n'entrent pas dans le décompte."
+          "C'est l'offre la plus simple à faire connaître : une journée, chez le client. Axion-IA.com en explique le prix et le contenu. Les autres ventes gardent leur commission et n'entrent pas dans le décompte."
         ]
       }
     },

@@ -28,7 +28,7 @@
           }
         ],
         "terme": "Prescripteur",
-        "definition": "Au sens courant, quelqu'un dont la recommandation oriente le choix d'un autre : un conseil, un proche du métier, un confrère. Nous le donnons comme usage, sans en faire une règle officielle."
+        "definition": "Au sens courant, quelqu'un dont la recommandation oriente le choix d'un autre : un conseil, un proche du métier, un confrère. C'est un usage courant, pas une définition officielle."
       }
     },
     {
@@ -61,8 +61,8 @@
         ],
         "paragraphes": [
           "Un prescripteur peut donner son avis pendant des années sans le moindre écrit. Il parle quand on le consulte, sans rien attendre en retour.",
-          "Chez Axion-IA.com, l'apporteur signe un contrat, déclare l'établissement qu'il recommande, puis s'efface : la société prend le relais. Il ne parle pas en son nom et ne s'engage sur rien.",
-          "Le contrat ne fixe aucun objectif. Un conseil écouté une fois dans l'année suffit à y trouver sa place, sans devoir en donner d'autres."
+          "Chez Axion-IA.com, l'apporteur signe un contrat, déclare l'établissement qu'il recommande, puis s'efface : la société prend le relais. Il ne parle pas au nom de la société et ne s'engage sur rien.",
+          "Le contrat ne fixe aucun objectif. Une seule recommandation dans l'année suffit : rien ne vous oblige à en faire d'autres."
         ]
       }
     },
@@ -141,7 +141,7 @@
           },
           {
             "titre": "Déclarer l'entreprise",
-            "texte": "La fiche porte l'établissement visité et la personne rencontrée. L'entreprise est alors réservée 60 jours."
+            "texte": "La fiche porte l'établissement recommandé et la personne rencontrée. L'entreprise est alors réservée 60 jours."
           },
           {
             "titre": "Elle prend rendez-vous",
@@ -232,7 +232,7 @@
           },
           {
             "titre": "Une fédération départementale du bâtiment",
-            "texte": "Un adhérent raconte ses soirées de paperasse, et un confrère de la fédération suggère d'en parler à la société.",
+            "texte": "Un adhérent raconte ses soirées de paperasse, et un confrère de la fédération suggère d'en parler à Axion-IA.com.",
             "taille": "association-collectivite"
           },
           {

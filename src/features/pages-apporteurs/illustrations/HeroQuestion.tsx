@@ -258,7 +258,6 @@ const DESSINS = {
       <Tete x={92} y={150} />
       <path className={`${TRAIT} aa-b1-q-trait--fonce`} d="M142 164h42M170 148l16 16-16 16" />
       <Tour x={200} y={240} l={74} etages={5} />
-      <circle className={f("safran")} cx="92" cy="86" r="16" />
       <rect className={f("terre")} x="46" y="234" width="232" height="12" rx="6" />
     </>
   ),

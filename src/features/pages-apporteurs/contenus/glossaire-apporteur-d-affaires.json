@@ -108,7 +108,7 @@
         "cartes": [
           {
             "titre": "La commission",
-            "texte": "Son montant et les cas où elle tombe.",
+            "texte": "Son montant et les cas où elle est annulée.",
             "lien": "combien-gagne-un-apporteur-d-affaires"
           },
           {
@@ -466,7 +466,7 @@
           {
             "nom": "Apporteur d'affaires",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
-            "texte": "Ce que l'administration publie sur ce rôle."
+            "texte": "La fiche officielle qui explique la différence avec un statut voisin."
           },
           {
             "nom": "Numéros SIREN et SIRET",
@@ -502,7 +502,7 @@
         "exemples": [
           {
             "titre": "Un transporteur sanitaire",
-            "texte": "Vous la déclarez : la réservation commence. Son dirigeant prend rendez-vous : on parle alors d'attribution.",
+            "texte": "Vous le déclarez : la réservation commence. Son dirigeant prend rendez-vous : on parle alors d'attribution.",
             "taille": "pme"
           },
           {
@@ -549,7 +549,7 @@
       "phrase": "la page de l'administration, listée en fin de lexique, en donne les règles.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
       "luLe": "2026-12-27",
-      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

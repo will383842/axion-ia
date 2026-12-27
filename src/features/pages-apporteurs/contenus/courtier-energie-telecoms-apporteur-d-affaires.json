@@ -36,7 +36,7 @@
         "points": [
           "Un accès direct à la personne qui signe les contrats de fourniture.",
           "Une habitude des échéances, donc des bons moments pour revenir.",
-          "Un numéro d'entreprise, à vérifier actif avant de signer."
+          "Un numéro SIREN, dont vous vérifiez qu'il est actif avant de signer."
         ]
       }
     },
@@ -134,7 +134,7 @@
         ],
         "paragraphes": [
           "Jamais vous. Contrairement à une grille de tarifs d'énergie, vous ne comparez rien, ne chiffrez rien et n'annoncez aucune remise.",
-          "Contentez-vous de dire qu'il existe une journée chez l'entreprise, avec un regard sur le travail et une formation des équipes."
+          "Contentez-vous de dire qu'il existe une journée dans l'entreprise, avec un regard sur le travail et une formation des équipes."
         ]
       }
     },
@@ -249,7 +249,7 @@
       }
     }
   ],
-  "questionsIntertitre": "Que demandent les courtiers avant de s'ajouter ?",
+  "questionsIntertitre": "Que demandent les courtiers avant d'ajouter cette activité ?",
   "questions": [
     {
       "question": "Puis-je passer par mes commerciaux ?",
@@ -269,7 +269,7 @@
     },
     {
       "question": "Mon client doit-il citer mon nom pour que cela compte ?",
-      "reponse": "Non. Les rendez-vous et les commandes sont recherchés par Axion-IA.com sur ses propres données.",
+      "reponse": "Non. Axion-IA.com retrouve les rendez-vous et les commandes dans ses propres données.",
       "sources": [
         {
           "type": "site",

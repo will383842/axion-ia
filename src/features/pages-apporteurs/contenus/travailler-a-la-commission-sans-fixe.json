@@ -71,7 +71,7 @@
           },
           {
             "titre": "Vous patientez",
-            "texte": "L'entreprise choisit son moment pour réserver. Elle a 60 jours pour réserver son rendez-vous."
+            "texte": "L'entreprise choisit son moment : elle a 60 jours pour réserver son rendez-vous."
           },
           {
             "titre": "La vente se construit",
@@ -190,7 +190,7 @@
           {
             "etat": "annulee",
             "titre": "Le client est entièrement remboursé",
-            "texte": "La somme s'annule. Si vous l'aviez touchée, elle est retenue sur les commissions suivantes."
+            "texte": "La somme s'annule. Déjà touchée, elle est retenue sur les commissions suivantes. Si aucune ne suffit pendant douze mois, son remboursement peut vous être demandé."
           },
           {
             "etat": "reduite",
@@ -294,7 +294,7 @@
   "appel": {
     "intertitre": "Ce fonctionnement vous paraît-il tenable ?",
     "accent": "tenable",
-    "texte": "Venez le dire en rendez-vous : nous répondons sur les temps d'attente avant que vous ne signiez."
+    "texte": "Posez en rendez-vous vos questions sur les temps d'attente, avant de signer."
   },
   "avantages": ["liberte", "paiement", "arret-libre"]
 }

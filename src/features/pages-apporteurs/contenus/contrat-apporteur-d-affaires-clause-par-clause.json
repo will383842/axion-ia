@@ -22,7 +22,10 @@
       "bloc": {
         "type": "paragraphes",
         "sources": [
-          { "type": "plan12A", "ref": "A.1" },
+          {
+            "type": "plan12A",
+            "ref": "A.1"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -49,7 +52,10 @@
       "bloc": {
         "type": "frise",
         "sources": [
-          { "type": "plan12A", "ref": "A.3" },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -94,7 +100,10 @@
       "bloc": {
         "type": "cartes",
         "sources": [
-          { "type": "plan12A", "ref": "A.8" },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -164,7 +173,10 @@
       "bloc": {
         "type": "exemple-contrat",
         "sources": [
-          { "type": "plan12A", "ref": "A.3" },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -192,7 +204,10 @@
       "bloc": {
         "type": "colonnes",
         "sources": [
-          { "type": "plan12A", "ref": "A.4" },
+          {
+            "type": "plan12A",
+            "ref": "A.4"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -243,7 +258,10 @@
       "bloc": {
         "type": "paragraphes",
         "sources": [
-          { "type": "plan12A", "ref": "A.8" },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -268,7 +286,8 @@
         "paragraphes": [
           "Oui. L'article 10 prévoit une durée indéterminée et l'article 11.1 laisse chaque partie y mettre fin à tout moment, sans donner de motif, par courriel, avec un préavis de 30 jours.",
           "Pendant ce préavis, rien ne s'interrompt : vous pouvez encore déclarer des entreprises, et les commandes signées restent comptées.",
-          "Si c'est Axion-IA.com qui met fin au contrat de cette façon, l'article 12.1 bis maintient vos réservations et vos attributions en cours jusqu'à leur terme."
+          "Si c'est Axion-IA.com qui met fin au contrat de cette façon, l'article 12.1 bis maintient vos réservations et vos attributions en cours jusqu'à leur terme.",
+          "Si c'est vous qui arrêtez, vos réservations et vos attributions prennent fin avec le contrat (article 12.1). Les commandes signées avant cette date restent commissionnées."
         ]
       }
     },
@@ -280,7 +299,10 @@
       "bloc": {
         "type": "offre",
         "sources": [
-          { "type": "plan12A", "ref": "A.9" },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -300,13 +322,16 @@
     },
     {
       "id": "limites",
-      "intertitre": "Que ne dit pas cette page ?",
-      "accent": "ne dit pas",
+      "intertitre": "Dans quel cadre lire cette page ?",
+      "accent": "cadre",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
         "sources": [
-          { "type": "plan12A", "ref": "A.1" },
+          {
+            "type": "plan12A",
+            "ref": "A.1"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -327,7 +352,12 @@
       "fond": "ivoire",
       "bloc": {
         "type": "sites-officiels",
-        "sources": [{ "type": "plan12A", "ref": "A.1" }],
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.1"
+          }
+        ],
         "sites": [
           {
             "nom": "Entreprendre, Service-Public",
@@ -345,7 +375,10 @@
       "bloc": {
         "type": "exemples",
         "sources": [
-          { "type": "plan12A", "ref": "A.4" },
+          {
+            "type": "plan12A",
+            "ref": "A.4"
+          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -371,7 +404,7 @@
   "questions": [
     {
       "question": "Le contrat peut-il changer après ma signature ?",
-      "reponse": "Seulement par un avenant proposé à votre signature. Si vous ne le signez pas, l'article 13.3 précise que ce n'est pas un manquement.",
+      "reponse": "Par un avenant que vous signez, ou si la loi l'impose (article 13.4). Refuser un avenant n'est pas un manquement, mais Axion-IA.com peut alors arrêter le contrat avec 30 jours de préavis.",
       "sources": [
         {
           "type": "site",
@@ -393,9 +426,18 @@
     }
   ],
   "liens": [
-    { "type": "page", "slug": "offre-apporteur-d-affaires-serieuse" },
-    { "type": "page", "slug": "siren-apporteur-d-affaires" },
-    { "type": "page", "slug": "apporteur-d-affaires-sans-exclusivite" },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-exclusivite"
+    },
     {
       "type": "site",
       "href": "/fr/apporteur-affaires",
@@ -413,7 +455,7 @@
       "phrase": "D'après la fiche officielle, l'apporteur d'affaires agit en son nom et pour son propre compte. Il ne représente pas l'entreprise pour laquelle il prospecte.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["à relire 1", "à relire 2"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

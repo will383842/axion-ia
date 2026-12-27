@@ -150,7 +150,7 @@
         ],
         "paragraphes": [
           "Non. Votre rôle tient à une rencontre et à un nom. La Journée IA se déroule chez le client : un audit, puis les équipes formées l'après-midi.",
-          "Le contenu, la durée et le tarif ne sont pas à votre charge. Vous n'avez rien à expliquer de la technique."
+          "C'est la société qui explique le contenu, la durée et le tarif. Vous n'avez rien à expliquer de la technique."
         ]
       }
     },
@@ -235,7 +235,7 @@
       ]
     },
     {
-      "question": "Le dirigeant peut-il me payer en plus pour cette mise en avant ?",
+      "question": "Le dirigeant peut-il me payer en plus pour cette présentation ?",
       "reponse": "Non. Vous ne recevez rien de l'entreprise déclarée au titre de cette recommandation.",
       "sources": [
         {

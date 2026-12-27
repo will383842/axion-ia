@@ -54,8 +54,8 @@
     },
     {
       "id": "preparer",
-      "intertitre": "Qu'est-ce qui dépend de nous et des organismes publics ?",
-      "accent": "dépend",
+      "intertitre": "Qu'est-ce qui relève de nous, et des organismes publics ?",
+      "accent": "relève",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -194,7 +194,7 @@
           {
             "nom": "Les types d'entreprise",
             "adresse": "https://formalites.entreprises.gouv.fr/types_entreprises.php",
-            "texte": "Pour comparer les formes d'entreprise."
+            "texte": "Les types d'entreprise et les critères de choix."
           },
           {
             "nom": "Déclarer le début d'activité",
@@ -241,7 +241,7 @@
   "questions": [
     {
       "question": "Faut-il créer l'activité avant le premier rendez-vous ?",
-      "reponse": "Non pour vous informer. Le numéro actif est demandé au moment de signer le contrat.",
+      "reponse": "Non, pas pour vous informer. Le numéro actif est demandé au moment de signer le contrat.",
       "sources": [
         {
           "type": "site",
@@ -291,7 +291,7 @@
       "phrase": "La déclaration se fait sur le guichet public des formalités.",
       "adresseOfficielle": "https://formalites.entreprises.gouv.fr",
       "luLe": "2026-12-27",
-      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

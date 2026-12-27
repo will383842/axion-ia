@@ -1,10 +1,10 @@
 {
   "slug": "courtier-assurance-apporteur-d-affaires",
   "titre": "Courtier en assurance : devenir apporteur d'affaires ?",
-  "description": "Courtier ou agent d'assurance : que vérifier auprès du registre de votre profession avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
+  "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
-  "reponse": "Vérifiez d'abord auprès de l'organisme qui tient le registre de votre profession. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
+  "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
   "fil": "Courtier en assurance",
   "misAJour": "2026-12-27",
@@ -65,7 +65,6 @@
         ],
         "paragraphes": [
           "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
-          "Selon la fiche officielle, on parle d'activité réglementée quand elle est soumise à des conditions d'accès ou à des conditions d'exercice.",
           "Interrogez aussi la compagnie ou le courtier grossiste dont vous dépendez. Une réponse écrite vaut mieux qu'un accord donné à l'oral."
         ]
       }
@@ -157,7 +156,7 @@
             "points": [
               "Un SIREN valide et actif, pour signer comme pour être payé",
               "Votre déclaration que rien, dans les règles de votre profession, ne s'y oppose",
-              "L'accord de l'entreprise avant de transmettre ses coordonnées"
+              "Que la personne soit informée avant la transmission de ses coordonnées"
             ]
           },
           {
@@ -267,7 +266,7 @@
         ],
         "paragraphes": [
           "Nous ne disons pas si votre catégorie d'intermédiaire peut exercer une autre activité, ni à quelles conditions. Cette réponse appartient à votre profession, pas à Axion-IA.com.",
-          "Ce texte est une information générale, pas un conseil. Il décrit notre contrat et indique où chercher ; il ne remplace ni l'avis de votre registre ni celui d'un professionnel du droit.",
+          "Ce texte est une information générale, pas un conseil. Il décrit notre contrat et indique où chercher ; il ne remplace ni l'avis de votre association professionnelle ni celui d'un professionnel du droit.",
           "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation. Cette déclaration vous engage : faites la vérification avant, pas après."
         ]
       }
@@ -315,12 +314,17 @@
     },
     {
       "question": "Puis-je signaler une entreprise que j'assure déjà ?",
-      "reponse": "Oui, si elle accepte que ses coordonnées soient transmises et si Axion-IA.com ne la connaît pas déjà.",
+      "reponse": "Oui, avec son accord et si Axion-IA.com ne la connaît pas déjà. Dites-nous aussi que vous l'assurez : le contrat le demande (article 8.4), et taire cette relation peut faire perdre la commission.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
         },
         {
           "type": "site",
@@ -360,13 +364,7 @@
       "phrase": "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
       "adresseOfficielle": "https://www.orias.fr/",
       "luLe": "2026-12-27",
-      "relecteurs": ["à relire 1", "à relire 2"]
-    },
-    {
-      "phrase": "Selon la fiche officielle, on parle d'activité réglementée quand elle est soumise à des conditions d'accès ou à des conditions d'exercice.",
-      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
-      "luLe": "2026-12-27",
-      "relecteurs": ["à relire 1", "à relire 2"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

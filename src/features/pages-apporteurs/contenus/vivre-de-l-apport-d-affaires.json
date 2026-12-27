@@ -45,7 +45,7 @@
             "texte": "L'entreprise réserve elle-même son créneau. Beaucoup peut se jouer ici, et vous ne décidez pas à sa place."
           },
           {
-            "titre": "Il commande",
+            "titre": "L'entreprise commande",
             "texte": "Elle signe un devis, ou elle renonce. Une présentation sans commande ne produit aucune somme."
           },
           {
@@ -342,7 +342,7 @@
       "phrase": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires : la fiche officielle en donne le montant et les effets d'un dépassement.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

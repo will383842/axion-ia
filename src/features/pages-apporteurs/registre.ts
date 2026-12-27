@@ -52,7 +52,7 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["25", "comparer-les-offres-d-apporteur-d-affaires", "guide", "aa-dix-questions", 1, "Comment comparer deux offres d'apporteur d'affaires ?"],
   ["24", "travailler-a-la-commission-sans-fixe", "guide", "aa-sans-fixe", 1, "Travailler à la commission, sans fixe : comment faire ?"],
   ["100", "vivre-de-l-apport-d-affaires", "guide", "aa-en-vivre", 2, "Peut-on vivre de l'apport d'affaires ?", "D"],
-  ["102", "primes-et-challenges-apporteur-d-affaires", "guide", "aa-primes-challenges", 2, "Primes et challenges : comment s'ajoutent-ils ?", "D"],
+  ["102", "primes-et-challenges-apporteur-d-affaires", "guide", "aa-primes-challenges", 2, "Primes et challenges d'apporteur : comment ça marche ?", "D"],
   ["27", "agence-web-freelance-apporteur-d-affaires", "profil", "aa-agence-web", 1, "Agence web ou freelance : devenir apporteur d'affaires ?"],
   ["30", "formateur-independant-apporteur-d-affaires", "profil", "aa-formateur", 1, "Formateur indépendant : recommander La Journée IA ?"],
   ["31", "assistante-independante-apporteur-d-affaires", "profil", "aa-assistante", 1, "Assistante indépendante : devenir apporteur d'affaires ?"],

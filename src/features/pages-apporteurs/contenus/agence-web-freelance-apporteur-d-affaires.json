@@ -98,7 +98,7 @@
           },
           {
             "titre": "Passer la main",
-            "texte": "Axion-IA.com répond aux questions sur l'offre. Vous ne les chiffrez pas et ne les commentez pas."
+            "texte": "Axion-IA.com répond aux questions sur l'offre. Vous n'avancez aucun prix et ne commentez pas le contenu."
           },
           {
             "titre": "Retourner à vos chantiers",
@@ -130,7 +130,7 @@
           }
         ],
         "paragraphes": [
-          "Vous pouvez dire : ce n'est pas mon métier, mais je connais La Journée IA. Elle se tient chez le client, avec un audit le matin et la formation des équipes l'après-midi.",
+          "Vous pouvez dire : « Ce n'est pas mon métier, mais je connais La Journée IA. » Elle se tient chez le client, avec un audit le matin et la formation des équipes l'après-midi.",
           "Ne promettez aucun résultat. La page de l'offre détaille le reste, et l'équipe d'Axion-IA.com répond ensuite à votre client."
         ]
       }
@@ -230,7 +230,7 @@
   "questions": [
     {
       "question": "Puis-je afficher le logo d'Axion-IA.com sur le site de mon agence ?",
-      "reponse": "Une licence gratuite existe pour communiquer, dans les formes de la charte remise. Vous vous présentez comme apporteur indépendant, jamais comme représentant de la société.",
+      "reponse": "Oui, une licence gratuite le permet, dans les formes de la charte remise. Présentez-vous comme apporteur indépendant, jamais comme représentant de la société.",
       "sources": [
         {
           "type": "site",

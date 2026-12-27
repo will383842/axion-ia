@@ -109,7 +109,7 @@
           ],
           [
             "4. La somme peut-elle être reprise ?",
-            "Oui, en cas d'avoir : tout ou partie selon son montant",
+            "Oui, si un avoir est émis au client : tout ou partie, selon son montant",
             "À remplir"
           ],
           [
@@ -229,10 +229,10 @@
     },
     {
       "id": "usage",
-      "intertitre": "Qui peut se servir de cette grille ?",
+      "intertitre": "Cette grille change-t-elle selon l'organisation ?",
       "accent": "grille",
       "fond": "ivoire",
-      "chapo": "Pensez aux organisations de votre carnet : la réponse aux dix questions vaut pour toutes, mais la conversation change.",
+      "chapo": "Non : les dix réponses valent pour toutes les organisations de votre carnet. Seule la conversation change.",
       "bloc": {
         "type": "exemples",
         "sources": [

@@ -87,7 +87,7 @@
           }
         ],
         "paragraphes": [
-          "La question utile est ailleurs : qui vous ouvre encore sa porte ? Une longue carrière laisse souvent des relations que les débuts ne donnent pas.",
+          "La question utile n'est pas l'âge : qui vous ouvre encore sa porte ? Une longue carrière laisse souvent des relations que les débuts ne donnent pas.",
           "Personne ne vous promet que ces relations achèteront. Listez-les avant de vous engager dans des démarches."
         ]
       }
@@ -189,6 +189,7 @@
       "id": "situation",
       "intertitre": "Où vérifier votre situation personnelle ?",
       "accent": "situation",
+      "chapo": "Si vous êtes inscrit à France Travail, demandez-lui l'effet de ce projet sur vos droits avant de signer.",
       "fond": "peche",
       "bloc": {
         "type": "sites-officiels",

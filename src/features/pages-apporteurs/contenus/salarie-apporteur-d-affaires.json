@@ -74,7 +74,8 @@
           }
         ],
         "paragraphes": [
-          "Axion-IA.com ne lit pas votre contrat de travail et ne tranche pas à sa place. En signant avec nous, vous déclarez que cette activité ne heurte aucune clause que vous avez déjà acceptée.",
+          "Axion-IA.com ne lit pas votre contrat de travail et ne tranche pas à sa place. La fiche officielle le rappelle : la loyauté envers l'employeur s'applique même sans clause. Ne lui faites pas concurrence.",
+          "En signant avec nous, vous déclarez respecter cette loyauté, vos clauses et votre statut.",
           "Une convention collective ou un statut professionnel peut aussi fixer des limites. Si un point reste flou, posez la question par écrit à votre service des ressources humaines ou à un conseil.",
           "La fiche publique sur le cumul d'un emploi et d'une micro-entreprise figure plus bas. Information générale, pas un conseil."
         ]
@@ -251,7 +252,7 @@
     },
     {
       "question": "Un commercial salarié peut-il se servir de son fichier clients ?",
-      "reponse": "Relisez d'abord votre contrat de travail : il peut l'interdire. Tenez-vous à vos relations personnelles, et demandez un avis si vous hésitez. Information générale, pas un conseil.",
+      "reponse": "Pas de celui de son employeur sans un accord écrit. Tenez-vous à vos relations personnelles, et demandez un avis si vous hésitez. Information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",
@@ -262,7 +263,7 @@
     },
     {
       "question": "Faut-il prévenir mon employeur ?",
-      "reponse": "Votre contrat de travail peut le demander. Relisez-le, puis décidez : Axion-IA.com n'informe pas votre employeur à votre place.",
+      "reponse": "Votre contrat de travail peut l'exiger. En signant avec nous, vous déclarez aussi avoir vérifié votre situation, le cas échéant auprès de votre employeur (article 23). En cas de doute, demandez-lui un accord écrit.",
       "sources": [
         {
           "type": "site",
@@ -299,10 +300,16 @@
   "avantages": [],
   "droit": [
     {
+      "phrase": "La fiche officielle le rappelle : la loyauté envers l'employeur s'applique même sans clause. Ne lui faites pas concurrence.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
       "phrase": "Relisez votre contrat de travail avant de commencer.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
       "luLe": "2026-12-27",
-      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }
