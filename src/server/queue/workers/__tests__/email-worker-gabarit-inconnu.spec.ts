@@ -224,6 +224,50 @@ const REPLIS_POSES_PAR_L_APPLICATION = [
   "equipe-page-en-ligne",
 ];
 
+describe("espace client (ADR 0086, L3) : aucun repli, échec franc, lien jamais journalisé", () => {
+  const JETON = "Zk3vQ8pLr2Xw9sT4uYb7NcMd1Ge5HfJa";
+  const charge = { lienEspaceClient: `https://exemple.invalid/fr/espace-client/acces/${JETON}` };
+
+  it.each(["espace-client-invitation", "espace-client-lien"])(
+    "%s inconnu : reporté, puis UnrecoverableError et journal en échec",
+    async (template) => {
+      const consoles = (["log", "info", "warn", "error"] as const).map((m) =>
+        vi.spyOn(console, m).mockImplementation(() => undefined),
+      );
+      try {
+        const donnees = { to: "a@b.fr", locale: "fr", payload: charge, template };
+        const reporte = job({ ...donnees, reportsGabaritInconnu: 8 });
+        await expect(processeur()(reporte, "t")).rejects.toBeInstanceOf(DelayedError);
+        expect(d.cloturer).not.toHaveBeenCalled();
+
+        const erreur = await processeur()(job({ ...donnees, reportsGabaritInconnu: 9 }), "t").then(
+          () => null,
+          (e: unknown) => e,
+        );
+        expect(erreur).toBeInstanceOf(UnrecoverableError);
+        expect(d.render).not.toHaveBeenCalled();
+        expect(d.sendEmail).not.toHaveBeenCalled();
+        expect(d.cloturer).toHaveBeenCalledTimes(1);
+        expect(d.cloturer).toHaveBeenCalledWith(
+          expect.objectContaining({
+            template,
+            status: "failed",
+            error: expect.stringContaining("gabarit inconnu de ce worker"),
+          }),
+        );
+        const ecrit = JSON.stringify([
+          d.cloturer.mock.calls,
+          consoles.map((c) => c.mock.calls),
+          (erreur as Error).message,
+        ]);
+        expect(ecrit).not.toContain(JETON);
+      } finally {
+        for (const c of consoles) c.mockRestore();
+      }
+    },
+  );
+});
+
 describe("S3-S1 — replis interdits", () => {
   afterEach(() => {
     vi.unstubAllEnvs();

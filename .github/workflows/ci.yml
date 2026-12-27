@@ -44,7 +44,7 @@ on:
   # 🟢 2026-12-20 (CI-LOT1, PR A) — DOCTRINE REVUE : un brouillon ne paraît JAMAIS vert.
   # Un job unique `brouillon-differe` part sur une PR en brouillon et ANNULE le run
   # (`gh run cancel`) ; Gate A et Gate D SAUTENT aussi en brouillon (condition
-  # `draft == false`), la couverture attend Gate A. Les verdicts gardent leur étape
+  # `draft == false`), la couverture saute aussi en brouillon. Les verdicts gardent leur étape
   # « Refus en brouillon » (filet si le run n'est pas annulé), mais s'écrivent
   # `!cancelled()` et non plus `always()` : un run annulé ne rend plus de verdict inutile.
   # Gain : ~1 500 min-machine par jour et ~278 faux rouges en moins.
@@ -120,9 +120,13 @@ env:
   # ce qui pouvait masquer des incompatibilités runtime entre CI et prod.
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
+  # 2026-12-27 — un `git fetch` resté muet 18 min a fait expirer la fusion de couverture (run 52078320865).
+  # Sous 1 000 octets/s pendant 60 s, git abandonne ; `actions/checkout` relance alors de lui-même.
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
 
 # ─────────────────────────────────────────────────────────────────────────────
-# POURQUOI B ET D N'ATTENDENT PLUS A (2026-08-18) — ET POURQUOI LA COUVERTURE ATTEND A (2026-12-20)
+# POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A (2026-08-18, couverture : 2026-12-27)
 #
 # Les trois portaient `needs: gate-a`. Mesuré sur le run de #717 : A dure
 # 16 min 49, puis C démarre et dure 32 min → 49 min de cycle. En parallèle, le
@@ -135,10 +139,9 @@ env:
 # 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
 # rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🟢 2026-12-20 (CI-LOT1) — SEULE la couverture (5 morceaux, ~48 min-machine)
-# attend Gate A : `needs: [portee, gate-a]` et `gate-a.result == 'success'` sur une PR.
-# Une PR dont Gate A est rouge n'allume plus les cinq morceaux pour rien ; le verdict
-# « Gate A · couverture » (`!cancelled()`) rend alors ROUGE, comme avant.
+# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses cinq morceaux
+# quand A est rouge. Mesuré : ce choix retardait CHAQUE PR verte de 3,4 min (jusqu'à 6). Elle repart avec les
+# autres ; si A rougit, le `coupe-circuit` annule le run (20 à 30 min-machine perdues, sur les seules PR rouges).
 # ─────────────────────────────────────────────────────────────────────────────
 
 jobs:
@@ -858,8 +861,8 @@ jobs:
   # couverture », qui ne peut être vert que si les cinq morceaux le sont.
   gate-a-couverture-morceau:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/5)
-    # 2026-12-20 (CI-LOT1) : seule la couverture attend Gate A (voir « POURQUOI LA COUVERTURE ATTEND A »).
-    needs: [portee, gate-a]
+    # 2026-12-27 : n'attend plus Gate A (voir « POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A »).
+    needs: portee
     runs-on: ubuntu-latest
     # Un cinquième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
@@ -874,7 +877,6 @@ jobs:
     # (`portee.lourd == 'false'`, job `portee`) : le verdict ci-dessous rend alors vert.
     if: >-
       ${{ !cancelled() && needs.portee.result == 'success' &&
-      (github.event_name != 'pull_request' || needs.gate-a.result == 'success') &&
       github.event_name != 'push' && needs.portee.outputs.lourd != 'false' &&
       needs.portee.outputs.pages_seulement != 'true' &&
       (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
@@ -1678,13 +1680,14 @@ jobs:
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
-        # 2026-12-23 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
-        #   1 : le reste (a11y-admin, gabarits, i18n, visibilite*…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
-        #   2 : refonte/[a-g], apporteurs-ui/27 et 31, puis parcours 19 (second serveur)
-        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*, puis
-        #       parcours V10 (second serveur)
-        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/17-console-*
-        #   5 : apporteurs-ui/20 à 39 (hors 27 et 31), refonte/guide-ia, visite-ui
+        # 2026-12-27 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
+        #   2 : refonte/[a-g] (hors faq-aiact, glossaire, guide-ia), apporteurs-ui/27 et 31, puis parcours 19
+        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*,
+        #       visibilite*, puis parcours V10 (second serveur)
+        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/29-parcours-appel-gestes
+        #   5 : apporteurs-ui/17-console-*, 20 à 39 (hors 27, 31 et 29-gestes), refonte/faq-aiact, glossaire
+        #       et guide-ia, visite-ui
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
