@@ -1,4 +1,4 @@
-/** Accès, plafond et réponse de « Vérifier une entreprise ». Données inventées. */
+/** Accès, plafonds et réponse de « Vérifier une entreprise ». Données inventées. */
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   dossier: null as unknown,
   allowed: true,
   panne: false,
+  parEntreprise: true,
   calcul: vi.fn(async (..._a: unknown[]) => "disponible"),
   debit: vi.fn(),
   refus: null as string | null,
@@ -41,7 +42,8 @@ vi.mock("@/features/apporteurs-reseau/verifier-disponibilite", () => ({
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async (...a: unknown[]) => {
     h.debit(...a);
-    return { allowed: h.allowed, panne: h.panne };
+    const entreprise = String(a[0]).split(":").length === 3;
+    return { allowed: entreprise ? h.parEntreprise : h.allowed, panne: h.panne };
   },
 }));
 
@@ -62,6 +64,7 @@ beforeEach(() => {
   h.dossier = { id: "d1", statut: "signe", restreint: false };
   h.allowed = true;
   h.panne = false;
+  h.parEntreprise = true;
   h.refus = null;
   h.calcul.mockClear();
   h.debit.mockClear();
@@ -80,7 +83,11 @@ describe("verifierEntrepriseAction", () => {
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
     await expect(lancer()).rejects.toThrow("404");
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
-    for (const d of [null, { id: "d1", statut: "signe", restreint: true }]) {
+    for (const d of [
+      null,
+      { id: "d1", statut: "signe", restreint: true },
+      { id: "d1", statut: "resilie", restreint: false },
+    ]) {
       h.dossier = d;
       await expect(lancer()).rejects.toThrow("404");
     }
@@ -90,7 +97,7 @@ describe("verifierEntrepriseAction", () => {
   it("réponse dans l'adresse sans le SIRET ; plafond par apporteur, fermé sur panne", async () => {
     await expect(lancer()).rejects.toThrow(vers("disponible"));
     expect(h.debit).toHaveBeenCalledWith("apporteur-verifier:d1", {
-      limit: 50,
+      limit: 15,
       windowSec: 86_400,
       surPanne: "refuser",
     });
@@ -101,6 +108,29 @@ describe("verifierEntrepriseAction", () => {
     await expect(lancer()).rejects.toThrow(vers("plafond"));
     h.panne = true;
     await expect(lancer()).rejects.toThrow(vers("indisponible"));
+    expect(h.calcul).not.toHaveBeenCalled();
+  });
+
+  it("second plafond : par entreprise et par jour, sans le numéro dans la clé", async () => {
+    await expect(lancer()).rejects.toThrow(vers("disponible"));
+    await expect(lancer("12345678200028")).rejects.toThrow(vers("disponible"));
+    const cles = h.debit.mock.calls
+      .map((c) => String(c[0]))
+      .filter((c) => c.split(":").length === 3);
+    expect(cles[0]).toMatch(/^apporteur-verifier:d1:[0-9a-f]{64}$/);
+    // Deux établissements d'une même entreprise : le même compteur.
+    expect(cles[1]).toBe(cles[0]);
+    expect(cles[0]).not.toContain("123456782");
+    expect(h.debit.mock.calls[1]![1]).toEqual({
+      limit: 3,
+      windowSec: 86_400,
+      surPanne: "refuser",
+    });
+  });
+
+  it("plafond par entreprise atteint : même message, aucun calcul", async () => {
+    h.parEntreprise = false;
+    await expect(lancer()).rejects.toThrow(vers("plafond"));
     expect(h.calcul).not.toHaveBeenCalled();
   });
 

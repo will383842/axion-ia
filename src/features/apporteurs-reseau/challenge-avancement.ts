@@ -10,6 +10,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import {
   lireVentes,
   niveauxPubliesIntacts,
@@ -424,6 +425,7 @@ async function calculer(
       critere: true,
       affiche: true,
       reglementSha256: true,
+      acceptationRequise: true,
     },
   });
   if (!c) return { etat: "absent" };
@@ -496,11 +498,14 @@ async function calculer(
   const jours = (aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : []).map((j, i) =>
     contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? null : j,
   );
+  // « Valider » refuse tant que l'accord demandé par le règlement manque : aucune date ne se promet.
+  const accordDonne = !aDater || (await acceptationSuffisante(c, apporteurId));
   const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
   const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
     const dater =
       etat !== "neutre" &&
       !verseeLe &&
+      accordDonne &&
       // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
       !argent.retenue &&
       couverts.some((x) => x.palier.marche === p.marche);

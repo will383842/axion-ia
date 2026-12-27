@@ -465,9 +465,6 @@ export async function validerPrime(
       candidats = paliersCouverts(possibles, preuves, contrat);
       if (candidats.length === 0) return refus("contrat");
     } else if (!contratCourait(contrat, recompte.atteintLe)) return refus("contrat");
-    // 5-E1 : vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
-    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
-      return refus("reglement_non_accepte");
 
     // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement. Un challenge à niveaux
     // se contrôle NIVEAU PAR NIVEAU : il paie le plus haut que ses Journées vérifiées atteignent, sans
@@ -503,10 +500,11 @@ export async function validerPrime(
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
       // La marque « rétablie » survit au motif du contrôle.
       const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
-      const motif = `${`[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300 - marque.length)}${marque}`;
+      const motif = `${`[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300 - marque.length)}${marque}`;
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -518,17 +516,22 @@ export async function validerPrime(
           data: { motif },
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
-        controle,
+        controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refuserAuControle("reglement_non_accepte");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);

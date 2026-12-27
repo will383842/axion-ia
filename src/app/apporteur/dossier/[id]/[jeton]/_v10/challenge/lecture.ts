@@ -40,6 +40,8 @@ export interface ChallengeVu {
   vue: VueEncartChallenge;
   moment: "en_cours" | "a_venir" | "fini";
   arreteLe: string | null;
+  /** Jour de Paris de la page : une date de versement passée n'est plus promise. */
+  aujourdhui: string;
   /** Les paliers publiés ; nul : ils ne se lisent pas, la phrase de la règle les remplace. */
   paliers: readonly Palier[] | null;
   acceptation: EtatAcceptation;
@@ -92,10 +94,34 @@ export async function lireVosChallenges(
         return vue ? { ligne: l, vue } : null;
       }),
     );
-    const visibles = lus.filter((x) => x !== null);
+    const limite = decaler(aujourdhui, -JOURS_APRES_LA_FIN).toISOString().slice(0, 10);
+    // Fini depuis longtemps : lu seulement si une prime ou un accord de CET apporteur y attend encore. Chaque
+    // avancement relit les ventes comptées : jamais tous les challenges de l'année à chaque ouverture.
+    const anciens = lus.filter((x) => x !== null && x.vue.finLe < limite).map((x) => x!.ligne.id);
+    const [attendus, primes] = await Promise.all([
+      reglementsAAccepter(apporteurId, aujourdhui)
+        .then((l) => new Set(l.map((c) => c.id)))
+        .catch(() => new Set<string>()),
+      anciens.length === 0
+        ? []
+        : prisma.challengePrime.findMany({
+            where: {
+              apporteurId,
+              challengeId: { in: anciens },
+              statut: { in: ["a_valider", "validee", "a_reprendre"] },
+            },
+            select: { challengeId: true },
+          }),
+    ]);
+    const enAttente = new Set(primes.map((p) => p.challengeId));
+    const visibles = lus
+      .filter((x) => x !== null)
+      .filter(
+        (x) => x.vue.finLe >= limite || enAttente.has(x.ligne.id) || attendus.has(x.ligne.id),
+      );
     if (visibles.length === 0) return [];
     const ids = visibles.map((x) => x.ligne.id);
-    const [paliers, avancements, acceptations, attendus] = await Promise.all([
+    const [paliers, avancements, acceptations] = await Promise.all([
       lirePaliers(visibles.map((x) => x.ligne)).catch(() => null),
       lireAvancements(apporteurId, ids, maintenant).catch(
         () => new Map<string, AvancementChallenge>(ids.map((id) => [id, "indisponible"])),
@@ -106,11 +132,7 @@ export async function lireVosChallenges(
           etatAcceptation(id, apporteurId).catch((): EtatAcceptation => ({ demandee: false })),
         ),
       ),
-      reglementsAAccepter(apporteurId, aujourdhui)
-        .then((l) => new Set(l.map((c) => c.id)))
-        .catch(() => new Set<string>()),
     ]);
-    const limite = decaler(aujourdhui, -JOURS_APRES_LA_FIN).toISOString().slice(0, 10);
     return visibles
       .flatMap(({ ligne, vue }, i): ChallengeVu[] => {
         const archiveLe =
@@ -135,6 +157,7 @@ export async function lireVosChallenges(
           {
             vue,
             arreteLe,
+            aujourdhui,
             moment,
             paliers: paliers?.get(ligne.id) ?? null,
             acceptation: acceptations[i] ?? { demandee: false },

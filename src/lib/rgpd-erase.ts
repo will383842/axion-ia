@@ -49,6 +49,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -98,6 +99,20 @@ export interface EraseNewsletterResult {
 }
 
 /**
+ * Trace durable d'un geste par adresse, écrite AVANT le premier `update` : ces fonctions n'ont pas
+ * de transaction d'ensemble, et une trace posée pour un effacement interrompu est sans danger.
+ */
+async function tracerAvantEffacement(emails: readonly string[], origine: string): Promise<void> {
+  const [premiere] = emails.flatMap((e) => hashEmailForLookup(e) ?? []);
+  if (premiere === undefined) return;
+  const lignes = await preparerTrace(
+    { adresses: emails },
+    { regle: "toujours", origine, cibleId: premiere },
+  );
+  await ecrireTrace(prisma, lignes);
+}
+
+/**
  * Anonymise toutes les Submission ayant `contactEmail = email`.
  *
  * Remplace : contactName, contactRole, contactPhone, address, internalNotes,
@@ -109,6 +124,7 @@ export interface EraseNewsletterResult {
  * dédup et empêcher un nouveau profilage croisé.
  */
 export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubmissionsResult> {
+  await tracerAvantEffacement([email], "demandes_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est
   // chiffrée avec un IV aléatoire : l'égalité SQL qui se trouvait ici
@@ -1126,6 +1142,7 @@ export interface EraseDocumentRecipientsResult {
 export async function eraseDocumentRecipientsForEmail(
   email: string,
 ): Promise<EraseDocumentRecipientsResult> {
+  await tracerAvantEffacement([email], "annuaire_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   const destinataires = await prisma.documentRecipient.findMany({
@@ -1250,6 +1267,7 @@ export interface EraseCalendlyResult {
  * l'objet d'une demande d'effacement.
  */
 export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseCalendlyResult> {
+  await tracerAvantEffacement([email], "rendez_vous_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   /**
@@ -1771,6 +1789,7 @@ export async function neutraliserEmailsManuelsPour(
   email: string,
   options: { readonly aussiRattachesAutreAdresse?: boolean } = {},
 ): Promise<NeutralisationEmailsManuels> {
+  await tracerAvantEffacement([email], "emails_manuels_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) {
     return {
@@ -2169,6 +2188,7 @@ export async function effacerCibleParAdresses(
   emails: readonly string[],
   options: { readonly parAdminId?: string | null; readonly motif?: MotifEffacement } = {},
 ): Promise<EffacementCibleResultat> {
+  await tracerAvantEffacement(emails, "cible_adresses");
   const motif = options.motif ?? "art17_cible";
   const parAdminId = options.parAdminId ?? null;
   const empreintes = [
@@ -2638,6 +2658,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes seules (jamais d'adresse) qui empêchent d'écrire à nouveau à une personne effacée : les effacer rouvrirait l'envoi. Durée et base légale à confirmer avant la mise en service.",
+  },
+  {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
     modele: "TeamMemberPhoto",
     motif:
@@ -3006,6 +3031,29 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
+    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
+    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
+    modele: "EspaceClientMembre",
+    motif:
+      "aucun nom ni adresse en clair dans la ligne (le nom est dans `client_contacts`, pseudonymisé ici) ; " +
+      "l'empreinte à clé de l'adresse invitée y est, comme dans `client_contact_adresses` qui la garde " +
+      "aussi ; aucun accès ne peut encore être créé ; le retrait à l'effacement est livré avec " +
+      "l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
+      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
+      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
 ];
 
@@ -3820,6 +3868,7 @@ async function mettreALEcartLesComplements(
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
+  await tracerAvantEffacement([email], "apporteur_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
   // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
@@ -3977,6 +4026,16 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
   await viderOriginesVentes(a.id);
   // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
@@ -4015,16 +4074,6 @@ export async function eraseReseauApporteurForEmail(
   }
   // Lots des primes (5-G1) : pièces gardées ; adresse de livraison vidée.
   await neutraliserLotsDe(a.id);
-  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
-  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
-  try {
-    await prisma.challengeAcceptation.updateMany({
-      where: { apporteurId: a.id, ipVideeLe: null },
-      data: { ipHash: null, ipVideeLe: new Date() },
-    });
-  } catch (err) {
-    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
-  }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.

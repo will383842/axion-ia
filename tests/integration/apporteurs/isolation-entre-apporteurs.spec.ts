@@ -123,10 +123,10 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
-  RedirectType: { push: "push", replace: "replace" },
   // Rendu complet d'une page (accueil V10) : les composants clients les demandent.
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined }),
   useParams: () => ({}),
+  RedirectType: { push: "push", replace: "replace" },
   usePathname: () => "/",
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
@@ -197,6 +197,7 @@ import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
 import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
+import { empreinteChallenge } from "../../../src/features/apporteurs-reseau/challenge-regles";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
   CLES_ACCEPTATIONS,
@@ -280,6 +281,9 @@ const challengesCrees: string[] = [];
 const interrupteursPoses: string[] = [];
 let dossierPhotos = "";
 let CHALLENGE_ID = "";
+/** La phrase qui demande l'accord (lot 5-E1) : sans elle, rien n'est exigé. */
+const REGLEMENT_A_ACCEPTER =
+  "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
 let A: Apporteur;
 let B: Apporteur;
 let AE: Apporteur;
@@ -909,8 +913,8 @@ beforeAll(async () => {
       critere: "facturees_dans_la_periode",
       seuil: 3,
       primeHtCents: 50000,
-      reglement: "Règlement d'essai.",
-      reglementSha256: sha256("Règlement d'essai."),
+      reglement: REGLEMENT_A_ACCEPTER,
+      reglementSha256: sha256(REGLEMENT_A_ACCEPTER),
       statut: "publie",
       publieAt: new Date("2026-01-01T00:00:00Z"),
       // Lot 5-E1 : ne compte que challenges à paliers allumés.
@@ -1830,7 +1834,13 @@ const ACTIONS: Action[] = [
       process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
       try {
         return await accepterReglementAction(
-          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, accepte: "oui" }),
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            challengeId: CHALLENGE_ID,
+            accepte: "oui",
+            empreinte: sha256(REGLEMENT_A_ACCEPTER),
+          }),
         );
       } finally {
         if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -1839,7 +1849,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
       ),
     ecrit: true,
   },
@@ -2784,7 +2794,12 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
     process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
     try {
       for (const a of [moi, autre]) {
-        await accepterReglement({ challengeId: CHALLENGE_ID, apporteurId: a.id, ipHash: "h" });
+        await accepterReglement({
+          challengeId: CHALLENGE_ID,
+          apporteurId: a.id,
+          ipHash: "h",
+          empreinte: sha256(REGLEMENT_A_ACCEPTER),
+        });
       }
     } finally {
       if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -2801,6 +2816,7 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
 
     const exporte = await rgpd.exporterReseauApporteurPour(adresse);
     expect(exporte.apporteur?.reglementsAcceptes).toHaveLength(1);
+    expect(exporte.apporteur?.reglementsAcceptes?.[0]?.challengeId).toBe(CHALLENGE_ID);
 
     await eraseReseauApporteurForEmail(adresse);
     const efface = await lire(moi.id);
@@ -2843,7 +2859,8 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
   it("chacun voit sa Journée et son accord à donner, rien de l'autre", async () => {
     const moi = await semer("accueil-moi");
     const autre = await semer("accueil-autre");
-    const reglement = "Règlement d'essai de l'accueil.";
+    const reglement =
+      "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
     const challenge = await prisma.challengeApporteur.create({
       data: {
         titre: `${PREFIXE_SOCIETE}accueil`,
@@ -2855,7 +2872,18 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
         seuil: 1,
         primeHtCents: 11100,
         reglement,
-        reglementSha256: sha256(reglement),
+        // L'empreinte de publication : sans elle, l'avancement est « indisponible ».
+        reglementSha256: empreinteChallenge({
+          titre: `${PREFIXE_SOCIETE}accueil`,
+          debutLe: "2026-12-01",
+          finLe: "2099-12-31",
+          paiementJusquAu: null,
+          produit: "journee-ia",
+          critere: "facturees_dans_la_periode",
+          seuil: 1,
+          primeHtCents: 11100,
+          reglement,
+        }),
         statut: "publie",
         publieAt: new Date("2026-11-25T00:00:00Z"),
         acceptationRequise: true,
@@ -2870,28 +2898,6 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
         seuilJournees: 1,
         montantHtCents: 11100,
         libelle: "Niveau d'essai",
-      },
-    });
-    // L'avancement (5-C4) refuse d'afficher un règlement dont l'empreinte de publication ne concorde pas.
-    const { empreinteChallenge } = await import("@/features/apporteurs-reseau/challenge-regles");
-    await prisma.challengeApporteur.update({
-      where: { id: challenge.id },
-      data: {
-        reglementSha256: empreinteChallenge(
-          {
-            titre: `${PREFIXE_SOCIETE}accueil`,
-            debutLe: "2026-12-01",
-            finLe: "2099-12-31",
-            paiementJusquAu: null,
-            produit: "journee-ia",
-            critere: "facturees_dans_la_periode",
-            seuil: 1,
-            primeHtCents: 11100,
-            reglement,
-            affiche: null,
-          },
-          [{ marche: 1, seuil: 1, montantHtCents: 11100 }],
-        ),
       },
     });
     // Le recompte lit toutes les commissions de la base : celles semées plus haut avec une facture

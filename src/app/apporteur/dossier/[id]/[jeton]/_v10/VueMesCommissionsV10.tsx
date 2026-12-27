@@ -79,6 +79,10 @@ export function VueMesCommissionsV10({
   const closes = lignes.filter((l) => sansVersement(l.c));
   const aVenir = lignes.filter((l) => !reglee(l) && !sansVersement(l.c));
   const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
+  // Même ordre que l'accueil : le « prochain versement » est le même sur les deux écrans.
+  const virements = [...vue.virements].sort(
+    (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
+  );
   const rien = vue.virements.length === 0 && lignes.length === 0;
   const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
@@ -130,7 +134,7 @@ export function VueMesCommissionsV10({
 
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
-          {vue.virements.map((v, i) => (
+          {virements.map((v, i) => (
             <ChiffreProchainVersement
               key={v.numero}
               v={v}
@@ -145,8 +149,8 @@ export function VueMesCommissionsV10({
 
       {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
-          <EtatVide icone="commissions" phrase={T.videPhrase} />
           <h2 className="sr-only">{T.videTitre}</h2>
+          <EtatVide icone="commissions" phrase={T.videPhrase} />
         </section>
       ) : null}
 

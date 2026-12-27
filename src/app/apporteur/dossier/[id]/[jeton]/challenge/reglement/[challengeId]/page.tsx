@@ -37,6 +37,7 @@ interface PageProps {
 const REFUS: Record<string, string> = {
   case: "Cochez la case avant d'accepter.",
   attente: "Trop de demandes. Réessayez dans quelques minutes.",
+  change: "Le règlement a changé : relisez-le avant d'accepter.",
   emprunt: "Seul l'apporteur peut accepter ce règlement, depuis son lien personnel.",
   panne: "Nous n'avons pas pu enregistrer votre accord. Réessayez dans quelques minutes.",
 };
@@ -89,7 +90,10 @@ export default async function ReglementChallengePage({ params, searchParams }: P
         {vue.reglement}
       </div>
       {acceptation.demandee ? (
-        <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
+        <section
+          id="accord"
+          className="border-border bg-paper mt-5 scroll-mt-6 rounded-2xl border p-5 text-[17px] leading-relaxed"
+        >
           {acceptation.accepteLe ? (
             <p className="font-bold">
               Vous avez accepté ce règlement le {jourFr(jourParis(acceptation.accepteLe))}.
@@ -108,6 +112,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
               <input type="hidden" name="id" value={dossier.id} />
               <input type="hidden" name="jeton" value={jeton} />
               <input type="hidden" name="challengeId" value={challengeId} />
+              <input type="hidden" name="empreinte" value={acceptation.empreinte} />
               <label className="mt-3 flex min-h-[48px] items-center gap-3">
                 <input type="checkbox" name="accepte" value="oui" required className="size-6" />
                 <span>J&apos;ai lu ce règlement et je l&apos;accepte.</span>

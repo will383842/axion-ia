@@ -80,14 +80,14 @@ export interface RegleAffiche {
   affiche: Affiche | null;
   /** Nombre de paliers du challenge ; absent = un seul seuil. */
   nbPaliers?: number;
+  /** Le règlement demande à être accepté avant le versement (posé par la lecture, interrupteur allumé). */
+  acceptationRequise?: boolean;
   /** Au moins deux niveaux, du plus bas au plus haut ; chaque montant est un total. */
   niveaux?: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
   /** Le règlement pose un prix minimum : « compte pour une » serait faux. */
   prixMinimum?: boolean;
   /** Ce que le règlement dit de plus, lu pour les challenges à plusieurs niveaux seulement. */
   faits?: FaitsReglement;
-  /** Le règlement demande à être accepté avant le versement (posé par la lecture, interrupteur allumé). */
-  acceptationRequise?: boolean;
 }
 
 export interface ModeleAffiche {

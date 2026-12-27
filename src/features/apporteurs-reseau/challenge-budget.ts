@@ -86,6 +86,8 @@ export interface Vente {
   /** Part des Journées dans le prix du devis (0 à 1) : partage la commission, même si tout est remboursé. */
   partJournees: number;
   journees: number;
+  /** Une ligne du devis n'a pas de prix : la part des Journées n'est pas connue. */
+  prixManquant?: true;
 }
 
 export interface Chiffres {
@@ -118,29 +120,32 @@ function idOrigine(l: LigneArgent): string | null {
   return null;
 }
 
+/** La ligne d'origine d'une reprise ou d'un complément (elle-même sinon). */
+export function ligneRacine(parId: ReadonlyMap<string, LigneArgent>, l: LigneArgent): LigneArgent {
+  let r = l;
+  // Reprise d'un complément d'une ligne : deux pas au plus ; la borne évite toute boucle.
+  for (let i = 0; i < 4; i += 1) {
+    const o = parId.get(idOrigine(r) ?? "");
+    if (!o) break;
+    r = o;
+  }
+  return r;
+}
+
 /**
  * Pur. Une vente compte l'année de son paiement intégral, une prime l'année de sa validation. Une reprise
  * ou un complément suit TOUJOURS sa ligne d'origine : même année, même nature (une reprise de prime a
  * l'activité « reprise », jamais « prime_challenge »).
  */
 export function calculerChiffres(e: {
-  annee: number;
+  /** `null` : toutes les années. */
+  annee: number | null;
   lignes: readonly LigneArgent[];
   /** Par `factureId` d'une ligne de vente. */
   ventes: ReadonlyMap<string, Vente>;
   coutJourneeCents: number | null;
 }): Chiffres {
   const parId = new Map(e.lignes.map((l) => [l.id, l]));
-  const racine = (l: LigneArgent): LigneArgent => {
-    let r = l;
-    // Reprise d'un complément d'une ligne : deux pas au plus ; la borne évite toute boucle.
-    for (let i = 0; i < 4; i += 1) {
-      const o = parId.get(idOrigine(r) ?? "");
-      if (!o) break;
-      r = o;
-    }
-    return r;
-  };
   const vives = e.lignes.filter((l) => !sansEffet(l));
   // Une commande compte UNE année : celle du paiement ; sans date, celle de sa commission la plus récente.
   const datees = new Map<string, { v: Vente; le: Date }>();
@@ -152,7 +157,8 @@ export function calculerChiffres(e: {
     if (!connue || le > connue.le) datees.set(v.commande, { v, le });
   }
   const commandes = new Map<string, Vente>();
-  for (const [cle, { v, le }] of datees) if (annee(le) === e.annee) commandes.set(cle, v);
+  const retenue = (d: Date): boolean => e.annee === null || annee(d) === e.annee;
+  for (const [cle, { v, le }] of datees) if (retenue(le)) commandes.set(cle, v);
   let encaisse = 0;
   let htJournees = 0;
   let nbJournees = 0;
@@ -167,7 +173,7 @@ export function calculerChiffres(e: {
   let nbAQualifier = 0;
   for (const l of vives) {
     const montant = l.montantCents ?? 0;
-    const o = racine(l);
+    const o = ligneRacine(parId, l);
     const v = e.ventes.get(o.factureId);
     if (v) {
       if (!commandes.has(v.commande)) continue;
@@ -175,7 +181,7 @@ export function calculerChiffres(e: {
       if (l.montantCents === null && !l.parrainage) nbAQualifier += 1;
       // Commande mixte : la commission se partage comme le prix.
       surJournees += montant * v.partJournees;
-    } else if (annee(o.creeAt) === e.annee) {
+    } else if (retenue(o.creeAt)) {
       apporteurs += montant;
       if (o.activite === ACTIVITE_PRIME_CHALLENGE) primes += montant;
     }
@@ -215,7 +221,10 @@ const FACTURE = {
 } as const;
 
 /** Lecture stricte : une source en échec lève, jamais un chiffre faux. */
-async function lireArgent(): Promise<{ lignes: LigneArgent[]; ventes: Map<string, Vente> }> {
+export async function lireArgent(): Promise<{
+  lignes: Array<LigneArgent & { apporteurId: string }>;
+  ventes: Map<string, Vente>;
+}> {
   const lues = await prisma.commissionApporteur.findMany({
     select: {
       id: true,
@@ -230,7 +239,7 @@ async function lireArgent(): Promise<{ lignes: LigneArgent[]; ventes: Map<string
     },
   });
   const essais = await idsDossiersEssai([...new Set(lues.map((l) => l.apporteurId))]);
-  const lignes: LigneArgent[] = lues.filter((l) => !essais.has(l.apporteurId));
+  const lignes = lues.filter((l) => !essais.has(l.apporteurId));
   // Le `factureId` d'une prime, d'un complément ou d'une reprise ne désigne aucune facture.
   const ids = [
     ...new Set(
@@ -286,6 +295,7 @@ async function lireArgent(): Promise<{ lignes: LigneArgent[]; ventes: Map<string
       partJournees:
         prevues > 0 ? (prix > 0 ? (netDesJournees(duDevis!.lignes, prix) ?? prix) / prix : 1) : 0,
       // Rapporté au prix du devis : une facture remboursée puis refaite ne double pas le brut.
+      ...(prevues > 0 && netDesJournees(duDevis!.lignes, net) === null && { prixManquant: true }),
       journees:
         duDevis === undefined
           ? 0
@@ -337,11 +347,23 @@ const PRIMES_ENGAGEES = ["a_valider", "validee", "a_reprendre"];
 
 /** Primes engagées (promises comprises) de l'année du jour où le seuil a été atteint. */
 export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe, number>> {
+  const primes = await lirePrimesEngagees({
+    atteintLe: { gte: new Date(`${an}-01-01`), lte: new Date(`${an}-12-31`) },
+  });
+  if (primes.length === 0) return consommationParBloc([], []);
+  const lots = await prisma.challengeRemiseLot.findMany({
+    where: { primeId: { in: primes.map((p) => p.id) }, statut: { not: "refuse" } },
+    select: { primeId: true, valeurHtCents: true },
+  });
+  return consommationParBloc(primes, lots);
+}
+
+/** Les primes engagées qui répondent au filtre, chacune avec ce qu'elle engage ; dossiers d'essai écartés. */
+export async function lirePrimesEngagees(
+  filtre: Prisma.ChallengePrimeWhereInput,
+): Promise<Array<PrimeBudget & { commissionId: string | null }>> {
   const lues = await prisma.challengePrime.findMany({
-    where: {
-      statut: { in: PRIMES_ENGAGEES },
-      atteintLe: { gte: new Date(`${an}-01-01`), lte: new Date(`${an}-12-31`) },
-    },
+    where: { statut: { in: PRIMES_ENGAGEES }, ...filtre },
     select: {
       id: true,
       apporteurId: true,
@@ -354,7 +376,7 @@ export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe
   });
   const essais = await idsDossiersEssai([...new Set(lues.map((p) => p.apporteurId))]);
   const primes = lues.filter((p) => !essais.has(p.apporteurId));
-  if (primes.length === 0) return consommationParBloc([], []);
+  if (primes.length === 0) return [];
   // Un niveau plus haut atteint après la validation : le montant de la prime ne monte qu'à la validation du
   // complément, mais la somme est déjà promise.
   const attendus = await prisma.challengePrimeVersement.findMany({
@@ -368,34 +390,32 @@ export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe
     select: { id: true, niveau: true, primeHtCents: true, version: true, seuil: true },
   });
   const parId = new Map(challenges.map((c) => [c.id, c]));
-  const lots = await prisma.challengeRemiseLot.findMany({
-    where: { primeId: { in: primes.map((p) => p.id) }, statut: { not: "refuse" } },
-    select: { primeId: true, valeurHtCents: true },
-  });
   const amputees = await primesAuComplementEteint(primes);
-  return consommationParBloc(
-    await Promise.all(
-      primes.map(async (p) => {
-        const c = parId.get(p.challengeId);
-        const base = p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0;
-        let montantCents = base + (enPlus.get(p.id) ?? 0);
-        // Un complément annulé ou retenu à la main reste dans le montant de la prime : on compte ce
-        // qui est encore engagé, ou le niveau en attente (son TOTAL) s'il y en a un.
-        if (amputees.has(p.id) && p.montantCorrigeHtCents === null) {
-          const marches = attendus.filter((v) => v.primeId === p.id).map((v) => v.palierRang);
-          const engage = await dejaEngageCents(prisma, p);
-          if (!marches.length) montantCents = Math.min(base, engage);
-          else if (c) {
-            const lus = (await lirePaliers([c])).get(c.id);
-            const niveau = lus?.find((x) => x.marche === Math.max(...marches));
-            // Niveaux illisibles : on garde le compte du haut, l'alerte part tôt plutôt que tard.
-            if (niveau) montantCents = Math.max(engage, niveau.montantHtCents);
-          }
+  return Promise.all(
+    primes.map(async (p) => {
+      const c = parId.get(p.challengeId);
+      const base = p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0;
+      let montantCents = base + (enPlus.get(p.id) ?? 0);
+      // Un complément annulé ou retenu à la main reste dans le montant de la prime : on compte ce
+      // qui est encore engagé, ou le niveau en attente (son TOTAL) s'il y en a un.
+      if (amputees.has(p.id) && p.montantCorrigeHtCents === null) {
+        const marches = attendus.filter((v) => v.primeId === p.id).map((v) => v.palierRang);
+        const engage = await dejaEngageCents(prisma, p);
+        if (!marches.length) montantCents = Math.min(base, engage);
+        else if (c) {
+          const lus = (await lirePaliers([c])).get(c.id);
+          const niveau = lus?.find((x) => x.marche === Math.max(...marches));
+          // Niveaux illisibles : on garde le compte du haut, l'alerte part tôt plutôt que tard.
+          if (niveau) montantCents = Math.max(engage, niveau.montantHtCents);
         }
-        return { id: p.id, niveau: c?.niveau ?? null, montantCents };
-      }),
-    ),
-    lots,
+      }
+      return {
+        id: p.id,
+        niveau: c?.niveau ?? null,
+        montantCents,
+        commissionId: p.commissionId,
+      };
+    }),
   );
 }
 

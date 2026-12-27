@@ -1,5 +1,5 @@
 /** Textes de « Vos challenges » sur l'Accueil V10 (lots 5-E5 et 5-E6). Aucun montant ni date écrits ici. */
-/** L’espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits). */
+/** L'espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits). */
 export const premierDuMois = (t: string) => t.replace(/\b1er\b/g, "1ᵉʳ");
 
 export const TEXTES_CHALLENGE_V10 = {
@@ -12,7 +12,7 @@ export const TEXTES_CHALLENGE_V10 = {
   arrete: (le: string) => premierDuMois(`Challenge arrêté le ${le}`),
   periode: (periode: string) => premierDuMois(`Journées IA facturées ${periode}`),
   palier: (n: number, montant: string) =>
-    `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"} : ${montant} HT en tout`,
+    `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"}\u00a0: ${montant} HT en tout`,
   conditions: (paiementJusquAu: string | null) =>
     premierDuMois(
       `Seules comptent les Journées payées en entier par le client${paiementJusquAu ? `, au plus tard le ${paiementJusquAu}` : ""}. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.`,
@@ -39,6 +39,8 @@ export const TEXTES_CHALLENGE_V10 = {
   termines: "Challenges terminés",
   lireReglement: "Lire le règlement",
   accepter: "Accepter le règlement",
+  rassuranceAccord:
+    "Participer reste libre : ne pas obtenir la prime ne change rien à votre contrat ni à vos commissions.",
   accordDemande: "Votre accord est demandé avant tout versement.",
   accepte: (le: string) => premierDuMois(`Vous avez accepté ce règlement le ${le}.`),
 } as const;

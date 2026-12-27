@@ -11,9 +11,15 @@ const h = vi.hoisted(() => ({
   etat: vi.fn(),
   aAccepter: vi.fn(),
   avancement: vi.fn(),
+  primes: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/prisma", () => ({ prisma: { challengeApporteur: { findMany: h.findMany } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    challengeApporteur: { findMany: h.findMany },
+    challengePrime: { findMany: h.primes },
+  },
+}));
 vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
   etatAcceptation: h.etat,
   reglementsAAccepter: h.aAccepter,
@@ -147,6 +153,7 @@ beforeEach(() => {
   h.findMany.mockImplementation(async () => h.lignes);
   h.etat.mockResolvedValue({ demandee: false });
   h.aAccepter.mockResolvedValue([]);
+  h.primes.mockResolvedValue([]);
   releves({});
 });
 afterEach(() => {
@@ -308,6 +315,8 @@ describe("les états écrits", () => {
     releves({ "c-jan": ligne({ releve: { nombre: 7, lignes } }) });
     const rendu = await html();
     expect(rendu).toContain("<details>");
+    // Au clavier : le contour de la charte, jamais le bleu du site.
+    expect(rendu).toMatch(/<summary class="[^"]*focus-visible:outline-terracotta/);
     expect(texte(rendu)).toContain("Afficher tout le relevé");
   });
 });
@@ -326,8 +335,29 @@ describe("challenges finis et genres", () => {
     h.lignes = [DECEMBRE];
     const tard = new Date("2027-05-20T10:00:00Z");
     expect(await lireVosChallenges(A, tard)).toEqual([]);
+    // Rien n'y attend : son avancement n'est même pas calculé.
+    expect(h.avancement).not.toHaveBeenCalled();
+    h.primes.mockResolvedValue([{ challengeId: "c-dec" }]);
     releves({ "c-dec": ligne({ prime: { etat: "validee", montantHtCents: 11100 } }) });
     expect(await lireVosChallenges(A, tard)).toHaveLength(1);
+    expect(h.primes.mock.calls.every((c) => c[0].where.apporteurId === A)).toBe(true);
+    // Une prime validée et pas encore virée attend toujours, comme une prime à valider ou à reprendre.
+    expect(h.primes.mock.calls[0]![0].where.statut.in.toSorted()).toEqual([
+      "a_reprendre",
+      "a_valider",
+      "validee",
+    ]);
+  });
+
+  it("fini depuis longtemps, accord encore attendu : la carte reste", async () => {
+    h.lignes = [DECEMBRE];
+    h.aAccepter.mockResolvedValue([{ id: "c-dec", titre: "Décembre essai" }]);
+    expect(await lireVosChallenges(A, new Date("2027-05-20T10:00:00Z"))).toHaveLength(1);
+  });
+
+  it("le deux-points d'un niveau ne passe jamais seul à la ligne", async () => {
+    h.lignes = [JANVIER];
+    expect(await html()).toMatch(/comptées?\u00a0: /);
   });
 
   it("seuls les genres mensuel, temps fort, annuel (ou sans genre) sont lus", async () => {
@@ -348,6 +378,34 @@ describe("challenges finis et genres", () => {
   });
 });
 
+describe("dates vraies", () => {
+  it("date de versement passée : elle n'est plus promise ; le jour même, oui", async () => {
+    h.lignes = [JANVIER];
+    releves({ "c-jan": ligne({ marches: [marche()] }) });
+    const le = (j: string) => html(A, contexte(A), new Date(`${j}T10:00:00Z`)).then(texte);
+    expect(await le("2027-04-21")).toContain("À verser au plus tard le 21 avril 2027");
+    const apres = await le("2027-04-22");
+    expect(apres).toContain("Prime enregistrée");
+    expect(apres).not.toContain("À verser");
+  });
+
+  it("arrêté pendant la période : dit, et la période écrite s'arrête ce jour-là", async () => {
+    h.lignes = [
+      { ...JANVIER, statut: "archive", archiveAt: new Date("2027-01-10T10:00:00Z") } as never,
+    ];
+    releves({
+      "c-jan": ligne({
+        releve: { nombre: 1, lignes: [jc()] },
+        prime: { etat: "enregistree", montantHtCents: 11100 },
+      }),
+    });
+    const t = texte(await html());
+    expect(t).toContain("Challenge arrêté le 10 janvier 2027");
+    expect(t).toMatch(/Vos Journées IA comptées entre le 1ᵉʳ et le 10 janvier 2027 : 1/);
+    expect(t).not.toContain("31 janvier");
+  });
+});
+
 describe("accord du règlement", () => {
   it("attendu : lien « Accepter » ; accepté : la date en lettres ; sinon rien", async () => {
     h.lignes = [JANVIER];
@@ -355,6 +413,7 @@ describe("accord du règlement", () => {
     h.aAccepter.mockResolvedValue([{ id: "c-jan", titre: "Janvier essai" }]);
     const avant = await html();
     expect(texte(avant)).toContain("Accepter le règlement");
+    expect(texte(avant)).not.toContain("Rien n'est attendu de vous");
     expect(avant).toContain(`/apporteur/dossier/${A}/jeton-essai/challenge/reglement/c-jan`);
     expect(h.aAccepter.mock.calls[0]![0]).toBe(A);
     // La règle de la page « Challenge » ne l'attend plus : on ne le demande pas.

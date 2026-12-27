@@ -681,6 +681,20 @@ describe("rien n'est promis que la validation refuserait", () => {
     });
   });
 
+  it("règlement à accepter avant le versement : aucune date tant que l'accord manque", async () => {
+    const accord = "Vous acceptez ce règlement dans votre espace avant le versement.";
+    h.e.challenges = [janvier({ reglement: `${ATTENTE} ${accord}`, acceptationRequise: true })];
+    journees(A1, 2);
+    await constater("2027-02-21");
+    const sans = await ligne();
+    expect(sans.prime).toEqual({ etat: "enregistree", montantHtCents: 10_000 });
+    expect(sans.marches[0]!.verseeAuPlusTard).toBeNull();
+    h.e.acceptations = [
+      { challengeId: CH, apporteurId: A1, versionReglement: 1, accepteLe: new Date() },
+    ];
+    expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+  });
+
   it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
     journees(A1, 2);
     await constater("2027-02-21");

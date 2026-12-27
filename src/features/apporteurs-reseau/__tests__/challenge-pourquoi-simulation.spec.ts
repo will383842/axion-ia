@@ -34,10 +34,13 @@ import { constaterChallenges } from "../challenge-constat";
 import {
   expliquerPrime,
   expliquerPrimePourApporteur,
-  reglementExclutToutDecompte,
   type ExplicationPrime,
 } from "../challenge-pourquoi";
-import { empreinteChallenge, MOTIF_REFUS_RECOMPTE } from "../challenge-regles";
+import {
+  empreinteChallenge,
+  MOTIF_REFUS_RECOMPTE,
+  reglementExclutToutDecompte,
+} from "../challenge-regles";
 import { simulerChallenge } from "../challenge-simulation";
 
 const APRES = new Date("2027-01-01T08:00:00Z"); // 1er janvier, Paris
@@ -644,6 +647,11 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
     expect(x.ecartees.map((e) => [e.jourFacture, e.motif, e.etaitComptee])).toEqual([
       [comptee.jourFacture, "commission_annulee", true],
     ]);
+    // La porte de l'espace garde cette marque : l'écran range la vente sous « plus maintenant ».
+    const p = primeDe(A1);
+    p["statut"] = "validee";
+    const r = await expliquerPrimePourApporteur(p["id"] as string, A1);
+    expect(r.ok && r.explication.comparaison?.ecartees.map((e) => e.etaitComptee)).toEqual([true]);
   });
 
   it("comptée au constat, écartée depuis par la lecture : dite « comptée à l'époque »", async () => {

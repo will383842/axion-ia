@@ -36,11 +36,10 @@ test.describe("portail stagiaire par lien personnel", () => {
     const { prisma } = semis;
     const compter = () => prisma.portailAcces.count({ where: { traineeId: personne.traineeId } });
     const reponses = new Set<string>();
-    for (const [email, attendus] of [
-      [personne.email, 1],
-      ["inconnu-du-portail@exemple.invalid", 0],
-    ] as const) {
-      const avant = await compter();
+    const avant = await compter();
+    // L'accès est créé APRÈS la réponse. L'adresse inconnue passe donc en premier : un accès qu'elle
+    // créerait à tort, même en retard, fausserait le compte final.
+    for (const email of ["inconnu-du-portail@exemple.invalid", personne.email]) {
       await page.goto("/fr/portail/demander-acces", { waitUntil: "domcontentloaded" });
       const bouton = page.getByRole("button", { name: "Recevoir mon lien d'accès" });
       await attendreInteractif(bouton);
@@ -49,8 +48,11 @@ test.describe("portail stagiaire par lien personnel", () => {
       const retour = page.getByRole("status").filter({ hasText: "Demande enregistrée" });
       await expect(retour).toBeVisible();
       reponses.add(await retour.innerText());
-      expect((await compter()) - avant, email).toBe(attendus);
     }
+    await expect.poll(compter, { timeout: 15_000 }).toBe(avant + 1);
+    // Le double clic pourrait en créer un second un instant plus tard.
+    await page.waitForTimeout(1_000);
+    expect(await compter(), "un seul accès créé").toBe(avant + 1);
     expect([...reponses], "la réponse ne dit pas si l'adresse existe").toHaveLength(1);
   });
 

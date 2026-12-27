@@ -245,8 +245,11 @@ describe("états", () => {
   it("vide : une phrase et un visuel, jamais « 0 € », aucun tiroir", () => {
     const h = v10(VIDE);
     const t = texte(h);
-    expect(t).toContain("Vos commissions apparaîtront ici");
-    expect(t).toContain("Dès qu'une entreprise que vous avez présentée aura réglé sa facture.");
+    expect(t).toContain("Aucune commission pour le moment");
+    expect(t.match(/Vos commissions apparaîtront ici/g)).toHaveLength(1);
+    expect(t).toContain(
+      "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+    );
     expect(t).not.toMatch(/0,00 €|\b0 €/);
     expect(t).not.toContain("Pourquoi ce montant ?");
   });
@@ -584,6 +587,32 @@ describe("liste coupée et carte du virement (relecture 3-E)", () => {
   it("liste coupée et vide : aucune promesse de commissions à venir", () => {
     const t = texte(v10({ ...VIDE, tronque: true }));
     expect(t).not.toContain("Dès qu'une entreprise");
+  });
+  it("le « Prochain versement » est le plus proche par échéance, comme à l'accueil", () => {
+    const v = JEUX["D-APP-08"].virements[0]!;
+    const loin = {
+      ...v,
+      numero: "AXI-APP-2027-0901",
+      echeanceLe: new Date("2099-02-20T12:00:00Z"),
+    };
+    const pres = {
+      ...v,
+      numero: "AXI-APP-2027-0902",
+      echeanceLe: new Date("2099-02-01T12:00:00Z"),
+    };
+    const h = v10({ ...JEUX["D-APP-08"], entreprises: [], virements: [loin, pres] });
+    expect(h.indexOf("AXI-APP-2027-0902")).toBeLessThan(h.indexOf("AXI-APP-2027-0901"));
+  });
+  it("échéance passée : aucune date ni aucun délai promis", () => {
+    const v = {
+      ...JEUX["D-APP-08"].virements[0]!,
+      factureLe: new Date("2020-01-05T10:00:00Z"),
+      echeanceLe: new Date("2020-02-04T12:00:00Z"),
+    };
+    const h = v10({ ...JEUX["D-APP-08"], entreprises: [], virements: [v] });
+    const carte = /<section[^>]*aria-label="Prochain versement"[\s\S]*?<\/section>/.exec(h)![0];
+    expect(texte(carte)).toContain("Aucune date de versement pour le moment.");
+    expect(texte(carte)).not.toMatch(/30 jours|Au plus tard/);
   });
   it("virement d'une prime : aucun délai après encaissement promis", () => {
     const v = { ...JEUX["D-APP-08"].virements[0]!, prime: true as const };
