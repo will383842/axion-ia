@@ -125,6 +125,18 @@ Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L
 11. **Tâche d'e-mail tuée deux fois** : BullMQ la fait échouer sans rappeler le worker ; l'événement `failed` clôt sa ligne au journal.
 12. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
 
+## Précisions apportées par L5
+
+L'onglet « Espace client » de la fiche : `components/admin/dossier-client/fiche/OngletEspaceClient.tsx`. Ses gestes : `acces/console.ts` et `acces/modifier.ts`, à côté de ceux de L4.
+
+1. **Droit.** Un acte de la matrice, `gerer_espace_client` (`super_admin`, `admin`), jugé avant toute lecture de l'onglet et rejugé dans chaque action.
+2. **Renvoyer un lien** se sert de l'e-mail d'invitation (7 jours), même après une première entrée : l'autre e-mail dit « vous avez demandé un lien », ce qui serait faux. Un lien par minute au plus, trois par heure. Un lien dont l'e-mail n'est pas parti est éteint, pour pouvoir recommencer aussitôt.
+3. **Changer l'adresse** ajoute l'adresse à la personne et garde l'ancienne ; l'adresse de facturation de la fiche ne change pas. Refusée si elle est celle d'une autre personne de la fiche, ou si elle a été effacée à la demande de la personne. Si une invitation est demandée alors que l'espace est fermé, rien n'est changé.
+4. **Dernier Responsable** : un Responsable parti ne compte pas pour autoriser un autre à changer de rôle.
+5. **Adresse à surveiller** : boîte partagée (refusée pour un Responsable) et messagerie grand public donnent un avertissement, jamais un refus pour les autres rôles.
+6. **Rapports** (`qualiopi/crm/rapports-espace-client.ts`), en lecture seule. Leurs critères sont écrits en tête du module. Une ressemblance n'est pas une preuve : rien n'est rattaché, et un lien vers une autre entreprise l'emporte toujours. Bornés à 500 lignes comparées et 20 montrées, et l'écran le dit.
+7. **Journal** : deux actions de plus au point d'appel, `role_change` et `adresse_changee`. La seconde n'était pas au plan : M2 (L6) doit l'admettre. L'événement ne porte pas encore l'auteur du geste : à trancher au même lot.
+
 ## À faire aux lots suivants
 
 Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.

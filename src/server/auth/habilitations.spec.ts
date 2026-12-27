@@ -196,6 +196,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "deposer_demande_financeur",
       "ecrire_email_manuel",
       "facturer",
+      "gerer_espace_client",
       "habiliter_formateur",
       "piloter_interrupteurs",
       "piloter_interrupteurs_apporteurs",

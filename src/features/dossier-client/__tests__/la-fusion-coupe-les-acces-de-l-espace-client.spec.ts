@@ -364,7 +364,10 @@ const FICHIERS_PERMIS = [
   `${DOSSIER}couper-acces-espace-client.ts`,
   "src/lib/rgpd-dossier-client.ts",
   "src/lib/rgpd-erase.ts",
-  ...["demander.ts", "membre.ts", "retirer.ts", "session.ts"].map((f) => `${SERVICES}acces/${f}`),
+  // L5 : `console.ts` lit la liste de la fiche ; `modifier.ts` change rôle et adresse, crée via `liens.ts`.
+  ...["console.ts", "demander.ts", "membre.ts", "modifier.ts", "retirer.ts", "session.ts"].map(
+    (f) => `${SERVICES}acces/${f}`,
+  ),
   ...CREATEURS,
   // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
   `${DOSSIER}suppression-manuelle.ts`,

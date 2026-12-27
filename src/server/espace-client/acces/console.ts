@@ -1,0 +1,227 @@
+/**
+ * Espace client : ce que l'onglet de la fiche montre, et l'invitation depuis cette fiche (ADR 0086,
+ * lot L5). L'APPELANT vérifie le droit. Tout est borné à `clientId`.
+ */
+import { prisma } from "@/lib/prisma";
+import {
+  LIBELLE_ROLE_ESPACE_CLIENT,
+  roleEffectif,
+  ROLES_ESPACE_CLIENT,
+  type RoleEspaceClient,
+} from "@/server/qualiopi/espace-client/acces-membre";
+
+import { lireEtatEspaceClient } from "../interrupteur";
+import { avertissementAdresse, type AvertissementAdresse } from "./avertissements";
+import { inviterMembre, type ResultatInvitation } from "./inviter";
+import { espaceOuvertPourFiche, ficheOuvrable, SELECT_MEMBRE } from "./membre";
+import { estBoitePartagee } from "./regles";
+
+export const CHOIX_DE_ROLE = ROLES_ESPACE_CLIENT.map((value) => ({
+  value,
+  label: LIBELLE_ROLE_ESPACE_CLIENT[value],
+}));
+
+export const estRoleConnu = (role: string): role is RoleEspaceClient =>
+  ROLES_ESPACE_CLIENT.some((r) => r === role);
+
+const MOTIFS: Readonly<Record<string, string>> = {
+  retrait: "Accès retiré par nos soins",
+  contact_parti: "A quitté l'entreprise",
+  fusion: "Fiche fusionnée avec une autre",
+  fiche_archivee: "Fiche archivée",
+  effacement: "Données personnelles effacées",
+  dormant: "Aucune visite depuis 12 mois",
+  acces_coupes: "Tous les accès de l'entreprise ont été coupés",
+};
+
+const MEMBRES_MAX = 200;
+const RETIRES_MAX = 50;
+const CONTACTS_MAX = 300;
+
+export interface MembreDeLaListe {
+  readonly id: string;
+  readonly nom: string;
+  readonly role: string;
+  readonly roleLibelle: string;
+  /** `fermee` (personne partie) et `sans_adresse` : l'accès ne vaut déjà plus rien. */
+  readonly etat: "invitee" | "active" | "fermee" | "sans_adresse";
+  readonly inviteLe: Date;
+  readonly derniereConnexionLe: Date | null;
+  /** `null` : l'adresse invitée a été effacée de la fiche. */
+  readonly email: string | null;
+  readonly avertissement: AvertissementAdresse | null;
+}
+
+export interface AccesRetire {
+  readonly id: string;
+  readonly nom: string;
+  readonly roleLibelle: string;
+  readonly motif: string;
+  readonly retireLe: Date;
+  readonly derniereConnexionLe: Date | null;
+}
+
+export interface PersonneInvitable {
+  readonly adresseId: string;
+  readonly nom: string;
+  readonly email: string;
+  readonly avertissement: AvertissementAdresse | null;
+}
+
+export interface EspaceDeLaFiche {
+  readonly etat: "ferme" | "essai" | "ouvert";
+  /** Faux pour un particulier, une fiche archivée ou fusionnée dans une autre. */
+  readonly ficheOuvrable: boolean;
+  readonly aUnResponsable: boolean;
+  readonly membres: readonly MembreDeLaListe[];
+  readonly retires: readonly AccesRetire[];
+  readonly invitables: readonly PersonneInvitable[];
+  /** L'adresse proposée pour le premier Responsable : celle du contact de facturation. */
+  readonly propose: string | null;
+}
+
+const libelleRole = (role: string): string =>
+  estRoleConnu(role) ? LIBELLE_ROLE_ESPACE_CLIENT[role] : "Rôle inconnu";
+
+/** Lecture seule. */
+export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaFiche> {
+  const [reglage, ouvert, client, vivants, retires, contacts] = await Promise.all([
+    lireEtatEspaceClient(),
+    espaceOuvertPourFiche(clientId),
+    prisma.client.findUnique({ where: { id: clientId }, select: SELECT_MEMBRE.client.select }),
+    prisma.espaceClientMembre.findMany({
+      where: { clientId, retireLe: null },
+      orderBy: [{ inviteLe: "asc" }, { id: "asc" }],
+      take: MEMBRES_MAX,
+      select: {
+        ...SELECT_MEMBRE,
+        contactId: true,
+        inviteLe: true,
+        derniereConnexionLe: true,
+        contact: {
+          select: {
+            ...SELECT_MEMBRE.contact.select,
+            adresses: { where: { effaceLe: null }, select: { email: true, emailHash: true } },
+          },
+        },
+      },
+    }),
+    prisma.espaceClientMembre.findMany({
+      where: { clientId, retireLe: { not: null } },
+      orderBy: { retireLe: "desc" },
+      take: RETIRES_MAX,
+      select: {
+        id: true,
+        role: true,
+        retireLe: true,
+        retireMotif: true,
+        derniereConnexionLe: true,
+        contact: { select: { nom: true } },
+      },
+    }),
+    prisma.clientContact.findMany({
+      where: {
+        clientId,
+        statut: "actif",
+        partiLe: null,
+        espaceClientMembres: { none: { clientId, retireLe: null } },
+      },
+      orderBy: [{ estContactFacturation: "desc" }, { nom: "asc" }],
+      take: CONTACTS_MAX,
+      select: {
+        nom: true,
+        estContactFacturation: true,
+        adresses: {
+          where: { effaceLe: null },
+          orderBy: { ajouteeLe: "asc" },
+          select: { id: true, email: true, emailHash: true },
+        },
+      },
+    }),
+  ]);
+
+  const prises = new Set(vivants.map((m) => m.emailHash));
+  const libres = contacts.map((c) => ({
+    ...c,
+    adresses: c.adresses.filter((a) => !prises.has(a.emailHash)),
+  }));
+  // Une boîte partagée ne peut pas être Responsable : ne pas la proposer d'office.
+  const propose = libres
+    .find((c) => c.estContactFacturation)
+    ?.adresses.find((a) => !estBoitePartagee(a.email));
+
+  return {
+    etat: ouvert ? "ouvert" : reglage === "essai" ? "essai" : "ferme",
+    ficheOuvrable: client !== null && ficheOuvrable(client),
+    aUnResponsable: vivants.some((m) => roleEffectif(m) === "responsable"),
+    membres: vivants.map((m) => {
+      const email = m.contact.adresses.find((a) => a.emailHash === m.emailHash)?.email ?? null;
+      return {
+        id: m.id,
+        nom: m.contact.nom,
+        role: m.role,
+        roleLibelle: libelleRole(m.role),
+        etat:
+          roleEffectif(m) === null
+            ? "fermee"
+            : email === null
+              ? "sans_adresse"
+              : m.derniereConnexionLe === null
+                ? "invitee"
+                : "active",
+        inviteLe: m.inviteLe,
+        derniereConnexionLe: m.derniereConnexionLe,
+        email,
+        avertissement: email === null ? null : avertissementAdresse(email),
+      };
+    }),
+    retires: retires.flatMap((m) =>
+      m.retireLe === null
+        ? []
+        : [
+            {
+              id: m.id,
+              nom: m.contact.nom,
+              roleLibelle: libelleRole(m.role),
+              motif: MOTIFS[m.retireMotif ?? ""] ?? "Accès retiré",
+              retireLe: m.retireLe,
+              derniereConnexionLe: m.derniereConnexionLe,
+            },
+          ],
+    ),
+    invitables: libres.flatMap((c) =>
+      c.adresses.map((a) => ({
+        adresseId: a.id,
+        nom: c.nom,
+        email: a.email,
+        avertissement: avertissementAdresse(a.email),
+      })),
+    ),
+    propose: propose?.id ?? null,
+  };
+}
+
+/**
+ * Inviter une personne choisie dans la liste de CETTE fiche. L'adresse d'une autre fiche est
+ * introuvable ; toutes les règles restent dans `inviterMembre`, relues sous verrou.
+ */
+export async function inviterDepuisLaFiche(e: {
+  readonly clientId: string;
+  readonly adresseId: string;
+  readonly role: RoleEspaceClient;
+  readonly invitePar: string;
+}): Promise<{ readonly resultat: ResultatInvitation; readonly email: string | null }> {
+  const adresse = await prisma.clientContactAdresse.findFirst({
+    where: { id: e.adresseId, effaceLe: null, contact: { clientId: e.clientId } },
+    select: { email: true, contactId: true },
+  });
+  if (!adresse) return { resultat: { ok: false, refus: "personne_introuvable" }, email: null };
+  const resultat = await inviterMembre({
+    clientId: e.clientId,
+    contactId: adresse.contactId,
+    email: adresse.email,
+    role: e.role,
+    invitePar: e.invitePar,
+  });
+  return { resultat, email: adresse.email };
+}

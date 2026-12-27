@@ -1,0 +1,921 @@
+/**
+ * Espace client (ADR 0086, lot L5) : les gestes de la console et les deux rapports, contre un vrai
+ * Postgres migré et par les VRAIES actions serveur. Seuls sont doublés la session de la console, la
+ * redirection et la file d'e-mails (le lien envoyé s'y lit). Sans `DATABASE_URL`, il ÉCHOUE.
+ */
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const d = vi.hoisted(() => ({
+  role: "admin" as string | null,
+  file: vi.fn(),
+  envois: [] as Array<{ gabarit: string; a: string; charge: Record<string, unknown> }>,
+}));
+const ADMIN = "00000000-0000-4000-8000-000000000005";
+vi.mock("@/auth", () => ({
+  auth: async () => (d.role === null ? null : { user: { id: ADMIN, role: d.role } }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw Object.assign(new Error("REDIRECT"), { url });
+  },
+}));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: d.file }));
+
+/** GARDE : ce test écrit et supprime. Base locale jetable seulement. */
+function verifierBaseJetable(): void {
+  const brut = process.env["DATABASE_URL"];
+  if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
+  const u = new URL(brut);
+  const base = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  const locale = ["localhost", "127.0.0.1"].includes(u.hostname);
+  if (!locale || !(/test/i.test(base) || base === "axion_ia_ci")) {
+    throw new Error(`REFUS : base jetable seulement. Reçu : « ${u.hostname}/${base} ».`);
+  }
+}
+verifierBaseJetable();
+
+const { prisma } = await import("../../../src/lib/prisma");
+const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
+const { inviterMembre } = await import("../../../src/server/espace-client/acces/inviter");
+const { entrerParLien } = await import("../../../src/server/espace-client/acces/entrer");
+const { lireSession } = await import("../../../src/server/espace-client/acces/session");
+const { lireEspaceDeLaFiche } = await import("../../../src/server/espace-client/acces/console");
+const { CLE_ESPACE_CLIENT } = await import("../../../src/server/espace-client/interrupteur");
+const { lireMessageDeRetour } =
+  await import("../../../src/features/dossier-client/message-de-retour");
+const { lireRapportsEspaceClient } =
+  await import("../../../src/server/qualiopi/crm/rapports-espace-client");
+const A = await import("../../../src/features/dossier-client/fiche/actions-espace-client");
+
+// ── Le décor ─────────────────────────────────────────────────────────────────
+
+const MARQUE = `ec-console-${Date.now()}`;
+const crees: string[] = [];
+let reglageDAvant: { value: unknown } | null = null;
+
+const reglerEspace = (etat: string) =>
+  prisma.setting.upsert({
+    where: { key: CLE_ESPACE_CLIENT },
+    create: { key: CLE_ESPACE_CLIENT, value: { etat } },
+    update: { value: { etat } },
+  });
+
+async function fiche(plus: Record<string, unknown> = {}) {
+  const c = await prisma.client.create({
+    data: {
+      numero: `T-${randomUUID().slice(0, 20)}`,
+      type: "entreprise",
+      raisonSociale: `${MARQUE} ${crees.length}`,
+      ...plus,
+    } as never,
+    select: { id: true, raisonSociale: true },
+  });
+  crees.push(c.id);
+  return c;
+}
+
+async function personne(clientId: string, email = `p-${randomUUID()}@exemple.invalid`, plus = {}) {
+  const c = await prisma.clientContact.create({
+    data: {
+      clientId,
+      nom: "Camille Dupré",
+      prenom: "Camille",
+      nomFamille: "Dupré",
+      origine: "saisie",
+      adresses: {
+        create: { email, emailHash: hashEmailForLookup(email) as string, nature: "pro" },
+      },
+      ...plus,
+    },
+    select: { id: true, adresses: { select: { id: true } } },
+  });
+  return { contactId: c.id, adresseId: c.adresses[0]?.id as string, email };
+}
+
+const jetonEnvoye = () => String(d.envois.at(-1)?.charge["lienEspaceClient"]).split("/").at(-1);
+
+async function membre(clientId: string, role = "responsable", email?: string) {
+  const p = await personne(clientId, email);
+  const r = await inviterMembre({
+    clientId,
+    contactId: p.contactId,
+    email: p.email,
+    role: role as never,
+    invitePar: ADMIN,
+  });
+  if (!r.ok) throw new Error(`invitation refusée : ${r.refus}`);
+  return { ...p, membreId: r.membreId, lien: jetonEnvoye() as string };
+}
+
+const connecter = async (lien: string): Promise<string> => {
+  const s = await entrerParLien(lien);
+  if (s === null) throw new Error("entrée refusée");
+  return s;
+};
+const lire = (id: string) =>
+  prisma.espaceClientMembre.findUniqueOrThrow({
+    where: { id },
+    include: { liens: { orderBy: { creeLe: "asc" } }, sessions: true },
+  });
+/** Le lien d'invitation n'est plus « tout récent » : renvoyer est de nouveau permis. */
+const vieillirLiens = (membreId: string) =>
+  prisma.espaceClientLien.updateMany({
+    where: { membreId },
+    data: { creeLe: new Date(Date.now() - 5 * 60_000) },
+  });
+
+type Action = (fd: FormData) => Promise<void>;
+/** Joue une action comme le ferait le formulaire ; rend le message scellé et l'adresse de retour. */
+async function jouer(action: Action, champs: Record<string, string>) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(champs)) fd.set(k, v);
+  const url = await action(fd).then(
+    () => "",
+    (e: { url?: string }) => {
+      if (e.url === undefined) throw e;
+      return e.url;
+    },
+  );
+  const sp = Object.fromEntries(new URL(url, "https://exemple.invalid").searchParams);
+  return {
+    url,
+    message: lireMessageDeRetour(sp, "message"),
+    erreur: lireMessageDeRetour(sp, "erreur"),
+  };
+}
+
+beforeAll(async () => {
+  reglageDAvant = await prisma.setting.findUnique({
+    where: { key: CLE_ESPACE_CLIENT },
+    select: { value: true },
+  });
+});
+
+beforeEach(async () => {
+  d.role = "admin";
+  d.envois.length = 0;
+  d.file.mockReset().mockImplementation(async (gabarit, a, _l, charge) => {
+    d.envois.push({ gabarit, a, charge });
+    return { enqueued: true };
+  });
+  await reglerEspace("ouvert");
+});
+
+afterAll(async () => {
+  try {
+    verifierBaseJetable();
+    const dans = { clientId: { in: crees } };
+    await prisma.$transaction(async (tx) => {
+      await tx.factureFormation.deleteMany({ where: { numero: { startsWith: MARQUE } } });
+      await tx.documentGenere.deleteMany({ where: { numero: { startsWith: MARQUE } } });
+      await tx.trainingSession.deleteMany({ where: { numero: { startsWith: MARQUE } } });
+      await tx.formation.deleteMany({ where: { slug: { startsWith: MARQUE } } });
+      await tx.offreSite.deleteMany({ where: { code: MARQUE } });
+      await tx.trainee.deleteMany({ where: { email: { startsWith: MARQUE } } });
+      await tx.devis.deleteMany({ where: { numero: { startsWith: MARQUE } } });
+      await tx.clientFusion.deleteMany({ where: { absorbantId: { in: crees } } });
+      await tx.espaceClientLien.deleteMany({ where: { membre: dans } });
+      await tx.espaceClientSession.deleteMany({ where: { membre: dans } });
+      await tx.espaceClientMembre.deleteMany({ where: dans });
+      await tx.clientContact.deleteMany({ where: dans });
+      await tx.client.deleteMany({ where: { id: { in: crees } } });
+    });
+    await prisma.setting.deleteMany({ where: { key: CLE_ESPACE_CLIENT } });
+    if (reglageDAvant) {
+      await prisma.setting.create({
+        data: { key: CLE_ESPACE_CLIENT, value: reglageDAvant.value as never },
+      });
+    }
+    expect(await prisma.client.count({ where: { id: { in: crees } } })).toBe(0);
+  } finally {
+    await prisma.$disconnect();
+  }
+});
+
+// ── Les droits ───────────────────────────────────────────────────────────────
+
+describe("droits : l'action refuse, pas seulement le bouton", () => {
+  it.each(["responsable_qualite", "secretaire", "editor", "reader", "inconnu", null])(
+    "rôle « %s » : aucun des six gestes n'a d'effet",
+    async (role) => {
+      const f = await fiche();
+      const [chef, autre] = [await membre(f.id), await membre(f.id, "lecteur")];
+      const p = await personne(f.id);
+      await vieillirLiens(autre.membreId);
+      const avant = JSON.stringify([await lire(chef.membreId), await lire(autre.membreId)]);
+      d.envois.length = 0;
+      d.role = role;
+      const base = { clientId: f.id, membreId: autre.membreId };
+      const gestes: Array<[Action, Record<string, string>]> = [
+        [A.inviterEspaceClientFormAction, { ...base, adresseId: p.adresseId, role: "lecteur" }],
+        [A.changerRoleEspaceClientFormAction, { ...base, role: "responsable" }],
+        [A.renvoyerLienEspaceClientFormAction, base],
+        [A.retirerAccesEspaceClientFormAction, base],
+        [A.couperAccesEspaceClientFormAction, { ...base, confirme: "oui" }],
+        [
+          A.changerAdresseEspaceClientFormAction,
+          { ...base, email: "neuf@exemple.invalid", inviter: "oui" },
+        ],
+      ];
+      expect(gestes).toHaveLength(Object.keys(A).length);
+      for (const [geste, champs] of gestes) {
+        const r = await jouer(geste, champs);
+        expect(r.message).toBeNull();
+        expect(r.erreur).toMatch(role === null ? /reconnectez-vous/ : /administrateurs/);
+      }
+      expect(JSON.stringify([await lire(chef.membreId), await lire(autre.membreId)])).toBe(avant);
+      expect(await prisma.espaceClientMembre.count({ where: { clientId: f.id } })).toBe(2);
+      expect(d.envois).toEqual([]);
+    },
+  );
+
+  it.each(["admin", "super_admin"])("rôle « %s » : le geste passe", async (role) => {
+    d.role = role;
+    const f = await fiche();
+    const p = await personne(f.id);
+    const r = await jouer(A.inviterEspaceClientFormAction, {
+      clientId: f.id,
+      adresseId: p.adresseId,
+      role: "responsable",
+    });
+    expect(r.erreur).toBeNull();
+    expect(r.message).toMatch(/invitation/i);
+    expect(r.url).toContain(`/qualiopi/clients/${f.id}?onglet=espace-client`);
+    expect(d.envois.map((e) => [e.gabarit, e.a])).toEqual([["espace-client-invitation", p.email]]);
+    expect(await prisma.espaceClientMembre.findFirst({ where: { clientId: f.id } })).toMatchObject({
+      contactId: p.contactId,
+      role: "responsable",
+      invitePar: ADMIN,
+    });
+  });
+});
+
+// ── Le cloisonnement ─────────────────────────────────────────────────────────
+
+describe("cloisonnement : un identifiant d'une autre fiche est refusé", () => {
+  it("membre d'une autre fiche : les quatre gestes refusent, l'autre fiche est intacte", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    await membre(a.id);
+    await membre(b.id);
+    const chezB = await membre(b.id, "lecteur");
+    await vieillirLiens(chezB.membreId);
+    const avant = JSON.stringify(await lire(chezB.membreId));
+    d.envois.length = 0;
+    const base = { clientId: a.id, membreId: chezB.membreId };
+    for (const [geste, plus] of [
+      [A.changerRoleEspaceClientFormAction, { role: "facturation" }],
+      [A.renvoyerLienEspaceClientFormAction, {}],
+      [A.retirerAccesEspaceClientFormAction, {}],
+      [A.changerAdresseEspaceClientFormAction, { email: "neuf@exemple.invalid" }],
+    ] as Array<[Action, Record<string, string>]>) {
+      const r = await jouer(geste, { ...base, ...plus });
+      expect(r.erreur).toMatch(/n'a pas d'accès sur cette fiche/);
+    }
+    expect(JSON.stringify(await lire(chezB.membreId))).toBe(avant);
+    expect(d.envois).toEqual([]);
+  });
+
+  it("contact d'une autre fiche : pas d'invitation ; il n'est pas proposé", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const chezB = await personne(b.id);
+    const r = await jouer(A.inviterEspaceClientFormAction, {
+      clientId: a.id,
+      adresseId: chezB.adresseId,
+      role: "responsable",
+    });
+    expect(r.erreur).toMatch(/n'est pas sur cette fiche/);
+    expect((await lireEspaceDeLaFiche(a.id)).invitables).toEqual([]);
+    expect(
+      await prisma.espaceClientMembre.count({ where: { clientId: { in: [a.id, b.id] } } }),
+    ).toBe(0);
+  });
+
+  it("couper tout : la fiche voisine garde ses accès", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const [ma, mb] = [await membre(a.id), await membre(b.id)];
+    const [sa, sb] = [await connecter(ma.lien), await connecter(mb.lien)];
+    const sans = await jouer(A.couperAccesEspaceClientFormAction, { clientId: a.id });
+    expect(sans.erreur).toMatch(/Cochez/);
+    expect(await lireSession(sa)).not.toBeNull();
+    const r = await jouer(A.couperAccesEspaceClientFormAction, { clientId: a.id, confirme: "oui" });
+    expect(r.message).toMatch(/1 personne/);
+    expect(await lireSession(sa)).toBeNull();
+    expect(await lireSession(sb)).not.toBeNull();
+  });
+});
+
+// ── Inviter ──────────────────────────────────────────────────────────────────
+
+describe("inviter depuis la fiche", () => {
+  const inviter = (clientId: string, adresseId: string, role: string) =>
+    jouer(A.inviterEspaceClientFormAction, { clientId, adresseId, role });
+
+  it("le premier accès est celui d'un Responsable", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    expect((await inviter(f.id, p.adresseId, "lecteur")).erreur).toMatch(/Responsable/);
+    expect((await inviter(f.id, p.adresseId, "patron")).erreur).toMatch(/rôle/i);
+    expect(await prisma.espaceClientMembre.count({ where: { clientId: f.id } })).toBe(0);
+  });
+
+  it("une personne partie n'est ni proposée, ni invitée", async () => {
+    const f = await fiche();
+    const p = await personne(f.id, undefined, { statut: "parti", partiLe: new Date("2026-12-01") });
+    expect((await lireEspaceDeLaFiche(f.id)).invitables).toEqual([]);
+    expect((await inviter(f.id, p.adresseId, "responsable")).erreur).toMatch(/partie/);
+  });
+
+  it.each(["contact", "rh", "compta", "info"])(
+    "adresse générique « %s@ » : refusée pour un Responsable, avertissement sinon",
+    async (boite) => {
+      const f = await fiche();
+      const p = await personne(f.id, `${boite}@${randomUUID()}.invalid`);
+      expect((await inviter(f.id, p.adresseId, "responsable")).erreur).toMatch(/partagée/);
+      await membre(f.id);
+      const r = await inviter(f.id, p.adresseId, "facturation");
+      expect(r.erreur).toBeNull();
+      expect(r.message).toMatch(/plusieurs personnes/);
+    },
+  );
+
+  it("messagerie grand public : acceptée avec un avertissement", async () => {
+    const f = await fiche();
+    const p = await personne(f.id, `x-${randomUUID()}@gmail.com`);
+    const r = await inviter(f.id, p.adresseId, "responsable");
+    expect(r.erreur).toBeNull();
+    expect(r.message).toMatch(/adresse personnelle/);
+  });
+
+  it("deux invitations simultanées : un seul accès, un seul e-mail", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const r = await Promise.all([1, 2, 3].map(() => inviter(f.id, p.adresseId, "responsable")));
+    expect(r.filter((x) => x.message !== null)).toHaveLength(1);
+    expect(r.filter((x) => /a déjà un accès/.test(x.erreur ?? ""))).toHaveLength(2);
+    expect(await prisma.espaceClientMembre.count({ where: { clientId: f.id } })).toBe(1);
+    expect(d.envois).toHaveLength(1);
+  });
+
+  it("l'e-mail n'est pas parti : la console le dit", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.file.mockResolvedValue({ enqueued: false });
+    const r = await inviter(f.id, p.adresseId, "responsable");
+    muet.mockRestore();
+    expect(r.message).toMatch(/n'est pas parti/);
+  });
+});
+
+// ── Rôles ────────────────────────────────────────────────────────────────────
+
+describe("changer un rôle", () => {
+  const changer = (clientId: string, membreId: string, role: string) =>
+    jouer(A.changerRoleEspaceClientFormAction, { clientId, membreId, role });
+
+  it("effet à la requête suivante, sans fermer la connexion", async () => {
+    const f = await fiche();
+    await membre(f.id);
+    const m = await membre(f.id, "lecteur");
+    const s = await connecter(m.lien);
+    expect((await changer(f.id, m.membreId, "facturation")).erreur).toBeNull();
+    expect((await lireSession(s))?.role).toBe("facturation");
+  });
+
+  it("le dernier Responsable garde son rôle ; avec un second, il peut en changer", async () => {
+    const f = await fiche();
+    const chef = await membre(f.id);
+    expect((await changer(f.id, chef.membreId, "lecteur")).erreur).toMatch(/seul Responsable/);
+    const second = await membre(f.id, "lecteur");
+    expect((await changer(f.id, second.membreId, "responsable")).erreur).toBeNull();
+    expect((await changer(f.id, chef.membreId, "lecteur")).erreur).toBeNull();
+    expect((await lire(chef.membreId)).role).toBe("lecteur");
+  });
+
+  it("rôle inconnu, adresse générique vers Responsable, accès retiré : refusés", async () => {
+    const f = await fiche();
+    await membre(f.id);
+    const boite = await membre(f.id, "facturation", `compta@${randomUUID()}.invalid`);
+    expect((await changer(f.id, boite.membreId, "patron")).erreur).toMatch(/rôle/i);
+    expect((await changer(f.id, boite.membreId, "responsable")).erreur).toMatch(/partagée/);
+    expect((await lire(boite.membreId)).role).toBe("facturation");
+    await jouer(A.retirerAccesEspaceClientFormAction, { clientId: f.id, membreId: boite.membreId });
+    expect((await changer(f.id, boite.membreId, "lecteur")).erreur).toMatch(/n'a pas d'accès/);
+  });
+
+  it("deux Responsables qui se rétrogradent en même temps : il en reste un", async () => {
+    for (let i = 0; i < 5; i++) {
+      const f = await fiche();
+      const [un, deux] = [await membre(f.id), await membre(f.id)];
+      const r = await Promise.all([
+        changer(f.id, un.membreId, "lecteur"),
+        jouer(A.retirerAccesEspaceClientFormAction, { clientId: f.id, membreId: deux.membreId }),
+      ]);
+      expect(r.filter((x) => x.erreur !== null)).toHaveLength(1);
+      expect(
+        await prisma.espaceClientMembre.count({
+          where: { clientId: f.id, retireLe: null, role: "responsable" },
+        }),
+      ).toBe(1);
+    }
+  });
+});
+
+// ── Retirer ──────────────────────────────────────────────────────────────────
+
+it("retirer : le dernier Responsable reste, un autre part avec son motif", async () => {
+  const f = await fiche();
+  const [chef, autre] = [await membre(f.id), await membre(f.id, "lecteur")];
+  const retirer = (membreId: string) =>
+    jouer(A.retirerAccesEspaceClientFormAction, { clientId: f.id, membreId });
+  expect((await retirer(chef.membreId)).erreur).toMatch(/seul Responsable/);
+  expect((await retirer(autre.membreId)).erreur).toBeNull();
+  expect((await retirer(autre.membreId)).erreur).toMatch(/n'a pas d'accès/);
+  const vue = await lireEspaceDeLaFiche(f.id);
+  expect(vue.retires).toMatchObject([{ id: autre.membreId, motif: "Accès retiré par nos soins" }]);
+  expect(vue.membres.map((m) => m.id)).toEqual([chef.membreId]);
+  // De nouveau proposée : elle peut être réinvitée.
+  expect(vue.invitables.map((p) => p.adresseId)).toEqual([autre.adresseId]);
+});
+
+// ── Renvoyer un lien ─────────────────────────────────────────────────────────
+
+describe("renvoyer un lien", () => {
+  const renvoyer = (clientId: string, membreId: string) =>
+    jouer(A.renvoyerLienEspaceClientFormAction, { clientId, membreId });
+
+  it("part vers l'adresse invitée, ouvre l'espace ; pas deux dans la même minute", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    expect((await renvoyer(f.id, m.membreId)).erreur).toMatch(/moins d'une minute/);
+    await vieillirLiens(m.membreId);
+    d.envois.length = 0;
+    const r = await Promise.all([1, 2, 3].map(() => renvoyer(f.id, m.membreId)));
+    expect(r.filter((x) => x.message !== null)).toHaveLength(1);
+    // Le gabarit d'invitation : l'autre dit « vous avez demandé un lien », ce qui serait faux.
+    expect(d.envois.map((e) => [e.gabarit, e.a])).toEqual([["espace-client-invitation", m.email]]);
+    expect((await lireSession(await connecter(jetonEnvoye() as string)))?.membreId).toBe(
+      m.membreId,
+    );
+  });
+
+  it("au plus trois liens par heure", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    for (let i = 0; i < 2; i++) {
+      await vieillirLiens(m.membreId);
+      expect((await renvoyer(f.id, m.membreId)).erreur).toBeNull();
+    }
+    await vieillirLiens(m.membreId);
+    expect((await renvoyer(f.id, m.membreId)).erreur).toMatch(/dans une heure/);
+  });
+
+  it("e-mail non parti : dit, et l'on peut recommencer tout de suite", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await vieillirLiens(m.membreId);
+    const muet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.file.mockResolvedValueOnce({ enqueued: false });
+    expect((await renvoyer(f.id, m.membreId)).erreur).toMatch(/n'est pas parti/);
+    muet.mockRestore();
+    expect((await renvoyer(f.id, m.membreId)).erreur).toBeNull();
+  });
+
+  it("personne partie, ou adresse effacée : aucun envoi", async () => {
+    const f = await fiche();
+    const [m, n] = [await membre(f.id), await membre(f.id, "lecteur")];
+    await vieillirLiens(m.membreId);
+    await vieillirLiens(n.membreId);
+    d.envois.length = 0;
+    await prisma.clientContact.update({ where: { id: m.contactId }, data: { statut: "parti" } });
+    await prisma.clientContactAdresse.update({
+      where: { id: n.adresseId },
+      data: { effaceLe: new Date() },
+    });
+    expect((await renvoyer(f.id, m.membreId)).erreur).toMatch(/quitté l'entreprise/);
+    expect((await renvoyer(f.id, n.membreId)).erreur).toMatch(/adresse/);
+    expect(d.envois).toEqual([]);
+  });
+});
+
+// ── Changer l'adresse ────────────────────────────────────────────────────────
+
+describe("changer l'adresse d'une personne", () => {
+  const changer = (clientId: string, membreId: string, email: string, inviter = false) =>
+    jouer(A.changerAdresseEspaceClientFormAction, {
+      clientId,
+      membreId,
+      email,
+      ...(inviter ? { inviter: "oui" } : {}),
+    });
+  const neuve = () => `neuve-${randomUUID()}@exemple.invalid`;
+
+  it("ferme liens et connexions ; n'invite que si on le demande ; l'ancienne adresse reste", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    const s = await connecter(m.lien);
+    d.envois.length = 0;
+    const email = neuve();
+    const r = await changer(f.id, m.membreId, ` ${email.toUpperCase()} `);
+    expect(r.erreur).toBeNull();
+    expect(d.envois).toEqual([]);
+    expect(await lireSession(s)).toBeNull();
+    const base = await lire(m.membreId);
+    expect(base.emailHash).toBe(hashEmailForLookup(email));
+    expect([...base.liens, ...base.sessions].every((x) => x.revokedAt !== null)).toBe(true);
+    const adresses = await prisma.clientContactAdresse.findMany({
+      where: { contactId: m.contactId },
+      select: { email: true },
+    });
+    expect(adresses.map((a) => a.email).sort()).toEqual([m.email, email].sort());
+
+    const autre = neuve();
+    expect((await changer(f.id, m.membreId, autre, true)).erreur).toBeNull();
+    expect(d.envois.map((e) => [e.gabarit, e.a])).toEqual([["espace-client-invitation", autre]]);
+    expect((await lireSession(await connecter(jetonEnvoye() as string)))?.membreId).toBe(
+      m.membreId,
+    );
+  });
+
+  it("refus : illisible, identique, partagée pour un Responsable, déjà prise sur la fiche", async () => {
+    const f = await fiche();
+    const [chef, autre] = [await membre(f.id), await membre(f.id, "lecteur")];
+    const sansAcces = await personne(f.id);
+    const avant = JSON.stringify(await lire(chef.membreId));
+    for (const [email, motif] of [
+      ["pas une adresse", /adresse e-mail valable/],
+      [chef.email, /déjà cette adresse/],
+      [`contact@${randomUUID()}.invalid`, /partagée/],
+      [autre.email, /déjà un accès/],
+      [sansAcces.email, /autre personne/],
+    ] as const) {
+      expect((await changer(f.id, chef.membreId, email, true)).erreur).toMatch(motif);
+    }
+    expect(JSON.stringify(await lire(chef.membreId))).toBe(avant);
+  });
+
+  it("deux changements identiques en même temps : une adresse, une invitation", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    d.envois.length = 0;
+    const email = neuve();
+    const r = await Promise.all([1, 2].map(() => changer(f.id, m.membreId, email, true)));
+    expect(r.filter((x) => x.message !== null)).toHaveLength(1);
+    expect(d.envois).toHaveLength(1);
+    expect(await prisma.clientContactAdresse.count({ where: { contactId: m.contactId } })).toBe(2);
+  });
+
+  it("deux personnes vers la même adresse en même temps : une seule l'obtient", async () => {
+    const f = await fiche();
+    const [un, deux] = [await membre(f.id), await membre(f.id, "lecteur")];
+    const email = neuve();
+    const r = await Promise.all([un, deux].map((m) => changer(f.id, m.membreId, email)));
+    expect(r.filter((x) => x.message !== null)).toHaveLength(1);
+    expect(r.filter((x) => x.erreur !== null)).toHaveLength(1);
+  });
+});
+
+// ── Les règles ajoutées par L4 ───────────────────────────────────────────────
+
+describe("effacement demandé, adresse retirée, fiche archivée", () => {
+  it("effacement demandé : ni nouveau lien, ni autre adresse, ni invitation", async () => {
+    const f = await fiche();
+    const [m, p] = [await membre(f.id), await personne(f.id)];
+    await vieillirLiens(m.membreId);
+    const empreintes = [m.email, p.email].map((e) => hashEmailForLookup(e) as string);
+    await prisma.emailOpposition.createMany({
+      data: empreintes.map((emailHash) => ({
+        emailHash,
+        source: "essai",
+        effacementDemandeLe: new Date(),
+      })) as never,
+    });
+    d.envois.length = 0;
+    const base = { clientId: f.id, membreId: m.membreId };
+    const email = `n-${randomUUID()}@exemple.invalid`;
+    for (const r of [
+      await jouer(A.renvoyerLienEspaceClientFormAction, base),
+      await jouer(A.changerAdresseEspaceClientFormAction, { ...base, email, inviter: "oui" }),
+      await jouer(A.inviterEspaceClientFormAction, {
+        ...base,
+        adresseId: p.adresseId,
+        role: "lecteur",
+      }),
+    ]) {
+      expect(r.erreur).toMatch(/demandé l'effacement/);
+    }
+    await prisma.emailOpposition.deleteMany({ where: { emailHash: { in: empreintes } } });
+    expect(d.envois).toEqual([]);
+  });
+
+  it("adresse effacée : la liste le dit, et une nouvelle adresse répare l'accès", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await prisma.clientContactAdresse.update({
+      where: { id: m.adresseId },
+      data: { effaceLe: new Date() },
+    });
+    expect((await lireEspaceDeLaFiche(f.id)).membres[0]).toMatchObject({
+      etat: "sans_adresse",
+      email: null,
+    });
+    const email = `n-${randomUUID()}@exemple.invalid`;
+    const champs = { clientId: f.id, membreId: m.membreId, email, inviter: "oui" };
+    expect((await jouer(A.changerAdresseEspaceClientFormAction, champs)).message).toMatch(
+      /Invitation envoyée/,
+    );
+    expect(await lireSession(await connecter(jetonEnvoye() as string))).not.toBeNull();
+  });
+
+  it("fiche archivée : pas d'espace, aucune invitation", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    await prisma.clientProfil.create({ data: { clientId: f.id, archiveLe: new Date() } as never });
+    expect((await lireEspaceDeLaFiche(f.id)).ficheOuvrable).toBe(false);
+    const champs = { clientId: f.id, adresseId: p.adresseId, role: "responsable" };
+    expect((await jouer(A.inviterEspaceClientFormAction, champs)).erreur).toMatch(/archivée/);
+    await prisma.clientProfil.delete({ where: { clientId: f.id } });
+  });
+});
+
+// ── L'espace fermé ───────────────────────────────────────────────────────────
+
+describe("espace fermé", () => {
+  it.each(["eteint", "essai"])(
+    "« %s » : listes lisibles, aucun e-mail, motif clair ; les autres gestes passent",
+    async (etat) => {
+      const f = await fiche();
+      const [chef, autre] = [await membre(f.id), await membre(f.id, "lecteur")];
+      const p = await personne(f.id);
+      await vieillirLiens(autre.membreId);
+      await reglerEspace(etat);
+      d.envois.length = 0;
+      const vue = await lireEspaceDeLaFiche(f.id);
+      expect(vue.etat).toBe(etat === "eteint" ? "ferme" : "essai");
+      expect(vue.membres).toHaveLength(2);
+      const base = { clientId: f.id, membreId: autre.membreId };
+      const avant = JSON.stringify(await lire(autre.membreId));
+      for (const [geste, champs] of [
+        [A.inviterEspaceClientFormAction, { ...base, adresseId: p.adresseId, role: "lecteur" }],
+        [A.renvoyerLienEspaceClientFormAction, base],
+        [
+          A.changerAdresseEspaceClientFormAction,
+          { ...base, email: `n-${randomUUID()}@exemple.invalid`, inviter: "oui" },
+        ],
+      ] as Array<[Action, Record<string, string>]>) {
+        expect((await jouer(geste, champs)).erreur).toMatch(/espace client est fermé/);
+      }
+      expect(d.envois).toEqual([]);
+      expect(JSON.stringify(await lire(autre.membreId))).toBe(avant);
+      expect(await prisma.espaceClientMembre.count({ where: { clientId: f.id } })).toBe(2);
+
+      const role = { ...base, role: "facturation" };
+      expect((await jouer(A.changerRoleEspaceClientFormAction, role)).erreur).toBeNull();
+      const sansInviter = { ...base, email: `n-${randomUUID()}@exemple.invalid` };
+      expect((await jouer(A.changerAdresseEspaceClientFormAction, sansInviter)).erreur).toBeNull();
+      expect((await jouer(A.retirerAccesEspaceClientFormAction, base)).erreur).toBeNull();
+      expect(d.envois).toEqual([]);
+      expect((await lire(chef.membreId)).retireLe).toBeNull();
+    },
+  );
+});
+
+// ── La liste ─────────────────────────────────────────────────────────────────
+
+describe("la liste", () => {
+  it("états, dernière connexion, proposition du contact de facturation", async () => {
+    const f = await fiche();
+    await personne(f.id);
+    const compta = await personne(f.id, undefined, { estContactFacturation: true });
+    const vide = await lireEspaceDeLaFiche(f.id);
+    expect(vide).toMatchObject({ aUnResponsable: false, propose: compta.adresseId, membres: [] });
+
+    const [chef, parti] = [await membre(f.id), await membre(f.id, "lecteur")];
+    await connecter(chef.lien);
+    await prisma.clientContact.update({
+      where: { id: parti.contactId },
+      data: { statut: "parti" },
+    });
+    const vue = await lireEspaceDeLaFiche(f.id);
+    const parId = new Map(vue.membres.map((m) => [m.id, m]));
+    expect(vue.aUnResponsable).toBe(true);
+    expect(parId.get(chef.membreId)).toMatchObject({
+      nom: "Camille Dupré",
+      role: "responsable",
+      etat: "active",
+      email: chef.email,
+      derniereConnexionLe: expect.any(Date),
+    });
+    // Partie sans que son accès ait été retiré : il est déjà fermé, la liste le dit.
+    expect(parId.get(parti.membreId)?.etat).toBe("fermee");
+  });
+
+  it("particulier : pas d'espace, et l'invitation est refusée", async () => {
+    const f = await fiche({ type: "particulier" });
+    const p = await personne(f.id);
+    expect((await lireEspaceDeLaFiche(f.id)).ficheOuvrable).toBe(false);
+    const r = await jouer(A.inviterEspaceClientFormAction, {
+      clientId: f.id,
+      adresseId: p.adresseId,
+      role: "responsable",
+    });
+    expect(r.erreur).toMatch(/entreprise/);
+  });
+});
+
+// ── Les deux rapports ────────────────────────────────────────────────────────
+
+describe("rapports", () => {
+  let n = 0;
+  const numero = () => `${MARQUE}-${++n}`;
+  let formationId = "";
+  beforeAll(async () => {
+    const offre = await prisma.offreSite.create({
+      data: {
+        code: MARQUE,
+        titreFr: "Offre d'essai",
+        slug: MARQUE,
+        formatPedagogique: "collectif_1jour",
+        anglePedagogiqueFr: "Essai",
+        publicViseFr: "Essai",
+        dureeHeuresMin: 7,
+        dureeHeuresMax: 7,
+        tarifType: "sur_devis",
+        promessePrincipaleFr: "Essai",
+      } as never,
+      select: { id: true },
+    });
+    const f = await prisma.formation.create({
+      data: {
+        numero: MARQUE,
+        slug: MARQUE,
+        titre: "Formation d'essai",
+        offreSiteId: offre.id,
+        dureeHeures: 7,
+      },
+      select: { id: true },
+    });
+    formationId = f.id;
+  });
+  const session = (plus: Record<string, unknown>) =>
+    prisma.trainingSession.create({
+      data: {
+        numero: numero(),
+        titreSession: "Session d'essai",
+        formationId,
+        dateDebut: new Date("2026-11-02T08:00:00Z"),
+        dateFin: new Date("2026-11-02T16:00:00Z"),
+        modalite: "presentiel",
+        montantHtCents: 100_000,
+        nbParticipantsPrevus: 5,
+        ...plus,
+      } as never,
+      select: { id: true, numero: true },
+    });
+  const inscrire = async (
+    sessionId: string,
+    plus: {
+      nom: string;
+      entreprise?: string;
+      domaine?: string;
+      inscription?: object;
+      efface?: boolean;
+    },
+  ) => {
+    const t = await prisma.trainee.create({
+      data: {
+        nom: plus.nom,
+        prenom: "Alix",
+        email: `${MARQUE}-${++n}@${plus.domaine ?? "ailleurs.invalid"}`,
+        entreprise: plus.entreprise ?? null,
+        deletedAt: plus.efface ? new Date() : null,
+      },
+    });
+    return prisma.enrollment.create({
+      data: { sessionId, traineeId: t.id, ...plus.inscription } as never,
+      select: { id: true },
+    });
+  };
+  /** Un SIREN au hasard, clé de contrôle juste : la règle commune ignore les autres. */
+  const sirenValide = (): string => {
+    const debut = String(10_000_000 + Math.floor(Math.random() * 8e7));
+    const somme = [...debut].reduce((t, c, i) => {
+      const v = Number(c) * (i % 2 === 1 ? 2 : 1);
+      return t + (v > 9 ? v - 9 : v);
+    }, 0);
+    return `${debut}${(10 - (somme % 10)) % 10}`;
+  };
+  const facture = (plus: Record<string, unknown>) =>
+    prisma.factureFormation.create({
+      data: {
+        numero: numero(),
+        destinataire: "entreprise",
+        destinataireNom: "Autre société",
+        montantHtCents: 1000,
+        statut: "emise",
+        emiseAt: new Date("2026-11-03"),
+        ...plus,
+      } as never,
+      select: { id: true, numero: true },
+    });
+
+  it("inscriptions inter sans entreprise : seulement les plausibles, avec leur raison", async () => {
+    const domaine = `d-${randomUUID().slice(0, 8)}.fr`;
+    const f = await fiche({ raisonSociale: `Société Éclair ${MARQUE} SAS` });
+    await personne(f.id, `daf@${domaine}`);
+    await personne(f.id, `perso-${randomUUID()}@gmail.com`);
+    const autre = await fiche();
+    const inter = await session({ interEntreprises: true });
+    const interDeF = await session({ interEntreprises: true, clientId: f.id });
+    const intra = await session({ interEntreprises: false, clientId: f.id });
+
+    await inscrire(inter.id, { nom: "ParNom", entreprise: `eclair ${MARQUE}` });
+    await inscrire(inter.id, { nom: "ParDomaine", domaine });
+    await inscrire(interDeF.id, { nom: "ParSession" });
+    // Écartés.
+    await inscrire(inter.id, { nom: "Inconnu" });
+    await inscrire(inter.id, { nom: "Gmail", domaine: "gmail.com" });
+    await inscrire(inter.id, { nom: "Rattache", domaine, inscription: { clientId: autre.id } });
+    await inscrire(inter.id, { nom: "Efface", domaine, efface: true });
+    await inscrire(inter.id, { nom: "Cpf", domaine, inscription: { financementType: "cpf" } });
+    await inscrire(intra.id, { nom: "Intra", domaine });
+
+    const { inscriptions } = await lireRapportsEspaceClient(f.id);
+    expect(inscriptions.lignes.map((l) => [l.personne, l.raison]).sort()).toEqual([
+      ["Alix ParDomaine", "même fin d'adresse e-mail que la fiche"],
+      ["Alix ParNom", "nom d'entreprise identique"],
+      ["Alix ParSession", "session au nom de cette entreprise"],
+    ]);
+    // Lire ne rattache rien.
+    expect(await prisma.enrollment.count({ where: { sessionId: inter.id, clientId: f.id } })).toBe(
+      0,
+    );
+  });
+
+  it("pièces non rattachées : fiche absorbée sans même SIREN, factures sans client", async () => {
+    const siren = sirenValide();
+    const f = await fiche({ siren });
+    const [memeSiren, sansSiren] = [await fiche({ siren }), await fiche()];
+    for (const [absorbeId, avant] of [
+      [memeSiren.id, siren],
+      [sansSiren.id, null],
+    ] as const) {
+      await prisma.clientFusion.create({
+        data: {
+          absorbeId,
+          absorbantId: f.id,
+          parAdminId: ADMIN,
+          motif: "essai de rapport",
+          sirenAbsorbeAvant: avant,
+        },
+      });
+    }
+    await facture({ clientId: memeSiren.id });
+    const horsEspace = await facture({ clientId: sansSiren.id });
+    await facture({ clientId: sansSiren.id, statut: "brouillon" });
+    await facture({ clientId: f.id });
+
+    const parSiret = await facture({ destinataireSiret: `${siren}00011` });
+    const parNom = await facture({ destinataireNom: f.raisonSociale.toUpperCase() });
+    await facture({});
+    const inter = await session({ interEntreprises: true, clientId: f.id });
+    const intra = await session({ interEntreprises: false, clientId: f.id });
+    const parSession = await facture({ sessionId: inter.id });
+    // Visible dans l'espace : l'entreprise est le client de la session intra.
+    await facture({ sessionId: intra.id, destinataireNom: f.raisonSociale });
+    const convention = await prisma.documentGenere.create({
+      data: {
+        type: "convention",
+        numero: numero(),
+        sessionId: inter.id,
+        hashSha256: "0".repeat(64),
+        suppressionPrevueAt: new Date("2031-01-01"),
+      },
+      select: { numero: true },
+    });
+
+    const { pieces } = await lireRapportsEspaceClient(f.id);
+    expect(pieces.lignes.map((l) => l.numero).sort()).toEqual(
+      [horsEspace, parSiret, parNom, parSession, convention].map((x) => x.numero).sort(),
+    );
+    expect(pieces.lignes.find((l) => l.numero === horsEspace.numero)?.raison).toMatch(/fusionnée/);
+  });
+
+  it("bornés, et vides pour une fiche sans espace", async () => {
+    const f = await fiche();
+    const inter = await session({ interEntreprises: true, clientId: f.id });
+    for (let i = 0; i < 23; i++) await inscrire(inter.id, { nom: `N${i}` });
+    const { inscriptions } = await lireRapportsEspaceClient(f.id);
+    expect(inscriptions.lignes).toHaveLength(20);
+    expect(inscriptions.total).toBe(23);
+    const p = await fiche({ type: "particulier" });
+    expect(await lireRapportsEspaceClient(p.id)).toMatchObject({
+      inscriptions: { lignes: [], total: 0 },
+      pieces: { lignes: [], total: 0 },
+    });
+  });
+});
