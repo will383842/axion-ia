@@ -346,6 +346,13 @@ async function comparer(
     j >= decale(periode.debutLe, -JOURS_AUTOUR_DE_LA_PERIODE) &&
     j <= decale(periode.finLe, JOURS_AUTOUR_DE_LA_PERIODE);
   const photographiees = new Set(photo.map(cle));
+  /** Déjà comptée : elle garde le jour et le numéro de la photographie (une commande a plusieurs factures). */
+  const commeALEpoque = <T extends Omit<JourneeEcartee, "etaitComptee">>(l: T) => {
+    const p = photo.find((x) => cle(x) === l.factureId);
+    return p
+      ? { ...l, numero: p.numero, jourFacture: p.jourFacture, etaitComptee: true }
+      : { ...l, etaitComptee: false };
+  };
   const ecartees: JourneeEcartee[] = lu.lues
     .filter((l) => l.apporteurId === apporteurId && !retenues.has(cle(l)) && proche(l.jourFacture))
     .map((l) => ({
@@ -359,13 +366,13 @@ async function comparer(
     }));
   ecartees.push(
     ...(await annuleesDe(apporteurId, lu.lues))
-      .filter((l) => proche(l.jourFacture))
+      .map(commeALEpoque)
+      .filter((l) => l.etaitComptee || proche(l.jourFacture))
       .map((l) =>
-        l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe
+        !l.etaitComptee && (l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
           ? { ...l, motif: "hors_periode" as const }
           : l,
-      )
-      .map((l) => ({ ...l, etaitComptee: photographiees.has(l.factureId) })),
+      ),
     ...(
       await nonReconnuesDe(
         apporteurId,

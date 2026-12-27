@@ -265,6 +265,7 @@ describe("explication d'une prime", () => {
     for (const x of base.commissions) x.autofactureNumero = "MEME";
     const c = (await lireChallengesDesCommissions("a1", vue("com-1", "com-9", "A1")))!;
     expect(primes.appels.map((a) => (a as string[])[0])).toEqual(["p1", "p9"]);
+    expect(primes.lectures.size).toBe(1);
     expect(c.primes.size).toBe(2);
     expect(parId(c.origines)).toEqual({ A1: "trouvee_par_apporteur" });
   });
@@ -283,6 +284,15 @@ describe("explication d'une prime", () => {
     const c = (await lireChallengesDesCommissions("a1", vue("com-1", "A1")))!;
     expect(c.primes.size).toBe(0);
     expect(parId(c.origines)).toEqual({ A1: "trouvee_par_apporteur" });
+    expect(signaler).toHaveBeenCalledTimes(1);
+  });
+
+  it("panne des étiquettes : signalée, la page reste lisible", async () => {
+    signaler.mockClear();
+    const { prisma } = await import("@/lib/prisma");
+    vente("A1");
+    vi.mocked(prisma.factureFormation.findMany).mockRejectedValueOnce(new Error("base"));
+    expect(await lireChallengesDesCommissions("a1", vue("A1"))).toBeNull();
     expect(signaler).toHaveBeenCalledTimes(1);
   });
 

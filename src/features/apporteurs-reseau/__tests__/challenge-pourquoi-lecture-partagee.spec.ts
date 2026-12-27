@@ -20,5 +20,11 @@ describe("lecture des ventes partagée", () => {
     expect(lire).toHaveBeenCalledTimes(1);
     await lectureDesVentesPartagee()(c("a"));
     expect(lire).toHaveBeenCalledTimes(2);
+    // Un règlement qui écarte l'auto-achat demande une AUTRE lecture : jamais celle du premier.
+    await page({
+      titre: "c",
+      reglement: "Une Journée commandée par vous ou votre entreprise ne compte pas.",
+    } as never);
+    expect(lire).toHaveBeenCalledTimes(3);
   });
 });
