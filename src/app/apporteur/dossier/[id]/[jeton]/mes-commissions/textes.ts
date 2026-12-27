@@ -35,6 +35,9 @@ export const TEXTES_COMMISSIONS = {
   presentee: (d: string) => `Présentée le ${d}`,
   validee: (d: string) => `Validée le ${d}`,
   commission: (m: string) => `Commission : ${m} hors taxes`,
+  prime: (m: string) => `Prime : ${m} hors taxes`,
+  piecesAussi:
+    "Nous attendons aussi votre attestation de vigilance et votre justificatif d'immatriculation. Vous pouvez les déposer depuis votre espace.",
   factureDu: (n: string, d: string) => `Facture n° ${n} du ${d}`,
   avoirDu: (n: string) => `Avoir n° ${n}`,
   echeance: (d: string) => `Échéance indiquée sur la facture : ${d}`,
@@ -92,6 +95,10 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
       return "Annulée";
     case "retenue":
       return `Retenue.${d.avoir ? ` Un avoir n° ${d.avoir} l'annule.` : ""} Nous vous avons écrit à ce sujet.`;
+    case "facture_a_envoyer":
+      return "Prime validée. Envoyez-nous votre facture : nous la payons dans les 30 jours qui suivent sa réception.";
+    case "facture_a_controler":
+      return "Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons dans les 30 jours qui suivent sa réception.";
     case "masquee":
       return null;
   }

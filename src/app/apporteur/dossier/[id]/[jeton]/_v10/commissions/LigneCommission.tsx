@@ -52,6 +52,9 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
       return { mot: T.pastille.aDeduire, fini: false };
     case "facturee":
       return { mot: T.pastille.facturee, fini: false };
+    case "facture_a_envoyer":
+    case "facture_a_controler":
+      return { mot: T.pastille.primeValidee, fini: false };
     case "due":
       return { mot: c.prime ? T.pastille.primeDue : T.pastille.due, fini: false };
     case "suspendue":
@@ -156,6 +159,7 @@ export function LigneCommission({
       <div className="mt-2 text-[18px] md:mt-0">
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
+        {c.piecesAttendues ? <p className="mt-1">{TEXTES_ANCIENS.piecesAussi}</p> : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}

@@ -61,9 +61,14 @@ function Ligne({ c }: { c: CommissionVue }) {
     <li className="mt-2 text-[16px]">
       {c.nature ? <p className="text-fg-soft">{c.nature}</p> : null}
       {c.montantCents !== null && !reprise ? (
-        <p className="font-bold">{T.commission(euros(c.montantCents))}</p>
+        <p className="font-bold">
+          {c.etat === "facture_a_envoyer" || c.etat === "facture_a_controler"
+            ? T.prime(euros(c.montantCents))
+            : T.commission(euros(c.montantCents))}
+        </p>
       ) : null}
       <p>{texte}</p>
+      {c.piecesAttendues ? <p>{T.piecesAussi}</p> : null}
       {c.verification ? <p>{texteVerification(c.verification, date)}</p> : null}
     </li>
   );

@@ -35,7 +35,8 @@ import {
   type EspaceCommissionsVue,
   type RegimeTva,
 } from "./espace-commissions-assemblage";
-import { lireEcheancesRecues } from "./facture-recue-lecture";
+import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
+import { lireEcheancesRecues, lireLignesAControler } from "./facture-recue-lecture";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -236,7 +237,15 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Prime à payer sur la facture de la personne : l'a-t-elle déjà envoyée ?
+  const facturesAControler = mesCommissions.some(
+    (c) => c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR && !c.autofactureNumero,
+  )
+    ? await lireLignesAControler(apporteurId)
+    : new Set<string>();
+
   const vue = assemblerEspaceCommissions({
+    facturesAControler,
     apporteurId,
     presentationsSuspendues,
     // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).

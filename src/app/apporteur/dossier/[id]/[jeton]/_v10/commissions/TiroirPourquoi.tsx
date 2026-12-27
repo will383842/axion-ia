@@ -66,18 +66,27 @@ export function TiroirPourquoi({
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
       : bloque
         ? T.sansDateDeVersement
-        : prime
-          ? T.primeAVenir(c.numeroFacture)
-          : c.etat === "facturee" || c.etat === "due"
-            ? (texteEtat(c.etat, {
-                facture: c.numeroFacture,
-                factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
-                echeanceLe: echeance ? dateLongue(echeance) : null,
-                verseeLe: null,
-                avoir: c.numeroAvoir,
-                montant: null,
-              }) ?? T.versementAVenir)
-            : T.versementAVenir;
+        : c.etat === "facture_a_envoyer" || c.etat === "facture_a_controler"
+          ? (texteEtat(c.etat, {
+              facture: null,
+              factureLe: null,
+              echeanceLe: null,
+              verseeLe: null,
+              avoir: null,
+              montant: null,
+            }) ?? T.sansDateDeVersement)
+          : prime
+            ? T.primeAVenir(c.numeroFacture)
+            : c.etat === "facturee" || c.etat === "due"
+              ? (texteEtat(c.etat, {
+                  facture: c.numeroFacture,
+                  factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
+                  echeanceLe: echeance ? dateLongue(echeance) : null,
+                  verseeLe: null,
+                  avoir: c.numeroAvoir,
+                  montant: null,
+                }) ?? T.versementAVenir)
+              : T.versementAVenir;
   const montant = euros(c.montantCents!);
   const lignes: Array<[string, string]> = [
     [
