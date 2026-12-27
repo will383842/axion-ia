@@ -22,6 +22,7 @@ export const CHEMINS_AVIS = [
   "/llms.txt",
   "/sitemap-index.xml",
   "/sitemap-avis.xml",
+  "/sitemap/pages.xml",
   "/fr/avis/feed.xml",
 ] as const;
 

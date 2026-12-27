@@ -383,6 +383,9 @@ export async function purgerImagesSignatures(traineeId: string, now: Date): Prom
  * La demande est créée avec le statut "demandee". Le traitement effectif
  * (export ou suppression) est déclenché par l'admin via les actions T14.
  *
+ * Une demande OUVERTE du même type pour la même personne est rendue telle quelle :
+ * ni seconde ligne, ni nouvel accusé, et le délai légal court depuis la première.
+ *
  * Stub-aware : lève si DATABASE_URL contient "stub.invalid".
  */
 export async function creerDemandeRgpd(
@@ -393,15 +396,24 @@ export async function creerDemandeRgpd(
     throw new Error("creerDemandeRgpd: stub DB — non disponible au build");
   }
 
-  const demande = await prisma.rgpdDemande.create({
-    data: {
-      traineeId,
-      type,
-      statut: "demandee",
-      demandeAt: new Date(),
-    },
-    select: { id: true, type: true, demandeAt: true },
+  const select = { id: true, type: true, demandeAt: true } as const;
+  // Lecture et création sous un verrou par personne et par type : deux envois
+  // simultanés ne créent qu'une demande.
+  const { demande, dejaOuverte } = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rgpd.demande:${type}:${traineeId}`}))`;
+    const ouverte = await tx.rgpdDemande.findFirst({
+      where: { traineeId, type, statut: "demandee" },
+      select,
+      orderBy: { demandeAt: "asc" },
+    });
+    if (ouverte !== null) return { demande: ouverte, dejaOuverte: true };
+    const creee = await tx.rgpdDemande.create({
+      data: { traineeId, type, statut: "demandee", demandeAt: new Date() },
+      select,
+    });
+    return { demande: creee, dejaOuverte: false };
   });
+  if (dejaOuverte) return demande;
 
   // ── Prévenir les DEUX parties ────────────────────────────────────────────
   // 🔴 Avant le 2026-08-13, cette fonction s'arrêtait à la ligne du dessus.

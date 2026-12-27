@@ -1,0 +1,342 @@
+{
+  "slug": "consultant-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Consultant : recommander La Journée IA à vos clients ?",
+  "description": "Consultant indépendant : recommander La Journée IA à un client, dire votre commission et vérifier les règles de votre activité.",
+  "h1": "Consultant : recommander La Journée IA à vos clients ?",
+  "h1Accent": "clients",
+  "reponse": "Un consultant indépendant peut recommander La Journée IA à un client si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et informe Axion-IA.com du lien qui les unit.",
+  "chapo": "Cette page donne une information générale, pas un conseil.",
+  "fil": "Consultant",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Mission en cours", "Comité de direction", "Feuille de route"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "confiance",
+      "intertitre": "Pourquoi vos clients vous en parlent-ils ?",
+      "accent": "parlent",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Vous êtes dans la pièce quand la direction fixe ses priorités de l'année.",
+          "Vos missions montrent où le temps se perd, service par service.",
+          "Si l'IA entre dans les questions posées, vous pouvez désigner quelqu'un sans changer d'offre."
+        ]
+      }
+    },
+    {
+      "id": "transparence",
+      "intertitre": "Dois-je dire au dirigeant que je reçois une commission ?",
+      "accent": "commission",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "jamais comme salarié ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Dites-le simplement : votre conseil reste lisible, et le client juge en connaissance de cause.",
+          "Vous ne recevez rien de votre client pour cette recommandation. Le contrat l'écarte expressément.",
+          "Signalez à Axion-IA.com toute relation d'affaires ou d'intérêt avec l'entreprise que vous déclarez."
+        ]
+      }
+    },
+    {
+      "id": "etapes",
+      "intertitre": "Quelles sont vos quatre actions ?",
+      "accent": "actions",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il renvoie toute question de cette nature à la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à titre de simple présentation des personnes"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Ouvrir le sujet",
+            "texte": "Vous indiquez à votre client qu'une journée dédiée existe, et de qui elle vient."
+          },
+          {
+            "titre": "Inscrire l'entreprise",
+            "texte": "La déclaration passe par votre formulaire personnel, avec la personne rencontrée."
+          },
+          {
+            "titre": "Rester hors de la vente",
+            "texte": "Vous n'entrez en entretien que sur invitation écrite, pour présenter les personnes."
+          },
+          {
+            "titre": "Poursuivre votre mission",
+            "texte": "Votre lettre de mission ne change pas et aucun suivi ne vous est demandé."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que recommandez-vous sans sortir de votre rôle ?",
+      "accent": "rôle",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA réunit un audit et une formation dans les murs de votre client.",
+          "Ne la découpez pas dans votre propre proposition. La page de l'offre dit ce qu'elle contient et à quelles conditions."
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "intertitre": "Quelles règles vérifier avant de commencer ?",
+      "accent": "vérifier",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "Le contrat vous demande de déclarer que rien ne s'y oppose : loyauté, non-concurrence, exclusivité ou réglementation professionnelle.",
+          "Si votre métier a un ordre, interrogez-le. Si vous êtes aussi salarié, demandez à votre employeur.",
+          "Ceci est une information générale, pas un conseil. Le site officiel ci-dessous aide à savoir si une activité est réglementée."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où vérifier à la source ?",
+      "accent": "source",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "qu'il a vérifié sa situation"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Entreprendre.Service-Public.fr",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+            "texte": "Fiche officielle pour contrôler si une activité est réglementée."
+          }
+        ]
+      }
+    },
+    {
+      "id": "missions",
+      "intertitre": "Chez quels clients de conseil cela se présente-t-il ?",
+      "accent": "conseil",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un équipementier automobile",
+            "texte": "Vous revoyez son organisation ; méthodes et achats croulent sous les tableaux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un cabinet d'architectes à plusieurs associés",
+            "texte": "Vous accompagnez sa croissance ; les comptes rendus de chantier mangent les soirées.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un centre de gestion",
+            "texte": "Vous y menez une étude, et les services préparent beaucoup de courriers.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Que dit le contrat sur la rémunération ?",
+      "accent": "rémunération",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    },
+    {
+      "id": "appuis",
+      "intertitre": "Sur quoi pouvez-vous compter ?",
+      "accent": "compter",
+      "fond": "sable",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un consultant avant de signer ?",
+  "questions": [
+    {
+      "question": "Puis-je facturer à mon client le temps passé à cette recommandation ?",
+      "reponse": "Le contrat exclut toute rémunération ou avantage reçu de l'entreprise au titre de cette recommandation auprès d'Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+        }
+      ]
+    },
+    {
+      "question": "Les informations de mes missions doivent-elles remonter ?",
+      "reponse": "Non. La fiche se limite à l'identité de l'établissement, à la personne rencontrée, à ses coordonnées et à la date.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "à l'exception des seules informations"
+        }
+      ]
+    },
+    {
+      "question": "Mon client saura-t-il que ses coordonnées viennent de moi ?",
+      "reponse": "Oui. Le premier message qu'il reçoit cite vos prénom et nom comme source.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ses prénom et nom sont communiqués à la personne qu'il déclare"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "situation-type-consultant"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un doute sur votre situation de consultant ?",
+    "accent": "doute",
+    "texte": "Venez en rendez-vous avec vos questions, puis lisez le contrat à tête reposée."
+  },
+  "avantages": ["contrat-lisible", "liberte", "entreprise-reservee"],
+  "droit": [
+    {
+      "phrase": "Le site officiel ci-dessous aide à savoir si une activité est réglementée.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

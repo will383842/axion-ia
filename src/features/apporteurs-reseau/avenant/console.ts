@@ -24,6 +24,7 @@ import { entrepriseApporteurBloquee } from "../registre-apporteur-actif";
 import { signalerErreurReseau } from "../signaler";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "../interrupteur-contrat-2-13";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {
   AvenantErreur,
@@ -50,7 +51,13 @@ import {
   TEXTE_AVENANT_2_12_SHA256,
   TEXTE_CONTRAT_2_12_SHA256,
 } from "./texte-avenant-2-12";
+import {
+  TEXTE_AVENANT_2_13,
+  TEXTE_AVENANT_2_13_SHA256,
+  TEXTE_CONTRAT_2_13_SHA256,
+} from "./texte-avenant-2-13";
 import { avenantPourVersion, versionEnVigueur, type AvenantAProposer } from "./cible";
+import { cleFicheDeLaPreuve, ficheEnService } from "./fiche-acceptee";
 import type { PieceAvenant } from "./noms-pieces";
 import { cleContratDeLaLigne, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
 
@@ -88,7 +95,7 @@ export function estEligibleAvenant(a: ApporteurAvenant): boolean {
 }
 
 /**
- * Contrat 2.11 ALLUMÉ : l'avenant à proposer à cet apporteur (n° 1, n° 2, ou n° 3 si le 2.12 est allumé aussi), d'après la version EN VIGUEUR
+ * Contrat 2.11 ALLUMÉ : l'avenant à proposer à cet apporteur (n° 1, n° 2, n° 3 si le 2.12 est allumé, ou n° 4 si le 2.13 est allumé), d'après la version EN VIGUEUR
  * (`cible.ts`), ou `null`. Mêmes conditions d'état que `estEligibleAvenant` (signé, contresigné, non résilié, pas un
  * dossier d'essai). Éteint, la console garde `estEligibleAvenant`, inchangée.
  */
@@ -104,12 +111,19 @@ export function avenantEligible(
     avenantsEnregistres,
     maintenant,
   );
-  const avenant = avenantPourVersion(depart, true, contrat2_12Actif());
+  const avenant = avenantPourVersion(depart, true, contrat2_12Actif(), contrat2_13Actif());
   return avenant && depart ? { avenant, versionDepart: depart } : null;
 }
 
 /** Les textes et empreintes d'une proposition, par avenant. */
 function textesDe(avenant: AvenantAProposer) {
+  if (avenant.numero === 4) {
+    return {
+      texteAvenant: TEXTE_AVENANT_2_13,
+      texteAvenantSha256: TEXTE_AVENANT_2_13_SHA256,
+      texteContratSha256: TEXTE_CONTRAT_2_13_SHA256,
+    };
+  }
   if (avenant.numero === 3) {
     return {
       texteAvenant: TEXTE_AVENANT_2_12,
@@ -191,7 +205,7 @@ async function lireApporteur(apporteurId: string): Promise<ApporteurAvenantLu | 
 export interface LigneAvenantConsole {
   id: string;
   statut: StatutAvenant;
-  /** Version que la ligne met en place (« 2.8 » : avenant n° 1 ; « 2.11 » : n° 2 ; « 2.12 » : n° 3). */
+  /** Version que la ligne met en place (« 2.8 » : avenant n° 1 ; « 2.11 » : n° 2 ; « 2.12 » : n° 3 ; « 2.13 » : n° 4). */
   versionCible: string;
   proposeAt: Date;
   relanceAt: Date | null;
@@ -317,12 +331,12 @@ export async function lireAvenantsDesApporteurs(
 /**
  * Les apporteurs éligibles, pour l'APERÇU de « Proposer à tous les éligibles » (lecture seule).
  *
- * Contrat 2.11 allumé : `numero` choisit UN avenant (1, 2 ou 3) ; seuls les apporteurs dont l'avenant à proposer est
+ * Contrat 2.11 allumé : `numero` choisit UN avenant (1 à 4) ; seuls les apporteurs dont l'avenant à proposer est
  * celui-là sont rendus (jamais un mélange des deux), et une ligne ENREGISTRÉE n'exclut plus (seule une ligne en cours
  * exclut). Sans `numero`, allumé : aucun. Éteint : la lecture d'avant, `numero` ignoré.
  */
 export async function lireEligiblesAvenant(
-  numero?: 1 | 2 | 3,
+  numero?: 1 | 2 | 3 | 4,
   maintenant: Date = new Date(),
 ): Promise<Array<{ id: string; nom: string; versionSignee: string }>> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
@@ -376,18 +390,36 @@ export async function lirePdfAvenant(
   if (!ligne) return null;
   if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
   if (quel === "contrat") return getObjectBufferR2(cleContratDeLaLigne(apporteurId, ligne));
+  if (quel === "fiche") {
+    const cle = cleFicheDeLaPreuve(ligne.preuve);
+    return cle ? getObjectBufferR2(cle) : null;
+  }
   const sha = (ligne.preuve as { texteRempliSha256?: unknown } | null)?.texteRempliSha256;
   if (typeof sha !== "string") return null;
   return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));
 }
 
+/** La version que met en place la ligne lue par `lirePdfAvenant` (nom du fichier servi), ou `null`. */
+export async function versionCibleDeLaPiece(
+  apporteurId: string,
+  ligneId?: string,
+): Promise<string | null> {
+  const ligne = ligneId
+    ? await prisma.apporteurAvenant.findFirst({
+        where: { id: ligneId, apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
+      })
+    : await avenantActif(apporteurId);
+  return ligne?.versionCible ?? null;
+}
+
 /** `lireEligiblesAvenant`, contrat 2.11 allumé. `versionSignee` porte ici la version EN VIGUEUR (départ). */
 async function lireEligiblesAllume(
-  numero: 1 | 2 | 3 | undefined,
+  numero: 1 | 2 | 3 | 4 | undefined,
   maintenant: Date,
 ): Promise<Array<{ id: string; nom: string; versionSignee: string }>> {
-  if (numero !== 1 && numero !== 2 && numero !== 3) return [];
+  if (numero !== 1 && numero !== 2 && numero !== 3 && numero !== 4) return [];
   if (numero === 3 && !contrat2_12Actif()) return [];
+  if (numero === 4 && !contrat2_13Actif()) return [];
   const lignes = await prisma.apporteurReseau.findMany({
     where: { statut: "signe", signeParSocieteAt: { not: null }, resilieAt: null },
     orderBy: [{ creeAt: "asc" }, { id: "asc" }],
@@ -400,14 +432,14 @@ async function lireEligiblesAllume(
     select: { apporteurId: true },
   });
   const aExclure = new Set(enCours.map((l) => l.apporteurId));
-  // Avenants n° 2 et n° 3 : « Proposer à tous » n'inclut pas un apporteur qui a décliné ce même avenant (l'équipe
+  // Avenants n° 2, 3 et 4 : « Proposer à tous » n'inclut pas un apporteur qui a décliné ce même avenant (l'équipe
   // peut encore le lui proposer un par un). Avenant n° 1 : inchangé.
-  if (numero === 2 || numero === 3) {
+  if (numero !== 1) {
     const declines = await prisma.apporteurAvenant.findMany({
       where: {
         apporteurId: { in: ids },
         statut: "decline",
-        versionCible: numero === 3 ? "2.12" : "2.11",
+        versionCible: { 2: "2.11", 3: "2.12", 4: "2.13" }[numero],
       },
       select: { apporteurId: true },
     });
@@ -508,11 +540,25 @@ const MESSAGE_RELANCE_2_11_ETEINT =
 const MESSAGE_RELANCE_2_12_ETEINT =
   "La relance de l'avenant n° 3 (contrat 2.12) n'est pas possible tant que ce contrat n'est pas ouvert.";
 
+const MESSAGE_RELANCE_2_13_ETEINT =
+  "La relance de l'avenant n° 4 (contrat 2.13) n'est pas possible tant que ce contrat n'est pas ouvert.";
+
 /** Le refus de relance d'une ligne dont le contrat n'est pas ouvert, ou `null`. */
 function relanceEteinte(versionCible: string): string | null {
   if (versionCible === "2.11" && !contrat2_11Actif()) return MESSAGE_RELANCE_2_11_ETEINT;
   if (versionCible === "2.12" && !contrat2_12Actif()) return MESSAGE_RELANCE_2_12_ETEINT;
+  if (versionCible === "2.13" && !contrat2_13Actif()) return MESSAGE_RELANCE_2_13_ETEINT;
   return null;
+}
+
+/** Avenant n° 4 : sans la fiche jointe, la page ne laisse ni lire ni accepter. Aucun e-mail ne doit y mener. */
+const MESSAGE_FICHE_ABSENTE =
+  "La fiche des commissions n'est pas enregistrée ou est introuvable : l'avenant n° 4 ne pourrait pas être accepté. Rien n'a été envoyé. Déposez la fiche, puis recommencez.";
+
+async function ficheManquante(versionCible: string): Promise<string | null> {
+  return versionCible === "2.13" && (await ficheEnService()) === null
+    ? MESSAGE_FICHE_ABSENTE
+    : null;
 }
 
 const MESSAGE_RELANCE_RESILIE = "Cet apporteur est résilié : l'avenant ne peut plus être relancé.";
@@ -559,6 +605,8 @@ export async function apercuAvenant(
     if (contrat2_11Actif()) {
       const e = await eligibiliteAllumee(a, maintenant);
       if (!e) return { ok: false, message: "Cet apporteur n'est éligible à aucun avenant." };
+      const manque = await ficheManquante(e.avenant.versionCible);
+      if (manque) return { ok: false, message: manque };
       const { apercu } = await import("../apercu-envoi");
       return {
         ok: true,
@@ -611,6 +659,8 @@ export async function apercuAvenant(
   if (estResilie(a)) return { ok: false, message: MESSAGE_RELANCE_RESILIE };
   const eteinte = relanceEteinte(ligne.versionCible);
   if (eteinte) return { ok: false, message: eteinte };
+  const manque = await ficheManquante(ligne.versionCible);
+  if (manque) return { ok: false, message: manque };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,
@@ -644,7 +694,7 @@ export async function apercuAvenant(
  */
 export async function proposerAvenant(
   apporteurId: string,
-  numeroAttendu?: 1 | 2 | 3,
+  numeroAttendu?: 1 | 2 | 3 | 4,
   maintenant: Date = new Date(),
   versionAffichee?: string,
 ): Promise<RetourAvenant> {
@@ -653,7 +703,7 @@ export async function proposerAvenant(
   if (contrat2_11Actif()) return proposerAllume(a, numeroAttendu, maintenant, versionAffichee);
   if (versionAffichee !== undefined && versionAffichee !== VERSION_AVENANT_CIBLE)
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
-  if (numeroAttendu === 2 || numeroAttendu === 3)
+  if (numeroAttendu !== undefined && numeroAttendu !== 1)
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (!estEligibleAvenant(a))
     return { ok: false, message: "Cet apporteur n'est pas éligible à l'avenant 2.8." };
@@ -687,7 +737,7 @@ export async function proposerAvenant(
 /** `proposerAvenant`, contrat 2.11 allumé. */
 async function proposerAllume(
   a: ApporteurAvenantLu,
-  numeroAttendu: 1 | 2 | 3 | undefined,
+  numeroAttendu: 1 | 2 | 3 | 4 | undefined,
   maintenant: Date,
   versionAffichee?: string,
 ): Promise<RetourAvenant> {
@@ -700,6 +750,8 @@ async function proposerAllume(
       ok: false,
       message: `Cet apporteur n'est pas éligible à l'avenant n° ${numeroAttendu}.`,
     };
+  const manque = await ficheManquante(e.avenant.versionCible);
+  if (manque) return { ok: false, message: manque };
   try {
     await creerProposition({
       apporteurId: a.id,
@@ -732,7 +784,7 @@ async function proposerAllume(
  * `numero` est OBLIGATOIRE et seul cet avenant est proposé (jamais un mélange du n° 1 et du n° 2).
  */
 export async function proposerAvenantATous(
-  numero?: 1 | 2 | 3,
+  numero?: 1 | 2 | 3 | 4,
 ): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
@@ -740,13 +792,18 @@ export async function proposerAvenantATous(
   // Le bloc affiché portait un numéro (page rendue interrupteur allumé) : s'il est éteint depuis, rien ne part.
   if (!allume && numero !== undefined) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (numero === 3 && !contrat2_12Actif()) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
-  if (allume && numero !== 1 && numero !== 2 && numero !== 3)
+  if (numero === 4 && !contrat2_13Actif()) return { ok: false, message: MESSAGE_VERSION_CHANGEE };
+  if (allume && numero !== 1 && numero !== 2 && numero !== 3 && numero !== 4)
     return {
       ok: false,
-      message: contrat2_12Actif()
-        ? "Choisissez l'avenant à proposer (n° 1, n° 2 ou n° 3)."
-        : "Choisissez l'avenant à proposer (n° 1 ou n° 2).",
+      message: contrat2_13Actif()
+        ? "Choisissez l'avenant à proposer (n° 1 ou n° 4)."
+        : contrat2_12Actif()
+          ? "Choisissez l'avenant à proposer (n° 1, n° 2 ou n° 3)."
+          : "Choisissez l'avenant à proposer (n° 1 ou n° 2).",
     };
+  const manque = numero === 4 ? await ficheManquante("2.13") : null;
+  if (manque) return { ok: false, message: manque };
   const eligibles = allume ? await lireEligiblesAvenant(numero) : await lireEligiblesAvenant();
   if (eligibles.length === 0) return { ok: false, message: "Aucun apporteur éligible." };
   let proposes = 0;
@@ -800,6 +857,8 @@ export async function relancerAvenant(
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   const eteinte = relanceEteinte(ligne.versionCible);
   if (eteinte) return { ok: false, message: eteinte };
+  const manque = await ficheManquante(ligne.versionCible);
+  if (manque) return { ok: false, message: manque };
   if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
     return {
       ok: false,

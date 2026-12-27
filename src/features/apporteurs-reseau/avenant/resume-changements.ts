@@ -3,7 +3,7 @@
  *
  * Un résumé PAR VERSION CIBLE de l'avenant : la page montre celui de `ApporteurAvenant.versionCible`, jamais celui
  * d'une autre version. Chaque ligne reprend le résumé de l'article 2 du texte de l'avenant concerné
- * (`texte-avenant-2-8.ts`, `texte-avenant-2-11.ts`, `texte-avenant-2-12.ts`) ; en cas de différence, le texte complet s'applique, et la
+ * (`texte-avenant-2-8.ts`, `texte-avenant-2-11.ts`, `texte-avenant-2-12.ts`, `texte-avenant-2-13.ts`) ; en cas de différence, le texte complet s'applique, et la
  * page le dit. Une version sans résumé écrit renvoie `null` : la page n'invente rien et montre le texte seul.
  * Aucun avenant n'est activé ni envoyé par ce fichier : il ne fait que décrire un texte déjà proposé.
  */
@@ -12,6 +12,15 @@ export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly string[]>> =
     "Une entreprise déclarée vous est réservée 60 jours ; elle devient la vôtre pour 6 mois au premier rendez-vous qui a eu lieu, s'il a été pris pendant ces 60 jours, ou à une commande signée pendant ces 60 jours ; le silence de l'entreprise ne vaut plus confirmation (moins favorable).",
     "Commissions : 500 € pour une Journée IA, 1 000 € au plus pour une formation de 3 jours ou plus (moins favorable), 15 % sur le développement web. Rien sur les sommes mensuelles, le coaching et les conférences (moins favorable).",
     "La commission est due dès que le client a tout payé, calculée une seule fois ; la résiliation se fait par e-mail, avec un préavis de 30 jours.",
+  ],
+  "2.13": [
+    "Votre contrat prévoit maintenant les récompenses des challenges, en plus de vos commissions. Un challenge est toujours facultatif, sans objectif, quota, obligation ni classement. La Société établit l'autofacture de vos récompenses en votre nom.",
+    "Une récompense versée vous reste acquise, sauf fraude, et sauf erreur de calcul ou somme versée deux fois ; avant son versement, elle peut être ajustée ou annulée si une commande ne compte plus.",
+    "Vous pouvez dire le prix affiché sur le site d'Axion-IA.com et citer la règle de remboursement de la Journée IA, sans rien négocier ni promettre.",
+    "Le montant de gains sous lequel un client peut demander le remboursement est aujourd'hui de 10 000 € HT par an. Des remboursements, et donc des reprises de commission, peuvent être plus fréquents (peut être moins favorable).",
+    "Si un carnet de contacts est ouvert dans votre espace, son usage est libre ; vous êtes responsable des données que vous y mettez.",
+    "Si votre contrat est en version 2.8 ou 2.9, d'autres règles changent, dont certaines vous sont moins favorables (article 4).",
+    "Si votre contrat est en version 2.6, davantage de règles changent, dont vos commissions ; certaines vous sont moins favorables (article 4 bis).",
   ],
   "2.12": [
     "Le paragraphe “Garantie” de l'annexe 1 renvoie désormais aux conditions générales de vente d'Axion-IA.com, au lieu de recopier une ancienne règle.",

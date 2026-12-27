@@ -263,7 +263,7 @@ describe("devis à formules — le choix", () => {
     monter({ offre });
     fireEvent.click(screen.getByRole("radio", { name: /Formule B/ }));
     const deux = screen.getByRole("checkbox", { name: /Automatisation deux/ }) as HTMLInputElement;
-    const un = screen.getByRole("checkbox", { name: /^Automatisation un — / }) as HTMLInputElement;
+    const un = screen.getByRole("checkbox", { name: /^Automatisation un : / }) as HTMLInputElement;
     expect(un.checked).toBe(false);
     fireEvent.click(deux);
     expect(deux.checked).toBe(true);

@@ -35,7 +35,7 @@ describe("/fr/faq : un seul nom par sujet", () => {
   });
 });
 
-describe("/fr/presse : vignettes des fiches de la galerie", () => {
+describe("/fr/presse/kit-media : vignettes des fiches de la galerie", () => {
   const css = readFileSync(resolve(process.cwd(), "public/refonte/pages/presse.css"), "utf8");
 
   it("chaque image est dans le même cadre, qui la montre en entier sans la couper", () => {

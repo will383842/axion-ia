@@ -17,6 +17,9 @@
  * console est la source de vérité ; ce script sert à créer et à pousser des lots
  * précis — d'où le périmètre désormais obligatoire.
  *
+ * Le dépôt et la base diffèrent : pour 10 offres publiées (voir careers-gen/README.md), la base fait
+ * foi (lieu, titres, marque) ; ne pas relancer le seed sur elles.
+ *
  * Lancement :
  *   pnpm tsx scripts/seed-careers-offers.ts --only=slug-a,slug-b   (recommandé)
  *   pnpm tsx scripts/seed-careers-offers.ts --all                  (écrase les 45)
