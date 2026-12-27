@@ -104,6 +104,18 @@ describe("accès", () => {
 });
 
 describe("rendu", () => {
+  it("phrase de confirmation : la sienne au nouvel espace, aucune dans l'espace actuel", async () => {
+    await rendre();
+    expect(h.declarationProps).not.toHaveProperty("confirmation");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    await rendre();
+    vi.unstubAllEnvs();
+    expect(h.declarationProps).toHaveProperty(
+      "confirmation",
+      "Merci. Elle apparaît dans «\u00a0Mes entreprises\u00a0».",
+    );
+  });
+
   it("contient l'ancre de déclaration et les deux composants", async () => {
     const html = await rendre();
     expect(html).toContain('id="declarer"');
