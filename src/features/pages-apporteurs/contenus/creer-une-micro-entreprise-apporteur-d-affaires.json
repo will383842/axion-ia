@@ -114,9 +114,10 @@
           }
         ],
         "paragraphes": [
-          "Axion-IA.com ne demande pas une forme précise, seulement un numéro actif et la capacité de facturer. Le choix entre les statuts se compare sur les sites publics listés plus bas.",
-          "Ne choisissez pas seulement sur une idée entendue : coûts, protection sociale et obligations diffèrent. Un comptable ou une chambre consulaire peut éclairer votre cas. Information générale, pas un conseil."
-        ]
+          "Axion-IA.com demande un numéro actif et la capacité de facturer, pas une forme précise.",
+          "Comparez coûts et protection sociale sur les sites publics plus bas, avec un comptable ou une chambre consulaire. Information générale, pas un conseil."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -155,18 +156,19 @@
       "accent": "compte bancaire",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
             "ref": "A.3"
           }
         ],
-        "paragraphes": [
+        "points": [
           "D'après Service-Public, un compte bancaire professionnel n'est pas obligatoire en micro-entreprise.",
           "Un compte réservé à l'activité, professionnel ou personnel mais distinct, devient obligatoire quand le chiffre d'affaires annuel dépasse un seuil deux années de suite.",
-          "La même fiche prévoit un cas à part pour une activité commerciale : le compte séparé y est exigé quel que soit le chiffre d'affaires. Le montant du seuil se lit sur cette fiche, listée plus bas.",
-          "Service-Public recommande d'ouvrir ce compte même sous le seuil. Vérifiez au moment de déclarer si votre activité est classée commerciale. Information générale, pas un conseil."
+          "La même fiche prévoit un cas à part pour une activité commerciale : le compte séparé y est exigé quel que soit le chiffre d'affaires.",
+          "Service-Public recommande d'ouvrir ce compte même sous le seuil.",
+          "Vérifiez au moment de déclarer si votre activité est classée commerciale. Information générale, pas un conseil."
         ]
       }
     },
@@ -188,8 +190,8 @@
           }
         ],
         "paragraphes": [
-          "Revenez avec votre numéro, lisez le contrat, puis signez si tout vous convient. Vous pouvez ensuite déclarer une entreprise qui pourrait accueillir La Journée IA.",
-          "Aucun délai de création ne vous est promis : tout dépend des organismes qui traitent le dossier."
+          "Revenez avec votre numéro, lisez le contrat, puis signez s'il vous convient. Vous pouvez ensuite déclarer une entreprise pour La Journée IA.",
+          "Le délai de création dépend des organismes qui traitent le dossier."
         ]
       }
     },
@@ -252,12 +254,14 @@
           {
             "titre": "Une entreprise d'usinage de précision",
             "texte": "Devis, plans et suivi de fabrication à coordonner chaque jour.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une association culturelle",
             "texte": "Programmation, billetterie et demandes de subvention sur la même table.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "table"
           }
         ]
       }
@@ -286,6 +290,58 @@
           "citation": "auprès de son employeur, de son"
         }
       ]
+    },
+    {
+      "question": "Faut-il une micro-entreprise pour devenir apporteur d'affaires ?",
+      "reponse": "Non, une autre forme convient aussi : le contrat demande un SIREN valide et actif et la capacité de facturer, pas un statut précis.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment créer sa micro-entreprise pour faire de l'apport d'affaires ?",
+      "reponse": "Déclarez votre activité en ligne sur le guichet public des formalités, suivez le dossier, puis gardez le numéro SIREN reçu pour la signature.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires en micro-entreprise a-t-il des frais d'entrée chez Axion-IA.com ?",
+      "reponse": "Aucun droit d'entrée ni contribution n'est demandé. Vos cotisations et vos dépenses d'activité restent les vôtres, comme pour toute micro-entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne une micro-entreprise qui présente une PME à Axion-IA.com ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
     }
   ],
   "liens": [
@@ -309,7 +365,7 @@
   "appel": {
     "intertitre": "Le numéro est en cours, et la suite ?",
     "accent": "suite",
-    "texte": "Un rendez-vous permet de voir le contrat pendant que le dossier avance."
+    "texte": "Prenez rendez-vous pour voir le contrat pendant que votre dossier avance."
   },
   "avantages": [],
   "droit": [
@@ -343,5 +399,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un tout nouveau numéro ouvre-t-il les primes ?",
+    "accent": "primes",
+    "texte": "Oui, dès le contrat signé : chaque challenge publie son règlement et ses dates dans l'espace apporteur. Les Journées IA facturées puis payées peuvent ajouter une prime à votre commission. Vous y allez à votre rythme."
+  }
 }
