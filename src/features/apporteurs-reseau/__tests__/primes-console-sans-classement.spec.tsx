@@ -27,6 +27,9 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrimeAction: vi.fn(),
   refuserPrimeAction: vi.fn(),
 }));
+vi.mock("@/features/apporteurs-reseau/actions-primes-lot", () => ({
+  validerPrimesEnLotAction: vi.fn(),
+}));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre", reglement: h.reglement }),
 }));
