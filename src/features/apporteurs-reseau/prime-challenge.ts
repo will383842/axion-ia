@@ -25,6 +25,20 @@ export function estPrimeChallenge(c: { activite: string }): boolean {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const MESSAGE_PRIME_SUR_SA_PAGE =
+  "Une prime de challenge se décide depuis la page des primes du challenge.";
+export const MESSAGE_PRIME_SUSPENSION =
+  "Sur une prime de challenge, seul un super administrateur peut suspendre ou lever la suspension.";
+
+/** La commission visée par un geste de la console est-elle une prime ? Lue en base, jamais crue du formulaire. */
+export async function estCommissionDePrime(id: string): Promise<boolean> {
+  const c = await prisma.commissionApporteur.findUnique({
+    where: { id },
+    select: { activite: true },
+  });
+  return !!c && estPrimeChallenge(c);
+}
+
 /** Identifiant du challenge porté par le palier `challenge:<id>` ; `null` si le palier n'a pas cette forme. */
 export function challengeIdDuPalier(palier: string | null | undefined): string | null {
   if (!palier || !palier.startsWith(PREFIXE_PALIER_CHALLENGE)) return null;

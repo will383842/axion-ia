@@ -76,6 +76,10 @@ import { cleDeFile } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
 import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import {
+  challengeIdDuPalier,
+  estPrimeChallenge,
+} from "@/features/apporteurs-reseau/prime-challenge";
 import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
 import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
 import { OngletsCommissions } from "@/components/admin/apporteurs/v10/argent/OngletsCommissions";
@@ -234,6 +238,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const peutPayer = peutEngager(acces.role, "facturer");
+  const peutDeciderPrime = peutEngager(acces.role, "valider_prime");
   const aAttribuer = await lireCommandesAAttribuer();
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/commissions`;
@@ -541,7 +546,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             const actif = STATUTS_ACTIFS.includes(c.statut);
             const formation = c.activite === "formation";
             const qualifiable = c.statut === "a_qualifier" && !c.parrainage && peutPayer;
-            const realisable = peutPayer && actif && !c.prestationRealiseeAt;
+            // Une prime se décide depuis sa page ; ici, seule la suspension reste, au super administrateur.
+            const prime = estPrimeChallenge(c);
+            const suspendable = !prime || peutDeciderPrime;
+            const challengeId = prime ? challengeIdDuPalier(c.palier) : null;
+            const realisable = peutPayer && actif && !prime && !c.prestationRealiseeAt;
             // Pied de carte, dans un ordre fixe : 1. action principale de l'état, 2. secondaires,
             // 3. « Autres décisions » (volet repliable). Mêmes conditions qu'avant la refonte.
             const paliersAutres =
@@ -555,15 +564,26 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               qualifiable && realisable ? (
                 <RealiserForm key="realiser" id={c.id} jour={jour} principal={false} />
               ) : null,
-              peutPayer && actif && c.prestationRealiseeAt && !c.autofactureNumero ? (
+              peutPayer && actif && !prime && c.prestationRealiseeAt && !c.autofactureNumero ? (
                 <AnnulerRealisationForm key="annuler" id={c.id} />
               ) : null,
-              peutPayer && c.litigeDepuis ? <LeverSuspensionForm key="lever" id={c.id} /> : null,
-              peutPayer && actif && !c.litigeDepuis ? (
+              peutPayer && suspendable && c.litigeDepuis ? (
+                <LeverSuspensionForm key="lever" id={c.id} />
+              ) : null,
+              peutPayer && suspendable && actif && !c.litigeDepuis ? (
                 <SuspendreForm key="suspendre" id={c.id} />
               ) : null,
-              peutPayer && !c.autofactureNumero && !c.parrainage && actif ? (
+              peutPayer && !prime && !c.autofactureNumero && !c.parrainage && actif ? (
                 <AjusterForm key="ajuster" id={c.id} />
+              ) : null,
+              prime && actif && challengeId ? (
+                <Link
+                  key="primes"
+                  href={`/fr/${adminPrefix}/apporteurs/challenges/${challengeId}/primes`}
+                  className="text-[length:var(--text-admin-sm)] underline"
+                >
+                  Décider cette prime sur la page des primes
+                </Link>
               ) : null,
             ].filter((x) => x !== null);
             const autres = qualifiable

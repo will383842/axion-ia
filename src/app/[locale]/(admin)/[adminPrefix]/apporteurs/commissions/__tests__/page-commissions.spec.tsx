@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   examen: [] as unknown[],
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
+  prime: false,
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -128,6 +129,15 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         prestationRealiseePar: null,
         litigeDepuis: null,
         litigeMotif: null,
+        ...(h.prime
+          ? {
+              activite: "prime_challenge",
+              palier: "challenge:22222222-2222-4222-8222-222222222222",
+              parrainage: false,
+              autofactureNumero: null,
+              prestationRealiseeAt: null,
+            }
+          : {}),
       },
     ];
   },
@@ -154,6 +164,7 @@ beforeEach(() => {
   h.gel = false;
   h.examen = [];
   h.attente = null;
+  h.prime = false;
 });
 
 describe("page des commissions", () => {
@@ -206,6 +217,18 @@ describe("page des commissions", () => {
     expect(virements).toBeGreaterThan(attribuer);
     expect(nom).toBeGreaterThan(virements);
     expect(html).toContain("Voir la demande");
+  });
+
+  it.each([
+    ["admin", false],
+    ["super_admin", true],
+  ])("prime de challenge, rôle %s : aucune décision ici, un lien vers sa page", async (r, sup) => {
+    h.prime = true;
+    const html = await rendre(r);
+    expect(html).not.toContain("Réduire ou annuler");
+    expect(html).not.toContain("Marquer la prestation réalisée");
+    expect(html.includes("Suspendre la commission")).toBe(sup);
+    expect(html).toContain("/apporteurs/challenges/22222222-2222-4222-8222-222222222222/primes");
   });
 
   it("le journal est atteignable pour tous les rôles", async () => {
