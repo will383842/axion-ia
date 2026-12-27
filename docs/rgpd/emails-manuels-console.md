@@ -140,6 +140,8 @@ Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relu
 - **Adresse que la base n'a plus** : ancienne adresse d'un stagiaire ou d'un rendez-vous à qui rien n'a été écrit d'ici, avant-dernière adresse d'un formateur, demande liée dont l'adresse a déjà été effacée.
 - **Stagiaire déjà anonymisé** : sa fiche ne porte plus son adresse. Il n'est retrouvé depuis une autre fiche que s'il a signé une feuille de présence, ou si un e-mail lui avait été écrit depuis la sienne.
 - **Adresse remplacée ou retirée d'une fiche qui reste** : pour l'adresse d'un stagiaire, l'adresse vidée d'un contact de facturation et l'adresse perdue d'un formateur, une trace est posée si la personne était déjà opposée ou effacée ; si elle ne peut pas l'être, l'adresse n'est pas modifiée. Non couverts : la suppression d'une ligne de l'annuaire des documents (`document_recipients`), et les adresses remplacées avant cette version.
+- **Faute de frappe sur l'adresse d'un tiers opposé** : la corriger pose la trace sur la bonne personne, qui reste bloquée tant que le blocage n'est pas levé à la main.
+- **Opposition reçue après la correction** : une opposition enregistrée sur l'ancienne adresse après son remplacement (ou pendant l'écriture) n'est pas reliée à la nouvelle.
 - **Adresse partagée** : elle relie ses porteurs. L'opposition de l'un bloque les autres ; c'est voulu.
 
 ## 2. Ligne à importer dans Conformité RGPD
@@ -191,6 +193,8 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
 ## 3. Avant l'allumage
 
 À faire **avant** la première étape :
+
+**Avant la fusion de F15, déjà** (et pas seulement avant l'allumage) : corriger une adresse (stagiaire, contact de facturation, formateur) suit la personne même bouton éteint. Un suivi impossible refuse la correction, y compris pour une personne non opposée. Il faut donc, avant cette fusion : les trois comptages ci-dessous (demandes, candidatures liées, changements d'adresse d'apporteur) sans ligne illisible et sous 2 000, à relire juste avant de fusionner ; et la migration `20261227090000_empreintes_interdites` passée en production.
 
 - **Règle des 23 h du worker, à coder.** Le verrou d'envoi dure 24 heures. Si le worker s'arrête en plein envoi et ne revient qu'après, une tâche reprise peut renvoyer l'e-mail, et la ligne peut dire à tort « rien n'est parti ». La veille applique déjà cette règle (`PREUVE_ABSENCE_VERROU_MS` dans `src/server/email/veille-reponses-en-cours.ts`), pas le worker.
 - **Migration `20261226100000_emails_manuels_projet_origine`.** Dès que le code qui la porte est en ligne, vérifier en production qu'elle est passée. `src/server/email-manuel/envoyer.ts` lit la ligne entière : une colonne absente ferait échouer tous les envois.
