@@ -85,8 +85,10 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
     "Décision enregistrée, mais cette Journée ne compte toujours pas : période, paiement, prix minimum, achat par l'apporteur ou origine Axion.",
   journee_sans_prime:
     "Décision enregistrée et constat relancé, mais cette personne n'a aucune prime pour ce challenge : seuil non atteint, ou délai de création terminé.",
+  journee_reste_refusee:
+    "Décision enregistrée, constat relancé. La prime reste refusée : cliquez sur « Rétablir ».",
   correction_retiree:
-    "Correction retirée : la prime revient au montant du niveau validé. Un niveau plus haut atteint est proposé en complément.",
+    "Correction retirée : la prime revient au montant du niveau validé, sans dépasser le niveau encore atteint. Un niveau plus haut atteint est proposé en complément ; s'il avait été refusé, cliquez sur « Rétablir le complément refusé ».",
   retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
   ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
@@ -360,7 +362,8 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           </button>
         </form>
       ) : null}
-      {l.complementRefuse ? (
+      {/* Corrigée à la main : la validation refuserait, et le constat retirerait le complément. */}
+      {l.complementRefuse && !l.corrige ? (
         <form action={retablirPrimeAction} className={formulaire}>
           <Caches l={l} challengeId={challengeId} />
           <input type="hidden" name="versement" value={l.complementRefuse} />
