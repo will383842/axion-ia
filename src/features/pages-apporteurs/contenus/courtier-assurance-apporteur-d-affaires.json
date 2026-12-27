@@ -70,6 +70,66 @@
       }
     },
     {
+      "id": "credit",
+      "intertitre": "Et un courtier en crédit ?",
+      "accent": "courtier en crédit",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ordre professionnel ou de sa caisse de retraite"
+          }
+        ],
+        "paragraphes": [
+          "L'Orias indique que son registre couvre aussi les intermédiaires en opérations de banque et en services de paiement, et que l'immatriculation y est obligatoire.",
+          "Signaler une entreprise pour La Journée IA est une activité distincte de votre métier réglementé : aucun prêt n'y est proposé, comparé ni monté.",
+          "Vos règles professionnelles gardent pourtant la main. Demandez à votre association professionnelle si elles admettent cette activité à côté du crédit."
+        ]
+      }
+    },
+    {
+      "id": "patrimoine",
+      "intertitre": "Et un conseiller en gestion de patrimoine ?",
+      "accent": "gestion de patrimoine",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ordre professionnel ou de sa caisse de retraite"
+          }
+        ],
+        "paragraphes": [
+          "D'après l'Orias, les conseillers en investissements financiers font partie des professionnels immatriculés sur son registre.",
+          "Indiquer le nom d'un dirigeant à Axion-IA.com n'est ni un conseil en placement ni une recommandation financière. C'est une autre activité, séparée de vos missions patrimoniales.",
+          "Selon vos habilitations, plusieurs corps de règles peuvent s'appliquer à vous. Faites confirmer par écrit, par votre association professionnelle, que rien ne s'y oppose."
+        ]
+      }
+    },
+    {
       "id": "ordre",
       "intertitre": "Dans quel ordre avancer ensuite ?",
       "accent": "ordre",
@@ -362,6 +422,18 @@
   "droit": [
     {
       "phrase": "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
+      "adresseOfficielle": "https://www.orias.fr/",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "L'Orias indique que son registre couvre aussi les intermédiaires en opérations de banque et en services de paiement, et que l'immatriculation y est obligatoire.",
+      "adresseOfficielle": "https://www.orias.fr/",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "D'après l'Orias, les conseillers en investissements financiers font partie des professionnels immatriculés sur son registre.",
       "adresseOfficielle": "https://www.orias.fr/",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

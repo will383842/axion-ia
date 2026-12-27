@@ -439,6 +439,22 @@
       "slug": "apporteur-d-affaires-sans-exclusivite"
     },
     {
+      "type": "page",
+      "slug": "duree-de-reservation-d-une-entreprise-presentee"
+    },
+    {
+      "type": "page",
+      "slug": "deux-apporteurs-presentent-la-meme-entreprise"
+    },
+    {
+      "type": "page",
+      "slug": "assurance-et-responsabilite-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "presenter-un-proche-ou-sa-propre-entreprise"
+    },
+    {
       "type": "site",
       "href": "/fr/apporteur-affaires",
       "libelle": "La page des apporteurs d'affaires"

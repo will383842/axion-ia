@@ -150,6 +150,27 @@
       }
     },
     {
+      "id": "compte",
+      "intertitre": "Faut-il un compte bancaire à part ?",
+      "accent": "compte bancaire",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "D'après Service-Public, un compte bancaire professionnel n'est pas obligatoire en micro-entreprise.",
+          "Un compte réservé à l'activité, professionnel ou personnel mais distinct, devient obligatoire quand le chiffre d'affaires annuel dépasse un seuil deux années de suite.",
+          "La même fiche prévoit un cas à part pour une activité commerciale : le compte séparé y est exigé quel que soit le chiffre d'affaires. Le montant du seuil se lit sur cette fiche, listée plus bas.",
+          "Service-Public recommande d'ouvrir ce compte même sous le seuil. Vérifiez au moment de déclarer si votre activité est classée commerciale. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
       "id": "apres",
       "intertitre": "Que faire une fois le numéro reçu ?",
       "accent": "numéro",
@@ -205,6 +226,11 @@
             "nom": "L'Assurance retraite",
             "adresse": "https://www.lassuranceretraite.fr",
             "texte": "Si vous touchez une pension ou préparez la vôtre."
+          },
+          {
+            "nom": "Compte bancaire du micro-entrepreneur",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35991",
+            "texte": "Le seuil et les cas où un compte séparé est exigé."
           }
         ]
       }
@@ -290,6 +316,30 @@
     {
       "phrase": "La déclaration se fait sur le guichet public des formalités.",
       "adresseOfficielle": "https://formalites.entreprises.gouv.fr",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "D'après Service-Public, un compte bancaire professionnel n'est pas obligatoire en micro-entreprise.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35991",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Un compte réservé à l'activité, professionnel ou personnel mais distinct, devient obligatoire quand le chiffre d'affaires annuel dépasse un seuil deux années de suite.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35991",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "La même fiche prévoit un cas à part pour une activité commerciale : le compte séparé y est exigé quel que soit le chiffre d'affaires.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35991",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Service-Public recommande d'ouvrir ce compte même sous le seuil.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35991",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
