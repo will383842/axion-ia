@@ -1,0 +1,308 @@
+{
+  "slug": "comparer-les-offres-d-apporteur-d-affaires",
+  "titre": "Comment comparer deux offres d'apporteur d'affaires ?",
+  "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt.",
+  "h1": "Comment comparer deux offres d'apporteur d'affaires ?",
+  "h1Accent": "comparer",
+  "reponse": "Posez les mêmes dix questions aux deux sociétés et notez les réponses côte à côte. Voici la liste, avec ce que nous répondons par écrit.",
+  "fil": "Comparer deux offres",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "journee",
+    "mots": ["Dix questions", "Nos réponses"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "methode",
+      "intertitre": "Comment mener la comparaison ?",
+      "accent": "comparaison",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Réunir les textes",
+            "texte": "Demandez à chaque société son contrat ou ses conditions, pas seulement sa page de présentation."
+          },
+          {
+            "titre": "Poser la même liste",
+            "texte": "Les mêmes mots des deux côtés évitent de comparer deux choses différentes."
+          },
+          {
+            "titre": "Noter la preuve",
+            "texte": "Pour chaque réponse, écrivez l'article ou le message qui la confirme."
+          },
+          {
+            "titre": "Décider à froid",
+            "texte": "Relisez la grille un autre jour, sans interlocuteur qui vous presse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "grille",
+      "intertitre": "Quelles sont les dix questions à poser ?",
+      "accent": "dix",
+      "fond": "sable",
+      "chapo": "La troisième colonne est la vôtre : recopiez-y ce que répond l'autre société.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "à la **réservation du premier rendez-vous**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "entetes": ["La question", "Notre réponse", "L'autre offre"],
+        "lignes": [
+          ["1. Combien et sur quoi ?", "{{formuleCourte}}", "À remplir"],
+          [
+            "2. Quel fait rend la somme due ?",
+            "Le règlement complet de la facture par le client",
+            "À remplir"
+          ],
+          [
+            "3. Quand le virement part-il ?",
+            "Au plus tard 30 jours après cet encaissement",
+            "À remplir"
+          ],
+          [
+            "4. La somme peut-elle être reprise ?",
+            "Oui, en cas d'avoir : tout ou partie selon son montant",
+            "À remplir"
+          ],
+          [
+            "5. Que faut-il payer pour entrer ?",
+            "Rien, mais vos dépenses restent les vôtres",
+            "À remplir"
+          ],
+          [
+            "6. Suis-je lié à une seule société ?",
+            "Non, vous exercez librement d'autres activités",
+            "À remplir"
+          ],
+          [
+            "7. Combien de temps mon contact est-il protégé ?",
+            "60 jours, puis 6 mois si la structure réserve un rendez-vous dans ce délai",
+            "À remplir"
+          ],
+          ["8. Ai-je un volume à atteindre ?", "Aucun objectif ni quota", "À remplir"],
+          [
+            "9. Comment partir ?",
+            "Par courriel, sans motif, avec 30 jours de préavis",
+            "À remplir"
+          ],
+          ["10. Quel statut faut-il ?", "Un numéro SIREN actif pour signer", "À remplir"]
+        ]
+      }
+    },
+    {
+      "id": "priorite",
+      "intertitre": "Par quelle question commencer ?",
+      "accent": "commencer",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "paragraphes": [
+          "Commencez par la deuxième. Un montant élevé ne vaut rien si le fait qui le déclenche reste vague, ou dépend d'une décision que la société prend seule, sans écrit.",
+          "Enchaînez avec la quatrième : une somme reçue puis réclamée change le calcul. Demandez dans quels cas cela arrive et pendant combien de temps."
+        ]
+      }
+    },
+    {
+      "id": "alertes",
+      "intertitre": "Quelles réponses doivent vous alerter ?",
+      "accent": "alerter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Réponses qui se vérifient",
+            "points": [
+              "Un article précis que vous pouvez relire",
+              "Un exemple chiffré tiré du contrat lui-même",
+              "Un refus net quand la chose n'est pas prévue"
+            ]
+          },
+          {
+            "titre": "Réponses à creuser",
+            "points": [
+              "On verra cela au cas par cas",
+              "Personne ne s'est jamais plaint",
+              "Le contrat arrive après votre premier apport"
+            ],
+            "croix": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Que comparer au-delà du contrat ?",
+      "accent": "au-delà",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "paragraphes": [
+          "Regardez aussi l'offre que vous aurez à présenter. La nôtre commence par La Journée IA, une journée dans les locaux du client, que nous expliquons nous-mêmes après votre introduction."
+        ]
+      }
+    },
+    {
+      "id": "usage",
+      "intertitre": "Qui peut se servir de cette grille ?",
+      "accent": "grille",
+      "fond": "ivoire",
+      "chapo": "Pensez aux organisations de votre carnet : la réponse aux dix questions vaut pour toutes, mais la conversation change.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une agence de travail temporaire",
+            "texte": "Des contrats à préparer chaque semaine et des candidatures à trier dans plusieurs agences.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une chambre de métiers",
+            "texte": "Des conseillers qui répondent aux mêmes demandes et rédigent des dossiers d'aide.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Comment garder et utiliser cette liste ?",
+  "questions": [
+    {
+      "question": "Puis-je imprimer la grille pour un rendez-vous ?",
+      "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société et remplissez la dernière colonne pendant l'échange.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.2"
+        }
+      ]
+    },
+    {
+      "question": "Que faire quand les deux offres se valent ?",
+      "reponse": "Choisissez celle dont vous comprenez le mieux la prestation. Une offre claire se présente sans note, et rien chez nous n'interdit d'en suivre deux.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "page",
+      "slug": "questions-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "Le métier d'apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous remplir la colonne avec nous ?",
+    "accent": "colonne",
+    "texte": "Venez avec votre grille et l'autre offre en tête : nous répondons ligne par ligne."
+  },
+  "avantages": []
+}

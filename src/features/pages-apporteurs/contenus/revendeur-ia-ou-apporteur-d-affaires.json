@@ -1,0 +1,299 @@
+{
+  "slug": "revendeur-ia-ou-apporteur-d-affaires",
+  "titre": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
+  "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client.",
+  "h1": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
+  "h1Accent": "différence",
+  "reponse": "En général, un revendeur vend en son nom et porte le service auprès du client. L'apporteur présente une organisation, puis le vendeur fait le reste.",
+  "fil": "Revendeur ou apporteur",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "deux-cartes",
+    "mots": ["Revendre", "Présenter"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "revendeur",
+      "intertitre": "Que fait un revendeur ?",
+      "accent": "revendeur",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "paragraphes": [
+          "Le mot désigne d'ordinaire une entreprise qui achète une solution à un fournisseur et la propose ensuite à ses propres clients, avec son prix, sa facture et son support.",
+          "Elle prend donc un risque commercial et doit maîtriser ce qu'elle vend. Les contrats de revente diffèrent beaucoup : seul le texte proposé dit ce que vous porteriez."
+        ]
+      }
+    },
+    {
+      "id": "apporteur",
+      "intertitre": "Que fait un apporteur chez Axion-IA.com ?",
+      "accent": "apporteur",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "conclut, facture et encaisse seule"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.**"
+          }
+        ],
+        "paragraphes": [
+          "Il signale une organisation susceptible d'être intéressée. Il n'achète rien, ne revend rien et n'a aucun mandat pour parler au nom de la société.",
+          "La société qualifie la demande, propose, négocie, signe, facture et encaisse. L'apporteur touche une commission si la vente aboutit et que le client règle."
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi face au client final ?",
+      "accent": "quoi",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "conclut, facture et encaisse seule"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          }
+        ],
+        "entetes": ["Sujet", "Revendeur, en général", "Apporteur chez Axion-IA.com"],
+        "lignes": [
+          ["Le prix", "Il le fixe ou l'encadre selon son contrat", "Il n'en parle pas"],
+          ["La vente", "Il la conclut lui-même", "La société la conclut"],
+          ["La facture au client", "À son nom", "Au nom d'Axion-IA.com"],
+          ["La livraison", "Souvent à sa charge, en tout ou partie", "À la charge d'Axion-IA.com"],
+          ["Les réclamations", "Il est en première ligne", "La société les traite"],
+          ["Sa rémunération", "La marge entre achat et vente", "Une commission après paiement"]
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Quelles limites respecter comme apporteur ?",
+      "accent": "limites",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          }
+        ],
+        "points": [
+          "Ne pas vous dire représentant, mandataire ou salarié de la société.",
+          "Ne promettre ni tarif, ni délai, ni effet attendu des prestations.",
+          "Renvoyer vers nous toute question sur le contenu de l'offre.",
+          "Rester hors des entretiens de vente, sauf invitation écrite que vous pouvez refuser."
+        ]
+      }
+    },
+    {
+      "id": "choix",
+      "intertitre": "Lequel des deux rôles vous convient ?",
+      "accent": "convient",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Plutôt la revente si",
+            "points": [
+              "Vous voulez garder la relation commerciale de bout en bout",
+              "Vous savez installer et dépanner ce que vous vendez",
+              "Vous acceptez d'avancer des achats ou du temps de support"
+            ]
+          },
+          {
+            "titre": "Plutôt l'apport si",
+            "points": [
+              "Vous avez des relations de confiance avec des responsables",
+              "Vous préférez ne porter ni stock ni service après vente",
+              "Vous avez peu de temps à consacrer à la suite"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que transmettez-vous, concrètement ?",
+      "accent": "transmettez-vous",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "paragraphes": [
+          "Vous pouvez commencer par parler de La Journée IA : une journée dans les locaux du client, avec audit puis formation des équipes. Les détails et le tarif viennent de nous."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Comment cela se traduit-il pour deux métiers ?",
+      "accent": "métiers",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un intégrateur de logiciels de paie",
+            "texte": "Il revend ses modules et garde son support, tout en signalant à part un client intéressé par l'IA.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un revendeur de matériel de bureau",
+            "texte": "Son catalogue ne change pas : il ajoute une simple présentation, sans acheter ni facturer nos prestations.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Peut-on tenir les deux rôles à la fois ?",
+  "questions": [
+    {
+      "question": "Je revends déjà un autre outil, puis-je aussi être apporteur ?",
+      "reponse": "Oui : notre contrat ne demande aucune exclusivité. Vérifiez que vos accords de revente ne vous l'interdisent pas de leur côté.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je refacturer vos prestations à mon client avec une marge ?",
+      "reponse": "Non. La société facture et encaisse seule : l'apporteur ne perçoit du client déclaré aucune rémunération.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "conclut, facture et encaisse seule"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "prestataire-informatique-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "agence-web-freelance-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Hésitez-vous entre vendre et présenter ?",
+    "accent": "présenter",
+    "texte": "Décrivez-nous ce que vous vendez déjà à vos clients : nous verrons ensemble quelle place l'apport peut prendre."
+  },
+  "avantages": []
+}

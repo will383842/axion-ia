@@ -1,0 +1,252 @@
+{
+  "slug": "apporteur-d-affaires-sans-exclusivite",
+  "titre": "Apporteur d'affaires sans exclusivité : est-ce possible ?",
+  "description": "Ce que dit la clause d'exclusivité du contrat d'Axion-IA.com, ce qu'elle vous laisse faire, ses limites, et comment lire cette clause ailleurs.",
+  "h1": "Peut-on être apporteur d'affaires sans exclusivité ?",
+  "h1Accent": "sans exclusivité",
+  "reponse": "Oui chez Axion-IA.com : le contrat vous laisse exercer toute autre activité. Ce n'est pas le cas de toutes les offres, lisez donc la clause.",
+  "fil": "Sans exclusivité",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "carte",
+    "mots": ["Vos autres activités", "Une seule limite"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "sens",
+      "intertitre": "Que veut dire exclusivité, dans les deux sens ?",
+      "accent": "exclusivité",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "paragraphes": [
+          "Une exclusivité peut vous protéger : personne d'autre ne prospecte votre secteur ou votre zone. Elle peut aussi vous enfermer : vous ne travaillez que pour la société qui l'impose.",
+          "Les deux vont rarement l'un sans l'autre en pratique, et c'est ce que vous devez démêler dans une offre : qui réserve quoi, pour combien de temps, et au profit de qui."
+        ]
+      }
+    },
+    {
+      "id": "article",
+      "intertitre": "Que dit notre contrat sur ce point ?",
+      "accent": "contrat",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "d'exercer toute autre activité, y compris auprès d'entreprises concurrentes"
+          }
+        ],
+        "etiquette": "Article 2.4 du contrat, mot pour mot",
+        "paragraphes": [
+          "Aucune exclusivité n'est consentie, ni au profit de l'Apporteur sur un territoire, un secteur ou une clientèle, ni au profit de la Société sur l'activité de l'Apporteur.",
+          "L'Apporteur demeure libre d'exercer toute autre activité, y compris auprès d'entreprises concurrentes ; la seule limite est l'obligation de non-divulgation de l'article 9, qui ne restreint aucune activité."
+        ]
+      }
+    },
+    {
+      "id": "permis",
+      "intertitre": "Pouvez-vous présenter d'autres offres au même dirigeant ?",
+      "accent": "d'autres",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "points": [
+          "Vous pouvez recommander les services d'une autre société à la même personne.",
+          "Vous pouvez travailler aussi avec un concurrent d'Axion-IA.com.",
+          "Vous conservez votre métier principal et vos clients.",
+          "Vous ne transmettez à personne les informations confidentielles que couvre l'article 9."
+        ]
+      }
+    },
+    {
+      "id": "reserve",
+      "intertitre": "Qu'est-ce qui reste réservé, et à qui ?",
+      "accent": "réservé",
+      "fond": "ivoire",
+      "chapo": "Sans exclusivité sur un territoire, une protection existe tout de même : elle porte sur chaque établissement que vous déclarez.",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "à la **réservation du premier rendez-vous**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qui vous est réservé",
+            "points": [
+              "L'établissement déclaré, pendant 60 jours",
+              "Puis pendant 6 mois s'il réserve un rendez-vous dans ce délai",
+              "Les commandes qu'il signe dans ces périodes"
+            ]
+          },
+          {
+            "titre": "Ce qui ne l'est pas",
+            "points": [
+              "Votre ville ou votre région",
+              "Une branche d'activité entière",
+              "Les autres sites d'une même entreprise, sauf extension écrite"
+            ],
+            "croix": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "engagement",
+      "intertitre": "Sans exclusivité veut-il dire sans engagement ?",
+      "accent": "engagement",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          }
+        ],
+        "paragraphes": [
+          "Non. Le contrat contient des règles : vous ne vous présentez pas comme représentant de la société, vous n'annoncez ni prix ni résultat, et vous ne faites pas d'envois en masse.",
+          "Vous n'avez en revanche aucune quantité à apporter. Et chacun peut mettre fin au contrat par courriel, avec 30 jours de préavis."
+        ]
+      }
+    },
+    {
+      "id": "ailleurs",
+      "intertitre": "Comment lire cette clause dans une autre offre ?",
+      "accent": "autre",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+          }
+        ],
+        "paragraphes": [
+          "Cherchez les mots exclusivité, non-concurrence et non-sollicitation. Relevez la durée, la zone, les activités visées et ce qui se passe après la fin du contrat.",
+          "Regardez aussi les contrats que vous avez déjà signés : en signant chez nous, vous déclarez qu'aucune clause de ce type ne vous en empêche."
+        ]
+      }
+    },
+    {
+      "id": "situations",
+      "intertitre": "Dans quelles situations la question compte-t-elle ?",
+      "accent": "situations",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de sécurité privée",
+            "texte": "Vous la fournissez déjà en tenues ou en assurance : cela ne vous interdit pas de la signaler chez nous.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un groupement d'employeurs associatif",
+            "texte": "Ses adhérents vous connaissent pour un autre service, que vous continuez de rendre.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Avez-vous déjà d'autres cartes en main ?",
+    "accent": "cartes",
+    "texte": "Parlez-nous de vos activités actuelles : nous vous dirons comment la clause s'applique à votre cas."
+  },
+  "avantages": []
+}
