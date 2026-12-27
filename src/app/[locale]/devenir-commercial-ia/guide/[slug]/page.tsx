@@ -27,13 +27,15 @@ async function resoudre(locale: string, slug: string) {
   ]);
   const entree = entreeParSlug(slug);
   if (!entree) return null;
-  const ouverte = await publication.pageOuverteParSlug(slug);
-  if (ouverte) return { ...ouverte, apercu: false };
+  const { etatPourSujet } = await import("@/features/pages-apporteurs/vagues/etat-effectif");
+  const etat = await etatPourSujet(slug);
+  const ouverte = await publication.pageOuverteParSlug(slug, etat);
+  if (ouverte) return { ...ouverte, apercu: false, etat };
   const { lireApercu } = await import("@/lib/refonte/apercu");
   if (!(await lireApercu())) return null;
   const page = await publication.lireContenu(slug);
   if (!page || !(await publication.gabaritExiste(entree.famille))) return null;
-  return { entree, page, apercu: true };
+  return { entree, page, apercu: true, etat };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -57,6 +59,9 @@ export default async function PageGuideApporteur({ params }: Props) {
     import("@/features/pages-apporteurs/gabarits/Page"),
     import("@/features/pages-apporteurs/publication"),
   ]);
-  const ouvertes = (await pagesOuvertes()).map((p) => ({ slug: p.entree.slug, nom: p.page.fil }));
+  const ouvertes = (await pagesOuvertes(r.etat)).map((p) => ({
+    slug: p.entree.slug,
+    nom: p.page.fil,
+  }));
   return <PageApporteurs page={r.page} entree={r.entree} ouvertes={ouvertes} />;
 }
