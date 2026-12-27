@@ -396,6 +396,99 @@ describe("changer un rôle", () => {
     expect((await lire(chef.membreId)).role).toBe("lecteur");
   });
 
+  /** Chaque empêchement laisse un second Responsable au tableau, mais incapable d'entrer. */
+  const EMPECHEMENTS: Array<
+    [string, (m: { contactId: string; email: string }) => Promise<unknown>]
+  > = [
+    [
+      "parti (statut)",
+      (m) => prisma.clientContact.update({ where: { id: m.contactId }, data: { statut: "parti" } }),
+    ],
+    [
+      "parti (date)",
+      (m) =>
+        prisma.clientContact.update({
+          where: { id: m.contactId },
+          data: { partiLe: new Date("2026-12-01") },
+        }),
+    ],
+    [
+      "sans adresse",
+      (m) => prisma.clientContactAdresse.deleteMany({ where: { contactId: m.contactId } }),
+    ],
+    [
+      "adresse effacée",
+      (m) =>
+        prisma.clientContactAdresse.updateMany({
+          where: { contactId: m.contactId },
+          data: { effaceLe: new Date() },
+        }),
+    ],
+    [
+      "effacement demandé",
+      (m) =>
+        prisma.emailOpposition.create({
+          data: {
+            emailHash: hashEmailForLookup(m.email) as string,
+            source: "essai",
+            effacementDemandeLe: new Date(),
+          } as never,
+        }),
+    ],
+  ];
+  it.each(EMPECHEMENTS)(
+    "autre Responsable %s : le seul capable d'entrer ne se rétrograde pas, ne se retire pas",
+    async (_, empecher) => {
+      const f = await fiche();
+      const [capable, autre] = [await membre(f.id), await membre(f.id)];
+      await empecher(autre);
+      const base = { clientId: f.id, membreId: capable.membreId };
+      const refus = [
+        await changer(f.id, capable.membreId, "lecteur"),
+        await jouer(A.retirerAccesEspaceClientFormAction, base),
+      ];
+      const vue = await lireEspaceDeLaFiche(f.id);
+      // Celui qui ne peut pas entrer, lui, se retire ; il ne reste alors que le capable.
+      const nettoyage = await jouer(A.retirerAccesEspaceClientFormAction, {
+        ...base,
+        membreId: autre.membreId,
+      });
+      await prisma.emailOpposition.deleteMany({
+        where: { emailHash: hashEmailForLookup(autre.email) as string },
+      });
+      for (const r of refus) expect(r.erreur).toMatch(/seul Responsable/);
+      expect(await lire(capable.membreId)).toMatchObject({ role: "responsable", retireLe: null });
+      expect(vue.aUnResponsable).toBe(true);
+      expect(nettoyage.erreur).toBeNull();
+    },
+  );
+
+  it("seul Responsable incapable d'entrer : on en désigne un autre avant tout autre rôle", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await prisma.clientContactAdresse.deleteMany({ where: { contactId: m.contactId } });
+    expect((await lireEspaceDeLaFiche(f.id)).aUnResponsable).toBe(false);
+    const p = await personne(f.id);
+    const inviter = (role: string) =>
+      jouer(A.inviterEspaceClientFormAction, { clientId: f.id, adresseId: p.adresseId, role });
+    expect((await inviter("lecteur")).erreur).toMatch(/d'abord un Responsable/);
+    expect((await inviter("responsable")).erreur).toBeNull();
+  });
+
+  it("deux rétrogradations simultanées : il reste un Responsable", async () => {
+    for (let i = 0; i < 5; i++) {
+      const f = await fiche();
+      const [un, deux] = [await membre(f.id), await membre(f.id)];
+      const r = await Promise.all([un, deux].map((m) => changer(f.id, m.membreId, "lecteur")));
+      expect(r.filter((x) => /seul Responsable/.test(x.erreur ?? ""))).toHaveLength(1);
+      expect(
+        await prisma.espaceClientMembre.count({
+          where: { clientId: f.id, retireLe: null, role: "responsable" },
+        }),
+      ).toBe(1);
+    }
+  });
+
   it("rôle inconnu, adresse générique vers Responsable, accès retiré : refusés", async () => {
     const f = await fiche();
     await membre(f.id);

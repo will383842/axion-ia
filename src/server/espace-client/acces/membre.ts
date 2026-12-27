@@ -59,6 +59,14 @@ function porteLAdresseInvitee(membre: MembreComplet): boolean {
   return membre.contact.adresses.some((a) => a.emailHash === membre.emailHash);
 }
 
+/**
+ * Le rôle que cette personne peut exercer en entrant : membre, personne, adresse invitée. LA règle
+ * d'entrée, sans la fiche ni l'interrupteur ; `accesOuvert` la complète, `responsablesUtilisables` la compte.
+ */
+function roleUtilisable(membre: MembreComplet): RoleEspaceClient | null {
+  return porteLAdresseInvitee(membre) ? roleEffectif(membre) : null;
+}
+
 type Lecteur = Pick<Tx, "setting" | "clientTestInterne">;
 
 /** L'interrupteur est-il ouvert pour CETTE fiche ? La fiche de test n'est lue qu'en `essai`. */
@@ -75,8 +83,8 @@ export async function accesOuvert(
   membre: MembreComplet,
   db: Lecteur = prisma,
 ): Promise<RoleEspaceClient | null> {
-  const role = roleEffectif(membre);
-  if (role === null || !porteLAdresseInvitee(membre) || !ficheOuvrable(membre.client)) return null;
+  const role = roleUtilisable(membre);
+  if (role === null || !ficheOuvrable(membre.client)) return null;
   return (await espaceOuvertPourFiche(membre.clientId, db)) ? role : null;
 }
 
@@ -93,6 +101,33 @@ export async function effacementDemande(
     select: { id: true },
   });
   return marque !== null;
+}
+
+/**
+ * Les Responsables de la fiche qui peuvent VRAIMENT entrer : la règle d'entrée, et aucune demande
+ * d'effacement sur l'adresse invitée (elle ne reçoit plus de lien). Un Responsable parti ou sans adresse
+ * ne compte pas. À lire sous le verrou de la fiche pour décider.
+ */
+export async function responsablesUtilisables(
+  db: Pick<Tx, "espaceClientMembre" | "emailOpposition">,
+  clientId: string,
+): Promise<string[]> {
+  const lus = await db.espaceClientMembre.findMany({
+    where: { clientId, role: "responsable", retireLe: null },
+    select: SELECT_MEMBRE,
+  });
+  const utilisables: string[] = [];
+  for (const m of lus) {
+    if (roleUtilisable(m) !== "responsable") continue;
+    if (!(await effacementDemande(db, [m.emailHash]))) utilisables.push(m.id);
+  }
+  return utilisables;
+}
+
+/** Retirer ou rétrograder ce membre laisserait-il la fiche sans Responsable capable d'entrer ? */
+export async function estLeDernierResponsable(tx: Tx, membre: MembreComplet): Promise<boolean> {
+  const ids = await responsablesUtilisables(tx, membre.clientId);
+  return ids.length === 1 && ids[0] === membre.id;
 }
 
 /** « Camille D. » : de quoi se reconnaître. `nom` ne se découpe jamais (schéma) : sans prénom, il reste entier. */

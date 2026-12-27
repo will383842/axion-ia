@@ -16,6 +16,7 @@ import {
   effacementDemande,
   espaceOuvertPourFiche,
   ficheOuvrable,
+  responsablesUtilisables,
   SELECT_MEMBRE,
   verrouillerFiche,
 } from "./membre";
@@ -77,13 +78,13 @@ export async function inviterMembre(e: {
 
     const vivants = await tx.espaceClientMembre.findMany({
       where: { clientId: e.clientId, retireLe: null },
-      select: { contactId: true, emailHash: true, role: true },
+      select: { contactId: true, emailHash: true },
     });
     if (vivants.some((m) => m.contactId === contact.id)) return non("deja_membre");
     // Deux personnes de la fiche à la même adresse (doublon né d'une fusion) : la première qui a accès
     // garde l'adresse. L'index unique le refuserait aussi, mais sans le dire clairement.
     if (vivants.some((m) => m.emailHash === empreinte)) return non("adresse_deja_invitee");
-    if (e.role !== "responsable" && !vivants.some((m) => m.role === "responsable")) {
+    if (e.role !== "responsable" && (await responsablesUtilisables(tx, e.clientId)).length === 0) {
       return non("responsable_d_abord");
     }
 

@@ -23,6 +23,7 @@ import { creerLien, envoyerLien } from "./liens";
 import {
   effacementDemande,
   espaceOuvertPourFiche,
+  estLeDernierResponsable,
   ficheOuvrable,
   SELECT_MEMBRE,
   verrouillerMembre,
@@ -99,18 +100,7 @@ export async function changerRole(
       if (adresse === null) return non("adresse_introuvable");
       if (estBoitePartagee(adresse)) return non("boite_generique");
     }
-    if (membre.role === "responsable") {
-      const autres = await tx.espaceClientMembre.count({
-        where: {
-          clientId: e.clientId,
-          id: { not: membre.id },
-          role: "responsable",
-          retireLe: null,
-          contact: { statut: "actif", partiLe: null },
-        },
-      });
-      if (autres === 0) return non("dernier_responsable");
-    }
+    if (await estLeDernierResponsable(tx, membre)) return non("dernier_responsable");
     await tx.espaceClientMembre.update({ where: { id: membre.id }, data: { role } });
     await tracerAcces(tx, {
       action: "role_change",

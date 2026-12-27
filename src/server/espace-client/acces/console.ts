@@ -13,7 +13,12 @@ import {
 import { lireEtatEspaceClient } from "../interrupteur";
 import { avertissementAdresse, type AvertissementAdresse } from "./avertissements";
 import { inviterMembre, type ResultatInvitation } from "./inviter";
-import { espaceOuvertPourFiche, ficheOuvrable, SELECT_MEMBRE } from "./membre";
+import {
+  espaceOuvertPourFiche,
+  ficheOuvrable,
+  responsablesUtilisables,
+  SELECT_MEMBRE,
+} from "./membre";
 import { estBoitePartagee } from "./regles";
 
 export const CHOIX_DE_ROLE = ROLES_ESPACE_CLIENT.map((value) => ({
@@ -72,6 +77,7 @@ export interface EspaceDeLaFiche {
   readonly etat: "ferme" | "essai" | "ouvert";
   /** Faux pour un particulier, une fiche archivée ou fusionnée dans une autre. */
   readonly ficheOuvrable: boolean;
+  /** Un Responsable CAPABLE d'entrer : ni parti, ni sans adresse. */
   readonly aUnResponsable: boolean;
   readonly membres: readonly MembreDeLaListe[];
   readonly retires: readonly AccesRetire[];
@@ -85,10 +91,11 @@ const libelleRole = (role: string): string =>
 
 /** Lecture seule. */
 export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaFiche> {
-  const [reglage, ouvert, client, vivants, retires, contacts] = await Promise.all([
+  const [reglage, ouvert, client, responsables, vivants, retires, contacts] = await Promise.all([
     lireEtatEspaceClient(),
     espaceOuvertPourFiche(clientId),
     prisma.client.findUnique({ where: { id: clientId }, select: SELECT_MEMBRE.client.select }),
+    responsablesUtilisables(prisma, clientId),
     prisma.espaceClientMembre.findMany({
       where: { clientId, retireLe: null },
       orderBy: [{ inviteLe: "asc" }, { id: "asc" }],
@@ -153,7 +160,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
   return {
     etat: ouvert ? "ouvert" : reglage === "essai" ? "essai" : "ferme",
     ficheOuvrable: client !== null && ficheOuvrable(client),
-    aUnResponsable: vivants.some((m) => roleEffectif(m) === "responsable"),
+    aUnResponsable: responsables.length > 0,
     membres: vivants.map((m) => {
       const email = m.contact.adresses.find((a) => a.emailHash === m.emailHash)?.email ?? null;
       return {
