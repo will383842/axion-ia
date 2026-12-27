@@ -19,6 +19,8 @@ import { Prisma } from "../../../prisma/generated/client";
 import { etapeDeLaLigne } from "@/lib/commercial-application/etape-apporteur";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 import { VSL_VERSION } from "@/lib/commercial-application/vsl-apporteur";
+import { estActif } from "@/features/apporteurs-reseau/console/pilotage/actif";
+import { lireVentes } from "@/features/apporteurs-reseau/console/pilotage/ventes";
 import {
   construireEntonnoir,
   comparerPages,
@@ -60,7 +62,6 @@ export function debutDePeriode(periode: PeriodeCle, maintenant: Date): Date {
 
 const PLAFOND_BALISES = 100_000;
 const PLAFOND_LEADS = 5_000;
-const FENETRE_ACTIF_MS = 60 * 24 * 3_600_000;
 
 export interface LigneDepense {
   id: string;
@@ -241,6 +242,7 @@ export async function chargerTableauApporteurs(
               ],
             },
             select: {
+              id: true,
               emailHash: true,
               submissionId: true,
               signeParSocieteAt: true,
@@ -248,12 +250,19 @@ export async function chargerTableauApporteurs(
             },
           }),
     [] as Array<{
+      id: string;
       emailHash: string;
       submissionId: string | null;
       signeParSocieteAt: Date | null;
       presentations: Array<{ recueAt: Date }>;
     }>,
   );
+
+  // 5 bis. Ventes de ces apporteurs (pour « actif »).
+  const ventes = await lire(() => lireVentes(reseau.v.map((r) => r.id)), []);
+  const ventesDe = new Map<string, number>();
+  for (const v of ventes.v)
+    ventesDe.set(v.apporteurId, (ventesDe.get(v.apporteurId) ?? 0) + v.htCents);
 
   // 6. Dépenses.
   const depensesLues = await lire(
@@ -313,13 +322,6 @@ export async function chargerTableauApporteurs(
     const presente = (r?.presentations.length ?? 0) > 0;
     const canal =
       typeof cand["sourceConnaissance"] === "string" ? cand["sourceConnaissance"] : null;
-    const sous60j =
-      signeLe !== null &&
-      (r?.presentations ?? []).some(
-        (p) =>
-          p.recueAt.getTime() >= signeLe.getTime() &&
-          p.recueAt.getTime() - signeLe.getTime() <= FENETRE_ACTIF_MS,
-      );
     return {
       id: f.id,
       page: "video",
@@ -334,7 +336,7 @@ export async function chargerTableauApporteurs(
       dossier: f.contactEmailHash ? dossierDe.has(f.contactEmailHash) : false,
       contrat: signeLe !== null,
       presente,
-      actif: signeLe !== null && sous60j && canal === "facebook",
+      actif: signeLe !== null && canal === "facebook" && estActif(ventesDe.get(r?.id ?? "") ?? 0),
     };
   });
 
@@ -388,7 +390,10 @@ export async function chargerTableauApporteurs(
       depenseTotale: entonnoir.depenseTotale,
       sources: { ...sources, fiches: sources.fiches && fichesConnues.ok },
     }),
-    actifs: coutParApporteurActif(entonnoir.depenseTotale, actifsN),
+    actifs:
+      reseau.ok && ventes.ok
+        ? coutParApporteurActif(entonnoir.depenseTotale, actifsN)
+        : { etat: "non-mesure" },
     depenseTotale: entonnoir.depenseTotale,
     dernieresDepenses: dernieres.v,
     sources,

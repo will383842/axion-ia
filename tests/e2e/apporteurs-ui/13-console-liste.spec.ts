@@ -35,7 +35,7 @@ test.describe.serial("@apporteur parcours 13 — liste des apporteurs", () => {
       ["Dossier en cours", "en_cours"],
       ["Retirés", "retires"],
       ["Refusés ou terminés", "fermes"],
-      ["Actifs", "actifs"],
+      ["Sous contrat", "actifs"],
     ] as const) {
       // Les cartes de chiffres portent les mêmes libellés : on cible le sélecteur d'onglets
       // (`.admin-filter-tabs`), seul porteur de `aria-current`.

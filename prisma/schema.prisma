@@ -5572,6 +5572,8 @@ model Client {
   /// E-mails écrits à la main vers cette fiche (relation seule ; RESTRICT).
   emailsManuels            EmailManuel[]             @relation("EmailManuelClient")
   garantiesJourneeIa       GarantieJourneeIa[]
+  /// Membres de l'espace client (relation seule, aucune colonne sur `clients`, ADR 0086).
+  espaceClientMembres      EspaceClientMembre[]
 
   @@index([statut])
   @@index([nafCode])
@@ -14471,11 +14473,13 @@ model ClientContact {
   createdAt             DateTime       @default(now()) @map("created_at")
   updatedAt             DateTime       @updatedAt @map("updated_at")
 
-  adresses      ClientContactAdresse[]
+  adresses            ClientContactAdresse[]
   /// Tâches de la fiche qui visent cette personne (relation seule ; SET NULL).
-  clientTaches  ClientTache[]
+  clientTaches        ClientTache[]
   /// E-mails écrits à la main vers cette personne (relation seule ; RESTRICT).
-  emailsManuels EmailManuel[]          @relation("EmailManuelContact")
+  emailsManuels       EmailManuel[]          @relation("EmailManuelContact")
+  /// Accès à l'espace client de sa fiche (relation seule ; RESTRICT).
+  espaceClientMembres EspaceClientMembre[]
 
   @@unique([id, clientId])
   @@index([clientId])
@@ -22209,4 +22213,79 @@ model ApporteurTransmission {
   @@index([etat, creeLe])
   @@index([interlocuteurId])
   @@map("apporteur_transmissions")
+}
+
+/// Espace client entreprise (ADR 0086) : une personne de la fiche qui a accès, avec son rôle. Un retrait
+/// se date et se motive, la ligne reste. La fusion de fiches et son annulation retirent les membres
+/// (`features/dossier-client/couper-acces-espace-client.ts`). En SQL brut (migration) : les CHECK,
+/// les index partiels « un membre vivant par fiche et par personne », « par fiche et par adresse
+/// invitée », et le caractère DEFERRABLE de la clé vers la personne.
+/// rgpd: dossier-client
+model EspaceClientMembre {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId            String    @map("client_id") @db.Uuid
+  contactId           String    @map("contact_id") @db.Uuid
+  /// `hashEmailForLookup` de l'adresse invitée (CHECK de forme en base), jamais l'adresse : un lien ne
+  /// part que vers elle.
+  emailHash           String    @map("email_hash") @db.VarChar(64)
+  /// responsable | facturation | formation_rh | lecteur (texte + CHECK, `ROLES_ESPACE_CLIENT`).
+  role                String    @db.VarChar(20)
+  inviteLe            DateTime  @default(now()) @map("invite_le") @db.Timestamptz(3)
+  /// Compte de la console, ou membre Responsable (lot L10) : deux tables, donc sans clé étrangère.
+  invitePar           String?   @map("invite_par") @db.Uuid
+  retireLe            DateTime? @map("retire_le") @db.Timestamptz(3)
+  /// retrait | contact_parti | fusion | fiche_archivee | effacement | dormant | acces_coupes (CHECK).
+  retireMotif         String?   @map("retire_motif") @db.VarChar(20)
+  derniereConnexionLe DateTime? @map("derniere_connexion_le") @db.Timestamptz(3)
+  /// Revue annuelle de la liste des membres par le Responsable.
+  listeConfirmeeLe    DateTime? @map("liste_confirmee_le") @db.Timestamptz(3)
+
+  client   Client                @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  contact  ClientContact         @relation(fields: [contactId, clientId], references: [id, clientId], onDelete: Restrict, map: "espace_client_membres_contact_meme_client")
+  liens    EspaceClientLien[]
+  sessions EspaceClientSession[]
+
+  @@index([clientId])
+  @@index([contactId, clientId])
+  @@index([emailHash])
+  @@map("espace_client_membres")
+}
+
+/// Lien d'entrée envoyé par e-mail, à usage unique. L'EMPREINTE du jeton seulement, jamais le jeton.
+/// rgpd: dossier-client
+model EspaceClientLien {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  membreId  String    @map("membre_id") @db.Uuid
+  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK de forme en base).
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  /// invitation | redemande (CHECK en base).
+  nature    String    @db.VarChar(20)
+  creeLe    DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  membre EspaceClientMembre @relation(fields: [membreId], references: [id], onDelete: Restrict)
+
+  @@index([membreId, creeLe])
+  @@map("espace_client_liens")
+}
+
+/// Session ouverte par un lien. L'EMPREINTE du cookie seulement. Le rôle n'y est pas : il se relit
+/// depuis le membre à chaque requête.
+/// rgpd: dossier-client
+model EspaceClientSession {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  membreId   String    @map("membre_id") @db.Uuid
+  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK de forme en base).
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  creeLe     DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  membre EspaceClientMembre @relation(fields: [membreId], references: [id], onDelete: Restrict)
+
+  @@index([membreId])
+  @@map("espace_client_sessions")
 }
