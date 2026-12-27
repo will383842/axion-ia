@@ -560,9 +560,23 @@ jobs:
       # Sans full history, gitleaks fail avec "ambiguous argument" sur les
       # PRs dont le premier commit a un parent absent du shallow clone
       # (audit V1 image-bank 2026-05-16 PR #14).
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 4
+        continue-on-error: true
         with:
           fetch-depth: 0
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 6
+        with:
+          fetch-depth: 0
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       - uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -1341,7 +1355,19 @@ jobs:
       NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
       NEXT_PUBLIC_APP_ENV: "production"
     steps:
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 5
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       # ═══════════════════════════════════════════════════════════════════
       # 🔵 2026-10-17 (lot 8 CI, P6) — LA LIBÉRATION DU DISQUE SE FAIT PENDANT
       # L'INSTALLATION, PAS À LA PLACE D'ELLE.
@@ -2915,7 +2941,19 @@ jobs:
       DATABASE_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
       DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
     steps:
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 5
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       - uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
