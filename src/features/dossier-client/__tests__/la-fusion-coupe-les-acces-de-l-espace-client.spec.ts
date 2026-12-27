@@ -367,7 +367,7 @@ const FICHIERS_PERMIS = [
 describe("aucun code ne crée encore d'accès", () => {
   const sources = ["src", "scripts"].flatMap((racine) =>
     readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
-      .map((f) => `${racine}/${f}`)
+      .map((f) => `${racine}/${f.replaceAll("\\", "/")}`)
       .filter((f) => /\.(?:[cm]?[jt]sx?|sql|sh|ps1|py)$/.test(f))
       .filter((f) => !f.includes("__tests__") && !/\.(?:spec|test)\./.test(f))
       .filter((f) => NOMME_UN_ACCES.test(lire(f))),

@@ -21,6 +21,10 @@
 -- Fenêtre app/worker : le worker ne lit pas ces tables ; l'ancien client Prisma les ignore.
 -- `lock_timeout` borné : les clés étrangères posent un verrou bref sur `clients` et
 -- `client_contacts` ; si une écriture le tient, la migration échoue vite au lieu de bloquer la console.
+-- Si le délai expire, Prisma inscrit la migration « failed » et bloque les SUIVANTES (P3009), alors que le
+-- conteneur démarre quand même ; sans ces tables, fusionner ou défaire une fusion échoue. Reprise :
+-- `prisma migrate resolve --rolled-back 20261227150000_espace_client_acces`, puis `prisma migrate deploy`.
+-- Après la mise en ligne, contrôler `prisma migrate status`.
 -- Retour arrière : `rollback.sql`.
 SET lock_timeout = '5s';
 
