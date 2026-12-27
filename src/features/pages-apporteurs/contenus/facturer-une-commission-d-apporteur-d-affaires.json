@@ -184,6 +184,11 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "**Lorsque le client est remboursé en totalité par un avoir, la commission correspondante est annulée"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "À défaut de commissions à venir permettant cette imputation dans un délai de douze mois"
           }
         ],
         "cas": [
@@ -195,7 +200,7 @@
           {
             "etat": "annulee",
             "titre": "Avoir total au client",
-            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée. Sans nouvelle commission sous un an, Axion-IA.com peut réclamer ce montant par écrit."
+            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée. Si vos commissions des douze mois suivants ne suffisent pas, Axion-IA.com peut réclamer le reste par écrit."
           },
           {
             "etat": "reduite",
@@ -319,12 +324,22 @@
     },
     {
       "question": "Puis-je émettre moi-même la facture ?",
-      "reponse": "Le contrat prévoit que la société l'établit à votre nom. La fin du mandat ne supprime pas la commission : seule la façon d'établir la facture change.",
+      "reponse": "Non, tant que le mandat est en cours : la société l'établit à votre nom. Après la fin du mandat, vous facturez vous-même. Le paiement suit dans les 30 jours de la réception d'une facture conforme.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "ne fait obstacle ni à l'acquisition ni au paiement des commissions"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "qu'il facture lui-même par une facture"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "intervient dans les trente jours de la réception de la facture conforme"
         }
       ]
     }
