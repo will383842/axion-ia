@@ -31,7 +31,7 @@ export function ouvrirPanneau(lien: HTMLAnchorElement): () => void {
   // Jamais dans les enregistrements de mesure d'audience.
   boite.setAttribute("data-clarity-mask", "True");
 
-  const titre = creer("p", s.titre, "Votre messagerie ne s’est pas ouverte ? Écrivez-nous à");
+  const titre = creer("p", s.titre, "Votre messagerie ne s’est pas ouverte ? Écrivez à");
   titre.id = "aide-mailto-titre";
   const adresse = creer("p", s.adresse, lu.adresse);
   const etat = creer("p", s.etat);
