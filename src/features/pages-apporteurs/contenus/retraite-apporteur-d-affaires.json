@@ -1,11 +1,12 @@
 {
   "slug": "retraite-apporteur-d-affaires",
+  "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
   "titre": "Retraité, ancien commercial : apporteur d'affaires ?",
   "description": "Retraité, ancien commercial ou ancien dirigeant : mettre votre carnet d'adresses au service d'une recommandation, après vérification.",
   "h1": "Retraité, ancien commercial : apporteur d'affaires ?",
   "h1Accent": "Retraité",
-  "reponse": "C'est possible avec une activité indépendante déclarée et un numéro SIREN actif. Avant de signer, demandez à votre caisse de retraite ce que cette activité change pour vous.",
+  "reponse": "C'est possible sous conditions, avec une activité indépendante déclarée et un numéro SIREN actif. Selon votre âge et vos revenus, votre pension peut être réduite : interrogez votre caisse de retraite avant de signer.",
   "chapo": "Page d'information générale, pas un conseil sur votre pension.",
   "fil": "Retraité",
   "illustration": {
@@ -151,7 +152,7 @@
         ],
         "paragraphes": [
           "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités. Interrogez vos caisses.",
-          "Le contrat vous demande de déclarer que vous avez vérifié votre situation auprès d'elle.",
+          "Le contrat vous demande de déclarer que vous avez vérifié votre situation auprès de votre caisse de retraite.",
           "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
         ]
       }
