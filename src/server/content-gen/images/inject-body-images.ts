@@ -34,7 +34,7 @@ import {
   type UnsplashSelectedPhoto,
 } from "../providers/unsplash";
 import { altImageDescriptif } from "../chaine/branchement/alt-image-io";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altPhotoBanque } from "./alt-hero-francais";
 import { buildTopic, imageQualityEnabled, photoKeyFromUrl } from "./photo-quality";
 import { loadUsedPhotoKeys, makePhotoGate } from "./used-photos";
 
@@ -176,6 +176,15 @@ async function fetchPhoto(
   }
 }
 
+/** Chemin simple : requête traduite (titre, sinon thème) ; rien de traduisible = pas de photo. */
+async function fetchPhotoSimple(
+  rawQuery: string,
+  input: InjectBodyImagesInput,
+): Promise<UnsplashSelectedPhoto | null> {
+  const query = buildTopic(rawQuery).query || buildTopic(input.topicHint ?? "").query;
+  return query ? fetchPhoto(query, input) : null;
+}
+
 /**
  * Cascade qualité : requête du titre H2, puis (si rien de pertinent et d'inutilisé)
  * thème de l'article. Rien → null : l'image du corps est simplement omise.
@@ -255,22 +264,22 @@ export async function injectBodyImages(
     if (!query) continue;
     const photo = accept
       ? await fetchQualityPhoto(query, input, accept)
-      : await fetchPhoto(query, input);
+      : await fetchPhotoSimple(query, input);
     if (!photo || usedPhotoIds.has(photo.photoId)) continue;
     if (heroKey && photoKeyFromUrl(photo.hotlinkUrl) === heroKey) continue;
     usedPhotoIds.add(photo.photoId);
     // Alt en français : alt anglais du fournisseur ⇒ reformulé (un appel, jamais bloquant), sinon
     // repli « Illustration : <thème> ». Rien n'est inventé : le modèle ne voit que la description.
     const titreAlt = (input.topicHint ?? "").trim() || query;
-    const altFr = altImagePourLocale(
+    const altFr = altPhotoBanque(
       await altImageDescriptif({
         altActuel: photo.alt || "",
         titre: titreAlt,
         jobId: input.jobId,
         contentType: input.contentType,
       }),
+      photo.alt || "",
       titreAlt,
-      "fr",
     );
     inserts.push({ offset, figure: buildFigure({ ...photo, alt: altFr }) });
   }

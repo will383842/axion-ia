@@ -64,6 +64,9 @@ const PHRASE_OFFRE_HORS_TAXE =
 const OFFRE = /(?<!\p{L})offres?(?!\p{L})/u;
 /** L'offre de l'entreprise du lecteur : seule tolérance, dans le texte avant. */
 const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/gu;
+/** « Offre » mot commun (lu sans accents), tolérée dans le bloc et avant : liste fermée. */
+const OFFRE_COMMUNE =
+  /(?<![\p{L}-])(?:votre offre|offres? (?:commerciales?|fournisseurs?|allegees?))(?!\p{L})/gu;
 
 /*
  * Paragraphe qui SUIT un exemple étiqueté : un nom d'offre peut y désigner le service de
@@ -95,6 +98,10 @@ const comparable = (texte: string): string =>
 const parleDeLaMaison = (texte: string): boolean =>
   PHRASE_OFFRE_HORS_TAXE.test(texte) || PHRASE_OFFRE_HORS_TAXE.test(comparable(texte));
 
+/** Reste-t-il un « offre » une fois retirés les emplois communs ? */
+const resteUneOffre = (texte: string): boolean =>
+  OFFRE.test(comparable(texte).replace(OFFRE_COMMUNE, " "));
+
 /**
  * Vrai si le paragraphe suivant laisse l'exception ouverte : aucun mot d'offre, ou seulement des
  * noms d'offre tous introduits par « un » ou « une », sans mot maison, montant, renvoi ni appel à
@@ -117,6 +124,23 @@ function paragrapheSuivantTolere(texte: string): boolean {
 
 const BLOC_EXEMPLE = /<!--apport:A-->([\s\S]*?)<!--\/apport-->/g;
 const ETIQUETTE_EXEMPLE = /exemple type, non tiré d['’]un client réel/i;
+/**
+ * La base garde le corps SANS marqueurs (dépôt, chaîne) et les blocs à part. Remet les marqueurs
+ * autour de chaque bloc `A` retrouvé à l'identique ; un bloc retouché depuis n'est pas retrouvé.
+ */
+function remettreMarqueursExemple(
+  corps: string,
+  apports: ContenuPorte["apportsConserves"],
+): string {
+  if (/<!--\s*apport/i.test(corps)) return corps;
+  return (apports ?? [])
+    .filter((a) => a.type === "A" && a.html.trim() !== "")
+    .reduce(
+      (html, a) => html.replace(a.html, (bloc) => `<!--apport:A-->${bloc}<!--/apport-->`),
+      corps,
+    );
+}
+
 /** Repères internes du début et de la fin d'un exemple étiqueté (absents de tout texte). */
 const DEBUT_EXEMPLE = "\uE001";
 const FIN_EXEMPLE = "\uE002";
@@ -260,7 +284,7 @@ function contexteDuBloc(
 /**
  * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun mot
  * d'offre : ni dans le bloc, ni dans ses titres, ni dans le texte qui le précède (« offre » :
- * cf. `OFFRE`). Le paragraphe qui le suit est jugé par `paragrapheSuivantTolere`. Un bloc
+ * cf. `OFFRE` et `OFFRE_COMMUNE`). Le paragraphe qui le suit est jugé par `paragrapheSuivantTolere`. Un bloc
  * jamais fermé, imbriqué, fautif ou au contexte illisible n'est pas repéré.
  */
 function repererExemples(html: string, titreArticle: string): string {
@@ -278,10 +302,10 @@ function repererExemples(html: string, titreArticle: string): string {
       if (contexte === null) return entier;
       const dansBloc = [visible, interieur, texteLu(nettoyer(interieur))];
       if (
-        dansBloc.some((t) => t === null || parleDeLaMaison(t) || OFFRE.test(comparable(t))) ||
+        dansBloc.some((t) => t === null || parleDeLaMaison(t) || resteUneOffre(t)) ||
         contexte.titres.some(parleDeLaMaison) ||
         contexte.avant.some(
-          (t) => parleDeLaMaison(t) || OFFRE.test(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
+          (t) => parleDeLaMaison(t) || resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
         )
       )
         return entier;
@@ -388,21 +412,26 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
  * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
  * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
  * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
- * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « son
- * offre », « leur offre » avant le bloc) ; dans le paragraphe qui le suit, rien de
+ * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « votre
+ * offre », « offre commerciale / fournisseur / allégée », et « son offre », « leur offre » avant) ; dans le paragraphe qui le suit, rien de
  * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
  * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
- * Au point final de publication (`point-final.ts`), le HTML a perdu ses marqueurs : l'exception ne
- * s'y applique pas, et c'est VOULU. Un exemple étiqueté y est retenu pour relecture humaine.
+ * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
+ * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).
  */
 export function evaluerB03(c: ContenuPorte): ResultatBrut {
   // Chaque champ est lu à part, et chaque fin de bloc (titre, paragraphe, item…)
   // coupe la phrase : un titre « Nos offres » ne contamine pas le paragraphe suivant.
   const phrases = Object.entries(surfaceDuContenu(c))
     .filter(([k, v]) => k !== "corpsTexte" && Boolean(v))
-    .flatMap(([, v]) =>
+    .map(([k, v]) =>
+      k === "corps" && c.relectureHumaine === true
+        ? remettreMarqueursExemple(v as string, c.apportsConserves)
+        : (v as string),
+    )
+    .flatMap((v) =>
       texteDe(
-        nettoyer(repererExemples(v as string, c.titre)).replace(
+        nettoyer(repererExemples(v, c.titre)).replace(
           /<\/(?:h[1-6]|p|li|td|th|tr|dd|dt|blockquote|figcaption|div|section)\s*>/gi,
           "$&. ",
         ),
