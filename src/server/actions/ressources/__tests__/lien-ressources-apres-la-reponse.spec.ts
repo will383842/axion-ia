@@ -87,5 +87,15 @@ describe("lien ressources : travail après la réponse", () => {
     m.debit.mockResolvedValue({ allowed: false });
     expect((await demander()).ok).toBe(true);
     expect(m.taches).toHaveLength(0);
+    // Une IP refusée ne consomme pas le quota de l'adresse visée.
+    expect(m.debit).toHaveBeenCalledTimes(1);
+    expect(m.debit.mock.calls[0]?.[0]).toBe("ressources:magic:ip:127.0.0.1");
+  });
+
+  it("adresse déjà trop demandée : même réponse, rien n'est programmé", async () => {
+    m.debit.mockResolvedValueOnce({ allowed: true }).mockResolvedValueOnce({ allowed: false });
+    expect((await demander()).ok).toBe(true);
+    expect(m.debit.mock.calls[1]?.[0]).toBe(`ressources:magic:email:${ADRESSE}`);
+    expect(m.taches).toHaveLength(0);
   });
 });

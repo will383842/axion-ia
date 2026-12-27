@@ -53,12 +53,14 @@ export async function sendRessourcesMagicLinkAction(
     windowSec: 900,
     surPanne: "refuser",
   });
+  if (!rlIp.allowed) return { ok: true, message: GENERIC_MESSAGE };
+  // Une IP déjà refusée ne doit pas consommer le quota de l'adresse visée.
   const rlEmail = await checkRateLimit(`ressources:magic:email:${email}`, {
     limit: 5,
     windowSec: 900,
     surPanne: "refuser",
   });
-  if (!rlIp.allowed || !rlEmail.allowed) return { ok: true, message: GENERIC_MESSAGE };
+  if (!rlEmail.allowed) return { ok: true, message: GENERIC_MESSAGE };
 
   // Après la réponse, recherche comprise : la durée ne dit pas si l'adresse est connue.
   executerApresReponse(() => envoyerLienRessources(email, ip), "ressources:lien");

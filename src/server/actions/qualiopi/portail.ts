@@ -184,8 +184,11 @@ async function resolveTraineeIdFromCookie(): Promise<{ traineeId: string } | { e
  *   ou non (l'envoi éventuel se fait côté service, silencieusement).
  * - Même DURÉE aussi : la recherche, la création de l'accès et la mise en file
  *   se font après la réponse. Un échec est tracé, il ne change pas la réponse.
- * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing. Compteur
- *   en panne = demande refusée, avec la même réponse.
+ * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing, puis par
+ *   adresse (10 / 15 min) quand les demandes viennent de plusieurs IP. L'adresse n'est
+ *   comptée que si l'IP passe, et son plafond dépasse celui d'une IP : une seule
+ *   machine ne peut pas priver quelqu'un de son lien. Compteur en panne = demande
+ *   refusée, avec la même réponse.
  */
 export async function demanderAccesPortailAction(input: {
   email: string;
@@ -193,6 +196,7 @@ export async function demanderAccesPortailAction(input: {
   const generic: ActionResult<{ ok: true }> = { data: { ok: true } };
   const parsed = demanderAccesSchema.safeParse(input);
   if (!parsed.success) return generic;
+  const { email } = parsed.data;
 
   try {
     const hdrs = await headers();
@@ -203,13 +207,18 @@ export async function demanderAccesPortailAction(input: {
       surPanne: "refuser",
     });
     if (!rl.allowed) return generic; // silencieux
+    const rlEmail = await checkRateLimit(`portail:reacces:email:${email.trim().toLowerCase()}`, {
+      limit: 10,
+      windowSec: 900,
+      surPanne: "refuser",
+    });
+    if (!rlEmail.allowed) return generic; // silencieux
   } catch (err) {
     // Sans verdict de débit, on n'envoie rien : même réponse neutre.
     Sentry.captureException(err, { tags: { area: "portail", action: "demanderAccesPortail" } });
     return generic;
   }
 
-  const { email } = parsed.data;
   executerApresReponse(() => demanderAccesParEmail(email), "portail:reacces");
   return generic;
 }
