@@ -11,12 +11,14 @@ vi.mock("server-only", () => ({}));
 
 const d = vi.hoisted(() => ({
   role: "admin" as string | null,
+  /** L'administrateur connecté. */
+  acteur: "00000000-0000-4000-8000-000000000005",
   file: vi.fn(),
   envois: [] as Array<{ gabarit: string; a: string; charge: Record<string, unknown> }>,
 }));
 const ADMIN = "00000000-0000-4000-8000-000000000005";
 vi.mock("@/auth", () => ({
-  auth: async () => (d.role === null ? null : { user: { id: ADMIN, role: d.role } }),
+  auth: async () => (d.role === null ? null : { user: { id: d.acteur, role: d.role } }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -157,6 +159,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   d.role = "admin";
+  d.acteur = ADMIN;
   d.envois.length = 0;
   d.file.mockReset().mockImplementation(async (gabarit, a, _l, charge) => {
     d.envois.push({ gabarit, a, charge });
@@ -874,6 +877,11 @@ describe("une adresse saisie qui surprend se confirme", () => {
     ] as Array<[string, string, Record<string, string>]>) {
       expect((await changerAdresse(f.id, membreId, saisie, plus)).erreur).toMatch(AUTRE_FIN);
     }
+    // Un autre administrateur n'a pas vu l'avertissement.
+    d.acteur = randomUUID();
+    const parUnAutre = await changerAdresse(f.id, m.membreId, email, cocher(premier.url));
+    d.acteur = ADMIN;
+    expect(parUnAutre.erreur).toMatch(AUTRE_FIN);
     // Une raison de plus, apparue entre-temps : elle n'a pas été montrée, on redemande.
     const voisine = await fiche({ contactEmail: email });
     const encore = await changerAdresse(f.id, m.membreId, email, cocher(premier.url));

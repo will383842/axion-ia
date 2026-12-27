@@ -130,12 +130,23 @@ Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L
 L'onglet « Espace client » de la fiche : `components/admin/dossier-client/fiche/OngletEspaceClient.tsx`. Ses gestes : `acces/console.ts` et `acces/modifier.ts`, à côté de ceux de L4.
 
 1. **Droit.** Un acte de la matrice, `gerer_espace_client` (`super_admin`, `admin`), jugé avant toute lecture de l'onglet et rejugé dans chaque action.
-2. **Renvoyer un lien** se sert de l'e-mail d'invitation (7 jours), même après une première entrée : l'autre e-mail dit « vous avez demandé un lien », ce qui serait faux. Un lien par minute au plus, trois par heure. Un lien dont l'e-mail n'est pas parti est éteint, pour pouvoir recommencer aussitôt.
-3. **Changer l'adresse** ajoute l'adresse à la personne et garde l'ancienne ; l'adresse de facturation de la fiche ne change pas. Refusée si elle est celle d'une autre personne de la fiche, ou si elle a été effacée à la demande de la personne. Si une invitation est demandée alors que l'espace est fermé, rien n'est changé.
-4. **Dernier Responsable** : un Responsable parti ne compte pas pour autoriser un autre à changer de rôle.
-5. **Adresse à surveiller** : boîte partagée (refusée pour un Responsable) et messagerie grand public donnent un avertissement, jamais un refus pour les autres rôles.
-6. **Rapports** (`qualiopi/crm/rapports-espace-client.ts`), en lecture seule. Leurs critères sont écrits en tête du module. Une ressemblance n'est pas une preuve : rien n'est rattaché, et un lien vers une autre entreprise l'emporte toujours. Bornés à 500 lignes comparées et 20 montrées, et l'écran le dit.
-7. **Journal** : deux actions de plus au point d'appel, `role_change` et `adresse_changee`. La seconde n'était pas au plan : M2 (L6) doit l'admettre. L'événement ne porte pas encore l'auteur du geste : à trancher au même lot.
+2. **Renvoyer un lien** se sert de l'e-mail d'invitation (7 jours), même après une première entrée : l'autre e-mail dit « vous avez demandé un lien », ce qui serait faux. Un lien par minute au plus, trois par heure et par **personne** (changer d'adresse ne remet pas le compte à zéro). Un lien dont l'e-mail n'est pas parti est éteint, à l'invitation comme au renvoi, pour pouvoir recommencer aussitôt. Adresse retenue (rebond, opposition) : l'écran dit qu'elle ne reçoit pas nos e-mails, au lieu de « Réessayez ». La demande d'effacement se cherche sur **toutes** les adresses de la personne.
+3. **Changer l'adresse retire l'ancien membre et en crée un autre**, avec le même rôle, sous le verrou de la fiche (`retirerPuisRecreer`, `acces/inviter.ts`, seule écriture d'un membre). Écraser l'empreinte perdrait la preuve de l'ancien accès, et la nouvelle adresse passerait pour « déjà connectée ». Motif `retrait`, sans migration ; l'écran dit « Remplacé par un nouvel accès ». L'unique Responsable peut donc changer d'adresse. L'ancienne adresse reste sur la personne ; l'adresse de facturation ne change pas. Refusé si l'adresse est celle d'une autre personne de la fiche, ou si elle a été effacée. L'accès suit l'adresse **invitée** du membre, jamais la seule personne : retirer ensuite l'ancienne adresse ne coupe rien.
+4. **Adresse saisie** : deux saisies, comparées au serveur, si elle est nouvelle pour la personne. Si elle est déjà dans une autre fiche, ou si aucune adresse de la fiche n'a la même fin (une messagerie grand public ne rassure jamais), rien n'est fait : l'écran dit pourquoi, sans nommer l'autre fiche, et demande de cocher « j'ai vérifié ». La case ne vaut qu'avec un sceau rendu par le serveur pour cette adresse, cette personne, ces raisons et cet administrateur, pendant un quart d'heure (`acces/confirmation-adresse.ts`).
+5. **Accès fermé, plus d'adresse libre sur la fiche** : la personne reste visible et se rouvre avec une autre adresse, même rôle, invitation envoyée. Jamais après une fusion ou un effacement, ni pour une personne partie.
+6. **Dernier Responsable** : une seule règle, `responsablesUtilisables`, bâtie sur la règle d'entrée. Ne compte que celui qui peut entrer : vivant, présent, adresse invitée encore à lui, aucune demande d'effacement sur elle. Elle garde le retrait, le changement de rôle et la première invitation. Un Responsable qui ne peut plus entrer se retire librement.
+7. **Adresse à surveiller** : boîte partagée (refusée pour un Responsable) et messagerie grand public donnent un avertissement, jamais un refus pour les autres rôles.
+8. **Rapports** (`qualiopi/crm/rapports-espace-client.ts`), en lecture seule. Leurs critères sont écrits en tête du module. Une ressemblance n'est pas une preuve : rien n'est rattaché, et un lien vers une autre entreprise l'emporte toujours (en inter, ni le client de la session ni son devis n'en sont un). Lus par pages jusqu'au bout, avec un plafond de 10 000 lignes par recherche que l'écran affiche s'il est atteint ; 20 lignes montrées.
+9. **Journal** : deux actions de plus au point d'appel, `role_change` et `adresse_changee`. La seconde n'était pas au plan : M2 (L6) doit l'admettre. L'événement ne porte pas encore l'auteur du geste : à trancher au même lot.
+
+### Reste à faire : neutraliser une adresse ajoutée par erreur
+
+Pas de geste en L5 : le modèle ne le permet pas sans migration ni suppression.
+
+- `client_contact_adresses.efface_le` ne peut pas servir. Il veut dire « personne effacée » : les e-mails écrits à la main masquent alors tout l'historique de cette personne, et tiennent l'adresse pour effacée **partout**, donc aussi pour son vrai titulaire dans une autre fiche.
+- Rien ne dit qu'une adresse vient de ce geste.
+
+Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adresse), et relire tous les lecteurs de `efface_le`. D'ici là, l'adresse fausse n'ouvre plus rien dès que l'on remet la bonne : son accès est retiré, ses liens et ses connexions fermés. Elle reste écrite sur la personne.
 
 ## À faire aux lots suivants
 
