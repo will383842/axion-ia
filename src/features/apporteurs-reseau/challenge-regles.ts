@@ -581,7 +581,7 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
   // Le calcul est en HT : un montant TTC serait lu de travers.
-  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
     String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,

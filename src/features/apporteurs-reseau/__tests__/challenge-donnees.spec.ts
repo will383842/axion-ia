@@ -402,6 +402,12 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
     expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it("niveaux éteints, niveau posé sans aucun palier : refus, rien n'est écrit", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    h.paliers = [];
+    expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
   it("challenge à un seuil, d'avant les niveaux : publié comme avant", async () => {
     h.ligne = brouillon();
     h.paliers = [];

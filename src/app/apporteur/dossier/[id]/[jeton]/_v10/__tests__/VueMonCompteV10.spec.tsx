@@ -17,6 +17,13 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
   avenantActif: (...a: unknown[]) => h.avenantActif(...a),
+  // Les lignes acceptées ou enregistrées : ici, celle de `avenantActif` quand elle l'est.
+  avenantsAcceptes: async (id: string) => {
+    const l = await h.avenantActif(id);
+    return l && l.statut !== "propose"
+      ? [{ id: "l1", texteContratSha256: "c".repeat(64), ...l }]
+      : [];
+  },
 }));
 vi.mock("../../changement-email-lecture", () => ({ lireVueEmail: async () => h.vueEmail }));
 vi.mock("../../actions-email", () => ({
@@ -39,6 +46,13 @@ vi.mock("../../actions-deconnexion", () => ({
     { $$FORM_ACTION: () => ({ action: "/__se-deconnecter" }) },
   ),
 }));
+
+import {
+  NOM_AVENANT_4_JOINT,
+  NOM_CONTRAT_2_13_JOINT,
+  NOM_FICHE_4_JOINTE,
+} from "@/features/apporteurs-reseau/avenant/noms-pieces";
+import { getSignedUrlR2 } from "@/lib/r2-storage";
 
 import type { ContexteEspace } from "../../_vues/contexte";
 import { TEXTES_EMAIL } from "../../textes-email";
@@ -146,9 +160,10 @@ describe("Mon compte V10 : les cartes", () => {
     expect(html).not.toContain("/fr/politique-confidentialite");
   });
 
-  it("Ma photo et Ma page mènent à Ma page (DS-18 pas livré)", async () => {
+  it("V-18 : « Ma photo » mène à l'écran photo, « Ma page » reste à Ma page", async () => {
     const html = await rendre();
-    expect(html.match(new RegExp(`href="${BASE}/ma-page"`, "g"))?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain(`href="${BASE}/photo"`);
+    expect(html).toContain(`href="${BASE}/ma-page"`);
   });
 
   it("le contrat se télécharge par la route existante", async () => {
@@ -189,6 +204,40 @@ describe("Mon compte V10 : les cartes", () => {
     expect(t).toContain("Preuve d'acceptation de l'avenant");
     expect(html).toContain('<span class="font-mono">ab12cd34ef56…</span>');
     expect(t).toMatch(/Votre contrat en vigueur est la version 2\.8/);
+  });
+
+  it("avenant n° 4 : bien nommé, avec son PDF, le contrat 2.13 et la fiche acceptée", async () => {
+    const cle = `documents-apporteurs/fiche-commissions/${"f".repeat(64)}.pdf`;
+    h.avenantActif.mockResolvedValue({
+      statut: "enregistre",
+      accepteAt: new Date("2027-02-10T10:00:00Z"),
+      enregistreAt: new Date("2027-02-11T10:00:00Z"),
+      versionDepart: "2.6",
+      versionCible: "2.13",
+      preuve: {
+        accepteAt: "2027-02-10T10:00:00Z",
+        texteRempliSha256: "ab12cd34ef56".padEnd(64, "0"),
+        ficheCommissions: { cle, sha256: "f".repeat(64) },
+      },
+      pdfCle: "apporteurs/x/avenant-2.13.pdf",
+      texteContratSha256: "1".repeat(64),
+    });
+    const t = texte(await rendre());
+    expect(t).toContain("Avenant n° 4, version 2.13");
+    expect(t).not.toContain("Avenant 2.8");
+    expect(t).toContain("Ouvrir le contrat 2.13 (PDF)");
+    expect(t).toContain("Ouvrir la fiche des commissions jointe (PDF)");
+    const demandes = vi.mocked(getSignedUrlR2).mock.calls.map((c) => [c[0], c[2]?.fichier?.nom]);
+    expect(demandes).toEqual(
+      expect.arrayContaining([
+        ["apporteurs/x/avenant-2.13.pdf", NOM_AVENANT_4_JOINT],
+        [`apporteurs/${ID}/contrat-2.13-${"1".repeat(16)}.pdf`, NOM_CONTRAT_2_13_JOINT],
+        [cle, NOM_FICHE_4_JOINTE],
+      ]),
+    );
+    const console4 = texte(await rendre(CTX_CONSOLE));
+    expect(console4).not.toContain("Ouvrir le contrat 2.13");
+    expect(console4).not.toContain("Ouvrir la fiche des commissions");
   });
 
   it("dépôt de pièces réemployé : l'attestation de vigilance se dépose ici", async () => {

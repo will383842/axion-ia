@@ -112,8 +112,8 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
   // Plans du site JUSTE APRÈS /fr/equipe et les hubs : la liste complète (zones, puis les 101 départements)
   // dépasse toujours `MAX_URLS_PAR_PURGE` (30) et le plafond coupe la FIN. Mis en dernier, les plans sautaient
   // donc toujours de la purge Cloudflare. Ce sont les zones et départements qui, au besoin, sont écartés.
-  // Le plan des pages est bâti sur la base factice au build puis gardé 24 h (`revalidate = 86400`) : sans cette
-  // revalidation, les fiches publiées en sont absentes jusqu'à 24 h après chaque mise en ligne.
+  // Le plan des pages (hubs de l'équipe ; les fiches sont dans `sitemaps/equipe.xml`) est bâti sur la base
+  // factice au build puis gardé 24 h (`revalidate = 86400`) : sans cette revalidation, il reste vide jusqu'à 24 h.
   const plans = [
     "/sitemap/pages.xml",
     "/sitemaps/equipe.xml",

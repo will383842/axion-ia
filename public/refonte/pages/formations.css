@@ -1015,7 +1015,7 @@
 
 /* Titres de section et fil d'Ariane de la maquette */
 .p27 .p27-in > .p27-h--2 {
-  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  font-size: var(--fs-h2);
   line-height: 1.04;
   letter-spacing: -0.04em;
   margin-bottom: var(--s-6);
@@ -1193,7 +1193,7 @@
   }
 }
 .p27 .fm-nuit .p27-h {
-  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  font-size: var(--fs-h2);
   line-height: 1.04;
   letter-spacing: -0.04em;
   max-width: 20ch;

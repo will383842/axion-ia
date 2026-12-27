@@ -42,7 +42,7 @@ export function PhotosFondateur2027() {
   );
 }
 
-/** Les autres photos du fondateur : liens vers leurs fiches de la galerie (mêmes liens que l'ancien bloc). */
+/** Les autres photos du fondateur : liens vers leurs fiches de la galerie. Kit média seulement (retiré de /fr/presse). */
 export function FichesGalerie2027() {
   return (
     <Section id="photos-galerie" etiquette="fiches-photos-williams">

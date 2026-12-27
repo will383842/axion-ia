@@ -11,6 +11,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { reglementDitNonCumul } from "./challenge-encart";
+import { colonnesNiveaux, lireNiveauxMontres } from "./challenge-niveaux";
 import {
   CRITERES_CHALLENGE,
   jourEnLettres,
@@ -42,6 +43,7 @@ function conditionsDe(c: {
   dernierJour: string;
   paiementJusquAu: string | null;
   reglement: string;
+  plusieursNiveaux: boolean;
 }): string[] {
   const produits = LIBELLE_PRODUIT_PLURIEL[c.produit];
   return [
@@ -49,6 +51,11 @@ function conditionsDe(c: {
     `Elles doivent être facturées ${periodeEnLettres(c.premierJour, c.dernierJour)} et payées en entier.`,
     ...(c.paiementJusquAu
       ? [`Le paiement doit être reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}.`]
+      : []),
+    ...(c.plusieursNiveaux
+      ? [
+          "Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est celle du plus haut niveau atteint.",
+        ]
       : []),
     // Le visiteur n'a pas d'espace : la phrase de l'encart (`challenge-encart.ts`) est adaptée.
     "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Chaque apporteur peut lire le règlement dans son espace : lui seul fait foi.",
@@ -75,6 +82,8 @@ export async function lireChallengesPublics(
       where: { statut: "publie", debutLe: { lte: jour }, finLe: { gte: jour } },
       orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
       select: {
+        id: true,
+        ...colonnesNiveaux(),
         titre: true,
         produit: true,
         critere: true,
@@ -86,7 +95,12 @@ export async function lireChallengesPublics(
         paiementJusquAu: true,
       },
     });
+    const niveauxDe = new Map(
+      await Promise.all(lignes.map(async (c) => [c.id, await lireNiveauxMontres(c)] as const)),
+    );
     return lignes.flatMap((c) => {
+      const niveaux = niveauxDe.get(c.id);
+      if (niveaux === "a_taire") return ecarter();
       // Une règle que ce code ne sait pas dire en entier ne s'affiche pas.
       if (!(PRODUITS_CHALLENGE as readonly string[]).includes(c.produit)) return ecarter();
       if (!(CRITERES_CHALLENGE as readonly string[]).includes(c.critere)) return ecarter();
@@ -100,13 +114,14 @@ export async function lireChallengesPublics(
           titre: c.titre,
           premierJour,
           dernierJour,
-          paliers: [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
+          paliers: niveaux ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
           conditions: conditionsDe({
             produit: c.produit as ProduitChallenge,
             premierJour,
             dernierJour,
             paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
             reglement: c.reglement,
+            plusieursNiveaux: niveaux !== undefined,
           }),
         },
       ];

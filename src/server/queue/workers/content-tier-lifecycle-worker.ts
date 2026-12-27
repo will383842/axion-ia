@@ -5,7 +5,8 @@
  *
  * Pipeline :
  *  1. Pick Articles tier-2 publiés ≥ 30j (promote candidates)
- *  2. Pick Articles tier-1 publiés ≥ 60j (demote candidates)
+ *  2. Pick ACTUALITÉS tier-1 publiées ≥ 30j (demote candidates). Un article de
+ *     blog publié n'est jamais rétrogradé par ce worker (GSC-7, 26/12/2026).
  *  3. Pour chaque : fetch CTR via GSC (skeleton V1 = null) → compute decision
  *  4. Apply : promote / demote / noop selon décision
  *  5. Log dans console + GenerationLog (audit trail)
@@ -139,6 +140,9 @@ async function processArticles(
       status: "published",
       indexationTier: tier,
       publishedAt: { lte: publishedBefore },
+      // GSC-7 : seules les actualités sont rétrogradables. Filtré en base pour
+      // que les articles de blog tier-1 n'occupent pas le lot de MAX_BATCH_PER_RUN.
+      ...(tier === "tier_1_indexable" ? { isNews: true } : {}),
     },
     // `select` et non `include` : jusqu'à 1 000 articles × corps complets en mémoire
     // faisaient mourir le worker. Seuls les champs lus plus bas sont demandés.
@@ -181,7 +185,7 @@ async function processArticles(
     if (decision.action === "promote" && decision.nextTier === "tier_1_indexable") {
       await applyPromote(article.id, t.slug, article.isNews, templateVariant, decision.reason);
       stats.promoted++;
-    } else if (decision.action === "demote") {
+    } else if (decision.action === "demote" && article.isNews) {
       await applyDemote(article.id, t.slug, article.isNews, templateVariant, decision.reason);
       stats.demoted++;
     } else if (decision.reason === "no_data") {

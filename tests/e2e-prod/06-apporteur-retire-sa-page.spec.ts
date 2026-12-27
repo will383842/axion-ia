@@ -50,7 +50,7 @@ test("retrait confirmé : renvoi 307 en moins d'une minute, absente des plans et
     expect(r.headers()["location"] ?? "").toMatch(/\/fr\/contact\?depuis=relais-equipe/);
   }).toPass({ timeout: 60_000, intervals: [10_000] });
   await expect(async () => {
-    const xml = await (await request.get("/sitemap/pages.xml")).text();
+    const xml = await (await request.get("/sitemaps/equipe.xml")).text();
     expect(xml).not.toContain(`/equipe/${d.slug}<`);
   }).toPass({ timeout: 120_000, intervals: [15_000] });
   const llms = await (await request.get("/llms.txt")).text();

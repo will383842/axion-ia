@@ -35,6 +35,8 @@ export const SELECT_FICHE = {
   photoStoragePath: true,
   photoValideeAt: true,
   photoConsentAt: true,
+  photoConsentVersion: true,
+  contactEmailHash: true,
   photoAlt: true,
   categoryAnswers: true,
 } as const;
@@ -250,6 +252,9 @@ export async function purgerApresChangement(f: Fiche, ancienJeton: string | null
       [
         `/fr/equipe/${f.slug}`,
         "/fr/equipe",
+        // L'image de partage et le plan des images montrent aussi la photo.
+        `/api/og/equipe/${f.slug}`,
+        "/sitemaps/images-equipe.xml",
         ...(ancienJeton ? anciennesAdresses(f.slug, accord, ancienJeton) : []),
       ],
       revalidatePath,
