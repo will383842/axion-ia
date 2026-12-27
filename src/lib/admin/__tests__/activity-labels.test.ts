@@ -9,6 +9,13 @@ describe("decrireAction", () => {
     });
   });
 
+  it("nomme un changement de SIREN", () => {
+    expect(decrireAction("qualiopi.client.siren_change")).toEqual({
+      icone: "organisation",
+      texte: "Client changé de SIREN",
+    });
+  });
+
   // L'icône porte déjà le domaine : le répéter donne « Facturation relance
   // envoyée », plus lourd que « Relance envoyée ».
   it("ne répète pas le nom du domaine quand un objet est présent", () => {

@@ -53,6 +53,7 @@ function entree(over: Record<string, unknown> = {}) {
     creneauId: CRENEAU,
     methode: "canvas" as const,
     imageDataUrl: IMAGE,
+    mentionVersionAffichee: "v3",
     ...over,
   };
 }

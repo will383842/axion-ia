@@ -216,6 +216,7 @@ export default async function Page({
                 parties={etatReleve.parties}
                 peutAgir={etatReleve.peutAgir}
                 mentions={etatReleve.mentions}
+                mentionVersion={etatReleve.mentionVersion}
                 plafondProbant={etatReleve.plafondProbant}
                 libelleBouton="Signer le relevé"
                 labelSignature="Signature du formateur"
@@ -604,6 +605,7 @@ export default async function Page({
               parties={etatReleve.parties}
               peutAgir={etatReleve.peutAgir}
               mentions={etatReleve.mentions}
+              mentionVersion={etatReleve.mentionVersion}
               plafondProbant={etatReleve.plafondProbant}
               libelleBouton="Signer le relevé"
               labelSignature="Signature du formateur"

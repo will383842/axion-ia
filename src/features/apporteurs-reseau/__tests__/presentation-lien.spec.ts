@@ -290,6 +290,36 @@ describe("« présenté par »", () => {
     expect(lien).toMatchObject({ presenteId: null, coupeMotif: "effacement RGPD" });
   });
 
+  it("une autre fiche reliée entre la lecture et l'écriture : la première reste", async () => {
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    h.etat.apporteurs.push(fiche("f-c", "c@exemple.invalid", { submissionId: "s1" }));
+    const lien = h.etat.liens[0]!;
+    h.prisma.presentationContact.findFirst.mockImplementationOnce(async () => {
+      const lu = { ...lien };
+      lien.presenteId = "f-premiere";
+      return lu;
+    });
+    await rattacherPresentation("f-c");
+    expect(lien).toMatchObject({ presenteId: "f-premiere", coupeLe: null });
+  });
+
+  it("présentateur relié à lui-même : lien coupé, sans « présenté par soi-même » (refusé par la base)", async () => {
+    candidature("s1", "a@exemple.invalid");
+    h.etat.liens.push({
+      id: "l0",
+      presentateurId: A,
+      submissionId: "s1",
+      presenteId: null,
+      coupeLe: null,
+    });
+    await rattacherPresentation(A);
+    expect(h.etat.liens[0]).toMatchObject({ presenteId: null, coupeMotif: "auto-présentation" });
+    expect(h.etat.liens[0]!.coupeLe).toBeInstanceOf(Date);
+  });
+
   it("ne touche jamais au parrainage du contrat", async () => {
     await enregistrerPresentation({
       ...candidature("s1", "c@exemple.invalid"),

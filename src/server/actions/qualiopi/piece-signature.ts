@@ -90,6 +90,10 @@ import {
   consentementVersionDevis,
   estSignatureClientDevis,
 } from "@/server/qualiopi/documents/signature/mentions-devis";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import { envoyerCodeSignature } from "@/server/qualiopi/formateurs-independants/code-signature-envoi";
 import { objectionContresignatureContratCadre } from "@/server/qualiopi/formateurs-independants/garde-contresignature-contrat-cadre";
@@ -167,7 +171,8 @@ export type ResultatSignaturePiece =
        */
       activationRefusee?: string;
     }
-  | { ok: false; raison: RefusSignaturePiece; message: string };
+  /** `champ` : la saisie en cause quand `raison` ne suffit pas à la désigner (déclaration du signataire). */
+  | { ok: false; raison: RefusSignaturePiece; message: string; champ?: string };
 
 /**
  * ⚠️ Le jeton authentifie le porteur, pas ses autres arguments.
@@ -201,7 +206,7 @@ const entreeJetonSchema = z.object({
    * Version de la mention telle que la page l'a AFFICHÉE. Ne sert qu'à refuser une page périmée :
    * la version scellée reste celle du serveur. Absente ou différente = refus, rien n'est écrit.
    */
-  mentionVersionAffichee: z.string().max(40).optional(),
+  mentionVersionAffichee: champMentionVersionAffichee,
   /**
    * Signature « simple renforcée » du devis à formules (lot 4 bis) : ce que le signataire SAISIT.
    * `pouvoirEngager` n'est volontairement pas typé ici : `validerDeclaration` exige EXACTEMENT
@@ -464,13 +469,8 @@ export async function signerPieceParJetonAction(input: {
   // Signature du CLIENT sur un DEVIS : la version attendue est `devis-v1` (mentions propres au devis).
   const clientDevis = estSignatureClientDevis(piece.type, verif.partie);
   const mentionAttendue = clientDevis ? MENTION_VERSION_DEVIS : MENTION_VERSION_DOCUMENT;
-  if (donnees.mentionVersionAffichee !== mentionAttendue) {
-    return {
-      ok: false,
-      raison: "mention_perimee",
-      message: "Cette page a été mise à jour. Rechargez-la, relisez la mention, puis signez.",
-    };
-  }
+  const mentionPerimee = refusSiMentionPerimee(donnees.mentionVersionAffichee, mentionAttendue);
+  if (mentionPerimee !== null) return mentionPerimee;
 
   // CGV avant signature du devis : case obligatoire, sur la version en vigueur. Placé
   // APRÈS l'objection métier (un devis refusé garde son message) et AVANT toute
@@ -564,7 +564,12 @@ export async function signerPieceParJetonAction(input: {
       donnees.declaration ?? { nom: undefined, fonction: undefined, pouvoirEngager: undefined },
     );
     if (!decl.ok) {
-      return { ok: false, raison: "declaration_requise", message: decl.message };
+      return {
+        ok: false,
+        raison: "declaration_requise",
+        message: decl.message,
+        champ: decl.raison,
+      };
     }
     if (donnees.code === undefined) {
       return {

@@ -1,5 +1,5 @@
 // LOT 0-D : factures, statistiques, challenge, photo, photos récentes et kit réseaux, V10 éteint.
-// Montants INVENTÉS. « Ma photo » n'existe que dans le nouvel espace : éteint, c'est un 404, et on le fige.
+// Montants INVENTÉS. « Ma photo » n'existe que dans le nouvel espace : éteint, retour à l'accueil (Q7).
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,6 +15,9 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
+  },
+  redirect: (vers: string) => {
+    throw new Error(`NEXT_REDIRECT ${vers}`);
   },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -160,14 +163,16 @@ describe("statistiques et challenge, V10 éteint", () => {
   });
 });
 
-describe("photo, V10 éteint : 404 neutre", () => {
-  it("« Ma photo »", async () => {
-    await expect(PhotoPage({ params: PARAMS() })).rejects.toThrow("NEXT_NOT_FOUND");
-    figer("photo", "NEXT_NOT_FOUND");
+describe("photo, V10 éteint", () => {
+  it("« Ma photo » : retour à l'accueil du dossier (Q7)", async () => {
+    const refus = await PhotoPage({ params: PARAMS() }).catch((e: Error) => e.message);
+    expect(refus).toMatch(/^NEXT_REDIRECT \/apporteur\/dossier\/[^/]+\/[^/]+$/);
+    figer("photo", "NEXT_REDIRECT accueil du dossier");
   });
-  it("« Photos récentes »", async () => {
-    await expect(RecentesPage({ params: PARAMS() })).rejects.toThrow("NEXT_NOT_FOUND");
-    figer("photo-recentes", "NEXT_NOT_FOUND");
+  it("« Photos récentes » : retour à l'accueil du dossier (Q7)", async () => {
+    const refus = await RecentesPage({ params: PARAMS() }).catch((e: Error) => e.message);
+    expect(refus).toMatch(/^NEXT_REDIRECT \/apporteur\/dossier\/[^/]+\/[^/]+$/);
+    figer("photo-recentes", "NEXT_REDIRECT accueil du dossier");
   });
 });
 

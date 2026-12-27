@@ -2,7 +2,8 @@
 // use-client: repli si l'image ne charge pas, confirmation et appel de l'action « Retirer la photo ».
 
 // La photo de la page équipe, telle que la console peut la voir (route admin, jamais en cache), avec son
-// étiquette. « Retirer la photo » la retire de l'affichage : aucun fichier ni aucune donnée n'est supprimé.
+// étiquette. « Retirer la photo » est le même geste que « Photos des apporteurs » : motif obligatoire,
+// historique gardé, photo mise à l'écart sans rien effacer.
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -15,21 +16,26 @@ export function PhotoPageEquipe({
   membreId,
   apporteurId,
   etat,
+  photoVue,
+  motifs,
 }: {
   membreId: string;
   apporteurId: string;
   etat: keyof typeof ETIQUETTE;
+  photoVue: string;
+  motifs: readonly { code: string; libelle: string }[];
 }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [casse, setCasse] = useState(false);
   const [confirme, setConfirme] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [motif, setMotif] = useState("");
 
   const retirer = () =>
     demarrer(async () => {
       try {
-        const r = await retirerPhotoApporteurAction({ apporteurId });
+        const r = await retirerPhotoApporteurAction({ apporteurId, motif, photoVue });
         if (r.ok) router.refresh();
         else setErreur(r.erreur);
       } catch {
@@ -60,14 +66,31 @@ export function PhotoPageEquipe({
       {confirme ? (
         <div role="group" aria-label="Confirmer le retrait de la photo" className="space-y-2">
           <p>
-            La photo n&apos;apparaîtra plus, ni ici ni sur la page publique. Aucun fichier
-            n&apos;est supprimé et aucune donnée n&apos;est effacée.
+            La photo n&apos;apparaîtra plus, ni ici ni sur la page publique. Elle est mise à
+            l&apos;écart, rien n&apos;est effacé. L&apos;accord de la personne est gardé.
           </p>
+          <label className="block">
+            Motif
+            <select
+              value={motif}
+              onChange={(e) => setMotif(e.target.value)}
+              className="mt-1 block min-h-[44px] w-full max-w-xs border p-2"
+            >
+              <option value="" disabled>
+                Choisir un motif
+              </option>
+              {motifs.map((m) => (
+                <option key={m.code} value={m.code}>
+                  {m.libelle}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               className="admin-button-secondary"
-              disabled={enCours}
+              disabled={enCours || motif === ""}
               onClick={retirer}
             >
               Oui, retirer de l&apos;affichage

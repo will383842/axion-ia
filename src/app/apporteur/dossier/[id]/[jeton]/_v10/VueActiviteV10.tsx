@@ -60,6 +60,7 @@ export function VueActiviteV10({
   periode,
   avant,
   arriveeLe,
+  jamaisRien = false,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
@@ -69,6 +70,8 @@ export function VueActiviteV10({
   periode: PeriodeActivite;
   avant: boolean;
   arriveeLe: Date | null;
+  /** Vrai : aucune activité depuis l'arrivée ; l'état vide complet, quelle que soit la période. */
+  jamaisRien?: boolean;
 }): React.JSX.Element {
   const n = vue.periode;
   const lecture = estConsole(contexte);
@@ -215,7 +218,7 @@ export function VueActiviteV10({
 
       {vue.vide ? (
         <section className="mt-6">
-          {periode === "tout" ? (
+          {periode === "tout" || jamaisRien ? (
             <EtatVide
               icone="activite"
               phrase={`${T.videTitre}. ${T.videPhrase}`}

@@ -116,7 +116,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/services/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="services">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/services/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="services">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="services">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="services">Comment commander ?</a>
 </div>
 </li>
 </ul>
@@ -133,7 +133,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/journee-ia/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="journee-ia">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/journee-ia/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="journee-ia">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="journee-ia">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="journee-ia">Comment commander ?</a>
 </div>
 </li>
 <li class="bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4" data-carte-support="" data-fiche="formation">
@@ -144,7 +144,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/formation/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="formation">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/formation/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="formation">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="formation">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="formation">Comment commander ?</a>
 </div>
 </li>
 <li class="bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4" data-carte-support="" data-fiche="audit">
@@ -155,7 +155,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/audit/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="audit">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/audit/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="audit">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="audit">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="audit">Comment commander ?</a>
 </div>
 </li>
 <li class="bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4" data-carte-support="" data-fiche="dirigeants">
@@ -166,7 +166,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/dirigeants/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="dirigeants">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/dirigeants/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="dirigeants">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="dirigeants">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="dirigeants">Comment commander ?</a>
 </div>
 </li>
 <li class="bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4" data-carte-support="" data-fiche="mise-en-place">
@@ -177,7 +177,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/mise-en-place/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="mise-en-place">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/mise-en-place/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="mise-en-place">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="mise-en-place">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="mise-en-place">Comment commander ?</a>
 </div>
 </li>
 <li class="bg-paper border-border flex min-w-0 flex-col gap-3 rounded-2xl border p-4" data-carte-support="" data-fiche="loi-ia">
@@ -188,7 +188,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/loi-ia/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="loi-ia">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/loi-ia/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="loi-ia">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="loi-ia">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="loi-ia">Comment commander ?</a>
 </div>
 </li>
 </ul>
@@ -205,7 +205,7 @@
 <div class="mt-auto">
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/prochaine-etape/pdf" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white w-full" target="_blank" rel="noopener" data-telecharger-fiche="prochaine-etape">Télécharger le PDF</a>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/prochaine-etape/pdf?sortie=imprimeur" class="border-terracotta text-terracotta-deep inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold mt-2 w-full justify-center" target="_blank" rel="noopener" data-telecharger-fiche-imprimeur="prochaine-etape">PDF pour l&#x27;imprimeur</a>
-<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="prochaine-etape">Comment commander ?</a>
+<a href="#imprimer" class="mt-2 block min-h-[48px] py-3 text-center text-[18px] font-bold underline" data-comment-commander="prochaine-etape">Comment commander ?</a>
 </div>
 </li>
 </ul>
@@ -249,7 +249,7 @@
 <ul class="mt-2 list-disc pl-6 text-[18px] leading-relaxed">
 <li>Votre nom, votre téléphone et votre QR code sont déjà sur chaque fiche.</li>
 <li>
-<span class="font-bold">Imprimer chez moi : </span>Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, « taille réelle » (pas « ajuster à la page »). Prenez « Télécharger le PDF ».</li>
+<span class="font-bold">Imprimer chez moi : </span>Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, « taille réelle » (pas « ajuster à la page »). Prenez « Télécharger le PDF ».</li>
 <li>Vos cartes de visite et vos fiches, prêtes pour un imprimeur ou pour votre imprimante.</li>
 </ul>
 <div class="mt-4" data-guide-fiches="">
@@ -257,14 +257,14 @@
 <p class="mt-1 text-[18px] leading-relaxed">Cinq étapes, avec n&#x27;importe quel imprimeur en ligne.</p>
 <ol class="mt-2 list-decimal pl-6 text-[18px] leading-relaxed">
 <li>Une fiche, un fichier, un flyer : commandez un flyer par fiche, au format de la fiche (A4, 210 × 297 mm, ou A5, 148 × 210 mm). Le format est écrit sous son titre. La fiche La Journée IA a deux pages : commandez-la en recto-verso.</li>
-<li>Importez le « PDF pour l&#x27;imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 1,5 mm de fond perdu de chaque côté, et aucun trait de coupe.</li>
+<li>Importez le « PDF pour l&#x27;imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 1,5 mm de fond perdu de chaque côté, et aucun trait de coupe.</li>
 <li>Une seule fiche par fichier : ne réunissez pas plusieurs fiches sur une même feuille. Commandez chaque fiche séparément.</li>
 <li>Regardez bien l&#x27;aperçu avant de payer : nom, téléphone, QR code, rien ne doit être coupé.</li>
 <li>Scannez le QR code d&#x27;une épreuve avant de commander en nombre.</li>
 </ol>
 </div>
 </details>
-<p class="text-fg-soft mt-8 text-[18px]">Une question ? Écrivez-nous depuis « Aide ».</p>
+<p class="text-fg-soft mt-8 text-[18px]">Une question ? Écrivez-nous depuis « Aide ».</p>
 <div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-10 border-t pt-4">
 <span class="sr-only">Informations légales</span>
 <a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>

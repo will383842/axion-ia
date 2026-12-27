@@ -29,6 +29,8 @@ const m = vi.hoisted(() => ({
   fusionFindMany: vi.fn(),
   contactWrite: vi.fn(),
   definirContact: vi.fn(),
+  membres: vi.fn(),
+  accesEcrits: vi.fn(),
   /** `activityLog.create` du client de TRANSACTION : la seule voie admise pour la trace. */
   log: vi.fn(),
   /** Les deux voies interdites : le client global, et l'appel après coup (toléré). */
@@ -54,6 +56,9 @@ vi.mock("@/lib/prisma", () => {
     clientFusion: { findFirst: m.fusionFindFirst, findMany: m.fusionFindMany },
     clientContact: { update: m.contactWrite, create: m.contactWrite, updateMany: m.contactWrite },
     clientContactAdresse: { create: m.contactWrite, deleteMany: m.contactWrite },
+    espaceClientMembre: { findMany: m.membres, updateMany: m.accesEcrits },
+    espaceClientLien: { updateMany: m.accesEcrits },
+    espaceClientSession: { updateMany: m.accesEcrits },
     activityLog: { create: m.log },
   };
   for (const nom of MODELES) {
@@ -141,6 +146,8 @@ beforeEach(() => {
   m.avant.mockResolvedValue(null);
   m.emettre.mockResolvedValue(null);
   m.sirenLibre.mockResolvedValue(undefined);
+  m.membres.mockResolvedValue([]);
+  m.accesEcrits.mockResolvedValue({ count: 2 });
   for (const nom of MODELES) m.compteurs[nom]!.mockResolvedValue(0);
 });
 
@@ -152,6 +159,33 @@ function attendreAucuneTrace() {
 }
 
 const versEntreprise = { id: ID, type: "entreprise" as const, raisonSociale: "Dupont Conseil SAS" };
+
+describe("changerTypeClientAction — espace client (ADR 0086)", () => {
+  it("ferme les accès AVANT de changer le type, et le journal en dit le nombre", async () => {
+    m.membres.mockResolvedValue([{ id: "membre-1" }, { id: "membre-2" }]);
+    expect(await changerTypeClientAction(versEntreprise)).toEqual({ data: { id: ID } });
+    // Liens, sessions, puis membres.
+    expect(m.accesEcrits).toHaveBeenCalledTimes(3);
+    expect(m.accesEcrits.mock.calls[2]?.[0]).toMatchObject({
+      data: { retireLe: expect.any(Date), retireMotif: "acces_coupes" },
+    });
+    expect(m.accesEcrits.mock.invocationCallOrder[2]!).toBeLessThan(
+      m.update.mock.invocationCallOrder[0]!,
+    );
+    // Dans la trace écrite par la transaction, et nulle part ailleurs.
+    expect(m.log).toHaveBeenCalledTimes(1);
+    expect(m.log.mock.calls[0]?.[0]).toMatchObject({
+      data: { changes: { typeApres: "entreprise", accesEspaceClientRetires: 2 } },
+    });
+    expect(m.logApresCoup).not.toHaveBeenCalled();
+  });
+
+  it("changement refusé : aucun accès touché", async () => {
+    m.compteurs["devis"]!.mockResolvedValue(1);
+    expect(await changerTypeClientAction(versEntreprise)).toHaveProperty("error");
+    expect(m.accesEcrits).not.toHaveBeenCalled();
+  });
+});
 
 describe("changerTypeClientAction — refus avec pièces", () => {
   it.each([

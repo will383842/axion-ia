@@ -2,12 +2,14 @@
  * Profil d'une fiche client (lot B6) : responsable, archivage. Écrit `client_profils` par
  * `upsert` : jamais de `delete`, jamais d'effacement. Archiver pose une date et un motif facultatif,
  * « sortir des archives » les remet à vide ; ni le statut du client, ni ses devis, factures,
- * rendez-vous ou envois programmés ne sont touchés.
+ * rendez-vous ou envois programmés ne sont touchés. Archiver retire aussi les accès à l'espace client.
  *
  * L'archivage est réservé au super-administrateur : le rôle est revérifié ICI, avant toute lecture
  * ou écriture de la base (les actions le vérifient aussi, ceci est la dernière barrière).
  */
 
+import type { BaseTransactionnelle } from "../base";
+import { retirerMembresEspaceClient } from "../couper-acces-espace-client";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { MessagePourWill } from "@/features/dossier-client/message-affichable";
 import { logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
@@ -79,9 +81,12 @@ export async function definirResponsable(
 /** `fait` : l'écriture a eu lieu ; `deja` : la fiche était déjà dans cet état (rien écrit). */
 export type IssueArchivage = "fait" | "deja";
 
-/** Met la fiche de côté : une date et un motif facultatif, rien d'autre ne change. */
+/**
+ * Met la fiche de côté : une date et un motif facultatif, et l'espace client se ferme (ADR 0086), dans la
+ * MÊME transaction. Rien d'autre ne change. Désarchiver ne rend aucun accès.
+ */
 export async function archiver(
-  db: Base,
+  db: BaseTransactionnelle,
   p: { clientId: string; motif: string; maintenant: Date; acteur: Acteur },
 ): Promise<IssueArchivage> {
   exigerSuperAdmin(p.acteur);
@@ -89,17 +94,20 @@ export async function archiver(
   if ([...motif].length > MOTIF_MAX) {
     throw new ErreurProfil(`Le motif tient en ${MOTIF_MAX} caractères au plus.`);
   }
-  const avant = await lireProfil(db, p.clientId);
-  if (avant.archiveLe !== null) return "deja";
-  await db.clientProfil.upsert({
-    where: { clientId: p.clientId },
-    create: {
-      clientId: p.clientId,
-      archiveLe: p.maintenant,
-      archiveMotif: motif === "" ? null : motif,
-    },
-    update: { archiveLe: p.maintenant, archiveMotif: motif === "" ? null : motif },
+  const issue = await db.$transaction(async (tx): Promise<IssueArchivage> => {
+    const avant = await lireProfil(tx, p.clientId);
+    if (avant.archiveLe !== null) return "deja";
+    // L'accès d'abord : la fiche se verrouille avant le reste, comme dans la fusion.
+    await retirerMembresEspaceClient(tx, { clientId: p.clientId }, "fiche_archivee");
+    const archive = { archiveLe: p.maintenant, archiveMotif: motif === "" ? null : motif };
+    await tx.clientProfil.upsert({
+      where: { clientId: p.clientId },
+      create: { clientId: p.clientId, ...archive },
+      update: archive,
+    });
+    return "fait";
   });
+  if (issue === "deja") return issue;
   await logQualiopiActivity({
     action: "dossier_client.archive",
     targetType: "ClientProfil",
