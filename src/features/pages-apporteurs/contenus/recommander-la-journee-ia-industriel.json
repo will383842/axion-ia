@@ -247,7 +247,7 @@
     },
     {
       "question": "Quelle commission pour un industriel présenté qui commande ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA facturée puis payée par l'industriel.",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA facturée puis payée par l'industriel. La somme est due quand toute la facture est réglée.",
       "sources": [
         {
           "type": "plan12A",
@@ -313,7 +313,7 @@
     },
     {
       "question": "Faut-il connaître les machines pour présenter un industriel ?",
-      "reponse": "Aucune technique n'est demandée. Les questions pointues vont à l'équipe d'Axion-IA.com, qui les traite avec le dirigeant.",
+      "reponse": "Aucune technique n'est demandée. Les questions pointues vont à l'équipe d'Axion-IA.com, qui les traite avec le dirigeant. Votre rôle est de présenter la bonne personne.",
       "sources": [
         {
           "type": "plan12A",
@@ -327,7 +327,7 @@
     },
     {
       "question": "Comment déclarer une usine que l'on connaît à Axion-IA.com ?",
-      "reponse": "Après l'accord du dirigeant, remplissez le formulaire de votre espace. L'entreprise vous est réservée soixante jours.",
+      "reponse": "Après l'accord du dirigeant, remplissez le formulaire de votre espace. L'entreprise vous est réservée soixante jours. Elle le reste six mois si elle prend rendez-vous dans ce délai.",
       "sources": [
         {
           "type": "plan12A",

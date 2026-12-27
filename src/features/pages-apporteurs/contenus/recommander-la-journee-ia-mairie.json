@@ -369,7 +369,7 @@
     },
     {
       "question": "Qui contacter à la mairie pour parler d'une formation à l'IA ?",
-      "reponse": "La direction générale, le secrétariat de mairie ou un responsable technique. Ces personnes connaissent les tâches qui débordent.",
+      "reponse": "La direction générale, le secrétariat de mairie ou un responsable technique. Ces personnes connaissent les tâches qui débordent. Commencez par celle que vous connaissez.",
       "sources": [
         {
           "type": "plan12A",
@@ -418,7 +418,7 @@
     },
     {
       "question": "Comment déclarer une collectivité que l'on connaît à Axion-IA.com ?",
-      "reponse": "Avec l'accord de votre contact, enregistrez-la dans votre espace. La réservation porte sur soixante jours.",
+      "reponse": "Avec l'accord de votre contact, enregistrez-la dans votre espace. La réservation porte sur soixante jours. Si elle prend rendez-vous dans ce délai, l'attribution dure six mois.",
       "sources": [
         {
           "type": "plan12A",
@@ -436,7 +436,7 @@
     },
     {
       "question": "Quand la commission est-elle due pour une commune ?",
-      "reponse": "Elle est due quand la collectivité a payé toute sa facture, dans le délai écrit dans votre contrat.",
+      "reponse": "Elle est due quand la collectivité a payé toute sa facture, dans le délai écrit dans votre contrat. Le montant est hors taxes.",
       "sources": [
         {
           "type": "plan12A",

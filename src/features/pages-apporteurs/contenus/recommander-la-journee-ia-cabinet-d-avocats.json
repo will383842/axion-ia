@@ -380,7 +380,7 @@
     },
     {
       "question": "Comment déclarer un cabinet d'avocats que l'on connaît ?",
-      "reponse": "Demandez d'abord l'accord de votre contact, puis inscrivez la structure dans votre espace personnel. La réservation dure soixante jours.",
+      "reponse": "Demandez d'abord l'accord de votre contact, puis inscrivez la structure dans votre espace personnel. La réservation dure soixante jours. Le cabinet est alors à votre nom.",
       "sources": [
         {
           "type": "plan12A",

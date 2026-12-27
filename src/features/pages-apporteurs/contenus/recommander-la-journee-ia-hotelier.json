@@ -369,7 +369,7 @@
     },
     {
       "question": "Combien gagne un apporteur qui présente un hôtel ?",
-      "reponse": "Si l'hôtel achète et paie La Journée IA : {{commission}} HT par journée, à titre indicatif, selon le contrat.",
+      "reponse": "Si l'hôtel achète et paie La Journée IA : {{commission}} HT par journée, à titre indicatif, selon le contrat. Elle est due une fois la facture entièrement réglée.",
       "sources": [
         {
           "type": "plan12A",
@@ -429,7 +429,7 @@
     },
     {
       "question": "Que dire à un hôtelier qui a déjà un logiciel de réservation ?",
-      "reponse": "Saluez son outil et parlez des tâches qui restent autour. Axion-IA.com examine ensuite avec lui ce qui peut s'alléger.",
+      "reponse": "Saluez son outil et parlez des tâches qui restent autour. Axion-IA.com examine ensuite avec lui ce qui peut s'alléger. La discussion reste ainsi concrète et courtoise.",
       "sources": [
         {
           "type": "plan12A",
