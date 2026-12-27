@@ -31,6 +31,9 @@ function Logo({ largeur }: { largeur: number }) {
   );
 }
 
+/** Jamais de césure : le motif par défaut de react-pdf est anglais. */
+const sansCesure = (mot: string) => [mot];
+
 function CartePdf({ qr }: { qr: string }) {
   const page = {
     padding: BORD,
@@ -56,7 +59,7 @@ function CartePdf({ qr }: { qr: string }) {
         {/* eslint-disable-next-line jsx-a11y/alt-text -- image d'un PDF, sans attribut alt */}
         <Image src={qr} style={{ width: mm(34), height: mm(34) }} />
         <View style={{ width: mm(38) }}>
-          <Text style={{ fontSize: 9, lineHeight: 1.4 }}>
+          <Text style={{ fontSize: 9, lineHeight: 1.4 }} hyphenationCallback={sansCesure}>
             {txt(TEXTES_CARTE_PRESENTATION.verso)}
           </Text>
           <Text style={{ fontSize: 8, marginTop: 6, color: brandColor("terracotta") }}>
