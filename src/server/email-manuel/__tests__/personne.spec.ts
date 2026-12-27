@@ -43,7 +43,7 @@ vi.mock("@/lib/pii-crypto", () => ({
   PII_DECRYPT_PLACEHOLDER: "illisible",
 }));
 
-import { empreintesDeLaPersonne, empreintesDesPersonnes } from "../personne";
+import { empreintesDeLaPersonne, empreintesDesPersonnes, suivrePersonne } from "../personne";
 
 const ligne = (v: Record<string, unknown> = {}) => ({
   entiteType: "Client",
@@ -216,5 +216,58 @@ describe("blocage de tous les envois : la cause va au journal, sans donnée", ()
     b.demandes.mockResolvedValueOnce([{ id: "d1", contactEmail: "z@exemple.example" }]);
     expect(await empreintesDeLaPersonne(personne())).toEqual(["h1"]);
     expect(journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("fiche vidée par un effacement", () => {
+  const vise = (entiteType: string) => ({
+    empreintes: ["h1"],
+    contactId: null,
+    fiche: { entiteType, entiteId: "x1" },
+  });
+  const rdv = { id: "x1", linkedSubmissionId: null, linkedJobApplicationId: null };
+  const videes = [
+    "erased:0123@erased.local",
+    "[erased-rgpd-art17]",
+    "supprime-x1@anonymise.invalid",
+  ];
+
+  it.each([
+    ["Submission", b.demandes, (v: string) => ({ id: "x1", contactEmail: v })],
+    ["CalendlyEvent", b.rdvs, (v: string) => ({ ...rdv, inviteeEmail: v })],
+    ["Trainee", b.stagiaires, (v: string) => ({ id: "x1", email: v })],
+    ["Trainer", b.formateurs, (v: string) => ({ id: "x1", email: v })],
+    ["Trainer", b.annuaire, (v: string) => ({ trainerId: "x1", email: v })],
+    ["ApporteurReseau", b.apporteurs, (v: string) => ({ id: "x1", email: v, effaceLe: null })],
+  ])("%s : chaque forme d'adresse vidée est signalée", async (type, lecture, ligneDe) => {
+    for (const forme of videes) {
+      // Deux pas au plus ; la première lecture des demandes est celle des lignes sans empreinte.
+      lecture.mockReset().mockResolvedValue([ligneDe(forme)]);
+      if (lecture === b.demandes) lecture.mockResolvedValueOnce([]);
+      expect((await suivrePersonne(vise(type)))?.ficheVidee).toBe(true);
+    }
+    lecture.mockReset().mockResolvedValue([ligneDe("camille@exemple.example")]);
+    if (lecture === b.demandes) lecture.mockResolvedValueOnce([]);
+    expect((await suivrePersonne(vise(type)))?.ficheVidee).toBe(false);
+  });
+
+  it("apporteur : un ménage ne compte pas, un changement vidé sans ménage compte", async () => {
+    const apporteur = { id: "x1", email: "[erased-rgpd-art17]", effaceLe: new Date() };
+    b.apporteurs.mockResolvedValue([apporteur]);
+    b.changements.mockImplementation(async (q: { where: { OR?: unknown } }) =>
+      q.where.OR ? [{ id: "c1", apporteurId: "x1", effaceAt: new Date() }] : [],
+    );
+    expect((await suivrePersonne(vise("ApporteurReseau")))?.ficheVidee).toBe(false);
+    b.apporteurs.mockResolvedValue([{ ...apporteur, email: "a@exemple.example", effaceLe: null }]);
+    expect((await suivrePersonne(vise("ApporteurReseau")))?.ficheVidee).toBe(true);
+  });
+
+  it("participation vidée d'un contact suivi : signalée", async () => {
+    b.releves.mockImplementation(async (q: { where: { nomAffiche?: string } }) =>
+      q.where.nomAffiche === "Personne effacée" ? [{ contactId: "c1" }] : [],
+    );
+    expect((await suivrePersonne(personne({ contactId: "c1" })))?.ficheVidee).toBe(true);
+    b.releves.mockResolvedValue([]);
+    expect((await suivrePersonne(personne({ contactId: "c1" })))?.ficheVidee).toBe(false);
   });
 });
