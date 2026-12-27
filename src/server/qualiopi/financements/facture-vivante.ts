@@ -19,7 +19,11 @@ export interface FactureVivanteInput {
   /** HT de la facture d'origine (positif). Absent = inconnu. */
   montantHtCents?: number | null;
   /** Avoirs émis sur cette facture (montants négatifs en base). Absent = aucun. */
-  avoirs?: ReadonlyArray<{ statut: string; montantHtCents: number }> | null;
+  avoirs?: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    gesteCommercial?: boolean | null;
+  }> | null;
 }
 
 export function factureVivante(f: FactureVivanteInput): boolean {
@@ -36,14 +40,9 @@ export function factureVivante(f: FactureVivanteInput): boolean {
  * HT encore facturé : le montant d'origine moins ses avoirs d'annulation non annulés. Un geste
  * commercial rend de l'argent sans annuler la vente : il ne libère aucun montant à refacturer.
  */
-export function htFactureNetCents(f: {
-  montantHtCents: number;
-  avoirs?: ReadonlyArray<{
-    statut: string;
-    montantHtCents: number;
-    gesteCommercial?: boolean | null;
-  }> | null;
-}): number {
+export function htFactureNetCents(
+  f: Pick<FactureVivanteInput, "avoirs"> & { montantHtCents: number },
+): number {
   return (f.avoirs ?? [])
     .filter((a) => a.statut !== "annulee" && a.gesteCommercial !== true)
     .reduce((reste, a) => reste - Math.abs(a.montantHtCents), f.montantHtCents);

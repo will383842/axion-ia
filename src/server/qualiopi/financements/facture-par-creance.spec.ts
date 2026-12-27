@@ -254,4 +254,42 @@ describe("factures émises avant un report : quelle créance du nouveau dossier 
     expect(refus.message).toMatch(/F-D, F-E.*depuis le devis.*avoir total/);
     expect(refus.message).not.toMatch(/report/);
   });
+
+  const avoir = (ht: number, patch: { statut?: string; gesteCommercial?: boolean } = {}) => ({
+    statut: "emise",
+    montantHtCents: -ht,
+    gesteCommercial: false,
+    ...patch,
+  });
+  it.each([
+    ["au montant de la part", 20000, [], true],
+    ["un centime de plus", 20001, [], false],
+    ["ramenée à la part par un avoir partiel", 30000, [avoir(10000)], true],
+    ["avoir annulé", 30000, [avoir(10000, { statut: "annulee" })], false],
+    [
+      "geste commercial : la vente reste entière",
+      30000,
+      [avoir(10000, { gesteCommercial: true })],
+      false,
+    ],
+  ])("part OPCO de 200 €, facture %s", (_n, montantHtCents, avoirs, imputee) => {
+    const { imputees } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [
+      ancienne({ montantHtCents, avoirs }),
+    ]);
+    expect(imputees.size).toBe(imputee ? 1 : 0);
+  });
+
+  it("plusieurs factures pour la même part : c'est leur somme qui compte", () => {
+    const deux = [6000, 6000].map((montantHtCents, i) =>
+      ancienne({
+        id: `f-${i}`,
+        montantHtCents,
+        ...(i === 0
+          ? { sessionId: null, dossierPayeurs: [] }
+          : { dossierPayeurs: [{ payeurType: "entreprise" as const, payeurNom: "Acme" }] }),
+      }),
+    );
+    expect(imputerFacturesAvantReport(DOSSIER_SUBROGE, deux).imputees.size).toBe(0);
+    expect(imputerFacturesAvantReport(DOSSIER_SUBROGE, deux.slice(0, 1)).imputees.size).toBe(1);
+  });
 });

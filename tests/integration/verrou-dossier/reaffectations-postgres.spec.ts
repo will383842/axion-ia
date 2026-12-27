@@ -938,7 +938,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
   });
 
   /** Subrogation : l'OPCO doit 600 €, l'entreprise 400 €. */
-  async function enSubrogation(sessionId: string) {
+  async function enSubrogation(sessionId: string, partOpco = 60_000) {
     await prisma.trainingSession.update({
       where: { id: sessionId },
       data: {
@@ -955,8 +955,12 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         trainingSessionId: sessionId,
         payeurs: {
           create: [
-            { payeurType: "opco_subroge", payeurNom: "Atlas", montantAttenduCents: 60_000 },
-            { payeurType: "entreprise", payeurNom: "Entreprise A", montantAttenduCents: 40_000 },
+            { payeurType: "opco_subroge", payeurNom: "Atlas", montantAttenduCents: partOpco },
+            {
+              payeurType: "entreprise",
+              payeurNom: "Entreprise A",
+              montantAttenduCents: 100_000 - partOpco,
+            },
           ],
         },
       },
@@ -1021,6 +1025,23 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       await facture(e, { avoirDeId: opco.data.factureId, ht: -60_000 });
       expect(await facturerA(sessionId, "opco")).toHaveProperty("data");
       expect(await originales(sessionId)).toBe(2);
+    });
+
+    it("OPCO facturé 1 000 € avant le report, 600 € accordés après : rien de plus, sauf avoir", async () => {
+      const e = await place(false);
+      await enSubrogation(e.sessionId, 100_000);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      const { sessionId } = await reporter(e);
+      await enSubrogation(sessionId);
+      for (const qui of ["opco", "entreprise"] as const) {
+        expect(await facturerA(sessionId, qui)).toEqual(refusNommant(opco.data.numero));
+      }
+      // Ramenée à 600 € par un avoir partiel, elle vaut la part de l'OPCO : le reste se facture.
+      await facture(e, { avoirDeId: opco.data.factureId, ht: -40_000 });
+      expect(await facturerA(sessionId, "opco")).toHaveProperty("error");
+      expect(await facturerA(sessionId, "entreprise")).toHaveProperty("data");
+      expect(await originales(sessionId)).toBe(1);
     });
 
     it("part OPCO facturée, puis financement direct : la facture au prix entier est refusée", async () => {

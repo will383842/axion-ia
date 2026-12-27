@@ -51,6 +51,7 @@
 
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 import type { TypePayeur } from "./dossier-payeurs";
+import { htFactureNetCents, type FactureVivanteInput } from "./facture-vivante";
 
 /** Une créance du dossier, vue par ce module. */
 export interface CreanceFacturable {
@@ -71,6 +72,7 @@ export interface FactureAvantReport {
   /** `null` : émise depuis le devis, donc au nom de l'entreprise. */
   sessionId: string | null;
   montantHtCents: number;
+  avoirs?: NonNullable<FactureVivanteInput["avoirs"]>;
   destinataireNom: string;
   /** Créances de l'ANCIEN dossier que cette facture porte. */
   dossierPayeurs: ReadonlyArray<{ payeurType: TypePayeur; payeurNom: string }>;
@@ -84,7 +86,7 @@ export interface FactureAvantReport {
  *
  * `imputees` : les factures ainsi reconnues. Toute autre facture d'avant le report couvre la prestation
  * entière : facture globale, facture de place, part d'un payeur absent du nouveau dossier, ou factures
- * du devis qui, ensemble, dépassent la part de l'entreprise.
+ * qui, ensemble et nettes de leurs avoirs, dépassent la part qu'elles couvrent.
  */
 export function imputerFacturesAvantReport(
   creances: ReadonlyArray<CreanceFacturable>,
@@ -92,31 +94,29 @@ export function imputerFacturesAvantReport(
 ): { creances: CreanceFacturable[]; imputees: Set<string> } {
   const resultat = creances.map((c) => ({ ...c }));
   const imputees = new Set<string>();
-  const duDevisHtCents = factures
-    .filter((f) => f.sessionId === null)
-    .reduce((somme, f) => somme + f.montantHtCents, 0);
-  for (const f of factures) {
+  const rapprochees = factures.flatMap((f) => {
     const parts =
       f.sessionId === null
         ? [{ payeurType: "entreprise" as const, payeurNom: f.destinataireNom }]
         : f.dossierPayeurs;
-    const couvertes = parts.map((p) => {
+    const trouvees = parts.map((p) => {
       const memeType = resultat.filter((c) => c.payeurType === p.payeurType);
       return memeType.length === 1
         ? memeType[0]
         : memeType.find((c) => c.payeurNom === p.payeurNom);
     });
-    if (
-      couvertes.length === 0 ||
-      couvertes.some(
-        (c) => c === undefined || (f.sessionId === null && duDevisHtCents > c.montantAttenduCents),
-      )
-    ) {
-      continue;
-    }
+    const couvertes = new Set(trouvees.filter((c) => c !== undefined));
+    return couvertes.size === 0 || trouvees.includes(undefined) ? [] : [{ f, couvertes }];
+  });
+  for (const { f, couvertes } of rapprochees) {
+    const factureHtCents = rapprochees
+      .filter((r) => [...r.couvertes].some((c) => couvertes.has(c)))
+      .reduce((somme, r) => somme + htFactureNetCents(r.f), 0);
+    const attenduHtCents = [...couvertes].reduce((somme, c) => somme + c.montantAttenduCents, 0);
+    if (factureHtCents > attenduHtCents) continue;
     imputees.add(f.id);
     for (const c of couvertes) {
-      if (c === undefined || (c.factureFormationId !== null && !c.dejaCouverte)) continue;
+      if (c.factureFormationId !== null && !c.dejaCouverte) continue;
       c.factureFormationId ??= f.id;
       c.dejaCouverte = {
         numeros: [...(c.dejaCouverte?.numeros ?? []), f.numero],
