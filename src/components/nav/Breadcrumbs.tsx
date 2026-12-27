@@ -52,11 +52,11 @@ export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }:
               <ol>
                 {fullItems.map((item, idx) =>
                   idx === fullItems.length - 1 ? (
-                    <li key={`${item.href}-${idx}`} aria-current="page">
+                    <li key={`maillon-${idx}`} aria-current="page">
                       {item.label}
                     </li>
                   ) : (
-                    <li key={`${item.href}-${idx}`}>
+                    <li key={`maillon-${idx}`}>
                       <Link href={item.href as never}>{item.label}</Link>
                     </li>
                   ),
@@ -82,7 +82,7 @@ export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }:
           {fullItems.map((item, idx) => {
             const isLast = idx === fullItems.length - 1;
             return (
-              <li key={`${item.href}-${idx}`} className="flex items-center gap-2">
+              <li key={`maillon-${idx}`} className="flex items-center gap-2">
                 {isLast ? (
                   <span aria-current="page" className="text-fg">
                     {item.label}

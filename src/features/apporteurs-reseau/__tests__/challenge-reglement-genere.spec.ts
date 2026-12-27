@@ -202,6 +202,23 @@ describe("saisie des niveaux", () => {
   });
 });
 
+describe("une seule période, une seule date limite, la bonne date de versement", () => {
+  const texte = genererReglement(DEF);
+  it.each([
+    ["une seconde période", `${texte}\nCelles facturées entre le 1er et le 30 juin 2031 aussi.`],
+    ["une seconde date limite", `${texte}\nOu payées en entier au plus tard le 1er août 2031.`],
+    ["la date de versement", texte.replace("19 août 2031", "19 juillet 2031")],
+    ["le délai après le rapport", texte.replace("ou 65 jours", "ou 35 jours")],
+    [
+      "la date de l'avenant",
+      texte.replace("acceptez, au plus tard le 31 mai", "acceptez, au plus tard le 30 avril"),
+    ],
+  ])("%s : refusé", (_nom, faux) => {
+    expect(faux).not.toBe(texte);
+    expect(ecartsAvecLaSaisie(faux, DEF)).toHaveLength(1);
+  });
+});
+
 describe("cumul des primes, dit comme dans les règlements", () => {
   it("cumul entre challenges et une Journée une seule fois dans chacun, avec ou sans acceptation", () => {
     for (const acceptationExigee of [false, true]) {

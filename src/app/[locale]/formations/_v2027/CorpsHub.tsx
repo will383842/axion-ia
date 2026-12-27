@@ -93,8 +93,7 @@ export async function CorpsFormations2027() {
           <figure className="fm-vis">
             <Image
               src={VISUEL_HUB}
-              alt=""
-              aria-hidden="true"
+              alt={HUB.altVisuel}
               width={480}
               height={320}
               unoptimized
@@ -154,7 +153,7 @@ export async function CorpsFormations2027() {
             <span className="fm-k">Ensuite</span>
             <h3 className="fm-t">
               <a className="fm-cov" href="#generales">
-                Votre formation
+                Votre formation IA
               </a>
             </h3>
             <p className="fm-d">Une par besoin.</p>
@@ -240,7 +239,7 @@ export async function CorpsFormations2027() {
 
       <Section fond="brique" id="duree" etiquette="t-dur">
         <h2 className="p27-h p27-h--2" id="t-dur">
-          Séminaire et <span className="fm-nw">rendez-vous</span>{" "}
+          Séminaire IA et <span className="fm-nw">rendez-vous</span>{" "}
           <em className="p27-acc">réguliers</em>
         </h2>
         <div className="fm-duo">
@@ -254,7 +253,7 @@ export async function CorpsFormations2027() {
                 href={href(seminaire?.slugFr ?? SEMINAIRE_SLUG)}
                 prefetch={false}
               >
-                Le séminaire
+                Le séminaire IA
               </Link>
             </h3>
             <p className="fm-d">{SEMINAIRE_APPUI}</p>
@@ -299,7 +298,7 @@ export async function CorpsFormations2027() {
 
       <ImagesGalerieService
         fiches={fichesGalerie}
-        titre={{ avant: "Les formations IA ", accent: "en images" }}
+        titre={{ avant: "La formation IA en entreprise, ", accent: "en images" }}
         fond="sable"
       />
       <BandeauNuit titre={HUB_SECTIONS.fin} appui={APPUI_FIN} classe="fm-nuit">

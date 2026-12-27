@@ -18,6 +18,7 @@
 
 import { dateFrancaise } from "./signature-regles";
 import { dateEffetAvenant } from "./regle-attribution";
+import { numeroDeVersionCible } from "./avenant/noms-pieces";
 
 /** Ce qu'il faut savoir du dossier pour décider des lignes à montrer. */
 export interface ContexteDocuments {
@@ -212,6 +213,9 @@ export const AVENANT_ATTENTE = {
   titre: "Un avenant vous attend",
   description:
     "Une mise à jour de votre contrat vous est proposée. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.",
+  /** Avenant n° 4 : la conséquence d'un refus se lit sur la page (article 8.3). */
+  descriptionQuatre:
+    "Une mise à jour de votre contrat vous est proposée. Vous pouvez l'accepter, ou garder votre version actuelle : ce n'est pas une faute.",
   action: "Lire et accepter l'avenant",
 } as const;
 
@@ -262,7 +266,10 @@ export function avenant28Affiche(
     return {
       statut: "propose",
       titre: AVENANT_ATTENTE.titre,
-      description: AVENANT_ATTENTE.description,
+      description:
+        avenant.versionCible === "2.13"
+          ? AVENANT_ATTENTE.descriptionQuatre
+          : AVENANT_ATTENTE.description,
       action: AVENANT_ATTENTE.action,
       href: CHEMIN_AVENANT(e.espace),
       nouvelOnglet: false,
@@ -288,15 +295,17 @@ export function avenant28Affiche(
 
 /**
  * Contrat 2.11 allumé : ce que « Mes documents » montre d'UNE ligne d'avenant, quel que soit son numéro. L'avenant
- * n° 1 (2.8) garde exactement `avenant28Affiche` ; l'avenant n° 2 (2.11) a ses propres titres (jamais « 2.8 »).
+ * n° 1 (2.8) garde exactement `avenant28Affiche` ; les n° 2, 3 et 4 ont leurs propres titres (jamais « 2.8 »).
+ * Version inconnue : erreur.
  */
 export function avenantAffiche(
   avenant: VueAvenant28,
   e: { readonly espace: string; readonly lienPdf: string | null },
 ): Avenant28Affiche | null {
   const vue = avenant28Affiche(avenant, e);
-  const numero = avenant.versionCible === "2.11" ? 2 : avenant.versionCible === "2.12" ? 3 : null;
-  if (vue === null || numero === null || vue.statut === "propose") return vue;
+  if (vue === null || vue.statut === "propose") return vue;
+  const numero = numeroDeVersionCible(avenant.versionCible);
+  if (numero === 1) return vue;
   return {
     ...vue,
     titre: `Avenant n° ${numero}, version ${avenant.versionCible} (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,

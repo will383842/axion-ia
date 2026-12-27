@@ -6,7 +6,7 @@
  * séparateur `;`, injection de formule `= + - @`) est celui de `src/lib/csv.ts`,
  * appliqué à CHAQUE cellule, en-têtes compris.
  *
- * Aucun écran ne l'utilise encore (lots IMP-20).
+ * Utilisé par l'export de la liste des apporteurs (console V10).
  */
 import { csvEscape } from "@/lib/csv";
 import { comparerPositions, type PositionCurseur } from "./liste-curseur";

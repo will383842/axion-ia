@@ -87,7 +87,10 @@ export async function CoquilleStagiaire({ section, locale, children }: CoquilleS
       const { AccesRefuse2027 } = await import("../_v2027/Espace");
       return (
         <ChassisJeton etiquette="stagiaire">
-          <AccesRefuse2027 message={MESSAGES_REFUS[resultat.raison]} />
+          <AccesRefuse2027
+            message={MESSAGES_REFUS[resultat.raison]}
+            nouveauLien={resultat.raison !== "introuvable"}
+          />
         </ChassisJeton>
       );
     }

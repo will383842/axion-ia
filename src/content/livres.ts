@@ -111,13 +111,13 @@ const LE_SECOND: Livre = {
   reponse: `Le Second est un guide de 118 pages de ${FOUNDER.fullName}, fondateur d’Axion-IA.com, pour confier du travail à un assistant IA. Il se recrute comme un collaborateur : un mandat d’une page, cinq lignes rouges, une revue de sortie en trois passes. Neuf chapitres, neuf gestes ; le premier se pose lundi matin.`,
   summary: [
     "Vous avez déjà demandé un résumé de compte rendu à un assistant. Le résultat était correct, et tiède. Vous en avez conclu que l'outil manquait de finesse. Il manquait surtout un mandat.",
-    "Ce guide part d'une idée simple : votre second se recrute avant de s'outiller. Vous savez écrire une annonce de poste — la mission, les livrables, ce qui n'entre pas dans le poste. Le mandat reprend ce geste, en quatre rubriques, sur une seule page.",
+    "Ce guide part d'une idée simple : votre second se recrute avant de s'outiller. Vous savez écrire une annonce de poste : la mission, les livrables, ce qui n'entre pas dans le poste. Le mandat reprend ce geste, en quatre rubriques, sur une seule page.",
     "La méthode suit l'ordre du travail réel. Vous triez votre semaine et retenez les tâches qui reviennent à l'identique : la revue de pipeline, la préparation du comité, la note au conseil. Vous écrivez le mandat. Vous posez vos cinq lignes de ligne rouge, triées par votre exposition personnelle. Vous menez la revue de sortie en trois passes, contre des critères écrits d'avance, parce que relire au jugement du jour ne mesure rien. Vous convertissez l'écart constaté en une ligne de recadrage. Vous datez, vous inscrivez la revue à l'agenda, vous arbitrez : étendre, maintenir, retirer.",
     "Le périmètre s'arrête à votre premier cercle. Le déploiement à l'échelle de l'entreprise, le comparatif des solutions du marché et l'intégration au système d'information restent dehors, et c'est annoncé dès l'introduction.",
     "Neuf chapitres, neuf gestes. Le premier se pose lundi matin.",
   ],
   authorBio:
-    "Williams Jullin est le fondateur et CEO d'Axion-IA.com, cabinet de conseil en intelligence artificielle pour les TPE, les PME, les associations et les collectivités : audit, formation, implémentation et conduite du changement. Ce livre part de ce terrain — l'installation d'un assistant permanent, un « second », dans le quotidien d'une direction. Mandat, périmètre, contrôle des rendus : il reste sur le travail du dirigeant et de son premier cercle.",
+    "Williams Jullin est le fondateur et CEO d'Axion-IA.com, cabinet de conseil en intelligence artificielle pour les TPE, les PME, les associations et les collectivités : audit, formation, implémentation et conduite du changement. Ce livre part de ce terrain : l'installation d'un assistant permanent, un « second », dans le quotidien d'une direction. Mandat, périmètre, contrôle des rendus : il reste sur le travail du dirigeant et de son premier cercle.",
 
   excerpts: [
     {
@@ -150,7 +150,7 @@ const LE_SECOND: Livre = {
     },
   },
   coverAlt:
-    "Couverture du livre « Le Second — L'employé IA qui ne dort jamais », de Williams Jullin",
+    "Couverture du livre « Le Second : L'employé IA qui ne dort jamais », de Williams Jullin",
 
   publication: {
     asin: null,

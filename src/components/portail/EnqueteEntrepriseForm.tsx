@@ -12,11 +12,11 @@ import React, { useState, useTransition } from "react";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
-  { valeur: 1, libelle: "1 — Très insatisfait" },
-  { valeur: 2, libelle: "2 — Insatisfait" },
-  { valeur: 3, libelle: "3 — Correct" },
-  { valeur: 4, libelle: "4 — Satisfait" },
-  { valeur: 5, libelle: "5 — Très satisfait" },
+  { valeur: 1, libelle: "1 : Très insatisfait" },
+  { valeur: 2, libelle: "2 : Insatisfait" },
+  { valeur: 3, libelle: "3 : Correct" },
+  { valeur: 4, libelle: "4 : Satisfait" },
+  { valeur: 5, libelle: "5 : Très satisfait" },
 ];
 
 export function EnqueteEntrepriseForm({ token }: { token: string }): React.ReactElement {

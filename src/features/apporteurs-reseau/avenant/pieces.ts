@@ -23,6 +23,7 @@ import { empreinte } from "../contrat-pdf";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
 import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
+import { CONTRAT_V2_13_MARKDOWN, CONTRAT_VERSION_2_13 } from "../contrat-v2-13";
 import { TAILLE_MAX_PIECES_OCTETS, type PieceJointe } from "../documents-joints";
 import { signalerErreurReseau } from "../signaler";
 import { rendreContratAvenantPdf, rendrePreuveAvenantPdf } from "./acceptation-pdf";
@@ -30,12 +31,15 @@ import { sha256Texte } from "./console-texte";
 import {
   NOM_AVENANT_JOINT,
   NOM_CONTRAT_2_8_JOINT,
+  NOM_FICHE_4_JOINTE,
   NOM_PREUVE_JOINTE,
   cleContratAvenant,
   cleContratDeLaLigne,
   cleContratRempliAvenant,
   nomsDesPieces,
+  numeroDeVersionCible,
 } from "./noms-pieces";
+import { cleFicheDeLaPreuve } from "./fiche-acceptee";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
@@ -114,18 +118,26 @@ async function assurer(
 }
 
 /**
- * Le texte (non rempli) du contrat qu'une ligne met en place : 2.12 pour le n° 3, 2.11 pour le n° 2, 2.8 sinon.
- * Son empreinte est celle que la ligne porte (`texteContratSha256`) tant que le texte déployé n'a pas changé.
+ * Le texte (non rempli) du contrat qu'une ligne met en place. Son empreinte est celle que la ligne porte
+ * (`texteContratSha256`) tant que le texte déployé n'a pas changé. Version inconnue : erreur.
  */
 export function texteContratCible(versionCible: string): string {
-  if (versionCible === CONTRAT_VERSION_2_12) return CONTRAT_V2_12_MARKDOWN;
-  return versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
+  return {
+    1: CONTRAT_V2_MARKDOWN,
+    2: CONTRAT_V2_11_MARKDOWN,
+    3: CONTRAT_V2_12_MARKDOWN,
+    4: CONTRAT_V2_13_MARKDOWN,
+  }[numeroDeVersionCible(versionCible)];
 }
 
-/** « 2.12 » (n° 3), « 2.11 » (n° 2), « 2.8 » sinon (messages identiques à avant pour le n° 1). */
+/** La version nommée dans les messages de la console. */
 function versionAffichee(ligne: { versionCible: string }): string {
-  if (ligne.versionCible === CONTRAT_VERSION_2_12) return CONTRAT_VERSION_2_12;
-  return ligne.versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_VERSION_2_11 : "2.8";
+  return {
+    1: "2.8",
+    2: CONTRAT_VERSION_2_11,
+    3: CONTRAT_VERSION_2_12,
+    4: CONTRAT_VERSION_2_13,
+  }[numeroDeVersionCible(ligne.versionCible)];
 }
 
 class ContratAccepteIntrouvable extends Error {
@@ -254,7 +266,19 @@ export async function piecesDeLAvenantEnregistre(
     );
     if (taillePreuve === null) return refus("preuve introuvable ou vide");
 
-    if (tailleAvenant + tailleContrat + taillePreuve > TAILLE_MAX_PIECES_OCTETS)
+    // Avenant n° 4 : la fiche illustrée des commissions « est jointe » (4 bis.5), dans la version acceptée.
+    let fiche: { cle: string; taille: number } | null = null;
+    if (numeroDeVersionCible(ligne.versionCible) === 4) {
+      const cle = cleFicheDeLaPreuve(preuve);
+      const tailleFiche = cle === null ? null : await taille(cle);
+      if (cle === null || tailleFiche === null) return refus("fiche des commissions introuvable");
+      fiche = { cle, taille: tailleFiche };
+    }
+
+    if (
+      tailleAvenant + tailleContrat + taillePreuve + (fiche?.taille ?? 0) >
+      TAILLE_MAX_PIECES_OCTETS
+    )
       return refus("pièces trop lourdes pour un e-mail");
 
     const noms = nomsDesPieces(ligne.versionCible);
@@ -264,6 +288,7 @@ export async function piecesDeLAvenantEnregistre(
         { filename: noms.avenant, r2Key: ligne.pdfCle, contentType: PDF },
         { filename: noms.contrat, r2Key: cleContrat, contentType: PDF },
         { filename: noms.preuve, r2Key: clePreuve, contentType: PDF },
+        ...(fiche ? [{ filename: NOM_FICHE_4_JOINTE, r2Key: fiche.cle, contentType: PDF }] : []),
       ],
     };
   } catch (err) {

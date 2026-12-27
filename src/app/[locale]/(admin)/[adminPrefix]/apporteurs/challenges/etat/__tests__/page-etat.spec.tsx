@@ -105,6 +105,9 @@ describe("état du programme", () => {
     expect(html).toContain("Prêt : Tables des challenges en place");
     expect(html).toContain("Non vérifié : Worker");
     expect(html).toContain("26/12/2026 à 06:00");
+    expect(html).toContain(
+      "Aucune alerte d’arrêt du passage ou du constat des primes depuis 7 jours.",
+    );
     expect(html).not.toMatch(/<form|<button|<input/);
     expect(h.ecritures).toEqual([]);
   });

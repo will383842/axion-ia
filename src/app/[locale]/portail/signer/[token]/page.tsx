@@ -60,7 +60,7 @@ type Ecrans2027 = typeof import("../../_v2027/Ecrans");
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Signature du devis",
+  title: "Signature de votre document",
   robots: { index: false, follow: false },
 };
 

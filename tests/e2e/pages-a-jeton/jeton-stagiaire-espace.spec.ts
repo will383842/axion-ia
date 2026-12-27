@@ -44,7 +44,7 @@ test.describe("portail stagiaire par lien personnel", () => {
       await page.goto("/fr/portail/demander-acces", { waitUntil: "domcontentloaded" });
       const bouton = page.getByRole("button", { name: "Recevoir mon lien d'accès" });
       await attendreInteractif(bouton);
-      await page.getByLabel("Votre adresse email").fill(email);
+      await page.getByLabel("Votre adresse e-mail").fill(email);
       await bouton.dblclick();
       const retour = page.getByRole("status").filter({ hasText: "Demande enregistrée" });
       await expect(retour).toBeVisible();
