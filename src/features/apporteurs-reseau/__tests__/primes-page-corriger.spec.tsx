@@ -76,6 +76,10 @@ const refuses = vi.hoisted(() => [] as Array<{ id: string; primeId: string }>);
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Aucun accord demandé par le règlement d'essai.
+    challengeApporteur: {
+      findUnique: async () => ({ id: CH, acceptationRequise: false, version: null, reglement: "" }),
+    },
     challengePrime: {
       findMany: async () => [
         prime("p1", "a_valider", { montantCorrigeHtCents: 15_000 }),

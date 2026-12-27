@@ -175,6 +175,8 @@ vi.mock("@/lib/prisma", () => {
       findMany: async () => [],
       create: async () => ({ id: "v-1" }),
     },
+    // Lot 5-D12 : aucune décision à la main dans ces scénarios.
+    challengeDecisionJournee: { findMany: async () => [] },
     challengeAcceptation: {
       findFirst: async () => h.acceptation,
     },
