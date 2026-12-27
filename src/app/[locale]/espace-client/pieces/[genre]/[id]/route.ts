@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { dispositionDemandee } from "@/lib/content-disposition";
 import { refuserSiFerme, versPage } from "@/server/espace-client/acces/http";
-import { lireSession } from "@/server/espace-client/acces/session";
+import { lireSession, type MembreConnecte } from "@/server/espace-client/acces/session";
 import { CHEMIN_DOCUMENTS_ECHEC } from "@/server/espace-client/lecture/types";
 import { servirPiece } from "@/server/espace-client/pieces/servir";
 import {
@@ -25,7 +25,14 @@ export async function GET(
   const ferme = await refuserSiFerme(locale);
   if (ferme) return ferme;
 
-  const membre = await lireSession(requete.cookies.get(COOKIE_SESSION)?.value);
+  let membre: MembreConnecte | null;
+  try {
+    membre = await lireSession(requete.cookies.get(COOKIE_SESSION)?.value);
+  } catch (e) {
+    // Base en panne : l'écran d'échec de l'espace. Le nom de l'erreur seulement, jamais son message.
+    console.error(`[espace-client] session illisible : ${e instanceof Error ? e.name : "erreur"}`);
+    return versPage(CHEMIN_DOCUMENTS_ECHEC);
+  }
   if (membre === null) return versPage(CHEMIN_DEMANDER);
 
   const r = await servirPiece(membre, {

@@ -86,12 +86,17 @@ describe("la clé de stockage", () => {
   it("la trace précède la signature, et rien ne l'avale", () => {
     const c = code(SERVIR);
     const rangs = [
-      "checkRateLimit(",
-      "trouverPiece(",
-      "existsInR2(",
+      "checkRateLimit(`",
+      "trouverPiece(perimetre, membre.role, genre, id)",
+      "existsInR2(cle",
+      // Tout est relu dans la transaction de la trace.
+      "$transaction(",
+      "sessionToujoursOuverte(tx",
+      "accesOuvert(actuel, tx",
+      "trouverPiece(dansCePerimetre, membre.role, genre, id, tx)",
       "tracerAcces(tx",
-      "getSignedUrlR2(",
-    ].map((a) => c.lastIndexOf(a));
+      "getSignedUrlR2(cle",
+    ].map((a) => c.indexOf(a));
     expect(rangs.every((r) => r > 0)).toBe(true);
     expect([...rangs].sort((x, y) => x - y)).toEqual(rangs);
     expect(c.match(/getSignedUrlR2\(/g)).toHaveLength(1);

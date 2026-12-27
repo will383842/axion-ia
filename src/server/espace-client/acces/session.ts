@@ -7,10 +7,12 @@ import { prisma } from "@/lib/prisma";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
-import { accesOuvert, nomAffiche, SELECT_MEMBRE, verrouillerMembre } from "./membre";
+import { accesOuvert, nomAffiche, SELECT_MEMBRE, verrouillerMembre, type Tx } from "./membre";
 import { aFormeDeJeton, sessionVivante } from "./regles";
 
 export interface MembreConnecte {
+  /** La session d'accès, à relire avant un geste qui ne doit pas survivre à sa fermeture. */
+  readonly sessionId: string;
   readonly membreId: string;
   readonly clientId: string;
   readonly role: RoleEspaceClient;
@@ -52,12 +54,25 @@ export async function lireSession(jeton: unknown): Promise<MembreConnecte | null
     }
   }
   return {
+    sessionId: s.id,
     membreId: s.membre.id,
     clientId: s.membre.clientId,
     role,
     personne: nomAffiche(s.membre.contact),
     entreprise: s.membre.client.raisonSociale,
   };
+}
+
+/** Cette session est-elle ENCORE ouverte ? À lire dans la transaction de l'acte qu'elle autorise. */
+export async function sessionToujoursOuverte(
+  tx: Pick<Tx, "espaceClientSession">,
+  { sessionId, membreId }: Pick<MembreConnecte, "sessionId" | "membreId">,
+): Promise<boolean> {
+  const s = await tx.espaceClientSession.findFirst({
+    where: { id: sessionId, membreId },
+    select: { creeLe: true, expiresAt: true, revokedAt: true, lastUsedAt: true },
+  });
+  return s !== null && sessionVivante(s, new Date());
 }
 
 /** Déconnexion : cette session seulement. Un jeton inconnu ne fait rien. */

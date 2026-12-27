@@ -119,7 +119,7 @@ async function membre(clientId: string, role: Role = "responsable") {
     data: { clientId, contactId: contact.id, emailHash, role },
   });
   const jeton = nouveauJeton();
-  await prisma.espaceClientSession.create({
+  const { id: sessionId } = await prisma.espaceClientSession.create({
     data: {
       membreId: m.id,
       tokenHash: hacherToken(jeton),
@@ -127,7 +127,8 @@ async function membre(clientId: string, role: Role = "responsable") {
     },
   });
   const personne = "Camille Dupré";
-  return { membreId: m.id, clientId, role, jeton, email, personne, entreprise: "Société d'essai" };
+  const entreprise = "Société d'essai";
+  return { sessionId, membreId: m.id, clientId, role, jeton, email, personne, entreprise };
 }
 type Membre = Awaited<ReturnType<typeof membre>>;
 
@@ -196,6 +197,10 @@ async function session(plus: Record<string, unknown>): Promise<string> {
   sessions.push(id);
   return id;
 }
+
+/** Une convention naît toujours d'une session : ici, intra et de cette entreprise. */
+const convention = async (clientId: string, plus: Record<string, unknown> = {}): Promise<Piece> =>
+  document("convention", { clientId, sessionId: await session({ clientId }), ...plus });
 
 /** Une inscription et son certificat de réalisation. */
 async function inscrire(sessionId: string, clientId: string | null = null) {
@@ -365,12 +370,14 @@ async function pieces(clientId: string, sirenDuClient: string, inter: string) {
       conventions: [
         await document("convention", { clientId, sessionId: intra }),
         await document("programme", { sessionId: intra }),
-        await document("convention", { clientId, sessionId: inter }),
+        await document("programme", { clientId, sessionId: inter }),
       ],
       certificat: salarie.certificat,
     },
     jamais: [
       enInter.certificat,
+      // Elle nomme tous les inscrits, ceux de l'autre entreprise compris.
+      await document("convention", { clientId, sessionId: inter }),
       await document("attestation", { sessionId: intra, traineeId: salarie.traineeId }),
       await document("attestation_partielle", { sessionId: intra, traineeId: salarie.traineeId }),
       await document("emargement", { sessionId: intra, clientId }),
@@ -551,6 +558,66 @@ describe("ce qui a changé de mains", () => {
     expect(await inscrits(reporteeDeux)).toEqual([false, true]);
   });
 
+  it("convention : jamais dès que la session est, a été, ou reporte une inter, ou compte un salarié d'ailleurs", async () => {
+    const [sA, sB] = [siren(), siren()];
+    const a = await fiche({ siren: sA });
+    const b = await fiche({ siren: sB });
+    const intra = await session({ clientId: a });
+    await inscrire(intra);
+    await inscrire(intra, a);
+    const inter = await session({ clientId: a, interEntreprises: true });
+    const basculee = await session({ clientId: a });
+    await trace("qualiopi.session.inter_entreprises", "TrainingSession", basculee, {
+      interEntreprises: false,
+    });
+    const reportee = await session({ clientId: a, sessionReporteeId: inter });
+    const melee = await session({ clientId: a });
+    const chezB = await session({ clientId: b });
+    for (const s of [inter, basculee, reportee, melee]) {
+      await inscrire(s, a);
+      await inscrire(s, b);
+    }
+    const signee = { statutSignature: "signee", exemplaireSigneKey: "signes/x.pdf" };
+    const deLaSession = async (sessionId: string | null) => [
+      await document("convention", { clientId: a, sessionId }),
+      await document("convention", { clientId: a, sessionId, ...signee }),
+      await document("convention_tripartite", { clientId: a, sessionId }),
+      await document("convention", { sessionId }),
+    ];
+    const siennes = await deLaSession(intra);
+    const autres: Piece[] = [];
+    for (const s of [inter, basculee, reportee, melee, chezB, null]) {
+      autres.push(...(await deLaSession(s)));
+    }
+    // La facture d'une session nomme tous ses inscrits : la ligne reste, son fichier non. L'avoir la suit.
+    const factures = async (sessionId: string) => {
+      const f = await facture({ clientId: a, sessionId });
+      return [f, await facture({ clientId: a, sessionId, avoirDeId: f.id })];
+    };
+    const lisibles = await factures(intra);
+    const sansFichier = (
+      await Promise.all([inter, basculee, reportee, melee].map(factures))
+    ).flat();
+
+    const [mA, mB] = [await membre(a), await membre(b)];
+    const lues = (await lireMesPieces(mA))!.pieces;
+    const conventions = lues.filter((p) => p.famille === "conventions");
+    expect(conventions.map(cle).sort()).toEqual(siennes.map(cle).sort());
+    expect(await servies(mA, [...siennes, ...autres])).toEqual(siennes.map(cle).sort());
+    expect(await servies(mB, [...siennes, ...autres])).toEqual(
+      (await listees(mB))
+        .filter((c) => c.startsWith("document/"))
+        .filter((c) => [...siennes, ...autres].map(cle).includes(c)),
+    );
+    expect(await servies(mB, siennes)).toEqual([]);
+
+    const servable = new Map(lues.map((p) => [p.id, p.servable]));
+    expect(lisibles.map((p) => servable.get(p.id))).toEqual([true, true]);
+    expect(sansFichier.map((p) => servable.get(p.id))).toEqual(sansFichier.map(() => false));
+    for (const p of lisibles) expect((await ouvrir(mA, p)).statut).toBe(302);
+    for (const p of sansFichier) expect((await ouvrir(mA, p)).vers).toBe(ECHEC);
+  });
+
   it("fusion vivante au même SIREN : les pièces suivent ; défaite, elles repartent", async () => {
     const commun = siren();
     const a = await fiche({ siren: commun });
@@ -594,7 +661,7 @@ describe("l'état d'une pièce", () => {
 
   it.each(ETATS)("convention %s : %s", async (_nom, etat, servie) => {
     const a = await fiche();
-    const p = await document("convention", { clientId: a, ...etat });
+    const p = await convention(a, etat);
     const m = await membre(a);
     expect(await listees(m)).toEqual(servie ? [cle(p)] : []);
     expect((await ouvrir(m, p)).statut).toBe(servie ? 302 : 404);
@@ -634,10 +701,7 @@ describe("l'état d'une pièce", () => {
   it("à signer : seulement si le client n'a pas signé, et le lien seulement s'il est valide", async () => {
     const a = await fiche();
     const attente = { clientId: a, statutSignature: "en_attente" };
-    const [avecLien, lienMort] = [
-      await document("convention", attente),
-      await document("convention", attente),
-    ];
+    const [avecLien, lienMort] = [await convention(a, attente), await convention(a, attente)];
     const jeton = (documentGenereId: string, expiresAt: Date) =>
       prisma.documentSignatureToken.create({
         data: {
@@ -656,7 +720,7 @@ describe("l'état d'une pièce", () => {
     });
     // Signée par le client, pas encore par nous : il n'a plus rien à faire. Révoquée : il doit resigner.
     const signer = async (plus: Record<string, unknown>) => {
-      const p = await document("convention", { clientId: a, statutSignature: "partielle" });
+      const p = await convention(a, { statutSignature: "partielle" });
       await prisma.documentSignature.create({
         data: {
           documentGenereId: p.id,
@@ -696,7 +760,7 @@ describe("servir une pièce", () => {
   });
 
   it("la trace dit qui, quoi, sans titre ; l'adresse signée est courte et la réponse hors cache", async () => {
-    const [m, p] = [await membre(a), await document("convention", { clientId: a })];
+    const [m, p] = [await membre(a), await convention(a)];
     const lecture = await ouvrir(m, p);
     expect([lecture.statut, lecture.vers]).toEqual([302, URL_SIGNEE]);
     expect(lecture.entetes).toMatchObject({
@@ -721,7 +785,7 @@ describe("servir une pièce", () => {
   });
 
   it("l'exemplaire signé passe avant l'original", async () => {
-    const p = await document("convention", { clientId: a, exemplaireSigneKey: "signes/x.pdf" });
+    const p = await convention(a, { exemplaireSigneKey: "signes/x.pdf" });
     await ouvrir(await membre(a), p);
     expect(d.signer.mock.calls[0]?.[0]).toBe("signes/x.pdf");
   });
@@ -749,6 +813,99 @@ describe("servir une pièce", () => {
     expect(await ouvertures(m)).toEqual([]);
   });
 
+  it.each<[string, (m: Membre, p: Piece) => Promise<unknown>]>([
+    [
+      "session révoquée",
+      (m) =>
+        prisma.espaceClientSession.updateMany({
+          where: { membreId: m.membreId },
+          data: { revokedAt: new Date() },
+        }),
+    ],
+    [
+      "session expirée",
+      (m) =>
+        prisma.espaceClientSession.updateMany({
+          where: { membreId: m.membreId },
+          data: { creeLe: new Date(Date.now() - 10_000), expiresAt: new Date(Date.now() - 1000) },
+        }),
+    ],
+    [
+      "pièce annulée",
+      (_m, p) =>
+        prisma.documentGenere.update({
+          where: { id: p.id },
+          data: { annuleeAt: new Date(), annuleeMotif: "Annulée pour l'essai" },
+        }),
+    ],
+    [
+      "session de formation passée en inter",
+      async (_m, p) => {
+        const { sessionId } = await prisma.documentGenere.findUniqueOrThrow({
+          where: { id: p.id },
+        });
+        await prisma.trainingSession.update({
+          where: { id: sessionId! },
+          data: { interEntreprises: true },
+        });
+      },
+    ],
+  ])("%s pendant la requête : 404, sans trace", async (_cas, geste) => {
+    const [m, p] = [await membre(a), await convention(a)];
+    d.existe.mockImplementation(async () => {
+      await geste(m, p);
+      return true;
+    });
+    expect((await ouvrir(m, p)).statut).toBe(404);
+    expect(d.signer).not.toHaveBeenCalled();
+    expect(await ouvertures(m)).toEqual([]);
+  });
+
+  it("une autre session du même membre, révoquée, ne ferme pas celle-ci", async () => {
+    const [m, p] = [await membre(a), await convention(a)];
+    await prisma.espaceClientSession.create({
+      data: {
+        membreId: m.membreId,
+        tokenHash: hacherToken(nouveauJeton()),
+        expiresAt: new Date(Date.now() + 86_400_000),
+        revokedAt: new Date(),
+      },
+    });
+    expect((await ouvrir(m, p)).statut).toBe(302);
+  });
+
+  it("le fichier change pendant la requête : l'écran d'échec, jamais l'ancien fichier", async () => {
+    const [m, p] = [await membre(a), await convention(a)];
+    d.existe.mockImplementation(async () => {
+      await prisma.documentGenere.update({
+        where: { id: p.id },
+        data: { exemplaireSigneKey: "signes/neuf.pdf" },
+      });
+      return true;
+    });
+    expect((await ouvrir(m, p)).vers).toBe(ECHEC);
+    expect(d.signer).not.toHaveBeenCalled();
+    expect(await ouvertures(m)).toEqual([]);
+  });
+
+  it.each(["espace_client_sessions", "client_fusions", "documents_generes"])(
+    "base en panne (%s) : l'écran d'échec, hors cache, sans détail technique",
+    async (table) => {
+      const [m, p] = [await membre(a), await convention(a)];
+      await prisma.$executeRawUnsafe(`ALTER TABLE ${table} RENAME TO ${table}_en_panne`);
+      try {
+        const r = await ouvrir(m, p);
+        expect([r.statut, r.vers, r.corps]).toEqual([303, ECHEC, ""]);
+        expect(r.entetes["cache-control"]).toBe("private, no-store");
+      } finally {
+        await prisma.$executeRawUnsafe(`ALTER TABLE ${table}_en_panne RENAME TO ${table}`);
+      }
+      expect(d.signer).not.toHaveBeenCalled();
+      expect(erreurs.mock.calls.length).toBeGreaterThan(0);
+      expect(JSON.stringify(erreurs.mock.calls)).not.toContain(table);
+    },
+  );
+
   it("membre retiré entre la liste et le clic : renvoyé vers la demande de lien", async () => {
     const [m, p] = [await membre(a), await devis(a)];
     expect(await listees(m)).toEqual([cle(p)]);
@@ -760,7 +917,7 @@ describe("servir une pièce", () => {
   });
 
   it("fichier absent, stockage ou signature en panne : l'écran d'échec, et jamais la clé au journal technique", async () => {
-    const [m, p] = [await membre(a), await document("convention", { clientId: a })];
+    const [m, p] = [await membre(a), await convention(a)];
     const { numero: num } = await prisma.documentGenere.findUniqueOrThrow({ where: { id: p.id } });
     const panne = () => Promise.reject(new Error(`documents/2026/convention/${num}.pdf illisible`));
     d.existe.mockResolvedValueOnce(false);
@@ -882,20 +1039,74 @@ describe("prestations", () => {
     expect(rh?.prestations.map((p) => [p.cle, p.devis])).toEqual([[`projet:${porte}`, []]]);
   });
 
+  it("session annulée sans devis vivant : pas une prestation, ni en liste ni par adresse ; ses factures restent", async () => {
+    const a = await fiche();
+    const annulee = await session({ clientId: a, statut: "annulee" });
+    const f = await facture({ clientId: a, sessionId: annulee });
+    const avoir = await facture({ clientId: a, sessionId: annulee, avoirDeId: f.id });
+    const refuse = await devis(a, { statut: "refuse" });
+    const sansSuite = await session({ clientId: a, statut: "annulee", devisId: refuse.id });
+    const vivant = await devis(a, { statut: "accepte" });
+    await session({ clientId: a, statut: "annulee", devisId: vivant.id });
+    const prevue = await session({ clientId: a });
+    for (const role of ["responsable", "formation_rh"] as const) {
+      const m = await membre(a, role);
+      const lues = (await lireMesPrestations(m))!.prestations.map((p) => p.cle).sort();
+      expect(lues, role).toEqual([`devis:${vivant.id}`, `session:${prevue}`].sort());
+      for (const s of [`session-${annulee}`, `session-${sansSuite}`, `devis-${refuse.id}`]) {
+        expect(await lireMaPrestation(m, s), s).toBeNull();
+      }
+    }
+    const m = await membre(a);
+    const pieces = new Map((await lireMesPieces(m))!.pieces.map((p) => [p.id, p]));
+    for (const p of [f, avoir]) {
+      expect(pieces.get(p.id)).toMatchObject({ servable: true, prestation: null });
+      expect((await ouvrir(m, p)).statut).toBe(302);
+    }
+  });
+
+  it("certificat d'une inscription ancienne, derrière plus de 200 autres : listé, sans fausse coupure", async () => {
+    const a = await fiche();
+    const [avec, sans] = [await session({ clientId: a }), await session({ clientId: a })];
+    const { id, certificat } = await inscrire(avec);
+    await prisma.enrollment.update({
+      where: { id },
+      data: { createdAt: new Date(Date.now() - 60_000) },
+    });
+    for (const sessionId of [avec, sans]) {
+      const inscrits = Array.from({ length: 210 }, () => ({
+        id: randomUUID(),
+        nom: "Essai",
+        prenom: "Alix",
+        email: `${numero()}@exemple.invalid`,
+      }));
+      await prisma.trainee.createMany({ data: inscrits });
+      await prisma.enrollment.createMany({
+        data: inscrits.map((t) => ({ sessionId, traineeId: t.id })),
+      });
+    }
+    const m = await membre(a);
+    const lues = await lireMesPieces(m);
+    expect([lues?.pieces.map(cle), lues?.tronque]).toEqual([[cle(certificat)], false]);
+    expect(await servies(m, [certificat])).toEqual([cle(certificat)]);
+  });
+
   it("au-delà de 200 : 200 lignes, et on le dit", async () => {
     const a = await fiche();
+    const sessionId = await session({ clientId: a });
     await prisma.documentGenere.createMany({
       data: Array.from({ length: 200 }, () => ({
         type: "convention" as const,
         numero: numero(),
         clientId: a,
+        sessionId,
         hashSha256: "0".repeat(64),
         suppressionPrevueAt: new Date("2031-01-01"),
       })),
     });
     const m = await membre(a);
     expect(await lireMesPieces(m)).toMatchObject({ tronque: false });
-    await document("convention", { clientId: a });
+    await document("convention", { clientId: a, sessionId });
     const lues = await lireMesPieces(m);
     expect([lues?.pieces.length, lues?.tronque]).toEqual([200, true]);
   });
