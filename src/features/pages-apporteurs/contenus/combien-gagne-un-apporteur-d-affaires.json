@@ -9,7 +9,8 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "recu",
-    "mots": ["Journée IA payée", "Mise en service payée"]
+    "mots": ["Journée IA payée", "Mise en service payée"],
+    "taille": "pme"
   },
   "sections": [
     {
@@ -17,7 +18,7 @@
       "intertitre": "Comment se calcule la commission ?",
       "accent": "calcule",
       "fond": "sable",
-      "chapo": "Deux calculs séparés, écrits au contrat. Ils ne se mélangent jamais dans un même total.",
+      "chapo": "Deux des calculs prévus au contrat, présentés séparément. Ils ne se mélangent jamais dans un même total.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -167,7 +168,7 @@
           {
             "etat": "annulee",
             "titre": "Le client reçoit un avoir total",
-            "texte": "La commission disparaît. Déjà payée, elle peut être reprise pendant 24 mois sur les suivantes."
+            "texte": "La commission disparaît. Déjà payée, elle est reprise sur les suivantes pendant 24 mois. Sans commission à venir sous 12 mois, un remboursement peut vous être demandé."
           },
           {
             "etat": "reduite",
@@ -190,9 +191,16 @@
             "ref": "A.3"
           }
         ],
-        "lignes": ["Maintenance", "Hébergement", "Licences", "Intervention sur demande"],
+        "lignes": [
+          "Maintenance",
+          "Hébergement",
+          "Licences",
+          "Intervention sur demande",
+          "Coaching individuel",
+          "Audit inclus dans une autre prestation"
+        ],
         "notes": [
-          "Les services que le client paie à intervalle régulier sont aussi écartés. Mieux vaut le savoir avant de parler à un dirigeant."
+          "Les services que le client paie à intervalle régulier sont aussi écartés, comme toute prestation absente de la grille du contrat ou payée par le compte personnel de formation. Mieux vaut le savoir avant de parler à un dirigeant."
         ]
       }
     },
