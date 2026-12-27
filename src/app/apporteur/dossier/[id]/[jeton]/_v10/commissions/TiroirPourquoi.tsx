@@ -25,6 +25,7 @@ const CLIENT_A_PAYE = new Set<CommissionVue["etat"]>([
 const VERSEMENT_BLOQUE = new Set<CommissionVue["etat"]>([
   "suspendue",
   "suspendue_recompte",
+  "suspendue_paiement",
   "en_attente_pieces",
   "en_attente_fiche",
   "en_attente_fiche_solde_negatif",

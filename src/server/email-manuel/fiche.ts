@@ -14,16 +14,13 @@ import {
   type EntiteDestinataire,
 } from "./destinataires";
 import { echec, type Echec } from "./commun";
+import { estFicheClient } from "./type-fiche";
 
 export const ENTITES_OUVERTES = ENTITES_DESTINATAIRE;
 export type EntiteOuverte = EntiteDestinataire;
 
 export const estEntiteOuverte = (v: string): v is EntiteOuverte =>
   (ENTITES_OUVERTES as ReadonlyArray<string>).includes(v);
-
-/** Une fiche client se lit par ses contacts ; les autres fiches portent une seule adresse. */
-export const estFicheClient = (entiteType: string): boolean =>
-  entiteType === "Client" || entiteType === "ClientContact";
 
 /** Une adresse proposée au composeur : `adresseId` sert à la choisir. */
 export type ChoixFiche = ChoixDestinataire & { readonly adresseId: string };

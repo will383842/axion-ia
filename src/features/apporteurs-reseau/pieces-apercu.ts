@@ -82,8 +82,8 @@ export function pieceDepuisAnnexe(e: EtatAnnexe): PieceApercu {
 }
 
 /** Contresignature : le contrat des deux parties (fabriqué à l'envoi), puis les annexes. */
-export async function piecesApercuContresignature(): Promise<PiecesApercu> {
-  const annexes = await etatDesAnnexes(RESERVE_CONTRAT_OCTETS, false);
+export async function piecesApercuContresignature(cleFiche?: string | null): Promise<PiecesApercu> {
+  const annexes = await etatDesAnnexes(RESERVE_CONTRAT_OCTETS, false, undefined, cleFiche);
   return enLignes([
     {
       nom: "Contrat signé des deux parties",
@@ -97,7 +97,10 @@ export async function piecesApercuContresignature(): Promise<PiecesApercu> {
 }
 
 /** Renvoi du contrat signé : le contrat déjà archivé, puis les annexes (mêmes règles que l'envoi). */
-export async function piecesApercuRenvoiContrat(cleContrat: string): Promise<PiecesApercu> {
+export async function piecesApercuRenvoiContrat(
+  cleContrat: string,
+  cleFiche?: string | null,
+): Promise<PiecesApercu> {
   const taille = await tailleDuContratSigne(cleContrat);
   const contrat: PieceApercu = {
     nom: "Contrat signé des deux parties",
@@ -110,7 +113,7 @@ export async function piecesApercuRenvoiContrat(cleContrat: string): Promise<Pie
   };
   // Comme `piecesDuContratSigne` : contrat illisible = il part seul dans la liste, sans annexe.
   if (taille === null) return enLignes([contrat]);
-  const annexes = await etatDesAnnexes(taille, false);
+  const annexes = await etatDesAnnexes(taille, false, undefined, cleFiche);
   return enLignes([contrat, ...annexes.map(pieceDepuisAnnexe)]);
 }
 

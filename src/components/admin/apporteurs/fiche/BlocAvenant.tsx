@@ -187,7 +187,13 @@ export function BlocAvenant({
           {ligne.relanceLe ? <p>Relancé le {ligne.relanceLe}</p> : null}
           {ligne.accepteLe ? <p>Accepté le {ligne.accepteLe}</p> : null}
           {ligne.enregistreLe ? <p>Date d&apos;effet : {ligne.enregistreLe}</p> : null}
-          {ligne.aPreuve ? <p>Preuve d&apos;acceptation enregistrée.</p> : null}
+          {ligne.aPreuve ? (
+            <p>
+              {ligne.statut === "decline"
+                ? "Preuve du refus enregistrée."
+                : "Preuve d'acceptation enregistrée."}
+            </p>
+          ) : null}
         </>
       ) : versionSignee ? (
         <p>Contrat signé en version {versionSignee}. Aucun avenant proposé.</p>
