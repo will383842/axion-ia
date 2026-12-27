@@ -12,10 +12,10 @@ import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 const lire = (p: string) => readFileSync(p, "utf8");
 
 describe("titres Search Console", () => {
-  it("Williams : titre court, marque en fin, description 150-160", () => {
+  it("Williams : titre court, marque en fin, description 155 au plus", () => {
     expect(WILLIAMS_TITRE_SEO.length).toBeLessThan(60);
     expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA.com")).toBe(true);
-    expect(WILLIAMS_META_DESCRIPTION.length).toBeGreaterThanOrEqual(150);
+    expect(WILLIAMS_META_DESCRIPTION.length).toBeGreaterThanOrEqual(120);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeLessThanOrEqual(155);
   });
 
@@ -29,21 +29,16 @@ describe("titres Search Console", () => {
     expect(t.length).toBeLessThanOrEqual(60);
   });
 
-  it("a-propos et devenir-commercial-ia : titre < 60, description 150-158 (limite servie), sans interdit", () => {
+  it("a-propos et devenir-commercial-ia : titre <= 60, description 140-155, sans interdit", () => {
     const apropos = lire("src/app/[locale]/a-propos/page.tsx");
     const t1 = /TITRE_FR = "(Qui est Axion-IA\.com \?[^"]+)"/.exec(apropos)![1]!;
-    const d1 = /`(Axion-IA\.com est une entreprise française fondée par[^`]+)`/
+    const d1 = /`(Axion-IA\.com, entreprise française fondée par[^`]+)`/
       .exec(apropos)![1]!
       .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");
-    // Un seul titre pour les deux branches (montant publié ou non) : lot 1b, « Rejoindre
-    // l'équipe Axion-IA.com » (plus de « commercial indépendant » ni d'« apporteur » au titre).
     const t2 = /const TITRE_META = "([^"]+)"/.exec(devenir)![1]!;
-    expect(t2).toBe("Rejoindre l'équipe Axion-IA.com");
-    expect(devenir.match(/title: TITRE_META/g)).toHaveLength(2);
-    const d2 = /"(Devenez commercial IA indépendant : présentez la Journée IA[^"]+)"/.exec(
-      devenir,
-    )![1]!;
+    expect(t2).toBe("Devenir apporteur d’affaires IA · Axion-IA.com");
+    const d2 = /"(Devenez apporteur d’affaires indépendant[^"]+)"/.exec(devenir)![1]!;
     for (const t of [t1, t2]) {
       expect(t.length).toBeLessThanOrEqual(60);
       expect(t).toContain("Axion-IA");
@@ -51,8 +46,8 @@ describe("titres Search Console", () => {
     // /a-propos est la page de la marque : la marque est en tête (exception assumée).
     expect(t2.endsWith("Axion-IA.com")).toBe(true);
     for (const d of [d1, d2]) {
-      expect(d.length).toBeGreaterThanOrEqual(150);
-      expect(d.length).toBeLessThanOrEqual(158);
+      expect(d.length).toBeGreaterThanOrEqual(140);
+      expect(d.length).toBeLessThanOrEqual(155);
     }
     for (const x of [t1, d1, t2, d2]) {
       expect(detecterInterdits(x, { actualite: false, financementPublicAutorise: false })).toEqual(

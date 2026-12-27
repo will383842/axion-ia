@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ import { CaseStudyCard } from "@/components/marketing/CaseStudyCard";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 
-// Dev-only component gallery. Reach it at /fr/components or /en/components.
+// Dev-only component gallery. Reach it at /fr/components in development only.
 // Sprint 4 will add composite sections; Sprint 5 builds product pages on top.
 //
 // GEO-138 (audit GEO/AEO 2026-08-15) — cette page n'exportait AUCUNE metadata :
@@ -37,7 +38,14 @@ export const metadata: Metadata = {
   title: { absolute: "Bibliothèque de composants · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
+
+// Page de travail : 404 en production, visible seulement hors production.
+// `force-dynamic` : sans lui, un `notFound()` figé au build peut être servi en 200 (cf. `[...catchall]`).
+export const dynamic = "force-dynamic";
+
 export default function ComponentsPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <>
       <Section

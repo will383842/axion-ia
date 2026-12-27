@@ -130,15 +130,18 @@ export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
   return retenu;
 }
 
+const VERSIONS_SANS_EFFET_SUR_LA_BASCULE: readonly unknown[] = ["2.12", "2.13"];
+
 /**
- * Les avenants qui changent les RÈGLES d'attribution : tout sauf l'avenant n° 3 (2.12), qui ne remplace que le
- * paragraphe « Garantie ». Sans ce filtre, le n° 3 d'un signataire direct de la 2.11 deviendrait son « premier
- * avenant » et la bascule des présentations en attente changerait (date de référence, clause transitoire).
+ * Les avenants qui comptent pour la BASCULE des présentations en attente : tout sauf le n° 3 (2.12, paragraphe
+ * « Garantie » seul) et le n° 4 (2.13 : les anciennes façons de confirmer continuent, réponse et silence compris,
+ * article 13.5). Sans ce filtre, l'un d'eux deviendrait le « premier avenant » de l'apporteur et la bascule
+ * changerait (date de référence, clause transitoire).
  */
 export function sansAvenantGarantie(avenants: unknown): unknown[] {
   return avenantsEnregistres(avenants)
     .map((x) => x.avenant)
-    .filter((a) => versionCibleUnAvenant(a) !== "2.12");
+    .filter((a) => !VERSIONS_SANS_EFFET_SUR_LA_BASCULE.includes(versionCibleUnAvenant(a)));
 }
 
 /**

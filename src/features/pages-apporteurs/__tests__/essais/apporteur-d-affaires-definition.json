@@ -1,0 +1,117 @@
+{
+  "slug": "apporteur-d-affaires-definition",
+  "titre": "Apporteur d'affaires : quelle définition ?",
+  "description": "Contenu d'essai d'un gabarit, jamais publié : il sert aux tests de rendu et à l'écran.",
+  "h1": "Apporteur d'affaires : quelle définition ?",
+  "h1Accent": "définition",
+  "reponse": "Vous présentez un dirigeant que vous connaissez. Axion-IA.com s'occupe de la suite.",
+  "fil": "Page d'essai",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "essai",
+    "taille": "pme",
+    "mots": ["Présenter", "Sans vendre"]
+  },
+  "sections": [
+    {
+      "id": "pourquoi",
+      "intertitre": "Pourquoi cette réponse est-elle donnée ?",
+      "accent": "réponse",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "La commission est facturée par une entreprise. Pour signer, Axion-IA.com demande un numéro actif.",
+          "Cette page donne une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "definition",
+      "intertitre": "Que veut dire ce mot ?",
+      "accent": "mot",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "terme": "Apporteur d'affaires",
+        "definition": "Une personne qui présente une entreprise à une autre. Elle ne vend pas et ne signe pas à sa place."
+      }
+    },
+    {
+      "id": "points",
+      "intertitre": "Que vérifier avant de signer ?",
+      "accent": "vérifier",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "points": [
+          "Lire le contrat en entier.",
+          "Regarder le site officiel.",
+          "Noter vos questions."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles structures pouvez-vous présenter ?",
+      "accent": "structures",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un atelier industriel",
+            "texte": "Production, bureau d'études et bureaux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association employeuse",
+            "texte": "Des services et des dossiers nombreux.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un cabinet de proximité",
+            "texte": "Une petite structure que vous connaissez.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie d'en parler avec nous ?",
+    "accent": "parler",
+    "texte": "Prenez un rendez-vous avant toute signature."
+  },
+  "liens": [
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ]
+}

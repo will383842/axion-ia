@@ -104,11 +104,11 @@ describe("F3 — geler l'argent d'une prime à reprendre", () => {
     expect(laCommission()["litigeDepuis"]).toBe(depuis);
   });
 
-  it("3. commission versée : rien n'est suspendu, la prime passe à reprendre", async () => {
+  it("3. commission versée : rien n'est suspendu, la prime est acquise (CH-23)", async () => {
     const f = await primeValidee("versee");
     avoir(f);
     await constaterChallenges(APRES);
-    expect(h.e.primes[0]!["statut"]).toBe("a_reprendre");
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
     expect(laCommission()["litigeDepuis"]).toBeNull();
   });
 

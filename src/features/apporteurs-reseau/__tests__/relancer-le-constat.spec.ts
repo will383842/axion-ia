@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   constats: [] as Array<[Date, { challengeId?: string }]>,
   journal: [] as Array<Record<string, unknown>>,
-  interrompu: null as null | "source" | "technique",
+  interrompu: null as null | "source" | "technique" | "prix_minimum" | "paliers",
 }));
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
@@ -46,6 +46,19 @@ describe("relancerConstat", () => {
     expect(h.journal).toHaveLength(0);
   });
 
+  // Ces deux passages peuvent mettre une prime à reprendre : ne jamais dire « rien n'a été modifié ».
+  it.each(["prix_minimum", "paliers"] as const)(
+    "refuse (%s) avec son propre message",
+    async (cas) => {
+      h.interrompu = cas;
+      const r = await relancerConstat(CH);
+      expect(r).toMatchObject({ ok: false, code: `constat_${cas}` });
+      expect((r as { message: string }).message).toMatch(/passée à reprendre/);
+      expect((r as { message: string }).message).not.toMatch(/rien n'a été modifié/i);
+      expect(h.journal).toHaveLength(0);
+    },
+  );
+
   it("refuse (technique) quand le constat échoue autrement", async () => {
     h.interrompu = "technique";
     expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "constat_technique" });
@@ -78,12 +91,15 @@ describe("relancerConstat", () => {
 });
 
 describe("relancerConstat : aucun message de validation", () => {
-  it.each(["source", "technique"] as const)("constat interrompu (%s)", async (cas) => {
-    h.interrompu = cas;
-    const r = await relancerConstat(CH);
-    expect(r.ok).toBe(false);
-    expect((r as { message: string }).message).not.toMatch(/validation impossible/i);
-  });
+  it.each(["source", "technique", "prix_minimum", "paliers"] as const)(
+    "constat interrompu (%s)",
+    async (cas) => {
+      h.interrompu = cas;
+      const r = await relancerConstat(CH);
+      expect(r.ok).toBe(false);
+      expect((r as { message: string }).message).not.toMatch(/validation impossible/i);
+    },
+  );
 });
 
 describe("page des primes : les codes de la relance ont leur propre texte", () => {
@@ -93,7 +109,13 @@ describe("page des primes : les codes de la relance ont leur propre texte", () =
       `${__dirname}/../../../app/[locale]/(admin)/[adminPrefix]/apporteurs/challenges/[id]/primes/page.tsx`,
       "utf8",
     );
-    for (const code of ["constat_source", "constat_technique"]) {
+    for (const code of [
+      "constat_source",
+      "constat_technique",
+      "constat_prix_minimum",
+      "constat_paliers",
+      "prix_minimum",
+    ]) {
       const m = page.match(new RegExp(`${code}:\\s*"([^"]*)"`));
       expect(m, code).not.toBeNull();
       expect(m![1]).not.toMatch(/validation impossible/i);

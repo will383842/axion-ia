@@ -1,0 +1,294 @@
+{
+  "slug": "la-journee-ia-ce-que-vous-recommandez",
+  "titre": "La Journée IA : ce que vous recommandez",
+  "description": "Ce qu'un apporteur recommande avec La Journée IA : à quelles structures la proposer, quoi dire, et ce que vous nous laissez.",
+  "h1": "Qu'est-ce que vous recommandez avec La Journée IA ?",
+  "h1Accent": "recommandez",
+  "reponse": "Vous recommandez une journée sur place où Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
+  "fil": "La Journée IA à recommander",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "journee",
+    "mots": ["Une journée", "Sur place", "Pour toute la structure"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "deroule",
+      "intertitre": "Comment recommander sans rien expliquer vous-même ?",
+      "accent": "recommander",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il renvoie toute question de cette nature à la Société"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Choisir",
+            "texte": "Pensez à un responsable que vous connaissez et dont les équipes croulent sous les tâches répétées."
+          },
+          {
+            "titre": "Ouvrir la porte",
+            "texte": "Dites-lui en une phrase qu'une équipe peut venir une journée chez lui."
+          },
+          {
+            "titre": "Transmettre",
+            "texte": "Donnez-lui la page client, sans la résumer ni la commenter."
+          },
+          {
+            "titre": "Présenter",
+            "texte": "S'il le souhaite, faites les présentations puis laissez-nous la suite."
+          }
+        ]
+      }
+    },
+    {
+      "id": "retire",
+      "intertitre": "Pourquoi cette offre est-elle simple à présenter ?",
+      "accent": "simple",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Facile à retenir",
+            "points": [
+              "Une seule journée, dans les locaux de la structure",
+              "Audit le matin, équipes formées l'après-midi",
+              "Un prix fixe, affiché sur la page client"
+            ]
+          },
+          {
+            "titre": "Léger pour vous",
+            "points": [
+              "Aucune connaissance technique à avoir",
+              "Aucun devis à préparer",
+              "Aucune démonstration à faire"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "À quelles structures pouvez-vous la proposer ?",
+      "accent": "structures",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "pour les entreprises, associations, collectivités et administrations"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un industriel de l'agroalimentaire",
+            "texte": "Qualité, expéditions et achats : autant de services qui remplissent des documents chaque jour.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un cabinet d'experts-comptables à plusieurs associés",
+            "texte": "Des collaborateurs qui relancent, classent et expliquent les mêmes pièces d'un dossier à l'autre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une mairie",
+            "texte": "Accueil, urbanisme et secrétariat : beaucoup de courriers et de demandes à orienter.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un salon de coiffure",
+            "texte": "Une petite adresse de quartier, avec ses rendez-vous et ses messages à gérer.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "partage",
+      "intertitre": "Qu'est-ce que vous dites, qu'est-ce que vous laissez ?",
+      "accent": "laissez",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Vous dites",
+            "points": [
+              "Je connais une équipe qui vient chez vous une journée",
+              "Regardez leur page, puis dites-moi si je vous présente"
+            ]
+          },
+          {
+            "titre": "Vous nous laissez",
+            "points": [
+              "Le programme détaillé",
+              "Le tarif et le remboursement",
+              "Les dates et les modalités"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "prix",
+      "intertitre": "Quel prix annoncer ?",
+      "accent": "prix",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne fait aucune\npromesse sur les prix"
+          }
+        ],
+        "paragraphes": [
+          "Aucun. Le contrat vous demande de ne pas commenter le tarif, même lorsqu'on vous le demande.",
+          "Répondez simplement qu'il est affiché sur la page client, et proposez de mettre la personne en contact avec nous."
+        ]
+      }
+    },
+    {
+      "id": "page",
+      "intertitre": "Quelle adresse donner au dirigeant curieux ?",
+      "accent": "adresse",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Transmettez la page client. Tout y est écrit par Axion-IA.com : ce qui est inclus, le tarif et les conditions.",
+          "Vous évitez ainsi de résumer à votre façon, et le dirigeant lit la version à jour."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que répondre quand on vous interroge sur la journée ?",
+  "questions": [
+    {
+      "question": "Puis-je promettre un gain de temps à l'entreprise ?",
+      "reponse": "Non. Vous ne faites aucune promesse sur les résultats ; le rapport chiffre ce qui est constaté chez elle.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il que l'entreprise utilise déjà des outils d'intelligence artificielle ?",
+      "reponse": "Ne tranchez pas vous-même : la question de l'éligibilité relève d'Axion-IA.com, qui répond à la structure.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La journée se tient-elle à distance ?",
+      "reponse": "Elle se passe dans les locaux de la structure, partout en France.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "Dans vos locaux, partout en France."
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page client de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous savoir comment en parler autour de vous ?",
+    "accent": "parler",
+    "texte": "Prenez rendez-vous pour voir les mots permis et les supports à transmettre tels quels."
+  }
+}

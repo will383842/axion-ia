@@ -4,11 +4,17 @@
 // pas de « Réessayer ». Vérification impossible : tout est masqué. L'empreinte et l'adresse chiffrée
 // ne sont lues ici, côté serveur, que pour ce contrôle.
 //
+// Page d'une prestation : les seuls e-mails rattachés à cette prestation de ce client.
 // Fiche client : lecture par fiche OU par contact de la fiche (une fusion déplace les contacts, pas
 // les e-mails déjà écrits). Autres fiches : par (type, identifiant), jamais par une autre clé.
 
 import { LIBELLE_STATUT_EMAIL, type EtatBrouillon } from "@/lib/email-manuel/composeur";
-import { CONSIGNE_VERIFIER_ZEPTOMAIL, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import {
+  CONSIGNE_VERIFIER_ZEPTOMAIL,
+  MOTIF_MANUEL_TROP_ANCIEN,
+  PREFIXE_ISSUE_INCONNUE,
+  estIssueInconnue,
+} from "@/lib/email/reponse-manuelle-etat";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -17,6 +23,7 @@ import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { effacementConstate } from "@/server/email-manuel/information";
 
 import { ReessayerEmail } from "./ReessayerEmail";
 
@@ -30,17 +37,22 @@ const dateParis = new Intl.DateTimeFormat("fr-FR", {
 const sansAdresse = (texte: string): string =>
   texte.replace(/[^\s<>()"';,]+@[^\s<>()"';,]+/g, "(adresse masquée)");
 
-/** La fiche client (par ses contacts aussi), ou une autre fiche (par son type et son identifiant). */
+/**
+ * La fiche client (par ses contacts aussi), une prestation de ce client, ou une autre fiche (par son
+ * type et son identifiant).
+ */
 type Fiche =
-  | { readonly clientId: string }
+  | { readonly clientId: string; readonly projetId?: string }
   | { readonly entiteType: EntiteDestinataire; readonly entiteId: string };
 
 async function lire(fiche: Fiche) {
   return prisma.emailManuel.findMany({
     where: {
-      ...("clientId" in fiche
-        ? { OR: [{ clientId: fiche.clientId }, { contact: { clientId: fiche.clientId } }] }
-        : { entiteType: fiche.entiteType, entiteId: fiche.entiteId }),
+      ...(!("clientId" in fiche)
+        ? { entiteType: fiche.entiteType, entiteId: fiche.entiteId }
+        : fiche.projetId !== undefined
+          ? { projetId: fiche.projetId, clientId: fiche.clientId }
+          : { OR: [{ clientId: fiche.clientId }, { contact: { clientId: fiche.clientId } }] }),
       statut: { not: "brouillon" },
     },
     // La date qui compte est celle de la mise en file : un vieux brouillon repris remonte.
@@ -151,16 +163,32 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
       }),
     ]);
     const effacement = new Set([...demandes, ...effacees].map((d) => d.emailHash));
-    return new Set(
-      lignes
-        .filter(
-          (l, i) =>
-            deLOrigine(l) === null ||
-            adresseEffacee(l) ||
-            (elargies[i] ?? []).some((e) => effacement.has(e)),
-        )
-        .map((l) => l.id),
+    // Même règle que le refus : effacement constaté sur un autre e-mail de la personne. Une lecture
+    // par personne, pas par ligne.
+    const lectures = new Map<string, Promise<boolean>>();
+    const constate = (l: Ligne, i: number): Promise<boolean> => {
+      const empreintesDeLaLigne = [...(elargies[i] ?? [])].sort();
+      const cle = JSON.stringify([cleOrigine(l), l.contactId, empreintesDeLaLigne]);
+      const lecture =
+        lectures.get(cle) ??
+        effacementConstate({
+          empreintes: empreintesDeLaLigne,
+          contactId: l.contactId,
+          fiche: l,
+        });
+      lectures.set(cle, lecture);
+      return lecture;
+    };
+    const masquees = await Promise.all(
+      lignes.map(
+        async (l, i) =>
+          deLOrigine(l) === null ||
+          adresseEffacee(l) ||
+          (elargies[i] ?? []).some((e) => effacement.has(e)) ||
+          (await constate(l, i)),
+      ),
     );
+    return new Set(lignes.filter((_l, i) => masquees[i]).map((l) => l.id));
   } catch (err) {
     console.error(
       "[email-manuel] historique : vérification d'effacement impossible :",
@@ -186,7 +214,8 @@ export async function HistoriqueEmailsManuels({
       </h2>
       {lignes.length === 0 ? (
         <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-          Aucun e-mail écrit depuis la console pour cette fiche.
+          Aucun e-mail écrit depuis la console pour{" "}
+          {"projetId" in fiche ? "cette prestation" : "cette fiche"}.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -211,7 +240,10 @@ export async function HistoriqueEmailsManuels({
                 {sansAdresse(l.ecritParNom)}
                 {incertain ? (
                   <p className="text-[color:var(--color-admin-warning)]">
-                    On ne sait pas si cet e-mail est parti. {CONSIGNE_VERIFIER_ZEPTOMAIL}
+                    On ne sait pas si cet e-mail est parti.{" "}
+                    {!masque && l.motif === MOTIF_MANUEL_TROP_ANCIEN
+                      ? l.motif.slice(PREFIXE_ISSUE_INCONNUE.length)
+                      : CONSIGNE_VERIFIER_ZEPTOMAIL}
                   </p>
                 ) : !masque && (l.statut === "echec" || l.statut === "retenu") ? (
                   <span className="text-[color:var(--color-admin-fg-muted)]">

@@ -8,7 +8,7 @@ import { CompteurCout, type AppelModele } from "./commun";
 import { verifierFaits } from "./verificateur-faits";
 import { nuanceSansRisque } from "./nuance-sans-risque";
 
-const ANODINE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+const ANODINE = "Il est utile de relire le texte avant de l\'envoyer.";
 
 async function verifier(
   phrase: string,
@@ -65,8 +65,8 @@ describe("a_nuancer anodin : avertissement, pas de blocage", () => {
   });
 
   it.each([
-    "Vous gardez ainsi une vue d'ensemble de vos dossiers en cours.",
-    "Cette habitude aide l'équipe à retrouver le bon document.",
+    "Pour commencer, notez vos idées dans un brouillon.",
+    "Vous pouvez aussi relire votre message à voix haute.",
   ])("%s", async (p) => {
     expect((await verifier(p)).verdict).toBe("verifie");
   });

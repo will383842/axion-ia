@@ -1,0 +1,234 @@
+{
+  "slug": "situation-type-retraite",
+  "titre": "Que fait un retraité de son réseau de dirigeants ?",
+  "description": "Exemple type : un retraité reste en contact avec d'anciens confrères dirigeants et en présente un à Axion-IA.com, à son rythme.",
+  "h1": "Que fait un retraité de son réseau de dirigeants ?",
+  "h1Accent": "réseau",
+  "reponse": "Il peut reprendre des nouvelles, écouter les préoccupations et, avec l'accord du dirigeant, déclarer son entreprise. Rien ne l'oblige ensuite à assister aux rendez-vous ni à tenir un calendrier de relances.",
+  "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage, et il ne traite que de la présentation.",
+  "fil": "Un retraité et son réseau",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["Un déjeuner d'anciens", "Une inquiétude", "Un accord"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "carnet",
+      "intertitre": "Quels dirigeants retrouve-t-on dans ce carnet ?",
+      "accent": "carnet",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une usine dirigée par un ancien confrère",
+            "texte": "Maintenance, qualité, expéditions : chaque service tient ses propres tableaux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une société de négoce reprise par un proche",
+            "texte": "Catalogues épais, offres à préparer et stocks à suivre de près.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association d'aide à domicile",
+            "texte": "Des intervenants dispersés, des tournées à réorganiser et beaucoup de papier.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une librairie de centre-ville",
+            "texte": "Une personne pour les commandes, l'accueil et les courriels.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "retrouvailles",
+      "intertitre": "À quoi ressemblent ces retrouvailles ?",
+      "accent": "retrouvailles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "Autour d'une table",
+            "texte": "Un ancien confrère explique que ses cadres passent trop de temps à rédiger et à chercher des documents.",
+            "origine": "piste",
+            "dessin": "table"
+          },
+          {
+            "titre": "La proposition mesurée",
+            "texte": "Le retraité dit connaître une société qui intervient sur place. Il demande s'il peut transmettre son nom.",
+            "origine": "piste",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Une réponse différée",
+            "texte": "Le dirigeant réfléchit quelques jours, puis donne son accord par courriel.",
+            "origine": "piste",
+            "dessin": "message"
+          },
+          {
+            "titre": "La saisie, chez soi",
+            "texte": "La fiche est remplie depuis le lien personnel, sans horaire imposé.",
+            "origine": "page-du-site",
+            "dessin": "ecran"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duree",
+      "intertitre": "Combien de temps l'entreprise lui reste-t-elle réservée ?",
+      "accent": "réservée",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'attribution définitive est prolongée de trois mois, une seule fois"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Dès l'enregistrement",
+            "texte": "Une réservation de 60 jours commence. Pendant ce temps, aucun autre apporteur ne peut réserver cet établissement."
+          },
+          {
+            "titre": "Au premier rendez-vous",
+            "texte": "Quand l'entreprise le réserve pendant ces 60 jours, une attribution de 6 mois s'ouvre."
+          },
+          {
+            "titre": "Au terme",
+            "texte": "Avec un devis en cours ou un échange récent, trois mois s'ajoutent, une seule fois."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que rapporte cette présentation si le devis est signé ?",
+      "accent": "signé",
+      "fond": "mocha",
+      "chapo": "La somme naît d'une commande réglée, jamais du déjeuner lui-même.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rythme",
+      "intertitre": "Faut-il s'occuper de la suite ?",
+      "accent": "suite",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "il n'y est jamais tenu et l'absence de signalement ne le prive d'aucun droit"
+          }
+        ],
+        "points": [
+          "Aucun nombre minimum d'entreprises à présenter.",
+          "Signaler un rendez-vous est possible, jamais exigé.",
+          "La société recherche elle-même les commandes des établissements réservés.",
+          "Plusieurs mois sans rien déclarer ne ferment aucune porte."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles précautions avant d'appeler un ancien confrère ?",
+  "questions": [
+    {
+      "question": "Et si cette entreprise est déjà cliente d'Axion-IA.com ?",
+      "reponse": "La fiche est alors écartée avec un motif, et aucune commission nouvelle n'est due pour cet établissement.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Peut-il arrêter l'activité après une seule présentation ?",
+      "reponse": "Oui, par courriel, avec 30 jours de préavis et sans avoir à donner de raison.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "retraite-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un ancien confrère dirige encore une entreprise ?",
+    "accent": "confrère",
+    "texte": "Avant de l'appeler, venez regarder le contrat avec nous lors d'un rendez-vous."
+  },
+  "avantages": []
+}
