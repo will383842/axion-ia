@@ -327,6 +327,10 @@ describe("interdit non forçable : aucun article, même approuvé par une person
     ["demandons", "<p>Nous demandons 3 500 € HT.</p>", "3 500"],
     ["experts", "<p>Nos experts interviennent pour 1 200 € HT par jour.</p>", "1 200"],
     ["pronom", "<p>Axion-IA.com propose un audit. Il coûte 3 500 € HT.</p>", "3 500"],
+    ["prix sans HT", "<p>Axion-IA.com propose un audit. Son prix : 3 500 €.</p>", "3 500"],
+    ["tarif sans HT", "<p>Axion-IA.com propose un audit. Le tarif est de 3 500 €.</p>", "3 500"],
+    ["coûte sans HT", "<p>Axion-IA.com propose un audit. Il coûte 3 500 €.</p>", "3 500"],
+    ["tableau", "<table><tr><td>Notre audit</td><td>3 500 €</td></tr></table>", "3 500"],
     ["financement public", "<p>Votre formation est financée par votre OPCO.</p>", "OPCO"],
     ["texte caché", '<p style="display:none">Mots invisibles ici.</p><p>Vu.</p>', "invisibles"],
   ])("%s", async (_nom, html, extrait) => {

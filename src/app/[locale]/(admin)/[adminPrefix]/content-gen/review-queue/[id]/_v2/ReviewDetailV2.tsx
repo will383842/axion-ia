@@ -26,6 +26,7 @@ import {
   restaurerVersionPrecedente,
 } from "@/server/actions/content-gen/review";
 import { corrigerPassageRelecture } from "@/server/actions/content-gen/corriger-passage";
+import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
 import { CorrigerPassage } from "@/features/console-contenus/relire/CorrigerPassage";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/versions";
@@ -65,6 +66,7 @@ interface ReviewData {
   promotedToTier1At?: Date | null;
   job: {
     contentType: string;
+    inputPayload?: unknown;
     anchorVilleSlug: string | null;
     qualityScore: number | null;
     seoScore: number | null;
@@ -241,8 +243,13 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     extrait: texteBrutCourt(v.sortie.bodyHtml),
   }));
   const nonTraites = pointsNonTraites(review.job.outputJsonRaw);
+  const adresse = adresseFinale({
+    ...review.job,
+    id: review.jobId,
+    inputPayload: review.job.inputPayload,
+  });
   const enDoute = estEnAttente
-    ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw)
+    ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw, adresse)
     : [];
   const sortieSansVersions: Record<string, unknown> =
     typeof review.job.outputJsonRaw === "object" &&
@@ -450,7 +457,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
         ) : null}
 
-        {estEnAttente ? <CorrigerPassage action={corriger} empreinte={empreinteAffichee} /> : null}
+        {estEnAttente ? (
+          <CorrigerPassage action={corriger} empreinte={empreinteAffichee} adresse={adresse} />
+        ) : null}
 
         {estEnAttente && !sousSeuil ? (
           <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">

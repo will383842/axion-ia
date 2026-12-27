@@ -16,7 +16,7 @@ import {
   resumeDerogation,
   type DerogationReserves,
 } from "../fact-check/derogation-reserves";
-import { messageRefusNonForcable } from "../quality/refus-non-forcables";
+import { refusDePublication } from "../publication/adresse-finale";
 import { messageSousSeuil } from "../quality/reglages-boucle-defauts";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
@@ -30,6 +30,8 @@ export interface JobAApprouver {
   readonly status: string;
   readonly createdBy: string | null;
   readonly contentType: string;
+  /** Entrée du job : son mot-clé donne l'adresse publiée. */
+  readonly inputPayload?: unknown;
   readonly sortie: Record<string, unknown> | null;
   readonly articleExiste: boolean;
   /** Note qualité du job ; `null` = inconnue (pas de refus, comme `approveReview`). */
@@ -160,7 +162,11 @@ export async function approuverJobDepose(
   const dementi = await ports.faitDementi(job.review.id);
   if (dementi) return refus(sujet.id, cle, [dementi]);
   // Prix de la maison, financement, certification, texte caché : refus dès l'approbation.
-  const interdit = messageRefusNonForcable(job.contentType, job.sortie);
+  const interdit = refusDePublication({
+    ...job,
+    inputPayload: job.inputPayload,
+    outputJsonRaw: job.sortie,
+  });
   if (interdit) return refus(sujet.id, cle, [interdit]);
 
   // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).

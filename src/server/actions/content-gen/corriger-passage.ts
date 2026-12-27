@@ -11,10 +11,15 @@ import { peutEcrire } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import {
+  adresseCorrigee,
+  adresseFinale,
+  refusDePublication,
+  type JobAPublier,
+} from "@/server/content-gen/publication/adresse-finale";
+import {
   corrigerPassage,
   type OptionsCorrection,
 } from "@/server/content-gen/publication/corriger-passage";
-import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 
 import { requireAdmin } from "./_auth";
@@ -58,7 +63,7 @@ export async function corrigerPassageRelecture(
     return { ok: false, message: "Saisie trop longue : 5 000 caractères au plus." };
   }
 
-  type Issue = ResultatAction & { jobId?: string; contentType?: string; sortie?: unknown };
+  type Issue = ResultatAction & { jobId?: string; job?: JobAPublier };
   const issue = await prisma.$transaction(async (tx): Promise<Issue> => {
     // Verrou de fiche D'ABORD, lecture ensuite : deux corrections simultanées ne s'écrasent pas.
     const verrou = await tx.reviewQueue.updateMany({
@@ -76,6 +81,7 @@ export async function corrigerPassageRelecture(
           select: {
             status: true,
             contentType: true,
+            inputPayload: true,
             outputJsonRaw: true,
             outputBlogPostId: true,
           },
@@ -98,11 +104,17 @@ export async function corrigerPassageRelecture(
     if (empreinteTexteVu && empreinteSortie(fiche.job.outputJsonRaw) !== empreinteTexteVu) {
       return { ok: false, message: CHANGEE };
     }
-    const r = corrigerPassage(fiche.job.outputJsonRaw, ancien, nouveau, endroit, options);
+    const avant: JobAPublier = { ...fiche.job, id: fiche.jobId };
+    const adresseAvant = adresseFinale(avant);
+    const r = corrigerPassage(avant.outputJsonRaw, ancien, nouveau, endroit, options, adresseAvant);
     if (!r.ok) return r;
-    const slug = r.sortie["slug"];
-    const ancienSlug = (fiche.job.outputJsonRaw as { slug?: unknown }).slug;
-    if (typeof slug === "string" && slug !== ancienSlug) {
+    const apres: JobAPublier = { ...avant, outputJsonRaw: r.sortie };
+    // L'adresse contrôlée est celle qui sera publiée. Mise à jour d'un article en ligne (`null`) :
+    // l'adresse ne change pas, seul le slug proposé est regardé, comme avant.
+    const slug = adresseFinale(apres) ?? r.sortie["slug"];
+    const ancienSlug = adresseAvant ?? (avant.outputJsonRaw as { slug?: unknown }).slug;
+    const adresseChoisie = adresseCorrigee(r.sortie) !== adresseCorrigee(avant.outputJsonRaw);
+    if (typeof slug === "string" && (slug !== ancienSlug || adresseChoisie)) {
       const pris =
         (await tx.articleTranslation.findFirst({
           where: { locale: "fr", slug },
@@ -137,7 +149,7 @@ export async function corrigerPassageRelecture(
     });
     // Le job a changé d'état : la transaction entière est annulée.
     if (ecrit.count === 0) throw new Error("correction_job_change");
-    return { ok: true, jobId: fiche.jobId, contentType: fiche.job.contentType, sortie: r.sortie };
+    return { ok: true, jobId: fiche.jobId, job: apres };
   });
   if (!issue.ok) return { ok: false, message: issue.message };
 
@@ -149,7 +161,7 @@ export async function corrigerPassageRelecture(
     changes: { ancien, nouveau, endroit: endroit ?? null, ...options },
   });
   revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue/${id}`);
-  const reste = messageRefusNonForcable(issue.contentType!, issue.sortie);
+  const reste = refusDePublication(issue.job!);
   return {
     ok: true,
     message: reste

@@ -24,6 +24,7 @@ import type { TocItem } from "@/components/seo/ArticleTOC";
 import { estARelire } from "../compteurs-donnees";
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
+import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
 import { notesLisibles, pointsEnDoute, type PointEnDoute } from "../relire/points-en-doute";
 import { corpsAvecSommaire, preparerHtml, preparerTexte, vueDepuisJob } from "./vue-depuis-job";
 
@@ -205,7 +206,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),
-    points: pointsEnDoute(job.contentType, job.outputJsonRaw),
+    points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
     notes: notesLisibles(job.reviewQueue?.reviewNotes),
   };
 }

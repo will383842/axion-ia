@@ -18,7 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
-import { messageRefusNonForcable } from "../quality/refus-non-forcables";
+import { refusDePublication } from "./adresse-finale";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -97,7 +97,7 @@ export interface LigneBrute {
   id: string;
   jobId: string;
   reviewNotes?: string | null;
-  job: { contentType: string; createdAt: Date; outputJsonRaw: unknown };
+  job: { contentType: string; createdAt: Date; inputPayload?: unknown; outputJsonRaw: unknown };
 }
 
 export interface PortRattrapage {
@@ -108,7 +108,9 @@ export interface PortRattrapage {
         id: true;
         jobId: true;
         reviewNotes: true;
-        job: { select: { contentType: true; createdAt: true; outputJsonRaw: true } };
+        job: {
+          select: { contentType: true; createdAt: true; inputPayload: true; outputJsonRaw: true };
+        };
       };
       orderBy: { reviewedAt: "asc" };
       take: number;
@@ -160,7 +162,9 @@ async function listerBrut(
       id: true,
       jobId: true,
       reviewNotes: true,
-      job: { select: { contentType: true, createdAt: true, outputJsonRaw: true } },
+      job: {
+        select: { contentType: true, createdAt: true, inputPayload: true, outputJsonRaw: true },
+      },
     },
     orderBy: { reviewedAt: "asc" },
     take,
@@ -286,7 +290,7 @@ export async function rattraperPublications(
     const id = fiches[i]!.id;
     try {
       const { job, jobId, reviewNotes } = fiches[i]!;
-      const interdit = messageRefusNonForcable(job.contentType, job.outputJsonRaw);
+      const interdit = refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
       if (interdit) {
         const remise = await db.reviewQueue.updateMany({
           where: { id, status: "approved" },

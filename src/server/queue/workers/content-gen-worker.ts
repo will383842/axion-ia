@@ -228,6 +228,7 @@ import {
 import { financementPublicCitable } from "@/server/qualiopi/config/financing";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { garderAdresseCorrigee } from "@/server/content-gen/publication/adresse-finale";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
@@ -3362,7 +3363,8 @@ async function processJobInterne(
     // lit pour créer la row Article. Sans ça, la publication throwait
     // « ContentGenJob has no outputJsonRaw » en prod.
     const persistedOutput = {
-      ...output,
+      // Adresse choisie par une personne : gardée d'une réécriture à l'autre, jamais lue du modèle.
+      ...garderAdresseCorrigee({ ...output }, dbJob.outputJsonRaw),
       // F129 — le contexte (mot-clé, intention, gabarit) survit à la passe : la réécriture suivante
       // le relit au lieu de resélectionner.
       ...(contexteBrouillon && Object.keys(contexteBrouillon).length > 0

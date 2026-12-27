@@ -14,6 +14,7 @@ import { echapper, texteDe } from "@/server/content-gen/porte-qualite/html";
 import { contenuDepuisSortie } from "@/server/content-gen/porte-qualite/observation";
 import { countWords } from "../shared/meta-length";
 import { texteDuCorps } from "../shared/sources-et-chapo";
+import { CLE_ADRESSE_CORRIGEE } from "./adresse-finale";
 
 export const ENDROITS = {
   corps: "Texte de l'article",
@@ -219,6 +220,8 @@ export function corrigerPassage(
   nouveau: string,
   endroit?: string,
   options: OptionsCorrection = {},
+  /** Adresse réellement publiée (`adresseFinale`) : trouvable même si elle vient du mot-clé. */
+  adresse?: string | null,
 ): ResultatCorrection {
   if (!objet(sortie) || typeof sortie["bodyHtml"] !== "string") {
     return { ok: false, message: "Cet article n'a pas de texte à corriger." };
@@ -254,9 +257,16 @@ export function corrigerPassage(
     const texte = texteDe(m);
     return texte.includes(cherche) ? [{ i, texte, n: occurrences(texte, cherche) }] : [];
   });
-  const champs = [...champsDe(s), ...champsAttributs(morceaux)].filter(
-    (c) => c.texte.match(re) !== null,
-  );
+  const publiee: Champ | null =
+    adresse && adresse !== s["slug"] && adresse.match(re)
+      ? { endroit: "slug", texte: adresse, ecrire: (n) => void (s["slug"] = n) }
+      : null;
+  const champs = [
+    ...(publiee ? [publiee] : []),
+    // Une seule adresse à corriger : celle qui sera publiée passe avant `slug`.
+    ...champsDe(s).filter((c) => !publiee || c.endroit !== "slug"),
+    ...champsAttributs(morceaux),
+  ].filter((c) => c.texte.match(re) !== null);
   const trouves = new Map<Endroit, number>();
   for (const n of noeuds) trouves.set("corps", (trouves.get("corps") ?? 0) + n.n);
   for (const c of champs) {
@@ -310,6 +320,8 @@ export function corrigerPassage(
       };
     }
     champ.ecrire(neuf);
+    // Seul endroit qui pose la marque : une adresse choisie par une personne l'emporte sur le mot-clé.
+    if (champ.endroit === "slug") s[CLE_ADRESSE_CORRIGEE] = neuf;
   }
   if (cibles.has("faq")) synchroniserFaq(s);
 

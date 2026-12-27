@@ -44,6 +44,7 @@ import {
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { adresseFinale, refusDePublication } from "@/server/content-gen/publication/adresse-finale";
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
@@ -158,7 +159,6 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
-  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -569,10 +569,9 @@ async function executePublishPipeline(
     return;
   }
 
-  // Prix de la maison, financement, certification, texte caché : aucun article n'est créé, quels que
-  // soient `reviewedBy` et « forcer », porte éteinte comprise. La fiche reste relisible.
-  const interdit = existingArticle ? null : messageRefusNonForcable(cgJob.contentType, output);
-  if (interdit) {
+  // Prix de la maison, financement (adresse publiée comprise), certification, texte caché : aucun
+  // article n'est créé, quels que soient `reviewedBy` et « forcer », porte éteinte comprise.
+  const retenirInterdit = async (interdit: string): Promise<void> => {
     await logStepError(cgJob.id, "validation", `Publication refusée : ${interdit}`, {
       interdit_non_forcable: true,
     });
@@ -591,8 +590,9 @@ async function executePublishPipeline(
       },
     });
     rafraichirPastillesConsole();
-    return;
-  }
+  };
+  const interdit = existingArticle ? null : refusDePublication(cgJob);
+  if (interdit) return retenirInterdit(interdit);
 
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
@@ -1426,12 +1426,16 @@ async function executePublishPipeline(
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
   // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
   // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  // Une adresse corrigée à la main l'emporte sur le mot-clé (`adresseFinale`).
+  const adresseNouvelle = existingArticle ? null : adresseFinale(cgJob, title);
   const slugCandidate =
-    !refreshArticleId && !existingArticle
-      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
-      : refreshSlugChanged
-        ? regeneratedSlug
-        : (refreshPreservedSlug ?? regeneratedSlug);
+    adresseNouvelle ??
+    (refreshSlugChanged ? regeneratedSlug : (refreshPreservedSlug ?? regeneratedSlug));
+  // Dernier contrôle, sur l'adresse qui part vraiment (le titre final a pu la changer).
+  const interditFinal = adresseNouvelle
+    ? messageRefusNonForcable(cgJob.contentType, output, adresseNouvelle)
+    : null;
+  if (interditFinal) return retenirInterdit(interditFinal);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin

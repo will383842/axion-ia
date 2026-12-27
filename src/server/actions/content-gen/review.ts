@@ -25,7 +25,12 @@ import {
   controlerSurfacePublication,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
-import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
+import {
+  adresseCorrigee,
+  garderAdresseCorrigee,
+  refusDePublication,
+  type JobAPublier,
+} from "@/server/content-gen/publication/adresse-finale";
 import {
   CLE_FORCAGE_SOUS_SEUIL,
   MOTIF_MAX_FORCAGE,
@@ -282,13 +287,11 @@ const MESSAGE_REECRITURE_EN_COURS =
   "Ce texte est en cours de réécriture : attendez qu'il soit terminé, puis relisez-le.";
 
 /**
- * Prix Axion, promesse de financement et texte caché, jugés sur le texte ACTUEL : aucune approbation
+ * Prix Axion, promesse de financement (texte et adresse publiée) et texte caché, jugés sur le texte ACTUEL : aucune approbation
  * ne les franchit. Fiche ou job absent : les autres gardes répondent (« introuvable », « déjà traitée »).
  */
-function refusDuTexte(
-  job: { contentType: string; outputJsonRaw: unknown } | null | undefined,
-): string | null {
-  return job ? messageRefusNonForcable(job.contentType, job.outputJsonRaw) : null;
+function refusDuTexte(job: JobAPublier | null | undefined): string | null {
+  return job ? refusDePublication(job) : null;
 }
 
 /** Texte relu DANS la transaction, après le verrou de fiche : refus = tout est annulé. */
@@ -299,7 +302,9 @@ async function exigerTextePublieable(
 ): Promise<void> {
   const frais = await tx.reviewQueue.findUnique({
     where: { id },
-    select: { job: { select: { contentType: true, outputJsonRaw: true } } },
+    select: {
+      job: { select: { id: true, contentType: true, inputPayload: true, outputJsonRaw: true } },
+    },
   });
   const refus =
     (empreinteTexteVu === undefined
@@ -338,7 +343,17 @@ async function lireRefusFiche(
 ): Promise<{ reecriture: string | null; texte: string | null }> {
   const fiche = await prisma.reviewQueue.findUnique({
     where: { id },
-    select: { job: { select: { status: true, contentType: true, outputJsonRaw: true } } },
+    select: {
+      job: {
+        select: {
+          id: true,
+          status: true,
+          contentType: true,
+          inputPayload: true,
+          outputJsonRaw: true,
+        },
+      },
+    },
   });
   const statut = fiche?.job?.status;
   const reecriture =
@@ -633,7 +648,7 @@ export async function approveReviewMalgreReserves(
       select: {
         id: true,
         status: true,
-        job: { select: { id: true, contentType: true, outputJsonRaw: true } },
+        job: { select: { id: true, contentType: true, inputPayload: true, outputJsonRaw: true } },
       },
     });
     if (!review) throw new Error("review_not_found");
@@ -1092,8 +1107,7 @@ export async function bulkApproveReviews(
           continue;
         }
         // Prix, financement, texte caché : jamais approuvés, motif écrit sur la ligne.
-        const interdit =
-          ecarte || !r.job ? null : messageRefusNonForcable(r.job.contentType, r.job.outputJsonRaw);
+        const interdit = ecarte ? null : refusDuTexte(r.job);
         if (interdit) {
           ecartees++;
           await ajouterNoteFiche(r, interdit);
@@ -1598,8 +1612,10 @@ export async function restaurerVersionPrecedente(
       maintenant,
     );
     const restantes = versions.filter((_, i) => i !== index);
+    // L'adresse choisie par une personne reste celle de l'article, quelle que soit la version.
+    const adresse = adresseCorrigee(choisie.sortie) ? choisie.sortie : actuelle;
     const nouvelleSortie = {
-      ...sansMarquesDeDecision(choisie.sortie),
+      ...garderAdresseCorrigee(sansMarquesDeDecision(choisie.sortie), adresse),
       versionsPrecedentes: ajouterVersion(restantes, courante),
     };
     // Ordre des verrous : fiche (`reviewQueue`) d'abord, job ensuite, comme les trois approbations
@@ -1828,7 +1844,15 @@ export async function approveReviewEnForcant(
       select: {
         status: true,
         jobId: true,
-        job: { select: { contentType: true, outputJsonRaw: true, outputBlogPostId: true } },
+        job: {
+          select: {
+            id: true,
+            contentType: true,
+            inputPayload: true,
+            outputJsonRaw: true,
+            outputBlogPostId: true,
+          },
+        },
       },
     });
     if (!review) throw new Error("review_not_found");
@@ -1905,7 +1929,9 @@ export async function approveReviewEnForcant(
       if (dementi) throw new RefusApresVerrou(dementi);
       const actuel = await tx.reviewQueue.findUnique({
         where: { id },
-        select: { job: { select: { contentType: true, outputJsonRaw: true } } },
+        select: {
+          job: { select: { id: true, contentType: true, inputPayload: true, outputJsonRaw: true } },
+        },
       });
       const interdit = refusDuTexte(actuel?.job);
       if (interdit) throw new RefusApresVerrou(interdit);

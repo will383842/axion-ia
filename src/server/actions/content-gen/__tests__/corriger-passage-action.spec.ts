@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   role: "admin",
   appels: [] as string[],
   slugPris: false,
+  adressePrise: "",
   fiche: null as unknown,
   verrou: 1,
   review: vi.fn(async (_a: unknown) => {
@@ -25,7 +26,10 @@ vi.mock("@/lib/prisma", () => {
       },
       updateMany: m.review,
     },
-    articleTranslation: { findFirst: async () => (m.slugPris ? { id: "t1" } : null) },
+    articleTranslation: {
+      findFirst: async (a: { where: { slug: string } }) =>
+        m.slugPris || a.where.slug === m.adressePrise ? { id: "t1" } : null,
+    },
     articleSlugHistory: { findFirst: async () => null },
     contentGenJob: { updateMany: m.job },
     $transaction: async (fn: (t: unknown) => unknown) => fn(prisma),
@@ -67,6 +71,7 @@ beforeEach(() => {
   m.fiche = fiche();
   m.appels = [];
   m.slugPris = false;
+  m.adressePrise = "";
 });
 
 const appeler = (empreinte?: string) =>
@@ -139,6 +144,55 @@ describe("corrigerPassageRelecture", () => {
     const r = await corrigerPassageRelecture(ID, "ancien-slug", "pris", "slug");
     expect(r).toMatchObject({ ok: false, message: expect.stringContaining("déjà utilisé") });
     expect(m.job).not.toHaveBeenCalled();
+  });
+
+  describe("adresse publiée venue du mot-clé", () => {
+    const PUBLIEE = "quelle-formation-ia-eligible-cpf-choisir";
+    const chaine = (slug: string) =>
+      fiche(
+        {},
+        {
+          inputPayload: { primaryKeyword: "Quelle formation IA éligible au CPF choisir ?" },
+          outputJsonRaw: { ...SORTIE, slug },
+        },
+      );
+
+    it("trouvée et corrigée ; l'adresse écrite est celle qui sera publiée", async () => {
+      m.fiche = chaine("formation-ia");
+      const r = await corrigerPassageRelecture(ID, PUBLIEE, "Choisir sa formation");
+      expect(r).toMatchObject({ ok: true, message: expect.stringContaining("puis approuvez") });
+      const ecrit = m.job.mock.calls[0]![0] as {
+        data: { outputJsonRaw: Record<string, unknown> };
+      };
+      expect(ecrit.data.outputJsonRaw).toMatchObject({
+        slug: "choisir-sa-formation",
+        adresseCorrigeeMain: "choisir-sa-formation",
+      });
+    });
+
+    it("texte corrigé, adresse encore interdite : la personne est prévenue tout de suite", async () => {
+      m.fiche = chaine("formation-ia");
+      expect(await appeler()).toMatchObject({
+        ok: true,
+        message: expect.stringContaining(PUBLIEE),
+      });
+    });
+
+    it("déjà prise : refusée même si le slug de la fiche ne change pas", async () => {
+      m.fiche = chaine("formation-ia");
+      m.adressePrise = "formation-ia";
+      const r = await corrigerPassageRelecture(ID, PUBLIEE, "Formation IA");
+      expect(r).toMatchObject({ ok: false, message: expect.stringContaining("déjà utilisé") });
+      expect(m.job).not.toHaveBeenCalled();
+    });
+
+    it("adresse du mot-clé prise : une adresse libre choisie à la main est acceptée", async () => {
+      m.fiche = chaine("formation-ia");
+      m.adressePrise = PUBLIEE;
+      expect(await corrigerPassageRelecture(ID, PUBLIEE, "Adresse libre")).toMatchObject({
+        ok: true,
+      });
+    });
   });
 
   it("retirer les éléments cachés : sans passage recopié, et le retrait est noté", async () => {

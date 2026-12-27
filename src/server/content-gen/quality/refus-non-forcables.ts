@@ -3,7 +3,8 @@
  * un prix Axion hors grille (B03), une promesse de financement (OPCO, CPF, Qualiopi), une
  * certification de la maison et un texte caché (B15). Il faut corriger le texte, puis approuver.
  *
- * Aucun contrôle neuf : ce module appelle `evaluerB03`, `evaluerB15` et
+ * Un seul contrôle propre à ce module, le prix de la maison écrit sans « HT » (`prixDeLaMaison`),
+ * comparé à la grille de `price-gate`. Pour le reste, ce module appelle `evaluerB03`, `evaluerB15` et
  * `controlerSurfacePublication` sur le texte ACTUEL, puis retrouve la phrase à citer.
  * Un contrôle qui ne peut pas être fait n'est jamais compté comme réussi.
  */
@@ -15,6 +16,7 @@ import { nettoyer, texteDe, titres } from "@/server/content-gen/porte-qualite/ht
 import { contenuDepuisSortie } from "@/server/content-gen/porte-qualite/observation";
 import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
+import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 
 export type NatureRefus = "prix" | "financement" | "certification" | "texte_cache" | "incalculable";
 
@@ -35,6 +37,8 @@ const CODES_FINANCEMENT: ReadonlySet<string> = new Set<CodeInterdit>([
 
 const MOTIF_PRIX = "Prix d'une offre Axion-IA.com qui n'est pas dans la grille des tarifs";
 const MOTIF_FINANCEMENT = "Promesse ou mention de financement interdite (OPCO, CPF, Qualiopi)";
+const MOTIF_ADRESSE =
+  "Mention de financement interdite (OPCO, CPF, Qualiopi) dans l'adresse de la page, endroit « Adresse de la page (slug) »";
 const MOTIF_CERTIFICATION = "Certification, label ou agrément qu'Axion-IA.com n'a pas";
 const MOTIF_CACHE = "Texte caché au lecteur, ou consigne adressée aux intelligences artificielles";
 const MOTIF_ILLISIBLE =
@@ -91,32 +95,252 @@ function situer(phrases: ReadonlyArray<string>, sousIntertitre: boolean): Phrase
   });
 }
 
+interface Section {
+  readonly html: string;
+  /** Sous un intertitre de la maison (« Notre offre »). */
+  readonly maison: boolean;
+  /** Sous un intertitre de la maison qui annonce des prix (« Nos tarifs »). */
+  readonly prix: boolean;
+}
+
 /** Le corps, découpé par intertitres : un prix sous « Nos tarifs » est un prix de la maison. */
-function corpsSitue(corpsHtml: string): PhraseSituee[] {
+function sectionsDe(corpsHtml: string): Section[] {
   const html = nettoyer(corpsHtml).replace(
     /<\/?(?:span|b|i|em|strong|a|u|small|mark)\b[^>]*>/gi,
     "",
   );
-  const pile: { niveau: number; maison: boolean }[] = [];
-  const phrases: string[] = [];
-  const sous: boolean[] = [];
+  const pile: { niveau: number; maison: boolean; prix: boolean }[] = [];
+  const sections: Section[] = [];
   const ajouter = (morceau: string): void => {
-    for (const p of phrasesDe(morceau)) {
-      phrases.push(p);
-      sous.push(pile.some((t) => t.maison));
-    }
+    sections.push({
+      html: morceau,
+      maison: pile.some((t) => t.maison),
+      prix: pile.some((t) => t.prix),
+    });
   };
   let fin = 0;
   for (const t of titres(html)) {
     ajouter(html.slice(fin, t.debut));
     while (pile.length > 0 && pile[pile.length - 1]!.niveau >= t.niveau) pile.pop();
-    pile.push({ niveau: t.niveau, maison: intertitreDeLaMaison(t.texte) });
+    const maison = intertitreDeLaMaison(t.texte);
+    pile.push({
+      niveau: t.niveau,
+      maison,
+      prix: maison && /\b(?:tarifs?|prix)\b/.test(sansAccents(t.texte)),
+    });
     ajouter(html.slice(t.debut, t.fin));
     fin = t.fin;
   }
   ajouter(html.slice(fin));
-  const situees = situer(phrases, false);
-  return situees.map((s, i) => (sous[i] ? { ...s, maison: true } : s));
+  return sections;
+}
+
+function corpsSitue(sections: ReadonlyArray<Section>): PhraseSituee[] {
+  const lues = sections.flatMap((s) => phrasesDe(s.html).map((phrase) => ({ phrase, ...s })));
+  const situees = situer(
+    lues.map((l) => l.phrase),
+    false,
+  );
+  return situees.map((s, i) => (lues[i]!.maison ? { ...s, maison: true } : s));
+}
+
+/*
+ * Prix de la maison, SANS passer par B03 (qui ignore une phrase sans Axion, nous, HT ou TTC).
+ * Un montant hors grille n'est retenu que s'il est PRÉSENTÉ comme un prix ET rattaché à la maison.
+ * Tous les motifs lisent un texte sans accents, en minuscules (`sansAccents`).
+ */
+
+const OFFRE = String.raw`(?:offres?|forfaits?|formules?|prestations?|services?|devis|audits?|formations?|accompagnements?|interventions?|ateliers?|journees?|missions?|coachings?|seances?|diagnostics?|automatisations?|mises? en place|programmes?)`;
+const PRIX = String.raw`(?:prix|tarifs?|couts?)`;
+const CITE_OFFRE = new RegExp(String.raw`\b${OFFRE}\b`);
+/** « nos clients », « notre avis » : la maison parle, mais pas de son offre. */
+const NOTRE_AUTRE =
+  /\b(?:notre|nos)\s+(?:clients?|clientes?|lecteurs?|voisins?|concurrents?|fournisseurs?|partenaires?|avis|conseils?|exemples?|enquetes?|etudes?|releves?|analyses?|comparatifs?|tableaux?|secteurs?|pays|regions?|marches?)\b/g;
+const OFFRE_MAISON = new RegExp(
+  String.raw`\b(?:notre|nos)\s+(?:[\w-]+\s+)?(?:${OFFRE}|${PRIX})\b|\b${OFFRE}(?:\s+[\w'-]+){0,3}\s+(?:d'|de |chez |par )?axion|\bjournees?[ -]ia\b|\b(?:nous|axion-?ia(?:\.com)?)\s+(?:vous\s+)?(?:factur|demand)(?:ons|e)\b`,
+);
+const MAISON_PROPOSE =
+  /(?:\bnous\s+|axion-?ia(?:\.com)?\s+)(?:vous\s+)?(?:propos|offr|vend|realis|assur|anim)(?:ons|e)\b/;
+const MARQUE_TIERS =
+  /\b(?:copilot|chatgpt|gpt|openai|gemini|claude|anthropic|mistral|microsoft|google|perplexity|midjourney|notion|zapier|n8n|hubspot|salesforce|odoo|pennylane|deepl|canva|slack|amazon|aws|azure|apple|meta)\b/;
+const TIERS =
+  /\b(?:fournisseurs?|editeurs?|prestataires?|concurrents?|concurrences?|confreres?|cabinets?|consultants?|agences?|logiciels?|outils?|abonnements?|licences?|marches?|vendeurs?|revendeurs?|exemples?|imagin(?:ons|ez)|suppos(?:ons|ez))\b|\bnous\s+(?:avons\s+)?(?:utilis|recommand|conseill|test|compar|relev|constat|observ|analys|achet|pay)/;
+/** Le montant suit ou annonce autre chose qu'un prix : gain, chiffre d'affaires, salaire, aide… */
+const PAS_UN_PRIX =
+  /economi|\bgagn|\bgains?\b|recuper|\brapport(?:e|ent|er|ait)\b|reduit|reduire|reduction|\bbaiss|diminu|\bpert|\bperd|chiffres? d'affaires|\bca\b|\bmarges?\b|benefice|salaire|\bsmic\b|remuner|\baides?\b|subvention|credit d'impot|amende|sanction|\bseuils?\b|plafond|\brevendu|\bachete/g;
+const APRES_PAS_UN_PRIX =
+  /^\s*(?:(?:de|d'|en)\s*)?(?:[\w-]+\s+)?(?:economi|gains?\b|benefice|marges?\b|chiffres? d'affaires|ca\b|factures?\b|aides?\b|subvention|amende|salaire|pertes?\b|revenus?\b|ventes?\b)/;
+/** Complément qui fait d'un prix celui d'autre chose : « le coût d'une erreur ». */
+const COMPLEMENT_ETRANGER = String.raw`(?:\s+(?!est\b|sont\b)[\w-]+)?\s+(?:d'|de\s+|du\s+|des\s+)(?!\d|base\b|depart\b|l'ordre\b|(?:(?:l'|la\s+|cet\s+|cette\s+|ce\s+|une?\s+|notre\s+|nos\s+|chaque\s+)?(?:[\w-]+\s+)?${OFFRE}\b)|axion)`;
+const NOM_DE_PRIX = new RegExp(
+  String.raw`(?<!\b(?:vos|votre|leurs|ses|mes|mon)\s)\b${PRIX}\b(?!${COMPLEMENT_ETRANGER})`,
+  "g",
+);
+const NOM_DE_PRIX_AFFIRME = new RegExp(
+  String.raw`${NOM_DE_PRIX.source}[^.]*?(?::|=|\b(?:est|sont|sera|reste|fixe|s'eleve|demarre|commence)\b)`,
+  "g",
+);
+const VERBE_DE_PRIX =
+  /(?<!\bnous )\bcout(?:e|ent|era|eront|erait)\b|\bcomptez\b|\b(?:nous|on|est|sont|axion-?ia(?:\.com)?)\s+(?:vous\s+)?factur(?:ons|e|ee|es|ees)\b|\ba partir de\s*$/g;
+/** « Notre audit : 3 500 € », « Nous demandons 3 500 € » : le montant suit l'offre elle-même. */
+const OFFRE_PUIS_MONTANT = new RegExp(
+  String.raw`(?:\b(?:notre|nos)\s+(?:[\w-]+\s+)?${OFFRE}(?:\s+[\w-]+){0,3}\s*(?::|=|\best a|\ba|\bpour)|\bnous (?:vous )?demandons)\s*$`,
+);
+/** Sujet étranger devant « coûte » : « une panne coûte ». */
+const AUTRE_SUJET_COUTE =
+  /\b(?:une?|chaque|les?|la|des|l'|cette|cet|ce)\s*[\w-]+(?:\s+[\w'-]+){0,3}\s+cout(?:e|ent|era|eront|erait)\b/;
+const RENVOI_DE_PRIX = new RegExp(
+  String.raw`\b(?:son|ce|le|ces|les)\s+${PRIX}\b(?!${COMPLEMENT_ETRANGER})|^(?:prix|tarif|cout|a partir de)\b|\b(?:l'|la |cet |cette |ce )${OFFRE}\b`,
+);
+/** Phrase intermédiaire qui ouvre un autre sujet : « Une imprimante est utile. » */
+const NOUVEAU_SUJET = /^(?:une?|des|les?|la|l'|chaque)\s*[\w-]/;
+const SUITE_DE_L_OFFRE = new RegExp(
+  String.raw`\b(?:${OFFRE}|${PRIX}|rapports?|restitutions?|jours?|heures?|duree|livrables?|echanges?|equipe)\b`,
+);
+
+type Rattachement = "maison" | "tiers" | "neutre";
+
+function rattacher(texte: string): Rattachement {
+  const t = texte.replace(NOTRE_AUTRE, " ");
+  if (OFFRE_MAISON.test(t)) return "maison";
+  if (MARQUE_TIERS.test(t)) return "tiers";
+  if (MAISON_PROPOSE.test(t)) return "maison";
+  if (TIERS.test(t)) return "tiers";
+  return NOM_MAISON.test(t) || PRONOM_MAISON.test(t) ? "maison" : "neutre";
+}
+
+const derniere = (re: RegExp, t: string): number => [...t.matchAll(re)].at(-1)?.index ?? -1;
+
+/** Le morceau de phrase dit-il que le montant qui le suit est un prix ? `null` : il ne dit rien. */
+function annonceUnPrix(morceau: string): boolean | null {
+  const autre = derniere(PAS_UN_PRIX, morceau);
+  const verbe = derniere(VERBE_DE_PRIX, morceau);
+  if (verbe >= 0 && AUTRE_SUJET_COUTE.test(morceau) && !CITE_OFFRE.test(morceau)) return false;
+  if (Math.max(verbe, derniere(NOM_DE_PRIX_AFFIRME, morceau)) > autre) return true;
+  if (OFFRE_PUIS_MONTANT.test(morceau)) return true;
+  if (autre >= 0) return false;
+  return derniere(NOM_DE_PRIX, morceau) >= 0 ? true : null;
+}
+
+interface MontantHorsGrille {
+  /** Texte qui précède, depuis le montant d'avant. */
+  readonly avant: string;
+  readonly apres: string;
+}
+
+function horsGrille(texte: string): MontantHorsGrille[] {
+  let fin = 0;
+  return findNonSsotPrices(texte).flatMap(({ amount }) => {
+    const debut = texte.indexOf(amount, fin);
+    if (debut < 0) return [];
+    const avant = texte.slice(fin, debut);
+    fin = debut + amount.length;
+    return [{ avant, apres: texte.slice(fin) }];
+  });
+}
+
+/** La phrase (sans accents) présente-t-elle un montant hors grille comme un prix de la maison ? */
+function affichePrixMaison(t: string, rattachement: Rattachement, sousTarifs: boolean): boolean {
+  return horsGrille(t).some(({ avant, apres }) => {
+    if (APRES_PAS_UN_PRIX.test(apres)) return false;
+    const morceaux = avant.split(/[,;()]|\b(?:mais|alors que|tandis que|quand|lorsque|si)\b/);
+    for (const morceau of morceaux.reverse()) {
+      const prix = annonceUnPrix(morceau);
+      if (prix === false) return false;
+      if (prix === null) continue;
+      const proche = rattacher(morceau);
+      return (proche === "neutre" ? rattachement : proche) === "maison";
+    }
+    return sousTarifs && rattachement === "maison";
+  });
+}
+
+/** Rattachement d'une phrase neutre par renvoi à ce qui précède. */
+function parRenvoi(textes: ReadonlyArray<string>, i: number): Rattachement {
+  const t = textes[i]!;
+  const avant = textes[i - 1];
+  // « Combien coûte l'audit ? » « 3 500 €. »
+  const reponse = avant !== undefined && /\?$/.test(avant) && annonceUnPrix(avant) === true;
+  if (!SUJET_RENVOI.test(t) && !RENVOI_DE_PRIX.test(t) && !reponse) return "neutre";
+  for (let j = i - 1; j >= Math.max(0, i - 5); j--) {
+    const precedente = textes[j]!;
+    const r = rattacher(precedente);
+    if (r !== "neutre") return r;
+    if (NOUVEAU_SUJET.test(precedente) && !SUITE_DE_L_OFFRE.test(precedente)) return "neutre";
+  }
+  return "neutre";
+}
+
+function prixDansPhrases(
+  lues: ReadonlyArray<{ phrase: string; maison: boolean; prix: boolean }>,
+): string[] {
+  const textes = lues.map((l) => sansAccents(l.phrase));
+  return lues.flatMap((l, i) => {
+    const t = textes[i]!;
+    let r = rattacher(t);
+    if (r === "neutre") r = l.maison ? "maison" : parRenvoi(textes, i);
+    // Réponse nue à une question de prix : le montant n'a pas d'autre annonce que la question.
+    const question = i > 0 && /\?$/.test(textes[i - 1]!) && annonceUnPrix(textes[i - 1]!) === true;
+    return affichePrixMaison(t, r, l.prix || question) ? [l.phrase] : [];
+  });
+}
+
+/** Une ligne de tableau se lit comme une seule phrase ; la cellule du prix est citée. */
+function prixDansTableau(table: string, section: Section): string[] {
+  const lignes = [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)(?=<\/tr|<tr\b|<\/table|$)/gi)].map((l) =>
+    [...l[1]!.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)(?=<\/t[dh]|<t[dh]\b|$)/gi)].map((c) =>
+      sansEspaces(texteDe(c[1]!)),
+    ),
+  );
+  const entetes = (lignes[0] ?? []).map(sansAccents);
+  return lignes.flatMap((cellules, rang) => {
+    const textes = cellules.map(sansAccents);
+    const ligne = rattacher(textes.join(" . "));
+    return cellules.filter((_, i) => {
+      const t = textes[i]!;
+      const entete = rang > 0 ? (entetes[i] ?? "") : "";
+      const colonne = rattacher(entete);
+      const maison =
+        ligne === "maison" ||
+        (ligne === "neutre" && (colonne === "maison" || (section.maison && colonne !== "tiers")));
+      if (!maison || rattacher(t) === "tiers") return false;
+      // Une cellule courte (« Gain annuel ») dit ce que mesure la ligne.
+      const titresDeCase = [
+        entete,
+        ...textes.filter((x, j) => j !== i && x.split(" ").length <= 4),
+      ];
+      const autreChose = [t, ...titresDeCase].some(
+        (x) => derniere(PAS_UN_PRIX, x) >= 0 && annonceUnPrix(x) !== true,
+      );
+      return !autreChose && horsGrille(t).length > 0;
+    });
+  });
+}
+
+function prixDeLaMaison(sections: ReadonlyArray<Section>, champs: ReadonlyArray<string>): string[] {
+  const TABLEAU = /<table\b[\s\S]*?(?:<\/table\s*>|$)/gi;
+  const lues = sections.flatMap((s) =>
+    phrasesDe(s.html.replace(TABLEAU, " ")).map((phrase) => ({ ...s, phrase })),
+  );
+  return [
+    ...prixDansPhrases(lues),
+    ...sections.flatMap((s) =>
+      [...s.html.matchAll(TABLEAU)].flatMap((m) => prixDansTableau(m[0], s)),
+    ),
+    ...champs.flatMap((c) =>
+      prixDansPhrases(phrasesDe(c).map((phrase) => ({ phrase, maison: false, prix: false }))),
+    ),
+  ];
+}
+
+const GAIN_OBTENU = /economis|\bgagn|recuper/;
+/** « Notre client a économisé 3 500 euros » : un gain, sans aucun mot de prix, n'est pas un prix. */
+function gainSansPrix(phrase: string): boolean {
+  const t = sansAccents(phrase);
+  return (
+    GAIN_OBTENU.test(t) &&
+    !/\b(?:ht|ttc|prix|tarifs?|cout\w*|comptez|devis|a partir de|factur(?:e|ons|ee|ees))\b/.test(t)
+  );
 }
 
 /** « Nous sommes un organisme certifié » : sujet = la maison, jamais un tiers. */
@@ -149,7 +373,12 @@ function passagesCaches(corps: string): string[] {
   return out.filter(Boolean);
 }
 
-export function pointsNonForcables(contentType: string, sortie: unknown): PointNonForcable[] {
+/** `adresse` : celle qui sera réellement publiée (`adresseFinale`), jugée en plus de `sortie.slug`. */
+export function pointsNonForcables(
+  contentType: string,
+  sortie: unknown,
+  adresse?: string | null,
+): PointNonForcable[] {
   const illisible: PointNonForcable[] = [
     { nature: "incalculable", phrase: null, motif: MOTIF_ILLISIBLE },
   ];
@@ -163,11 +392,13 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
       ...contenu.corpsHtml.matchAll(/\s(?:alt|title)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
     ].map((m) => texteDe(m[1] ?? m[2] ?? ""));
     const phrases = [...new Set([...champs, ...attributs].flatMap(phrasesDe))];
+    const sections = sectionsDe(contenu.corpsHtml);
+    const horsCorps = Object.entries(surface).flatMap(([cle, v]) =>
+      cle === "corps" || cle === "corpsTexte" || !v ? [] : [v],
+    );
     const situees = [
-      ...corpsSitue(contenu.corpsHtml),
-      ...Object.entries(surface).flatMap(([cle, v]) =>
-        cle === "corps" || cle === "corpsTexte" || !v ? [] : situer(phrasesDe(v), false),
-      ),
+      ...corpsSitue(sections),
+      ...horsCorps.flatMap((v) => situer(phrasesDe(v), false)),
     ];
     const points: PointNonForcable[] = [];
 
@@ -176,8 +407,14 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
       // Seul un prix de la maison se refuse sans forçage ; les autres échecs B03 restent des
       // refus ordinaires de la porte. Montant introuvable : on ne sait pas, on refuse.
       const porteuses = situees.filter((p) => p.phrase.includes(cherche));
-      const phrase = porteuses.length > 0 ? porteuses.find((p) => p.maison)?.phrase : cherche;
+      const phrase =
+        porteuses.length > 0
+          ? porteuses.find((p) => p.maison && !gainSansPrix(p.phrase))?.phrase
+          : cherche;
       if (phrase) points.push({ nature: "prix", phrase: court(phrase), motif: MOTIF_PRIX });
+    }
+    for (const phrase of prixDeLaMaison(sections, horsCorps)) {
+      points.push({ nature: "prix", phrase: court(phrase), motif: MOTIF_PRIX });
     }
 
     const opts = {
@@ -206,6 +443,17 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
           : (phrases.find((p) => detecterInterdits(p, opts).some((d) => d.code === faute.code)) ??
             faute.extrait);
       points.push({ nature: "financement", phrase: court(phrase), motif: MOTIF_FINANCEMENT });
+    }
+
+    // L'adresse publiée peut venir du mot-clé, pas de `slug` : même contrôle, même refus.
+    if (
+      adresse &&
+      adresse !== brut.slug &&
+      controlerSurfacePublication({ slug: adresse }, opts).some((f) =>
+        CODES_FINANCEMENT.has(f.code),
+      )
+    ) {
+      points.unshift({ nature: "financement", phrase: adresse, motif: MOTIF_ADRESSE });
     }
 
     for (const phrase of phrases) {
@@ -258,8 +506,12 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
 }
 
 /** Refus lisible pour la console : cite la phrase et dit quoi faire. `null` = rien à refuser. */
-export function messageRefusNonForcable(contentType: string, sortie: unknown): string | null {
-  const points = pointsNonForcables(contentType, sortie);
+export function messageRefusNonForcable(
+  contentType: string,
+  sortie: unknown,
+  adresse?: string | null,
+): string | null {
+  const points = pointsNonForcables(contentType, sortie, adresse);
   if (points.length === 0) return null;
   if (points[0]!.nature === "incalculable") {
     return `${MOTIF_ILLISIBLE}. Rien n'est approuvé. Demandez des modifications ou relancez la génération.`;

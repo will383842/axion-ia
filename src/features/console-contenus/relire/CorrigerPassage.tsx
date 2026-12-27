@@ -8,9 +8,12 @@ import { ENDROITS } from "@/server/content-gen/publication/corriger-passage";
 export function CorrigerPassage({
   action,
   empreinte,
+  adresse,
 }: {
   action: (etat: ResultatAction | null, form: FormData) => Promise<ResultatAction | null>;
   empreinte: string | null;
+  /** Adresse sous laquelle l'article sera publié : elle peut venir du mot-clé, donc être invisible ailleurs. */
+  adresse?: string | null;
 }) {
   return (
     <details className="mb-[var(--space-admin-6)]">
@@ -20,6 +23,9 @@ export function CorrigerPassage({
           Recopiez le passage exactement comme il est écrit, puis écrivez le nouveau texte. Laissez
           le nouveau texte vide pour le retirer. Rien n&apos;est publié : vous approuvez ensuite.
         </p>
+        {adresse ? (
+          <p className="admin-meta-block">Adresse de la page à la publication : {adresse}</p>
+        ) : null}
         <label htmlFor="corriger-ancien" className="admin-label">
           Passage à corriger
         </label>

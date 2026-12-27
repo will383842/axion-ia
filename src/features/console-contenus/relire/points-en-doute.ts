@@ -116,11 +116,16 @@ function fautesDures(sortie: Record<string, unknown>): PointEnDoute[] {
   });
 }
 
-export function pointsEnDoute(contentType: string, sortie: unknown): PointEnDoute[] {
+/** `adresse` : celle qui sera publiée (`adresseFinale`). */
+export function pointsEnDoute(
+  contentType: string,
+  sortie: unknown,
+  adresse?: string | null,
+): PointEnDoute[] {
   if (typeof sortie !== "object" || sortie === null || Array.isArray(sortie)) return [];
   const s = sortie as Record<string, unknown>;
   const points: PointEnDoute[] = [
-    ...pointsNonForcables(contentType, s).map(({ phrase, motif }) => ({
+    ...pointsNonForcables(contentType, s, adresse).map(({ phrase, motif }) => ({
       phrase,
       motif: `À corriger avant d'approuver. ${motif}`,
     })),
