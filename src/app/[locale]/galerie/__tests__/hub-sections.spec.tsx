@@ -42,8 +42,9 @@ import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
 
+const refonte = vi.hoisted(() => ({ nouvelle: false }));
 vi.mock("@/lib/refonte/choix", () => ({
-  pageNouvelle: async () => false,
+  pageNouvelle: async () => refonte.nouvelle,
   avecApercu: (_: string, meta: unknown) => meta,
 }));
 
@@ -140,6 +141,20 @@ beforeEach(() => {
   bd.count.mockReset().mockResolvedValue(0);
   bd.groupBy.mockReset();
   charger();
+});
+
+describe("données structurées du hub servi (refonte 2027)", () => {
+  it("ni Organization ni WebSite : le layout les déclare déjà", async () => {
+    refonte.nouvelle = true;
+    try {
+      const html = await rendre();
+      expect(html).toContain('"CollectionPage"');
+      expect(html).not.toContain('"@type":"Organization","@id"');
+      expect(html).not.toContain('"@type":"WebSite"');
+    } finally {
+      refonte.nouvelle = false;
+    }
+  });
 });
 
 describe("hub nu en sections", () => {

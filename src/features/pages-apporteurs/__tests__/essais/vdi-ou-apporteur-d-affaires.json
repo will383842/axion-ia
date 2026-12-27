@@ -1,0 +1,127 @@
+{
+  "slug": "vdi-ou-apporteur-d-affaires",
+  "titre": "VDI ou apporteur d'affaires : quelle différence ?",
+  "description": "Contenu d'essai d'un gabarit, jamais publié : il sert aux tests de rendu et à l'écran.",
+  "h1": "VDI ou apporteur d'affaires : quelle différence ?",
+  "h1Accent": "différence",
+  "reponse": "Vous présentez un dirigeant que vous connaissez. Axion-IA.com s'occupe de la suite.",
+  "fil": "Page d'essai",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "essai",
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "criteres",
+      "intertitre": "Qu'est-ce qui les distingue ?",
+      "accent": "distingue",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "entetes": ["Critère", "Vendeur à domicile", "Apporteur d'affaires"],
+        "lignes": [
+          ["Public", "Des particuliers", "Des dirigeants"],
+          ["Ce qui est présenté", "Des produits", "Une offre aux entreprises"],
+          ["Qui signe la vente", "Le vendeur la recueille", "L'entreprise qui vend"]
+        ]
+      }
+    },
+    {
+      "id": "commun",
+      "intertitre": "Qu'est-ce qui reste commun ?",
+      "accent": "commun",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "Dans les deux cas, vous travaillez à votre rythme.",
+          "Cette page donne une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles structures pouvez-vous présenter ?",
+      "accent": "structures",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un atelier industriel",
+            "texte": "Production, bureau d'études et bureaux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association employeuse",
+            "texte": "Des services et des dossiers nombreux.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un cabinet de proximité",
+            "texte": "Une petite structure que vous connaissez.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "officiels",
+      "intertitre": "Où vérifier par vous-même ?",
+      "accent": "vérifier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Urssaf",
+            "texte": "Le site officiel des cotisations.",
+            "adresse": "https://www.urssaf.fr/"
+          },
+          {
+            "nom": "Service-Public",
+            "texte": "Le portail officiel de l'administration.",
+            "adresse": "https://www.service-public.fr/"
+          }
+        ]
+      }
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie d'en parler avec nous ?",
+    "accent": "parler",
+    "texte": "Prenez un rendez-vous avant toute signature."
+  },
+  "liens": [
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ]
+}

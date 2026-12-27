@@ -214,6 +214,7 @@ describe("reprise", () => {
       { designation: "Audit", quantite: 1 },
     ];
     declarees();
+    h.e.commissions.find((c) => c["factureId"] === audit)!["activite"] = "audit";
     h.e.commissions.find((c) => c["factureId"] === g)!["presentationId"] = null;
     const r = await reprendreOriginesAction();
     expect(r).toMatchObject({ ok: true, bilan: { posees: 2, aVerifier: [g, oubliee] } });
@@ -254,6 +255,7 @@ describe("reprise : la liste « à vérifier » reste complète", () => {
     const devis = h.e.devis.find((d) => d["id"] === devisId)!;
     const lignes = devis["lignes"];
     devis["lignes"] = [{ designation: "Prestation", quantite: 1 }];
+    h.e.commissions[0]!["activite"] = "audit";
     expect(await seule()).toEqual([]);
     expect(origines()[0]).toMatchObject({ origine: AXION });
     Object.assign(devis, { lignes, journeeIa: true });
@@ -287,6 +289,23 @@ describe("reprise : la liste « à vérifier » reste complète", () => {
     expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 2, aVerifier: [] } });
     expect(origines().map((o) => o["origine"])).toEqual([APPORTEUR, APPORTEUR]);
   });
+});
+
+it("une formation déclarée par l'apporteur n'est jamais écrite « Axion » d'office", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1, journeeIa: false });
+  h.e.devis[0]!["lignes"] = [{ designation: "Formation équipe", quantite: 1 }];
+  declarees();
+  expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, aVerifier: [f] } });
+  expect(origines()).toEqual([]);
+});
+
+it("activité pas encore classée, vente déclarée : jamais « Axion » d'office", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1, journeeIa: false });
+  h.e.devis[0]!["lignes"] = [{ designation: "Prestation", quantite: 1 }];
+  declarees();
+  h.e.commissions[0]!["activite"] = "inconnue";
+  expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, aVerifier: [f] } });
+  expect(origines()).toEqual([]);
 });
 
 describe("deux gestes à la fois", () => {

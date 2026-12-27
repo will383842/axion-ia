@@ -1,0 +1,320 @@
+{
+  "slug": "devenir-apporteur-d-affaires-dans-l-ia",
+  "titre": "Comment devenir apporteur d'affaires dans l'IA ?",
+  "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions.",
+  "h1": "Comment devenir apporteur d'affaires dans l'IA ?",
+  "h1Accent": "l'IA",
+  "reponse": "Vous repérez une organisation qui voudrait mieux travailler, vous la déclarez, puis Axion-IA.com la rencontre. La technique ne vous revient jamais : votre part est de faire se croiser les bonnes personnes.",
+  "fil": "Apporteur dans l'IA",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Repérer", "Déclarer", "Rencontrer", "Être payé"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "parcours",
+      "intertitre": "Par quelles étapes commencer quand l'IA est nouvelle pour vous ?",
+      "accent": "commencer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au moyen du seul formulaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "pour une durée de **60 jours**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Prenez rendez-vous, puis lisez le contrat",
+            "texte": "Vous décidez ensuite. Pour signer, il faut un SIREN actif."
+          },
+          {
+            "titre": "Pensez à vos contacts",
+            "texte": "Quel responsable, parmi ceux que vous croisez, se plaint de tâches qui débordent ?"
+          },
+          {
+            "titre": "Remplissez le formulaire",
+            "texte": "Vous inscrivez l'établissement visité depuis votre lien. Il vous reste réservé 60 jours."
+          },
+          {
+            "titre": "Laissez la rencontre se faire",
+            "texte": "L'équipe d'Axion-IA.com échange avec lui, puis propose un devis s'il y a lieu."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sans-technique",
+      "intertitre": "Que faut-il savoir dire quand on n'est pas technicien ?",
+      "accent": "dire",
+      "fond": "sable",
+      "chapo": "Vos mots de tous les jours valent mieux qu'un vocabulaire d'expert.",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          }
+        ],
+        "paragraphes": [
+          "Trois phrases suffisent. « Je connais une société qui aide les organisations à tirer parti de l'IA. » « Elle vient sur place. » « Voulez-vous que je lui transmette vos coordonnées ? »",
+          "Une question technique arrive ? Répondez que l'équipe s'en charge. Vous restez à votre place, celle de la personne qui connaît les deux côtés."
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi entre vous et Axion-IA.com ?",
+      "accent": "quoi",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il garantit avoir informé cette personne"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Votre part",
+            "points": [
+              "Choisir qui vous avez envie de présenter.",
+              "Prévenir la personne que vous transmettez ses coordonnées, et dans quel but.",
+              "Vous annoncer comme apporteur indépendant."
+            ]
+          },
+          {
+            "titre": "La part de l'équipe",
+            "points": [
+              "Qualifier le besoin de l'organisation.",
+              "Expliquer l'offre et répondre aux objections.",
+              "Établir le devis, facturer, encaisser."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qu'allez-vous faire connaître aux dirigeants ?",
+      "accent": "connaître",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          }
+        ],
+        "paragraphes": [
+          "Le point d'entrée le plus clair est La Journée IA : audit le matin, équipes formées l'après-midi, chez le client.",
+          "Le reste se découvre ensuite avec l'équipe : audit approfondi, formations, automatisations, mise en place. La page de l'offre donne le détail."
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Combien rapporte une entreprise présentée ?",
+      "accent": "rapporte",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "À quelles organisations penser d'abord ?",
+      "accent": "organisations",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant d'emballages",
+            "texte": "Une direction, des ateliers, un service commercial : beaucoup de ressaisies entre eux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une clinique vétérinaire à plusieurs associés",
+            "texte": "Rendez-vous, comptes rendus et commandes occupent une équipe entière.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération sportive départementale",
+            "texte": "Des adhérents, des clubs et des courriers qui reviennent chaque saison.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un studio de photographie",
+            "texte": "Une personne seule qui passe ses soirées sur ses devis.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demandent les personnes qui débutent ?",
+  "questions": [
+    {
+      "question": "Puis-je garder mon emploi ou mon activité actuelle ?",
+      "reponse": "Le contrat d'apporteur n'impose aucune exclusivité. Relisez en revanche vos engagements existants, qui peuvent, eux, en prévoir une ou contenir une clause de non-concurrence.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Ai-je le droit de parler du prix au dirigeant ?",
+      "reponse": "Non, le contrat le réserve à la société. Dites simplement que le prix est affiché sur la page de La Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir l'offre de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un premier nom vous vient déjà à l'esprit ?",
+    "accent": "nom",
+    "texte": "Réservez un rendez-vous et venez avec vos interrogations sur le métier."
+  },
+  "avantages": []
+}
