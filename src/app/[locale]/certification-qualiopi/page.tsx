@@ -50,7 +50,7 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { ClientLogosMarqueeBand } from "@/components/services/audit/ClientLogosMarqueeBand";
 import { FinancingBadges } from "@/components/qualiopi/FinancingBadges";
 import { IndicateursResultatsPublic } from "@/components/qualiopi/IndicateursResultatsPublic";
-import { getIndicateurs } from "@/server/qualiopi/indicateurs/service";
+import { getIndicateursPublics } from "@/server/qualiopi/indicateurs/indicateurs-publics";
 import {
   isQualiopiPublicDisclosureEnabled,
   isQualiopiCertificationObtenue,
@@ -123,7 +123,7 @@ export default async function CertificationQualiopiPage({ params }: Props) {
 
   // Indicateur RNQ 2 : diffusion publique des indicateurs de résultats.
   //   Stub-aware (build) → « en cours de constitution » ; repeuplé à l'ISR.
-  const indicateursResultats = await getIndicateurs(new Date().getFullYear());
+  const indicateursResultats = await getIndicateursPublics(new Date().getFullYear());
 
   // Mention de marque OBLIGATOIRE (règles d'usage officielles). Catégorie par défaut
   // du registre : « Actions de formation ».
@@ -678,8 +678,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         titleEm={isFr ? "résultats" : "indicators"}
         description={
           isFr
-            ? "Conformément au Référentiel National Qualité (indicateur 2), nous publions nos indicateurs de résultats avec leur méthode de calcul. Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 réponses, ils sont signalés comme non représentatifs. Les résultats de chaque formation figurent sur sa fiche."
-            : "In line with the National Quality Framework (indicator 2), we publish our results indicators and their calculation method. We publish our results from the very first session, always with the sample size; below 5 responses, they are flagged as not representative. Each course’s results appear on its page."
+            ? "Conformément au Référentiel National Qualité (indicateur 2), nous publions nos indicateurs de résultats avec leur méthode de calcul. Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 stagiaires, ils sont signalés comme non représentatifs. La note moyenne porte sur des groupes complets de 5 réponses, pour que personne ne puisse en déduire une réponse individuelle. Les résultats de chaque formation figurent sur sa fiche."
+            : "In line with the National Quality Framework (indicator 2), we publish our results indicators and their calculation method. We publish our results from the very first session, always with the sample size; below 5 learners, they are flagged as not representative. The average rating covers complete groups of 5 responses, so that no individual response can be inferred. Each course’s results appear on its page."
         }
       >
         <IndicateursResultatsPublic result={indicateursResultats} isFr={isFr} />

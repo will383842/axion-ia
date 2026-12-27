@@ -4,7 +4,7 @@
  * nature des prestations »).
  *
  * Server Component présentationnel (aucun JS client). Affiche les 4 indicateurs
- * calculés par `getIndicateurs` avec leur MÉTHODE. Chaque valeur est déjà
+ * calculés par `getIndicateursPublics` avec leur MÉTHODE. Chaque valeur est déjà
  * libellée « En cours de constitution » par le service tant que l'échantillon
  * n'est pas fiable (n < 5) → JAMAIS de chiffre creux ou fabriqué (conforme
  * L.121-2 : aucune allégation trompeuse).
@@ -13,7 +13,9 @@
  * ne publions aucune valeur non représentative », alors que la fiche de chaque
  * formation (`ResultatsFormation`) publie dès la première session, avec
  * l'effectif et la mention « échantillon trop faible ». Les deux règles sont
- * désormais dites, chacune pour ce qu'elle couvre. Rendu uniquement sur la page publique
+ * désormais dites, chacune pour ce qu'elle couvre. Depuis le 2026-12-27
+ * (ADR 0087), la note moyenne ne porte que sur des groupes complets de 5
+ * réponses, ici comme sur la fiche. Rendu uniquement sur la page publique
  * Qualiopi, elle-même gatée par `OF_PUBLIC_DISCLOSURE_ENABLED`.
  */
 
@@ -95,8 +97,8 @@ export function IndicateursResultatsPublic({ result, isFr }: Props): React.React
       </ul>
       <p className="text-fg-soft mt-4 text-[13px] leading-snug">
         {isFr
-          ? `Synthèse calculée sur l'année ${result.annee}, toutes formations confondues. Sur cette synthèse, un indicateur qui repose sur moins de 5 réponses est signalé « en cours de constitution » : il n'est pas encore représentatif. Les résultats de chaque formation, eux, sont publiés sur sa fiche dès la première session, toujours avec la taille de l'échantillon et signalés comme non représentatifs sous 5 réponses.`
-          : `Summary computed for year ${result.annee}, across all courses. In this summary, an indicator based on fewer than 5 responses is marked "being compiled": it is not yet representative. Each course's own results are published on its page from the very first session, always with the sample size, and flagged as not representative below 5 responses.`}
+          ? `Synthèse calculée sur l'année ${result.annee}, toutes formations confondues. Sur cette synthèse, un indicateur qui repose sur moins de 5 réponses est signalé « en cours de constitution » : il n'est pas encore représentatif. Les résultats de chaque formation, eux, sont publiés sur sa fiche dès la première session, toujours avec la taille de l'échantillon et signalés comme non représentatifs sous 5 stagiaires ; la note moyenne, elle, s'affiche à partir de 5 réponses.`
+          : `Summary computed for year ${result.annee}, across all courses. In this summary, an indicator based on fewer than 5 responses is marked "being compiled": it is not yet representative. Each course's own results are published on its page from the very first session, always with the sample size, and flagged as not representative below 5 learners; the average rating appears from 5 responses onwards.`}
       </p>
     </div>
   );
