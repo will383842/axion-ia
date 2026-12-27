@@ -10,11 +10,15 @@ import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
+import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
+import { lirePaliers, niveauDe } from "./challenge-paliers";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
   annonceVisible,
@@ -59,6 +63,17 @@ export interface VueEncartChallenge {
   nonCumulAuReglement?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
+  // Les trois champs suivants n'existent que réglage des niveaux allumé, et seulement s'il y a lieu.
+  /** Au moins deux niveaux, du plus bas au plus haut ; chaque montant est un total. */
+  niveaux?: readonly NiveauMontre[];
+  /** Aperçu de la console seulement : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
+  /** À plusieurs niveaux : conditions et dates lues dans le règlement, pour l'affiche. */
+  faits?: FaitsReglement;
+  /** Le règlement pose un prix minimum par Journée. */
+  prixMinimum?: boolean;
+  /** Les autres challenges en cours en même temps que celui-ci. */
+  autres?: readonly VueEncartChallenge[];
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -79,29 +94,39 @@ export interface LigneReglementPasse {
   finLe: string;
 }
 
-/** Le challenge publié dont la période contient `aujourdhui` (jour de Paris), sinon null. */
-export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
-  const c = await prisma.challengeApporteur.findFirst({
-    where: {
-      statut: "publie",
-      debutLe: { lte: deJour(aujourdhui) },
-      finLe: { gte: deJour(aujourdhui) },
-    },
-    orderBy: { debutLe: "desc" },
-    select: {
-      id: true,
-      titre: true,
-      produit: true,
-      seuil: true,
-      primeHtCents: true,
-      paiementJusquAu: true,
-      affiche: true,
-      reglement: true,
-      debutLe: true,
-      finLe: true,
-    },
-  });
-  if (!c) return null;
+const selectEncart = () => ({
+  id: true,
+  titre: true,
+  produit: true,
+  seuil: true,
+  primeHtCents: true,
+  paiementJusquAu: true,
+  affiche: true,
+  reglement: true,
+  debutLe: true,
+  finLe: true,
+  ...colonnesNiveaux(),
+});
+
+type LigneEncart = {
+  id: string;
+  titre: string;
+  produit: string;
+  seuil: number;
+  primeHtCents: number;
+  paiementJusquAu: Date | null;
+  affiche: unknown;
+  reglement: string;
+  debutLe: Date;
+  finLe: Date;
+  version?: number | null;
+  niveau?: string | null;
+};
+
+/** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
+async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
+  const niveaux = await lireNiveauxMontres(c);
+  if (niveaux === "a_taire") return null;
   return {
     id: c.id,
     titre: c.titre,
@@ -113,7 +138,40 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
+    ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
+    ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
+      ? { prixMinimum: true }
+      : {}),
   };
+}
+
+/**
+ * Le challenge publié dont la période contient `aujourdhui` (jour de Paris), sinon null. Réglage des
+ * niveaux allumé : les autres challenges en cours le suivent dans `autres`.
+ */
+export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  const where = {
+    statut: "publie",
+    debutLe: { lte: deJour(aujourdhui) },
+    finLe: { gte: deJour(aujourdhui) },
+  };
+  if (!challengesPaliersActifs()) {
+    const c = await prisma.challengeApporteur.findFirst({
+      where,
+      orderBy: { debutLe: "desc" },
+      select: selectEncart(),
+    });
+    return c ? versEncart(c) : null;
+  }
+  const lignes = await prisma.challengeApporteur.findMany({
+    where,
+    orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
+    select: selectEncart(),
+  });
+  const vues = await Promise.all(lignes.map(versEncart));
+  const [premier, ...autres] = vues.filter((v) => v !== null);
+  if (!premier) return null;
+  return autres.length ? { ...premier, autres } : premier;
 }
 
 /**
@@ -130,32 +188,9 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
     },
     orderBy: { debutLe: "asc" },
-    select: {
-      id: true,
-      titre: true,
-      produit: true,
-      seuil: true,
-      primeHtCents: true,
-      paiementJusquAu: true,
-      affiche: true,
-      reglement: true,
-      debutLe: true,
-      finLe: true,
-    },
+    select: selectEncart(),
   });
-  if (!c) return null;
-  return {
-    id: c.id,
-    titre: c.titre,
-    produit: c.produit as ProduitChallenge,
-    seuil: c.seuil,
-    primeHtCents: c.primeHtCents,
-    debutLe: enJour(c.debutLe),
-    finLe: enJour(c.finLe),
-    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
-    affiche: afficheDepuisBase(c.affiche),
-  };
+  return c ? versEncart(c) : null;
 }
 
 /** Ce que l'e-mail du contrat dit du challenge du mois : titre, période et règlement PUBLIÉS. */
@@ -290,6 +325,7 @@ export async function lireAfficheChallenge(
       reglement: true,
       debutLe: true,
       finLe: true,
+      ...colonnesNiveaux(),
       statut: true,
       publieAt: true,
       archiveAt: true,
@@ -302,18 +338,7 @@ export async function lireAfficheChallenge(
     !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
   )
     return null;
-  return {
-    id: c.id,
-    titre: c.titre,
-    produit: c.produit as ProduitChallenge,
-    seuil: c.seuil,
-    primeHtCents: c.primeHtCents,
-    debutLe,
-    finLe: enJour(c.finLe),
-    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
-    affiche: afficheDepuisBase(c.affiche),
-  };
+  return versEncart(c);
 }
 
 /**
@@ -357,6 +382,10 @@ export interface ChallengeConsole extends SaisieChallenge {
   creeAt: Date;
   /** Version affichée : la publication refuse si la ligne a changé depuis. */
   version: string;
+  /** Niveaux enregistrés, réglage allumé ; absent = un seul seuil. */
+  niveaux?: readonly NiveauMontre[];
+  /** Niveaux illisibles ou règle propre à chacun : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
   /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
@@ -423,7 +452,12 @@ export async function listerChallenges(): Promise<ChallengeConsole[]> {
 
 export async function lireChallenge(id: string): Promise<ChallengeConsole | null> {
   const c = await prisma.challengeApporteur.findUnique({ where: { id } });
-  return c ? versConsole(c) : null;
+  if (!c) return null;
+  const niveaux = await lireNiveauxMontres(c);
+  return {
+    ...versConsole(c),
+    ...(niveaux === "a_taire" ? { aTaire: true } : niveaux ? { niveaux } : {}),
+  };
 }
 
 const donnees = (s: SaisieChallenge) => ({
@@ -477,10 +511,34 @@ export interface OptionsPublication {
 }
 
 /**
+ * Les montants que ce challenge promet : ceux de ses paliers, sinon sa prime unique. Un code de refus si
+ * ses paliers ne se lisent pas, ou s'il en a plusieurs alors qu'ils sont éteints (il paierait le premier).
+ */
+async function montantsAPublier(
+  tx: Prisma.TransactionClient,
+  c: {
+    id: string;
+    version: number | null;
+    niveau: string | null;
+    seuil: number;
+    primeHtCents: number;
+  },
+): Promise<readonly number[] | "paliers_eteints" | "paliers_non_lus"> {
+  const nb = await tx.challengePalier.count({
+    where: { challengeId: c.id, versionReglement: c.version ?? 1 },
+  });
+  if (!challengesPaliersActifs() && nb > 1) return "paliers_eteints";
+  // D'avant les paliers : le constat lui posera un palier égal à sa règle.
+  if (nb === 0 && c.version === null && c.niveau === null) return [c.primeHtCents];
+  const paliers = (await lirePaliers([c], tx)).get(c.id) ?? null;
+  return paliers ? paliers.map((p) => p.montantHtCents) : "paliers_non_lus";
+}
+
+/**
  * Publie un brouillon : fige la règle (empreinte de la règle complète), refuse une période déjà
  * terminée, exige une confirmation si elle a déjà commencé, refuse un chevauchement avec un
- * challenge publié ou archivé (après son début), tous produits : les primes de challenges sur une
- * même période ne se cumulent pas (règle validée). Transaction sérialisable : deux publications
+ * challenge publié ou archivé (après son début), tous produits : deux primes d'un même niveau ne se
+ * cumulent pas sur une même période (paliers éteints : tous niveaux confondus, comme avant). Transaction sérialisable : deux publications
  * simultanées ne passent pas toutes les deux.
  */
 export async function publierChallenge(
@@ -503,7 +561,9 @@ export async function publierChallenge(
       if (!cartes.ok) return refus("affiche");
       if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
       // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
-      if (prixCiteSansEtreLu(c.reglement, [c.primeHtCents])) return refus("prix_non_lu");
+      const primes = await montantsAPublier(tx, c);
+      if (typeof primes === "string") return refus(primes);
+      if (prixCiteSansEtreLu(c.reglement, primes)) return refus("prix_non_lu");
       const prix = lireConditionDePrix(c.reglement);
       if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
         return refus("prix_minimum_non_regle");
@@ -515,13 +575,21 @@ export async function publierChallenge(
         return refus("deja_commence");
       const memes = await tx.challengeApporteur.findMany({
         where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
-        select: { statut: true, publieAt: true, archiveAt: true, debutLe: true, finLe: true },
+        select: {
+          statut: true,
+          publieAt: true,
+          archiveAt: true,
+          debutLe: true,
+          finLe: true,
+          niveau: true,
+        },
       });
-      // Non-cumul : toute prime de challenge en vigueur sur la période compte, quel que soit le
+      const parNiveau = challengesPaliersActifs();
+      // Non-cumul, niveau par niveau : toute prime de challenge en vigueur sur la période compte, quel que soit le
       // produit ; un archivé arrêté avant son début n'a jamais été en vigueur (ignoré).
       if (
         memes
-          .filter(estLisible)
+          .filter((m) => estLisible(m) && (!parNiveau || niveauDe(m) === niveauDe(c)))
           .some((m) =>
             periodesSeChevauchent(moi, { debutLe: enJour(m.debutLe), finLe: enJour(m.finLe) }),
           )

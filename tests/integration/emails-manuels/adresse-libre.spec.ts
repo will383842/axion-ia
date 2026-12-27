@@ -1356,7 +1356,10 @@ describe("20. effacée après avoir été informée : refusée", () => {
       where: { id: b.adresseId },
       data: { email: a, emailHash: hash(a) },
     });
-    expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({ ok: true, statut: "connue" });
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
     expect(await lignes(a)).toEqual([]);
   });
 });
@@ -1577,4 +1580,209 @@ describe("22. relecture de F8 : une personne effacée reste refusée", () => {
       blocage: BLOCAGES.personneEffacee,
     });
   });
+});
+
+describe("23. protections du départ et de la lecture", () => {
+  it("premier message en rebond, seconde adresse, puis nom changé après la mise en file : retenu", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id, { rebondiLe: new Date() });
+    const autre = adresse();
+    const seconde = await db.clientContactAdresse.create({
+      data: {
+        contactId: b.ligne.contactId!,
+        email: autre,
+        emailHash: hash(autre),
+        nature: "pro",
+      },
+    });
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Client",
+      entiteId: b.clientId,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    const g = await apercu({ id: o.brouillon.id, adresseId: seconde.id });
+    expect(g.html).toContain("Pourquoi vous recevez ce message");
+    expect(
+      await envoyerEmailManuel({ acteur, emailManuelId: o.brouillon.id, empreinte: g.empreinte }),
+    ).toMatchObject({ ok: true });
+    await db.clientContact.update({
+      where: { id: b.ligne.contactId! },
+      data: { nom: "Dominique Autre" },
+    });
+
+    const job = h.jobs.get(`email-manuel-${o.brouillon.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(job.payload);
+    const l = (await ad.lire(o.brouillon.id))!;
+    expect(await ad.avantEnvoi(l, autre)).toEqual({ arret: true });
+    expect(await db.emailManuel.findUniqueOrThrow({ where: { id: o.brouillon.id } })).toMatchObject(
+      {
+        statut: "retenu",
+        motif: "retenu au départ : information sur l'origine de l'adresse due",
+      },
+    );
+  });
+
+  it("ligne de stagiaire à l'adresse illisible : on ne conclut pas, la lecture lève", async () => {
+    const a = adresse();
+    const x = await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } });
+    autres.trainee.push(x.id);
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Trainee",
+      entiteId: x.id,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    const empreinte = hash(a);
+    const cle = process.env["PII_ENCRYPTION_KEY"]!;
+    delete process.env["PII_ENCRYPTION_KEY"];
+    try {
+      await expect(
+        informationDue({
+          empreinte,
+          empreintesDeLaPersonne: [empreinte],
+          contactId: null,
+          clientId: null,
+          origineInformation: null,
+        }),
+      ).rejects.toThrow("adresse illisible");
+    } finally {
+      process.env["PII_ENCRYPTION_KEY"] = cle;
+    }
+  });
+});
+
+describe("24. ancienne adresse d'une fiche, saisie librement", () => {
+  it("formateur passé de A à B puis à C, effacement demandé sur A : B est refusée, un autre non", async () => {
+    const [a, b, c] = [adresse(), adresse(), adresse()];
+    const f = await db.trainer.create({
+      data: { prenom: "Camille", nom: "Fictive", email: a, statut: "sous_traitant" },
+    });
+    autres.trainer.push(f.id);
+    for (const suivante of [b, c]) {
+      const o = await ouvrirBrouillon({
+        acteur,
+        entiteType: "Trainer",
+        entiteId: f.id,
+        cleIdempotence: randomUUID(),
+      });
+      if (!o.ok) throw new Error(o.message);
+      const choisie = o.destinataires[0]!.adresseId;
+      await apercu({ id: o.brouillon.id, adresseId: choisie });
+      await partie(o.brouillon.id);
+      await db.trainer.update({ where: { id: f.id }, data: { email: suivante } });
+    }
+    await db.emailOpposition.create({
+      data: { emailHash: hash(a), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(b))).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await fiches(b)).toEqual([]);
+    await creer(adresse());
+  });
+});
+
+describe("25. liens déjà en base, adresse saisie librement", () => {
+  async function refusee(saisie: string, marquee: string) {
+    await db.emailOpposition.create({
+      data: { emailHash: hash(marquee), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(saisie))).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await fiches(saisie)).toEqual([]);
+    expect(await lignes(saisie)).toEqual([]);
+  }
+  const sens = ["ancienne", "nouvelle"] as const;
+  /** `[adresse saisie, adresse effacée]` pour un passage de `a` à `b`. */
+  const roles = (marque: (typeof sens)[number], a: string, b: string) =>
+    marque === "ancienne" ? ([b, a] as const) : ([a, b] as const);
+
+  it.each(sens)("apporteur, changement confirmé, effacement sur l'%s", async (marque) => {
+    const [a, b] = [adresse(), adresse()];
+    const apporteur = await db.apporteurReseau.create({
+      data: { prenom: "N", nom: "F", email: encryptPii(b), emailHash: hash(b) },
+    });
+    autres.apporteur.push(apporteur.id);
+    const id = randomUUID();
+    await db.apporteurChangementEmail.create({
+      data: {
+        id,
+        apporteurId: apporteur.id,
+        statut: "confirmee",
+        confirmeeAt: new Date(),
+        origine: "espace",
+        ancienEmail: encryptPii(a, { aad: `changement-email:${id}:ancien` }),
+        ancienEmailHash: hash(a),
+        nouvelEmail: encryptPii(b, { aad: `changement-email:${id}:nouvel` }),
+        nouvelEmailHash: hash(b),
+        ancienMasque: "x",
+        nouveauMasque: "x",
+      } as never,
+    });
+    await refusee(...roles(marque, a, b));
+  });
+
+  // La saisie reconnaît la fiche formateur à ses deux adresses : rien n'est créé, et elle refuse.
+  it.each(sens)("formateur, adresse remplacée, effacement sur l'%s", async (marque) => {
+    const [a, b] = [adresse(), adresse()];
+    const f = await db.trainer.create({
+      data: {
+        prenom: "Camille",
+        nom: "Fictive",
+        email: b,
+        emailRemplace: a,
+        statut: "sous_traitant",
+      },
+    });
+    autres.trainer.push(f.id);
+    const [saisie, marquee] = roles(marque, a, b);
+    await db.emailOpposition.create({
+      data: { emailHash: hash(marquee), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(saisie))).toMatchObject({ statut: "connue" });
+    expect(await fiches(saisie)).toEqual([]);
+    expect(await ouvrirSur("Trainer", f.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await lignes(saisie)).toEqual([]);
+  });
+
+  it.each([false, true])(
+    "contact client passé de A à B, effacement sur B, A saisie (B déjà écrite : %s)",
+    async (ecriteB) => {
+      const [a, b] = [adresse(), adresse()];
+      const k = await creer(a);
+      await apercu(k);
+      await partie(k.id);
+      await db.clientContactAdresse.update({
+        where: { id: k.adresseId },
+        data: { email: b, emailHash: hash(b) },
+      });
+      if (ecriteB) {
+        const o = await ouvrirSur("Client", k.clientId);
+        if (!o.ok) throw new Error(o.message);
+        await apercu({ id: o.brouillon.id, adresseId: k.adresseId });
+        await partie(o.brouillon.id);
+      }
+      await db.emailOpposition.create({
+        data: { emailHash: hash(b), effacementDemandeLe: new Date() },
+      });
+      expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({
+        ok: false,
+        message: BLOCAGES.effacement,
+      });
+      expect((await lignes(a)).map((l) => l.id)).toEqual([k.id]);
+    },
+  );
 });

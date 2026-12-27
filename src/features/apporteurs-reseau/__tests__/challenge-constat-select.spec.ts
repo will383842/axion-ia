@@ -31,6 +31,7 @@ describe("constat : lecture des challenges", () => {
         "debutLe",
         "finLe",
         "id",
+        "niveau",
         "paiementJusquAu",
         "reglement",
         "seuil",

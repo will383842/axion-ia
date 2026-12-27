@@ -109,11 +109,13 @@ describe("texte visible : financement et ville d'édition", () => {
     ];
     for (const f of fichiersVisibles) {
       // « Grenoble » n'est toléré que dans le filtre qui l'écarte de l'affichage, et dans
-      // la seule mention du siège sur /carrieres (« Siège à Grenoble, missions partout en France »).
+      // les mentions du siège sur /carrieres, toujours suivies de « France » (texte exact).
       expect(
         lire(...f)
           .replace(/city !== "Grenoble"/g, "")
           .replace(/Siège à Grenoble, missions partout en France/g, "")
+          .replace(/Emploi IA à Grenoble et en France/g, "")
+          .replace(/Postes à Grenoble et partout en France/g, "")
           .replace(/Headquartered in Grenoble, missions across France/g, ""),
       ).not.toMatch(/Grenoble/);
     }

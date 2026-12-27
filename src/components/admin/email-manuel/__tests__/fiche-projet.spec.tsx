@@ -17,8 +17,10 @@ vi.mock("@/auth", () => ({ auth: b.auth }));
 vi.mock("@/lib/prisma", () => ({ prisma: { emailManuel: { findMany: b.findMany } } }));
 vi.mock("@/server/email-manuel/destinataires", () => ({
   resoudreDestinataires: vi.fn(),
-  elargirAuxContacts: vi.fn(),
 }));
+vi.mock("@/server/email-manuel/personne", () => ({ empreintesDesPersonnes: vi.fn() }));
+// Effacement constaté sur d'autres e-mails : lu sur un vrai Postgres (tests d'intégration).
+vi.mock("@/server/email-manuel/information", () => ({ empreintesEffacees: async () => new Set() }));
 vi.mock("@/features/email-manuel/actions", () => ({
   ouvrirComposeurAction: b.ouvrir,
   apercuAction: vi.fn(),

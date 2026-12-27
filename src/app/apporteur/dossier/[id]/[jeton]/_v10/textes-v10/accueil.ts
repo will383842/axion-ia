@@ -25,6 +25,14 @@ export const TEXTES_ACCUEIL_V10 = {
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",
   allerAide: "Aller dans l'aide",
+  // Challenges : l'annonce du mois suivant et les règlements passés (mêmes mots que l'accueil actuel)
+  aVenir: (titre: string) => `À venir : ${titre}`,
+  reglementsPasses: "Règlements des challenges passés",
+  // Ma page web : le retrait promis « depuis mon espace »
+  retirerPage: "Retirer ma page du site",
+  // Fiches éteintes : mêmes mots que les vignettes de l'accueil actuel
+  entreprisesSuivies: "Entreprises suivies",
+  verseDouzeMois: "Versé sur 12 mois",
   // Premier jour (aucune déclaration)
   bienvenue: (prenom: string) => `Bienvenue ${prenom}`,
   raccourcisPremierJourTitre: "Pour commencer",

@@ -32,6 +32,10 @@ export function PrimeDuMois({
   contexte: ContexteEspace;
 }) {
   if (!vue || !challengesEspaceActifs()) return null;
+  return [vue, ...(vue.autres ?? [])].map((v) => <Prime key={v.id} vue={v} contexte={contexte} />);
+}
+
+function Prime({ vue, contexte }: { vue: VueEncartChallenge; contexte: ContexteEspace }) {
   const p = phrasesDeLEncart(vue);
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   return (
