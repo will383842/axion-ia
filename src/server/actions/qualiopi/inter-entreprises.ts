@@ -16,8 +16,11 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, donneesJournalQualiopi } from "@/server/actions/qualiopi/_guards";
 import type { FinancementType, FranceTravailDispositif } from "../../../../prisma/generated/client";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
+import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
+  REFUS_EMISSION_EN_COURS,
   refusChangementEmployeur,
+  refusPassageInter,
   refusRetourIntra,
   verrouillerInscription,
   verrouillerSession,
@@ -51,6 +54,11 @@ export async function setSessionInterEntreprisesAction(
       if (actuelle.interEntreprises === interEntreprises) return null;
       if (!interEntreprises) {
         const motif = await refusRetourIntra(tx, sessionId, actuelle.clientId);
+        if (motif !== null) return motif;
+      } else {
+        // Une facture globale en cours d'émission n'est pas encore lisible : on ne passe pas devant.
+        if (!(await retenirFacturationSession(tx, sessionId))) return REFUS_EMISSION_EN_COURS;
+        const motif = await refusPassageInter(tx, sessionId);
         if (motif !== null) return motif;
       }
       await tx.trainingSession.update({ where: { id: sessionId }, data: { interEntreprises } });
