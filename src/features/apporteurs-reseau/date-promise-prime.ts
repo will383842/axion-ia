@@ -42,8 +42,9 @@ export function jourSeuilPaye(preuves: readonly PreuvePayee[], seuil: number): s
 
 /**
  * Deux rédactions reconnues :
- *  - « N jours après le paiement intégral de la … Journée » : jour du seuil payé + N ;
- *  - « au plus tard le J mois AAAA, ou N jours après la remise du dernier rapport … » : la plus tardive des deux.
+ *  - « N jours après le paiement intégral (ou en entier) de la … Journée » : jour du seuil payé + N ;
+ *  - « versé au plus tard le J mois AAAA », suivi ou non de « ou N jours après la remise du dernier rapport … » : la
+ *    plus tardive des deux.
  *    Rapport inconnu : la date écrite seule (jamais plus tard que la promesse).
  */
 export function datePromisePrime(e: {
@@ -54,21 +55,22 @@ export function datePromisePrime(e: {
 }): string | null {
   const t = aPlat(e.reglement);
   const apresPaiement =
-    /(\d{1,3}) jours après le paiement intégral de la [\p{L}\d-]+ journée/u.exec(t);
+    /(\d{1,3}) jours après le paiement (?:intégral|en entier) de la (?:[\p{L}\d-]+ )?journée/u.exec(
+      t,
+    );
   if (apresPaiement) {
     const jour = jourSeuilPaye(e.preuves, e.seuil);
     return jour ? ajouterJours(jour, Number(apresPaiement[1])) : null;
   }
   const fixe =
-    /au plus tard le (\d{1,2})(?:er)? (\p{L}+) (\d{4}), ou (\d{1,3}) jours après la remise du dernier rapport/u.exec(
+    /versée? au plus tard le (\d{1,2})(?:er)? (\p{L}+) (\d{4})(?:, ou (\d{1,3}) jours après la remise du dernier rapport)?/u.exec(
       t,
     );
   if (!fixe) return null;
   const mois = MOIS.indexOf(fixe[2]!) + 1;
   if (mois === 0) return null;
   const ecrite = `${fixe[3]}-${String(mois).padStart(2, "0")}-${fixe[1]!.padStart(2, "0")}`;
-  const apresRapport = e.dernierRapportLe
-    ? ajouterJours(e.dernierRapportLe, Number(fixe[4]))
-    : null;
+  const apresRapport =
+    e.dernierRapportLe && fixe[4] ? ajouterJours(e.dernierRapportLe, Number(fixe[4])) : null;
   return apresRapport && apresRapport > ecrite ? apresRapport : ecrite;
 }

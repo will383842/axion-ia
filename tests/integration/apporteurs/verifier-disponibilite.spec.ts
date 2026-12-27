@@ -321,6 +321,35 @@ describe("verifierDisponibilite", () => {
     expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
   });
 
+  it("prise en charge par la Société, sans SIRET : « non disponible »", async () => {
+    const s = siretNeuf();
+    const l = await prisma.priseEnChargeSociete.create({
+      data: {
+        siren: s.slice(0, 9),
+        enregistreeAt: new Date(Date.now() - JOUR),
+        reserveeJusquAt: new Date(Date.now() + 50 * JOUR),
+        parId: "essai",
+      },
+      select: { id: true },
+    });
+    try {
+      expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+    } finally {
+      await prisma.priseEnChargeSociete.delete({ where: { id: l.id } });
+    }
+  });
+
+  it("nom de l'occupant illisible en base : la réponse reste « non disponible »", async () => {
+    const s = siretNeuf();
+    const abime = await apporteur();
+    await declarer(abime, s, { statut: "confirmee" });
+    await prisma.apporteurReseau.update({
+      where: { id: abime },
+      data: { nom: "enc:v1:aa:bb:cc" },
+    });
+    expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+  });
+
   it("contrat signé avant la 2.6 : un autre établissement déjà pris bloque l'entreprise entière", async () => {
     const [s1, s2] = deuxEtablissements();
     const ancien = await apporteur(undefined, "2.5");

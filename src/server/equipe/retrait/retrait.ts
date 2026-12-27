@@ -22,6 +22,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { enqueueEmail } from "@/server/queue/queues";
 import { hacherJetonEquipe } from "@/lib/equipe/jeton-pur";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -48,8 +49,11 @@ const TENTATIVES_PAR_JETON = 5;
 const HEURE = 3600;
 const FORM_REF_TEAM = "team-profile-";
 
-export const MESSAGE_NEUTRE_RETRAIT =
-  "Ce lien n'est plus valable. Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.";
+/** Suite du message neutre, sans sa première phrase : à afficher sous un titre qui la dit déjà. */
+export const SUITE_MESSAGE_NEUTRE_RETRAIT =
+  "Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.";
+/** Message neutre complet, affiché seul (sans titre). */
+export const MESSAGE_NEUTRE_RETRAIT = `Ce lien n'est plus valable. ${SUITE_MESSAGE_NEUTRE_RETRAIT}`;
 
 export type PorteeRetrait = "total" | "photo" | "linkedin";
 
@@ -439,6 +443,12 @@ export async function effacerDefinitivement(entree: {
     }),
   ]);
 
+  // Seule la page disparaît : trace seulement si la personne s'était opposée ou effacée.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "TeamMember", entiteId: m.id }] },
+    { regle: "si_interdite", origine: "page_equipe", cibleId: m.id },
+  );
+
   // 1. Fichiers d'abord (idempotent). Un fichier qui résiste ne bloque PAS l'effacement des
   // données : son chemin (aléatoire, sans donnée personnelle) est journalisé ici et consigné dans
   // la trace, à supprimer à la main.
@@ -512,6 +522,7 @@ export async function effacerDefinitivement(entree: {
           });
         }
       }
+      await ecrireTrace(tx, trace);
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni
       // identifiant). Seuls les chemins de fichiers photo non supprimés (aléatoires, sans donnée

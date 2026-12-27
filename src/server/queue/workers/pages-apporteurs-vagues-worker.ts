@@ -109,10 +109,11 @@ export async function traiterPassagePagesApporteurs(_job?: Job): Promise<void> {
       },
     },
     alerter: alerterPagesApporteurs,
-    mesurer: (pages, precedente) =>
+    mesurer: (pages, precedente, enregistrer) =>
       mesurerGoogle({
         pages,
         precedente,
+        enregistrer,
         reserver: (n) =>
           reserverInspections(
             magasinQuotaRedis(redis as unknown as Parameters<typeof magasinQuotaRedis>[0]),
