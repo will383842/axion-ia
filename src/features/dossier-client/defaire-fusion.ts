@@ -29,6 +29,12 @@
  * contrat v1) : le contrat n'a AUCUN événement « fusion défaite », et
  * « Défaire » n'en émet donc aucun (question ouverte pour Partners).
  *
+ * ## L'espace client ne revient pas
+ *
+ * Les personnes rendues perdent tout accès à l'espace client et les sessions de la fiche restée, et de
+ * celles qui l'ont absorbée depuis, se ferment (ADR 0086). « Défaire » ne rend JAMAIS un accès : on
+ * invite de nouveau.
+ *
  * ## Le journal ne s'efface pas
  *
  * La ligne `ClientFusion` reste : « Défaire » remplit `defaiteLe`, qui,
@@ -45,9 +51,14 @@
  * n'est pas contournée en silence.
  */
 
+import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 
 import type { BaseTransactionnelle } from "./base";
+import {
+  couperAccesAvantDefusion,
+  FichesDeplaceesPendantLeVerrou,
+} from "./couper-acces-espace-client";
 import { LONGUEUR_MIN_MOTIF_FUSION } from "./fusionner";
 
 export class ErreurDefaireFusion extends Error {
@@ -80,9 +91,14 @@ function estRefusDeLaBase(e: unknown): boolean {
   return typeof x.message === "string" && /23503|AXV0[34]|foreign key/i.test(x.message);
 }
 
+export const MESSAGE_DEJA_DEFAITE = "Cette fusion est déjà défaite.";
+
 export const MESSAGE_LIEN_REFUSE_PAR_LA_BASE =
   "Cette fusion ne peut pas être défaite : un élément à rendre a reçu depuis un lien vers la " +
   "fiche restée (prestation, personne ou fait). Retirez d'abord ce lien, puis réessayez.";
+
+export const MESSAGE_FICHES_DEPLACEES =
+  "Une autre fusion vient de changer ces fiches : rouvrez la fiche, puis réessayez.";
 
 export async function defaireFusion(
   db: BaseTransactionnelle,
@@ -95,8 +111,12 @@ export async function defaireFusion(
     );
   }
   try {
-    return await defaireDansUneTransaction(db, e, motif);
+    // Rejouer est sûr : tout est dans la transaction, annulée en entier (file Partners comprise).
+    return await reessayerSiInterblocage(() => defaireDansUneTransaction(db, e, motif));
   } catch (x) {
+    if (x instanceof FichesDeplaceesPendantLeVerrou) {
+      throw new ErreurDefaireFusion(MESSAGE_FICHES_DEPLACEES, ["une autre fusion est en cours"]);
+    }
     if (x instanceof ErreurDefaireFusion || !estRefusDeLaBase(x)) throw x;
     throw new ErreurDefaireFusion(MESSAGE_LIEN_REFUSE_PAR_LA_BASE, ["lien refusé par la base"]);
   }
@@ -122,7 +142,7 @@ async function defaireDansUneTransaction(
       },
     });
     if (f === null) throw new ErreurDefaireFusion("Fusion introuvable.");
-    if (f.defaiteLe !== null) throw new ErreurDefaireFusion("Cette fusion est déjà défaite.");
+    if (f.defaiteLe !== null) throw new ErreurDefaireFusion(MESSAGE_DEJA_DEFAITE);
     if (f.emiseVersPartnersLe !== null) {
       throw new ErreurDefaireFusion(
         "Cette fusion a été transmise à Axion Partners : elle ne se défait pas depuis la console.",
@@ -136,6 +156,21 @@ async function defaireDansUneTransaction(
     const contacts = elements.filter((x) => x.type === "contact").map((x) => x.elementId);
     const projets = elements.filter((x) => x.type === "projet").map((x) => x.elementId);
     const rencontres = elements.filter((x) => x.type === "rencontre").map((x) => x.elementId);
+
+    // D'abord : verrouille les fiches. Un refus plus bas annule tout, et les contrôles qui suivent
+    // lisent un état que plus aucune fusion ne change.
+    await couperAccesAvantDefusion(tx, {
+      absorbeeId: f.absorbeId,
+      absorbanteId: f.absorbantId,
+      contactsRendus: contacts,
+    });
+    // Relu APRÈS le verrou : au double clic, le second attendait le premier.
+    const relue = await tx.clientFusion.findUnique({
+      where: { id: f.id },
+      select: { defaiteLe: true },
+    });
+    if (relue?.defaiteLe !== null) throw new ErreurDefaireFusion(MESSAGE_DEJA_DEFAITE);
+
     const rendues = new Set(rencontres);
     const projetsRendus = new Set(projets);
 

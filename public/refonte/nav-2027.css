@@ -2006,6 +2006,31 @@ body:has(.portail-layout) footer.pd-pied {
   display: none !important;
 }
 
+/* Portail 2027 : ses pages ont leur propre en-tête (logo vers l'accueil, lien d'évitement). L'en-tête public, son menu
+   et tout ce qui se colle à l'écran (bandeau cookies, bulle de discussion, barres d'appel) n'y sont pas affichés : ils
+   couvraient le cadre de signature au téléphone. Repère = `data-page="portail"`, posé par `CadrePage2027`, donc absent
+   de l'ancien portail et des autres pages. Cookies : aucun outil soumis au consentement ne se charge sur le portail
+   (`routes-privees.ts`), et sans réponse le consentement reste « non donné ». */
+body:has(.p27[data-page="portail"])
+  :is(
+    [data-chrome="entete-public"],
+    .nv-drawer,
+    .nv-scrim,
+    [data-cookies-2027],
+    [data-bulle-discussion],
+    .barre-mobile
+  ) {
+  display: none !important;
+}
+/* La place que `globals.css` réserve au bandeau cookies n'a plus d'objet quand il n'est pas affiché. */
+body:has(.p27[data-page="portail"]) {
+  padding-bottom: 0 !important;
+}
+/* Au clavier, un lien ne s'arrête pas sous la barre d'onglets du téléphone (64 px, collée en bas). */
+html:has(.p27[data-page="portail"]) {
+  scroll-padding-bottom: 5rem !important;
+}
+
 /* Téléphone (≤ 767 px) : tout texte de l'en-tête, du tiroir et du pied à 16 px au moins (consigne téléphone du 17/12).
    Les pastilles chiffrées (.nv-tabn, 12 px) sont des badges, pas du texte courant. */
 @media (max-width: 767px) {

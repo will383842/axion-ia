@@ -28,8 +28,8 @@ export const COLONNES = [
   { cle: "verse", libelle: "Versé" },
   { cle: "entree", libelle: "Entrée" },
   { cle: "contrat", libelle: "Contrat depuis" },
-  { cle: "page", libelle: "Page (onglet Actifs)" },
-  { cle: "avenant", libelle: "Avenant (onglet Actifs)" },
+  { cle: "page", libelle: "Page (onglet Sous contrat)" },
+  { cle: "avenant", libelle: "Avenant (onglet Sous contrat)" },
 ] as const;
 
 export type CleColonne = (typeof COLONNES)[number]["cle"];
