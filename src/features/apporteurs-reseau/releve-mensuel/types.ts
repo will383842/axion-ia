@@ -68,6 +68,8 @@ export interface CommissionLue {
   readonly versionContrat: string | null;
   /** Payée sur la facture de la personne : son numéro et l'échéance fixée au contrôle. */
   readonly recue?: { readonly numero: string; readonly echeanceLe: Date | null };
+  /** Contrat 2.13 : l'échéance de la pièce ; absent, calcul à 30 jours. */
+  readonly echeanceContrat?: Date;
 }
 
 export interface PieceLue {

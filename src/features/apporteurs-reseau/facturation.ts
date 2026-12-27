@@ -87,6 +87,12 @@ import {
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { departDeLaPiece, type EcheancePrime } from "./echeance-prime";
+import {
+  echeanceContratPiece,
+  echeancesContratParPiece,
+  lignesDuPlusAncienMois,
+} from "./echeance-contrat";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lireEcheancesRecues } from "./facture-recue-lecture";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
@@ -336,7 +342,7 @@ export async function facturerApporteur(
   let dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
   // Une prime de challenge n'a pas de facture client : son échéance suit la date promise au règlement.
-  const { depart: paiementIntegral, primes } = await departDeLaPiece(dues, maintenant);
+  let { depart: paiementIntegral, primes } = await departDeLaPiece(dues, maintenant);
   // Régime de l'autofacture à ÉMETTRE : celui applicable aujourd'hui (changement daté, sinon fiche).
   const regimeEmission = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   // Art. 12.4 : les reprises dépassent les dues → COMPENSATION avec pièces. Les dues sont
@@ -434,6 +440,29 @@ export async function facturerApporteur(
     if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
     compensation = true;
   }
+  // Une facture par mois de paiement du client : les autres mois partent au passage suivant. Jamais
+  // si la séparation faisait jouer la compensation : tout reste alors sur la même pièce.
+  if (!compensation) {
+    const duMois = await lignesDuPlusAncienMois(
+      apporteurId,
+      dues,
+      maintenant,
+      versementMensuelActif(),
+    );
+    if (
+      duMois &&
+      !compensationDeclenchee(
+        regimeEmission,
+        duMois.map((d) => d.montantCents ?? 0),
+        reprisesAvecRegime,
+      )
+    ) {
+      const garder = new Set(duMois.map((d) => d.id));
+      avant = avant.filter((c) => c.statut !== "due" || garder.has(c.id));
+      dues = duMois;
+      ({ depart: paiementIntegral, primes } = await departDeLaPiece(dues, maintenant));
+    }
+  }
   const idsAvant = new Set(avant.map((c) => c.id));
 
   // Vigilance REVÉRIFIÉE à l'émission : une attestation périmée depuis que les commissions sont
@@ -525,6 +554,11 @@ export async function facturerApporteur(
         "L'autofacture n'a pas pu être établie (identité de facturation, régime de TVA ou stockage) : rien n'a été facturé, nouvel essai au prochain passage.",
     };
   }
+
+  // Une seule échéance pour la pièce, l'e-mail, l'alerte et l'annonce.
+  const echeance =
+    (await echeanceContratPiece(apporteurId, dues, maintenant)) ??
+    echeancePaiement(maintenant, paiementIntegral);
 
   // La somme virée est TVA comprise pour un apporteur assujetti : elle se lit sur les pièces.
   // Un avoir déjà émis compte pour son propre TTC (même calcul que sa pièce).
@@ -709,7 +743,7 @@ export async function facturerApporteur(
           contactName: nom,
           montant: euros(brut),
           numeroAutofacture: numero,
-          ...(compense ? {} : { echeance: dateFr(echeancePaiement(maintenant, paiementIntegral)) }),
+          ...(compense ? {} : { echeance: dateFr(echeance) }),
           ...(avoirs.length > 0 ? { avoirs } : {}),
           ...(montrerSomme ? { sommeVirement: euros(aVirer) } : {}),
           regimeTva: pdf.regimeTva,
@@ -749,6 +783,7 @@ export async function facturerApporteur(
         totalCents: aVirer,
         emission: maintenant,
         paiementIntegral,
+        echeanceContrat: echeance,
         regimeTva: pdf.regimeTva,
       });
   } catch (err) {
@@ -760,7 +795,7 @@ export async function facturerApporteur(
       await annoncerAVirer({
         apporteurId,
         numero,
-        echeance: echeancePaiement(maintenant, paiementIntegral),
+        echeance,
         prenomInitiale: prenomEtInitialeDepuisNomComplet(nom),
       });
   } catch (err) {
@@ -1037,13 +1072,15 @@ export async function alerterAVirer(e: {
   emission: Date;
   /** Date du paiement intégral du client (le délai de 30 jours court de là). */
   paiementIntegral?: Date | null;
+  /** L'échéance déjà calculée pour la pièce (contrat 2.13 compris). */
+  echeanceContrat?: Date | null;
   /** Régime de TVA de la pièce : dit si la somme est « TVA comprise » ou « sans TVA ». */
   regimeTva?: "assujetti" | "franchise_293b" | null;
 }): Promise<boolean> {
   const jobId = jobIdAlerteAutofacture(e.numero);
   if (await dejaEnvoye(jobId)) return false;
   const objectif = dateFr(objectifVirement(e.emission));
-  const echeance = dateFr(echeancePaiement(e.emission, e.paiementIntegral));
+  const echeance = dateFr(e.echeanceContrat ?? echeancePaiement(e.emission, e.paiementIntegral));
   const nom = e.nom || "un apporteur";
   const r = await enqueueEmail(
     "qualiopi-alerte-interne",
@@ -1948,6 +1985,8 @@ export interface VirementAFaire {
   /** Facture reçue de la personne : son numéro et l'échéance fixée au contrôle. */
   numeroPersonne?: string;
   echeanceFigee?: Date;
+  /** `echeanceFigee` vient du contrat 2.13 (le 10 du mois qui suit). */
+  echeanceDuContrat?: boolean;
   /**
    * 3-G3, réglage allumé : factures client dont les encaissements ne couvrent pas la pièce. Posé
    * seulement s'il y en a : NE PAS VIRER (`marquerVerse` refuserait après coup).
@@ -2104,6 +2143,19 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
       );
       if (manquantes.length > 0) v.facturesNonCouvertes = manquantes;
     }
+  }
+  const duContrat = await echeancesContratParPiece(
+    [...m.values()].map((v) => ({
+      numero: v.numero,
+      apporteurId: v.apporteurId,
+      lignes: parNumero.get(v.numero)!,
+      emission: v.emissionAt,
+    })),
+  );
+  for (const [numero, echeance] of duContrat) {
+    const v = m.get(numero)!;
+    v.echeanceFigee = echeance;
+    v.echeanceDuContrat = true;
   }
   for (const [numero, r] of await lireEcheancesRecues([...m.keys()])) {
     const v = m.get(numero);

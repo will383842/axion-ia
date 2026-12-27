@@ -456,7 +456,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   }
                   {...(v.numeroPersonne
                     ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
-                    : {})}
+                    : v.echeanceDuContrat
+                      ? { origineEcheance: "contrat 2.13 : le 10 du mois qui suit" }
+                      : {})}
                   siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
                   compteFin4={e?.compteFin4 ?? null}
@@ -627,6 +629,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         emission={c.emissionAt}
                         maintenant={maintenant}
                         paiementIntegral={c.paiementIntegralAt}
+                        echeanceFigee={c.echeanceContrat ?? null}
                       />
                     </>
                   ) : null}

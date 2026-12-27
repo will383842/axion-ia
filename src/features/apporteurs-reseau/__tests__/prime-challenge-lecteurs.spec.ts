@@ -29,6 +29,7 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "envoye") }));
 vi.mock("../jeton", () => ({ urlDossier: () => null }));
 vi.mock("../tva-pieces", () => ({
+  dateEmissionDeLaPiece: () => new Date("2026-10-06T09:00:00Z"),
   regimesDesPieces: async () => new Map(),
   piecesFigees: async () => new Map(),
   piecesFigeesDisponible: async () => false,

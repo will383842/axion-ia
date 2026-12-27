@@ -13,6 +13,7 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
+import { echeanceContratPiece, echeancesContratParPiece } from "./echeance-contrat";
 import { departsEcheance, echeancesPrimes } from "./echeance-prime";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
@@ -24,6 +25,7 @@ import {
   titresDesPrimes,
 } from "./prime-challenge";
 import {
+  dateEmissionDeLaPiece,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -771,6 +773,8 @@ export interface CommissionVue {
    * et l'alerte « à virer ») : le délai de 30 jours en part. Lu pour les lignes facturées.
    */
   paiementIntegralAt: Date | null;
+  /** Contrat 2.13 : l'échéance de la pièce, qui remplace le calcul à 30 jours. */
+  echeanceContrat?: Date;
   /** Date d'émission de l'autofacture (`autofactureEmiseAt`, repli sur la dernière écriture). */
   emissionAt: Date;
 }
@@ -806,7 +810,27 @@ export async function lireCommissions(
   const integral = aIntegrer.length
     ? await departsEcheance(aIntegrer)
     : new Map<string, Date | null>();
+  // Une pièce peut déborder de la page : ses lignes sont relues en entier.
+  const facturees = aIntegrer.length
+    ? await prisma.commissionApporteur.findMany({
+        where: { autofactureNumero: { in: aIntegrer.map((l) => l.autofactureNumero!) } },
+      })
+    : [];
+  const echeances = await echeancesContratParPiece(
+    [...new Set(aIntegrer.map((l) => l.autofactureNumero!))].map((n) => {
+      const piece = facturees.filter((l) => l.autofactureNumero === n);
+      return {
+        numero: n,
+        apporteurId: aIntegrer.find((l) => l.autofactureNumero === n)!.apporteurId,
+        lignes: piece,
+        emission: dateEmissionDeLaPiece(piece),
+      };
+    }),
+  );
   return lignes.map((l) => ({
+    ...(l.autofactureNumero && echeances.has(l.autofactureNumero)
+      ? { echeanceContrat: echeances.get(l.autofactureNumero)! }
+      : {}),
     id: l.id,
     apporteurId: l.apporteurId,
     apporteur: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
@@ -1095,7 +1119,14 @@ export async function genererPdfAutofacture(e: {
       import("@/server/qualiopi/documents/templates/autofacture-honoraires"),
       import("react"),
     ]);
+    // Contrat 2.13 : la même date que l'e-mail, la console et le relevé ; sinon `null`.
+    const echeanceContrat = await echeanceContratPiece(
+      e.apporteurId,
+      commissions,
+      e.maintenant ?? new Date(),
+    );
     const construit = construireDonneesAutofacture({
+      echeanceContrat,
       numero: e.numero,
       periodeLibelle: e.periodeLibelle,
       dateEmission: e.maintenant ?? new Date(),

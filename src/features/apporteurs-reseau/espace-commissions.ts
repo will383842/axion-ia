@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
+import { echeancesContratParPiece } from "./echeance-contrat";
 import { departDeLaPiece } from "./echeance-prime";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
@@ -145,6 +146,15 @@ export async function lireEspaceCommissions(
     if (lignes.some((l) => l.activite === "prime_challenge"))
       paiementsClient.set(numero, await paiementIntegralLe(facturesClientDesLignes(lignes)));
 
+  const echeancesContrat = await echeancesContratParPiece(
+    [...parAutofacture].map(([numero, lignes]) => ({
+      numero,
+      apporteurId,
+      lignes,
+      emission: dateEmissionDeLaPiece(lignes),
+    })),
+  );
+
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(
     facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
@@ -260,6 +270,7 @@ export async function lireEspaceCommissions(
     paiementsIntegraux,
     recues,
     paiementsClient,
+    echeancesContrat,
     maintenant,
     presentations: mesPresentations,
     reservations,

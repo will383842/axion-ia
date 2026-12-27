@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { ECHEANCE_JOURS, jourParis } from "./autofacture-donnees";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
+import { dateLimite } from "./versement-mensuel-regles";
 
 const MOIS = [
   "janvier",
@@ -35,6 +36,8 @@ const DATE_FIXE = new RegExp(
   `(?:versée?|virée?) au plus tard le (\\d{1,2})(?:er)? (${MOIS.join("|")}) (\\d{4})`,
   "i",
 );
+const DIX_DU_MOIS_SUIVANT =
+  /au plus tard le 10 du mois qui suit le paiement (?:intégral|en entier) de (?:la|cette) [^.,]*Journée/i;
 const ORDRE_DE_PAIEMENT = /se comptent dans l['’]ordre où elles sont payées/i;
 
 export interface PreuveDePrime {
@@ -58,6 +61,18 @@ function jourDuSeuil(preuves: readonly PreuveDePrime[], seuil: number): string |
   return null;
 }
 
+/** Le règlement sans ses exemples : une date donnée en exemple n'est jamais une promesse. */
+function sansExemples(reglement: string): string {
+  return reglement
+    .split(/\n+/)
+    .filter((l) => !/^[^\p{L}]*(?:par )?exemple\b/iu.test(l))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .split(/(?<=[.!?»])\s+(?=[\p{Lu}«(])/u)
+    .filter((phrase) => !/\bexemple\b/i.test(phrase))
+    .join(" ");
+}
+
 /**
  * La date de virement promise (midi UTC du jour), ou `null` si le règlement ou les preuves ne la
  * disent pas. Quand le règlement ajoute « ou … après la remise du rapport, si plus tardive », on
@@ -68,9 +83,10 @@ export function datePromise(
   preuves: readonly PreuveDePrime[],
   seuil: number,
 ): Date | null {
-  const texte = reglement.replace(/\s+/g, " ");
+  const texte = sansExemples(reglement);
   const delai = DELAI.exec(texte);
-  if (delai) {
+  const dix = delai ? null : DIX_DU_MOIS_SUIVANT.exec(texte);
+  if (delai || dix) {
     const parPaiement = [...preuves].sort((a, b) =>
       (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
     );
@@ -79,7 +95,10 @@ export function datePromise(
     const ordres = ORDRE_DE_PAIEMENT.test(texte) ? [parPaiement] : [parPaiement, preuves];
     const jours = ordres.map((o) => jourDuSeuil(o, seuil));
     if (jours.some((j) => j === null)) return null;
-    return jourEnDate((jours as string[]).sort()[0]!, Number(delai[1]));
+    const premier = (jours as string[]).sort()[0]!;
+    if (delai) return jourEnDate(premier, Number(delai[1]));
+    // « Le 10 du mois qui suit le paiement » : on retient le paiement, jamais la fin de vérification.
+    return new Date(`${dateLimite(premier.slice(0, 7)).jour}T12:00:00Z`);
   }
   const fixe = DATE_FIXE.exec(texte);
   if (!fixe) return null;
@@ -102,6 +121,10 @@ export interface EcheancePrime {
   depassee: boolean;
   /** À donner à `echeancePaiement` comme paiement intégral ; `null` sans date promise. */
   depart: Date | null;
+  /** Paiement de la Journée qui atteint le seuil, s'il est connu. */
+  seuilPayeLe: Date | null;
+  /** Challenge commencé avant 2027 (décembre 2026) : la date de son règlement, quel que soit le contrat. */
+  reglementSeul: boolean;
 }
 
 /** La prime (ou le versement) derrière un `factureId`, avec ses preuves et le seuil à atteindre. */
@@ -117,7 +140,7 @@ async function lirePrime(id: string) {
   if (!prime) return null;
   const challenge = await prisma.challengeApporteur.findUnique({
     where: { id: prime.challengeId },
-    select: { reglement: true, seuil: true },
+    select: { reglement: true, seuil: true, debutLe: true },
   });
   if (!challenge) return null;
   let seuil = challenge.seuil;
@@ -134,7 +157,17 @@ async function lirePrime(id: string) {
     seuil = palier.seuilJournees;
   }
   const preuves = Array.isArray(prime.preuves) ? (prime.preuves as unknown as PreuveDePrime[]) : [];
-  return datePromise(challenge.reglement, preuves, seuil);
+  const paye = jourDuSeuil(
+    [...preuves].sort((a, b) =>
+      (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
+    ),
+    seuil,
+  );
+  return {
+    promise: datePromise(challenge.reglement, preuves, seuil),
+    seuilPayeLe: paye ? jourEnDate(paye) : null,
+    reglementSeul: !(challenge.debutLe && challenge.debutLe.getUTCFullYear() >= 2027),
+  };
 }
 
 /**
@@ -147,10 +180,21 @@ export async function echeancesPrimes(
 ): Promise<EcheancePrime[]> {
   const out: EcheancePrime[] = [];
   for (const l of lignes.filter(estPrimeChallenge)) {
-    const promise = await lirePrime(l.factureId);
+    const lue = await lirePrime(l.factureId);
+    const promise = lue?.promise ?? null;
+    const contexte = {
+      seuilPayeLe: lue?.seuilPayeLe ?? null,
+      reglementSeul: lue?.reglementSeul ?? true,
+    };
     const emiseLe = emission ?? l.autofactureEmiseAt ?? l.majAt;
     if (!promise || !emiseLe) {
-      out.push({ id: l.factureId, promise: null, depassee: false, depart: null });
+      out.push({
+        id: l.factureId,
+        promise: null,
+        depassee: false,
+        depart: null,
+        ...contexte,
+      });
       continue;
     }
     const jourEmission = jourEnDate(jourParis(emiseLe));
@@ -161,6 +205,7 @@ export async function echeancesPrimes(
       promise,
       depassee,
       depart: new Date(retenue.getTime() - ECHEANCE_JOURS * 86_400_000),
+      ...contexte,
     });
   }
   return out;

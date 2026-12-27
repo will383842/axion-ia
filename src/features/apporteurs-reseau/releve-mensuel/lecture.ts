@@ -14,6 +14,8 @@ import { lireEcheancesRecues } from "../facture-recue-lecture";
 import { facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
+import { dateEmissionDeLaPiece } from "../tva-pieces";
+import { echeancesContratParPiece } from "../echeance-contrat";
 import { departsEcheance } from "../echeance-prime";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
 import { conditionsCommissionQ4b } from "./statistiques";
@@ -160,6 +162,13 @@ export async function lireEntreeReleve(
     true,
   );
 
+  const duContrat = await echeancesContratParPiece(
+    numeros.map((numero) => {
+      const lignes = brutes.filter((c) => c.autofactureNumero === numero);
+      return { numero, apporteurId, lignes, emission: dateEmissionDeLaPiece(lignes) };
+    }),
+  );
+
   const commissions: CommissionLue[] = brutes.map((c) => {
     const f = parFacture.get(c.factureId);
     return {
@@ -188,6 +197,9 @@ export async function lireEntreeReleve(
       majAt: c.majAt,
       regleAppliquee: c.regleAppliquee,
       versionContrat: c.versionContrat,
+      ...(c.autofactureNumero && duContrat.has(c.autofactureNumero)
+        ? { echeanceContrat: duContrat.get(c.autofactureNumero)! }
+        : {}),
       ...(c.autofactureNumero && recues.has(c.autofactureNumero)
         ? { recue: recues.get(c.autofactureNumero)! }
         : {}),

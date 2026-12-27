@@ -255,7 +255,11 @@ function ligneDe(
 
 /** L'échéance fixée au contrôle d'une facture reçue ; sinon celle de l'autofacture. */
 function echeanceDe(c: CommissionLue): Date {
-  return c.recue?.echeanceLe ?? echeancePaiement(emission(c), c.encaissementIntegralAt);
+  return (
+    c.recue?.echeanceLe ??
+    c.echeanceContrat ??
+    echeancePaiement(emission(c), c.encaissementIntegralAt)
+  );
 }
 
 /** A : commissions facturées (autofacture émise) dans `[debut, fin[`. */

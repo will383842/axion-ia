@@ -199,6 +199,7 @@ function verificationDe(
   maintenant: Date,
   paiements?: PaiementsIntegraux,
   paiementsClient?: PaiementsIntegraux,
+  contrat?: ReadonlyMap<string, Date>,
 ): { verification: VerificationVue } | Record<string, never> {
   if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
   if (examen.enCours.has(l.presentationId)) {
@@ -212,6 +213,7 @@ function verificationDe(
             l.autofactureNumero,
           )
         : null,
+      echeancePiece: l.autofactureNumero ? contrat?.get(l.autofactureNumero) : null,
     });
     return {
       verification: {
@@ -256,6 +258,7 @@ function vueLigne(
   cle: string,
   paiements?: PaiementsIntegraux,
   verification: { verification: VerificationVue } | Record<string, never> = {},
+  contrat?: ReadonlyMap<string, Date>,
 ): CommissionVue {
   const m = l.montantCents;
   const reprise = etat === "reprise_a_deduire" || etat === "reprise_deduite";
@@ -276,7 +279,8 @@ function vueLigne(
     factureLe: etat === "facturee" || etat === "versee" ? e : null,
     echeanceLe:
       etat === "facturee" && e
-        ? echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null)
+        ? ((l.autofactureNumero ? contrat?.get(l.autofactureNumero) : undefined) ??
+          echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null))
         : null,
     verseeLe: etat === "versee" || etat === "reprise_deduite" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
@@ -305,6 +309,7 @@ function virements(
   regimes?: RegimesLus,
   paiements?: PaiementsIntegraux,
   enExamen?: ReadonlySet<string>,
+  contrat?: ReadonlyMap<string, Date>,
 ): VirementAVenirVue[] {
   // Présentation dont l'appel d'origine est en examen ou non retenu : même chemin que le litige (la ligne n'est pas
   // comptée « à virer »), SANS en dire la raison (aucun libellé, aucun état de ligne ne change).
@@ -332,7 +337,7 @@ function virements(
     const base = {
       numero,
       factureLe: date,
-      echeanceLe: echeancePaiement(date, paiements?.get(numero)),
+      echeanceLe: contrat?.get(numero) ?? echeancePaiement(date, paiements?.get(numero)),
       regime,
       ...(aVirer.some((l) => l.activite === "prime_challenge") ? { prime: true as const } : {}),
     };
@@ -377,6 +382,8 @@ export function assemblerEspaceCommissions(e: {
   recues?: ReadonlyMap<string, { numero: string; dateFacture: Date; echeanceLe: Date | null }>;
   /** Pièces qui portent aussi une prime : le paiement du client seul, pour la date d'un examen. */
   paiementsClient?: PaiementsIntegraux;
+  /** Contrat 2.13 : l'échéance par numéro d'autofacture ; absente, calcul à 30 jours. */
+  echeancesContrat?: ReadonlyMap<string, Date>;
   maintenant: Date;
   presentations: readonly PresentationLue[];
   reservations: readonly ReservationLue[];
@@ -435,6 +442,8 @@ export function assemblerEspaceCommissions(e: {
                   : etat,
             `h${hors.length}`,
             e.paiementsIntegraux,
+            {},
+            e.echeancesContrat,
           ),
           nature: "Prime exceptionnelle",
           prime: true,
@@ -451,7 +460,16 @@ export function assemblerEspaceCommissions(e: {
           etat === "suspendue" && c.rejetBancaire ? "suspendue_paiement" : etat,
           `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
           e.paiementsIntegraux,
-          verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux, e.paiementsClient),
+          verificationDe(
+            c,
+            etat,
+            e.examen,
+            e.maintenant,
+            e.paiementsIntegraux,
+            e.paiementsClient,
+            e.echeancesContrat,
+          ),
+          e.echeancesContrat,
         ),
         ...pourquoiDe(c, sansDate),
       },
@@ -493,7 +511,8 @@ export function assemblerEspaceCommissions(e: {
         etat: "facturee",
         numeroFacture: numero,
         factureLe: d,
-        echeanceLe: echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
+        echeanceLe:
+          e.echeancesContrat?.get(numero) ?? echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
         verseeLe: null,
         numeroAvoir: null,
         // Examen illisible : une de ces parts peut être en examen. Aucune raison n'est dite.
@@ -562,19 +581,24 @@ export function assemblerEspaceCommissions(e: {
     // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
     virements: e.tronque
       ? []
-      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues).map(
-          (v) => {
-            if (!estFactureRecue(v.numero)) return v;
-            const r = e.recues?.get(v.numero);
-            return {
-              ...v,
-              numero: r?.numero ?? v.numero,
-              factureLe: r?.dateFacture ?? v.factureLe,
-              echeanceLe: r?.echeanceLe ?? v.echeanceLe,
-              factureRecue: true as const,
-            };
-          },
-        ),
+      : virements(
+          mes,
+          e.regimeTva,
+          e.regimes,
+          e.paiementsIntegraux,
+          e.presentationsSuspendues,
+          e.echeancesContrat,
+        ).map((v) => {
+          if (!estFactureRecue(v.numero)) return v;
+          const r = e.recues?.get(v.numero);
+          return {
+            ...v,
+            numero: r?.numero ?? v.numero,
+            factureLe: r?.dateFacture ?? v.factureLe,
+            echeanceLe: r?.echeanceLe ?? v.echeanceLe,
+            factureRecue: true as const,
+          };
+        }),
     // Aucune pièce à télécharger pour une facture reçue : la route ne sert que notre série.
     pieces: [...pieces.values()]
       .filter((p) => !estFactureRecue(p.numero))
