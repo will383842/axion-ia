@@ -10,7 +10,11 @@
  */
 
 import { detecterInterdits, type CodeInterdit } from "@/lib/contenu/interdits-publication";
-import { evaluerB03, surfaceDuContenu } from "@/server/content-gen/porte-qualite/criteres/doctrine";
+import {
+  evaluerB03,
+  montantsDesExemples,
+  surfaceDuContenu,
+} from "@/server/content-gen/porte-qualite/criteres/doctrine";
 import { evaluerB15 } from "@/server/content-gen/porte-qualite/criteres/texte-cache";
 import { nettoyer, texteDe, titres } from "@/server/content-gen/porte-qualite/html";
 import { contenuDepuisSortie } from "@/server/content-gen/porte-qualite/observation";
@@ -379,6 +383,28 @@ function passagesCaches(corps: string): string[] {
     /<[a-z][^>]*(?:\sstyle\s*=\s*(?:"[^"]*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|(?<![-\w])color\s*:\s*transparent|text-indent\s*:\s*-|-\d{4,}px)[^"]*"|'[^']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0|(?<![-\w])color\s*:\s*transparent|text-indent\s*:\s*-|-\d{4,}px)[^']*')|\shidden(?=[\s=>/]))[^>]*>\s*([^<]+)/gi;
   for (const m of corps.matchAll(re)) out.push(sansEspaces(texteDe(m[1] ?? "")));
   return out.filter(Boolean);
+}
+
+/**
+ * Montants d'exemple admis à l'approbation humaine, à montrer au relecteur : un prix de la maison
+ * déguisé en exemple se voit ainsi avant de valider. Ne refuse jamais rien.
+ */
+export function montantsDExempleAVerifier(
+  contentType: string,
+  sortie: unknown,
+): ReadonlyArray<{ readonly phrase: string; readonly motif: string }> {
+  try {
+    const contenu = contenuDepuisSortie(contentType, sortie);
+    if (!contenu) return [];
+    return montantsDesExemples({ ...contenu, relectureHumaine: true }).map((m) => ({
+      phrase: court(m.phrase),
+      motif: `Montant d'exemple à vérifier, absent de vos tarifs${
+        m.montants.length > 0 ? ` : ${m.montants.join(", ")}` : ""
+      }`,
+    }));
+  } catch {
+    return [];
+  }
 }
 
 /** `adresse` : celle qui sera réellement publiée (`adresseFinale`), jugée en plus de `sortie.slug`. */
