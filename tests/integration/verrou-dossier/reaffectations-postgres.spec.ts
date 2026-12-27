@@ -687,6 +687,45 @@ describe("émettre une facture pendant un retour en intra", () => {
     expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(1);
     expect(await estInter(e.sessionId)).toBe(false);
   });
+
+  it("COURSE : la bascule est en cours : l'émission l'attend, puis refuse", async () => {
+    const e = await placeFacturable();
+    const r = await pendantUneTransaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${e.sessionId}::uuid FOR UPDATE`;
+        await tx.trainingSession.update({
+          where: { id: e.sessionId },
+          data: { interEntreprises: false },
+        });
+      },
+      () => genererFactureParInscriptionAction({ enrollmentId: e.id }),
+    );
+    expect(r).toEqual({ error: expect.stringMatching(/repasser en intra/) });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+
+  it("la session repasse en intra entre la lecture et l'émission : refus, aucune facture", async () => {
+    const e = await placeFacturable();
+    h.pendantEmission = async () => {
+      expect(await basculer(e.sessionId)).toHaveProperty("data");
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toEqual({
+      error: expect.stringMatching(/repasser en intra/),
+    });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+
+  it("la place change de session entre la lecture et l'émission : refus, aucune facture", async () => {
+    const e = await placeFacturable();
+    const autre = await session({ inter: true, clientId: ids.a });
+    h.pendantEmission = async () => {
+      await prisma.enrollment.update({ where: { id: e.id }, data: { sessionId: autre } });
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toEqual({
+      error: expect.stringMatching(/changer de session/),
+    });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
 });
 
 describe("reporter une session", () => {

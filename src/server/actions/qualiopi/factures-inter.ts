@@ -57,11 +57,8 @@ import {
 
 type ActionResult<T> = { data: T } | { error: string };
 
-/** L'employeur de la place a changé entre la lecture et l'émission. */
-class EmployeurChange extends Error {}
-
-/** Une facture vivante de la place est apparue entre la lecture et l'émission. */
-class DejaFacturee extends Error {}
+/** Relu sous verrou, l'état ne permet plus l'émission. Le message est affiché tel quel. */
+class EmissionRefusee extends Error {}
 
 const refusDejaFacturee = (vivantes: ReadonlyArray<{ numero: string }>): string =>
   `Cette inscription est déjà facturée (${vivantes.map((f) => f.numero).join(", ")}). ` +
@@ -269,15 +266,29 @@ export async function genererFactureParInscriptionAction(
         async (tx) => {
           // La session AVANT l'inscription : même ordre que le retour en intra, sinon les deux
           // s'interbloquent (la clé étrangère de la facture demande aussi la session).
-          await retenirSession(tx, enrollment.session.id);
-          // Le destinataire vient d'une lecture faite plus haut : sous verrou, on vérifie que
-          // l'employeur est toujours le même. Sinon la facture de l'un suivrait la place de l'autre.
+          const sessionActuelle = await retenirSession(tx, enrollment.session.id);
           const actuelle = await verrouillerInscription(tx, enrollment.id);
-          if (actuelle?.clientId !== enrollment.clientId) throw new EmployeurChange();
+          // La facture est écrite d'après une lecture faite plus haut : place, session et employeur
+          // doivent être toujours les mêmes, sinon la facture de l'un suivrait la place de l'autre.
+          if (actuelle === null || actuelle.sessionId !== enrollment.session.id) {
+            throw new EmissionRefusee(
+              "Cette place vient de changer de session. Rechargez la page, puis relancez la facture.",
+            );
+          }
+          if (sessionActuelle?.interEntreprises !== true) {
+            throw new EmissionRefusee(
+              "Cette session vient de repasser en intra-entreprise : utilisez la facturation au niveau session.",
+            );
+          }
+          if (actuelle.clientId !== enrollment.clientId) {
+            throw new EmissionRefusee(
+              "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
+            );
+          }
           // Le numéro alloué plus haut n'est qu'un « prochain numéro » lu : refuser ici n'en
           // consomme aucun et ne laisse pas de trou dans la série.
           const vivantes = await facturesVivantesDeLaPlace(tx, enrollment.id);
-          if (vivantes.length > 0) throw new DejaFacturee(refusDejaFacturee(vivantes));
+          if (vivantes.length > 0) throw new EmissionRefusee(refusDejaFacturee(vivantes));
           const creee = await tx.factureFormation.create({
             data: {
               numero,
@@ -311,13 +322,7 @@ export async function genererFactureParInscriptionAction(
       );
     });
   } catch (err) {
-    if (err instanceof EmployeurChange) {
-      return {
-        error:
-          "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
-      };
-    }
-    if (err instanceof DejaFacturee) return { error: err.message };
+    if (err instanceof EmissionRefusee) return { error: err.message };
     return { error: "Erreur lors de la création de la facture." };
   }
 
