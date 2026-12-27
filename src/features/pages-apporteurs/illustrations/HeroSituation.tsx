@@ -1,5 +1,5 @@
 /**
- * Héros « Situation » : le chemin de la scène, une station par scène de la page (de 2 à 4). Chaque station est un
+ * Héros « Situation » : le chemin de la scène, une station par scène de la page (de 2 à 6). Chaque station est un
  * lieu d'entreprise ; la première est toujours un siège à plusieurs étages.
  */
 import { borner } from "./HeroProfil";
@@ -8,7 +8,7 @@ import { Legende } from "./Legende";
 import type { DonneesDessin } from "./types";
 
 export function HeroSituation({ mots, nombre }: DonneesDessin) {
-  const n = borner(nombre, 2, 4);
+  const n = borner(nombre, 2, 6);
   const stations = Array.from({ length: n }, (_, i) => ({
     x: 75 + (i * 350) / (n - 1),
     y: i % 2 ? 340 : 190,

@@ -208,7 +208,7 @@
   letter-spacing: 0.06em;
 }
 .p27 .aa.aa--situation .aa-vis {
-  border-radius: 24px 120px 24px 120px;
+  border-radius: 24px clamp(48px, 10vw, 120px);
   background: var(--color-sand);
 }
 .p27 .aa .aa-planches {
