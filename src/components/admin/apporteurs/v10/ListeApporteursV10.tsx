@@ -216,7 +216,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             ]}
           />
           <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
-            Sous contrat : dossier signé. Un apporteur « actif » a au moins 1 € de vente (voir
+            Sous contrat : dossier signé. Un apporteur « actif » a au moins un euro de vente (voir
             Pilotage).
           </p>
         </section>

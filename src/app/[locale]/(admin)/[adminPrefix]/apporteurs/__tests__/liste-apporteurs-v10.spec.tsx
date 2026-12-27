@@ -149,7 +149,7 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
 
   it("dit la différence entre « Actifs » et les apporteurs actifs du Pilotage", async () => {
     expect(await rendre()).toContain(
-      "Sous contrat : dossier signé. Un apporteur « actif » a au moins 1 € de vente (voir Pilotage).",
+      "Sous contrat : dossier signé. Un apporteur « actif » a au moins un euro de vente (voir Pilotage).",
     );
   });
 
