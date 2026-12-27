@@ -203,8 +203,15 @@ export async function etapeConstatFranchissement(maintenant: Date): Promise<numb
               maintenant,
             });
         } catch (err) {
-          // P2002 : un autre passage l'a créée.
+          // Un autre passage l'a créée : refus de l'unicité (P2002) ou du déclencheur de la base.
           if ((err as { code?: string } | null)?.code === "P2002") continue;
+          if (
+            !prime &&
+            (await prisma.challengePrime
+              .findFirst({ where: { challengeId: c.id, apporteurId } })
+              .catch(() => null))
+          )
+            continue;
           echecs += 1;
           signalerErreurReseau("constat premiers pas : prime non constatée", err);
         }
