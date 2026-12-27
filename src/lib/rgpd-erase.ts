@@ -49,7 +49,17 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  ErreurTraceNonPreparee,
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -1070,6 +1080,17 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
   const retenus = fiches.filter((c) => c._count.facturesFormation > 0);
   const effacables = fiches.filter((c) => c._count.facturesFormation === 0);
 
+  // Effacement DEMANDÉ : la personne est tracée même si toutes ses fiches sont retenues.
+  const empreinte = hashEmailForLookup(email);
+  const trace =
+    empreinte === null
+      ? []
+      : await preparerTrace(
+          { adresses: [email] },
+          { regle: "toujours", origine: "client_adresse", cibleId: empreinte },
+        );
+  if (effacables.length === 0) await ecrireTrace(prisma, trace);
+
   let anonymises = 0;
   for (const fiche of effacables) {
     // INT-T03 (émission unique) : l'effacement écrit `raisonSociale`, une colonne que surveille
@@ -1078,6 +1099,7 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     // sociale nulle, et les contacts n'y sont pas. L'émission le CONSTATE (charges égales) et
     // n'écrit aucun fait.
     await prisma.$transaction(async (tx) => {
+      await ecrireTrace(tx, trace);
       const avant = await chargeClientAvant(tx, fiche.id);
       await tx.client.update({
         where: { id: fiche.id },
@@ -3384,7 +3406,38 @@ export async function purgerPreuvesAccordEchues(maintenant: Date): Promise<{
     -(CONSERVATION_VISIO.clientAns + CONSERVATION_VISIO.preuvesApresDossierAns),
   );
 
+  // Ménage : la participation peut être le seul lien vers une ancienne adresse d'un contact opposé
+  // ou effacé. Lue avant la transaction, écrite dedans.
+  const participants =
+    rencontresEchues.length === 0
+      ? []
+      : await prisma.rencontreParticipant.findMany({
+          where: { rencontreId: { in: rencontresEchues }, contactId: { not: null } },
+          distinct: ["contactId"],
+          select: { contactId: true },
+        });
+  let traces: LigneTrace[][] = [];
+  if (participants.length > 0) {
+    try {
+      traces = await preparerTraces(
+        participants
+          .flatMap((x) => x.contactId ?? [])
+          .map((contactId) => ({
+            depart: { contactId },
+            regle: "si_interdite" as const,
+            origine: "fin_conservation",
+            cibleId: contactId,
+            sansSuivi: "refuser" as const,
+          })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("fin de conservation", err);
+      throw new ErreurTraceNonPreparee(MESSAGE_MENAGE_REFUSE);
+    }
+  }
+
   return executerSousDrapeauEffacement(prisma, async (tx) => {
+    await ecrireTrace(tx, traces.flat());
     const p = await tx.enregistrementConsentement.deleteMany({ where: { id: { in: aSupprimer } } });
     const a = await tx.consentEvent.deleteMany({
       where: {

@@ -20,8 +20,16 @@ import { DOCUMENT_RETENTION_YEARS } from "@/server/qualiopi/legal/legal-mentions
  * Version du texte ci-dessous. À INCRÉMENTER à chaque modification du contenu.
  *
  * Stockée telle quelle en base (`VarChar(20)`) et hachée dans le tuple.
+ *
+ * « v3 » (27/12/2026) : la valeur juridique dit « permet de vérifier l'intégrité » au lieu de
+ * « garantit l'intégrité ». Le texte « v2 » reste rendable (`mentionComplete(p, "v2")`).
  */
-export const MENTION_VERSION = "v2" as const;
+export const MENTION_VERSION = "v3" as const;
+
+/** Version précédente du texte du stagiaire. Ne s'écrit plus ; reste rendable. */
+export const MENTION_VERSION_V2 = "v2" as const;
+
+export type VersionMention = typeof MENTION_VERSION | typeof MENTION_VERSION_V2;
 
 /**
  * Texte affiché au-dessus du pavé de signature.
@@ -80,6 +88,10 @@ export function mentionAttestation(p: ParametresMention): string {
 
 /** Bloc 2 — la valeur juridique, sans surenchère. */
 export const MENTION_VALEUR_JURIDIQUE =
+  "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et permet de vérifier l'intégrité de ce qui est signé. Elle est horodatée et scellée par une empreinte cryptographique.";
+
+/** NE PAS MODIFIER : texte affiché par « v2 » (stagiaire) et « cs-v1 » (contresignature). */
+export const MENTION_VALEUR_JURIDIQUE_V2 =
   "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et garantit l'intégrité de ce qui est signé. Elle est horodatée et scellée par une empreinte cryptographique.";
 
 /** Bloc 3 — information RGPD due au signataire. */
@@ -92,8 +104,15 @@ export const MENTION_RGPD = [
 ] as const;
 
 /** Le texte complet, dans l'ordre d'affichage. Exposé pour l'écran ET pour le PDF. */
-export function mentionComplete(p: ParametresMention): string[] {
-  return [mentionAttestation(p), MENTION_VALEUR_JURIDIQUE, ...MENTION_RGPD];
+export function mentionComplete(
+  p: ParametresMention,
+  version: VersionMention = MENTION_VERSION,
+): string[] {
+  return [
+    mentionAttestation(p),
+    version === MENTION_VERSION ? MENTION_VALEUR_JURIDIQUE : MENTION_VALEUR_JURIDIQUE_V2,
+    ...MENTION_RGPD,
+  ];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -125,8 +144,17 @@ export function mentionComplete(p: ParametresMention): string[] {
  * 🔑 Les contresignatures DÉJÀ scellées conservent leur valeur en colonne et
  * restent vérifiables telles quelles : la reconstruction relit
  * `ligne.mentionVersion`, jamais cette constante.
+ *
+ * « cs-v2 » (27/12/2026) : même retouche de la valeur juridique que « v3 » du stagiaire. Le texte
+ * « cs-v1 » reste rendable (`mentionCompleteContresignature(p, "cs-v1")`).
  */
-export const MENTION_VERSION_CONTRESIGNATURE = "cs-v1" as const;
+export const MENTION_VERSION_CONTRESIGNATURE = "cs-v2" as const;
+
+/** Version précédente du texte de contresignature. Ne s'écrit plus ; reste rendable. */
+export const MENTION_VERSION_CONTRESIGNATURE_V1 = "cs-v1" as const;
+
+export type VersionMentionContresignature =
+  typeof MENTION_VERSION_CONTRESIGNATURE | typeof MENTION_VERSION_CONTRESIGNATURE_V1;
 
 /**
  * Bloc 1 de la contresignature — ce que le FORMATEUR atteste, précisément.
@@ -166,10 +194,15 @@ export const MENTION_RGPD_CONTRESIGNATURE = [
  * Le texte complet présenté au formateur qui contresigne, dans l'ordre
  * d'affichage. Exposé pour l'écran ET pour le PDF, comme son jumeau stagiaire.
  */
-export function mentionCompleteContresignature(p: ParametresMention): string[] {
+export function mentionCompleteContresignature(
+  p: ParametresMention,
+  version: VersionMentionContresignature = MENTION_VERSION_CONTRESIGNATURE,
+): string[] {
   return [
     mentionAttestationContresignature(p),
-    MENTION_VALEUR_JURIDIQUE,
+    version === MENTION_VERSION_CONTRESIGNATURE
+      ? MENTION_VALEUR_JURIDIQUE
+      : MENTION_VALEUR_JURIDIQUE_V2,
     ...MENTION_RGPD_CONTRESIGNATURE,
   ];
 }
