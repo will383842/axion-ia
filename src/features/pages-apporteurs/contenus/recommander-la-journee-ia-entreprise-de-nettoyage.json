@@ -1,0 +1,335 @@
+{
+  "slug": "recommander-la-journee-ia-entreprise-de-nettoyage",
+  "titre": "Présenter La Journée IA à une entreprise de nettoyage",
+  "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
+  "h1": "Présenter La Journée IA à une entreprise de nettoyage",
+  "h1Accent": "nettoyage",
+  "reponse": "Parlez-lui de ce qui freine après le passage des agents : la facture, le contrat, l'organisation des absences. S'il veut en savoir plus, présentez-le à Axion-IA.com, qui mène la suite.",
+  "chapo": "Une société de propreté travaille sur des sites dispersés, chez des clients qui ont chacun leurs exigences. Le bureau recolle les morceaux le soir.",
+  "fil": "Auprès d'une entreprise de propreté",
+  "illustration": {
+    "nom": "tournee",
+    "mots": ["Sites", "Agents", "Factures"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Un marché pluriannuel peut arriver à son terme sans que personne l'ait anticipé, alors que la remise en concurrence a déjà commencé.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Un marché de trois ans arrive à son terme sans que personne ne l'ait vu venir"
+      }
+    ]
+  },
+  "casLies": ["NV-05", "NV-24", "AO-15", "G-23"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quelles situations lui raconter en exemple ?",
+      "accent": "raconter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "il manque le numéro de commande du client, le bon d'intervention signé, ou la facture est partie à la mauvaise adresse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un marché de trois ans arrive à son terme sans que personne ne l'ait vu venir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un intérimaire appelé ici, une équipe en sous-activité à vingt minutes"
+          }
+        ],
+        "intro": "Ces fiches sont des situations types, sans entreprise réelle derrière : une facture refusée par un grand compte, un dépôt rejeté par une mairie, une échéance manquée et un intérimaire appelé trop vite."
+      }
+    },
+    {
+      "id": "questions",
+      "intertitre": "Quoi demander à un dirigeant de la propreté ?",
+      "accent": "demander",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "il manque le numéro de commande du client, le bon d'intervention signé, ou la facture est partie à la mauvaise adresse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un marché de trois ans arrive à son terme sans que personne ne l'ait vu venir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un intérimaire appelé ici, une équipe en sous-activité à vingt minutes"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Quand un client bloque une facture, à quel moment l'apprenez-vous, et par qui ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Sur le portail public de facturation, qui surveille les rejets chaque jour ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Quelles dates de reconduction de vos marchés sont notées ailleurs que dans une tête ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Un agent absent : regarde-t-on les autres secteurs avant d'appeler une agence ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decide",
+      "intertitre": "Avec qui en parler dans la maison ?",
+      "accent": "qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Dans une structure moyenne, le gérant tranche souvent, parfois avec la responsable administrative. Dans une plus grande, un directeur d'agence ou un chef d'exploitation porte d'abord le sujet.",
+          "Commencez par la personne que vous connaissez et notez l'adresse du site où vous l'avez rencontrée. Demandez-lui ensuite qui décide d'une journée de ce genre."
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qu'apporte La Journée IA à ce dirigeant ?",
+      "accent": "apporte",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Elle part du travail tel qu'il se fait chez lui, dans les bureaux comme sur les sites, pour repérer ce qui peut être simplifié. Le contenu et le prix sont présentés sur sa page.",
+          "Votre rôle s'arrête à la présentation : Axion-IA.com répond aux questions, propose et réalise. Vous n'avez aucun chiffre à avancer."
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Et s'il travaille surtout pour des mairies ?",
+      "accent": "mairies",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Les collectivités demandent des numéros et des services destinataires précis. Une erreur renvoie la facture et recule l'encaissement, parfois sans que le bureau s'en aperçoive tout de suite.",
+          "C'est un sujet concret à évoquer, sans juger sa gestion ni annoncer qu'il disparaîtra."
+        ]
+      }
+    },
+    {
+      "id": "tailles",
+      "intertitre": "Quelles structures du secteur approcher ?",
+      "accent": "approcher",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "il manque le numéro de commande du client, le bon d'intervention signé, ou la facture est partie à la mauvaise adresse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "les renforts possibles de votre autre site sont proposés, avec les trajets et les repos"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un prestataire de propreté à plusieurs agences",
+            "texte": "Les absences se règlent au téléphone par secteur, et les exigences de facturation changent d'un grand compte à l'autre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise d'espaces verts et de nettoyage travaillant pour des communes",
+            "texte": "Ses factures passent par le portail public : un numéro manquant suffit à les faire revenir.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite équipe de vitrerie et d'entretien de bureaux",
+            "texte": "Le dirigeant prépare lui-même les devis et court après les bons signés chez ses clients.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Quelles phrases laisser de côté ?",
+      "accent": "laisser",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Aucune annonce de pénalités évitées ou d'heures économisées.",
+          "Aucune idée de réduire le nombre d'agents.",
+          "Aucun avis sur ses marchés en cours ni sur ses clients.",
+          "Aucune date ni délai de mise en route."
+        ]
+      }
+    },
+    {
+      "id": "insee",
+      "intertitre": "Où vérifier l'activité d'un prestataire de propreté ?",
+      "accent": "vérifier",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Insee, code 81.21Z",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/81.21Z",
+            "texte": "Le nettoyage courant des bâtiments."
+          },
+          {
+            "nom": "Insee, code 81.22Z",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/81.22Z",
+            "texte": "Les autres activités de nettoyage des bâtiments et le nettoyage industriel."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous si la journée est réglée ?",
+      "accent": "réglée",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "NV-05"
+    },
+    {
+      "type": "cas",
+      "id": "NV-24"
+    },
+    {
+      "type": "cas",
+      "id": "AO-15"
+    },
+    {
+      "type": "cas",
+      "id": "G-23"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-societe-de-services"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un dirigeant de la propreté vous vient en tête ?",
+    "accent": "propreté",
+    "texte": "Réservez un créneau pour nous le décrire et préparer la façon de lui en parler."
+  },
+  "avantages": [],
+  "misAJour": "2026-12-27"
+}
