@@ -17,9 +17,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { refuserSiLocaleInconnue } from "@/server/auth/garde-route-console";
 import { etatDocumentsDevis } from "@/server/qualiopi/devis/interrupteur-documents";
 import { lireDocumentsDevis } from "@/server/qualiopi/devis/documents-devis";
-import { verifierTokenDocument } from "@/server/qualiopi/documents/signature/token-document";
+import {
+  tracerPremierUsageDocument,
+  verifierTokenDocument,
+} from "@/server/qualiopi/documents/signature/token-document";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -33,6 +37,8 @@ interface PageProps {
 
 export default async function DocumentsDevisPage({ params }: PageProps) {
   const { locale, token } = await params;
+  // Langue inconnue : page introuvable avant toute lecture du jeton.
+  if (refuserSiLocaleInconnue(locale) !== null) notFound();
 
   // Contrat du build SSG (ADR 0026).
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) notFound();
@@ -44,13 +50,15 @@ export default async function DocumentsDevisPage({ params }: PageProps) {
   const { DocumentsDevis2027, LienDocumentsRefuse2027 } =
     await import("../../_v2027/DocumentsDevis");
 
-  const verif = await verifierTokenDocument(token);
+  // Sans écriture : un visiteur refusé plus bas ne doit pas marquer le lien comme utilisé.
+  const verif = await verifierTokenDocument(token, { tracerUsage: false });
   // Un devis se consulte au titre du client seulement.
   if (!verif.ok || verif.partie !== "client") return <LienDocumentsRefuse2027 />;
 
   const lecture = await lireDocumentsDevis(verif.documentGenereId, etat);
   if (lecture.etat === "absente") notFound();
   if (lecture.etat === "refus") return <LienDocumentsRefuse2027 />;
+  await tracerPremierUsageDocument(verif.tokenId);
 
   // Route existante, gardée par le même jeton : l'adresse de stockage n'est signée qu'au clic.
   const pdfHref = `/${locale}/portail/signer/${token}/pdf`;

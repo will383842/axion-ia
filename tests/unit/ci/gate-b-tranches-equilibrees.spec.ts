@@ -32,6 +32,12 @@
  * sur ce total. L'étape des parcours V10 s'ajoute à la T3 : `visibilite*` passe en T1 pour lui faire place.
  * Sa part (~106 s sur ~139 s avec score-ia-pme, smoke, sprint-a) vient d'une mesure locale par fichier.
  *
+ * RECALAGE (2026-12-27) sur les runs 52099091242, 52090615796 et 52087203804 : la T5 était en file indienne
+ * (`29-parcours-appel-gestes`, `35` et `29-parcours-appel-offre` sous le même verrou Redis) et la T1 la plus
+ * chargée. `visibilite*` passe de T1 en T3, `17-console-` de T4 en T5, `29-parcours-appel-gestes` de T5 en T4,
+ * `refonte/glossaire` de T4 en T5, `refonte/faq-aiact` de T2 en T5. Les valeurs ci-dessous viennent de ces trois
+ * runs et d'un simulateur (T3 réelle connue sur un seul run), à confirmer sur les premières CI.
+ *
  * Sources PLUS ANCIENNES des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
  *  - durée des anciens jobs « Gate B · tranche N (6 en tout) » : `gh run view` / API jobs, runs de
@@ -58,59 +64,65 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 236 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 359 },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 17- hors console, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
-    secondes: 300,
+    secondes: 235,
   },
   {
-    nom: "apporteurs-ui/17-console-*",
-    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 103,
-  },
-  {
-    nom: "refonte/[a-g] hors glossaire et guide-ia",
+    nom: "refonte/[a-g] hors faq-aiact, glossaire et guide-ia",
     fichier: "refonte/audit.spec.ts",
-    secondes: 400,
-  },
-  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 20 },
-  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 43 },
-  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 250 },
-  {
-    nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
-    fichier: "flows/admin-auth.spec.ts",
-    secondes: 272,
-  },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 158 },
-  {
-    nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
-    fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 136,
+    secondes: 349,
   },
   {
     nom: "apporteurs-ui/27- et 31- (même verrou)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 184,
+    secondes: 133,
   },
   {
-    nom: "apporteurs-ui/20- à 39- sauf 27 et 31",
-    fichier: "apporteurs-ui/29-parcours-appel-offre.spec.ts",
-    secondes: 492,
+    nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
+    fichier: "flows/admin-auth.spec.ts",
+    secondes: 187,
   },
-  { nom: "score-ia-pme, smoke, sprint-a", fichier: "smoke.spec.ts", secondes: 33 },
-  { nom: "visibilite*", fichier: "visibilite-console.spec.ts", secondes: 106 },
+  {
+    nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
+    fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
+    secondes: 127,
+  },
+  { nom: "score-ia-pme, smoke, sprint-a", fichier: "smoke.spec.ts", secondes: 24 },
+  { nom: "visibilite*", fichier: "visibilite-console.spec.ts", secondes: 180 },
+  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 237 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 219 },
+  {
+    nom: "apporteurs-ui/29-parcours-appel-gestes",
+    fichier: "apporteurs-ui/29-parcours-appel-gestes.spec.ts",
+    secondes: 92,
+  },
+  {
+    nom: "apporteurs-ui/17-console-*",
+    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
+    secondes: 138,
+  },
+  {
+    nom: "apporteurs-ui/20- à 39- sauf 27, 31 et 29-gestes",
+    fichier: "apporteurs-ui/29-parcours-appel-offre.spec.ts",
+    secondes: 186,
+  },
+  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 70 },
+  { nom: "refonte/faq-aiact", fichier: "refonte/faq-aiact.spec.ts", secondes: 50 },
+  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 14 },
   {
     nom: "visite-ui (en parallèle des parcours sous verrou)",
     fichier: "visite-ui-console-apporteurs.spec.ts",
-    secondes: 31,
+    secondes: 82,
   },
 ];
 
 /** Étapes réservées à une tranche (`matrix.tranche == N`) : parcours 19, second serveur (~2 à 4 min). */
 // 2 : parcours 19 (60 et 75 s) + garde JSON-LD (8 et 10 s), runs 51931058447 et 51932214742. 3 : parcours V10
-// (second serveur), ESTIMÉ à 110 s d'après un passage local (91 s, serveur compris) ; à relever au premier run.
-const ETAPES_PROPRES: Record<number, number> = { 2: 77, 3: 110 };
+// (second serveur), relevé à 1,5 min (2026-12-27).
+const ETAPES_PROPRES: Record<number, number> = { 2: 77, 3: 90 };
 
 const tranchesDe = (fichier: string) =>
   MATRICE.complet

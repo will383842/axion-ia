@@ -28,6 +28,7 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (l: Array<{ id: string }>) => new Map(l.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 
@@ -159,6 +160,36 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
       data: { statut: "annulee" },
     });
 
+  /** L'empreinte posée à la publication, niveaux compris. À rappeler si un essai change la règle. */
+  const figer = async (id: string) => {
+    const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } });
+    const niveaux = await prisma.challengePalier.findMany({
+      where: { challengeId: id, versionReglement: c.version ?? 1 },
+      orderBy: { rang: "asc" },
+    });
+    const jour = (v: Date | null) => (v ? v.toISOString().slice(0, 10) : null);
+    const { empreinteChallenge } = await import("@/features/apporteurs-reseau/challenge-regles");
+    await prisma.challengeApporteur.update({
+      where: { id },
+      data: {
+        reglementSha256: empreinteChallenge(
+          {
+            ...c,
+            debutLe: jour(c.debutLe),
+            finLe: jour(c.finLe),
+            paiementJusquAu: jour(c.paiementJusquAu),
+            affiche: undefined,
+          } as never,
+          niveaux.map((p) => ({
+            marche: p.rang,
+            seuil: p.seuilJournees,
+            montantHtCents: p.montantHtCents,
+          })),
+        ),
+      },
+    });
+  };
+
   const nouveauChallenge = async (
     niveaux: Niveaux,
     plus: Record<string, unknown> & { debutLe: Date; finLe: Date },
@@ -191,6 +222,7 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
         libelle: `Niveau ${i + 1}`,
       })),
     });
+    await figer(id);
     return id;
   };
   const decembreEtJanvier = async (
@@ -457,6 +489,7 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
   it("présentation : aucune prime à la main sur des Journées", async () => {
     await decembreEtJanvier();
     await prisma.challengeApporteur.update({ where: { id: dec }, data: { niveau: "cooptation" } });
+    await figer(dec);
     const v = await vente("2027-02-10", 2);
     expect((await aLaMain(dec, [v.numero])).ok).toBe(false);
     expect(await prime(dec)).toBeNull();
@@ -602,6 +635,7 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
           "Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 700 € HT.",
       },
     });
+    await figer(dec);
     await prisma.challengeApporteur.update({ where: { id: jan }, data: { statut: "brouillon" } });
     const v = await vente("2027-02-10", 2);
     const { devisId } = await prisma.factureFormation.findUniqueOrThrow({
