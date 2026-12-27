@@ -432,6 +432,8 @@ describe("devis à formules — signature RENFORCÉE : déclaration et code (lot
   it("🔴 sans déclaration : `declaration_requise`, le code n'est PAS consommé", async () => {
     const res = await signerPieceParJetonAction(entree({ declaration: undefined }));
     expect(res).toMatchObject({ ok: false, raison: "declaration_requise" });
+    // Recette R5 : la saisie en cause est nommée, pour que l'écran marque ce champ.
+    expect(res).toMatchObject({ champ: "nom_invalide" });
     expect(code.verifierCodeSignature).not.toHaveBeenCalled();
     expect(mockSigner).not.toHaveBeenCalled();
   });

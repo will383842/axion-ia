@@ -199,7 +199,7 @@ describe("signature renforcée — l'écran", () => {
     fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toBe(
-        "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+        "Nous n'avons pas pu confirmer l'envoi du code. Vérifiez votre messagerie ou réessayez dans quelques minutes.",
       ),
     );
     expect(screen.queryByText(/Code envoyé à/)).toBeNull();
