@@ -74,7 +74,7 @@ function Etoiles({
             "h-8 w-8 rounded text-xl transition-colors " +
             (valeur !== null && v <= valeur
               ? "text-amber-500"
-              : "text-gray-300 hover:text-amber-400")
+              : "text-border-field hover:text-amber-400")
           }
         >
           ★
@@ -187,7 +187,7 @@ export function SatisfactionV2PortailForm({
             disabled={isPending}
             className={champ}
           >
-            <option value="">—</option>
+            <option value="">Choisir</option>
             {MISE_EN_PRATIQUE.map((m) => (
               <option key={m} value={m}>
                 {m}

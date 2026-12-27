@@ -891,7 +891,13 @@ export function LigneLieu({
   if (format === "visio") {
     return estUnLienDeReunion(valeur) ? (
       <Text style={emailStyles.paragraphStyle}>
-        {c.lieuVisio} <Link href={valeur}>{valeur}</Link>
+        {c.lieuVisio}{" "}
+        <Link
+          href={valeur}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          {valeur}
+        </Link>
       </Text>
     ) : (
       <Text style={emailStyles.paragraphStyle}>{c.lieuVisioSansLien}</Text>

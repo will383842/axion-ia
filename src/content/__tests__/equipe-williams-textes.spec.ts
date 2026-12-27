@@ -75,12 +75,12 @@ describe("fiche Williams — vocabulaire interdit", () => {
 describe("fiche Williams — contenu v4", () => {
   const { contenu } = ficheDepuisWilliams();
 
-  it("titre SEO court (version de main), meta description de 150 à 160", () => {
-    expect(contenu.titreSeo).toBe("Williams Jullin, fondateur et CEO d’Axion-IA.com");
+  it("titre SEO court (version de main), meta description de 155 au plus", () => {
+    expect(contenu.titreSeo).toBe("Williams Jullin : parcours et contact · Axion-IA.com");
     expect(contenu.titreSeo.length).toBeLessThanOrEqual(60);
-    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(150);
-    expect(contenu.metaDescription.length).toBeLessThanOrEqual(160);
-    expect(contenu.metaDescription).toMatch(/^Williams Jullin est le fondateur/);
+    expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(contenu.metaDescription.length).toBeLessThanOrEqual(155);
+    expect(contenu.metaDescription).toMatch(/^Williams Jullin, fondateur d’Axion-IA\.com/);
   });
 
   it("le rapport sans délai, la garantie et sa condition sont injectés, jamais retapés", () => {

@@ -54,6 +54,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
 }));
 
 // Les vues de la console V10 sont des actions serveur : sans objet ici.
+vi.mock("../_listes/actions-masse", () => ({ executerActionGroupee: async () => undefined }));
 vi.mock("../_listes/actions", () => ({
   enregistrerVueListe: async () => undefined,
   retirerVueListe: async () => undefined,

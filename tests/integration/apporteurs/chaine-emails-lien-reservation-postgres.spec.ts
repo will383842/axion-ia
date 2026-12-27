@@ -244,9 +244,19 @@ describe.skipIf(!baseJetable)("lien de réservation d'une déclaration sur Postg
       expect(await rendrePage(a)).toContain(entreprise);
     });
 
-    // DÉFAUT : `entreprises/page.tsx` sort vers `VueEntreprisesV10` sans lui passer les liens de réservation.
-    it.fails("le lien de réservation de la déclaration y est montré", async () => {
+    it("le lien de réservation de la déclaration y est montré", async () => {
       expect(await lienMontre(a)).toHaveLength(1);
+    });
+
+    it("deux apporteurs : la page de A ne montre jamais le lien de B", async () => {
+      const b = await semence.apporteur();
+      await semence.declarer(b);
+      const [lienA, ...autres] = await lienMontre(a);
+      const [lienB] = await lienMontre(b); // B n'est pas pilote : espace actuel
+      expect(autres).toHaveLength(0);
+      expect(lienB).toBeDefined();
+      expect(lienA).not.toBe(lienB);
+      expect(await rendrePage(a)).not.toContain(lienB);
     });
   });
 
