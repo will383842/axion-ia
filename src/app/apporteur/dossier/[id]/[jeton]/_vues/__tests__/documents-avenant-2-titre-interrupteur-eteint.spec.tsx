@@ -109,3 +109,46 @@ describe("avenant n° 2 accepté, interrupteur éteint depuis", () => {
     expect(texte).toContain("Votre contrat en vigueur est la version 2.11");
   });
 });
+
+const CLE_FICHE = `documents-apporteurs/fiche-commissions/${"a".repeat(64)}.pdf`;
+
+describe("avenant n° 4 accepté : ses pièces et la fiche jointe", () => {
+  const rendre = async (ctx: ContexteEspace) =>
+    renderToStaticMarkup(
+      (await VueDocuments({
+        ctx,
+        dossierId: ID,
+        sousContrat: true,
+        aContratSigne: true,
+      })) as React.ReactElement,
+    );
+
+  it("apporteur : titre n° 4, contrat 2.13, et la fiche acceptée", async () => {
+    delete process.env["APPORTEURS_CONTRAT_2_11"];
+    const quatre = {
+      ...h.seconde,
+      id: "L4",
+      versionDepart: "2.9",
+      versionCible: "2.13",
+      preuve: {
+        ficheCommissions: { cle: CLE_FICHE, sha256: "a".repeat(64) },
+      } as never,
+    };
+    h.lignes = [quatre];
+    const page = await rendre(CTX);
+    expect(page).toContain("Avenant n° 4, version 2.13");
+    expect(page).toContain("Ouvrir le contrat 2.13 (PDF)");
+    expect(page).toContain("Ouvrir la fiche des commissions jointe (PDF)");
+    expect(JSON.stringify(h.signer.mock.calls)).toContain(CLE_FICHE);
+    // Vu de la console : la même fiche, par la route de l'avenant et pour CETTE ligne.
+    const console_ = { mode: "console", id: ID, base: `/fr/gestion/apporteurs/${ID}/espace` };
+    expect(await rendre(console_ as unknown as ContexteEspace)).toContain(
+      `/fr/gestion/apporteurs/${ID}/avenant/pdf?quel=fiche&amp;ligne=L4`,
+    );
+  });
+
+  it("un avenant n° 2 n'a pas de fiche jointe", async () => {
+    h.lignes = [h.seconde];
+    expect(await rendre(CTX)).not.toContain("fiche des commissions jointe");
+  });
+});
