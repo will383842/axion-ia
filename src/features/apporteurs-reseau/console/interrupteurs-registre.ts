@@ -216,6 +216,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_COMPLETER_ENABLED",
+    libelle: "Compléter une entreprise",
+    effet:
+      "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+  },
+  {
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
