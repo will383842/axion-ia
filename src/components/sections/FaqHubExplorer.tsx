@@ -31,16 +31,14 @@ interface Props {
   readonly isFr: boolean;
 }
 
+// Motif gardé dans une constante : SWC remplace `/\p{…}/u`, et même `new RegExp("\\p{…}")`,
+// par la table Unicode complète (10 ko bruts dans la page). Verrou :
+// tests/unit/perf/regexp-unicode-hors-client.spec.ts
+const MOTIF_DIACRITIQUE = "\\p{Diacritic}";
+
 /** Normalise pour la recherche (minuscules, sans accents). */
 function norm(s: string): string {
-  return (
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      // RegExp construite, pas littérale : SWC remplace un littéral `\p{…}` par sa table
-      // Unicode complète (plusieurs ko dans la page). Tous les navigateurs visés la gèrent.
-      .replace(new RegExp("\\p{Diacritic}", "gu"), "")
-  );
+  return s.toLowerCase().normalize("NFD").replace(new RegExp(MOTIF_DIACRITIQUE, "gu"), "");
 }
 
 /**

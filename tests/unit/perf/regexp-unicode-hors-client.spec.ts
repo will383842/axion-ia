@@ -1,9 +1,10 @@
 // @vitest-environment node
 /**
- * SWC transpile un littéral `/\p{…}/u` en remplaçant la classe par sa table
- * Unicode complète : 3 à 15 ko bruts dans le JavaScript de la page. Dans ces
- * composants client, l'expression se construit avec `new RegExp("\\p{…}", "u")`,
- * strictement équivalente et gérée par tous les navigateurs visés (`browserslist`).
+ * Les cibles du `browserslist` comprennent de vieux navigateurs (« supports
+ * es6-module ») : SWC remplace donc `/\p{…}/u` par la table Unicode complète, environ
+ * 10 ko bruts dans le JavaScript de la page. Il réécrit AUSSI `new RegExp("\\p{…}")`
+ * quand le motif est écrit dans l'appel. Dans ces composants client, le motif est une
+ * constante : SWC le laisse tel quel (mesuré par un build de production).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,22 +16,26 @@ const COMPOSANTS_CLIENT = [
   "src/components/forms/FormulaireContactCourt.tsx",
 ];
 
-/** Un littéral d'expression régulière qui contient `\p{…}`, hors commentaires. */
-function litteralUnicode(source: string): boolean {
-  return /\/[^/\n"`]*\\[pP]\{[^}]+\}[^/\n"`]*\/[a-z]*u/.test(source.replace(/^\s*\/\/.*$/gm, ""));
+/** Une forme que SWC réécrit en table : littéral, ou motif écrit dans l'appel. */
+function formeReecrite(source: string): boolean {
+  const code = source.replace(/^\s*\/\/.*$/gm, "");
+  const litteral = /\/[^/\n"`]*\\[pP]\{[^}]+\}[^/\n"`]*\/[a-z]*u/;
+  const dansLAppel = /RegExp\(\s*["'`][^"'`]*\\[pP]\{/;
+  return litteral.test(code) || dansLAppel.test(code);
 }
 
 describe("table Unicode absente du JavaScript des pages publiques", () => {
-  it("le détecteur voit un littéral et laisse passer la forme construite", () => {
-    expect(litteralUnicode(String.raw`x.replace(/\p{Diacritic}/gu, "")`)).toBe(true);
-    expect(litteralUnicode(String.raw`!/\p{L}/u.test(nom)`)).toBe(true);
-    expect(litteralUnicode(String.raw`x.replace(new RegExp("\\p{L}", "gu"), "")`)).toBe(false);
+  it("le détecteur voit les deux formes réécrites et laisse passer la constante", () => {
+    expect(formeReecrite(String.raw`x.replace(/\p{Diacritic}/gu, "")`)).toBe(true);
+    expect(formeReecrite(String.raw`!/\p{L}/u.test(nom)`)).toBe(true);
+    expect(formeReecrite(String.raw`x.replace(new RegExp("\\p{L}", "gu"), "")`)).toBe(true);
+    expect(formeReecrite(String.raw`const M = "\\p{L}"; new RegExp(M, "gu")`)).toBe(false);
   });
 
   it.each(COMPOSANTS_CLIENT)("%s", (fichier) => {
     const source = readFileSync(join(process.cwd(), fichier), "utf8");
-    expect(source).toContain('new RegExp("\\\\p{');
-    expect(litteralUnicode(source)).toBe(false);
+    expect(source).toMatch(/const MOTIF_\w+ = "\\\\p\{/);
+    expect(formeReecrite(source)).toBe(false);
   });
 
   it("la forme construite donne le même résultat que le littéral sur tout l'Unicode", () => {

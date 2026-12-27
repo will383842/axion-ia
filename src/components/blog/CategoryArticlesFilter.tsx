@@ -29,16 +29,14 @@ interface Props {
 
 type SortKey = "recent" | "alpha";
 
+// Motif gardé dans une constante : SWC remplace `/\p{…}/u`, et même `new RegExp("\\p{…}")`,
+// par la table Unicode complète (10 ko bruts dans la page). Verrou :
+// tests/unit/perf/regexp-unicode-hors-client.spec.ts
+const MOTIF_DIACRITIQUE = "\\p{Diacritic}";
+
 // Normalise pour une recherche insensible casse/accents (parité BlogSearch).
 function normalize(s: string): string {
-  return (
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      // RegExp construite, pas littérale : SWC remplace un littéral `\p{…}` par sa table
-      // Unicode complète (plusieurs ko dans la page). Tous les navigateurs visés la gèrent.
-      .replace(new RegExp("\\p{Diacritic}", "gu"), "")
-  );
+  return s.toLowerCase().normalize("NFD").replace(new RegExp(MOTIF_DIACRITIQUE, "gu"), "");
 }
 
 const focusClasses =
