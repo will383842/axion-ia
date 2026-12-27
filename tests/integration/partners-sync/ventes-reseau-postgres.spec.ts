@@ -168,6 +168,8 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
         paiementJusquAu: null,
         seuil: 1,
         reglement: "",
+        produit: "journee-ia",
+        produitsEligibles: null,
       },
       apporteurId,
     );

@@ -201,7 +201,6 @@ describe("les tables du dossier client suivent la personne", () => {
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
       // M-CH2 (2026-12-26) : idem ; lots 5-E1, 5-G1 et 5-D12 (« présenté par » a son export et son effacement : lot 5-F1).
       { modele: "ChallengeAcceptation", table: "challenges_acceptations" },
-      { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
       { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
       // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.
