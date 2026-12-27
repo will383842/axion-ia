@@ -38,6 +38,9 @@
  * `absorbantId` est une de ses fiches), puisque la personne a changé de fiche mais pas ses brouillons). Prouvé par `fusionner-laisse-les-brouillons-de-devis.spec.ts`. Un projet relié à un devis (`ProjetDevis`) ne
  * peut donc pas bouger sans son devis : la fusion est refusée et le dit.
  *
+ * L'ESPACE CLIENT (ADR 0086) : les membres de la fiche absorbée sont retirés, leurs liens et sessions
+ * révoqués, AVANT le déplacement des personnes. Aucun accès n'est hérité.
+ *
  * Les clés « même client » sont différées pour la durée de la transaction
  * (`SET CONSTRAINTS ALL DEFERRED`, prévu par la migration) : projets et
  * personnes changent de fiche l'un après l'autre, tout est contrôlé au COMMIT.
@@ -70,6 +73,7 @@ import { payloadClientFusionne } from "@/server/partners/payloads";
 
 import type { BaseTransactionnelle, Tx } from "./base";
 import { estClientTestInterne } from "./client-test";
+import { couperAccesAvantFusion } from "./couper-acces-espace-client";
 
 /**
  * Axion Partners a-t-il confirmé qu'aucun de ses calculs ne s'appuie sur
@@ -169,6 +173,8 @@ export async function fusionnerFiches(
     );
   }
   return db.$transaction(async (tx) => {
+    // D'abord : verrouille les deux fiches. Un refus plus bas annule tout.
+    await couperAccesAvantFusion(tx, e);
     const absorbee = await ficheAFusionner(tx, e.absorbeeId);
     const absorbante = await ficheAFusionner(tx, e.absorbanteId);
     if (await estAbsorbee(tx, e.absorbeeId)) {

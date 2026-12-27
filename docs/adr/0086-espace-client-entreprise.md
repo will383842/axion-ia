@@ -97,10 +97,19 @@ Le code vit dans `src/server/qualiopi/espace-client/`. Sept points précisent le
 
 La liste blanche contient le programme, avec les conventions dont il est l'annexe. Elle ne contient pas la convocation : la base ne distingue pas une convocation collective d'une convocation nominative.
 
+## Précisions apportées par L2
+
+1. **Colonne `cree_le`** sur les liens et les sessions, en plus du plan : le plafond « 3 liens par membre et par heure » se lit dans `espace_client_liens`.
+2. **Verrou.** La fusion et « Défaire » verrouillent d'abord les deux fiches. Sans ce verrou, une invitation validée pendant la fusion passerait vivante dans l'autre entreprise. Prouvé sur Postgres.
+3. **« Défaire »** retire les personnes rendues, même réinvitées depuis sur la fiche restée. Les membres propres à la fiche restée le demeurent, mais leurs sessions se ferment. Aucun accès n'est jamais rendu.
+4. **`invite_par` sans clé étrangère** : ce sera un compte de la console (L5) ou un membre Responsable (L10).
+5. **Gardes statiques.** Elles suivent les alias (import, constante, déstructuration, clé calculée, alias de type) et limitent `pieces-visibles.ts` à deux mentions de la lecture nominative. Les imports extérieurs au dossier sont une liste fermée. Angle mort : une valeur passée en paramètre à une fonction.
+
 ## À faire aux lots suivants
 
 Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.
 
+- **Effacement et suppression (L4, avant le premier membre créé).** La clé vers la personne et la fiche est en RESTRICT : le retrait d'une personne, la suppression manuelle d'une fiche et la purge du pilote échoueraient sur une fiche qui a un membre. Le lot qui crée le premier membre traite ces trois gestes, et branche l'export et l'effacement RGPD. Un test interdit tout créateur d'accès d'ici là.
 - **Rôle relu à chaque requête (L4, L7).** `roleEffectif` doit recevoir un membre relu en base à chaque requête : `retireLe` du membre, `statut`, `partiLe` et `clientId` du contact. Jamais une copie gardée en session. Test d'intégration exigé.
 - **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
 - **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.

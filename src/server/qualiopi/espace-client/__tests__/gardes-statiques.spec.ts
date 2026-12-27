@@ -2,117 +2,36 @@
  * Gardes de l'espace client, lues dans l'arbre syntaxique (un commentaire ne compte pas) :
  *   1. jamais le client de la session sans dire intra ou inter ;
  *   2. jamais la règle du payeur de la facturation inter ;
- *   3. un seul importateur de Prisma ;
+ *   3. un seul importateur de Prisma, et une liste fermée d'imports extérieurs ;
  *   4. aucun champ de santé, d'évaluation ou de motif de sortie ;
  *   5. dans tout `src` : aucune conversion vers `PerimetreClient` hors du module de périmètre ;
  *   6. dans tout `src` : les pièces nominatives ne se lisent que par `clausesPiecesPour`.
+ * Un alias (import, constante, déstructuration, clé calculée, alias de type) ne les contourne pas.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
+import {
+  contournements,
+  DOSSIER_DANS_SRC,
+  fautes,
+  MODULE_PERIMETRE,
+  MODULE_PIECES,
+  PIECES_NOMINATIVES,
+  REGLE_DU_PAYEUR,
+} from "./gardes-statiques.spec-util";
+
 const DOSSIER = path.resolve(__dirname, "..");
-const MODULE_PERIMETRE = "perimetre-espace-client.ts";
-const REGLE_DU_PAYEUR = "resolveEnrollmentFinancement";
-const CHAMPS_INTERDITS = [
-  "decryptPii",
-  "situationHandicap",
-  "handicapDetailsChiffre",
-  "adaptationsRealisees",
-  "besoinAdaptationDeclareAt",
-  "sortieMotif",
-];
-
-const nomDe = (n: ts.PropertyName): string =>
-  ts.isIdentifier(n) || ts.isStringLiteral(n) ? n.text : "";
-
-function fautes(fichier: string, source: string): string[] {
-  const arbre = ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true);
-  const trouvees: string[] = [];
-
-  const visiter = (noeud: ts.Node, sousSession: boolean): void => {
-    let dansSession = sousSession;
-    if (ts.isPropertyAssignment(noeud)) {
-      const nom = nomDe(noeud.name);
-      if (nom === "session") dansSession = true;
-      if (nom === "select" || nom === "include") dansSession = false;
-    }
-    if (ts.isObjectLiteralExpression(noeud) && dansSession) {
-      const cles = noeud.properties.map((p) => (p.name ? nomDe(p.name) : ""));
-      if (cles.includes("clientId") && !cles.includes("interEntreprises")) {
-        trouvees.push("client de session seul");
-      }
-    }
-    if (
-      ts.isPropertyAccessExpression(noeud) &&
-      noeud.name.text === "clientId" &&
-      ts.isPropertyAccessExpression(noeud.expression) &&
-      noeud.expression.name.text === "session" &&
-      fichier !== MODULE_PERIMETRE
-    ) {
-      trouvees.push("client de session lu hors du périmètre");
-    }
-    if (ts.isIdentifier(noeud) && noeud.text === REGLE_DU_PAYEUR) trouvees.push("règle du payeur");
-    if (ts.isIdentifier(noeud) && CHAMPS_INTERDITS.includes(noeud.text)) {
-      trouvees.push(`champ interdit ${noeud.text}`);
-    }
-    if (ts.isImportDeclaration(noeud) || ts.isExportDeclaration(noeud)) {
-      const cible = noeud.moduleSpecifier?.getText(arbre) ?? "";
-      if (/prisma/i.test(cible) && fichier !== MODULE_PERIMETRE) trouvees.push("import de Prisma");
-      const tout = ts.isImportDeclaration(noeud)
-        ? noeud.importClause?.namedBindings !== undefined &&
-          ts.isNamespaceImport(noeud.importClause.namedBindings)
-        : noeud.exportClause === undefined;
-      if (tout && /financements/.test(cible)) trouvees.push("import global de la facturation");
-    }
-    if (ts.isCallExpression(noeud) && noeud.expression.kind === ts.SyntaxKind.ImportKeyword) {
-      trouvees.push("import dynamique");
-    }
-    ts.forEachChild(noeud, (enfant) => visiter(enfant, dansSession));
-  };
-  visiter(arbre, false);
-  return trouvees;
-}
-
 const SRC = path.resolve(DOSSIER, "../../..");
-const CHEMIN_PERIMETRE = path.relative(SRC, path.join(DOSSIER, MODULE_PERIMETRE));
-const CHEMIN_PIECES = path.relative(SRC, path.join(DOSSIER, "pieces-visibles.ts"));
-const PIECES_NOMINATIVES = "documentsNominatifsVisiblesPar";
-
-/** Un périmètre fabriqué à la main, ou une lecture nominative qui contourne les rôles. */
-function contournements(fichier: string, source: string): string[] {
-  if (!source.includes("PerimetreClient") && !source.includes(PIECES_NOMINATIVES)) return [];
-  const genre = fichier.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const arbre = ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true, genre);
-  const trouvees: string[] = [];
-  const visiter = (noeud: ts.Node): void => {
-    if (
-      (ts.isAsExpression(noeud) || ts.isTypeAssertionExpression(noeud)) &&
-      /\bPerimetreClient\b/.test(noeud.type.getText(arbre)) &&
-      fichier !== CHEMIN_PERIMETRE
-    ) {
-      trouvees.push("périmètre fabriqué");
-    }
-    if (
-      ts.isIdentifier(noeud) &&
-      noeud.text === PIECES_NOMINATIVES &&
-      ![CHEMIN_PERIMETRE, CHEMIN_PIECES].includes(fichier) &&
-      !fichier.includes("__tests__")
-    ) {
-      trouvees.push("pièces nominatives lues hors de clausesPiecesPour");
-    }
-    ts.forEachChild(noeud, visiter);
-  };
-  visiter(arbre);
-  return trouvees;
-}
 
 const fichiers = readdirSync(DOSSIER, { recursive: true, encoding: "utf8" }).filter(
   (f) => /\.tsx?$/.test(f) && !f.includes("__tests__"),
 );
+
+const PERIMETRE = `"@/${DOSSIER_DANS_SRC}perimetre-espace-client"`;
 
 describe("gardes de l'espace client", () => {
   it("le dossier est bien lu", () => {
@@ -134,6 +53,27 @@ describe("gardes de l'espace client", () => {
     [`import { prisma } from "@/lib/prisma";`, "import de Prisma"],
     [`const m = await import("@/lib/prisma");`, "import dynamique"],
     ["const s = { select: { sortieMotif: true } };", "champ interdit sortieMotif"],
+    // Par alias.
+    ["const f = { clientId }; const w = { session: f };", "client de session seul"],
+    ["const session = { clientId }; const w = { session };", "client de session seul"],
+    ['const k = "session"; const w = { [k]: { clientId } };', "client de session seul"],
+    ['const w = { ["ses" + "sion"]: { clientId } };', "client de session seul"],
+    ["const f = { clientId }; const w = { session: { ...f } };", "client de session seul"],
+    ["const w = { session: a ? { clientId } : { id } };", "client de session seul"],
+    ["w.session = { clientId };", "client de session seul"],
+    ["const w = { session: { clientId, interEntreprises: undefined } };", "client de session seul"],
+    ["const w = { session: filtreVenuDAilleurs };", "filtre de session illisible"],
+    ["const w = { [cle]: { clientId } };", "clé calculée illisible"],
+    ["const s = i.session; const c = s.clientId;", "client de session lu hors du périmètre"],
+    ["const { session: s } = i; const c = s.clientId;", "client de session lu hors du périmètre"],
+    ["const { session: { clientId } } = i;", "client de session lu hors du périmètre"],
+    ["const { clientId: c } = i.session;", "client de session lu hors du périmètre"],
+    ['const c = i["session"]!["clientId"];', "client de session lu hors du périmètre"],
+    [`const r = f["${REGLE_DU_PAYEUR}"];`, "règle du payeur"],
+    ['const s = { ["sortie" + "Motif"]: true };', "champ interdit sortieMotif"],
+    [`import { base } from "@/server/base";`, "import hors liste @/server/base"],
+    [`const p = require("@/lib/prisma");`, "import dynamique"],
+    ["const p = globalThis.prisma;", "accès global"],
   ])("mord sur : %s", (source, faute) => {
     expect(fautes("autre.ts", source)).toContain(faute);
   });
@@ -147,8 +87,8 @@ describe("gardes de l'espace client", () => {
     const sources = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) =>
       /\.tsx?$/.test(f),
     );
-    expect(sources).toContain(CHEMIN_PERIMETRE);
-    expect(sources).toContain(CHEMIN_PIECES);
+    expect(sources).toContain(DOSSIER_DANS_SRC + MODULE_PERIMETRE);
+    expect(sources).toContain(DOSSIER_DANS_SRC + MODULE_PIECES);
     const enFaute = sources.flatMap((f) =>
       contournements(f, readFileSync(path.join(SRC, f), "utf8")).map((faute) => `${f} : ${faute}`),
     );
@@ -164,8 +104,66 @@ describe("gardes de l'espace client", () => {
       `const w = ${PIECES_NOMINATIVES}(p, types, inscriptions);`,
       "pièces nominatives lues hors de clausesPiecesPour",
     ],
+    // Par alias.
+    [
+      `import type { PerimetreClient as P } from ${PERIMETRE}; const p = x as P;`,
+      "périmètre fabriqué",
+    ],
+    ["type Q = Readonly<PerimetreClient>; const p = x as Q;", "périmètre fabriqué"],
+    ["interface Q extends PerimetreClient {} const p = x as Q;", "périmètre fabriqué"],
+    ["const p: PerimetreClient = x as any;", "périmètre fabriqué"],
+    ["const est = (x: unknown): x is PerimetreClient => true;", "périmètre fabriqué"],
+    ["const p = convertir<PerimetreClient>(x);", "périmètre fabriqué"],
+    [
+      `import { devisVisiblesPar as d } from ${PERIMETRE}; const p = x as Parameters<typeof d>[0];`,
+      "périmètre fabriqué",
+    ],
+    [`import { devisVisiblesPar as d } from ${PERIMETRE}; d(x as never);`, "périmètre fabriqué"],
+    ["export type Q = PerimetreClient;", "type du périmètre réexporté"],
+    [`export type { PerimetreClient as Q } from ${PERIMETRE};`, "type du périmètre réexporté"],
+    [
+      `import { ${PIECES_NOMINATIVES} as d } from ${PERIMETRE};`,
+      "pièces nominatives lues hors de clausesPiecesPour",
+    ],
+    [
+      'const n = "documentsNominatifs"; const f = m[`${n}VisiblesPar`]; // espace-client',
+      "pièces nominatives lues hors de clausesPiecesPour",
+    ],
+    [`import * as p from ${PERIMETRE}; p[nom](x);`, "import global du périmètre"],
+    [`export * from ${PERIMETRE};`, "import global du périmètre"],
+    [`const p = await import(${PERIMETRE});`, "import global du périmètre"],
   ])("mord hors du module sur : %s", (source, faute) => {
     expect(contournements("server/autre.ts", source)).toEqual([faute]);
+  });
+
+  describe("pieces-visibles.ts n'est exempté que sur deux lignes", () => {
+    const FICHIER = DOSSIER_DANS_SRC + MODULE_PIECES;
+    const vrai = readFileSync(path.join(SRC, FICHIER), "utf8");
+    const HORS_PORTE = "pièces nominatives lues hors de clausesPiecesPour";
+
+    it("le fichier réel passe, et c'est bien lui qui appelle la lecture nominative", () => {
+      expect(vrai).toContain(PIECES_NOMINATIVES);
+      expect(contournements(FICHIER, vrai)).toEqual([]);
+    });
+
+    it.each([
+      `export const autre = (p, t, i) => ${PIECES_NOMINATIVES}(p, t, i);`,
+      `export function autre(p, t, i) { return ${PIECES_NOMINATIVES}(p, t, i); }`,
+      `export const autre = ${PIECES_NOMINATIVES};`,
+      `export { ${PIECES_NOMINATIVES} };`,
+      `import { ${PIECES_NOMINATIVES} as d } from "./perimetre-espace-client";`,
+    ])("une autre mention y rougit : %s", (ajout) => {
+      expect(contournements(FICHIER, `${vrai}\n${ajout}`)).toEqual([HORS_PORTE]);
+    });
+
+    it("dans la porte, seul l'appel direct passe", () => {
+      const mute = vrai.replace(
+        "  const conventions = typesDocumentVisibles",
+        `  const lire = ${PIECES_NOMINATIVES};\n  const conventions = typesDocumentVisibles`,
+      );
+      expect(mute).not.toBe(vrai);
+      expect(contournements(FICHIER, mute)).toEqual([HORS_PORTE]);
+    });
   });
 
   it("l'unicité (session, stagiaire) dont dépendent les pièces nominatives est au schéma", () => {

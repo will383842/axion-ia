@@ -3011,6 +3011,27 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
   },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
+    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
+    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
+    modele: "EspaceClientMembre",
+    motif:
+      "aucun nom ni adresse dans la ligne (ils sont dans `client_contacts`, pseudonymisé ici) ; aucun " +
+      "accès ne peut encore être créé ; le retrait à l'effacement est livré avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
+      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
+      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

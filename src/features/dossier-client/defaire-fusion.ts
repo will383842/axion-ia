@@ -29,6 +29,11 @@
  * contrat v1) : le contrat n'a AUCUN événement « fusion défaite », et
  * « Défaire » n'en émet donc aucun (question ouverte pour Partners).
  *
+ * ## L'espace client ne revient pas
+ *
+ * Les personnes rendues perdent tout accès à l'espace client et les sessions de la fiche restée se
+ * ferment (ADR 0086). « Défaire » ne rend JAMAIS un accès : on invite de nouveau.
+ *
  * ## Le journal ne s'efface pas
  *
  * La ligne `ClientFusion` reste : « Défaire » remplit `defaiteLe`, qui,
@@ -48,6 +53,7 @@
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 
 import type { BaseTransactionnelle } from "./base";
+import { couperAccesAvantDefusion } from "./couper-acces-espace-client";
 import { LONGUEUR_MIN_MOTIF_FUSION } from "./fusionner";
 
 export class ErreurDefaireFusion extends Error {
@@ -290,6 +296,11 @@ async function defaireDansUneTransaction(
     await tx.$executeRawUnsafe("SET CONSTRAINTS ALL DEFERRED");
 
     const vers = { clientId: f.absorbeId };
+    await couperAccesAvantDefusion(tx, {
+      absorbeeId: f.absorbeId,
+      absorbanteId: f.absorbantId,
+      contactsRendus: contacts,
+    });
     // AVANT de déplacer les prestations : la clé (projet, client) emmènerait le brouillon.
     if (brouillonsADetacher.length > 0) {
       const detaches = await tx.emailManuel.updateMany({
