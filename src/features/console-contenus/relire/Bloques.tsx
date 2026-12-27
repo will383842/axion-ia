@@ -20,6 +20,7 @@ export function Bloques({
   seuil,
   maintenant,
   peutEcrire,
+  superAdmin = false,
   message = null,
 }: {
   adminPrefix: string;
@@ -27,6 +28,8 @@ export function Bloques({
   seuil: number;
   maintenant: Date;
   peutEcrire: boolean;
+  /** « Publier quand même » (super_admin). */
+  superAdmin?: boolean;
   /** Retour de la dernière décision : affiché sous la fiche concernée si son id y correspond. */
   message?: MessageRelire | null;
 }) {
@@ -82,7 +85,7 @@ export function Bloques({
                     Lire le texte<span className="cc-sr"> « {f.titre} »</span>
                   </Link>
                 </details>
-                {peutEcrire ? <ApprouverQuandMeme fiche={f} /> : null}
+                {peutEcrire ? <ApprouverQuandMeme fiche={f} superAdmin={superAdmin} /> : null}
                 {peutEcrire && f.reviewId ? (
                   <details className="cc-menu-plus">
                     <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">

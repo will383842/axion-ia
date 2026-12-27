@@ -18,6 +18,7 @@ import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
 import {
   FILTRES,
+  avecProblemes,
   compterParFamille,
   estSousSeuil,
   ficheDepuisLigne,
@@ -38,7 +39,10 @@ const MAX_FICHES = 500;
 
 // Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
 // Même définition de « à relire » que la pastille du menu : `filtreARelire()`.
-async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
+async function lireFiches(
+  superAdmin: boolean,
+  seuil: number,
+): Promise<ReadonlyArray<FicheARelire>> {
   const jobs = await prisma.contentGenJob.findMany({
     where: filtreARelire(),
     orderBy: { createdAt: "desc" },
@@ -54,9 +58,10 @@ async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
       campaign: { select: { name: true } },
       reviewQueue: { select: { id: true, status: true } },
       errorMessage: true,
+      inputPayload: true,
     },
   });
-  return jobs.map(ficheDepuisLigne);
+  return jobs.map((j) => (superAdmin ? avecProblemes(j, seuil) : ficheDepuisLigne(j)));
 }
 
 export default async function PageARelire({
@@ -72,12 +77,13 @@ export default async function PageARelire({
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecrit = peutEcrire(session?.user?.role ?? null);
+  const superAdmin = session?.user?.role === "super_admin";
 
   // Seuil : même lecture que `ReviewDetailV2` et que `approveReview` (défaut partagé si illisible).
   const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
   const seuil = seuilMinDepuisReglage(reglage);
 
-  const [toutes, total] = await Promise.all([lireFiches(), compterARelire()]);
+  const [toutes, total] = await Promise.all([lireFiches(superAdmin, seuil), compterARelire()]);
   const comptes = { ...compterParFamille(toutes), tous: total };
   const visibles = filtrer(toutes, filtre);
   const bloquees = visibles.filter((f) => estSousSeuil(f.note, seuil));
@@ -123,6 +129,7 @@ export default async function PageARelire({
           seuil={seuil}
           maintenant={maintenant}
           peutEcrire={ecrit}
+          superAdmin={superAdmin}
           message={message}
         />
       </section>
@@ -133,6 +140,7 @@ export default async function PageARelire({
         seuil={seuil}
         maintenant={maintenant}
         peutEcrire={ecrit}
+        superAdmin={superAdmin}
         message={message}
       />
     </Cadre>
