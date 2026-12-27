@@ -2363,11 +2363,15 @@ export async function effacerCibleParAdresses(
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
   // Fiches verrouillées, adresses neutralisées, puis espace client refermé, dans la MÊME transaction :
   // une invitation acceptée depuis la fermeture ci-dessus tombe ; la suivante ne trouve plus d'adresse.
-  await prisma.$transaction(async (tx) => {
-    await verrouillerFichesDesPersonnes(tx, contactIds);
-    await neutraliserAdressesDe(tx, contactIds);
-    await retirerPersonnesEspaceClient(tx, contactIds, "effacement");
-  });
+  await prisma.$transaction(
+    async (tx) => {
+      await verrouillerFichesDesPersonnes(tx, contactIds);
+      await neutraliserAdressesDe(tx, contactIds);
+      await retirerPersonnesEspaceClient(tx, contactIds, "effacement");
+    },
+    // Elle attend un verrou : le délai des autres transactions verrouillées, pas les 5 s de Prisma.
+    { timeout: 30_000 },
+  );
   // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
