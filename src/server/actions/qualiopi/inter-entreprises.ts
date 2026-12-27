@@ -12,6 +12,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import type { FinancementType, FranceTravailDispositif } from "../../../../prisma/generated/client";
+import { refusEmployeurDePlace } from "@/server/qualiopi/sessions/employeur-de-place";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -94,7 +95,15 @@ export async function setEnrollmentFinancementAction(
   if (Object.keys(data).length === 0) return { error: "Aucun champ à mettre à jour" };
 
   try {
-    await prisma.enrollment.update({ where: { id: v.enrollmentId }, data });
+    const refus = await prisma.$transaction(async (tx) => {
+      if (data.clientId !== undefined) {
+        const motif = await refusEmployeurDePlace(tx, v.enrollmentId, data.clientId);
+        if (motif !== null) return motif;
+      }
+      await tx.enrollment.update({ where: { id: v.enrollmentId }, data });
+      return null;
+    });
+    if (refus !== null) return { error: refus };
   } catch {
     return { error: "Erreur lors de la mise à jour du financement de l'inscription" };
   }
