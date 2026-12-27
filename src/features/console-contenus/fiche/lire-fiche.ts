@@ -22,6 +22,7 @@ import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
 import { estARelire } from "../compteurs-donnees";
+import { estEnQuarantaine } from "@/server/content-gen/publication/motifs-retenue";
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
 import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
@@ -55,6 +56,8 @@ export interface FicheARelire extends ApercuCommun {
   readonly statutRelecture: string | null;
   /** Même règle que la liste et la pastille (`estARelire`) : faux si la relecture est déjà tranchée. */
   readonly aRelire: boolean;
+  /** Job en quarantaine avec une fiche en attente : elle est dans « Bloqués ». */
+  readonly quarantaine?: boolean;
   /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
   readonly empreinte: string | null;
   /** Phrases en doute et leur motif, en français. */
@@ -205,6 +208,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     gabarit: gabaritPourJob(job, vue.html, vue.titre),
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
+    quarantaine: estEnQuarantaine(job.status) && job.reviewQueue?.status === "pending",
     empreinte: empreinteSortie(job.outputJsonRaw),
     points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
     notes: notesLisibles(job.reviewQueue?.reviewNotes),
