@@ -14,6 +14,7 @@ const b = vi.hoisted(() => ({
   stagiaires: vi.fn(),
   rdvs: vi.fn(),
   contacts: vi.fn(),
+  changements: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -23,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
     trainer: { findMany: b.formateurs },
     trainee: { findMany: b.stagiaires },
     calendlyEvent: { findMany: b.rdvs },
+    apporteurChangementEmail: { findMany: b.changements },
   },
 }));
 vi.mock("../destinataires", () => ({ elargirAuxContacts: b.contacts }));
@@ -50,7 +52,15 @@ const personne = (v: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
-  for (const l of [b.lignes, b.adresses, b.apporteurs, b.formateurs, b.stagiaires, b.rdvs]) {
+  for (const l of [
+    b.lignes,
+    b.adresses,
+    b.apporteurs,
+    b.formateurs,
+    b.stagiaires,
+    b.rdvs,
+    b.changements,
+  ]) {
     l.mockResolvedValue([]);
   }
   b.contacts.mockImplementation(async (g: string[][]) => g);
@@ -76,7 +86,7 @@ describe("adresses connues d'une personne", () => {
     expect(await empreintesDeLaPersonne(personne())).toBeNull();
     b.lignes.mockResolvedValueOnce(Array.from({ length: 2000 }, () => ligne()));
     expect(await empreintesDeLaPersonne(personne())).toBeNull();
-    for (const lecture of [b.apporteurs, b.formateurs, b.stagiaires, b.rdvs]) {
+    for (const lecture of [b.apporteurs, b.formateurs, b.stagiaires, b.rdvs, b.changements]) {
       lecture.mockResolvedValueOnce(
         Array.from({ length: 500 }, (_v, i) => ({
           id: `x${i}`,
@@ -87,6 +97,15 @@ describe("adresses connues d'une personne", () => {
       );
       expect(await empreintesDeLaPersonne(personne())).toBeNull();
     }
+    b.adresses.mockResolvedValueOnce(
+      Array.from({ length: 2000 }, () => ({
+        contactId: "c1",
+        emailHash: "h1",
+        email: "a@exemple.example",
+        effaceLe: null,
+      })),
+    );
+    expect(await empreintesDeLaPersonne(personne())).toBeNull();
     expect(await empreintesDeLaPersonne(personne())).toEqual(["h1"]);
   });
 

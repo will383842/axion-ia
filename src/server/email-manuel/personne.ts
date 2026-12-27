@@ -3,12 +3,15 @@
  * le refus (ouverture, aperçu, envoi, « Réessayer »), le départ (worker), le masque du brouillon et
  * l'historique : un effacement ou une opposition sur une ancienne adresse vaut pour la nouvelle.
  *
- * On part des empreintes déjà lues, puis, de proche en proche :
+ * On part des empreintes déjà lues, puis, de proche en proche, pour chaque personne :
  *   · les contacts clients qui partagent une adresse (`elargirAuxContacts`) ;
- *   · les e-mails déjà écrits au même contact ;
+ *   · ses contacts clients (celui visé, ceux qui portent une adresse connue, ceux de ses e-mails),
+ *     avec leurs adresses actuelles et celles de leurs e-mails ;
  *   · les fiches NON client (stagiaire, formateur, rendez-vous, apporteur) d'où l'on a écrit à l'une
  *     de ces adresses, ou qui la portent aujourd'hui : toutes les adresses de leurs e-mails, plus
- *     leur adresse actuelle.
+ *     leur adresse actuelle ;
+ *   · l'adresse remplacée d'un formateur et les adresses quittées d'un apporteur (changements
+ *     confirmés).
  *
  * Une fiche client porte plusieurs personnes : elle ne relie jamais rien, ses autres contacts restent
  * joignables. Une adresse partagée relie, elle, ses porteurs : dans le doute, on n'écrit pas.
@@ -16,9 +19,9 @@
  * Liste impossible à dire complète (bornes) : `null`, l'appelant refuse ou masque. Lecture impossible
  * ou adresse illisible : LÈVE. N'importe que la base : le worker l'importe.
  *
- * Limites : si aucun e-mail n'a jamais été écrit à l'ancienne adresse depuis la console, rien ne la
- * relie à la nouvelle (sauf ce que la fiche garde elle-même, voir `destinataires.ts`). Un e-mail
- * trouvé par son adresse ne mène pas aux autres adresses du CONTACT client à qui il était écrit.
+ * Limites : une adresse quittée par un apporteur n'est suivie que par son empreinte ; elle mène à
+ * tout ce qui est rangé par empreinte, pas aux fiches qui ne se cherchent que par l'adresse en clair.
+ * Un changement que rien n'a gardé en base ne se suit pas.
  */
 
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
@@ -52,7 +55,7 @@ const neutralisee = (adresse: string): boolean => {
 interface Suivi {
   readonly empreintes: Set<string>;
   readonly fiches: Set<string>;
-  readonly contactId: string | null;
+  readonly contacts: Set<string>;
 }
 
 /** Les e-mails déjà écrits à ces adresses, à ces contacts ou depuis ces fiches. */
@@ -82,73 +85,132 @@ async function lignesEcrites(empreintes: string[], contacts: string[], fiches: s
   });
 }
 
-/** Les fiches non client qui portent AUJOURD'HUI l'une de ces adresses, et l'adresse des fiches vues. */
+interface Lien {
+  readonly cle: string;
+  readonly empreinte: string | null;
+}
+
+/**
+ * Les fiches non client déjà vues, ou qui portent (ou ont quitté) l'une de ces adresses. Leurs
+ * adresses lues en clair rejoignent `adresses`, pour le pas suivant.
+ */
 async function fichesActuelles(
   empreintes: string[],
-  adresses: string[],
+  adresses: Set<string>,
   fiches: ReadonlySet<string>,
-): Promise<ReadonlyArray<{ readonly cle: string; readonly empreinte: string | null }> | null> {
+): Promise<ReadonlyArray<Lien> | null> {
   const ids = (type: string) =>
     [...fiches].filter((f) => f.startsWith(`${type}:`)).map((f) => f.slice(type.length + 1));
-  const [apporteurs, formateurs, stagiaires, rendezVous] = await Promise.all([
+  const connues = [...adresses];
+  const [changements, apporteurs, formateurs, stagiaires, rendezVous] = await Promise.all([
+    prisma.apporteurChangementEmail.findMany({
+      where: {
+        statut: "confirmee",
+        OR: [
+          { apporteurId: { in: ids("ApporteurReseau") } },
+          { ancienEmailHash: { in: empreintes } },
+        ],
+      },
+      select: { apporteurId: true, ancienEmailHash: true },
+      take: FICHES_MAX,
+    }),
     prisma.apporteurReseau.findMany({
       where: { OR: [{ id: { in: ids("ApporteurReseau") } }, { emailHash: { in: empreintes } }] },
-      select: { id: true, emailHash: true },
+      select: { id: true, emailHash: true, email: true },
       take: FICHES_MAX,
     }),
     prisma.trainer.findMany({
-      where: { OR: [{ id: { in: ids("Trainer") } }, { email: { in: adresses } }] },
-      select: { id: true, email: true },
+      where: {
+        OR: [
+          { id: { in: ids("Trainer") } },
+          { email: { in: connues } },
+          { emailRemplace: { in: connues } },
+        ],
+      },
+      select: { id: true, email: true, emailRemplace: true },
       take: FICHES_MAX,
     }),
     prisma.trainee.findMany({
-      where: { OR: [{ id: { in: ids("Trainee") } }, { email: { in: adresses } }] },
+      where: { OR: [{ id: { in: ids("Trainee") } }, { email: { in: connues } }] },
       select: { id: true, email: true },
       take: FICHES_MAX,
     }),
     prisma.calendlyEvent.findMany({
-      where: { OR: [{ id: { in: ids("CalendlyEvent") } }, { inviteeEmail: { in: adresses } }] },
+      where: { OR: [{ id: { in: ids("CalendlyEvent") } }, { inviteeEmail: { in: connues } }] },
       select: { id: true, inviteeEmail: true },
       take: FICHES_MAX,
     }),
   ]);
-  if ([apporteurs, formateurs, stagiaires, rendezVous].some((l) => l.length >= FICHES_MAX)) {
-    return null;
-  }
-  const enClair = (type: string, id: string, adresse: string | null) => ({
-    cle: cleFiche(type, id),
-    empreinte: adresse === null || neutralisee(adresse) ? null : hashEmailForLookup(adresse),
-  });
+  const lectures = [changements, apporteurs, formateurs, stagiaires, rendezVous];
+  if (lectures.some((l) => l.length >= FICHES_MAX)) return null;
+
+  const enClair = (type: string, id: string, adresse: string | null | undefined): Lien => {
+    const cle = cleFiche(type, id);
+    if (!adresse || neutralisee(adresse)) return { cle, empreinte: null };
+    adresses.add(normalizeEmail(adresse));
+    return { cle, empreinte: hashEmailForLookup(adresse) };
+  };
   return [
-    ...apporteurs.map((a) => ({
-      cle: cleFiche("ApporteurReseau", a.id),
-      empreinte: a.emailHash,
+    ...apporteurs.map((a) => {
+      const claire = decryptPii(a.email);
+      if (claire === PII_DECRYPT_PLACEHOLDER) throw new Error("adresse illisible");
+      enClair("ApporteurReseau", a.id, claire);
+      return { cle: cleFiche("ApporteurReseau", a.id), empreinte: a.emailHash };
+    }),
+    ...changements.map((c) => ({
+      cle: cleFiche("ApporteurReseau", c.apporteurId),
+      empreinte: c.ancienEmailHash,
     })),
-    ...formateurs.map((f) => enClair("Trainer", f.id, f.email)),
+    ...formateurs.flatMap((f) => [
+      enClair("Trainer", f.id, f.email),
+      enClair("Trainer", f.id, f.emailRemplace),
+    ]),
     ...stagiaires.map((s) => enClair("Trainee", s.id, s.email)),
     ...rendezVous.map((r) => enClair("CalendlyEvent", r.id, r.inviteeEmail)),
   ];
 }
 
-/** Les adresses en clair de ces empreintes : la plupart des fiches ne se cherchent pas autrement. */
-async function adressesEnClair(
-  empreintes: string[],
-  lignes: ReadonlyArray<{
-    readonly destinataireHash: string;
-    readonly destinataireChiffre: string;
-  }>,
-): Promise<string[]> {
-  const desContacts = await prisma.clientContactAdresse.findMany({
-    where: { emailHash: { in: empreintes }, effaceLe: null },
-    select: { email: true },
+/**
+ * Ajoute à chaque personne les contacts clients qui portent une de ses adresses, et les adresses de
+ * ses contacts. `false` si la lecture atteint sa borne.
+ */
+async function suivreLesContacts(
+  suivis: ReadonlyArray<Suivi>,
+  adresses: Set<string>,
+): Promise<boolean> {
+  const empreintes = [...new Set(suivis.flatMap((s) => [...s.empreintes]))];
+  const contacts = [...new Set(suivis.flatMap((s) => [...s.contacts]))];
+  const portees = await prisma.clientContactAdresse.findMany({
+    where: {
+      OR: [
+        { emailHash: { in: empreintes } },
+        ...(contacts.length > 0 ? [{ contactId: { in: contacts } }] : []),
+      ],
+    },
+    select: { contactId: true, emailHash: true, email: true, effaceLe: true },
+    take: LIGNES_MAX,
   });
-  const adresses = desContacts.map((a) => a.email);
+  if (portees.length >= LIGNES_MAX) return false;
+  for (const a of portees) {
+    if (a.effaceLe === null && !neutralisee(a.email)) adresses.add(normalizeEmail(a.email));
+  }
+  for (const s of suivis) {
+    for (const a of portees) if (s.empreintes.has(a.emailHash)) s.contacts.add(a.contactId);
+    for (const a of portees) if (s.contacts.has(a.contactId)) s.empreintes.add(a.emailHash);
+  }
+  return true;
+}
+
+/** Ajoute les adresses en clair des e-mails : la plupart des fiches ne se cherchent pas autrement. */
+function adressesDesLignes(
+  lignes: ReadonlyArray<{ readonly destinataireChiffre: string }>,
+  adresses: Set<string>,
+): void {
   for (const l of lignes) {
     const claire = decryptPii(l.destinataireChiffre);
     if (claire === PII_DECRYPT_PLACEHOLDER) throw new Error("adresse illisible");
-    adresses.push(claire);
+    if (!neutralisee(claire)) adresses.add(normalizeEmail(claire));
   }
-  return [...new Set(adresses.filter((a) => !neutralisee(a)).map(normalizeEmail))];
 }
 
 /** Une lecture groupée par pas, quel que soit le nombre de personnes. */
@@ -162,10 +224,11 @@ export async function empreintesDesPersonnes(
         ? [cleFiche(p.fiche.entiteType, p.fiche.entiteId)]
         : [],
     ),
-    contactId: p.contactId,
+    contacts: new Set(p.contactId ? [p.contactId] : []),
   }));
-  const contacts = [...new Set(suivis.flatMap((s) => (s.contactId ? [s.contactId] : [])))];
-  const taille = () => suivis.reduce((n, s) => n + s.empreintes.size + s.fiches.size, 0);
+  const adresses = new Set<string>();
+  const taille = () =>
+    suivis.reduce((n, s) => n + s.empreintes.size + s.fiches.size + s.contacts.size, 0);
 
   for (let pas = 0; pas < PAS_MAX; pas += 1) {
     const avant = taille();
@@ -173,15 +236,15 @@ export async function empreintesDesPersonnes(
     if (elargies === null) return null;
     elargies.forEach((e, i) => e.forEach((v) => suivis[i]!.empreintes.add(v)));
 
+    if (!(await suivreLesContacts(suivis, adresses))) return null;
+
     const empreintes = [...new Set(suivis.flatMap((s) => [...s.empreintes]))];
+    const contacts = [...new Set(suivis.flatMap((s) => [...s.contacts]))];
     const fiches = new Set(suivis.flatMap((s) => [...s.fiches]));
     const lignes = await lignesEcrites(empreintes, contacts, [...fiches]);
     if (lignes.length >= LIGNES_MAX) return null;
-    const actuelles = await fichesActuelles(
-      empreintes,
-      await adressesEnClair(empreintes, lignes),
-      fiches,
-    );
+    adressesDesLignes(lignes, adresses);
+    const actuelles = await fichesActuelles(empreintes, adresses, fiches);
     if (actuelles === null) return null;
 
     const parFiche = new Map<string, Set<string>>();
@@ -198,9 +261,15 @@ export async function empreintesDesPersonnes(
     actuelles.forEach((a) => relier(a.cle, a.empreinte));
 
     for (const s of suivis) {
-      if (s.contactId !== null) {
-        for (const l of lignes) {
-          if (l.contactId === s.contactId) s.empreintes.add(l.destinataireHash);
+      // Un e-mail trouvé par son adresse désigne aussi le contact à qui il était écrit.
+      for (const l of lignes) {
+        if (l.contactId !== null && s.empreintes.has(l.destinataireHash)) {
+          s.contacts.add(l.contactId);
+        }
+      }
+      for (const l of lignes) {
+        if (l.contactId !== null && s.contacts.has(l.contactId)) {
+          s.empreintes.add(l.destinataireHash);
         }
       }
       for (const [cle, groupe] of parFiche) {

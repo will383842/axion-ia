@@ -1356,7 +1356,10 @@ describe("20. effacée après avoir été informée : refusée", () => {
       where: { id: b.adresseId },
       data: { email: a, emailHash: hash(a) },
     });
-    expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({ ok: true, statut: "connue" });
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
     expect(await lignes(a)).toEqual([]);
   });
 });
@@ -1685,4 +1688,99 @@ describe("24. ancienne adresse d'une fiche, saisie librement", () => {
     expect(await fiches(b)).toEqual([]);
     await creer(adresse());
   });
+});
+
+describe("25. liens déjà en base, adresse saisie librement", () => {
+  async function refusee(saisie: string, marquee: string) {
+    await db.emailOpposition.create({
+      data: { emailHash: hash(marquee), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(saisie))).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await fiches(saisie)).toEqual([]);
+    expect(await lignes(saisie)).toEqual([]);
+  }
+  const sens = ["ancienne", "nouvelle"] as const;
+  /** `[adresse saisie, adresse effacée]` pour un passage de `a` à `b`. */
+  const roles = (marque: (typeof sens)[number], a: string, b: string) =>
+    marque === "ancienne" ? ([b, a] as const) : ([a, b] as const);
+
+  it.each(sens)("apporteur, changement confirmé, effacement sur l'%s", async (marque) => {
+    const [a, b] = [adresse(), adresse()];
+    const apporteur = await db.apporteurReseau.create({
+      data: { prenom: "N", nom: "F", email: encryptPii(b), emailHash: hash(b) },
+    });
+    autres.apporteur.push(apporteur.id);
+    await db.apporteurChangementEmail.create({
+      data: {
+        apporteurId: apporteur.id,
+        statut: "confirmee",
+        confirmeeAt: new Date(),
+        origine: "espace",
+        ancienEmail: `enc:v2:${"a".repeat(24)}:aa:${"b".repeat(32)}`,
+        ancienEmailHash: hash(a),
+        nouvelEmail: `enc:v2:${"a".repeat(24)}:aa:${"b".repeat(32)}`,
+        nouvelEmailHash: hash(b),
+        ancienMasque: "x",
+        nouveauMasque: "x",
+      } as never,
+    });
+    await refusee(...roles(marque, a, b));
+  });
+
+  // La saisie reconnaît la fiche formateur à ses deux adresses : rien n'est créé, et elle refuse.
+  it.each(sens)("formateur, adresse remplacée, effacement sur l'%s", async (marque) => {
+    const [a, b] = [adresse(), adresse()];
+    const f = await db.trainer.create({
+      data: {
+        prenom: "Camille",
+        nom: "Fictive",
+        email: b,
+        emailRemplace: a,
+        statut: "sous_traitant",
+      },
+    });
+    autres.trainer.push(f.id);
+    const [saisie, marquee] = roles(marque, a, b);
+    await db.emailOpposition.create({
+      data: { emailHash: hash(marquee), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(saisie))).toMatchObject({ statut: "connue" });
+    expect(await fiches(saisie)).toEqual([]);
+    expect(await ouvrirSur("Trainer", f.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await lignes(saisie)).toEqual([]);
+  });
+
+  it.each([false, true])(
+    "contact client passé de A à B, effacement sur B, A saisie (B déjà écrite : %s)",
+    async (ecriteB) => {
+      const [a, b] = [adresse(), adresse()];
+      const k = await creer(a);
+      await apercu(k);
+      await partie(k.id);
+      await db.clientContactAdresse.update({
+        where: { id: k.adresseId },
+        data: { email: b, emailHash: hash(b) },
+      });
+      if (ecriteB) {
+        const o = await ouvrirSur("Client", k.clientId);
+        if (!o.ok) throw new Error(o.message);
+        await apercu({ id: o.brouillon.id, adresseId: k.adresseId });
+        await partie(o.brouillon.id);
+      }
+      await db.emailOpposition.create({
+        data: { emailHash: hash(b), effacementDemandeLe: new Date() },
+      });
+      expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({
+        ok: false,
+        message: BLOCAGES.effacement,
+      });
+      expect((await lignes(a)).map((l) => l.id)).toEqual([k.id]);
+    },
+  );
 });

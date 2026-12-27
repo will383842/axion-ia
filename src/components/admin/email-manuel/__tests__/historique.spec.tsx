@@ -21,10 +21,9 @@ vi.mock("@/lib/prisma", () => ({
     clientContact: { findMany: b.contacts },
     // Fiches non client : lues sur un vrai Postgres (tests d'intégration).
     ...Object.fromEntries(
-      ["apporteurReseau", "trainer", "trainee", "calendlyEvent"].map((t) => [
-        t,
-        { findMany: async () => [] },
-      ]),
+      ["apporteurReseau", "apporteurChangementEmail", "trainer", "trainee", "calendlyEvent"].map(
+        (t) => [t, { findMany: async () => [] }],
+      ),
     ),
   },
 }));
