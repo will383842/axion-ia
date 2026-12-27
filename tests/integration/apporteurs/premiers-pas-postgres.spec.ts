@@ -321,4 +321,22 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
     expect(h.signalees).toContain(id);
     expect(await primes(a)).toMatchObject([{ statut: "refusee", palierRang: 1 }]);
   });
+  it("arrêté le 15/04 : payé avant compte, payé après ne compte pas", async () => {
+    const avant = await nouvelApporteur();
+    const apres = await nouvelApporteur();
+    const mixte = await nouvelApporteur();
+    await journee(avant, "2033-04-10");
+    await journee(apres, "2033-04-20");
+    await journee(mixte, "2033-04-10");
+    await journee(mixte, "2033-04-20");
+    await prisma.challengeApporteur.update({
+      where: { id: challengeId },
+      data: { suspenduLe: new Date("2033-04-15T09:00:00Z") },
+    });
+    await franchir("2033-04-21");
+    await constat.constaterChallenges(d("2033-04-21"), { challengeId });
+    expect(await primes(avant)).toMatchObject([{ palierRang: 1, montantHtCents: 1_100 }]);
+    expect(await primes(apres)).toHaveLength(0);
+    expect(await primes(mixte)).toMatchObject([{ palierRang: 1, montantHtCents: 1_100 }]);
+  });
 });

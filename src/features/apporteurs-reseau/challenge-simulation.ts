@@ -76,6 +76,10 @@ export const SELECTION_CHALLENGE = {
   produit: true,
   produitsEligibles: true,
   suspenduLe: true,
+  dureeIndividuelleJours: true,
+  departAuPlusTotLe: true,
+  entrantsDepuis: true,
+  entrantsJusquAu: true,
 } as const;
 
 export interface ChallengeLu {
@@ -97,6 +101,10 @@ export interface ChallengeLu {
   produit: string;
   produitsEligibles: unknown;
   suspenduLe: Date | null;
+  dureeIndividuelleJours?: number | null;
+  departAuPlusTotLe?: Date | null;
+  entrantsDepuis?: Date | null;
+  entrantsJusquAu?: Date | null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);

@@ -17,15 +17,20 @@ import { prisma } from "@/lib/prisma";
 import {
   acquisesALaSuspension,
   compterParApporteur,
+  journeesTenuesAilleurs,
   type JourneeLue,
   type PreuveJournee,
 } from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
 import {
+  fenetreDeLaPrime,
+  fenetreIndividuelle,
   jourParisDe,
   journeesAuPrixMinimum,
   reglementExclutLAutoAchat,
   reglementExclutToutDecompte,
+  reglesFenetreDe,
+  reunirFenetres,
 } from "./challenge-regles";
 import {
   explicationsActives,
@@ -329,30 +334,55 @@ async function annuleesDe(
   });
 }
 
+/** La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. */
+async function periodeDeLaPersonne(
+  c: ChallengeLu,
+  prime: { apporteurId: string } & Parameters<typeof fenetreDeLaPrime>[0],
+  commune: Periode,
+): Promise<Periode> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: prime.apporteurId },
+    select: { signeParSocieteAt: true },
+  });
+  const signeLe = a?.signeParSocieteAt ? jourParisDe(a.signeParSocieteAt) : null;
+  const f = reunirFenetres(
+    fenetreDeLaPrime(prime),
+    fenetreIndividuelle(reglesFenetreDe(c), signeLe),
+  );
+  if (!f) return commune;
+  const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
+  return { ...commune, ...f, finLe: arret !== null && arret < f.finLe ? arret : f.finLe };
+}
+
 async function comparer(
   c: ChallengeLu,
-  prime: { apporteurId: string; motif: string | null },
+  prime: { apporteurId: string; motif: string | null } & Parameters<typeof fenetreDeLaPrime>[0],
   seuil: number,
   photo: readonly PreuveJournee[],
   nbPhoto: number,
   lireVentes: LectureDesVentes,
 ): Promise<ExplicationPrime["comparaison"]> {
   const { apporteurId } = prime;
-  const periode = periodeDuChallenge(c, seuil);
-  if (!periode) return null;
+  const commune = periodeDuChallenge(c, seuil);
+  if (!commune) return null;
+  let periode: Periode;
+  let tenues: ReadonlyMap<string, number>;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   try {
     lu = await lireVentes(c);
     lu = { ...lu, lues: ventesDesRetablies(lu.lues, [prime]) };
+    periode = await periodeDeLaPersonne(c, prime, commune);
+    tenues = await journeesTenuesAilleurs(prisma, c, apporteurId);
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
     return null;
   }
+  const avecPrises = { ...periode, prises: new Map([[apporteurId, tenues]]) };
   const acquises = acquisesALaSuspension(lu.lues, c.suspenduLe);
-  const aujourdhui = compterParApporteur(acquises, periode).get(apporteurId);
+  const aujourdhui = compterParApporteur(acquises, avecPrises).get(apporteurId);
   // Comptée sans la suspension : c'est elle qui l'écarte.
   const sansSuspension = new Set(
-    (compterParApporteur(lu.lues, periode).get(apporteurId)?.preuves ?? []).map(cle),
+    (compterParApporteur(lu.lues, avecPrises).get(apporteurId)?.preuves ?? []).map(cle),
   );
   const comptees = aujourdhui?.preuves ?? [];
   const retenues = new Set(comptees.map(cle));
@@ -361,6 +391,9 @@ async function comparer(
     j >= decale(periode.debutLe, -JOURS_AUTOUR_DE_LA_PERIODE) &&
     j <= decale(periode.finLe, JOURS_AUTOUR_DE_LA_PERIODE);
   const photographiees = new Set(photo.map(cle));
+  /** Comptée pour une AUTRE prime : ni « comptée depuis » ni « non comptée » ici. */
+  const compteAilleurs = (l: JourneeLue): boolean =>
+    tenues.has(l.factureId) && !photographiees.has(cle(l));
   /** Déjà comptée : elle garde le jour et le numéro de la photographie (une commande a plusieurs factures). */
   const commeALEpoque = <T extends Omit<JourneeEcartee, "etaitComptee">>(l: T) => {
     const p = photo.find((x) => cle(x) === l.factureId);
@@ -369,7 +402,13 @@ async function comparer(
       : { ...l, etaitComptee: false };
   };
   const ecartees: JourneeEcartee[] = lu.lues
-    .filter((l) => l.apporteurId === apporteurId && !retenues.has(cle(l)) && proche(l.jourFacture))
+    .filter(
+      (l) =>
+        l.apporteurId === apporteurId &&
+        !retenues.has(cle(l)) &&
+        !compteAilleurs(l) &&
+        proche(l.jourFacture),
+    )
     .map((l) => ({
       factureId: l.factureId,
       numero: l.numero,
