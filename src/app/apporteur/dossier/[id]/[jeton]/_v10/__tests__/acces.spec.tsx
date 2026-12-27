@@ -94,7 +94,8 @@ describe("lien expiré (V10)", () => {
     expect(h1).toContain("Recevoir le lien de mon espace");
     expect(h1).toContain("Nous écrire");
     expect(h1).toContain("mailto:contact@axion-ia.com");
-    expect(h1).toContain("Ajoutez votre espace à l&#x27;écran d&#x27;accueil de votre téléphone");
+    // Q3 : pas de conseil « écran d'accueil » tant que le lien à garder est mort.
+    expect(h1).not.toContain("écran d&#x27;accueil");
     expect(h1).toContain("text-[18px]");
     expect(h1).toContain("Vos informations déjà saisies sont conservées.");
   });

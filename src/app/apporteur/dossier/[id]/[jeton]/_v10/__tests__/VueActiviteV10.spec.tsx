@@ -38,6 +38,7 @@ const CONSOLE: ContexteEspace = {
 const DOSSIER = { id: ID, prenom: "Marie" };
 
 type Options = {
+  jamaisRien?: boolean;
   periode?: "3" | "6" | "12" | "tout";
   avant?: boolean;
   contexte?: ContexteEspace;
@@ -57,6 +58,7 @@ function rendre(o: Options = {}): string {
       periode={periode}
       avant={o.avant ?? false}
       arriveeLe={new Date("2026-03-14T10:00:00Z")}
+      jamaisRien={o.jamaisRien ?? false}
     />,
   );
 }
@@ -295,6 +297,11 @@ describe("états", () => {
     const h = rendre({ vide: true, periode: "tout" });
     expect(texte(h)).toContain("Vos premiers chiffres apparaîtront ici");
     expect(h).toContain(`${BASE}/entreprises`);
+  });
+  it("aucune activité depuis l'arrivée : état vide complet même sur 6 mois (M1)", () => {
+    const h = rendre({ vide: true, jamaisRien: true });
+    expect(texte(h)).toContain("Vos premiers chiffres apparaîtront ici");
+    expect(texte(h)).not.toContain("Choisissez une période plus longue");
   });
   it("une seule vente : le singulier", () => {
     const t = texte(rendre({ periode: "3" }));
