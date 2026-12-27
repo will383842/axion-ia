@@ -38,7 +38,7 @@ describe("rattrapage de la clé de personne", () => {
     expect(h.ecrire.mock.calls).toEqual([
       [
         {
-          where: { id: "2", contactEmailHash: null },
+          where: { id: "2", contactEmailHash: null, contactEmail: "camille@exemple.example" },
           data: { contactEmailHash: "h:camille@exemple.example" },
         },
       ],
