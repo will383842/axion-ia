@@ -2,6 +2,10 @@
  * B03 : le mot commun « offre » (offre commerciale, offre fournisseur, offre allégée, votre offre)
  * n'est pas une offre de la maison. Textes inventés.
  */
+import {
+  pointsEnDoute,
+  problemesAvantPublication,
+} from "@/features/console-contenus/relire/points-en-doute";
 import { describe, expect, it } from "vitest";
 import { deposerArticle } from "../../depot/depot";
 import { markdownValide, portsFactices, SUJET } from "../../depot/__tests__/outils";
@@ -46,6 +50,11 @@ describe("« offre » mot commun : l'exemple étiqueté reste accepté", () => {
     ["offre dans le bloc", bloc(`L'offre allégée se vend 90 € HT, coût 60 € HT.`)],
     ["seul prix affiché", bloc(`La journée : 1 490 € HT.`)],
     ["journée de véhicule", bloc(`Hypothèse : 1 journée de véhicule à 100 € HT.`)],
+    ["journée d'artisan", bloc(`Une journée d'artisan à 350 € HT.`)],
+    ["journée de travail", bloc(`Coût de la journée de travail : 280 € HT.`)],
+    ["dans la journée", bloc(`Livré dans la journée : 90 € HT.`)],
+    ["sur place sans journée", bloc(`Menu à consommer sur place à 14 € TTC.`)],
+    ["chez vous sans journée", bloc(`Livraison chez vous : 20 € HT.`)],
     ["offre après", `${EXEMPLE}<p>Ensuite, comparez chaque offre.</p>`],
     [
       "tout ensemble",
@@ -75,6 +84,24 @@ describe("restent refusés", () => {
       `<p>Voici votre offre.</p>${bloc(`Prix 950 € HT la journée.`)}`,
     ],
     ["vos locaux avant", `<p>Une journée dans vos locaux.</p>${bloc(`Prix 950 € HT.`)}`],
+    ["vos locaux seuls", bloc(`Dans vos locaux : 950 € HT.`)],
+    ["sur place", bloc(`Deux journées sur place, 950 € HT.`)],
+    ["journée deux-points", bloc(`Journée : 950 € HT.`)],
+    ["journée à", bloc(`Journée à 950 € HT.`)],
+    ["la demi-journée", bloc(`Votre offre commerciale : 650 € HT la demi-journée.`)],
+    ["dans votre entreprise", bloc(`Demi-journée dans votre entreprise, 650 € HT.`)],
+    ["deux journées", bloc(`Deux journées dans votre entreprise : 1 950 € HT.`)],
+    ["journée sur site", bloc(`Journée sur site, 950 € HT.`)],
+    ["un jour dans vos bureaux", bloc(`Un jour dans vos bureaux : 950 € HT.`)],
+    ["cette journée", bloc(`Cette journée coûte 950 € HT.`)],
+    ["barre oblique", bloc(`Prix 950 € HT/journée.`)],
+    ["journée découverte IA", bloc(`Journée découverte IA, 950 € HT.`)],
+    ["journée de conseil", bloc(`Journée de conseil, 950 € HT.`)],
+    ["vos locaux en titre", `<h2>Une journée dans vos locaux</h2>${bloc(`Prix 950 € HT.`)}`],
+    ["chez vous avant", `<p>Une demi-journée chez vous.</p>${bloc(`Prix 650 € HT.`)}`],
+    ["sur place avant", `<p>Une journée sur place.</p>${bloc(`Prix 950 € HT.`)}`],
+    ["fourchette de…à", bloc(`La journée : de 950 à 1 490 € HT.`)],
+    ["fourchette ou", bloc(`La journée : 950 ou 1 490 € HT.`)],
     ["offres d'Axion avant", `<p>Les offres d'Axion :</p>${EXEMPLE}`],
   ])("échoue : %s", (_nom, html) => expect(juger(html).statut).toBe("echec"));
 });
@@ -164,5 +191,24 @@ describe("parcours réel d'un fichier déposé (markdown, puis base, puis approb
     expect(String(sortie.bodyHtml)).toContain("90 € HT");
     expect(aBlanc(sortie, false)).toContain("B03");
     expect(aBlanc(sortie)).not.toContain("B03");
+  });
+});
+
+describe("montants d'exemple montrés au relecteur, sans bloquer", () => {
+  const MOTIF = "Montant d'exemple à vérifier";
+  it("chaque montant hors tarifs d'un exemple admis est listé avec sa phrase", () => {
+    const apport = `<p>${ETIQUETTE} Un jour : 950 € HT. Repère : 1 490 € HT.</p>`;
+    expect(aBlanc(enBase(`<p>${ETIQUETTE} Un jour : 950 € HT.</p>`))).not.toContain("B03");
+    for (const lire of [pointsEnDoute, problemesAvantPublication]) {
+      const vus = lire("guide", enBase(apport)).filter((p) => p.motif.startsWith(MOTIF));
+      expect(vus).toHaveLength(1);
+      expect(vus[0]!.motif).toContain("950 €");
+      expect(vus[0]!.phrase).toContain("Un jour : 950 € HT");
+    }
+  });
+
+  it("rien à montrer sans exemple admis", () => {
+    const vus = pointsEnDoute("guide", enBase(`<p>${CALCUL}</p>`));
+    expect(vus.filter((p) => p.motif.startsWith(MOTIF))).toEqual([]);
   });
 });

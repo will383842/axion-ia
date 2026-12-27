@@ -16,7 +16,7 @@ import {
 } from "@/content/pricing";
 import { detecterInterditsSurface, raisonInterdit } from "@/lib/contenu/interdits-publication";
 import { nettoyer, texteDe, titres } from "../html";
-import { findNonSsotPrices } from "../../quality/price-gate";
+import { estMontantAffichable, findNonSsotPrices } from "../../quality/price-gate";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
 const OK: ResultatBrut = { statut: "ok", raison: null, preuves: [] };
@@ -67,13 +67,16 @@ const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/g
 /** « Offre » mot commun (lu sans accents), tolérée dans le bloc et avant : liste fermée. */
 const OFFRE_COMMUNE =
   /(?<![\p{L}-])(?:votre offre|offres? (?:commerciales?|fournisseurs?|allegees?))(?!\p{L})/gu;
-/**
+/*
  * Notre prestation décrite sans la nommer (« une journée dans vos locaux », « 950 € HT la
  * journée ») : le seul prix qu'on affiche est celui d'une journée sur place. Lu sans accents.
  */
-const JOURNEE_VENDUE =
-  /(?<!\p{L})(?:vos locaux|chez vous|sur place|(?<!dans )(?:la|une|par|votre) journee|journee (?:a|:))(?!\p{L})/u;
-const CHEZ_LE_LECTEUR = /(?<!\p{L})vos locaux(?!\p{L})/u;
+/** Une journée vendue par son lieu ou par l'IA : ferme dans le bloc, ses titres et avant lui. */
+const JOURNEE_SUR_PLACE =
+  /(?<!\p{L})(?:vos locaux|(?:journees?|jours?)(?!\p{L})[^.!?]{0,40}(?<!\p{L})(?:chez vous|sur (?:place|site)|dans (?:votre|vos) \p{L}+)|journees?(?: [\p{L}'’-]+){0,2}[ -]ia)(?!\p{L})/u;
+/** « La journée », « /journée », « journée : », sauf « dans la journée » et « journée de travail ». */
+const PRIX_A_LA_JOURNEE =
+  /(?<!\p{L})(?:(?<!dans )(?:la|une|par|votre|cette|chaque) (?:demi[ -])?journee(?! de | d['’])|(?<!dans la )journee (?:a|:)|journee d(?:e |['’])(?:conseil|decouverte|presence|diagnostic|immersion|cadrage|expertise|demonstration))(?!\p{L})|\/ ?(?:demi[ -])?journee/u;
 
 /*
  * Paragraphe qui SUIT un exemple étiqueté : un nom d'offre peut y désigner le service de
@@ -111,7 +114,10 @@ const resteUneOffre = (texte: string): boolean =>
 
 /** Dans le bloc : un mot maison, une offre, ou une journée vendue ferme l'exception. */
 const fermeDansLeBloc = (texte: string): boolean =>
-  parleDeLaMaison(texte) || resteUneOffre(texte) || JOURNEE_VENDUE.test(comparable(texte));
+  parleDeLaMaison(texte) ||
+  resteUneOffre(texte) ||
+  JOURNEE_SUR_PLACE.test(comparable(texte)) ||
+  PRIX_A_LA_JOURNEE.test(comparable(texte));
 
 /**
  * Vrai si le paragraphe suivant laisse l'exception ouverte : aucun mot d'offre, ou seulement des
@@ -155,6 +161,9 @@ function remettreMarqueursExemple(
 /** Repères internes du début et de la fin d'un exemple étiqueté (absents de tout texte). */
 const DEBUT_EXEMPLE = "\uE001";
 const FIN_EXEMPLE = "\uE002";
+/** Les mêmes, pour un exemple étiqueté dont l'exception est refusée. */
+const DEBUT_FERME = "\uE003";
+const FIN_FERME = "\uE004";
 
 /**
  * Montants qui ont été un `priceFlat` ou un `priceMax` de `pricing.ts` et n'y sont plus (vérifiés
@@ -300,30 +309,31 @@ function contexteDuBloc(
  */
 function repererExemples(html: string, titreArticle: string): string {
   return html
-    .replace(/[\uE001\uE002]/g, "")
+    .replace(/[\uE001-\uE004]/g, "")
     .replace(BLOC_EXEMPLE, (entier, interieur: string, position: number, champ: string) => {
       if (/<!--\s*apport/i.test(interieur)) return entier;
       const visible = texteDe(sansBalisesEnLigne(nettoyer(interieur))).replace(/\s+/g, " ");
       if (!ETIQUETTE_EXEMPLE.test(visible)) return entier;
+      const ferme = `${DEBUT_FERME}${entier}${FIN_FERME}`;
       const contexte = contexteDuBloc(
         champ.slice(0, position),
         champ.slice(position + entier.length),
         titreArticle,
       );
-      if (contexte === null) return entier;
+      if (contexte === null) return ferme;
       const dansBloc = [visible, interieur, texteLu(nettoyer(interieur))];
       if (
         dansBloc.some((t) => t === null || fermeDansLeBloc(t)) ||
-        contexte.titres.some(parleDeLaMaison) ||
+        contexte.titres.some((t) => parleDeLaMaison(t) || JOURNEE_SUR_PLACE.test(comparable(t))) ||
         contexte.avant.some(
           (t) =>
             parleDeLaMaison(t) ||
-            CHEZ_LE_LECTEUR.test(comparable(t)) ||
+            JOURNEE_SUR_PLACE.test(comparable(t)) ||
             resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
         )
       )
-        return entier;
-      if (!paragrapheSuivantTolere(contexte.suivant)) return entier;
+        return ferme;
+      if (!paragrapheSuivantTolere(contexte.suivant)) return ferme;
       return `${DEBUT_EXEMPLE}${entier}${FIN_EXEMPLE}`;
     });
 }
@@ -332,19 +342,28 @@ interface Phrase {
   readonly texte: string;
   /** Vrai si tout son texte est dans un exemple étiqueté qui respecte les bornes. */
   readonly exemple: boolean;
+  /** Vrai si elle touche un exemple étiqueté dont l'exception est refusée. */
+  readonly ferme: boolean;
 }
 
 /** Une phrase à cheval sur le bloc n'est pas dans l'exemple : elle reste jugée en entier. */
 function situer(phrases: ReadonlyArray<string>): Phrase[] {
   let dedans = false;
+  let dansFerme = false;
   return phrases.map((brute) => {
     let exemple = true;
-    for (const morceau of brute.split(/([\uE001\uE002])/)) {
+    let ferme = false;
+    for (const morceau of brute.split(/([\uE001-\uE004])/)) {
       if (morceau === DEBUT_EXEMPLE) dedans = true;
       else if (morceau === FIN_EXEMPLE) dedans = false;
-      else if (!dedans && /[^\s.]/.test(morceau)) exemple = false;
+      else if (morceau === DEBUT_FERME) dansFerme = true;
+      else if (morceau === FIN_FERME) dansFerme = false;
+      else if (/[^\s.]/.test(morceau)) {
+        if (!dedans) exemple = false;
+        if (dansFerme) ferme = true;
+      }
     }
-    return { texte: brute.replace(/[\uE001\uE002]/g, ""), exemple };
+    return { texte: brute.replace(/[\uE001-\uE004]/g, ""), exemple, ferme };
   });
 }
 
@@ -362,6 +381,8 @@ const NOMBRE_EN_LETTRES =
 interface Montant {
   readonly ecrit: string;
   readonly valeur: number;
+  /** Premier terme d'une fourchette : la valeur écrite contre la devise. */
+  readonly borneDe?: number;
 }
 
 /** Les montants en euros d'une phrase ; `null` au moindre doute sur l'un d'eux. */
@@ -380,6 +401,7 @@ function lireMontants(phrase: string): Montant[] | null {
       return null;
     }
     let ecrit = `${avant.slice(trouve.index).trim()} ${devise[0]}`;
+    let borneDe: number | undefined;
     while (trouve) {
       const [, nombre = "", multiple = ""] = trouve;
       const decimales = /[.,](\d{1,2})$/.exec(nombre)?.[1] ?? "";
@@ -387,7 +409,9 @@ function lireMontants(phrase: string): Montant[] | null {
       if (/^\d+[.,]\d{4,}$/.test(entier)) return null;
       const facteur = /^(?:k|mille|millier)/i.test(multiple) ? 1e3 : multiple ? 1e6 : 1;
       const valeur = Number(`${entier.replace(/\D/g, "")}.${decimales || "0"}`) * facteur;
-      montants.push({ ecrit, valeur: Math.round(valeur * 100) / 100 });
+      const arrondie = Math.round(valeur * 100) / 100;
+      montants.push({ ecrit, valeur: arrondie, ...(borneDe === undefined ? {} : { borneDe }) });
+      borneDe ??= arrondie;
       avant = avant.slice(0, trouve.index);
       trouve = BORNE_DE_FOURCHETTE.exec(avant);
       if (trouve) ecrit = avant.slice(trouve.index).trim();
@@ -400,9 +424,11 @@ function lireMontants(phrase: string): Montant[] | null {
 
 /**
  * Les prix fautifs d'une phrase. Hors exemple : la règle commune. Dans un exemple : montant par
- * montant, tout tarif actuel ou ancien est signalé, même affiché au public.
+ * montant, tout tarif actuel ou ancien est signalé, même affiché au public. Dans un exemple refusé :
+ * la règle commune, plus le premier terme d'une fourchette qui finit sur un prix affiché
+ * (« de 950 à 1 490 € ») : la règle commune ne lit que le nombre écrit contre la devise.
  */
-function prixFautifs({ texte, exemple }: Phrase): string[] {
+function prixFautifs({ texte, exemple, ferme }: Phrase): string[] {
   if (!PHRASE_OFFRE.test(texte)) return [];
   if (exemple && !parleDeLaMaison(texte)) {
     const montants = lireMontants(texte);
@@ -410,31 +436,19 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
       return montants.filter((m) => TARIFS_ACTUELS_OU_ANCIENS.has(m.valeur)).map((m) => m.ecrit);
     }
   }
-  return findNonSsotPrices(texte).map((e) => e.amount);
+  const bornes = ferme
+    ? (lireMontants(texte) ?? []).filter(
+        (m) =>
+          m.borneDe !== undefined &&
+          estMontantAffichable(m.borneDe) &&
+          !estMontantAffichable(m.valeur),
+      )
+    : [];
+  return [...findNonSsotPrices(texte).map((e) => e.amount), ...bornes.map((m) => m.ecrit)];
 }
 
-/**
- * B03 : prix d'une offre d'Axion-IA lus dans `pricing.ts` (via `price-gate`).
- * Le contrôle se fait PHRASE PAR PHRASE : seule une phrase qui parle d'Axion-IA
- * (nous, notre, nom d'offre, HT/TTC) est comparée à la source unique. « Une aide de
- * 5 000 € » ou « l'abonnement ChatGPT coûte 25 € » ne portent pas sur Axion-IA et
- * relèvent de B02 (Q3) : sinon faux positifs massifs (cf. content-gen-worker, contrôle
- * déjà retiré des fautes dures pour cette raison). Chaque phrase est jugée à part :
- * un même montant licite dans une phrase ne couvre pas la phrase suivante.
- * Limite assumée : le prix d'une offre écrit sans aucun de ces mots dans sa phrase
- * n'est pas jugé ici (B02, Q3). Les durées et le programme de la Journée IA arrivent ensuite.
- * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
- * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
- * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
- * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « votre
- * offre », « offre commerciale / fournisseur / allégée », et « son offre », « leur offre » avant) ; dans le paragraphe qui le suit, rien de
- * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
- * aucune journée vendue ni « vos locaux » dans le bloc (cf. `JOURNEE_VENDUE`) ;
- * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
- * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
- * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).
- */
-export function evaluerB03(c: ContenuPorte): ResultatBrut {
+/** Toutes les phrases publiées, chacune située par rapport aux exemples étiquetés. */
+function phrasesSituees(c: ContenuPorte): Phrase[] {
   // Chaque champ est lu à part, et chaque fin de bloc (titre, paragraphe, item…)
   // coupe la phrase : un titre « Nos offres » ne contamine pas le paragraphe suivant.
   const phrases = Object.entries(surfaceDuContenu(c))
@@ -453,11 +467,59 @@ export function evaluerB03(c: ContenuPorte): ResultatBrut {
       ).split(/(?<=[.!?])\s+/),
     );
   // Les repères ne traversent pas un champ : chaque bloc repéré est ouvert et fermé dans le sien.
-  const ecarts = situer(phrases).flatMap(prixFautifs);
+  return situer(phrases);
+}
+
+/**
+ * B03 : prix d'une offre d'Axion-IA lus dans `pricing.ts` (via `price-gate`).
+ * Le contrôle se fait PHRASE PAR PHRASE : seule une phrase qui parle d'Axion-IA
+ * (nous, notre, nom d'offre, HT/TTC) est comparée à la source unique. « Une aide de
+ * 5 000 € » ou « l'abonnement ChatGPT coûte 25 € » ne portent pas sur Axion-IA et
+ * relèvent de B02 (Q3) : sinon faux positifs massifs (cf. content-gen-worker, contrôle
+ * déjà retiré des fautes dures pour cette raison). Chaque phrase est jugée à part :
+ * un même montant licite dans une phrase ne couvre pas la phrase suivante.
+ * Limite assumée : le prix d'une offre écrit sans aucun de ces mots dans sa phrase
+ * n'est pas jugé ici (B02, Q3). Les durées et le programme de la Journée IA arrivent ensuite.
+ * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
+ * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
+ * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
+ * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « votre
+ * offre », « offre commerciale / fournisseur / allégée », et « son offre », « leur offre » avant) ; dans le paragraphe qui le suit, rien de
+ * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
+ * aucune journée vendue dans le bloc, ses titres ou avant lui (cf. `JOURNEE_SUR_PLACE`,
+ * `PRIX_A_LA_JOURNEE`) ;
+ * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
+ * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
+ * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).
+ */
+export function evaluerB03(c: ContenuPorte): ResultatBrut {
+  const ecarts = phrasesSituees(c).flatMap(prixFautifs);
   if (ecarts.length === 0) return OK;
   return {
     statut: "echec",
     raison: "Un prix écrit ne correspond à aucun tarif de la source unique.",
     preuves: ecarts,
   };
+}
+
+export interface MontantsDExemple {
+  readonly phrase: string;
+  /** Montants absents de la grille des tarifs ; vide si l'un d'eux est illisible. */
+  readonly montants: ReadonlyArray<string>;
+}
+
+/**
+ * Ce que l'exception des exemples étiquetés laisse passer : chaque phrase d'exemple qui porte un
+ * montant absent de la grille des tarifs, à montrer au relecteur. Ne bloque rien.
+ */
+export function montantsDesExemples(c: ContenuPorte): MontantsDExemple[] {
+  return phrasesSituees(c)
+    .filter((p) => p.exemple)
+    .flatMap(({ texte }) => {
+      const lus = lireMontants(texte);
+      const montants = (lus ?? [])
+        .filter((m) => !estMontantAffichable(m.valeur))
+        .map((m) => m.ecrit);
+      return lus === null || montants.length > 0 ? [{ phrase: texte.trim(), montants }] : [];
+    });
 }
