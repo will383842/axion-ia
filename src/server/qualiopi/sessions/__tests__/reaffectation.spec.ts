@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   refusChangementEmployeur,
+  refusFactureGlobale,
+  refusPassageInter,
   refusRetourIntra,
   retenirSession,
   verrouillerInscription,
@@ -138,16 +140,15 @@ describe("depuis « aucun employeur », une pièce du stagiaire existe", () => {
 });
 
 describe("refusRetourIntra", () => {
-  const place = (statut: string, factures = 0) => ({
-    statut,
-    traineeId: "t",
-    facturesFormation: Array.from({ length: factures }, () => ({ id: "f" })),
-  });
+  const place = (statut: string) => ({ id: "e", statut, traineeId: "t" });
+  const factures = [{ ...FACTURE, enrollmentId: "e" }];
 
   it("sans client de session : refus dès qu'une place compte, permis sinon", async () => {
     const pour = (p: Parameters<typeof fausseTx>[0]) => refusRetourIntra(fausseTx(p).tx, "s", null);
     expect(await pour({ places: [place("planifiee")] })).toMatch(/pas d'entreprise cliente/);
-    expect(await pour({ places: [place("abandon", 1)] })).toMatch(/pas d'entreprise cliente/);
+    expect(await pour({ places: [place("abandon")], factures })).toMatch(
+      /pas d'entreprise cliente/,
+    );
     expect(await pour({ places: [place("abandon")] })).toBeNull();
     expect(await pour({})).toBeNull();
   });
@@ -164,9 +165,43 @@ describe("refusRetourIntra", () => {
   it("une sortie ne compte qu'avec une facture ou une pièce", async () => {
     const pour = (p: Parameters<typeof fausseTx>[0]) => refusRetourIntra(fausseTx(p).tx, "s", "a");
     expect(await pour({ places: [place("exclu")] })).toBeNull();
-    expect(await pour({ places: [place("exclu", 1)] })).toMatch(/^1 place/);
+    expect(await pour({ places: [place("exclu")], factures })).toMatch(/^1 place/);
     const pieces = [{ traineeId: "t", metadata: {} }];
     expect(await pour({ places: [place("abandon")], pieces })).toMatch(/^1 place/);
+  });
+});
+
+describe("refusRetourIntra : une facture éteinte d'une place sortie ne compte plus", () => {
+  const places = [{ id: "e", statut: "abandon", traineeId: "t" }];
+  const avec = (avoir: { gesteCommercial?: boolean; montantHtCents: number }) =>
+    refusRetourIntra(
+      fausseTx({
+        places,
+        factures: [{ ...FACTURE, enrollmentId: "e", avoirs: [{ statut: "emise", ...avoir }] }],
+      }).tx,
+      "s",
+      "a",
+    );
+
+  it("avoir total : permis ; partiel ou geste commercial : refus", async () => {
+    expect(await avec({ montantHtCents: -1000 })).toBeNull();
+    expect(await avec({ montantHtCents: -999 })).toMatch(/^1 place/);
+    expect(await avec({ montantHtCents: -1000, gesteCommercial: true })).toMatch(/^1 place/);
+  });
+});
+
+describe("facture globale vivante", () => {
+  const globale = { ...FACTURE, numero: "F-1", enrollmentId: null };
+
+  it("sans facture : ni l'un ni l'autre ne refuse", async () => {
+    expect(await refusPassageInter(fausseTx({}).tx, "s")).toBeNull();
+    expect(await refusFactureGlobale(fausseTx({}).tx, "s")).toBeNull();
+  });
+
+  it("les deux refus nomment la facture et disent quoi faire", async () => {
+    const { tx } = fausseTx({ factures: [globale] });
+    expect(await refusPassageInter(tx, "s")).toMatch(/F-1.*avoir total.*inter-entreprises/);
+    expect(await refusFactureGlobale(tx, "s")).toMatch(/facture globale \(F-1\).*avoir total/);
   });
 });
 

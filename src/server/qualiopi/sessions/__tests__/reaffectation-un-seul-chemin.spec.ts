@@ -2,8 +2,8 @@
  * CLIQUET : un seul fichier change l'employeur d'une inscription ou le caractère inter-entreprises
  * d'une session EXISTANTE. Ailleurs, l'écriture échapperait aux refus de `reaffectation.ts`.
  *
- * Vu : `update`, `updateMany`, `upsert`, le champ simple (`clientId`) ou la relation
- * (`client: { connect | disconnect | … }`), le SQL brut, et les écritures IMBRIQUÉES depuis un autre
+ * Vu : `update`, `updateMany`, `updateManyAndReturn`, `upsert`, le champ simple (`clientId`) ou la relation
+ * (`client: { connect | disconnect | … }`, y compris choisie par une condition), le SQL brut, et les écritures IMBRIQUÉES depuis un autre
  * modèle (client, session, stagiaire…) ; les noms de ces relations sont lus dans `schema.prisma`,
  * donc une relation ajoutée demain est couverte.
  *
@@ -63,22 +63,51 @@ const INSCRIPTIONS_DU_CLIENT = noms(
 
 const MODELES = [
   {
-    appel: /\benrollment\s*\.\s*(update|updateMany|upsert)\s*\(/g,
+    appel: /\benrollment\s*\.\s*(update|updateMany|updateManyAndReturn|upsert)\s*\(/g,
     champ: "clientId",
     imbrique: noms(VERS_INSCRIPTION),
   },
   {
-    appel: /\btrainingSession\s*\.\s*(update|updateMany|upsert)\s*\(/g,
+    appel: /\btrainingSession\s*\.\s*(update|updateMany|updateManyAndReturn|upsert)\s*\(/g,
     champ: "interEntreprises",
     imbrique: noms(VERS_SESSION),
   },
 ];
-/** Une valeur donnée au champ ; `champ: true }` seul est une sélection, pas une écriture. */
+/**
+ * Les objets que peut valoir `champ` : `{…}`, ou chaque branche de `b ? {…} : {…}`. La valeur finit
+ * à la virgule ou au fermant de son propre niveau ; le contenu des objets n'est pas exploré.
+ */
+function objetsDe(texte: string, champ: string): string[] {
+  const objets: string[] = [];
+  for (const m of texte.matchAll(new RegExp(`\\b${champ}\\s*:`, "g"))) {
+    let i = m.index + m[0].length;
+    let parentheses = 0;
+    for (; i < texte.length; i++) {
+      const c = texte[i]!;
+      if (c === "{") {
+        const bloc = blocDe(texte, i);
+        objets.push(bloc);
+        i += bloc.length - 1;
+      } else if (c === "(" || c === "[") parentheses++;
+      else if (c === ")" || c === "]" || c === "}") {
+        if (--parentheses < 0) break;
+      } else if (c === "," && parentheses === 0) break;
+    }
+  }
+  return objets;
+}
+/**
+ * Le champ reçoit-il une valeur ? Dans les objets de `data` ou `update`, toujours. À défaut (données
+ * préparées ailleurs), dans tout l'appel, où `champ: true }` est une sélection et non une écriture.
+ */
 const ecritLeChamp = (texte: string, champ: string): boolean =>
+  objetsDe(texte, "(?:data|update)").some((o) => new RegExp(`\\b${champ}\\b\\s*[:,}]`).test(o)) ||
   new RegExp(`\\b${champ}\\b\\s*(:(?!\\s*true\\b\\s*[,}]\\s*\\})|,|\\})`).test(texte) ||
   // Par la relation : `client` est celle de `clientId`. Modifier la fiche liée (`update`) est permis.
   (champ === "clientId" &&
-    /\bclient\s*:\s*\{\s*(connect|disconnect|connectOrCreate|create|upsert)\b/.test(texte));
+    objetsDe(texte, "client").some((o) =>
+      /^\{\s*(connect|disconnect|connectOrCreate|create|upsert)\b/.test(o),
+    ));
 /** Ce qui est écrit, sans le `where` qui précède : seul ce qui suit `data` ou `update` compte. */
 const aPartirDesDonnees = (texte: string): string =>
   texte.slice(Math.max(0, texte.search(/\b(data|update)\b/)));
@@ -133,6 +162,13 @@ describe("un seul chemin réaffecte une place ou une session", () => {
     "tx.enrollment.update({ where: { id }, data: { client: { connect: { id: b } } } })",
     "tx.enrollment.update({ where: { id }, data: { client: { disconnect: true } } })",
     "tx.enrollment.upsert({ where: { id }, create: c, update: { client: { connect: { id } } } })",
+    "tx.enrollment.update({ where: { id }, data: { client: b ? { connect: { id: b } } : { disconnect: true } } })",
+    "tx.enrollment.update({ where: { id }, data: { client: b ? undefined : { disconnect: true } } })",
+    "tx.enrollment.update({ where: { id }, data: { client: b ? { update: { nom } } : { disconnect: true } } })",
+    "tx.enrollment.update({ where: { id }, data: { client: choix(a, b) ? { connect: { id: b } } : undefined } })",
+    "tx.enrollment.updateManyAndReturn({ where: { id }, data: { clientId: b } })",
+    "tx.trainingSession.update({ where: { id }, data: { interEntreprises: true } })",
+    "tx.trainingSession.updateManyAndReturn({ where: { id }, data: { interEntreprises: true } })",
     "tx.client.update({ where: { id }, data: { enrollmentsFinances: { connect: { id: e } } } })",
     "tx.client.update({ where: { id }, data: { enrollmentsFinances: { disconnect: [{ id }] } } })",
     "tx.client.update({ where: { id }, data: { enrollmentsFinances: { set: [] } } })",
@@ -147,7 +183,11 @@ describe("un seul chemin réaffecte une place ou une session", () => {
 
   it.each([
     "tx.enrollment.update({ where: { id }, data: { statut }, select: { clientId: true } })",
+    "tx.trainingSession.update({ where: { id }, data: { statut }, select: { interEntreprises: true } })",
     "tx.enrollment.update({ where: { client: { siren } }, data: { statut } })",
+    "tx.enrollment.update({ where: { id }, data: { client: { update: { contacts: { connect: { id } } } } } })",
+    "tx.enrollment.update({ where: { id }, data: { client: b ? { update: { nom } } : undefined, session: { connect: { id } } } })",
+    "tx.enrollment.updateManyAndReturn({ where: { clientId }, data: { statut } })",
     "tx.enrollment.create({ data: { client: { connect: { id } } } })",
     "tx.trainingSession.update({ where: { id }, data: { client: { connect: { id } } } })",
     "tx.trainingSession.update({ where: { id }, data: { enrollments: { update: { where: { clientId }, data: { statut } } } } })",
@@ -164,9 +204,10 @@ describe("un seul chemin réaffecte une place ou une session", () => {
     expect(fautifs.map((f) => relative(".", f))).toEqual([SEUL]);
   });
 
-  it("ce fichier passe par les deux refus partagés", () => {
+  it("ce fichier passe par les trois refus partagés", () => {
     const code = readFileSync(join(RACINE, SEUL), "utf8");
     expect(code).toMatch(/await refusChangementEmployeur\(/);
     expect(code).toMatch(/await refusRetourIntra\(/);
+    expect(code).toMatch(/await refusPassageInter\(/);
   });
 });

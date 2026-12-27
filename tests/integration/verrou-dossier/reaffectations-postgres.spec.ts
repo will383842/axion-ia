@@ -60,6 +60,7 @@ import {
   setSessionInterEntreprisesAction,
 } from "@/server/actions/qualiopi/inter-entreprises";
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
+import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
 
 const SIREN_A = "732829320";
@@ -121,13 +122,17 @@ const donneesFacture = (
     ht?: number;
     avoirDeId?: string;
     geste?: boolean;
+    /** Facture de la session entière, sans inscription. */
+    globale?: boolean;
   } = {},
 ) => ({
   numero: suivant(),
   sessionId: e.sessionId,
   ...(p.avoirDeId
     ? { avoirDeId: p.avoirDeId, gesteCommercial: p.geste === true }
-    : { enrollmentId: e.id }),
+    : p.globale === true
+      ? {}
+      : { enrollmentId: e.id }),
   destinataire: "entreprise" as const,
   destinataireNom: "Entreprise d'essai",
   destinataireSiret: p.siret ?? null,
@@ -612,8 +617,14 @@ describe("repasser une session d'inter à intra", () => {
       expect(await basculer(avecPiece, false)).toHaveProperty("error");
 
       const avecFacture = await session({ inter: true, clientId: ids.a });
-      await facture(await inscription(avecFacture, null, statut));
+      const sortie = await inscription(avecFacture, null, statut);
+      const f = await facture(sortie);
       expect(await basculer(avecFacture, false)).toHaveProperty("error");
+      // Un geste commercial ne l'éteint pas ; l'avoir qui annule le reste, si.
+      await facture(sortie, { avoirDeId: f.id, ht: -10_000, geste: true });
+      expect(await basculer(avecFacture, false)).toHaveProperty("error");
+      await facture(sortie, { avoirDeId: f.id, ht: -90_000 });
+      expect(await basculer(avecFacture, false)).toHaveProperty("data");
     },
   );
 
@@ -725,6 +736,152 @@ describe("émettre une facture pendant un retour en intra", () => {
       error: expect.stringMatching(/changer de session/),
     });
     expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+});
+
+describe("une session facturée globalement ne se facture pas une seconde fois par place", () => {
+  const versInter = (sessionId: string) =>
+    setSessionInterEntreprisesAction({ sessionId, interEntreprises: true });
+  const facturerPlace = (enrollmentId: string) =>
+    genererFactureParInscriptionAction({ enrollmentId });
+  const facturerSession = (sessionId: string) =>
+    emettreFactureFormationSession({
+      sessionId,
+      destinataire: "entreprise",
+      ventilation: "forfait",
+    });
+  const originales = (sessionId: string) =>
+    prisma.factureFormation.count({ where: { sessionId, avoirDeId: null } });
+
+  async function place(inter: boolean) {
+    const e = await inscription(await session({ inter, clientId: ids.a }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  it("intra réellement facturée, puis inter : refus qui nomme la facture, rien n'est écrit", async () => {
+    const e = await place(false);
+    const emise = await facturerSession(e.sessionId);
+    if (!("data" in emise)) throw new Error(emise.error);
+    const r = await versInter(e.sessionId);
+    expect(r).toEqual({ error: expect.stringMatching(/déjà facturée.*avoir total/) });
+    expect(r).toEqual({ error: expect.stringContaining(emise.data.numero) });
+    expect(await estInter(e.sessionId)).toBe(false);
+    expect(await traces(e.sessionId)).toEqual([]);
+  });
+
+  // `montants` : les avoirs posés sur une facture globale de 100 000 centimes.
+  const cas = [
+    ["brouillon", "brouillon", [], false],
+    ["émise", "emise", [], false],
+    ["annulée", "annulee", [], true],
+    ["avoir total", "emise", [{ ht: -100_000 }], true],
+    ["avoir partiel", "emise", [{ ht: -99_999 }], false],
+    ["avoir total lui-même annulé", "emise", [{ ht: -100_000, statut: "annulee" }], false],
+    ["geste commercial, même total", "emise", [{ ht: -100_000, geste: true }], false],
+    [
+      "geste, puis annulation du reste",
+      "emise",
+      [{ ht: -100, geste: true }, { ht: -99_900 }],
+      true,
+    ],
+  ] as const;
+
+  async function avecGlobale(
+    inter: boolean,
+    statut: (typeof cas)[number][1],
+    avoirs: (typeof cas)[number][2],
+  ) {
+    const e = await place(inter);
+    const f = await facture(e, { globale: true, statut });
+    for (const a of avoirs) await facture(e, { ...a, avoirDeId: f.id });
+    return e;
+  }
+
+  it.each(cas)("passage en inter, facture globale « %s »", async (_n, statut, avoirs, permis) => {
+    const e = await avecGlobale(false, statut, avoirs);
+    expect(await versInter(e.sessionId)).toHaveProperty(permis ? "data" : "error");
+    expect(await estInter(e.sessionId)).toBe(permis);
+  });
+
+  it.each(cas)(
+    "émission par place, session déjà en inter, facture globale « %s »",
+    async (_n, statut, avoirs, permis) => {
+      const e = await avecGlobale(true, statut, avoirs);
+      const r = await facturerPlace(e.id);
+      if (permis) expect(r).toHaveProperty("data");
+      else expect(r).toEqual({ error: expect.stringMatching(/facture globale.*avoir total/) });
+      expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(
+        permis ? 1 : 0,
+      );
+    },
+  );
+
+  it("la facture d'une AUTRE place, ou d'une autre session, ne bloque pas", async () => {
+    const e = await place(true);
+    await facture(await inscription(e.sessionId, ids.b));
+    await facture(await place(false), { globale: true });
+    expect(await facturerPlace(e.id)).toHaveProperty("data");
+    const intra = await place(false);
+    await facture(intra);
+    expect(await versInter(intra.sessionId)).toHaveProperty("data");
+  });
+
+  it("COURSE : bascule demandée pendant l'émission globale → refus, la session reste intra", async () => {
+    const e = await place(false);
+    let r: unknown;
+    h.pendantEmission = async () => {
+      h.pendantEmission = null;
+      r = await versInter(e.sessionId);
+    };
+    expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+    expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+    expect(await estInter(e.sessionId)).toBe(false);
+  });
+
+  it("COURSE : place facturée pendant l'émission globale → refus, une seule facture", async () => {
+    const e = await place(true);
+    let r: unknown;
+    h.pendantEmission = async () => {
+      h.pendantEmission = null;
+      r = await facturerPlace(e.id);
+    };
+    expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+    expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+    expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  it("COURSE : émission globale demandée pendant celle d'une place → refus, une seule facture", async () => {
+    const e = await place(true);
+    let r: unknown;
+    h.placeVerrouillee = async () => {
+      h.placeVerrouillee = null;
+      r = await facturerSession(e.sessionId);
+    };
+    expect(await facturerPlace(e.id)).toHaveProperty("data");
+    expect(r).toMatchObject({ code: "verrou_pris" });
+    expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  it("deux places de la même session se facturent en même temps", async () => {
+    const e = await place(true);
+    const voisine = await inscription(e.sessionId, ids.a);
+    await prisma.enrollment.update({
+      where: { id: voisine.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    let r: unknown;
+    h.placeVerrouillee = async () => {
+      h.placeVerrouillee = null;
+      r = await facturerPlace(voisine.id);
+    };
+    const premiere = await facturerPlace(e.id);
+    expect(r).toHaveProperty("data");
+    expect(premiere).toHaveProperty("data");
+    expect(await originales(e.sessionId)).toBe(2);
   });
 });
 

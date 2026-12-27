@@ -3,9 +3,10 @@
  *
  * Les factures de place et les pièces nominatives ne portent pas de `clientId` : elles suivent
  * l'inscription. Changer l'employeur d'une inscription, ou repasser une session d'inter à intra,
- * les ferait donc passer d'une entreprise à une autre. Ces deux refus vivent ICI, et tout chemin
- * qui écrit `Enrollment.clientId` ou `TrainingSession.interEntreprises` sur une ligne existante
- * passe par eux (garde : `__tests__/reaffectation-un-seul-chemin.spec.ts`).
+ * les ferait donc passer d'une entreprise à une autre. Dans l'autre sens, passer d'intra à inter une
+ * session déjà facturée globalement ferait payer ses places deux fois. Ces refus vivent ICI, et
+ * tout chemin qui écrit `Enrollment.clientId` ou `TrainingSession.interEntreprises` sur une ligne
+ * existante passe par eux (garde : `__tests__/reaffectation-un-seul-chemin.spec.ts`).
  *
  * Chaque fonction s'appelle DANS la transaction de l'écriture : elle pose d'abord le verrou de
  * ligne, puis lit. Un refus est une phrase affichée telle quelle à l'écran ; `null` = permis.
@@ -43,6 +44,10 @@ const REFUS_PIECE =
 const REFUS_SANS_CLIENT =
   "Cette session n'a pas d'entreprise cliente : elle doit rester en inter-entreprises.";
 
+/** Une facture globale s'émet en ce moment même (`retenirFacturationSession`). */
+export const REFUS_EMISSION_EN_COURS =
+  "Une facture est en cours d'émission pour cette session. Réessayez dans un instant.";
+
 /** Le SIREN d'un SIREN ou d'un SIRET ; `null` si la valeur n'en est pas un. */
 function sirenDe(numero: string | null | undefined): string | null {
   const n = normalizeSiret(numero ?? "");
@@ -57,22 +62,25 @@ function pieceValable(d: { metadata: unknown }): boolean {
 }
 
 /**
- * Les factures VIVANTES d'une place : ni annulées, ni entièrement couvertes par des avoirs
- * d'annulation (`factureVivante`, la définition partagée du dépôt). Un avoir de geste commercial
+ * Les factures VIVANTES parmi celles que `where` désigne : ni annulées, ni entièrement couvertes par
+ * des avoirs d'annulation (`factureVivante`, la définition partagée du dépôt). Un avoir de geste commercial
  * (`gesteCommercial`) rend de l'argent sans annuler la vente : seul, il ne libère rien. Dès qu'un
  * avoir d'annulation existe, il compte dans la somme : le plafond d'un avoir déduit les gestes déjà
  * accordés, donc l'annulation du reste ne peut jamais atteindre seule le montant d'origine.
- * Une seule réponse pour deux questions : peut-on changer l'employeur, peut-on refacturer.
+ * Une seule réponse pour toutes les questions de ce module.
  */
-export async function facturesVivantesDeLaPlace(
+async function facturesVivantes(
   tx: Pick<Tx, "factureFormation">,
-  enrollmentId: string,
-): Promise<Array<{ numero: string; destinataireSiret: string | null }>> {
+  where: Prisma.FactureFormationWhereInput,
+): Promise<
+  Array<{ numero: string; destinataireSiret: string | null; enrollmentId: string | null }>
+> {
   const factures = await tx.factureFormation.findMany({
-    where: { enrollmentId, avoirDeId: null },
+    where: { ...where, avoirDeId: null },
     orderBy: { createdAt: "asc" },
     select: {
       numero: true,
+      enrollmentId: true,
       statut: true,
       montantHtCents: true,
       destinataireSiret: true,
@@ -83,6 +91,45 @@ export async function facturesVivantesDeLaPlace(
     const annulation = f.avoirs.some((a) => !a.gesteCommercial && a.statut !== "annulee");
     return factureVivante(annulation ? f : { ...f, avoirs: [] });
   });
+}
+
+/** Celles d'une place : peut-on changer son employeur, peut-on la refacturer. */
+export const facturesVivantesDeLaPlace = (tx: Pick<Tx, "factureFormation">, enrollmentId: string) =>
+  facturesVivantes(tx, { enrollmentId });
+
+/**
+ * Les numéros des factures GLOBALES vivantes d'une session (sans inscription), ou `null`. Elles
+ * couvrent toutes les places : en facturer une à part la ferait payer deux fois.
+ */
+async function facturesGlobales(tx: Tx, sessionId: string): Promise<string | null> {
+  const vivantes = await facturesVivantes(tx, { sessionId, enrollmentId: null });
+  return vivantes.length === 0 ? null : vivantes.map((f) => f.numero).join(", ");
+}
+
+/**
+ * Une session INTRA, déjà verrouillée, peut-elle passer en inter ? En inter, chaque place se
+ * facture à part.
+ */
+export async function refusPassageInter(tx: Tx, sessionId: string): Promise<string | null> {
+  const numeros = await facturesGlobales(tx, sessionId);
+  if (numeros === null) return null;
+  return (
+    `Cette session est déjà facturée dans son ensemble (${numeros}). Annulez d'abord cette ` +
+    "facture par un avoir total (hors geste commercial), puis passez la session en inter-entreprises."
+  );
+}
+
+/**
+ * Peut-on facturer une place de cette session ? Le passage en inter est refusé plus haut, mais une
+ * facture globale peut aussi naître sur une session déjà inter, ou dater d'avant ce refus.
+ */
+export async function refusFactureGlobale(tx: Tx, sessionId: string): Promise<string | null> {
+  const numeros = await facturesGlobales(tx, sessionId);
+  if (numeros === null) return null;
+  return (
+    `Cette session porte déjà une facture globale (${numeros}), qui couvre toutes ses places. ` +
+    "Pour facturer par participant, annulez d'abord cette facture par un avoir total (hors geste commercial)."
+  );
 }
 
 /**
@@ -183,7 +230,7 @@ export async function retenirSession(
 /**
  * Une session INTER, déjà verrouillée, peut-elle repasser en intra ? En intra, tout le dossier est
  * celui du client de la session : chaque place doit donc déjà être la sienne. Une place abandonnée
- * ou exclue ne compte que si elle porte une pièce ou une facture.
+ * ou exclue ne compte que si elle porte une pièce ou une facture vivante.
  *
  * Sans client de session, aucune place ne peut être « la sienne » : une seule place comptée suffit
  * à refuser. Session vide : permis, pour décocher une case cochée par erreur.
@@ -200,15 +247,19 @@ export async function refusRetourIntra(
       sessionId,
       ...(clientId === null ? {} : { OR: [{ clientId: null }, { clientId: { not: clientId } }] }),
     },
-    select: {
-      statut: true,
-      traineeId: true,
-      facturesFormation: { where: { statut: { not: "annulee" } }, select: { id: true }, take: 1 },
-    },
+    select: { id: true, statut: true, traineeId: true },
   });
   const sortie = (e: { statut: string }) =>
     (STATUTS_SORTIS as readonly string[]).includes(e.statut);
-  const sortiesSansFacture = ailleurs.filter((e) => sortie(e) && e.facturesFormation.length === 0);
+  const sorties = ailleurs.filter(sortie);
+  const facturees = new Set(
+    sorties.length === 0
+      ? []
+      : (await facturesVivantes(tx, { enrollmentId: { in: sorties.map((e) => e.id) } })).map(
+          (f) => f.enrollmentId,
+        ),
+  );
+  const sortiesSansFacture = sorties.filter((e) => !facturees.has(e.id));
   const avecPiece = new Set<string | null>();
   if (sortiesSansFacture.length > 0) {
     const pieces = await tx.documentGenere.findMany({
