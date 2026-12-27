@@ -10,6 +10,7 @@ import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
+import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
@@ -67,6 +68,8 @@ export interface VueEncartChallenge {
   niveaux?: readonly NiveauMontre[];
   /** Aperçu de la console seulement : les apporteurs ne voient pas ce challenge. */
   aTaire?: true;
+  /** À plusieurs niveaux : conditions et dates lues dans le règlement, pour l'affiche. */
+  faits?: FaitsReglement;
   /** Le règlement pose un prix minimum par Journée. */
   prixMinimum?: boolean;
   /** Les autres challenges en cours en même temps que celui-ci. */
@@ -135,7 +138,7 @@ async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
-    ...(niveaux ? { niveaux } : {}),
+    ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),

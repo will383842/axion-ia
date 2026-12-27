@@ -65,7 +65,7 @@ beforeEach(() => {
     signeParSocieteAt: new Date("2026-11-01"),
     signeParApporteurAt: new Date("2026-10-30"),
     resilieAt: null,
-    signatureApporteur: null,
+    signatureApporteur: { version: "2.6" },
   };
   h.existante = null;
   h.createErr = null;
@@ -73,6 +73,13 @@ beforeEach(() => {
 });
 
 describe("commission de test 1 €", () => {
+  it("dates posées mais aucune signature : refus, aucune ligne", async () => {
+    h.apporteur = { ...h.apporteur, signatureApporteur: null };
+    const r = await creerCommissionTestAction(INIT, fd());
+    expect(r.etat).toBe("erreur");
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
   it.each([["admin"], ["editor"], ["reader"], [""]])("accès refusé au rôle %s", async (role) => {
     h.session = { user: { id: "u", role } };
     const r = await creerCommissionTestAction(INIT, fd());
