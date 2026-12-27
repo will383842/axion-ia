@@ -275,7 +275,10 @@ describe("cloisonnement des services d'accès", () => {
     [...source.matchAll(/\b(?:tx|prisma|db)\s*\.\s*([a-z]\w*)/g)].map((m) => m[1] as string);
 
   it("ils ne touchent qu'aux accès et à la personne", () => {
-    const lus = sous(SERVICES).flatMap((f) => modeles(code(f)));
+    // La lecture et le service des pièces (L7) ont leurs propres gardes : `lecture-gardes.spec.ts`.
+    const services = sous(SERVICES).filter((f) => !/\/(?:lecture|pieces)\//.test(f));
+    expect(services).toContain(`${SERVICES}/acces/session.ts`);
+    const lus = services.flatMap((f) => modeles(code(f)));
     expect(lus).toContain("espaceClientLien");
     expect([...new Set(lus)].filter((m) => !PERMIS.has(m))).toEqual([]);
   });
@@ -297,8 +300,9 @@ describe("le journal des accès", () => {
     expect(clients("await tracerAcces(prisma, { action })")).toEqual(["prisma"]);
   });
 
-  it("aucun émetteur pour une pièce ouverte ni un changement d'espace, avant leur lot", () => {
-    expect(appelants(/action: "(?:piece_ouverte|changement_espace)"/)).toEqual([]);
+  it("une pièce ouverte n'a qu'un émetteur ; un changement d'espace, aucun avant son lot", () => {
+    expect(appelants(/action: "piece_ouverte"/)).toEqual([`${SERVICES}/pieces/servir.ts`]);
+    expect(appelants(/action: "changement_espace"/)).toEqual([]);
   });
 });
 
@@ -311,7 +315,7 @@ describe("l'interrupteur", () => {
   });
 
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
-  it("toutes les entrées sont connues", () => expect(entrees).toHaveLength(8));
+  it("toutes les entrées sont connues", () => expect(entrees).toHaveLength(10));
 
   it.each(entrees)("%s le lit avant toute autre attente", (f) => {
     const corps =

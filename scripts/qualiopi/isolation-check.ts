@@ -151,6 +151,20 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Espace client entreprise, lecture et pièces (ADR 0086, lot L7) : le périmètre, la matrice des rôles et
+  // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
+  // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.
+  "src/server/espace-client/lecture/alerte-perimetre.ts",
+  "src/server/espace-client/lecture/perimetre.ts",
+  "src/server/espace-client/lecture/pieces.ts",
+  "src/server/espace-client/lecture/presentation.ts",
+  "src/server/espace-client/lecture/prestations.ts",
+  // Types seuls : le rôle et la vue des prestations.
+  "src/server/espace-client/lecture/types.ts",
+  // Le nom du fichier servi suit la règle du domaine (`documents/nom-fichier`).
+  "src/server/espace-client/pieces/servir.ts",
+  // Le test des écrans parcourt tous les rôles du domaine.
+  "src/server/espace-client/__tests__/presentation.spec.ts",
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",
