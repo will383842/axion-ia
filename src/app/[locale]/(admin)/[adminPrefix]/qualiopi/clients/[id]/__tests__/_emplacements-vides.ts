@@ -18,6 +18,8 @@ export const emplacementsVides = {
   personnesDecision: async () => null,
   questionnaireEnBref: async () => null,
   archivageFiche: async () => null,
+  ongletEspaceClient: async () => null,
+  voitOngletEspaceClient: (): boolean => false,
   lireClient360Cache: async (id: string) =>
     (await import("@/server/qualiopi/crm/clients")).getClient360(id),
   ActionsDeLaPersonne: (): null => null,

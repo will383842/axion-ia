@@ -234,6 +234,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // applique `TAUX_TVA_STANDARD` (SSOT de la TVA), jamais un taux recopié. Rien d'autre du domaine. Nommés seuls.
   "src/components/admin/dossier-client/fiche/OngletDevisFactures.tsx",
   "src/components/admin/dossier-client/fiche/montants.ts",
+  // Espace client, lot L5 (ADR 0086, 27/12/2026) — l'onglet « Espace client » montre deux rapports en lecture
+  // seule sur les inscriptions, factures et conventions (`crm/rapports-espace-client`) : ils appliquent la
+  // clause du périmètre de l'espace, donc vivent dans le domaine. Rien d'autre n'en est importé. Nommé seul.
+  "src/components/admin/dossier-client/fiche/OngletEspaceClient.tsx",
   // Fiche client, lot B5 (29/10/2026) — AJOUT À LA LISTE PARTAGÉE (d'autres lots y ajoutent aussi des
   // lignes) : nécessaire, ces deux fichiers lisent le domaine par les règles communes. La carte « Qui décide » dit « Financement : <OPCO> » avec la
   // MÊME règle que le reste de la console (`opcoDuClient`, `nomOpcoDuClient` : opco-referentiel), jamais

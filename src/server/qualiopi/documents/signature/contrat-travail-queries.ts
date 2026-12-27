@@ -34,7 +34,7 @@
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { partiesRequisesPour, circuitPour } from "./parties-requises";
-import { mentionCompleteDocument } from "./mentions-document";
+import { MENTION_VERSION_DOCUMENT, mentionCompleteDocument } from "./mentions-document";
 import type { PartieSignataire } from "./document-signature-hash";
 import { raisonDuRefus, type LecteurContratTravail } from "./motif-refus-contrat-travail";
 
@@ -65,6 +65,8 @@ export interface EtatSignatureContratTravail {
   pourPartie: PartieSignataire;
   motifBlocage: string | null;
   mentions: string[];
+  /** Version de `mentions` : l'écran la renvoie avec la signature (`refusSiMentionPerimee`). */
+  mentionVersion: string;
   plafondProbant: string;
 }
 
@@ -268,7 +270,10 @@ function construireEtat(
       },
       // Canal MAISON : la mention doit porter le plafond probant.
       true,
+      false,
+      MENTION_VERSION_DOCUMENT,
     ),
+    mentionVersion: MENTION_VERSION_DOCUMENT,
     plafondProbant: PLAFOND_PROBANT,
   };
 }

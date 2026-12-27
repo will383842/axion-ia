@@ -29,6 +29,10 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { lireFeuilleGroupe } from "@/server/qualiopi/emargement/feuille-groupe";
+import {
+  mentionComplete,
+  mentionCompleteContresignature,
+} from "@/server/qualiopi/emargement/mentions";
 
 const SESSION = "11111111-1111-1111-1111-111111111111";
 const FORMATEUR = "22222222-2222-2222-2222-222222222222";
@@ -144,6 +148,25 @@ describe("l'écran de groupe sert à chaque signataire son texte", () => {
       "le stagiaire et le formateur reçoivent le MÊME texte : l'un des deux lit " +
         "forcément une affirmation fausse sur ce qu'il a fait.",
     ).not.toBe(dj?.mentionsContresignature.join(" "));
+  });
+});
+
+describe("la version servie à l'écran est celle du texte affiché", () => {
+  it("une version par signataire, et chacune rend exactement son texte", async () => {
+    const dj = (await lireFeuilleGroupe(SESSION, MAINTENANT, "Axion-IA", FORMATEUR))?.[0];
+    expect(dj?.mentionVersion).toBe("v3");
+    expect(dj?.mentionVersionContresignature).toBe("cs-v2");
+    const parametres = {
+      formationIntitule: "IA pour bien commencer",
+      jourLisible: dj!.jourLisible,
+      demiJourneeLisible: "la matinée",
+      horaires: dj!.horaires,
+      organisme: "Axion-IA",
+    };
+    expect(dj?.mentions).toStrictEqual(mentionComplete(parametres, dj!.mentionVersion));
+    expect(dj?.mentionsContresignature).toStrictEqual(
+      mentionCompleteContresignature(parametres, dj!.mentionVersionContresignature),
+    );
   });
 });
 

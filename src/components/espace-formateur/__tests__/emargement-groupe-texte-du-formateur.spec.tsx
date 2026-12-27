@@ -39,7 +39,9 @@ const demiJournee: DemiJourneeAffichee = {
   commencee: true,
   contresigneeParMoi: false,
   mentions: duStagiaire,
+  mentionVersion: "v3",
   mentionsContresignature: duFormateur,
+  mentionVersionContresignature: "cs-v2",
   lignes: [
     { creneauId: "c1", stagiaireNom: "Noa Essai", statut: "presente", etat: "signable" },
     { creneauId: "c2", stagiaireNom: "Alix Essai", statut: "presente", etat: "signable" },
