@@ -112,15 +112,18 @@ La liste blanche contient le programme, avec les conventions dont il est l'annex
 
 Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L1, qui n'a le droit ni à Prisma ni aux e-mails). Le module Edge est `src/server/espace-client/routes.ts`.
 
-1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint, et rien ne trahit qu'il existe.
+1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint. Son existence peut pourtant se deviner : les en-têtes protecteurs (`no-store`, `no-referrer`, `noindex`) restent posés même éteint, et le dépôt est public. Aucune donnée n'est exposée : ni page, ni nom, ni compte.
 2. **Verrous** dans l'ordre de L2 : la fiche, puis le membre, relu après. Une entrée pendant un retrait attend sa fin, puis échoue.
-3. **Entrer éteint les autres liens en attente** du même membre.
+3. **Entrer éteint les autres liens en attente** du même membre, et révoque la session que le navigateur avait déjà, même d'une autre entreprise. Les autres navigateurs gardent la leur.
 4. **Adresse déjà invitée** sur la fiche par une autre personne : refus en clair (`adresse_deja_invitee`), avant l'index unique.
-5. **Plafonds** : 3 liens par membre et par heure, 15 liens redemandés par heure en tout, comptés en base. Par IP : 10 par minute sur le lien et l'entrée, 5 par quart d'heure sur la demande. Par adresse : 5 par heure. Un compteur en panne refuse.
+5. **Plafonds** : 3 liens par membre et par heure, et un plafond de liens redemandés par heure en tout, comptés en base : un pour dix membres actifs, entre 15 et 30 (le worker n'envoie que 40 e-mails par heure, toutes familles confondues). Plafond atteint : alerte à l'équipe dans la console (`espace_client_plafond_liens`), au plus une par heure, sans adresse ni entreprise. Par IP : 10 par minute sur le lien et l'entrée, 5 par quart d'heure sur la demande. Par adresse : 5 par heure. Un compteur en panne refuse.
 6. **Trop de demandes pour une adresse** : même réponse que les autres. Le dire apprendrait à un tiers que quelqu'un vient de la saisir.
-7. **Effacement** : la personne effacée perd son accès (`retire_motif = 'effacement'`), rejeu compris ; l'export rend ses accès. La purge du pilote supprime les accès d'essai. Le retrait d'une personne et la suppression manuelle d'une fiche **refusent** proprement si un accès existe, même retiré : c'est la preuve de qui avait accès (12 mois, purge au lot L11a).
+7. **Effacement** : la personne effacée perd son accès (`retire_motif = 'effacement'`), rejeu compris ; l'export rend ses accès. Les fiches se verrouillent avant tout le reste, et l'accès se referme dans la transaction qui neutralise les adresses : une invitation simultanée ne survit pas. La **demande** d'effacement (`ecarterPourDemandeEffacement`, adresse prouvée) retire aussi les accès sans rien supprimer ; l'étape `espace-client` figure dans les étapes en échec si elle échoue, et une adresse marquée ne reçoit plus ni invitation ni lien. La purge du pilote supprime les accès des personnes supprimées ; une personne gardée perd le sien (`acces_coupes`), sa trace reste. Le retrait d'une personne et la suppression manuelle d'une fiche **refusent** proprement si un accès existe, même retiré : c'est la preuve de qui avait accès (12 mois, purge au lot L11a).
 8. **Départ noté** : l'accès est retiré dans la même transaction. « Annuler le départ » ne le rend pas.
-9. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
+9. **Fiche archivée** : tous les membres sont retirés dans la transaction d'archivage (`fiche_archivee`), et la lecture refuse une fiche archivée. Désarchiver ne rend aucun accès.
+10. **Adresse invitée** : l'accès exige que la personne la porte encore, non effacée. La lecture de session fait 8 requêtes par clé au lieu de 6 (adresses de la personne, profil de la fiche), une seule fois par page.
+11. **Tâche d'e-mail tuée deux fois** : BullMQ la fait échouer sans rappeler le worker ; l'événement `failed` clôt sa ligne au journal.
+12. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
 
 ## À faire aux lots suivants
 
