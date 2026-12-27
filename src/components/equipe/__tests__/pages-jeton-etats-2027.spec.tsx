@@ -11,13 +11,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"] } }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("@/server/equipe/retrait/retrait", () => ({
-  MESSAGE_NEUTRE_RETRAIT: "Message neutre retrait.",
+vi.mock("@/server/equipe/retrait/retrait", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/equipe/retrait/retrait")>()),
   lireLienRetrait: async () => ({ etat: "neutre" }),
 }));
-vi.mock("@/server/equipe/questionnaire/questionnaire", () => ({
-  MESSAGE_NEUTRE: "Message neutre questionnaire.",
+vi.mock("@/server/equipe/questionnaire/questionnaire", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/equipe/questionnaire/questionnaire")>()),
   lireInvitation: async () => ({ etat: "neutre" }),
 }));
 vi.mock("@/server/actions/equipe/retrait", () => ({ retirerParLienAction: vi.fn() }));
@@ -28,14 +29,23 @@ import QuestionnairePage, {
 } from "@/app/[locale]/equipe/questionnaire/[jeton]/page";
 import RetraitPage, { metadata as metaRetrait } from "@/app/[locale]/equipe/retrait/[jeton]/page";
 
+import { MESSAGE_NEUTRE } from "@/server/equipe/questionnaire/questionnaire";
+import { MESSAGE_NEUTRE_RETRAIT } from "@/server/equipe/retrait/retrait";
+
+const TITRE = "Ce lien n'est plus valable.";
+const SUITE_QUESTIONNAIRE =
+  "Si vous pensez qu'il s'agit d'une erreur, demandez-en un nouveau à la personne qui vous l'a envoyé.";
+const SUITE_RETRAIT =
+  "Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.";
+
 afterEach(cleanup);
 
 const params = { params: Promise.resolve({ locale: "fr", jeton: "j".repeat(43) }) };
 
 describe.each([
-  ["equipe-questionnaire", QuestionnairePage, metaQuestionnaire, "Message neutre questionnaire."],
-  ["equipe-retrait", RetraitPage, metaRetrait, "Message neutre retrait."],
-] as const)("%s, lien qui ne vaut plus", (cle, Page, meta, message) => {
+  ["equipe-questionnaire", QuestionnairePage, metaQuestionnaire, SUITE_QUESTIONNAIRE],
+  ["equipe-retrait", RetraitPage, metaRetrait, SUITE_RETRAIT],
+] as const)("%s, lien qui ne vaut plus", (cle, Page, meta, suite) => {
   it("carte de fin seule, textes au mot près, page privée", async () => {
     expect(meta).toMatchObject({
       robots: { index: false, follow: false, nocache: true },
@@ -43,9 +53,23 @@ describe.each([
     });
     const { container: c } = render((await Page(params)) as ReactElement);
     const carte = c.querySelector(`[data-page="${cle}"] .eql > .eql-fin.eql-mort[role="alert"]`);
-    expect(carte?.textContent).toBe(`Ce lien n'est plus valable.${message}`);
+    expect(carte?.querySelector("h1")?.textContent).toBe(TITRE);
+    expect(carte?.querySelector("p")?.textContent).toBe(suite);
+    // La phrase du titre n'est pas répétée dans le paragraphe.
+    expect(c.textContent?.split(TITRE)).toHaveLength(2);
     expect(c.querySelectorAll("h1")).toHaveLength(1);
     expect(c.querySelectorAll("form, a, button")).toHaveLength(0);
+  });
+});
+
+describe("messages affichés seuls, après un envoi refusé", () => {
+  it("texte complet inchangé, mot pour mot", () => {
+    expect(MESSAGE_NEUTRE).toBe(
+      "Ce lien n'est plus valable. Si vous pensez qu'il s'agit d'une erreur, demandez-en un nouveau à la personne qui vous l'a envoyé.",
+    );
+    expect(MESSAGE_NEUTRE_RETRAIT).toBe(
+      "Ce lien n'est plus valable. Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.",
+    );
   });
 });
 

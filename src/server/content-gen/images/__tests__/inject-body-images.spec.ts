@@ -36,7 +36,7 @@ const BODY_3H2 =
   "<h2>Introduction</h2><p>Texte un.</p>" +
   "<h2>Pourquoi automatiser ses process</h2><p>Texte deux.</p>" +
   "<h2>Mettre en oeuvre la solution</h2><p>Texte trois.</p>" +
-  "<h2>Conclusion pratique</h2><p>Texte quatre.</p>";
+  "<h2>Maîtriser le budget</h2><p>Texte quatre.</p>";
 
 describe("inject-body-images", () => {
   const OLD = process.env.UNSPLASH_ACCESS_KEY;
@@ -122,7 +122,7 @@ describe("inject-body-images", () => {
   describe("F122 : retour des photos dans le corps", () => {
     const BODY_7H2 = Array.from(
       { length: 7 },
-      (_, i) => `<h2>Section numéro ${i} sujet</h2><p>Texte ${i}.</p>`,
+      (_, i) => `<h2>Section numéro ${i} budget</h2><p>Texte ${i}.</p>`,
     ).join("");
 
     it("2 photos au plus, même si l'appelant en demande davantage", async () => {

@@ -18,6 +18,7 @@
  */
 
 import { prisma } from "../../../lib/prisma";
+import { altImageDeHero } from "./alt-hero-francais";
 import { selectHeroImage } from "./select-hero-image";
 import type { Prisma } from "../../../../prisma/generated/client";
 
@@ -161,7 +162,7 @@ export async function backfillHeroImages(
         where: { id: a.id },
         data: {
           featuredImage: hero.url,
-          featuredImageAltFr: hero.alt,
+          featuredImageAltFr: altImageDeHero(hero, hero.alt, t?.title || primaryKeyword),
           ...(hero.photographerName
             ? {
                 featuredImagePhotographerName: hero.photographerName,

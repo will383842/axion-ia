@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
   erreurTransaction: null as { code?: string } | null,
   avenants: [] as Array<Record<string, unknown>>,
   erreurAvenants: false,
+  acceptation: null as { accepteLe: Date } | null,
   commandeLe: "2026-12-18",
 }));
 
@@ -99,6 +100,8 @@ const remettreAZero = () => {
   h.erreurTransaction = null;
   h.avenants = [];
   h.erreurAvenants = false;
+  h.acceptation = null;
+  delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
   h.commandeLe = "2026-12-18";
 };
 
@@ -156,19 +159,25 @@ vi.mock("@/lib/prisma", () => {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.challenge["id"] ? h.challenge : null,
     },
-    // Un seul palier, égal au challenge : lu quand les niveaux sont allumés.
+    // Une seule marche, la même que le challenge : chemin « paliers » réglage allumé.
     challengePalier: {
       findMany: async () => [
         {
-          challengeId: h.challenge["id"],
+          challengeId: CH,
           versionReglement: 1,
           rang: 1,
-          seuilJournees: h.challenge["seuil"],
-          montantHtCents: h.challenge["primeHtCents"],
+          seuilJournees: 10,
+          montantHtCents: 200_000,
         },
       ],
     },
-    challengePrimeVersement: { create: async () => ({}) },
+    challengePrimeVersement: {
+      findMany: async () => [],
+      create: async () => ({ id: "v-1" }),
+    },
+    challengeAcceptation: {
+      findFirst: async () => h.acceptation,
+    },
     apporteurAvenant: {
       findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
         if (h.erreurAvenants) throw new Error("base muette");
@@ -293,6 +302,35 @@ describe("validerPrime : un clic, une commission", () => {
     const r = await validerPrime(PRIME, true);
     expect(r).toMatchObject({ ok: false, code: "prix_minimum" });
     expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("règlement à accepter, pas encore accepté → refus, rien n'est écrit", async () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    h.challenge["acceptationRequise"] = true;
+    h.challenge["reglement"] =
+      `${h.challenge["reglement"]} Vous acceptez ce règlement dans votre espace avant le versement d’une prime.`;
+    expect(await validerPrime(PRIME, true)).toMatchObject({
+      ok: false,
+      code: "reglement_non_accepte",
+    });
+    expect(h.commissions).toHaveLength(0);
+    // Comme les autres refus du contrôle : motif sur la prime, trace au journal.
+    expect(h.prime["motif"]).toContain("[contrôle] reglement_non_accepte");
+    expect(h.journal).toHaveLength(1);
+  });
+
+  it("règlement accepté → la prime se valide", async () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    h.challenge["acceptationRequise"] = true;
+    h.challenge["reglement"] =
+      `${h.challenge["reglement"]} Vous acceptez ce règlement dans votre espace avant le versement d’une prime.`;
+    h.acceptation = { accepteLe: new Date("2026-12-02T00:00:00Z") };
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
+  });
+
+  it("règlement publié sans cette demande, interrupteur allumé → aucun refus", async () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 
   it("double clic : une seule commission, la seconde est refusée", async () => {

@@ -29,6 +29,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
@@ -134,6 +135,7 @@ export type CodeErreurPrime =
   | "constat_prix_minimum"
   | "constat_paliers"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -180,6 +182,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -499,10 +503,11 @@ export async function validerPrime(
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
       // La marque « rétablie » survit au motif du contrôle.
       const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
-      const motif = `${`[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300 - marque.length)}${marque}`;
+      const motif = `${`[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300 - marque.length)}${marque}`;
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -514,17 +519,22 @@ export async function validerPrime(
           data: { motif },
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
-        controle,
+        controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refuserAuControle("reglement_non_accepte");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);

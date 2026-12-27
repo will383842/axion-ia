@@ -93,6 +93,7 @@ function juger(
     reglages: reglagesDepuisConfig(brut),
     maintenant: new Date(),
     env: process.env,
+    relectureHumaine: true,
   });
   if (inexploitable) {
     return { retenue: true, ids: ["SORTIE_INEXPLOITABLE"], message: MESSAGE_INEXPLOITABLE };
