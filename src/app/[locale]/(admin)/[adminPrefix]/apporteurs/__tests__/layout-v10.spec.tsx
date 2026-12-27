@@ -4,8 +4,11 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ chemin: "/fr/secret/apporteurs/releves" as string | null }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: "ADMIN" } }) }));
+const h = vi.hoisted(() => ({
+  chemin: "/fr/secret/apporteurs/releves" as string | null,
+  role: "admin",
+}));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: h.role } }) }));
 vi.mock("next/navigation", () => ({
   useSelectedLayoutSegments: () => [],
   usePathname: () => h.chemin,
@@ -27,6 +30,7 @@ const rendre = async (): Promise<string> =>
 describe("layout des apporteurs : l'interrupteur console V10", () => {
   beforeEach(() => {
     h.chemin = "/fr/secret/apporteurs/releves";
+    h.role = "admin";
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -60,6 +64,16 @@ describe("layout des apporteurs : l'interrupteur console V10", () => {
     // Repli explicite : section par défaut « Apporteurs », aucun onglet marqué actif.
     expect(html).not.toMatch(/<a[^>]*aria-current="page"/);
     expect(html).toMatch(/<span aria-current="page"[^>]*>Apporteurs<\/span>/);
+  });
+
+  it("ALLUMÉ, rôle de consultation limitée : la barre ne mène qu'aux challenges", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
+    h.role = "reader";
+    h.chemin = "/fr/secret/apporteurs/challenges";
+    const html = await rendre();
+    expect(html).toContain('href="/fr/secret/apporteurs/challenges"');
+    expect(html).not.toMatch(/href="\/fr\/secret\/apporteurs(?!\/challenges)/);
   });
 
   it("ALLUMÉ, challenges éteints : aucun lien de challenge", async () => {

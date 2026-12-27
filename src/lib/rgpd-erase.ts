@@ -43,6 +43,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -120,6 +121,13 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   );
   if (demandes.length > 0) {
     await neutraliserAppelsDesDemandes({ id: { in: demandes } });
+  }
+  // « Présenté par » : le lien est coupé AVANT l'anonymisation (même raison que le journal d'appel).
+  if (fiches.length > 0) {
+    await couperPresentations(
+      { submissionId: { in: fiches.map((f) => f.id) } },
+      { submissionId: null, presenteId: null },
+    );
   }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
@@ -2938,7 +2946,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {
@@ -2949,7 +2957,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+      "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -2960,6 +2968,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeDecisionJournee",
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
   },
 ];
 
@@ -3798,6 +3811,7 @@ export async function eraseReseauApporteurForEmail(
     where: { emailHash: empreinte },
     select: {
       id: true,
+      submissionId: true,
       signeParSocieteAt: true,
       contratCle: true,
       contratSigneCle: true,
@@ -3805,6 +3819,19 @@ export async function eraseReseauApporteurForEmail(
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
+  // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
+  // Par la candidature AUSSI : le dossier peut ne pas être rattaché, ou son adresse avoir changé.
+  await couperPresentations(
+    { OR: [{ presenteId: a.id }, ...(a.submissionId ? [{ submissionId: a.submissionId }] : [])] },
+    { presenteId: null, submissionId: null },
+  );
+  await couperPresentations({ presentateurId: a.id }, { presentateurId: null, codeLien: null });
+  // Dossier conservé (contrat) : sans ceci son lien resterait actif et de nouvelles lignes le désigneraient.
+  await prisma.apporteurCarteCode.updateMany({
+    where: { apporteurId: a.id, desactiveLe: null },
+    data: { desactiveLe: new Date() },
+  });
   // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
   // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
   // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.

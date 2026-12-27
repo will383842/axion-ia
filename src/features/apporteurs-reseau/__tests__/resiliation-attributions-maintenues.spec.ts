@@ -61,6 +61,14 @@ vi.mock("@/lib/prisma", () => {
           .filter((p) => (typeof s === "string" ? p.statut === s : s.in.includes(String(p.statut))))
           .map((p) => ({ ...p }));
       }),
+      findUnique: vi.fn(async (a: { where: { id: string } }) =>
+        db.pres.find((p) => p.id === a.where.id),
+      ),
+      updateMany: vi.fn(async (a: { where: { id: string; statut: string }; data: Ligne }) => {
+        const p = db.pres.find((x) => x.id === a.where.id && x.statut === a.where.statut);
+        if (p) Object.assign(p, a.data);
+        return { count: p ? 1 : 0 };
+      }),
       update: vi.fn(async (a: { where: { id: string }; data: Ligne }) =>
         Object.assign(
           db.pres.find((p) => p.id === a.where.id)!,

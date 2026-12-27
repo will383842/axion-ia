@@ -42,6 +42,10 @@ vi.mock("@/lib/prisma", () => {
     },
     presentationEntreprise: {
       findMany: vi.fn(async () => etat.presentations),
+      updateMany: vi.fn(async (a: Record<string, unknown>) => {
+        etat.majPresentations.push(a);
+        return { count: 1 };
+      }),
       update: vi.fn(async (a: Record<string, unknown>) => {
         etat.majPresentations.push(a);
         return {};
