@@ -1,0 +1,353 @@
+{
+  "slug": "recommander-la-journee-ia-organisme-de-formation",
+  "titre": "Présenter La Journée IA à un organisme de formation",
+  "description": "Preuves de session, conventions, planning des formateurs : des exemples types pour présenter La Journée IA au dirigeant d'un centre de formation.",
+  "h1": "Présenter La Journée IA à un organisme de formation",
+  "h1Accent": "organisme de formation",
+  "reponse": "Parlez au dirigeant des heures passées à réunir des preuves ou à remplacer un formateur. Puis demandez s'il veut être présenté à Axion-IA.com.",
+  "chapo": "Un centre de formation est aussi une entreprise, avec ses dossiers, son planning et ses inscriptions. C'est de cela qu'il est question ici.",
+  "fil": "Auprès d'un organisme de formation",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Sessions", "Dossiers", "Formateurs"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les preuves de session, la personne responsable de la qualité les contrôle au fil de l'eau et valide le dossier avant tout audit.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "La responsable qualité contrôle les preuves au fil de l'eau et valide le dossier avant tout audit."
+      }
+    ]
+  },
+  "casLies": ["ME-21", "ME-22", "SP-42", "SP-41", "MC-32"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples types lui montrer ?",
+      "accent": "montrer",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Présences, évaluations et preuves rangées au fil de l'eau pour l'audit qualité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les conventions et les dossiers de financement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les formateurs affectés selon leurs compétences, leurs disponibilités et leurs frais"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les demandes d'information des candidats suivies jusqu'à l'inscription"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Plus d'élèves avec les mêmes voitures et la même équipe"
+          }
+        ],
+        "intro": "Des fiches publiées sur le site, rédigées comme des exemples : preuves avant un audit, conventions à monter, formateur à remplacer, candidats à rappeler et élèves d'une école de conduite."
+      }
+    },
+    {
+      "id": "soucis",
+      "intertitre": "Qu'est-ce qui pèse dans ses journées ?",
+      "accent": "journées",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "il faut retrouver les feuilles d'émargement signées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Mercredi, le formateur de lundi se désiste"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Certains reçoivent une réponse tardive"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Après une session, combien de papiers faut-il aller rechercher ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Que faites-vous quand un formateur se désiste l'avant-veille ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Une demande d'information est-elle déjà restée sans réponse ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui monte les conventions quand une entreprise inscrit plusieurs salariés ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apport",
+      "intertitre": "Que découvre-t-il pendant La Journée IA ?",
+      "accent": "découvre",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La journée a lieu chez lui. Il y confronte ses propres tâches à ce que l'IA peut faire, avec son équipe, et repart avec une vue plus nette. Le détail se lit sur la page de l'offre.",
+          "Vous ne promettez aucun résultat, ni sur les inscriptions ni sur la charge de travail."
+        ]
+      }
+    },
+    {
+      "id": "conduite",
+      "intertitre": "Et pour une auto-école ou une école privée ?",
+      "accent": "auto-école",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "les élèves ne savent jamais combien de leçons il leur reste"
+          }
+        ],
+        "paragraphes": [
+          "Dans la fiche sur la conduite, la gérante rapproche les heures faites des heures achetées, et les élèves ignorent combien de leçons il leur reste.",
+          "Une école privée aura d'autres gestes : admissions, plannings de salles, relances. Écoutez avant de supposer."
+        ]
+      }
+    },
+    {
+      "id": "concurrent",
+      "intertitre": "Ne lui proposez-vous pas un concurrent ?",
+      "accent": "concurrent",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La question se pose si son métier est de former à l'informatique. La Journée IA porte sur sa propre organisation, et la page de l'offre la décrit ainsi que son contenu.",
+          "Laissez au dirigeant le soin de juger. S'il y voit un recouvrement, n'insistez pas et gardez la relation."
+        ]
+      }
+    },
+    {
+      "id": "phrase",
+      "intertitre": "Comment formuler votre proposition ?",
+      "accent": "proposition",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "« Je connais une équipe qui vient une journée regarder ce que l'IA change dans la marche d'un centre comme le vôtre. Je vous présente ? »",
+          "Ne citez aucun label ni dispositif de financement : ce n'est pas votre sujet.",
+          "Ne dites pas que la journée remplace une formation qu'il dispense.",
+          "Obtenez son accord avant de donner ses coordonnées."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quels organismes avez-vous rencontrés ?",
+      "accent": "organismes",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau administratif d'un centre de formation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau d'accueil d'une auto-école"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un centre de formation d'apprentis",
+            "texte": "Une trentaine de salariés, des conventions avec des employeurs et des preuves à tenir prêtes.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une école de conduite à plusieurs agences",
+            "texte": "Les moniteurs tiennent chacun leur carnet et la direction veut une vue commune.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un petit organisme de langues",
+            "texte": "Le fondateur jongle entre les cours, les devis et les relances.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Et quand il a dit oui ?",
+      "accent": "oui",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "pour une durée de **60 jours**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "à la **réservation du premier rendez-vous**"
+          }
+        ],
+        "paragraphes": [
+          "Déclarez l'établissement par le formulaire : il vous est réservé 60 jours. Un premier rendez-vous réservé par son dirigeant dans ce délai ouvre une attribution de 6 mois."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous si le centre achète ?",
+      "accent": "centre",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "code",
+      "intertitre": "Quel code désigne la formation d'adultes ?",
+      "accent": "code",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "INSEE : code 85.59A, formation continue d'adultes",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/85.59A",
+            "texte": "La définition officielle de cette sous-classe d'activité."
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "ME-21"
+    },
+    {
+      "type": "cas",
+      "id": "ME-22"
+    },
+    {
+      "type": "cas",
+      "id": "SP-42"
+    },
+    {
+      "type": "cas",
+      "id": "SP-41"
+    },
+    {
+      "type": "cas",
+      "id": "MC-32"
+    },
+    {
+      "type": "page",
+      "slug": "formateur-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-association"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un centre de formation vous fait confiance ?",
+    "accent": "confiance",
+    "texte": "Prenez un rendez-vous pour nous dire ce que son dirigeant vous a confié sur son organisation."
+  }
+}
