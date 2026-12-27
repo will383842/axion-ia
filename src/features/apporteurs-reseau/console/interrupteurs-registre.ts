@@ -230,6 +230,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : primes",
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
@@ -254,6 +255,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",
     risque: "envois",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHANGEMENT_EMAIL_ENABLED",
