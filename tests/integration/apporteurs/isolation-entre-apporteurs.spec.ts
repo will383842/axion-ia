@@ -1863,6 +1863,35 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
+  // ── _v10/entreprises/completer-action.ts (lot 10-C3) ───────────────────────
+  {
+    nom: "proposerComplementAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { proposerComplementAction } = await import(`${D}/_v10/entreprises/completer-action`);
+      process.env["APPORTEUR_COMPLETER_ENABLED"] = "true";
+      try {
+        // Valeur refusée par la règle : le lien est contrôlé AVANT, rien n'est écrit.
+        return await proposerComplementAction(
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            presentation: "00000000-0000-4000-8000-000000000000",
+            type: "code_postal",
+            valeur: "123",
+          }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_COMPLETER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/entreprises#completer-/,
+      ),
+    ecrit: false,
+  },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {
     nom: "demanderChangementCompteAction",

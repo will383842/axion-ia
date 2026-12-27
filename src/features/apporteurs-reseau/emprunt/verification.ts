@@ -197,7 +197,8 @@ export type ActeInterditEnEmprunt =
   | "effacement_demandes_contact"
   | "acceptation_offre"
   | "geste_appel"
-  | "declaration_entreprise";
+  | "declaration_entreprise"
+  | "complement_entreprise";
 
 const ACTES_SIGNATURE: ReadonlySet<string> = new Set([
   "signature_contrat",

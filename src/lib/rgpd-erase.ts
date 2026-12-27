@@ -3869,6 +3869,11 @@ export async function eraseReseauApporteurForEmail(
       data: donneesPresentation,
     });
   }
+  // Une seconde fois, présentation désormais marquée : une proposition écrite entre-temps est vidée aussi.
+  if (aAnonymiser.length > 0) {
+    const ids = aAnonymiser.map((l) => l.id);
+    await mettreALEcartLesComplements({ presentationId: { in: ids } }, { valeur: null });
+  }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
     select: {
