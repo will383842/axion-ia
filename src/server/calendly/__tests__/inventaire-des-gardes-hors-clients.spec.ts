@@ -84,6 +84,8 @@ const SELECTION_APPORTEUR_PAR_NOM = [
 /** Les lecteurs d'`estRendezVousApporteur` qui SÉLECTIONNENT des apporteurs. */
 const SELECTION_APPORTEUR = [
   "src/features/admin-calendly/actions.ts",
+  // Repère les créneaux de candidats à rendre neutres (affichage, pas une exclusion client).
+  "src/features/admin-calendly/candidats.ts",
   "src/features/admin-rendezvous/apercu-contrat-apporteur.ts",
   "src/features/admin-rendezvous/issue-apporteur-actions.ts",
   // Droit d'écriture propre aux échanges apporteurs (pas une exclusion client).

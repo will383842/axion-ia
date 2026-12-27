@@ -108,7 +108,11 @@ export async function listerFichesRattachables(rdv: {
   inviteeName?: string | null;
   linkedSubmissionId: string | null;
   estEchangeApporteur: boolean;
+  /** `!masqueLesCandidats(role)`. Absent = aucune fiche de candidat apporteur proposée. */
+  voitCandidats?: boolean;
 }): Promise<FicheRattachable[]> {
+  const voitCandidats = rdv.voitCandidats === true;
+  if (!voitCandidats && rdv.estEchangeApporteur) return [];
   // L'empreinte peut lever en production si la clé manque : le sélecteur perd
   // alors son premier groupe, il ne fait pas tomber la fiche.
   let empreinte: string | null = null;
@@ -160,7 +164,7 @@ export async function listerFichesRattachables(rdv: {
   const vus = new Set<string>();
   const fiches: FicheRattachable[] = [];
   const ajouter = (l: Ligne, groupe: GroupeFiche): void => {
-    if (vus.has(l.id)) return;
+    if (vus.has(l.id) || (!voitCandidats && estApporteur(l.details))) return;
     vus.add(l.id);
     fiches.push({ id: l.id, libelle: libelle(l), groupe, intitule: INTITULE_GROUPE[groupe] });
   };
@@ -228,7 +232,9 @@ export function ficheCorrespond(
 export async function rechercherFichesRattachables(
   q: string,
   estEchangeApporteur: boolean,
+  voitCandidats = false,
 ): Promise<FicheRattachable[]> {
+  if (!voitCandidats && estEchangeApporteur) return [];
   const termes = normaliserRecherche(q)
     .split(" ")
     .filter((t) => t.length >= 2);

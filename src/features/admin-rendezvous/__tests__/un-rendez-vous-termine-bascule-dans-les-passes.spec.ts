@@ -84,21 +84,27 @@ describe("l'état d'un rendez-vous : à venir, en cours, terminé", () => {
   it("la carte : « en cours » pendant, « terminé » dans la grâce, puis elle quitte À venir", async () => {
     findManyEvents.mockResolvedValue([ligne("evt_1", DEBUT, FIN)]);
 
-    const pendant = await listRendezVousAVenir({ maintenant: ms(FIN, -1) });
+    const pendant = await listRendezVousAVenir({ voitCandidats: true, maintenant: ms(FIN, -1) });
     expect(pendant[0]?.etat).toBe("en_cours");
     expect(pendant[0]?.enCours).toBe(true);
 
-    const aLaFin = await listRendezVousAVenir({ maintenant: FIN });
+    const aLaFin = await listRendezVousAVenir({ voitCandidats: true, maintenant: FIN });
     expect(aLaFin[0]?.etat).toBe("termine");
     // Les boutons du point (et de la visio) restent pendant la grâce.
     expect(aLaFin[0]?.enCours).toBe(true);
 
     const finDeGrace = ms(FIN, MINUTES_APRES_FIN * 60_000);
-    const derniereMinute = await listRendezVousAVenir({ maintenant: finDeGrace });
+    const derniereMinute = await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: finDeGrace,
+    });
     expect(derniereMinute).toHaveLength(1);
     expect(derniereMinute[0]?.etat).toBe("termine");
 
-    const apres = await listRendezVousAVenir({ maintenant: ms(finDeGrace, 1) });
+    const apres = await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: ms(finDeGrace, 1),
+    });
     expect(apres).toHaveLength(0);
   });
 
@@ -116,7 +122,7 @@ describe("l'état d'un rendez-vous : à venir, en cours, terminé", () => {
         },
       }),
     ]);
-    const [r] = await listRendezVousAVenir({ maintenant: ms(FIN, 60_000) });
+    const [r] = await listRendezVousAVenir({ voitCandidats: true, maintenant: ms(FIN, 60_000) });
     expect(r?.etat).toBe("termine");
     expect(r?.suivi?.decision).toBe("retenu");
   });
@@ -141,7 +147,7 @@ describe("l'onglet « Passés »", () => {
       }),
     ]);
 
-    const passes = await listRendezVousPasses({ maintenant: MAINTENANT });
+    const passes = await listRendezVousPasses({ voitCandidats: true, maintenant: MAINTENANT });
 
     expect(passes.map((r) => r.sourceRecordId)).toEqual(["recent", "ancien"]);
     expect(passes[0]?.suivi && libelleDuPoint(passes[0].suivi)).toBe("A eu lieu · Devis à envoyer");
@@ -157,7 +163,7 @@ describe("l'onglet « Passés »", () => {
       ligne("absent-coche", jour(3), ms(jour(3), 15 * 60_000), { status: "no_show" }),
     ]);
 
-    const passes = await listRendezVousPasses({ maintenant: MAINTENANT });
+    const passes = await listRendezVousPasses({ voitCandidats: true, maintenant: MAINTENANT });
 
     expect(passes.map((r) => r.sourceRecordId)).toEqual(["absent-coche"]);
     const arg = findManyEvents.mock.calls[0]?.[0] as {
@@ -185,13 +191,21 @@ describe("l'onglet « Passés »", () => {
       }),
     ]);
 
-    const apporteurs = await listRendezVousPasses({ maintenant: MAINTENANT, public: "apporteurs" });
+    const apporteurs = await listRendezVousPasses({
+      voitCandidats: true,
+      maintenant: MAINTENANT,
+      public: "apporteurs",
+    });
     expect(apporteurs.map((r) => r.sourceRecordId)).toEqual(["apporteur"]);
     expect(apporteurs[0]?.suivi && libelleDuPoint(apporteurs[0].suivi)).toBe(
       "A eu lieu · Non retenu",
     );
 
-    const clients = await listRendezVousPasses({ maintenant: MAINTENANT, public: "clients" });
+    const clients = await listRendezVousPasses({
+      voitCandidats: true,
+      maintenant: MAINTENANT,
+      public: "clients",
+    });
     expect(clients.map((r) => r.sourceRecordId)).toEqual(["client"]);
   });
 });
@@ -241,7 +255,10 @@ describe("le rappel des 24 heures dans « À faire le point »", () => {
       ligne("ce-matin", h(-6), h(-5)),
     ]);
 
-    const liste = await listRendezVousAFaireLePoint({ maintenant: MAINTENANT });
+    const liste = await listRendezVousAFaireLePoint({
+      voitCandidats: true,
+      maintenant: MAINTENANT,
+    });
 
     expect(liste.map((r) => [r.id, r.retardJours])).toEqual([
       ["retard-3j", 3],

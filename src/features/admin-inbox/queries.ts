@@ -150,8 +150,12 @@ async function fetchMessages(): Promise<InboxItem[]> {
  * les coordonnées : un rôle non habilité voit qu'un appel est arrivé, pas avec
  * qui.
  */
-async function fetchAppels(peutVoirAppels: boolean): Promise<InboxItem[]> {
-  const { rows } = await listRendezVous({ page: 1, pageSize: PER_CHANNEL_FETCH });
+async function fetchAppels(peutVoirAppels: boolean, voitCandidats: boolean): Promise<InboxItem[]> {
+  // Sans habilitation aux appels, aucune coordonnée ne sort plus bas : rien à neutraliser.
+  const { rows } = await listRendezVous(
+    { page: 1, pageSize: PER_CHANNEL_FETCH },
+    { voitCandidats: !peutVoirAppels || voitCandidats },
+  );
   return rows.map((r) => ({
     key: r.key,
     sourceId: r.sourceRecordId,
@@ -178,7 +182,9 @@ async function fetchAppels(peutVoirAppels: boolean): Promise<InboxItem[]> {
         : `Créneau ${r.dayKey} · heure à confirmer`,
     statusLabel: RDV_STATUS_LABELS[r.status],
     // Un appel dont on ignore encore avec qui il a lieu demande une action.
-    needsAction: r.status === "scheduled" && (r.contactName == null || r.contactEmail == null),
+    // Une ligne neutre n'attend rien de qui ne voit pas la personne.
+    needsAction:
+      !r.masque && r.status === "scheduled" && (r.contactName == null || r.contactEmail == null),
   }));
 }
 
@@ -312,7 +318,7 @@ export async function listInbox(filters: InboxFilters = {}): Promise<InboxResult
   // pas vider la boîte entière — les autres restent lisibles. Mais l'échec est
   // désormais REMONTÉ, pas avalé (cf. `failedChannels`).
   const settled = await Promise.allSettled([
-    fetchAppels(filters.peutVoirAppels === true),
+    fetchAppels(filters.peutVoirAppels === true, peutOuvrirRubriqueApporteurs(filters.roleAdmin)),
     fetchMessages(),
     fetchCandidatures({
       role: filters.roleAdmin ?? null,

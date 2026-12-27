@@ -19,7 +19,8 @@ import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { masqueLesCandidats, peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { estReservationDeCandidat } from "@/features/admin-calendly/candidats";
 import { enregistrerSuivi } from "@/features/dossier-client/suivi";
 import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import { estEchangeFormateur } from "@/server/calendly/echange-formateur";
@@ -57,6 +58,12 @@ export async function enregistrerSuiviAction(
     });
     if (!existe) return { etat: "erreur", message: "Rendez-vous introuvable." };
     if (estRendezVousApporteur(existe) && !peutAgirSurLesApporteurs(role)) {
+      return {
+        etat: "erreur",
+        message: "Votre rôle ne permet pas de faire le point de cet échange.",
+      };
+    }
+    if (masqueLesCandidats(role) && (await estReservationDeCandidat(calendlyEventId))) {
       return {
         etat: "erreur",
         message: "Votre rôle ne permet pas de faire le point de cet échange.",

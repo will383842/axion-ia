@@ -21,7 +21,9 @@ import { adminPath } from "@/lib/admin-path";
 import { enrichCalendlyEvent } from "@/server/calendly/enrich";
 import { isCalendlyApiConfigured } from "@/server/calendly/api";
 import { besoinDuBrut, classerParNom, reponsesDuBrut } from "@/server/calendly/type-rendez-vous";
-import { peutVoirLesAppels } from "./acces";
+import { masqueLesCandidats, peutVoirLesAppels } from "./acces";
+import { estReservationDeCandidat } from "./candidats";
+import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { rechercherFichesRattachables } from "./fiches-rattachables";
 import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import { assurerFicheApporteur } from "@/server/calendly/assurer-fiche-apporteur";
@@ -64,8 +66,9 @@ export async function updateCalendlyEventAction(
   input: z.input<typeof updateCalendlyEventSchema>,
 ): Promise<UpdateCalendlyEventState> {
   let auteurId: string;
+  let role: string | undefined;
   try {
-    auteurId = (await requireAdminWriteSession()).userId;
+    ({ userId: auteurId, role } = await requireAdminWriteSession());
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -74,6 +77,17 @@ export async function updateCalendlyEventAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides" };
   }
   const { id, startTime, endTime, ...rest } = parsed.data;
+  // Sans la rubrique apporteurs : ni toucher au créneau d'un candidat, ni rattacher sa fiche.
+  if (masqueLesCandidats(role)) {
+    if (await estReservationDeCandidat(id)) return { ok: false, error: "forbidden" };
+    if (rest.linkedSubmissionId) {
+      const fiche = await prisma.submission.findUnique({
+        where: { id: rest.linkedSubmissionId },
+        select: { details: true },
+      });
+      if (estApporteur(fiche?.details)) return { ok: false, error: "forbidden" };
+    }
+  }
 
   const data: Record<string, unknown> = { ...rest };
   // Détacher à la main laisse une marque : aucun rattrapage automatique ne le re-rattache
@@ -295,13 +309,17 @@ const ENRICH_ERROR_LABELS: Record<string, string> = {
 export async function enrichCalendlyEventAction(
   input: z.input<typeof enrichSchema>,
 ): Promise<EnrichCalendlyEventState> {
+  let role: string | undefined;
   try {
-    await requireAdminWriteSession();
+    ({ role } = await requireAdminWriteSession());
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
   const parsed = enrichSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Identifiant invalide" };
+  if (masqueLesCandidats(role) && (await estReservationDeCandidat(parsed.data.id))) {
+    return { ok: false, error: "forbidden" };
+  }
 
   if (!isCalendlyApiConfigured()) {
     return { ok: false, error: ENRICH_ERROR_LABELS["not_configured"] as string };
@@ -350,8 +368,9 @@ export type RechercheFichesState =
 export async function rechercherFichesRattachablesAction(
   input: z.input<typeof rechercheSchema>,
 ): Promise<RechercheFichesState> {
+  let role: string | undefined;
   try {
-    await requireAdminWriteSession();
+    ({ role } = await requireAdminWriteSession());
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -369,6 +388,7 @@ export async function rechercherFichesRattachablesAction(
         eventTypeName: rdv.eventTypeName,
         typeRendezVous: rdv.typeRendezVous,
       }),
+      !masqueLesCandidats(role),
     );
     return {
       ok: true,
@@ -389,12 +409,14 @@ export type CreationFicheState =
 export async function creerFicheDepuisRendezVousAction(
   input: z.input<typeof creationSchema>,
 ): Promise<CreationFicheState> {
-  let qui: { userId: string };
+  let qui: { userId: string; role: string | undefined };
   try {
     qui = await requireAdminWriteSession();
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
+  // Ce geste ne crée que des fiches de candidats apporteurs.
+  if (masqueLesCandidats(qui.role)) return { ok: false, error: "forbidden" };
   const parsed = creationSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Identifiant invalide" };
   try {
