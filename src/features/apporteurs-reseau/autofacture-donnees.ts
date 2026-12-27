@@ -183,11 +183,14 @@ export function designationCommission(c: CommissionPourAutofacture): string {
  * Ligne d'un AVOIR d'autofacture : la commission reprise, en montant POSITIF (c'est le titre
  * « Avoir » qui en fait un crédit) ; le renvoi à l'autofacture rectifiée est porté par l'en-tête.
  */
-export function lignesAvoir(reprises: readonly CommissionPourAutofacture[]): LigneHonoraires[] {
+export function lignesAvoir(
+  reprises: readonly CommissionPourAutofacture[],
+  designation = "Reprise d'une commission d'apport déjà versée (art. 4.5)",
+): LigneHonoraires[] {
   return reprises
     .filter((c) => c.montantCents !== null && c.montantCents !== 0)
     .map((c) => ({
-      designation: "Reprise d'une commission d'apport déjà versée (art. 4.5)",
+      designation,
       montantHtCents: Math.abs(c.montantCents ?? 0),
     }));
 }
@@ -591,7 +594,13 @@ export function construireDonneesAutofacture(e: {
   organisme: OrganismeIdentite;
   totalAttenduCents: number;
   /** AVOIR : les `commissions` sont les reprises, `totalAttenduCents` leur total POSITIF. */
-  avoir?: { factureInitiale: string; dateFactureInitiale: string | null; imputation: string };
+  avoir?: {
+    factureInitiale: string;
+    dateFactureInitiale: string | null;
+    imputation: string;
+    /** Libellé de la ligne quand l'avoir ne reprend pas une somme déjà versée. */
+    designation?: string;
+  };
 }): { ok: true; data: AutofactureData } | { ok: false; motif: string } {
   const regime = regimeHonorairesApporteur(e.apporteur.regimeTva);
   if (!regime) return { ok: false, motif: "régime de TVA de l'apporteur non renseigné" };
@@ -601,7 +610,7 @@ export function construireDonneesAutofacture(e: {
     return { ok: false, motif: "identité de facturation de l'apporteur incomplète" };
   const prestation = e.avoir ? null : datesDePrestation(e.commissions);
   const lignes = e.avoir
-    ? lignesAvoir(e.commissions)
+    ? lignesAvoir(e.commissions, e.avoir.designation)
     : lignesAutofacture(e.commissions).map((l, i) => {
         const suffixe = prestation?.suffixes.get(commissionsLignes(e.commissions)[i]!.id);
         return suffixe ? { ...l, designation: `${l.designation}${suffixe}` } : l;
