@@ -35,7 +35,7 @@ type FactureEtat = {
   numero: string;
   statut: string;
   montantHtCents: number;
-  avoirs: Array<{ statut: string; montantHtCents: number }>;
+  avoirs: Array<{ statut: string; montantHtCents: number; gesteCommercial?: boolean }>;
 };
 
 const etat = vi.hoisted(() => ({
@@ -214,6 +214,36 @@ describe("🔴 sans créance : une facture vivante existe déjà → refus, rien
   it("une facture couverte par un avoir TOTAL ne bloque pas la réémission", async () => {
     etat.factures = [facture({ avoirs: [{ statut: "emise", montantHtCents: -150000 }] })];
     expect("data" in (await generer())).toBe(true);
+  });
+
+  it("un GESTE COMMERCIAL, même total, laisse la facture vivante : refus", async () => {
+    const geste = { statut: "emise", montantHtCents: -150000, gesteCommercial: true };
+    etat.factures = [facture({ avoirs: [geste] })];
+    expect("error" in (await generer())).toBe(true);
+    expect(d.create).not.toHaveBeenCalled();
+  });
+
+  it("un geste commercial puis l'annulation du reste libèrent la session", async () => {
+    etat.factures = [
+      facture({
+        avoirs: [
+          { statut: "emise", montantHtCents: -50000, gesteCommercial: true },
+          { statut: "emise", montantHtCents: -100000 },
+        ],
+      }),
+    ];
+    expect("data" in (await generer())).toBe(true);
+  });
+
+  it("la nature des avoirs est bien lue en base", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    await generer();
+    const arg = vi.mocked(prisma.trainingSession.findUnique).mock.calls[0]?.[0] as unknown as {
+      select: { facturesFormation: { select: { avoirs: { select: unknown } } } };
+    };
+    expect(arg.select.facturesFormation.select.avoirs.select).toMatchObject({
+      gesteCommercial: true,
+    });
   });
 
   it("un avoir total lui-même ANNULÉ laisse la facture vivante : refus", async () => {

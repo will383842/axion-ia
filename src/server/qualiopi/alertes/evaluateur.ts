@@ -4482,7 +4482,7 @@ async function regleSessionRealiseeNonFacturee(now: Date): Promise<AlerteCandida
         select: {
           statut: true,
           montantHtCents: true,
-          avoirs: { select: { statut: true, montantHtCents: true } },
+          avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
         },
       },
     },

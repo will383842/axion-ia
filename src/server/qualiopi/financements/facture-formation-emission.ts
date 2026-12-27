@@ -310,7 +310,7 @@ async function emettreSansVerrou(
           numero: true,
           statut: true,
           montantHtCents: true,
-          avoirs: { select: { statut: true, montantHtCents: true } },
+          avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
         },
       },
     },

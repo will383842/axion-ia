@@ -836,6 +836,12 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     },
   );
 
+  it.each(cas)("seconde facture globale, première « %s »", async (_n, statut, avoirs, permis) => {
+    const e = await avecGlobale(false, statut, avoirs);
+    expect(await facturerSession(e.sessionId)).toHaveProperty(permis ? "data" : "error");
+    expect(await originales(e.sessionId)).toBe(permis ? 2 : 1);
+  });
+
   it("la facture d'une AUTRE place, ou d'une autre session, ne bloque pas", async () => {
     const e = await place(true);
     await facture(await inscription(e.sessionId, ids.b));

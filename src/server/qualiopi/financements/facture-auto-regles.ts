@@ -172,7 +172,7 @@ export interface SessionFactureAuto {
   facturesFormation: Array<{
     statut: string;
     montantHtCents: number;
-    avoirs: Array<{ statut: string; montantHtCents: number }>;
+    avoirs: Array<{ statut: string; montantHtCents: number; gesteCommercial?: boolean }>;
   }>;
   /** Même lecture que l'émission : le PREMIER dossier, ses créances. */
   dossiersFinancement: Array<{
@@ -215,7 +215,7 @@ export const SESSION_FACTURE_AUTO_SELECT = {
     select: {
       statut: true,
       montantHtCents: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   },
   // ⚠️ `orderBy` + `take: 1` : EXACTEMENT la lecture de l'émission
@@ -326,7 +326,7 @@ async function attacherFacturesHorsSession(
       activite: true,
       emiseAt: true,
       createdAt: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
   const vivantes = candidates.filter((f) => factureVivante(f));
@@ -736,7 +736,7 @@ export async function facturesSessionIncompletes(
       statut: true,
       montantHtCents: true,
       createdAt: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
   const vivantes = lignes.filter((f) => factureVivante(f) && f.sessionId !== null);
