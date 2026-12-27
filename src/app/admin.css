@@ -1804,7 +1804,12 @@
     padding: 4px 12px;
     border-bottom: 0;
     text-align: left;
+    white-space: normal;
     overflow-wrap: anywhere;
+  }
+  /* Recette console : « Relevés mensuels des appo… » au téléphone, le titre passe à la ligne. */
+  .admin-ton-apporteurs h1.truncate {
+    white-space: normal;
   }
   .admin-table-cartes tbody td[data-libelle]::before {
     content: attr(data-libelle) " : ";
