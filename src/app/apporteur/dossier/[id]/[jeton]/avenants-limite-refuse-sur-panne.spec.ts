@@ -95,3 +95,14 @@ describe.each([
     expect(DECISIONS.reduce((n, d) => n + d.mock.calls.length, 0)).toBe(1);
   });
 });
+
+it("avenant n° 4 : l'action transmet l'empreinte de la fiche affichée, ou rien si la page n'en montre pas", async () => {
+  h.checkRateLimit.mockResolvedValue({ allowed: true, panne: false });
+  const { accepterAvenantAction } = await import("./avenant/actions");
+  const avec = fd();
+  avec.set("ficheLue", "a".repeat(64));
+  await accepterAvenantAction(avec);
+  expect(h.deciderAvenant.mock.calls[0]![0]).toMatchObject({ ficheLue: "a".repeat(64) });
+  await accepterAvenantAction(fd());
+  expect(h.deciderAvenant.mock.calls[1]![0]).not.toHaveProperty("ficheLue");
+});

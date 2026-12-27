@@ -37,7 +37,7 @@ describe.skipIf(!jetable)("solde annulé par avoir sur Postgres réel", () => {
   // Plus de 24 mois après les factures : aucun autre signalement (facture ou devis récent).
   const EMISE = new Date("2024-01-10T10:00:00.000Z");
   const MAINTENANT = new Date("2027-01-10T10:00:00.000Z");
-  const cree = { clients: [] as string[], factures: [] as string[] };
+  const cree = { clients: [] as string[], factures: [] as string[], apporteurs: [] as string[] };
   let compteur = 0;
   const frais = () => `${Date.now() % 100000}${++compteur}`;
 
@@ -51,13 +51,46 @@ describe.skipIf(!jetable)("solde annulé par avoir sur Postgres réel", () => {
     return { id: c.id, siren };
   }
 
-  async function devis(clientId: string): Promise<string> {
+  /** Un apporteur et sa présentation en cours sur ce SIREN (et cet établissement). */
+  async function presentation(siren: string, siret: string): Promise<string> {
+    const id = randomUUID();
+    cree.apporteurs.push(id);
+    await prisma.apporteurReseau.create({
+      data: {
+        id,
+        statut: "signe",
+        prenom: "Dominique",
+        nom: "Démo",
+        email: `${id}@apporteur.test`,
+        emailHash: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
+      },
+    });
+    const p = await prisma.presentationEntreprise.create({
+      data: {
+        apporteurId: id,
+        siren,
+        statut: "reservee",
+        denomination: "Atelier Démo",
+        personneNom: "x",
+        personneEmail: "x",
+        recueAt: MAINTENANT,
+        protegeeJusquAt: new Date("2027-07-10T10:00:00.000Z"),
+      },
+      select: { id: true },
+    });
+    await prisma.presentationEtablissement.create({
+      data: { presentationId: p.id, siret, entreprise: false },
+    });
+    return p.id;
+  }
+
+  async function devis(clientId: string, signeLe: Date = EMISE): Promise<string> {
     const d = await prisma.devis.create({
       data: {
         numero: `T-DEV-${frais()}`,
         clientId,
         statut: "accepte",
-        acceptedAt: EMISE,
+        acceptedAt: signeLe,
         createdAt: EMISE,
         sentAt: EMISE,
         lignes: [],
@@ -122,6 +155,16 @@ describe.skipIf(!jetable)("solde annulé par avoir sur Postgres réel", () => {
     await prisma.factureFormation.deleteMany({ where: { id: { in: cree.factures } } });
     await prisma.devis.deleteMany({ where: { clientId: { in: cree.clients } } });
     await prisma.client.deleteMany({ where: { id: { in: cree.clients } } });
+    const siens = { apporteurId: { in: cree.apporteurs } };
+    const pres = await prisma.presentationEntreprise.findMany({
+      where: siens,
+      select: { id: true },
+    });
+    await prisma.presentationEtablissement.deleteMany({
+      where: { presentationId: { in: pres.map((p) => p.id) } },
+    });
+    await prisma.presentationEntreprise.deleteMany({ where: siens });
+    await prisma.apporteurReseau.deleteMany({ where: { id: { in: cree.apporteurs } } });
     await prisma.$disconnect();
   });
 
@@ -139,6 +182,67 @@ describe.skipIf(!jetable)("solde annulé par avoir sur Postgres réel", () => {
 
     await facture(c.id, d, 70_000, "emise");
     expect(await sig.lireSignalements(c.siren, MAINTENANT)).toEqual([]);
+  });
+
+  it("devis signé après la transmission d'une page : à juger ; signé avant : déjà connue", async () => {
+    const c = await client();
+    const mienne = await presentation(c.siren, `${c.siren}00011`);
+    await presentation(c.siren, `${c.siren}00029`);
+    const d = await devis(c.id, new Date("2024-03-01T10:00:00.000Z"));
+    await facture(c.id, d, 30_000, "payee");
+
+    const lire = (ouverteAt: Date) =>
+      sig.lireSignalements(c.siren, MAINTENANT, mienne, undefined, { ouverteAt });
+    const apres = await lire(new Date("2024-02-01T10:00:00.000Z"));
+    // L'autre apporteur reste signalé ; ma propre présentation ne l'est pas.
+    expect(apres.filter((s) => s.type === "deja_presentee")).toHaveLength(1);
+    expect(apres.some(sig.signalementDejaConnue)).toBe(false);
+    expect(apres).toContainEqual({
+      type: "devis_signe_non_facture",
+      nombre: 1,
+      posterieurA: new Date("2024-02-01T10:00:00.000Z"),
+    });
+
+    const avant = await lire(new Date("2024-04-01T10:00:00.000Z"));
+    expect(avant).toContainEqual({ type: "devis_signe_non_facture", nombre: 1 });
+    expect(avant.some(sig.signalementDejaConnue)).toBe(true);
+  });
+
+  it("extension : l'établissement au solde annulé par avoir reste hors de l'attribution", async () => {
+    const c = await client();
+    const siret = (n: string) => `${c.siren}${n}`;
+    const annule = await prisma.client.update({
+      where: { id: c.id },
+      data: { siret: siret("00037") },
+    });
+    const solde = await prisma.client.create({
+      data: {
+        numero: `T-CLI-${frais()}`,
+        raisonSociale: "test-solde-avoir",
+        siren: c.siren,
+        siret: siret("00045"),
+      },
+    });
+    cree.clients.push(solde.id);
+    for (const [clientId, avecAvoir] of [
+      [annule.id, true],
+      [solde.id, false],
+    ] as const) {
+      const d = await devis(clientId);
+      await facture(clientId, d, 30_000, "payee");
+      const f = await facture(clientId, d, 70_000, "emise");
+      if (avecAvoir) await facture(clientId, null, -70_000, "emise", { avoirDeId: f });
+    }
+    const mienne = await presentation(c.siren, siret("00011"));
+    await presentation(c.siren, siret("00029"));
+
+    const { exclusionsDeLExtension } =
+      await import("@/features/apporteurs-reseau/etablissement-presentation");
+    const x = await exclusionsDeLExtension(mienne, MAINTENANT);
+    expect(x?.exclusions.sort((a, b) => a.siret.localeCompare(b.siret))).toEqual([
+      { siret: siret("00029"), raison: "attribué à un autre apporteur" },
+      { siret: siret("00037"), raison: "solde annulé par avoir" },
+    ]);
   });
 
   it("geste commercial : le devis reste entièrement facturé", async () => {

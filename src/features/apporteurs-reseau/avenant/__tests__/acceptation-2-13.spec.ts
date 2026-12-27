@@ -157,8 +157,11 @@ const proposer = (versionDepart: string) =>
       texteContratSha256: TEXTE_CONTRAT_2_13_SHA256,
     }),
   );
-const accepter4 = (cases: readonly string[]) =>
-  accepter(cases, { empreinteLue: TEXTE_AVENANT_2_13_SHA256 });
+const accepter4 = (cases: readonly string[], ficheLue = h.fiche?.sha256) =>
+  accepter(cases, {
+    empreinteLue: TEXTE_AVENANT_2_13_SHA256,
+    ...(ficheLue === undefined ? {} : { ficheLue }),
+  });
 const cles = (v: string) =>
   casesAvenant2_13(v)
     .filter((c) => c.obligatoire)
@@ -178,6 +181,36 @@ describe("avenant n° 4", () => {
     h.fiche = { cle: "k", sha256: "s" };
     expect(await accepter4(cles("2.6"))).toMatchObject({ ok: true });
     expect(preuveEcrite().ficheCommissions).toEqual({ cle: "k", sha256: "s" });
+  });
+
+  it("une autre fiche déposée depuis l'affichage, ou fiche non dite : rien n'est accepté", async () => {
+    proposer("2.6");
+    for (const lue of ["autre", ""])
+      expect(await accepter4(cles("2.6"), lue)).toMatchObject({
+        ok: false,
+        message: LIBELLE_REFUS_AVENANT.texte_modifie,
+      });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.uploadToR2).not.toHaveBeenCalled();
+  });
+
+  it("un refus garde sa date et l'empreinte du texte refusé", async () => {
+    proposer("2.9");
+    expect(
+      await accepter([], { decision: "decline", empreinteLue: TEXTE_AVENANT_2_13_SHA256 }),
+    ).toEqual({
+      ok: true,
+      statut: "decline",
+    });
+    const [, vers, champs] = h.changerStatut.mock.calls[0] as unknown as [string, string, unknown];
+    expect(vers).toBe("decline");
+    expect(champs).toMatchObject({
+      preuve: {
+        refuseAt: expect.any(String),
+        empreinteTexte: TEXTE_AVENANT_2_13_SHA256,
+        versionCible: "2.13",
+      },
+    });
   });
 
   it.each(["2.6", "2.8", "2.9"])("%s : trois cases obligatoires, article 14 compris", async (v) => {

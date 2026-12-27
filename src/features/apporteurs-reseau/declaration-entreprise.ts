@@ -48,7 +48,13 @@ import { lireEtablissements, memePerimetre } from "./etablissement-presentation"
 import { programmerContactAuto } from "./contact-auto";
 import { creerPresentation, presentationOccupe } from "./presentations";
 import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
-import { reservationPourAffichage, versReservationProvisoire } from "./regle-attribution";
+import {
+  avenantEnVigueur,
+  reservationPourAffichage,
+  versReservationProvisoire,
+  versionAuMoins,
+} from "./regle-attribution";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
@@ -85,6 +91,8 @@ export interface DeclarationVue {
    * qu'elle n'est pas marquée réalisée, puis « réalisée ». `null` : aucune commande encore.
    */
   prestation: EtatPrestation;
+  /** Déclarée sous un avenant qui ne lie plus la commission à la réalisation : pas de ligne « prestation ». */
+  sansRealisation?: true;
   /** A1.7 : une commission de cette entreprise attend sa qualification « hors grille ». */
   horsGrille: boolean;
 }
@@ -107,6 +115,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
   const reservations = await lireReservations(l.map((p) => p.id));
+  const avenants = (await lireAvenantsEnregistres([apporteurId])).get(apporteurId);
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
@@ -126,6 +135,10 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         joursRestants: e.joursRestants ?? null,
         prestation: etatPrestation(commissions.get(p.id) ?? []),
         horsGrille: horsGrilleEnCours(commissions.get(p.id) ?? []),
+        // Avenant en vigueur le jour de CETTE déclaration (13.5) : les anciennes gardent leur règle.
+        ...(versionAuMoins(null, "2.8", avenantEnVigueur(avenants, p.recueAt))
+          ? { sansRealisation: true as const }
+          : {}),
       });
   }
   return out;

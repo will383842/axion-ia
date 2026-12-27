@@ -18,6 +18,7 @@
  *  - la première erreur Redis (`redis_delai`, `redis_absent`) arrête le lot ; le reste est compté en échec.
  */
 import type { Prisma } from "../../../../prisma/generated/client";
+import { refusDePublication } from "./adresse-finale";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -95,7 +96,8 @@ export interface FicheRattrapage {
 export interface LigneBrute {
   id: string;
   jobId: string;
-  job: { contentType: string; createdAt: Date; outputJsonRaw: unknown };
+  reviewNotes?: string | null;
+  job: { contentType: string; createdAt: Date; inputPayload?: unknown; outputJsonRaw: unknown };
 }
 
 export interface PortRattrapage {
@@ -105,11 +107,24 @@ export interface PortRattrapage {
       select: {
         id: true;
         jobId: true;
-        job: { select: { contentType: true; createdAt: true; outputJsonRaw: true } };
+        reviewNotes: true;
+        job: {
+          select: { contentType: true; createdAt: true; inputPayload: true; outputJsonRaw: true };
+        };
       };
       orderBy: { reviewedAt: "asc" };
       take: number;
     }): Promise<LigneBrute[]>;
+    updateMany(args: {
+      where: { id: string; status: "approved" };
+      data: { status: "pending"; reviewNotes: string };
+    }): Promise<{ count: number }>;
+  };
+  contentGenJob: {
+    updateMany(args: {
+      where: { id: string; status: { in: (typeof STATUTS_JOB)[number][] } };
+      data: { status: "needs_review" };
+    }): Promise<{ count: number }>;
   };
   article: {
     findMany(args: {
@@ -146,7 +161,10 @@ async function listerBrut(
     select: {
       id: true,
       jobId: true,
-      job: { select: { contentType: true, createdAt: true, outputJsonRaw: true } },
+      reviewNotes: true,
+      job: {
+        select: { contentType: true, createdAt: true, inputPayload: true, outputJsonRaw: true },
+      },
     },
     orderBy: { reviewedAt: "asc" },
     take,
@@ -244,6 +262,8 @@ export interface BilanRattrapage {
   /** Premier message d'erreur rencontré, pour l'écran et le journal. */
   readonly premiereErreur: string | null;
   readonly arretRedis: boolean;
+  /** Fiches au texte interdit : remises en attente avec le motif, jamais enfilées. */
+  readonly refusees: number;
 }
 
 export interface DepsRattrapage {
@@ -259,7 +279,8 @@ export async function rattraperPublications(
 ): Promise<BilanRattrapage> {
   const enfiler = deps.enfiler ?? ((id: string) => enqueuePublish(id, true));
   const enVol = deps.enVol ?? publicationEnVol;
-  const fiches = await listerFichesARattraper(db, PLAFOND_RATTRAPAGE, maintenant);
+  const fiches = await listerBrut(db, conditionFichesARattraper(maintenant), PLAFOND_RATTRAPAGE);
+  let refusees = 0;
   let enfilees = 0;
   let dejaEnFile = 0;
   let echecs = 0;
@@ -268,6 +289,26 @@ export async function rattraperPublications(
   for (let i = 0; i < fiches.length; i++) {
     const id = fiches[i]!.id;
     try {
+      const { job, jobId, reviewNotes } = fiches[i]!;
+      const interdit = refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
+      if (interdit) {
+        const remise = await db.reviewQueue.updateMany({
+          where: { id, status: "approved" },
+          data: {
+            status: "pending",
+            reviewNotes: [reviewNotes, interdit].filter(Boolean).join("\n"),
+          },
+        });
+        // « À relire » exige le job en `needs_review` : sans cela la fiche resterait invisible.
+        if (remise.count > 0) {
+          await db.contentGenJob.updateMany({
+            where: { id: jobId, status: { in: [...STATUTS_JOB] } },
+            data: { status: "needs_review" },
+          });
+        }
+        refusees++;
+        continue;
+      }
       if (await enVol(id)) {
         dejaEnFile++;
         continue;
@@ -285,5 +326,5 @@ export async function rattraperPublications(
       }
     }
   }
-  return { enfilees, dejaEnFile, echecs, premiereErreur, arretRedis };
+  return { enfilees, dejaEnFile, echecs, premiereErreur, arretRedis, refusees };
 }

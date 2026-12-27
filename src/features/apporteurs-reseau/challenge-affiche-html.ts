@@ -6,6 +6,7 @@
 
 import type { ModeleAffiche } from "./challenge-affiche";
 import { LIBELLES_AFFICHE as L, separerMontant } from "./challenge-affiche-libelles";
+import { paliersHtml } from "./supports/challenge-paliers/html";
 
 export function echapperHtml(s: string): string {
   return s
@@ -71,6 +72,7 @@ h2 { font-size: 14pt; margin-bottom: 2.5mm; }
 /** Document HTML complet. Le texte visible est exactement celui du modèle + les libellés fixes. */
 export function afficheHtml(m: ModeleAffiche): string {
   const e = echapperHtml;
+  if (m.paliers) return paliersHtml({ ...m, paliers: m.paliers }, e);
   const montant = separerMontant(m.hero.montant);
   const cases = m.seuil.dessiner
     ? `<div class="dix${m.seuil.nombre === 10 ? "" : " large"}" aria-hidden="true">${Array.from({ length: m.seuil.nombre }, (_, i) => `<div class="jour"><i></i><span>${i + 1}</span></div>`).join("")}</div>`

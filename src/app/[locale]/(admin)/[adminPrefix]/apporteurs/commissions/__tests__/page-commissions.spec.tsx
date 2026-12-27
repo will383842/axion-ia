@@ -4,6 +4,7 @@
 // aucun ton bleu ; date « réalisée le » au jour de Paris.
 
 import { anneeDas2Permise } from "@/features/apporteurs-reseau/annees-das2";
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +13,8 @@ const h = vi.hoisted(() => ({
   ongletLu: [] as string[],
   gel: false,
   examen: [] as unknown[],
+  nonCouvertes: null as string[] | null,
+  attente: null as string | null,
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -71,6 +74,9 @@ function gelFixe() {
   };
 }
 vi.mock("@/features/apporteurs-reseau/facturation", () => ({
+  encaissementRejeteActif: () => false,
+  lireEncaissementsRejetables: async () => [],
+  PREFIXE_MOTIF_ENCAISSEMENT_REJETE: "[encaissement rejeté]",
   PREFIXE_MOTIF_SOLDE_NEGATIF: "solde négatif",
   lireVirementsAFaire: async () => [
     {
@@ -81,6 +87,7 @@ vi.mock("@/features/apporteurs-reseau/facturation", () => ({
       lignes: 1,
       emissionAt: new Date("2026-11-20"),
       paiementIntegralAt: new Date("2026-11-18"),
+      ...(h.nonCouvertes ? { facturesNonCouvertes: h.nonCouvertes } : {}),
     },
   ],
 }));
@@ -110,8 +117,8 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         factureHtCents: 150_000,
         parrainage: true,
         palier: null,
-        autofactureNumero: "AXI-APP-1",
-        autofactureAttenteMotif: null,
+        autofactureNumero: h.attente ? null : "AXI-APP-1",
+        autofactureAttenteMotif: h.attente,
         autofactureAttenteDepuis: null,
         avoirNumero: null,
         emissionAt: new Date("2026-11-20"),
@@ -146,6 +153,7 @@ beforeEach(() => {
   h.ongletLu.length = 0;
   h.gel = false;
   h.examen = [];
+  h.attente = null;
 });
 
 describe("page des commissions", () => {
@@ -167,6 +175,15 @@ describe("page des commissions", () => {
     expect(html).toMatch(/href="[^"]*\/autofacture\?numero=AXI-APP-1"/);
     expect(html).toContain("Ouvrir le RIB à virer");
     expect(html).toContain("Virement fait");
+  });
+
+  it("encaissement non enregistré : la raison est affichée, plus de RIB ni de « Virement fait »", async () => {
+    h.nonCouvertes = ["F-2099-1"];
+    const html = await rendre("super_admin");
+    h.nonCouvertes = null;
+    expect(html).toContain("Ne pas virer");
+    expect(html).toContain("F-2099-1");
+    expect(html).not.toContain("Ouvrir le RIB à virer");
   });
 
   it("un virement entièrement en attente d'examen est listé DANS « Virements à faire », même avec des commandes à attribuer", async () => {
@@ -251,5 +268,18 @@ describe("page des commissions", () => {
   it("un statut inconnu retombe sur l'onglet par défaut", async () => {
     await rendre("super_admin", "n-importe-quoi");
     expect(h.ongletLu).toEqual(["a_qualifier"]);
+  });
+});
+
+describe("prime sans autofacture", () => {
+  it("dit de demander la facture, sans annoncer de départ automatique", async () => {
+    h.attente = MOTIF_FACTURE_APPORTEUR;
+    const html = await rendre("super_admin");
+    expect(html).toContain("Prime sans autofacture : demandez sa facture à la personne.");
+    expect(html).not.toContain("Autofacture en attente");
+  });
+  it("un autre motif garde sa phrase", async () => {
+    h.attente = "le SIRET";
+    expect(await rendre("super_admin")).not.toContain("Prime sans autofacture");
   });
 });
