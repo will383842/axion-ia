@@ -1,0 +1,120 @@
+/**
+ * « Compléter une entreprise » : la liste FERMÉE de ce qui peut être proposé, et la forme de chaque valeur.
+ * Une information sur l'ENTREPRISE, jamais sur une personne : aucun champ de nom, de fonction, d'e-mail ni
+ * de texte libre ; une civilité, un « à l'attention de » ou une page personnelle est refusé. Un nom seul
+ * écrit dans une ville ou une adresse ne se détecte pas : la validation en console reste le dernier filtre.
+ */
+
+export const TYPES_COMPLEMENT = [
+  "telephone",
+  "adresse",
+  "code_postal",
+  "ville",
+  "page_linkedin",
+] as const;
+
+export type TypeComplement = (typeof TYPES_COMPLEMENT)[number];
+
+export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
+  telephone: "Téléphone",
+  adresse: "Adresse",
+  code_postal: "Code postal",
+  ville: "Ville",
+  page_linkedin: "Page LinkedIn de l'entreprise",
+};
+
+export type Complement =
+  { ok: true; type: TypeComplement; valeur: string } | { ok: false; message: string };
+
+const CARACTERE_INTERDIT = /[\p{Cc}\p{Cf}@<>]/u;
+/** Une lettre d'un autre alphabet imite une lettre latine et passe sous les filtres. */
+const LETTRE_NON_LATINE = /(?!\p{Script=Latin})\p{L}/u;
+const DEBUT = "(?:^|[^\\p{L}])";
+/** Une apostrophe ne termine pas un titre : « Saint-M'Hervé » est une commune. */
+const FIN = "(?![\\p{L}'’])";
+/** Titre porté par une personne. Admis seulement dans un nom de voie (« rue du Docteur Roux »). */
+const TITRE =
+  "(?:mm?|mr|mrs|mmes?|mlles?|messieurs|mesdames|mesdemoiselles|monsieur|madame|mademoiselle|dr|docteur|pr|professeur|me|ma[iî]tre)";
+/** Ce qui introduit un destinataire ou une fonction. */
+const DESTINATAIRE =
+  "(?:c[/ ]o|a[/ ]s|s[/ ]c|chez|att|attn|[àa] l['’ ]?(?:attention|att)|contact|g[ée]rant(?:e)?|directeur|directrice|pr[ée]sident(?:e)?|responsable|dirigeant(?:e)?)";
+const TYPE_DE_VOIE =
+  "(?:rue|ruelle|avenue|av|boulevard|bd|bld|blvd|chemin|ch|route|rte|place|pl|all[ée]es?|impasse|cours?|quai|square|passage|parvis|esplanade|faubourg|fbg|mont[ée]e|sentier|voie|promenade|rond[- ]point|villa|cit[ée]|porte|pont|lotissement|domaine|ferme|lieu[- ]dit|hameau|le bourg|zone|za|zac|zi|zae|parc|p[ôo]le|technop[ôo]le|r[ée]sidence|immeuble|b[âa]t(?:iment)?|centre|espace|bp|cs|rn|rd)";
+const PERSONNE = new RegExp(`${DEBUT}(?:${TITRE}|${DESTINATAIRE})${FIN}`, "iu");
+const VOIE = new RegExp(`${DEBUT}${TYPE_DE_VOIE}${FIN}`, "iu");
+/** L'adresse commence par un numéro ou par la voie, jamais par un nom ; chaque partie aussi. */
+const DEBUT_DE_PARTIE = new RegExp(
+  `^(?:\\d|(?:grande?|petite?|ancienne?|vieille|vieux) |${TYPE_DE_VOIE}${FIN}|[ée]tage|[ée]tg|rdc|rez|porte|esc|escalier|entr[ée]e|bureau \\d|local \\d|lot \\d)`,
+  "iu",
+);
+const TITRE_DANS_LA_VOIE = new RegExp(
+  `(${DEBUT}${TYPE_DE_VOIE}\\.? (?:du |de la |des |de )?)${TITRE}${FIN}`,
+  "giu",
+);
+/** Un numéro de téléphone ou une adresse de page n'a rien à faire dans une adresse postale. */
+const SUITE_DE_CHIFFRES = /(?:\d[ .\-/]?){9,}/;
+const LIEN = /https?:|www\.|linkedin|\/in\/|\.(?:com|fr|net|org|eu)(?![\p{L}])/iu;
+
+const adresseSansPersonne = (v: string): boolean =>
+  VOIE.test(v) &&
+  v.split(/[,;]/).every((partie) => DEBUT_DE_PARTIE.test(partie.trim())) &&
+  !PERSONNE.test(v.replace(TITRE_DANS_LA_VOIE, "$1")) &&
+  !SUITE_DE_CHIFFRES.test(v) &&
+  !LIEN.test(v);
+
+/** Le nom de la page dans l'adresse LinkedIn, décodé : ni « / », ni « .. » (retour vers une page personnelle). */
+function pageEntreprise(brut: string): string | null {
+  try {
+    const nom = decodeURIComponent(brut);
+    return /^[\p{L}\p{N}][\p{L}\p{N}_&'’.-]{0,99}$/u.test(nom) && !nom.includes("..") ? nom : null;
+  } catch {
+    return null;
+  }
+}
+
+const refus = (message: string): Complement => ({ ok: false, message });
+
+export function normaliserComplement(type: string, brut: string): Complement {
+  const t = TYPES_COMPLEMENT.find((x) => x === type);
+  if (!t) return refus("Ce type d'information n'est pas accepté.");
+  const texte = brut.normalize("NFKC").trim();
+  if (!texte) return refus("La valeur est vide.");
+  if (texte.length > 300 || CARACTERE_INTERDIT.test(texte) || LETTRE_NON_LATINE.test(texte))
+    return refus("La valeur contient des caractères non acceptés.");
+  const valeur = texte.replace(/\s+/g, " ");
+  const ok = (v: string): Complement => ({ ok: true, type: t, valeur: v });
+  switch (t) {
+    case "telephone": {
+      const n = valeur.replace(/[ .()-]/g, "").replace(/^(?:\+33|0033)0?/, "0");
+      return /^0[1-9]\d{8}$/.test(n)
+        ? ok(`+33${n.slice(1)}`)
+        : refus("Indiquez un numéro de téléphone français.");
+    }
+    case "code_postal":
+      return /^(?:0[1-9]|[1-8]\d|9[0-8])\d{3}$/.test(valeur)
+        ? ok(valeur)
+        : refus("Le code postal compte 5 chiffres.");
+    case "ville":
+      return valeur.length <= 100 &&
+        /^\p{L}[\p{L}\p{M} '’.-]*(?: cedex(?: \d{1,2})?)?$/iu.test(valeur) &&
+        !PERSONNE.test(valeur)
+        ? ok(valeur)
+        : refus("Indiquez seulement le nom de la ville.");
+    case "adresse":
+      return valeur.length <= 200 && adresseSansPersonne(valeur)
+        ? ok(valeur)
+        : refus("Indiquez seulement l'adresse de l'entreprise (rue, avenue, zone…), sans nom.");
+    case "page_linkedin": {
+      const m =
+        /^https:\/\/(?:www\.|fr\.)?linkedin\.com\/company\/([\p{L}\p{N}_%.-]{1,100})\/?$/iu.exec(
+          valeur,
+        );
+      const page = m ? pageEntreprise(m[1]!) : null;
+      return page
+        ? ok(`https://www.linkedin.com/company/${encodeURIComponent(page)}`)
+        : refus(
+            "Indiquez la page de l'entreprise (https://www.linkedin.com/company/…), pas celle d'une personne.",
+          );
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** `/fr/fr/…` et `/FR/…` : une seule 301 jusqu'à la destination finale, paramètres conservés. */
 import { NextRequest } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: (h: unknown) => h }) }));
 vi.mock("next-intl/middleware", () => ({
@@ -14,6 +14,20 @@ vi.mock("@/lib/seo/redirections-edge", () => ({
 }));
 
 import proxy from "@/proxy";
+
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+// Ici et non en fin de test : une assertion en échec ne fait rien fuir vers les suivants.
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  seo.cible = null;
+});
 
 const ev = { waitUntil: () => undefined } as never;
 const appeler = async (chemin: string) =>
@@ -68,27 +82,61 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
       expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/blog/nouveau");
       expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     }
-    seo.cible = null;
   });
 
   it("sans redirection SEO : aucun en-tête de cache ajouté", async () => {
     expect((await appeler("/fr/fr/blog/x")).headers.get("cache-control")).toBeNull();
   });
 
-  // Comportement constaté, non modifié : `/en/*` garde sa règle (un second saut suit).
-  it("/en/fr/x → 301 /fr/fr/x", async () => {
-    const res = await appeler("/en/fr/x");
+  // Version anglaise éteinte : `/en/fr/…` part droit à la destination finale.
+  it.each([
+    ["/en/fr/faq", "/fr/faq"],
+    ["/en/fr/blog/x?p=1", "/fr/blog/x?p=1"],
+    ["/en/fr/faq?a=1&b=2", "/fr/faq?a=1&b=2"],
+    // Commencent par « fr » sans être un préfixe doublé : rien n'est retiré.
+    ["/en/france-ia", "/fr/france-ia"],
+    ["/en/freelance", "/fr/freelance"],
+    ["/en/fr", "/fr"],
+    ["/en/FR/faq", "/fr/faq"],
+    ["/en/fr/fr/faq", "/fr/faq"],
+    ["/en/fr/interventions", "/fr/formations"],
+    ["/en/faq", "/fr/faq"],
+    ["/fr/fr/faq", "/fr/faq"],
+    ["/FR/faq", "/fr/faq"],
+  ])("%s → 301 %s (EN éteint)", async (depart, arrivee) => {
+    const res = await appeler(depart);
     expect(res.status).toBe(301);
-    expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/fr/x");
+    const l = new URL(res.headers.get("location") ?? "");
+    expect(l.pathname + l.search).toBe(arrivee);
   });
 
-  it.each(["/fr/fr//hote.example", "/FR//hote.example", "/fr/fr/%2F%2Fhote.example"])(
-    "%s : reste sur le site",
-    async (depart) => {
-      const res = await appeler(depart);
-      expect(new URL(res.headers.get("location") ?? "").host).toBe("axion-ia.com");
-    },
-  );
+  it("/en/fr/blog/ancien : redirection SEO absorbée, cache court", async () => {
+    seo.cible = "/fr/blog/nouveau";
+    const res = await appeler("/en/fr/blog/ancien");
+    expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/blog/nouveau");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+  });
+
+  it("EN allumé : `/en/…` n'est pas touché", async () => {
+    vi.stubEnv("EN_LOCALE_ENABLED", "true");
+    for (const chemin of ["/en/fr/faq", "/en/fr", "/en/faq"]) {
+      const res = await appeler(chemin);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("location")).toBeNull();
+    }
+  });
+
+  it.each([
+    "/fr/fr//hote.example",
+    "/FR//hote.example",
+    "/fr/fr/%2F%2Fhote.example",
+    "/en/fr//hote.example",
+    "/en/fr/%2F%2Fhote.example",
+    "/en/fr/%5Chote.example",
+  ])("%s : reste sur le site", async (depart) => {
+    const res = await appeler(depart);
+    expect(new URL(res.headers.get("location") ?? "").host).toBe("axion-ia.com");
+  });
 
   it("/en/x : règle inchangée (301 vers le FR)", async () => {
     const res = await appeler("/en/x");

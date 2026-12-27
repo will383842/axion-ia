@@ -480,7 +480,7 @@
 .p27 .ensuite{justify-self:center;text-align:center;font-size:1rem;margin-top:var(--s-3)}
 .p27 .hero-act{order:1}}
 .p27 .faisons{padding-block:var(--s-5)}
-.p27 .faisons .h2.petit{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem);margin-bottom:var(--s-5)}
+.p27 .faisons .h2.petit{font-size:var(--fs-h2);margin-bottom:var(--s-5)}
 .p27 .rang{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.2vw,18px)}
 .p27 .rang .pc{border-radius:20px}
 .p27 .rang .pc-b{padding:12px 14px 14px;gap:4px}
@@ -507,7 +507,7 @@
 .p27 .hero{box-shadow:inset 0 -10px 0 var(--color-terracotta),inset 0 -13px 0 var(--color-pep-mandarine);padding-block:clamp(20px,2.4vw,40px) clamp(28px,3vw,44px)}
 .p27 .ensuite{max-width:38rem;text-wrap:pretty}
 .p27 .faisons{padding-block:var(--s-4) var(--s-5)}
-.p27 .faisons .h2.petit{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);margin-bottom:var(--s-4)}
+.p27 .faisons .h2.petit{font-size:var(--fs-h2);margin-bottom:var(--s-4)}
 .p27 .faisons .h2.petit br{display:none}
 .p27 .rang .pc .pc-t{margin:0}
 .p27 .bras-c{max-width:none;width:100%}
@@ -525,7 +525,7 @@
 .p27 .pastilles li{background:var(--color-terracotta-soft);border-radius:999px;padding:8px 14px;font:700 1rem/1.2 var(--font-sans)}
 .p27 #gains{padding-bottom:var(--s-5)}
 .p27 #apres{padding-top:var(--s-5)}
-.p27 .faisons .h2.petit{font-size:clamp(2rem,1.4rem + 2.2vw,3rem)}
+.p27 .faisons .h2.petit{font-size:var(--fs-h2)}
 .p27 .b12-t .bref{margin-top:var(--s-4);font:500 1rem/1.5 var(--font-sans);color:var(--color-fg-soft);max-width:48ch}
 .p27 .b12-t .bref b{color:var(--color-fg)}
 @media(max-width:1100px) and (pointer:coarse),(min-width:768px) and (max-width:1100px){.p27 .but,.p27 .regs a,.p27 .regs li,.p27 .metiers a,.p27 .metiers-d summary,.p27 .regs-d summary,.p27 .gt p,.p27 .gt-d p,.p27 .src,.p27 .nom-a,.p27 .etq,.p27 .fiche p,.p27 .plie summary,.p27 .s-bt,.p27 .s-t,.p27 .pole-t,.p27 .carte-t h4,.p27 .cit,.p27 footer a,.p27 footer li,.p27 footer p,.p27 footer small,.p27 footer span,.p27 footer time{font-size:1rem!important}

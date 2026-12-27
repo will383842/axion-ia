@@ -43,8 +43,17 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
+import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { adresseFinale, refusDePublication } from "@/server/content-gen/publication/adresse-finale";
+import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { adresseEstPrise } from "@/server/content-gen/publication/adresse-prise";
+import {
+  MESSAGE_QUARANTAINE,
+  PREFIXE_RETENUE_DOUBLON,
+} from "@/server/content-gen/publication/motifs-retenue";
+import { derogationEnBase } from "@/server/content-gen/publication/derogation-totale";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
@@ -156,7 +165,6 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
-  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -185,6 +193,11 @@ export interface PublishJobPayload {
   readonly promoteToTier1: boolean;
   /** C52 « Approuver quand même » : la porte qualité est ignorée (jamais sans approbation humaine). */
   readonly forcer?: boolean;
+  /**
+   * « Publier quand même » : plus aucun contrôle de CONTENU ne retient. Honoré seulement avec
+   * `forcer` ET la trace de dérogation en base (`derogationEnBase`).
+   */
+  readonly derogationTotale?: boolean;
 }
 
 let qaExtractQueue: Queue | null = null;
@@ -409,6 +422,23 @@ async function executePublishPipeline(
     forcer: job.data.forcer ?? null,
     reviewedBy: review.reviewedBy,
   });
+  // Jamais sur la seule donnée du job. Lu AVANT toute retouche de la sortie (empreinte du texte).
+  const derogation =
+    forcee &&
+    job.data.derogationTotale === true &&
+    (await derogationEnBase(prisma, {
+      id: reviewQueueId,
+      reviewedBy: review.reviewedBy,
+      reviewedAt: review.reviewedAt,
+      reviewNotes: review.reviewNotes,
+      sortie: cgJob.outputJsonRaw,
+    }));
+  const passeOutre = async (quoi: string): Promise<void> => {
+    await logStep(cgJob.id, "publish", `Publié quand même (dérogation) : ${quoi}`, {
+      avertissement: true,
+      derogation_totale: true,
+    });
+  };
 
   // #1 2026-06-14 + P0-3 2026-06-15 — Idempotence remontée AVANT le gate
   // fact-check. Si un Article a déjà été créé pour ce job (re-publish / retry
@@ -429,6 +459,37 @@ async function executePublishPipeline(
       translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
     },
   });
+
+  // Approbation d'une PERSONNE arrêtée par un doublon : rien n'est rejeté, la fiche revient « à
+  // relire » avec le motif, pour qu'elle puisse ensuite choisir « Publier quand même ».
+  const rendreARelire = async (cause: string): Promise<void> => {
+    const motif = `${PREFIXE_RETENUE_DOUBLON}${cause}`.slice(0, 500);
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: motif,
+      }))
+    )
+      return;
+    await retirerFicheApprouvee(reviewQueueId, "pending", motif, ["approved", "promoted_t1"]);
+    await prisma.reviewQueue.updateMany({
+      where: { id: reviewQueueId, status: "pending" },
+      data: { reviewedBy: null, reviewedAt: null, promotedToTier1At: null },
+    });
+  };
+
+  // Rejet ferme du juge (quarantaine) : sa fiche n'existe que pour « Publier quand même ».
+  if (!existingArticle && cgJob.status === "quarantined_critical" && !derogation) {
+    await logStep(cgJob.id, "publish", `Publication refusée : ${MESSAGE_QUARANTAINE}`, {
+      issue: "quarantaine",
+      review_queue_id: reviewQueueId,
+    });
+    await retirerFicheApprouvee(reviewQueueId, "pending", `[quarantaine] ${MESSAGE_QUARANTAINE}`, [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
 
   // Un job annulé ne se publie pas : sans article existant, l'annulation vaut refus, sauf
   // approbation humaine POSTÉRIEURE à l'annulation. La fiche reste visible et relançable
@@ -539,6 +600,61 @@ async function executePublishPipeline(
   }
   // MIN-1 : « Axion-IA » seul devient « Axion-IA.com » (nouvelles générations ; jamais bloquant).
   normaliserNomMarqueDansSortie(output);
+
+  // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
+  // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
+  // Marque abîmée comprise : sur un article « à relire », seul `false` libère.
+  if (!existingArticle && !review.reviewedBy && marqueRelectureObligatoire(output)) {
+    const motif =
+      "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+      relecture_obligatoire_chaine: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "relecture_humaine_obligatoire",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), motif].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+    return;
+  }
+
+  // Prix de la maison, financement (adresse publiée comprise), certification, texte caché : aucun
+  // article n'est créé, quels que soient `reviewedBy` et « forcer », porte éteinte comprise.
+  const retenirInterdit = async (interdit: string): Promise<void> => {
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${interdit}`, {
+      interdit_non_forcable: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "interdit_non_forcable",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), interdit].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+  };
+  const interdit = existingArticle ? null : refusDePublication(cgJob);
+  if (interdit) {
+    if (!derogation) return retenirInterdit(interdit);
+    await passeOutre(interdit);
+  }
 
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
@@ -672,15 +788,10 @@ async function executePublishPipeline(
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
   // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
-  // Correction finale : un défaut de FOND non corrigé (plafond de coût atteint) pose
-  // `chaine.relectureObligatoire` (lot 1) ; lu de façon tolérante, il envoie l'article en relecture humaine.
-  const chaineExigeRelecture =
-    (output as { chaine?: { relectureObligatoire?: unknown } } | null | undefined)?.chaine
-      ?.relectureObligatoire === true;
+  // La marque `chaine.relectureObligatoire` est déjà traitée plus haut (retour en relecture).
   const blogAuto =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     !relectureExigeeParOrigine(cgJob.inputPayload) &&
     verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
     blogSansRelectureHumaine(
@@ -693,7 +804,6 @@ async function executePublishPipeline(
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
@@ -867,7 +977,9 @@ async function executePublishPipeline(
     }
   }
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
-  if (!existingArticle && violationsSurface.length > 0) {
+  if (!existingArticle && violationsSurface.length > 0 && derogation) {
+    await passeOutre(`interdit de doctrine (${resumerViolations(violationsSurface)})`);
+  } else if (!existingArticle && violationsSurface.length > 0) {
     const resume = resumerViolations(violationsSurface);
     await logStepError(
       cgJob.id,
@@ -1378,33 +1490,37 @@ async function executePublishPipeline(
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
   // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
   // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
-  const slugCandidate =
-    !refreshArticleId && !existingArticle
-      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
-      : refreshSlugChanged
-        ? regeneratedSlug
-        : (refreshPreservedSlug ?? regeneratedSlug);
+  // Une adresse corrigée à la main l'emporte sur le mot-clé (`adresseFinale`).
+  const adresseNouvelle = existingArticle ? null : adresseFinale(cgJob, title);
+  let slugCandidate =
+    adresseNouvelle ??
+    (refreshSlugChanged ? regeneratedSlug : (refreshPreservedSlug ?? regeneratedSlug));
+  // Dernier contrôle, sur l'adresse qui part vraiment (le titre final a pu la changer).
+  const interditFinal = adresseNouvelle
+    ? messageRefusNonForcable(cgJob.contentType, output, adresseNouvelle)
+    : null;
+  if (interditFinal) {
+    if (!derogation) return retenirInterdit(interditFinal);
+    await passeOutre(interditFinal);
+  }
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
   // REFRESH est intact (rename historisé géré plus bas). Une race rarissime
   // entre ce check et l'insert reste couverte par la contrainte DB.
   if (!refreshArticleId && !existingArticle) {
-    // Pris = slug d'un article existant OU ancien slug redirigé (301) : un
-    // doublon fusionné le 2026-09-26 ne doit pas renaître sous son ancienne URL.
-    const freeSlug = await resolveNewArticleSlug(slugCandidate, async (slug) => {
-      const [current, redirected] = await Promise.all([
-        prisma.articleTranslation.findFirst({
-          where: { locale: "fr", slug },
-          select: { id: true },
-        }),
-        prisma.articleSlugHistory.findFirst({
-          where: { oldLocale: "fr", oldSlug: slug },
-          select: { id: true },
-        }),
-      ]);
-      return Boolean(current ?? redirected);
-    });
+    const adressePrise = (slug: string) => adresseEstPrise(prisma, slug);
+    let freeSlug = await resolveNewArticleSlug(slugCandidate, adressePrise);
+    // Deux pages ne peuvent pas avoir la même adresse : avec la dérogation, adresse numérotée.
+    if (!freeSlug && derogation && slugCandidate.trim().length > 0) {
+      for (let n = 2; n <= 20 && !freeSlug; n++) {
+        freeSlug = await resolveNewArticleSlug(`${slugCandidate}-${n}`, adressePrise);
+      }
+      if (freeSlug) {
+        await passeOutre(`adresse « ${slugCandidate} » déjà prise, publié sous « ${freeSlug} »`);
+        slugCandidate = freeSlug;
+      }
+    }
     if (!freeSlug) {
       await logStep(
         cgJob.id,
@@ -1412,6 +1528,11 @@ async function executePublishPipeline(
         `Doublon refusé : le slug "${slugCandidate}" est déjà publié`,
         { slug: slugCandidate, duplicate: true },
       );
+      if (review.reviewedBy && !derogation) {
+        return rendreARelire(
+          `une autre page a déjà l'adresse « ${slugCandidate} ». « Publier quand même » publie à une adresse numérotée.`,
+        );
+      }
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
       return;
@@ -1428,12 +1549,19 @@ async function executePublishPipeline(
       jobCreeLe: cgJob.createdAt,
       horsBlog: "signaler",
     });
-    if (doublonSujet) {
+    if (doublonSujet && derogation) {
+      await passeOutre(motifEcarteDoublon(doublonSujet, "avant publication"));
+    } else if (doublonSujet) {
       const motif = motifEcarteDoublon(doublonSujet, "avant publication");
       await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
         duplicate: true,
         regle: doublonSujet.regle,
       });
+      if (review.reviewedBy) {
+        return rendreARelire(
+          `ce sujet est déjà traité par un autre contenu. ${doublonSujet.detail}`,
+        );
+      }
       try {
         await prisma.contentGenJob.updateMany({
           where: {

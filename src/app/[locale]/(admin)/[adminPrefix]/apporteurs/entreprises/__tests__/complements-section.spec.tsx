@@ -1,0 +1,185 @@
+// « Compléter » : la section n'existe que réglage allumé et pour un administrateur ; sinon aucune lecture.
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  lire: vi.fn(),
+  compter: vi.fn(),
+  vide: false,
+  suite: false,
+  role: "admin",
+  complements: vi.fn(),
+}));
+
+vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({
+  validerComplementAction: vi.fn(),
+  refuserComplementAction: vi.fn(),
+}));
+vi.mock("@/server/auth/garde-page", () => ({
+  gardePage: async () => ({ autorise: true, role: h.role, peutEcrire: true }),
+}));
+vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn() }));
+const presentation: Record<string, unknown> = {
+  id: "p1",
+  apporteurId: "a1",
+  apporteur: "Camille Durand",
+  siren: "123456789",
+  denomination: "Entreprise Test",
+  personneNom: "Claire de la Martinière",
+  personneFonction: "Directrice générale",
+  personnePrenom: "Claire",
+  personneNomFamille: "de la Martinière",
+  adresse: "12 rue des Fleurs, 75001 Paris",
+  adresseOrigine: "modifiee",
+  personneEmail: "c@exemple.fr",
+  personneTelephone: null,
+  besoin: "Un besoin",
+  dateEchange: null,
+  recueAt: new Date("2026-11-01T09:00:00Z"),
+  statut: "reservee",
+  contactEnvoyeAt: null,
+  confirmeeAt: null,
+  confirmationTacite: false,
+  protegeeJusquAt: null,
+  prolongeeAt: null,
+  motifProlongation: null,
+  note: null,
+  aTraiter: true,
+  adresseACorriger: false,
+  etablissement: { siret: "12345678900011", entreprise: false, exclus: [] },
+};
+vi.mock("@/features/apporteurs-reseau/presentations", () => ({
+  compterParOnglet: h.compter,
+  lirePresentationsPage: h.lire,
+  lireApporteursSignes: async () => [],
+  lireSignalements: async () => [],
+  libelleSignalement: () => "",
+  dateCourte: (d: Date) => d.toISOString().slice(0, 10),
+  nomFamilleDe: (n: string) => `DEVINE:${n}`,
+}));
+vi.mock("@/features/apporteurs-reseau/fenetre-page", () => ({
+  lireFenetrePage: async () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/reception-appel", () => ({
+  lireReceptionAppel: async () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
+  lireCommissionsDesPresentations: async () => new Map(),
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-rendez-vous", () => ({
+  validationParRendezVousActive: () => false,
+}));
+vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
+  LIMITE_PROPOSITIONS: 10,
+  LIBELLE_RESERVATION_ECHUE: (d: string) => d,
+  lirePropositionsATraiter: async () => [],
+  lireReservationsOuvertes: async () => [],
+}));
+vi.mock("@/features/apporteurs-reseau/reservation-presentation", () => ({
+  lireReservations: async () => new Map(),
+  suitLaRegleRendezVous: () => false,
+}));
+vi.mock("@/features/admin-emails/emails-de-la-personne", () => ({
+  peutVoirEmailsDesFiches: () => false,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/ActionsPresentation", () => ({
+  ActionsPresentation: () => null,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/ConfirmerAttribution", () => ({
+  ConfirmerAttribution: () => null,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/EtendreALEntreprise", () => ({
+  EtendreALEntreprise: () => null,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/PrestationFiche", () => ({
+  PrestationFiche: () => null,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/ReponsePresentation", () => ({
+  ReponsePresentation: (p: { nomFamilleSuggere: string }) => (
+    <i data-suggere={p.nomFamilleSuggere} />
+  ),
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/ValidationRendezVous", () => ({
+  ActionsProposition: () => null,
+  SaisirRendezVous: () => null,
+}));
+vi.mock("@/components/admin/apporteurs/entreprises/NouvellePresentationForm", () => ({
+  NouvellePresentationForm: () => <form data-testid="rattrapage" />,
+}));
+
+vi.mock("@/features/apporteurs-reseau/completer/complements", () => ({
+  LIMITE_COMPLEMENTS: 50,
+  lireComplementsATraiter: h.complements,
+}));
+
+import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page";
+
+async function rendre(sp: Record<string, string> = {}): Promise<string> {
+  return renderToStaticMarkup(
+    await Page({
+      params: Promise.resolve({ adminPrefix: "console" }),
+      searchParams: Promise.resolve(sp),
+    }),
+  );
+}
+
+beforeEach(() => {
+  h.role = "admin";
+  h.lire.mockResolvedValue({ lignes: [presentation], suite: false, curseurSuivant: null });
+  h.compter.mockResolvedValue({ "a-traiter": 1, protegees: 0, toutes: 1 });
+  h.complements.mockReset().mockResolvedValue({
+    lignes: [
+      {
+        id: "c1",
+        entreprise: "Entreprise Test",
+        siren: "123456789",
+        type: "ville",
+        valeur: "Grenoble-témoin",
+        proposeLe: new Date("2026-11-02T09:00:00Z"),
+      },
+    ],
+    illisibles: [],
+  });
+  vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
+});
+
+describe("console : compléments proposés", () => {
+  it("vide puis rempli pour un administrateur", async () => {
+    expect(await rendre()).toContain("Grenoble-témoin");
+    h.complements.mockResolvedValue({ lignes: [], illisibles: [] });
+    expect(await rendre()).toContain("Aucun complément à examiner.");
+  });
+
+  it("portable signalé, et propositions illisibles comptées avec le seul refus", async () => {
+    h.complements.mockResolvedValue({
+      lignes: [
+        {
+          id: "c2",
+          entreprise: "Entreprise Test",
+          siren: "123456789",
+          type: "telephone",
+          valeur: "+33612345678",
+          proposeLe: new Date("2026-11-02T09:00:00Z"),
+        },
+      ],
+      illisibles: ["c8", "c9"],
+    });
+    const html = await rendre();
+    expect(html).toContain("Numéro de portable");
+    expect(html).toContain("2 illisibles");
+    expect(html.match(/>Valider</g)).toHaveLength(1);
+    expect(html.match(/>Refuser</g)).toHaveLength(3);
+  });
+
+  it.each(["editor", "reader", "viewer"])("rôle « %s » : rien, aucune lecture", async (role) => {
+    h.role = role;
+    expect(await rendre()).not.toContain("Compléments proposés");
+    expect(h.complements).not.toHaveBeenCalled();
+  });
+
+  it("éteint : rien, aucune lecture", async () => {
+    vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "");
+    expect(await rendre()).not.toContain("Compléments proposés");
+    expect(h.complements).not.toHaveBeenCalled();
+  });
+});

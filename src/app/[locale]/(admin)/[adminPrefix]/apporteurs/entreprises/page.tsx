@@ -50,6 +50,9 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
+import { lireComplementsATraiter } from "@/features/apporteurs-reseau/completer/complements";
+import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
+import { SectionComplements } from "./_completer/SectionComplements";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
 import { LIBELLE_ORIGINE_ADRESSE } from "@/features/apporteurs-reseau/origines-adresse";
 import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporteurs-reseau/regles";
@@ -74,7 +77,11 @@ import {
 } from "@/components/admin/apporteurs/v10/EntreprisesOngletsV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutAgirSurLesApporteurs,
+  peutEngager,
+  peutOuvrirDossierApporteur,
+} from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
 
 export const metadata: Metadata = { title: "Entreprises présentées | Axion-IA.com Admin" };
@@ -137,6 +144,11 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
       validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
     ]);
   const lignes = pagePresentations.lignes;
+  // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
+  const complements =
+    completerActif() && acces.peutEcrire && peutAgirSurLesApporteurs(acces.role)
+      ? await lireComplementsATraiter()
+      : null;
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -265,6 +277,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           aujourdhuiLocal={toParisLocalInput(maintenant)}
         />
       ) : null}
+
+      {complements ? <SectionComplements aTraiter={complements} /> : null}
 
       <ZoneConfirmation />
 
@@ -617,6 +631,13 @@ function SectionRendezVous({
               Saisir un rendez-vous à la main (téléphone, sur place, ou annulé par Axion-IA.com)
             </summary>
             <div className="pt-[var(--space-admin-3)]">
+              <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                L&apos;entreprise n&apos;est pas dans la liste parce qu&apos;elle est déjà
+                confirmée&nbsp;? Si le rendez-vous a eu lieu avant la confirmation, créez la
+                rencontre sur la fiche du client (avec son SIREN)&nbsp;: l&apos;équipe est alertée
+                si la date de fin est à corriger. S&apos;il a été pris avant mais se tient après,
+                prévenez l&apos;équipe technique.
+              </p>
               <SaisirRendezVous
                 aujourdhuiLocal={aujourdhuiLocal}
                 entreprises={reservations.map((e) => ({

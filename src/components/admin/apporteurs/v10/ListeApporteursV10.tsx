@@ -12,6 +12,7 @@ import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFi
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import { AdminBadge, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -23,6 +24,7 @@ import {
   type listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 
 import {
@@ -365,12 +367,14 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                     ) : null}
                     {voir("a_verser") ? (
                       <Cel libelle="À verser" droite>
-                        {euros(a.commissionsDuesCents)}
+                        <span className="whitespace-nowrap">{euros(a.commissionsDuesCents)}</span>
                       </Cel>
                     ) : null}
                     {voir("verse") ? (
                       <Cel libelle="Versé" droite>
-                        {euros(a.commissionsVerseesCents)}
+                        <span className="whitespace-nowrap">
+                          {euros(a.commissionsVerseesCents)}
+                        </span>
                       </Cel>
                     ) : null}
                     {voir("entree") ? <Cel libelle="Entrée">{fr(a.creeAt)}</Cel> : null}
@@ -396,6 +400,11 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </table>
           </div>
         )}
+        {lignes.length > 0 ? (
+          <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
+            {DEFINITION_VERSE_CONSOLE}
+          </p>
+        ) : null}
         {p.masse && geste && lignes.some((a) => cochable(a.statut)) ? (
           <BarreMasseV10
             geste={geste}
@@ -434,6 +443,12 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                       <div className="flex flex-col gap-[var(--space-admin-2)]">
                         <h2 className="font-semibold">Avenant n° 3 (version 2.12)</h2>
                         <ProposerAvenantATous numero={3} />
+                      </div>
+                    ) : null}
+                    {contrat2_13Actif() ? (
+                      <div className="flex flex-col gap-[var(--space-admin-2)]">
+                        <h2 className="font-semibold">Avenant n° 4 (version 2.13)</h2>
+                        <ProposerAvenantATous numero={4} />
                       </div>
                     ) : null}
                   </>

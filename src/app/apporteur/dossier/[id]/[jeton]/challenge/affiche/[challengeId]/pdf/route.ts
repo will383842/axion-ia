@@ -10,7 +10,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
-import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
+import { pdfDemande } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
 import { lireAfficheChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
@@ -65,9 +65,7 @@ export async function GET(
       return introuvable();
     const vue = await lireAfficheChallenge(challengeId, jourParis(new Date()));
     if (!vue) return introuvable();
-    const octets = await rendreAffichePdf(modeleAffiche(vue));
-    const telecharger = new URL(requete.url).searchParams.get("dl") === "1";
-    return reponsePdf(octets, vue.debutLe, telecharger);
+    return (await pdfDemande(modeleAffiche(vue), vue.debutLe, requete.url)) ?? introuvable();
   } catch {
     return introuvable();
   }

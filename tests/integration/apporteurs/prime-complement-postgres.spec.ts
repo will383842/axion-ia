@@ -32,6 +32,7 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 
@@ -50,6 +51,8 @@ const jetable = (() => {
     return false;
   }
 })();
+
+import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
 
 const NIVEAUX = [
   [1, 2, 11_100],
@@ -181,8 +184,24 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     });
     challengeId = randomUUID();
     challenges.push(challengeId);
+    // Empreinte de publication, niveaux compris : le second argument sert dès que la fonction le lit.
+    const reglementSha256 = (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+      {
+        titre: "Challenge d'essai",
+        debutLe: "2020-01-01",
+        finLe: "2020-01-31",
+        paiementJusquAu: "2020-03-31",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 2,
+        primeHtCents: 11_100,
+        reglement: "Règlement d'essai.",
+      },
+      NIVEAUX.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+    );
     await prisma.challengeApporteur.create({
       data: {
+        reglementSha256,
         id: challengeId,
         titre: "Challenge d'essai",
         debutLe: new Date("2020-01-01"),
@@ -228,6 +247,10 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengePalier.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
+      // Les numéros d'avoir pris par « ramener » sont réservés à leur apporteur : sans ce ménage, un second
+      // passage sur la même base les reprendrait pour un autre et la base refuserait.
+      await tx.$executeRaw`DELETE FROM apporteur_numeros_reserves WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
+      await tx.$executeRaw`DELETE FROM pieces_autofacture_apporteur WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
     });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.factureFormation.deleteMany({ where: { clientId } });
@@ -317,6 +340,66 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await montants()).toEqual([11_100, 22_200, 66_600]);
   });
 
+  /** Toutes les Journées remboursées, reprise confirmée, puis les mêmes Journées de nouveau dues. */
+  const reprendreTout = async (commandes: string[]) => {
+    const where = { id: { in: commandes } };
+    await prisma.commissionApporteur.updateMany({ where, data: { statut: "annulee" } });
+    await constater();
+    const { id } = await primeDe(a1);
+    expect(await actions.confirmerReprisePrime(id, "client remboursé")).toEqual({ ok: true });
+    await prisma.commissionApporteur.updateMany({ where, data: { statut: "due" } });
+  };
+  const sommeDe = async (montantCents: number, data: Record<string, unknown>) =>
+    prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "prime_challenge", montantCents },
+      data,
+    });
+  const gagner = async (journees: number) => {
+    const id = await commande(a1, journees);
+    expect((await constater()).interrompu).toBeNull();
+    expect(await valider()).toEqual({ ok: true });
+    return id;
+  };
+  /** Constat au niveau regagné : une alerte, aucune somme créée. */
+  const regagne = async () => {
+    h.alertes.length = 0;
+    const avant = await montants();
+    expect((await constater()).interrompu).toBeNull();
+    expect(h.alertes).toContain("challenge_niveau_regagne");
+    expect(await montants()).toEqual(avant);
+    expect((await versements()).some((v) => v.statut === "a_valider")).toBe(false);
+  };
+
+  it("cas A, première somme virée, compléments repris : niveau regagné, alerte sans paiement", async () => {
+    const c1 = await gagner(2);
+    await sommeDe(11_100, { statut: "versee" });
+    const c2 = await gagner(4);
+    const c3 = await gagner(4);
+    await reprendreTout([c1, c2, c3]);
+    await regagne();
+  });
+
+  it("cas B, complément viré, première somme suspendue puis reprise : alerte sans paiement", async () => {
+    const c1 = await gagner(2);
+    await sommeDe(11_100, { litigeDepuis: new Date() });
+    const c2 = await gagner(4);
+    await sommeDe(22_200, { statut: "versee" });
+    await reprendreTout([c1, c2]);
+    await commande(a1, 4);
+    await regagne();
+  });
+
+  it("cas C, première somme annulée à la main : silence au même niveau, alerte au suivant", async () => {
+    await gagner(2);
+    await gagner(4);
+    await sommeDe(11_100, { statut: "annulee" });
+    h.alertes.length = 0;
+    await constater();
+    expect(h.alertes).not.toContain("challenge_niveau_regagne");
+    await commande(a1, 4);
+    await regagne();
+  });
+
   it("prime gardée : gel levé et versements de nouveau validés", async () => {
     const c1 = await commande(a1, 6);
     await constater();
@@ -360,5 +443,158 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(h.alertes).toContain("challenge_prime_non_recomptee");
     expect((await constater()).interrompu).toBeNull();
     expect(await valider(a1)).toEqual({ ok: true });
+  });
+
+  describe("ramener au niveau atteint", () => {
+    const vives = async () =>
+      (await sommes())
+        .filter((c) => !["annulee", "retenue", "reprise"].includes(c.statut))
+        .map((c) => c.montantCents);
+    const facturer = (montantCents: number) =>
+      prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, montantCents, statut: "due" },
+        data: {
+          autofactureNumero: `ESSAI-AF-${randomUUID().slice(0, 12)}`,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+    const annuler = (id: string) =>
+      prisma.commissionApporteur.update({ where: { id }, data: { statut: "annulee" } });
+    const ramener = async () =>
+      actions.ramenerAuNiveau((await primeDe(a1)).id, "autofacture trop haute");
+
+    /** 333 d'un coup, facturés, puis retour à 2 Journées. */
+    const premiereFacturee = async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(33_300);
+      await annuler(c);
+      await constater();
+    };
+
+    it("première ligne facturée : une seule ligne neuve, malgré deux clics et un constat", async () => {
+      await premiereFacturee();
+      expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+      const r = await Promise.all([ramener(), ramener(), constater()]);
+      expect(r.filter((x) => "ok" in x && x.ok)).toHaveLength(1);
+      await constater();
+      expect(await vives()).toEqual([11_100]);
+      const p = await primeDe(a1);
+      expect(p).toMatchObject({ statut: "validee", montantHtCents: 11_100, palierRang: 1 });
+      expect((await sommes()).find((c) => c.id === p.commissionId)!.montantCents).toBe(11_100);
+      expect((await versements()).filter((v) => v.statut === "validee")).toHaveLength(1);
+      // Le compte remonte : jamais plus que le niveau atteint.
+      await commande(a1, 4);
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100, 22_200]);
+    });
+
+    it("complément facturé après une somme virée : la somme virée reste, le manque seul repart", async () => {
+      await commande(a1, 2);
+      await constater();
+      await valider();
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, montantCents: 11_100 },
+        data: { statut: "versee" },
+      });
+      await commande(a1, 4);
+      const c3 = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(66_600);
+      await annuler(c3);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      await constater();
+      expect(await vives()).toEqual([11_100, 22_200]);
+      expect(await primeDe(a1)).toMatchObject({ montantHtCents: 33_300, palierRang: 2 });
+    });
+
+    it("échec après l'avoir : le second clic termine, un seul avoir", async () => {
+      await premiereFacturee();
+      const { id } = await primeDe(a1);
+      await prisma.$executeRawUnsafe(
+        `CREATE OR REPLACE FUNCTION essai_refus() RETURNS trigger AS $$ BEGIN IF NEW."id" = '${id}' THEN RAISE EXCEPTION 'refus d''essai'; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER essai_refus_trg BEFORE UPDATE ON "challenges_primes" FOR EACH ROW EXECUTE FUNCTION essai_refus()`,
+      );
+      try {
+        expect(await ramener()).toMatchObject({ ok: false, code: "technique" });
+      } finally {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER essai_refus_trg ON "challenges_primes"`);
+        await prisma.$executeRawUnsafe(`DROP FUNCTION essai_refus()`);
+      }
+      expect(await vives()).toEqual([]);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100]);
+      expect(
+        await prisma.commissionApporteur.count({
+          where: { apporteurId: a1, statut: "reprise", avoirNumero: { not: null } },
+        }),
+      ).toBe(1);
+    });
+
+    /** Fait échouer l'écriture de la prime, donc le geste APRÈS son avoir. */
+    const enPanne = async (geste: () => Promise<unknown>) => {
+      const { id } = await primeDe(a1);
+      await prisma.$executeRawUnsafe(
+        `CREATE OR REPLACE FUNCTION essai_refus() RETURNS trigger AS $$ BEGIN IF NEW."id" = '${id}' THEN RAISE EXCEPTION 'refus d''essai'; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql`,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER essai_refus_trg BEFORE UPDATE ON "challenges_primes" FOR EACH ROW EXECUTE FUNCTION essai_refus()`,
+      );
+      try {
+        await geste();
+      } finally {
+        await prisma.$executeRawUnsafe(`DROP TRIGGER essai_refus_trg ON "challenges_primes"`);
+        await prisma.$executeRawUnsafe(`DROP FUNCTION essai_refus()`);
+      }
+    };
+
+    it("panne après l'avoir puis compte remonté : 333 reviennent, puis 444 à valider, 777 en tout", async () => {
+      await premiereFacturee();
+      await enPanne(async () =>
+        expect(await ramener()).toMatchObject({ ok: false, code: "technique" }),
+      );
+      await commande(a1, 8);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([33_300]);
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      expect(await vives()).toEqual([33_300, 44_400]);
+      expect(await primeDe(a1)).toMatchObject({ montantHtCents: 77_700, palierRang: 3 });
+    });
+
+    it("suspendue à la main avant la baisse, puis levée : rien de virable, puis 111", async () => {
+      const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(33_300);
+      const { id } = (await sommes())[0]!;
+      await prisma.commissionApporteur.update({
+        where: { id },
+        data: { litigeDepuis: APRES, litigeMotif: "à vérifier" },
+      });
+      await annuler(c);
+      await constater();
+      expect(await leverSuspension(id, "adm-1", APRES)).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("reposée"),
+      });
+      const virables = (await sommes()).filter(
+        (x) => x.statut === "due" && x.litigeDepuis === null,
+      );
+      expect(virables).toEqual([]);
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([11_100]);
+    });
   });
 });

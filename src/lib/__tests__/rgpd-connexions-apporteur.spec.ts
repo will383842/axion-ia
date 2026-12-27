@@ -29,6 +29,9 @@ const apporteur = {
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    submission: { findMany: async () => [] },
+    apporteurCarteCode: { updateMany: async () => ({ count: 0 }) },
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurReseauSiret: { findUnique: async () => null },
@@ -56,6 +59,10 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: async () => ({ count: 0 }),
     },
     presentationCoordonnees: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    presentationComplement: {
       findMany: async () => [],
       updateMany: async () => ({ count: 0 }),
     },

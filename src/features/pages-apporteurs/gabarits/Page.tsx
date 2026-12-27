@@ -7,6 +7,8 @@ import type { ComponentType } from "react";
 
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
+import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
+
 import type { Contexte } from "../blocs/Bloc";
 import type { Cible } from "../blocs/Liens";
 import { chiffresPages, type ChiffresPages } from "../chiffres";
@@ -64,7 +66,7 @@ export async function PageApporteurs({
   ouvertes?: ReadonlyArray<Cible>;
   chiffres?: ChiffresPages;
 }) {
-  const page = developper(brute, chiffres);
+  const page = avecEspacesInsecables(developper(brute, chiffres));
   const charge = (await import(`../gabarits/${NOM_GABARIT[entree.famille]}.tsx`)) as {
     default: ComponentType<ProprietesGabarit>;
   };

@@ -750,11 +750,14 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/reglages/Pause.tsx",
   "src/features/console-contenus/reglages/actions.ts",
   "src/features/console-contenus/relire/ApprouverQuandMeme.tsx",
+  "src/features/console-contenus/relire/CorrigerPassage.tsx",
   "src/features/console-contenus/relire/Liste.tsx",
   "src/features/console-contenus/relire/__tests__/actions.spec.ts",
   "src/features/console-contenus/relire/__tests__/relire.spec.tsx",
+  "src/features/console-contenus/relire/__tests__/page-relire-publier-quand-meme.spec.tsx",
   "src/features/console-contenus/relire/actions.ts",
   "src/features/console-contenus/relire/donnees.ts",
+  "src/features/console-contenus/relire/points-en-doute.ts",
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",
@@ -814,6 +817,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/equipe/photo-auto/__tests__/circuit-changer.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-refus.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-retrait-console.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-retrait-personne.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-revenir.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-vision-indisponible.spec.ts",
   "src/server/equipe/photo-auto/__tests__/limite-jour.spec.ts",
@@ -910,6 +914,8 @@ const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/server/seo-pilotage/bing/brancher-elargi.ts",
   // PR #4715 (Images) : test des articles sans image cachée, pas encore fusionné.
   "src/app/__tests__/articles-sans-image-cachee.spec.ts",
+  // Liste publique des adresses d'articles retirés (réponse 410), lue par le proxy.
+  "src/app/api/interne/articles/retires/route.ts",
 ]);
 
 /**

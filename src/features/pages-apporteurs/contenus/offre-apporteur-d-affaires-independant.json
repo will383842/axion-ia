@@ -1,0 +1,331 @@
+{
+  "slug": "offre-apporteur-d-affaires-independant",
+  "titre": "Offre d'apporteur d'affaires indépendant, partout en France",
+  "description": "Ce qu'Axion-IA.com propose à un indépendant : présenter des structures à La Journée IA, ce qui est demandé, ce qui ne l'est pas.",
+  "h1": "Quelle offre pour un apporteur d'affaires indépendant ?",
+  "h1Accent": "offre",
+  "reponse": "Axion-IA.com propose à des indépendants de lui présenter des structures qu'ils connaissent, puis les rémunère à la commission sur les ventes réglées. La mission se mène depuis n'importe quelle région de France, sans lien de salariat.",
+  "fil": "L'offre aux indépendants",
+  "publieLe": "2026-12-27",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Votre carnet", "Votre présentation", "Notre rendez-vous", "Votre commission"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "parcours",
+      "intertitre": "Par quelles étapes passe la mission ?",
+      "accent": "étapes",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Repérer",
+            "texte": "Vous pensez à un dirigeant que vous connaissez et qui perd du temps sur des tâches répétées."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "Avec son accord, vous inscrivez son établissement depuis votre lien personnel."
+          },
+          {
+            "titre": "Passer la main",
+            "texte": "Notre équipe prend la suite : échange, devis et facturation."
+          },
+          {
+            "titre": "Encaisser",
+            "texte": "Votre part arrive après le règlement complet de la structure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi dans cette mission ?",
+      "accent": "quoi",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Votre part",
+            "points": [
+              "Choisir dans vos connaissances",
+              "Dire en une phrase pourquoi vous pensez à nous",
+              "Faire les présentations",
+              "Signaler tout lien d'intérêt avec la structure"
+            ]
+          },
+          {
+            "titre": "Notre part",
+            "points": [
+              "Expliquer La Journée IA",
+              "Annoncer le prix et les conditions",
+              "Établir le devis et la facture",
+              "Animer la journée chez le client"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demandes",
+      "intertitre": "Qu'est-ce qui vous est demandé, et qu'est-ce qui ne l'est pas ?",
+      "accent": "demandé",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+          }
+        ],
+        "points": [
+          "Demandé : un numéro SIREN actif au moment de signer",
+          "Demandé : respecter les règles de communication du contrat",
+          "Pas demandé : un chiffre à atteindre ou une cadence",
+          "Pas demandé : un rapport sur vos journées",
+          "Pas demandé : un diplôme technique en intelligence artificielle"
+        ],
+        "croixDes": 2
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Comment la mission est-elle rémunérée ?",
+      "accent": "rémunérée",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "portefeuille",
+      "intertitre": "Quels contacts de votre carnet sont concernés ?",
+      "accent": "contacts",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Le fabricant de votre zone d'activité",
+            "texte": "Atelier, magasin et services supports : un dirigeant entouré de plusieurs responsables.",
+            "taille": "pme"
+          },
+          {
+            "titre": "La société de transport d'un ancien collègue",
+            "texte": "Des exploitants, des conducteurs et un service administratif chargé de beaucoup de saisies.",
+            "taille": "pme"
+          },
+          {
+            "titre": "L'association d'aide à domicile",
+            "texte": "Beaucoup de salariés, des plannings mouvants et des courriers à produire sans cesse.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Le cabinet de conseil voisin",
+            "texte": "Quelques personnes, des comptes rendus et des propositions à rédiger chaque semaine.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plus",
+      "intertitre": "Quels appuis accompagnent la mission ?",
+      "accent": "appuis",
+      "fond": "sable",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "intro": "Au-delà de la commission, le contrat et l'espace en ligne vous donnent des repères concrets."
+      }
+    },
+    {
+      "id": "serieux",
+      "intertitre": "Comment juger si cette proposition est sérieuse ?",
+      "accent": "sérieuse",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Vérifiez quatre points : l'entrée est gratuite, le montant est écrit, le paiement dépend d'une vente réelle et le contrat se lit avant de signer.",
+          "Vous pouvez refuser après lecture. Un premier échange ne vous engage à rien."
+        ]
+      }
+    },
+    {
+      "id": "demarche",
+      "intertitre": "Que proposez-vous exactement à la structure ?",
+      "accent": "exactement",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Vous proposez de rencontrer l'équipe qui mène La Journée IA, une intervention d'une journée sur place.",
+          "Le contenu, le tarif et les conditions de remboursement se lisent sur la page client, que vous pouvez simplement transmettre."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels doutes reviennent avant de répondre à l'offre ?",
+  "questions": [
+    {
+      "question": "Faut-il habiter près d'Axion-IA.com pour répondre à l'offre ?",
+      "reponse": "Non. L'activité s'exerce partout en France, à partir de votre propre réseau.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je garder mes autres clients et mon métier actuel ?",
+      "reponse": "Oui. Le contrat ne réclame aucune exclusivité. Vérifiez seulement que vos engagements actuels, un contrat de travail par exemple, le permettent.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Cette offre est-elle un emploi salarié ?",
+      "reponse": "Non. C'est une activité indépendante : vous organisez vos horaires et vous supportez vos propres frais.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "Le métier d'apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Cette mission peut-elle vous convenir ?",
+    "accent": "convenir",
+    "texte": "Choisissez un créneau : nous parlons de votre réseau, puis vous décidez librement."
+  },
+  "avantages": ["entreprise-reservee", "pas-technicien", "arret-libre"]
+}

@@ -18,7 +18,6 @@ describe("prix_barre : « ancien prix » affiché avec un montant", () => {
     "Ancien prix : {{price:journee-ia|flat}}",
     "<s>990 €</s> 790 €",
     "<del>990</del>",
-    "Un prix barré attire l'œil.",
     "<table><tr><th>Ancien prix</th><th>Nouveau prix</th></tr><tr><td>1 200 €</td><td>990 €</td></tr></table>",
     "<h3>Ancien prix</h3><p>1 200 € au lieu de 990 €</p>",
     "<p>Ancien prix</p><p>1 200 €</p>",
@@ -30,6 +29,8 @@ describe("prix_barre : « ancien prix » affiché avec un montant", () => {
   ])("refuse : %s", (t) => expect(refuse(t)).toBe(true));
 
   it.each([
+    // Sans montant, on en parle seulement : ce n'est pas un prix barré affiché.
+    "Un prix barré attire l'œil.",
     "Cette tolérance ne permet pas de recréer librement un ancien prix de référence.",
     "La loi encadre l'annonce d'une réduction et la mention de l'ancien prix.",
     "L'ancien prix est le plus bas pratiqué sur les 30 jours précédents.",

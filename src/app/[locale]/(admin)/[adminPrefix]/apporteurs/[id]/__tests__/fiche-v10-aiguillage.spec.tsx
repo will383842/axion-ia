@@ -19,6 +19,13 @@ const d = vi.hoisted(() => ({
   retrait: null as Date | null,
   role: "admin",
   historique: [] as unknown[],
+  reprises: [] as Array<{
+    statut: string;
+    montantCents: number;
+    activite: string;
+    verseeAt: Date;
+    releveMois: string;
+  }>,
   lireConnexions: vi.fn(),
   resumeConnexions: vi.fn(),
 }));
@@ -201,13 +208,19 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
     refuse: "Refusé",
     resilie: "Terminé",
   },
-  lireFicheApporteur: async () => ficheDe(d.statut),
+  // Les totaux viennent de la vraie fonction, comme dans la lecture servie.
+  lireFicheApporteur: async () => {
+    const f = ficheDe(d.statut);
+    const commissions = [...f.commissions, ...d.reprises];
+    return { ...f, commissions, ...totauxCommissions(commissions) };
+  },
   lirePiecesHistorique: async () => d.historique,
   lirePhotoCourante: async () => null,
   lireChangementsRegimeTva: async () => [],
   lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),
 }));
 
+import { totauxCommissions } from "@/features/apporteurs-reseau/totaux-commissions";
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
 const ID = "8a1c2f3e-1111-4222-8333-444455556666";
@@ -268,6 +281,7 @@ function ficheDe(statut: string) {
         parrainage: false,
         creeAt: new Date("2026-10-10T09:00:00Z"),
         verseeAt: new Date("2026-11-12T09:00:00Z"),
+        releveMois: null,
         autofactureAttenteMotif: null,
       },
       {
@@ -280,12 +294,28 @@ function ficheDe(statut: string) {
         parrainage: false,
         creeAt: new Date("2026-11-20T09:00:00Z"),
         verseeAt: null,
+        releveMois: null,
         autofactureAttenteMotif: null,
       },
     ],
     vigilance: { cumulCents: 0, seuilCents: 500000, piecesConformes: false, piecesEnAttente: 0 },
   };
 }
+
+/** Une déduction de 120 € imputée et soldée. */
+const REPRISE = {
+  id: "r1",
+  activite: "reprise",
+  palier: null,
+  factureHtCents: 0,
+  montantCents: -12000,
+  statut: "reprise",
+  parrainage: false,
+  creeAt: new Date("2026-12-01T09:00:00Z"),
+  verseeAt: new Date("2026-12-05T09:00:00Z"),
+  releveMois: "2026-12",
+  autofactureAttenteMotif: null,
+};
 
 const CLE = "APPORTEUR_CONSOLE_V10_ENABLED";
 const FIXTURES = path.join(__dirname, "fixtures", "hors-v10");
@@ -308,6 +338,7 @@ beforeEach(() => {
   d.retrait = null;
   d.role = "admin";
   d.historique = [];
+  d.reprises = [];
   d.lireConnexions.mockReset().mockResolvedValue({ indisponible: true });
   d.resumeConnexions.mockReset().mockResolvedValue({ indisponible: true });
   delete process.env[CLE];
@@ -329,9 +360,22 @@ async function rendre(onglet?: string): Promise<string> {
 // de relecture des soumissions en fin de page. Il n'est pas du contenu de l'onglet.
 const contenuOnglet = (h: string): string =>
   h.slice(h.indexOf("<div data-bloc-decision")).replace(/<script>[\s\S]*?<\/script>/g, "");
+const sansAvisDePreuve = (h: string): string =>
+  h
+    .replace(/<p role="status" data-preuve-contrat="true"[^>]*>.*?<\/p>/g, "")
+    .replace(/(Version signée<\/span><span[^>]*>)non enregistrée/g, "$1—");
 const hrefsOnglets = (h: string): string[] => [
   ...new Set([...h.matchAll(/href="([^"]*\?onglet=[a-z]+)"/g)].map((m) => m[1] as string)),
 ];
+
+describe("« versé » de la fiche : reprises déduites, comme la liste", () => {
+  it.each(["false", "true"])("console V10 à %s : 380 €, jamais 500 €", async (valeur) => {
+    d.statut = "signe";
+    d.reprises = [REPRISE];
+    process.env[CLE] = valeur;
+    expect(await rendre("activite")).toContain("À verser 500 € · versé 380 €");
+  });
+});
 
 describe("interrupteur éteint : la fiche est identique à main", () => {
   for (const statut of STATUTS) {
@@ -345,7 +389,14 @@ describe("interrupteur éteint : la fiche est identique à main", () => {
           writeFileSync(fichier, html);
           return;
         }
-        expect(html).toBe(readFileSync(fichier, "utf8"));
+        // Seul écart voulu (lot 4-G) : ce jeu n'a aucune signature, la fiche le dit. La
+        // référence figée n'est pas régénérée : l'écart est retiré avant comparaison.
+        expect(sansAvisDePreuve(html)).toBe(readFileSync(fichier, "utf8"));
+        // L'écart retiré doit EXISTER, une fois, sur l'onglet Contrat, et nulle part ailleurs.
+        const attendu =
+          onglet === "contrat" && (statut === "signe" || statut === "resilie") ? 1 : 0;
+        expect(html.split('data-preuve-contrat="true"').length - 1).toBe(attendu);
+        expect(html.split(">non enregistrée<").length - 1).toBe(attendu);
       });
     }
   }

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ aTraiter: true, ecrit: true }));
 
+vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin", peutEcrire: h.ecrit }),
 }));

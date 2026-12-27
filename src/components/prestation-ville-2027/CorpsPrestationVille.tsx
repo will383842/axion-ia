@@ -21,6 +21,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { RDV } from "@/components/nav/v2027/nav-registre";
+import { lienPageVille } from "@/components/sections/lien-page-ville";
 import { REGLE_REMBOURSEMENT, remplacerJetons } from "@/content/journee-ia-commun";
 import { getRegion } from "@/content/regions";
 import type { Ville } from "@/content/villes";
@@ -77,6 +78,7 @@ export function CorpsPrestationVille2027({
     ? `/implantations/${region.slug}/${ville.slug}`
     : "/journee-ia";
   const appel = `/fr${RDV.href}`;
+  const pageVille = lienPageVille(ville);
   const depuisBarre = `pv-${famille}-${ville.slug}`.slice(0, 60);
   return (
     <CadrePage2027 cle="prestation-ville">
@@ -257,6 +259,11 @@ export function CorpsPrestationVille2027({
               <Link href={adresse("/contact")} prefetch={false} className="pv-lien">
                 Une question ? Nous écrire
               </Link>
+              {pageVille ? (
+                <Link href={adresse(pageVille.href)} prefetch={false} className="pv-lien">
+                  {pageVille.ancre}
+                </Link>
+              ) : null}
             </div>
           </div>
         </Section>

@@ -3,7 +3,7 @@ import { OngletsSoulignes, type OngletSouligne } from "../blocs/OngletsSoulignes
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 /**
- * Les onglets de « Mes entreprises » : « Mes déclarations » et « Demandes reçues » SEULEMENT.
+ * Les onglets de « Mes entreprises » : « Vos déclarations » et « Demandes reçues » SEULEMENT.
  * Trouver, Ma liste et Mes échanges appartiennent à la phase CRM : ni rendus, ni grisés.
  * « Demandes reçues » n'existe que si la page des demandes a quelque chose à montrer (`avecDemandes`,
  * calculé par la vue). En vue

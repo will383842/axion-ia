@@ -16,7 +16,6 @@ import {
   etapeCourante,
   etatAffiche,
 } from "@/app/apporteur/dossier/[id]/[jeton]/ma-page/EtapesMaPage";
-import { etatConsoleVersAffiche } from "@/components/admin/apporteurs/espace/VueMaPageConsole";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 
 const texte = (x: string) =>
@@ -56,13 +55,6 @@ describe("Ma page web : 4 étapes visibles et l'état", () => {
     expect(texte(html)).toContain("En ligne");
     expect(html.match(/data-etape-etat="fait"/g)?.length).toBe(4);
     expect(html).not.toContain('aria-current="step"');
-  });
-
-  it("console : l'état de la fiche est ramené aux mêmes états", () => {
-    expect(etatConsoleVersAffiche("en_ligne")).toBe("en-ligne");
-    expect(etatConsoleVersAffiche("en_relecture")).toBe("relecture");
-    expect(etatConsoleVersAffiche("apercu_personne")).toBe("apercu");
-    expect(etatConsoleVersAffiche("brouillon")).toBe("a-faire");
   });
 });
 

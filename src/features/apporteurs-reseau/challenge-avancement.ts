@@ -15,6 +15,7 @@ import { controlerRapports } from "./challenge-controle-comptage";
 import {
   attenteApresRapport,
   challengeConstatable,
+  estPrimeRetablie,
   jourParisDe,
   reglementExclutToutDecompte,
   type StatutChallenge,
@@ -31,7 +32,9 @@ import {
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
-import { apporteursCouvertsParLesPrimes } from "./primes-contrat-en-vigueur";
+import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-commande";
+import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
+import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
 
 /** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
@@ -441,16 +444,36 @@ async function calculer(
   if (!apporteur) return { etat: "absent" };
   const paliers = (await lirePaliers([c])).get(c.id);
   if (!paliers) return { etat: "indisponible" };
-  const { preuves, nbJournees } = await recompterPrime(c, apporteurId, () =>
-    ventesUneSeuleFois(maintenant),
+  // Une prime rétablie par une personne se recompte comme à la validation.
+  const enBase = await prisma.challengePrime.findFirst({
+    where: { challengeId: c.id, apporteurId },
+    select: { motif: true },
+  });
+  const recompte = await recompterPrime(
+    { ...c, seuil: paliers[0]!.seuil },
+    apporteurId,
+    estPrimeRetablie(enBase?.motif),
+    () => ventesUneSeuleFois(maintenant),
   );
-  // Même garde que la validation : sans contrat en vigueur qui prévoit les primes, rien ne se promet.
-  const prevues = await apporteursCouvertsParLesPrimes(
+  const { nbJournees } = recompte;
+  // Même garde que la validation : sans voie ouverte par le contrat ou le règlement, rien ne se promet.
+  const voies = await voiesDesPrimes(
     [{ id: apporteurId, signatureApporteur: apporteur.signatureApporteur }],
+    c,
     maintenant,
   );
-  if (prevues === null) return { etat: "indisponible" };
-  const couverts = prevues.has(apporteurId) ? paliersCouverts(paliers, preuves, apporteur) : [];
+  if (voies === null) return { etat: "indisponible" };
+  const voie = voies.get(apporteurId);
+  // Les Journées et le contrat que la validation regarderait.
+  const regarde = await preuvesSousContrat(recompte, apporteur, c.reglement, paliers[0]!.seuil);
+  const { preuves, contrat } = regarde;
+  const refuse =
+    !voie ||
+    voie === "ferme" ||
+    (contrat === CONTRAT_DEJA_REGARDE &&
+      !reglementRegardeLaCommande(c.reglement) &&
+      voie !== "autofacture");
+  const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
   // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
@@ -472,7 +495,7 @@ async function calculer(
       // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
       !argent.retenue &&
       couverts.some((x) => x.palier.marche === p.marche);
-    const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, apporteur) : null;
+    const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, contrat) : null;
     return {
       marche: p.marche,
       seuil: p.seuil,
@@ -496,7 +519,7 @@ async function calculer(
       titre: c.titre,
       typeLigne,
       periode: { debutLe, finLe, libelle: c.periodeLibelle ?? null, close },
-      releve: { nombre: nbJournees, lignes: await lignesDuReleve(preuves) },
+      releve: { nombre: nbJournees, lignes: await lignesDuReleve(recompte.preuves) },
       marches:
         typeLigne === "etapes_passees" ? marches.filter((m) => m.etat !== "neutre") : marches,
       prime: argent.prime,

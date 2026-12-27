@@ -18,6 +18,7 @@ import { FAQ } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import { AVANTAGES } from "./avantages";
 import { ILLUSTRATIONS_DU_SOCLE } from "./blocs/Illustration";
 import { chiffresPages, type ChiffresPages } from "./chiffres";
+import { CATALOGUE } from "./illustrations/types";
 import { developper } from "./jetons";
 import { DROIT_VERIFIE, type RelectureDroit } from "./interrupteurs";
 import { LIENS_SITE, estOfficiel } from "./liens";
@@ -132,16 +133,26 @@ function brutes(v: unknown, sortie: string[] = []): string[] {
   return sortie;
 }
 
-const MONTANT_TAPE = /\d[\d\s\u00a0\u202f.,]*(€|%|euros?\b|EUR\b)|pour[\s-]*cents?(?!\p{L})/iu;
 const NOMBRE_EN_LETTRES =
   "(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?)";
+/**
+ * « pour cent » n'est un pourcentage qu'après un nombre (« quinze pour cent », « 15 pour cent ») : « une lettre pour
+ * cent dirigeants » compte des personnes.
+ */
+const POUR_CENT = `(?<![\\p{L}\\d])(?:${NOMBRE_EN_LETTRES}|\\d+(?:[.,]\\d+)?)[\\s-]*pour[\\s-]*cents?(?!\\p{L})`;
+const MONTANT_TAPE = new RegExp(
+  `\\d[\\d\\s\\u00a0\\u202f.,]*(€|%|euros?\\b|EUR\\b)|${POUR_CENT}`,
+  "iu",
+);
+/** « Vous n'avancez pas un euro » : une négation, pas un montant. */
+const AUCUN_EURO = /(?<!\p{L})(pas|sans|ni)\s+(avancer\s+)?un\s+(seul\s+)?euro(?!\p{L})/giu;
 /** « cinq cents euros », « mille quatre cent quatre-vingt-dix euros ». */
 const MONTANT_EN_LETTRES = new RegExp(
   `(?<!\\p{L})${NOMBRE_EN_LETTRES}(?:[\\s-]+(?:et[\\s-]+)?${NOMBRE_EN_LETTRES})*[\\s-]+(?:d(?:e\\s+|['’]))?euros?(?!\\p{L})`,
   "iu",
 );
 const POURCENT = /(\d+(?:[.,]\d+)?)\s*(?:%|pour[\s-]*cents?(?!\p{L}))/giu;
-const MONTANT_AFFICHE = /€|%|pour[\s-]*cents?(?!\p{L})/iu;
+const MONTANT_AFFICHE = new RegExp(`€|%|${POUR_CENT}`, "iu");
 const porteLesMentions = (t: string) => /à titre indicatif/i.test(t) && /selon le contrat/i.test(t);
 const AFFIRMATION = /vous devez|il est obligatoire|la loi (impose|oblige|exige)/i;
 
@@ -168,7 +179,8 @@ function controlerSeule(
 ): string[] {
   const e: string[] = [];
   for (const t of brutes(brut)) {
-    if (MONTANT_TAPE.test(t) || MONTANT_EN_LETTRES.test(t)) {
+    const sansNegation = t.replace(AUCUN_EURO, " ");
+    if (MONTANT_TAPE.test(sansNegation) || MONTANT_EN_LETTRES.test(sansNegation)) {
       e.push(`montant ou pourcentage tapé en dur : « ${t} »`);
     }
   }
@@ -304,6 +316,10 @@ function controlerSeule(
     entree.famille === "argent" &&
     !(ILLUSTRATIONS_DU_SOCLE as ReadonlyArray<string>).includes(page.illustration.nom)
   ) {
+    e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
+  }
+  const dessins = (CATALOGUE as Readonly<Record<string, ReadonlyArray<string>>>)[entree.famille];
+  if (dessins && !dessins.includes(page.illustration.nom)) {
     e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
   }
 

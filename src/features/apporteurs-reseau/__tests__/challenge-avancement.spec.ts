@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   lectures: 0,
   select: {} as Record<string, boolean>,
   prevues: true as boolean | null,
+  voie: null as null | "facture_apporteur" | "ferme",
 }));
 vi.mock("@/lib/prisma", async () => {
   const f = await import("./challenge-constat-faux");
@@ -45,8 +46,10 @@ vi.mock("../paiement-integral", () => ({
     new Map(ids.map((i) => [i, h.e.paiements.get(i) ?? null])),
 }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
-  apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) =>
-    h.prevues === null ? null : new Set(h.prevues ? l.map((a) => a.id) : []),
+  voiesDesPrimes: async (l: Array<{ id: string }>) =>
+    h.prevues === null
+      ? null
+      : new Map(h.voie || h.prevues ? l.map((a) => [a.id, h.voie ?? "autofacture"]) : []),
 }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
@@ -57,7 +60,7 @@ import {
   verseeAuPlusTard,
 } from "../challenge-avancement";
 import { constaterChallenges } from "../challenge-constat";
-import { reglementExclutToutDecompte } from "../challenge-regles";
+import { empreinteChallenge, reglementExclutToutDecompte } from "../challenge-regles";
 
 const ATTENTE = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
 const PALIERS = [
@@ -66,8 +69,9 @@ const PALIERS = [
   [3, 8, 90_000],
 ] as const;
 
-const janvier = (o: Record<string, unknown> = {}) =>
-  challenge({
+/** Le challenge tel que la publication le laisse : son empreinte porte ses trois niveaux. */
+const janvier = (o: Record<string, unknown> = {}) => {
+  const c = challenge({
     debutLe: new Date("2027-01-01T00:00:00Z"),
     finLe: new Date("2027-01-31T00:00:00Z"),
     paiementJusquAu: new Date("2027-03-17T00:00:00Z"),
@@ -78,6 +82,21 @@ const janvier = (o: Record<string, unknown> = {}) =>
     version: 1,
     ...o,
   });
+  const jour = (d: unknown) => (d as Date | null)?.toISOString().slice(0, 10) ?? null;
+  const regle = {
+    ...c,
+    debutLe: jour(c["debutLe"]),
+    finLe: jour(c["finLe"]),
+    paiementJusquAu: jour(c["paiementJusquAu"]),
+    affiche: undefined,
+  } as unknown as Parameters<typeof empreinteChallenge>[0];
+  const niveaux = PALIERS.map(([marche, seuil, montantHtCents]) => ({
+    marche,
+    seuil,
+    montantHtCents,
+  }));
+  return { ...c, reglementSha256: empreinteChallenge(regle, niveaux) };
+};
 
 /** Une commande de janvier, payée le 3 février, avec son rapport remis (ou non). */
 function journees(apporteurId: string, n: number, rapport: string | null = "2027-02-20") {
@@ -116,6 +135,7 @@ const constater = (le: string) => constaterChallenges(new Date(`${le}T07:00:00Z`
 
 beforeEach(() => {
   h.prevues = true;
+  h.voie = null;
   Object.assign(h.e, neuf(), {
     challenges: [janvier()],
     paliers: PALIERS.map(([rang, seuilJournees, montantHtCents]) => ({
@@ -560,6 +580,38 @@ describe("rien n'est promis que la validation refuserait", () => {
     await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
     expect(duReseau()).toBe(2);
     espion.mockRestore();
+  });
+
+  it("règlement qui écarte l'achat pour soi : la Journée de sa propre entreprise n'est pas comptée", async () => {
+    h.e.challenges = [
+      janvier({
+        reglement: `${ATTENTE} Ne compte pas une Journée commandée par vous ou votre entreprise.`,
+      }),
+    ];
+    fiche()["siren"] = "111111111";
+    journees(A1, 2);
+    Object.assign(h.e.clients!.at(-1)!, { siren: "111111111" });
+    journees(A1, 3);
+    expect((await ligne()).releve.nombre).toBe(3);
+  });
+
+  it("prime due sans avenant (facture de l'apporteur) : elle est annoncée et datée", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    h.voie = "facture_apporteur";
+    const l = await ligne();
+    expect(l.prime).toEqual({ etat: "enregistree", montantHtCents: 10_000 });
+    expect(l.marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+  });
+
+  it("avenant refusé, challenge fermé : en vérification, ni total ni date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    h.voie = "ferme";
+    const l = await ligne();
+    expect(l.prime?.etat).toBe("en_verification");
+    expect(l.totalEnregistreHtCents).toBeNull();
+    expect(l.marches.every((m) => m.verseeAuPlusTard === null)).toBe(true);
   });
 
   it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
