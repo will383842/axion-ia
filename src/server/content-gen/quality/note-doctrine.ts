@@ -2,8 +2,12 @@ import {
   phrasesDe,
   pointsNonForcables,
   sansAccents,
+  type PointNonForcable,
 } from "@/server/content-gen/quality/refus-non-forcables";
-import type { DoctrineCheckResult } from "@/server/content-gen/quality/doctrine-check";
+import type {
+  DoctrineCheckResult,
+  DoctrineViolation,
+} from "@/server/content-gen/quality/doctrine-check";
 import { estMontantAffichable } from "@/server/content-gen/quality/price-gate";
 
 /** Offres qu'Axion-IA.com vend : un prix annoncé pour l'une d'elles se lit comme le sien. */
@@ -124,6 +128,29 @@ function espacerMontants(valeur: unknown): unknown {
   return Object.fromEntries(Object.entries(valeur).map(([k, v]) => [k, espacerMontants(v)]));
 }
 
+/** Pourquoi la note perd ses 30 points : une seule cause par appel, dans l'ordre des contrôles. */
+export type CausePerteDoctrine =
+  | { readonly genre: "sans-detail" }
+  | { readonly genre: "regles"; readonly violations: ReadonlyArray<DoctrineViolation> }
+  | { readonly genre: "prix-offre"; readonly violations: ReadonlyArray<DoctrineViolation> }
+  | { readonly genre: "point-non-forcable"; readonly points: ReadonlyArray<PointNonForcable> };
+
+/** `null` = la note n'est pas pénalisée. Sert aussi à dire la cause au dépôt (affichage). */
+export function causePerteDoctrine(
+  contentType: string,
+  sortie: unknown,
+  doctrine: Pick<DoctrineCheckResult, "passed" | "blockingViolations">,
+): CausePerteDoctrine | null {
+  if (doctrine.passed) return null;
+  const violations = doctrine.blockingViolations;
+  if (violations.length === 0) return { genre: "sans-detail" };
+  const regles = violations.filter((v) => !v.pattern.startsWith("prix-non-SSOT:"));
+  if (regles.length > 0) return { genre: "regles", violations: regles };
+  if (annonceLePrixDUneOffre(sortie)) return { genre: "prix-offre", violations };
+  const points = pointsNonForcables(contentType, espacerMontants(sortie));
+  return points.length === 0 ? null : { genre: "point-non-forcable", points };
+}
+
 /**
  * La doctrine est-elle respectée, pour la NOTE de qualité ?
  *
@@ -141,10 +168,5 @@ export function doctrinePasseePourLaNote(
   sortie: unknown,
   doctrine: Pick<DoctrineCheckResult, "passed" | "blockingViolations">,
 ): boolean {
-  if (doctrine.passed) return true;
-  const violations = doctrine.blockingViolations;
-  if (violations.length === 0) return false;
-  if (violations.some((v) => !v.pattern.startsWith("prix-non-SSOT:"))) return false;
-  if (annonceLePrixDUneOffre(sortie)) return false;
-  return pointsNonForcables(contentType, espacerMontants(sortie)).length === 0;
+  return causePerteDoctrine(contentType, sortie, doctrine) === null;
 }

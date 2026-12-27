@@ -13,34 +13,36 @@ export function Connexion2027({ lienInvalide }: { lienInvalide: boolean }) {
       scene="connexion"
       feuillesEnPlus={["ressources-attestation"]}
     >
-      <header className="pt">
-        <h1>
-          {TEXTES_CONNEXION.titre.avant}
-          <em>{TEXTES_CONNEXION.titre.accent}</em>
-        </h1>
-        <p>{TEXTES_CONNEXION.phrase}</p>
-      </header>
-      <div className="centre">
-        <RessourcesLoginForm
-          v2027
-          avant={
-            lienInvalide ? (
-              <p role="alert" className="msg err" style={{ marginTop: 0 }}>
-                <Icone nom="alert" />
-                {TEXTES_CONNEXION.erreur}
-              </p>
-            ) : null
-          }
-          apres={
-            lienInvalide ? null : (
-              <p className="micro">
-                Vos supports, programmes et livrables <span className="nw">Axion-IA.com</span>, à
-                portée de main.
-              </p>
-            )
-          }
-        />
-      </div>
+      <RessourcesLoginForm
+        v2027
+        iconeEnvoi={<Icone nom="mail" />}
+        iconeEnvoye={<Icone nom="ok" />}
+        entete={
+          <header className="pt">
+            <h1>
+              {TEXTES_CONNEXION.titre.avant}
+              <em>{TEXTES_CONNEXION.titre.accent}</em>
+            </h1>
+            <p>{TEXTES_CONNEXION.phrase}</p>
+          </header>
+        }
+        avant={
+          lienInvalide ? (
+            <p role="alert" className="msg err" style={{ marginTop: 0 }}>
+              <Icone nom="alert" />
+              {TEXTES_CONNEXION.erreur}
+            </p>
+          ) : null
+        }
+        apres={
+          lienInvalide ? null : (
+            <p className="micro">
+              Vos supports, programmes et livrables <span className="nw">Axion-IA.com</span>, à
+              portée de main.
+            </p>
+          )
+        }
+      />
     </Chassis>
   );
 }

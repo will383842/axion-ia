@@ -52,6 +52,12 @@ describe("Aide V10", () => {
     expect(texte(html)).not.toMatch(/gagner|revenu garanti|€/i);
   });
 
+  it("« Retrouver mon espace » : un lien à l'écran, inerte en vue administrateur", () => {
+    const lien = 'href="/apporteur/dossier/retrouver"';
+    expect(renderToStaticMarkup(<VueAideV10 ctx={CTX} formulaire={FORM} />)).toContain(lien);
+    expect(renderToStaticMarkup(<VueAideV10 ctx={CTX_CONSOLE} />)).not.toContain(lien);
+  });
+
   it("vue administrateur : aucun formulaire, texte réservé", () => {
     const html = renderToStaticMarkup(<VueAideV10 ctx={CTX_CONSOLE} formulaire={FORM} />);
     expect(html).not.toContain("data-formulaire-aide");
