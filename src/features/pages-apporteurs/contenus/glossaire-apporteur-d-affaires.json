@@ -194,7 +194,7 @@
       "id": "contrat-apport",
       "intertitre": "Qu'est-ce qu'un « contrat d'apport d'affaires » ?",
       "accent": "contrat",
-      "fond": "ivoire",
+      "fond": "peche",
       "bloc": {
         "type": "definition",
         "sources": [
@@ -336,7 +336,7 @@
       "id": "siren",
       "intertitre": "Que signifie « SIREN » ?",
       "accent": "SIREN",
-      "fond": "peche",
+      "fond": "sable",
       "bloc": {
         "type": "definition",
         "sources": [
@@ -532,7 +532,7 @@
       "id": "prescripteur",
       "intertitre": "Qui appelle-t-on « prescripteur » ?",
       "accent": "prescripteur",
-      "fond": "sable",
+      "fond": "ivoire",
       "bloc": {
         "type": "definition",
         "sources": [

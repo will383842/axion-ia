@@ -268,6 +268,21 @@
   max-width: 72ch;
 }
 
+/* ---- Lexique : plusieurs définitions en grille ---- */
+.p27 .aa .aa-b1-lexique-g {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .aa .aa-b1-lexique-g > .aa-carte {
+  align-content: start;
+  gap: 12px;
+}
+.p27 .aa .aa-b1-lexique-g .aa-h2 {
+  font-size: var(--aa-t-h3);
+  line-height: 1.25;
+}
+
 /* ---- Comparatif : face à face ---- */
 .p27 .aa--comparatif .aa-b1-nuit {
   background: var(--color-mocha);
@@ -439,6 +454,43 @@
   font-weight: 800;
   text-decoration: none;
 }
+/* Téléphone : tuiles basses et index compact sur deux colonnes. */
+@media (max-width: 759px) {
+  .p27 .aa--sommaire .aa-b1-mosaique {
+    grid-auto-rows: auto;
+    gap: 8px;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    padding: 14px;
+    border-radius: 16px;
+    hyphens: manual;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li .aa-b1-grande-ic {
+    width: 28px;
+    height: 28px;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li:nth-child(1) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .p27 .aa--sommaire .aa-b1-theme ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .p27 .aa--sommaire .aa-b1-theme a {
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .p27 .aa--sommaire .aa-b1-theme a .aa-ic {
+    display: none;
+  }
+}
 
 /* ---- Largeurs ---- */
 @media (min-width: 760px) {
@@ -451,6 +503,9 @@
   }
   .p27 .aa--question .aa-b1-tuiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .aa--question .aa-g:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .p27 .aa--comparatif .aa-b1-face tr {
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr);
@@ -478,6 +533,23 @@
   }
 }
 @media (min-width: 900px) {
+  /* Six pistes : la dernière rangée se partage toute la largeur, sans case vide. */
+  .p27 .aa .aa-b1-lexique-g--3 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte {
+    grid-column: span 2;
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 1):nth-last-child(2),
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+  .p27 .aa .aa-b1-lexique-g--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .p27 .aa--question .aa-b1-magazine > .p27-in {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
