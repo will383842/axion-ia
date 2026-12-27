@@ -478,6 +478,13 @@ export async function reprendreEnAvalChaine(
         create: { jobId, status: "pending" },
         update: {},
       });
+      // Une approbation antérieure à cette exécution portait un autre texte : elle tombe.
+      if (jeton) {
+        await tx.reviewQueue.updateMany({
+          where: { jobId, status: { in: ["approved", "promoted_t1"] }, reviewedAt: { lt: jeton } },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null },
+        });
+      }
       return true;
     });
   }

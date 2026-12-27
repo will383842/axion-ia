@@ -1,11 +1,14 @@
 // Interrupteurs du réseau d'apporteurs (IMP-42). Tous éteints par défaut ; rien ne s'allume tout seul.
 // `equipe.*` : bascule réservée au super administrateur, tracée au journal. `APPORTEUR(S)_*` : lecture seule (Coolify).
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BasculeInterrupteurEquipe } from "@/components/admin/apporteurs/BasculeInterrupteurEquipe";
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { RYTHME_VIREMENT_GROUPE_PAR_DEFAUT } from "@/features/apporteurs-reseau/console/reglages-lecture";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { lireInterrupteursConsole } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
 import {
   CLE_LISTE_FORCAGE,
@@ -16,6 +19,15 @@ import {
 import { basculerInterrupteurEquipeAction } from "@/server/actions/apporteurs/interrupteurs";
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
+
+/** Console V10 allumée, cet écran est « Réglages » : même titre d'onglet que la page qui y renvoie. */
+export function generateMetadata(): Metadata {
+  return {
+    title: consoleV10Active()
+      ? "Réglages des apporteurs | Axion-IA.com Admin"
+      : "Interrupteurs du réseau | Axion-IA.com Admin",
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +61,7 @@ export default async function InterrupteursApporteursPage({
         ← Apporteurs
       </Link>
       <AdminPageHeader
-        title="Interrupteurs du réseau"
+        title={consoleV10Active() ? "Réglages" : "Interrupteurs du réseau"}
         description="Chaque fonction du réseau d'apporteurs d'Axion-IA.com est éteinte tant qu'on ne l'allume pas. Éteint : le comportement d'avant."
       />
 
@@ -188,6 +200,13 @@ export default async function InterrupteursApporteursPage({
           </li>
         </ul>
       </AdminCard>
+
+      {consoleV10Active() ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-3)] font-semibold">Virement groupé</h2>
+          <p>Rythme : {RYTHME_VIREMENT_GROUPE_PAR_DEFAUT} (valeur par défaut).</p>
+        </AdminCard>
+      ) : null}
     </AdminPageShell>
   );
 }

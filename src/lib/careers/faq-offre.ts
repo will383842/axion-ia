@@ -69,6 +69,9 @@ export function buildOfferFaq(
       : isFr
         ? "ouvert partout en France"
         : "open across France";
+  // Même condition que la ligne « Zone » de la page : hors télétravail, un poste
+  // rattaché à une ville est aussi ouvert à la France entière.
+  const franceEntiere = o.city || faqCities.length > 0 ? " Il est ouvert à la France entière." : "";
   const modeAnswer =
     faqCities.length > 1
       ? isFr
@@ -80,10 +83,10 @@ export function buildOfferFaq(
           : `Yes, this role is fully remote, ${remoteScope}.`
         : o.workMode === "hybrid"
           ? isFr
-            ? `Ce poste est en hybride : une partie en présentiel${cityPart} et une partie en télétravail.`
+            ? `Ce poste est en hybride : une partie en présentiel${cityPart} et une partie en télétravail.${franceEntiere}`
             : `This role is hybrid: partly on-site${cityPart} and partly remote.`
           : isFr
-            ? `Ce poste est en présentiel${cityPart}.`
+            ? `Ce poste est en présentiel${cityPart}.${franceEntiere}`
             : `This role is on-site${cityPart}.`;
   items.push({
     id: "teletravail",

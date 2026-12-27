@@ -26,13 +26,21 @@ import {
   estFormatSortant,
   prefixesStockageEmail,
 } from "@/lib/email-manuel/pieces-jointes";
-import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ISSUE_INCONNUE,
+  PREFIXE_ISSUE_INCONNUE,
+  PREUVE_ABSENCE_VERROU_MS,
+} from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { prestationRefusee } from "@/server/email-manuel/projet";
+import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
+import { suivrePersonne } from "@/server/email-manuel/personne";
+import { suppressionDemandee } from "@/server/email-manuel/suppression-stagiaire";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -54,12 +62,13 @@ export const estIdentifiantEmailManuel = (v: unknown): v is string =>
   typeof v === "string" && UUID.test(v);
 
 // `select` explicite : aucune colonne qu'une migration future ajouterait n'est lue (le worker
-// peut être en ligne avant elle).
+// peut être en ligne avant elle). `projetId` vient d'une migration déjà fusionnée (lot 7).
 const SELECTION = {
   id: true,
   entiteType: true,
   entiteId: true,
   contactId: true,
+  projetId: true,
   destinataireChiffre: true,
   destinataireHash: true,
   expediteurNom: true,
@@ -72,6 +81,8 @@ const SELECTION = {
   tentatives: true,
   envoyeLe: true,
   idRelais: true,
+  misEnFileLe: true,
+  modifieLe: true,
 } as const;
 
 async function lireLigne(id: string) {
@@ -194,21 +205,31 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
 
     // Issue inconnue : SANS condition sur `tentatives` (un rejeu déjà posé ne doit pas partir).
     // Une ligne retenue le reste, mais sa trace ne doit pas laisser croire que rien n'est parti.
-    async noterIssueInconnue(id: string): Promise<void> {
+    async noterIssueInconnue(id: string, motif: string = MOTIF_ISSUE_INCONNUE): Promise<void> {
       const maintenant = new Date();
       await prisma.emailManuel.updateMany({
         where: { id, envoyeLe: null, statut: { in: ["en_file", "echec"] } },
         data: {
           statut: "echec",
           echecLe: maintenant,
-          motif: MOTIF_ISSUE_INCONNUE,
+          motif,
           modifieLe: maintenant,
         },
       });
       await prisma.emailManuel.updateMany({
         where: { id, envoyeLe: null, statut: "retenu" },
-        data: { motif: MOTIF_ISSUE_INCONNUE, modifieLe: maintenant },
+        data: { motif, modifieLe: maintenant },
       });
+    },
+
+    /**
+     * Mise en file si ancienne que l'absence de verrou et de marqueur ne prouve plus rien (ils ont
+     * pu expirer) : rien ne part, et la ligne est close en « issue inconnue », jamais « rien n'est
+     * parti ». Même délai que la veille.
+     */
+    horsDelai(ligne: LigneEmailManuel): boolean {
+      const depuis = ligne.misEnFileLe ?? ligne.modifieLe;
+      return Date.now() - depuis.getTime() >= PREUVE_ABSENCE_VERROU_MS;
     },
 
     /** Dernière relecture, juste avant l'envoi : la ligne est-elle toujours à ce job ? */
@@ -321,12 +342,55 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (choix.length === 0) {
         return echec(ligne.id, "cette adresse n'est plus sur la fiche : rien n'est parti");
       }
-      // Information due (art. 14) et pas encore donnée : rien ne part.
+      const duContact = choix.find((c) => c.contactId === ligne.contactId) ?? choix[0]!;
+      const { clientId } = duContact;
+      // E-mail d'une prestation : toujours celle du client du destinataire.
+      if (await prestationRefusee(ligne.projetId, clientId)) {
+        return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
+      }
+      // Toutes les adresses connues de la personne, anciennes comprises : même règle qu'à l'envoi.
+      const personne = await suivrePersonne({
+        empreintes: choix.flatMap((c) => c.empreintesDeLaPersonne),
+        contactId: duContact.contactId,
+        fiche: ligne,
+        adresses: [adresse],
+      });
+      if (personne === null) {
+        return echec(
+          ligne.id,
+          "impossible de vérifier toutes les adresses de cette personne : rien n'est parti",
+        );
+      }
+      const { empreintes } = personne;
+      if (await suppressionDemandee(personne.stagiaires)) {
+        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
+      }
+      if (personne.ficheVidee) {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
+      // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
       // Jugé sur CE contact, comme à l'envoi.
-      if (choix.some((c) => c.contactId === ligne.contactId && c.origineInformation !== null)) {
+      const information = await informationDue({
+        ...duContact,
+        empreintesDeLaPersonne: empreintes,
+        clientId,
+      });
+      if (information.due && information.effacee) {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      if (
+        information.due &&
+        (information.origine === null || !blocInformationPresent(ligne.corpsHtml))
+      ) {
         return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
       }
-      const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
       const opposee = await prisma.emailOpposition.findFirst({
         where: { emailHash: { in: empreintes } },
         select: { id: true },
@@ -359,7 +423,6 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       }
       // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
       // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
-      const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
       const essai = await ficheDEssai({
         entiteType: ligne.entiteType,
         entiteId: ligne.entiteId,

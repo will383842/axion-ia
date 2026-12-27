@@ -182,7 +182,6 @@ export function VueActiviteV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
-      signeLe={arriveeLe}
       sousOngletsParLaVue
     >
       <SousOngletsCommissions contexte={contexte} actif="activite" />
@@ -243,7 +242,9 @@ export function VueActiviteV10({
                 <span className="bg-terracotta-soft text-terracotta-deep flex size-10 items-center justify-center rounded-full">
                   <Icone nom={c.icone} />
                 </span>
-                <b className="text-fg mt-1 text-[28px] leading-none font-extrabold">{c.valeur}</b>
+                <b className="text-fg mt-1 text-[28px] leading-none font-extrabold [overflow-wrap:anywhere]">
+                  {c.valeur}
+                </b>
                 <span className="text-fg text-[18px] font-semibold">{c.libelle}</span>
                 <span className="text-fg-soft text-[18px]">{c.definition}</span>
                 {c.detail ? <span className="text-fg text-[18px]">{c.detail}</span> : null}
@@ -347,7 +348,9 @@ export function VueActiviteV10({
             <ul className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {chiffres.map((c) => (
                 <li key={c.cle} className="flex flex-col">
-                  <b className="text-[28px] leading-none font-extrabold">{c.valeur}</b>
+                  <b className="text-[28px] leading-none font-extrabold [overflow-wrap:anywhere]">
+                    {c.valeur}
+                  </b>
                   <span className="text-mocha-fg-muted mt-1 text-[18px]">{c.libelle}</span>
                 </li>
               ))}

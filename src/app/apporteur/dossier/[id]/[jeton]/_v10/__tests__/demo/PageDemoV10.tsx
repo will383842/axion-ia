@@ -21,7 +21,7 @@ export function PageDemoV10() {
       <OngletsSoulignes
         etiquette="Sections de démonstration"
         onglets={[
-          { href: "#a", libelle: "Mes déclarations", actif: true },
+          { href: "#a", libelle: "Vos déclarations", actif: true },
           { href: "#b", libelle: "Demandes reçues" },
           { href: "#c", libelle: "Un onglet de plus" },
           { href: "#d", libelle: "Encore un onglet" },

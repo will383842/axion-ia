@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   demandesAppel: new Set<string>(),
   garde: false,
   existe: vi.fn(),
+  rubrique: new Set<string>(),
   codes: vi.fn(async (_ids: readonly string[]) => new Map<string, string>()),
   assurer: vi.fn(async (id: string) => `code-${id}`),
 }));
@@ -38,6 +39,12 @@ vi.mock("../../demandes/lecture", () => ({ fenetreRappelAllumee: vi.fn(async () 
 vi.mock("../../demandes/garde-lecture", () => ({
   existeDemandeAppel: (id: string) => h.existe(id),
   gardeAllumee: vi.fn(async () => h.garde),
+}));
+vi.mock("../../demandes/lecture-accueil-appel", () => ({
+  lireAccueilAppel: vi.fn(async (id: string) => ({
+    attendUnGeste: false,
+    rubrique: h.rubrique.has(id),
+  })),
 }));
 vi.mock("../../actions-deconnexion", () => ({
   seDeconnecterAction: Object.assign(
@@ -101,6 +108,7 @@ beforeEach(() => {
   h.fenetre = false;
   h.demandesAppel = new Set();
   h.garde = false;
+  h.rubrique = new Set();
   h.existe.mockImplementation(async (id: string) => h.demandesAppel.has(id));
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -177,6 +185,24 @@ describe("jours restants : les mêmes que dans l'espace actuel", () => {
   });
 });
 
+describe("ligne « prestation » : entreprise par entreprise, dans les deux espaces", () => {
+  it("absente pour l'entreprise déclarée sous l'avenant, gardée pour l'ancienne", async () => {
+    const LIGNE = "Prestation commandée, en attente de réalisation";
+    const prestation = { etat: "en_attente" };
+    const ancienne = decl("a", "confirmee", { prestation });
+    const nouvelle = decl("a2", "confirmee", { prestation, sansRealisation: true });
+    h.dossier = dossierDe(A, { contratDepuis2_8: false });
+    h.declarations.set(A, [ancienne, nouvelle]);
+    const html = await rendre();
+    expect(texte(carte(html, "a"))).toContain(LIGNE);
+    expect(texte(carte(html, "a2"))).not.toContain(LIGNE);
+    const actuel = (d: unknown) =>
+      texte(renderToStaticMarkup(<ListeDeclarations declarations={[d as never]} />));
+    expect(actuel(ancienne)).toContain(LIGNE);
+    expect(actuel(nouvelle)).not.toContain(LIGNE);
+  });
+});
+
 describe("texte « Comment ça se passe » selon le contrat signé", () => {
   const RESERVE = "est réservé pendant ces 60 jours";
   beforeEach(() => {
@@ -226,6 +252,17 @@ describe("onglet « Demandes reçues » : offre de priorité", () => {
   it("fenêtre éteinte, aucune demande d'appel, offre allumée : l'onglet est là", async () => {
     h.garde = true;
     expect(texte(await rendre())).toContain("Demandes reçues");
+  });
+});
+
+describe("onglet « Demandes reçues » : offre déjà posée", () => {
+  it("les trois autres lectures à faux, la rubrique de A ouverte : l'onglet est là", async () => {
+    h.rubrique = new Set([A]);
+    expect(texte(await rendre())).toContain("Demandes reçues");
+  });
+  it("tout à faux chez A (seule la rubrique de B est ouverte) : pas d'onglet", async () => {
+    h.rubrique = new Set([B]);
+    expect(texte(await rendre())).not.toContain("Demandes reçues");
   });
 });
 

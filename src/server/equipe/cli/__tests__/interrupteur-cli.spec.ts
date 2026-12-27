@@ -281,6 +281,7 @@ describe("réception « appel » : la dépendance entre les deux interrupteurs e
   it.each(["equipe.appel_reception", "equipe.garde_demandes"])(
     "%s : la commande dit la dépendance en une phrase, même à blanc",
     async (cle) => {
+      h.allumees = ["equipe.garde_demandes"];
       await run(cle, "allumer", "--par", "admin@exemple.test");
       expect(sortie).toContain(PHRASE_DEPENDANCE_RECEPTION_APPEL);
       // L'opérateur tape des clés : la phrase les donne, à côté des noms affichés.
@@ -289,6 +290,16 @@ describe("réception « appel » : la dépendance entre les deux interrupteurs e
       expect(h.ecrire).not.toHaveBeenCalled();
     },
   );
+
+  it("equipe.appel_reception ne s'allume pas tant que equipe.garde_demandes est éteint", async () => {
+    const PAR = ["--par", "admin@exemple.test", "--appliquer"];
+    expect(await run("equipe.appel_reception", "allumer", ...PAR)).toBe(1);
+    expect(sortie.join("\n")).toContain("equipe.garde_demandes est éteint");
+    expect(h.ecrire).not.toHaveBeenCalled();
+    expect(await run("equipe.appel_reception", "eteindre", ...PAR)).toBe(0);
+    h.allumees = ["equipe.garde_demandes"];
+    expect(await run("equipe.appel_reception", "allumer", ...PAR)).toBe(0);
+  });
 
   it("un interrupteur sans rapport ne l'affiche pas", async () => {
     await run("equipe.nouvel_arrivant", "allumer", "--par", "admin@exemple.test");

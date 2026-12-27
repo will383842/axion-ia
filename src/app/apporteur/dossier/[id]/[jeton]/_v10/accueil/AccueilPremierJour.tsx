@@ -45,6 +45,7 @@ export function AccueilPremierJour({
   contexte,
   fiche,
   carte,
+  affiche,
   carteBienDemarrer = null,
 }: {
   contexte: ContexteEspace;
@@ -52,6 +53,8 @@ export function AccueilPremierJour({
   fiche: boolean;
   /** La carte de visite est proposée (interrupteur de la carte allumé). */
   carte: boolean;
+  /** L'affiche Journée IA est allumée : sinon son PDF répond « introuvable ». */
+  affiche: boolean;
   carteBienDemarrer?: ReactNode;
 }) {
   const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
@@ -64,7 +67,7 @@ export function AccueilPremierJour({
     icone: NomIcone;
     href: string | null;
   }[] = [];
-  if (fiche)
+  if (fiche && affiche)
     raccourcisSecondaires.push({
       cle: "fiche",
       libelle: T.imprimerFicheJourneeIa,

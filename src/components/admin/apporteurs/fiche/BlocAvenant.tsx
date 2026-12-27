@@ -65,7 +65,7 @@ export function BlocAvenant({
    * Contrat 2.11 allumé SEULEMENT (absent : bloc d'avant, inchangé) : l'avenant que « Proposer » mettrait en place,
    * lu côté serveur sur la version EN VIGUEUR ; `null` : rien à proposer (ou une ligne est déjà en cours).
    */
-  aProposer?: { numero: 1 | 2 | 3; versionCible: string } | null;
+  aProposer?: { numero: 1 | 2 | 3 | 4; versionCible: string } | null;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -174,7 +174,10 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            {(allume || ligne.versionCible === "2.11" || ligne.versionCible === "2.12") &&
+            {(allume ||
+              ligne.versionCible === "2.11" ||
+              ligne.versionCible === "2.12" ||
+              ligne.versionCible === "2.13") &&
             ligne.versionCible
               ? `Dernier avenant (version ${ligne.versionCible}) — état : `
               : "État : "}
@@ -184,7 +187,13 @@ export function BlocAvenant({
           {ligne.relanceLe ? <p>Relancé le {ligne.relanceLe}</p> : null}
           {ligne.accepteLe ? <p>Accepté le {ligne.accepteLe}</p> : null}
           {ligne.enregistreLe ? <p>Date d&apos;effet : {ligne.enregistreLe}</p> : null}
-          {ligne.aPreuve ? <p>Preuve d&apos;acceptation enregistrée.</p> : null}
+          {ligne.aPreuve ? (
+            <p>
+              {ligne.statut === "decline"
+                ? "Preuve du refus enregistrée."
+                : "Preuve d'acceptation enregistrée."}
+            </p>
+          ) : null}
         </>
       ) : versionSignee ? (
         <p>Contrat signé en version {versionSignee}. Aucun avenant proposé.</p>
@@ -276,11 +285,13 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            {ligne.versionCible === "2.12"
-              ? "Avenant n° 3 (PDF)"
-              : ligne.versionCible === "2.11"
-                ? "Avenant n° 2 (PDF)"
-                : "Avenant 2.8 (PDF)"}
+            {ligne.versionCible === "2.13"
+              ? "Avenant n° 4 (PDF)"
+              : ligne.versionCible === "2.12"
+                ? "Avenant n° 3 (PDF)"
+                : ligne.versionCible === "2.11"
+                  ? "Avenant n° 2 (PDF)"
+                  : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">

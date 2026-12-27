@@ -61,5 +61,5 @@ export const CONFIG_DIRIGEANTS: ConfigIntervention = {
   ],
   titreMeta: "Interventions dirigeants · 1-to-1 stratégique · Axion-IA.com",
   description:
-    "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique — panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité.",
+    "Une journée 1-to-1 dédiée au dirigeant : Vision IA stratégique, panorama de votre secteur, leviers hiérarchisés, note de cadrage. Pour un seul dirigeant, pas un comité.",
 };

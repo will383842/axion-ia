@@ -57,24 +57,19 @@ interface Props {
 }
 
 /**
- * Titre et description. Le terme cherché (« commercial IA ») est en tête du titre ;
- * le montant n'y figure plus (le titre tient en 60 caractères avec la marque) et
- * n'apparaît dans la description que si l'interrupteur R7 le publie.
+ * Titre et description, les mêmes que la page « Rejoindre l'équipe » et la refonte 2027.
+ * Aucun montant : le titre tient en 60 caractères avec la marque, la description en 155.
  */
-const TITRE_META = "Rejoindre l'équipe Axion-IA.com";
+const TITRE_META = "Devenir apporteur d’affaires IA · Axion-IA.com";
+const DESCRIPTION_META =
+  "Devenez apporteur d’affaires indépendant pour Axion-IA.com : une commission sur chaque Journée IA payée, sans exclusivité ni frais d’entrée. Postulez.";
 
-function textesMeta() {
+/** Description de l'annonce (données structurées) : distincte de la description de la page. */
+function descriptionAnnonce(): string {
   const p = chiffresApporteurs();
   return p.commissionPublique
-    ? {
-        title: TITRE_META,
-        description: `Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. ${p.commission} HT indicatifs par journée payée. Sans CV.`,
-      }
-    : {
-        title: TITRE_META,
-        description:
-          "Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. Une commission sur chaque journée payée. Sans CV.",
-      };
+    ? `Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. ${p.commission} HT indicatifs par journée payée. Sans CV.`
+    : "Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. Une commission sur chaque journée payée. Sans CV.";
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -100,10 +95,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       await metaLandingApporteurs2027(isQualiopiCertificationObtenue()),
     );
   }
-  const { title, description } = textesMeta();
   return {
-    ...(await buildProductMetadata({ locale, path: PATH, title, description })),
-    title: { absolute: title },
+    ...(await buildProductMetadata({
+      locale,
+      path: PATH,
+      title: TITRE_META,
+      description: DESCRIPTION_META,
+    })),
+    title: { absolute: TITRE_META },
     keywords: buildCommercialKeywords({ financementAffichable: isQualiopiCertificationObtenue() }),
   };
 }
@@ -148,7 +147,7 @@ export default async function DevenirCommercialHub({ params }: Props) {
 
   const p = chiffresApporteurs();
   const faq = faqPrincipale(p);
-  const { description } = textesMeta();
+  const description = descriptionAnnonce();
   const jobPosting = buildApporteurJobPostingJsonLd(locale);
 
   return (

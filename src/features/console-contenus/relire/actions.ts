@@ -29,6 +29,7 @@ import {
   CONSIGNE_MIN,
   COOKIE_MESSAGE,
   MESSAGE_ECHEC,
+  MESSAGE_PART_EN_PUBLICATION,
   MESSAGE_ROLE_LECTURE,
   type MessageRelire,
 } from "./message";
@@ -149,9 +150,20 @@ export async function approuverEnForcantDepuisConsole(formData: FormData): Promi
   const id = texte(formData, "id");
   if (!(await roleEcrit())) return refuser({ ok: false, message: MESSAGE_ROLE_LECTURE, id });
   const empreinte = texte(formData, "empreinteTexte");
+  // « Publier quand même » (super_admin, rôle revérifié par l'action) : la case est exigée ici aussi.
+  const derogation = texte(formData, "derogation") === "oui";
+  if (derogation && texte(formData, "confirme") !== "oui") {
+    return refuser({ ok: false, message: "Cochez la case de confirmation avant d'envoyer.", id });
+  }
+  const motif = texte(formData, "motifForcage");
   await decider(
     id,
-    () => approveReviewEnForcant(id, texte(formData, "motifForcage"), empreinte || undefined),
-    "Fiche approuvée en forçant : elle part en publication.",
+    () =>
+      derogation
+        ? approveReviewEnForcant(id, motif, empreinte || undefined, true)
+        : approveReviewEnForcant(id, motif, empreinte || undefined),
+    derogation
+      ? MESSAGE_PART_EN_PUBLICATION
+      : "Fiche approuvée en forçant : elle part en publication.",
   );
 }

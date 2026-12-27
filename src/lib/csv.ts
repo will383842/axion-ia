@@ -23,7 +23,7 @@
  * `'+33 6 …`, sur toutes les lignes.
  *
  * On exempte donc les valeurs qui commencent par `+` ou `-` et ne contiennent
- * QUE des chiffres, espaces, points, tirets et parenthèses. L'exemption est
+ * QUE des chiffres, espaces, points, virgules, tirets et parenthèses. L'exemption est
  * sûre par construction : toute charge connue (`cmd|`, `HYPERLINK`, `SUM`,
  * `DDE`, `IMPORTXML`) exige des lettres, qu'aucune valeur exemptée ne peut
  * contenir. `=` n'est jamais exempté : il n'a aucun usage légitime en tête de
@@ -37,7 +37,7 @@ const PREFIXE_FORMULE = /^[=+\-@\t\r]/;
  * Valeur numérique/téléphonique : signe puis chiffres et séparateurs, aucune
  * lettre. Ne peut porter aucune formule exécutable.
  */
-const SIGNE_INOFFENSIF = /^[+-][\d\s().-]+$/;
+const SIGNE_INOFFENSIF = /^[+-][\d\s().,-]+$/;
 
 /** Caractères imposant l'entourage par des guillemets (RFC 4180 + `;` FR). */
 const DOIT_ETRE_CITE = /[",;\n\r]/;

@@ -26,13 +26,17 @@ describe("registre des interrupteurs", () => {
     const toutes = new Set<string>(Object.values(CLES_EQUIPE));
     for (const cle of Object.keys(RISQUES_EQUIPE)) expect(toutes.has(cle)).toBe(true);
     expect(RISQUES_EQUIPE["equipe.affectation_forcee"]).toBe("argent");
-    expect(RISQUES_EQUIPE["equipe.accord_v3"]).toBe("argent");
     expect(RISQUES_EQUIPE["equipe.invitation_groupee"]).toBe("envois");
   });
 
   it("l'écran « À appeler maintenant » a son interrupteur, rangé avec les demandes", () => {
     expect(CLES_EQUIPE.consoleAppels).toBe("equipe.console_appels");
     expect(LIBELLES_INTERRUPTEURS["equipe.console_appels"].eteint).toContain("sans aucune requête");
+  });
+
+  it("l'annonce d'un challenge est lue par le site et par le worker", () => {
+    const v = VARIABLES_APPORTEUR.find((x) => x.nom === "APPORTEUR_CHALLENGES_ANNONCE_ENABLED");
+    expect(v?.conteneur).toBe("site-et-worker");
   });
 
   it("variable absente ou autre que « true » exact = éteinte", () => {

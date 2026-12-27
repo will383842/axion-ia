@@ -11,8 +11,7 @@
  * 2. **GEO-131** — l'inverse : `/ressources` répond 200, est indexable, et
  *    n'était déclarée dans AUCUN sitemap.
  * 3. **GEO-145** — `/fr/equipe/williams` (auteur des articles), page CIBLE du `@id` du nœud `Person` de
- *    tout le JSON-LD éditorial, absente des sitemaps alors que
- *    `/fr/equipe/williams` y est.
+ *    tout le JSON-LD éditorial : elle doit rester dans un plan (`sitemaps/equipe.xml`).
  * 4. **GEO-147** — un sub-sitemap `guides` redondant, à une seule URL déjà
  *    émise par `pages.xml`.
  *
@@ -95,17 +94,14 @@ describe("pages.xml — ce qui est indexable y entre (GEO-131)", () => {
 });
 
 describe("fiches d'équipe — le graphe d'entité ne reste pas ouvert (GEO-145)", () => {
-  for (const slug of ["williams"]) {
-    it(`/fr/equipe/${slug} est déclarée explicitement`, () => {
-      expect(
-        SITEMAP.includes(`/fr/equipe/${slug}`),
-        `la fiche ${slug} n'est plus déclarée. Le template /equipe/[slug] étant ` +
-          `exclu (slug template), ces URLs ne sont découvrables QUE par cette ` +
-          `déclaration explicite — et celle de Williams est la cible du @id Person ` +
-          `de tout le JSON-LD éditorial.`,
-      ).toBe(true);
-    });
-  }
+  it("la fiche de Williams est déclarée par `sitemaps/equipe.xml`", () => {
+    expect(
+      source("src/app/sitemaps/equipe.xml/route.ts"),
+      "la fiche de Williams n'est plus déclarée. Le template /equipe/[slug] étant exclu de " +
+        "`pages.xml`, elle n'est découvrable par un plan QUE là, et elle est la cible du @id " +
+        "Person de tout le JSON-LD éditorial.",
+    ).toContain("ficheDepuisWilliams().fiche.slug");
+  });
 });
 
 describe("sub-sitemaps — pas de doublon à une URL (GEO-147)", () => {

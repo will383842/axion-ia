@@ -10,12 +10,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   groupe: false,
+  role: "super_admin",
   total: { signe: 3, a_verifier: 2, dossier_en_cours: 1, a_completer: 0 } as Record<string, number>,
   lignes: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
-  gardePage: async () => ({ autorise: true, role: "super_admin" }),
+  gardePage: async () => ({ autorise: true, role: h.role }),
 }));
 vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   NouvelApporteurForm: () => <button type="button">Nouvel apporteur</button>,
@@ -103,6 +104,7 @@ const liens = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
 
 beforeEach(() => {
   h.groupe = false;
+  h.role = "super_admin";
   h.lignes = [ligne("a1", "signe"), ligne("a2", "signe")];
   vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", undefined as unknown as string);
 });
@@ -147,7 +149,7 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
 
   it("dit la différence entre « Actifs » et les apporteurs actifs du Pilotage", async () => {
     expect(await rendre()).toContain(
-      "Sous contrat : dossier signé. Un apporteur « actif » a au moins 1 € de vente (voir Pilotage).",
+      "Sous contrat : dossier signé. Un apporteur « actif » a au moins un euro de vente (voir Pilotage).",
     );
   });
 
@@ -215,6 +217,18 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
     const suivant = /<a[^>]*href="([^"]*page=2[^"]*)"/.exec(html)?.[1] ?? "";
     expect(suivant).toContain("tri=nom");
     expect(suivant).toContain("ville=Bourg");
+  });
+
+  it("secrétariat : ni cases de masse ni export ; administrateur : les deux", async () => {
+    h.lignes = [ligne("a1", "dossier_en_cours")];
+    const admin = await rendre({ onglet: "en_cours" });
+    expect(admin).toContain('id="actions-masse"');
+    expect(admin).toContain("/apporteurs/export?");
+    h.role = "secretaire";
+    const secretaire = await rendre({ onglet: "en_cours" });
+    expect(secretaire).not.toContain('id="actions-masse"');
+    expect(secretaire).not.toContain('form="actions-masse"');
+    expect(secretaire).not.toContain("/apporteurs/export?");
   });
 
   it("en-têtes de tri : cible de 24 px au moins ; le nom de vue prévient", async () => {

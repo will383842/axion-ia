@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import robots, { revalidate } from "./robots";
+import robots, { dynamic } from "./robots";
 
 const OUVERTS = [
   "/design",
@@ -55,7 +55,7 @@ describe("R21 : robots.txt et noindex", () => {
       expect(readFileSync(f, "utf8")).toMatch(/robots:\s*\{\s*index:\s*false/);
   });
 
-  it("le fichier est régénéré : l'interrupteur agit sans reconstruction", () => {
-    expect(revalidate).toBe(3600);
+  it("le fichier est calculé à chaque lecture : l'interrupteur agit dès la mise en ligne", () => {
+    expect(dynamic).toBe("force-dynamic");
   });
 });
