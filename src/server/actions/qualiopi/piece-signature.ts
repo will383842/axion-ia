@@ -167,7 +167,8 @@ export type ResultatSignaturePiece =
        */
       activationRefusee?: string;
     }
-  | { ok: false; raison: RefusSignaturePiece; message: string };
+  /** `champ` : la saisie en cause quand `raison` ne suffit pas à la désigner (déclaration du signataire). */
+  | { ok: false; raison: RefusSignaturePiece; message: string; champ?: string };
 
 /**
  * ⚠️ Le jeton authentifie le porteur, pas ses autres arguments.
@@ -564,7 +565,12 @@ export async function signerPieceParJetonAction(input: {
       donnees.declaration ?? { nom: undefined, fonction: undefined, pouvoirEngager: undefined },
     );
     if (!decl.ok) {
-      return { ok: false, raison: "declaration_requise", message: decl.message };
+      return {
+        ok: false,
+        raison: "declaration_requise",
+        message: decl.message,
+        champ: decl.raison,
+      };
     }
     if (donnees.code === undefined) {
       return {
