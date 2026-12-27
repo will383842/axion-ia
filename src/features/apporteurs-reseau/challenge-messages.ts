@@ -45,6 +45,8 @@ export const MESSAGES_ERREUR = {
     "Ce challenge a plusieurs niveaux, mais les niveaux sont éteints sur le serveur : il ne paierait que le premier. Faites-les allumer avant de publier.",
   paliers_non_lus:
     "Les niveaux de ce challenge ne se lisent pas (absents, en double, non croissants, ou premier niveau différent du seuil et de la prime). Corrigez-les avant de publier.",
+  niveau_pas_pret:
+    "Ce type de challenge ne peut pas encore être publié : l'outil ne sait pas encore le compter comme son règlement le promet.",
   accord_non_lu:
     "Le règlement parle de son acceptation d'une façon que l'outil ne sait pas lire. Écrivez : « Vous acceptez ce règlement dans votre espace avant le versement d'une prime », sans « sans inscription », ou retirez la phrase.",
   accord_eteint:
