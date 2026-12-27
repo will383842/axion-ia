@@ -665,6 +665,49 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await geste).toEqual({ ok: false, code: "commission" });
   });
 
+  it("validation pendant un rejet en cours : le complément n'est pas payé sur un client impayé", async () => {
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    const seconde = await commande(a1, 4);
+    await constater();
+    const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id: seconde },
+    });
+    let validation!: ReturnType<typeof valider>;
+    // Un rejet en cours : son verrou sur la facture, son écriture pas encore validée.
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${factureId}::uuid FOR UPDATE`;
+        await tx.factureFormation.update({
+          where: { id: factureId },
+          data: { statut: "en_retard", paidAt: null },
+        });
+        validation = valider();
+        await new Promise((r) => setTimeout(r, 700));
+      },
+      { timeout: 10_000 },
+    );
+    expect(await validation).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(await montants()).toEqual([11_100]);
+  }, 30_000);
+
+  it("liste des produits changée après la publication : validation refusée, rien n'est versé", async () => {
+    await commande(a1, 2);
+    await constater();
+    // Règle figée par la base à la publication : levée pour ce seul essai.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+      await tx.challengeApporteur.update({
+        where: { id: challengeId },
+        data: { produitsEligibles: ["journee-ia", "formation"] },
+      });
+    });
+    expect(await valider()).toMatchObject({ ok: false, code: "niveaux_modifies" });
+    expect(await montants()).toEqual([]);
+  });
+
   it("deux clics et deux constats en même temps : jamais deux versements", async () => {
     await commande(a1, 2);
     await constater();
@@ -1013,6 +1056,64 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       expect(await ramener()).toEqual({ ok: true });
       expect(await vives()).toEqual([11_100]);
       await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
+    });
+
+    it.each(["true", "false"])(
+      "constat en panne pendant la levée, réglage du rejet à %s : la somme n'est jamais libre",
+      async (reglage) => {
+        const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+        await commande(a1, 2);
+        const c = await commande(a1, 4);
+        await constater();
+        await valider();
+        await facturer(33_300);
+        const { id } = (await sommes())[0]!;
+        await prisma.commissionApporteur.update({
+          where: { id },
+          data: { litigeDepuis: APRES, litigeMotif: "[encaissement rejeté] essai" },
+        });
+        await annuler(c);
+        vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", reglage);
+        const table = prisma.challengeApporteur as unknown as { findMany: unknown };
+        const lire = table.findMany;
+        table.findMany = async () => {
+          throw new Error("panne d'essai");
+        };
+        try {
+          await leverSuspension(id, null, APRES);
+        } finally {
+          table.findMany = lire;
+        }
+        expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+        expect(await ramener()).toEqual({ ok: true });
+        expect(await vives()).toEqual([11_100]);
+      },
+    );
+
+    it("lot commandé sur la ligne à ramener : refusé, aucune ligne touchée", async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(11_100 * 3);
+      await annuler(c);
+      await constater();
+      const { id: primeId } = await primeDe(a1);
+      await prisma.challengeRemiseLot.create({
+        data: {
+          primeId,
+          palierRang: 2,
+          typeRecompense: "coffret",
+          libelle: "Coffret d'essai",
+          valeurHtCents: 33_300,
+          statut: "commande",
+          fournisseur: "Maison",
+          commandeLe: new Date(),
+        },
+      });
+      const avant = await sommes();
+      expect(await ramener()).toMatchObject({ ok: false, code: "lot_commande" });
+      expect(await sommes()).toEqual(avant);
     });
 
     it("suspendue à la main avant la baisse, puis levée : rien de virable, puis 111", async () => {

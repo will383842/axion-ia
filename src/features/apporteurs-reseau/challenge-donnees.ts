@@ -735,6 +735,7 @@ async function publierDans(
           primeHtCents: c.primeHtCents,
           reglement: c.reglement,
           affiche: cartes.valeur,
+          produitsEligibles: c.produitsEligibles,
         },
         paliers,
       ),

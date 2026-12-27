@@ -330,7 +330,10 @@ export async function leverSuspension(
     where: { id, litigeDepuis: depuis },
     data: { litigeDepuis: null, litigeMotif: null },
   };
-  if (estPrimeChallenge(avant) && process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true") {
+  if (
+    estPrimeChallenge(avant) &&
+    (parRejet || process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true")
+  ) {
     // Un rejet peut arriver pendant la levée : même verrou que lui (les factures qui comptent), puis
     // le compte est refait une dernière fois. Le rejet passe avant (levée refusée) ou après (il suspend).
     const refus = await prisma.$transaction(
