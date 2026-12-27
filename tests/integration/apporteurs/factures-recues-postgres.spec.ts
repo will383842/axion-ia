@@ -287,6 +287,17 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
     const admin = await prisma.adminUser.create({
       data: { name: "Essai", email: `${randomUUID()}@exemple.invalid`, passwordHash: "x" },
     });
+    // Les trois dépôts s'attendent : sans cela, une saisie déjà validée arrête les autres avant leur dépôt.
+    const { uploadToR2 } = await import("@/lib/r2-storage");
+    let deposes = 0;
+    let ouvrir = () => {};
+    const tousDeposes = new Promise<void>((r) => (ouvrir = r));
+    const depot = async () => {
+      if (++deposes === 3) ouvrir();
+      await tousDeposes;
+      return { key: "k", etag: null, sizeBytes: 1 };
+    };
+    for (let i = 0; i < 3; i++) vi.mocked(uploadToR2).mockImplementationOnce(depot as never);
     const trois = await Promise.all(
       ["W-1", "W-1", "W-1"].map((n) => saisir(a, p.commissionId, n, 0, admin.id)),
     );
@@ -315,6 +326,8 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
     // Reçue le 11/01, acceptée le 20/01 : échéance au 10/02, pas 30 jours après l'acceptation.
     expect(v).toMatchObject({ numero: "F-1", factureRecue: true });
     expect(v.echeanceLe.toISOString().slice(0, 10)).toBe("2027-02-10");
+    // Datée du 10/01 par la personne, acceptée le 20/01.
+    expect(v.factureLe.toISOString().slice(0, 10)).toBe("2027-01-10");
     expect(JSON.stringify(espace)).not.toContain("AXI-FRA");
 
     const { lireEntreeReleve } =
@@ -333,6 +346,19 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
       recue: true,
     });
     expect(JSON.stringify(contenu)).not.toContain("AXI-FRA");
+    // Factures illisibles : pas de relevé faux, la préparation échoue.
+    const { lireEcheancesRecues } =
+      await import("@/features/apporteurs-reseau/facture-recue-lecture");
+    // Vraie panne (table renommée un instant) : un espion casserait les lectures suivantes de Prisma.
+    await prisma.$executeRaw`ALTER TABLE "apporteur_factures_recues" RENAME TO "afr_panne"`;
+    try {
+      expect((await lireEcheancesRecues([x.reference])).size).toBe(0);
+      await expect(
+        lireEntreeReleve(x.a, "2027-01", new Date("2027-02-02T10:00:00Z")),
+      ).rejects.toThrow();
+    } finally {
+      await prisma.$executeRaw`ALTER TABLE "afr_panne" RENAME TO "apporteur_factures_recues"`;
+    }
 
     const { etatGelDesLignes } = await import("@/features/apporteurs-reseau/gel-virements-regles");
     const gel = etatGelDesLignes(
@@ -433,6 +459,24 @@ describe.skipIf(!jetable)("factures reçues sur Postgres réel", () => {
     });
     const l = await prisma.commissionApporteur.findUniqueOrThrow({ where: { id: x.commissionId } });
     expect(l).toMatchObject({ statut: "annulee", autofactureNumero: null, avoirNumero: null });
+  });
+
+  it("« conforme » : montant changé ou ligne suspendue refusés ; échéance lue dans les virements", async () => {
+    const a = await personne();
+    const p = await prime(a);
+    const s = await saisir(a, p.commissionId, "M-1");
+    if (!s.ok) throw new Error(s.message);
+    const changer = (data: { montantCents?: number; litigeDepuis?: Date | null }) =>
+      prisma.commissionApporteur.update({ where: { id: p.commissionId }, data });
+    await changer({ montantCents: 6_900 });
+    expect(await conforme(s.id)).toMatchObject({ ok: false });
+    await changer({ montantCents: 7_000, litigeDepuis: maintenant });
+    expect(await conforme(s.id)).toMatchObject({ ok: false });
+    const l = await changer({ litigeDepuis: null });
+    expect(l.autofactureNumero).toBeNull();
+    expect(await conforme(s.id)).toMatchObject({ ok: true });
+    const v = (await facturation.lireVirementsAFaire()).find((x) => x.apporteurId === a);
+    expect(v?.echeanceFigee?.toISOString().slice(0, 10)).toBe("2027-02-10");
   });
 
   it("fraude après virement : refus, aucune ligne créée", async () => {

@@ -328,7 +328,7 @@ export function assemblerEspaceCommissions(e: {
   regimes?: RegimesLus;
   paiementsIntegraux?: PaiementsIntegraux;
   /** Factures reçues de l'apporteur, par référence interne : son numéro et l'échéance fixée au contrôle. */
-  recues?: ReadonlyMap<string, { numero: string; echeanceLe: Date | null }>;
+  recues?: ReadonlyMap<string, { numero: string; dateFacture: Date; echeanceLe: Date | null }>;
   maintenant: Date;
   presentations: readonly PresentationLue[];
   reservations: readonly ReservationLue[];
@@ -487,6 +487,7 @@ export function assemblerEspaceCommissions(e: {
     return {
       ...c,
       numeroFacture: r?.numero ?? null,
+      factureLe: c.factureLe && (r?.dateFacture ?? c.factureLe),
       echeanceLe: c.echeanceLe && (r?.echeanceLe ?? c.echeanceLe),
       factureRecue: true,
     };
@@ -505,6 +506,7 @@ export function assemblerEspaceCommissions(e: {
             return {
               ...v,
               numero: r?.numero ?? v.numero,
+              factureLe: r?.dateFacture ?? v.factureLe,
               echeanceLe: r?.echeanceLe ?? v.echeanceLe,
               factureRecue: true as const,
             };

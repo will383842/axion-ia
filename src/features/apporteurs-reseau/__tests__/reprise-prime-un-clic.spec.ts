@@ -76,6 +76,13 @@ vi.mock("@/auth", () => ({
   auth: async () => (h.user ? { user: { id: "adm-1", role: h.role } } : null),
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(url);
+  },
+}));
+vi.mock("../facture-recue-lecture", () => ({ retirerFactureRecue: vi.fn(async () => true) }));
 vi.mock("../challenge-constat", () => ({
   recompterPrime: vi.fn(async () => h.recompte),
   constaterChallengesAvecEtat: vi.fn(),
@@ -183,6 +190,7 @@ vi.mock("@/lib/prisma", () => {
 
 import {
   confirmerReprisePrime,
+  confirmerReprisePrimeAction,
   reprendrePrimePourFraude,
   garderPrime,
 } from "../actions-primes-console";
@@ -194,6 +202,20 @@ beforeEach(() => {
 });
 
 describe("confirmer la reprise d'une prime", () => {
+  it.each([
+    ["AXI-FRA-2027-0001", "reprise_facture"],
+    [null, "reprise"],
+  ])("adresse de retour, pièce %s : retour=%s", async (numero, retour) => {
+    h.commission["autofactureNumero"] = numero;
+    const fd = new FormData();
+    fd.set("challengeId", CH);
+    fd.set("id", PRIME);
+    fd.set("motif", "client remboursé");
+    await expect(confirmerReprisePrimeAction(fd)).rejects.toThrow(
+      new RegExp(`[?]retour=${retour}$`),
+    );
+  });
+
   it("1. commission pas encore facturée : annulerCommission, prime « reprise »", async () => {
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);

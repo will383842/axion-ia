@@ -157,6 +157,7 @@ export async function lireEntreeReleve(
   // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
   const recues = await lireEcheancesRecues(
     brutes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
+    true,
   );
 
   const commissions: CommissionLue[] = brutes.map((c) => {
