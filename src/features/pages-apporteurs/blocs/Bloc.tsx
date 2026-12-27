@@ -138,7 +138,10 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
   const { c, page, ouvertes } = ctx;
   const hrefOuverte = (slug?: string) =>
     slug && ouvertes.some((o) => o.slug === slug) ? cheminPage(slug) : undefined;
-  const rang = page.sections.findIndex((s) => s.bloc === bloc);
+  const rang = Math.max(
+    0,
+    page.sections.findIndex((s) => s.bloc === bloc),
+  );
   const dessin = (i: number) => dessinDe(page.slug, rang + i);
   switch (bloc.type) {
     case "formule":
