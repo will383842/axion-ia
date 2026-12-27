@@ -168,7 +168,7 @@
             "titre": "Un négoce de matériaux à plusieurs dépôts",
             "texte": "Chaque dépôt prend des commandes au comptoir et par message, puis les achats regroupent les besoins en fin de semaine.",
             "taille": "pme",
-            "dessin": "quai"
+            "dessin": "atelier"
           },
           {
             "titre": "Un grossiste alimentaire",
@@ -413,7 +413,7 @@
     },
     {
       "question": "Que voit un apporteur après avoir déclaré un grossiste ?",
-      "reponse": "L'espace personnel liste l'entreprise déclarée, les commissions, les factures et les documents. La réservation dure soixante jours.",
+      "reponse": "L'espace personnel liste l'entreprise déclarée, les commissions, les factures et les documents. La réservation dure soixante jours. Les challenges et leurs règlements y figurent aussi.",
       "sources": [
         {
           "type": "plan12A",

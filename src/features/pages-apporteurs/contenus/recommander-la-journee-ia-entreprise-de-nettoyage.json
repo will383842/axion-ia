@@ -395,7 +395,7 @@
     },
     {
       "question": "Une entreprise de propreté à plusieurs agences intéresse-t-elle Axion-IA.com ?",
-      "reponse": "Oui, les structures jusqu'à plusieurs agences sont concernées. Indiquez dans la déclaration l'établissement où vous avez rencontré votre contact.",
+      "reponse": "Oui, les structures jusqu'à plusieurs agences sont concernées. Indiquez dans la déclaration l'établissement où vous avez rencontré votre contact. Demandez aussi qui décide.",
       "sources": [
         {
           "type": "site",

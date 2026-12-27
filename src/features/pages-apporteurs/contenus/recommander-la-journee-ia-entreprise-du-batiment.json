@@ -320,7 +320,7 @@
     },
     {
       "question": "Que dire à un dirigeant du bâtiment débordé par les attestations ?",
-      "reponse": "Demandez qui remarque qu'une pièce de sous-traitant a expiré. S'il se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui.",
+      "reponse": "Demandez qui remarque qu'une pièce de sous-traitant a expiré. S'il se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui. Son accord suffit pour lancer le contact.",
       "sources": [
         {
           "type": "site",
@@ -341,7 +341,7 @@
     },
     {
       "question": "La Journée IA s'adresse-t-elle aux artisans du bâtiment installés seuls ?",
-      "reponse": "Elle s'adresse aux entreprises de toutes tailles. Pour un artisan, parlez des demandes faites sur place et jamais facturées.",
+      "reponse": "Elle s'adresse aux entreprises de toutes tailles. Pour un artisan, parlez des demandes faites sur place et jamais facturées. Son établissement se déclare comme les autres.",
       "sources": [
         {
           "type": "site",
@@ -362,7 +362,7 @@
     },
     {
       "question": "Faut-il connaître les chantiers pour recommander La Journée IA ?",
-      "reponse": "Aucune technique n'est demandée. Connaître le dirigeant et son souci de bureau suffit ; l'équipe d'Axion-IA.com s'occupe du reste.",
+      "reponse": "Aucune technique n'est demandée. Connaître le dirigeant et son souci de bureau suffit ; l'équipe d'Axion-IA.com s'occupe du reste. Elle présente et réalise.",
       "sources": [
         {
           "type": "plan12A",

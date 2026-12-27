@@ -162,7 +162,7 @@
         ],
         "paragraphes": [
           "Une journée consacrée au fonctionnement réel du siège : ce qui revient chaque semaine, ce qui attend, ce qui peut être simplifié.",
-          "Vous présentez le nom, Axion-IA.com poursuit la discussion et réalise. Aucun argument technique ne vous est demandé."
+          "Vous présentez le nom, Axion-IA.com poursuit la discussion, répond aux questions techniques et réalise."
         ]
       }
     },
@@ -425,7 +425,7 @@
     },
     {
       "question": "Une fédération peut-elle parler de La Journée IA à ses adhérents ?",
-      "reponse": "Oui, librement, si elle le juge utile. Chaque entreprise adhérente intéressée se déclare séparément, avec l'accord de son dirigeant.",
+      "reponse": "Oui, librement, si elle le juge utile. Chaque entreprise adhérente intéressée se déclare séparément, avec l'accord de son dirigeant. Elle reste libre de ce choix.",
       "sources": [
         {
           "type": "site",

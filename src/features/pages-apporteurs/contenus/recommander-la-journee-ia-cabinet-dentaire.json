@@ -49,7 +49,7 @@
           },
           {
             "titre": "Hors sujet",
-            "texte": "Le geste clinique et les notes sur les patients. Vous ne lisez aucun document du cabinet.",
+            "texte": "Le geste clinique et les notes sur les patients. Les documents du cabinet restent au cabinet.",
             "dessin": "fiche"
           },
           {
@@ -323,7 +323,7 @@
     },
     {
       "question": "La Journée IA touche-t-elle aux dossiers des patients d'un dentiste ?",
-      "reponse": "Parlez seulement d'accueil, de planning et d'achats. Le soin et les dossiers des patients restent hors de votre présentation.",
+      "reponse": "Parlez seulement d'accueil, de planning et d'achats. Le soin et les dossiers des patients restent hors de votre présentation. Dites-le d'emblée.",
       "sources": [
         {
           "type": "plan12A",
@@ -337,7 +337,7 @@
     },
     {
       "question": "Un visiteur en matériel dentaire peut-il présenter des cabinets ?",
-      "reponse": "Oui, avec un SIREN actif et le contrat signé. Salarié, demandez d'abord à votre employeur s'il autorise cette activité.",
+      "reponse": "Oui, avec un SIREN actif et le contrat signé. Salarié, demandez d'abord à votre employeur s'il autorise cette activité. C'est la première étape.",
       "sources": [
         {
           "type": "plan12A",

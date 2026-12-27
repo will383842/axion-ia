@@ -298,7 +298,7 @@
   "questions": [
     {
       "question": "Comment proposer une formation à l'IA à une association qui a des salariés ?",
-      "reponse": "Cherchez d'abord qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Proposez ensuite la présentation à Axion-IA.com.",
+      "reponse": "Cherchez d'abord qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Proposez ensuite la présentation à Axion-IA.com. Celle-ci présente alors l'offre.",
       "sources": [
         {
           "type": "site",
@@ -342,7 +342,7 @@
     },
     {
       "question": "Quelle commission quand une association achète La Journée IA ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA que l'association a réglée en entier.",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA que l'association a réglée en entier. La somme s'entend hors taxes.",
       "sources": [
         {
           "type": "plan12A",
@@ -352,7 +352,7 @@
     },
     {
       "question": "Qui décide d'un achat de formation dans une association ?",
-      "reponse": "Les statuts le disent : présidence, trésorier, bureau ou directeur salarié selon les lieux. Demandez-le avant d'exposer votre idée.",
+      "reponse": "Les statuts le disent : présidence, trésorier, bureau ou directeur salarié selon les lieux. Demandez-le avant d'exposer votre idée. Notez ensuite son nom.",
       "sources": [
         {
           "type": "plan12A",
@@ -387,7 +387,7 @@
     },
     {
       "question": "Peut-on utiliser le fichier des membres pour trouver des entreprises à présenter ?",
-      "reponse": "Ce fichier reste à l'association. Proposez uniquement des structures que vous connaissez, avec l'accord de la personne rencontrée.",
+      "reponse": "Ce fichier reste à l'association. Proposez uniquement des structures que vous connaissez, avec l'accord de la personne rencontrée. C'est plus simple pour tous.",
       "sources": [
         {
           "type": "plan12A",
