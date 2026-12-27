@@ -51,6 +51,7 @@ import {
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
 import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { dateFr, etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   euros,
@@ -256,6 +257,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const peutPayer = peutEngager(acces.role, "facturer");
   const aAttribuer = await lireCommandesAAttribuer();
   const sp = await searchParams;
+  // Recette 99, N2 : seul un message scellé par une action est affiché, jamais un texte d'adresse.
+  const retour = messageScelle("retour", sp.retour, sp.sceau);
+  const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
   const base = `/fr/${adminPrefix}/apporteurs/commissions`;
   const maintenant = new Date();
   const jour = jourParis(maintenant);
@@ -355,14 +359,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           }))}
         />
       ) : null}
-      {sp.retour ? (
+      {retour ? (
         <p role="status" className="admin-alert admin-alert-success">
-          {sp.retour.slice(0, 300)}
+          {retour.slice(0, 300)}
         </p>
       ) : null}
-      {sp.erreur ? (
+      {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
-          {sp.erreur.slice(0, 300)}
+          {erreur.slice(0, 300)}
         </p>
       ) : null}
 

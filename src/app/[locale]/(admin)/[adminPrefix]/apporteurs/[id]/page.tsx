@@ -8,6 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -155,6 +156,7 @@ interface PageProps {
     erreur?: string;
     retrait?: string;
     retraitErreur?: string;
+    sceau?: string;
   }>;
 }
 
@@ -288,15 +290,13 @@ const MASQUE = "Réservé aux rôles autorisés";
 
 export default async function FicheApporteurPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const {
-    onglet: ongletBrut,
-    page: pageBrute,
-    auto,
-    retour,
-    erreur,
-    retrait,
-    retraitErreur,
-  } = await searchParams;
+  const sp = await searchParams;
+  const { onglet: ongletBrut, page: pageBrute, auto, sceau } = sp;
+  // Recette 99, N2 : seul un message scellé par une action est affiché, jamais un texte d'adresse.
+  const retour = messageScelle("retour", sp.retour, sceau);
+  const erreur = messageScelle("erreur", sp.erreur, sceau);
+  const retrait = messageScelle("retrait", sp.retrait, sceau);
+  const retraitErreur = messageScelle("retraitErreur", sp.retraitErreur, sceau);
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!UUID.test(id)) notFound();
