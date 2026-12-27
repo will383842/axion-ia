@@ -627,6 +627,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           rows={lignes}
           getRowId={(l) => l.id}
           caption="Primes à valider ou à refuser"
+          cartesSousLg
           emptyState={<p>Aucune prime pour ce challenge.</p>}
           {...(peutDecider
             ? {
