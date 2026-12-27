@@ -16,6 +16,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { auth } from "@/auth";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { adminPath } from "@/lib/admin-path";
 import { envoyerInvitationApporteur } from "./invitation-apporteur";
 
@@ -26,7 +27,11 @@ async function adminAutorise(): Promise<string | null> {
   const session = await auth();
   if (!session?.user?.id) return null;
   const role = (session.user as { role?: string }).role;
-  return ROLES_ECRITURE.includes(role as (typeof ROLES_ECRITURE)[number]) ? session.user.id : null;
+  // Écrire ET ouvrir la rubrique « Apporteurs d'affaires ».
+  return ROLES_ECRITURE.includes(role as (typeof ROLES_ECRITURE)[number]) &&
+    peutOuvrirRubriqueApporteurs(role)
+    ? session.user.id
+    : null;
 }
 
 const schema = z.object({

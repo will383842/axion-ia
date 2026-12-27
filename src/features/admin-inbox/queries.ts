@@ -34,6 +34,7 @@ import { listApplications } from "@/features/admin-job-applications/reads";
 import { listRendezVous } from "@/features/admin-rendezvous/queries";
 import { RDV_STATUS_LABELS } from "@/features/admin-rendezvous/types";
 import { resolveSubmissionLabel } from "@/features/admin-submissions/type-labels";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { podcastRequestStatusLabel } from "@/features/admin-podcast-requests/statuses";
 import type { InboxChannel, InboxItem } from "./types";
@@ -331,6 +332,13 @@ export async function listInbox(filters: InboxFilters = {}): Promise<InboxResult
   const perChannel = settled.map((r) => (r.status === "fulfilled" ? r.value : []));
   const truncated = perChannel.some((arr) => arr.length >= PER_CHANNEL_FETCH);
   let all = perChannel.flat();
+
+  // Candidats apporteurs : nom et adresse suivent le droit de la rubrique. La ligne reste comptée.
+  if (filters.roleAdmin !== undefined && !peutOuvrirRubriqueApporteurs(filters.roleAdmin)) {
+    all = all.map((it) =>
+      it.nature === "apporteur" ? { ...it, contactName: null, contactEmail: null } : it,
+    );
+  }
 
   // Accusés de lecture de l'admin courant — une seule requête pour les 4 canaux.
   const readIds = await fetchReadIds(filters.adminUserId);

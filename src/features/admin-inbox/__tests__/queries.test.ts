@@ -286,3 +286,36 @@ describe("listInbox — nature de la demande", () => {
     expect(r2.rows[0]?.nature).toBe("diagnostic");
   });
 });
+
+describe("boîte de réception — candidats apporteurs", () => {
+  const candidat = {
+    id: "s9",
+    type: "contact",
+    unifiedType: "recrutement",
+    subType: "candidature-commerciale",
+    status: "new",
+    contactName: "Camille Exemple",
+    contactEmail: "camille@example.com",
+    companyName: null,
+    submittedAt: d("2026-07-21T10:00:00Z"),
+    replyCount: 0,
+  };
+  const lire = async (roleAdmin: string) => {
+    listSubmissionsMock.mockResolvedValue({ items: [candidat] });
+    const r = await listInbox({ roleAdmin });
+    return r.rows.find((l) => l.sourceId === "s9")!;
+  };
+
+  it.each(["editor", "reader"])("rôle %s : la ligne reste, sans nom ni adresse", async (role) => {
+    const ligne = await lire(role);
+    expect(ligne.contactName).toBeNull();
+    expect(ligne.contactEmail).toBeNull();
+  });
+
+  it.each(["super_admin", "admin", "responsable_qualite", "secretaire"])(
+    "rôle %s : nom et adresse",
+    async (role) => {
+      expect((await lire(role)).contactName).toBe("Camille Exemple");
+    },
+  );
+});
