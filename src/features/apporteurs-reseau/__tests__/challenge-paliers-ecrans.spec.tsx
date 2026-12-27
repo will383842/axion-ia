@@ -18,6 +18,8 @@ vi.mock("@/server/auth/garde-page", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Aucun état à montrer : la fiche reste celle que ce test regarde.
+    challengeApporteur: { findUnique: async () => null },
     challengePalier: {
       findMany: async () => [
         { rang: 1, seuilJournees: 3, montantHtCents: 11100 },

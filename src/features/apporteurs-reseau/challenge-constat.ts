@@ -725,6 +725,7 @@ export async function constaterChallengesAvecEtat(
         seuil: true,
         reglement: true,
         niveau: true,
+        suspenduLe: true,
         // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
         ...(paliersActifs ? { version: true, reglementSha256: true, primeHtCents: true } : {}),
       },
@@ -968,7 +969,8 @@ export async function constaterChallengesAvecEtat(
           : {}),
       });
       for (const [apporteurId, r] of comptes) {
-        if (!enFenetre.has(c.id) || bloque) break;
+        // Suspendu : aucune prime nouvelle, ni réouverte, ni relevée.
+        if (!enFenetre.has(c.id) || bloque || c.suspenduLe) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
         if (!seuilAtteint(r.nbJournees, seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
@@ -1092,7 +1094,7 @@ export async function constaterChallengesAvecEtat(
             // passage en retard) : lui seul est levé.
             if (p.statut === "validee" && !bloque) {
               await leverGelPrime(p, maintenant);
-              if (paliers && c.paiementJusquAu) {
+              if (paliers && c.paiementJusquAu && !c.suspenduLe) {
                 const fiche = fiches.get(p.apporteurId);
                 const vu =
                   r && fiche ? await preuvesSousContrat(r, fiche, c.reglement, seuil) : null;
@@ -1144,7 +1146,8 @@ export async function constaterChallengesAvecEtat(
               }
             }
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
-            const du = paliers && !enFenetre.has(c.id) ? palierDu(paliers, r) : null;
+            const du =
+              paliers && !enFenetre.has(c.id) && !c.suspenduLe ? palierDu(paliers, r) : null;
             if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
               await prisma.challengePrime.updateMany({
                 where: { id: p.id, statut: "a_valider" },

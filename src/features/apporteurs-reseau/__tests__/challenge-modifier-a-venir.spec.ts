@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   horloge: 0,
   historiqueEnPanne: false,
   isolations: [] as string[],
+  reglages: [] as Array<Record<string, unknown>>,
   rafraichir: vi.fn(async () => true),
 }));
 
@@ -76,7 +77,7 @@ vi.mock("@/lib/prisma", () => {
         h.base.historique.push(data);
       },
     },
-    challengeReglage: { findMany: async () => [] },
+    challengeReglage: { findMany: async () => h.reglages },
     activityLog: { create: async () => undefined },
   };
   return {
@@ -189,6 +190,7 @@ beforeEach(() => {
   h.horloge = 0;
   h.historiqueEnPanne = false;
   h.isolations = [];
+  h.reglages = [];
   h.rafraichir.mockClear();
   vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
@@ -403,7 +405,7 @@ describe("dépublier et remplacer (R35 quater)", () => {
   });
 
   it("remplacer : l'ancien en brouillon, le nouveau prérempli avec ses niveaux et sa version", async () => {
-    Object.assign(ligne(), { niveau: "mensuel", version: 3 });
+    Object.assign(ligne(), { niveau: "mensuel", version: 3, acceptationRequise: true });
     h.base.paliers = [1, 2].map((rang) => ({
       challengeId: ID,
       versionReglement: 3,
@@ -422,6 +424,7 @@ describe("dépublier et remplacer (R35 quater)", () => {
       titre: "Mai 2031",
       niveau: "mensuel",
       version: 1,
+      acceptationRequise: true,
     });
     expect(h.base.paliers.filter((p) => p.challengeId === nouveau!.id)).toHaveLength(2);
     expect(h.base.historique.map((l) => l.motif)).toEqual(["remplacement", "remplacement"]);
@@ -529,6 +532,7 @@ describe("actions", () => {
       seuil: "2",
       primeHt: "222",
       reglement: "Rien n'est attendu de vous.",
+      confirmer: "oui",
     }))
       f.set(k, v);
     return f;
@@ -546,6 +550,21 @@ describe("actions", () => {
     for (const action of actions)
       expect(await action(initial, fd())).toMatchObject({ etat: "erreur" });
     expect(h.base).toEqual(avant);
+  });
+
+  it("saisie à niveaux : refusée si le prix de la console n'est pas celui du serveur", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "77700");
+    h.reglages = [{ cle: "prix_net_minimum_cents", valeur: 70_000 }];
+    const f = fd();
+    f.set("niveau", "mensuel");
+    f.set("marche_seuil", "2");
+    f.set("marche_montant", "222");
+    f.set("marche_type", "argent");
+    f.set("marche_libelle", "");
+    f.set("confirmer", "oui");
+    expect(await modifierChallengePublieAction(initial, f)).toMatchObject({
+      message: expect.stringContaining("celui du serveur"),
+    });
   });
 
   it("réservées au rôle qui publie", async () => {

@@ -45,15 +45,21 @@ export function lignesDesNiveaux(
 /** Le « ; » entre deux niveaux ne commence jamais une ligne. */
 export const SEPARATEUR_NIVEAUX = "\u00a0; ";
 
+export const MENTION_SUSPENDU =
+  "Ce challenge est suspendu. Les primes déjà enregistrées restent dues.";
+
 export function phrasesDeLEncart(
   c: Parameters<typeof phrasesDOrigine>[0] & {
     nonCumulAuReglement?: boolean;
     niveaux?: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
+    suspendu?: boolean;
   },
 ): {
   principale: string;
   rassurance: string;
 } {
+  if (c.suspendu)
+    return { principale: MENTION_SUSPENDU, rassurance: phrasesDOrigine(c).rassurance };
   const periode = periodeEnLettres(c.debutLe, c.finLe);
   const produit =
     c.seuil === 1

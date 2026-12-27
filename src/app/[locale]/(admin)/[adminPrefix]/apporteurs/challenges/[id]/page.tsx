@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApercu";
+import { EtatEtGestesChallenge } from "@/components/admin/apporteurs/challenges/EtatEtGestesChallenge";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -18,6 +19,7 @@ import {
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { verifierAjoutCartes } from "@/features/apporteurs-reseau/challenge-affiche-ajout";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { lireEtatConsoleChallenge } from "@/features/apporteurs-reseau/challenge-suspension";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
 import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
@@ -83,7 +85,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     primeHtCents: c.primeHtCents,
     annonceDecideeAt: null,
   };
+  // Réglage des niveaux éteint : aucune lecture de plus, l'écran reste celui d'avant.
+  const etat = challengesPaliersActifs() ? await lireEtatConsoleChallenge(c.id, maintenant) : null;
+  const suspendu = etat?.suspendu ?? null;
+  // Déjà vu et pas fini : il ne se retire pas, il se suspend.
+  const retraitRefuse = etat?.etat === "annonce" && aujourdhui <= c.finLe;
   const peutDeciderAnnonce =
+    !suspendu &&
     annonceActive &&
     c.statut === "publie" &&
     !c.annonceDecision &&
@@ -123,51 +131,57 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .findMany({ where: { challengeId: c.id }, orderBy: { rang: "asc" } })
           .catch(() => [])
       : [];
-  const vue = vueDeChallenge(c);
+  const vue = { ...vueDeChallenge(c), ...(suspendu ? { suspendu: true as const } : {}) };
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
-  const apercuAffiche = vue.aTaire ? null : (
-    <section aria-label="Aperçu de l'affiche">
-      <AfficheChallenge
-        modele={modeleAffiche(vue)}
-        liens={{ reglement: null, a4: null }}
-        idTitre="titre-apercu-affiche"
-      />
-      <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
-        <a
-          href={`${retour}/${c.id}/affiche/pdf`}
-          className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
-          target="_blank"
-          rel="noopener"
-        >
-          Ouvrir le PDF
-        </a>
-        <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
-          Télécharger
-        </a>
-        <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
-          Version page web (A4, secours)
-        </a>
-        {vue.niveaux ? (
-          <>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
-              className="underline"
-              target="_blank"
-              rel="noopener"
-            >
-              Fiche de challenge (A4)
-            </a>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
-              className="underline"
-            >
-              Fiche pour l&apos;imprimeur (fond perdu 3 mm)
-            </a>
-          </>
-        ) : null}
-      </p>
-    </section>
-  );
+  const apercuAffiche =
+    vue.aTaire || suspendu ? null : (
+      <section aria-label="Aperçu de l'affiche">
+        <AfficheChallenge
+          modele={modeleAffiche(vue)}
+          liens={{ reglement: null, a4: null }}
+          idTitre="titre-apercu-affiche"
+        />
+        <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
+          <a
+            href={`${retour}/${c.id}/affiche/pdf`}
+            className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
+            target="_blank"
+            rel="noopener"
+          >
+            Ouvrir le PDF
+          </a>
+          <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
+            Télécharger
+          </a>
+          <a
+            href={`${retour}/${c.id}/affiche`}
+            className="underline"
+            target="_blank"
+            rel="noopener"
+          >
+            Version page web (A4, secours)
+          </a>
+          {vue.niveaux ? (
+            <>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
+                className="underline"
+                target="_blank"
+                rel="noopener"
+              >
+                Fiche de challenge (A4)
+              </a>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
+                className="underline"
+              >
+                Fiche pour l&apos;imprimeur (fond perdu 3 mm)
+              </a>
+            </>
+          ) : null}
+        </p>
+      </section>
+    );
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -196,16 +210,20 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         </p>
       ) : null}
 
+      {etat ? <EtatEtGestesChallenge c={c} e={etat} peutPublier={peutPublier} /> : null}
+
       {c.statut === "brouillon" && peutEcrire ? (
         <>
           <AdminCard as="section">
             <h2 className="mb-[var(--space-admin-3)] font-semibold">Brouillon</h2>
-            {niveaux.length > 0 ? (
+            {etat?.aNiveaux && peutPublier ? (
+              <p>Ce challenge a des niveaux : modifiez-le avec le formulaire ci-dessus.</p>
+            ) : (etat ? etat.aNiveaux : niveaux.length > 0) ? (
               <>
                 <p>Ce challenge a des niveaux : ils ne se modifient pas ici.</p>
                 <ul className="list-disc pl-5">
-                  {niveaux.map((p) => (
-                    <li key={p.rang}>
+                  {(etat ? etat.paliers : niveaux).map((p) => (
+                    <li key={p.seuilJournees}>
                       {phraseDeMarche({
                         seuil: p.seuilJournees,
                         montantHtCents: p.montantHtCents,
@@ -272,7 +290,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </label>
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case2" value="oui" required />
-                  <span>Je sais qu&apos;ils ne pourront plus être modifiés.</span>
+                  <span>
+                    {etat
+                      ? "Je sais qu'une fois vus, ils ne pourront plus être modifiés."
+                      : "Je sais qu'ils ne pourront plus être modifiés."}
+                  </span>
                 </label>
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case3" value="oui" required />
@@ -335,7 +357,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         <AdminCard as="section">
           <p>
             {c.statut === "publie"
-              ? "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
+              ? etat
+                ? "Ce challenge est publié."
+                : "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
               : c.statut === "archive"
                 ? c.publieAt === null
                   ? "Brouillon mis à l'écart : il n'a jamais été publié, aucune prime n'est due."
@@ -450,7 +474,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           </form>
         </AdminCard>
       ) : null}
-      {c.statut === "publie" && peutPublier ? (
+      {c.statut === "publie" && peutPublier && !retraitRefuse ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold text-[color:var(--color-admin-accent)]">
             Zone sensible
@@ -460,7 +484,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             className="flex flex-col gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="id" value={c.id} />
-            <label className="flex items-start gap-2">
+            <label
+              className={etat ? "flex min-h-[44px] items-center gap-3" : "flex items-start gap-2"}
+            >
               <input type="checkbox" name="confirmer" value="oui" required />
               <span>
                 Je confirme l&apos;archivage : le challenge disparaît de l&apos;espace des
@@ -468,7 +494,10 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button-danger">
+              <button
+                type="submit"
+                className={etat ? "admin-button-danger min-h-[44px]" : "admin-button-danger"}
+              >
                 Archiver le challenge
               </button>
             </div>
