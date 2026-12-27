@@ -9,7 +9,7 @@ type Ligne = [
   slug: string,
   famille: Famille,
   depuis: string,
-  lot: 1 | 2 | 3,
+  lot: 1 | 2 | 3 | 4,
   titre: string,
   droit?: "D",
 ];
@@ -101,6 +101,23 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["78","demandeur-d-emploi-apporteur-d-affaires","profil","aa-demandeur-emploi",3,"Un demandeur d'emploi peut-il devenir apporteur d'affaires ?","D"],
   ["81","vrp-ou-apporteur-d-affaires","comparatif","aa-vrp-comparatif",3,"VRP ou apporteur d'affaires : quelle différence ?","D"],
   ["98-2","recommander-la-journee-ia-grossiste","metier","aa-secteur-negoce",3,"Comment présenter La Journée IA à un grossiste ?"],
+  ["97-26","duree-de-reservation-d-une-entreprise-presentee","question","aa-duree-reservation",4,"Combien de temps une entreprise vous est-elle réservée ?","D"],
+  ["97-23","deux-apporteurs-presentent-la-meme-entreprise","question","aa-deux-apporteurs",4,"Deux apporteurs, une même entreprise : qui est retenu ?"],
+  ["97-11","impot-sur-les-commissions-d-apporteur-d-affaires","question","aa-impot",4,"Quel impôt sur une commission d'apporteur d'affaires ?","D"],
+  ["99-04","recommander-la-journee-ia-atelier-d-usinage","metier","aa-secteur-usinage",4,"Comment présenter La Journée IA à un atelier d'usinage ?"],
+  ["99-09","recommander-la-journee-ia-agence-immobiliere","metier","aa-secteur-immobilier",4,"Présenter La Journée IA à une agence immobilière"],
+  ["99-12","recommander-la-journee-ia-organisme-de-formation","metier","aa-secteur-formation",4,"Présenter La Journée IA à un organisme de formation"],
+  ["97-15","assurance-et-responsabilite-apporteur-d-affaires","question","aa-assurance",4,"Faut-il une assurance pour être apporteur d'affaires ?","D"],
+  ["97-25","parler-de-l-offre-sur-les-reseaux-sociaux","question","aa-reseaux-sociaux",4,"Peut-on parler de l'offre sur les réseaux sociaux ?","D"],
+  ["97-21","presenter-un-proche-ou-sa-propre-entreprise","question","aa-proche",4,"Peut-on présenter un proche ou sa propre entreprise ?"],
+  ["99-11","recommander-la-journee-ia-entreprise-de-nettoyage","metier","aa-secteur-proprete",4,"Présenter La Journée IA à une entreprise de nettoyage"],
+  ["99-08","recommander-la-journee-ia-hotelier","metier","aa-secteur-hotellerie",4,"Comment présenter La Journée IA à un hôtelier ?"],
+  ["99-28","recommander-la-journee-ia-federation","metier","aa-secteur-federation",4,"Comment présenter La Journée IA à une fédération ?","D"],
+  ["97-24","dirigeant-pense-que-l-ia-n-est-pas-pour-lui","question","aa-objection-ia",4,"« L'IA, ce n'est pas pour nous » : que répondre ?"],
+  ["99-10","recommander-la-journee-ia-agence-de-communication","metier","aa-secteur-communication",4,"Présenter La Journée IA à une agence de communication"],
+  ["99-07","recommander-la-journee-ia-vente-en-ligne","metier","aa-secteur-vente-en-ligne",4,"Présenter La Journée IA à un vendeur en ligne"],
+  ["17","recommander-la-journee-ia-restaurateur","metier","aa-secteur-restauration",4,"Comment présenter La Journée IA à un restaurateur ?"],
+  ["16","recommander-la-journee-ia-entreprise-du-batiment","metier","aa-secteur-batiment",4,"Présenter La Journée IA à une entreprise du bâtiment"],
 ];
 
 export const REGISTRE: ReadonlyArray<EntreeRegistre> = LIGNES.map(
