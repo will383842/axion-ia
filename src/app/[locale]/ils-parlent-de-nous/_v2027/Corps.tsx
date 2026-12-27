@@ -84,7 +84,7 @@ function Carte({ p }: { p: Passage }) {
       ) : null}
       <p className="ip-meta">
         <b>{p.media}</b> · <time dateTime={p.date}>{dateCourte(p.date)}</time>
-        {p.auteur ? <span className="ip-aut"> · par {p.auteur}</span> : null}
+        {!estVideo(p) && p.auteur ? <span className="ip-aut"> · par {p.auteur}</span> : null}
         {p.sponsorise ? <span className="ip-spons"> · contenu sponsorisé</span> : null}
       </p>
       <Titre niveau={3} texte={typo(p.titre)} id={p.id} />
