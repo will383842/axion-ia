@@ -93,6 +93,7 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
     apporteurId: string,
     montantCents: number,
     statut: "due" | "en_attente_vigilance" | "a_valider" = "due",
+    plus: Record<string, unknown> = {},
   ) {
     const primeId = randomUUID();
     const c =
@@ -109,6 +110,7 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
               statut,
               regleAppliquee: "prime_challenge",
               autofactureAttenteMotif: MOTIF,
+              ...plus,
             },
           });
     await prisma.challengePrime.create({
@@ -158,8 +160,10 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
 
     for (const html of await ecrans(a)) {
       expect(html).toContain("Prime validée");
-      expect(html).toContain("Envoyez-nous votre facture");
-      expect(html).toContain("30 jours qui suivent sa réception");
+      expect(html).toContain("Envoyez-nous votre facture à contact@axion-ia.com");
+      expect(html).toContain(
+        "au plus tard 30 jours après sa réception, ou plus tôt si le règlement",
+      );
       expect(html).toContain("713,00 €");
       expect(html).not.toContain("829,00");
       expect(html).not.toContain("Commission : ");
@@ -207,5 +211,33 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
       expect(html).toContain("Nous avons reçu votre facture");
       expect(html).not.toContain("Envoyez-nous votre facture");
     }
+    await prisma.apporteurFactureRecue.updateMany({
+      where: { apporteurId: a },
+      data: { statut: "refusee", motifCode: "montant", decideePar: "adm-1", decideeAt: maintenant },
+    });
+    for (const html of await ecrans(a)) {
+      expect(html).toContain("Envoyez-nous votre facture");
+      expect(html).not.toContain("Nous avons reçu votre facture");
+    }
+  });
+
+  it("pièces attendues : aucun délai ; suspendue : la vraie cause, aucune demande de facture", async () => {
+    const p = await personne();
+    await prime(p, 71_300, "en_attente_vigilance");
+    for (const h of await ecrans(p)) {
+      expect(h).toContain("Envoyez-nous votre facture à contact@axion-ia.com");
+      expect(h).toContain("attestation de vigilance");
+      expect(h).not.toContain("30 jours après sa réception");
+    }
+    const r = await personne();
+    await prime(r, 71_300, "due", {
+      litigeDepuis: new Date("2027-01-10"),
+      litigeMotif: "[encaissement rejeté] x",
+    });
+    expect((await vueDe(r)).horsEntreprise[0]!.etat).toBe("suspendue_paiement");
+    const [ancien] = await ecrans(r);
+    expect(ancien).toContain("Prime : 713,00");
+    expect(ancien).not.toContain("conteste");
+    for (const h of await ecrans(r)) expect(h).not.toContain("Envoyez-nous votre facture");
   });
 });

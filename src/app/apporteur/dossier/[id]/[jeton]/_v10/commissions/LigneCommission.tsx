@@ -93,6 +93,7 @@ export function texteDeLaLigne(c: CommissionVue): string | null {
     verseeLe: c.verseeLe ? dateLongue(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
+    piecesAttendues: c.piecesAttendues,
   });
 }
 

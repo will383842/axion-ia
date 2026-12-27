@@ -441,7 +441,9 @@ export function assemblerEspaceCommissions(e: {
             etat === "suspendue"
               ? c.geleeParRecompte
                 ? "suspendue_recompte"
-                : etat
+                : c.rejetBancaire
+                  ? "suspendue_paiement"
+                  : etat
               : e.facturesAControler?.has(c.id)
                 ? "facture_a_controler"
                 : "facture_a_envoyer",
