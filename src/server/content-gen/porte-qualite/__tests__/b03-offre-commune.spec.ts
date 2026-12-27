@@ -68,6 +68,7 @@ describe("restent refusés", () => {
     ["ancien tarif", bloc(`L'offre se vend 1 990 € HT.`)],
     ["journée dans vos locaux", bloc(`Votre offre : une journée dans vos locaux, 950 € HT.`)],
     ["prix à la journée", bloc(`Offre commerciale : 950 € HT la journée.`)],
+    ["demi-journée chez vous", bloc(`Demi-journée chez vous : 650 € HT.`)],
     ["journée sur place", bloc(`La journée sur place se vend 950 € HT.`)],
     [
       "votre offre, puis prix à la journée",

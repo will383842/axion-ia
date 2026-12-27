@@ -72,7 +72,7 @@ const OFFRE_COMMUNE =
  * journée ») : le seul prix qu'on affiche est celui d'une journée sur place. Lu sans accents.
  */
 const JOURNEE_VENDUE =
-  /(?<!\p{L})(?:vos locaux|sur place|(?<!dans )(?:la|une|par|votre) journee|journee (?:a|:))(?!\p{L})/u;
+  /(?<!\p{L})(?:vos locaux|chez vous|sur place|(?<!dans )(?:la|une|par|votre) journee|journee (?:a|:))(?!\p{L})/u;
 const CHEZ_LE_LECTEUR = /(?<!\p{L})vos locaux(?!\p{L})/u;
 
 /*
