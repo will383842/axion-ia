@@ -7,7 +7,6 @@ export const TEXTES_VERIFIER = {
   titre: "Vérifier une entreprise",
   siret: "Numéro SIRET (14 chiffres)",
   bouton: "Vérifier",
-  enCours: "Vérification en cours…",
   attente: "La réponse arrive en quelques secondes : appuyez une seule fois.",
   numeroVerifie: "Numéro vérifié :",
   reponses: {
