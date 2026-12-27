@@ -14,6 +14,7 @@
 "use server";
 
 import { z } from "zod";
+import { ErreurTraceAdresse } from "@/server/email-manuel/trace-effacement";
 import { prisma } from "@/lib/prisma";
 import {
   requireAdminWrite,
@@ -495,6 +496,7 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
 
     return { data: { id, ...aRenvoyer } };
   } catch (err) {
+    if (err instanceof ErreurTraceAdresse) return { error: err.message };
     if ((err as { code?: string })?.code === "P2002") {
       return { error: "Un formateur avec cet email existe déjà." };
     }

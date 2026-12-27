@@ -1,7 +1,8 @@
 /**
  * Trace durable d'un effacement (`empreintes_interdites`), lue par le seul bouton « Écrire un
  * e-mail ». Des empreintes, jamais une adresse. Aucune écriture dans `email_oppositions`, aucune
- * suppression de ligne. N'importe que la base et la lecture de la personne : le worker l'importe.
+ * suppression de ligne. N'importe que la base, la lecture de la personne et
+ * la règle « sans retour » des apporteurs : le worker l'importe.
  *
  * Ordre pour un geste : `preparerTrace` AVANT toute destruction (les liens se lisent encore), puis
  * `ecrireTrace` dans la même transaction que l'effacement, ou avant lui s'il n'en a pas. Table
@@ -9,6 +10,7 @@
  */
 
 import type { Prisma } from "../../../prisma/generated/client";
+import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changement-email-blocages";
 import { prisma } from "@/lib/prisma";
 import { empreinteFiche } from "@/lib/security/empreinte-fiche";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -33,6 +35,8 @@ export interface DemandeTrace {
   readonly origine: string;
   /** Identifiant de la ligne effacée ; à défaut, l'empreinte de départ. */
   readonly cibleId: string;
+  /** Suivi impossible : LEVER au lieu d'une trace incomplète (le geste peut attendre). */
+  readonly sansSuivi?: "refuser";
 }
 
 export interface LigneTrace {
@@ -77,7 +81,7 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
   const apporteurs = p.fiches
     .filter((f) => f.startsWith("ApporteurReseau:"))
     .map((f) => f.slice("ApporteurReseau:".length));
-  const [oppositions, traces, demande, reseau] = await Promise.all([
+  const [oppositions, traces, demande, reseau, sansRetour] = await Promise.all([
     prisma.emailOpposition.findMany({
       where: { emailHash: { in: p.empreintes } },
       select: { effacementDemandeLe: true },
@@ -93,6 +97,8 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
           where: { apporteurId: { in: apporteurs } },
           select: { apporteurId: true },
         }),
+    // La même règle qu'à la composition et au départ : un ménage ne doit pas la perdre.
+    Promise.all(apporteurs.map((id) => oppositionSansRetourActive(id))),
   ]);
   if (
     p.ficheVidee ||
@@ -102,7 +108,9 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
   ) {
     return "effacement";
   }
-  return oppositions.length > 0 || traces.length > 0 || reseau !== null ? "opposition" : null;
+  return oppositions.length > 0 || traces.length > 0 || reseau !== null || sansRetour.includes(true)
+    ? "opposition"
+    : null;
 }
 
 /** `null` : le suivi est impossible (borne, ligne illisible, lecture en échec). */
@@ -123,6 +131,7 @@ async function suivreSansEchec(
 async function lignesDe(d: DemandeTrace, p: PersonneSuivie | null): Promise<LigneTrace[]> {
   const { origine, cibleId, regle } = d;
   if (p === null) {
+    if (d.sansSuivi === "refuser") throw new Error("suivi de la personne impossible");
     // Trace minimale et incomplète : l'effacement n'est pas refusé, les envois sont arrêtés.
     console.error("[trace-effacement] trace incomplète : tous les envois du bouton sont arrêtés");
     const directes = empreintesDe({
@@ -180,24 +189,72 @@ export async function preparerTrace(
   return (await preparerTraces([{ depart, ...options }]))[0]!;
 }
 
+/** La trace d'une adresse remplacée ou retirée n'a pas pu être posée : l'adresse reste. */
+export class ErreurTraceAdresse extends Error {
+  constructor() {
+    super(
+      "L'adresse e-mail n'a pas été modifiée : la trace de l'ancienne n'a pas pu être posée. Aucune modification enregistrée. Réessayez ; si le refus persiste, signalez-le.",
+    );
+    this.name = "ErreurTraceAdresse";
+  }
+}
+
+/**
+ * Une adresse va être remplacée ou retirée d'une fiche qui reste. La personne déjà opposée (ou
+ * effacée) garde sa trace ; les autres n'en ont aucune. À appeler AVANT l'écriture, puis écrire
+ * dans la même transaction. Ce n'est pas un droit à délai : impossible à tracer, on refuse.
+ */
+export async function preparerTraceRemplacement(
+  depart: DepartTrace,
+  origine: string,
+  cibleId: string,
+): Promise<LigneTrace[]> {
+  try {
+    return await preparerTrace(depart, {
+      regle: "si_interdite",
+      origine,
+      cibleId,
+      sansSuivi: "refuser",
+    });
+  } catch (err) {
+    console.error(
+      "[trace-effacement] adresse non modifiée, trace impossible :",
+      err instanceof Error ? err.name : "erreur",
+    );
+    throw new ErreurTraceAdresse();
+  }
+}
+
 /**
  * Les écritures, à passer à `$transaction([...])` avec l'effacement. Rejouables : pas de doublon.
  * Un nouveau geste sur une trace levée la repose (la levée valait pour l'ancienne demande).
+ *
+ * Une ligne incomplète NON levée le reste, même si le geste relancé aboutit : le premier passage a
+ * pu effacer la ligne qui reliait la personne à une autre fiche, le suivi ne la voit plus et rien ne
+ * le dirait. Seule la levée à la main, adresses connues mises à l'écart, met fin à l'arrêt général.
+ * À l'inverse, un geste au suivi impossible rend incomplète la trace COMPLÈTE d'un geste passé.
  */
 export function operationsTrace(
   db: Pick<Prisma.TransactionClient, "empreinteInterdite">,
   lignes: ReadonlyArray<LigneTrace>,
 ) {
   if (lignes.length === 0) return [];
+  const reposer = (complete: boolean) => {
+    const cles = lignes
+      .filter((l) => l.complete === complete)
+      .map(({ empreinte, origine, cibleId }) => ({ empreinte, origine, cibleId }));
+    if (cles.length === 0) return [];
+    return [
+      db.empreinteInterdite.updateMany({
+        where: complete ? { leveeLe: { not: null }, OR: cles } : { OR: cles },
+        data: { leveeLe: null, creeLe: new Date(), complete },
+      }),
+    ];
+  };
   return [
     db.empreinteInterdite.createMany({ data: [...lignes], skipDuplicates: true }),
-    db.empreinteInterdite.updateMany({
-      where: {
-        leveeLe: { not: null },
-        OR: lignes.map(({ empreinte, origine, cibleId }) => ({ empreinte, origine, cibleId })),
-      },
-      data: { leveeLe: null, creeLe: new Date() },
-    }),
+    ...reposer(true),
+    ...reposer(false),
   ];
 }
 

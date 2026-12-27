@@ -17,6 +17,7 @@ import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./chall
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
 import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
+import { accordAffiche } from "./accord-affiche";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -28,6 +29,7 @@ import {
   clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
+  accordDuReglement,
   lireConditionDePrix,
   periodeEnLettres,
   periodesSeChevauchent,
@@ -66,6 +68,8 @@ export interface VueEncartChallenge {
   paiementJusquAu: string | null;
   /** Vrai seulement si le règlement de CE challenge porte la clause de non-cumul. */
   nonCumulAuReglement?: boolean;
+  /** Le règlement demande un accord avant le versement (l'affiche ne dit plus « aucune inscription »). */
+  acceptationRequise?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
   // Les trois champs suivants n'existent que réglage des niveaux allumé, et seulement s'il y a lieu.
@@ -150,6 +154,7 @@ async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
+    ...accordAffiche(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
     ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(c.suspenduLe ? { suspendu: true as const } : {}),
@@ -690,6 +695,11 @@ async function publierDans(
     return refus("prix_minimum_non_regle");
   const clause = clauseNonLue(c.reglement);
   if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
+  // L'accord n'est exigé que si le texte publié le demande ET que l'espace permet de le donner ce jour-là.
+  const accord = accordDuReglement(c.reglement);
+  if (accord === "douteux") return refus("accord_non_lu");
+  if (accord === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
+    return refus("accord_eteint");
   const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
   if (moi.finLe < options.aujourdhui) return refus("termine");
   if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
@@ -723,6 +733,10 @@ async function publierDans(
       statut: "publie",
       publieAt: maintenant,
       publiePar: auteur,
+      // Écrit seulement quand il change quelque chose : un challenge sans demande reste tel quel.
+      ...(accord === "demande" || c.acceptationRequise
+        ? { acceptationRequise: accord === "demande" }
+        : {}),
       ...(options.annoncer
         ? {
             annonceDecision: "a_envoyer",

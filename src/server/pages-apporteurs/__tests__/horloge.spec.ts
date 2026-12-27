@@ -37,6 +37,7 @@ function monde() {
     > | null,
     mesures: 0,
     routeAbsente: false,
+    relectureEnPanne: false,
     avantDecision: () => {},
   };
   const route = () => ({
@@ -60,6 +61,7 @@ function monde() {
     }
     const { action } = JSON.parse(String(init.body)) as { action: string };
     posts.push(action);
+    if (m.relectureEnPanne) return new Response("panne", { status: 500 });
     if (action === "ouvrir") {
       if (!m.ouvrir) throw new Error("coupure");
       return new Response(JSON.stringify(m.ouvrir));
@@ -144,6 +146,52 @@ describe("l'horloge", () => {
     w.s.sha = "def";
     expect(await w.passer()).toBe("version-changee");
     expect(w.posts).toEqual(["reconcilier", "purger"]);
+  });
+
+  it("relecture en panne après une mise en ligne : un seul message après trois passages", async () => {
+    const w = monde();
+    await w.passer();
+    w.s.sha = "def";
+    w.m.relectureEnPanne = true;
+    await w.passer(2);
+    expect(w.messages).toEqual([]);
+    await w.passer(3);
+    expect(w.messages).toHaveLength(1);
+    expect(w.messages[0]).toMatch(/mise en ligne/);
+    // Réparé : le compte repart de zéro.
+    w.m.relectureEnPanne = false;
+    await w.passer();
+    w.redis.delete([...w.redis.keys()].find((c) => c.includes("relecture:"))!);
+    w.s.sha = "ghi";
+    w.m.relectureEnPanne = true;
+    await w.passer(2);
+    expect(w.messages).toHaveLength(1);
+  });
+
+  it("retour à la version d'avant : le compte des relectures ratées repart de zéro", async () => {
+    const w = monde();
+    await w.passer();
+    const avant = w.s.sha;
+    w.s.sha = "def";
+    w.m.relectureEnPanne = true;
+    await w.passer(2);
+    w.s.sha = avant;
+    await w.passer();
+    w.s.sha = "ghi";
+    await w.passer(2);
+    expect(w.messages).toEqual([]);
+    await w.passer();
+    expect(w.messages).toHaveLength(1);
+  });
+
+  it("relecture en panne, ouvertures arrêtées : silence", async () => {
+    const w = monde();
+    await w.passer();
+    w.lignes.set(CLE_OUVERTURE_AUTO, { mode: "arret" });
+    w.s.sha = "def";
+    w.m.relectureEnPanne = true;
+    await w.passer(4);
+    expect(w.messages).toEqual([]);
   });
 
   it("la règle dit oui : ouvrir puis purger, et un message", async () => {

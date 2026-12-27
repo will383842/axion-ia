@@ -49,7 +49,17 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  ErreurTraceNonPreparee,
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -1070,6 +1080,17 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
   const retenus = fiches.filter((c) => c._count.facturesFormation > 0);
   const effacables = fiches.filter((c) => c._count.facturesFormation === 0);
 
+  // Effacement DEMANDÉ : la personne est tracée même si toutes ses fiches sont retenues.
+  const empreinte = hashEmailForLookup(email);
+  const trace =
+    empreinte === null
+      ? []
+      : await preparerTrace(
+          { adresses: [email] },
+          { regle: "toujours", origine: "client_adresse", cibleId: empreinte },
+        );
+  if (effacables.length === 0) await ecrireTrace(prisma, trace);
+
   let anonymises = 0;
   for (const fiche of effacables) {
     // INT-T03 (émission unique) : l'effacement écrit `raisonSociale`, une colonne que surveille
@@ -1078,6 +1099,7 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     // sociale nulle, et les contacts n'y sont pas. L'émission le CONSTATE (charges égales) et
     // n'écrit aucun fait.
     await prisma.$transaction(async (tx) => {
+      await ecrireTrace(tx, trace);
       const avant = await chargeClientAvant(tx, fiche.id);
       await tx.client.update({
         where: { id: fiche.id },
@@ -2995,7 +3017,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
     modele: "PresentationContact",
@@ -3031,6 +3053,29 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
+    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
+    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
+    modele: "EspaceClientMembre",
+    motif:
+      "aucun nom ni adresse en clair dans la ligne (le nom est dans `client_contacts`, pseudonymisé ici) ; " +
+      "l'empreinte à clé de l'adresse invitée y est, comme dans `client_contact_adresses` qui la garde " +
+      "aussi ; aucun accès ne peut encore être créé ; le retrait à l'effacement est livré avec " +
+      "l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
+      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
+      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
 ];
 
@@ -3361,7 +3406,38 @@ export async function purgerPreuvesAccordEchues(maintenant: Date): Promise<{
     -(CONSERVATION_VISIO.clientAns + CONSERVATION_VISIO.preuvesApresDossierAns),
   );
 
+  // Ménage : la participation peut être le seul lien vers une ancienne adresse d'un contact opposé
+  // ou effacé. Lue avant la transaction, écrite dedans.
+  const participants =
+    rencontresEchues.length === 0
+      ? []
+      : await prisma.rencontreParticipant.findMany({
+          where: { rencontreId: { in: rencontresEchues }, contactId: { not: null } },
+          distinct: ["contactId"],
+          select: { contactId: true },
+        });
+  let traces: LigneTrace[][] = [];
+  if (participants.length > 0) {
+    try {
+      traces = await preparerTraces(
+        participants
+          .flatMap((x) => x.contactId ?? [])
+          .map((contactId) => ({
+            depart: { contactId },
+            regle: "si_interdite" as const,
+            origine: "fin_conservation",
+            cibleId: contactId,
+            sansSuivi: "refuser" as const,
+          })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("fin de conservation", err);
+      throw new ErreurTraceNonPreparee(MESSAGE_MENAGE_REFUSE);
+    }
+  }
+
   return executerSousDrapeauEffacement(prisma, async (tx) => {
+    await ecrireTrace(tx, traces.flat());
     const p = await tx.enregistrementConsentement.deleteMany({ where: { id: { in: aSupprimer } } });
     const a = await tx.consentEvent.deleteMany({
       where: {
@@ -4001,6 +4077,16 @@ export async function eraseReseauApporteurForEmail(
     });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.

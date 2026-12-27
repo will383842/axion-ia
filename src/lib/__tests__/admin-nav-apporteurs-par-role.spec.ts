@@ -40,7 +40,8 @@ describe.each(ROLES_ADMIN)("menu des apporteurs, rôle %s", (role) => {
       .filter(dansLaRubrique)
       .map((i) => i.href);
     if (role === "editor" || role === "reader") {
-      expect(hrefs).toEqual([`${BASE}/apporteurs/challenges`]);
+      // Pilotage : page en « consultation » (gardePage), ouverte à tous les rôles, comme Challenges.
+      expect(hrefs).toEqual([`${BASE}/apporteurs/pilotage`, `${BASE}/apporteurs/challenges`]);
     } else {
       expect(menu(role)).toEqual(buildAdminNav("p", { apporteursV10: entreesApporteursV10() }));
       expect(hrefs).toContain(`${BASE}/apporteurs/a-traiter`);

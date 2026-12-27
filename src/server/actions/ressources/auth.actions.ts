@@ -7,9 +7,11 @@
  */
 
 import { z } from "zod";
+import { executerApresReponse } from "@/lib/apres-reponse";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { signalerLienNonEnvoye } from "@/server/email/signaler-lien-non-envoye";
 import { enqueueEmail } from "@/server/queue/queues";
 import { createRessourcesMagicLink } from "@/server/ressources/magic-link";
 import { buildRessourcesMagicLinkUrl } from "@/server/ressources/routes";
@@ -52,27 +54,35 @@ export async function sendRessourcesMagicLinkAction(
     windowSec: 900,
     surPanne: "refuser",
   });
+  if (!rlIp.allowed) return { ok: true, message: GENERIC_MESSAGE };
+  // Une IP déjà refusée ne doit pas consommer le quota de l'adresse visée.
   const rlEmail = await checkRateLimit(`ressources:magic:email:${email}`, {
     limit: 5,
     windowSec: 900,
     surPanne: "refuser",
   });
-  if (!rlIp.allowed || !rlEmail.allowed) return { ok: true, message: GENERIC_MESSAGE };
+  if (!rlEmail.allowed) return { ok: true, message: GENERIC_MESSAGE };
 
+  // Après la réponse, recherche comprise : la durée ne dit pas si l'adresse est connue.
+  executerApresReponse(() => envoyerLienRessources(email, ip), "ressources:lien");
+
+  return { ok: true, message: GENERIC_MESSAGE };
+}
+
+/** Crée et envoie le lien si l'adresse correspond à un destinataire actif ; sinon ne fait rien. */
+async function envoyerLienRessources(email: string, ip: string): Promise<void> {
   const recipient = await prisma.documentRecipient.findFirst({
     where: { email, actif: true },
     select: { id: true },
   });
+  if (!recipient) return;
 
-  if (recipient) {
-    const token = await createRessourcesMagicLink(recipient.id, ip);
-    await enqueueEmail("ressources-magic-link", email, "fr", {
-      magicLink: buildRessourcesMagicLinkUrl(token),
-      expiresInMin: 15,
-    });
-  }
-
-  return { ok: true, message: GENERIC_MESSAGE };
+  const token = await createRessourcesMagicLink(recipient.id, ip);
+  const envoi = await enqueueEmail("ressources-magic-link", email, "fr", {
+    magicLink: buildRessourcesMagicLinkUrl(token),
+    expiresInMin: 15,
+  });
+  signalerLienNonEnvoye(envoi, { origine: "ressources:lien", destinataireId: recipient.id });
 }
 
 export async function logoutRessourcesAction(): Promise<void> {

@@ -46,7 +46,7 @@ export function lignesDesNiveaux(
 export const SEPARATEUR_NIVEAUX = "\u00a0; ";
 
 export const MENTION_SUSPENDU =
-  "Ce challenge est suspendu. Ce qui a été facturé et payé avant la suspension reste pris en compte.";
+  "Ce challenge est suspendu. Les Journées facturées et payées en entier au plus tard le jour de la suspension comptent toujours pour la prime. Celles facturées ou payées après ne comptent pas pour cette prime. Vos commissions habituelles ne changent pas.";
 
 export function phrasesDeLEncart(
   c: Parameters<typeof phrasesDOrigine>[0] & {

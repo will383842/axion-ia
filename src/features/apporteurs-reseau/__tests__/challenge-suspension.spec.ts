@@ -262,7 +262,7 @@ describe("ce que lit l'apporteur", () => {
       suspendu: true,
     });
     expect(p.principale).toBe(
-      "Ce challenge est suspendu. Ce qui a été facturé et payé avant la suspension reste pris en compte.",
+      "Ce challenge est suspendu. Les Journées facturées et payées en entier au plus tard le jour de la suspension comptent toujours pour la prime. Celles facturées ou payées après ne comptent pas pour cette prime. Vos commissions habituelles ne changent pas.",
     );
     expect(p.principale).not.toContain("222");
   });

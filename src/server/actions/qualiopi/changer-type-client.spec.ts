@@ -29,7 +29,16 @@ const m = vi.hoisted(() => ({
   fusionFindMany: vi.fn(),
   contactWrite: vi.fn(),
   definirContact: vi.fn(),
+  /** `activityLog.create` du client de TRANSACTION : la seule voie admise pour la trace. */
   log: vi.fn(),
+  /** Les deux voies interdites : le client global, et l'appel après coup (toléré). */
+  logHorsTransaction: vi.fn(),
+  logApresCoup: vi.fn(),
+  contexte: vi.fn(),
+  transaction: vi.fn(),
+  /** Vrai dès que la transaction est VALIDÉE (jamais si son travail a levé). */
+  validee: vi.fn(),
+  porte: vi.fn(),
   avant: vi.fn(),
   emettre: vi.fn(),
   revalidate: vi.fn(),
@@ -45,17 +54,31 @@ vi.mock("@/lib/prisma", () => {
     clientFusion: { findFirst: m.fusionFindFirst, findMany: m.fusionFindMany },
     clientContact: { update: m.contactWrite, create: m.contactWrite, updateMany: m.contactWrite },
     clientContactAdresse: { create: m.contactWrite, deleteMany: m.contactWrite },
+    activityLog: { create: m.log },
   };
   for (const nom of MODELES) {
     m.compteurs[nom] = vi.fn();
     tx[nom] = { count: m.compteurs[nom] };
   }
-  tx["$transaction"] = async (fn: (t: unknown) => unknown) => fn(tx);
-  return { prisma: tx };
+  // Le client global n'est PAS le client de transaction : une trace écrite à côté se voit.
+  const global = {
+    ...tx,
+    activityLog: { create: m.logHorsTransaction },
+    $transaction: async (fn: (t: unknown) => unknown) => {
+      m.transaction();
+      const rendu = await fn(tx);
+      m.validee();
+      return rendu;
+    },
+  };
+  return { prisma: global };
 });
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn().mockResolvedValue({ userId: "admin-uuid", role: "super_admin" }),
-  logQualiopiActivity: m.log,
+  logQualiopiActivity: m.logApresCoup,
+}));
+vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({
+  contexteRequeteQualiopi: m.contexte,
 }));
 vi.mock("@/server/partners-sync/producteurs/client", () => ({
   chargeClientAvant: m.avant,
@@ -67,13 +90,16 @@ vi.mock("@/server/qualiopi/crm/contact-facturation", () => ({
 vi.mock("@/server/qualiopi/crm/porte-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/qualiopi/crm/porte-client")>()),
   exigerSirenLibre: m.sirenLibre,
+  creerOuRetrouverClient: m.porte,
 }));
+vi.mock("@/server/qualiopi/crm/naf-opco", () => ({ inferOpcoDepuisTable: async () => null }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import {
   changerTypeClientAction,
   changerTypeClientFormAction,
+  createClientAction,
   updateClientAction,
 } from "./clients";
 
@@ -107,6 +133,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.findUnique.mockResolvedValue(ficheEnBase());
   m.update.mockResolvedValue({});
+  m.log.mockResolvedValue({ id: "trace" });
+  m.contexte.mockResolvedValue({ ipAddress: "0123456789abcdef", userAgent: "Navigateur de test" });
   m.queryRaw.mockResolvedValue([{ "?column?": 1 }]);
   m.fusionFindFirst.mockResolvedValue(null);
   m.fusionFindMany.mockResolvedValue([]);
@@ -115,6 +143,13 @@ beforeEach(() => {
   m.sirenLibre.mockResolvedValue(undefined);
   for (const nom of MODELES) m.compteurs[nom]!.mockResolvedValue(0);
 });
+
+/** Aucune trace, par aucune voie. */
+function attendreAucuneTrace() {
+  expect(m.log).not.toHaveBeenCalled();
+  expect(m.logHorsTransaction).not.toHaveBeenCalled();
+  expect(m.logApresCoup).not.toHaveBeenCalled();
+}
 
 const versEntreprise = { id: ID, type: "entreprise" as const, raisonSociale: "Dupont Conseil SAS" };
 
@@ -132,7 +167,7 @@ describe("changerTypeClientAction — refus avec pièces", () => {
     expect((r as { error: string }).error).toContain(mot);
     expect((r as { error: string }).error).toContain("2");
     expect(m.update).not.toHaveBeenCalled();
-    expect(m.log).not.toHaveBeenCalled();
+    attendreAucuneTrace();
   });
 
   it("compte aussi les pièces des fiches absorbées", async () => {
@@ -176,6 +211,7 @@ describe("changerTypeClientAction — vers entreprise", () => {
     const r = await changerTypeClientAction(versEntreprise);
     expect("error" in r).toBe(true);
     expect(m.update).not.toHaveBeenCalled();
+    attendreAucuneTrace();
   });
 
   it("écrit type et raisonSociale seulement, aucune personne touchée, journal posé", async () => {
@@ -201,8 +237,9 @@ describe("changerTypeClientAction — vers entreprise", () => {
       m.emettre.mock.invocationCallOrder[0]!,
     );
 
-    expect(m.log).toHaveBeenCalledWith(
-      expect.objectContaining({
+    expect(m.log).toHaveBeenCalledWith({
+      data: {
+        adminUserId: "admin-uuid",
         action: "qualiopi.client.type_change",
         targetType: "Client",
         targetId: ID,
@@ -214,8 +251,10 @@ describe("changerTypeClientAction — vers entreprise", () => {
           nomDePersonneNonRecopie: true,
           motif: "Société du client",
         },
-      }),
-    );
+        ipAddress: "0123456789abcdef",
+        userAgent: "Navigateur de test",
+      },
+    });
     const journal = JSON.stringify(m.log.mock.calls);
     expect(journal).not.toContain("Anne Dupont");
     expect(journal).not.toContain("raisonSocialeAvant");
@@ -263,7 +302,7 @@ describe("changerTypeClientAction — vers particulier et fiche absorbée", () =
     });
     // Vers particulier : la raison sociale d'entreprise d'avant est publique (journalisée) ;
     // le nom de la personne d'après ne l'est pas.
-    const changes = m.log.mock.calls[0]![0].changes;
+    const changes = m.log.mock.calls[0]![0].data.changes;
     expect(changes).toMatchObject({
       typeAvant: "entreprise",
       typeApres: "particulier",
@@ -279,6 +318,86 @@ describe("changerTypeClientAction — vers particulier et fiche absorbée", () =
     const r = await changerTypeClientAction(versEntreprise);
     expect((r as { error: string }).error).toContain("Changez le type sur la fiche principale");
     expect(m.update).not.toHaveBeenCalled();
+    attendreAucuneTrace();
+  });
+});
+
+describe("changerTypeClientAction — la trace est écrite dans la transaction", () => {
+  it("une seule trace : après le changement, avant le fait, avant la validation", async () => {
+    const r = await changerTypeClientAction(versEntreprise);
+    expect(r).toEqual({ data: { id: ID } });
+
+    expect(m.log).toHaveBeenCalledTimes(1);
+    expect(m.logHorsTransaction).not.toHaveBeenCalled();
+    expect(m.logApresCoup).not.toHaveBeenCalled();
+    const ordre = [m.contexte, m.transaction, m.update, m.log, m.emettre, m.validee].map(
+      (f) => f.mock.invocationCallOrder[0]!,
+    );
+    expect(ordre).toEqual([...ordre].sort((a, b) => a - b));
+  });
+
+  it("trace en échec : refus lisible, transaction annulée, aucun fait émis", async () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // Le message d'une erreur de base peut citer les valeurs écrites.
+    m.log.mockRejectedValue(new Error("échec sur Anne Dupont"));
+    const r = await changerTypeClientAction(versEntreprise);
+
+    expect(r).toEqual({ error: expect.stringMatching(/n'a pas été changé.*trace/) });
+    expect(m.validee).not.toHaveBeenCalled();
+    expect(m.emettre).not.toHaveBeenCalled();
+    expect(m.revalidate).not.toHaveBeenCalled();
+    expect(m.logHorsTransaction).not.toHaveBeenCalled();
+    expect(m.logApresCoup).not.toHaveBeenCalled();
+    expect(JSON.stringify([r, erreurs.mock.calls])).not.toContain("Anne Dupont");
+    erreurs.mockRestore();
+  });
+
+  it("contexte de requête illisible : même refus, aucune transaction ouverte", async () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.contexte.mockRejectedValue(new Error("en-têtes"));
+    const r = await changerTypeClientAction(versEntreprise);
+    expect(r).toEqual({ error: expect.stringMatching(/trace/) });
+    expect(m.transaction).not.toHaveBeenCalled();
+    attendreAucuneTrace();
+    erreurs.mockRestore();
+  });
+
+  it("une autre panne remonte telle quelle, sans être prise pour un échec de trace", async () => {
+    m.emettre.mockRejectedValue(new Error("file en panne"));
+    await expect(changerTypeClientAction(versEntreprise)).rejects.toThrow("file en panne");
+    expect(m.validee).not.toHaveBeenCalled();
+  });
+});
+
+describe("createClientAction — la trace de création porte le type", () => {
+  beforeEach(() => {
+    m.porte.mockResolvedValue({
+      statut: "cree",
+      id: ID,
+      numero: "AXI-CLI-001",
+      proches: [],
+      creationForcee: false,
+    });
+  });
+
+  it.each([
+    ["particulier", "particulier"],
+    ["entreprise", "entreprise"],
+    [undefined, "entreprise"],
+  ] as const)("type saisi « %s » : trace « %s »", async (type, attendu) => {
+    await createClientAction({ raisonSociale: "Nom fictif", ...(type ? { type } : {}) });
+    expect(m.logApresCoup).toHaveBeenCalledTimes(1);
+    expect(m.logApresCoup.mock.calls[0]![0]).toMatchObject({
+      action: "qualiopi.client.create",
+      targetId: ID,
+      changes: { type: attendu },
+    });
+  });
+
+  it("le type par défaut de la trace est celui de la base", () => {
+    const schema = readFileSync("prisma/schema.prisma", "utf8");
+    const modele = /^model Client \{[\s\S]*?^\}/m.exec(schema)![0];
+    expect(modele).toMatch(/^\s+type\s+ClientType\s+@default\(entreprise\)/m);
   });
 });
 
@@ -355,8 +474,10 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     );
     expect(m.log).toHaveBeenCalledWith(
       expect.objectContaining({
-        action: "qualiopi.client.type_change",
-        changes: expect.objectContaining({ typeApres: "entreprise", siren: SIREN }),
+        data: expect.objectContaining({
+          action: "qualiopi.client.type_change",
+          changes: expect.objectContaining({ typeApres: "entreprise", siren: SIREN }),
+        }),
       }),
     );
   });
@@ -370,7 +491,7 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     const r = await changerTypeClientAction({ ...versEntreprise, siren });
     expect(r).toEqual({ error: expect.stringMatching(motif) });
     expect(m.update).not.toHaveBeenCalled();
-    expect(m.log).not.toHaveBeenCalled();
+    attendreAucuneTrace();
   });
 
   it("SIREN déjà pris par une autre fiche : refus qui propose « Fusionner cette fiche », sans nom", async () => {
@@ -390,7 +511,7 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     expect(message).toContain("Fusionner cette fiche");
     expect(message).not.toContain("Martin");
     expect(m.update).not.toHaveBeenCalled();
-    expect(m.log).not.toHaveBeenCalled();
+    attendreAucuneTrace();
   });
 
   it("repasser en particulier avec un SIREN : refusé, jamais écrit", async () => {
@@ -446,7 +567,7 @@ describe("changerTypeClientAction — SIREN facultatif", () => {
     const r = await changerTypeClientAction({ ...versEntreprise, siren: SIREN });
     expect(r).toEqual({ error: expect.stringMatching(/ne correspond pas au SIRET/) });
     expect(m.update).not.toHaveBeenCalled();
-    expect(m.log).not.toHaveBeenCalled();
+    attendreAucuneTrace();
   });
 
   it("fiche qui porte déjà un autre SIREN : refusé", async () => {
