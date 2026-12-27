@@ -1397,7 +1397,20 @@ function produitsDuConstat(
  * par la validation d'une prime : l'un ne doit pas payer ce que l'autre refuse de recompter.
  */
 export function niveauxPubliesIntacts(
-  f: Prisma.ChallengeApporteurGetPayload<object>,
+  f: Pick<
+    Prisma.ChallengeApporteurGetPayload<object>,
+    | "titre"
+    | "debutLe"
+    | "finLe"
+    | "paiementJusquAu"
+    | "produit"
+    | "critere"
+    | "seuil"
+    | "primeHtCents"
+    | "reglement"
+    | "affiche"
+    | "reglementSha256"
+  >,
   paliers: readonly Palier[],
 ): boolean {
   return verifierEmpreinteChallenge(

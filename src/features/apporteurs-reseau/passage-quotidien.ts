@@ -64,7 +64,7 @@ import {
 import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./propositions-ouvertes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
-import { etapeAccueilPremiersPas, etapeConstatFranchissement } from "./challenge-premiers-pas";
+import { etapeAccueilPremiersPas, etapeConstatFranchissement } from "./premiers-pas-etapes";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapeEnveloppes } from "./enveloppes-etape";
