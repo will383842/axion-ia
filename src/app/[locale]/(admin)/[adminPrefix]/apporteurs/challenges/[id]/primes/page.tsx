@@ -7,6 +7,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { CaseDuLot } from "@/components/admin/apporteurs/challenges/CaseDuLot";
+import {
+  FormulaireDuLot,
+  RapportDuLot,
+} from "@/components/admin/apporteurs/challenges/ValidationEnLot";
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -25,6 +30,7 @@ import {
   MESSAGE_CONTRAT_ILLISIBLE,
 } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import {
   commissionsDeLaPrime,
@@ -142,6 +148,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   lot_commande_a_annuler:
     "Lot commandé : annulez la commande chez le fournisseur et cochez la case avant de refuser.",
   lot_saisie: "Saisie incomplète ou date impossible : rien n'a été modifié.",
+  compte_change:
+    "Le nombre de Journées a changé depuis l'affichage. Contrôlez l'origine des Journées, puis validez de nouveau.",
+  lot_vide: "Cochez au moins une prime.",
+  lot_trop_grand: "Trop de primes cochées : 30 au plus en une fois.",
 };
 
 const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>
@@ -301,6 +311,19 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
+  // En lot : jamais un bouton bloqué, ni un lien avec un client (à écrire prime par prime).
+  const enLot =
+    peutDecider && challengesPaliersActifs()
+      ? new Set(
+          lignes
+            .filter(
+              (l) =>
+                l.statut === "a_valider" && !l.contratSansPrimes && !l.ferme && !l.lienAVerifier,
+            )
+            .map((l) => l.id),
+        )
+      : new Set<string>();
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link href={`${retour}/${id}`} className="text-[length:var(--text-admin-sm)] underline">
@@ -343,12 +366,37 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           : rien n&apos;est perdu.
         </p>
       ) : null}
+      <RapportDuLot
+        validees={sp.lot}
+        refus={sp.refus}
+        noms={new Map(lignes.map((l) => [l.id, l.nom || "Apporteur"]))}
+        messages={MESSAGES_ERREUR}
+      />
+      {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
       <AdminCard as="section">
         <AdminTable
-          columns={colonnes}
+          columns={
+            enLot.size > 0
+              ? [
+                  // À côté du nom : sur téléphone, on voit qui l'on coche.
+                  ...colonnes.slice(0, 1),
+                  {
+                    key: "lot",
+                    header: "En lot",
+                    cell: (l: LignePrime) =>
+                      enLot.has(l.id) ? (
+                        <CaseDuLot id={l.id} nom={l.nom || "Apporteur"} nbJournees={l.nbJournees} />
+                      ) : null,
+                  },
+                  ...colonnes.slice(1),
+                ]
+              : colonnes
+          }
           rows={lignes}
           getRowId={(l) => l.id}
           caption="Primes à valider ou à refuser"
+          // Les libellés masqués restent dans le tableau : sans cela, la page déborde sur téléphone.
+          className="relative"
           emptyState={<p>Aucune prime pour ce challenge.</p>}
           {...(peutDecider
             ? {
