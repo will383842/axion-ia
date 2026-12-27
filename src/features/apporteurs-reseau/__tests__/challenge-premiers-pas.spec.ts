@@ -268,35 +268,51 @@ describe("la ligne d'avancement", () => {
     expect(autre.ligne).toMatchObject({ marches: [], prime: null, releve: { nombre: 0 } });
   });
 
-  // Règlement : 35 jours après le paiement, ou 65 après la remise du rapport ; jamais la date limite de tous.
+  // Jamais la date limite de tous : 35 jours (65 après le rapport), ou le 10 du mois qui suit.
   it.each([
-    ["rapport plus tardif", "2027-03-01", "2027-04-06", "2027-03-30", "2027-06-03"],
-    ["paiement plus tardif", "2027-03-01", "2027-04-30", "2027-03-20", "2027-06-04"],
-    ["publié après", "2027-05-10", "2027-04-06", "2027-03-30", "2027-06-14"],
-  ])("versée au plus tard : %s", async (_cas, publieLe, payeLe, rapportLe, attendu) => {
-    const reglement = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
-    h.e.challenges = [publie({ reglement, publieAt: d(publieLe) })];
-    const id = vente(A1, "2027-03-20", payeLe);
-    const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"];
-    h.e.devis.find((x) => x["id"] === devisId)!["clientId"] = "client-1";
-    h.e.clients = [{ id: "client-1", raisonSociale: "Client fictif" }];
-    h.e.garanties = [
-      {
-        clientId: "client-1",
-        devisId,
-        factureId: null,
-        auditMissionId: null,
-        dateJournee: d("2027-03-19"),
-        rapportRemisLe: d(rapportLe),
-        demandeRecueLe: null,
-        decision: null,
-        archiveLe: null,
-      },
-    ];
-    await passage("2027-05-11");
-    const r = await lire(A1, "2027-05-11");
-    if (r.etat !== "ok") throw new Error(r.etat);
-    expect(r.ligne.marches[0]!.verseeAuPlusTard).toBe(attendu);
+    ["rapport plus tardif", "2027-03-01", "2027-04-06", "2027-03-30", "2027-06-03", "2027-05-10"],
+    ["paiement plus tardif", "2027-03-01", "2027-04-30", "2027-03-20", "2027-06-04", "2027-05-10"],
+    [
+      "rapport du mois d'après",
+      "2027-03-01",
+      "2027-04-06",
+      "2027-04-05",
+      "2027-06-09",
+      "2027-06-10",
+    ],
+    ["publié après", "2027-05-10", "2027-04-06", "2027-03-30", "2027-06-14", "2027-06-10"],
+  ])("versée au plus tard : %s", async (_cas, publieLe, payeLe, rapportLe, enJours, auDix) => {
+    const attente = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
+    const mensuel = `${attente} Chaque niveau est versé au plus tard le 10 du mois qui suit le paiement.`;
+    for (const [reglement, attendu] of [
+      [attente, enJours],
+      [mensuel, auDix],
+    ] as const) {
+      h.e.primes = [];
+      h.e.factures = [];
+      h.e.challenges = [publie({ reglement, publieAt: d(publieLe) })];
+      const id = vente(A1, "2027-03-20", payeLe);
+      const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"];
+      h.e.devis.find((x) => x["id"] === devisId)!["clientId"] = "client-1";
+      h.e.clients = [{ id: "client-1", raisonSociale: "Client fictif" }];
+      h.e.garanties = [
+        {
+          clientId: "client-1",
+          devisId,
+          factureId: null,
+          auditMissionId: null,
+          dateJournee: d("2027-03-19"),
+          rapportRemisLe: d(rapportLe),
+          demandeRecueLe: null,
+          decision: null,
+          archiveLe: null,
+        },
+      ];
+      await passage("2027-05-11");
+      const r = await lire(A1, "2027-05-11");
+      if (r.etat !== "ok") throw new Error(r.etat);
+      expect(r.ligne.marches[0]!.verseeAuPlusTard).toBe(attendu);
+    }
   });
 
   it("prime créée à la main sur une vente hors période : comptée, comme à la validation", async () => {

@@ -44,6 +44,7 @@ import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-comman
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
+import { dateLimite } from "./versement-mensuel-regles";
 
 /** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
 export const DELAI_VERSEMENT_JOURS_DEFAUT = 35;
@@ -120,20 +121,29 @@ function plusJours(jour: string, n: number): string {
 const ecartJours = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
+/** Versement mensuel (contrat 2.13). Un règlement publié avant garde son délai en jours. */
+const verseAuDixDuMois = (reglement: string): boolean =>
+  /au plus tard le 10 du mois qui suit/i.test(reglement.replace(/\s+/g, " "));
+
 /**
  * « Versée au plus tard le » : la plus tardive de la date limite de paiement et du jour validable, plus le
- * délai. Le jour validable vaut déjà « rapport + attente ». Nulle sans date limite, sans jour validable,
- * ou si le règlement n'attend aucun rapport : il porte alors sa propre phrase, on n'en promet pas une autre.
+ * délai ; ou le 10 du mois qui suit, si c'est la règle du règlement. Le jour validable vaut déjà « rapport +
+ * attente ». Nulle sans date limite, sans jour validable, ou si le règlement n'attend aucun rapport : il
+ * porte alors sa propre phrase, on n'en promet pas une autre.
  */
 export function verseeAuPlusTard(e: {
   attenteAuReglement: boolean;
   paiementJusquAu: string | null;
   validableAPartirDe: string | null;
   delaiJours: number;
+  auDixDuMoisSuivant?: boolean;
 }): string | null {
   const { paiementJusquAu: limite, validableAPartirDe: validable } = e;
   if (!e.attenteAuReglement || limite === null || validable === null) return null;
-  return plusJours(limite > validable ? limite : validable, e.delaiJours);
+  const depart = limite > validable ? limite : validable;
+  return e.auDixDuMoisSuivant
+    ? dateLimite(depart.slice(0, 7)).jour
+    : plusJours(depart, e.delaiJours);
 }
 
 /**
@@ -556,6 +566,7 @@ async function calculer(
         paiementJusquAu: departDuDelai,
         validableAPartirDe: validable,
         delaiJours,
+        auDixDuMoisSuivant: verseAuDixDuMois(c.reglement),
       }),
       verseeLe,
     };
