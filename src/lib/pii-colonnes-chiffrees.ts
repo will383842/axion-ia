@@ -123,4 +123,15 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
   // Invitation d'avis (2026-12-12, lot 2) : le changement d'adresse e-mail réécrit `emailEnc` des invitations non
   // utilisées ; la colonne est chiffrée en v1 depuis toujours mais n'était pas au registre (la rotation l'oubliait).
   { modele: "reviewInvitation", cle: "id", champ: "emailEnc", format: "v1" },
+  // Carnet de l'apporteur (10-D2, 10-D4) : la note de « Ma liste » et les personnes notées.
+  { modele: "apporteurListe", cle: "id", champ: "note", format: "v1", majAt: "modifieLe" },
+  ...(["prenom", "nom", "fonction", "emailChiffre", "telephoneChiffre"] as const).map(
+    (champ): ColonneChiffree => ({
+      modele: "apporteurListeInterlocuteur",
+      cle: "id",
+      champ,
+      format: "v1",
+      majAt: "modifieLe",
+    }),
+  ),
 ];
