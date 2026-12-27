@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurReseau: { findMany: async () => [] },
+    apporteurAvenant: { findMany: async () => [] },
     pieceAutofactureApporteur: { findMany: m.pieces },
     commissionApporteur: { findMany: m.commissions },
     factureFormation: { findMany: m.factures },
@@ -18,6 +20,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("../../paiement-integral", () => ({
   paiementsIntegrauxParFacture: async () => new Map(),
+  lirePaiementsIntegrauxParFacture: async () => new Map(),
 }));
 
 import {

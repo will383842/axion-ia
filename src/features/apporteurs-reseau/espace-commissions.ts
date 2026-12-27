@@ -24,7 +24,7 @@ import { departDeLaPiece } from "./echeance-prime";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
   lectureGroupeeDesRegimes,
@@ -173,6 +173,22 @@ export async function lireEspaceCommissions(
     })),
   );
 
+  // Contrat 2.13 : sur une pièce qui porte aussi une prime, l'examen suit les seules commissions.
+  const avecPrime = [...parAutofacture].filter(([, ls]) => ls.some(estPrimeChallenge));
+  const sansPrime = await echeancesContratParPiece(
+    avecPrime.map(([numero, lignes]) => ({
+      numero,
+      apporteurId,
+      lignes: lignes.filter((l) => !estPrimeChallenge(l)),
+      emission: dateEmissionDeLaPiece(lignes),
+    })),
+  );
+  const avecPrimeNumeros = new Set(avecPrime.map(([numero]) => numero));
+  const echeancesVerification = new Map([
+    ...[...echeancesContrat].filter(([numero]) => !avecPrimeNumeros.has(numero)),
+    ...sansPrime,
+  ]);
+
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(
     facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
@@ -295,6 +311,7 @@ export async function lireEspaceCommissions(
     recues,
     paiementsClient,
     echeancesContrat,
+    echeancesVerification,
     maintenant,
     presentations: mesPresentations,
     reservations,

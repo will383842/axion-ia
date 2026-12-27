@@ -71,7 +71,24 @@ function Nom({ id, nom, c }: { id: string; nom: string; c: Commun }) {
   );
 }
 
+/** La référence du virement porte le mois des paiements. */
+const referenceDe = (mois: string): string => `Axion-IA.com ${mois.slice(5)}/${mois.slice(0, 4)}`;
+
 function Compte({ compte }: { compte: CompteDuVirement }) {
+  return (
+    <>
+      <EtatDuCompte compte={compte} />
+      {compte.repriseEnAttenteCents > 0 ? (
+        <p className="font-semibold" style={{ color: "var(--color-admin-warning)" }}>
+          Reprise en attente : {euros(compte.repriseEnAttenteCents)} HT, pas encore déduite de ce
+          virement.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function EtatDuCompte({ compte }: { compte: CompteDuVirement }) {
   if (compte.gelee)
     return (
       <p role="status" className="font-semibold">
@@ -135,7 +152,10 @@ function Geste(props: {
   return (
     <div className="flex flex-col gap-[var(--space-admin-2)]">
       <OuvrirRib apporteurId={props.apporteurId} />
-      <CopiesVersement montant={montantACopier(total)} reference={c.reference} />
+      <CopiesVersement
+        montant={montantACopier(total)}
+        reference={groupe ? c.reference : referenceDe(premiere.mois)}
+      />
       {c.v10 ? (
         <TiroirVerse montant={euros(total)}>{forme}</TiroirVerse>
       ) : (
@@ -152,7 +172,7 @@ function Geste(props: {
 
 function Personne({ p, c }: { p: PersonneDuMois; c: Commun }) {
   const avoirs = p.groupees.reduce((t, x) => t + x.avoirs.length, 0);
-  const pressees = p.groupees.filter((x) => x.echeanceAvantFinDePeriode);
+  const pressees = p.groupees.filter((x) => x.echeanceAvantFinDePeriode || x.echeanceDepassee);
   return (
     <li className={LIGNE} data-personne={p.apporteurId}>
       <p>

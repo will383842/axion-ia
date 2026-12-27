@@ -40,6 +40,7 @@ const LU = {
       gelee: false,
       compteFin4: "0000",
       precedentFin4: null,
+      repriseEnAttenteCents: 0,
       groupees: [
         piece("AXI-APP-2027-0001", 1_000, "2027-02-10"),
         piece("AXI-APP-2027-0002", 2_000, "2027-02-10"),

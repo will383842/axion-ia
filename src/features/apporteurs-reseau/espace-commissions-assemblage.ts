@@ -400,6 +400,8 @@ export function assemblerEspaceCommissions(e: {
   paiementsClient?: PaiementsIntegraux;
   /** Contrat 2.13 : l'échéance par numéro d'autofacture ; absente, calcul à 30 jours. */
   echeancesContrat?: ReadonlyMap<string, Date>;
+  /** La même, sans les primes de la pièce : pour la date d'un examen seulement. */
+  echeancesVerification?: ReadonlyMap<string, Date>;
   maintenant: Date;
   presentations: readonly PresentationLue[];
   reservations: readonly ReservationLue[];
@@ -485,7 +487,7 @@ export function assemblerEspaceCommissions(e: {
             e.maintenant,
             e.paiementsIntegraux,
             e.paiementsClient,
-            e.echeancesContrat,
+            e.echeancesVerification ?? e.echeancesContrat,
           ),
           e.echeancesContrat,
         ),

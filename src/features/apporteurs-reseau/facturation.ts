@@ -491,6 +491,11 @@ export async function facturerApporteur(
   const attente = await mettreEnAttenteSiIncomplet(apporteurId, dues, maintenant);
   if (attente) return { ok: false, message: attente };
 
+  // Lue UNE fois, avant la réservation des numéros et les PDF : contrat illisible = rien n'est émis.
+  // La même valeur va au PDF, à l'e-mail, à l'alerte et à l'annonce.
+  const echeanceContrat = await echeanceContratPiece(apporteurId, dues, maintenant);
+  const echeance = echeanceContrat ?? echeancePaiement(maintenant, paiementIntegral);
+
   const reprisesAvant = avant.filter((c) => c.statut === "reprise" && !c.avoirNumero);
   // Avoirs déjà émis (reprise libérée) : imputés ici sous LEUR numéro, aucune nouvelle pièce.
   const dejaEmises = avant.filter((c) => c.statut === "reprise" && !!c.avoirNumero);
@@ -512,6 +517,7 @@ export async function facturerApporteur(
     commissionIds: dues.map((c) => c.id),
     totalCents: brut,
     maintenant,
+    echeanceContrat,
   });
   const avoirsPdf: Array<
     (typeof groupes)[number] & {
@@ -554,11 +560,6 @@ export async function facturerApporteur(
         "L'autofacture n'a pas pu être établie (identité de facturation, régime de TVA ou stockage) : rien n'a été facturé, nouvel essai au prochain passage.",
     };
   }
-
-  // Une seule échéance pour la pièce, l'e-mail, l'alerte et l'annonce.
-  const echeance =
-    (await echeanceContratPiece(apporteurId, dues, maintenant)) ??
-    echeancePaiement(maintenant, paiementIntegral);
 
   // La somme virée est TVA comprise pour un apporteur assujetti : elle se lit sur les pièces.
   // Un avoir déjà émis compte pour son propre TTC (même calcul que sa pièce).

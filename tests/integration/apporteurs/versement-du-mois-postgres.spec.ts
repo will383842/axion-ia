@@ -53,6 +53,14 @@ vi.mock("@/features/apporteurs-reseau/paiement-telegram/annonce", () => ({
   },
 }));
 
+vi.mock("@/features/apporteurs-reseau/actions-commissions", () => ({
+  marquerVerseAction: vi.fn(),
+  ouvrirRibAVirerAction: vi.fn(),
+}));
+vi.mock("@/components/admin/apporteurs/commissions/CopiesVersement", () => ({
+  CopiesVersement: ({ reference }: { reference: string }) => `[référence ${reference}]`,
+}));
+
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
   if (!url) return false;
@@ -197,6 +205,25 @@ describe.skipIf(!jetable)("versement du mois, sur Postgres réel", () => {
   const mails = (id: string) =>
     courriels.filter((a) => a[0] === "apporteur-virement-fait" && JSON.stringify(a).includes(id))
       .length;
+
+  /** Le bloc « Versement du mois » tel que rendu, avec ce qui est lu en base à cette date. */
+  async function ecran(jour: string): Promise<string> {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { VersementDuMois } =
+      await import("@/components/admin/apporteurs/commissions/VersementDuMois");
+    const html = renderToStaticMarkup(
+      createElement(VersementDuMois, {
+        lu: await M.lireVersementDuMois(le(jour)),
+        examens: 0,
+        adminPrefix: "x",
+        peutPayer: true,
+        v10: false,
+        controleFin4: false,
+      }),
+    );
+    return html.replace(/[\u00a0\u202f]/g, " ");
+  }
 
   beforeAll(async () => {
     process.env["APPORTEUR_VERSEMENT_MENSUEL_ENABLED"] = "true";
@@ -464,5 +491,70 @@ describe.skipIf(!jetable)("versement du mois, sur Postgres réel", () => {
     expect(p.totalGroupeCents).toBe(1_000);
     expect(p.autres.map((x) => [x.numero, x.totalCents])).toEqual([[recue, 400]]);
     expect(await F.marquerVerse(a, le("2027-02-02"), [recue], {})).toMatchObject({ ok: false });
+  });
+
+  it("défaut 1 : reprise après la facture, dite sur la ligne (300 € virés, 100 € à part)", async () => {
+    const a = await apporteur();
+    await commission(a, "2027-01-10", 30_000);
+    await facturer(a, "2027-01-11");
+    await commission(a, "2026-11-05", -10_000, { statut: "reprise" });
+    const p = (await personne(a, "2027-02-04"))!;
+    expect(p.totalGroupeCents).toBe(30_000);
+    expect(p.repriseEnAttenteCents).toBe(10_000);
+    expect(await ecran("2027-02-04")).toContain(
+      "Reprise en attente : 100 € HT, pas encore déduite",
+    );
+  });
+
+  it("défaut 2 : client remboursé avant le virement, rien n'est « déjà viré »", async () => {
+    const a = await apporteur();
+    const jour = new Date().toISOString().slice(0, 10);
+    const base = {
+      statut: "reprise",
+      verseeAt: le(jour),
+      autofactureNumero: `NEU-${a.slice(0, 8)}`,
+    };
+    await commission(a, "2027-01-10", -30_000, { ...base, activite: "neutralisation" });
+    const lu = await M.lireVersementDuMois(le(jour));
+    expect(lu.dejaVire.filter((x) => x.apporteurId === a)).toEqual([]);
+  });
+
+  it("défaut 3 : « en retard » suit l'échéance de la pièce, pas un nombre de jours", async () => {
+    // Dates de 2021 : aucune autre ligne de la base n'est échue à ce moment-là.
+    const { lireComplementATraiter } =
+      await import("@/server/admin/apporteurs-complement-a-traiter");
+    const retard = async (jour: string) =>
+      (await lireComplementATraiter("/fr/x", le(jour), { echeances: true })).versementEnRetard;
+    const a = await apporteur();
+    await commission(a, "2021-01-31", 30_000, { creeAt: le("2021-01-31") });
+    await facturer(a, "2021-02-02");
+    // Payé le 31/01, contrat 2.13 : dû le 10/02.
+    expect(await retard("2021-02-10")).toBe(false);
+    expect(await retard("2021-02-11")).toBe(true);
+    // Pas encore facturée : 30 jours.
+    const b = await apporteur();
+    await prisma.commissionApporteur.deleteMany({ where: { apporteurId: a } });
+    await commission(b, "2021-03-01", 100, { creeAt: le("2021-03-01") });
+    expect(await retard("2021-03-31")).toBe(false);
+    expect(await retard("2021-04-01")).toBe(true);
+    await prisma.commissionApporteur.deleteMany({ where: { apporteurId: b } });
+  });
+
+  it("défaut 4 : échéance du 10 dépassée le 15, la ligne le dit", async () => {
+    const a = await apporteur();
+    await commission(a, "2027-01-10", 30_000);
+    const n = await facturer(a, "2027-01-11");
+    const p = (await personne(a, "2027-02-15"))!;
+    expect(p.groupees[0]!.echeanceAvantFinDePeriode).toBe(false);
+    expect(await ecran("2027-02-15")).toContain(`La facture ${n} a dépassé sa date`);
+  });
+
+  it("défaut 5 : réglé à part, la référence porte le mois du paiement", async () => {
+    const a = await apporteur();
+    await commission(a, "2026-12-15", 30_000);
+    await facturer(a, "2027-01-04");
+    const html = await ecran("2027-02-04");
+    const ligne = html.split("<li").find((x) => x.includes(a))!;
+    expect(ligne).toContain("[référence Axion-IA.com 12/2026]");
   });
 });

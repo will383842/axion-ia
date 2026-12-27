@@ -1053,6 +1053,11 @@ export async function genererPdfAutofacture(e: {
    * PDF du vainqueur (PR 2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
    */
   tentative?: string;
+  /**
+   * Échéance du contrat DÉJÀ lue par l'émission (`null` : 30 jours) : le PDF imprime la même valeur que
+   * l'e-mail. Absente (régénération) : lue ici.
+   */
+  echeanceContrat?: Date | null;
 }): Promise<{
   r2Key: string;
   /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
@@ -1120,11 +1125,10 @@ export async function genererPdfAutofacture(e: {
       import("react"),
     ]);
     // Contrat 2.13 : la même date que l'e-mail, la console et le relevé ; sinon `null`.
-    const echeanceContrat = await echeanceContratPiece(
-      e.apporteurId,
-      commissions,
-      e.maintenant ?? new Date(),
-    );
+    const echeanceContrat =
+      e.echeanceContrat !== undefined
+        ? e.echeanceContrat
+        : await echeanceContratPiece(e.apporteurId, commissions, e.maintenant ?? new Date());
     const construit = construireDonneesAutofacture({
       echeanceContrat,
       numero: e.numero,
