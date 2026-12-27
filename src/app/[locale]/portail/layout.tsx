@@ -41,6 +41,10 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Portail stagiaire — Axion-IA.com",
   robots: { index: false, follow: false },
+  // L'adresse porte souvent un jeton : un lien interne ouvert dans un nouvel onglet ne transmet que
+  // l'origine. Hérité par toutes les pages du portail (une page ne doit pas redéfinir `referrer`).
+  // Ni `no-referrer` ni `same-origin` : l'origine doit rester transmise.
+  referrer: "strict-origin",
 };
 
 /**

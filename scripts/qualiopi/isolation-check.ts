@@ -504,6 +504,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/partners-sync/producteurs/facturation.ts",
   //    · commissions d'apporteur : une facture d'essai ne fonde aucune commission.
   "src/features/apporteurs-reseau/passage-quotidien.ts",
+  "src/features/apporteurs-reseau/presentations-mesure.ts",
   // ── Espace formateur & portail stagiaire : consommateurs assumés du domaine,
   //    au même titre que `[locale]/portail/` déjà autorisé plus haut.
   "src/app/[locale]/espace-formateur/page.tsx",
@@ -973,6 +974,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
+  // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
+  // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que
+  // Gate D le joue en entier. Nommé seul.
+  "tests/integration/partners-sync/changement-type-client-trace.spec.ts",
   // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
   // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
   // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
