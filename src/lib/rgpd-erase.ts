@@ -53,6 +53,7 @@ import {
   verrouillerFichesDesPersonnes,
 } from "@/features/dossier-client/couper-acces-espace-client";
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -102,6 +103,20 @@ export interface EraseNewsletterResult {
 }
 
 /**
+ * Trace durable d'un geste par adresse, écrite AVANT le premier `update` : ces fonctions n'ont pas
+ * de transaction d'ensemble, et une trace posée pour un effacement interrompu est sans danger.
+ */
+async function tracerAvantEffacement(emails: readonly string[], origine: string): Promise<void> {
+  const [premiere] = emails.flatMap((e) => hashEmailForLookup(e) ?? []);
+  if (premiere === undefined) return;
+  const lignes = await preparerTrace(
+    { adresses: emails },
+    { regle: "toujours", origine, cibleId: premiere },
+  );
+  await ecrireTrace(prisma, lignes);
+}
+
+/**
  * Anonymise toutes les Submission ayant `contactEmail = email`.
  *
  * Remplace : contactName, contactRole, contactPhone, address, internalNotes,
@@ -113,6 +128,7 @@ export interface EraseNewsletterResult {
  * dédup et empêcher un nouveau profilage croisé.
  */
 export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubmissionsResult> {
+  await tracerAvantEffacement([email], "demandes_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est
   // chiffrée avec un IV aléatoire : l'égalité SQL qui se trouvait ici
@@ -1130,6 +1146,7 @@ export interface EraseDocumentRecipientsResult {
 export async function eraseDocumentRecipientsForEmail(
   email: string,
 ): Promise<EraseDocumentRecipientsResult> {
+  await tracerAvantEffacement([email], "annuaire_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   const destinataires = await prisma.documentRecipient.findMany({
@@ -1254,6 +1271,7 @@ export interface EraseCalendlyResult {
  * l'objet d'une demande d'effacement.
  */
 export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseCalendlyResult> {
+  await tracerAvantEffacement([email], "rendez_vous_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   /**
@@ -1777,6 +1795,7 @@ export async function neutraliserEmailsManuelsPour(
   email: string,
   options: { readonly aussiRattachesAutreAdresse?: boolean } = {},
 ): Promise<NeutralisationEmailsManuels> {
+  await tracerAvantEffacement([email], "emails_manuels_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) {
     return {
@@ -2189,6 +2208,7 @@ export async function effacerCibleParAdresses(
   emails: readonly string[],
   options: { readonly parAdminId?: string | null; readonly motif?: MotifEffacement } = {},
 ): Promise<EffacementCibleResultat> {
+  await tracerAvantEffacement(emails, "cible_adresses");
   const motif = options.motif ?? "art17_cible";
   const parAdminId = options.parAdminId ?? null;
   const empreintes = [
@@ -2666,6 +2686,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly modele: string;
   readonly motif: string;
 }> = [
+  {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes seules (jamais d'adresse) qui empêchent d'écrire à nouveau à une personne effacée : les effacer rouvrirait l'envoi. Durée et base légale à confirmer avant la mise en service.",
+  },
   {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
     modele: "TeamMemberPhoto",
@@ -3851,6 +3876,7 @@ async function mettreALEcartLesComplements(
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
+  await tracerAvantEffacement([email], "apporteur_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
   // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.

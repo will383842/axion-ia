@@ -17,6 +17,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
+import { operationsTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { decryptPii } from "@/lib/pii-crypto";
 import { supprimerImageSignature } from "@/server/qualiopi/emargement/storage";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -222,7 +223,14 @@ export async function supprimerStagiaire(traineeId: string): Promise<void> {
   const anonymEmail = `supprime-${traineeId}@anonymise.invalid`;
   const now = new Date();
 
+  // Lue AVANT : après l'anonymisation, l'adresse ne se retrouve plus.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "Trainee", entiteId: traineeId }] },
+    { regle: "toujours", origine: "stagiaire", cibleId: traineeId },
+  );
+
   await prisma.$transaction([
+    ...operationsTrace(prisma, trace),
     prisma.trainee.update({
       where: { id: traineeId },
       data: {
