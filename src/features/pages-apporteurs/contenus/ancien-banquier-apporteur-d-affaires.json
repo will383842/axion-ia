@@ -310,7 +310,7 @@
     },
     {
       "question": "Une entreprise déjà cliente d'Axion-IA.com peut-elle être présentée par un ancien banquier ?",
-      "reponse": "Non, une entreprise facturée récemment ou avec un devis en cours est refusée, avec le motif. Présentez alors un autre dirigeant de votre carnet.",
+      "reponse": "Une entreprise facturée récemment ou avec un devis en cours est déjà suivie par Axion-IA.com. Présentez plutôt un autre dirigeant de votre carnet, qui reste à découvrir.",
       "sources": [
         {
           "type": "site",
