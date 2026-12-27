@@ -720,6 +720,67 @@ describe("chaque retrait automatique laisse une ligne par membre vivant, aucune 
       );
     }
 
+    /** Un accès coupé par le bouton, dont la personne n'a plus d'adresse libre : il se rouvrirait. */
+    async function coupe(plus: Record<string, unknown> = {}) {
+      const f = await fiche(plus);
+      const m = await invite(f);
+      await jouer(A.couperAccesEspaceClientFormAction, { clientId: f, confirme: "oui" });
+      await prisma.clientContactAdresse.updateMany({
+        where: { contactId: m.contactId },
+        data: { effaceLe: new Date() },
+      });
+      const aRouvrir = async () => (await lireEspaceDeLaFiche(f)).aRouvrir.map((a) => a.id);
+      expect(await aRouvrir()).toEqual([m.membreId]);
+      return { f, m, aRouvrir };
+    }
+
+    it("accès coupé AVANT le changement de SIREN : jamais rouvert, geste forgé compris", async () => {
+      const { f, m, aRouvrir } = await coupe({ siren: siren() });
+      await modifier({ id: f, siren: siren() });
+      // Le motif d'avant reste : c'est tout le danger.
+      const lu = await prisma.espaceClientMembre.findUniqueOrThrow({ where: { id: m.membreId } });
+      expect(lu.retireMotif).toBe("acces_coupes");
+      expect(await aRouvrir()).toEqual([]);
+      const email = `r-${randomUUID()}@exemple.invalid`;
+      const force = await changerAdresse({
+        clientId: f,
+        membreId: m.membreId,
+        email,
+        emailRepete: email,
+        inviter: false,
+        rouvrir: true,
+        acteurId: ADMIN,
+        confirmation: null,
+      });
+      expect(force).toMatchObject({ ok: false, refus: "non_rouvrable" });
+    });
+
+    it("accès coupé AVANT un aller-retour en particulier : jamais rouvert", async () => {
+      const { f, aRouvrir } = await coupe();
+      for (const type of ["particulier", "entreprise"] as const) {
+        const raisonSociale = `${MARQUE} ${type} ${randomUUID().slice(0, 8)}`;
+        const r = await changerTypeClientAction({ id: f, type, raisonSociale } as never);
+        if ("error" in r) throw new Error(r.error);
+      }
+      expect(await aRouvrir()).toEqual([]);
+    });
+
+    it("premier SIREN posé, ou changement ANTÉRIEUR à l'accès : il se rouvre", async () => {
+      const premier = await coupe();
+      await modifier({ id: premier.f, siren: siren() });
+      expect(await premier.aRouvrir()).toEqual([premier.m.membreId]);
+
+      const f = await fiche({ siren: siren() });
+      await modifier({ id: f, siren: siren() });
+      const m = await invite(f);
+      await jouer(A.couperAccesEspaceClientFormAction, { clientId: f, confirme: "oui" });
+      await prisma.clientContactAdresse.updateMany({
+        where: { contactId: m.contactId },
+        data: { effaceLe: new Date() },
+      });
+      expect((await lireEspaceDeLaFiche(f)).aRouvrir.map((a) => a.id)).toEqual([m.membreId]);
+    });
+
     it("contre-témoin : coupé par le bouton, le même accès se rouvre", async () => {
       const f = await fiche();
       const m = await invite(f);
@@ -793,9 +854,11 @@ describe("sans trace, pas d'acte", () => {
 });
 
 describe("table du journal absente : un retrait n'est jamais bloqué", () => {
-  it("effacement, départ et fusion aboutissent, avec un avertissement sans identifiant", async () => {
+  it("effacement, départ, fusion et « Couper tous les accès » aboutissent, avec un avertissement sans identifiant", async () => {
     const [f, reste] = [await fiche(), await fiche()];
     const [a, b, c] = [await invite(f), await invite(f, "lecteur"), await invite(f, "lecteur")];
+    const urgence = await fiche();
+    const e = await invite(urgence);
     const averti = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     let dits: unknown[][] = [];
     try {
@@ -815,13 +878,21 @@ describe("table du journal absente : un retrait n'est jamais bloqué", () => {
           reporterSiren: false,
           parAdminId: ADMIN,
         });
+        for (let fois = 0; fois < 2; fois++) {
+          expect(
+            await jouer(A.couperAccesEspaceClientFormAction, {
+              clientId: urgence,
+              confirme: "oui",
+            }),
+          ).toBe("fait");
+        }
       });
       dits = averti.mock.calls.filter((x) => String(x[0]).startsWith("[espace-client]"));
     } finally {
       averti.mockRestore();
     }
     const motifs = await prisma.espaceClientMembre.findMany({
-      where: { id: { in: [a.membreId, b.membreId, c.membreId] } },
+      where: { id: { in: [a.membreId, b.membreId, c.membreId, e.membreId] } },
       select: { id: true, retireMotif: true },
     });
     expect(new Map(motifs.map((m) => [m.id, m.retireMotif]))).toEqual(
@@ -829,12 +900,14 @@ describe("table du journal absente : un retrait n'est jamais bloqué", () => {
         [a.membreId, "effacement"],
         [b.membreId, "contact_parti"],
         [c.membreId, "fusion"],
+        [e.membreId, "acces_coupes"],
       ]),
     );
     expect(dits).toEqual(
-      Array(3).fill(["[espace-client] table du journal absente : accès retirés sans trace"]),
+      Array(4).fill(["[espace-client] table du journal absente : accès retirés sans trace"]),
     );
     expect(await lignes(f, "membre_retire")).toEqual([]);
+    expect(await lignes(urgence, "acces_coupes")).toEqual([]);
   });
 });
 

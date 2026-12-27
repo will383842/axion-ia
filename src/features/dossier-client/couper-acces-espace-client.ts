@@ -78,7 +78,7 @@ const MEMBRE_LU = { id: true, clientId: true, retireLe: true } as const;
  * transaction (42P01). Or un effacement, une fusion ou un départ ne doit jamais être bloqué parce que la
  * migration n'est pas passée, ou a été retirée.
  */
-async function journalPresent(tx: Tx): Promise<boolean> {
+export async function journalPresent(tx: Tx): Promise<boolean> {
   const lu = await tx.$queryRaw<{ present: boolean }[]>`
     SELECT to_regclass('public.espace_client_journal') IS NOT NULL AS present`;
   return lu[0]?.present === true;

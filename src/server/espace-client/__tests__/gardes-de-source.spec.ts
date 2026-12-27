@@ -92,6 +92,8 @@ describe("cloisonnement des services d'accès", () => {
     // Le nom du compte qui a fait le geste, pour le journal affiché à la console.
     "adminUser",
     // L'alerte de plafond, sans adresse ni entreprise.
+    // La fiche a-t-elle changé d'entreprise depuis la fermeture d'un accès ? Deux traces, en lecture.
+    "activityLog",
     "alerteSysteme",
     "client",
     "clientContact",

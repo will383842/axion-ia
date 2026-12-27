@@ -19,7 +19,9 @@
 -- S'il expire, tout le fichier est annulé et Prisma inscrit la migration « failed » (P3009). Reprise :
 -- `prisma migrate resolve --rolled-back 20261227193000_espace_client_journal`, puis `prisma migrate deploy`.
 -- Tant que la table manque : un retrait (fusion, effacement, départ…) aboutit sans trace ; inviter, entrer
--- et changer un rôle échouent. Après la mise en ligne, contrôler `prisma migrate status`.
+-- et changer un rôle échouent ; changer le SIREN ou le type d'une fiche qui a des accès VIVANTS échoue aussi
+-- (l'ancien CHECK refuse `entreprise_changee`) : sens fermé, rien n'est écrit. Après la mise en ligne,
+-- contrôler `prisma migrate status`, et n'ouvrir l'espace qu'une fois cette migration appliquée.
 -- Retour arrière : `rollback.sql`.
 SET lock_timeout = '5s';
 
