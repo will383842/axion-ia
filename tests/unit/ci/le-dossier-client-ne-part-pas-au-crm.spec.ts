@@ -384,7 +384,7 @@ const LECTURE_DU_RETOUR_RESEAU =
 /**
  * NEUVIÈME EXCEPTION : l'envoi des compléments validés en console (« Compléter », éteint par
  * défaut). Il n'envoie qu'une information sur l'ENTREPRISE (type fermé) et son SIREN ou SIRET. UN
- * fichier, cinq lectures sous leur forme ENTIÈRE, une fois chacune : la personne présentée ne sert
+ * fichier, six lectures sous leur forme ENTIÈRE, une fois chacune : la personne présentée ne sert
  * que de filtre d'effacement, jamais lue. Ni nom, ni coordonnée de personne, ni besoin, ni note.
  */
 const FICHIER_DES_COMPLEMENTS = "src/server/crm-sync/reseau-complement.ts";
@@ -405,13 +405,29 @@ const LECTURES_DES_COMPLEMENTS = [
     where: { siren: { in: sirens } },
     select: { id: true, siren: true },
   })`,
+  `.presentationEntreprise.findMany({
+    where: {
+      siren: { in: sirens },
+      statut: { in: ["reservee", "confirmee"] },
+      personneNom: { not: EFFACE },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+    },
+    select: { id: true, apporteurId: true },
+  })`,
   `.presentationComplement.findMany({
     where: {
       statut: "valide",
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   })`,
   `.presentationEntreprise.findMany({
@@ -498,13 +514,13 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fautifs, "le dossier client ne part pas au CRM (PA-12) :").toEqual([]);
   });
 
-  it("l'exception des compléments : cinq lectures, sous leur forme entière", () => {
+  it("l'exception des compléments : six lectures, sous leur forme entière", () => {
     const source = sansCommentaires(lire(FICHIER_DES_COMPLEMENTS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionComplements(source)).toEqual([]);
     for (const faute of [
       source.replace("essais: true,", "essais: true, decideParId: true,"),
-      source.replace("personneNom: { not: EFFACE },", ""),
+      source.replaceAll("personneNom: { not: EFFACE },", ""),
       source.replace(
         "select: { id: true, apporteurId: true, siren: true },",
         "select: { id: true, apporteurId: true, siren: true, personneNom: true },",

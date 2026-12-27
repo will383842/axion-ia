@@ -157,7 +157,8 @@ function cas(
 }
 
 const json = (status: number, corps: unknown) => new Response(JSON.stringify(corps), { status });
-const ok = (resultat = "complement_recu") => json(200, { ok: true, resultat });
+const ok = (resultat = "entreprise_rapprochee:1_rempli_0_proposee") =>
+  json(200, { ok: true, resultat });
 const statut = (s: number) => new Response("", { status: s });
 
 const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
@@ -187,6 +188,7 @@ beforeEach(() => {
   fetchMock.mockReset().mockImplementation(async () => ok());
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("CRM_SYNC_ENABLED", "true");
+  vi.stubEnv("PII_EMPREINTE_SECRET", "secret-de-test");
   vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
   vi.stubEnv("APPORTEUR_COMPLETER_ENVOI_ENABLED", "true");
   vi.stubEnv("CRM_RESEAU_URL", `${BASE}reseau-apporteur-synchro`);
@@ -241,7 +243,11 @@ describe("le corps et la signature", () => {
         CHEMIN_RESEAU_COMPLEMENT,
       ),
     );
-    expect(ligne()).toMatchObject({ acquitteLe: T0, resultat: "autre", essais: 1 });
+    expect(ligne()).toMatchObject({
+      acquitteLe: T0,
+      resultat: "entreprise_rapprochee:1_rempli_0_proposee",
+      essais: 1,
+    });
     await passage(JOUR);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -467,5 +473,111 @@ describe("ne lève jamais", () => {
     expect(JSON.stringify([h.alerte.mock.calls, vi.mocked(console.warn).mock.calls])).not.toContain(
       "38000",
     );
+  });
+});
+
+describe("relecture 10C4-A", () => {
+  it("500 puis 401 : le canal attend 24 h", async () => {
+    cas(1);
+    fetchMock.mockImplementationOnce(async () => statut(500));
+    fetchMock.mockImplementation(async () => statut(401));
+    for (let i = 0; i < 12; i += 1) await passage(i * 15 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("l'empreinte dépend de la clé, et disparaît d'une ligne figée", async () => {
+    cas(1);
+    fetchMock.mockImplementation(async () => statut(503));
+    await passage();
+    const avant = ligne()["resultat"];
+    expect(avant).toMatch(/^corps:[0-9a-f]{32}$/);
+    Object.assign(ligne(), { resultat: null, dernierEssaiLe: null, dernierCode: null });
+    vi.stubEnv("PII_EMPREINTE_SECRET", "autre-secret");
+    await passage();
+    expect(corpsBrut(1)).toBe(corpsBrut(0));
+    expect(ligne()["resultat"]).not.toBe(avant);
+    fetchMock.mockImplementation(async () => statut(413));
+    await passage(15 * MINUTE);
+    expect(ligne()).toMatchObject({ dernierCode: "413", resultat: null });
+  });
+
+  const recente = { decideLe: new Date(T0.getTime() + MINUTE), valeur: "chiffre:69000" };
+
+  it.each(["contrat résilié", "dossier d'essai"])(
+    "%s : sa valeur plus récente ne retient pas la précédente",
+    async (motif) => {
+      cas(1);
+      cas(2, {
+        complement: recente,
+        presentation: { siren: "100000001" },
+        apporteur: motif === "contrat résilié" ? { resilieAt: T0 } : {},
+      });
+      if (motif !== "contrat résilié") h.etat.essais.add(appId(2));
+      await passage(2 * MINUTE);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(corps(0)["complements"]).toEqual([{ type: "code_postal", valeur: "38000" }]);
+    },
+  );
+
+  it("déjà reçue par le CRM puis contrat résilié : l'ancienne ne l'écrase pas", async () => {
+    cas(1);
+    cas(2, {
+      complement: { ...recente, acquitteLe: T0 },
+      presentation: { siren: "100000001" },
+      apporteur: { resilieAt: T0 },
+    });
+    await passage(2 * MINUTE);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("deux établissements d'une même entreprise : chacun sa valeur", async () => {
+    cas(1);
+    cas(2, { complement: recente, presentation: { siren: "100000001" } });
+    h.etat.etablissements.push(
+      { presentationId: presId(1), siret: "10000000100011" },
+      { presentationId: presId(2), siret: "10000000100029" },
+    );
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("contrat résilié pendant le passage : la suivante ne part pas", async () => {
+    cas(1);
+    cas(2);
+    fetchMock.mockImplementationOnce(async () => {
+      (h.etat.presentations[1]!["apporteur"] as Record<string, unknown>)["resilieAt"] = T0;
+      return ok();
+    });
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("réponse 200 : reçu ou rien", () => {
+  it.each([
+    ["sans ok", { resultat: "entreprise_inconnue" }],
+    ["sans résultat", { ok: true }],
+    ["erreur sans ok", { resultat: "erreur" }],
+    ["résultat inconnu", { ok: true, resultat: "erreur" }],
+    ["résultat à rallonge", { ok: true, resultat: "entreprise_rapprochee:1_rempli_0_proposee!" }],
+    ["ok faux", { ok: false, resultat: "entreprise_inconnue" }],
+  ])("%s : jamais compté comme envoyé", async (_nom, reponse) => {
+    cas(1);
+    fetchMock.mockImplementationOnce(async () => json(200, reponse));
+    const bilan = await passage();
+    expect(bilan).toMatchObject({ acquittes: 0, arret: "200_non_conforme" });
+    expect(ligne()).toMatchObject({ acquitteLe: null, refuseLe: null });
+  });
+
+  it("déjà reçu (réponse rejouée par le CRM) : acquitté", async () => {
+    cas(1);
+    fetchMock.mockImplementationOnce(
+      async () =>
+        new Response(
+          JSON.stringify({ ok: true, resultat: "entreprise_rapprochee:0_rempli_2_proposee" }),
+          { status: 200, headers: { "Idempotent-Replayed": "true" } },
+        ),
+    );
+    expect((await passage()).acquittes).toBe(1);
   });
 });

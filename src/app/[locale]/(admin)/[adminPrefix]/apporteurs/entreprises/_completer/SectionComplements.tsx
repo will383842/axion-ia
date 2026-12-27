@@ -4,8 +4,8 @@ import {
   type ComplementsATraiter,
 } from "@/features/apporteurs-reseau/completer/complements";
 import { LIBELLE_TYPE_COMPLEMENT } from "@/features/apporteurs-reseau/completer/regles";
-import { envoiCompleterActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
+import { isCrmSyncReseauComplementsEnabled } from "@/server/crm-sync/config";
 
 import { DecisionComplement } from "./DecisionComplement";
 
@@ -20,7 +20,7 @@ export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter
         <p className={discret}>
           Vérifiez qu&apos;il s&apos;agit de l&apos;entreprise et qu&apos;aucun nom de personne
           n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle).{" "}
-          {envoiCompleterActif()
+          {isCrmSyncReseauComplementsEnabled()
             ? "Un complément validé est ensuite envoyé au CRM."
             : "La validation n'envoie encore rien au CRM."}
         </p>

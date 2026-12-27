@@ -56,7 +56,9 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
     const c = String(init.body);
     if (c.includes(apporteurId)) corps.push(c);
-    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    return new Response(JSON.stringify({ ok: true, resultat: "entreprise_inconnue" }), {
+      status: 200,
+    });
   });
   const email = `envoi-${essai}@exemple.test`;
   const a = await prisma.apporteurReseau.create({

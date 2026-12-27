@@ -18,7 +18,7 @@
  * ⚠️ Destiné au WORKER : aucun `server-only`, même indirect.
  */
 
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 
 import {
   normaliserComplement,
@@ -27,6 +27,7 @@ import {
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
 import { alertCrmSync } from "./alerts";
 import {
@@ -48,7 +49,9 @@ export const ESSAIS_500_MAX = 8;
 /** Marque posée par une demande d'effacement (`ERASED_PLACEHOLDER` de `rgpd-erase.ts`). */
 const EFFACE = "[erased-rgpd-art17]";
 const PAGE = 500;
-const RESULTATS = ["entreprise_inconnue", "fiche_a_la_corbeille"];
+/** Seuls `resultat` d'un complément REÇU (contrat CRM, § 5), une réponse rejouée comprise. */
+const RESULTAT_RECU =
+  /^(?:entreprise_inconnue|fiche_a_la_corbeille|entreprise_rapprochee:\d{1,2}_rempli_\d{1,2}_proposee)$/;
 const STATUTS_CONNUS = [400, 401, 403, 404, 429, 500, 502, 503, 504];
 
 export interface BilanComplements {
@@ -151,28 +154,69 @@ function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
   return true;
 }
 
-/** Par entreprise et par type : l'identifiant de la valeur validée la plus récente, envoyée ou non. */
+/**
+ * Par établissement (à défaut, par entreprise) et par type : la valeur validée la plus récente, parmi
+ * celles déjà reçues par le CRM et celles qui peuvent encore partir. Une valeur qui ne partira
+ * jamais (contrat résilié, présentation démentie, dossier d'essai) ne retient pas la précédente.
+ */
 async function plusRecentes(sirens: string[]): Promise<Set<string>> {
   const presentations = await prisma.presentationEntreprise.findMany({
     where: { siren: { in: sirens } },
     select: { id: true, siren: true },
   });
-  const parId = new Map(presentations.map((p) => [p.id, p.siren]));
+  const etablissements = await prisma.presentationEtablissement.findMany({
+    where: { presentationId: { in: presentations.map((p) => p.id) } },
+    select: { presentationId: true, siret: true },
+  });
+  const parId = new Map([
+    ...presentations.map((p) => [p.id, p.siren] as const),
+    ...etablissements.map((e) => [e.presentationId, e.siret] as const),
+  ]);
+  const ouvertes = await prisma.presentationEntreprise.findMany({
+    where: {
+      siren: { in: sirens },
+      statut: { in: ["reservee", "confirmee"] },
+      personneNom: { not: EFFACE },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+    },
+    select: { id: true, apporteurId: true },
+  });
+  const horsEssai = await idsApporteursHorsEssai([...new Set(ouvertes.map((p) => p.apporteurId))]);
+  const envoyables = new Set(ouvertes.filter((p) => horsEssai.has(p.apporteurId)).map((p) => p.id));
   const validees = await prisma.presentationComplement.findMany({
     where: {
       statut: "valide",
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   });
   const gagnantes = new Map<string, string>();
   for (const v of validees) {
+    if (!v.acquitteLe && !envoyables.has(v.presentationId)) continue;
     const cle = `${parId.get(v.presentationId)}|${v.type}`;
     if (!gagnantes.has(cle)) gagnantes.set(cle, v.id);
   }
   return new Set(gagnantes.values());
+}
+
+/**
+ * Empreinte À CLÉ : un condensat nu laisserait retrouver un téléphone, même après effacement.
+ * Sans clé, exception : rien ne part.
+ */
+function empreinteDuCorps(texte: string): string {
+  const secret = secretEmpreinte();
+  if (!secret) throw new Error("[crm-reseau] clé d'empreinte absente");
+  const h = createHmac("sha256", secret).update(`complement-corps-v1:${texte}`, "utf8");
+  return `corps:${h.digest("hex").slice(0, 32)}`;
 }
 
 /** Le corps envoyé, ou `null` si la valeur ne se lit pas ou n'est plus acceptée. */
@@ -194,8 +238,7 @@ function construire(l: Ligne, siren: string, siret: string | null, emisLe: Date)
     siren,
     complements: [{ type: c.type satisfies TypeComplement, valeur: c.valeur }],
   });
-  const empreinte = `corps:${createHash("sha256").update(texte, "utf8").digest("hex").slice(0, 32)}`;
-  return { texte, empreinte };
+  return { texte, empreinte: empreinteDuCorps(texte) };
 }
 
 async function noter(id: string, data: Record<string, unknown>): Promise<void> {
@@ -278,6 +321,7 @@ async function preparer(
         bilan.anomalies += 1;
         await noter(ligne.id, {
           refuseLe: maintenant,
+          resultat: null,
           dernierCode: corps ? "corps_change" : "valeur_refusee",
         });
       }
@@ -345,10 +389,10 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
 
     switch (reponse.status) {
       case 200: {
-        if (lu.ok === false || (lu.ok !== true && typeof lu.resultat !== "string"))
+        // Ni « reçu » ni « déjà reçu » : jamais compté comme envoyé. Le texte accepté est de forme fermée.
+        if (lu.ok !== true || typeof lu.resultat !== "string" || !RESULTAT_RECU.test(lu.resultat))
           return { genre: "canal", code: "200_non_conforme" };
-        // Le texte du CRM n'est jamais recopié : liste fermée.
-        return { genre: "acquitte", resultat: RESULTATS.find((r) => r === lu.resultat) ?? "autre" };
+        return { genre: "acquitte", resultat: lu.resultat };
       }
       case 422:
         if (lu.erreur === "apporteur_inconnu") return { genre: "attente", code: "422_inconnu" };
@@ -417,7 +461,7 @@ async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> 
       await noter(id, { acquitteLe: new Date(), resultat: issue.resultat, dernierCode: "200" });
       bilan.acquittes += 1;
     } else if (issue.genre === "fige") {
-      await noter(id, { refuseLe: new Date(), dernierCode: issue.code });
+      await noter(id, { refuseLe: new Date(), dernierCode: issue.code, resultat: null });
       bilan.refus += 1;
     } else if (issue.genre === "attente") {
       await noter(id, { dernierCode: issue.code });
@@ -427,13 +471,14 @@ async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> 
       const abandon = suite >= ESSAIS_500_MAX;
       await noter(id, {
         dernierCode: `500:${suite}`,
-        ...(abandon ? { refuseLe: new Date() } : {}),
+        ...(abandon ? { refuseLe: new Date(), resultat: null } : {}),
       });
       if (abandon) bilan.refus += 1;
     } else {
-      // La suite des 500 survit à un arrêt du canal.
+      // La suite des 500 survit à un arrêt du canal, sauf 401 : `signatureRefusee` doit le voir.
       await noter(id, {
-        dernierCode: dernierCode?.startsWith("500:") ? dernierCode : issue.code,
+        dernierCode:
+          issue.code !== "401" && dernierCode?.startsWith("500:") ? dernierCode : issue.code,
       });
       bilan.arret = issue.code;
       // 404 : canal éteint côté CRM, la ligne attend sans alerte.
