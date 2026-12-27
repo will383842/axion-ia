@@ -37,12 +37,26 @@
  * `MAX_SCAN_SUBSCRIBERS`, le balayage s'arrête et l'événement est consigné
  * `no_match` — jamais un faux négatif silencieux : c'est le moment d'ajouter
  * la colonne, et le compteur le dira.
+ *
+ * ── Les contacts transmis par un apporteur (lot 10-E1) ──────────────────────
+ * Contrat : `reseau-transmissions-sortant-v1.md` (dépôt du CRM). Un `consent_optout` ou un `erasure`
+ * porte alors `subject_ref: site:transmission:<id>` et peut n'avoir AUCUNE empreinte d'adresse
+ * (personne connue par son seul numéro). `reseau_enrichissement_pris_en_compte` est l'accusé neutre.
+ * Effets sur le carnet : `features/apporteurs-reseau/carnet/retours-crm`.
  */
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { CONSENT_FORM_REFS, recordConsentEvent } from "@/lib/consents";
+import {
+  bloquerPersonneTransmise,
+  effacerPersonneTransmise,
+  lireSujetTransmission,
+  marquerPriseEnCompte,
+  PREFIXE_SUJET,
+  trouverPersonneTransmise,
+} from "@/features/apporteurs-reseau/carnet/retours-crm";
 // Module PUR — surtout pas `desabonner.ts`, qui émet vers le CRM (anti-boucle).
 import { VERSION_LETTRE_HISTORIQUE } from "@/server/newsletter/versions";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -60,7 +74,8 @@ export const INBOUND_REPLAY_WINDOW_SEC = 300;
  */
 export const MAX_SCAN_SUBSCRIBERS = 20_000;
 
-export type CrmInboundEventType = "consent_optout" | "consent_optin" | "erasure";
+export type CrmInboundEventType =
+  "consent_optout" | "consent_optin" | "erasure" | "reseau_enrichissement_pris_en_compte";
 /**
  * `lettre` : l'univers de la LETTRE seule (lot L4-C du CRM, qui y fera passer
  * son désabonnement) ; traité comme `business` pour l'abonné du site.
@@ -71,7 +86,10 @@ export interface CrmInboundPayload {
   event_id: string;
   event_type: CrmInboundEventType;
   person_key?: string;
-  email_hash: string;
+  /** `null` : personne transmise sans adresse, ou accusé neutre. Jamais `null` sans `subject_ref`. */
+  email_hash: string | null;
+  /** Seulement pour un contact transmis : `site:transmission:<id>`. */
+  subject_ref?: string;
   scope: CrmInboundScope;
   origin: "crm";
   occurred_at: string;
@@ -142,6 +160,34 @@ export function verifyInboundRequest(input: {
 const EVENT_TYPES: ReadonlySet<string> = new Set(["consent_optout", "consent_optin", "erasure"]);
 const SCOPES: ReadonlySet<string> = new Set(["business", "vivier", "lettre"]);
 const SHA256_HEX = /^[0-9a-f]{64}$/i;
+const PRISE_EN_COMPTE = "reseau_enrichissement_pris_en_compte";
+/** Ces six champs et rien d'autre : un champ de plus pourrait dire la décision du CRM. */
+const CLES_PRISE_EN_COMPTE: ReadonlySet<string> = new Set([
+  "schema_version",
+  "event_id",
+  "event_type",
+  "subject_ref",
+  "origin",
+  "occurred_at",
+]);
+
+function lirePriseEnCompte(raw: Record<string, unknown>): CrmInboundPayload | null {
+  if (Object.keys(raw).some((k) => !CLES_PRISE_EN_COMPTE.has(k))) return null;
+  const { schema_version, event_id, subject_ref, origin, occurred_at } = raw;
+  if (schema_version !== 1 || origin !== "crm") return null;
+  if (typeof event_id !== "string" || event_id.length === 0 || event_id.length > 80) return null;
+  if (typeof subject_ref !== "string" || !lireSujetTransmission(subject_ref)) return null;
+  if (typeof occurred_at !== "string" || Number.isNaN(Date.parse(occurred_at))) return null;
+  return {
+    event_id,
+    event_type: PRISE_EN_COMPTE,
+    email_hash: null,
+    subject_ref,
+    scope: "business",
+    origin: "crm",
+    occurred_at,
+  };
+}
 
 /**
  * Valide le corps à la main plutôt qu'avec Zod, pour une raison de fond : le
@@ -153,14 +199,28 @@ export function parseInboundPayload(input: unknown): CrmInboundPayload | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const raw = input as Record<string, unknown>;
 
+  if (raw.event_type === PRISE_EN_COMPTE) return lirePriseEnCompte(raw);
+
   const eventId = raw.event_id;
   if (typeof eventId !== "string" || eventId.length === 0 || eventId.length > 80) return null;
 
   const eventType = raw.event_type;
   if (typeof eventType !== "string" || !EVENT_TYPES.has(eventType)) return null;
 
+  // Contact transmis : `subject_ref` suffit à le retrouver, l'empreinte peut manquer.
+  const sujet = raw.subject_ref;
+  const transmis = typeof sujet === "string" && sujet.startsWith(PREFIXE_SUJET);
+  if (transmis) {
+    if (!lireSujetTransmission(sujet) || eventType === "consent_optin") return null;
+    if (raw.scope !== "business") return null;
+  }
+
   const emailHash = raw.email_hash;
-  if (typeof emailHash !== "string" || !SHA256_HEX.test(emailHash)) return null;
+  if (emailHash === null) {
+    if (!transmis) return null;
+  } else if (typeof emailHash !== "string" || !SHA256_HEX.test(emailHash)) {
+    return null;
+  }
 
   const scope = raw.scope;
   if (typeof scope !== "string" || !SCOPES.has(scope)) return null;
@@ -172,13 +232,15 @@ export function parseInboundPayload(input: unknown): CrmInboundPayload | null {
   const occurredAt = raw.occurred_at;
   if (typeof occurredAt !== "string" || Number.isNaN(Date.parse(occurredAt))) return null;
 
+  // Le CRM envoie `person_key: null` pour un contact transmis.
   const personKey = raw.person_key;
-  if (personKey !== undefined && typeof personKey !== "string") return null;
+  if (personKey !== undefined && personKey !== null && typeof personKey !== "string") return null;
 
   return {
     event_id: eventId,
     event_type: eventType as CrmInboundEventType,
-    email_hash: emailHash.toLowerCase(),
+    email_hash: typeof emailHash === "string" ? emailHash.toLowerCase() : null,
+    ...(transmis ? { subject_ref: sujet } : {}),
     scope: scope as CrmInboundScope,
     origin: "crm",
     occurred_at: occurredAt,
@@ -217,7 +279,8 @@ export async function processInboundEvent(payload: CrmInboundPayload): Promise<C
       data: {
         eventId: payload.event_id,
         eventType: payload.event_type,
-        emailHash: payload.email_hash,
+        // Colonne obligatoire : vide quand le CRM n'a aucune adresse.
+        emailHash: payload.email_hash ?? "",
         scope: payload.scope,
         // `Prisma.InputJsonValue` n'accepte pas un `Record<string, unknown>`
         // (une valeur `unknown` pourrait être une fonction). Le corps est
@@ -254,6 +317,38 @@ async function applyEffect(payload: CrmInboundPayload): Promise<CrmInboundOutcom
   // opt-in venu du CRM ne ressuscite jamais une désinscription faite ici.
   if (payload.event_type === "consent_optin") return "ignored";
 
+  const transmissionId = payload.subject_ref ? lireSujetTransmission(payload.subject_ref) : null;
+
+  if (payload.event_type === PRISE_EN_COMPTE) {
+    if (!transmissionId) return "ignored";
+    const connue = await marquerPriseEnCompte(transmissionId, new Date(payload.occurred_at));
+    return connue ? "applied" : "no_match";
+  }
+
+  if (!transmissionId) return appliquerParAdresse(payload);
+
+  // Contact transmis : l'opposition vaut des deux côtés, l'adresse (lettre, guide) ET le carnet.
+  const personne = await trouverPersonneTransmise(transmissionId, payload.email_hash);
+  if (personne.plafonne) {
+    await alertCrmSync({
+      kind: "scan_capped",
+      detail: "Balayage des carnets plafonné : une opposition du CRM peut être ratée.",
+    });
+  }
+  // L'opposition d'adresse D'ABORD : une fois la fiche vidée, l'adresse ne se retrouve plus.
+  if (personne.adresse) await poserOppositionCrm(personne.adresse);
+  const parAdresse = payload.email_hash ? await appliquerParAdresse(payload) : "no_match";
+  const carnet =
+    payload.event_type === "erasure"
+      ? await effacerPersonneTransmise(personne)
+      : await bloquerPersonneTransmise(personne);
+  return carnet || parAdresse === "applied" ? "applied" : "no_match";
+}
+
+async function appliquerParAdresse(payload: CrmInboundPayload): Promise<CrmInboundOutcome> {
+  const empreinte = payload.email_hash;
+  if (!empreinte) return "no_match";
+
   // 🔴 D-STOP-2 : l'arrêt GLOBAL (opposition d'adresse + mise à l'écart du contact du guide réseau)
   // ne vaut que pour les portées `business` et `vivier`. Un simple désabonnement de la LETTRE
   // (portée `lettre`) n'est PAS un « stop » : il garde son seul effet, sur la lettre.
@@ -264,10 +359,10 @@ async function applyEffect(payload: CrmInboundPayload): Promise<CrmInboundOutcom
   // rejeu retrouve tout (journal exact, pas de `no_match` à tort). Chaque étape est rejouable.
   const scope = payload.scope;
   if (scope === "lettre") {
-    return (await desabonnerLettre(payload.email_hash, false)) ? "applied" : "no_match";
+    return (await desabonnerLettre(empreinte, false)) ? "applied" : "no_match";
   }
-  const guide = await arreterGuideReseau(payload.email_hash);
-  const lettre = scope === "business" ? await desabonnerLettre(payload.email_hash, true) : false;
+  const guide = await arreterGuideReseau(empreinte);
+  const lettre = scope === "business" ? await desabonnerLettre(empreinte, true) : false;
   return lettre || guide ? "applied" : "no_match";
 }
 

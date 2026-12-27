@@ -1,6 +1,8 @@
 /**
  * Carnet de l'apporteur (lots 10-D2, MC-15) : jamais lu par la console, le CRM ni une tâche de fond, et
  * jamais effacé tout seul. Contrôle statique : la liste des fichiers permis est FERMÉE.
+ * Lot 10-E1 : `carnet/retours-crm` applique ce qu'une personne a demandé au CRM (bloquer, effacer) et
+ * date l'accusé ; `crm-sync/inbound` l'appelle sans toucher les tables, et rien ne repart au CRM.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -57,6 +59,7 @@ describe("le carnet n'est lu que par son apporteur", () => {
     }
     const effaceurs = sources.filter((s) => /\bviderListeEtCarnet\s*\(/.test(s.texte));
     expect(effaceurs.map((s) => s.nom).sort()).toEqual([
+      "src/features/apporteurs-reseau/carnet/retours-crm.ts",
       "src/features/apporteurs-reseau/carnet/service.ts",
       "src/lib/rgpd-erase.ts",
     ]);
