@@ -13,7 +13,7 @@ const CI = codeYaml(".github/workflows/ci.yml").replace(/\r/g, "");
 const GATE_B = corpsDuJob(CI, "gate-b") ?? "";
 const VERDICT = corpsDuJob(CI, "gate-b-verdict") ?? "";
 
-// La matrice vit dans `scripts/ci/gate-b-matrice.json` (lue par le job `portee`). `complet` = les cinq
+// La matrice vit dans `scripts/ci/gate-b-matrice.json` (lue par le job `portee`). `complet` = les six
 // tranches, partition des specs ; `pages` = sous-ensemble joué sur une PR « pages seulement ».
 const MATRICE = JSON.parse(
   readFileSync(path.join(process.cwd(), "scripts/ci/gate-b-matrice.json"), "utf8"),
@@ -40,9 +40,9 @@ const tranchesDe = (spec: string) =>
 const jouesEnGateB = (spec: string) => !/\/(pages-collaborateurs|e2e\/formateurs)\//.test(spec);
 
 describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni doublon", () => {
-  it("lit cinq tranches numérotées de 1 à 5, sans autre entrée dans la matrice", () => {
-    expect(NUMEROS).toEqual([1, 2, 3, 4, 5]);
-    expect(TRANCHES.every((t) => t.total === 5)).toBe(true);
+  it("lit six tranches numérotées de 1 à 6, sans autre entrée dans la matrice", () => {
+    expect(NUMEROS).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(TRANCHES.every((t) => t.total === 6)).toBe(true);
     expect(GATE_B).toContain("include: ${{ fromJSON(needs.portee.outputs.matrice) }}");
     expect(GATE_B).not.toMatch(/^ {8}(exclude|tranche|shard):/m);
     expect(GATE_B).toMatch(
@@ -67,8 +67,8 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
     }
   });
 
-  it("le mode « pages » joue 3 tranches (2, 7, 8) : la 2 = public-routes, a11y, smoke, i18n ; la 7 et la 8 = refonte", () => {
-    expect(MATRICE.pages.map((t) => t.tranche)).toEqual([2, 7, 8]);
+  it("le mode « pages » joue 4 tranches (2, 7, 8, 9) : la 2 = public-routes, a11y, smoke, i18n ; la 7, la 8 et la 9 = refonte", () => {
+    expect(MATRICE.pages.map((t) => t.tranche)).toEqual([2, 7, 8, 9]);
     for (const t of MATRICE.pages) expect(t.total).toBe(MATRICE.pages.length);
     const joues = (n: number) => {
       const t = MATRICE.pages.find((x) => x.tranche === n)!;
@@ -84,9 +84,15 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
       expect(s).toMatch(
         /\/tests\/e2e\/(qualiopi\/public-routes\.spec|a11y\.spec|smoke\.spec|i18n\.spec)/,
       );
-    // La 7 et la 8 : seulement des specs refonte, et sans recouvrement.
+    // La 7, la 8 et la 9 : seulement des specs refonte, et sans recouvrement.
     const sept = joues(7);
     const huit = joues(8);
+    const neuf = joues(9);
+    expect(neuf.length).toBeGreaterThan(0);
+    for (const s of neuf) expect(s).toMatch(/\/tests\/e2e\/refonte\//);
+    expect(neuf.filter((s) => sept.includes(s) || huit.includes(s) || deux.includes(s))).toEqual(
+      [],
+    );
     expect(sept.length).toBeGreaterThan(0);
     expect(huit.length).toBeGreaterThan(0);
     for (const s of [...sept, ...huit]) expect(s).toMatch(/\/tests\/e2e\/refonte\//);
@@ -128,7 +134,7 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   it("les étapes propres à une seule tranche visent une tranche qui existe", () => {
     const visees = [...GATE_B.matchAll(/matrix\.tranche == (\d+)/g)].map((m) => Number(m[1]));
     expect(visees).not.toEqual([]);
-    for (const n of visees) expect([...NUMEROS, 7, 8]).toContain(n);
+    for (const n of visees) expect([...NUMEROS, 7, 8, 9]).toContain(n);
   });
 
   it("une tranche ne laisse sa preuve que si sa suite a réussi", () => {
@@ -138,11 +144,11 @@ describe("Gate B : la suite E2E est partagée entre les tranches sans trou ni do
   });
 
   it("« Gate B · per-PR » exige la preuve de toutes les tranches", () => {
-    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les cinq.
+    // Liste lue dans `portee.outputs.tranches` ; par défaut (sortie vide) : les six.
     expect(VERDICT).toContain("TRANCHES: ${{ needs.portee.outputs.tranches }}");
     expect(VERDICT).toContain("for t in ${attendu}; do");
-    expect(VERDICT).toContain('attendu="1 2 3 4 5"');
-    expect(VERDICT).toContain('attendu="2 7 8"');
+    expect(VERDICT).toContain('attendu="1 2 3 4 5 6"');
+    expect(VERDICT).toContain('attendu="2 7 8 9"');
     expect(VERDICT).toContain("pattern: preuve-gate-b-${{ github.run_id }}-*");
     expect(VERDICT).toContain('if [ ! -s "preuves/tranche-${t}" ]; then');
     expect(VERDICT).not.toContain("continue-on-error");

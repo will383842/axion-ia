@@ -139,7 +139,7 @@ env:
 # 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
 # rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses cinq morceaux
+# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses morceaux
 # quand A est rouge. Mesuré : ce choix retardait CHAQUE PR verte de 3,4 min (jusqu'à 6). Elle repart avec les
 # autres ; si A rougit, le `coupe-circuit` annule le run (20 à 30 min-machine perdues, sur les seules PR rouges).
 # ─────────────────────────────────────────────────────────────────────────────
@@ -333,7 +333,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
-          # Matrice de Gate B : COMPLÈTE par défaut (cinq tranches). Seul le mode « pages » la réduit.
+          # Matrice de Gate B : COMPLÈTE par défaut (six tranches). Seul le mode « pages » la réduit.
           MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
@@ -827,12 +827,12 @@ jobs:
   # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/5 à 5/5) lance CHACUN sa liste
+  #   1. `gate-a-couverture-morceau` (matrice 1/6 à 6/6) lance CHACUN sa liste
   #      de FICHIERS de test (équilibrée par durée, plus de `--shard`, qui
   #      découpait dans l'ordre : 919/828/783/1056 s), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
-  #      protection de `main`, nom inchangé) fusionne les cinq blobs
+  #      protection de `main`, nom inchangé) fusionne les six blobs
   #      (`vitest run --merge-reports --coverage`) : il rejoue le verdict des
   #      tests ET applique les seuils de vitest.config.ts à la couverture
   #      FUSIONNÉE de toute la suite.
@@ -856,15 +856,15 @@ jobs:
   # (≥ v4.4), et le mot « vitest » dans un chemin ferait compter la ligne comme
   # un lancement de la suite par tests/unit/ci/la-suite-vitest-tourne-une-fois.
   #
-  # ⚠️ Les cinq morceaux s'affichent comme cinq contrôles DE PLUS sur chaque
+  # ⚠️ Les six morceaux s'affichent comme six contrôles DE PLUS sur chaque
   # PR (verts quand tout va bien). Le seul contexte exigé reste « Gate A ·
-  # couverture », qui ne peut être vert que si les cinq morceaux le sont.
+  # couverture », qui ne peut être vert que si les six morceaux le sont.
   gate-a-couverture-morceau:
-    name: Gate A · couverture (morceau ${{ matrix.shard }}/5)
+    name: Gate A · couverture (morceau ${{ matrix.shard }}/6)
     # 2026-12-27 : n'attend plus Gate A (voir « POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A »).
     needs: portee
     runs-on: ubuntu-latest
-    # Un cinquième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
+    # Un sixième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
     # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
@@ -885,7 +885,7 @@ jobs:
       # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -936,7 +936,7 @@ jobs:
         run: |
           node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }} > "$RUNNER_TEMP/morceau.lst"
           test -s "$RUNNER_TEMP/morceau.lst"
-          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --coverage --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-5.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --coverage --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-6.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -950,13 +950,13 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════
   # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » (`portee.pages_seulement == 'true'`).
-  # Remplace les cinq morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
+  # Remplace les six morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
   # touchés (imports) + tests/unit/ci + tests qui lisent des fichiers ; si le script répond
   # « tout », la suite entière tourne, sans couverture. Le verdict « Gate A · couverture »
   # exige son succès en mode pages.
   # ═══════════════════════════════════════════════════════════════════
   tests-cibles:
-    name: Tests unitaires ciblés (PR pages)
+    name: Tests unitaires ciblés (PR pages, part ${{ matrix.part }}/3)
     needs: portee
     if: >-
       github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
@@ -965,6 +965,11 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    strategy:
+      # Une part rouge n'annule pas les autres : tous les tests rouges sortent en une passe.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1013,18 +1018,23 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/ci/tests-cibles-ombre.mjs lister
-      - name: Vitest sur la liste (ou la suite entière si le script répond « tout »)
+      # La liste (ciblée, ou la suite entière si le script répond « tout ») est partagée en 3 parts par durée.
+      # Chaque part publie sa liste et la liste entière : le verdict refait l'union.
+      - name: Vitest sur la part ${{ matrix.part }} de la liste
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -eu
-          decision=$(jq -r '.decision' ombre/liste.json)
-          if [ "${decision}" = "ciblés" ] && [ "$(jq '.liste | length' ombre/liste.json)" -gt 0 ]; then
-            jq -r '.liste[]' ombre/liste.json > /tmp/liste-tests.txt
-            echo "Tests ciblés : $(wc -l < /tmp/liste-tests.txt) fichiers"
-            LISTE_FICHIERS_DE_TEST=/tmp/liste-tests.txt pnpm exec vitest run --reporter=default
-          else
-            echo "Décision « ${decision} » : suite entière, sans couverture."
-            pnpm exec vitest run --reporter=default
-          fi
+          node scripts/ci/tests-cibles-parts.mjs decouper "${PART}" 3
+          LISTE_FICHIERS_DE_TEST="parts/partie-${PART}.txt" pnpm exec vitest run --reporter=default
+      # Étape suivante d'un run RÉUSSI seulement : une part rouge ou annulée ne laisse aucune preuve.
+      - name: Publier la preuve de la part
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-cibles-partie-${{ github.run_id }}-${{ matrix.part }}
+          path: parts/
+          overwrite: true
+          retention-days: 7
 
   gate-a-couverture:
     name: Gate A · couverture
@@ -1052,7 +1062,7 @@ jobs:
       - name: Documents de suivi seulement — couverture non requise
         if: needs.portee.outputs.lourd == 'false'
         run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
-      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les cinq morceaux n'ont pas
+      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les six morceaux n'ont pas
       # tourné ; le verdict exige le succès de `tests-cibles` (jamais `skipped`, jamais vert par défaut).
       # `pages_seulement` vide ou 'false' = chemin complet ci-dessous.
       - name: Pages seulement — tests ciblés réussis
@@ -1065,7 +1075,23 @@ jobs:
             exit 1
           fi
           echo "Pages seulement : tests ciblés verts, couverture globale non requise."
-      - name: Les cinq morceaux ont réussi
+      - name: Pages seulement — code de vérification des parts
+        if: needs.portee.outputs.pages_seulement == 'true'
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Pages seulement — récupérer les preuves des parts
+        if: needs.portee.outputs.pages_seulement == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: tests-cibles-partie-${{ github.run_id }}-*
+          path: parts/
+          merge-multiple: true
+      - name: Pages seulement — union des parts = liste entière, sans doublon
+        if: needs.portee.outputs.pages_seulement == 'true'
+        run: node scripts/ci/tests-cibles-parts.mjs verifier 3
+      - name: Les six morceaux ont réussi
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         env:
           RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
@@ -1126,19 +1152,19 @@ jobs:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
           merge-multiple: true
-      - name: Exactement cinq rapports, un par morceau
+      - name: Exactement six rapports, un par morceau
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: |
           ls -la rapports-blob/
-          for s in 1 2 3 4 5; do
-            if [ ! -s "rapports-blob/blob-${s}-5.json" ]; then
-              echo "::error::Rapport du morceau ${s}/5 absent ou vide."
+          for s in 1 2 3 4 5 6; do
+            if [ ! -s "rapports-blob/blob-${s}-6.json" ]; then
+              echo "::error::Rapport du morceau ${s}/6 absent ou vide."
               exit 1
             fi
           done
           n=$(find rapports-blob -type f | wc -l)
-          if [ "${n}" -ne 5 ]; then
-            echo "::error::${n} fichiers dans rapports-blob (attendu : 5)."
+          if [ "${n}" -ne 6 ]; then
+            echo "::error::${n} fichiers dans rapports-blob (attendu : 6)."
             exit 1
           fi
       # Rejoue le verdict des tests (un test rouge dans un blob ⇒ code 1) et
@@ -1680,20 +1706,20 @@ jobs:
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
-        # 2026-12-27 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
-        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
-        #   2 : refonte/[a-g] (hors faq-aiact, glossaire, guide-ia), apporteurs-ui/27 et 31, puis parcours 19
-        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*,
-        #       visibilite*, puis parcours V10 (second serveur)
-        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/29-parcours-appel-gestes
+        # 2026-12-27 — SIX tranches (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…), dont apporteurs-ui/00 à 11, 13, 14 et 19
+        #   2 : refonte/ hors [a-g], apporteurs-ui/27 et 31, puis parcours 19
+        #   3 : flows/, equipe-*, qualiopi/ (hors public-routes), visibilite*, puis parcours V10 (second serveur)
+        #   4 : qualiopi/public-routes, apporteurs-ui/12, 15, 16, 17 (hors console), 18, score-ia-pme*, smoke, sprint-a-*
         #   5 : apporteurs-ui/17-console-*, 20 à 39 (hors 27, 31 et 29-gestes), refonte/faq-aiact, glossaire
         #       et guide-ia, visite-ui
+        #   6 : reste de refonte/[a-g], apporteurs-ui/29-parcours-appel-gestes
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/5` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les cinq tranches
-        # ci-dessus ; clé `pages` : tranches 2, 7 et 8, PR « pages seulement » seulement), lue et publiée par le
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le nombre `total` de la matrice.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les six tranches
+        # ci-dessus ; clé `pages` : tranches 2, 7, 8 et 9, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
     # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
@@ -2596,7 +2622,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les cinq tranches ont réussi
+      - name: Le build et les six tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2626,7 +2652,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7 8"; else attendu="1 2 3 4 5"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7 8 9"; else attendu="1 2 3 4 5 6"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1

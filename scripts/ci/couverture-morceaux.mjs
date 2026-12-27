@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Répartition des fichiers de test Vitest entre les 5 morceaux de « Gate A · couverture »
+ * Répartition des fichiers de test Vitest entre les 6 morceaux de « Gate A · couverture »
  * (job `gate-a-couverture-morceau`), PAR DURÉE et non plus par ordre de fichiers (`--shard=N/4`).
  *
  * Pourquoi : `--shard` découpe dans l'ordre. Mesure d'un run : 919 / 828 / 783 / 1056 s, le morceau 3
@@ -19,8 +19,11 @@
  * depuis les blobs : à préférer. À refaire quand un morceau dépasse les autres de 20 % sur plusieurs CI
  * (1 000 fichiers neufs en 4 jours).
  *
+ * 2026-12-27 : 5 -> 6 morceaux. Durées des runs 52159805233, 52158054981 et 52158049803 : temps des tests MESURÉ par
+ * fichier (journaux) ; préparation, collecte et jsdom ESTIMÉS depuis les totaux mesurés de chaque morceau.
+ *
  * Usage :
- *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
+ *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 6), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>
  *                                                          recalcule le fichier JSON depuis les durées
  *                                                          mesurées. Les produire :
@@ -34,7 +37,7 @@
  * Garanties (verrouillées par tests/unit/ci/la-suite-vitest-tourne-une-fois.spec.ts) :
  *  - tout fichier de test que Vitest découvre est dans EXACTEMENT un morceau ;
  *  - un fichier ABSENT du JSON (nouveau test) est attribué automatiquement, de façon déterministe
- *    (même résultat dans les cinq jobs), au morceau le moins chargé : jamais d'oubli ;
+ *    (même résultat dans les six jobs), au morceau le moins chargé : jamais d'oubli ;
  *  - un fichier du JSON qui n'existe plus est ignoré ; un fichier listé deux fois est compté une fois,
  *    dans le premier morceau qui le porte : jamais de doublon.
  */
@@ -43,7 +46,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TOTAL = 5;
+export const TOTAL = 6;
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // `.jsonc` et non `.json` : le fichier liste des chemins de tests, dont certains portent le nom de gabarits
 // d'e-mail en sommeil ; la garde `aucun-e-mail-ne-parle-de-financement-tiers` lit tout `scripts/**/*.json`
