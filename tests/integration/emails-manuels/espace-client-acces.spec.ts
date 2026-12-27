@@ -55,6 +55,11 @@ function verifierBaseJetable(): void {
   }
 }
 verifierBaseJetable();
+// L'effacement relit des adresses chiffrées avant de poser sa trace durable. Sans clé, la trace serait
+// « incomplète », ce qui arrête tous les envois du bouton « Écrire un e-mail », donc les autres fichiers.
+// La même clé d'essai qu'eux : leurs lignes doivent rester lisibles ici.
+process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
+const DEBUT = new Date();
 
 const { prisma } = await import("../../../src/lib/prisma");
 const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
@@ -261,6 +266,12 @@ afterAll(async () => {
         data: { key: CLE_ESPACE_CLIENT, value: reglageDAvant.value as never },
       });
     }
+    // Les fichiers de ce dossier se jouent l'un après l'autre : ces traces sont toutes d'ici.
+    const traces = { creeLe: { gte: DEBUT } };
+    expect(await prisma.empreinteInterdite.count({ where: { ...traces, complete: false } })).toBe(
+      0,
+    );
+    await prisma.empreinteInterdite.deleteMany({ where: traces });
     expect(await prisma.client.count({ where: { id: { in: crees } } })).toBe(0);
   } finally {
     await prisma.$disconnect();
