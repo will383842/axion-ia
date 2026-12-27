@@ -43,6 +43,7 @@ import {
   destinataireFacture,
   checkFactureParInscription,
 } from "@/server/qualiopi/financements/inter-entreprises";
+import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
 import { refusEntrepriseManquante } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
 import { NOM_ENTREPRISE_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
@@ -164,11 +165,23 @@ export async function genererFactureParInscriptionAction(
     };
   }
 
+  // Le n° de dossier et l'OPCO de la session sont ceux de SON client : ils ne valent que pour lui
+  // (fiches fusionnées comprises), jamais pour un salarié d'une autre entreprise.
+  const fiches = await avecFichesSurvivantes({
+    interEntreprises: true,
+    clientId: enrollment.session.clientId,
+    enrollments: [{ clientId: enrollment.clientId }],
+  });
+  if (!fiches.ok) return { error: fiches.motif };
+  const payeurEstLeClient =
+    fiches.session.clientId !== null &&
+    fiches.session.enrollments[0]?.clientId === fiches.session.clientId;
+
   const resolved = resolveEnrollmentFinancement(enrollment, {
     interEntreprises: true,
     financementType: enrollment.session.financementType,
     clientId: enrollment.session.clientId,
-    numeroDossierOpco: enrollment.session.numeroDossierOpco,
+    numeroDossierOpco: payeurEstLeClient ? enrollment.session.numeroDossierOpco : null,
     edofVerifieAt: enrollment.session.edofVerifieAt,
     ftDispositif: enrollment.session.ftDispositif,
     montantHtCents: enrollment.session.montantHtCents,
@@ -202,9 +215,18 @@ export async function genererFactureParInscriptionAction(
   if (destinataire === "opco") {
     // Libellé, pas slug : c'est le nom du destinataire imprimé sur la facture.
     // Cette branche est déjà gardée par `destinataire === "opco"` juste au-dessus.
-    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord.
-    const porteurOpco =
-      [payeur, enrollment.session.client].find((c) => referenceOpcoDuClient(c) !== null) ?? null;
+    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord. Le client de la
+    // session ne sert de repli que s'il est l'employeur ; sinon, l'OPCO d'un autre serait facturé.
+    const porteurOpco = [payeur, payeurEstLeClient ? enrollment.session.client : null].find(
+      (c) => referenceOpcoDuClient(c) !== null,
+    );
+    if (!porteurOpco) {
+      return {
+        error:
+          `Facture impossible : l'OPCO de ${payeur?.raisonSociale ?? "l'entreprise"} n'est pas ` +
+          "renseigné. Indiquez-le sur sa fiche client, puis recommencez.",
+      };
+    }
     destinataireNom = nomOpcoDuClient(porteurOpco);
   } else if (destinataire === "stagiaire") {
     destinataireNom = traineeNom;

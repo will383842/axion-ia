@@ -10,14 +10,19 @@ const m = vi.hoisted(() => ({
   inscription: vi.fn(),
   creer: vi.fn(),
   numeros: vi.fn(),
+  fusions: vi.fn(),
   generer: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
-    trainingSession: { findUnique: (...a: unknown[]) => m.session(...a) },
+    $queryRaw: async () => [{ acquis: true }],
+    trainingSession: {
+      findUnique: (...a: unknown[]) => m.session(...a),
+      findMany: async () => [],
+    },
     enrollment: { findUnique: (...a: unknown[]) => m.inscription(...a) },
-    clientFusion: { findMany: async () => [] },
+    clientFusion: { findMany: (...a: unknown[]) => m.fusions(...a) },
     factureFormation: {
       findFirst: async () => null,
       findMany: (...a: unknown[]) => m.numeros(...a),
@@ -134,6 +139,7 @@ let piece: Record<string, unknown> = {};
 beforeEach(() => {
   vi.clearAllMocks();
   m.numeros.mockResolvedValue([]);
+  m.fusions.mockResolvedValue([]);
   m.creer.mockImplementation(async (q: { data: { numero: string } }) => ({
     id: "f-1",
     numero: q.data.numero,
@@ -145,7 +151,9 @@ beforeEach(() => {
 });
 
 async function facturer(inscription: ReturnType<typeof inscrit>, over = {}) {
-  m.inscription.mockResolvedValue({ ...inscription, session: { ...SESSION, ...over } });
+  const session = { ...SESSION, ...over };
+  m.session.mockResolvedValue(session);
+  m.inscription.mockResolvedValue({ ...inscription, sessionId: session.id, session });
   return genererFactureParInscriptionAction({ enrollmentId: ID });
 }
 const factureCreee = () =>
@@ -209,5 +217,49 @@ describe("facture par inscription : l'employeur", () => {
     );
     expect("data" in r).toBe(true);
     expect(factureCreee().destinataireNom).not.toBe("Entreprise A");
+  });
+});
+
+describe("facture à l'OPCO : celui de l'employeur, avec SON dossier", () => {
+  const OPCO_A = { ...CLIENT_A, opco: "akto" };
+  const SUBROGEE = {
+    financementType: "opco",
+    opcoSubrogation: true,
+    numeroDossierOpco: "DOSSIER-A",
+    client: OPCO_A,
+  };
+  const deB = (over: Record<string, unknown> = {}) =>
+    inscrit("Durand", "B", {
+      client: { ...CLIENT_A, raisonSociale: "Entreprise B", opco: "atlas" },
+      ...over,
+    });
+
+  it("🔴 le dossier du client de la session ne sert pas à un salarié d'une autre entreprise", async () => {
+    const r = await facturer(deB(), SUBROGEE);
+    expect("error" in r && r.error).toContain("n° de dossier obligatoire");
+    expect(m.numeros).not.toHaveBeenCalled();
+  });
+
+  it("🔴 employeur sans OPCO connu → refus avant numérotation, jamais l'OPCO d'un autre", async () => {
+    const r = await facturer(inscrit("Durand", "B", { numeroDossierOpco: "DOSSIER-B" }), SUBROGEE);
+    expect("error" in r && r.error).toContain("Entreprise B n'est pas renseigné");
+    expect(m.creer).not.toHaveBeenCalled();
+  });
+
+  it("employeur avec son OPCO et son dossier → facture adressée à son OPCO", async () => {
+    expect("data" in (await facturer(deB({ numeroDossierOpco: "DOSSIER-B" }), SUBROGEE))).toBe(
+      true,
+    );
+    expect(factureCreee().destinataireNom).toMatch(/atlas/i);
+  });
+
+  it("salarié du client de la session, même par une fiche fusionnée → dossier et OPCO repris", async () => {
+    m.fusions.mockImplementation(async (q: { where: { absorbeId: { in: string[] } } }) =>
+      q.where.absorbeId.in.includes("A2") ? [{ absorbeId: "A2", absorbantId: "A" }] : [],
+    );
+    for (const id of ["A", "A2"]) {
+      expect("data" in (await facturer(inscrit("Dupont", id), SUBROGEE))).toBe(true);
+      expect(factureCreee().destinataireNom).toMatch(/akto/i);
+    }
   });
 });
