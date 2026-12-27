@@ -80,6 +80,18 @@ describe("la page d'aide", () => {
     expect(html).not.toContain("<form");
   });
 
+  it("résilié avec de l'argent dû (mode restreint) : le formulaire, sans le menu", async () => {
+    h.lireDossierParLien.mockResolvedValue({
+      id: ID,
+      statut: "resilie",
+      restreint: true,
+      prenom: "Claire",
+    });
+    const html = await page();
+    expect(html).toContain('name="message"');
+    expect(html).not.toContain(TEXTES.invalideTitre);
+  });
+
   it("lien d'exemple de l'aperçu : la page neutre, sans lecture en base", async () => {
     expect(await page(ID_DOSSIER_EXEMPLE)).not.toContain("<form");
     expect(h.lireDossierParLien).not.toHaveBeenCalled();
