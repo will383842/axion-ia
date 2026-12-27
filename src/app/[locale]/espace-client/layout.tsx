@@ -14,11 +14,14 @@ export const metadata: Metadata = {
 };
 
 const MASQUER_TIERS = "body:has(.espace-client-layout) [data-tiers]{display:none!important}";
+/** Le châssis de l'espace a son propre pied. Ici, et non par page : les pages d'accès ont le châssis du portail. */
+const MASQUER_PIED_PUBLIC =
+  'body:has(.espace-client-layout) [data-chrome="pied-public"]{display:none!important}';
 
 export default function EspaceClientLayout({ children }: { children: ReactNode }): ReactElement {
   return (
     <div className="espace-client-layout min-h-screen">
-      <style dangerouslySetInnerHTML={{ __html: MASQUER_TIERS }} />
+      <style dangerouslySetInnerHTML={{ __html: MASQUER_TIERS + MASQUER_PIED_PUBLIC }} />
       {children}
     </div>
   );

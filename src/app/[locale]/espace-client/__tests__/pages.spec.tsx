@@ -26,6 +26,7 @@ vi.mock("@/server/espace-client/acces/session", () => ({ lireSession: d.session 
 import AccesInvalide from "../acces-invalide/page";
 import Entrer from "../acces/entrer/page";
 import Demander from "../demander-acces/page";
+import Gabarit from "../layout";
 
 const args = (etat?: string, locale = "fr") => ({
   params: Promise.resolve({ locale }),
@@ -75,6 +76,16 @@ describe.each(PAGES)("%s", (_, page) => {
     expect(t).not.toMatch(/garanti|abonnement|qualiopi|certifi|diagnostic|—/i);
     expect(t).not.toMatch(/(?<!\p{L})(?:tu|ton|ta|tes|toi)(?!\p{L})/iu);
     expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("gabarit", () => {
+  it("le pied du site public n'est jamais affiché en plus de celui de l'espace", () => {
+    const h = renderToStaticMarkup(Gabarit({ children: "x" }));
+    expect(h).toContain(
+      'body:has(.espace-client-layout) [data-chrome="pied-public"]{display:none!important}',
+    );
+    expect(h).toContain('class="espace-client-layout');
   });
 });
 
