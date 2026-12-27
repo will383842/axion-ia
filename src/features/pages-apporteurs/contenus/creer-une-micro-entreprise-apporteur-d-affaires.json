@@ -1,0 +1,297 @@
+{
+  "slug": "creer-une-micro-entreprise-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Créer une micro-entreprise pour l'apport d'affaires ?",
+  "description": "Les étapes pour obtenir un numéro SIREN avant de signer avec Axion-IA.com : guichet public, ce qu'il faut préparer et liens officiels.",
+  "h1": "Créer une micro-entreprise pour l'apport d'affaires ?",
+  "h1Accent": "micro-entreprise",
+  "reponse": "La déclaration se fait en ligne, sur le guichet public des formalités des entreprises. Le numéro SIREN arrive ensuite, et c'est lui qui est demandé pour signer chez Axion-IA.com.",
+  "chapo": "Cette page suit le chemin de la création. Elle ne dit pas quelle forme choisir pour vous.",
+  "fil": "Créer sa micro-entreprise",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Préparer", "Déclarer", "Recevoir le numéro"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "etapes",
+      "intertitre": "Où se fait la déclaration ?",
+      "accent": "déclaration",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Préparer",
+            "texte": "Une pièce d'identité, votre adresse et la description de ce que vous ferez."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "La déclaration se fait sur le guichet public des formalités."
+          },
+          {
+            "titre": "Suivre le dossier",
+            "texte": "Le dossier se suit en ligne après validation et signature."
+          },
+          {
+            "titre": "Noter le numéro",
+            "texte": "Une fois le numéro reçu, gardez-le : il sert à la signature."
+          }
+        ]
+      }
+    },
+    {
+      "id": "preparer",
+      "intertitre": "Qu'est-ce qui dépend de nous et des organismes publics ?",
+      "accent": "dépend",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**attestation de vigilance** délivrée par l'URSSAF"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce que demande Axion-IA.com",
+            "points": [
+              "Un SIREN valide et actif pour signer.",
+              "Votre régime de taxe sur la valeur ajoutée, pour être payé.",
+              "Vos coordonnées bancaires à votre nom."
+            ]
+          },
+          {
+            "titre": "Ce que disent les sites officiels",
+            "points": [
+              "La forme juridique et ses effets sociaux.",
+              "La manière de déclarer votre chiffre d'affaires.",
+              "Les conditions propres à votre situation."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "forme",
+      "intertitre": "Micro-entreprise, SASU ou EURL : où comparer ?",
+      "accent": "comparer",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "paragraphes": [
+          "Axion-IA.com ne demande pas une forme précise, seulement un numéro actif et la capacité de facturer. Le choix entre les statuts se compare sur les sites publics listés plus bas.",
+          "Ne choisissez pas seulement sur une idée entendue : coûts, protection sociale et obligations diffèrent. Un comptable ou une chambre consulaire peut éclairer votre cas. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "deja",
+      "intertitre": "Et si vous avez déjà une activité déclarée ?",
+      "accent": "déjà",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          }
+        ],
+        "points": [
+          "Un numéro actif existant peut suffire : vérifiez que votre déclaration couvre l'apport d'affaires.",
+          "Si elle ne le couvre pas, voyez sur le guichet comment modifier votre activité.",
+          "Si vous touchez une allocation ou une pension, voyez d'abord avec l'organisme qui vous la paie."
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Que faire une fois le numéro reçu ?",
+      "accent": "numéro",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Revenez avec votre numéro, lisez le contrat, puis signez si tout vous convient. Vous pouvez ensuite déclarer une entreprise qui pourrait accueillir La Journée IA.",
+          "Aucun délai de création ne vous est promis : tout dépend des organismes qui traitent le dossier."
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Quelles pages officielles ouvrir ?",
+      "accent": "officielles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Guichet des formalités des entreprises",
+            "adresse": "https://formalites.entreprises.gouv.fr",
+            "texte": "Le point de dépôt de la déclaration."
+          },
+          {
+            "nom": "Les types d'entreprise",
+            "adresse": "https://formalites.entreprises.gouv.fr/types_entreprises.php",
+            "texte": "Pour comparer les formes d'entreprise."
+          },
+          {
+            "nom": "Déclarer le début d'activité",
+            "adresse": "https://www.urssaf.fr/accueil/services/services-independants/debut-activite-guichet-unique.html",
+            "texte": "La marche à suivre vue par l'Urssaf."
+          },
+          {
+            "nom": "L'Assurance retraite",
+            "adresse": "https://www.lassuranceretraite.fr",
+            "texte": "Si vous touchez une pension ou préparez la vôtre."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Qui pourriez-vous signaler une fois prêt ?",
+      "accent": "signaler",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise d'usinage de précision",
+            "texte": "Devis, plans et suivi de fabrication à coordonner chaque jour.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association culturelle",
+            "texte": "Programmation, billetterie et demandes de subvention sur la même table.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demande-t-on souvent avant de créer ?",
+  "questions": [
+    {
+      "question": "Faut-il créer l'activité avant le premier rendez-vous ?",
+      "reponse": "Non pour vous informer. Le numéro actif est demandé au moment de signer le contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "Une activité de salarié empêche-t-elle de créer ?",
+      "reponse": "Cela dépend de votre contrat de travail, à relire avant de déposer le dossier. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "facturer-une-commission-d-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "retraite-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Le numéro est en cours, et la suite ?",
+    "accent": "suite",
+    "texte": "Un rendez-vous permet de voir le contrat pendant que le dossier avance."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "La déclaration se fait sur le guichet public des formalités.",
+      "adresseOfficielle": "https://formalites.entreprises.gouv.fr",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+    }
+  ]
+}
