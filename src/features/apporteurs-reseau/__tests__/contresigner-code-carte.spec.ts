@@ -79,6 +79,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+const rattache = vi.hoisted(() => vi.fn(async (_id: string) => {}));
+vi.mock("../presentation-lien", () => ({ rattacherPresentation: rattache }));
+
 import { appliquerDecision } from "../verification";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -126,6 +129,15 @@ beforeEach(() => {
 });
 
 describe("contresignature : code de la carte de visite", () => {
+  it("rejoue « présenté par » une fois le contrat écrit ; rien si l'écriture finale échoue", async () => {
+    await appliquerDecision(ID, "contresigner", null);
+    expect(rattache.mock.calls).toEqual([[ID]]);
+    rattache.mockClear();
+    h.appUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    await appliquerDecision(ID, "contresigner", null);
+    expect(rattache).not.toHaveBeenCalled();
+  });
+
   it("crée le code pour l'apporteur contresigné", async () => {
     h.assurer.mockResolvedValue("abcdefghjk");
     const r = await appliquerDecision(ID, "contresigner", null);

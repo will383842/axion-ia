@@ -31,6 +31,7 @@ import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./d
 import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier } from "./donnees";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
+import { rattacherPresentation } from "./presentation-lien";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
@@ -732,6 +733,8 @@ export async function appliquerDecision(
           "La contresignature n'a pas pu être enregistrée : rien n'est parti. Réessayez dans un instant.",
       };
     }
+    // Le SIREN et l'IBAN sont saisis : second contrôle de « présenté par ». Ne lève jamais.
+    await rattacherPresentation(apporteurId);
     // La mention « depuis <mois année> » de la fiche publique naît ici : on la revalide (fail-soft, jamais bloquant).
     try {
       const membre = await prisma.teamMember.findUnique({
@@ -1498,5 +1501,7 @@ export async function ouvrirDossierManuel(e: {
     if (doublon) return { ok: true, apporteurId: doublon.id, existait: true };
     throw err;
   }
+  // Après la transaction : ne lève jamais, et ne fait rien si le réglage est éteint.
+  await rattacherPresentation(a.id);
   return { ok: true, apporteurId: a.id };
 }
