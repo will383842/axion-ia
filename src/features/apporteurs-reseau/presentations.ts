@@ -20,6 +20,7 @@
 
 import "server-only";
 
+import { lireRendezVousADecider } from "./validation-rendez-vous";
 import { emettreSansContexte } from "@/lib/observability/emettre-sans-contexte";
 import { assurerCodeReservation } from "./code-reservation-base";
 import { lienReservationActif } from "./interrupteur-lien-reservation";
@@ -195,7 +196,7 @@ export function libelleSignalement(s: Signalement): string {
         return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
       if (s.soldeAnnule)
         return `${s.nombre} devis signé(s) dont une facture non payée a été annulée par avoir : à examiner avant de répondre`;
-      return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
+      return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixePosterieur(s.posterieurA)}`;
     case "deja_cliente":
       return "Déjà cliente : à examiner avant de valider";
   }
@@ -971,6 +972,12 @@ export async function confirmerPresentation(
       ok: false,
       message:
         "Cette présentation suit la règle par rendez-vous : elle se valide par un rendez-vous tenu ou une commande signée.",
+    };
+  if ((await lireRendezVousADecider([id])).has(id))
+    return {
+      ok: false,
+      message:
+        "Un rendez-vous réservé attend votre décision pour cette entreprise : validez-le ou écartez-le d'abord.",
     };
   if (confirmeeAt.getTime() < p.recueAt.getTime() - 86_400_000) {
     return { ok: false, message: "La réponse ne peut pas précéder la présentation." };

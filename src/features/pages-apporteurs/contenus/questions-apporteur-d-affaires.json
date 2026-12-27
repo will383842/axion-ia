@@ -1,0 +1,143 @@
+{
+  "slug": "questions-apporteur-d-affaires",
+  "titre": "Apporteur d'affaires : quelles questions avant de démarrer ?",
+  "description": "Argent, statut, déroulé, offre : le sommaire des questions à se poser avant de devenir apporteur d'affaires, avec la page qui répond à chacune.",
+  "h1": "Apporteur d'affaires : quelles questions se posent avant de démarrer ?",
+  "h1Accent": "questions",
+  "reponse": "Elles se rangent en cinq familles : l'argent, le statut, le déroulé, ce que vous recommandez et votre propre cas. Choisissez la vôtre ci-dessous, chaque entrée ouvre la page qui la traite.",
+  "fil": "Toutes les questions",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "mosaique",
+    "mots": ["Argent", "Statut", "Déroulé", "Offre"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "themes",
+      "intertitre": "Par quelle famille de questions commencer ?",
+      "accent": "commencer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sommaire",
+        "themes": [
+          {
+            "titre": "L'argent : quel montant, à quel moment",
+            "slugs": [
+              "combien-gagne-un-apporteur-d-affaires",
+              "simulateur-commission-apporteur-d-affaires"
+            ]
+          },
+          {
+            "titre": "Le statut : qui peut signer, sous quel nom",
+            "slugs": [
+              "siren-apporteur-d-affaires",
+              "apporteur-d-affaires-definition",
+              "vdi-ou-apporteur-d-affaires",
+              "agent-commercial-ou-apporteur-d-affaires"
+            ]
+          },
+          {
+            "titre": "Le déroulé : de la rencontre au paiement",
+            "slugs": [
+              "comment-fonctionne-l-apport-d-affaires",
+              "offre-apporteur-d-affaires-independant",
+              "offre-apporteur-d-affaires-serieuse"
+            ]
+          },
+          {
+            "titre": "La recommandation : de quoi parlez-vous",
+            "slugs": [
+              "la-journee-ia-ce-que-vous-recommandez",
+              "devenir-apporteur-d-affaires-dans-l-ia",
+              "recommander-la-journee-ia-industriel",
+              "recommander-la-journee-ia-transporteur"
+            ]
+          },
+          {
+            "titre": "Votre cas : votre métier, vos relations",
+            "slugs": [
+              "qui-peut-devenir-apporteur-d-affaires",
+              "situations-types-apporteur-d-affaires"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "brefs",
+      "intertitre": "Quelles réponses tiennent en une ligne ?",
+      "accent": "ligne",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "points": [
+          "Faut-il maîtriser l'intelligence artificielle ? Non, la partie technique reste chez Axion-IA.com.",
+          "Une somme est-elle demandée pour entrer ? Non. Vos dépenses du quotidien restent à votre charge.",
+          "Un volume d'entreprises est-il imposé ? Non, aucun seuil n'est fixé, ni à l'entrée ni ensuite.",
+          "Devez-vous lâcher votre activité actuelle ? Non, notre contrat ne le demande pas. Relisez toutefois celui qui vous lie déjà à un employeur ou à un mandant.",
+          "Comment mettre fin au contrat ? Un courriel suffit, avec un préavis de 30 jours.",
+          "Faut-il habiter une région précise ? Non, l'activité est ouverte partout en France."
+        ]
+      }
+    },
+    {
+      "id": "methode",
+      "intertitre": "Que faire si votre question manque ?",
+      "accent": "manque",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "paragraphes": [
+          "Notez-la telle que vous la diriez à voix haute. Le rendez-vous sert justement à la poser à quelqu'un, avant toute signature.",
+          "Pour un point juridique précis, le texte du contrat fait foi sur ces pages. Lisez-le en entier, à tête reposée."
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une question reste sans réponse ?",
+    "accent": "question",
+    "texte": "Choisissez un créneau et venez avec votre liste. Rien ne vous engage tant que rien n'est signé."
+  }
+}

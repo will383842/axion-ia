@@ -33,7 +33,9 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
   seuilAtteint,
+  verifierEmpreinteChallenge,
 } from "./challenge-regles";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -45,6 +47,7 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
+import { preuvesSousContrat, recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -893,7 +896,8 @@ export async function constaterChallengesAvecEtat(
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
     const paliersActifs = challengesPaliersActifs();
     const lus = await prisma.challengeApporteur.findMany({
-      where: { statut: { in: ["publie", "archive"] } },
+      // `publieAt` : un brouillon mis à l'écart porte aussi « archive », mais n'a jamais rien promis.
+      where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
       // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
       // constat des primes échouerait (P2022) sur une base pas encore migrée.
       select: {
@@ -952,6 +956,36 @@ export async function constaterChallengesAvecEtat(
       }));
       await rattraperPaliers(aPaliers);
       paliersDe = await lirePaliers(aPaliers);
+      // Les niveaux doivent être ceux de l'empreinte posée à la publication. Le NOMBRE de lignes restantes ne
+      // décide pas : il n'en reste qu'une si les autres ont été effacées. D'avant les niveaux : rien ne change.
+      const aVerifier = aPaliers
+        .filter(
+          (c) => c.version !== null || c.niveau !== null || (paliersDe.get(c.id)?.length ?? 0) > 1,
+        )
+        .map((c) => c.id);
+      const figes = aVerifier.length
+        ? await prisma.challengeApporteur.findMany({ where: { id: { in: aVerifier } } })
+        : [];
+      for (const f of figes)
+        if (
+          !verifierEmpreinteChallenge(
+            {
+              titre: f.titre,
+              debutLe: jour(f.debutLe),
+              finLe: jour(f.finLe),
+              paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
+              produit: f.produit as "journee-ia",
+              critere: f.critere as "facturees_dans_la_periode",
+              seuil: f.seuil,
+              primeHtCents: f.primeHtCents,
+              reglement: f.reglement,
+              affiche: afficheDepuisBase(f.affiche),
+              reglementSha256: f.reglementSha256,
+            },
+            paliersDe.get(f.id) ?? [],
+          )
+        )
+          paliersDe.set(f.id, null);
     }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
@@ -993,7 +1027,7 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_paliers_illisibles",
           titre: "Challenge : paliers illisibles",
           message:
-            "Les paliers de ce challenge ne se lisent pas (absents, incomplets, en double, non croissants, ou premier palier différent du seuil et de la prime du challenge) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+            "Les paliers de ce challenge ne se lisent pas (absents, incomplets, en double, non croissants, premier palier différent du seuil et de la prime du challenge, ou changés depuis la publication) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
           cibleType: "challenge",
           cibleId: c.id,
           niveau: "critique",
@@ -1244,7 +1278,12 @@ export async function constaterChallengesAvecEtat(
           if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
             continue;
           if (bloque && p.statut !== "validee") continue;
-          const r = comptes.get(p.apporteurId);
+          const brut = comptes.get(p.apporteurId);
+          // Prime validée : le même compte qu'à la validation (contrat au jour de la commande).
+          const r =
+            brut && p.statut !== "a_valider"
+              ? await recompteDeLaPrimeValidee(brut, p.apporteurId, c.reglement, seuil)
+              : brut;
           const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
           if (p.statut === "a_reprendre") {
             // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
@@ -1264,9 +1303,14 @@ export async function constaterChallengesAvecEtat(
               await leverGelPrime(p, maintenant);
               const fiche = fiches.get(p.apporteurId);
               // Le niveau franchi pendant le contrat, comme à la validation.
-              const atteint = paliers
-                ? (paliersCouverts(paliers, r!.preuves, fiche).at(-1)?.palier ?? null)
-                : null;
+              const vu =
+                paliers && r && fiche
+                  ? await preuvesSousContrat(r, fiche, c.reglement, seuil)
+                  : null;
+              const atteint =
+                paliers && vu
+                  ? (paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier ?? null)
+                  : null;
               if (atteint) await ajusterALaBaisse(p.id, atteint, maintenant);
               if (paliers && c.paiementJusquAu) {
                 const { nouveau, efface, regagne } = await ajusterComplement(

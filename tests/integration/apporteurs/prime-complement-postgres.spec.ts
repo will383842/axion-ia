@@ -32,6 +32,7 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 

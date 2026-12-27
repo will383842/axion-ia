@@ -138,9 +138,10 @@ export async function envoyerDemandeAide(
   if (parIp.panne) return { ok: false, message: TEXTES_AIDE.echec, saisie };
   if (!parIp.allowed) return { ok: false, message: TEXTES_AIDE.tropDEssais, saisie };
 
-  // 2. Le lien, revérifié côté serveur. Refusé ou résilié : même refus qu'un lien faux.
+  // 2. Le lien, revérifié côté serveur. Refusé ou résilié : même refus qu'un lien faux, sauf en
+  // mode restreint (de l'argent reste en jeu) : la personne doit pouvoir poser sa question.
   const dossier = await lireDossierParLien(lien(id), lien(jeton));
-  if (!dossier || etatDeLaPage(dossier.statut) === "neutre") {
+  if (!dossier || (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre")) {
     return { ok: false, message: TEXTES_AIDE.lienInvalide, saisie };
   }
 

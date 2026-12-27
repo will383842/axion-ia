@@ -58,6 +58,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 vi.mock("../commissions", () => ({
@@ -65,6 +66,7 @@ vi.mock("../commissions", () => ({
   statutApresVigilance: async () => ({ statut: "due", demander: false }),
 }));
 
+import { empreinteChallenge } from "../challenge-regles";
 import {
   confirmerReprisePrime,
   garderPrime,
@@ -84,6 +86,23 @@ const TROIS = [
   [2, 4, 33_300],
   [3, 7, 77_700],
 ] as const;
+
+/** L'empreinte posée à la publication : le constat refuse des paliers qui ne la suivent pas. */
+const empreinte = (c: Record<string, unknown>) => {
+  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
+  return (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+    {
+      ...c,
+      debutLe: jour(c["debutLe"]),
+      finLe: jour(c["finLe"]),
+      paiementJusquAu: jour(c["paiementJusquAu"]),
+      affiche: undefined,
+    },
+    TROIS.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+  );
+};
+/** À rappeler quand un essai change le challenge après sa mise en place. */
+const figer = () => (h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!));
 
 const commissions = () => h.e.commissions.filter((c) => c["activite"] === "prime_challenge");
 const prime = () => h.e.primes[0]!;
@@ -122,6 +141,7 @@ beforeEach(() => {
       },
     ],
   });
+  figer();
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
@@ -458,6 +478,7 @@ describe("prix minimum et avoir sur une commande mixte", () => {
     h.e.challenges = [
       challenge({ seuil: 2, primeHtCents: 11_100, version: null, reglement: REGLEMENT }),
     ];
+    figer();
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -859,6 +880,7 @@ describe("ramener au niveau atteint", () => {
     Object.assign(h.e.challenges[0]!, {
       reglement: "La prime attend 30 jours après la remise du rapport de chaque Journée.",
     });
+    figer();
     commander(2);
     await constater();
     await refuserPrime(PRIME, "à revoir");

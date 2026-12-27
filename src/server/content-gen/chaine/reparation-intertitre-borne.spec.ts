@@ -50,6 +50,10 @@ describe("intertitre d'une autre section", () => {
         verification: { affirmation, motif: "jugement_modele" },
       },
     ]);
-    expect(r).toEqual({ ok: false, raison: "affirmation introuvable dans la section faq" });
+    expect(r).toEqual({
+      ok: false,
+      raison: "affirmation introuvable dans la section faq",
+      gardes: expect.any(Array),
+    });
   });
 });

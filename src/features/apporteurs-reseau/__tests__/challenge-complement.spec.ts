@@ -36,6 +36,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 // Les trois mouvements d'argent, réduits à leur effet sur la commission.
@@ -175,7 +176,11 @@ const empreinte = (c: Record<string, unknown>) => {
       paiementJusquAu: jour(c["paiementJusquAu"]),
       affiche: undefined,
     },
-    TROIS.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+    h.e.paliers!.map((p) => ({
+      marche: p["rang"],
+      seuil: p["seuilJournees"],
+      montantHtCents: p["montantHtCents"],
+    })),
   );
 };
 
@@ -324,6 +329,7 @@ describe("quel palier, quel montant", () => {
 
   it("2, 6, 7 puis 10 Journées, avec les seuils 2, 6 et 10 : la différence, puis rien à 7", async () => {
     h.e.paliers!.forEach((p, i) => (p["seuilJournees"] = [2, 6, 10][i]));
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     await gagner(2);
     expect(verse()).toBe(11_100);
     await gagner(4);
@@ -643,6 +649,7 @@ describe("contrôle niveau par niveau", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-01T10:00:00Z") });
     h.e.garanties = [];
     h.e.challenges[0]!["reglement"] = REGLEMENT;
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
   });
   afterEach(() => void vi.useRealTimers());
 
@@ -668,6 +675,7 @@ describe("contrôle niveau par niveau", () => {
 
   it("une Journée contestée : le palier atteint sans elle se verse, elle attend", async () => {
     h.e.challenges[0]!["reglement"] = "Règlement d'essai.";
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     vente(2, null);
     const contestee = vente(2, null);
     contester(contestee);

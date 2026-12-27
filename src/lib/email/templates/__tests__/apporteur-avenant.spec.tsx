@@ -46,6 +46,23 @@ describe("gabarits de l'avenant 2.8", () => {
     expect(r.html).toContain(LIEN);
   });
 
+  it("2.13 seule : la conséquence d'un refus (8.3) et la fiche jointe ; les autres versions inchangées", async () => {
+    for (const nom of ["apporteur-avenant-propose", "apporteur-avenant-relance"]) {
+      const quatre = await rendre(nom, { versionCible: "2.13" });
+      expect(quatre.t).toContain("les challenges publiés après votre refus ne s'appliquent pas");
+      expect(quatre.t).toContain("article 8.3");
+      expect(quatre.t).not.toContain("aucune conséquence");
+      const onze = await rendre(nom, { versionCible: "2.11" });
+      expect(onze.t).toContain("cela n'a aucune conséquence pour vous.");
+      expect(onze.t).not.toContain("8.3");
+    }
+    const enregistre = "apporteur-avenant-enregistre";
+    expect((await rendre(enregistre, { versionCible: "2.13" })).t).toContain(
+      "le contrat 2.13, la preuve de votre acceptation et la fiche des commissions.",
+    );
+    expect((await rendre(enregistre, { versionCible: "2.11" })).t).not.toContain("fiche");
+  });
+
   it("relance : même contenu, signalée comme un rappel", async () => {
     const r = await rendre("apporteur-avenant-relance");
     expect(r.subject).toContain("Rappel");

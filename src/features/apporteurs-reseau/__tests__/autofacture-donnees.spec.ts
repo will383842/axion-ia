@@ -110,8 +110,8 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
       prixPublicHtCents: 190_000,
       factureHtCents: 152_000,
     });
-    expect(d).toContain("prix public 1 900,00 € HT".replace(" ", " "));
-    expect(d).toContain("prix facturé 1 520,00 € HT");
+    expect(d).toMatch(/prix public 1\s900,00 € HT/);
+    expect(d).toMatch(/prix facturé 1\s520,00 € HT/);
     expect(d).toContain("palier formation-generale-1j");
   });
   it("sans prix public (audit, intégration) : seul le prix facturé est cité", () => {
@@ -433,5 +433,30 @@ describe("TVA calculée sur le total HT de la pièce (valeurs fictives)", () => 
         { statut: "reprise", montantCents: -33_333, avoirNumero: "A1" },
       ]),
     ).toBe(-40_000);
+  });
+});
+
+describe("autofacture : texte imprimable sur le PDF", () => {
+  const ligne = {
+    id: "a",
+    activite: "formation",
+    palier: "journee-ia",
+    parrainage: false,
+    montantCents: 40_000,
+    prixPublicHtCents: 149_000,
+    factureHtCents: 149_000,
+  };
+
+  it("à 1 000 € et plus, aucune espace fine : la police du PDF ne la connaît pas", () => {
+    const d = designationCommission(ligne);
+    expect(d).not.toMatch(/[\u202f\u2009\u2060]/);
+    expect(d).toMatch(/prix public 1\s490,00 € HT, prix facturé 1\s490,00 € HT/);
+  });
+
+  it("la Journée porte son nom clair, jamais son identifiant technique", () => {
+    const d = designationCommission(ligne);
+    expect(d).toContain("Journée IA");
+    expect(d).not.toContain("journee-ia");
+    expect(d).not.toContain("palier");
   });
 });

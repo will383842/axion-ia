@@ -164,9 +164,9 @@ export function ActionsFiche({
   if (actions && actions.length > 0) {
     return (
       <>
-        {actions.map((a) => (
+        {actions.map((a, idx) => (
           <Cta
-            key={a.href + a.libelle}
+            key={`action-${idx}`}
             href={a.href}
             variant={a.variante === "primaire" ? primaire : "outline"}
             size="lg"
