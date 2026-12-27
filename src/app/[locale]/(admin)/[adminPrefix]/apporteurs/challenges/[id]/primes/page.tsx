@@ -113,6 +113,16 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
+  presentation_coupee:
+    "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
+  presentation_a_verifier:
+    "Une demande d'effacement a coupé la présentation : la prime de la personne présentée reste à vérifier. Rien n'est versé ni refusé.",
+  plafond_presentes:
+    "Le plafond de personnes présentées est atteint : la prime de qui a présenté n'est pas validable. Celle de la personne présentée l'est.",
+  avenant_hors_delai:
+    "L'avenant qui prévoit ces primes a été accepté après le dernier jour du challenge : la prime de présentation n'est pas validable.",
+  avenant_sans_date:
+    "La date d'acceptation de l'avenant qui prévoit ces primes manque : vérifiez l'avenant des deux personnes avant de valider.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   rapport_non_date:
@@ -177,6 +187,8 @@ interface LignePrime {
   resteAReprendre: boolean;
   /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
   lienAVerifier: boolean;
+  /** Validée alors que le jalon des présentations n'était pas au vert : le motif. */
+  alerteJalon: string | null;
   /** Le règlement demande un accord, et cette personne ne l'a pas encore donné. */
   sansAccord: boolean;
 }
@@ -189,12 +201,17 @@ const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
     key: "statut",
     header: "Statut",
     cell: (l) => (
-      <span className="inline-flex flex-wrap items-center gap-[var(--space-admin-2)]">
-        <AdminBadge tone={TON_STATUT[l.statut] ?? "neutral"}>
-          {LIBELLE_STATUT[l.statut] ?? l.statut}
-        </AdminBadge>
-        {l.sansAccord ? <AdminBadge tone="warning">Accord pas encore donné</AdminBadge> : null}
-      </span>
+      <>
+        <span className="inline-flex flex-wrap items-center gap-[var(--space-admin-2)]">
+          <AdminBadge tone={TON_STATUT[l.statut] ?? "neutral"}>
+            {LIBELLE_STATUT[l.statut] ?? l.statut}
+          </AdminBadge>
+          {l.sansAccord ? <AdminBadge tone="warning">Accord pas encore donné</AdminBadge> : null}
+        </span>
+        {l.alerteJalon ? (
+          <p className="text-[length:var(--text-admin-sm)]">Alerte jalon, {l.alerteJalon}</p>
+        ) : null}
+      </>
     ),
   },
 ];
@@ -307,6 +324,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       versee: !!p.commissionId && versees.has(p.commissionId),
       resteAReprendre: resteAReprendre.has(p.id),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
+      alerteJalon: (p.motif ?? "").startsWith("[jalon] ")
+        ? (p.motif ?? "").slice("[jalon] ".length)
+        : null,
       sansAccord: p.statut === "a_valider" && sansAccord.has(p.apporteurId),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
