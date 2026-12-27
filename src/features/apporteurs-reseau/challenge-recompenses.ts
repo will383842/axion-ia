@@ -98,7 +98,7 @@ export async function choisirLot(e: {
   const adresse = e.adresseLivraison?.trim() ?? "";
   if (adresse.length > 500) return refus("saisie");
   try {
-    // Tout se lit SOUS le verrou de la prime, comme le virement, la reprise et l'effacement : rien ne
+    // Tout se lit SOUS le verrou de la prime, comme la reprise et l'effacement : rien ne
     // passe entre la lecture et l'écriture, ni une adresse après une demande d'effacement.
     return await sousVerrouPrime(e.primeId, async (tx): Promise<ResultatLot> => {
       const prime = await tx.challengePrime.findUnique({ where: { id: e.primeId } });
