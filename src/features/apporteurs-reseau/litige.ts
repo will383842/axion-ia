@@ -206,7 +206,7 @@ async function refusDeLiberer(commissionId: string): Promise<string | null> {
     const { nbJournees } = await recompterPrime(challenge, prime.apporteurId);
     return nbJournees >= challenge.seuil
       ? null
-      : "Le client n'a pas encore repayé : sans ce paiement, le compte du challenge n'est plus atteint. Enregistrez d'abord le nouvel encaissement, puis levez la suspension.";
+      : "Le compte du challenge n'est plus atteint : enregistrez le nouvel encaissement, ou attendez le prochain constat pour décider de la prime.";
   } catch (err) {
     signalerErreurReseau("litige : compte du challenge non refait", err);
     return "Le compte du challenge n'a pas pu être refait : réessayez dans un moment.";
@@ -254,7 +254,9 @@ export async function leverSuspension(
         message:
           "Le client n'a pas encore repayé : enregistrez d'abord le nouvel encaissement, puis levez la suspension.",
       };
-  } else if (parRejet) {
+  } else if (parRejet || process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true") {
+    // Même contrôle quand la prime était déjà contestée avant le rejet (le motif d'origine est
+    // gardé). Réglage éteint : comme avant.
     const refus = await refusDeLiberer(id);
     if (refus) return { ok: false, message: refus };
   }

@@ -578,6 +578,68 @@ describe("suites d'un encaissement rejeté", () => {
     }
   });
 
+  it("prime déjà contestée, puis rejet : la levée attend quand même le paiement", async () => {
+    const d = await devisJ(2);
+    const a = await semerApporteur();
+    const f = await semerFacture([240_000]);
+    await dater(f, d, "2026-11-10", "2026-11-20", 200_000, 240_000);
+    await semerCommission(a, f, false);
+    const ch = await prisma.challengeApporteur.create({
+      data: {
+        ...CH,
+        titre: "Essai",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        primeHtCents: 5_000,
+        reglementSha256: "a".repeat(64),
+        statut: "publie",
+        publieAt: new Date("2026-11-01"),
+      },
+    });
+    const prime = randomUUID();
+    const pc = await semerCommission(a, prime);
+    await prisma.commissionApporteur.update({
+      where: { id: pc },
+      data: {
+        activite: "prime_challenge",
+        palier: `challenge:${ch.id}`,
+        montantCents: 5_000,
+        litigeDepuis: new Date(),
+        litigeMotif: "contestation écrite",
+      },
+    });
+    await prisma.challengePrime.create({
+      data: {
+        id: prime,
+        challengeId: ch.id,
+        apporteurId: a,
+        statut: "validee",
+        atteintLe: new Date("2026-11-10"),
+        nbJournees: 2,
+        preuves: [{ factureId: f, factureCleId: f }],
+        commissionId: pc,
+      },
+    });
+    try {
+      await rej(f);
+      expect(await leverSuspension(pc)).toEqual({
+        ok: false,
+        message:
+          "Le compte du challenge n'est plus atteint : enregistrez le nouvel encaissement, ou attendez le prochain constat pour décider de la prime.",
+      });
+      expect((await marquerVerse(a)).ok).toBe(false);
+      expect((await ligne(pc)).verseeAt).toBeNull();
+      await encaisser(f, 240_000, new Date("2026-12-10"));
+      expect((await leverSuspension(pc)).ok).toBe(true);
+      expect(await marquerVerse(a)).toMatchObject({ ok: true, totalCents: 5_000 });
+    } finally {
+      await prisma.challengeApporteur.update({
+        where: { id: ch.id },
+        data: { statut: "archive", archiveAt: new Date() },
+      });
+    }
+  });
+
   it("prime gardée par le dirigeant : elle se libère même sous le seuil", async () => {
     const a = await semerApporteur();
     const ch = await prisma.challengeApporteur.create({
