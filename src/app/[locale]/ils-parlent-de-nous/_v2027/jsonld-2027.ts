@@ -22,35 +22,92 @@ export function secondesDe(duree?: string): number {
   return m ? Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0;
 }
 
-/** `VideoObject` d'une fiche : sans `Review`, sans `AggregateRating`. */
-export function videoObject(p: PassageVideo) {
-  const url = p.slug ? urlFiche(p.slug) : p.url;
-  const clips =
-    secondesDe(p.duree) >= 30
-      ? (p.momentsCles ?? []).map((m) => ({
-          "@type": "Clip",
-          name: m.titre,
-          startOffset: m.debut,
-          endOffset: m.fin,
-          url: `${url}?t=${m.debut}`,
-        }))
+/**
+ * Adresse de la source à la seconde voulue, ou `null` si la plateforme n'a pas d'horodatage connu. Notre page n'a pas
+ * de lecteur : un `?t=` sur elle ne mènerait nulle part.
+ */
+export function lienHorodate(p: PassageVideo, secondes: number): string | null {
+  if (p.idYoutube)
+    return `https://www.youtube.com/watch?v=${encodeURIComponent(p.idYoutube)}&t=${secondes}s`;
+  let u: URL;
+  try {
+    u = new URL(p.url);
+  } catch {
+    return null;
+  }
+  const hote = u.hostname.replace(/^(?:www|m)\./, "");
+  if (hote === "youtube.com" || hote === "youtu.be") u.searchParams.set("t", `${secondes}s`);
+  else if (hote === "dailymotion.com") u.searchParams.set("start", String(secondes));
+  else if (hote === "vimeo.com") u.hash = `t=${secondes}s`;
+  else return null;
+  return u.toString();
+}
+
+/** Un `Clip` par moment clé, seulement si son adresse ouvre vraiment la source à cet instant. */
+function clipsDe(p: PassageVideo) {
+  if (secondesDe(p.duree) < 30) return [];
+  return (p.momentsCles ?? []).flatMap((m) => {
+    const url = lienHorodate(p, m.debut);
+    return url
+      ? [{ "@type": "Clip", name: m.titre, startOffset: m.debut, endOffset: m.fin, url }]
       : [];
+  });
+}
+
+/** Identifiant du nœud principal d'une fiche : `#video`, ou `#episode` pour un podcast. */
+const idMedia = (p: PassageVideo) =>
+  `${p.slug ? urlFiche(p.slug) : p.url}#${p.type === "podcasts" ? "episode" : "video"}`;
+
+/** Champs communs à la vidéo et à l'épisode : sans `Review`, sans `AggregateRating`. */
+function mediaCommun(p: PassageVideo) {
+  const clips = clipsDe(p);
   return {
-    "@type": "VideoObject",
-    "@id": `${url}#video`,
+    "@id": idMedia(p),
     name: p.titre,
     description: p.resume,
-    ...(p.vignette ? { thumbnailUrl: [p.vignette] } : {}),
-    uploadDate: p.date,
     ...(p.duree ? { duration: p.duree } : {}),
     inLanguage: "fr",
-    ...(p.idYoutube ? { embedUrl: `https://www.youtube-nocookie.com/embed/${p.idYoutube}` } : {}),
-    ...(p.transcription && p.transcriptionAutorisee ? { transcript: p.transcription } : {}),
-    url,
+    url: p.slug ? urlFiche(p.slug) : p.url,
     sameAs: p.url,
     publisher: editeur(p),
     about: ORGANISATION,
     ...(clips.length ? { hasPart: clips } : {}),
+  };
+}
+
+const transcriptionDe = (p: PassageVideo) =>
+  p.transcription && p.transcriptionAutorisee ? { transcript: p.transcription } : {};
+
+/** Vignette en adresse absolue (une vignette de notre site est saisie en `/…`). */
+const vignetteAbsolue = (v: string) => new URL(v, SITE_URL).toString();
+
+export function videoObject(p: PassageVideo) {
+  return {
+    "@type": "VideoObject",
+    ...mediaCommun(p),
+    ...(p.vignette ? { thumbnailUrl: [vignetteAbsolue(p.vignette)] } : {}),
+    uploadDate: p.date,
+    ...(p.idYoutube ? { embedUrl: `https://www.youtube-nocookie.com/embed/${p.idYoutube}` } : {}),
+    ...transcriptionDe(p),
+  };
+}
+
+/** `PodcastEpisode` : la transcription se range dans l'`AudioObject` associé (propriété absente de l'épisode). */
+export function podcastEpisode(p: PassageVideo) {
+  const transcription = transcriptionDe(p);
+  return {
+    "@type": "PodcastEpisode",
+    ...mediaCommun(p),
+    datePublished: p.date,
+    ...(p.vignette ? { image: vignetteAbsolue(p.vignette) } : {}),
+    partOfSeries: {
+      "@type": "PodcastSeries",
+      name: p.media,
+      ...(p.urlMedia ? { url: p.urlMedia } : {}),
+    },
+    ...("transcript" in transcription
+      ? { associatedMedia: { "@type": "AudioObject", name: p.titre, ...transcription } }
+      : {}),
   };
 }
 
@@ -68,6 +125,8 @@ export function jsonLdHub2027(passages: readonly Passage[]) {
     path: "/ils-parlent-de-nous",
     name: "Ils parlent de nous · Axion-IA.com",
     description: DESCRIPTION_HUB_2027,
+    about: ORGANISATION,
+    mainEntity: { "@id": `${URL_HUB}#liste` },
     ...(dates.length
       ? { datePublished: dates[0] as string, dateModified: dates[dates.length - 1] as string }
       : {}),
@@ -89,7 +148,7 @@ export function jsonLdHub2027(passages: readonly Passage[]) {
         item:
           p.type === "videos" || p.type === "podcasts"
             ? p.slug
-              ? { "@id": `${urlFiche(p.slug)}#video` }
+              ? { "@id": idMedia(p) }
               : article(p)
             : article(p),
       })),
@@ -112,17 +171,20 @@ export function jsonLdHub2027(passages: readonly Passage[]) {
   ];
 }
 
-/** Fiche : WebPage (mainEntity → la vidéo) + VideoObject. Le fil d'Ariane est posé par le composant `FilAriane`. */
+/** Fiche : WebPage (mainEntity → le média) + VideoObject, ou PodcastEpisode pour un podcast. Le fil d'Ariane est posé par le composant `FilAriane`. */
 export function jsonLdFiche2027(p: PassageVideo) {
   const slug = p.slug ?? p.id;
   return [
-    videoObject(p),
+    p.type === "podcasts" ? podcastEpisode(p) : videoObject(p),
     buildWebPageJsonLd({
       locale: "fr",
       path: `/ils-parlent-de-nous/${slug}`,
       name: p.titre,
       id: `${urlFiche(slug)}#page`,
       description: p.resume,
+      isPartOf: { "@id": `${URL_HUB}#collectionpage` },
+      about: ORGANISATION,
+      mainEntity: { "@id": idMedia(p) },
     }),
   ];
 }
