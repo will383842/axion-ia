@@ -24,6 +24,7 @@ function vrai(l: L, w: Record<string, unknown>): boolean {
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengeRemiseLot: { findMany: async () => [] },
     commissionApporteur: {
       groupBy: vi.fn(async (a: { where: Record<string, unknown> }) => {
         const ls = lignes.filter((l) => vrai(l, a.where));

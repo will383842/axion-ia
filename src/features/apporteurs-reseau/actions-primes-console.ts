@@ -50,6 +50,13 @@ import {
   PREFIXES_GEL_RECOMPTE,
   seuilAtteint,
 } from "./challenge-regles";
+import {
+  annulerRemiseLot,
+  marquerLotCommande,
+  marquerLotRemis,
+  refuserLot,
+} from "./challenge-recompenses";
+import type { ResultatLot } from "./challenge-recompenses";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { retenir } from "./manquement";
@@ -133,6 +140,7 @@ export type CodeErreurPrime =
   | "prime_acquise"
   | "pas_versee"
   | "rien_a_ramener"
+  | "lot_commande"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -183,6 +191,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -243,13 +252,14 @@ async function tracer(
   id: string,
   adminId: string,
   changes: Record<string, unknown>,
+  targetType: "challenge_prime" | "challenge_lot" = "challenge_prime",
 ): Promise<void> {
   try {
     await prisma.activityLog.create({
       data: {
         adminUserId: adminId,
         action,
-        targetType: "challenge_prime",
+        targetType,
         targetId: id,
         changes: changes as object,
       },
@@ -1373,6 +1383,13 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         (acquise ? acquises : aReprendre).push(l);
       }
       if (acquises.length > 0 && aReprendre.length === 0) return { fin: refus("prime_acquise") };
+      // Un lot commandé et pas encore réglé serait donné sans rien reprendre : la commande d'abord.
+      const lotCommande = await tx.challengeRemiseLot.findFirst({
+        where: { primeId: id, statut: "commande" },
+        select: { id: true },
+      });
+      if (lotCommande && aReprendre.some((l) => l.commission.id === relue.commissionId))
+        return { fin: refus("lot_commande") };
       const argents: Argent[] = [];
       for (const l of aReprendre) {
         const r = await reprendreCommission(tx, l.commission, {
@@ -1427,6 +1444,11 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           },
           data: { litigeDepuis: null, litigeMotif: null },
         });
+      // Un lot pas encore commandé ne se commandera plus : il est refusé avec le motif de la reprise.
+      await tx.challengeRemiseLot.updateMany({
+        where: { primeId: id, statut: "lot_a_commander" },
+        data: { statut: "refuse", motif: m, modifiePar: s.adminId },
+      });
       return {
         commissionId: relue.commissionId,
         argent: argents[0] ?? ("rien" as Argent),
@@ -1596,4 +1618,64 @@ export async function garderPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=gardee`);
+}
+
+// ── Récompenses en nature (lot 5-G1) : commande, remise, refus d'un lot. Éteint : aucun effet. ──
+
+async function gesteSurLot(
+  fd: FormData,
+  action: string,
+  geste: (id: string, adminId: string) => Promise<ResultatLot>,
+): Promise<never> {
+  const challengeId = texte(fd, "challengeId");
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${primesListe(challengeId)}?erreur=${s.code}`);
+  const id = texte(fd, "lotId");
+  if (!UUID.test(id)) return redirect(`${primesListe(challengeId)}?erreur=inconnu`);
+  let r: ResultatLot | null = null;
+  try {
+    r = await geste(id, s.adminId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-lot" },
+    });
+  }
+  if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
+  revalidatePath(primesListe(challengeId));
+  return redirect(`${primesListe(challengeId)}?retour=lot`);
+}
+
+export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.commande", (id, adminId) =>
+    marquerLotCommande(id, adminId, {
+      fournisseur: texte(fd, "fournisseur"),
+      commandeLe: texte(fd, "commandeLe"),
+      montantTtcCents: Number(texte(fd, "montantTtcCents")),
+    }),
+  );
+}
+
+export async function marquerLotRemisAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remis", (id, adminId) =>
+    marquerLotRemis(id, adminId, {
+      remisLe: texte(fd, "remisLe"),
+      preuve: texte(fd, "preuve"),
+      factureNumero: texte(fd, "factureNumero"),
+      factureAuNomDeLApporteur: texte(fd, "factureAuNom") === "on",
+      coutReelTtcCents: Number(texte(fd, "coutReelTtcCents")),
+    }),
+  );
+}
+
+export async function annulerRemiseLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remise_annulee", (id, adminId) =>
+    annulerRemiseLot(id, adminId, texte(fd, "motif")),
+  );
+}
+
+export async function refuserLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
+    refuserLot(id, adminId, texte(fd, "motif"), texte(fd, "commandeRemboursee") === "on"),
+  );
 }

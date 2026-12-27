@@ -120,6 +120,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   prime_acquise:
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
   technique: "Validation impossible. Réessayez.",
 };
 

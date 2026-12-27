@@ -36,6 +36,11 @@ vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 
+// Le circuit de paiement des lots n'est pas prêt : l'interrupteur est simulé pour le parcours d'un lot.
+vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-nature", () => ({
+  challengesNatureActifs: () => true,
+}));
+
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
   if (!url) return false;
@@ -241,6 +246,9 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
         where: { challengeId: { in: challenges } },
         select: { id: true },
       });
+      await tx.challengeRemiseLot.deleteMany({
+        where: { primeId: { in: primes.map((p) => p.id) } },
+      });
       await tx.challengePrimeVersement.deleteMany({
         where: { primeId: { in: primes.map((p) => p.id) } },
       });
@@ -275,6 +283,78 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await primeDe(a1)).toMatchObject({ palierRang: 3, montantHtCents: 77_700 });
     expect((await constater()).interrompu).toBeNull();
     expect((await versements()).map((v) => v.statut)).toEqual(["validee", "validee", "validee"]);
+  });
+
+  it("lot à la place du virement : choisi après la vraie validation, remis une fois la prime réglée", async () => {
+    const lots = await import("@/features/apporteurs-reseau/challenge-recompenses");
+    await prisma.challengePalier.updateMany({
+      where: { challengeId, rang: 1 },
+      data: {
+        typeRecompense: "coffret",
+        libelleRecompense: "Coffret d'essai",
+        valeurHtCents: 11_100,
+      },
+    });
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    expect(await versements()).toHaveLength(1);
+    const { id: primeId, commissionId } = await primeDe(a1);
+    const choix = await lots.choisirLot({ primeId, apporteurId: a1, index: 0 });
+    expect(choix).toMatchObject({ ok: true });
+    const id = (choix as { id: string }).id;
+    const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    expect(
+      await lots.marquerLotCommande(id, "adm-1", {
+        fournisseur: "Maison",
+        commandeLe: jour,
+        montantTtcCents: 11_100,
+      }),
+    ).toEqual({ ok: true, id });
+    const remise = {
+      remisLe: jour,
+      preuve: "bon signé",
+      factureNumero: "F-1",
+      factureAuNomDeLApporteur: true,
+      coutReelTtcCents: 11_100,
+    };
+    expect(await lots.marquerLotRemis(id, "adm-1", remise)).toEqual({
+      ok: false,
+      code: "commission",
+    });
+    await prisma.commissionApporteur.update({
+      where: { id: commissionId! },
+      data: { statut: "versee", verseeAt: new Date() },
+    });
+    expect(await lots.marquerLotRemis(id, "adm-1", remise)).toEqual({ ok: true, id });
+  });
+
+  it("lot commandé pendant un virement : la commande attend, puis est refusée", async () => {
+    const lots = await import("@/features/apporteurs-reseau/challenge-recompenses");
+    await prisma.challengePalier.updateMany({
+      where: { challengeId, rang: 1 },
+      data: { typeRecompense: "coffret", libelleRecompense: "Coffret", valeurHtCents: 11_100 },
+    });
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    const { id: primeId, commissionId } = await primeDe(a1);
+    const choix = await lots.choisirLot({ primeId, apporteurId: a1, index: 0 });
+    const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    let geste: Promise<unknown> = Promise.resolve();
+    await prisma.$transaction(async (tx) => {
+      await tx.commissionApporteur.update({
+        where: { id: commissionId! },
+        data: { statut: "versee", verseeAt: new Date() },
+      });
+      geste = lots.marquerLotCommande((choix as { id: string }).id, "adm-1", {
+        fournisseur: "Maison",
+        commandeLe: jour,
+        montantTtcCents: 11_100,
+      });
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    expect(await geste).toEqual({ ok: false, code: "commission" });
   });
 
   it("deux clics et deux constats en même temps : jamais deux versements", async () => {
