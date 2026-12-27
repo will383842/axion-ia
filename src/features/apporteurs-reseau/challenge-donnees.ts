@@ -495,7 +495,7 @@ async function montantsAPublier(
   const nb = await tx.challengePalier.count({
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
   });
-  if (!challengesPaliersActifs()) return nb > 1 ? "paliers_eteints" : [c.primeHtCents];
+  if (!challengesPaliersActifs() && nb > 1) return "paliers_eteints";
   // D'avant les paliers : le constat lui posera un palier égal à sa règle.
   if (nb === 0 && c.version === null && c.niveau === null) return [c.primeHtCents];
   const paliers = (await lirePaliers([c], tx)).get(c.id) ?? null;

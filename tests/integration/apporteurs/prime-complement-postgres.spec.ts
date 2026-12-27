@@ -51,6 +51,8 @@ const jetable = (() => {
   }
 })();
 
+import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
+
 const NIVEAUX = [
   [1, 2, 11_100],
   [2, 6, 33_300],
@@ -181,8 +183,24 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     });
     challengeId = randomUUID();
     challenges.push(challengeId);
+    // Empreinte de publication, niveaux compris : le second argument sert dès que la fonction le lit.
+    const reglementSha256 = (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+      {
+        titre: "Challenge d'essai",
+        debutLe: "2020-01-01",
+        finLe: "2020-01-31",
+        paiementJusquAu: "2020-03-31",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 2,
+        primeHtCents: 11_100,
+        reglement: "Règlement d'essai.",
+      },
+      NIVEAUX.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+    );
     await prisma.challengeApporteur.create({
       data: {
+        reglementSha256,
         id: challengeId,
         titre: "Challenge d'essai",
         debutLe: new Date("2020-01-01"),
@@ -319,6 +337,66 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect((await constater()).interrompu).toBeNull();
     expect(await valider()).toEqual({ ok: true });
     expect(await montants()).toEqual([11_100, 22_200, 66_600]);
+  });
+
+  /** Toutes les Journées remboursées, reprise confirmée, puis les mêmes Journées de nouveau dues. */
+  const reprendreTout = async (commandes: string[]) => {
+    const where = { id: { in: commandes } };
+    await prisma.commissionApporteur.updateMany({ where, data: { statut: "annulee" } });
+    await constater();
+    const { id } = await primeDe(a1);
+    expect(await actions.confirmerReprisePrime(id, "client remboursé")).toEqual({ ok: true });
+    await prisma.commissionApporteur.updateMany({ where, data: { statut: "due" } });
+  };
+  const sommeDe = async (montantCents: number, data: Record<string, unknown>) =>
+    prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "prime_challenge", montantCents },
+      data,
+    });
+  const gagner = async (journees: number) => {
+    const id = await commande(a1, journees);
+    expect((await constater()).interrompu).toBeNull();
+    expect(await valider()).toEqual({ ok: true });
+    return id;
+  };
+  /** Constat au niveau regagné : une alerte, aucune somme créée. */
+  const regagne = async () => {
+    h.alertes.length = 0;
+    const avant = await montants();
+    expect((await constater()).interrompu).toBeNull();
+    expect(h.alertes).toContain("challenge_niveau_regagne");
+    expect(await montants()).toEqual(avant);
+    expect((await versements()).some((v) => v.statut === "a_valider")).toBe(false);
+  };
+
+  it("cas A, première somme virée, compléments repris : niveau regagné, alerte sans paiement", async () => {
+    const c1 = await gagner(2);
+    await sommeDe(11_100, { statut: "versee" });
+    const c2 = await gagner(4);
+    const c3 = await gagner(4);
+    await reprendreTout([c1, c2, c3]);
+    await regagne();
+  });
+
+  it("cas B, complément viré, première somme suspendue puis reprise : alerte sans paiement", async () => {
+    const c1 = await gagner(2);
+    await sommeDe(11_100, { litigeDepuis: new Date() });
+    const c2 = await gagner(4);
+    await sommeDe(22_200, { statut: "versee" });
+    await reprendreTout([c1, c2]);
+    await commande(a1, 4);
+    await regagne();
+  });
+
+  it("cas C, première somme annulée à la main : silence au même niveau, alerte au suivant", async () => {
+    await gagner(2);
+    await gagner(4);
+    await sommeDe(11_100, { statut: "annulee" });
+    h.alertes.length = 0;
+    await constater();
+    expect(h.alertes).not.toContain("challenge_niveau_regagne");
+    await commande(a1, 4);
+    await regagne();
   });
 
   it("prime gardée : gel levé et versements de nouveau validés", async () => {

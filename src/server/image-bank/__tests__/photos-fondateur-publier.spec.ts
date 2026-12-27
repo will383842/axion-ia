@@ -21,13 +21,13 @@ const manifeste = lireManifeste();
 describe("chargement du manifeste", () => {
   it("le chemin vient de import.meta.url, sans __dirname", () => {
     expect(CHEMIN_MANIFESTE.endsWith("manifeste-photos-fondateur.json")).toBe(true);
-    expect(manifeste.photos).toHaveLength(7);
+    expect(manifeste.photos).toHaveLength(6);
     expect(manifeste.photos.every((p) => !("fichier" in p))).toBe(true);
   });
 });
 
 describe("manifeste des photos du fondateur", () => {
-  it("contient les 7 numéros attendus et passe la garde", () => {
+  it("contient les 6 numéros attendus et passe la garde", () => {
     expect(manifeste.photos.map((p) => p.numero).sort((a, b) => a - b)).toEqual([
       ...NUMEROS_ATTENDUS,
     ]);
@@ -304,8 +304,8 @@ describe("textes de page (meta, description, résumé)", () => {
   const cloner = () => structuredClone(manifeste);
   const champs = ["meta_title", "meta_description", "description", "ai_summary"] as const;
 
-  it("7 entrées, chaque champ dans ses bornes, sans problème", () => {
-    expect(manifeste.photos).toHaveLength(7);
+  it("6 entrées, chaque champ dans ses bornes, sans problème", () => {
+    expect(manifeste.photos).toHaveLength(6);
     expect(validerManifeste(manifeste)).toEqual([]);
     for (const p of manifeste.photos) {
       expect(p.meta_title.length).toBeGreaterThanOrEqual(40);

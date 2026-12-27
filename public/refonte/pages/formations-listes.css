@@ -222,6 +222,13 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Téléphone : cible de 44 px au moins ; la marge négative garde l'interligne de la phrase. */
+@media (max-width: 767px) {
+  .p27 .fl-trio a {
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .p27 .fl-carte {
