@@ -2,6 +2,7 @@
  * Recette 2027, défaut R5 : dans les sept formulaires du portail, le message d'erreur est relié au champ fautif
  * (`aria-invalid`, `aria-describedby`), ce champ reçoit le focus, et une erreur de réseau ne marque aucun champ.
  */
+import { readFileSync } from "node:fs";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -405,4 +406,9 @@ describe("PieceSignatureForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
     await attendreSansChamp();
   });
+});
+
+it("portail 2027 : le champ fautif a un contour d'erreur, car le message peut être hors de l'écran", () => {
+  const css = readFileSync("public/refonte/pages/portail.css", "utf8");
+  expect(css).toMatch(/\.esp \[aria-invalid=true\]\{outline:3px solid var\(--err\)/);
 });

@@ -46,3 +46,5 @@
 .esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
 /* « Signaler un besoin d'aménagement » : au téléphone étroit, l'exemple du champ tient en entier. */
 @media (max-width:359px){.esp .card textarea#besoin-adaptation{min-height:144px}}
+/* Champ (ou groupe de choix) fautif : le focus y remonte, le message reste près du bouton ; le contour dit où regarder. */
+.esp [aria-invalid=true]{outline:3px solid var(--err);outline-offset:4px;border-radius:var(--r-s)}
