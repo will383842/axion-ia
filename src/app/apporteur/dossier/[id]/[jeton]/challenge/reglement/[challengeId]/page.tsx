@@ -83,7 +83,10 @@ export default async function ReglementChallengePage({ params, searchParams }: P
         {vue.reglement}
       </div>
       {acceptation.demandee ? (
-        <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
+        <section
+          id="accord"
+          className="border-border bg-paper mt-5 scroll-mt-6 rounded-2xl border p-5 text-[17px] leading-relaxed"
+        >
           {acceptation.accepteLe ? (
             <p className="font-bold">
               Vous avez accepté ce règlement le {jourFr(jourParis(acceptation.accepteLe))}.

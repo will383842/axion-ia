@@ -444,6 +444,7 @@ export async function validerPrime(
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
         controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
       return refus(code);

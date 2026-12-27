@@ -150,6 +150,7 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
  */
 export function accordDuReglement(reglement: string): "demande" | "aucun" | "douteux" {
   const t = reglement
+    .normalize("NFC")
     .replace(/[\u00a0\u202f\s]+/g, " ")
     .replace(/’/g, "'")
     .toLowerCase();

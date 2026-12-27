@@ -1818,7 +1818,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
       ),
     ecrit: true,
   },

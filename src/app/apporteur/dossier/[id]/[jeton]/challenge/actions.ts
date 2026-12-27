@@ -45,17 +45,18 @@ export async function accepterReglementAction(fd: FormData): Promise<void> {
   if (!UUID.test(id) || !JETON.test(jeton) || !UUID.test(challengeId)) notFound();
   const retour = `/apporteur/dossier/${id}/${jeton}/challenge/reglement/${challengeId}`;
 
-  if (await refusActeEnEmprunt(id, jeton, "acceptation_offre")) redirect(`${retour}?refus=emprunt`);
+  if (await refusActeEnEmprunt(id, jeton, "acceptation_offre"))
+    redirect(`${retour}?refus=emprunt#accord`);
   const ip = await ipHachee();
   const debit = await checkRateLimit(`apporteur-reglement:${ip ?? "sans-ip"}`, {
     limit: 10,
     windowSec: 900,
     surPanne: "refuser",
   });
-  if (!debit.allowed) redirect(`${retour}?refus=attente`);
+  if (!debit.allowed) redirect(`${retour}?refus=attente#accord`);
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
-  if (fd.get("accepte") !== "oui") redirect(`${retour}?refus=case`);
+  if (fd.get("accepte") !== "oui") redirect(`${retour}?refus=case#accord`);
 
   let issue = "";
   try {
@@ -74,5 +75,5 @@ export async function accepterReglementAction(fd: FormData): Promise<void> {
     );
     issue = "?refus=panne";
   }
-  redirect(`${retour}${issue}`);
+  redirect(`${retour}${issue}#accord`);
 }

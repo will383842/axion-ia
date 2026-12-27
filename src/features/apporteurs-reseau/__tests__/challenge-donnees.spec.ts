@@ -34,6 +34,8 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   lireChallengeDuMois,
+  lireAfficheChallenge,
+  lireAnnonceChallenge,
   lireEncartChallenge,
   lireReglementChallenge,
   listerReglementsPasses,
@@ -371,6 +373,10 @@ describe("publication : la demande d'accord se lit dans le texte (lot 5-E1)", ()
     };
     h.findFirst.mockResolvedValue(ligne);
     expect(await lireEncartChallenge("2026-12-10")).toMatchObject({ acceptationRequise: true });
+    expect(await lireAnnonceChallenge("2026-11-25")).toMatchObject({ acceptationRequise: true });
+    expect(await lireAfficheChallenge(ID, "2026-12-10")).toMatchObject({
+      acceptationRequise: true,
+    });
     h.findFirst.mockResolvedValue({ ...ligne, reglement: "Sans inscription." });
     expect(await lireEncartChallenge("2026-12-10")).not.toHaveProperty("acceptationRequise");
     h.findFirst.mockReset();
