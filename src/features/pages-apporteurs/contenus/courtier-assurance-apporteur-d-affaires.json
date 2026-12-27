@@ -1,0 +1,372 @@
+{
+  "slug": "courtier-assurance-apporteur-d-affaires",
+  "titre": "Courtier en assurance : devenir apporteur d'affaires ?",
+  "description": "Courtier ou agent d'assurance : que vérifier auprès du registre de votre profession avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
+  "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
+  "h1Accent": "apporteur d'affaires",
+  "reponse": "Vérifiez d'abord auprès de l'organisme qui tient le registre de votre profession. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
+  "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
+  "fil": "Courtier en assurance",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Vérifier d'abord", "Puis présenter"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "verifier",
+      "intertitre": "Par quelle vérification commencer ?",
+      "accent": "vérification",
+      "fond": "ivoire",
+      "chapo": "Trois lectures, dans cet ordre, avant toute signature chez nous.",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          }
+        ],
+        "points": [
+          "Les textes de votre profession : autorisent-ils une seconde activité à côté de l'assurance ?",
+          "Vos mandats et vos conventions avec les compagnies : l'un d'eux limite-t-il ce que vous proposez à votre clientèle ?",
+          "Votre numéro SIREN : est-il toujours actif au répertoire ?"
+        ]
+      }
+    },
+    {
+      "id": "interlocuteur",
+      "intertitre": "À qui poser la question ?",
+      "accent": "question",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ordre professionnel ou de sa caisse de retraite"
+          }
+        ],
+        "paragraphes": [
+          "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
+          "Selon la fiche officielle, on parle d'activité réglementée quand elle est soumise à des conditions d'accès ou à des conditions d'exercice.",
+          "Interrogez aussi la compagnie ou le courtier grossiste dont vous dépendez. Une réponse écrite vaut mieux qu'un accord donné à l'oral."
+        ]
+      }
+    },
+    {
+      "id": "ordre",
+      "intertitre": "Dans quel ordre avancer ensuite ?",
+      "accent": "ordre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "Il ne fait ni ne provoque la réservation d'un rendez-vous au nom d'une entreprise sans l'accord de celle-ci."
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Obtenir la réponse",
+            "texte": "Tant que votre profession ou vos compagnies n'ont pas répondu, ne signez rien chez nous."
+          },
+          {
+            "titre": "Lire puis signer",
+            "texte": "Le contrat se lit en entier. Axion-IA.com le signe après avoir contrôlé votre dossier."
+          },
+          {
+            "titre": "Déclarer un client",
+            "texte": "Avec son accord, vous déclarez son entreprise par le formulaire. Elle est alors réservée à votre nom pendant 60 jours."
+          },
+          {
+            "titre": "Le laisser réserver",
+            "texte": "C'est le dirigeant qui réserve son premier rendez-vous. Une réservation faite par vous ne compte pas."
+          }
+        ]
+      }
+    },
+    {
+      "id": "contrat",
+      "intertitre": "Que demande notre contrat ?",
+      "accent": "contrat",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "qu'il a vérifié sa situation, le cas échéant, auprès de son employeur"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qu'il demande",
+            "points": [
+              "Un SIREN valide et actif, pour signer comme pour être payé",
+              "Votre déclaration que rien, dans les règles de votre profession, ne s'y oppose",
+              "L'accord de l'entreprise avant de transmettre ses coordonnées"
+            ]
+          },
+          {
+            "titre": "Ce qu'il ne demande pas",
+            "croix": true,
+            "points": [
+              "Une exclusivité : votre cabinet et vos compagnies restent les vôtres",
+              "Un nombre d'entreprises à signaler",
+              "Un compte rendu de vos rendez-vous d'assurance"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dirigeants",
+      "intertitre": "Quels dirigeants voyez-vous déjà ?",
+      "accent": "dirigeants",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un transporteur de marchandises",
+            "texte": "Vous assurez sa flotte. Entre deux échéances, il vous parle des tournées replanifiées à la main et des lettres de voiture ressaisies.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association gestionnaire d'établissements",
+            "texte": "Vous suivez ses contrats site par site. Sa direction décrit des plannings, des admissions et des courriers qui s'empilent.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "presenter",
+      "intertitre": "Que présentez-vous à ces dirigeants ?",
+      "accent": "présentez-vous",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Aucun contrat d'assurance n'entre dans cette activité. Vous signalez une entreprise pour La Journée IA : une journée sur place, à observer le travail et à former les équipes.",
+          "Vous n'avez ni devis à préparer ni couverture à comparer. Le prix et le contenu sont expliqués au dirigeant par Axion-IA.com."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quand la commission est-elle due ?",
+      "accent": "commission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Sur quoi cette page ne se prononce-t-elle pas ?",
+      "accent": "ne se prononce-t-elle pas",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "Nous ne disons pas si votre catégorie d'intermédiaire peut exercer une autre activité, ni à quelles conditions. Cette réponse appartient à votre profession, pas à Axion-IA.com.",
+          "Ce texte est une information générale, pas un conseil. Il décrit notre contrat et indique où chercher ; il ne remplace ni l'avis de votre registre ni celui d'un professionnel du droit.",
+          "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation. Cette déclaration vous engage : faites la vérification avant, pas après."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où vérifier par vous-même ?",
+      "accent": "vous-même",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Orias",
+            "adresse": "https://www.orias.fr/",
+            "texte": "Le registre des intermédiaires en assurance, banque et finance, avec sa recherche."
+          },
+          {
+            "nom": "Entreprendre, Service-Public",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+            "texte": "La fiche publique sur les activités réglementées."
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles réserves entend-on chez les courtiers ?",
+  "questions": [
+    {
+      "question": "Dois-je prévenir les compagnies que je représente ?",
+      "reponse": "Vos mandats et vos conventions le disent : relisez-les d'abord. En signant chez nous, vous déclarez qu'aucune clause ni aucune règle de votre profession ne s'y oppose.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je signaler une entreprise que j'assure déjà ?",
+      "reponse": "Oui, si elle accepte que ses coordonnées soient transmises et si Axion-IA.com ne la connaît pas déjà.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.3 — Antériorité de la Société.**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "courtier-energie-telecoms-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Votre profession vous a répondu oui ?",
+    "accent": "profession",
+    "texte": "Réservez alors un rendez-vous : nous regardons ensemble le contrat et la place qu'il laisse à votre cabinet."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
+      "adresseOfficielle": "https://www.orias.fr/",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à relire 1", "à relire 2"]
+    },
+    {
+      "phrase": "Selon la fiche officielle, on parle d'activité réglementée quand elle est soumise à des conditions d'accès ou à des conditions d'exercice.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à relire 1", "à relire 2"]
+    }
+  ]
+}

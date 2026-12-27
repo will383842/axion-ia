@@ -1,0 +1,419 @@
+{
+  "slug": "contrat-apporteur-d-affaires-clause-par-clause",
+  "titre": "Que contient le contrat d'apporteur d'affaires ?",
+  "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter.",
+  "h1": "Que contient le contrat d'apporteur d'affaires ?",
+  "h1Accent": "contrat",
+  "reponse": "Il écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom, et comment arrêter. Il se lit en entier avant de signer.",
+  "chapo": "Voici dans quel ordre le parcourir, article par article, et ce que chaque passage change pour vous.",
+  "fil": "Le contrat, clause par clause",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Lire", "Vérifier", "Signer"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "ecrit",
+      "intertitre": "Faut-il un contrat écrit ?",
+      "accent": "écrit",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          { "type": "plan12A", "ref": "A.1" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Le présent contrat est signé sous forme électronique"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La signature de l'Apporteur seule ne forme pas le contrat"
+          }
+        ],
+        "paragraphes": [
+          "Nous ne répondons pas ici pour toutes les sociétés. Chez Axion-IA.com, la réponse est simple : tout tient dans un seul texte, signé en ligne, que vous recevez avant de vous décider.",
+          "Votre signature seule ne suffit pas. Axion-IA.com signe à son tour, après avoir contrôlé les pièces de votre dossier, puis vous prévient par courriel. Le contrat commence ce jour-là.",
+          "Gardez votre exemplaire. Si une phrase de cette page et une phrase du contrat diffèrent, c'est le contrat qui s'applique."
+        ]
+      }
+    },
+    {
+      "id": "ordre",
+      "intertitre": "Quelles clauses lire d'abord ?",
+      "accent": "d'abord",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          { "type": "plan12A", "ref": "A.3" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.1 — Grille.** La rémunération est exclusivement constituée de commissions"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.1 — Clé d'attribution.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "### Article 23 — Déclarations de l'Apporteur"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "L'article 4 et l'annexe 1",
+            "texte": "Commencez par l'argent : la grille des commissions, le moment où elles sont dues et les cas où elles baissent."
+          },
+          {
+            "titre": "L'article 3",
+            "texte": "Lisez ensuite comment une entreprise est rattachée à votre nom, pour combien de temps, et ce qui fait refuser une déclaration."
+          },
+          {
+            "titre": "Les articles 10 à 12",
+            "texte": "Regardez la durée, le préavis et ce que deviennent vos dossiers en cours après la fin."
+          },
+          {
+            "titre": "Les articles 6, 8 et 23",
+            "texte": "Terminez par ce que vous déclarez à propos de vous et par les gestes que le contrat écarte."
+          }
+        ]
+      }
+    },
+    {
+      "id": "articles",
+      "intertitre": "Que trouve-t-on article par article ?",
+      "accent": "article",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          { "type": "plan12A", "ref": "A.8" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est tenu d'aucune obligation de signalement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "fait l'objet d'un avenant soumis à la signature de l'Apporteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ordre professionnel ou de sa caisse de retraite"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Article 1 : l'objet",
+            "texte": "Vous signalez une entreprise si vous le souhaitez et quand vous le souhaitez. Rien ne vous y contraint."
+          },
+          {
+            "titre": "Article 2 : l'indépendance",
+            "texte": "Ni objectif, ni quota, ni compte rendu. Vos frais restent à votre charge."
+          },
+          {
+            "titre": "Article 6 : votre entreprise",
+            "texte": "Un SIREN valide et actif est demandé pour signer comme pour être payé.",
+            "lien": "siren-apporteur-d-affaires"
+          },
+          {
+            "titre": "Article 8 : les limites",
+            "texte": "Vous ne vous présentez pas comme salarié ou représentant de la société, et vous n'annoncez ni prix ni résultat."
+          },
+          {
+            "titre": "Article 13 : les changements",
+            "texte": "Une modification passe par un avenant que vous signez. Sans votre signature, la version signée continue de s'appliquer."
+          },
+          {
+            "titre": "Article 23 : vos déclarations",
+            "texte": "Vous déclarez que rien ne s'y oppose chez vous : employeur, clause d'un autre contrat, règles de votre profession."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que prévoit le contrat pour la commission ?",
+      "accent": "commission",
+      "fond": "sable",
+      "chapo": "Deux phrases des articles 4.2 et 4.3 fixent le calcul et le moment. Les montants, eux, figurent dans la grille de l'annexe 1.",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          { "type": "plan12A", "ref": "A.3" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est calculée une seule fois, sur le montant net hors taxes de la part commissionnable arrêté à la signature du devis ; elle n'est pas recalculée ensuite, sauf application de l'article 4.5."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel de la part commissionnable."
+          }
+        ],
+        "etiquette": "Articles 4.2 et 4.3 du contrat, mot pour mot",
+        "paragraphes": [
+          "La commission est calculée une seule fois, sur le montant net hors taxes de la part commissionnable arrêté à la signature du devis ; elle n'est pas recalculée ensuite, sauf application de l'article 4.5.",
+          "Aucune part de commission n'est due au titre d'un paiement partiel de la part commissionnable."
+        ]
+      }
+    },
+    {
+      "id": "reservee",
+      "intertitre": "Que dit-il sur l'entreprise réservée ?",
+      "accent": "réservée",
+      "fond": "ivoire",
+      "chapo": "Dans la version 2.11, c'est la date à laquelle le rendez-vous est réservé qui compte, pas celle où il a lieu.",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          { "type": "plan12A", "ref": "A.4" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "Le rendez-vous peut se tenir après le terme des 60 jours : seule la date de sa réservation doit se situer dans ce délai."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**Ne vaut pas réservation celle que l'Apporteur, ou une personne agissant pour son compte, effectue lui-même.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**6 mois à compter du jour de la réservation du rendez-vous**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qui rattache l'entreprise à votre nom",
+            "points": [
+              "Votre déclaration, par le formulaire : l'établissement vous est réservé 60 jours",
+              "Un premier rendez-vous que l'entreprise réserve pendant ces 60 jours, même s'il se tient plus tard",
+              "L'attribution devient alors définitive, pour 6 mois à compter de cette réservation"
+            ]
+          },
+          {
+            "titre": "Ce qui ne compte pas",
+            "croix": true,
+            "points": [
+              "Un rendez-vous que vous réservez vous-même à la place de l'entreprise",
+              "Une entreprise déjà cliente ou déjà suivie par Axion-IA.com",
+              "Votre propre entreprise ou votre employeur"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "arreter",
+      "intertitre": "Peut-on arrêter quand on veut ?",
+      "accent": "arrêter",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          { "type": "plan12A", "ref": "A.8" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "moyennant un préavis de **30 jours** à compter de son envoi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**11.1 bis** Pendant le préavis, le contrat continue de produire ses effets"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**12.1 bis** Lorsque la Société résilie le Contrat au titre de l'article 11.1"
+          }
+        ],
+        "paragraphes": [
+          "Oui. L'article 10 prévoit une durée indéterminée et l'article 11.1 laisse chaque partie y mettre fin à tout moment, sans donner de motif, par courriel, avec un préavis de 30 jours.",
+          "Pendant ce préavis, rien ne s'interrompt : vous pouvez encore déclarer des entreprises, et les commandes signées restent comptées.",
+          "Si c'est Axion-IA.com qui met fin au contrat de cette façon, l'article 12.1 bis maintient vos réservations et vos attributions en cours jusqu'à leur terme."
+        ]
+      }
+    },
+    {
+      "id": "presenter",
+      "intertitre": "Que présentez-vous, d'après le contrat ?",
+      "accent": "présentez-vous",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          { "type": "plan12A", "ref": "A.9" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La Société remet à l'Apporteur des documents de présentation de ses prestations."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Vous faites connaître La Journée IA : une journée passée dans l'entreprise, pour regarder le travail tel qu'il se fait et former les équipes. L'article 22 prévoit que les documents de présentation vous sont remis.",
+          "L'article 8.3 vous tient à l'écart du reste : prix, remise, délai et contenu sont expliqués par Axion-IA.com, pas par vous."
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Que ne dit pas cette page ?",
+      "accent": "ne dit pas",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          { "type": "plan12A", "ref": "A.1" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          }
+        ],
+        "paragraphes": [
+          "Cette page résume un contrat précis, celui d'Axion-IA.com en version 2.11. C'est une information générale, pas un conseil : elle ne se prononce ni sur votre cas ni sur les contrats d'autres sociétés.",
+          "D'après la fiche officielle, l'apporteur d'affaires agit en son nom et pour son propre compte. Il ne représente pas l'entreprise pour laquelle il prospecte.",
+          "Notre article 8.2 va dans le même sens. Pour le reste, impôts, cotisations ou cumul avec un autre métier, tournez-vous vers les organismes publics ou vers un professionnel du droit."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où lire une source officielle ?",
+      "accent": "officielle",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [{ "type": "plan12A", "ref": "A.1" }],
+        "sites": [
+          {
+            "nom": "Entreprendre, Service-Public",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche qui situe l'apporteur d'affaires par rapport à un statut voisin."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Sur quels dossiers ces clauses jouent-elles ?",
+      "accent": "dossiers",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          { "type": "plan12A", "ref": "A.4" },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.1 — Clé d'attribution.**"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un cabinet d'architectes",
+            "texte": "Deux agences, deux établissements : l'article 3.1 rattache à votre nom celui que vous avez déclaré, pas tout le cabinet.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un syndicat mixte",
+            "texte": "L'article 3.3 bis écarte certains organismes publics déjà en relation avec Axion-IA.com : la réponse arrive après votre déclaration.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demande-t-on souvent avant de parapher ?",
+  "questions": [
+    {
+      "question": "Le contrat peut-il changer après ma signature ?",
+      "reponse": "Seulement par un avenant proposé à votre signature. Si vous ne le signez pas, l'article 13.3 précise que ce n'est pas un manquement.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Le refus ou l'absence de signature d'un avenant **n'est pas un manquement**"
+        }
+      ]
+    },
+    {
+      "question": "Une assurance professionnelle est-elle exigée par le contrat ?",
+      "reponse": "Non. Le contrat vous laisse libre d'en souscrire une.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il est libre de souscrire une assurance de responsabilité civile professionnelle"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    { "type": "page", "slug": "offre-apporteur-d-affaires-serieuse" },
+    { "type": "page", "slug": "siren-apporteur-d-affaires" },
+    { "type": "page", "slug": "apporteur-d-affaires-sans-exclusivite" },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "La page des apporteurs d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une clause vous arrête encore ?",
+    "accent": "clause",
+    "texte": "Prenez rendez-vous : nous la relisons avec vous, le contrat sous les yeux, avant toute signature."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "D'après la fiche officielle, l'apporteur d'affaires agit en son nom et pour son propre compte. Il ne représente pas l'entreprise pour laquelle il prospecte.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à relire 1", "à relire 2"]
+    }
+  ]
+}
