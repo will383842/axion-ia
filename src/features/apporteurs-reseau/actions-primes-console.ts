@@ -89,6 +89,7 @@ import {
 import {
   CONTRAT_DEJA_REGARDE,
   contratEnCoursAuJour,
+  preuvesSousContrat,
   recompteDeLaPrimeValidee,
   recompteSousContrat,
 } from "./prime-contrat-commande";
@@ -769,7 +770,14 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
-    const couverts = paliersCouverts(paliers, recompte.preuves, apporteur).map((x) => x.palier);
+    // Même jour regardé qu'à la validation et au constat : la commande ou la facture, selon le règlement.
+    const vu = await preuvesSousContrat(
+      recompte,
+      apporteur,
+      challenge.reglement,
+      paliers[0]!.seuil,
+    );
+    const couverts = paliersCouverts(paliers, vu.preuves, vu.contrat).map((x) => x.palier);
     const plusHaut = couverts.at(-1);
     if (!plusHaut) return refus("sous_seuil");
 
