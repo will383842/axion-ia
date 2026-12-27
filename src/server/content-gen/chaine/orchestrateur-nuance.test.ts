@@ -36,7 +36,7 @@ import { redigerArticle, reecrireSections } from "./roles/redacteur";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 
-const PHRASE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+const PHRASE = "Il est utile de relire le texte avant de l\'envoyer.";
 const article = {
   directAnswer: "Une réponse courte et simple.",
   bodyHtml: `<h2>Ranger ses dossiers</h2><p>${PHRASE}</p>`,

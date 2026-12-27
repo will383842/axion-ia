@@ -167,6 +167,7 @@ describe.skipIf(!jetable)("ventes réseau sur Postgres réel", () => {
         finLe: new Date("2026-12-31"),
         paiementJusquAu: null,
         seuil: 1,
+        reglement: "",
       },
       apporteurId,
     );

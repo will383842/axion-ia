@@ -63,7 +63,9 @@ export async function lireAvenantsV10(
   for (const l of lignes) {
     const version = l.versionCible;
     const connue = VERSIONS_CONNUES.includes(version);
-    const noms = nomsDesPieces(version);
+    // Version inconnue : jamais transmise aux fonctions partagées (elles la refusent), titres réécrits plus bas.
+    const versionLue = connue ? version : "2.8";
+    const noms = nomsDesPieces(versionLue);
     const nom = connue
       ? noms.avenant
       : `Avenant-${version.replace(/[^0-9.]/g, "")}-Axion-IA.com.pdf`;
@@ -74,7 +76,7 @@ export async function lireAvenantsV10(
         accepteAt: l.accepteAt,
         enregistreAt: l.enregistreAt,
         versionDepart: l.versionDepart,
-        versionCible: version,
+        versionCible: versionLue,
         preuve: l.preuve,
       },
       { espace, lienPdf },

@@ -259,17 +259,28 @@ function StatutSelector({
 }): React.ReactElement {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [valeur, setValeur] = useState(statut);
+  const [error, setError] = useState<string | null>(null);
   return (
     <div className="mb-4 flex items-center gap-2">
       <span className="text-fg-muted efb-tp text-xs">Statut :</span>
       <select
         aria-label="Statut de la séance"
-        defaultValue={statut}
+        value={valeur}
         disabled={pending}
         onChange={(e) => {
-          const value = e.target.value as "planifiee" | "realisee" | "annulee";
+          const value = e.target.value as "planifiee" | "realisee" | "reportee" | "annulee";
+          const precedent = valeur;
+          setError(null);
+          setValeur(value);
           startTransition(async () => {
-            await updateSessionStatutAction({ sessionId, statut: value });
+            const res = await updateSessionStatutAction({ sessionId, statut: value });
+            if (!res.ok) {
+              // La base n'a pas bougé : l'écran revient au statut enregistré et dit pourquoi.
+              setValeur(precedent);
+              setError(res.error ?? "Erreur.");
+              return;
+            }
             router.refresh();
           });
         }}
@@ -281,6 +292,11 @@ function StatutSelector({
           </option>
         ))}
       </select>
+      {error ? (
+        <span role="alert" className="text-error efb-tp text-xs">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

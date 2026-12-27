@@ -19,6 +19,7 @@ import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CLIENT_SECTORS } from "@/content/sectors";
+import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
 import { REFONTE } from "@/lib/refonte/pages";
 
 import * as contenu from "../contenu-2027";
@@ -250,7 +251,7 @@ describe("pages rendues", () => {
       expect(jsonLd(html).some((n) => n["@type"] === "FAQPage")).toBe(false);
   });
 
-  it("données structurées : hub = CollectionPage + ItemList (10) ; fiche = Service + WebPage + ItemList (5) ; activité = fil seulement ; aucun ImageObject", () => {
+  it("données structurées : hub = CollectionPage + ItemList (10) ; fiche = Service + WebPage + ItemList (5) ; activité = fil seulement ; ImageObject au hub seulement", () => {
     const types = (html: string) => jsonLd(html).map((n) => n["@type"]);
     expect(types(hub)).toEqual(
       expect.arrayContaining(["CollectionPage", "ItemList", "FAQPage", "BreadcrumbList"]),
@@ -264,7 +265,25 @@ describe("pages rendues", () => {
       expect(JSON.stringify(jsonLdSecteur(s))).not.toContain("ImageObject");
     }
     for (const { html } of activites) expect(types(html)).toEqual(["BreadcrumbList"]);
-    for (const { html } of toutes) expect(html).not.toContain("ImageObject");
+    for (const { nom, html } of toutes)
+      if (nom !== "hub") expect(html, nom).not.toContain("ImageObject");
+  });
+
+  it("hub : un ImageObject par photo de vignette, avec la licence et le crédit Unsplash", () => {
+    const images = jsonLd(hub).filter((n) => n["@type"] === "ImageObject");
+    const attendues = contenu.SECTEURS_2027.map(
+      (s) => `/refonte/secteurs/${s.slug}-1200.webp`,
+    ).sort();
+    const chemins = images.map((n) => new URL(String(n["contentUrl"])).pathname);
+    expect(chemins.sort()).toEqual(attendues);
+    // Les fichiers déclarés sont bien ceux que la page affiche (`srcSet` des vignettes).
+    for (const src of attendues) expect(hub).toContain(`${src} 1200w`);
+    for (const n of images) {
+      expect(n["license"]).toBe(URL_LICENCE_UNSPLASH_SITE);
+      expect(String(n["creditText"])).toMatch(/Unsplash$/);
+      // Photo d'un tiers : aucune page d'achat de licence chez nous.
+      expect(n).not.toHaveProperty("acquireLicensePage");
+    }
   });
 
   it("fil d'Ariane visible ; photo de fiche avec texte alternatif, dimensions fixes ; rien de déformé", () => {

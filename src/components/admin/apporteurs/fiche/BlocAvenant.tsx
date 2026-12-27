@@ -65,7 +65,7 @@ export function BlocAvenant({
    * Contrat 2.11 allumé SEULEMENT (absent : bloc d'avant, inchangé) : l'avenant que « Proposer » mettrait en place,
    * lu côté serveur sur la version EN VIGUEUR ; `null` : rien à proposer (ou une ligne est déjà en cours).
    */
-  aProposer?: { numero: 1 | 2 | 3; versionCible: string } | null;
+  aProposer?: { numero: 1 | 2 | 3 | 4; versionCible: string } | null;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();

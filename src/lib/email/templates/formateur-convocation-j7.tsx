@@ -154,7 +154,13 @@ export function FormateurConvocationJ7Email({
         <Text style={{ ...emailStyles.paragraphStyle, marginTop: 12 }}>
           <strong>Votre lettre de mission attend encore votre signature.</strong> Signez-la avant la
           session, en quelques minutes :{" "}
-          <Link href={p.lienLettre}>Signer ma lettre de mission</Link>.
+          <Link
+            href={p.lienLettre}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
+            Signer ma lettre de mission
+          </Link>
+          .
         </Text>
       ) : null}
       <Text style={{ ...emailStyles.paragraphStyle, marginTop: 12 }}>

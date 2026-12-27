@@ -193,6 +193,8 @@ export function libelleSignalement(s: Signalement): string {
     case "devis_signe_non_facture":
       if (s.demandeRecueLe)
         return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)${suffixeReception(s.demandeRecueLe)}`;
+      if (s.soldeAnnule)
+        return `${s.nombre} devis signé(s) dont une facture non payée a été annulée par avoir : à examiner avant de répondre`;
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
     case "deja_cliente":
       return "Déjà cliente : à examiner avant de valider";
