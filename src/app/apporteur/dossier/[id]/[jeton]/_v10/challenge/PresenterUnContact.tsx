@@ -11,6 +11,8 @@ import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { EtatErreur } from "../blocs/EtatErreur";
 import { EtatVide } from "../blocs/EtatVide";
+import { CeQueVousTouchez } from "./CeQueVousTouchez";
+import type { GainsPresentation } from "./lecture-gains-presentation";
 import { messagesPresentation } from "./messages-presentation";
 
 const TITRE = "Présenter un contact";
@@ -105,6 +107,12 @@ export function PresenterUnContact(
         lien: string | null;
         carte: CartePresentation | null;
         presentes: readonly ContactPresente[];
+        /** `lireGainsPresentation` ; absent : la carte « Ce que vous touchez » n'est pas montrée. */
+        gains?: {
+          readonly lus: GainsPresentation | "erreur";
+          readonly hrefReessayer: string;
+          readonly hrefReglement: string | null;
+        };
       },
 ): React.JSX.Element | null {
   if (!challengesCooptationActifs()) return null;
@@ -115,6 +123,13 @@ export function PresenterUnContact(
         <EtatErreur href={props.hrefReessayer} />
       ) : (
         <>
+          {props.gains ? (
+            <CeQueVousTouchez
+              gains={props.gains.lus}
+              hrefReessayer={props.gains.hrefReessayer}
+              hrefReglement={props.gains.hrefReglement}
+            />
+          ) : null}
           <Carte>
             <h3 className="text-fg text-[20px] font-extrabold">Votre lien personnel</h3>
             {props.lien ? (

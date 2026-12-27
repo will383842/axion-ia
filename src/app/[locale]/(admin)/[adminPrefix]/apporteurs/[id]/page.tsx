@@ -90,6 +90,11 @@ import {
   lireSuiviEnvoiContrat,
 } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
+import {
+  CompteursPresentation,
+  lireCompteursPresentation,
+  type CompteursPresentationVus,
+} from "./compteurs-presentation";
 import { lirePresentePar, PresentePar, type PresenteParVu } from "./presente-par";
 import {
   PiecesVerification,
@@ -395,6 +400,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         lienCrm,
         base,
         presentePar: await lirePresentePar(d.id, voitPii),
+        compteurs: await lireCompteursPresentation(d.id, voitPii),
       });
       break;
     case "contrat":
@@ -623,6 +629,7 @@ async function OngletDossier({
   lienCrm,
   base,
   presentePar,
+  compteurs,
 }: {
   fiche: Fiche;
   baseEmails: string;
@@ -639,6 +646,8 @@ async function OngletDossier({
   base: string;
   /** Null : réglage éteint ou rôle qui ne voit pas les noms. */
   presentePar: PresenteParVu | null;
+  /** Null : réglage éteint ou rôle qui ne voit pas les noms. */
+  compteurs: CompteursPresentationVus | null;
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
@@ -816,6 +825,7 @@ async function OngletDossier({
         </div>
 
         {presentePar ? <PresentePar vu={presentePar} base={base} /> : null}
+        {compteurs ? <CompteursPresentation vu={compteurs} /> : null}
 
         {parrainage ? (
           <CarteParrainage
