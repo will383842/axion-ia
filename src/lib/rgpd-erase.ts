@@ -2985,7 +2985,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeDecisionJournee",
     motif:
-      "décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce) ; exportée avec le dossier du réseau.",
+      "décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce) ; exportée avec le dossier du réseau ; à l'effacement, la ligne reste et son motif (texte libre) est remplacé.",
   },
   {
     modele: "ApporteurFactureRecue",
@@ -3976,6 +3976,21 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Correction d'une prime et décisions sur ses Journées (lot 5-D12) : montants, codes, dates et décision
+  // restent ; les deux motifs, texte libre, sont remplacés (la base exige un motif non vide).
+  try {
+    await prisma.challengePrime.updateMany({
+      where: { apporteurId: a.id, correctionMotif: { not: null } },
+      data: { correctionMotif: MOTIF_EFFACEMENT_RGPD },
+    });
+    await prisma.challengeDecisionJournee.updateMany({
+      where: { apporteurId: a.id },
+      data: { motif: MOTIF_EFFACEMENT_RGPD },
+    });
+  } catch (err) {
+    // Table ou colonne pas encore migrée (fenêtre app/worker) : rien à neutraliser.
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((err as { code?: unknown } | null)?.code))) throw err;
   }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
   await viderOriginesVentes(a.id);

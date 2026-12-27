@@ -129,6 +129,10 @@ export interface ExportReseauApporteur {
       readonly fenetreDebutLe?: Date;
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
+      readonly montantCorrigeHtCents?: number;
+      readonly correctionCode?: string | null;
+      readonly correctionMotif?: string | null;
+      readonly corrigeeLe?: Date | null;
     }>;
     /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
     readonly originesVentes?: ReadonlyArray<{
@@ -572,6 +576,10 @@ async function lirePrimesDeChallenge(apporteurId: string) {
       fenetreDebutLe: null,
       fenetreFinLe: null,
       fenetrePaiementJusquAu: null,
+      montantCorrigeHtCents: null,
+      correctionCode: null,
+      correctionMotif: null,
+      corrigeeAt: null,
     }));
   }
 }
@@ -1080,6 +1088,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             ...(p.fenetreFinLe != null ? { fenetreFinLe: p.fenetreFinLe } : {}),
             ...(p.fenetrePaiementJusquAu != null
               ? { fenetrePaiementJusquAu: p.fenetrePaiementJusquAu }
+              : {}),
+            // Montant corrigé à la main avant le versement.
+            ...(p.montantCorrigeHtCents != null
+              ? {
+                  montantCorrigeHtCents: p.montantCorrigeHtCents,
+                  correctionCode: p.correctionCode,
+                  correctionMotif: p.correctionMotif,
+                  corrigeeLe: p.corrigeeAt,
+                }
               : {}),
           })),
           prenom: decryptPii(a.prenom) ?? "",

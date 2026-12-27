@@ -19,6 +19,8 @@ import {
   refuserPrimeAction,
   relancerConstatAction,
   reprendrePrimePourFraudeAction,
+  retablirPrimeAction,
+  retirerCorrectionAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
@@ -78,6 +80,13 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   corrigee_plafond:
     "Montant corrigé. Attention : le plafond annuel de cette personne est dépassé (voir les alertes). La prime n'est pas réduite.",
   journee: "Décision enregistrée, constat relancé.",
+  journee_non_comptee:
+    "Décision enregistrée, mais cette Journée ne compte toujours pas : période, paiement, prix minimum, achat par l'apporteur ou origine Axion.",
+  journee_sans_prime:
+    "Décision enregistrée et constat relancé, mais cette personne n'a aucune prime pour ce challenge : seuil non atteint, ou délai de création terminé.",
+  correction_retiree:
+    "Correction retirée : la prime revient au montant du niveau validé. Un niveau plus haut atteint est proposé en complément.",
+  retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
   ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
   fraude:
@@ -138,7 +147,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Une pièce ou un virement existe pour cette prime (autofacture, facture de la personne, virement) : elle ne se corrige plus ici.",
   montant_invalide: "Indiquez un montant en euros, supérieur à 0, et un motif de la liste.",
   hausse_validee:
-    "Cette prime est validée : son montant ne peut que baisser ici. Une hausse passe par un complément, avec ses contrôles.",
+    "Cette prime est validée : son montant ne peut que baisser ici. Après une correction, « Retirer la correction » revient au montant du niveau validé ; au-delà, un complément est proposé, avec ses contrôles.",
   montant_identique: "La prime porte déjà ce montant.",
   montant_corrige:
     "Le montant de cette prime a été corrigé à la main : aucun complément ne se valide. Refusez-le.",
@@ -149,6 +158,12 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   niveaux_modifies:
     "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
+  decision_identique: "Cette décision est déjà enregistrée pour cette facture.",
+  somme_changee:
+    "Une correction ou une décision sur une Journée vient d'être enregistrée : rechargez la page, vérifiez la somme, puis validez.",
+  aucune_correction: "Le montant de cette prime n'a pas été corrigé.",
+  correction_sans_constat:
+    "La correction est retirée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -183,6 +198,8 @@ interface LignePrime {
   journeesComptees: Array<{ numero: string; journees: number; forcee: boolean }>;
   complement: { id: string; montantCents: number } | null;
   aRamener: boolean;
+  /** Complément refusé par une personne : il peut être rétabli. */
+  complementRefuse: string | null;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -269,9 +286,12 @@ function ChampMotif() {
   );
 }
 
-/** Lot 5-D12 : complément à décider, ligne à ramener, correction avant versement. */
+/** Lot 5-D12 : complément à décider, ligne à ramener, correction avant versement, rétablissement. */
 function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: string }) {
-  const corrigeable = !l.versee && (l.statut === "a_valider" || l.statut === "validee");
+  // Le montant se corrige avant décision ou après validation ; une Journée aussi quand la prime est
+  // « à reprendre » ou refusée, sinon une décision prise par erreur ne se retirerait pas.
+  const montantCorrigeable = !l.versee && (l.statut === "a_valider" || l.statut === "validee");
+  const journeeDecidable = !l.versee && l.statut !== "reprise";
   return (
     <div className="flex flex-col items-stretch gap-[var(--space-admin-3)] text-left">
       {l.complement ? (
@@ -318,38 +338,73 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           </button>
         </form>
       ) : null}
-      {corrigeable ? (
+      {l.statut === "refusee" ? (
+        <form action={retablirPrimeAction} className={formulaire}>
+          <Caches l={l} challengeId={challengeId} />
+          <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            <input type="checkbox" name="avoir" />
+            J&apos;ai lu l&apos;avoir : il ne porte pas sur les Journées (seulement si un avoir a
+            causé le refus)
+          </label>
+          <ChampMotif />
+          <button type="submit" className="admin-button">
+            Rétablir
+          </button>
+        </form>
+      ) : null}
+      {l.complementRefuse ? (
+        <form action={retablirPrimeAction} className={formulaire}>
+          <Caches l={l} challengeId={challengeId} />
+          <input type="hidden" name="versement" value={l.complementRefuse} />
+          <ChampMotif />
+          <button type="submit" className="admin-button">
+            Rétablir le complément refusé
+          </button>
+        </form>
+      ) : null}
+      {journeeDecidable ? (
         <details>
           <summary className="cursor-pointer text-[length:var(--text-admin-sm)] underline">
             Corriger avant versement
           </summary>
           <div className="mt-[var(--space-admin-3)] flex flex-col gap-[var(--space-admin-4)]">
-            <form action={corrigerMontantPrimeAction} className={formulaire}>
-              <Caches l={l} challengeId={challengeId} />
-              <label className={champ}>
-                Nouveau montant total HT, en euros
-                <input
-                  type="text"
-                  name="montant"
-                  inputMode="decimal"
-                  required
-                  className="admin-input"
-                />
-              </label>
-              <label className={champ}>
-                Nature de la correction
-                <select name="code" required className="admin-input">
-                  <option value="erreur_calcul">Erreur de calcul</option>
-                  <option value="journee_mal_comptee">Journée mal comptée</option>
-                  <option value="reglage_errone">Réglage erroné</option>
-                  <option value="autre">Autre</option>
-                </select>
-              </label>
-              <ChampMotif />
-              <button type="submit" className="admin-button">
-                Corriger le montant
-              </button>
-            </form>
+            {montantCorrigeable ? (
+              <form action={corrigerMontantPrimeAction} className={formulaire}>
+                <Caches l={l} challengeId={challengeId} />
+                <label className={champ}>
+                  Nouveau montant total HT, en euros
+                  <input
+                    type="text"
+                    name="montant"
+                    inputMode="decimal"
+                    required
+                    className="admin-input"
+                  />
+                </label>
+                <label className={champ}>
+                  Nature de la correction
+                  <select name="code" required className="admin-input">
+                    <option value="erreur_calcul">Erreur de calcul</option>
+                    <option value="journee_mal_comptee">Journée mal comptée</option>
+                    <option value="reglage_errone">Réglage erroné</option>
+                    <option value="autre">Autre</option>
+                  </select>
+                </label>
+                <ChampMotif />
+                <button type="submit" className="admin-button">
+                  Corriger le montant
+                </button>
+              </form>
+            ) : null}
+            {montantCorrigeable && l.corrige ? (
+              <form action={retirerCorrectionAction} className={formulaire}>
+                <Caches l={l} challengeId={challengeId} />
+                <ChampMotif />
+                <button type="submit" className="admin-button">
+                  Retirer la correction
+                </button>
+              </form>
+            ) : null}
             <form action={deciderJourneeAction} className={formulaire}>
               <Caches l={l} challengeId={challengeId} />
               <input type="hidden" name="apporteurId" value={l.apporteurId} />
@@ -453,6 +508,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const paliers = challengesPaliersActifs();
   const complements = new Map<string, { id: string; montantCents: number }>();
   const aRamener = new Set<string>();
+  const refuses = new Map<string, string>();
   if (paliers) {
     const attente = await prisma.challengePrimeVersement.findMany({
       where: { primeId: { in: primes.map((p) => p.id) }, statut: "a_valider" },
@@ -462,6 +518,16 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     // Le plus haut l'emporte : c'est lui que la validation prend.
     for (const v of attente)
       complements.set(v.primeId, { id: v.id, montantCents: v.montantHtCents });
+    const ecartes = await prisma.challengePrimeVersement.findMany({
+      where: {
+        primeId: { in: primes.map((p) => p.id) },
+        statut: "refusee",
+        decideePar: { not: null },
+      },
+      orderBy: { palierRang: "asc" },
+      select: { id: true, primeId: true },
+    });
+    for (const v of ecartes) refuses.set(v.primeId, v.id);
     for (const p of primes) {
       if (p.statut !== "validee") continue;
       const sommes = await commissionsDeLaPrime(prisma, p);
@@ -501,6 +567,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       ).map((j) => ({ numero: j.numero, journees: j.journees, forcee: !!j.forcee })),
       complement: (p.statut === "validee" ? complements.get(p.id) : null) ?? null,
       aRamener: aRamener.has(p.id),
+      complementRefuse: (p.statut === "validee" ? refuses.get(p.id) : null) ?? null,
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -511,7 +578,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       </Link>
       <AdminPageHeader
         title={`Primes — ${challenge.titre}`}
-        description="Chaque apporteur au seuil gagne la même prime. Liste triée par nom, jamais par nombre."
+        description={`${
+          paliers
+            ? "Chaque apporteur gagne la prime du niveau qu'il atteint."
+            : "Chaque apporteur au seuil gagne la même prime."
+        } Liste triée par nom, jamais par nombre.`}
       />
       {texte(sp.retour, MESSAGES_RETOUR) ? (
         <p role="status" className="admin-alert admin-alert-success">

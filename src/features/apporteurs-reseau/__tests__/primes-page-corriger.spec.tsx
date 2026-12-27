@@ -23,6 +23,8 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   corrigerMontantPrimeAction: vi.fn(),
   deciderJourneeAction: vi.fn(),
   ramenerAuNiveauAction: vi.fn(),
+  retablirPrimeAction: vi.fn(),
+  retirerCorrectionAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async () => ({
@@ -79,7 +81,8 @@ vi.mock("@/lib/prisma", () => ({
       ],
     },
     challengePrimeVersement: {
-      findMany: async () => [{ id: "v9", primeId: "p2", montantHtCents: 44_400 }],
+      findMany: async (a: { where: { statut: string } }) =>
+        a.where.statut === "a_valider" ? [{ id: "v9", primeId: "p2", montantHtCents: 44_400 }] : [],
     },
     apporteurReseau: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
@@ -109,12 +112,17 @@ describe("primes de la console : avant le versement", () => {
     expect(html).toContain('name="versement" value="v9"');
     expect(html.match(/Ramener au niveau atteint/g)).toHaveLength(1);
     expect(html).toContain("F-p1 (6)");
-    expect(html).not.toContain("F-p3");
+    // Prime refusée : la Journée se décide encore et la prime se rétablit ; le montant, non.
+    expect(html).toContain("F-p3 (6)");
+    expect(html.match(/>Rétablir</g)).toHaveLength(1);
+    expect(html.match(/Retirer la correction<\/button>/g)).toHaveLength(1);
+    expect(html).toContain("du niveau qu'il atteint");
   });
 
   it("paliers éteints : rien de tout cela", async () => {
     const html = await rendre();
-    for (const t of ["Montant HT", "Corriger", "Complément", "Ramener", "F-p1"])
+    expect(html).toContain("gagne la même prime");
+    for (const t of ["Montant HT", "Corriger", "Complément", "Ramener", "Rétablir", "F-p1"])
       expect(html).not.toContain(t);
   });
 });

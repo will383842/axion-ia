@@ -800,7 +800,9 @@ async function baisserAvantVersement(
       (l) => !STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
     );
     const total = lignes.reduce((n, l) => n + (l.commission.montantCents ?? 0), 0);
-    let trop = total - du.montantHtCents;
+    // Corrigée à la main : tant que le niveau payé reste atteint, la somme décidée ne bouge pas.
+    const tenue = prime.montantCorrigeHtCents != null && du.marche >= (prime.palierRang ?? 1);
+    let trop = tenue ? 0 : total - du.montantHtCents;
     // La ligne qui porte déjà la marche atteinte (une par marche). Éteinte, elle reprend la somme baissée :
     // sinon le niveau quitté resterait pris, et ne pourrait plus jamais être payé.
     const place = (
@@ -1575,7 +1577,7 @@ export async function constaterChallengesAvecEtat(
                     code: "challenge_niveau_apres_correction",
                     titre: "Prime de challenge : niveau plus haut après une correction",
                     message:
-                      "Un niveau plus haut est atteint, mais le montant de cette prime a été corrigé à la main : aucun complément n'est créé. Vérifiez si la correction tient toujours.",
+                      "Un niveau plus haut est atteint, mais le montant de cette prime a été corrigé à la main : aucun complément n'est créé. Si la correction ne tient plus, retirez-la depuis les primes du challenge : le complément sera proposé.",
                     cibleType: "challenge_prime",
                     cibleId: p.id,
                     niveau: "critique",

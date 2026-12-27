@@ -104,6 +104,19 @@ describe("export : primes de challenge", () => {
     ]);
   });
 
+  it("une prime corrigée à la main rend son montant, la nature, le motif et la date", async () => {
+    const correction = {
+      montantCorrigeHtCents: 15_000,
+      correctionCode: "erreur_calcul",
+      correctionMotif: "Motif d'essai",
+    };
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      const ligne = { ...ancienne, ...correction, corrigeeAt: le };
+      return [Object.fromEntries(Object.entries(ligne).filter(([k]) => a.select[k]))];
+    });
+    expect(await primes()).toEqual([expect.objectContaining({ ...correction, corrigeeLe: le })]);
+  });
+
   it("ses versements : niveau, montant, statut et date ; absents quand il n'y en a aucun", async () => {
     m.primes.mockResolvedValue([ancienne]);
     const lire = async () =>

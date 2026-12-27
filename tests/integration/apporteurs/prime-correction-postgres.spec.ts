@@ -12,8 +12,15 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ alertes: [] as string[], role: "super_admin" }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
+// Un vrai identifiant : le journal d'activité refuse le reste, et son échec serait silencieux.
+const h = vi.hoisted(() => ({
+  alertes: [] as string[],
+  role: "super_admin",
+  admin: "7a1c2e90-5d12-4b7e-9c31-0f6a1b2c3d4e",
+  /** Joué entre la lecture et l'écriture d'une validation. */
+  pendantRegistre: null as null | (() => Promise<unknown>),
+}));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: h.admin, role: h.role } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
   alerteInterne: async (a: { code: string }) => {
@@ -24,7 +31,12 @@ vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
 vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/annuaire")>()),
   lireRegistre: async () => ({ ok: true, entreprise: { active: true } }),
-  lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
+  lireEntrepriseParSiren: async () => {
+    const pendant = h.pendantRegistre;
+    h.pendantRegistre = null;
+    await pendant?.();
+    return { ok: true, entreprise: { active: true } };
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
   voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
@@ -171,6 +183,17 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
     ({ prisma } = await import("@/lib/prisma"));
     actions = await import("@/features/apporteurs-reseau/actions-primes-console");
     constat = await import("@/features/apporteurs-reseau/challenge-constat");
+    await prisma.adminUser.upsert({
+      where: { id: h.admin },
+      create: {
+        id: h.admin,
+        email: "essai-correction@exemple.invalid",
+        passwordHash: "x",
+        name: "Essai",
+        role: "super_admin",
+      },
+      update: {},
+    });
     await prisma.client.create({
       data: {
         id: clientId,
@@ -183,6 +206,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
   beforeEach(async () => {
     h.alertes.length = 0;
     h.role = "super_admin";
+    h.pendantRegistre = null;
     await prisma.commissionApporteur.updateMany({
       where: { apporteurId: { in: apporteurs } },
       data: { statut: "annulee" },
@@ -246,7 +270,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
         select: { id: true },
       });
       const ids = primes.map((p) => p.id);
-      await tx.challengeHistorique.deleteMany({ where: { auteur: "adm-1" } });
+      await tx.challengeHistorique.deleteMany({ where: { auteur: h.admin } });
       await tx.challengeDecisionJournee.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengePrimeVersement.deleteMany({ where: { primeId: { in: ids } } });
       await tx.challengePrime.deleteMany({ where: { id: { in: ids } } });
@@ -258,6 +282,8 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
     await prisma.devis.deleteMany({ where: { clientId } });
     await prisma.client.deleteMany({ where: { id: clientId } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
+    await prisma.activityLog.deleteMany({ where: { adminUserId: h.admin } });
+    await prisma.adminUser.deleteMany({ where: { id: h.admin } });
     await prisma.$disconnect();
   });
 
@@ -275,7 +301,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
       where: { objetType: "challenge_prime", objetId: (await primeDe()).id },
     });
     expect(trace).toMatchObject([
-      { avant: { montantHtCents: 33_300 }, apres: { montantHtCents: 15_000 }, auteur: "adm-1" },
+      { avant: { montantHtCents: 33_300 }, apres: { montantHtCents: 15_000 }, auteur: h.admin },
     ]);
     expect(await valider()).toEqual({ ok: true });
     expect(await sommes()).toEqual([15_000]);
@@ -354,7 +380,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
       create: {
         cle: "plafond_annuel_cents",
         valeur: 20_000,
-        modifiePar: "adm-1",
+        modifiePar: h.admin,
         motif: "Essai",
       },
       update: { valeur: 20_000 },
@@ -396,6 +422,165 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
       else expect(lignes).toEqual([]);
     }
   }, 60_000);
+
+  const autofacturer = async (apporteurId = a1) =>
+    prisma.commissionApporteur.update({
+      where: { id: (await primeDe(apporteurId)).commissionId! },
+      data: { autofactureNumero: `ESSAI-AF-${randomUUID().slice(0, 18)}` },
+    });
+  const commissions = async (apporteurId = a1) =>
+    prisma.commissionApporteur.findMany({
+      where: { apporteurId, activite: "prime_challenge", statut: { not: "annulee" } },
+    });
+
+  it("hausse décidée à la main puis validée : le constat ne la ramène pas au niveau", async () => {
+    await commande(a1, 2);
+    await constater();
+    await corriger(20_000);
+    await valider();
+    await constater();
+    expect(await sommes()).toEqual([20_000]);
+    expect(await primeDe()).toMatchObject({ montantCorrigeHtCents: 20_000 });
+    await autofacturer();
+    await constater();
+    expect(await commissions()).toMatchObject([{ montantCents: 20_000, litigeDepuis: null }]);
+    expect(h.alertes).not.toContain("challenge_niveau_a_verifier");
+    expect(h.alertes).not.toContain("challenge_niveau_baisse");
+  });
+
+  it("R82 : une autofacture suffit à refuser, sans virement", async () => {
+    const numero = await commande(a1, 2);
+    await constater();
+    await valider();
+    await autofacturer();
+    expect(await corriger(5_000)).toMatchObject({ ok: false, code: "piece_existante" });
+    expect(await decider("ecarter", numero)).toMatchObject({ code: "piece_existante" });
+    expect(await actions.retirerCorrection((await primeDe()).id, "Motif d'essai")).toMatchObject({
+      code: "aucune_correction",
+    });
+    expect((await primeDe()).montantCorrigeHtCents).toBeNull();
+    expect(await sommes()).toEqual([11_100]);
+  });
+
+  it("Journée écartée par erreur sur une prime validée : la décision se retire", async () => {
+    const numero = await commande(a1, 2);
+    await constater();
+    await valider();
+    expect(await decider("ecarter", numero)).toEqual({ ok: true });
+    expect((await primeDe()).statut).toBe("a_reprendre");
+    expect(await decider("retirer", numero)).toEqual({ ok: true });
+    expect((await primeDe()).statut).toBe("validee");
+    expect(await commissions()).toMatchObject([{ montantCents: 11_100, litigeDepuis: null }]);
+  });
+
+  it("prime refusée par erreur : « Rétablir » la rend à valider, avec motif", async () => {
+    await commande(a1, 2);
+    await constater();
+    const { id } = await primeDe();
+    await actions.refuserPrime(id, "Refus d'essai");
+    expect(await actions.retablirPrime(id, " ")).toMatchObject({ code: "motif" });
+    expect(await actions.retablirPrime(id, "Refus fait par erreur")).toEqual({ ok: true });
+    expect((await primeDe()).statut).toBe("a_valider");
+  });
+
+  it("correction retirée : retour au niveau validé, puis complément avec ses contrôles", async () => {
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    await corriger(1_110);
+    await commande(a1, 4);
+    await constater();
+    expect(await sommes()).toEqual([1_110]);
+    const { id } = await primeDe();
+    expect(await actions.retirerCorrection(id, "Faute de frappe")).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100]);
+    expect(await primeDe()).toMatchObject({ montantCorrigeHtCents: null });
+    expect(
+      await prisma.challengePrimeVersement.findMany({
+        where: { primeId: id, statut: "a_valider" },
+      }),
+    ).toMatchObject([{ palierRang: 2, montantHtCents: 22_200 }]);
+    expect(await valider()).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100, 22_200]);
+  });
+
+  it("correction retirée sur deux lignes : la somme revient, jamais au-dessus du niveau", async () => {
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    await commande(a1, 4);
+    await constater();
+    await valider();
+    expect(await sommes()).toEqual([11_100, 22_200]);
+    await corriger(20_000);
+    expect(await sommes()).toEqual([8_900, 11_100]);
+    expect(await actions.retirerCorrection((await primeDe()).id, "Retour")).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100]);
+    expect(await valider()).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100, 22_200]);
+  });
+
+  it("333 corrigée à 200, niveau baissé puis regagné : retirer la correction rouvre le complément", async () => {
+    await commande(a1, 2);
+    const seconde = await commande(a1, 4);
+    await constater();
+    await valider();
+    await corriger(20_000);
+    expect(await decider("ecarter", seconde)).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100]);
+    expect(await decider("retirer", seconde)).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100]);
+    expect(await actions.retirerCorrection((await primeDe()).id, "Retour")).toEqual({ ok: true });
+    expect(await valider()).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100, 22_200]);
+  });
+
+  it("une hausse ou une décision pendant la validation : refus qui le dit, rien n'est payé", async () => {
+    const numero = await commande(a1, 6);
+    await constater();
+    h.pendantRegistre = () => corriger(50_000);
+    expect(await valider()).toMatchObject({ ok: false, code: "somme_changee" });
+    expect(await sommes()).toEqual([]);
+    h.pendantRegistre = () => decider("compter", numero);
+    expect(await valider()).toMatchObject({ ok: false, code: "somme_changee" });
+    expect(await sommes()).toEqual([]);
+    expect(await valider()).toEqual({ ok: true });
+    expect(await sommes()).toEqual([50_000]);
+  });
+
+  it("le journal d'activité garde montant corrigé et correction retirée", async () => {
+    await commande(a1, 2);
+    await constater();
+    await corriger(5_000);
+    const { id } = await primeDe();
+    await actions.retirerCorrection(id, "Retour");
+    const traces = await prisma.activityLog.findMany({
+      where: { targetId: id, adminUserId: h.admin },
+      select: { action: true },
+    });
+    expect(traces.map((t) => t.action).sort()).toEqual([
+      "challenge_prime.correction_retiree",
+      "challenge_prime.montant_corrige",
+    ]);
+  });
+
+  it("« Écarter » deux fois : une seule écriture ; une Journée hors période ne « compte » pas", async () => {
+    const numero = await commande(a1, 2);
+    const autre = await commande(a1, 1);
+    await constater();
+    expect(await decider("ecarter", autre)).toEqual({ ok: true });
+    expect(await decider("ecarter", autre)).toMatchObject({ code: "decision_identique" });
+    await prisma.factureFormation.update({
+      where: { numero },
+      data: { emiseAt: new Date("2019-11-15T10:00:00Z") },
+    });
+    expect(await decider("compter", numero)).toMatchObject({ ok: true, effet: "non_comptee" });
+    expect(
+      await prisma.challengeHistorique.count({
+        where: { objetType: "challenge_journee", auteur: h.admin },
+      }),
+    ).toBeGreaterThan(0);
+  });
 
   it("deux corrections au même instant : une seule somme, deux écritures d'historique cohérentes", async () => {
     await commande(a1, 6);
