@@ -504,6 +504,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/partners-sync/producteurs/facturation.ts",
   //    · commissions d'apporteur : une facture d'essai ne fonde aucune commission.
   "src/features/apporteurs-reseau/passage-quotidien.ts",
+  "src/features/apporteurs-reseau/presentations-mesure.ts",
   // ── Espace formateur & portail stagiaire : consommateurs assumés du domaine,
   //    au même titre que `[locale]/portail/` déjà autorisé plus haut.
   "src/app/[locale]/espace-formateur/page.tsx",
@@ -973,6 +974,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Réaffectation d'une inscription et retour d'une session en intra : les verrous et les courses
+  // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
+  // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
+  "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
   // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
   // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
   // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.

@@ -63,6 +63,16 @@ export const GLOSSAIRE = {
     mot: "Versé sur la période",
     definition: "Virements de la période, hors taxes, déductions faites.",
   },
+  cohorte: {
+    mot: "Groupes de départ",
+    definition:
+      "Apporteurs dont le contrat a été signé par Axion-IA.com le même mois. Pour chaque groupe : la part d'actifs (au moins 1 € de vente) pendant le 1er, le 3e, le 6e et le 12e mois civil suivant. Sous 10 personnes, le taux est masqué. Un mois pas encore terminé n'est pas mesuré.",
+  },
+  incoherences: {
+    mot: "Incohérences",
+    definition:
+      "Lignes qui ne devraient pas exister dans le réseau, à ce jour, quelle que soit la période choisie. Elles sont signalées, jamais corrigées d'ici.",
+  },
   verseMoyen: {
     mot: "Versé moyen",
     definition:

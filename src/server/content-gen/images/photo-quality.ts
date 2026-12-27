@@ -137,7 +137,80 @@ const FR_EN: Readonly<Record<string, readonly string[]>> = {
   loi: ["law", "legal", "regulation"],
   europe: ["europe", "european", "flag"],
   europeenne: ["europe", "european", "flag"],
+  // Gestion d'une TPE / PME.
+  // « business » d'abord : « sales » et « offer » ramènent des affiches de soldes.
+  offre: ["business", "offer", "sales"],
+  commercial: ["business", "sales"],
+  commerciale: ["business", "sales"],
+  commerciaux: ["business", "sales"],
+  prix: ["price", "pricing", "money"],
+  tarif: ["pricing", "price", "money"],
+  cout: ["cost", "money", "calculator", "finance"],
+  marge: ["profit", "margin", "finance", "calculator"],
+  rentabilite: ["profit", "profitability", "finance"],
+  fournisseur: ["supplier", "warehouse", "delivery"],
+  achat: ["purchase", "shopping", "buying"],
+  remise: ["discount", "sale", "price"],
+  devis: ["estimate", "quote", "paperwork", "calculator"],
+  facture: ["invoice", "bill", "receipt", "paperwork"],
+  facturation: ["invoice", "billing", "paperwork"],
+  paiement: ["payment", "money", "card"],
+  tresorerie: ["cash", "money", "finance", "calculator"],
+  banque: ["bank", "banking", "money"],
+  contrat: ["contract", "signature", "paperwork"],
+  camion: ["truck", "lorry", "delivery"],
+  livraison: ["delivery", "package", "truck"],
+  logistique: ["logistics", "warehouse", "delivery"],
+  commande: ["order", "delivery", "package"],
+  kilometre: ["mileage", "road", "highway", "distance"],
+  kilometrique: ["mileage", "road", "highway", "distance"],
+  // « stock » seul est la bourse en anglais.
+  stock: ["inventory", "warehouse", "stock"],
+  saison: ["season", "seasonal"],
+  planning: ["schedule", "planning", "calendar"],
+  calendrier: ["calendar", "schedule"],
+  embauche: ["hiring", "recruitment", "interview"],
+  salarie: ["employee", "worker", "team"],
+  employe: ["employee", "worker", "team"],
+  dirigeant: ["manager", "entrepreneur", "business"],
+  artisan: ["craftsman", "workshop", "tools"],
+  atelier: ["workshop", "tools"],
+  chantier: ["construction", "site"],
+  magasin: ["shop", "store", "retail"],
+  boutique: ["shop", "store", "retail"],
+  reunion: ["meeting", "team"],
+  calcul: ["calculator", "calculation"],
+  agence: ["agency", "office", "business"],
+  audit: ["audit", "review", "analysis", "accounting"],
+  automatiser: ["automation", "technology", "machine"],
 };
+
+/**
+ * Mots français qui disent la même chose en anglais (liste fermée, sans faux amis : « adapter »
+ * y est un chargeur, « car » une voiture). Tout autre mot absent de `FR_EN` est ignoré.
+ */
+const IDENTIQUES: ReadonlySet<string> = new Set([
+  "budget",
+  "chatbot",
+  "cloud",
+  "design",
+  "marketing",
+  "process",
+  "restaurant",
+  "robot",
+  "solution",
+  "transport",
+  "web",
+]);
+
+/** Équivalents anglais d'un mot (pluriel en « s » compris), ou `null` si on ne le connaît pas. */
+function enAnglais(tok: string): readonly string[] | null {
+  for (const mot of [tok, tok.replace(/s$/, "")]) {
+    if (Object.hasOwn(FR_EN, mot)) return FR_EN[mot]!;
+    if (IDENTIQUES.has(mot)) return [mot];
+  }
+  return null;
+}
 
 const QUERY_STOP = new Set([
   "le",
@@ -157,6 +230,18 @@ const QUERY_STOP = new Set([
   "se",
   "sa",
   "ses",
+  "son",
+  "leur",
+  "leurs",
+  "sans",
+  "mon",
+  "ma",
+  "mes",
+  "notre",
+  "votre",
+  "cette",
+  "ces",
+  "chez",
   "nos",
   "vos",
   "pour",
@@ -195,18 +280,22 @@ export interface TopicTerm {
   readonly words: readonly string[];
 }
 
-/** Requête anglaise (4 mots max) et termes de pertinence dérivés d'une requête. */
+/**
+ * Requête anglaise (4 mots max) et termes de pertinence dérivés d'une requête. Seuls des mots
+ * anglais en sortent : aucun mot traduit = requête vide, donc pas de photo.
+ */
 export function buildTopic(rawQuery: string): { query: string; terms: TopicTerm[] } {
   const seen = new Set<string>();
   const queryWords: string[] = [];
   const terms: TopicTerm[] = [];
   for (const tok of tokens(rawQuery)) {
-    const equiv = FR_EN[tok];
-    const primary = equiv ? equiv[0]! : tok;
+    const equiv = enAnglais(tok);
+    if (!equiv) continue;
+    const primary = equiv[0]!;
     if (seen.has(primary)) continue;
     seen.add(primary);
     queryWords.push(primary);
-    terms.push({ words: equiv ? [tok, ...equiv] : [tok] });
+    terms.push({ words: equiv });
     if (queryWords.length >= 4) break;
   }
   return { query: queryWords.join(" "), terms };
