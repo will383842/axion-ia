@@ -78,5 +78,5 @@ export async function verifierEntrepriseAction(fd: FormData): Promise<void> {
     maxAge: COOKIE_VERIFICATION_SECONDES,
   });
 
-  redirect(`${page}?verification=${reponse}#verifier`);
+  redirect(`${page}?verification=${reponse}#verifier-reponse`);
 }

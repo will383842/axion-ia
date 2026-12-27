@@ -55,7 +55,8 @@ const lancer = (siret = SIRET) => {
   fd.set("siret", siret);
   return verifierEntrepriseAction(fd);
 };
-const vers = (r: string) => `> /apporteur/dossier/d1/jj/entreprises?verification=${r}#verifier`;
+const vers = (r: string) =>
+  `> /apporteur/dossier/d1/jj/entreprises?verification=${r}#verifier-reponse`;
 
 beforeEach(() => {
   h.dossier = { id: "d1", statut: "signe", restreint: false };

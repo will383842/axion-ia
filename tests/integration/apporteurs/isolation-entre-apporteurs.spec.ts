@@ -1859,7 +1859,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
       ),
     ecrit: false,
   },

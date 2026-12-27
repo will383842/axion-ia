@@ -38,7 +38,6 @@ export async function VerifierEntreprise({
           id="verifier-reponse"
           role="status"
           tabIndex={-1}
-          autoFocus={message !== null}
           className="focus-visible:outline-terracotta empty:!m-0 focus-visible:outline-2 focus-visible:outline-solid"
         >
           {message ? (

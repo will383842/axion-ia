@@ -41,13 +41,12 @@ describe("VerifierEntreprise", () => {
     expect((await rendu("disponible")).zone.textContent).toBe("");
   });
 
-  it("« disponible » dit le numéro et que rien n'est réservé ; la zone prend le focus", async () => {
+  it("« disponible » dit le numéro et que rien n'est réservé ; la zone peut prendre le focus", async () => {
     h.cookie = "disponible:12345678200010";
     const { zone } = await rendu("disponible");
     expect(zone.textContent).toContain("Rien n'est réservé");
     expect(zone.textContent).toContain("Numéro vérifié : 123 456 782 00010");
     expect(zone.getAttribute("tabindex")).toBe("-1");
-    expect(zone.hasAttribute("autofocus")).toBe(true);
   });
 
   it("« non disponible » donne une piste, la même pour toutes les causes", async () => {
