@@ -125,11 +125,17 @@ describe("poser et corriger", () => {
     const g = commande(h.e, { apporteurId: A2, journees: 10 });
     h.e.origines = [{ factureId: g, origine: AXION }];
     vi.setSystemTime(new Date("2027-01-11T08:00:00Z"));
+    // La prime existe déjà, « à valider » : elle ne fige rien.
+    await constaterChallenges(new Date("2027-01-11T07:00:00Z"));
+    expect(h.e.primes).toMatchObject([{ apporteurId: A1, statut: "a_valider" }]);
     expect(await poserOrigineVenteAction({ factureId: f, origine: AXION })).toEqual({ ok: true });
     const e = { factureId: g, origine: APPORTEUR, motif: "erreur de saisie" };
     expect(await corrigerOrigineVenteAction(e)).toEqual({ ok: true });
     await constaterChallenges(new Date("2027-01-12T08:00:00Z"));
-    expect(h.e.primes.map((p) => p["apporteurId"])).toEqual([A2]);
+    expect(h.e.primes.map((p) => [p["apporteurId"], p["statut"]])).toEqual([
+      [A1, "refusee"],
+      [A2, "a_valider"],
+    ]);
   });
 
   it("éteint : tout est refusé", async () => {
@@ -354,6 +360,15 @@ describe("deux gestes à la fois", () => {
     ]);
     expect(r).toEqual([{ ok: true }, expect.objectContaining({ code: "deja_posee" })]);
     expect(origines()).toHaveLength(1);
+  });
+
+  it("retirer une vente attend le verrou de chaque prime de l'apporteur", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
+    h.e.primes = [{ id: "p1", apporteurId: A1, statut: "a_valider", preuves: [] }];
+    const verrous = vi.spyOn(prisma, "$executeRaw");
+    await poserOrigineVenteAction({ factureId: f, origine: AXION });
+    expect(verrous.mock.calls.map((c) => c[1])).toContain("prime-challenge:p1");
+    verrous.mockRestore();
   });
 
   it("vente retirée pendant une validation : la validation le voit, sous le verrou de la prime", async () => {

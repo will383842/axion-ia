@@ -197,7 +197,7 @@ async function conditionNiveaux(): Promise<Condition> {
       const lus = paliers.get(c.id) ?? [];
       return (
         c.publieAt !== null &&
-        lus.length > 1 &&
+        (c.version !== null || c.niveau !== null || lus.length > 1) &&
         !verifierEmpreinteChallenge(
           {
             titre: c.titre,
@@ -210,6 +210,7 @@ async function conditionNiveaux(): Promise<Condition> {
             primeHtCents: c.primeHtCents,
             reglement: c.reglement,
             affiche: afficheDepuisBase(c.affiche),
+            produitsEligibles: c.produitsEligibles,
             reglementSha256: c.reglementSha256,
           },
           lus,

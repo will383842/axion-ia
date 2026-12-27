@@ -156,12 +156,22 @@ type RegleFigee = Pick<
   | "primeHtCents"
   | "reglement"
   | "affiche"
->;
+> & { produitsEligibles?: unknown };
+
+/**
+ * La liste des produits telle qu'elle entre dans l'empreinte : `null` sans liste ou avec la liste par
+ * défaut (les challenges déjà publiés ne changent pas) ; sinon la liste, sans tenir compte de l'ordre.
+ */
+function produitsDeLEmpreinte(liste: unknown): unknown {
+  if (liste === undefined || liste === null) return null;
+  if (!Array.isArray(liste)) return liste;
+  return liste.length === 1 && liste[0] === "journee-ia" ? null : [...liste].sort();
+}
 
 /**
  * Empreinte SHA-256 (hexadécimal) de la règle COMPLÈTE, posée à la publication : forme canonique
- * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime et
- * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
+ * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime, du
+ * règlement et, si elle n'est pas celle par défaut, de la liste des produits qui comptent. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
 export function empreinteChallenge(
   c: RegleFigee,
@@ -171,6 +181,7 @@ export function empreinteChallenge(
   // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
   // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
   const affiche = afficheCanonique(c.affiche);
+  const produits = produitsDeLEmpreinte(c.produitsEligibles);
   const canonique = JSON.stringify({
     titre: c.titre,
     debutLe: c.debutLe,
@@ -182,6 +193,7 @@ export function empreinteChallenge(
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
+    ...(produits !== null ? { produitsEligibles: produits } : {}),
     ...(paliers.length > 1
       ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
       : {}),

@@ -156,6 +156,19 @@ vi.mock("@/lib/prisma", () => {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.challenge["id"] ? h.challenge : null,
     },
+    // Un seul palier, égal au challenge : lu quand les niveaux sont allumés.
+    challengePalier: {
+      findMany: async () => [
+        {
+          challengeId: h.challenge["id"],
+          versionReglement: 1,
+          rang: 1,
+          seuilJournees: h.challenge["seuil"],
+          montantHtCents: h.challenge["primeHtCents"],
+        },
+      ],
+    },
+    challengePrimeVersement: { create: async () => ({}) },
     apporteurAvenant: {
       findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
         if (h.erreurAvenants) throw new Error("base muette");
@@ -293,7 +306,13 @@ describe("validerPrime : un clic, une commission", () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
     expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "technique" });
     expect(h.commissions).toHaveLength(0);
-    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    // Même réglage, vente non retirée : la prime se valide. Le refus vient donc bien de l'origine.
+    h.venteRetiree = false;
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
+  });
+
+  it("vente retirée, niveaux éteints : l'origine n'est pas regardée", async () => {
+    h.venteRetiree = true;
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 

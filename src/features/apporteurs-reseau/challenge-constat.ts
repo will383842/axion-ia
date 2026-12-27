@@ -997,6 +997,7 @@ export function niveauxPubliesIntacts(
       primeHtCents: f.primeHtCents,
       reglement: f.reglement,
       affiche: afficheDepuisBase(f.affiche),
+      produitsEligibles: f.produitsEligibles,
       reglementSha256: f.reglementSha256,
     },
     [...paliers],
