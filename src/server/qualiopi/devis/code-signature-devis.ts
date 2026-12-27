@@ -42,11 +42,10 @@ export type ResultatEnvoiCodeDevis =
 const MESSAGES: Readonly<Record<RaisonRefusEnvoiCodeDevis, string>> = {
   bloque:
     "Trop d'essais. Par sécurité, la signature est bloquée pendant quelques minutes : réessayez plus tard.",
-  trop_tot:
-    "Une demande de code vient d'être faite. Patientez une minute avant d'en demander un autre.",
+  trop_tot: "Un code vient de vous être envoyé. Patientez une minute avant d'en demander un autre.",
   trop_de_codes:
     "Plusieurs codes ont déjà été demandés en une heure. Utilisez le plus récent reçu, ou réessayez plus tard.",
-  envoi_impossible: "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+  envoi_impossible: "Le code n'a pas pu vous être envoyé. Réessayez dans un instant.",
 };
 
 const refus = (raison: RaisonRefusEnvoiCodeDevis): ResultatEnvoiCodeDevis => ({
