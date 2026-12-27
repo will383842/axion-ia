@@ -117,9 +117,13 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
       bulkRejectReviews(max, 100),
     );
   }
-  async function doRattrapage() {
+  async function doRattrapage(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
-    await rattraperPublicationsApprouvees();
+    const b = await rattraperPublicationsApprouvees();
+    return {
+      ok: true,
+      message: `${b.enfilees} remise(s) en file, ${b.dejaEnFile} déjà en file, ${b.refusees} refusée(s) pour texte interdit (à corriger dans « À relire »), ${b.echecs} en échec.`,
+    };
   }
   async function doRetryFailed(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
@@ -156,8 +160,9 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
           limite={LIMITE_APPROBATION_MASSE}
         />
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-          {aRattraper && aRattraper.nombre > 0 ? (
-            <form action={doRattrapage}>
+          {/* Toujours monté : le bilan reste affiché quand il ne reste plus rien à rattraper. */}
+          <FormulaireAvecRefus action={doRattrapage}>
+            {aRattraper && aRattraper.nombre > 0 ? (
               <ConfirmSubmitButton
                 className="admin-button-ghost"
                 confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (plafond du jour, porte qualité). 200 fiches au plus par passage.`}
@@ -166,8 +171,8 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
                 {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}
                 oubliée{aRattraper.nombre > 1 ? "s" : ""}
               </ConfirmSubmitButton>
-            </form>
-          ) : null}
+            ) : null}
+          </FormulaireAvecRefus>
           <FormulaireAvecRefus action={doRetryFailed}>
             <ConfirmSubmitButton
               className="admin-button-ghost"

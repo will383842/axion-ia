@@ -33,6 +33,7 @@ import { chercher, ficheClient, type Connue, type Proposition } from "./connues"
 import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { SOURCE_ADRESSE_LIBRE, informationDue } from "./information";
+import { empreintesDeLaPersonne } from "./personne";
 
 export interface EntreeAdresseLibre {
   readonly acteur: ActeurBrouillon;
@@ -89,7 +90,7 @@ function motifNommeLaPersonne(motif: string, adresse: string, e: EntreeAdresseLi
 async function ficheRestee(
   connue: Connue,
   empreinte: string,
-  empreintesDeLaPersonne: ReadonlyArray<string>,
+  empreintesDeLaSaisie: ReadonlyArray<string>,
 ): Promise<string | null> {
   const autresFiches = connue.propositions.filter((p) => !p.chemin.startsWith("contacts/"));
   if (connue.clients.length !== 1 || autresFiches.length !== 1) return null;
@@ -99,9 +100,15 @@ async function ficheRestee(
     select: { id: true },
   });
   for (const { id: contactId } of contacts) {
+    // Avec les anciennes adresses de CE contact : un effacement sur l'une ferme la reprise.
+    const connues = await empreintesDeLaPersonne({
+      empreintes: [empreinte, ...empreintesDeLaSaisie],
+      contactId,
+    });
+    if (connues === null) continue;
     const information = await informationDue({
       empreinte,
-      empreintesDeLaPersonne,
+      empreintesDeLaPersonne: connues,
       contactId,
       clientId,
       origineInformation: null,

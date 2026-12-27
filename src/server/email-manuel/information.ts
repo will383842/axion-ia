@@ -9,8 +9,8 @@
  * toute la fiche. En cas de doute, le bloc est répété ou l'envoi refusé : jamais l'origine d'une
  * personne n'est écrite à une autre. Une lecture impossible LÈVE : l'appelant refuse ou réessaie.
  *
- * Un effacement constaté sur une ligne vaut pour toutes les lignes de la même adresse, du même
- * contact et, hors fiche client, de la même fiche (son adresse a pu changer depuis).
+ * Un effacement constaté sur un e-mail vaut pour toutes les adresses connues de la personne, anciennes
+ * comprises : `personne.ts` les rend, l'appelant les passe.
  *
  * La trace se cherche d'abord par l'ADRESSE. Trouvée par le seul contact (adresse changée), elle ne
  * vaut que si le nom du contact est renseigné et égal à celui de la ligne. Une personne effacée est
@@ -23,8 +23,6 @@
 
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-
-import { estFicheClient } from "./fiche";
 
 /** Marque posée par le gabarit sur le bloc : le texte saisi, échappé, ne peut pas la produire. */
 export const MARQUE_BLOC_INFORMATION = 'data-information="premier-contact"';
@@ -40,19 +38,12 @@ const ACTION_RETRAIT_PERSONNE = "suppression-manuelle.personne";
 
 export interface PersonneAInformer {
   readonly empreinte: string;
-  /** Toutes les adresses connues de la personne : un effacement sur l'une vaut pour toutes. */
+  /** Rendues par `empreintesDeLaPersonne` : un effacement sur l'une vaut pour toutes. */
   readonly empreintesDeLaPersonne: ReadonlyArray<string>;
   readonly contactId: string | null;
   readonly clientId: string | null;
   /** `ORIGINE_MENTION` pour un contact « mention », sinon `null`. */
   readonly origineInformation: string | null;
-  /** La fiche d'où l'on écrit : ses e-mails passés comptent, sauf fiche client. */
-  readonly fiche?: FicheVisee;
-}
-
-export interface FicheVisee {
-  readonly entiteType: string;
-  readonly entiteId: string;
 }
 
 export type InformationDue =
@@ -231,54 +222,42 @@ async function traceDe(qui: QuiEstVise) {
 }
 
 /**
- * Effacement constaté sur les e-mails déjà écrits à la personne. Une seule règle pour le refus,
- * le masque du brouillon et l'historique.
+ * Celles de ces adresses où un effacement est constaté sur un e-mail déjà écrit. Une seule règle pour
+ * le refus, le départ, le masque du brouillon et l'historique.
  *
  * Lignes neutralisées par un effacement (`neutraliserEmailsManuelsPour`) : nom du destinataire et
  * texte vidés. Une ligne seulement vidée de son contenu garde le nom : ce destinataire est un tiers.
  * Ligne de STAGIAIRE : nom et texte sont gardés (règle formation), seule l'adresse devient
  * `erased:…`. Adresse illisible = on ne sait pas : LÈVE.
- *
- * Hors fiche client, la fiche désigne une seule personne : ses lignes comptent même parties à une
- * ancienne adresse. Une fiche client en porte plusieurs : elle ne compte pas.
  */
-export async function effacementConstate(qui: {
-  readonly empreintes: ReadonlyArray<string>;
-  readonly contactId: string | null;
-  readonly fiche?: FicheVisee | undefined;
-}): Promise<boolean> {
-  const { fiche } = qui;
-  const siennes = [
-    { destinataireHash: { in: [...qui.empreintes] } },
-    ...(qui.contactId ? [{ contactId: qui.contactId }] : []),
-    ...(fiche && !estFicheClient(fiche.entiteType)
-      ? [{ entiteType: fiche.entiteType, entiteId: fiche.entiteId }]
-      : []),
-  ];
-  const ligne = await prisma.emailManuel.findFirst({
-    where: { OR: siennes, destinataireNom: null, corpsSource: "" },
-    select: { id: true },
-  });
-  if (ligne !== null) return true;
-  const deStagiaire = await prisma.emailManuel.findMany({
-    where: { OR: siennes, entiteType: "Trainee" },
-    select: { destinataireChiffre: true },
-  });
-  return deStagiaire.some((l) => {
+export async function empreintesEffacees(
+  empreintes: ReadonlyArray<string>,
+): Promise<ReadonlySet<string>> {
+  const destinataireHash = { in: [...new Set(empreintes)] };
+  const [videes, deStagiaire] = await Promise.all([
+    prisma.emailManuel.findMany({
+      where: { destinataireHash, destinataireNom: null, corpsSource: "" },
+      select: { destinataireHash: true },
+      distinct: ["destinataireHash"],
+    }),
+    prisma.emailManuel.findMany({
+      where: { destinataireHash, entiteType: "Trainee" },
+      select: { destinataireHash: true, destinataireChiffre: true },
+    }),
+  ]);
+  const effacees = new Set(videes.map((l) => l.destinataireHash));
+  for (const l of deStagiaire) {
     const adresse = decryptPii(l.destinataireChiffre);
     if (adresse === PII_DECRYPT_PLACEHOLDER) throw new Error("adresse illisible");
-    return adresse.startsWith("erased:");
-  });
+    if (adresse.startsWith("erased:")) effacees.add(l.destinataireHash);
+  }
+  return effacees;
 }
 
 export async function informationDue(p: PersonneAInformer): Promise<InformationDue> {
   // Avant tout : informée ou non, une personne effacée est refusée.
-  const effacee = await effacementConstate({
-    empreintes: [p.empreinte, ...p.empreintesDeLaPersonne],
-    contactId: p.contactId,
-    fiche: p.fiche,
-  });
-  if (effacee) return { due: true, origine: null, effacee: true };
+  const effacees = await empreintesEffacees([p.empreinte, ...p.empreintesDeLaPersonne]);
+  if (effacees.size > 0) return { due: true, origine: null, effacee: true };
   // Contact « mention » : son origine est connue, et le bloc ne se répète pas une fois reçu.
   if (p.origineInformation !== null) {
     return (await dejaInformee([p.empreinte]))

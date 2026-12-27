@@ -28,11 +28,11 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/server/email-manuel/destinataires", () => ({
   resoudreDestinataires: b.resoudre,
-  elargirAuxContacts: b.contacts,
 }));
+vi.mock("@/server/email-manuel/personne", () => ({ empreintesDesPersonnes: b.contacts }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
 // Effacement constaté sur d'autres e-mails : lu sur un vrai Postgres (tests d'intégration).
-vi.mock("@/server/email-manuel/information", () => ({ effacementConstate: async () => false }));
+vi.mock("@/server/email-manuel/information", () => ({ empreintesEffacees: async () => new Set() }));
 vi.mock("@/features/email-manuel/actions", () => ({ rejouerAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
@@ -67,7 +67,9 @@ beforeEach(() => {
   b.findMany.mockResolvedValue([ligne]);
   b.oppositions.mockResolvedValue([]);
   b.adresses.mockResolvedValue([]);
-  b.contacts.mockImplementation(async (g: string[][]) => g);
+  b.contacts.mockImplementation(async (g: { empreintes: string[] }[]) =>
+    g.map((p) => p.empreintes),
+  );
   b.resoudre.mockResolvedValue({ ok: true, choix: [{ empreintesDeLaPersonne: [HASH] }] });
 });
 afterEach(() => {
