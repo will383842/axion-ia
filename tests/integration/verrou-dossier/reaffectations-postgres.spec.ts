@@ -52,6 +52,7 @@ vi.mock("@/server/qualiopi/documents/organisme", async (original) => ({
 vi.mock("@/server/qualiopi/documents/conformite", async (original) => ({
   ...(await original<typeof import("@/server/qualiopi/documents/conformite")>()),
   champsIdentiteManquants: () => [],
+  assertOrganismeComplet: () => undefined,
 }));
 
 import { prisma } from "@/lib/prisma";
@@ -59,6 +60,7 @@ import {
   setEnrollmentFinancementAction,
   setSessionInterEntreprisesAction,
 } from "@/server/actions/qualiopi/inter-entreprises";
+import { genererFactureDepuisDevisAction } from "@/server/actions/qualiopi/facturation-hub";
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
 import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
@@ -262,6 +264,9 @@ afterAll(async () => {
   await prisma.factureFormation.deleteMany({ where: desSessions });
   await prisma.documentGenere.deleteMany({ where: desSessions });
   await prisma.formationTransition.deleteMany({ where: desSessions });
+  await prisma.dossierFinancement.deleteMany({
+    where: { trainingSessionId: { in: ids.sessions } },
+  });
   await prisma.factureFormation.deleteMany({
     where: { devis: { numero: { startsWith: marque } } },
   });
@@ -834,7 +839,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     expect(await versInter(intra.sessionId)).toHaveProperty("data");
   });
 
-  const reporter = async (e: { id: string; sessionId: string }) => {
+  const reporter = async <E extends { id: string; sessionId: string }>(e: E) => {
     const r = await reportSessionAction({
       sessionId: e.sessionId,
       nouvelleDateDebut: new Date("2027-04-01T09:00:00Z"),
@@ -847,13 +852,15 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     expect(sessionId).not.toBe(e.sessionId);
     return { ...e, sessionId };
   };
-  /** Une facture émise depuis le devis de la session : elle ne porte pas de session. */
-  async function factureDuDevis(sessionId: string, clientId: string) {
+  /** Le devis accepté de la session. */
+  async function devisDe(sessionId: string, clientId: string) {
     const devis = await prisma.devis.create({
       data: {
         numero: suivant(),
         clientId,
-        lignes: [],
+        activite: "formation",
+        statut: "accepte",
+        lignes: [{ designation: "Formation", quantite: 1, prixUnitaireHtCents: 100_000 }],
         montantTotalHtCents: 100_000,
         mentionTva: "Essai",
         dateValidite: new Date("2027-12-31"),
@@ -864,6 +871,11 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       where: { id: sessionId },
       data: { devisId: devis.id },
     });
+    return devis;
+  }
+  /** Une facture émise depuis le devis de la session : elle ne porte pas de session. */
+  async function factureDuDevis(sessionId: string, clientId: string) {
+    const devis = await devisDe(sessionId, clientId);
     return prisma.factureFormation.create({
       data: {
         numero: suivant(),
@@ -916,6 +928,186 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       error: expect.stringMatching(/facture globale.*avoir total/),
     });
     expect(await facturerPlace(deB.id)).toHaveProperty("data");
+  });
+
+  describe("facture globale d'une session de remplacement", () => {
+    const refusNommant = (numero: string) => ({
+      error: expect.stringMatching(new RegExp(`${numero}.*avoir total`)),
+      code: "deja_facturee",
+    });
+    const numeroDe = async (id: string) =>
+      (await prisma.factureFormation.findUniqueOrThrow({ where: { id } })).numero;
+
+    it.each([1, 2])(
+      "facturée, puis reportée %i fois : refus ; un avoir total libère",
+      async (n) => {
+        const e = await place(false);
+        const emise = await facturerSession(e.sessionId);
+        if (!("data" in emise)) throw new Error(emise.error);
+        let derniere = e;
+        for (let i = 0; i < n; i++) derniere = await reporter(derniere);
+        expect(await facturerSession(derniere.sessionId)).toEqual(refusNommant(emise.data.numero));
+        expect(await originales(derniere.sessionId)).toBe(0);
+        await facture(e, { avoirDeId: emise.data.factureId, ht: -100_000 });
+        expect(await facturerSession(derniere.sessionId)).toHaveProperty("data");
+      },
+    );
+
+    it.each(cas)("facture d'avant le report « %s »", async (_n, statut, avoirs, permis) => {
+      const { sessionId } = await reporter(await avecGlobale(false, statut, avoirs));
+      expect(await facturerSession(sessionId)).toHaveProperty(permis ? "data" : "error");
+      expect(await originales(sessionId)).toBe(permis ? 1 : 0);
+    });
+
+    it("une place facturée avant le report, ou une facture du devis : refus", async () => {
+      const e = await place(true);
+      const f = await facture(e);
+      expect(await facturerSession((await reporter(e)).sessionId)).toEqual(
+        refusNommant(await numeroDe(f.id)),
+      );
+      const parDevis = await place(false);
+      const g = await factureDuDevis(parDevis.sessionId, ids.a);
+      expect(await facturerSession((await reporter(parDevis)).sessionId)).toEqual(
+        refusNommant(g.numero),
+      );
+    });
+
+    /** Subrogation : l'OPCO doit 600 €, l'entreprise 400 €. */
+    async function enSubrogation(sessionId: string) {
+      await prisma.trainingSession.update({
+        where: { id: sessionId },
+        data: {
+          financementType: "opco",
+          opcoStatut: "accord_recu",
+          opcoSubrogation: true,
+          numeroDossierOpco: "D-1",
+        },
+      });
+      await prisma.dossierFinancement.create({
+        data: {
+          type: "opco",
+          subrogation: true,
+          trainingSessionId: sessionId,
+          payeurs: {
+            create: [
+              { payeurType: "opco_subroge", payeurNom: "Atlas", montantAttenduCents: 60_000 },
+              { payeurType: "entreprise", payeurNom: "Entreprise A", montantAttenduCents: 40_000 },
+            ],
+          },
+        },
+      });
+    }
+    const facturerA = (sessionId: string, destinataire: "opco" | "entreprise") =>
+      emettreFactureFormationSession({ sessionId, destinataire, ventilation: "forfait" });
+
+    it("deux créances : la part déjà facturée est refusée, l'autre reste permise", async () => {
+      const e = await place(false);
+      await enSubrogation(e.sessionId);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      const { sessionId } = await reporter(e);
+      await enSubrogation(sessionId);
+      expect(await facturerA(sessionId, "opco")).toEqual({
+        error: expect.stringMatching(new RegExp(`${opco.data.numero}.*avoir total`)),
+      });
+      expect(await facturerA(sessionId, "entreprise")).toHaveProperty("data");
+      await facture(e, { avoirDeId: opco.data.factureId, ht: -60_000 });
+      expect(await facturerA(sessionId, "opco")).toHaveProperty("data");
+      expect(await originales(sessionId)).toBe(2);
+    });
+
+    it("part OPCO facturée, puis financement direct : la facture au prix entier est refusée", async () => {
+      const e = await place(false);
+      await enSubrogation(e.sessionId);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      const { sessionId } = await reporter(e);
+      await prisma.trainingSession.update({
+        where: { id: sessionId },
+        data: { financementType: "direct" },
+      });
+      expect(await facturerSession(sessionId)).toEqual(refusNommant(opco.data.numero));
+    });
+
+    it("acompte du devis : bloque la part de l'entreprise, pas celle de l'OPCO", async () => {
+      const e = await place(false);
+      const f = await factureDuDevis(e.sessionId, ids.a);
+      const { sessionId } = await reporter(e);
+      await enSubrogation(sessionId);
+      expect(await facturerA(sessionId, "entreprise")).toEqual({
+        error: expect.stringContaining(f.numero),
+      });
+      expect(await facturerA(sessionId, "opco")).toHaveProperty("data");
+    });
+  });
+
+  describe("facturer un devis dont des places sont déjà facturées", () => {
+    const facturerDevis = (devisId: string) => genererFactureDepuisDevisAction({ devisId });
+    const facturesDuDevis = (devisId: string) =>
+      prisma.factureFormation.count({ where: { devisId } });
+
+    it("place de A facturée, devis de A : refus sans numéro consommé ; l'avoir total libère", async () => {
+      const e = await place(true);
+      const devis = await devisDe(e.sessionId, ids.a);
+      const emise = await facturerPlace(e.id);
+      if (!("data" in emise)) throw new Error(emise.error);
+      expect(await facturerDevis(devis.id)).toEqual({
+        error: expect.stringMatching(new RegExp(`${emise.data.numero}.*avoir total`)),
+      });
+      expect(await facturesDuDevis(devis.id)).toBe(0);
+      await facture(e, { avoirDeId: emise.data.id, ht: -50_000 });
+      const r = await facturerDevis(devis.id);
+      if (!("data" in r)) throw new Error(r.error);
+      const rang = (numero: string) => Number(numero.split("-").at(-1));
+      expect(rang(r.data.numero)).toBe(rang(emise.data.numero) + 1);
+    });
+
+    it.each([1, 2])("reportée %i fois, facturée avant ou après : refus", async (n) => {
+      for (const avant of [true, false]) {
+        const e = await place(true);
+        const devis = await devisDe(e.sessionId, ids.a);
+        if (avant) await facture(e);
+        let derniere = e;
+        for (let i = 0; i < n; i++) derniere = await reporter(derniere);
+        if (!avant) await facture(derniere);
+        expect(await facturerDevis(devis.id)).toEqual({
+          error: expect.stringMatching(/places.*avoir total/),
+        });
+        expect(await facturesDuDevis(devis.id)).toBe(0);
+      }
+    });
+
+    it("facture de place annulée, ou d'une autre entreprise : permis", async () => {
+      const e = await place(true);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await facture(e, { statut: "annulee" });
+      await facture(await inscription(e.sessionId, ids.b));
+      expect(await facturerDevis(devis.id)).toHaveProperty("data");
+    });
+
+    it("place sans employeur : refus si le client de la session la paie, permis si France Travail", async () => {
+      for (const destinataire of ["entreprise", "france_travail"] as const) {
+        const e = await inscription(await session({ inter: true, clientId: ids.a }), null);
+        const devis = await devisDe(e.sessionId, ids.a);
+        await prisma.factureFormation.create({ data: { ...donneesFacture(e), destinataire } });
+        expect(await facturerDevis(devis.id)).toHaveProperty(
+          destinataire === "entreprise" ? "error" : "data",
+        );
+      }
+    });
+
+    it("COURSE : devis facturé pendant l'émission d'une place → refus, une seule facture", async () => {
+      const e = await place(true);
+      const devis = await devisDe(e.sessionId, ids.a);
+      let r: unknown;
+      h.placeVerrouillee = async () => {
+        h.placeVerrouillee = null;
+        r = await facturerDevis(devis.id);
+      };
+      expect(await facturerPlace(e.id)).toHaveProperty("data");
+      expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+      expect(await facturesDuDevis(devis.id)).toBe(0);
+    });
   });
 
   it("COURSE : bascule demandée pendant l'émission globale → refus, la session reste intra", async () => {

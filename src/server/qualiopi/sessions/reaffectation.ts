@@ -76,18 +76,20 @@ function pieceValable(d: { metadata: unknown }): boolean {
 async function facturesVivantes(
   tx: Pick<Tx, "factureFormation">,
   where: Prisma.FactureFormationWhereInput,
-): Promise<
-  Array<{ numero: string; destinataireSiret: string | null; enrollmentId: string | null }>
-> {
+) {
   const factures = await tx.factureFormation.findMany({
     where: { ...where, avoirDeId: null },
     orderBy: { createdAt: "asc" },
     select: {
+      id: true,
       numero: true,
+      sessionId: true,
       enrollmentId: true,
       statut: true,
       montantHtCents: true,
+      destinataireNom: true,
       destinataireSiret: true,
+      dossierPayeurs: { select: { payeurType: true, payeurNom: true } },
       avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
@@ -106,7 +108,7 @@ export const facturesVivantesDeLaPlace = (tx: Pick<Tx, "factureFormation">, enro
  * inscriptions mais laisse la facture, et le lien au devis, sur la session d'origine.
  */
 async function sessionsReportees(
-  tx: Tx,
+  tx: Pick<Tx, "trainingSession">,
   sessionId: string,
 ): Promise<{ sessions: string[]; devis: string[] }> {
   const sessions = new Set<string>();
@@ -123,6 +125,80 @@ async function sessionsReportees(
     suivante = s?.sessionReporteeId ?? null;
   }
   return { sessions: [...sessions], devis: [...devis] };
+}
+
+/**
+ * Les factures vivantes laissées derrière elle par une session de remplacement : celles des sessions
+ * qu'elle remplace (places comprises), et celles de leurs devis, qui ne portent pas de session.
+ * `sessionReporteeId` est celui de la session de remplacement ; `null` = elle ne remplace rien.
+ */
+export async function facturesAvantReport(
+  tx: Pick<Tx, "trainingSession" | "factureFormation">,
+  sessionReporteeId: string | null,
+) {
+  if (sessionReporteeId === null) return [];
+  const { sessions, devis } = await sessionsReportees(tx, sessionReporteeId);
+  return facturesVivantes(tx, {
+    OR: [
+      { sessionId: { in: sessions } },
+      ...(devis.length > 0 ? [{ sessionId: null, devisId: { in: devis } }] : []),
+    ],
+  });
+}
+
+/**
+ * Les sessions d'un devis, avec celles qu'elles remplacent et celles qui les remplacent : un report ne
+ * recopie pas le lien au devis. Triées, pour être verrouillées toujours dans le même ordre.
+ */
+export async function sessionsDuDevis(tx: Tx, devisId: string): Promise<string[]> {
+  const vues = new Set<string>();
+  for (const { id } of await tx.trainingSession.findMany({
+    where: { devisId },
+    select: { id: true },
+  })) {
+    for (const s of (await sessionsReportees(tx, id)).sessions) vues.add(s);
+  }
+  let rang = [...vues];
+  while (rang.length > 0) {
+    const suivantes = await tx.trainingSession.findMany({
+      where: { sessionReporteeId: { in: rang }, id: { notIn: [...vues] } },
+      select: { id: true },
+    });
+    rang = suivantes.map((s) => s.id);
+    for (const id of rang) vues.add(id);
+  }
+  return [...vues].sort();
+}
+
+/**
+ * Peut-on facturer ce devis, dont `sessions` sont les sessions (`sessionsDuDevis`) ? Pas si une place
+ * de SON client est déjà facturée à part. Règle symétrique de `facturesGlobales` : la place d'une
+ * autre entreprise ne compte pas, ni celle d'une personne sans employeur que France Travail ou
+ * elle-même paie ; sans employeur dans les autres cas, c'est le client de la session qui paie.
+ */
+export async function refusDevisPlacesFacturees(
+  tx: Pick<Tx, "factureFormation">,
+  sessions: string[],
+  clientId: string,
+): Promise<string | null> {
+  if (sessions.length === 0) return null;
+  const vivantes = await facturesVivantes(tx, {
+    sessionId: { in: sessions },
+    OR: [
+      { enrollment: { is: { clientId } } },
+      {
+        enrollment: { is: { clientId: null } },
+        destinataire: { notIn: ["france_travail", "stagiaire"] },
+        session: { is: { OR: [{ clientId: null }, { clientId }] } },
+      },
+    ],
+  });
+  if (vivantes.length === 0) return null;
+  return (
+    `Des places de ce client sont déjà facturées une par une (${vivantes.map((f) => f.numero).join(", ")}) ` +
+    "pour la session de ce devis : facturer le devis les ferait payer deux fois. Annulez d'abord ces " +
+    "factures par un avoir total (hors geste commercial), ou continuez à facturer place par place."
+  );
 }
 
 /** Une place, vue de celui qui la paie. */

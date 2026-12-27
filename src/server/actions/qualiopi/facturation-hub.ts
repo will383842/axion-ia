@@ -69,6 +69,12 @@ import {
   SELECT_FACTURE_LIEE_DEVIS,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
+import { reserverFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  refusDevisPlacesFacturees,
+  sessionsDuDevis,
+} from "@/server/qualiopi/sessions/reaffectation";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
@@ -467,6 +473,14 @@ export async function genererFactureDepuisDevisAction(
     }
     const rompuDepuis = echeancierRompu(relues);
     if (rompuDepuis !== null) throw new Error(rompuDepuis);
+    // Places déjà facturées une par une. Le verrou exclusif écarte l'émission d'une place (qui tient
+    // le même, partagé) ; il n'attend jamais, donc aucun interblocage avec les verrous ci-dessus.
+    const sessions = await sessionsDuDevis(tx, devis.id);
+    for (const id of sessions) {
+      if (!(await reserverFacturationSession(tx, id))) throw new Error(REFUS_EMISSION_EN_COURS);
+    }
+    const places = await refusDevisPlacesFacturees(tx, sessions, devis.clientId);
+    if (places !== null) throw new Error(places);
   };
 
   try {

@@ -51,7 +51,10 @@ import {
   CLIENT_FACTURABLE_SELECT,
 } from "@/server/qualiopi/financements/destinataire-facture";
 import { DELAI_PAIEMENT_DEFAUT_JOURS } from "@/server/qualiopi/financements/conditions-client";
-import { choisirCreancePourFacture } from "@/server/qualiopi/financements/facture-par-creance";
+import {
+  choisirCreancePourFacture,
+  imputerFacturesAvantReport,
+} from "@/server/qualiopi/financements/facture-par-creance";
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
@@ -64,6 +67,7 @@ import type { FactureData } from "@/server/qualiopi/documents/templates/facture"
 import { lireAvoirOrigine } from "@/server/qualiopi/financements/avoir-instantane-origine";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import { facturesAvantReport } from "@/server/qualiopi/sessions/reaffectation";
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 import {
   emettreFaitFacture,
@@ -249,6 +253,8 @@ async function emettreSansVerrou(
       dateDebut: true,
       dateFin: true,
       clientId: true,
+      // Session de remplacement : les factures d'avant le report sont restées sur l'ancienne.
+      sessionReporteeId: true,
       // 🔴 2026-09-30 — de quoi DÉSIGNER la prestation sur la facture : durée
       // catalogue en repli de la durée réelle, et les stagiaires formés (cf.
       // `designation-facture.ts`). AXI-FACT-2026-001 ne disait que « forfait ».
@@ -442,7 +448,9 @@ async function emettreSansVerrou(
   // `?? []` sur le TABLEAU lui-même : une session lue par un chemin qui ne
   // sélectionne pas la relation rendrait `undefined`, et l'indexation lèverait.
   const dossier = (trainingSession.dossiersFinancement ?? [])[0];
-  const creances = dossier?.payeurs ?? [];
+  // Un report laisse les factures sur l'ancienne session : elles couvrent toujours la prestation.
+  const avantReport = await facturesAvantReport(prisma, trainingSession.sessionReporteeId ?? null);
+  const { creances, imputees } = imputerFacturesAvantReport(dossier?.payeurs ?? [], avantReport);
   const dossierId = dossier?.id ?? null;
   const choix = choisirCreancePourFacture(creances, destinataire);
 
@@ -474,6 +482,15 @@ async function emettreSansVerrou(
   const couvrantes = (trainingSession.facturesFormation ?? []).filter(
     (f) => factureVivante(f) && !(choix.ok && rattacheesAUneCreance.has(f.id)),
   );
+  const couvrantesAvantReport = avantReport.filter((f) => !(choix.ok && imputees.has(f.id)));
+  if (couvrantesAvantReport.length > 0) {
+    return {
+      error:
+        `Cette session en remplace une autre, déjà facturée : ${couvrantesAvantReport.map((f) => f.numero).join(", ")}. ` +
+        "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
+      code: "deja_facturee",
+    };
+  }
   if (couvrantes.length > 0) {
     const numeros = couvrantes.map((f) => f.numero).join(", ");
     return {

@@ -44,6 +44,7 @@ vi.mock("@/lib/prisma", () => {
         h.transaction();
         return travail({
           factureFormation,
+          trainingSession: { findMany: vi.fn().mockResolvedValue([]) },
           $executeRaw: (...a: unknown[]) => h.executeRaw(...a),
           $queryRaw: (...a: unknown[]) => h.queryRaw(...a),
         });

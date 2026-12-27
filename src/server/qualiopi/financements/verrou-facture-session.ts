@@ -50,18 +50,29 @@ export async function retenirFacturationSession(
   return lignes[0]?.acquis === true;
 }
 
+/**
+ * Le verrou EXCLUSIF, celui d'une émission globale, jusqu'à la fin de `tx`. `false` = une émission
+ * (globale ou d'une place) est en cours. Jamais bloquant non plus.
+ */
+export async function reserverFacturationSession(
+  tx: Prisma.TransactionClient,
+  sessionId: string,
+): Promise<boolean> {
+  const cle = cleVerrouFactureSession(sessionId);
+  const lignes = await tx.$queryRaw<Array<{ acquis: boolean }>>`
+    SELECT pg_try_advisory_xact_lock(hashtext(${cle})) AS acquis`;
+  return lignes[0]?.acquis === true;
+}
+
 export type IssueVerrou<T> = { acquis: true; valeur: T } | { acquis: false };
 
 export async function avecVerrouFactureSession<T>(
   sessionId: string,
   travail: () => Promise<T>,
 ): Promise<IssueVerrou<T>> {
-  const cle = cleVerrouFactureSession(sessionId);
   return prisma.$transaction(
     async (tx) => {
-      const lignes = await tx.$queryRaw<Array<{ acquis: boolean }>>`
-        SELECT pg_try_advisory_xact_lock(hashtext(${cle})) AS acquis`;
-      if (lignes[0]?.acquis !== true) return { acquis: false } as const;
+      if (!(await reserverFacturationSession(tx, sessionId))) return { acquis: false } as const;
       return { acquis: true, valeur: await travail() } as const;
     },
     { maxWait: 10_000, timeout: 60_000 },
