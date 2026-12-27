@@ -10,7 +10,7 @@ vi.mock("@sentry/nextjs", () => ({ init }));
 
 import { initialiserSentryWorker } from "../sentry-worker-init";
 
-const CLES = ["SENTRY_DSN", "SENTRY_RELEASE", "SOURCE_COMMIT"] as const;
+const CLES = ["SENTRY_DSN", "SENTRY_RELEASE", "AXION_IMAGE_SHA", "SOURCE_COMMIT"] as const;
 const avant: Record<string, string | undefined> = {};
 
 describe("release Sentry du worker", () => {
@@ -35,6 +35,20 @@ describe("release Sentry du worker", () => {
   });
 
   it("SOURCE_COMMIT seul → release du worker", () => {
+    process.env["SOURCE_COMMIT"] = "sha-coolify";
+    initialiserSentryWorker();
+    expect(init.mock.calls[0]?.[0].release).toBe("sha-coolify");
+  });
+
+  it("AXION_IMAGE_SHA prime sur SOURCE_COMMIT", () => {
+    process.env["AXION_IMAGE_SHA"] = "sha-image";
+    process.env["SOURCE_COMMIT"] = "sha-coolify";
+    initialiserSentryWorker();
+    expect(init.mock.calls[0]?.[0].release).toBe("sha-image");
+  });
+
+  it("AXION_IMAGE_SHA vide → SOURCE_COMMIT", () => {
+    process.env["AXION_IMAGE_SHA"] = "";
     process.env["SOURCE_COMMIT"] = "sha-coolify";
     initialiserSentryWorker();
     expect(init.mock.calls[0]?.[0].release).toBe("sha-coolify");

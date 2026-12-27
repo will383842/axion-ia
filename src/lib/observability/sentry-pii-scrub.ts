@@ -134,6 +134,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/booking\/)[^/?#\s"']+/gi,
   /(\/verifier-attestation\/)[^/?#\s"']+/gi,
   /(\/portail\/acces\/)[^/?#\s"']+/gi,
+  // Espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`.
+  /(\/espace-client\/acces\/)[^/?#\s"']+/gi,
   // Questionnaire de cadrage en ligne (2026-10-01) : `/questionnaire/<uuid>/<jeton>`.
   // Le jeton (HMAC base64url, 43 caractères) échappe à `HEX_TOKEN_RE` et à
   // `MAGIC_TOKEN_RE` ; il permet de répondre à la place du client. L'identifiant
@@ -155,6 +157,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/portail\/signer\/)[^/?#\s"']+/gi,
   // Documents d'un devis : `/portail/documents/<jeton>`, même jeton que la page de signature.
   /(\/portail\/documents\/)[^/?#\s"']+/gi,
+  // Les deux mêmes, adresse encodée une ou plusieurs fois (`?suite=%2Fportail%2Fsigner%2F<jeton>`).
+  /(%(?:25)*2Fportail%(?:25)*2F(?:signer|documents)%(?:25)*2F)[^/?#\s"']+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
@@ -216,7 +220,7 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|documents|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|documents|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|espace-client\/acces|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
 
 /**
  * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,
@@ -270,6 +274,37 @@ function purgerRequeteSecrete(event: {
   }
 }
 
+/**
+ * Espace client entreprise (ADR 0086) : le cookie de session ouvre l'espace. Il est SUPPRIMÉ sur tous
+ * ses chemins, avec ou sans préfixe de langue (`[locale]` : nom de transaction paramétré par Next),
+ * pas seulement sur `/espace-client/acces/…`, dont la requête entière est déjà purgée ci-dessus.
+ */
+const ROUTE_SANS_COOKIE =
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:[a-z]{2}|\[locale\]))?\/espace-client(?:[/?#]|$)/i;
+/** Le SDK recopie aussi les cookies en attributs : `http.request.header.cookie.<nom>`. */
+const ATTRIBUT_COOKIE = /^http\.(?:request|response)\.header\.(?:set[-_])?cookie(?:\.|$)/i;
+
+/** Supprime les cookies d'un événement de l'espace client. À appeler AVANT tout masquage de la route. */
+function supprimerCookiesEspaceClient(event: {
+  transaction?: string | undefined;
+  request?: ErrorEvent["request"];
+  contexts?: Record<string, unknown> | undefined;
+  spans?: unknown;
+}): void {
+  if (![event.request?.url, event.transaction].some((u) => u && ROUTE_SANS_COOKIE.test(u))) return;
+  const retirer = (cible: object | undefined, estCookie: (cle: string) => boolean): void => {
+    for (const cle of Object.keys(cible ?? {})) {
+      if (estCookie(cle)) delete (cible as Record<string, unknown>)[cle];
+    }
+  };
+  delete event.request?.cookies;
+  retirer(event.request?.headers, (cle) => /^(?:set-)?cookie$/i.test(cle));
+  const spans = Array.isArray(event.spans) ? (event.spans as Array<{ data?: object }>) : [];
+  const trace = event.contexts?.["trace"] as { data?: object } | undefined;
+  for (const porteur of [trace, ...spans])
+    retirer(porteur?.data, (cle) => ATTRIBUT_COOKIE.test(cle));
+}
+
 function redactRecord(
   rec: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
@@ -309,6 +344,7 @@ export function piiScrubBeforeSend(event: ErrorEvent, _hint?: EventHint): ErrorE
 
   // 2. request — d'abord la purge des routes à requête secrète (questionnaire en ligne).
   purgerRequeteSecrete(event);
+  supprimerCookiesEspaceClient(event);
   if (event.request) {
     // ADR 0063 : ni corps, ni état du routeur, ni Referer pour les documents du projet.
     viderRequeteDesDocuments(event.request);
@@ -402,6 +438,7 @@ export function piiScrubBeforeSendTransaction(
 ): TransactionEvent | null {
   // Purge AVANT le masquage du nom : la détection lit la route d'origine.
   purgerRequeteSecrete(event);
+  supprimerCookiesEspaceClient(event);
   if (typeof event.transaction === "string") {
     event.transaction = redactString(event.transaction) as string;
   }
