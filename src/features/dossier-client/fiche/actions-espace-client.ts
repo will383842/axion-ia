@@ -117,11 +117,12 @@ export async function inviterEspaceClientFormAction(fd: FormData): Promise<void>
 }
 
 export async function changerRoleEspaceClientFormAction(fd: FormData): Promise<void> {
-  await agir(fd, async (clientId) => {
+  await agir(fd, async (clientId, acteurId) => {
     const r = await changerRole({
       clientId,
       membreId: identifiant(fd, "membreId"),
       role: champ(fd, "role"),
+      acteurId,
     });
     if (!r.ok) return refuser(r.refus);
     return r.change ? "Rôle changé. L'effet est immédiat." : "Cette personne a déjà ce rôle.";
@@ -129,8 +130,8 @@ export async function changerRoleEspaceClientFormAction(fd: FormData): Promise<v
 }
 
 export async function renvoyerLienEspaceClientFormAction(fd: FormData): Promise<void> {
-  await agir(fd, async (clientId) => {
-    const r = await renvoyerLien({ clientId, membreId: identifiant(fd, "membreId") });
+  await agir(fd, async (clientId, acteurId) => {
+    const r = await renvoyerLien({ clientId, membreId: identifiant(fd, "membreId"), acteurId });
     if (!r.ok) return refuser(r.refus);
     if (r.adresseRetenue) throw new MessagePourWill(ADRESSE_RETENUE);
     if (!r.emailEnFile) throw new MessagePourWill("L'e-mail n'est pas parti. Réessayez.");
@@ -139,18 +140,18 @@ export async function renvoyerLienEspaceClientFormAction(fd: FormData): Promise<
 }
 
 export async function retirerAccesEspaceClientFormAction(fd: FormData): Promise<void> {
-  await agir(fd, async (clientId) => {
-    const r = await retirerMembre({ clientId, membreId: identifiant(fd, "membreId") });
+  await agir(fd, async (clientId, acteurId) => {
+    const r = await retirerMembre({ clientId, membreId: identifiant(fd, "membreId"), acteurId });
     return r === "retire" ? "Accès retiré. Cette personne ne peut plus entrer." : refuser(r);
   });
 }
 
 export async function couperAccesEspaceClientFormAction(fd: FormData): Promise<void> {
-  await agir(fd, async (clientId) => {
+  await agir(fd, async (clientId, acteurId) => {
     if (champ(fd, "confirme") !== "oui") {
       throw new MessagePourWill("Cochez la case pour confirmer. Rien n'a été coupé.");
     }
-    const n = await couperTousLesAcces(clientId);
+    const n = await couperTousLesAcces(clientId, acteurId);
     if (n === 0) return "Il n'y avait plus aucun accès à couper.";
     return `Tous les accès sont coupés (${n} personne${n > 1 ? "s" : ""}).`;
   });
