@@ -197,3 +197,23 @@ export async function lirePaliers(
     }),
   );
 }
+
+/** Les paliers d'UNE version du règlement (celle qui fonde une prime), même si le challenge a changé de version depuis. */
+export async function lirePaliersDeLaVersion(
+  challengeId: string,
+  version: number,
+): Promise<readonly Palier[] | null> {
+  const lignes = await prisma.challengePalier.findMany({
+    where: { challengeId },
+    select: { versionReglement: true, rang: true, seuilJournees: true, montantHtCents: true },
+  });
+  return paliersLisibles(
+    lignes
+      .filter((l) => l.versionReglement === version)
+      .map((l) => ({
+        marche: l.rang,
+        seuil: l.seuilJournees,
+        montantHtCents: l.montantHtCents,
+      })),
+  );
+}

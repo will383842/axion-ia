@@ -31,8 +31,12 @@ import { inferOpcoDepuisTable } from "@/server/qualiopi/crm/naf-opco";
 import { OPCO_IDS, isOpcoId, type OpcoId } from "@/server/qualiopi/financements/opco-referentiel";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { DELAI_PAIEMENT_MAX_JOURS } from "@/server/qualiopi/financements/conditions-client";
-import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acces-espace-client";
+import {
+  retirerMembresEspaceClient,
+  verrouillerFichePourAcces,
+} from "@/features/dossier-client/couper-acces-espace-client";
 import { definirContactFacturation } from "@/server/qualiopi/crm/contact-facturation";
+import { ErreurTraceAdresse } from "@/server/email-manuel/trace-effacement";
 import {
   rafraichirEffectifInsee,
   type BaseEffectif,
@@ -754,12 +758,44 @@ export async function updateClientAction(
 
   let nomAVerifier = false;
   let identiteContactVidee = false;
+  // Trace du SIREN effectif, écrite dès qu'il change, même sans accès coupé (ADR 0086, point 13).
+  let traceSiren: {
+    sirenAvant?: string | null;
+    sirenApres?: string | null;
+    accesEspaceClientRetires?: number;
+  } = {};
   try {
     await prisma.$transaction(async (tx) => {
       // B18 : un SIREN écrit sur une fiche EXISTANTE passe par le même verrou et
       // la même recherche que la création — jamais deux fiches vivantes au même
       // SIREN (« C'est elle », SIRET saisi dans « Éditer »).
       if (typeof sirenAEcrire === "string") await exigerSirenLibre(tx, id, sirenAEcrire);
+      // Espace client (ADR 0086, point 13) : un SIREN remplacé ou vidé désigne une autre entreprise, ou
+      // plus aucune. Relu sous le verrou de la fiche ; verrous : SIREN, puis fiche, puis membres.
+      if (sirenAEcrire !== undefined || fields.siret !== undefined) {
+        await verrouillerFichePourAcces(tx, id);
+        const enBase = await tx.client.findUnique({
+          where: { id },
+          select: { siren: true, siret: true },
+        });
+        const sirenAvant = sirenDuClient(enBase ?? {});
+        const sirenApres = sirenDuClient({
+          siren: sirenAEcrire !== undefined ? sirenAEcrire : (enBase?.siren ?? null),
+          siret: fields.siret !== undefined ? fields.siret : (enBase?.siret ?? null),
+        });
+        if (sirenAvant !== sirenApres) {
+          // Premier SIREN posé (aucun avant) : la même entreprise, enfin identifiée. Rien n'est coupé.
+          const retires =
+            sirenAvant === null
+              ? 0
+              : await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
+          traceSiren = {
+            sirenAvant,
+            sirenApres,
+            ...(retires > 0 ? { accesEspaceClientRetires: retires } : {}),
+          };
+        }
+      }
       // Axion Partners (INT-T03) : la charge AVANT l'écriture (rien n'est lu canal fermé).
       const avant = await chargeClientAvant(tx, id);
       await tx.client.update({
@@ -840,6 +876,7 @@ export async function updateClientAction(
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) return { error: e.message };
+    if (e instanceof ErreurTraceAdresse) return { error: e.message };
     throw e;
   }
 
@@ -861,6 +898,7 @@ export async function updateClientAction(
       ...(opcoAEcrire !== undefined ? { opcoIdentifie: opcoAEcrire } : {}),
       ...(opcoTypeInfere !== undefined ? { opco: opcoTypeInfere } : {}),
       ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
+      ...traceSiren,
     },
     session,
   });
