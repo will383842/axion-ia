@@ -80,6 +80,8 @@ import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClient
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Carte } from "./blocs/Carte";
+import { lireVosChallenges } from "./challenge/lecture";
+import { VosChallenges } from "./challenge/VosChallenges";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
 
@@ -196,6 +198,7 @@ export async function VueAccueilV10({
     page,
     pourDemarrer,
     encartChallenge,
+    vosChallenges,
     annonceChallenge,
     surLeSite,
     provisoireEnLigne,
@@ -227,6 +230,8 @@ export async function VueAccueilV10({
     // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
     // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
     lireEncartPourEspace(),
+    // « Vos challenges » (5-E5, 5-E6) : `null` sans rien lire tant que les paliers sont éteints.
+    lireVosChallenges(dossier.id, maintenant),
     // Dès le 20, l'annonce du mois suivant s'AJOUTE à la prime en cours. Même interrupteur.
     lireAnnoncePourEspace(),
     // « Votre page sur le site » et « Retirer ma page » : seulement pour la personne elle-même.
@@ -511,8 +516,21 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        <PrimeDuMois vue={encartChallenge} contexte={contexte} />
-        <AnnonceEtReglements annonce={annonceChallenge} contexte={contexte} />
+        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
+        {!premierJour && vosChallenges ? (
+          <VosChallenges challenges={vosChallenges} contexte={contexte} />
+        ) : (
+          <PrimeDuMois vue={encartChallenge} contexte={contexte} />
+        )}
+        {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
+        <AnnonceEtReglements
+          annonce={
+            !premierJour && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
+              ? null
+              : annonceChallenge
+          }
+          contexte={contexte}
+        />
         <Nouveautes items={[]} />
 
         <section className="mt-8">
