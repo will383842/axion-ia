@@ -44,6 +44,12 @@ const LIBELLE_MOTIF: Readonly<Record<MotifDeRetrait, string>> = {
 const libelleMotif = (motif: string | null): string =>
   LIBELLE_MOTIF[motif as MotifDeRetrait] ?? "Accès retiré";
 
+/** Retiré depuis l'espace client (L10), pas par l'équipe. */
+const RETRAIT_PAR_UN_MEMBRE = "Accès retiré par un Responsable de l'entreprise";
+const DEPART_VOLONTAIRE = "A quitté l'espace client";
+const libelleRetraitParUnMembre = (membreId: string | null, acteurId: string | null): string =>
+  membreId === acteurId ? DEPART_VOLONTAIRE : RETRAIT_PAR_UN_MEMBRE;
+
 const MEMBRES_MAX = 200;
 const RETIRES_MAX = 50;
 const CONTACTS_MAX = 300;
@@ -164,6 +170,22 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
       accesARouvrir(prisma, clientId),
     ]);
 
+  // Par membre, sans `clientId` : ces accès sont ceux de cette fiche. Journal illisible : la liste reste.
+  const parUnMembre = new Map(
+    (
+      await prisma.espaceClientJournal
+        .findMany({
+          where: {
+            membreId: { in: retires.map((m) => m.id) },
+            action: "membre_retire",
+            acteurType: "membre",
+          },
+          select: { membreId: true, acteurId: true },
+        })
+        .catch(() => [])
+    ).map((l) => [l.membreId, libelleRetraitParUnMembre(l.membreId, l.acteurId)]),
+  );
+
   const prises = new Set(vivants.map((m) => m.emailHash));
   const libres = contacts.map((c) => ({
     ...c,
@@ -214,7 +236,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
                 m.retireMotif === "retrait" &&
                 (ontUnAcces.has(m.contactId) || dernierRetrait.get(m.contactId) !== m.id)
                   ? "Remplacé par un nouvel accès"
-                  : libelleMotif(m.retireMotif),
+                  : (parUnMembre.get(m.id) ?? libelleMotif(m.retireMotif)),
               retireLe: m.retireLe,
               derniereConnexionLe: m.derniereConnexionLe,
             },
@@ -249,6 +271,7 @@ const LIBELLE_ACTION: Readonly<Record<ActionAcces, string>> = {
   changement_espace: "Changement d'espace",
 };
 const JOURNAL_MAX = 50;
+const RETRAITS_SIGNALES_MAX = 20;
 
 export interface LigneDuJournal {
   readonly id: string;
@@ -259,18 +282,28 @@ export interface LigneDuJournal {
   /** `null` : le geste vise toute la fiche. */
   readonly personne: string | null;
   readonly auteur: string;
+  /** Un Responsable retiré par un autre membre : montré sans déplier le journal. */
+  readonly aSignaler?: true;
 }
 
 /**
- * Les 50 dernières lignes de CETTE fiche. Le journal ne porte que des identifiants : les noms se lisent
+ * Les 50 dernières lignes de CETTE fiche, et les derniers retraits de Responsables faits par un membre,
+ * même plus anciens. Le journal ne porte que des identifiants : les noms se lisent
  * ici, au moment d'afficher. Lecture seule, réservée à la console : l'entreprise ne voit jamais ce journal.
  */
 export async function lireJournalDeLaFiche(clientId: string): Promise<readonly LigneDuJournal[]> {
-  const lignes = await prisma.espaceClientJournal.findMany({
-    where: { clientId },
-    orderBy: [{ creeLe: "desc" }, { id: "desc" }],
-    take: JOURNAL_MAX,
-  });
+  const orderBy = [{ creeLe: "desc" as const }, { id: "desc" as const }];
+  const [dernieres, retraits] = await Promise.all([
+    prisma.espaceClientJournal.findMany({ where: { clientId }, orderBy, take: JOURNAL_MAX }),
+    prisma.espaceClientJournal.findMany({
+      where: { clientId, action: "membre_retire", acteurType: "membre" },
+      orderBy,
+      take: RETRAITS_SIGNALES_MAX,
+    }),
+  ]);
+  const vues = new Set(dernieres.map((l) => l.id));
+  const plusAnciens = retraits.filter((l) => !vues.has(l.id));
+  const lignes = [...dernieres, ...plusAnciens];
   const auteurs = (type: string) =>
     lignes.flatMap((l) => (l.acteurType === type && l.acteurId !== null ? [l.acteurId] : []));
   const membres = [...lignes.flatMap((l) => l.membreId ?? []), ...auteurs("membre")];
@@ -278,7 +311,7 @@ export async function lireJournalDeLaFiche(clientId: string): Promise<readonly L
   const [personnes, comptes] = await Promise.all([
     prisma.espaceClientMembre.findMany({
       where: { id: { in: [...new Set(membres)] } },
-      select: { id: true, contact: { select: { nom: true } } },
+      select: { id: true, role: true, contact: { select: { nom: true } } },
     }),
     prisma.adminUser.findMany({
       where: { id: { in: [...new Set(auteurs("console"))] } },
@@ -286,18 +319,31 @@ export async function lireJournalDeLaFiche(clientId: string): Promise<readonly L
     }),
   ]);
   const nomDuMembre = new Map(personnes.map((m) => [m.id, m.contact.nom]));
+  const responsables = new Set(personnes.flatMap((m) => (m.role === "responsable" ? [m.id] : [])));
   const nomDuCompte = new Map(comptes.map((c) => [c.id, c.name]));
   const auteur = (type: string, id: string | null): string => {
     if (type === "systeme") return "automatique";
     if (type === "public") return "depuis la page de connexion";
     return (type === "membre" ? nomDuMembre : nomDuCompte).get(id ?? "") ?? "compte supprimé";
   };
-  return lignes.map((l) => ({
+  const parUnMembre = (l: (typeof lignes)[number]) =>
+    l.action === "membre_retire" && l.acteurType === "membre";
+  const aSignaler = (l: (typeof lignes)[number]) =>
+    parUnMembre(l) && l.membreId !== l.acteurId && responsables.has(l.membreId ?? "");
+  const gardees = [...dernieres, ...plusAnciens.filter(aSignaler)];
+  return gardees.map((l) => ({
+    ...(aSignaler(l) ? { aSignaler: true as const } : {}),
     id: l.id,
     le: l.creeLe,
     action: LIBELLE_ACTION[l.action as ActionAcces] ?? "Geste inconnu",
     precision:
-      l.role !== null ? libelleRole(l.role) : l.motif !== null ? libelleMotif(l.motif) : null,
+      l.role !== null
+        ? libelleRole(l.role)
+        : parUnMembre(l)
+          ? libelleRetraitParUnMembre(l.membreId, l.acteurId)
+          : l.motif !== null
+            ? libelleMotif(l.motif)
+            : null,
     personne: l.membreId === null ? null : (nomDuMembre.get(l.membreId) ?? "Personne introuvable"),
     auteur: auteur(l.acteurType, l.acteurId),
   }));

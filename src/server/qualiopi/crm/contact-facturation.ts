@@ -118,7 +118,7 @@ function texteOuNull(v: string | null | undefined): string | null | undefined {
  * mots. Aucun mot n'est retiré (« Maria Sa » n'est pas « Maria ») : ne pas la
  * remplacer par la normalisation des raisons sociales.
  */
-function autreNom(avant: string, apres: string): boolean {
+export function autreNom(avant: string, apres: string): boolean {
   if (avant.trim() === apres.trim()) return false;
   const cle = (x: string) =>
     x

@@ -412,6 +412,8 @@ const FICHIERS_PERMIS = [
     "demander.ts",
     "membre.ts",
     "modifier.ts",
+    // L10 : relit la session et le membre sous verrou ; crée par `inviter.ts` et `liens.ts`.
+    "responsable.ts",
     "retirer.ts",
     "rouvrir.ts",
     "session.ts",
