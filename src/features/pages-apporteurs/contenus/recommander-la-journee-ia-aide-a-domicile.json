@@ -45,7 +45,7 @@
           "Dans ces structures, une matinée bascule vite : une intervenante est absente, une famille attend, et le planning construit la veille ne tient plus.",
           "Restez du côté du bureau : qui passe chez qui, à quelle heure, et ce qui a réellement été fait. Le geste d'accompagnement, lui, ne se commente pas.",
           "Ne demandez aucun détail sur les personnes aidées ni sur leurs proches. Une présentation n'a besoin d'aucune information sur elles.",
-          "Selon son activité et son public, une structure de services à la personne relève d'une déclaration, d'un agrément ou d'une autorisation. Service-Public le détaille : c'est une information générale, pas un conseil."
+          "Selon son activité et son public, une structure de services à la personne peut faire une déclaration, facultative, ou avoir besoin d'un agrément ou d'une autorisation. Service-Public le détaille : c'est une information générale, pas un conseil."
         ]
       }
     },
@@ -73,7 +73,7 @@
             "citation": "Les heures vendues mais jamais réalisées retrouvées, agence par agence"
           }
         ],
-        "intro": "Trois fiches publiées comme des exemples : l'attestation annuelle des clients, l'absence du matin et les heures prévues restées sans personne."
+        "intro": "Trois fiches d'exemple : l'attestation annuelle des clients, l'absence du matin et les heures prévues restées sans personne."
       }
     },
     {
@@ -297,10 +297,10 @@
   },
   "droit": [
     {
-      "phrase": "Selon son activité et son public, une structure de services à la personne relève d'une déclaration, d'un agrément ou d'une autorisation.",
+      "phrase": "Selon son activité et son public, une structure de services à la personne peut faire une déclaration, facultative, ou avoir besoin d'un agrément ou d'une autorisation.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23633",
       "luLe": "2026-12-27",
-      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     }
   ]
 }

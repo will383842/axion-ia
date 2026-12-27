@@ -55,7 +55,7 @@
             "citation": "Même client, trois agences, trois remises différentes"
           }
         ],
-        "intro": "Des fiches du site racontent la commande mal recopiée, la hausse d'un fournisseur restée hors des prix de vente, la rupture découverte trop tard et les remises qui diffèrent d'un point de vente à l'autre."
+        "intro": "Des fiches du site racontent la commande mal recopiée, la hausse d'un fournisseur restée hors des prix de vente, la rupture découverte trop tard et les remises qui diffèrent d'un site à l'autre."
       }
     },
     {
@@ -88,7 +88,7 @@
             "origine": "cas-publie"
           },
           {
-            "question": "Comment découvrez-vous qu'un article vendu n'est plus en rayon ?",
+            "question": "Comment découvrez-vous qu'un article à vendre manque en stock ?",
             "origine": "cas-publie"
           },
           {

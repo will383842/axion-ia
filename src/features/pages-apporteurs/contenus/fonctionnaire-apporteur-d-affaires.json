@@ -38,7 +38,8 @@
           "La demande se fait par écrit : organisme, nature, durée, périodicité et rémunération de l'activité.",
           "Sans réponse écrite dans le délai prévu, la demande est considérée comme refusée.",
           "Une activité autorisée s'exerce en dehors de vos heures de service.",
-          "Créer une entreprise suit des conditions propres, à lire avant de vous lancer."
+          "Créer une entreprise suit des conditions propres : à temps complet, il faut d'abord obtenir un temps partiel.",
+          "La liste des activités qui peuvent être autorisées est limitée, et l'apport d'affaires n'y est pas nommé : votre administration tranche."
         ]
       }
     },
@@ -250,13 +251,13 @@
       "phrase": "Certaines activités accessoires sont possibles avec l'autorisation écrite préalable de l'administration qui vous emploie.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     },
     {
       "phrase": "Sans réponse écrite dans le délai prévu, la demande est considérée comme refusée.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     }
   ]
 }

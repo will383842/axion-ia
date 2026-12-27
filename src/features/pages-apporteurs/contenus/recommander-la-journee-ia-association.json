@@ -142,7 +142,7 @@
         "exemples": [
           {
             "titre": "Une entreprise de formation liée à un réseau associatif",
-            "texte": "Une direction salariée suit les inscriptions et les factures. Elle décide vite si le bureau du réseau l'y autorise.",
+            "texte": "Une direction salariée suit les inscriptions et les factures. Demandez si le bureau du réseau doit autoriser l'achat.",
             "taille": "pme"
           },
           {
@@ -160,7 +160,7 @@
     },
     {
       "id": "employeur",
-      "intertitre": "Quand ne pas déclarer l'association ?",
+      "intertitre": "Quelles limites avant de déclarer l'association ?",
       "accent": "déclarer",
       "fond": "sable",
       "bloc": {
@@ -188,7 +188,7 @@
         "points": [
           "Elle vous emploie, comme salarié à temps plein ou partiel : le contrat la refuse.",
           "Son fichier de membres ne doit jamais vous servir à prospecter d'autres personnes.",
-          "Vous y siégez et l'achat passerait par votre vote : dites-le franchement avant toute chose.",
+          "Ne votez pas cet achat sans avoir dit au bureau que vous y avez un intérêt.",
           "Ne laissez pas entendre qu'un outil remplacerait les bénévoles."
         ]
       }
@@ -310,7 +310,7 @@
       "phrase": "Un bureau et un conseil d'administration sont facultatifs : les statuts de chaque association disent qui décide.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
-      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
     }
   ]
 }
