@@ -1078,7 +1078,9 @@
 .p27 .aa .aa-sec--mocha .aa-cotes > .aa-carte:last-child {
   background: var(--color-mocha-soft);
 }
-.p27 .aa .aa-cotes > .aa-carte :is(.aa-h3, li, .aa-coches .aa-ic) {
+.p27 .aa .aa-cotes > .aa-carte .aa-h3,
+.p27 .aa .aa-cotes > .aa-carte li,
+.p27 .aa .aa-cotes > .aa-carte .aa-coches .aa-ic {
   color: inherit;
 }
 .p27 .aa .aa-cotes > .aa-carte:first-child > .aa-duo-ic {
