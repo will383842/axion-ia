@@ -1040,6 +1040,60 @@ describe("demander un lien ne dit jamais si l'adresse est connue", () => {
       await demanderPour(membres[0]?.email as string);
       expect(await nombre()).toBe(2);
     });
+
+    it("151 membres actifs : le 16e lien part ; le 151e retiré : le 16e est refusé", async () => {
+      const m = await invite((await fiche()).id);
+      const foule = await fiche();
+      const actifs = () => prisma.espaceClientMembre.count({ where: { retireLe: null } });
+      const manque = 151 - (await actifs());
+      expect(manque).toBeGreaterThan(1); // Un porteur de liens, et un à retirer.
+      const contacts = Array.from({ length: manque }, () => randomUUID());
+      const deLaFoule = { clientId: foule.id };
+      const redemandes = { nature: "redemande" };
+      try {
+        await prisma.clientContact.createMany({
+          data: contacts.map((id) => ({ id, ...deLaFoule, nom: "Foule", origine: "saisie" })),
+        });
+        await prisma.espaceClientMembre.createMany({
+          data: contacts.map((contactId) => ({
+            ...deLaFoule,
+            contactId,
+            emailHash: hashEmailForLookup(`${contactId}@exemple.invalid`) as string,
+            role: "lecteur",
+          })),
+        });
+        const [porteur, dernier] = await prisma.espaceClientMembre.findMany({ where: deLaFoule });
+        expect(await actifs()).toBe(151);
+        expect(await prisma.espaceClientLien.count({ where: redemandes })).toBe(0);
+        await prisma.espaceClientLien.createMany({
+          data: Array.from({ length: 15 }, () => ({
+            membreId: porteur?.id as string,
+            tokenHash: hacherToken(randomUUID()),
+            ...redemandes,
+            expiresAt: new Date(Date.now() + 1000),
+          })),
+        });
+        expect(await demanderPour(m.email)).toBe("");
+        expect(d.envois.map((e) => e.a)).toEqual([m.email]);
+
+        // De nouveau 15 liens dans l'heure, mais 150 membres actifs : la ligne retirée ne compte plus.
+        await prisma.espaceClientLien.deleteMany({
+          where: { membreId: m.membreId, ...redemandes },
+        });
+        await prisma.espaceClientMembre.update({
+          where: { id: dernier?.id as string },
+          data: { retireLe: new Date(), retireMotif: "retrait" },
+        });
+        expect(await actifs()).toBe(150);
+        expect(await demanderPour(m.email)).toContain("plafond horaire");
+        expect(d.envois).toHaveLength(0);
+      } finally {
+        // Tout de suite : ces membres relèveraient le plafond des tests suivants.
+        await prisma.espaceClientLien.deleteMany({ where: { membre: deLaFoule } });
+        await prisma.espaceClientMembre.deleteMany({ where: deLaFoule });
+        await prisma.clientContact.deleteMany({ where: deLaFoule });
+      }
+    });
   });
 
   it("seule l'adresse invitée compte ; effacée, changée ou personne partie : silence", async () => {
