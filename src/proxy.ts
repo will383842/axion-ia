@@ -39,6 +39,10 @@ import { redirectionCommuniqueRetire } from "./lib/presse/communiques-retires";
 import { redirectionPourRetire } from "./lib/refonte/pour-retires";
 import { redirectionAuditRetire } from "./lib/refonte/audit-retires";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
+import {
+  cheminSansPrefixeFrDouble,
+  cibleDesReglesPermanentes,
+} from "./lib/redirections/prefixe-fr";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
 import { cibleRedirectionSeo } from "./lib/seo/redirections-edge";
@@ -177,7 +181,69 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
 const handleI18nRouting = createIntlMiddleware(routing);
 const { auth } = NextAuth(authConfig);
 
+/** Règle 0ter : `/devenir-commercial-ia/<ville>` → la page France (sauf le formulaire). */
+function redirectionDevenirCommercial(pathname: string): string | null {
+  const m = pathname.match(/^\/(fr|en)\/devenir-commercial-ia\/([^/]+)\/?$/);
+  return m && m[2] !== "candidature" ? `/${m[1]}/devenir-commercial-ia` : null;
+}
+
+/** Cache court : une 301 sans en-tête reste des mois dans le navigateur, l'annulation serait sans effet. */
+function poserCacheAnnulable(req: NextRequest, res: NextResponse): void {
+  // Session ouverte : Auth.js ajoute son cookie renouvelé à cette réponse, jamais en cache partagé.
+  const session = req.cookies.getAll().some((c) => /session-token/i.test(c.name));
+  res.headers.set(
+    "Cache-Control",
+    session ? "private, no-store" : "public, max-age=300, s-maxage=300",
+  );
+}
+
+/**
+ * Destination finale d'un chemin `/fr/…` nettoyé : les redirections que le site appliquerait à
+ * l'adresse sans préfixe double, enchaînées d'avance. Même ordre que le site : `next.config`
+ * d'abord, puis les règles du proxy. `annulable` : la chaîne passe par une redirection SEO.
+ */
+function destinationFinaleFr(chemin: string, req: NextRequest): { url: URL; annulable: boolean } {
+  const en = isEnLocaleDisabled();
+  let url = new URL(chemin.replace(/(?<=.)\/$/, ""), req.url);
+  url.search = req.nextUrl.search;
+  let annulable = false;
+  // Borne : une boucle de règles ne doit jamais bloquer le proxy.
+  for (let saut = 0; saut < 5; saut += 1) {
+    const p = url.pathname;
+    let cible =
+      cibleDesReglesPermanentes(p) ??
+      redirectionCommuniqueRetire(p) ??
+      redirectionPourRetire(p) ??
+      redirectionAuditRetire(p);
+    if (!cible) {
+      cible = cibleRedirectionSeo(p, req.method, en);
+      if (cible) annulable = true;
+    }
+    cible ??= cheminRedirectionGalerie(p);
+    // La pagination du blog rend ses paramètres elle-même (sans `page`).
+    const pagination = cible ? null : cibleRedirectionPaginationBlog(p, url.searchParams, en);
+    cible ??= pagination ?? redirectionDevenirCommercial(p);
+    if (!cible) break;
+    const suivante = new URL(cible, url);
+    if (!pagination && !suivante.search) suivante.search = url.search;
+    url = suivante;
+  }
+  return { url, annulable };
+}
+
 const authPipeline = auth(async (req) => {
+  // 0-fr. `/fr/fr/…` et `/FR/…` → 301 en UN saut jusqu'à la destination finale.
+  //   Avant toutes les autres règles ; `/en/*` et `/fr/*` ne sont pas concernés.
+  {
+    const chemin = cheminSansPrefixeFrDouble(req.nextUrl.pathname);
+    if (chemin) {
+      const { url, annulable } = destinationFinaleFr(chemin, req);
+      const res = NextResponse.redirect(url, 301);
+      if (annulable) poserCacheAnnulable(req, res);
+      return res;
+    }
+  }
+
   // 0-presse. Communiqués retirés (16/12) : 301 vers la salle de presse de la même langue, jamais de 404.
   //   Placé AVANT la règle 0 : en EN désactivé, `/en/press/<slug>` va droit à `/fr/presse` (un seul saut).
   //   Vaut pour l'interrupteur `presse-communique` sur ancienne comme sur nouvelle (aucune lecture de REFONTE).
@@ -216,13 +282,7 @@ const authPipeline = auth(async (req) => {
     const destSeo = cibleRedirectionSeo(req.nextUrl.pathname, req.method, isEnLocaleDisabled());
     if (destSeo) {
       const res = NextResponse.redirect(new URL(destSeo + req.nextUrl.search, req.url), 301);
-      // Cache court : une 301 sans en-tête reste des mois dans le navigateur, l'annulation serait sans effet.
-      // Session ouverte : Auth.js ajoute son cookie renouvelé à cette réponse, jamais en cache partagé.
-      const session = req.cookies.getAll().some((c) => /session-token/i.test(c.name));
-      res.headers.set(
-        "Cache-Control",
-        session ? "private, no-store" : "public, max-age=300, s-maxage=300",
-      );
+      poserCacheAnnulable(req, res);
       return res;
     }
   }
@@ -401,11 +461,8 @@ const authPipeline = auth(async (req) => {
   //       ou liens de pubs) fait un 301 vers la page France. Seule exception :
   //       /candidature (formulaire). Évite tout 404 et concentre l'autorité.
   {
-    const m = req.nextUrl.pathname.match(/^\/(fr|en)\/devenir-commercial-ia\/([^/]+)\/?$/);
-    if (m && m[2] !== "candidature") {
-      const dest = new URL(`/${m[1]}/devenir-commercial-ia${req.nextUrl.search}`, req.url);
-      return NextResponse.redirect(dest, 301);
-    }
+    const page = redirectionDevenirCommercial(req.nextUrl.pathname);
+    if (page) return NextResponse.redirect(new URL(page + req.nextUrl.search, req.url), 301);
   }
 
   // 0quater. Espace formateur (passwordless, 2026-06-13) — garde de session.

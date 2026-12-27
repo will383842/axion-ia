@@ -17,7 +17,8 @@ import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
-import { compteursATraiter, totalATraiter } from "./apporteurs-compteurs-a-traiter";
+import { lireComplementATraiter, totalDeLEcran } from "./apporteurs-complement-a-traiter";
+import { compteursATraiter } from "./apporteurs-compteurs-a-traiter";
 
 export interface ApporteursNavCounts {
   presentations: number;
@@ -67,8 +68,8 @@ export async function compterApporteursNav(
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
   const [aAppeler, aTraiter] = await Promise.all([
     candidatsAAppeler(retires, maintenant).catch(() => 0),
-    compteursATraiter(maintenant)
-      .then(totalATraiter)
+    Promise.all([compteursATraiter(maintenant), lireComplementATraiter("", maintenant)])
+      .then(([compteurs, { ajouts }]) => totalDeLEcran(compteurs, ajouts))
       .catch(() => 0),
   ]);
   return { presentations, propositions, pieces, virements, aAppeler, aTraiter };

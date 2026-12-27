@@ -16,6 +16,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import sitemap from "@/app/sitemap";
+import { GET as planEquipe } from "@/app/sitemaps/equipe.xml/route";
 import { HUB_DATE_MAJ } from "@/content/equipe/hub";
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 
@@ -50,9 +51,6 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   ...p,
 });
 
-const chemins = (plan: Awaited<ReturnType<typeof sitemap>>) =>
-  plan.map((x) => new URL(x.url).pathname);
-
 const dateHub = (plan: Awaited<ReturnType<typeof sitemap>>) => {
   const e = plan.find((x) => new URL(x.url).pathname === "/fr/equipe")!;
   return new Date(e.lastModified as string | Date).toISOString().slice(0, 10);
@@ -71,7 +69,7 @@ describe("lastmod de /fr/equipe", () => {
   });
 });
 
-describe("fiches équipe dans le plan des pages (vrai filtre `fichesSitemapEquipe`)", () => {
+describe("fiches équipe dans leur plan (vrai filtre `membresIndexablesEquipe`)", () => {
   it("liste toute fiche indexable, quel que soit le prénom, sans doubler Williams ni Manon, sans fiche technique", async () => {
     lire.mockResolvedValue([
       membre({ slug: "ines" }),
@@ -82,11 +80,12 @@ describe("fiches équipe dans le plan des pages (vrai filtre `fichesSitemapEquip
       membre({ slug: "questionnaire" }),
       membre({ slug: "retrait" }),
     ]);
-    const p = chemins(await sitemap({ id: Promise.resolve("pages") }));
+    const xml = await (await planEquipe()).text();
+    const p = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
     for (const slug of ["ines", "camille", "zoe"]) expect(p).toContain(`/fr/equipe/${slug}`);
     expect(p.filter((x) => x === "/fr/equipe/williams")).toHaveLength(1);
-    expect(p).not.toContain("/fr/equipe/questionnaire");
-    expect(p).not.toContain("/fr/equipe/retrait");
+    for (const slug of ["manon", "questionnaire", "retrait"])
+      expect(p).not.toContain(`/fr/equipe/${slug}`);
     expect(new Set(p).size).toBe(p.length);
   });
 });

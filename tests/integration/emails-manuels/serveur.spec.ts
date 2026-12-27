@@ -92,6 +92,7 @@ import { Prisma, PrismaClient } from "../../../prisma/generated/client";
 import { CORPS_MAX } from "../../../src/lib/email-manuel/composeur";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { prisma } from "../../../src/lib/prisma";
+import { neutraliserEmailsManuelsPour } from "../../../src/lib/rgpd-erase";
 import { effacerFormateurIndependant } from "../../../src/lib/rgpd-formateur-independant";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import {
@@ -1465,6 +1466,7 @@ async function changerAdresse(entiteType: keyof typeof FICHES, id: string) {
   } else {
     await db.trainee.update({ where, data: { email: a } });
   }
+  return a;
 }
 
 describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (entiteType) => {
@@ -1549,6 +1551,101 @@ describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (en
     await mentionner(e.contacts[0]!.id);
     expect(await depart()).toEqual({ arret: true });
     expect((await ligne(q.id)).statut).toBe("retenu");
+  });
+});
+
+describe("personne effacée dont la fiche a changé d'adresse", () => {
+  const cas = (Object.keys(FICHES) as Array<keyof typeof FICHES>).flatMap((type) => [
+    [type, "avec"] as const,
+    [type, "sans"] as const,
+  ]);
+
+  it.each(cas)(
+    "fiche %s, %s demande enregistrée : la nouvelle adresse est refusée",
+    async (...c) => {
+      const [entiteType, demande] = c;
+      const { creer, ouvrirFiche, pretFiche, departDe } = outils(entiteType);
+      const partie = (id: string) =>
+        db.emailManuel.update({
+          where: { id },
+          data: { statut: "envoye", envoyeLe: new Date() },
+        });
+
+      // Parti à A, puis la fiche passe à B : elle reste joignable tant que rien n'est effacé.
+      const f = await creer();
+      await partie((await pretFiche(f)).id);
+      const b = await changerAdresse(entiteType, f.entiteId);
+      const fb = { a: b, entiteId: f.entiteId };
+      const dejaPartie = await pretFiche(fb);
+      await partie(dejaPartie.id);
+      const figee = await pretFiche(fb);
+      const enFile = await pretFiche(fb);
+      expect(await envoyer(enFile)).toMatchObject({ ok: true });
+      const depart = await departDe({ id: enFile.id, a: b });
+      expect(await brouillonMasque(figee.id)).toBe(false);
+      // Témoin : une autre personne du même type de fiche.
+      const temoin = await creer();
+      await partie((await pretFiche(temoin)).id);
+
+      if (demande === "avec") {
+        oppositionsLot8.push(hash(f.a));
+        await opposer(f.a, { effacementDemandeLe: new Date() });
+      }
+      await neutraliserEmailsManuelsPour(f.a);
+
+      const refus = { ok: false, message: BLOCAGES.personneEffacee };
+      expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus);
+      expect(await geler(figee.id)).toMatchObject(refus);
+      expect(await envoyer(figee)).toMatchObject(refus);
+      expect(jobsDe(figee.id)).toEqual([]);
+      expect(await depart()).toEqual({ arret: true });
+      expect(await ligne(enFile.id)).toMatchObject({
+        statut: "retenu",
+        motif: "retenu au départ : les informations sur cette personne ont été effacées",
+      });
+      expect(await brouillonMasque(figee.id)).toBe(true);
+      const html = renderToStaticMarkup(
+        await HistoriqueEmailsManuels({ acteurId: null, entiteType, entiteId: f.entiteId }),
+      );
+      expect(html).toContain("Personne bloquée");
+      expect(html).not.toContain("Camille");
+
+      expect((await ouvrirFiche(temoin.entiteId)).ok).toBe(true);
+      expect((await geler((await pretFiche(temoin)).id)).ok).toBe(true);
+    },
+  );
+
+  it("fiche client : l'autre contact de la même fiche reste joignable", async () => {
+    const a = adresseNeuve();
+    const autre = adresseNeuve();
+    const c = await fiche(a);
+    const second = await db.clientContact.create({
+      data: {
+        clientId: c.clientId,
+        nom: "Dominique Joignable",
+        origine: "saisie",
+        adresses: { create: { email: autre, emailHash: hash(autre), nature: "pro" } },
+      },
+      include: { adresses: true },
+    });
+    const ouvrir = () =>
+      ouvrirBrouillon({
+        acteur: A,
+        entiteType: "Client",
+        entiteId: c.clientId,
+        cleIdempotence: randomUUID(),
+      });
+    const premier = await ouvrir();
+    if (!premier.ok) throw new Error(premier.message);
+    await db.emailManuel.update({
+      where: { id: premier.brouillon.id },
+      data: { statut: "envoye", envoyeLe: new Date(), corpsHtml: "<p>x</p>" },
+    });
+    await neutraliserEmailsManuelsPour(a);
+    const o = await ouvrir();
+    if (!o.ok) throw new Error(o.message);
+    const destinataire = o.destinataires.find((d) => d.adresseId === second.adresses[0]!.id);
+    expect(destinataire).toMatchObject({ blocage: null, nom: "Dominique Joignable" });
   });
 });
 
