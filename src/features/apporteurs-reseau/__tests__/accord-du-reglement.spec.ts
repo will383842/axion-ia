@@ -25,6 +25,12 @@ describe("accordDuReglement", () => {
     expect(accordDuReglement(genererReglement(DEF))).toBe("aucun");
   });
 
+  it("accents décomposés (copie depuis un Mac) : la même phrase vaut demande", () => {
+    expect(
+      accordDuReglement(genererReglement({ ...DEF, acceptationExigee: true }).normalize("NFD")),
+    ).toBe("demande");
+  });
+
   it("l'acceptation d'un avenant n'est pas une demande d'accord", () => {
     expect(accordDuReglement("Ce challenge s’ouvre à vous si vous acceptez l’avenant.")).toBe(
       "aucun",

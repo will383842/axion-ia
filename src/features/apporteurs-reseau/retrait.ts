@@ -155,8 +155,9 @@ export async function classerDansTransaction(
     const motifMasque = masquerCoordonnees(motif);
     if (deja) {
       // Plan 39-2 : une fiche remise puis reclassée garde sa ligne (aucune suppression).
-      await tx.apporteurReseauRetrait.update({
-        where: { apporteurId },
+      // La condition sur `remisLe` ne laisse passer qu'un seul de deux clics simultanés.
+      const { count } = await tx.apporteurReseauRetrait.updateMany({
+        where: { apporteurId, remisLe: { not: null } },
         data: {
           retireAt: new Date(),
           retirePar: adminId,
@@ -165,6 +166,7 @@ export async function classerDansTransaction(
           remisPar: null,
         },
       });
+      if (count === 0) return { ok: false, message: "Ce dossier est déjà classé." };
     } else {
       await tx.apporteurReseauRetrait.create({
         data: { apporteurId, retirePar: adminId, motif: motifMasque },
@@ -421,6 +423,11 @@ async function supprimerLeDossier(
         },
       });
       if (count !== 1) throw new DossierModifie();
+      // « Présenté par » : la candidature reste, le lien y revient ; un nouveau dossier pourra s'y rattacher.
+      await tx.presentationContact.updateMany({
+        where: { presenteId: apporteurId, submissionId: { not: null } },
+        data: { presenteId: null },
+      });
       // Changements d'adresse e-mail (plan 2026-12-12) : les adresses des lignes sont vidées (ancienne et nouvelle,
       // chiffrées et masquées), la ligne reste (preuve de sécurité). Dans la transaction : tout ou rien. La table
       // existe : le socle (lot 1) est en ligne avant ce code.

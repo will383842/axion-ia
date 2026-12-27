@@ -37,7 +37,7 @@ import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
-import { jsonLdImagePrincipaleDePartage } from "@/lib/seo/image-de-partage";
+import { imageDePartageDesMetadonnees } from "@/lib/seo/image-de-partage";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
@@ -90,16 +90,7 @@ export default async function FaqPage({ params }: Props) {
   if (await pageNouvelle("faq", locale)) {
     const { CorpsHub2027 } = await import("./_v2027/CorpsHub");
     const { metaHub } = await import("./_v2027/meta-2027");
-    const imagePrincipale = jsonLdImagePrincipaleDePartage(await metaHub(), {
-      id: `${SITE_URL}/fr/faq#collectionpage`,
-      type: "CollectionPage",
-    });
-    return (
-      <>
-        <CorpsHub2027 />
-        {imagePrincipale ? <JsonLd data={imagePrincipale} /> : null}
-      </>
-    );
+    return <CorpsHub2027 image={imageDePartageDesMetadonnees(await metaHub())} />;
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";

@@ -301,7 +301,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures des challenges (identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
+      "journal des écritures des challenges (réglages de la console et origine des ventes : identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
   },
   {
     modele: "ChallengeAcceptation",
@@ -311,7 +311,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+      "lien « présenté par » entre deux personnes : pas dans la partie « dossier client » ; rendu à part, dans la partie « reseauApporteurs » de cet export (`contactsPresentes`, `presentateurs`).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -322,6 +322,30 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeDecisionJournee",
     motif:
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationComplement",
+    motif:
+      "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
+  },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "liste d'entreprises de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif: "carnet de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
   },
 ];
 
@@ -338,12 +362,19 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 et M-CH2 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  // M-CH2 : à retirer avec leur export (lots 5-F1, 5-G1, 5-D12).
-  "PresentationContact",
+  // M-CH2 : à retirer avec leur export (lots 5-G1, 5-D12).
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
+  // Lot 4-F1 : à retirer avec son export.
+  "ApporteurFactureRecue",
+  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
+  "PresentationComplement",
+  // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
+  "ApporteurListe",
+  "ApporteurListeInterlocuteur",
+  "ApporteurTransmission",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

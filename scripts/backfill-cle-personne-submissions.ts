@@ -70,6 +70,8 @@ const LOT = 500;
  */
 function adressePlausible(valeur: string | null | undefined): valeur is string {
   if (!valeur) return false;
+  // `erased:<empreinte>@erased.local` a la forme d'une adresse : c'est une ligne effacée.
+  if (valeur.startsWith("erased:") || valeur.startsWith("[erased")) return false;
   if (valeur.startsWith("[efface")) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeur.trim());
 }
@@ -137,7 +139,8 @@ async function main(): Promise<void> {
       // production ou un autre passage l'a posée entre-temps, on ne l'écrase
       // pas. L'idempotence est portée par la requête, pas par l'ordonnancement.
       const res = await prisma.submission.updateMany({
-        where: { id: ligne.id, contactEmailHash: null },
+        // L'adresse lue aussi : une ligne effacée entre-temps n'est pas réécrite.
+        where: { id: ligne.id, contactEmailHash: null, contactEmail: ligne.contactEmail },
         data: { contactEmailHash: empreinte },
       });
       ecrites += res.count;

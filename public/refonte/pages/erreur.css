@@ -229,7 +229,7 @@
 .p27 .p27-sec .p27-h--2#erreur-chemins {
   max-width: 22ch;
   margin-bottom: var(--s-3);
-  font-size: clamp(1.75rem, 1rem + 2.4vw, 3rem);
+  font-size: var(--fs-h2);
 }
 .p27 .err-tuiles {
   list-style: none;

@@ -32,7 +32,7 @@ export async function lireEncartPourEspace(): Promise<VueEncartChallenge | null>
   }
 }
 
-/** Ce que l'onglet Challenge affiche : le challenge en cours, puis (dès le 20) celui à venir. */
+/** Ce que l'onglet Challenge affiche : le challenge en cours, puis ce qui est à venir (date : selon la durée, niveaux allumés). */
 export interface AfficheEspace {
   enCours: VueEncartChallenge | null;
   aVenir: VueEncartChallenge | null;
@@ -48,7 +48,7 @@ export async function lireAffichePourEspace(): Promise<AfficheEspace | null> {
   return { enCours, aVenir };
 }
 
-/** Composant SYNCHRONE : la vue vient de `lireEncartPourEspace`. */
+/** Composant SYNCHRONE : la vue vient de `lireEncartPourEspace`. Un encart par challenge en cours. */
 export function EncartChallenge({
   vue,
   id,
@@ -59,31 +59,35 @@ export function EncartChallenge({
   jeton: string;
 }) {
   if (!vue) return null;
-  const p = phrasesDeLEncart(vue);
-  return (
-    <section
-      aria-labelledby="titre-challenge"
-      className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
-    >
-      <h2 id="titre-challenge" className="font-serif text-[22px] font-medium">
-        {vue.titre}
-      </h2>
-      <p className="text-fg-soft mt-2">{p.principale}</p>
-      <p className="text-fg-soft mt-2">{p.rassurance}</p>
-      <a
-        href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${vue.id}`}
-        className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+  return [vue, ...(vue.autres ?? [])].map((v, i) => {
+    const p = phrasesDeLEncart(v);
+    const idTitre = i === 0 ? "titre-challenge" : `titre-challenge-${i + 1}`;
+    return (
+      <section
+        key={v.id}
+        aria-labelledby={idTitre}
+        className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
       >
-        Lire le règlement →
-      </a>
-    </section>
-  );
+        <h2 id={idTitre} className="font-serif text-[22px] font-medium">
+          {v.titre}
+        </h2>
+        <p className="text-fg-soft mt-2">{p.principale}</p>
+        <p className="text-fg-soft mt-2">{p.rassurance}</p>
+        <a
+          href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${v.id}`}
+          className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+        >
+          Lire le règlement →
+        </a>
+      </section>
+    );
+  });
 }
 
 /**
- * Lecture de l'annonce du challenge du mois suivant, tolérante : éteint, hors fenêtre d'annonce
- * (avant le 20), rien de publié ou table illisible = null (la page de l'espace ne casse jamais
- * pour un challenge). Aucune donnée d'apporteur n'est lue.
+ * Lecture de l'annonce d'un challenge à venir, tolérante : éteint, hors fenêtre d'annonce (le 20 du
+ * mois précédent ; selon la durée, niveaux allumés), rien de publié ou table illisible = null (la page
+ * de l'espace ne casse jamais pour un challenge). Aucune donnée d'apporteur n'est lue.
  */
 export async function lireAnnoncePourEspace(): Promise<VueEncartChallenge | null> {
   if (!challengesEspaceActifs()) return null;
@@ -95,7 +99,7 @@ export async function lireAnnoncePourEspace(): Promise<VueEncartChallenge | null
 }
 
 /**
- * Composant SYNCHRONE : la vue vient de `lireAnnoncePourEspace`. L'annonce du mois suivant
+ * Composant SYNCHRONE : la vue vient de `lireAnnoncePourEspace`. L'annonce d'un challenge à venir
  * S'AJOUTE à l'encart en cours : la règle et le lien vers son règlement, rien d'autre. Aucun
  * compte à rebours, aucune barre, aucune date de fin mise en avant, aucune pression.
  */
@@ -109,24 +113,32 @@ export function AnnonceChallenge({
   jeton: string;
 }) {
   if (!vue) return null;
-  const p = phrasesDeLEncart(vue);
   return (
-    <section
-      aria-labelledby="titre-annonce-challenge"
-      className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
-    >
-      <h2 id="titre-annonce-challenge" className="font-serif text-[22px] font-medium">
-        À venir : {vue.titre}
-      </h2>
-      <p className="text-fg-soft mt-2">{p.principale}</p>
-      <p className="text-fg-soft mt-2">{p.rassurance}</p>
-      <a
-        href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${vue.id}`}
-        className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
-      >
-        Lire le règlement →
-      </a>
-    </section>
+    <>
+      {[vue, ...(vue.suivants ?? [])].map((v, i) => {
+        const p = phrasesDeLEncart(v);
+        const idTitre = i === 0 ? "titre-annonce-challenge" : `titre-annonce-challenge-${i}`;
+        return (
+          <section
+            key={v.id}
+            aria-labelledby={idTitre}
+            className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
+          >
+            <h2 id={idTitre} className="font-serif text-[22px] font-medium">
+              À venir : {v.titre}
+            </h2>
+            <p className="text-fg-soft mt-2">{p.principale}</p>
+            <p className="text-fg-soft mt-2">{p.rassurance}</p>
+            <a
+              href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${v.id}`}
+              className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+            >
+              Lire le règlement →
+            </a>
+          </section>
+        );
+      })}
+    </>
   );
 }
 

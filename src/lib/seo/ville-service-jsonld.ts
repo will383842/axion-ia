@@ -16,7 +16,7 @@
  *      a restreint le rich result FAQ en 2023, conservé pour l'AEO/GEO + LLMs)
  *   5. HowTo (méthodologie pas à pas — markup valide ; NB : Google a retiré le
  *      rich result HowTo en 2024, conservé pour l'AEO/GEO + LLMs)
- *   6. Person (Manon — autrice E-E-A-T)
+ *   6. (retiré) référence d'auteur sans `@type` : aucun nœud vide
  *   7. WebPage + abstract (signal #1 featured snippets / position 0 / AI Overviews)
  *   8. ItemList (villes proches même service)
  *
@@ -34,7 +34,6 @@ import {
   buildWebPageJsonLd,
   SITE_URL,
 } from "@/lib/seo";
-import { idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 import { JOURNEE_IA_SERVICE_ID, buildJourneeIaServiceJsonLd } from "@/lib/seo/journee-ia-service";
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { FORMULE_TARIF_OUTRE_MER, estOutreMer } from "@/content/villes/journee-ia-locale";
@@ -103,6 +102,15 @@ export interface VilleServiceJsonLdInput {
   readonly priceRange?: string;
 }
 
+/** Article du nom FR de chaque service (« l’audit IA », « la formation IA en entreprise »). */
+const ARTICLE_SERVICE: Record<VilleServiceKey, "l’" | "la "> = {
+  audit: "l’",
+  interventions: "la ",
+  implementation: "l’",
+  "un-a-un": "l’",
+  "sites-web-augmentes": "la ",
+};
+
 // ─── Factory principale ───────────────────────────────────────────────────────
 
 /**
@@ -133,6 +141,7 @@ export function buildVilleServiceJsonLdGraph(
   const path = `${servicePathFr}/${ville.slug}` as `/${string}`;
   const url = `${SITE_URL}/${locale}${path}`;
   const schemas: Record<string, unknown>[] = [];
+  const serviceAvecArticle = `${ARTICLE_SERVICE[service]}${serviceNameFr.charAt(0).toLowerCase()}${serviceNameFr.slice(1)}`;
 
   // ── 1. Service ─────────────────────────────────────────────────────────────
   schemas.push(
@@ -143,7 +152,7 @@ export function buildVilleServiceJsonLdGraph(
         ? `${serviceNameFr} à ${ville.nameFr} · Axion-IA.com`
         : `${serviceNameEn} in ${ville.nameFr} · Axion-IA.com`,
       description: hero,
-      serviceType: serviceNameEn,
+      serviceType: isFr ? serviceNameFr : serviceNameEn,
       ...(typeof priceEur === "number" ? { priceEur } : {}),
       areasServed: [
         {
@@ -219,7 +228,7 @@ export function buildVilleServiceJsonLdGraph(
         locale,
         path,
         name: isFr
-          ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA.com`
+          ? `Comment se déroule ${serviceAvecArticle} à ${ville.nameFr} avec Axion-IA.com`
           : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA.com`,
         description: (directAnswer ?? hero).slice(0, 200),
         totalTime: SERVICE_DURATION[service],
@@ -233,13 +242,6 @@ export function buildVilleServiceJsonLdGraph(
       }),
     );
   }
-
-  // ── 6. Plume IA — simple référence vers le nœud non humain (V1-18) ─────────
-  // Le nœud lui-même est émis par la page équipe ; jamais de `Person` pour la plume IA.
-  schemas.push({
-    "@context": "https://schema.org",
-    "@id": idNoeudPlumeIa(SITE_URL),
-  });
 
   // ── 7. WebPage JSON-LD + abstract (signal #1 pour featured snippets / position 0)
   // `abstract` (< 160 chars) est le champ que Google, Perplexity et Claude.ai
@@ -293,7 +295,7 @@ export function buildVilleServiceJsonLdGraph(
         locale,
         path,
         name: isFr
-          ? `Villes proches couvertes pour ${serviceNameFr.toLowerCase()}`
+          ? `Villes proches couvertes pour ${serviceAvecArticle}`
           : `Nearby cities covered for ${serviceNameEn.toLowerCase()}`,
         items: nearbyVilles.map(({ ville: v }, idx) => ({
           position: idx + 1,

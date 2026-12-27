@@ -1,6 +1,6 @@
 // Barres verticales aux coins arrondis, dégradé léger, un point focalisable par mois (info-bulle CSS).
 // SERVEUR, aucun JavaScript. Aucune ligne d'objectif, aucune comparaison.
-import { CADRE_BASE, H, L, Survol } from "./AireMois";
+import { AxeMois, CADRE_BASE, H, L, Survol } from "./AireMois";
 import {
   barreArrondie,
   couleurGraphique,
@@ -33,7 +33,7 @@ export function BarresArrondies({
   const bw = Math.min(28, (L / n) * 0.62);
   const c = couleurGraphique(couleur);
   return (
-    <figure className="m-0 w-full max-w-2xl">
+    <figure className="m-0 mx-auto w-full max-w-2xl">
       <div className="relative w-full" style={{ aspectRatio: `${L}/${H}` }}>
         <svg
           viewBox={`0 0 ${L} ${H}`}
@@ -73,24 +73,8 @@ export function BarresArrondies({
               />
             ),
           )}
-          {mois.map((m, i) => (
-            <g
-              key={`l-${m.cle}`}
-              fontSize={14}
-              textAnchor="middle"
-              style={{ fill: "var(--color-fg-soft)" }}
-            >
-              <text x={xs[i]!.toFixed(1)} y={H - 8} className="sm:hidden">
-                {m.lettre}
-              </text>
-              {(n <= 6 || (n - 1 - i) % 2 === 0) && (
-                <text x={xs[i]!.toFixed(1)} y={H - 8} className="max-sm:hidden">
-                  {m.libelle}
-                </text>
-              )}
-            </g>
-          ))}
         </svg>
+        <AxeMois mois={mois} xs={xs} />
         <Survol mois={mois} xs={xs} ys={ys} />
       </div>
       <TableauEquivalent

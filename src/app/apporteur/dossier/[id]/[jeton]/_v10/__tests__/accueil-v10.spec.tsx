@@ -26,6 +26,38 @@ const h = vi.hoisted(() => ({
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
   carte: null as string | null,
+  affiche: true,
+  appel: { attendUnGeste: false, rubrique: false },
+  demandesAppel: [] as unknown[],
+  avenantAppel: null as "attend" | "accepte" | null,
+  email: null as { adresseMasquee: string; enAttente: null } | null,
+  lecturesDe: [] as string[],
+  verse: { net: 120000, brut: 120000, reprises: 0 },
+}));
+vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
+  afficheJourneeIaActive: async () => h.affiche,
+}));
+vi.mock("../../demandes/lecture-accueil-appel", () => ({
+  lireAccueilAppel: vi.fn(async (id: string) => {
+    h.lecturesDe.push(id);
+    return h.appel;
+  }),
+}));
+vi.mock("../../avenant-appel/EncartAvenantAppel", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../avenant-appel/EncartAvenantAppel")>()),
+  lireEtatEncartAvenantAppel: vi.fn(async (id: string) => {
+    h.lecturesDe.push(id);
+    return h.avenantAppel;
+  }),
+}));
+vi.mock("../../changement-email-lecture", () => ({ lireVueEmail: vi.fn(async () => h.email) }));
+vi.mock("../../actions-email", () => ({
+  demanderChangementEmailAction: Object.assign(vi.fn(), {
+    $$FORM_ACTION: () => ({ action: "/__email" }),
+  }),
+  annulerChangementEmailAction: Object.assign(vi.fn(), {
+    $$FORM_ACTION: () => ({ action: "/__annuler" }),
+  }),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
@@ -139,7 +171,9 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     })),
     entonnoir: { declarees: 4, validees: 3, reglees: 2, versees: 2 },
     parType: [],
-    verseCentsPeriode: 120000,
+    verseCentsPeriode: h.verse.net,
+    verseBrutCentsPeriode: h.verse.brut,
+    reprisesCentsPeriode: h.verse.reprises,
     maxVerseCents: 50000,
     maxDeclarees: 2,
     tronque: false,
@@ -152,6 +186,10 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
 }));
 vi.mock("../../demandes/lecture", () => ({
   lireAccueilDemandes: vi.fn(async () => ({ fenetreOuverte: h.rappel, lien: h.rappel })),
+  lireDemandesPourEspace: vi.fn(async (id: string) => {
+    h.lecturesDe.push(id);
+    return h.demandesAppel;
+  }),
   fenetreRappelAllumee: vi.fn(async () => true),
 }));
 vi.mock("@/features/apporteurs-reseau/carte-code", () => ({
@@ -267,6 +305,13 @@ beforeEach(() => {
   h.virementsEnPanne = false;
   h.virementsCoupes = false;
   h.carte = null;
+  h.affiche = true;
+  h.appel = { attendUnGeste: false, rubrique: false };
+  h.demandesAppel = [];
+  h.avenantAppel = null;
+  h.email = null;
+  h.lecturesDe = [];
+  h.verse = { net: 120000, brut: 120000, reprises: 0 };
   vos.lire.mockResolvedValue(null);
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
@@ -424,11 +469,12 @@ describe("Accueil V10 : le contenu", () => {
     expect(html).not.toContain("/supports/fiche/");
   });
 
-  it("« Télécharger ma carte », jamais « Commander »", async () => {
+  it("« Télécharger ma carte », à côté de « Commander mes cartes et fiches »", async () => {
     const html = principal(await rendre());
     expect(texte(html)).toContain("Télécharger ma carte");
     expect(html).toContain(`href="${BASE}/supports/carte/pdf?format=complet&amp;dl=1"`);
-    expect(texte(await rendre())).not.toMatch(/Commander/);
+    expect(html).toContain(`href="${BASE}/supports#bien-imprimer"`);
+    expect(texte(html)).toContain("Commander mes cartes et fiches");
     process.env.APPORTEUR_CARTE_VISITE_ENABLED = "false";
     expect(texte(principal(await rendre()))).not.toContain("Télécharger ma carte");
   });
@@ -480,7 +526,13 @@ describe("Accueil V10 : le contenu", () => {
 
   it("le menu garde les cinq entrées actuelles", async () => {
     const html = await rendre();
-    for (const e of ["Accueil", "Mes entreprises", "Mes supports", "Mes commissions", "Mon compte"])
+    for (const e of [
+      "Accueil",
+      "Mes entreprises",
+      "Mes supports",
+      "Mes commissions",
+      "Mes documents",
+    ])
       expect(texte(html)).toContain(e);
   });
 });

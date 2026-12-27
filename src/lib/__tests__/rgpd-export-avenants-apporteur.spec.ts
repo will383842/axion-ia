@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    submission: { findMany: async () => [] },
     apporteurReseauSiret: { findUnique: async () => null },
     crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: {
@@ -31,6 +33,10 @@ vi.mock("@/lib/prisma", () => ({
         signeParApporteurAt: null,
         signeParSocieteAt: null,
       }),
+    },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
     },
     presentationEntreprise: { findMany: async () => [] },
     presentationCoordonnees: { findMany: async () => [] },

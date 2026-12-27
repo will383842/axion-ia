@@ -28,7 +28,14 @@ function Coche() {
   );
 }
 
-export function BlocPourDemarrer({ etapes }: { etapes: readonly EtapeEtat[] }) {
+export function BlocPourDemarrer({
+  etapes,
+  v10 = false,
+}: {
+  etapes: readonly EtapeEtat[];
+  /** Nouvel espace : une étape en attente se voit à son fond, sans pâlir son texte ; titre en Manrope. */
+  v10?: boolean;
+}) {
   if (etapes.length === 0 || toutEstFait(etapes)) return null;
   const pageFaite = etapes.find((e) => e.cle === "page")?.fait === true;
   return (
@@ -37,7 +44,10 @@ export function BlocPourDemarrer({ etapes }: { etapes: readonly EtapeEtat[] }) {
       data-pour-demarrer=""
       className="bg-paper border-border mt-5 rounded-2xl border p-5 text-[18px]"
     >
-      <h2 id="pour-demarrer" className="font-serif text-[24px] font-medium">
+      <h2
+        id="pour-demarrer"
+        className={v10 ? "text-[24px] font-extrabold" : "font-serif text-[24px] font-medium"}
+      >
         {T.titre}
       </h2>
       <ol className="mt-3 grid gap-4 min-[900px]:grid-cols-3">
@@ -51,7 +61,11 @@ export function BlocPourDemarrer({ etapes }: { etapes: readonly EtapeEtat[] }) {
               data-etape={texte.cle}
               data-fait={etat.fait ? "oui" : "non"}
               data-grisee={grisee ? "oui" : "non"}
-              className={`bg-bg border-border grid content-between gap-3 rounded-2xl border p-4 ${grisee ? "opacity-60" : ""}`}
+              className={
+                v10 && grisee
+                  ? "bg-sand border-border grid content-between gap-3 rounded-2xl border p-4"
+                  : `bg-bg border-border grid content-between gap-3 rounded-2xl border p-4 ${grisee ? "opacity-60" : ""}`
+              }
             >
               <div className="flex items-start gap-3">
                 <span

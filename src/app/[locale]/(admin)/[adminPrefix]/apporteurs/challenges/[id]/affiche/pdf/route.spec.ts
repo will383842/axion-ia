@@ -28,8 +28,8 @@ vi.mock("@/lib/prisma", () => ({
 import { GET } from "./route";
 
 const CH = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
-const appel = (id = CH) =>
-  GET(new Request("https://axion-ia.com/x"), {
+const appel = (id = CH, suite = "") =>
+  GET(new Request(`https://axion-ia.com/x${suite}`), {
     params: Promise.resolve({ locale: "fr", adminPrefix: "gestion", id }),
   });
 
@@ -84,6 +84,10 @@ describe("GET challenges/[id]/affiche/pdf (console)", () => {
     const octets = Buffer.from(await r.arrayBuffer());
     expect(octets.subarray(0, 5).toString()).toBe("%PDF-");
     expect(octets.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  });
+  it("?dl=1 : enregistrement ; ?doc=fiche à un seul seuil : 404", async () => {
+    expect((await appel(CH, "?dl=1")).headers.get("content-disposition")).toMatch(/^attachment/);
+    expect((await appel(CH, "?doc=fiche")).status).toBe(404);
   });
   it("rôle sans consultation : 403", async () => {
     h.session = { user: { id: "u1", role: "inconnu" } };

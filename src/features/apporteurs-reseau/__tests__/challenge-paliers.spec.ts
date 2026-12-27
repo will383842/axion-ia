@@ -292,4 +292,12 @@ describe("empreinte des paliers au constat", () => {
     await constaterChallenges(APRES);
     expect(h.e.primes).toHaveLength(0);
   });
+
+  it("il ne reste que le premier palier : aucune prime non plus", async () => {
+    h.e.paliers = enBase().slice(0, 1);
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: 1, niveau: "mensuel" })];
+    commande(h.e, { apporteurId: A1, journees: 7 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toHaveLength(0);
+  });
 });

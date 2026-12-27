@@ -33,18 +33,28 @@ import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { detailReprises, montantSigne } from "@/features/apporteurs-reseau/stats-espace";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { prisma } from "@/lib/prisma";
 
 import { lireAnnoncePourEspace, lireEncartPourEspace } from "../challenge/EncartChallenge";
 import { lirePourDemarrer } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
+import {
+  EncartAvenantAppel,
+  lireEtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
+import { lireVueEmail } from "../changement-email-lecture";
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
-import { lireAccueilDemandes } from "../demandes/lecture";
+import { vueCarteAppel } from "../demandes/appel/appel-vue";
+import { lireAccueilDemandes, lireDemandesPourEspace } from "../demandes/lecture";
+import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { DepotPiece } from "../DepotPiece";
 import { EspaceCadre } from "../EspaceCadre";
+import { MonAdresseEmail } from "../MonAdresseEmail";
 import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { ACCUEIL } from "../_vues/textes-accueil";
 import { CompteEtat } from "../_vues/CompteEtat";
@@ -52,13 +62,14 @@ import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "../_v
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
-import { texteEtat } from "../textes-declaration";
+import { TEXTES } from "../textes";
+import { texteEtatAvecReste } from "../textes-declaration";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
-import { dernieresEnCours } from "./accueil/entreprises-en-cours";
+import { dernieresEnCours, estEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
 import { PrimeDuMois } from "./accueil/PrimeDuMois";
 import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
@@ -82,6 +93,27 @@ const jourParis = (d: Date) =>
 /** Mise en forme seule d'un montant déjà calculé : jamais un calcul. */
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+/**
+ * Les demandes d'appel vues de l'accueil, jugées comme sur l'accueil actuel (`lireAccueilAppel`). `ancre` vise la
+ * première carte qui attend un geste ; introuvable ou illisible, le lien mène à la page entière.
+ */
+async function demandesDAppel(apporteurId: string, maintenant: Date) {
+  const lu = await lireAccueilAppel(apporteurId, maintenant);
+  if (!lu.attendUnGeste) return { ...lu, ancre: "" };
+  try {
+    // La plus urgente d'abord : la liste arrive de la plus récente à la plus ancienne.
+    const [d] = (await lireDemandesPourEspace(apporteurId, maintenant))
+      .filter((x) => x.appel && vueCarteAppel(x.appel, maintenant, true).actif)
+      // Sans heure limite (`null`) : en dernier.
+      .sort(
+        (a, b) => (a.appel!.fin?.getTime() ?? Infinity) - (b.appel!.fin?.getTime() ?? Infinity),
+      );
+    return { ...lu, ancre: d ? `#demande-${d.id}` : "" };
+  } catch {
+    return { ...lu, ancre: "" };
+  }
+}
 
 /** Un avenant « proposé » attend l'accord (une erreur de lecture : rien). */
 async function avenantAttend(apporteurId: string): Promise<boolean> {
@@ -140,14 +172,18 @@ const LIEN_LIGNE =
 export async function VueAccueilV10({
   dossier,
   contexte,
+  codeEmail,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
+  /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
+  codeEmail?: string;
 }): Promise<React.JSX.Element> {
   const maintenant = new Date();
   const base = contexte.base;
   const enConsole = estConsole(contexte);
   const commissions = mesCommissionsActive();
+  const fichesActives = supportsFichesActifs();
   const [
     vigilance,
     fin,
@@ -201,12 +237,20 @@ export async function VueAccueilV10({
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
+  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  if (demandesAppel?.attendUnGeste)
+    lignes.push({
+      texte: ACCUEIL.demandeAppel,
+      href: `${lienDocument(contexte, "/demandes")}${demandesAppel.ancre}`,
+    });
   if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
-  if (fin) lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
+  // Fiches éteintes : l'accueil actuel écrit la phrase complète du préavis, plus bas.
+  if (fin && fichesActives)
+    lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
   const aFaire = lignes.slice(0, 3);
 
   // Le prochain versement : le plus proche par échéance, valeur lue telle quelle. Lecture impossible ou liste
@@ -234,11 +278,12 @@ export async function VueAccueilV10({
             date: jourParis(prochain.echeanceLe),
           };
 
-  const fiche = supportsFichesActifs()
+  const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
     : null;
+  const aCommander = fichesActives && (carteVisiteActive() || fichesAffichables().length > 0);
   const entreesClients: EntreeClients[] = [];
-  if (fiche)
+  if (fiche && afficheAllumee)
     entreesClients.push({
       cle: fiche.cle,
       libelle: T.ficheJourneeIa,
@@ -298,7 +343,17 @@ export async function VueAccueilV10({
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
     >
       <div data-accueil-v10="">
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
+        <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {vueEmail && !enConsole ? (
+          <MonAdresseEmail
+            id={dossier.id}
+            jeton={contexte.mode === "apporteur" ? contexte.jeton : null}
+            vue={vueEmail}
+            {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+            console={false}
+          />
+        ) : null}
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (
@@ -346,6 +401,14 @@ export async function VueAccueilV10({
           </section>
         ) : null}
 
+        {fin && !fichesActives ? (
+          <Carte className="mt-4">
+            <p className="text-[18px]">
+              {TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}
+            </p>
+          </Carte>
+        ) : null}
+
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
           <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
@@ -362,9 +425,41 @@ export async function VueAccueilV10({
           <AccueilPremierJour
             contexte={contexte}
             fiche={fiche !== null}
+            affiche={afficheAllumee}
             carte={carteVisiteActive()}
           />
         ) : null}
+
+        {/* Fiches éteintes : les deux chiffres que l'accueil actuel porte en vignettes. */}
+        {fichesActives ? null : (
+          <dl className="mt-8 grid grid-cols-2 gap-3">
+            <Carte>
+              <dt className="text-[18px] font-semibold">{T.entreprisesSuivies}</dt>
+              <dd className="text-[24px] font-extrabold">
+                {declarations.filter((d) => estEnCours(d.etat)).length}
+              </dd>
+            </Carte>
+            {stats ? (
+              <Carte>
+                <dt className="text-[18px] font-semibold">{T.verseDouzeMois}</dt>
+                <dd className="text-[24px] font-extrabold">
+                  {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
+                    ? "—"
+                    : montantSigne(stats.verseCentsPeriode, euros)}
+                  {stats.reprisesCentsPeriode > 0 ? (
+                    <span className="block text-[18px] font-semibold">
+                      {detailReprises(
+                        stats.verseBrutCentsPeriode,
+                        stats.reprisesCentsPeriode,
+                        euros,
+                      )}
+                    </span>
+                  ) : null}
+                </dd>
+              </Carte>
+            ) : null}
+          </dl>
+        )}
 
         {chiffre && !premierJour ? (
           <ActiviteEnBref
@@ -379,12 +474,12 @@ export async function VueAccueilV10({
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtat(d.etat, d.jusquAu, jourParis),
+              etat: texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis),
             }))}
             hrefToutes={lienOnglet(contexte, "/entreprises")}
           />
         )}
-        {demandes?.lien && !enConsole ? (
+        {(demandes?.lien || demandesAppel?.rubrique) && !enConsole ? (
           <p className="mt-2">
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_DEMANDES.accueilLien}
@@ -393,6 +488,13 @@ export async function VueAccueilV10({
         ) : null}
         {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
+        {aCommander ? (
+          <p className="mt-3">
+            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
+              {ACCUEIL.commander} →
+            </a>
+          </p>
+        ) : null}
         {premierJour ? null : vosChallenges ? (
           <VosChallenges challenges={vosChallenges} contexte={contexte} />
         ) : (
@@ -435,6 +537,7 @@ export async function VueAccueilV10({
                   />
                 ) : (
                   <DepotPiece
+                    corps18
                     key={t}
                     id={contexte.id}
                     jeton={contexte.jeton}
@@ -453,7 +556,12 @@ export async function VueAccueilV10({
         <div id="compte" className="mt-8 scroll-mt-20">
           {sectionCompte ? (
             contexte.mode === "apporteur" ? (
-              <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+              <MonCompteBancaire
+                corps18
+                id={dossier.id}
+                jeton={contexte.jeton}
+                vue={sectionCompte}
+              />
             ) : (
               <CompteEtat vue={sectionCompte} />
             )

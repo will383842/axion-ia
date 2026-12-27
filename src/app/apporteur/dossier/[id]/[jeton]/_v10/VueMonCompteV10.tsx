@@ -114,7 +114,7 @@ export async function VueMonCompteV10({
         {propose?.href ? lien(propose.href, T.avenants.repondre) : null}
         {avenants.items.length ? (
           <ul className="grid gap-4">
-            {avenants.items.map(({ id, version, vue, lienContrat }) => (
+            {avenants.items.map(({ id, version, vue, lienContrat, lienFiche }) => (
               <li
                 key={id}
                 data-avenant={version}
@@ -130,6 +130,7 @@ export async function VueMonCompteV10({
                   <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
                 )}
                 {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat(version), true) : null}
+                {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
                 {vue.preuve ? (
                   <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
                     {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},
@@ -171,6 +172,7 @@ export async function VueMonCompteV10({
                 />
               ) : (
                 <DepotPiece
+                  corps18
                   key={t}
                   id={ctx.id}
                   jeton={ctx.jeton}
@@ -193,7 +195,7 @@ export async function VueMonCompteV10({
             {enConsole ? (
               <CompteEtat vue={compte} />
             ) : (
-              <MonCompteBancaire id={ctx.id} jeton={ctx.jeton} vue={compte} />
+              <MonCompteBancaire corps18 id={ctx.id} jeton={ctx.jeton} vue={compte} />
             )}
           </Carte>
         ) : (
@@ -252,6 +254,7 @@ export async function VueMonCompteV10({
           {documents.map((d) => (
             <li key={d.cle} className="grid gap-1">
               {lien(d.href, d.titre, d.nouvelOnglet)}
+              <p className="text-fg-soft text-[18px] leading-relaxed">{d.description}</p>
               {d.telechargement && !enConsole ? (
                 <a href={d.telechargement} download className={LIEN}>
                   ↓ {d.actionTelechargement}
@@ -259,7 +262,12 @@ export async function VueMonCompteV10({
               ) : null}
             </li>
           ))}
-          {carteVisiteActive() ? <li>{lien(`${espace}/supports`, "Ma carte de visite")}</li> : null}
+          {carteVisiteActive() ? (
+            <li className="grid gap-1">
+              {lien(`${espace}/supports`, "Ma carte de visite")}
+              <p className="text-fg-soft text-[18px] leading-relaxed">{T.documents.carteVisite}</p>
+            </li>
+          ) : null}
         </ul>
       </CarteCompte>
     </div>

@@ -9,6 +9,9 @@
  * Une seule fois par personne, trois barrières : la ligne `challenges_annonces`, la clé du journal
  * d'e-mails, la vague fermée (`envoyee`). Aucune relance : aucune branche ne renvoie à une personne déjà
  * traitée. Ce fichier est l'UNIQUE émetteur du gabarit.
+ *
+ * Plusieurs challenges dus en même temps : une personne reçoit AU PLUS UNE annonce par jour (de Paris). Le
+ * challenge dû le plus tôt passe d'abord ; les autres attendent un passage suivant, sans rien perdre.
  */
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -24,6 +27,7 @@ import {
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
+import { lireNiveauxMontres } from "./challenge-niveaux";
 import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { urlDossier } from "./jeton";
@@ -57,6 +61,8 @@ export interface ChallengeAAnnoncer {
   /** Absent : la clause de non-cumul n'est pas dite. */
   reglement?: string;
   annonceDecideeAt: Date | null;
+  version?: number | null;
+  niveau?: string | null;
 }
 
 interface Destinataire {
@@ -66,8 +72,14 @@ interface Destinataire {
   versionLien: number;
 }
 
-function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: string } {
+/** `null` : niveaux illisibles ou règle propre à chacun, l'annonce est retenue. */
+async function regleDe(
+  c: ChallengeAAnnoncer,
+): Promise<{ principale: string; rassurance: string } | null> {
+  const niveaux = await lireNiveauxMontres(c);
+  if (niveaux === "a_taire") return null;
   return phrasesDeLEncart({
+    ...(niveaux ? { niveaux } : {}),
     produit: c.produit as ProduitChallenge,
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
@@ -87,7 +99,11 @@ async function destinatairesDe(
   c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
   illisibles: string[] = [],
 ): Promise<Destinataire[]> {
-  const jour = jourAnnonce({ debutLe: jourDe(c.debutLe), annonceDecideeAt: c.annonceDecideeAt });
+  const jour = jourAnnonce({
+    debutLe: jourDe(c.debutLe),
+    finLe: jourDe(c.finLe),
+    annonceDecideeAt: c.annonceDecideeAt,
+  });
   const lus = (await prisma.apporteurReseau.findMany({
     where: { statut: "signe", signeParSocieteAt: { not: null }, resilieAt: null, effaceLe: null },
     orderBy: { id: "asc" },
@@ -213,9 +229,40 @@ const ISSUE: Record<string, string> = {
   "fiche-retiree": "fiche_retiree",
 };
 
-async function ecrireLigne(challengeId: string, apporteurId: string, issue: string): Promise<void> {
+/** Personnes à qui une annonce a déjà été adressée aujourd'hui (jour de Paris), tous challenges confondus. */
+async function servisAujourdhui(maintenant: Date): Promise<Set<string>> {
+  const aujourdhui = jourParisDe(maintenant);
+  const recentes = await prisma.challengeAnnonce.findMany({
+    where: { creeAt: { gte: new Date(maintenant.getTime() - 48 * 3_600_000) } },
+    select: { apporteurId: true, creeAt: true },
+  });
+  return new Set(
+    recentes.filter((l) => jourParisDe(l.creeAt) === aujourdhui).map((l) => l.apporteurId),
+  );
+}
+
+/**
+ * Jours (de Paris), depuis le jour d'annonce, où un AUTRE challenge a servi quelqu'un : autant de jours où
+ * celui-ci a pu attendre son tour. Ils s'ajoutent à la grâce : attendre n'est pas expirer.
+ */
+async function joursDAttente(challengeId: string, jour: string): Promise<number> {
+  const lignes = await prisma.challengeAnnonce.findMany({
+    where: { creeAt: { gte: new Date(`${jour}T00:00:00Z`) } },
+    select: { challengeId: true, creeAt: true },
+  });
+  return new Set(
+    lignes.filter((l) => l.challengeId !== challengeId).map((l) => jourParisDe(l.creeAt)),
+  ).size;
+}
+
+async function ecrireLigne(
+  challengeId: string,
+  apporteurId: string,
+  issue: string,
+  creeAt: Date,
+): Promise<void> {
   try {
-    await prisma.challengeAnnonce.create({ data: { challengeId, apporteurId, issue } });
+    await prisma.challengeAnnonce.create({ data: { challengeId, apporteurId, issue, creeAt } });
   } catch (err) {
     // Clé déjà posée (passage concurrent) : la personne est traitée, rien d'autre à faire.
     if (codePrisma(err) !== "P2002") throw err;
@@ -234,12 +281,24 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     if (migrationAbsente(err)) return;
     throw err;
   }
+  if (challenges.length === 0) return;
   const aujourdhui = jourParisDe(maintenant);
+  // Le dû le plus ancien d'abord (puis le premier à commencer) : aucun challenge n'attend indéfiniment.
+  const rang = (c: (typeof challenges)[number]): string => {
+    const debutLe = jourDe(c.debutLe);
+    const du = c.annonceDecideeAt
+      ? jourAnnonce({ debutLe, finLe: jourDe(c.finLe), annonceDecideeAt: c.annonceDecideeAt })
+      : "";
+    return `${du} ${debutLe}`;
+  };
+  challenges.sort((a, b) => rang(a).localeCompare(rang(b)));
+  // Compté sur tout le passage : l'étalement des envois ne repart pas de zéro à chaque challenge.
+  let envoyes = 0;
   for (const c of challenges) {
     const decideeAt = c.annonceDecideeAt;
     if (!decideeAt) continue;
     const debutLe = jourDe(c.debutLe);
-    const jour = jourAnnonce({ debutLe, annonceDecideeAt: decideeAt });
+    const jour = jourAnnonce({ debutLe, finLe: jourDe(c.finLe), annonceDecideeAt: decideeAt });
     if (aujourdhui < jour) continue;
     // Une vague ENTAMÉE (au moins une ligne) perd la grâce des trois jours : elle continue, 30 par passage
     // quotidien, jusqu'à ce que tout le monde soit servi. Mais la borne de fin du challenge reste absolue.
@@ -273,7 +332,12 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     }
     if (
       !dejaEntamee &&
-      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui)
+      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui) &&
+      !annonceDansSaFenetre(
+        { debutLe, finLe, annonceDecideeAt: decideeAt },
+        aujourdhui,
+        await joursDAttente(c.id, jour),
+      )
     ) {
       const r = await prisma.challengeApporteur.updateMany({
         where: { id: c.id, annonceDecision: "a_envoyer" },
@@ -292,7 +356,20 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         });
       continue;
     }
-    const regle = regleDe(c);
+    const regle = await regleDe(c);
+    if (!regle) {
+      await alerteInterne({
+        jobId: `challenge-annonce-niveaux-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_niveaux",
+        titre: "Annonce d'un challenge retenue : niveaux",
+        message:
+          "Les niveaux de ce challenge sont absents ou incohérents, ou sa période est propre à chacun. Aucun e-mail n'est parti pour ce challenge.",
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+      continue;
+    }
     if (
       [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
     ) {
@@ -321,8 +398,11 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         cibleId: c.id,
         maintenant,
       });
-    const lot = aTraiter.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
-    if (aTraiter.length > lot.length)
+    // Relu pour chaque challenge, APRÈS ses lignes : un passage concurrent a pu servir quelqu'un entre-temps.
+    const servis = await servisAujourdhui(maintenant);
+    const disponibles = aTraiter.filter((a) => !servis.has(a.id));
+    const lot = disponibles.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
+    if (disponibles.length > lot.length)
       await alerteInterne({
         jobId: `challenge-annonce-plafond-${c.id}-${aujourdhui}`,
         code: "challenge_annonce_plafond",
@@ -335,7 +415,6 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
 
     const compteurs: Record<string, number> = {};
     let indisponibles = 0;
-    let envoyes = 0;
     for (const a of lot) {
       const jobId = `apporteur-challenge-annonce-${c.id}-${a.id}`;
       let issue: string;
@@ -367,7 +446,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         issue = ISSUE[resultat] ?? "envoye";
         envoyes += 1;
       }
-      await ecrireLigne(c.id, a.id, issue);
+      await ecrireLigne(c.id, a.id, issue, maintenant);
       compteurs[issue] = (compteurs[issue] ?? 0) + 1;
     }
 
