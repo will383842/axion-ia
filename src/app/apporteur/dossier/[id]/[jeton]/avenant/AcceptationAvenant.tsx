@@ -58,6 +58,7 @@ export function AcceptationAvenant({
   id,
   jeton,
   empreinteLue,
+  ficheLue,
   version,
   cases: liste,
 }: {
@@ -65,6 +66,8 @@ export function AcceptationAvenant({
   jeton: string;
   /** SHA-256 du texte de l'avenant affiché : renvoyé tel quel à l'acceptation. */
   empreinteLue: string;
+  /** Avenant n° 4 : SHA-256 de la fiche des commissions jointe, telle qu'affichée. */
+  ficheLue?: string;
   /** Version cible de l'avenant (celle de la ligne en base). */
   version: string;
   /**
@@ -106,6 +109,7 @@ export function AcceptationAvenant({
     fd.set("id", id);
     fd.set("jeton", jeton);
     fd.set("empreinteLue", empreinteLue);
+    if (ficheLue) fd.set("ficheLue", ficheLue);
     for (const c of cochees) fd.append("cases", c);
     demarrer(async () => {
       try {

@@ -9,10 +9,15 @@ const h = vi.hoisted(() => ({
   lireDossierParLien: vi.fn(),
   checkRateLimit: vi.fn(),
   r2: vi.fn(),
+  choisir: vi.fn(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
+}));
+// Le choix de la version est testé dans `fiche-du-dossier.spec.ts` ; ici, la route DOIT passer par lui.
+vi.mock("@/features/apporteurs-reseau/avenant/fiche-du-dossier", () => ({
+  cleFicheDuDossier: (...a: unknown[]) => h.choisir(...a),
 }));
 vi.mock("@/lib/r2-storage", () => ({
   isR2Configured: () => true,
@@ -51,10 +56,38 @@ const appel = (get: Get, suffixe = "", id = ID, jeton = JETON) =>
 beforeEach(() => {
   vi.clearAllMocks();
   h.r2.mockResolvedValue(Buffer.from("%PDF-1.7 test"));
+  h.choisir.mockResolvedValue("documents-apporteurs/fiche-de-ce-dossier.pdf");
   h.checkRateLimit.mockResolvedValue({ allowed: true });
   h.lireDossierParLien.mockImplementation(async (id: string, jeton: string) =>
     id === ID && jeton === JETON ? { id: ID, statut: "dossier_en_cours", restreint: false } : null,
   );
+});
+
+describe("fiche-commissions/route.ts : la fiche de CE dossier", () => {
+  it("lit la clé choisie pour le dossier ; `?quel=proposee` demande la fiche jointe à l'avenant", async () => {
+    await appel(GET_FICHE);
+    expect(h.choisir).toHaveBeenLastCalledWith(expect.objectContaining({ id: ID }), {
+      proposee: false,
+    });
+    expect(h.r2).toHaveBeenCalledWith("documents-apporteurs/fiche-de-ce-dossier.pdf");
+    await appel(GET_FICHE, "?quel=proposee");
+    expect(h.choisir).toHaveBeenLastCalledWith(expect.objectContaining({ id: ID }), {
+      proposee: true,
+    });
+  });
+
+  it.each(["?dl=1", "?quel=autre"])("« %s » : la fiche signée, pas la proposée", async (q) => {
+    await appel(GET_FICHE, q);
+    expect(h.choisir).toHaveBeenLastCalledWith(expect.objectContaining({ id: ID }), {
+      proposee: false,
+    });
+  });
+
+  it("aucune version sûre : 404, rien n'est lu au stockage", async () => {
+    h.choisir.mockResolvedValue(null);
+    expect((await appel(GET_FICHE)).status).toBe(404);
+    expect(h.r2).not.toHaveBeenCalled();
+  });
 });
 
 describe.each(ROUTES)("%s/route.ts", (_nom, get, nomFichier) => {
