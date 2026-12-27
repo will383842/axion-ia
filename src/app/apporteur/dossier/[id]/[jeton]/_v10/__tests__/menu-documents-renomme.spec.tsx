@@ -1,5 +1,5 @@
-// Changement d'adresse e-mail allumé : l'entrée « Mon compte » devient « Mes documents » (long) / « Documents »
-// (court), dans l'ancien cadre comme dans le cadre V10, et l'étiquette de l'en-tête V10 suit. Éteint : d'origine.
+// Changement d'adresse e-mail allumé : dans l'ANCIEN cadre, « Mon compte » devient « Mes documents » (long) /
+// « Pièces » (court). Éteint : d'origine. Le cadre V10 dit « Mes documents » dans les deux cas (lot 2-D2).
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -73,14 +73,14 @@ describe("libellé du menu « documents » selon l'interrupteur du changement d'
     expect(html).not.toContain(">Mon compte<");
   });
 
-  it("éteint : « Mon compte » / « Compte » d'origine, dans les deux cadres", () => {
+  it("éteint : « Mon compte » / « Compte » d'origine, (ancien cadre) ; V10 inchangé", () => {
     vi.stubEnv("APPORTEUR_CHANGEMENT_EMAIL_ENABLED", "false");
     const a = ancien();
     expect(texte(a)).toContain("Mon compte");
     expect(a).toContain(">Compte<");
     expect(a).not.toContain(MENU_DOCUMENTS_RENOMME.long);
     const v = v10();
-    expect(texte(v)).toContain("Mon compte");
-    expect(v).not.toContain(MENU_DOCUMENTS_RENOMME.long);
+    expect(texte(v)).toContain(MENU_DOCUMENTS_RENOMME.long);
+    expect(v).not.toContain(">Mon compte<");
   });
 });

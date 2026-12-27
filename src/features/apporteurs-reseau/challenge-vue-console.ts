@@ -1,5 +1,6 @@
 // La règle d'un challenge de la console, au format de l'aperçu (affiche, encart). Pur : aucune
 // base, aucune horloge ; la dernière version ENREGISTRÉE, jamais une donnée d'apporteur.
+import { lireFaitsAffiche } from "./challenge-affiche-paliers";
 import type { ChallengeConsole, VueEncartChallenge } from "./challenge-donnees";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { lireConditionDePrix } from "./challenge-regles";
@@ -17,7 +18,7 @@ export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
     paiementJusquAu: c.paiementJusquAu,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: c.affiche ?? null,
-    ...(c.niveaux ? { niveaux: c.niveaux } : {}),
+    ...(c.niveaux ? { niveaux: c.niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(c.aTaire ? { aTaire: true } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
