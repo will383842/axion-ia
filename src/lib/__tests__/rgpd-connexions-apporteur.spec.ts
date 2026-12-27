@@ -27,6 +27,13 @@ const apporteur = {
   _count: { commissions: 0 },
 };
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
