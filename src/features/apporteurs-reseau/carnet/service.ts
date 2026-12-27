@@ -15,7 +15,7 @@
 
 import { z } from "zod";
 
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii, isEncryptedPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -116,6 +116,9 @@ function colonnesPersonne(saisie: unknown) {
   if (!nom) return { refus: "nom" as const };
   const prenom = propre(lue.data.prenom ?? "", LONGUEUR_PRENOM);
   const fonction = propre(lue.data.fonction ?? "", LONGUEUR_FONCTION);
+  // `encryptPii` laisse tel quel un texte qui commence comme un chiffré : il serait gardé en clair, puis
+  // illisible. Vérifié sur la valeur nettoyée, celle qui est écrite.
+  if ([nom, prenom, fonction].some(isEncryptedPii)) return { refus: "champ" as const };
   const email = normalizeEmail(lue.data.email ?? "") || null;
   if (email && (email.length > LONGUEUR_EMAIL || !z.string().email().safeParse(email).success))
     return { refus: "email" as const };
@@ -235,12 +238,20 @@ export async function ajouterPersonne(
   if (!carnetActif()) return refus("indisponible");
   const lu = colonnesPersonne(saisie);
   if (lu.refus) return refus(lu.refus);
-  if (!(await ligneActive(apporteurId, listeId))) return refus("indisponible");
-  const { id } = await prisma.apporteurListeInterlocuteur.create({
-    data: { apporteurId, listeId, ...lu.colonnes },
-    select: { id: true },
+  if (!FORME_UUID.test(listeId)) return refus("indisponible");
+  return prisma.$transaction(async (tx) => {
+    // Verrouille la ligne : un retrait en même temps attend, puis efface aussi cette personne.
+    const active = await tx.apporteurListe.updateMany({
+      where: { id: listeId, apporteurId, retireeLe: null, effaceLe: null },
+      data: { modifieLe: new Date() },
+    });
+    if (active.count !== 1) return refus("indisponible");
+    const { id } = await tx.apporteurListeInterlocuteur.create({
+      data: { apporteurId, listeId, ...lu.colonnes },
+      select: { id: true },
+    });
+    return { ok: true, id };
   });
-  return { ok: true, id };
 }
 
 export async function modifierPersonne(
@@ -299,7 +310,10 @@ export async function retirerEntreprise(apporteurId: string, listeId: string): P
   await tracer(apporteurId, "entreprise_retiree", { listeId });
   // Les personnes d'abord : si la suite échoue, la ligne reste visible et le geste se rejoue.
   await viderListeEtCarnet({ apporteurId, listeId });
-  return retirerDeLaListe(apporteurId, listeId);
+  const retiree = await retirerDeLaListe(apporteurId, listeId);
+  // Une seconde fois : une personne ajoutée pendant le retrait est effacée aussi.
+  await viderListeEtCarnet({ apporteurId, listeId });
+  return retiree;
 }
 
 /** « Tout effacer » : tout son carnet, lignes retirées comprises. Aucune ligne supprimée. */

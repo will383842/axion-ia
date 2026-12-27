@@ -3964,7 +3964,8 @@ export async function viderListeEtCarnet(
     | { apporteurId: string }
     | { apporteurId: string; id: string }
     | { apporteurId: string; listeId: string }
-    | { emailHash: string },
+    | { emailHash: string }
+    | { phoneHash: string },
 ): Promise<void> {
   const effaceLe = new Date();
   const tolerer = (err: unknown) => {
@@ -3974,16 +3975,16 @@ export async function viderListeEtCarnet(
     // Les transmissions d'abord : pour une personne, elles se retrouvent par ses fiches de carnet, dont
     // l'empreinte est vidée juste après.
     const fiches =
-      "emailHash" in cible
+      "emailHash" in cible || "phoneHash" in cible
         ? await prisma.apporteurListeInterlocuteur.findMany({
-            where: { emailHash: cible.emailHash },
+            where: cible,
             select: { id: true },
           })
         : null;
     if (fiches?.length === 0) return;
     // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
     const transmissions =
-      "emailHash" in cible
+      "emailHash" in cible || "phoneHash" in cible
         ? { interlocuteurId: { in: (fiches ?? []).map((f) => f.id) } }
         : "id" in cible
           ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
