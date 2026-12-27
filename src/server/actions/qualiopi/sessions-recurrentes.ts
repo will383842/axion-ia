@@ -58,6 +58,11 @@ import {
   type SessionFormateurRoleValue,
 } from "@/server/qualiopi/trainers/session-formateurs";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
+import { reserverFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  verrouillerSession,
+} from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -98,6 +103,9 @@ const createRecurringSessionsSchema = z.object({
   // ignoré — pire qu'absent.
   ...lieuInputSchema.shape,
 });
+
+/** Relu sous verrou, l'état ne permet plus le report. Le message est affiché tel quel. */
+class ReportRefuse extends Error {}
 
 const reportSessionSchema = z.object({
   sessionId: z.string().uuid(),
@@ -718,6 +726,25 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
 
   try {
     const result = await prisma.$transaction(async (tx) => {
+      // Aucune facture ne s'émet pendant le report, et inversement : le verrou de l'émission, qui
+      // n'attend jamais, puis celui de la session, puis les places. Même ordre que l'émission d'une
+      // place, donc aucun interblocage. La session copiée plus bas a été lue avant : on la relit.
+      if (!(await reserverFacturationSession(tx, ancienne!.id))) {
+        throw new ReportRefuse(REFUS_EMISSION_EN_COURS);
+      }
+      const actuelle = await verrouillerSession(tx, ancienne!.id);
+      if (
+        actuelle === null ||
+        actuelle.statut !== ancienne!.statut ||
+        actuelle.montantHtCents !== ancienne!.montantHtCents ||
+        actuelle.interEntreprises !== ancienne!.interEntreprises ||
+        actuelle.clientId !== ancienne!.clientId
+      ) {
+        throw new ReportRefuse(
+          "Cette session vient de changer. Rechargez la page, puis recommencez le report.",
+        );
+      }
+
       // 1. Créer la session de remplacement
       const nouvelle = await tx.trainingSession.create({
         data: {
@@ -921,6 +948,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
     nouvelleSessionId = result.id;
     nouvelleSessionNumero = result.numero;
   } catch (err) {
+    if (err instanceof ReportRefuse) return { error: err.message };
     const code = (err as { code?: string })?.code;
     if (code === "P2002") {
       return { error: "Conflit de numéro détecté, veuillez réessayer" };

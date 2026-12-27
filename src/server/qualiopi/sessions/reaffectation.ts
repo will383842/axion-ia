@@ -419,11 +419,16 @@ export function refusSessionReportee(session: {
 export async function verrouillerSession(
   tx: Tx,
   sessionId: string,
-): Promise<{ interEntreprises: boolean; clientId: string | null } | null> {
+): Promise<{
+  interEntreprises: boolean;
+  clientId: string | null;
+  statut: string;
+  montantHtCents: number;
+} | null> {
   await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${sessionId}::uuid FOR UPDATE`;
   return tx.trainingSession.findUnique({
     where: { id: sessionId },
-    select: { interEntreprises: true, clientId: true },
+    select: { interEntreprises: true, clientId: true, statut: true, montantHtCents: true },
   });
 }
 

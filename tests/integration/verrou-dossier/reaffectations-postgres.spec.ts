@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   placeVerrouillee: null as null | ((tx: Tx) => Promise<void>),
   /** Exécuté pendant l'émission d'un devis, qui tient déjà ses sessions. */
   devisVerrouille: null as null | (() => Promise<void>),
+  /** Exécuté dans la transaction qui vient de verrouiller une session (report, bascule). */
+  sessionVerrouillee: null as null | (() => Promise<void>),
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -41,6 +43,11 @@ vi.mock("@/server/qualiopi/sessions/reaffectation", async (original) => {
       const place = await vrai.verrouillerInscription(tx, id);
       await h.placeVerrouillee?.(tx);
       return place;
+    },
+    verrouillerSession: async (tx: Tx, id: string) => {
+      const session = await vrai.verrouillerSession(tx, id);
+      await h.sessionVerrouillee?.();
+      return session;
     },
     refusDevisPlacesFacturees: async (...a: Parameters<typeof vrai.refusDevisPlacesFacturees>) => {
       await h.devisVerrouille?.();
@@ -267,6 +274,7 @@ beforeEach(() => {
   h.pendantEmission = null;
   h.placeVerrouillee = null;
   h.devisVerrouille = null;
+  h.sessionVerrouillee = null;
 });
 
 afterAll(async () => {
@@ -1564,6 +1572,88 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     expect(await facturerPlace(e.id)).toHaveProperty("data");
     expect(r).toMatchObject({ code: "verrou_pris" });
     expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  describe("report demandé pendant une facturation, et inversement", () => {
+    const tenterReport = (sessionId: string) =>
+      reportSessionAction({
+        sessionId,
+        nouvelleDateDebut: new Date("2027-04-01T09:00:00Z"),
+        nouvelleDateFin: new Date("2027-04-01T17:00:00Z"),
+        motif: "Report d'essai",
+      });
+    const statutDe = async (id: string) =>
+      (await prisma.trainingSession.findUniqueOrThrow({ where: { id }, select: { statut: true } }))
+        .statut;
+    const remplacantes = (id: string) =>
+      prisma.trainingSession.count({ where: { sessionReporteeId: id } });
+    const enCours = expect.stringMatching(/en cours/);
+
+    it("COURSE : report pendant l'émission globale, d'une place ou du devis : refus, rien ne bouge", async () => {
+      for (const quoi of ["globale", "place", "devis"] as const) {
+        const e = await place(quoi === "place");
+        const devis = quoi === "devis" ? await devisDe(e.sessionId, ids.a) : null;
+        let r: unknown;
+        const pendant = async () => {
+          h.pendantEmission = h.placeVerrouillee = h.devisVerrouille = null;
+          r = await tenterReport(e.sessionId);
+        };
+        if (quoi === "globale") h.pendantEmission = pendant;
+        else if (quoi === "place") h.placeVerrouillee = pendant;
+        else h.devisVerrouille = pendant;
+        const emise = devis
+          ? await genererFactureDepuisDevisAction({ devisId: devis.id })
+          : quoi === "place"
+            ? await facturerPlace(e.id)
+            : await facturerSession(e.sessionId);
+        expect(emise).toHaveProperty("data");
+        expect(r).toEqual({ error: enCours });
+        expect(await statutDe(e.sessionId)).toBe("planifiee");
+        expect(await remplacantes(e.sessionId)).toBe(0);
+      }
+    });
+
+    it("COURSE : facturation pendant le report : refus partout, aucune facture", async () => {
+      const e = await place(true);
+      const devis = await devisDe(e.sessionId, ids.a);
+      const r: unknown[] = [];
+      h.sessionVerrouillee = async () => {
+        h.sessionVerrouillee = null;
+        r.push(await facturerSession(e.sessionId));
+        r.push(await facturerPlace(e.id));
+        r.push(await genererFactureDepuisDevisAction({ devisId: devis.id }));
+      };
+      const { sessionId } = await reporter(e);
+      expect(r).toEqual([
+        { error: enCours, code: "verrou_pris" },
+        { error: enCours },
+        { error: enCours },
+      ]);
+      expect(
+        await prisma.factureFormation.count({
+          where: { OR: [{ sessionId: { in: [e.sessionId, sessionId] } }, { devisId: devis.id }] },
+        }),
+      ).toBe(0);
+    });
+
+    it("COURSE : la session change pendant que le report attend : refus, relu sous verrou", async () => {
+      for (const data of [{ statut: "annulee" }, { montantHtCents: 90_000 }] as const) {
+        const e = await place(false);
+        const r = await pendantUneTransaction(
+          (tx) => tx.trainingSession.update({ where: { id: e.sessionId }, data }),
+          () => tenterReport(e.sessionId),
+        );
+        expect(r).toEqual({ error: expect.stringMatching(/vient de changer/) });
+        expect(await remplacantes(e.sessionId)).toBe(0);
+      }
+    });
+
+    it("COURSE : deux reports simultanés : une seule session de remplacement", async () => {
+      const e = await place(false);
+      const r = await Promise.all([tenterReport(e.sessionId), tenterReport(e.sessionId)]);
+      expect(r.filter((x) => "data" in x)).toHaveLength(1);
+      expect(await remplacantes(e.sessionId)).toBe(1);
+    });
   });
 
   it("deux places de la même session se facturent en même temps", async () => {

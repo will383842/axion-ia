@@ -41,7 +41,10 @@ const mockTrainerFindUnique = vi.fn();
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
+    // Verrou de facturation : toujours obtenu ici. La relecture sous verrou rend la même session.
+    $queryRaw: async () => [{ acquis: true }],
     trainingSession: {
+      findUnique: (...a: unknown[]) => mockSessionFindUnique(...a),
       create: (...a: unknown[]) => mockSessionCreate(...a),
       update: (...a: unknown[]) => mockSessionUpdate(...a),
     },
