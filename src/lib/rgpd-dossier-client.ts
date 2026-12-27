@@ -311,7 +311,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+      "lien « présenté par » entre deux personnes : pas dans la partie « dossier client » ; rendu à part, dans la partie « reseauApporteurs » de cet export (`contactsPresentes`, `presentateurs`).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -327,6 +327,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurFactureRecue",
     motif:
       "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationComplement",
+    motif:
+      "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
   },
 ];
 
@@ -346,13 +351,14 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2). */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengePrimeVersement",
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
+  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
   "ChallengeAcceptation",
-  "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",
+  // « Compléter » : à retirer avec son export (lot 10-C2).
+  "PresentationComplement",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
