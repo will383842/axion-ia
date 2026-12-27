@@ -307,6 +307,13 @@ describe("technique", () => {
       expect(lire(`public/refonte/pages/${css}.css`)).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   });
 
+  it("aucune feuille ne cache le logo : c'est le seul en-tête de ces pages", () => {
+    for (const css of ["ressources-attestation", "espaces-connectes"])
+      expect(lire(`public/refonte/pages/${css}.css`), css).not.toMatch(
+        /\.logo(?:-img)?\b[^{}]*\{[^}]*(?:display:\s*none|visibility:\s*hidden)/,
+      );
+  });
+
   it("les pages restent noindex", () => {
     expect(lire("src/app/[locale]/espace-ressources/layout.tsx")).toContain("index: false");
     expect(lire("src/app/[locale]/verifier-attestation/[token]/page.tsx")).toContain(

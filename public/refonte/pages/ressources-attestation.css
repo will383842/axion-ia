@@ -5,9 +5,9 @@
 .esp .logo-img{display:block;width:88px;height:37px;flex:none}
 .esp .sh .mn:focus{outline:none}
 .esp .quit{background:none;border:0;cursor:pointer;font-family:inherit}
-/* Vérification d'un document : l'en-tête du site porte déjà le logo, et « Une question ? Nous écrire. » le contact. */
-.p27[data-page="verifier-attestation"] .hd .logo-img,.p27[data-page="verifier-attestation"] .ft-l a[href$="/contact"]{display:none}
-.p27[data-page="verifier-attestation"] .hd-lbl{padding-left:0;border-left:0}
+/* Vérification d'un document : « Une question ? Nous écrire. » porte déjà le contact. L'en-tête du site est masqué :
+   le logo de cette page est le seul retour à l'accueil, il reste visible. */
+.p27[data-page="verifier-attestation"] .ft-l a[href$="/contact"]{display:none}
 /* « Mes documents » : la note de version passe sous le numéro de version, jamais collée à lui. */
 .esp .lst-r .grow>span{display:block}
 .esp .lst-r .grow>.mono+span{margin-top:2px;color:var(--fg-soft);font-size:.9375rem}
