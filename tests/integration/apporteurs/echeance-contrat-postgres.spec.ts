@@ -6,10 +6,41 @@
  *
  * Sème ses propres lignes et les supprime. Sans `DATABASE_URL` jetable, il est sauté.
  */
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+/** Lectures des avenants encore réussies avant la coupure ; `null` : aucune coupure. */
+const panne = vi.hoisted(() => ({ apres: null as number | null }));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", async (original) => {
+  const depot = await original<typeof import("@/features/apporteurs-reseau/avenant/depot")>();
+  return {
+    ...depot,
+    lireAvenantsEnregistres: async (...a: Parameters<typeof depot.lireAvenantsEnregistres>) => {
+      if (panne.apres !== null && panne.apres-- <= 0) throw new Error("lecture coupée");
+      return depot.lireAvenantsEnregistres(...a);
+    },
+  };
+});
+/** La présentation dite « en examen » ; `null` : la vraie lecture. */
+const examen = vi.hoisted(() => ({ presentation: null as string | null }));
+vi.mock("@/features/apporteurs-reseau/examen-commission", async (original) => {
+  const reel = await original<typeof import("@/features/apporteurs-reseau/examen-commission")>();
+  return {
+    ...reel,
+    detailExamenPresentations: async (...a: Parameters<typeof reel.detailExamenPresentations>) => {
+      const p = examen.presentation;
+      if (!p) return reel.detailExamenPresentations(...a);
+      return {
+        enExamen: new Set([p]),
+        nonRetenues: new Set<string>(),
+        maintenues: new Set<string>(),
+        demandeDe: new Map([[p, "d1"]]),
+        ouvertLe: new Map([[p, new Date("2027-01-25T09:00:00Z")]]),
+      };
+    },
+  };
+});
 const pieces = vi.hoisted(() => [] as Array<Record<string, unknown>>);
 const courriels = vi.hoisted(() => [] as unknown[][]);
 const annonces = vi.hoisted(() => [] as Array<{ numero: string; echeance: Date }>);
@@ -299,6 +330,31 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
     expect(fevrier.numero).not.toBe(janvier.numero);
   });
 
+  it.each([
+    ["à la séparation des mois", 0],
+    ["au calcul de l'échéance", 1],
+  ])(
+    "contrat illisible %s : aucune facture ; le passage suivant facture au 10",
+    async (_, lecturesReussies) => {
+      const a = await apporteur("2.13");
+      await commission(a, "2027-01-31");
+      panne.apres = lecturesReussies;
+      const avant = { pieces: pieces.length, courriels: courriels.length };
+      try {
+        await expect(facturer(a, "2027-02-02")).rejects.toThrow("lecture coupée");
+      } finally {
+        panne.apres = null;
+      }
+      expect({ pieces: pieces.length, courriels: courriels.length }).toEqual(avant);
+      expect(
+        await prisma.commissionApporteur.count({
+          where: { apporteurId: a, autofactureNumero: { not: null } },
+        }),
+      ).toBe(0);
+      expect((await facturer(a, "2027-02-02")).dates).toEqual(["10 février 2027"]);
+    },
+  );
+
   it("avenant n° 4 pris d'effet le 15/01 : 30 jours avant le 01/02, le 10 ensuite", async () => {
     const avant = await apporteur("2.12", "2027-01-15");
     await commission(avant, "2027-01-20");
@@ -319,6 +375,46 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
       expect((await facturer(a, "2027-01-25")).dates).toEqual(["19 février 2027"]);
     },
   );
+
+  it("2.13 : la prime de la même pièce n'écourte pas l'examen annoncé, la pièce garde sa date", async () => {
+    const a = await apporteur("2.13");
+    await prime(a, "2026-12", DECEMBRE, "2027-01-01");
+    const commissionId = await commission(a, "2027-01-20");
+    const presentation = await prisma.presentationEntreprise.create({
+      data: {
+        apporteurId: a,
+        siren: String(randomInt(100_000_000, 999_999_999)),
+        denomination: "Essai-examen-contrat",
+        personneNom: "x",
+        personneEmail: "x",
+        recueAt: new Date("2027-01-05"),
+      },
+      select: { id: true },
+    });
+    await prisma.commissionApporteur.update({
+      where: { id: commissionId },
+      data: { presentationId: presentation.id },
+    });
+    const piece = await facturer(a, "2027-01-25");
+    expect(piece.commissions).toBe(2);
+    expect(piece.dates).toEqual(["31 janvier 2027"]);
+    examen.presentation = presentation.id;
+    try {
+      const { lireEspaceCommissions } =
+        await import("@/features/apporteurs-reseau/espace-commissions");
+      const { dateFr } = await import("@/features/apporteurs-reseau/autofacture-donnees");
+      const espace = await lireEspaceCommissions(
+        { id: a, regimeTva: "franchise_293b" },
+        new Date("2027-01-26T09:00:00Z"),
+      );
+      const v = espace.entreprises.flatMap((e) => e.commissions)[0]!.verification;
+      expect(v?.phase === "en_cours" && v.avantLe ? dateFr(v.avantLe) : null).toBe(
+        "9 février 2027",
+      );
+    } finally {
+      examen.presentation = null;
+    }
+  });
 
   const DATE_FIXE = "Chaque niveau atteint est versé au plus tard le 10 septembre 2027.";
 

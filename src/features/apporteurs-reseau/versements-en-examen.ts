@@ -24,7 +24,7 @@ import {
   detailExamenPresentations,
 } from "./examen-commission";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 
 /** À partir de ce nombre de jours (ou moins) avant la date limite de virement, l'équipe en est prévenue. */
 export const JOURS_AVANT_LIMITE_VIREMENT = 7;
@@ -126,7 +126,8 @@ export async function lireVersementsEnExamen(
       return {
         numero: n,
         apporteurId: tenues.find((l) => l.autofactureNumero === n)!.apporteurId,
-        lignes: piece,
+        // La date d'une prime de la même pièce n'écourte pas l'examen de la commission.
+        lignes: piece.filter((l) => !estPrimeChallenge(l)),
         emission: dateEmissionDeLaPiece(piece),
       };
     }),
@@ -241,7 +242,7 @@ export async function passerBornesVersementsEnExamen(
         return {
           numero: n,
           apporteurId: tenues.find((x) => x.autofactureNumero === n)!.apporteurId,
-          lignes: piece,
+          lignes: piece.filter((x) => !estPrimeChallenge(x)),
           emission: dateEmissionDeLaPiece(piece),
         };
       }),
