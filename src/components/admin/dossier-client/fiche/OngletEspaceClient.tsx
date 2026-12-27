@@ -393,6 +393,7 @@ function ARouvrir({
                       <>
                         <input type="hidden" name="clientId" value={clientId} />
                         <input type="hidden" name="membreId" value={p.id} />
+                        <input type="hidden" name="rouvrir" value="oui" />
                       </>
                     }
                     sceau={sceauPour(p.id)}

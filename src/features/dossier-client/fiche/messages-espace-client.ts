@@ -17,6 +17,10 @@ export const PHRASE_DU_REFUS: Readonly<Record<RefusInvitation | RefusModificatio
   personne_introuvable: "Cette personne n'est pas sur cette fiche, ou elle est partie.",
   personne_partie: "Cette personne a quitté l'entreprise : son accès est fermé.",
   introuvable: "Cette personne n'a pas d'accès sur cette fiche. Rechargez la page.",
+  acces_retire:
+    "Cette personne n'a plus d'accès : il a été retiré entre-temps. Rien n'est changé. Rechargez la page.",
+  non_rouvrable:
+    "Cet accès ne se rouvre pas. Rechargez la page, puis invitez de nouveau la personne si besoin.",
   adresse_introuvable:
     "L'adresse de cette personne n'est plus sur la fiche. Indiquez une autre adresse.",
   effacement_demande:
@@ -53,6 +57,10 @@ export const PHRASE_AVERTISSEMENT: Readonly<Record<AvertissementAdresse, string>
 export const EMAIL_NON_PARTI = "L'e-mail n'est pas parti. Utilisez « Renvoyer un lien ».";
 export const ADRESSE_RETENUE =
   "Aucun e-mail n'est parti : cette adresse ne reçoit pas nos e-mails. Indiquez une autre adresse.";
+
+/** La personne avait un accès à une autre adresse : la page était périmée, on dit ce qui a changé. */
+export const phraseAccesRemplace = (ancien: string, nouveau: string): string =>
+  `Cette personne avait déjà un accès (${ancien}) : il est fermé, et remplacé par un accès avec le rôle ${nouveau}.`;
 
 /** Ce qu'il est advenu de l'invitation, en une phrase. */
 export function phraseDeRemise(r: Remise): string {

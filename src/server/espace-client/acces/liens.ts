@@ -18,6 +18,8 @@ import { accesOuvert, nomAffiche, SELECT_MEMBRE, type MembreComplet, type Tx } f
 import {
   aFormeDeJeton,
   DUREE_LIEN_MS,
+  FENETRE_LIENS_MS,
+  LIENS_MAX_PAR_MEMBRE_ET_HEURE,
   lienUtilisable,
   nouveauJeton,
   type NatureLien,
@@ -41,6 +43,29 @@ export async function creerLien(
     },
   });
   return jeton;
+}
+
+/** Un second clic ne doit pas envoyer un second e-mail. */
+const ECART_ENTRE_LIENS_MS = 60_000;
+
+/**
+ * Compté par PERSONNE : retirer, réinviter ou changer d'adresse crée un autre membre, et ne remet pas le
+ * compteur à zéro. À lire sous le verrou de la fiche.
+ */
+export async function refusDeLien(
+  tx: Tx,
+  personne: { readonly clientId: string; readonly contactId: string },
+  maintenant: Date,
+  ecartExige: boolean,
+): Promise<"lien_recent" | "trop_de_liens" | null> {
+  const liens = await tx.espaceClientLien.findMany({
+    where: { membre: personne, creeLe: { gt: new Date(maintenant.getTime() - FENETRE_LIENS_MS) } },
+    select: { creeLe: true, revokedAt: true },
+  });
+  const recent = (l: (typeof liens)[number]) =>
+    l.revokedAt === null && maintenant.getTime() - l.creeLe.getTime() < ECART_ENTRE_LIENS_MS;
+  if (ecartExige && liens.some(recent)) return "lien_recent";
+  return liens.length >= LIENS_MAX_PAR_MEMBRE_ET_HEURE ? "trop_de_liens" : null;
 }
 
 interface Envoi {

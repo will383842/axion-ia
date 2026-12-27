@@ -12,14 +12,14 @@ import {
 } from "@/server/qualiopi/espace-client/acces-membre";
 
 import { tracerAcces } from "./journal";
-import { creerLien, envoyerOuEteindre, type Remise } from "./liens";
+import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
   espaceOuvertPourFiche,
   ficheOuvrable,
   responsablesUtilisables,
   SELECT_MEMBRE,
-  verrouillerFiche,
+  verrouillerFichePourRetirer,
   type MembreComplet,
   type Tx,
 } from "./membre";
@@ -35,10 +35,17 @@ export type RefusInvitation =
   | "effacement_demande"
   | "boite_generique"
   | "deja_membre"
-  | "responsable_d_abord";
+  | "responsable_d_abord"
+  | "lien_recent"
+  | "trop_de_liens";
 
 export type ResultatInvitation =
-  | ({ readonly ok: true; readonly membreId: string } & Remise)
+  | ({
+      readonly ok: true;
+      readonly membreId: string;
+      /** Le rôle de l'accès que celui-ci remplace (la personne en avait un, à une autre adresse). */
+      readonly ancienRole: string | null;
+    } & Remise)
   | { readonly ok: false; readonly refus: RefusInvitation };
 
 /**
@@ -89,7 +96,8 @@ export async function inviterMembre(e: {
 
   const cree = await prisma.$transaction(async (tx) => {
     // Deux invitations de la même fiche, ou une fusion en cours : l'une après l'autre.
-    await verrouillerFiche(tx, e.clientId);
+    // Le verrou d'un retrait : cette invitation peut remplacer un accès.
+    await verrouillerFichePourRetirer(tx, e.clientId);
     if (!(await espaceOuvertPourFiche(e.clientId, tx))) return non("espace_ferme");
     const fiche = await tx.client.findUnique({
       where: { id: e.clientId },
@@ -114,7 +122,7 @@ export async function inviterMembre(e: {
 
     const tous = await tx.espaceClientMembre.findMany({
       where: { clientId: e.clientId, retireLe: null },
-      select: { id: true, contactId: true, emailHash: true },
+      select: { id: true, contactId: true, emailHash: true, role: true },
     });
     // La même personne à une AUTRE adresse : elle en change. Son ancien accès est remplacé plus bas, une
     // fois tous les contrôles passés, même si elle est le dernier Responsable.
@@ -128,6 +136,9 @@ export async function inviterMembre(e: {
     if (e.role !== "responsable" && !responsables.some((id) => id !== ancien?.id)) {
       return non("responsable_d_abord");
     }
+    const personne = { clientId: e.clientId, contactId: contact.id };
+    const plafond = await refusDeLien(tx, personne, new Date(), false);
+    if (plafond) return non(plafond);
 
     const membre = await retirerPuisRecreer(tx, {
       clientId: e.clientId,
@@ -143,11 +154,13 @@ export async function inviterMembre(e: {
       clientId: e.clientId,
       membreId: membre.id,
     });
-    return { ok: true, membre, jeton, adresse: adresse.email } as const;
+    const ancienRole = ancien?.role ?? null;
+    return { ok: true, membre, jeton, adresse: adresse.email, ancienRole } as const;
   });
   if (!cree.ok) return cree;
 
   // Après la transaction : un e-mail parti ne se rappelle pas. S'il n'est pas parti, le lien est éteint,
   // la console le dit, et « Renvoyer un lien » marche aussitôt.
-  return { ok: true, membreId: cree.membre.id, ...(await envoyerOuEteindre(cree)) };
+  const { membre, ancienRole } = cree;
+  return { ok: true, membreId: membre.id, ancienRole, ...(await envoyerOuEteindre(cree)) };
 }

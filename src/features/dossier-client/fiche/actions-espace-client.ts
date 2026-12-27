@@ -17,12 +17,17 @@ import { avecMessageDeRetour } from "@/features/dossier-client/message-de-retour
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { avertissementAdresse } from "@/server/espace-client/acces/avertissements";
 import { PARAMETRE_CONFIRMATION } from "@/server/espace-client/acces/confirmation-adresse";
-import { estRoleConnu, inviterDepuisLaFiche } from "@/server/espace-client/acces/console";
+import {
+  estRoleConnu,
+  inviterDepuisLaFiche,
+  libelleRole,
+} from "@/server/espace-client/acces/console";
 import { changerAdresse, changerRole, renvoyerLien } from "@/server/espace-client/acces/modifier";
 import { couperTousLesAcces, retirerMembre } from "@/server/espace-client/acces/retirer";
 
 import {
   ADRESSE_RETENUE,
+  phraseAccesRemplace,
   phraseDeRemise,
   phraseDuDoute,
   PHRASE_AVERTISSEMENT,
@@ -102,7 +107,12 @@ export async function inviterEspaceClientFormAction(fd: FormData): Promise<void>
       invitePar: acteurId,
     });
     if (!resultat.ok) return refuser(resultat.refus);
-    return avecPrudence(`Accès ouvert. ${phraseDeRemise(resultat)}`, email ?? "");
+    const { ancienRole } = resultat;
+    const issue =
+      ancienRole === null
+        ? "Accès ouvert."
+        : phraseAccesRemplace(libelleRole(ancienRole), libelleRole(role));
+    return avecPrudence(`${issue} ${phraseDeRemise(resultat)}`, email ?? "");
   });
 }
 
@@ -154,6 +164,7 @@ export async function changerAdresseEspaceClientFormAction(fd: FormData): Promis
       email: champ(fd, "email"),
       emailRepete: champ(fd, "emailRepete"),
       inviter: champ(fd, "inviter") === "oui",
+      rouvrir: champ(fd, "rouvrir") === "oui",
       acteurId,
       confirmation: champ(fd, "verifiee") === "oui" ? champ(fd, "confirmation") : null,
     });

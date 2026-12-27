@@ -6,7 +6,7 @@ import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acc
 import { prisma } from "@/lib/prisma";
 
 import { tracerAcces } from "./journal";
-import { estLeDernierResponsable, verrouillerFiche, verrouillerMembre } from "./membre";
+import { estLeDernierResponsable, verrouillerFichePourRetirer, verrouillerMembre } from "./membre";
 
 export type ResultatRetrait = "retire" | "introuvable" | "dernier_responsable";
 
@@ -16,7 +16,7 @@ export async function retirerMembre(e: {
   readonly membreId: string;
 }): Promise<ResultatRetrait> {
   return prisma.$transaction(async (tx) => {
-    const vise = await verrouillerMembre(tx, e.clientId, e.membreId);
+    const vise = await verrouillerMembre(tx, e.clientId, e.membreId, verrouillerFichePourRetirer);
     if (!vise || vise.retireLe !== null) return "introuvable";
     if (await estLeDernierResponsable(tx, vise)) return "dernier_responsable";
     await retirerMembresEspaceClient(tx, { clientId: e.clientId, id: vise.id }, "retrait");
@@ -32,7 +32,7 @@ export async function retirerMembre(e: {
 /** « Couper tous les accès de cette entreprise » : dernier Responsable compris. */
 export async function couperTousLesAcces(clientId: string): Promise<number> {
   return prisma.$transaction(async (tx) => {
-    await verrouillerFiche(tx, clientId);
+    await verrouillerFichePourRetirer(tx, clientId);
     const n = await retirerMembresEspaceClient(tx, { clientId }, "acces_coupes");
     await tracerAcces(tx, { action: "acces_coupes", clientId, membreId: null });
     return n;

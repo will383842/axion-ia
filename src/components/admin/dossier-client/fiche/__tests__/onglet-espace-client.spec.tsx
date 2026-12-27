@@ -220,6 +220,11 @@ describe("onglet Espace client", () => {
       expect(doc.body.textContent).toContain("Maud Blanc");
       expect(doc.body.textContent).toContain("sans adresse sur la fiche");
       expect(doc.querySelector('[name="membreId"][value="m9"]') !== null).toBe(ouvert);
+      // « rouvrir » n'existe que là : le formulaire d'un accès vivant ne peut pas en rouvrir un.
+      const rouvrent = [...doc.querySelectorAll('[name="rouvrir"][value="oui"]')].map((c) =>
+        c.closest("form")?.querySelector('[name="membreId"]')?.getAttribute("value"),
+      );
+      expect(rouvrent).toEqual(ouvert ? ["m9"] : []);
     },
   );
 

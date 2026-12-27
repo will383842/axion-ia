@@ -19,7 +19,8 @@ import {
   responsablesUtilisables,
   SELECT_MEMBRE,
 } from "./membre";
-import { accesRouvrable, estBoitePartagee } from "./regles";
+import { estBoitePartagee } from "./regles";
+import { accesARouvrir } from "./rouvrir";
 
 export const CHOIX_DE_ROLE = ROLES_ESPACE_CLIENT.map((value) => ({
   value,
@@ -94,75 +95,76 @@ export interface EspaceDeLaFiche {
   readonly propose: string | null;
 }
 
-const libelleRole = (role: string): string =>
+export const libelleRole = (role: string): string =>
   estRoleConnu(role) ? LIBELLE_ROLE_ESPACE_CLIENT[role] : "Rôle inconnu";
 
 /** Lecture seule. */
 export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaFiche> {
-  const [reglage, ouvert, client, responsables, vivants, retires, contacts] = await Promise.all([
-    lireEtatEspaceClient(),
-    espaceOuvertPourFiche(clientId),
-    prisma.client.findUnique({ where: { id: clientId }, select: SELECT_MEMBRE.client.select }),
-    responsablesUtilisables(prisma, clientId),
-    prisma.espaceClientMembre.findMany({
-      where: { clientId, retireLe: null },
-      orderBy: [{ inviteLe: "asc" }, { id: "asc" }],
-      take: MEMBRES_MAX,
-      select: {
-        ...SELECT_MEMBRE,
-        contactId: true,
-        inviteLe: true,
-        derniereConnexionLe: true,
-        contact: {
-          select: {
-            ...SELECT_MEMBRE.contact.select,
-            adresses: { where: { effaceLe: null }, select: { email: true, emailHash: true } },
+  const [reglage, ouvert, client, responsables, vivants, retires, contacts, aRouvrir] =
+    await Promise.all([
+      lireEtatEspaceClient(),
+      espaceOuvertPourFiche(clientId),
+      prisma.client.findUnique({ where: { id: clientId }, select: SELECT_MEMBRE.client.select }),
+      responsablesUtilisables(prisma, clientId),
+      prisma.espaceClientMembre.findMany({
+        where: { clientId, retireLe: null },
+        orderBy: [{ inviteLe: "asc" }, { id: "asc" }],
+        take: MEMBRES_MAX,
+        select: {
+          ...SELECT_MEMBRE,
+          contactId: true,
+          inviteLe: true,
+          derniereConnexionLe: true,
+          contact: {
+            select: {
+              ...SELECT_MEMBRE.contact.select,
+              adresses: { where: { effaceLe: null }, select: { email: true, emailHash: true } },
+            },
           },
         },
-      },
-    }),
-    prisma.espaceClientMembre.findMany({
-      where: { clientId, retireLe: { not: null } },
-      orderBy: { retireLe: "desc" },
-      take: RETIRES_MAX,
-      select: {
-        id: true,
-        contactId: true,
-        role: true,
-        retireLe: true,
-        retireMotif: true,
-        derniereConnexionLe: true,
-        contact: { select: { nom: true } },
-      },
-    }),
-    prisma.clientContact.findMany({
-      where: {
-        clientId,
-        statut: "actif",
-        partiLe: null,
-        espaceClientMembres: { none: { clientId, retireLe: null } },
-      },
-      orderBy: [{ estContactFacturation: "desc" }, { nom: "asc" }],
-      take: CONTACTS_MAX,
-      select: {
-        id: true,
-        nom: true,
-        estContactFacturation: true,
-        adresses: {
-          where: { effaceLe: null },
-          orderBy: { ajouteeLe: "asc" },
-          select: { id: true, email: true, emailHash: true },
+      }),
+      prisma.espaceClientMembre.findMany({
+        where: { clientId, retireLe: { not: null } },
+        orderBy: { retireLe: "desc" },
+        take: RETIRES_MAX,
+        select: {
+          id: true,
+          contactId: true,
+          role: true,
+          retireLe: true,
+          retireMotif: true,
+          derniereConnexionLe: true,
+          contact: { select: { nom: true } },
         },
-      },
-    }),
-  ]);
+      }),
+      prisma.clientContact.findMany({
+        where: {
+          clientId,
+          statut: "actif",
+          partiLe: null,
+          espaceClientMembres: { none: { clientId, retireLe: null } },
+        },
+        orderBy: [{ estContactFacturation: "desc" }, { nom: "asc" }],
+        take: CONTACTS_MAX,
+        select: {
+          id: true,
+          nom: true,
+          estContactFacturation: true,
+          adresses: {
+            where: { effaceLe: null },
+            orderBy: { ajouteeLe: "asc" },
+            select: { id: true, email: true, emailHash: true },
+          },
+        },
+      }),
+      accesARouvrir(prisma, clientId),
+    ]);
 
   const prises = new Set(vivants.map((m) => m.emailHash));
   const libres = contacts.map((c) => ({
     ...c,
     adresses: c.adresses.filter((a) => !prises.has(a.emailHash)),
   }));
-  const sansAdresseLibre = new Set(libres.filter((c) => c.adresses.length === 0).map((c) => c.id));
   // Du plus récent au plus ancien : le premier de chaque personne est son dernier accès.
   const dernierRetrait = new Map([...retires].reverse().map((m) => [m.contactId, m.id]));
   const ontUnAcces = new Set(vivants.map((m) => m.contactId));
@@ -214,14 +216,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
             },
           ],
     ),
-    aRouvrir: retires
-      .filter(
-        (m) =>
-          sansAdresseLibre.has(m.contactId) &&
-          dernierRetrait.get(m.contactId) === m.id &&
-          accesRouvrable(m.retireMotif),
-      )
-      .map((m) => ({ id: m.id, nom: m.contact.nom, roleLibelle: libelleRole(m.role) })),
+    aRouvrir: aRouvrir.map((a) => ({ id: a.id, nom: a.nom, roleLibelle: libelleRole(a.role) })),
     invitables: libres.flatMap((c) =>
       c.adresses.map((a) => ({
         adresseId: a.id,

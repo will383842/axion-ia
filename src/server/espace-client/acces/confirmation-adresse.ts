@@ -1,7 +1,7 @@
 /**
  * Espace client (ADR 0086, lot L5) : la confirmation d'une adresse saisie qui surprend. L'écran prévient,
  * puis l'on recommence en cochant une case. Le sceau prouve au serveur que l'avertissement a été rendu,
- * pour CETTE adresse, CETTE personne, CES raisons et CET administrateur, il y a moins d'un quart d'heure.
+ * pour CETTE adresse, CETTE personne, CE geste, CES raisons et CET administrateur, il y a moins d'un quart d'heure.
  *
  * Il passe par une URL : il ne porte ni adresse, ni nom, ni la fiche où l'adresse a été trouvée. PUR.
  */
@@ -16,6 +16,8 @@ export interface AdresseDouteuse {
   readonly membreId: string;
   readonly empreinte: string;
   readonly raisons: readonly RaisonDeDoute[];
+  /** Rouvrir un accès fermé est un autre geste que changer une adresse : l'un ne confirme pas l'autre. */
+  readonly rouvrir: boolean;
 }
 
 export const PARAMETRE_CONFIRMATION = "verifier";
@@ -34,6 +36,7 @@ function signer(a: AdresseDouteuse, expire: number): string {
     a.membreId,
     a.empreinte,
     [...a.raisons].sort().join("+"),
+    a.rouvrir ? "rouvrir" : "changer",
     expire,
   ];
   return createHmac("sha256", cle).update(contenu.join("\n")).digest("base64url");

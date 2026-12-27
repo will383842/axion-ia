@@ -159,15 +159,26 @@ export async function verrouillerFiche(tx: Tx, clientId: string): Promise<void> 
 }
 
 /**
+ * Le même verrou, pour un geste qui RETIRE un accès : `retirerMembresEspaceClient` prend la fiche en
+ * `FOR UPDATE`. Un verrou qui se renforce en route s'interbloque avec l'ajout d'une facture (40P01), et la
+ * coupure échouerait : on prend donc le plus fort dès le début.
+ */
+export async function verrouillerFichePourRetirer(tx: Tx, clientId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM clients WHERE id = ${clientId}::uuid FOR UPDATE`;
+}
+
+/**
  * Avant de créer un lien ou une session : la fiche, puis le membre, toujours dans cet ordre (ADR 0086).
- * Rend le membre relu APRÈS les verrous, ou `null` s'il n'est pas (ou plus) de cette fiche.
+ * Rend le membre relu APRÈS les verrous, ou `null` s'il n'est pas (ou plus) de cette fiche. Un geste qui
+ * retire un accès passe `verrouillerFichePourRetirer`.
  */
 export async function verrouillerMembre(
   tx: Tx,
   clientId: string,
   membreId: string,
+  verrouiller: typeof verrouillerFiche = verrouillerFiche,
 ): Promise<MembreComplet | null> {
-  await verrouillerFiche(tx, clientId);
+  await verrouiller(tx, clientId);
   await tx.$queryRaw`SELECT id FROM espace_client_membres WHERE id = ${membreId}::uuid FOR UPDATE`;
   return tx.espaceClientMembre.findFirst({
     where: { id: membreId, clientId },

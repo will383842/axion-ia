@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 
+import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acces-espace-client";
 import { domaineDe, natureAdresse, natureDuDomaine } from "@/lib/email/nature-adresse";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -24,7 +25,7 @@ import {
 } from "./confirmation-adresse";
 import { retirerPuisRecreer } from "./inviter";
 import { tracerAcces } from "./journal";
-import { creerLien, envoyerOuEteindre, type Remise } from "./liens";
+import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
   empreintesDeLaPersonne,
@@ -32,19 +33,18 @@ import {
   estLeDernierResponsable,
   ficheOuvrable,
   responsablesUtilisables,
+  verrouillerFichePourRetirer,
   verrouillerMembre,
   type MembreComplet,
   type Tx,
 } from "./membre";
-import {
-  accesRouvrable,
-  estBoitePartagee,
-  FENETRE_LIENS_MS,
-  LIENS_MAX_PAR_MEMBRE_ET_HEURE,
-} from "./regles";
+import { estBoitePartagee } from "./regles";
+import { accesARouvrir } from "./rouvrir";
 
 export type RefusModification =
   | "introuvable"
+  | "acces_retire"
+  | "non_rouvrable"
   | "personne_partie"
   | "role_inconnu"
   | "dernier_responsable"
@@ -126,26 +126,6 @@ export async function changerRole(
 }
 
 // ── Les liens ────────────────────────────────────────────────────────────────
-
-/** Un second clic ne doit pas envoyer un second e-mail. */
-const ECART_ENTRE_LIENS_MS = 60_000;
-
-/** Compté par PERSONNE : changer d'adresse crée un autre membre, et ne remet pas le compteur à zéro. */
-async function refusDeLien(
-  tx: Tx,
-  personne: { readonly clientId: string; readonly contactId: string },
-  maintenant: Date,
-  ecartExige: boolean,
-): Promise<RefusModification | null> {
-  const liens = await tx.espaceClientLien.findMany({
-    where: { membre: personne, creeLe: { gt: new Date(maintenant.getTime() - FENETRE_LIENS_MS) } },
-    select: { creeLe: true, revokedAt: true },
-  });
-  const recent = (l: (typeof liens)[number]) =>
-    l.revokedAt === null && maintenant.getTime() - l.creeLe.getTime() < ECART_ENTRE_LIENS_MS;
-  if (ecartExige && liens.some(recent)) return "lien_recent";
-  return liens.length >= LIENS_MAX_PAR_MEMBRE_ET_HEURE ? "trop_de_liens" : null;
-}
 
 /** L'espace est-il ouvert pour cette fiche ? Exigé avant tout geste qui envoie un e-mail. */
 async function refusDEnvoi(tx: Tx, membre: MembreComplet): Promise<RefusModification | null> {
@@ -238,12 +218,36 @@ interface AConfirmer {
 }
 
 /**
+ * Une demande d'effacement a pu arriver entre la lecture de la marque et l'écriture d'une adresse NOUVELLE :
+ * elle n'a alors trouvé personne à cette adresse, et n'attend aucun verrou. La marque est posée avant cette
+ * recherche : relue une fois l'adresse visible, elle ne peut plus nous échapper.
+ */
+async function refermerSiEffacementDemande(
+  membre: MembreComplet,
+  contactId: string,
+): Promise<boolean> {
+  const portees = await empreintesDeLaPersonne(prisma, contactId);
+  if (!(await effacementDemande(prisma, [membre.emailHash, ...portees]))) return false;
+  const vise = { clientId: membre.clientId, id: membre.id };
+  await prisma.$transaction(async (tx) => {
+    await retirerMembresEspaceClient(tx, vise, "effacement");
+    await tracerAcces(tx, {
+      action: "membre_retire",
+      clientId: membre.clientId,
+      membreId: membre.id,
+    });
+  });
+  return true;
+}
+
+/**
  * L'adresse par laquelle cette personne entre. L'ancien accès est RETIRÉ et un autre est créé, avec le même
  * rôle (`retirerPuisRecreer`) ; une invitation ne part que si `inviter`. Une adresse nouvelle s'AJOUTE à la
  * personne : l'ancienne reste, et l'adresse de facturation de la fiche ne change pas.
  *
- * Vaut aussi pour un accès déjà retiré, si la personne est toujours là et n'en a pas d'autre : c'est la seule
- * réparation quand la fiche n'a plus aucune adresse pour elle. L'invitation part alors toujours.
+ * `rouvrir` : le geste vient de la liste « à rouvrir », et vise un accès déjà retiré. Il est rejugé sous
+ * verrou par la règle de cette liste (`accesARouvrir`), et l'invitation part toujours. Sans lui, un accès
+ * retiré reste retiré : la page affichée était périmée, un collègue vient de le couper.
  */
 export async function changerAdresse(
   e: Vise & {
@@ -251,6 +255,7 @@ export async function changerAdresse(
     /** La seconde saisie, exigée si l'adresse est nouvelle pour cette personne. */
     readonly emailRepete: string;
     readonly inviter: boolean;
+    readonly rouvrir: boolean;
     readonly acteurId: string;
     /** Le sceau rendu par un premier essai, si l'administrateur a coché « j'ai vérifié ». */
     readonly confirmation: string | null;
@@ -272,14 +277,14 @@ export async function changerAdresse(
   if (empreinte === null) return non("adresse_illisible");
 
   const fait = await prisma.$transaction(async (tx) => {
-    const ancien = await verrouillerMembre(tx, e.clientId, e.membreId);
+    const ancien = await verrouillerMembre(tx, e.clientId, e.membreId, verrouillerFichePourRetirer);
     if (!ancien) return non("introuvable");
-    const { contactId, retireMotif } = await tx.espaceClientMembre.findUniqueOrThrow({
-      where: { id: ancien.id },
-      select: { contactId: true, retireMotif: true },
-    });
     const vivant = ancien.retireLe === null;
-    if (!vivant && !accesRouvrable(retireMotif)) return non("introuvable");
+    if (vivant === e.rouvrir) return non(vivant ? "non_rouvrable" : "acces_retire");
+    const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
+      where: { id: ancien.id },
+      select: { contactId: true },
+    });
     const role = roleEffectif({ ...ancien, retireLe: null });
     if (role === null) return non("personne_partie");
     if (vivant && ancien.emailHash === empreinte) return non("adresse_identique");
@@ -288,6 +293,8 @@ export async function changerAdresse(
         where: { clientId: e.clientId, contactId, retireLe: null },
       });
       if (autre > 0) return non("deja_membre");
+      const rouvrables = await accesARouvrir(tx, e.clientId, contactId);
+      if (!rouvrables.some((a) => a.id === ancien.id)) return non("non_rouvrable");
       const responsables = await responsablesUtilisables(tx, e.clientId);
       if (role !== "responsable" && responsables.length === 0) return non("responsable_d_abord");
     }
@@ -336,6 +343,7 @@ export async function changerAdresse(
       membreId: ancien.id,
       empreinte,
       raisons,
+      rouvrir: e.rouvrir,
     };
     if (raisons.length > 0 && !confirmationValable(e.confirmation, doute, maintenant)) {
       const confirmation = scellerConfirmation(doute, maintenant);
@@ -361,10 +369,11 @@ export async function changerAdresse(
       membreId: membre.id,
     });
     const jeton = inviter ? await creerLien(tx, membre.id, "invitation", maintenant) : null;
-    return { ok: true, membre, jeton } as const;
+    return { ok: true, membre, contactId, jeton } as const;
   });
   if (!fait.ok) return fait;
-  const { membre, jeton } = fait;
+  const { membre, contactId, jeton } = fait;
+  if (await refermerSiEffacementDemande(membre, contactId)) return non("effacement_demande");
   const remise = jeton === null ? null : await envoyerOuEteindre({ membre, jeton, adresse });
   return { ok: true, membreId: membre.id, adresse, remise };
 }

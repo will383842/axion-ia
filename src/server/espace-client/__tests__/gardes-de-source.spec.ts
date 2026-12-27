@@ -94,6 +94,8 @@ describe("cloisonnement des services d'accès", () => {
     "client",
     "clientContact",
     "clientContactAdresse",
+    // Une fusion a-t-elle déplacé cette personne depuis la fermeture de son accès ? Identifiants seuls.
+    "clientFusionElement",
     "clientTestInterne",
     // La seule marque « effacement demandé », par empreinte.
     "emailOpposition",
