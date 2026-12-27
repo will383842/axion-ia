@@ -16,25 +16,31 @@ import {
 export const MAX_ARTICLES_RETIRES = 2_000;
 
 export async function adressesArticlesRetires(): Promise<string[]> {
-  const retires = await prisma.articleTranslation.findMany({
-    where: {
-      locale: "fr",
-      article: { status: "archived", publishedAt: { not: null }, isNews: false },
-    },
-    select: { slug: true, article: { select: { templateVariant: true } } },
-    orderBy: { article: { updatedAt: "desc" } },
-  });
+  // Une seule photographie de la base : en `RepeatableRead`, un article remis en ligne ou redirigé
+  // pendant la lecture ne peut pas se retrouver dans la liste d'un côté et manquer aux exclusions de
+  // l'autre. Les exclusions sont lues en premier.
+  const [renommes, redirigees, retires] = await prisma.$transaction(
+    [
+      prisma.articleSlugHistory.findMany({
+        where: {
+          oldLocale: "fr",
+          article: { status: "published", translations: { some: { locale: "fr" } } },
+        },
+        select: { oldSlug: true },
+      }),
+      prisma.seoRedirection.findMany({ where: { etat: "active" }, select: { source: true } }),
+      prisma.articleTranslation.findMany({
+        where: {
+          locale: "fr",
+          article: { status: "archived", publishedAt: { not: null }, isNews: false },
+        },
+        select: { slug: true, article: { select: { templateVariant: true } } },
+        orderBy: { article: { updatedAt: "desc" } },
+      }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
   if (retires.length === 0) return [];
-  const [renommes, redirigees] = await Promise.all([
-    prisma.articleSlugHistory.findMany({
-      where: {
-        oldLocale: "fr",
-        article: { status: "published", translations: { some: { locale: "fr" } } },
-      },
-      select: { oldSlug: true },
-    }),
-    prisma.seoRedirection.findMany({ where: { etat: "active" }, select: { source: true } }),
-  ]);
   const exclus = new Set([
     ...getAllBlogSlugs().map((s) => `/fr/blog/${s}`),
     ...renommes.map((r) => `/fr/blog/${r.oldSlug}`),

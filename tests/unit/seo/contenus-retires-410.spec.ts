@@ -5,8 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const traductions = vi.fn();
 const historiques = vi.fn();
 const redirections = vi.fn();
+const transaction = vi.fn(async (lectures: Promise<unknown>[], _options?: unknown) =>
+  Promise.all(lectures),
+);
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction: (l: Promise<unknown>[], o?: unknown) => transaction(l, o),
     articleTranslation: { findMany: (a: unknown) => traductions(a) },
     articleSlugHistory: { findMany: (a: unknown) => historiques(a) },
     seoRedirection: { findMany: (a: unknown) => redirections(a) },
@@ -28,6 +32,7 @@ import {
   marquerArticleRetire,
   reinitialiserArticlesRetires,
 } from "@/lib/content/articles-retires-edge";
+import { reinitialiserRedirectionsSeo } from "@/lib/seo/redirections-edge";
 
 const ligne = (slug: string, templateVariant: string | null = null) => ({
   slug,
@@ -52,11 +57,25 @@ async function visiter(
 
 beforeEach(() => {
   reinitialiserArticlesRetires();
+  reinitialiserRedirectionsSeo();
+  transaction.mockClear();
   traductions.mockReset().mockResolvedValue([]);
   historiques.mockReset().mockResolvedValue([]);
   redirections.mockReset().mockResolvedValue([]);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+const appelerProxy = async (chemin: string) => {
+  const r = (await proxy(
+    new NextRequest(`https://axion-ia.com${chemin}`),
+    {} as Parameters<typeof proxy>[1],
+  )) as Response;
+  await attendre();
+  return r;
+};
 
 describe("liste des adresses retirées", () => {
   it("articles de blog archivés et déjà publiés seulement : ni brouillon, ni actualité", async () => {
@@ -90,6 +109,36 @@ describe("liste des adresses retirées", () => {
     redirections.mockResolvedValue([{ source: "/fr/blog/fusionne" }]);
     expect(await (await GET()).text()).toBe("blog/retire\n");
     expect(redirections.mock.calls[0]![0]).toMatchObject({ where: { etat: "active" } });
+  });
+
+  it("historique : seul le slug d'un article PUBLIÉ est exclu", async () => {
+    const historique = [
+      { oldSlug: "ancien-d-un-publie", statut: "published" },
+      { oldSlug: "ancien-d-un-retire", statut: "archived" },
+    ];
+    // La doublure applique le filtre demandé : sans `status: "published"`, les deux sortiraient.
+    historiques.mockImplementation(async (a: { where: { article?: { status?: string } } }) =>
+      historique.filter((h) => [undefined, h.statut].includes(a.where.article?.status)),
+    );
+    traductions.mockResolvedValue([ligne("ancien-d-un-publie"), ligne("ancien-d-un-retire")]);
+    expect(await (await GET()).text()).toBe("blog/ancien-d-un-retire\n");
+  });
+
+  it("une seule photographie de la base, les exclusions lues avant les archivés", async () => {
+    await GET();
+    expect(transaction.mock.calls[0]![1]).toEqual({ isolationLevel: "RepeatableRead" });
+    const archives = traductions.mock.invocationCallOrder[0]!;
+    expect(historiques.mock.invocationCallOrder[0]!).toBeLessThan(archives);
+    expect(redirections.mock.invocationCallOrder[0]!).toBeLessThan(archives);
+  });
+
+  it.each([
+    ["des archivés", traductions],
+    ["de l'historique", historiques],
+    ["des redirections", redirections],
+  ])("base en panne (lecture %s) : la route échoue, jamais une liste vide", async (_n, lecture) => {
+    lecture.mockRejectedValue(new Error("base injoignable"));
+    await expect(GET()).rejects.toThrow("base injoignable");
   });
 
   it("au plus 2000 lignes", async () => {
@@ -189,19 +238,45 @@ describe("410 autonome", () => {
 describe("branché dans le proxy", () => {
   it("retiré → 410 autonome, publié → 200", async () => {
     vi.stubGlobal("fetch", liste());
-    const appeler = async (chemin: string) => {
-      const r = (await proxy(
-        new NextRequest(`https://axion-ia.com${chemin}`),
-        {} as Parameters<typeof proxy>[1],
-      )) as Response;
-      await attendre();
-      return r;
-    };
-    await appeler("/fr/a-propos");
-    const retire = await appeler("/fr/blog/retire");
+    await appelerProxy("/fr/a-propos");
+    const retire = await appelerProxy("/fr/blog/retire");
     expect(retire.status).toBe(410);
     expect(retire.headers.get("x-middleware-next")).toBeNull();
     expect(retire.headers.get("cache-control")).toBe("private, no-store");
-    expect((await appeler("/fr/blog/publie")).status).toBe(200);
+    expect((await appelerProxy("/fr/blog/publie")).status).toBe(200);
+  });
+
+  it("adresse redirigée ET présente dans la liste des retirés : 301, jamais 410", async () => {
+    const f = vi.fn(async (url: string) =>
+      url.includes("redirections")
+        ? new Response("/fr/blog/retire\t/fr/blog/nouveau\n")
+        : new Response("blog/retire\nblog/temoin\n"),
+    );
+    vi.stubGlobal("fetch", f);
+    vi.stubEnv("SEO_REDIRECTIONS_ENABLED", "true");
+    await appelerProxy("/fr/a-propos");
+    // Témoin : la liste des retirés est bien en mémoire.
+    expect((await appelerProxy("/fr/blog/temoin")).status).toBe(410);
+    const r = await appelerProxy("/fr/blog/retire");
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe("https://axion-ia.com/fr/blog/nouveau");
+  });
+
+  it("base en panne : la route échoue et le proxy ne renvoie aucun 410", async () => {
+    traductions.mockRejectedValue(new Error("base injoignable"));
+    // Comme Next : une route qui lève répond 500.
+    const route = vi.fn(async () => {
+      try {
+        return await GET();
+      } catch {
+        return new Response("Internal Server Error", { status: 500 });
+      }
+    });
+    vi.stubGlobal("fetch", route);
+    await appelerProxy("/fr/a-propos");
+    expect((await appelerProxy("/fr/blog/retire")).status).toBe(200);
+    expect((await appelerProxy("/fr/blog/retire")).status).toBe(200);
+    expect(route).toHaveBeenCalled();
+    expect(traductions).toHaveBeenCalled();
   });
 });

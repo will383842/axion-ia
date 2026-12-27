@@ -28,7 +28,11 @@ const vider = async () => {
   await new Promise((r) => setTimeout(r, 0));
 };
 
-beforeEach(() => reinitialiserRedirectionsSeo());
+beforeEach(() => {
+  reinitialiserRedirectionsSeo();
+  // Le proxy lit aussi la liste des articles retirés : jamais d'appel réseau depuis les tests.
+  vi.stubGlobal("fetch", liste(""));
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
