@@ -9,6 +9,7 @@ import { useEffect, useId, useState, useTransition } from "react";
  *   Sans clé, ou avec une clé qu'aucun champ ne porte (réseau, serveur, lien expiré), aucun champ n'est marqué.
  *   Sans argument : l'erreur s'efface.
  * - `lier(...cles)` : à étaler sur le champ, ou sur le groupe (`fieldset`, `role="group"`) d'un choix.
+ *   `data-erreur` : la feuille du portail répète le message sous les notes, le vrai message étant trop bas pour être vu.
  * - `alerte(classes)` : le message, à sa place habituelle.
  */
 export function useErreurChamp() {
@@ -33,7 +34,12 @@ export function useErreurChamp() {
     signaler,
     lier: (...cles: string[]) =>
       erreur?.champ !== undefined && cles.includes(erreur.champ)
-        ? { "aria-invalid": true, "aria-describedby": id, onInput: () => setErreur(null) }
+        ? {
+            "aria-invalid": true,
+            "aria-describedby": id,
+            "data-erreur": erreur.message,
+            onInput: () => setErreur(null),
+          }
         : undefined,
     alerte: (classes: string) =>
       erreur && (
