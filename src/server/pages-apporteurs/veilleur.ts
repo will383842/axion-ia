@@ -14,6 +14,8 @@ import { MESSAGE_CONTROLE_ARRETE } from "./messages";
 
 export const SILENCE_MAXIMAL_MS = 26 * 60 * 60 * 1000;
 const PERIODE_MS = 60 * 60 * 1000;
+/** Des mises en ligne rapprochées ne doivent pas repousser le premier passage sans fin. */
+const PREMIER_PASSAGE_MS = 5 * 60 * 1000;
 
 export interface DepsVeilleur {
   maintenant: () => Date;
@@ -41,11 +43,11 @@ export async function passerVeilleur(deps: DepsVeilleur): Promise<boolean> {
   return true;
 }
 
-/** Démarré par `instrumentation.ts`. Premier passage après une heure, jamais à la construction. */
+/** Démarré par `instrumentation.ts`. Premier passage après cinq minutes, jamais à la construction. */
 export function demarrerVeilleurPages(): void {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return;
   let dernierDit: string | null = null;
-  setInterval(() => {
+  const passer = () => {
     void (async () => {
       const [{ prisma }, { redis }, { alerterPagesApporteurs }] = await Promise.all([
         import("@/lib/prisma"),
@@ -81,5 +83,7 @@ export function demarrerVeilleurPages(): void {
         err instanceof Error ? err.name : "inconnue",
       );
     });
-  }, PERIODE_MS).unref();
+  };
+  setTimeout(passer, PREMIER_PASSAGE_MS).unref();
+  setInterval(passer, PERIODE_MS).unref();
 }

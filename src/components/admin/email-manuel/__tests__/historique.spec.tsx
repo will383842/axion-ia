@@ -32,6 +32,8 @@ vi.mock("@/lib/prisma", () => ({
         "documentRecipient",
         "teamMember",
         "rencontreParticipant",
+        "emargementSignature",
+        "empreinteInterdite",
       ].map((t) => [t, { findMany: async () => [] }]),
     ),
   },

@@ -42,6 +42,7 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { deleteCv } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { verifyEffacementCandidatureToken } from "@/server/vivier/token";
 
 /** Action consignée au journal d'activité. */
@@ -108,6 +109,12 @@ export async function effacerCandidatureParLeCandidat(
   if (!dossier) return "deja";
   if (dossier.status === "hired") return "recrute";
 
+  // La trace se lit AVANT les fichiers et la ligne.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "JobApplication", entiteId: id }] },
+    { regle: "toujours", origine: "candidature", cibleId: id },
+  );
+
   // Fichiers d'abord, ligne ensuite — cf. en-tête.
   await deleteCv(dossier.cvStoragePath);
   await deleteCv(dossier.photoStoragePath);
@@ -116,8 +123,10 @@ export async function effacerCandidatureParLeCandidat(
   // `deleteMany` et non `delete` : un double clic simultané ne lève pas
   // d'erreur (la seconde requête compte 0 ligne), et le statut est relu dans
   // la même instruction — un passage à `hired` entre-temps n'efface rien.
-  const { count } = await prisma.jobApplication.deleteMany({
-    where: { id, status: { not: "hired" } },
+  const count = await prisma.$transaction(async (tx) => {
+    const r = await tx.jobApplication.deleteMany({ where: { id, status: { not: "hired" } } });
+    if (r.count > 0) await ecrireTrace(tx, trace);
+    return r.count;
   });
   if (count === 0) return "deja";
 

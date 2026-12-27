@@ -144,3 +144,16 @@ describe("lireStatsEspace — borne de lecture", () => {
     expect(appel("commission").args.take).toBe(BORNE_STATS + 1);
   });
 });
+
+describe("lireStatsEspace — présentations non montrées (lot 2-F2)", () => {
+  it("écartées à la demande seulement, la lecture reste cloisonnée", async () => {
+    await lireStatsEspace(A, NOW, 6);
+    expect(ouDe("presentation")).not.toHaveProperty("statut");
+    h.appels = [];
+    await lireStatsEspace(A, NOW, 6, { sansNonMontrees: true });
+    expect(ouDe("presentation")).toMatchObject({
+      apporteurId: A,
+      statut: { not: "dementie" },
+    });
+  });
+});

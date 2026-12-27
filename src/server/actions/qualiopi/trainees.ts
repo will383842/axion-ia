@@ -13,6 +13,12 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail } from "@/lib/security/email-hash";
+import {
+  ErreurTraceAdresse,
+  operationsTrace,
+  preparerTraceRemplacement,
+} from "@/server/email-manuel/trace-effacement";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import {
   chiffrerDetailSante,
@@ -253,7 +259,21 @@ export async function updateTraineeAction(
         : null;
     const declareLe = new Date();
 
-    await prisma.trainee.update({
+    // Adresse remplacée : une personne opposée ne doit pas redevenir joignable par la nouvelle.
+    const adresseAvant =
+      fields.email !== undefined
+        ? (await prisma.trainee.findUnique({ where: { id }, select: { email: true } }))?.email
+        : undefined;
+    const trace =
+      adresseAvant && normalizeEmail(adresseAvant) !== normalizeEmail(fields.email!)
+        ? await preparerTraceRemplacement(
+            { adresses: [adresseAvant], fiches: [{ entiteType: "Trainee", entiteId: id }] },
+            "stagiaire_adresse",
+            id,
+          )
+        : [];
+
+    const ecriture = {
       where: { id },
       data: {
         ...(fields.nom !== undefined ? { nom: fields.nom } : {}),
@@ -276,7 +296,21 @@ export async function updateTraineeAction(
           ? { consentementVersion, consentementAt: new Date() }
           : {}),
       },
-    });
+    };
+    if (trace.length === 0) {
+      await prisma.trainee.update(ecriture);
+    } else {
+      try {
+        await prisma.$transaction([
+          prisma.trainee.update(ecriture),
+          ...operationsTrace(prisma, trace),
+        ]);
+      } catch (err) {
+        // L'adresse déjà prise reste dite comme telle ; le reste vient de la trace.
+        if ((err as { code?: string })?.code === "P2002") throw err;
+        throw new ErreurTraceAdresse();
+      }
+    }
 
     await logQualiopiActivity({
       action: "qualiopi.trainee.update",
@@ -300,6 +334,7 @@ export async function updateTraineeAction(
 
     return { data: { id } };
   } catch (err) {
+    if (err instanceof ErreurTraceAdresse) return { error: err.message };
     if ((err as { code?: string })?.code === "P2002") {
       return { error: "Un stagiaire avec cet email existe déjà." };
     }

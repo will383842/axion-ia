@@ -88,6 +88,15 @@ describe("layout des apporteurs : l'interrupteur console V10", () => {
     h.chemin = "/fr/secret/apporteurs/challenges";
     expect(await rendre()).toContain("/fr/secret/apporteurs/challenges");
   });
+
+  it("ALLUMÉ, page Pilotage : le fil dit « Pilotage », sans les onglets de la liste", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
+    h.chemin = "/fr/secret/apporteurs/pilotage";
+    const html = await rendre();
+    expect(html).toContain("/fr/secret/apporteurs/pilotage");
+    expect(html).not.toContain("onglet=a_verifier");
+  });
 });
 
 describe("CSS .admin-ton-apporteurs-v10", () => {
