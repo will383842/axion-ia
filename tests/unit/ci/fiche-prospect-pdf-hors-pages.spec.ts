@@ -50,7 +50,10 @@ describe("le PDF des fiches reste hors des pages", () => {
       (f) =>
         !/(?:fiche-prospect|fiche-pdf-primitives|aide-memoire|fiche-loi-ia-neutre|affiche-journee-ia)(?:-pdf)?\.tsx$/.test(
           f,
-        ) && !/[\\/]rendu[\\/][^\\/]+\.tsx$/.test(f),
+        ) &&
+        !/[\\/]rendu[\\/][^\\/]+\.tsx$/.test(f) &&
+        // Affiche des challenges à plusieurs niveaux : rendu serveur, importé par la seule route PDF.
+        !/[\\/]challenge-paliers[\\/]pdf\.tsx$/.test(f),
     );
     const fautifs = purs.filter((f) => /@react-pdf\/renderer|qrcode/.test(readFileSync(f, "utf8")));
     expect(fautifs.map(court)).toEqual([]);

@@ -126,6 +126,15 @@ export interface ExportReseauApporteur {
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
     }>;
+    /**
+     * Ses « présenter un contact » : date, origine et coupure du lien. Jamais l'identité de la personne présentée
+     * (donnée d'un tiers).
+     */
+    readonly contactsPresentes?: ReadonlyArray<{
+      readonly presenteLe: Date;
+      readonly source: string;
+      readonly coupeLe: Date | null;
+    }>;
     /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
     readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
     /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
@@ -258,6 +267,12 @@ export interface ExportReseauApporteur {
   } | null;
   /** Refus de page, avec sa date d'annulation éventuelle. */
   readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
+  /** La personne PRÉSENTÉE à la candidature : qui l'a présentée (origine des données) et quand. */
+  readonly presentateurs?: ReadonlyArray<{
+    readonly nom: string;
+    readonly presenteLe: Date;
+    readonly source: string;
+  }>;
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
@@ -277,6 +292,58 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
+async function lireSiPresente<T>(lire: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await lire();
+  } catch (e) {
+    if (estTableAbsente(e)) return [];
+    throw e;
+  }
+}
+
+/** Qui a présenté cette personne : par sa fiche, ou par ses candidatures (empreinte de son adresse). */
+async function presentateursDe(
+  empreinte: string,
+  apporteurId: string | null,
+): Promise<NonNullable<ExportReseauApporteur["presentateurs"]>> {
+  const candidatures = await prisma.submission.findMany({
+    where: { contactEmailHash: empreinte },
+    select: { id: true },
+  });
+  // La candidature de la fiche AUSSI : dossier pas rattaché, ou adresse changée depuis.
+  const fiche = apporteurId
+    ? await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { submissionId: true },
+      })
+    : null;
+  const ou = [
+    ...(apporteurId ? [{ presenteId: apporteurId }] : []),
+    ...(fiche?.submissionId ? [{ submissionId: fiche.submissionId }] : []),
+    ...(candidatures.length > 0 ? [{ submissionId: { in: candidatures.map((c) => c.id) } }] : []),
+  ];
+  if (ou.length === 0) return [];
+  const liens = await lireSiPresente(() =>
+    prisma.presentationContact.findMany({
+      where: { OR: ou },
+      select: { presentateurId: true, presenteLe: true, source: true },
+    }),
+  );
+  const ids = liens.flatMap((l) => (l.presentateurId ? [l.presentateurId] : []));
+  if (ids.length === 0) return [];
+  const fiches = await prisma.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, prenom: true, nom: true },
+  });
+  return liens.flatMap((l) => {
+    const f = fiches.find((x) => x.id === l.presentateurId);
+    if (!f) return [];
+    const nom = `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim();
+    return [{ nom, presenteLe: l.presenteLe, source: l.source }];
+  });
 }
 
 /**
@@ -792,7 +859,18 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       })
     : null;
   const ficheCrmPro = a ? await ficheCrmProDe(a.id) : null;
+  const contactsPresentes = a
+    ? await lireSiPresente(() =>
+        prisma.presentationContact.findMany({
+          where: { presentateurId: a.id },
+          orderBy: { presenteLe: "asc" },
+          select: { presenteLe: true, source: true, coupeLe: true },
+        }),
+      )
+    : [];
+  const presentateurs = await presentateursDe(empreinte, a?.id ?? null);
   return {
+    presentateurs,
     pageBrouillon: brouillon
       ? {
           reponses: brouillon.reponses,
@@ -825,6 +903,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             declareeLe: x.creeAt,
             annuleeLe: x.annuleeAt,
           })),
+          contactsPresentes,
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
             : null,
