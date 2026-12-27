@@ -46,6 +46,8 @@ import {
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
 import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
+import { VersementDuMois } from "@/components/admin/apporteurs/commissions/VersementDuMois";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { dateFr, etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   euros,
@@ -161,7 +163,10 @@ function Echeances({
   maintenant,
   paiementIntegral,
   echeanceFigee,
+  mensuel = false,
 }: {
+  /** Versement mensuel : l'objectif sous deux jours ouvrés n'existe plus. */
+  mensuel?: boolean;
   emission: Date;
   maintenant: Date;
   paiementIntegral?: Date | null;
@@ -170,11 +175,15 @@ function Echeances({
   const e = etatEcheances(emission, maintenant, paiementIntegral, echeanceFigee);
   return (
     <p className="text-[length:var(--text-admin-sm)]">
-      <span style={e.objectifDepasse ? { color: "var(--color-admin-warning)" } : undefined}>
-        Objectif de virement : avant le {dateFr(e.objectif)}
-        {e.objectifDepasse ? " (dépassé)" : ""}
-      </span>
-      {" · "}
+      {mensuel ? null : (
+        <>
+          <span style={e.objectifDepasse ? { color: "var(--color-admin-warning)" } : undefined}>
+            Objectif de virement : avant le {dateFr(e.objectif)}
+            {e.objectifDepasse ? " (dépassé)" : ""}
+          </span>
+          {" · "}
+        </>
+      )}
       <span
         style={e.echeanceDepassee ? { color: "var(--color-admin-destructive)" } : undefined}
         className={e.echeanceDepassee ? "font-semibold" : undefined}
@@ -256,10 +265,22 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const statutLu = statutDeFile ?? (v10 ? statutDemande(sp.statut, comptes) : sp.statut);
   const onglet = ONGLETS.find((o) => o.cle === statutLu)?.cle ?? ongletDefaut;
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
+  // Versement mensuel : la liste du mois remplace « Virements à faire ». Éteint : rien ne change.
+  const mensuel = versementMensuelActif();
+  const versement = mensuel
+    ? await import("@/features/apporteurs-reseau/versement-du-mois")
+        .then((m) => m.lireVersementDuMois(maintenant))
+        .catch((err: unknown) => {
+          Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+            tags: { action: "commissions-versement-du-mois" },
+          });
+          return null;
+        })
+    : null;
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
   const [lignes, virements, enExamen] = await Promise.all([
     lireCommissions(onglet, page),
-    lireVirementsAFaire(),
+    mensuel ? Promise.resolve([]) : lireVirementsAFaire(),
     // Lecture seule d'affichage : une panne ne casse jamais la page (elle s'affiche comme sans examen).
     lireVersementsEnExamen(maintenant).catch((err: unknown) => {
       Sentry.captureException(erreurNeutre(err, "apporteurs"), {
@@ -269,7 +290,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     }),
   ]);
   const enExamenParNumero = new Map(enExamen.map((x) => [x.numero, x]));
-  const numerosAffiches = new Set(virements.map((v) => v.numero));
+  const numerosAffiches = new Set(
+    versement
+      ? [
+          ...versement.personnes.flatMap((p) => [...p.groupees, ...p.autres]),
+          ...versement.aPart.map((x) => x.piece),
+        ].map((v) => v.numero)
+      : virements.map((v) => v.numero),
+  );
   // Autofactures dont TOUT le virement attend : absentes de la liste ci-dessus, elles ont leur propre ligne.
   const enExamenSeules = enExamen.filter((x) => !numerosAffiches.has(x.numero));
   // Lot 7 : gel (demande de changement de compte ouverte) et compte à virer masqué, par ligne.
@@ -402,16 +430,18 @@ export default async function CommissionsApporteursPage({ params, searchParams }
 
       {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
 
-      <AdminBloc
-        teinte="terracotta"
-        titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
-      >
-        {enExamen.length > 0 ? (
-          <p role="status" className="font-semibold">
-            {T_EXAMEN.enTete(enExamen.length)}
-          </p>
-        ) : null}
-        {enExamenSeules.length > 0 ? (
+      {mensuel ? (
+        <VersementDuMois
+          lu={versement}
+          examens={enExamen.length}
+          adminPrefix={adminPrefix}
+          peutPayer={peutPayer}
+          v10={v10}
+          controleFin4={controleFin4}
+        />
+      ) : null}
+      {mensuel && enExamenSeules.length > 0 ? (
+        <AdminBloc teinte="terracotta" titre="Virements en attente d'un examen">
           <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
             {enExamenSeules.map((x) => (
               <li
@@ -428,116 +458,148 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               </li>
             ))}
           </ul>
-        ) : null}
-        {virements.length === 0 ? (
-          enExamenSeules.length === 0 ? (
-            <p className="text-[color:var(--color-admin-fg-muted)]">
-              Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+        </AdminBloc>
+      ) : null}
+      {mensuel ? null : (
+        <AdminBloc
+          teinte="terracotta"
+          titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
+        >
+          {enExamen.length > 0 ? (
+            <p role="status" className="font-semibold">
+              {T_EXAMEN.enTete(enExamen.length)}
             </p>
-          ) : null
-        ) : (
-          <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
-            {virements.map((v) => {
-              const e = enrichis.get(v.numero);
-              const gel = e?.gel ?? null;
-              const verser = (
-                <VerserForm
-                  apporteurId={v.apporteurId}
-                  numero={v.numero}
-                  montant={euros(v.totalCents)}
-                  attenduCents={v.totalCents}
-                  echeance={dateFr(
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
-                      .echeance,
-                  )}
-                  echeanceDepassee={
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
-                      .echeanceDepassee
-                  }
-                  {...(v.numeroPersonne
-                    ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
-                    : v.echeanceDuContrat
-                      ? { origineEcheance: "contrat 2.13 : le 10 du mois qui suit" }
-                      : {})}
-                  siren={v.siren}
-                  fin4Exigee={controleFin4 || e?.precedentFin4 != null}
-                  compteFin4={e?.compteFin4 ?? null}
-                  precedentFin4={e?.precedentFin4 ?? null}
-                />
-              );
-              return (
+          ) : null}
+          {enExamenSeules.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
+              {enExamenSeules.map((x) => (
                 <li
-                  key={v.numero}
-                  className="flex flex-wrap items-center justify-between gap-[var(--space-admin-3)] py-[var(--space-admin-3)]"
+                  key={x.numero}
+                  className="flex flex-col gap-[var(--space-admin-1)] py-[var(--space-admin-3)]"
                 >
-                  <div>
-                    <Link
-                      href={`/fr/${adminPrefix}/apporteurs/${v.apporteurId}`}
-                      className="font-medium"
-                    >
-                      {v.apporteur}
-                    </Link>{" "}
-                    {gel ? <AdminBadge tone="warning">Gelée</AdminBadge> : null}
-                    <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                      {euros(v.totalCents)} · {v.lignes} ligne(s) ·{" "}
-                      <LienPdf numero={v.numero} base={base} actif={peutPayer} />
-                    </p>
-                    <Echeances
-                      emission={v.emissionAt}
-                      maintenant={maintenant}
-                      paiementIntegral={v.paiementIntegralAt}
-                      echeanceFigee={v.echeanceFigee ?? null}
-                    />
-                    <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
-                    {gel ? (
-                      <p
-                        role="status"
-                        className={`text-[length:var(--text-admin-sm)] ${gel.rouge ? "font-semibold" : ""}`}
-                        style={gel.rouge ? { color: "var(--color-admin-destructive)" } : undefined}
+                  <Link
+                    href={`/fr/${adminPrefix}/apporteurs/${x.apporteurId}`}
+                    className="font-medium"
+                  >
+                    {x.apporteur}
+                  </Link>
+                  <AttenteExamen x={x} base={base} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {virements.length === 0 ? (
+            enExamenSeules.length === 0 ? (
+              <p className="text-[color:var(--color-admin-fg-muted)]">
+                Aucun virement en attente : chaque commission est facturée dès que le client a payé.
+              </p>
+            ) : null
+          ) : (
+            <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
+              {virements.map((v) => {
+                const e = enrichis.get(v.numero);
+                const gel = e?.gel ?? null;
+                const verser = (
+                  <VerserForm
+                    apporteurId={v.apporteurId}
+                    numero={v.numero}
+                    montant={euros(v.totalCents)}
+                    attenduCents={v.totalCents}
+                    echeance={dateFr(
+                      etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                        .echeance,
+                    )}
+                    echeanceDepassee={
+                      etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                        .echeanceDepassee
+                    }
+                    {...(v.numeroPersonne
+                      ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
+                      : v.echeanceDuContrat
+                        ? { origineEcheance: "contrat 2.13 : le 10 du mois qui suit" }
+                        : {})}
+                    siren={v.siren}
+                    fin4Exigee={controleFin4 || e?.precedentFin4 != null}
+                    compteFin4={e?.compteFin4 ?? null}
+                    precedentFin4={e?.precedentFin4 ?? null}
+                  />
+                );
+                return (
+                  <li
+                    key={v.numero}
+                    className="flex flex-wrap items-center justify-between gap-[var(--space-admin-3)] py-[var(--space-admin-3)]"
+                  >
+                    <div>
+                      <Link
+                        href={`/fr/${adminPrefix}/apporteurs/${v.apporteurId}`}
+                        className="font-medium"
                       >
-                        <strong>Virements gelés.</strong> Changement de compte demandé le{" "}
-                        {dateFr(gel.demandeeAt)}. Aucun virement ne part pour cet apporteur tant que
-                        le nouveau compte n&apos;est pas validé ou la demande refusée. Plus proche
-                        échéance parmi les lignes gelées : {dateFr(gel.plusProcheEcheance)}
-                        {gel.rouge ? " (à 5 jours ou moins, ou dépassée)" : ""}.
-                      </p>
-                    ) : e?.compteFin4 ? (
+                        {v.apporteur}
+                      </Link>{" "}
+                      {gel ? <AdminBadge tone="warning">Gelée</AdminBadge> : null}
                       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                        Compte de la fiche : se termine par {e.compteFin4}
+                        {euros(v.totalCents)} · {v.lignes} ligne(s) ·{" "}
+                        <LienPdf numero={v.numero} base={base} actif={peutPayer} />
+                      </p>
+                      <Echeances
+                        emission={v.emissionAt}
+                        maintenant={maintenant}
+                        paiementIntegral={v.paiementIntegralAt}
+                        echeanceFigee={v.echeanceFigee ?? null}
+                      />
+                      <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
+                      {gel ? (
+                        <p
+                          role="status"
+                          className={`text-[length:var(--text-admin-sm)] ${gel.rouge ? "font-semibold" : ""}`}
+                          style={
+                            gel.rouge ? { color: "var(--color-admin-destructive)" } : undefined
+                          }
+                        >
+                          <strong>Virements gelés.</strong> Changement de compte demandé le{" "}
+                          {dateFr(gel.demandeeAt)}. Aucun virement ne part pour cet apporteur tant
+                          que le nouveau compte n&apos;est pas validé ou la demande refusée. Plus
+                          proche échéance parmi les lignes gelées : {dateFr(gel.plusProcheEcheance)}
+                          {gel.rouge ? " (à 5 jours ou moins, ou dépassée)" : ""}.
+                        </p>
+                      ) : e?.compteFin4 ? (
+                        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                          Compte de la fiche : se termine par {e.compteFin4}
+                        </p>
+                      ) : null}
+                    </div>
+                    {v.facturesNonCouvertes ? (
+                      <p role="alert" className="font-semibold">
+                        Ne pas virer : encaissement non enregistré (n°{" "}
+                        {v.facturesNonCouvertes.join(", ")}).
                       </p>
                     ) : null}
-                  </div>
-                  {v.facturesNonCouvertes ? (
-                    <p role="alert" className="font-semibold">
-                      Ne pas virer : encaissement non enregistré (n°{" "}
-                      {v.facturesNonCouvertes.join(", ")}).
-                    </p>
-                  ) : null}
-                  {peutPayer && !gel && !v.facturesNonCouvertes ? (
-                    <div className="flex flex-col gap-[var(--space-admin-2)]">
-                      <form action={ouvrirRibAVirerAction}>
-                        <input type="hidden" name="apporteurId" value={v.apporteurId} />
-                        <button type="submit" className="admin-button-secondary">
-                          Ouvrir le RIB à virer
-                        </button>
-                        <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                          L&apos;IBAN n&apos;est jamais affiché dans cette page : lisez-le sur le
-                          RIB. Cette ouverture est enregistrée.
-                        </p>
-                      </form>
-                      {v10 ? (
-                        <TiroirVerse montant={euros(v.totalCents)}>{verser}</TiroirVerse>
-                      ) : (
-                        verser
-                      )}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </AdminBloc>
+                    {peutPayer && !gel && !v.facturesNonCouvertes ? (
+                      <div className="flex flex-col gap-[var(--space-admin-2)]">
+                        <form action={ouvrirRibAVirerAction}>
+                          <input type="hidden" name="apporteurId" value={v.apporteurId} />
+                          <button type="submit" className="admin-button-secondary">
+                            Ouvrir le RIB à virer
+                          </button>
+                          <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                            L&apos;IBAN n&apos;est jamais affiché dans cette page : lisez-le sur le
+                            RIB. Cette ouverture est enregistrée.
+                          </p>
+                        </form>
+                        {v10 ? (
+                          <TiroirVerse montant={euros(v.totalCents)}>{verser}</TiroirVerse>
+                        ) : (
+                          verser
+                        )}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </AdminBloc>
+      )}
 
       {v10 ? (
         <OngletsCommissions base={base} comptes={comptes} statutActif={onglet} />
@@ -630,6 +692,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         maintenant={maintenant}
                         paiementIntegral={c.paiementIntegralAt}
                         echeanceFigee={c.echeanceContrat ?? null}
+                        mensuel={mensuel}
                       />
                     </>
                   ) : null}

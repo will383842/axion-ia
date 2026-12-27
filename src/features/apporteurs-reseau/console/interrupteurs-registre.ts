@@ -310,7 +310,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
-    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
+    effet:
+      "La console des commissions montre la liste du mois, avec un seul virement par personne.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

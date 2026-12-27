@@ -19,6 +19,8 @@ import { annulerCommission, reduireCommission } from "./ajustement";
 import { constaterNonCommissionne, marquerHorsGrille } from "./hors-grille";
 import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
+import { confirmerVersementDuMois } from "./versement-du-mois";
 import { parseMontantCents } from "./montant-vire";
 import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
 import { estPrimeChallenge } from "./prime-challenge";
@@ -89,6 +91,15 @@ export async function marquerVerseAction(
   const numero = texte(fd, "numero");
   if (numero && !/^AXI-(APP|FRA)-\d{4}-\d{4,}$/.test(numero))
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
+  // Versement du mois : la liste exacte affichée (factures et avoirs), jamais « tout ».
+  const numeros = texte(fd, "numeros").split(",").filter(Boolean);
+  const avoirs = texte(fd, "avoirs").split(",").filter(Boolean);
+  if (numeros.length > 0) {
+    if (!versementMensuelActif())
+      return { etat: "erreur", message: "Le versement du mois est éteint : rechargez la page." };
+    if ([...numeros, ...avoirs].some((n) => !/^AXI-(APP|FRA)-\d{4}-\d{4,}$/.test(n)))
+      return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
+  }
   const compte = texte(fd, "compte");
   // IMP-22 : le montant viré saisi doit égaler le montant dû affiché ; le serveur recalcule ensuite
   // le total et refuse s'il a changé (`montantAttenduCents`).
@@ -99,12 +110,18 @@ export async function marquerVerseAction(
     return { etat: "erreur", message: "Le montant viré doit être égal au montant dû." };
   try {
     const acteurId = (await auth())?.user?.id;
-    const r = await marquerVerse(apporteurId, new Date(), numero || undefined, {
-      montantAttenduCents: attenduCents,
+    const saisie = {
       fin4Lue: texte(fd, "fin4"),
       compte: compte === "actuel" || compte === "precedent" ? compte : null,
       acteurId,
-    });
+    } as const;
+    const r =
+      numeros.length > 0
+        ? await confirmerVersementDuMois({ apporteurId, numeros, avoirs, attenduCents, saisie })
+        : await marquerVerse(apporteurId, new Date(), numero || undefined, {
+            montantAttenduCents: attenduCents,
+            ...saisie,
+          });
     if (!r.ok) return { etat: "erreur", message: r.message };
     // Suivi Telegram (best effort) : « payé via la console » et message d'annonce mis à jour.
     try {

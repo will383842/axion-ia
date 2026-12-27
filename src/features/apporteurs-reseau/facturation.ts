@@ -1601,7 +1601,8 @@ export const MESSAGE_FACTURATION_EN_EXAMEN =
 export async function marquerVerse(
   apporteurId: string,
   maintenant: Date = new Date(),
-  numero?: string,
+  /** Une facture, ou la liste EXACTE d'un versement du mois ; absent : toutes les factures émises. */
+  numero?: string | readonly string[],
   compteSaisi: SaisieCompte & {
     acteurId?: string | undefined;
     /** Bouton Telegram « Payé » : refus si le total à verser n'est plus celui annoncé (en centimes). */
@@ -1635,8 +1636,17 @@ export async function marquerVerse(
   const etat = examen ? await etatExamenPresentations(prisma) : null;
   const nonRetenues = [...(etat?.nonRetenues ?? [])];
   const retenues = etat ? [...etat.nonRetenues, ...etat.enExamen] : [];
+  const liste = numero === undefined || typeof numero === "string" ? null : [...numero];
+  if (
+    liste &&
+    (liste.length === 0 || liste.some((n) => !n || n.startsWith(PREFIXE_FACTURE_RECUE)))
+  ) {
+    return { ok: false, message: "Liste de factures refusée : rien n'est confirmé." };
+  }
+  const unSeul = typeof numero === "string" && numero ? numero : null;
+  const filtreNumeros = liste ? { in: liste } : (unSeul ?? { not: null });
 
-  if (!numero) {
+  if (!unSeul && !liste) {
     const sansPiece = await prisma.commissionApporteur.count({
       where: {
         apporteurId,
@@ -1666,9 +1676,11 @@ export async function marquerVerse(
       where: {
         apporteurId,
         montantCents: { not: null },
-        autofactureNumero: numero ? numero : { not: null },
+        autofactureNumero: filtreNumeros,
         // Une facture REÇUE de la personne se vire toujours seule, par son numéro.
-        ...(numero ? {} : { NOT: { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } } }),
+        ...(unSeul || liste
+          ? {}
+          : { NOT: { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } } }),
         OR: [
           { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
           { statut: "reprise", verseeAt: null },
@@ -1687,13 +1699,17 @@ export async function marquerVerse(
 
   const avant = await lireAVerser(prisma, retenues);
   const dues = avant.filter((c) => c.statut === "due");
+  // Une facture de la liste qui n'a plus rien à virer : la liste affichée n'est plus la bonne.
+  if (liste && liste.some((n) => !dues.some((c) => c.autofactureNumero === n))) {
+    return { ok: false, message: "Le montant a changé, rechargez la page." };
+  }
   if (dues.length === 0) {
     const suspendues = (await litigeDisponible())
       ? await prisma.commissionApporteur.count({
           where: {
             apporteurId,
             statut: "due",
-            autofactureNumero: numero ? numero : { not: null },
+            autofactureNumero: filtreNumeros,
             litigeDepuis: { not: null },
           },
         })
@@ -1704,7 +1720,7 @@ export async function marquerVerse(
             where: {
               apporteurId,
               statut: "due",
-              autofactureNumero: numero ? numero : { not: null },
+              autofactureNumero: filtreNumeros,
               presentationId: { in: [...etat.enExamen] },
             },
           })
@@ -1716,7 +1732,7 @@ export async function marquerVerse(
             where: {
               apporteurId,
               statut: "due",
-              autofactureNumero: numero ? numero : { not: null },
+              autofactureNumero: filtreNumeros,
               litigeDepuis: { not: null },
               litigeMotif: { startsWith: PREFIXE_MOTIF_ENCAISSEMENT_REJETE },
             },
@@ -1750,7 +1766,7 @@ export async function marquerVerse(
   }
   // TVA comprise pour un apporteur assujetti, calculée pièce par pièce comme sur les PDF ; une
   // autofacture dont des lignes sont suspendues est versée PAR COMPLÉMENT (`aVirerPartielCents`).
-  const suspendues = await suspenduesParNumero(apporteurId, numero, retenues);
+  const suspendues = await suspenduesParNumero(apporteurId, unSeul ?? undefined, retenues);
   const parFacture = new Map<string, typeof avant>();
   for (const c of avant) {
     const k = c.autofactureNumero ?? "";

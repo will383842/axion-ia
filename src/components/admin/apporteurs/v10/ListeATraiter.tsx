@@ -42,16 +42,22 @@ export const JOURS_AVANT_RETARD = 3;
 /** Le virement est dû au plus tard 30 jours après l'encaissement (contrat). */
 const DELAI_DE_FILE: Partial<Record<CleFileATraiter, number>> = { "a-verser": 30 };
 
-type Ligne = Omit<AjoutATraiter, "href"> & { href: string | null };
+type Ligne = Omit<AjoutATraiter, "href"> & {
+  href: string | null;
+  /** Lu sur les échéances : remplace le calcul en jours. */
+  enRetard?: boolean | undefined;
+};
 
 export function anciennete(
   depuis: Date,
   maintenant: Date,
   delaiJours: number = JOURS_AVANT_RETARD,
+  enRetard?: boolean,
 ): string {
   const jours = Math.max(0, Math.floor((maintenant.getTime() - depuis.getTime()) / 86_400_000));
-  if (jours === 0) return "Le plus ancien : aujourd'hui";
-  return `Le plus ancien : ${jours} j${jours > delaiJours ? " · en retard" : ""}`;
+  const suffixe = (enRetard ?? jours > delaiJours) ? " · en retard" : "";
+  if (jours === 0) return `Le plus ancien : aujourd'hui${suffixe}`;
+  return `Le plus ancien : ${jours} j${suffixe}`;
 }
 
 export function ListeATraiter({
@@ -61,6 +67,7 @@ export function ListeATraiter({
   ajouts = [],
   ages = {},
   maintenant = new Date(),
+  versementEnRetard,
 }: {
   /** `/fr/<adminPrefix>` */
   base: string;
@@ -70,6 +77,8 @@ export function ListeATraiter({
   ajouts?: ReadonlyArray<AjoutATraiter>;
   ages?: Partial<Record<CleFileATraiter, Date | null>>;
   maintenant?: Date;
+  /** Versement mensuel : une échéance est passée (absent : le calcul en jours s'applique). */
+  versementEnRetard?: boolean;
 }): React.ReactElement {
   const files: Ligne[] = CLES_FILES_A_TRAITER.map((cle) => ({
     cle,
@@ -80,6 +89,7 @@ export function ListeATraiter({
     nombre: compteurs[cle].compte,
     plusAncien: ages[cle] ?? null,
     delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,
+    enRetard: cle === "a-verser" ? versementEnRetard : undefined,
   }));
   const lignes: Ligne[] = [...files, ...ajouts];
   return (
@@ -113,7 +123,7 @@ export function ListeATraiter({
                       </p>
                       {l.nombre && l.plusAncien ? (
                         <p className="text-[length:var(--text-admin-md)] font-medium">
-                          {anciennete(l.plusAncien, maintenant, l.delaiJours)}
+                          {anciennete(l.plusAncien, maintenant, l.delaiJours, l.enRetard)}
                         </p>
                       ) : null}
                     </div>
