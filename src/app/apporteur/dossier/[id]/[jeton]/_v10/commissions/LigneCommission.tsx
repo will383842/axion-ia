@@ -3,7 +3,7 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
-import { texteEtat as texteEtatDeclaration } from "../../textes-declaration";
+import { texteEtat as texteEtatDeclaration, texteEtatAvecReste } from "../../textes-declaration";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -24,12 +24,15 @@ const LIEN =
 
 type EntrepriseLigne = Pick<
   EntrepriseVue,
-  "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe"
+  "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe" | "rendezVousPris"
 >;
 
 /** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (sans compte à rebours). */
 export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
-  const phrase = texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
+  const phrase =
+    e.etat === "reservee" && e.rendezVousPris
+      ? texteEtatAvecReste(e.etat, e.jusquAu, null, dateLongue, true)
+      : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
   return e.valideeLe && e.etat !== "validee"
     ? `${TEXTES_ANCIENS.validee(dateLongue(e.valideeLe))} · ${phrase}`
     : phrase;
