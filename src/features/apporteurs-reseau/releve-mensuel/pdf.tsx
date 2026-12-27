@@ -290,7 +290,7 @@ export function ReleveMensuelPdf({
               fort
             />
             {c.aVerser.repriseEnAttenteCents ? (
-              <Text>
+              <Text style={styles.ligne}>
                 {txt(
                   `Reprise en attente : ${eur(c.aVerser.repriseEnAttenteCents)} HT, pas encore déduite de cette somme.`,
                 )}

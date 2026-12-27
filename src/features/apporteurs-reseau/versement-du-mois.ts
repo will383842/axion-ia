@@ -14,7 +14,12 @@ import { ACTIVITE_NEUTRALISATION } from "./commissions";
 import { echeancesPrimes } from "./echeance-prime";
 import { etatExamenPresentations, examenDisponible, filtreHorsExamen } from "./examen-commission";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
-import { lireVirementsAFaire, marquerVerse, type VirementAFaire } from "./facturation";
+import {
+  horsAvoirsDesLignesEnAttente,
+  lireVirementsAFaire,
+  marquerVerse,
+  type VirementAFaire,
+} from "./facturation";
 import { horsLitige } from "./litige";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
@@ -103,6 +108,8 @@ async function lireFaits(pieces: readonly VirementAFaire[]): Promise<Map<string,
   const hors = await horsLitige();
   const etat = (await examenDisponible()) ? await etatExamenPresentations(prisma) : null;
   const retenues = etat ? [...etat.nonRetenues, ...etat.enExamen] : [];
+  // L'avoir d'une ligne en attente n'est pas déduit de ce virement : il n'est pas annoncé non plus.
+  const sansAvoirsEnAttente = await horsAvoirsDesLignesEnAttente(prisma, undefined, retenues);
   const select = {
     autofactureNumero: true,
     avoirNumero: true,
@@ -119,7 +126,7 @@ async function lireFaits(pieces: readonly VirementAFaire[]): Promise<Map<string,
         montantCents: { not: null },
         OR: [
           { statut: "due", ...hors, ...filtreHorsExamen(retenues) },
-          { statut: "reprise", verseeAt: null },
+          { statut: "reprise", verseeAt: null, ...sansAvoirsEnAttente },
         ],
       },
       select,

@@ -1145,6 +1145,12 @@ export async function facturerCommissionsDues(
       signalerErreurReseau("autofacturation", err);
     }
   }
+  // Versement mensuel : une reprise apparue après l'émission est déduite avant le virement.
+  try {
+    await imputerReprisesSurPiecesEmises(undefined, maintenant);
+  } catch (err) {
+    signalerErreurReseau("reprise en attente : imputation", err);
+  }
   // 3-G2 : après la facturation, l'entreprise de l'apporteur est relue pour les virements qui
   // attendent. Jamais bloquant, ni pour le passage ni pour le virement.
   try {
@@ -1153,6 +1159,290 @@ export async function facturerCommissionsDues(
     signalerErreurReseau("entreprise fermée avant virement : contrôle", err);
   }
   return bilan;
+}
+
+// ── La reprise en attente est déduite du virement (versement mensuel) ────
+
+export function jobIdAlerteRepriseDeduite(numeroAvoir: string): string {
+  return `apporteur-reprise-deduite-${numeroAvoir}`;
+}
+
+/**
+ * Versement mensuel : une reprise qu'aucune pièce ne porte encore est déduite d'une autofacture
+ * émise et pas encore virée (art. 12.4), avec son avoir, au lieu d'attendre la facture suivante.
+ * Même règle qu'à l'émission : une reprise plus forte que la facture la solde sans virement et le
+ * reste attend. Une reprise imputée porte son mois : elle n'est JAMAIS déduite deux fois. Rend le
+ * nombre de reprises imputées. Versement mensuel éteint : rien n'est lu ni écrit.
+ */
+export async function imputerReprisesSurPiecesEmises(
+  apporteurId?: string,
+  maintenant: Date = new Date(),
+): Promise<number> {
+  if (!versementMensuelActif() || !(await piecesFigeesDisponible())) return 0;
+  const enAttente = await prisma.commissionApporteur.groupBy({
+    by: ["apporteurId"],
+    where: { ...REPRISE_LIBRE, ...(apporteurId ? { apporteurId } : {}) },
+  });
+  if (enAttente.length === 0) return 0;
+  const virements = await lireVirementsAFaire();
+  let imputees = 0;
+  for (const x of enAttente) {
+    // Jamais sur une facture reçue de la personne, ni sur une pièce à ne pas virer.
+    const pieces = virements
+      .filter(
+        (v) =>
+          v.apporteurId === x.apporteurId &&
+          !v.numero.startsWith(PREFIXE_FACTURE_RECUE) &&
+          !v.facturesNonCouvertes,
+      )
+      .sort((a, b) => a.emissionAt.getTime() - b.emissionAt.getTime());
+    for (const v of pieces) {
+      try {
+        imputees += await imputerSurUnePiece(x.apporteurId, v.numero, maintenant);
+      } catch (err) {
+        signalerErreurReseau("reprise en attente : imputation avant virement", err);
+      }
+    }
+  }
+  return imputees;
+}
+
+/** Une reprise que rien ne porte encore : ni facture, ni mois, ni versement. */
+const REPRISE_LIBRE = {
+  statut: "reprise",
+  verseeAt: null,
+  releveMois: null,
+  autofactureNumero: null,
+  montantCents: { not: null },
+} as const;
+
+async function imputerSurUnePiece(
+  apporteurId: string,
+  facture: string,
+  maintenant: Date,
+): Promise<number> {
+  const select = { id: true, montantCents: true, palier: true, avoirNumero: true } as const;
+  const lireLibres = () =>
+    prisma.commissionApporteur.findMany({
+      where: { apporteurId, ...REPRISE_LIBRE },
+      select,
+      orderBy: { creeAt: "asc" },
+    });
+  let libres = await lireLibres();
+  if (libres.length === 0) return 0;
+
+  const hors = await horsLitige();
+  const examen = await examenDisponible();
+  const etat = examen ? await etatExamenPresentations(prisma) : null;
+  const retenues = etat ? [...etat.nonRetenues, ...etat.enExamen] : [];
+  const sansAvoirsEnAttente = await horsAvoirsDesLignesEnAttente(prisma, apporteurId, retenues);
+  const [dues, dejaSurLaPiece] = await Promise.all([
+    prisma.commissionApporteur.findMany({
+      where: {
+        apporteurId,
+        autofactureNumero: facture,
+        statut: "due",
+        montantCents: { not: null },
+        ...hors,
+        ...filtreHorsExamen(retenues),
+      },
+      select: { id: true, montantCents: true, presentationId: true },
+    }),
+    prisma.commissionApporteur.findMany({
+      where: {
+        apporteurId,
+        autofactureNumero: facture,
+        statut: "reprise",
+        verseeAt: null,
+        montantCents: { not: null },
+        ...sansAvoirsEnAttente,
+      },
+      select,
+    }),
+  ]);
+  if (dues.length === 0) return 0;
+
+  const origines = await originesDesReprises([...libres, ...dejaSurLaPiece]);
+  const pieceDe = (c: (typeof libres)[number]) => c.avoirNumero ?? origines.get(c.id)?.numero ?? "";
+  const regimes = await regimesDesPieces(
+    [facture, ...[...libres, ...dejaSurLaPiece].map(pieceDe)].filter((n) => n !== ""),
+  );
+  const fiche = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
+  const regimeFacture = regimes.has(facture) ? regimes.get(facture)! : fiche;
+  const regimeDe = (n: string) => (regimes.has(n) ? regimes.get(n)! : regimeFacture);
+  const duesCents = dues.map((d) => d.montantCents ?? 0);
+  const pourLeCalcul = (c: (typeof libres)[number], scindable: boolean) => ({
+    ...c,
+    scindable,
+    piece: c.avoirNumero ? `avoir:${c.avoirNumero}` : pieceDe(c) || `?${c.id}`,
+    regime: regimeDe(pieceDe(c)),
+  });
+  // Les avoirs déjà établis d'abord, jamais scindés ; les reprises sans avoir ensuite.
+  const toutes = [
+    ...dejaSurLaPiece.map((c) => pourLeCalcul(c, false)),
+    ...libres.filter((c) => !!c.avoirNumero).map((c) => pourLeCalcul(c, false)),
+    ...libres.filter((c) => !c.avoirNumero).map((c) => pourLeCalcul(c, true)),
+  ];
+  const compensation = compensationDeclenchee(regimeFacture, duesCents, toutes);
+  if (compensation) {
+    const plan = planCompensation(regimeFacture, duesCents, toutes);
+    // Un avoir déjà établi plus fort que la facture : il attend une facture plus grande.
+    if (!plan || "bloque" in plan) return 0;
+    if (plan.scinder && !(await scinderReprise(plan.scinder))) return 0;
+    const garder = new Set([...plan.imputees, ...(plan.scinder ? [plan.scinder.id] : [])]);
+    libres = (await lireLibres()).filter((c) => garder.has(c.id));
+  }
+  if (libres.length === 0) return 0;
+
+  // Un avoir neuf par autofacture d'origine, comme à l'émission.
+  const groupes = grouperReprises(
+    libres.filter((c) => !c.avoirNumero) as unknown as LigneAFacturer[],
+    origines,
+  );
+  const dejaEmises = libres.filter((c) => !!c.avoirNumero);
+  const annee = Number(moisParis(maintenant).slice(0, 4));
+  const numeros = groupes.length ? await allouerNumerosAutofacture(annee, groupes.length) : [];
+  const tentative = randomUUID().slice(0, 8);
+  const pdfs: Array<Awaited<ReturnType<typeof genererPdfAutofacture>>> = [];
+  for (const [i, g] of groupes.entries()) {
+    pdfs.push(
+      await genererPdfAutofacture({
+        tentative,
+        apporteurId,
+        numero: numeros[i]!,
+        periodeLibelle: `reprise de commissions au ${dateFr(maintenant)}`,
+        commissionIds: g.lignes.map((c) => c.id),
+        totalCents: -g.lignes.reduce((s, c) => s + (c.montantCents ?? 0), 0),
+        maintenant,
+        avoir: {
+          factureInitiale: g.origine || "non retrouvée",
+          dateFactureInitiale: g.emission ? dateFr(g.emission) : null,
+          imputation: `déduit du virement de l'autofacture N° ${facture}`,
+        },
+      }),
+    );
+  }
+  const etablis = pdfs.filter((p): p is NonNullable<typeof p> => !!p);
+  if (etablis.length !== groupes.length) {
+    await supprimerPdfTentatives(pdfs);
+    return 0;
+  }
+
+  // Ce qu'il resterait à virer sur la pièce, avoirs comptés pièce par pièce comme sur les PDF.
+  const parAvoir = new Map<string, number[]>();
+  for (const c of [...dejaSurLaPiece, ...dejaEmises]) {
+    const n = c.avoirNumero ?? `?${c.id}`;
+    parAvoir.set(n, [...(parAvoir.get(n) ?? []), Math.abs(c.montantCents ?? 0)]);
+  }
+  const reste =
+    totalTtcPieceCents(regimeFacture, duesCents) -
+    [...parAvoir].reduce((s, [n, m]) => s + totalTtcPieceCents(regimeDe(n), m), 0) -
+    etablis.reduce((s, p) => s + p.totalTtcCents, 0);
+  if (reste < 0) {
+    await supprimerPdfTentatives(pdfs);
+    signalerErreurReseau(
+      "reprise en attente : net négatif après arrondi",
+      new Error(`autofacture ${facture}`),
+    );
+    return 0;
+  }
+  const solde = compensation && reste === 0;
+
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        if (numeros.length) await verrouillerSerieAutofacture(tx, numeros);
+        if (examen) {
+          await verrouillerDemandes(
+            tx,
+            dues.flatMap((c) => (c.presentationId ? [c.presentationId] : [])),
+          );
+        }
+        // Lignes tenues : un « Virement fait » ou un autre passage au même instant est attendu.
+        const ids = [...dues, ...dejaSurLaPiece, ...libres].map((c) => c.id);
+        await tx.$queryRaw`SELECT id FROM "commissions_apporteur" WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR UPDATE`;
+        const encore = await tx.commissionApporteur.count({
+          where: {
+            id: { in: dues.map((c) => c.id) },
+            statut: "due",
+            autofactureNumero: facture,
+            verseeAt: null,
+            ...hors,
+          },
+        });
+        if (encore !== dues.length) throw new Error("La pièce a changé : réessai.");
+        const commun = {
+          releveMois: moisParis(maintenant),
+          autofactureNumero: facture,
+          autofactureEmiseAt: maintenant,
+          ...(solde ? { verseeAt: maintenant } : {}),
+        };
+        let ecrites = 0;
+        for (const [i, g] of groupes.entries()) {
+          for (const c of g.lignes) {
+            const r = await tx.commissionApporteur.updateMany({
+              where: { id: c.id, ...REPRISE_LIBRE, montantCents: c.montantCents },
+              data: { ...commun, avoirNumero: numeros[i]! },
+            });
+            ecrites += r.count;
+          }
+        }
+        for (const c of dejaEmises) {
+          const r = await tx.commissionApporteur.updateMany({
+            where: { id: c.id, ...REPRISE_LIBRE, avoirNumero: c.avoirNumero },
+            data: commun,
+          });
+          ecrites += r.count;
+        }
+        if (ecrites !== libres.length) throw new Error("Les reprises ont changé : réessai.");
+        for (const [i, g] of groupes.entries()) {
+          const p = etablis[i]!;
+          await figerPiece(tx, {
+            numero: numeros[i]!,
+            apporteurId,
+            genre: "avoir",
+            regimeTva: p.regimeTva,
+            numeroTva: p.numeroTva,
+            totalHtCents: p.totalHtCents,
+            totalTvaCents: p.totalTvaCents,
+            totalTtcCents: p.totalTtcCents,
+            factureRectifiee: g.origine || null,
+            emiseAt: maintenant,
+          });
+        }
+        if (solde) {
+          await tx.commissionApporteur.updateMany({
+            where: { id: { in: dues.map((c) => c.id) }, statut: "due" },
+            data: { statut: "versee", verseeAt: maintenant },
+          });
+          await tx.commissionApporteur.updateMany({
+            where: { id: { in: dejaSurLaPiece.map((c) => c.id) }, verseeAt: null },
+            data: { verseeAt: maintenant },
+          });
+        }
+      },
+      { timeout: 15_000 },
+    );
+  } catch (err) {
+    await supprimerPdfTentatives(pdfs);
+    throw err;
+  }
+
+  for (const [i, p] of etablis.entries()) await publierPdfApresCommit([p], numeros[i]!);
+  // Aucun modèle d'e-mail ne porte ces avoirs seuls : l'équipe les envoie à la main.
+  for (const n of numeros) {
+    await alerteInterne({
+      jobId: jobIdAlerteRepriseDeduite(n),
+      code: "apporteur_reprise_deduite_a_envoyer",
+      titre: `Avoir ${n} à envoyer à l'apporteur`,
+      message: `Une reprise en attente est déduite du virement de l'autofacture ${facture} (avoir ${n})${solde ? " : cette facture est soldée, rien à virer" : " : relisez le montant avant de virer"}. Aucun e-mail n'est parti : envoyez l'avoir à l'apporteur, à la main.`,
+      cibleType: "ApporteurReseau",
+      cibleId: apporteurId,
+      niveau: "important",
+      maintenant,
+    });
+  }
+  return libres.length;
 }
 
 // ── Entreprise fermée entre l'autofacture et le virement (3-G2) ──────────
@@ -1634,6 +1924,11 @@ export async function marquerVerse(
   const compte = trancherCompte(comptes, compteSaisi, changementIbanActif());
   if (!compte.ok) return compte;
 
+  // Une reprise encore en attente est d'abord déduite : le montant affiché n'est alors plus le bon.
+  if ((await imputerReprisesSurPiecesEmises(apporteurId, maintenant)) > 0) {
+    return { ok: false, message: "Le montant a changé, rechargez la page." };
+  }
+
   // Examen de l'appel d'origine : ni versées (en examen), ni facturées ni versées (non retenues).
   const examen = await examenDisponible();
   const etat = examen ? await etatExamenPresentations(prisma) : null;
@@ -2060,7 +2355,7 @@ async function suspenduesParNumero(
  * n'est pas déduit des autres lignes de la facture (art. 4.5 et 5.4). Versement mensuel éteint :
  * aucun filtre, comme avant.
  */
-async function horsAvoirsDesLignesEnAttente(
+export async function horsAvoirsDesLignesEnAttente(
   db: Db,
   apporteurId: string | undefined,
   enAttente: readonly string[],

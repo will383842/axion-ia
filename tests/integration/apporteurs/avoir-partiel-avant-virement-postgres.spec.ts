@@ -133,6 +133,13 @@ const lignesDe = (apporteurId: string) =>
 const aVirer = async (numero: string) =>
   (await lireVirementsAFaire()).find((v) => v.numero === numero)?.totalCents ?? null;
 
+const passe = () => reprendreApresAvoirsClients();
+const susp = (id: string, on = true) =>
+  prisma.commissionApporteur.update({
+    where: { id },
+    data: { litigeDepuis: on ? new Date() : null, litigeMotif: on ? "contestation" : null },
+  });
+
 beforeAll(() => {
   vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
 });
@@ -357,6 +364,63 @@ describe("avoir partiel du client avant le virement", () => {
     expect(v.ok).toBe(false);
     expect((await lignesDe(un)).every((x) => x.verseeAt === null)).toBe(true);
     expect(await aVirer(F)).toBe(37_500);
+  });
+
+  it("R4 : reduction de B quand A, deja reduite, est suspendue ; petite ligne B", async () => {
+    const a = await apporteur();
+    const F = numeroPiece();
+    const A = await ligneFacturee(a, F);
+    const B = await ligneFacturee(a, F);
+    await piece(a, F, 100_000);
+    await avoirClient(A, 0.5);
+    await passe();
+    await susp(A.id);
+    await avoirClient(B, 0.6);
+    await passe();
+    expect(await aVirer(F)).toBe(20_000);
+    expect(await marquerVerse(a, new Date(), F)).toMatchObject({ ok: true, totalCents: 20_000 });
+    await susp(A.id, false);
+    expect(await aVirer(F)).toBe(25_000);
+  });
+  it("R5 : alerte (D4) et version du contrat (D6)", async () => {
+    const a = await apporteur();
+    const F = numeroPiece();
+    const A = await ligneFacturee(a, F);
+    await piece(a, F, COMMISSION);
+    await prisma.commissionApporteur.update({
+      where: { id: A.id },
+      data: { versionContrat: "2.11", regleAppliquee: "forfait_palier" },
+    });
+    await avoirClient(A, 0.25);
+    enqueueEmail.mockClear();
+    await passe();
+    const m = (enqueueEmail.mock.calls as unknown[][]).filter((c) => JSON.stringify(c).includes(F));
+    expect(m).toHaveLength(1);
+    expect(JSON.stringify(m)).toMatch(/Nouveau montant à virer : 375/);
+    expect((await lignesDe(a)).find((x) => x.statut === "reprise")).toMatchObject({
+      versionContrat: "2.11",
+      regleAppliquee: "forfait_palier",
+    });
+  });
+  // Garde le correctif F3 (annexe 1).
+  it("R8 : le motif de la liste du mois (F3)", async () => {
+    const { lireVersementDuMois } = await import("@/features/apporteurs-reseau/versement-du-mois");
+    const a = await apporteur();
+    const F = numeroPiece();
+    const A = await ligneFacturee(a, F);
+    await ligneFacturee(a, F);
+    await piece(a, F, 100_000);
+    await avoirClient(A, 0.25);
+    await passe();
+    await susp(A.id);
+    const l = await lireVersementDuMois(new Date(Date.now() + 40 * 86_400_000));
+    const x = JSON.parse(
+      JSON.stringify([
+        ...l.aPart.map((p) => p.piece),
+        ...l.personnes.flatMap((p) => [...p.groupees, ...p.autres]),
+      ]),
+    ).find((p: { numero: string }) => p.numero === F);
+    expect(x).toMatchObject({ totalCents: 50_000, avoirs: [] });
   });
 });
 
