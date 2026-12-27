@@ -89,7 +89,8 @@ describe("ResultatsFormation — avec et sans note moyenne (ADR 0087)", () => {
     expect(html).not.toMatch(/<dd[^>]*><\/dd>/);
     expect(nbTuiles(html)).toBe(3);
     expect(html).toContain("lg:grid-cols-3");
-    expect(html.match(/xs:col-span-2/g)).toHaveLength(1);
+    // Classe entière, séparée des autres : collée à `p-4`, la tuile perdrait sa marge.
+    expect(html.match(/ p-4 xs:col-span-2 lg:col-span-1"/g)).toHaveLength(1);
   });
 
   it("sans note ni assiduité : deux tuiles sur deux colonnes", () => {

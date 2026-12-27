@@ -124,22 +124,33 @@ export function tronquerAuDixieme(x: number): number {
 }
 
 /**
- * Les notes sur lesquelles une moyenne PUBLIQUE peut porter : les groupes
+ * Les réponses sur lesquelles une moyenne PUBLIQUE peut porter : les groupes
  * complets de `SEUIL_FIABILITE` réponses, dans l'ordre stable (`reponduAt`
  * croissant, puis `id`). Moins d'un groupe : tableau vide, donc aucune moyenne.
  *
  * Le tri est refait ici, sans se fier à l'ordre reçu : c'est lui qui garantit
  * qu'une réponse de plus ne change ni la moyenne ni le nombre affichés.
  */
-export function notesPubliables(reponses: ReadonlyArray<ReponseNotee>): number[] {
-  const valides = reponses.flatMap(({ id, reponduAt, noteGlobale: note }) =>
-    reponduAt !== null && note !== null && Number.isFinite(note) && note >= 1 && note <= 5
-      ? [{ id, instant: reponduAt.getTime(), note }]
-      : [],
-  );
+export function groupesPubliables<R extends ReponseNotee>(
+  reponses: ReadonlyArray<R>,
+): Array<Array<{ readonly reponse: R; readonly note: number }>> {
+  const valides = reponses.flatMap((reponse) => {
+    const { id, reponduAt, noteGlobale: note } = reponse;
+    return reponduAt !== null && note !== null && Number.isFinite(note) && note >= 1 && note <= 5
+      ? [{ id, instant: reponduAt.getTime(), note, reponse }]
+      : [];
+  });
   valides.sort((a, b) => a.instant - b.instant || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const nbRetenues = Math.floor(valides.length / SEUIL_FIABILITE) * SEUIL_FIABILITE;
-  return valides.slice(0, nbRetenues).map((r) => r.note);
+  return Array.from({ length: Math.floor(valides.length / SEUIL_FIABILITE) }, (_, g) =>
+    valides
+      .slice(g * SEUIL_FIABILITE, (g + 1) * SEUIL_FIABILITE)
+      .map(({ reponse, note }) => ({ reponse, note })),
+  );
+}
+
+/** Les notes de ces groupes, à plat. */
+export function notesPubliables(reponses: ReadonlyArray<ReponseNotee>): number[] {
+  return groupesPubliables(reponses).flatMap((groupe) => groupe.map((r) => r.note));
 }
 
 /**

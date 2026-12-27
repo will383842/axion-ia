@@ -114,10 +114,13 @@ export function ResultatsFormation({
         {liste.map((t, i) => (
           <div
             key={t.label}
-            className={`border-border flex flex-col rounded-xl border p-4${
+            className={[
+              "border-border flex flex-col rounded-xl border p-4",
               // Nombre impair de tuiles sur deux colonnes : la dernière prend la ligne.
-              liste.length % 2 === 1 && i === liste.length - 1 ? "xs:col-span-2 lg:col-span-1" : ""
-            }`}
+              ...(liste.length % 2 === 1 && i === liste.length - 1
+                ? ["xs:col-span-2 lg:col-span-1"]
+                : []),
+            ].join(" ")}
           >
             <dt className="text-fg-soft text-[13px] leading-snug">{t.label}</dt>
             <dd className="text-fg mt-1 text-2xl font-semibold tabular-nums">{t.valeur}</dd>
