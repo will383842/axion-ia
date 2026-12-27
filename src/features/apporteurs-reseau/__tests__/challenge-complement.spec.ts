@@ -36,6 +36,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 // Les trois mouvements d'argent, réduits à leur effet sur la commission.

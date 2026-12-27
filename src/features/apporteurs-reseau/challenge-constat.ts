@@ -43,6 +43,7 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
+import { preuvesSousContrat, recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -1040,7 +1041,12 @@ export async function constaterChallengesAvecEtat(
           if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
             continue;
           if (bloque && p.statut !== "validee") continue;
-          const r = comptes.get(p.apporteurId);
+          const brut = comptes.get(p.apporteurId);
+          // Prime validée : le même compte qu'à la validation (contrat au jour de la commande).
+          const r =
+            brut && p.statut !== "a_valider"
+              ? await recompteDeLaPrimeValidee(brut, p.apporteurId, c.reglement, seuil)
+              : brut;
           const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
           if (p.statut === "a_reprendre") {
             // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
@@ -1055,9 +1061,13 @@ export async function constaterChallengesAvecEtat(
               await leverGelPrime(p, maintenant);
               if (paliers && c.paiementJusquAu) {
                 const fiche = fiches.get(p.apporteurId);
+                const vu =
+                  r && fiche ? await preuvesSousContrat(r, fiche, c.reglement, seuil) : null;
                 const { nouveau, efface, regagne } = await ajusterComplement(
                   p.id,
-                  paliersCouverts(paliers, r!.preuves, fiche).at(-1)?.palier ?? null,
+                  vu
+                    ? (paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier ?? null)
+                    : null,
                   !!fiche?.effaceLe,
                   maintenant,
                 );

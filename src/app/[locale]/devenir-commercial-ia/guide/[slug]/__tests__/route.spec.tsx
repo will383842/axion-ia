@@ -66,12 +66,32 @@ describe("route des guides apporteurs, tout éteint", () => {
     vi.doMock("@/features/pages-apporteurs/publication", () => ({
       ...reel,
       lireContenu: async () => contenu,
+      gabaritExiste: async () => false,
     }));
     const r = await route(true);
     const guide = props("comment-fonctionne-l-apport-d-affaires");
     await expect(r.default(guide)).rejects.toThrow("NOT_FOUND");
     expect(await r.generateMetadata(guide)).toEqual({});
     vi.doUnmock("@/features/pages-apporteurs/publication");
+  });
+
+  it("aperçu : chaque page écrite se dessine, avec un seul titre et son étiquette de rendez-vous", async () => {
+    const r = await route(true);
+    const { REGISTRE } = await import("@/features/pages-apporteurs/registre");
+    const { lireContenu } = await import("@/features/pages-apporteurs/publication");
+    const { PageApporteurs } = await import("@/features/pages-apporteurs/gabarits/Page");
+    let ecrites = 0;
+    for (const e of REGISTRE) {
+      if (!(await lireContenu(e.slug))) continue;
+      ecrites += 1;
+      const element = await r.default(props(e.slug));
+      const html = renderToStaticMarkup(await PageApporteurs(element.props));
+      expect(html.match(/<h1/g), e.slug).toHaveLength(1);
+      expect(html, e.slug).toContain(`/fr/appel/apporteur?depuis=${e.depuis}`);
+      expect(html, e.slug).toMatch(/<svg/);
+      expect(html, e.slug).not.toMatch(/\{\{|undefined|\[object/);
+    }
+    expect(ecrites).toBe(27);
   });
 
   it("la page hérite de la mise en page du site, sans redéclarer ni en-tête ni pied", async () => {
@@ -95,7 +115,13 @@ describe("route des guides apporteurs, tout éteint", () => {
   });
 
   it("aperçu : une page sans contenu reste en 404", async () => {
+    const reel = await import("@/features/pages-apporteurs/publication");
+    vi.doMock("@/features/pages-apporteurs/publication", () => ({
+      ...reel,
+      lireContenu: async () => null,
+    }));
     const r = await route(true);
     await expect(r.default(props("questions-apporteur-d-affaires"))).rejects.toThrow("NOT_FOUND");
+    vi.doUnmock("@/features/pages-apporteurs/publication");
   });
 });
