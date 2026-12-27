@@ -1,0 +1,319 @@
+{
+  "slug": "recommander-la-journee-ia-restaurateur",
+  "titre": "Comment présenter La Journée IA à un restaurateur ?",
+  "description": "Marge de chaque plat, commandes, plannings, plateformes de livraison : de quoi parler à la direction de plusieurs restaurants ou à un traiteur.",
+  "h1": "Comment présenter La Journée IA à un restaurateur ?",
+  "h1Accent": "restaurateur",
+  "reponse": "Commencez par ce qui se calcule mal entre la cuisine et le bureau : coût des plats, achats, horaires. Si la personne qui dirige veut y voir clair, faites-la connaître à Axion-IA.com.",
+  "fil": "Auprès d'un restaurateur",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "magasin",
+    "mots": ["Carte", "Cuisine", "Salle"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les fiches recettes, le coût d'un plat est recalculé quand un fournisseur change son tarif, et le chef est prévenu si un produit change.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le coût est recalculé quand un tarif fournisseur change ; quand un produit change, le chef est prévenu de revérifier les allergènes."
+      }
+    ]
+  },
+  "casLies": ["SP-25", "G-05", "ME-23", "ME-38", "SP-27", "SP-28"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Qu'est-ce qui ronge la marge d'une table à l'autre ?",
+      "accent": "marge",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le même plat, trois adresses, trois marges : l'écart enfin visible"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Deux restaurants : le dérapage vu en mars, pas au bilan"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le coût de chaque plat, recalculé quand un fournisseur augmente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les commandes aux fournisseurs de la restauration préparées d'après les réservations"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les plannings de salle et de cuisine suivant les réservations"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les ventes à emporter et en livraison des plateformes rapprochées des encaissements"
+          }
+        ],
+        "intro": "Un groupe de plusieurs adresses compare rarement ses plats un à un. Le catalogue du site propose six fiches sur les achats, la carte, les équipes et les canaux de vente."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Que lui demander au sujet de sa carte ?",
+      "accent": "carte",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Vous avez trois restaurants. Le même burger rapporte ici, à peine là"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le chef commande à l'instinct"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le gérant fait le planning de ses équipes avec son instinct"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Le plat qui marche le mieux, savez-vous ce qu'il laisse dans chacune de vos salles ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui décide des quantités à commander avant un week-end chargé ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Le planning change-t-il encore au dernier moment quand une grande tablée s'annonce ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decideur",
+      "intertitre": "Qui écoutera dans une restauration à plusieurs salles ?",
+      "accent": "écoutera",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les écarts de coût et de marge par plat sont montrés au siège et aux chefs."
+          }
+        ],
+        "paragraphes": [
+          "Visez la personne qui fixe les règles pour toutes les adresses : direction du groupe, direction d'exploitation ou gérance. Un chef de cuisine décrit le problème, sans toujours pouvoir décider.",
+          "La restauration traditionnelle relève du code d'activité 56.10A. Un traiteur ou une enseigne de vente à emporter peut porter un autre code."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles maisons de restauration présenter d'abord ?",
+      "accent": "restauration",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Vous avez trois restaurants."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une restauratrice tient deux adresses."
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un groupe de brasseries",
+            "texte": "Plusieurs salles, des chefs différents et une direction qui rassemble les chiffres après coup.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un traiteur d'événements",
+            "texte": "Les devis, les quantités et les équipes changent à chaque réception.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un bistrot de quartier",
+            "texte": "La personne aux fourneaux cuisine, commande et fait les comptes.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "seul",
+      "intertitre": "Et pour un seul restaurant ?",
+      "accent": "seul",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les relevés de température se font sur téléphone, avec leur heure réelle, et sont classés."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "paragraphes": [
+          "La présentation reste possible. Les sujets sont alors plus simples : les relevés d'hygiène, les allergènes, le prix d'un plat, le temps passé le soir sur les papiers.",
+          "Vérifiez seulement que la personne a du temps pour écouter. Évitez le coup de feu et n'insistez pas en pleine saison."
+        ]
+      }
+    },
+    {
+      "id": "phrase",
+      "intertitre": "Quelle phrase glisser sans parler d'argent ?",
+      "accent": "argent",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "points": [
+          "« Je connais des gens qui viennent voir comment se font vos commandes et vos plannings. »",
+          "« Vous jetterez bien moins de marchandise. »",
+          "« Il suffit d'une après-midi pour tout régler. »",
+          "« Je vous fais un prix. »"
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que fait Axion-IA.com après votre geste ?",
+      "accent": "geste",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          }
+        ],
+        "paragraphes": [
+          "Vous déclarez l'établissement avec l'accord de la personne. Axion-IA.com lui décrit La Journée IA, chez elle : audit le matin, équipes formées l'après-midi.",
+          "Vous ne jugez ni sa carte ni ses fournisseurs, et vous ne préparez aucune démonstration."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Et si ce restaurateur achète La Journée IA ?",
+      "accent": "achète",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-25"
+    },
+    {
+      "type": "cas",
+      "id": "G-05"
+    },
+    {
+      "type": "cas",
+      "id": "ME-23"
+    },
+    {
+      "type": "cas",
+      "id": "ME-38"
+    },
+    {
+      "type": "cas",
+      "id": "SP-27"
+    },
+    {
+      "type": "cas",
+      "id": "SP-28"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Avez-vous une bonne table dans vos relations ?",
+    "accent": "table",
+    "texte": "Parlez-nous d'elle en rendez-vous. Nous vérifierons avec vous qu'elle peut être déclarée."
+  }
+}
