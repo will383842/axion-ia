@@ -42,7 +42,7 @@ Le plan de sécurité fait foi ; le parcours s'aligne.
 | Signature                 | Circuit existant : un jeton par pièce, émis au signataire désigné. L'espace montre « À signer » et peut redemander l'envoi ; il ne signe pas. |
 | Écritures                 | Hors V1 : lecture seule. Exceptions : déconnexion, déconnexion partout, invitation et retrait d'un membre par le Responsable (L10).           |
 | Lien                      | Usage unique, consommé au POST.                                                                                                               |
-| Plusieurs entreprises     | « Changer d'espace » ouvre une nouvelle session, après vérification du membre ; sinon un nouveau lien.                                        |
+| Plusieurs entreprises     | Un lien par entreprise. Pas de changement d'espace en V1 : reporté en L10 ou après (amendé par L7, voir plus bas).                            |
 | Journal                   | Le Responsable voit qui a accès et la date de dernière connexion, pas les pièces ouvertes.                                                    |
 | Coaching                  | Pas d'avancement par séance en V1, jamais de bilan à l'employeur (Q13).                                                                       |
 | Jeton dans l'adresse      | Aucune page HTML ne porte le jeton : gestionnaire de route, cookie de pré-entrée, redirection vers une adresse sans jeton.                    |
@@ -166,7 +166,17 @@ Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adres
 7. **Adresse changée** : une action, pas un motif. L'ancien accès a sa ligne `membre_retire` (`retrait`), le nouveau sa ligne `adresse_changee`. Rouvrir un accès écrit en plus `membre_invite`, avec le rôle : quelqu'un qui n'entrait plus entre de nouveau.
 8. **`lien_envoye`** veut dire « créé et confié à l'envoi ». L'échec d'un e-mail se lit au journal des e-mails.
 9. **Lecture** : 50 dernières lignes dans l'onglet de la fiche, droit `gerer_espace_client`. L'entreprise ne voit jamais ce journal. L'export d'une personne rend les lignes de ses propres accès, sans l'identifiant de l'auteur.
-10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace`.
+10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace` (reporté, voir L7).
+
+## Précisions apportées par L7 : sessions
+
+1. **Pas de changement d'espace en V1.** Ni route, ni bouton, ni mention d'un autre accès : l'espace ne dit jamais qu'une adresse ouvre aussi une autre entreprise. Une demande de lien envoie déjà un lien par entreprise, et entrer dans l'une ferme, sur ce navigateur, la session de l'autre. Un second créateur de session aurait permis de la prolonger sans fin, trente jours à chaque bascule. À tous, la même phrase : « Vous suivez une autre entreprise ? Demandez un lien. »
+2. **Si un changement d'espace est fait plus tard** : dans `acces/entrer.ts`, `ouvrirSession` toujours non exportée ; la nouvelle session **hérite de l'expiration** de l'ancienne, révoquée dans la même transaction ; même empreinte d'adresse, non nulle ; accès et effacement relus sous verrou ; trace exigée ; refus identique quelle que soit la cible.
+3. **Quitter cet appareil** (`/quitter`) ferme la session du cookie. **Quitter partout** (`/quitter/partout`) ferme toutes les sessions du **seul membre** connecté, donc pour cette entreprise seulement : le bouton le dit (« pour cette entreprise »). Ni les collègues, ni l'accès de la même personne dans une autre entreprise. L'accès n'est pas retiré, et un lien reçu mais pas encore utilisé reste valable.
+4. **Toujours la même réponse** : sans cookie, avec un cookie inconnu ou au second clic, la page est la même. Une autre origine est refusée, sans rien fermer. Redirections et 404 portent `no-store`. Pas de limite de débit : un compteur en panne refuse, et empêcherait de se déconnecter.
+5. **Verrous** : la fiche, puis le membre, comme une entrée. Une entrée en cours est attendue, puis fermée. Un clic en retard, venu d'une session déjà révoquée, ne coupe pas une entrée faite depuis.
+6. **Journal** : une sortie n'y écrit pas de ligne. Le CHECK de la table n'a pas d'action pour elle, et ce lot n'a pas de migration ; écrire `acces_coupes` ou `membre_retire` à la place serait faux, dans une table qui ne se corrige pas. La trace est la date de révocation, sur chaque session. Un journal en panne n'empêche donc jamais de se déconnecter. Pour une ligne propre : migration additive du CHECK, une action `deconnexion_partout`, puis son émetteur, et décider si son échec annule la sortie.
+7. **Gardes** (`gardes-de-source.spec.ts`) : une seule création de session dans tout le code ; aucune mise à jour n'écrit autre chose que `revokedAt` ou `lastUsedAt` ; un `data` illisible est une faute ; tout POST de l'espace est déclaré, contrôle l'origine avant d'agir et ne répond que par `http.ts`. Angle mort : une session passée en paramètre sous un autre nom.
 
 ## À faire aux lots suivants
 

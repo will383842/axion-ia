@@ -1,25 +1,34 @@
 // @vitest-environment node
 /**
  * Espace client (ADR 0086, lot L4), gardes lues dans le code :
- *   1. un seul chemin vers le cookie de session, et il est limité en débit ;
+ *   1. un seul chemin vers une session et son cookie, limité en débit ; aucune session n'est prolongée ni
+ *      passée à un autre membre (pas de changement d'espace en V1) ;
  *   2. la demande de lien n'a, avant sa réponse, aucun moyen de chercher une adresse ;
  *   3. les services d'accès ne lisent aucune pièce, aucun devis, aucun stagiaire ;
- *   4. rien n'allume l'interrupteur ; toute page et toute route de l'espace le lit en premier.
+ *   4. tout POST contrôle l'origine avant d'agir, et ne répond que par `http.ts` (`no-store`) ;
+ *   5. rien n'allume l'interrupteur ; toute page et toute route de l'espace le lit en premier.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const SRC = path.join(process.cwd(), "src");
 const ROUTES = "app/[locale]/espace-client";
 const SERVICES = "server/espace-client";
 
-/** Le code sans ses commentaires. */
-const code = (f: string): string =>
-  readFileSync(path.join(SRC, f), "utf8")
+const lus = new Map<string, string>();
+/** Le code sans ses commentaires. Chaque fichier n'est lu qu'une fois. */
+function code(f: string): string {
+  const deja = lus.get(f);
+  if (deja !== undefined) return deja;
+  const c = readFileSync(path.join(SRC, f), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/(^|\s)\/\/.*$/gm, "$1");
+  lus.set(f, c);
+  return c;
+}
 
 const sous = (dossier: string): string[] =>
   readdirSync(path.join(SRC, dossier), { recursive: true, encoding: "utf8" })
@@ -28,6 +37,53 @@ const sous = (dossier: string): string[] =>
 
 const tout = sous(".").map((f) => f.replace(/^\.\//, ""));
 const appelants = (motif: RegExp) => tout.filter((f) => motif.test(code(f))).sort();
+
+const arbre = (source: string) =>
+  ts.createSourceFile("x.tsx", source, ts.ScriptTarget.Latest, true);
+function noeuds<T extends ts.Node>(racine: ts.Node, est: (n: ts.Node) => n is T): T[] {
+  const vus: T[] = [];
+  const voir = (n: ts.Node): void => {
+    if (est(n)) vus.push(n);
+    ts.forEachChild(n, voir);
+  };
+  voir(racine);
+  return vus;
+}
+/** Une expression, ou l'unique constante du fichier qu'elle nomme. */
+function objet(e: ts.Expression | undefined, fichier: ts.SourceFile) {
+  let x = e;
+  if (x && ts.isIdentifier(x)) {
+    const nom = x.text;
+    const la = noeuds(fichier, ts.isVariableDeclaration).filter((v) => v.name.getText() === nom);
+    x = la.length === 1 ? la[0]?.initializer : undefined;
+  }
+  return x && ts.isObjectLiteralExpression(x) ? x : null;
+}
+
+/**
+ * Ce qu'un fichier écrit dans la table des sessions : `[méthode, colonnes]`. Un `data` qui ne se lit pas
+ * (étalement, clé calculée, valeur venue d'ailleurs) rend `illisible`, donc une faute.
+ */
+function ecrituresDeSession(source: string): Array<[string, string]> {
+  if (!source.includes("espaceClientSession")) return [];
+  const f = arbre(source);
+  return noeuds(f, ts.isPropertyAccessExpression)
+    .filter((n) => /(?:^|\.)espaceClientSession$/.test(n.expression.getText()))
+    .filter((n) => !/^(?:find|count|aggregate|groupBy)/.test(n.name.text))
+    .map((n) => {
+      const appel = n.parent;
+      const arg = ts.isCallExpression(appel) ? objet(appel.arguments[0], f) : null;
+      const champ = arg?.properties.find((p) => p.name?.getText() === "data");
+      const data = champ && ts.isPropertyAssignment(champ) ? objet(champ.initializer, f) : null;
+      const noms = data?.properties.map((p) =>
+        p.name && ts.isIdentifier(p.name) ? p.name.text : "illisible",
+      );
+      return [n.name.text, noms?.sort().join() ?? "illisible"];
+    });
+}
+/** Les façons détournées d'écrire une session : par la relation du membre, par un alias, en SQL. */
+const DETOURS =
+  /\bsessions:\s*\{\s*(?:create|connect|update|upsert|set|delete)|\[\s*["'`]espaceClientSession|\bespaceClientSession\s*[:}]|=\s*[\w.]+\.espaceClientSession\s*[;,\n]|(?:insert\s+into|update)\s+"?espace_client_sessions/i;
 
 describe("un seul chemin vers la session", () => {
   const ENTREE = `${ROUTES}/acces/valider/route.ts`;
@@ -49,10 +105,63 @@ describe("un seul chemin vers la session", () => {
   });
 
   it("une session ne se crée qu'en consommant un lien", () => {
-    expect(appelants(/espaceClientSession\s*\.\s*(?:create|upsert)/)).toEqual([
-      `${SERVICES}/acces/entrer.ts`,
+    const creations = tout.flatMap((f) =>
+      ecrituresDeSession(code(f))
+        .filter(([m]) => !/^update/.test(m))
+        .map(([m]) => `${f} ${m}`),
+    );
+    expect(creations).toEqual([`${SERVICES}/acces/entrer.ts create`]);
+    const c = code(`${SERVICES}/acces/entrer.ts`);
+    expect(c.match(/^export .*/gm)).toEqual(["export async function entrerParLien("]);
+    expect(appelants(/\bentrerParLien\b/)).toEqual([ENTREE, `${SERVICES}/acces/entrer.ts`]);
+  });
+
+  it("une session ne change jamais de membre et ne se prolonge jamais", () => {
+    const mises = tout.flatMap((f) =>
+      ecrituresDeSession(code(f)).filter(([m]) => /^update/.test(m)),
+    );
+    expect(mises.length).toBeGreaterThanOrEqual(6);
+    expect([...new Set(mises.map(([, colonnes]) => colonnes))].sort()).toEqual([
+      "lastUsedAt",
+      "revokedAt",
     ]);
-    expect(code(`${SERVICES}/acces/entrer.ts`).match(/^export /gm)).toHaveLength(1);
+    const proches = tout.filter((f) => /espace-?client/i.test(f) || /espaceClient/.test(code(f)));
+    expect(proches).toContain("features/dossier-client/couper-acces-espace-client.ts");
+    expect(proches.filter((f) => DETOURS.test(code(f)))).toEqual([]);
+  });
+
+  it.each([
+    ["tx.espaceClientSession.update({ where, data: { membreId } })", "update", "membreId"],
+    ["db.espaceClientSession.updateMany({ data: { expiresAt: x } })", "updateMany", "expiresAt"],
+    [
+      "const v = { data: { revokedAt: n, expiresAt: x } }; tx.espaceClientSession.updateMany(v)",
+      "updateMany",
+      "expiresAt,revokedAt",
+    ],
+    ["tx.espaceClientSession.update({ data: { ...tout } })", "update", "illisible"],
+    ["tx.espaceClientSession.update({ data: { [cle]: x } })", "update", "illisible"],
+    ["tx.espaceClientSession.update({ data })", "update", "illisible"],
+    ["tx.espaceClientSession.updateMany(venu)", "updateMany", "illisible"],
+    ["const u = tx.espaceClientSession.update;", "update", "illisible"],
+    ["tx.espaceClientSession.createMany({ data: [] })", "createMany", "illisible"],
+  ])("contre-témoin : %s", (source, methode, colonnes) => {
+    expect(ecrituresDeSession(source)).toEqual([[methode, colonnes]]);
+  });
+
+  it.each([
+    "tx.espaceClientMembre.update({ data: { sessions: { create: {} } } })",
+    "tx['espaceClientSession'].create({})",
+    "const { espaceClientSession } = tx;",
+    "const { espaceClientSession: s } = tx;",
+    "const s = tx.espaceClientSession;",
+    'tx.$executeRaw`UPDATE "espace_client_sessions" SET expires_at = now()`',
+  ])("contre-témoin, détour : %s", (source) => expect(DETOURS.test(source)).toBe(true));
+
+  it("pas de changement d'espace en V1 : ni route, ni service, ni trace", () => {
+    expect(sous(ROUTES).filter((f) => /chang/i.test(f))).toEqual([]);
+    expect(appelants(/changerDEspace|CHEMIN_CHANGER|espace-client\/(?:compte\/)?changer/i)).toEqual(
+      [],
+    );
   });
 
   it("origine puis débit, AVANT de consommer", () => {
@@ -84,6 +193,59 @@ describe("la demande de lien ne peut rien apprendre avant sa réponse", () => {
     const c = code(DEMANDE);
     expect(c.match(/traiterDemandeDeLien\(/g)).toHaveLength(1);
     expect(c).toContain("after(() => traiterDemandeDeLien(adresse))");
+  });
+});
+
+describe("les formulaires de l'espace", () => {
+  /** Ce que chaque POST fait, une fois l'origine contrôlée. Un POST de plus se déclare ici. */
+  const GESTES: Readonly<Record<string, string>> = {
+    [`${ROUTES}/acces/valider/route.ts`]: "entrerParLien(",
+    [`${ROUTES}/demander-acces/envoi/route.ts`]: "traiterDemandeDeLien(",
+    [`${ROUTES}/quitter/partout/route.ts`]: "fermerSessionsDuMembre(",
+    [`${ROUTES}/quitter/route.ts`]: "fermerSession(",
+  };
+  const enOrdre = (c: string, geste: string) => {
+    const rangs = ["refuserSiFerme(", "if (ferme) return ferme;", "if (!vientDuSite(", geste].map(
+      (a) => c.indexOf(a),
+    );
+    return rangs.every((r, i) => r > (rangs[i - 1] ?? 0));
+  };
+  /** Seul `http.ts` fabrique une réponse : il y pose `no-store`, redirection et 404 comprises. */
+  const FABRIQUE = /\b(?:new\s+(?:Next)?Response\b|(?:Next)?Response\s*\.|redirect\(|notFound\()/;
+
+  it("tous les POST sont connus", () => {
+    const postes = sous(ROUTES).filter((f) => /\bPOST\b/.test(code(f)));
+    expect(postes.sort()).toEqual(Object.keys(GESTES).sort());
+  });
+
+  it.each(Object.entries(GESTES))("%s : fermé, origine, puis le geste", (f, geste) => {
+    expect(enOrdre(code(f), geste)).toBe(true);
+    expect(code(f)).not.toMatch(FABRIQUE);
+  });
+
+  it("chaque sortie n'a qu'un appelant, sa route", () => {
+    for (const [route, service] of [
+      [`${ROUTES}/quitter/partout/route.ts`, "fermerSessionsDuMembre"],
+      [`${ROUTES}/quitter/route.ts`, "fermerSession"],
+    ] as const) {
+      expect(appelants(new RegExp(`\\b${service}\\b`))).toEqual([
+        route,
+        `${SERVICES}/acces/session.ts`,
+      ]);
+    }
+  });
+
+  it("contre-témoins : origine absente ou contrôlée après, réponse fabriquée sur place", () => {
+    const [route, geste] = [`${ROUTES}/quitter/partout/route.ts`, "fermerSessionsDuMembre("];
+    const c = code(route);
+    const origine = /^.*if \(!vientDuSite.*\n/m.exec(c)?.[0] as string;
+    const sans = c.replace(origine, "");
+    expect(enOrdre(sans, geste)).toBe(false);
+    expect(enOrdre(sans.replace("  const reponse", `${origine}  const reponse`), geste)).toBe(
+      false,
+    );
+    expect("return NextResponse.redirect(u)").toMatch(FABRIQUE);
+    expect('return new Response("x")').toMatch(FABRIQUE);
   });
 });
 
