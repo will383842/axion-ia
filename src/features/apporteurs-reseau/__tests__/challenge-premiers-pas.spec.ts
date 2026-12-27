@@ -175,6 +175,45 @@ describe("la prime naît au niveau atteint (R10)", () => {
   });
 });
 
+describe("ce qui ne fait naître aucune prime", () => {
+  it("un dossier d'essai", async () => {
+    h.e.apporteurs = [{ ...fiche(A1, "2027-03-01"), noteInterne: "ESSAI recette fictif" }];
+    vente(A1, "2027-03-05");
+    expect(await franchir("2027-03-06")).toBe(0);
+    expect(h.e.primes).toEqual([]);
+  });
+
+  it("des niveaux changés depuis la publication", async () => {
+    h.e.paliers!.find((p) => p["rang"] === 2)!["montantHtCents"] = 4_000;
+    vente(A1, "2027-03-05");
+    expect(await franchir("2027-03-06")).toBe(0);
+  });
+
+  it("un passage après la fin de la période : c'est au constat ordinaire", async () => {
+    vente(A1, "2027-06-29");
+    expect(await franchir("2027-06-30")).toBe(0);
+  });
+
+  it("une vente d'après l'archivage", async () => {
+    h.e.challenges = [publie({ statut: "archive", archiveAt: new Date("2027-03-15T10:00:00Z") })];
+    vente(A1, "2027-03-15");
+    vente(A2, "2027-03-16");
+    await franchir("2027-03-15");
+    await franchir("2027-03-16");
+    expect(h.e.primes.map((p) => p["apporteurId"])).toEqual([A1]);
+    expect(primeDe(A1)!["fenetreFinLe"]).toEqual(d("2027-03-15"));
+  });
+
+  it("un refus décidé par une personne, même avec le motif du recompte", async () => {
+    vente(A1, "2027-03-05");
+    await franchir("2027-03-06");
+    const refus = { statut: "refusee", motif: "recompte sous le seuil", decideePar: "adm-1" };
+    Object.assign(primeDe(A1)!, refus);
+    await franchir("2027-03-07");
+    expect(primeDe(A1)!["statut"]).toBe("refusee");
+  });
+});
+
 describe("la période de chacun (R10 bis)", () => {
   it("une Journée du 29/06 compte, une du 30/06 ne compte pas", async () => {
     vente(A1, "2027-06-29");
@@ -227,6 +266,82 @@ describe("la ligne d'avancement", () => {
     const autre = await lire(A1, "2027-03-16");
     if (autre.etat !== "ok") throw new Error(autre.etat);
     expect(autre.ligne).toMatchObject({ marches: [], prime: null, releve: { nombre: 0 } });
+  });
+
+  // Règlement : 35 jours après le paiement, ou 65 après la remise du rapport ; jamais la date limite de tous.
+  it.each([
+    ["rapport plus tardif", "2027-03-01", "2027-04-06", "2027-03-30", "2027-06-03"],
+    ["paiement plus tardif", "2027-03-01", "2027-04-30", "2027-03-20", "2027-06-04"],
+    ["publié après", "2027-05-10", "2027-04-06", "2027-03-30", "2027-06-14"],
+  ])("versée au plus tard : %s", async (_cas, publieLe, payeLe, rapportLe, attendu) => {
+    const reglement = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
+    h.e.challenges = [publie({ reglement, publieAt: d(publieLe) })];
+    const id = vente(A1, "2027-03-20", payeLe);
+    const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"];
+    h.e.devis.find((x) => x["id"] === devisId)!["clientId"] = "client-1";
+    h.e.clients = [{ id: "client-1", raisonSociale: "Client fictif" }];
+    h.e.garanties = [
+      {
+        clientId: "client-1",
+        devisId,
+        factureId: null,
+        auditMissionId: null,
+        dateJournee: d("2027-03-19"),
+        rapportRemisLe: d(rapportLe),
+        demandeRecueLe: null,
+        decision: null,
+        archiveLe: null,
+      },
+    ];
+    await passage("2027-05-11");
+    const r = await lire(A1, "2027-05-11");
+    if (r.etat !== "ok") throw new Error(r.etat);
+    expect(r.ligne.marches[0]!.verseeAuPlusTard).toBe(attendu);
+  });
+
+  it("prime créée à la main sur une vente hors période : comptée, comme à la validation", async () => {
+    const factureId = vente(A1, "2027-02-10");
+    const { numero } = h.e.factures.find((f) => f["id"] === factureId)!;
+    h.e.primes.push({
+      id: "prime-a-la-main",
+      challengeId: CH,
+      apporteurId: A1,
+      statut: "a_valider",
+      creeePar: "adm-1",
+      palierRang: 1,
+      montantHtCents: MONTANTS[0],
+      preuves: [{ factureId, numero, jourFacture: "2027-02-10", journees: 1 }],
+    });
+    h.e.apporteurs = [fiche(A1, "2027-02-01")];
+    const r = await lire(A1, "2027-03-16");
+    if (r.etat !== "ok") throw new Error(r.etat);
+    expect(r.ligne).toMatchObject({ releve: { nombre: 1 }, prime: { etat: "enregistree" } });
+  });
+
+  it("entrant d'un mois : ses Journées d'après la fin publiée sont dites, comme au constat", async () => {
+    h.e.challenges = [
+      publie({
+        niveau: "mensuel",
+        typeLigne: null,
+        finLe: d("2027-03-31"),
+        paiementJusquAu: d("2027-05-15"),
+        dureeIndividuelleJours: null,
+        departAuPlusTotLe: null,
+        entrantsDepuis: d("2027-03-01"),
+        entrantsJusquAu: d("2027-04-30"),
+      }),
+    ];
+    vente(A2, "2027-04-10");
+    await constaterChallenges(midi("2027-05-02"));
+    expect(primeDe(A2)).toMatchObject({ statut: "a_valider", montantHtCents: MONTANTS[0] });
+    const r = await lire(A2, "2027-05-02");
+    if (r.etat !== "ok") throw new Error(r.etat);
+    expect(r.ligne).toMatchObject({ releve: { nombre: 1 }, prime: { etat: "enregistree" } });
+  });
+
+  it("challenge archivé avant sa signature : absent", async () => {
+    h.e.challenges = [publie({ statut: "archive", archiveAt: new Date("2027-03-05T10:00:00Z") })];
+    expect(await lire(A2, "2027-03-16")).toEqual({ etat: "absent" });
   });
 
   it("avant le début de SA période : absent", async () => {

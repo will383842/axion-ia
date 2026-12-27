@@ -397,6 +397,9 @@ export async function avancementChallenge(
   }
 }
 
+const numerosDesPieces = (preuves: unknown): string[] =>
+  (Array.isArray(preuves) ? preuves : []).map((p) => String((p as { numero?: unknown }).numero));
+
 async function calculer(
   apporteurId: string,
   challengeId: string,
@@ -409,6 +412,7 @@ async function calculer(
       id: true,
       titre: true,
       statut: true,
+      publieAt: true,
       archiveAt: true,
       debutLe: true,
       finLe: true,
@@ -464,6 +468,8 @@ async function calculer(
     where: { challengeId: c.id, apporteurId },
     select: {
       motif: true,
+      creeePar: true,
+      preuves: true,
       fenetreDebutLe: true,
       fenetreFinLe: true,
       fenetrePaiementJusquAu: true,
@@ -480,24 +486,18 @@ async function calculer(
   if (premiersPas && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
   const debutLe = propre?.debutLe ?? enJour(c.debutLe);
   const finLe = propre?.finLe ?? enJour(c.finLe);
-  const paiementJusquAu = propre
-    ? propre.paiementJusquAu
-    : c.paiementJusquAu
-      ? enJour(c.paiementJusquAu)
-      : null;
+  // Le délai de versement part de la date limite commune. Premiers pas : chaque niveau a sa propre date, comptée
+  // depuis SON paiement (déjà dans le jour validable), ou depuis la publication si elle est plus tardive.
+  const departDuDelai = premiersPas
+    ? c.publieAt && jourParisDe(c.publieAt)
+    : c.paiementJusquAu && enJour(c.paiementJusquAu);
   const recompte = await recompterPrime(
     {
       ...c,
       seuil: paliers[0]!.seuil,
-      // Les autres niveaux gardent leur recompte d'avant : la période publiée.
-      ...(premiersPas
-        ? { fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null }
-        : {
-            dureeIndividuelleJours: null,
-            departAuPlusTotLe: null,
-            entrantsDepuis: null,
-            entrantsJusquAu: null,
-          }),
+      // Comme à la validation : la fenêtre écrite sur la prime ; créée à la main, ses seules pièces.
+      fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null,
+      ...(enBase?.creeePar ? { pieces: numerosDesPieces(enBase.preuves) } : {}),
     },
     apporteurId,
     estPrimeRetablie(enBase?.motif),
@@ -553,7 +553,7 @@ async function calculer(
       validableAPartirDe: validable,
       verseeAuPlusTard: verseeAuPlusTard({
         attenteAuReglement: attenteApresRapport(c.reglement) !== null,
-        paiementJusquAu,
+        paiementJusquAu: departDuDelai,
         validableAPartirDe: validable,
         delaiJours,
       }),

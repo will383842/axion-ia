@@ -77,6 +77,8 @@ export function periodePremiersPas(
   );
   if (!f) return null;
   const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
+  // Arrêté avant son premier jour : ce challenge ne lui a jamais été ouvert.
+  if (arret !== null && arret < f.debutLe) return null;
   return arret !== null && arret < f.finLe ? { ...f, finLe: arret } : f;
 }
 
