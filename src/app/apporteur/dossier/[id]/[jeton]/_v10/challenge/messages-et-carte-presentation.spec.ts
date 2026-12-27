@@ -28,7 +28,11 @@ async function lireQr(png: Buffer): Promise<string | undefined> {
 describe("textes de présentation", () => {
   it("trois messages, chacun avec le lien", () => {
     expect(MESSAGES.map((m) => m.cle)).toEqual(["linkedin", "sms", "email"]);
-    for (const m of MESSAGES) expect(m.texte).toContain(LIEN);
+    for (const m of MESSAGES) {
+      expect(m.texte).toContain(LIEN);
+      // Contrat, article 22 bis.3 : l'expéditeur dit son statut (formule retenue pour les outils de communication).
+      expect(m.texte).toContain("sous mon propre statut professionnel");
+    }
   });
 
   it.each(TEXTES)("sans formule interdite, somme ni parrainage : %s", (texte) => {
@@ -57,5 +61,6 @@ describe("carte et QR", () => {
     const pdf = Buffer.from(carte!.pdf.split(",")[1]!, "base64").toString("latin1");
     expect(pdf.startsWith("%PDF")).toBe(true);
     expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(2);
+    expect(pdf).toMatch(/\/Subtype \/Image\b/);
   }, 30_000);
 });

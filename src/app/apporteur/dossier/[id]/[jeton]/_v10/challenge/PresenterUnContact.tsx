@@ -59,7 +59,7 @@ function CarteEtQr({ carte }: { carte: CartePresentation }) {
             <p className="font-serif text-[22px] leading-tight">
               {TEXTES_CARTE_PRESENTATION.titre}
             </p>
-            <p className="text-terracotta-deep mt-1 text-[16px]">
+            <p className="text-terracotta-deep mt-1 text-[18px]">
               {TEXTES_CARTE_PRESENTATION.recto}
             </p>
           </div>
@@ -73,7 +73,7 @@ function CarteEtQr({ carte }: { carte: CartePresentation }) {
             height={132}
             className="h-auto w-[45%] shrink-0"
           />
-          <p className="min-w-0 text-[16px] leading-snug">
+          <p className="min-w-0 text-[18px] leading-snug">
             {TEXTES_CARTE_PRESENTATION.verso} {TEXTES_CARTE_PRESENTATION.libre}
           </p>
         </div>

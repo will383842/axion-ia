@@ -50,7 +50,7 @@ function CartePdf({ qr }: { qr: string }) {
           <Text style={{ fontFamily: QUALIOPI_BRAND_FONTS.serif, fontSize: 15 }}>
             {txt(TEXTES_CARTE_PRESENTATION.titre)}
           </Text>
-          <Text style={{ fontSize: 8, marginTop: 3, color: brandColor("terracotta") }}>
+          <Text style={{ fontSize: 8.5, marginTop: 3, color: brandColor("terracotta") }}>
             {txt(TEXTES_CARTE_PRESENTATION.recto)}
           </Text>
         </View>
@@ -62,7 +62,7 @@ function CartePdf({ qr }: { qr: string }) {
           <Text style={{ fontSize: 9, lineHeight: 1.4 }} hyphenationCallback={sansCesure}>
             {txt(TEXTES_CARTE_PRESENTATION.verso)}
           </Text>
-          <Text style={{ fontSize: 8, marginTop: 6, color: brandColor("terracotta") }}>
+          <Text style={{ fontSize: 8.5, marginTop: 6, color: brandColor("terracotta") }}>
             {txt(TEXTES_CARTE_PRESENTATION.libre)}
           </Text>
         </View>
@@ -78,7 +78,7 @@ export async function fabriquerCartePresentation(
   if (!lien || !challengesCooptationActifs()) return null;
   const qr = await QRCode.toDataURL(lien, {
     width: 600,
-    margin: 2,
+    margin: 4,
     errorCorrectionLevel: "M",
     color: { dark: brandColor("mocha"), light: brandColor("paper") },
   });

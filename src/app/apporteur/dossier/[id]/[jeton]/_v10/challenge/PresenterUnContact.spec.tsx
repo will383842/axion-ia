@@ -1,9 +1,11 @@
 // « Présenter un contact » (lot 5-F1) : états vide, normal et erreur du composant.
+import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
+import { messagesPresentation } from "./messages-presentation";
 import { PresenterUnContact } from "./PresenterUnContact";
 
 const LIEN = "https://exemple.invalid/fr/apporteur-affaires?presente-par=aaaaaaaaaa";
@@ -62,6 +64,21 @@ describe("PresenterUnContact", () => {
       expect(html).toContain(bouton);
     expect(html).toContain('download="carte.pdf"');
     expect(html).toContain('download="qr.png"');
+  });
+
+  it("chaque bouton copie le lien ou le message entier", async () => {
+    const writeText = vi.fn(async (_texte: string) => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    render(<PresenterUnContact lien={LIEN} carte={null} presentes={[]} />);
+    const attendus: [string, string][] = [
+      ["Copier le lien", LIEN],
+      ...messagesPresentation(LIEN).map((m): [string, string] => [m.copier, m.texte]),
+    ];
+    for (const [nom, texte] of attendus) {
+      fireEvent.click(screen.getByRole("button", { name: nom }));
+      expect(writeText).toHaveBeenLastCalledWith(texte);
+    }
+    vi.unstubAllGlobals();
   });
 
   it("lien désactivé : ni message, ni carte, ni QR, sans dire pourquoi", () => {

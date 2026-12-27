@@ -17,25 +17,25 @@ export function messagesPresentation(lien: string): readonly MessagePresentation
       titre: "Message LinkedIn",
       copier: "Copier le message LinkedIn",
       texte:
-        "Bonjour, je suis apporteur d’affaires pour Axion-IA.com, qui aide les TPE et PME, les associations et les collectivités à se transformer avec l’IA et les automatisations. " +
+        "Bonjour, je suis apporteur d’affaires pour Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com aide les TPE et PME, les associations et les collectivités à se transformer avec l’IA et les automatisations. " +
         `Si cette activité vous intéresse, voici mon lien pour la découvrir et candidater : ${lien}`,
     },
     {
       cle: "sms",
       titre: "SMS",
       copier: "Copier le SMS",
-      texte: `Bonjour, je suis apporteur d’affaires pour Axion-IA.com. Si cela vous intéresse aussi, voici mon lien, sans engagement : ${lien}`,
+      texte: `Bonjour, je suis apporteur d’affaires pour Axion-IA.com, sous mon propre statut professionnel. Si cela vous intéresse aussi, voici mon lien, sans engagement : ${lien}`,
     },
     {
       cle: "email",
       titre: "E-mail",
       copier: "Copier l’e-mail",
       texte: [
-        "Objet : apporteur d’affaires chez Axion-IA.com",
+        "Objet : apporteur d’affaires pour Axion-IA.com",
         "",
         "Bonjour,",
         "",
-        "Je suis apporteur d’affaires pour Axion-IA.com : je mets en relation des entreprises, des associations ou des collectivités avec l’équipe, qui les aide à se transformer avec l’IA et les automatisations.",
+        "Je suis apporteur d’affaires pour Axion-IA.com, sous mon propre statut professionnel : je mets en relation des entreprises, des associations ou des collectivités avec l’équipe, qui les aide à se transformer avec l’IA et les automatisations.",
         "",
         "J’ai pensé que cette activité pouvait vous intéresser. Voici mon lien pour la découvrir et candidater :",
         lien,

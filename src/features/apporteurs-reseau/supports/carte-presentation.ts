@@ -2,8 +2,8 @@
 // Le QR et le PDF sont fabriqués par `rendu/carte-presentation.tsx`. Aucune somme, aucun nom.
 
 export const TEXTES_CARTE_PRESENTATION = {
-  titre: "Présenter un contact",
-  recto: "Devenir apporteur d’affaires chez Axion-IA.com",
+  titre: "Devenir apporteur d’affaires",
+  recto: "Avec Axion-IA.com",
   verso: "Scannez ce code pour découvrir l’activité et candidater.",
   libre: "Sans engagement.",
 } as const;
