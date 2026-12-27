@@ -232,4 +232,26 @@ describe("factures émises avant un report : quelle créance du nouveau dossier 
         .size,
     ).toBe(0);
   });
+
+  it("facture du devis : le refus renvoie vers le devis et ne parle pas de report", () => {
+    const { creances } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [
+      ancienne({
+        id: "d",
+        numero: "F-D",
+        sessionId: null,
+        dossierPayeurs: [],
+        montantHtCents: 3000,
+      }),
+      ancienne({
+        id: "e",
+        numero: "F-E",
+        sessionId: null,
+        dossierPayeurs: [],
+        montantHtCents: 3000,
+      }),
+    ]);
+    const refus = choisirCreancePourFacture(creances, "entreprise") as { message: string };
+    expect(refus.message).toMatch(/F-D, F-E.*depuis le devis.*avoir total/);
+    expect(refus.message).not.toMatch(/report/);
+  });
 });

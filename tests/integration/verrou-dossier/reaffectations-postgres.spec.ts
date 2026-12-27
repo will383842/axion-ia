@@ -1048,6 +1048,71 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     });
   });
 
+  describe("session dont le devis est déjà facturé", () => {
+    it("sans report : refus qui renvoie vers le devis, et le solde s'y facture", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      const acompte = await genererFactureDepuisDevisAction({
+        devisId: devis.id,
+        acomptePercent: 30,
+      });
+      if (!("data" in acompte)) throw new Error(acompte.error);
+      const r = await facturerSession(e.sessionId);
+      expect(r).toEqual({
+        error: expect.stringMatching(
+          new RegExp(`${acompte.data.numero}.*solde.*depuis le devis.*avoir total`),
+        ),
+        code: "deja_facturee",
+      });
+      expect(r).toEqual({
+        error: expect.not.stringMatching(/report|remplace/),
+        code: "deja_facturee",
+      });
+      expect(await originales(e.sessionId)).toBe(0);
+      const solde = await genererFactureDepuisDevisAction({ devisId: devis.id });
+      if (!("data" in solde)) throw new Error(solde.error);
+      expect(
+        await prisma.factureFormation.findUniqueOrThrow({ where: { id: solde.data.factureId } }),
+      ).toMatchObject({ montantHtCents: 70_000 });
+    });
+
+    it.each(cas)("facture du devis « %s »", async (_n, statut, avoirs, permis) => {
+      const e = await place(false);
+      const f = await factureDuDevis(e.sessionId, ids.a);
+      await prisma.factureFormation.update({
+        where: { id: f.id },
+        data: { statut, montantHtCents: 100_000 },
+      });
+      for (const a of avoirs) await facture(e, { ...a, avoirDeId: f.id });
+      expect(await facturerSession(e.sessionId)).toHaveProperty(permis ? "data" : "error");
+    });
+
+    it("session de remplacement avec son propre devis : la facture de ce devis compte", async () => {
+      const { sessionId } = await reporter(await place(false));
+      const f = await factureDuDevis(sessionId, ids.a);
+      expect(await facturerSession(sessionId)).toEqual({
+        error: expect.stringContaining(f.numero),
+        code: "deja_facturee",
+      });
+    });
+
+    it("même devis avant et après le report : son acompte ne compte qu'une fois", async () => {
+      const e = await place(false);
+      const f = await factureDuDevis(e.sessionId, ids.a);
+      const { devisId } = await prisma.trainingSession.findUniqueOrThrow({
+        where: { id: e.sessionId },
+      });
+      const { sessionId } = await reporter(e);
+      await prisma.trainingSession.update({ where: { id: sessionId }, data: { devisId } });
+      await enSubrogation(sessionId);
+      // Compté deux fois, 300 € dépasseraient la part de 400 € et bloqueraient aussi l'OPCO.
+      expect(await facturerA(sessionId, "entreprise")).toEqual({
+        error: expect.stringContaining(f.numero),
+      });
+      expect(await facturerA(sessionId, "opco")).toHaveProperty("data");
+    });
+  });
+
   describe("facturer un devis dont des places sont déjà facturées", () => {
     const facturerDevis = (devisId: string) => genererFactureDepuisDevisAction({ devisId });
     const acompteDevis = (devisId: string, acomptePercent: number) =>

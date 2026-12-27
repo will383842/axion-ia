@@ -54,6 +54,7 @@ import { DELAI_PAIEMENT_DEFAUT_JOURS } from "@/server/qualiopi/financements/cond
 import {
   choisirCreancePourFacture,
   imputerFacturesAvantReport,
+  messageFactureDuDevis,
 } from "@/server/qualiopi/financements/facture-par-creance";
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
@@ -255,6 +256,8 @@ async function emettreSansVerrou(
       clientId: true,
       // Session de remplacement : les factures d'avant le report sont restées sur l'ancienne.
       sessionReporteeId: true,
+      // Une facture émise depuis le devis ne porte pas de session.
+      devisId: true,
       // 🔴 2026-09-30 — de quoi DÉSIGNER la prestation sur la facture : durée
       // catalogue en repli de la durée réelle, et les stagiaires formés (cf.
       // `designation-facture.ts`). AXI-FACT-2026-001 ne disait que « forfait ».
@@ -448,8 +451,13 @@ async function emettreSansVerrou(
   // `?? []` sur le TABLEAU lui-même : une session lue par un chemin qui ne
   // sélectionne pas la relation rendrait `undefined`, et l'indexation lèverait.
   const dossier = (trainingSession.dossiersFinancement ?? [])[0];
-  // Un report laisse les factures sur l'ancienne session : elles couvrent toujours la prestation.
-  const avantReport = await facturesAvantReport(prisma, trainingSession.sessionReporteeId ?? null);
+  // Un report laisse les factures sur l'ancienne session, et celles du devis ne portent pas de session :
+  // elles couvrent toujours la prestation.
+  const avantReport = await facturesAvantReport(
+    prisma,
+    trainingSession.sessionReporteeId ?? null,
+    trainingSession.devisId ?? null,
+  );
   const { creances, imputees } = imputerFacturesAvantReport(dossier?.payeurs ?? [], avantReport);
   const dossierId = dossier?.id ?? null;
   const choix = choisirCreancePourFacture(creances, destinataire);
@@ -484,10 +492,12 @@ async function emettreSansVerrou(
   );
   const couvrantesAvantReport = avantReport.filter((f) => !(choix.ok && imputees.has(f.id)));
   if (couvrantesAvantReport.length > 0) {
+    const numeros = couvrantesAvantReport.map((f) => f.numero);
     return {
-      error:
-        `Cette session en remplace une autre, déjà facturée : ${couvrantesAvantReport.map((f) => f.numero).join(", ")}. ` +
-        "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
+      error: couvrantesAvantReport.every((f) => f.sessionId === null)
+        ? messageFactureDuDevis(numeros)
+        : `Cette session en remplace une autre, déjà facturée : ${numeros.join(", ")}. ` +
+          "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
       code: "deja_facturee",
     };
   }

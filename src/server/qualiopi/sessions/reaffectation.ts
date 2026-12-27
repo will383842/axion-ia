@@ -130,20 +130,26 @@ async function sessionsReportees(
 }
 
 /**
- * Les factures vivantes laissées derrière elle par une session de remplacement : celles des sessions
- * qu'elle remplace (places comprises), et celles de leurs devis, qui ne portent pas de session.
- * `sessionReporteeId` est celui de la session de remplacement ; `null` = elle ne remplace rien.
+ * Les factures vivantes qui couvrent déjà une session sans lui être rattachées : celles des sessions
+ * qu'elle remplace (places comprises), et celles des devis, le sien (`devisId`) et les leurs, qui ne
+ * portent pas de session. `sessionReporteeId` est celui de la session de remplacement ; `null` = elle
+ * ne remplace rien. Une seule requête : une facture n'est jamais rendue deux fois.
  */
 export async function facturesAvantReport(
   tx: Pick<Tx, "trainingSession" | "factureFormation">,
   sessionReporteeId: string | null,
+  devisId: string | null = null,
 ) {
-  if (sessionReporteeId === null) return [];
-  const { sessions, devis } = await sessionsReportees(tx, sessionReporteeId);
+  const { sessions, devis } =
+    sessionReporteeId === null
+      ? { sessions: [], devis: [] }
+      : await sessionsReportees(tx, sessionReporteeId);
+  const tousDevis = devisId === null ? devis : [...new Set([...devis, devisId])];
+  if (sessions.length === 0 && tousDevis.length === 0) return [];
   return facturesVivantes(tx, {
     OR: [
       { sessionId: { in: sessions } },
-      ...(devis.length > 0 ? [{ sessionId: null, devisId: { in: devis } }] : []),
+      ...(tousDevis.length > 0 ? [{ sessionId: null, devisId: { in: tousDevis } }] : []),
     ],
   });
 }

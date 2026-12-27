@@ -60,11 +60,11 @@ export interface CreanceFacturable {
   montantAttenduCents: number;
   /** Facture DÉJÀ émise sur cette créance — `null` tant qu'elle ne l'est pas. */
   factureFormationId: string | null;
-  /** Numéro de la facture émise AVANT un report qui couvre cette créance (`imputerFacturesAvantReport`). */
-  numeroAvantReport?: string;
+  /** Factures non rattachées à la session qui couvrent cette créance (`imputerFacturesAvantReport`). */
+  dejaCouverte?: { numeros: string[]; depuisDevis: boolean };
 }
 
-/** Une facture vivante émise avant le report de la session (`facturesAvantReport`). */
+/** Une facture vivante d'avant le report de la session, ou de son devis (`facturesAvantReport`). */
 export interface FactureAvantReport {
   id: string;
   numero: string;
@@ -116,12 +116,24 @@ export function imputerFacturesAvantReport(
     }
     imputees.add(f.id);
     for (const c of couvertes) {
-      if (c === undefined || c.factureFormationId !== null) continue;
-      c.factureFormationId = f.id;
-      c.numeroAvantReport = f.numero;
+      if (c === undefined || (c.factureFormationId !== null && !c.dejaCouverte)) continue;
+      c.factureFormationId ??= f.id;
+      c.dejaCouverte = {
+        numeros: [...(c.dejaCouverte?.numeros ?? []), f.numero],
+        depuisDevis: f.sessionId === null && c.dejaCouverte?.depuisDevis !== false,
+      };
     }
   }
   return { creances: resultat, imputees };
+}
+
+/** Refus quand la prestation est facturée depuis le devis : le solde s'y facture aussi. */
+export function messageFactureDuDevis(numeros: ReadonlyArray<string>): string {
+  return (
+    `Cette prestation est déjà facturée, en tout ou en partie, depuis son devis : ${numeros.join(", ")}. ` +
+    "S'il reste un solde, facturez-le depuis le devis. Pour facturer depuis la session, annulez " +
+    "d'abord ce qui est facturé sur le devis par un avoir total (hors geste commercial)."
+  );
 }
 
 /**
@@ -191,15 +203,18 @@ export function choisirCreancePourFacture(
     // Même famille de garde que l'anti-double-émission par inscription en
     // inter-entreprises : chaque facture consomme un NUMÉRO LÉGAL, et facturer
     // deux fois la même créance réclame deux fois la même somme.
-    const avantReport = correspondantes.flatMap((c) => c.numeroAvantReport ?? []);
+    const couvertes = correspondantes.flatMap((c) => c.dejaCouverte ?? []);
+    const numeros = couvertes.flatMap((c) => c.numeros);
     return {
       ok: false,
       raison: "deja_facturee",
       message:
-        avantReport.length > 0
-          ? `Cette créance est déjà facturée (${avantReport.join(", ")}), avant le report de la session. ` +
-            "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial)."
-          : "Cette créance est déjà facturée. Annulez la facture existante avant d'en émettre une nouvelle.",
+        couvertes.length === 0
+          ? "Cette créance est déjà facturée. Annulez la facture existante avant d'en émettre une nouvelle."
+          : couvertes.every((c) => c.depuisDevis)
+            ? messageFactureDuDevis(numeros)
+            : `Cette créance est déjà facturée (${numeros.join(", ")}), avant le report de la session. ` +
+              "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
     };
   }
 
