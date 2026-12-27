@@ -18,6 +18,7 @@ import {
   MISE_EN_PRATIQUE,
 } from "@/server/qualiopi/pedagogie/questionnaire-contenu";
 
+import { BoutsEchelle, SigneNote } from "./EchelleNote";
 import {
   CLE_AMENAGEMENTS_UTILES,
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
@@ -61,26 +62,29 @@ function Etoiles({
   libelle: string;
 }): React.ReactElement {
   return (
-    <div role="group" aria-label={libelle} className="flex gap-1">
-      {[1, 2, 3, 4, 5].map((v) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => onChange(v)}
-          disabled={desactive}
-          aria-label={`${libelle} : ${v} sur 5`}
-          aria-pressed={valeur === v}
-          className={
-            "h-8 w-8 rounded text-xl transition-colors " +
-            (valeur !== null && v <= valeur
-              ? "text-amber-500"
-              : "text-border-field hover:text-amber-400")
-          }
-        >
-          ★
-        </button>
-      ))}
-    </div>
+    <>
+      <div role="group" aria-label={libelle} className="note-r flex gap-1">
+        {[1, 2, 3, 4, 5].map((v) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => onChange(v)}
+            disabled={desactive}
+            aria-label={`${libelle} : ${v} sur 5`}
+            aria-pressed={valeur === v}
+            className={
+              "h-8 w-8 rounded text-xl transition-colors " +
+              (valeur !== null && v <= valeur
+                ? "text-amber-500"
+                : "text-border-field hover:text-amber-400")
+            }
+          >
+            <SigneNote valeur={v} />
+          </button>
+        ))}
+      </div>
+      <BoutsEchelle />
+    </>
   );
 }
 

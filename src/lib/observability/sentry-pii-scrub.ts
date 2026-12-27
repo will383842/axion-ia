@@ -153,6 +153,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/apporteur\/dossier\/demande-contrat\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Page publique de signature (S6b) : `/portail/signer/<jeton>`.
   /(\/portail\/signer\/)[^/?#\s"']+/gi,
+  // Documents d'un devis : `/portail/documents/<jeton>`, même jeton que la page de signature.
+  /(\/portail\/documents\/)[^/?#\s"']+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
@@ -214,7 +216,7 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|documents|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
 
 /**
  * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,
