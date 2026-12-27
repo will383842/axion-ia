@@ -9,6 +9,7 @@
  */
 
 import React, { useState, useTransition } from "react";
+import { BoutsEchelle, SigneNote } from "@/components/portail/EchelleNote";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
@@ -19,7 +20,14 @@ const NOTES: Array<{ valeur: number; libelle: string }> = [
   { valeur: 5, libelle: "5 : Très satisfait" },
 ];
 
-export function EnqueteEntrepriseForm({ token }: { token: string }): React.ReactElement {
+/** `v2027` : les notes en cinq cases côte à côte (maquette). Mêmes champs, mêmes valeurs envoyées. */
+export function EnqueteEntrepriseForm({
+  token,
+  v2027 = false,
+}: {
+  token: string;
+  v2027?: boolean;
+}): React.ReactElement {
   const [note, setNote] = useState<number | null>(null);
   const [commentaire, setCommentaire] = useState("");
   const [repondantNom, setRepondantNom] = useState("");
@@ -68,28 +76,49 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
         <legend className="mb-2 text-sm font-medium text-gray-900">
           Globalement, votre entreprise est… <span aria-hidden="true">*</span>
         </legend>
-        <div className="flex flex-col gap-2">
-          {NOTES.map((n) => (
-            <label
-              key={n.valeur}
-              className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
-                note === n.valeur
-                  ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
-                  : "border-gray-200 text-gray-700 hover:border-gray-400"
-              }`}
-            >
-              <input
-                type="radio"
-                name="note"
-                value={n.valeur}
-                checked={note === n.valeur}
-                onChange={() => setNote(n.valeur)}
-                className="h-4 w-4"
-              />
-              {n.libelle}
-            </label>
-          ))}
-        </div>
+        {v2027 ? (
+          <>
+            <div className="note-r">
+              {NOTES.map((n) => (
+                <label key={n.valeur}>
+                  <input
+                    type="radio"
+                    name="note"
+                    value={n.valeur}
+                    checked={note === n.valeur}
+                    onChange={() => setNote(n.valeur)}
+                    aria-label={n.libelle}
+                  />
+                  <SigneNote valeur={n.valeur} />
+                </label>
+              ))}
+            </div>
+            <BoutsEchelle />
+          </>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {NOTES.map((n) => (
+              <label
+                key={n.valeur}
+                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
+                  note === n.valeur
+                    ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
+                    : "border-gray-200 text-gray-700 hover:border-gray-400"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="note"
+                  value={n.valeur}
+                  checked={note === n.valeur}
+                  onChange={() => setNote(n.valeur)}
+                  className="h-4 w-4"
+                />
+                {n.libelle}
+              </label>
+            ))}
+          </div>
+        )}
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm">

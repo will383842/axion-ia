@@ -168,6 +168,8 @@ export default async function EmargerPage({ params }: PageProps) {
     }),
   }));
 
+  // Refonte 2027 : même formulaire (signature, jeton, action, mentions inchangés), posé dans le nouveau châssis.
+  const habillage2027 = await pageNouvelle("portail", "fr");
   const formulaire = (
     <EmargementForm
       token={token}
@@ -176,12 +178,12 @@ export default async function EmargerPage({ params }: PageProps) {
       organisme={feuille.organisme}
       creneaux={creneaux}
       accessibleAutorise={accessibleAutorise}
+      v2027={habillage2027}
       signerAction={signerDepuisPortailAction}
     />
   );
 
-  // Refonte 2027 : même formulaire (signature, jeton, action inchangés), posé dans le nouveau châssis.
-  if (await pageNouvelle("portail", "fr")) {
+  if (habillage2027) {
     const { FeuilleEmargement2027 } = await import("../../_v2027/Ecrans");
     return <FeuilleEmargement2027>{formulaire}</FeuilleEmargement2027>;
   }

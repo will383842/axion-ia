@@ -51,6 +51,11 @@ export interface EmargementFormProps {
    * adaptation. Absent = proposée, comme avant.
    */
   accessibleAutorise?: boolean;
+  /**
+   * Habillage 2027 : étiquettes d'état et première demi-journée à signer ouverte d'avance. AFFICHAGE seulement :
+   * mentions, tracé et données envoyées sont les mêmes. Absent = la page actuelle, inchangée.
+   */
+  v2027?: boolean;
   signerAction: (input: {
     token: string;
     creneauId: string;
@@ -60,6 +65,29 @@ export interface EmargementFormProps {
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
 }
 
+/** Étiquettes d'état de la maquette 2027 ; l'état lui-même vient de la page. Icônes : sprite du châssis. */
+const ETIQUETTES_2027: Record<
+  CreneauAffiche["etat"],
+  { ton: string; icone: string; libelle: string }
+> = {
+  deja_signe: { ton: "ok", icone: "ok", libelle: "Signée" },
+  signable: { ton: "att", icone: "clock", libelle: "À signer" },
+  clos: { ton: "att", icone: "lock", libelle: "Fermée" },
+  pas_encore_commence: { ton: "neu", icone: "info", libelle: "Pas encore commencé" },
+};
+
+function Etiquette2027({ etat }: { etat: CreneauAffiche["etat"] }): React.ReactElement {
+  const { ton, icone, libelle } = ETIQUETTES_2027[etat];
+  return (
+    <span className={`tag ${ton}`}>
+      <svg className="i" aria-hidden="true" focusable="false">
+        <use href={`#i-${icone}`} />
+      </svg>
+      {libelle}
+    </span>
+  );
+}
+
 export function EmargementForm({
   token,
   stagiaireNom,
@@ -67,10 +95,13 @@ export function EmargementForm({
   organisme,
   creneaux,
   accessibleAutorise = true,
+  v2027 = false,
   signerAction,
 }: EmargementFormProps): React.ReactElement {
   const router = useRouter();
-  const [ouvert, setOuvert] = useState<string | null>(null);
+  const [ouvert, setOuvert] = useState<string | null>(() =>
+    v2027 ? (creneaux.find((c) => c.etat === "signable")?.id ?? null) : null,
+  );
   const [accessible, setAccessible] = useState(false);
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
@@ -134,7 +165,11 @@ export function EmargementForm({
 
       <ul className="flex flex-col gap-4">
         {creneaux.map((c) => (
-          <li key={c.id} className="rounded-lg border border-gray-200 bg-white p-4">
+          <li
+            key={c.id}
+            className="rounded-lg border border-gray-200 bg-white p-4"
+            {...(v2027 && ouvert === c.id ? { "data-ouvert": "" } : {})}
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <p className="font-medium text-gray-900">
@@ -155,15 +190,21 @@ export function EmargementForm({
                     Signature ouverte pendant la demi-journée : {c.horairesDemiJournee}
                   </p>
                 )}
+                {v2027 && c.etat === "clos" && (
+                  <p className="text-sm text-gray-600">
+                    Cette demi-journée est terminée. Écrivez-nous pour la régulariser.
+                  </p>
+                )}
               </div>
 
-              {c.etat === "deja_signe" && (
+              {v2027 && <Etiquette2027 etat={c.etat} />}
+              {!v2027 && c.etat === "deja_signe" && (
                 <span className="text-sm font-medium text-green-700">Signé</span>
               )}
-              {c.etat === "pas_encore_commence" && (
+              {!v2027 && c.etat === "pas_encore_commence" && (
                 <span className="text-sm text-gray-500">Pas encore commencé</span>
               )}
-              {c.etat === "clos" && (
+              {!v2027 && c.etat === "clos" && (
                 <span className="text-sm text-gray-500">
                   Terminée, signature fermée. Prévenez votre organisme.
                 </span>

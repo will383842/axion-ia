@@ -7,12 +7,23 @@
  * révèle jamais si l'email correspond à un stagiaire).
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { demanderAccesPortailAction } from "@/server/actions/qualiopi/portail";
 
-export function DemanderAccesForm() {
+/** `v2027` : après l'envoi, un bouton « Saisir une autre adresse ». Même action, même message pour toute adresse. */
+export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const message = useRef<HTMLDivElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  const retour = useRef(false);
+
+  // 2027 : le bouton activé disparaît avec son écran, le clavier suit donc le contenu qui le remplace.
+  useEffect(() => {
+    if (!v2027) return;
+    if (state === "done") message.current?.focus();
+    else if (state === "idle" && retour.current) champ.current?.focus();
+  }, [v2027, state]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,7 +40,9 @@ export function DemanderAccesForm() {
   if (state === "done") {
     return (
       <div
+        ref={message}
         role="status"
+        {...(v2027 ? { tabIndex: -1 } : {})}
         className="rounded-lg border border-emerald-200 bg-emerald-50 px-6 py-6 text-center"
       >
         <p className="text-sm font-semibold text-emerald-800">Demande enregistrée</p>
@@ -37,6 +50,19 @@ export function DemanderAccesForm() {
           Si un espace est associé à cette adresse, un e-mail contenant votre lien d&apos;accès
           vient d&apos;être envoyé. Pensez à vérifier vos indésirables.
         </p>
+        {v2027 ? (
+          <button
+            type="button"
+            className="btn s mt-4"
+            onClick={() => {
+              retour.current = true;
+              setEmail("");
+              setState("idle");
+            }}
+          >
+            Saisir une autre adresse
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -48,6 +74,7 @@ export function DemanderAccesForm() {
           Votre adresse e-mail
         </label>
         <input
+          ref={champ}
           id="portail-email"
           type="email"
           required

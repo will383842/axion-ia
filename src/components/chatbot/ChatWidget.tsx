@@ -132,7 +132,7 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 print:hidden">
+    <div data-bulle-discussion="" className="fixed right-4 bottom-4 z-40 print:hidden">
       {open ? (
         <section
           role="dialog"
