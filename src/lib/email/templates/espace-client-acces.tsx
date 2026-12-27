@@ -45,9 +45,14 @@ function lire(payload: Record<string, unknown>) {
     throw new Error("e-mail d'accès à l'espace client : lien absent ou refusé, rien n'est rendu");
   }
   // Un prénom n'a ni barre, ni arobase, ni point suivi d'une lettre ; une raison sociale peut
-  // s'écrire « Exemple.fr » : seules les formes d'adresse complètes y sont refusées.
+  // s'écrire « Exemple.fr » : n'y sont refusées que les formes d'adresse complètes, dont un domaine
+  // suivi d'une barre oblique (« exemple.test/chemin »), qu'une messagerie rendrait cliquable.
   const prenom = sansAdresse(p.prenom, LONGUEUR_PRENOM_MAX, /[/@:]|\.\p{L}/u);
-  const entreprise = sansAdresse(p.entreprise, LONGUEUR_ENTREPRISE_MAX, /:\/\/|www\.|@/i);
+  const entreprise = sansAdresse(
+    p.entreprise,
+    LONGUEUR_ENTREPRISE_MAX,
+    /:\/\/|www\.|@|\.\p{L}[\p{L}\p{N}-]+\.?(?::\d+)?\//iu,
+  );
   return {
     lien,
     bonjour: salutation({ prenom }, "fr"),

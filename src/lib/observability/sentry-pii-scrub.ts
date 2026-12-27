@@ -272,6 +272,37 @@ function purgerRequeteSecrete(event: {
   }
 }
 
+/**
+ * Espace client entreprise (ADR 0086) : le cookie de session ouvre l'espace. Il est SUPPRIMÉ sur tous
+ * ses chemins, avec ou sans préfixe de langue (`[locale]` : nom de transaction paramétré par Next),
+ * pas seulement sur `/espace-client/acces/…`, dont la requête entière est déjà purgée ci-dessus.
+ */
+const ROUTE_SANS_COOKIE =
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:[a-z]{2}|\[locale\]))?\/espace-client(?:[/?#]|$)/i;
+/** Le SDK recopie aussi les cookies en attributs : `http.request.header.cookie.<nom>`. */
+const ATTRIBUT_COOKIE = /^http\.(?:request|response)\.header\.(?:set[-_])?cookie(?:\.|$)/i;
+
+/** Supprime les cookies d'un événement de l'espace client. À appeler AVANT tout masquage de la route. */
+function supprimerCookiesEspaceClient(event: {
+  transaction?: string | undefined;
+  request?: ErrorEvent["request"];
+  contexts?: Record<string, unknown> | undefined;
+  spans?: unknown;
+}): void {
+  if (![event.request?.url, event.transaction].some((u) => u && ROUTE_SANS_COOKIE.test(u))) return;
+  const retirer = (cible: object | undefined, estCookie: (cle: string) => boolean): void => {
+    for (const cle of Object.keys(cible ?? {})) {
+      if (estCookie(cle)) delete (cible as Record<string, unknown>)[cle];
+    }
+  };
+  delete event.request?.cookies;
+  retirer(event.request?.headers, (cle) => /^(?:set-)?cookie$/i.test(cle));
+  const spans = Array.isArray(event.spans) ? (event.spans as Array<{ data?: object }>) : [];
+  const trace = event.contexts?.["trace"] as { data?: object } | undefined;
+  for (const porteur of [trace, ...spans])
+    retirer(porteur?.data, (cle) => ATTRIBUT_COOKIE.test(cle));
+}
+
 function redactRecord(
   rec: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
@@ -311,6 +342,7 @@ export function piiScrubBeforeSend(event: ErrorEvent, _hint?: EventHint): ErrorE
 
   // 2. request — d'abord la purge des routes à requête secrète (questionnaire en ligne).
   purgerRequeteSecrete(event);
+  supprimerCookiesEspaceClient(event);
   if (event.request) {
     // ADR 0063 : ni corps, ni état du routeur, ni Referer pour les documents du projet.
     viderRequeteDesDocuments(event.request);
@@ -404,6 +436,7 @@ export function piiScrubBeforeSendTransaction(
 ): TransactionEvent | null {
   // Purge AVANT le masquage du nom : la détection lit la route d'origine.
   purgerRequeteSecrete(event);
+  supprimerCookiesEspaceClient(event);
   if (typeof event.transaction === "string") {
     event.transaction = redactString(event.transaction) as string;
   }

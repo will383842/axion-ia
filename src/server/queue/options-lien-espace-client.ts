@@ -6,14 +6,16 @@
  * PAS ENCORE APPELÉES : l'émetteur arrive au lot L4, qui devra les faire passer par `enqueueEmail`
  * (il n'accepte pas ces deux options aujourd'hui).
  *
- * ⚠️ BullMQ n'applique `age` qu'au passage de la tâche en échec SUIVANTE : une tâche en échec peut donc
- * rester un peu plus d'une heure. Le motif de l'échec reste au journal des e-mails, sans la charge.
+ * ⚠️ `removeOnFail: true`, jamais `{ age, count }` : BullMQ applique un âge ou un nombre à TOUTE la file
+ * des échecs, pas à la tâche qui les porte ; il effacerait les autres e-mails en échec. `true` ne retire
+ * que la tâche concernée, une fois ses tentatives épuisées.
+ *
+ * Conséquence : un de ces e-mails en échec ne se renvoie pas depuis la file. Le motif reste au journal
+ * des e-mails (`EmailLog`), sans la charge ; la personne redemande un lien.
  */
 import type { JobsOptions } from "bullmq";
 
-export const RETENTION_ECHEC_LIEN_ESPACE_CLIENT_S = 3600;
-
 export const OPTIONS_TACHE_LIEN_ESPACE_CLIENT = {
   removeOnComplete: true,
-  removeOnFail: { age: RETENTION_ECHEC_LIEN_ESPACE_CLIENT_S, count: 20 },
+  removeOnFail: true,
 } as const satisfies Pick<JobsOptions, "removeOnComplete" | "removeOnFail">;

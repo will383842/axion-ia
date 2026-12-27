@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import {
   resoudreModeEnvoi,
   modeParDefaut,
+  refusRetenueEspaceClient,
   type ModeEnvoi,
   type RegleAutomatisation,
 } from "./outbox-policy";
@@ -71,9 +72,13 @@ export interface EmailAGarer {
  * Gare un email en attente de validation. Retourne son identifiant, ou `null`
  * si la mise en attente a échoué — auquel cas l'appelant doit envoyer
  * normalement plutôt que de perdre le message.
+ *
+ * Un e-mail d'accès à l'espace client n'est JAMAIS garé (`null`, rien n'est écrit) : son lien resterait
+ * en clair dans la corbeille. `enqueueEmail` refuse alors l'envoi.
  */
 export async function garerPourValidation(input: EmailAGarer): Promise<string | null> {
   if (estStub()) return null;
+  if (refusRetenueEspaceClient(input.template, "validation") !== null) return null;
   const jobId = input.jobId ? input.jobId.slice(0, 200) : null;
   if (jobId) {
     try {
