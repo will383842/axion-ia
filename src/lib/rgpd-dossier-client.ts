@@ -352,6 +352,27 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : la fusion de fiches peut RETIRER un accès, aucun
+    // code n'en crée. L'export est livré avant l'ouverture (lot L11).
+    modele: "EspaceClientMembre",
+    motif:
+      "accès à l'espace client de l'entreprise (rôle, empreinte de l'adresse invitée, jamais l'adresse, " +
+      "dates d'invitation, de retrait et de dernière connexion) : l'espace n'est pas ouvert, aucun accès " +
+      "n'est donné à ce jour.",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "liens d'entrée dans l'espace client (dates et empreinte du jeton, jamais le jeton) : l'espace " +
+      "n'est pas ouvert, aucun lien n'est émis à ce jour.",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "sessions de l'espace client (dates et empreinte du jeton, sans adresse IP ni navigateur) : " +
+      "l'espace n'est pas ouvert, aucune session n'existe à ce jour.",
+  },
 ];
 
 /**
@@ -379,6 +400,10 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ApporteurListe",
   "ApporteurListeInterlocuteur",
   "ApporteurTransmission",
+  // Espace client entreprise : à retirer avec leur export (ADR 0086, lot L11).
+  "EspaceClientMembre",
+  "EspaceClientLien",
+  "EspaceClientSession",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
