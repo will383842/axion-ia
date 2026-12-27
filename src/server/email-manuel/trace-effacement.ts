@@ -1,7 +1,8 @@
 /**
  * Trace durable d'un effacement (`empreintes_interdites`), lue par le seul bouton « Écrire un
  * e-mail ». Des empreintes, jamais une adresse. Aucune écriture dans `email_oppositions`, aucune
- * suppression de ligne. N'importe que la base et la lecture de la personne : le worker l'importe.
+ * suppression de ligne. N'importe que la base, la lecture de la personne et
+ * la règle « sans retour » des apporteurs : le worker l'importe.
  *
  * Ordre pour un geste : `preparerTrace` AVANT toute destruction (les liens se lisent encore), puis
  * `ecrireTrace` dans la même transaction que l'effacement, ou avant lui s'il n'en a pas. Table
@@ -9,6 +10,7 @@
  */
 
 import type { Prisma } from "../../../prisma/generated/client";
+import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changement-email-blocages";
 import { prisma } from "@/lib/prisma";
 import { empreinteFiche } from "@/lib/security/empreinte-fiche";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -79,7 +81,7 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
   const apporteurs = p.fiches
     .filter((f) => f.startsWith("ApporteurReseau:"))
     .map((f) => f.slice("ApporteurReseau:".length));
-  const [oppositions, traces, demande, reseau] = await Promise.all([
+  const [oppositions, traces, demande, reseau, sansRetour] = await Promise.all([
     prisma.emailOpposition.findMany({
       where: { emailHash: { in: p.empreintes } },
       select: { effacementDemandeLe: true },
@@ -95,6 +97,8 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
           where: { apporteurId: { in: apporteurs } },
           select: { apporteurId: true },
         }),
+    // La même règle qu'à la composition et au départ : un ménage ne doit pas la perdre.
+    Promise.all(apporteurs.map((id) => oppositionSansRetourActive(id))),
   ]);
   if (
     p.ficheVidee ||
@@ -104,7 +108,9 @@ async function dejaInterdite(p: PersonneSuivie): Promise<NatureTrace | null> {
   ) {
     return "effacement";
   }
-  return oppositions.length > 0 || traces.length > 0 || reseau !== null ? "opposition" : null;
+  return oppositions.length > 0 || traces.length > 0 || reseau !== null || sansRetour.includes(true)
+    ? "opposition"
+    : null;
 }
 
 /** `null` : le suivi est impossible (borne, ligne illisible, lecture en échec). */
@@ -219,6 +225,26 @@ export async function preparerTraceRemplacement(
   }
 }
 
+/** Un geste relancé qui aboutit répare ses lignes incomplètes, levées ou non. */
+function reparations(
+  db: Pick<Prisma.TransactionClient, "empreinteInterdite">,
+  lignes: ReadonlyArray<LigneTrace>,
+) {
+  const entieres = lignes.filter((l) => l.complete);
+  return [...new Set(entieres.map((l) => l.nature))].map((nature) => {
+    // Par geste, pas par empreinte : la trace minimale peut en porter une que le suivi ne rend pas.
+    const gestes = new Map(
+      entieres
+        .filter((l) => l.nature === nature)
+        .map(({ origine, cibleId }) => [`${origine}\n${cibleId}`, { origine, cibleId }]),
+    );
+    return db.empreinteInterdite.updateMany({
+      where: { complete: false, OR: [...gestes.values()] },
+      data: { complete: true, nature },
+    });
+  });
+}
+
 /**
  * Les écritures, à passer à `$transaction([...])` avec l'effacement. Rejouables : pas de doublon.
  * Un nouveau geste sur une trace levée la repose (la levée valait pour l'ancienne demande).
@@ -237,6 +263,7 @@ export function operationsTrace(
       },
       data: { leveeLe: null, creeLe: new Date() },
     }),
+    ...reparations(db, lignes),
   ];
 }
 
