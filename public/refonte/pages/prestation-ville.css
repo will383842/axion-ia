@@ -11,7 +11,6 @@
 .p27 .pv-pg {
   position: relative;
   overflow-x: clip;
-  padding-bottom: 5.5rem; /* place de la barre d'appel (téléphone) */
 }
 .p27 .pv-pg .p27-fil a {
   display: inline-flex;
@@ -398,13 +397,21 @@
   z-index: 20;
   display: flex;
   justify-content: center;
-  padding: var(--s-1) var(--gutter);
+  padding: var(--s-1) var(--gutter) calc(var(--s-1) + env(safe-area-inset-bottom));
   background: var(--color-bg);
   border-top: 1px solid var(--color-border);
 }
 .p27 .pv-barre .p27-btn {
   width: 100%;
   justify-content: center;
+}
+
+/* Place de la barre : APRÈS le pied du site (sinon elle en couvre la dernière ligne, et une bande vide sépare la page du
+   pied). Dans le pied lui-même, donc de sa couleur. */
+@media (max-width: 1023.98px) {
+  body:has(.p27 .pv-barre) .pd-pied {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* ── Tablette : deux colonnes pour les cartes courtes ── */
@@ -417,9 +424,6 @@
 
 /* ── ORDINATEUR : autre mise en page ── */
 @media (min-width: 1024px) {
-  .p27 .pv-pg {
-    padding-bottom: 0;
-  }
   .p27 .pv-barre {
     display: none;
   }

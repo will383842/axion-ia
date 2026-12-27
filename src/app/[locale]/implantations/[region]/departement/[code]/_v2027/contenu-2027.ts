@@ -15,7 +15,7 @@ export const TEXTES = {
   cachetBas: "en France",
   vide: "Personne n'est encore publié ici. Toute l'équipe est à une page.",
   titreCarte: { avant: "Ici, et partout en ", accent: "France" } satisfies TexteAccent,
-  appuiCarte: "La Journée IA se tient dans vos locaux. Treize régions, une même équipe.",
+  appuiCarte: "La Journée IA se tient dans vos locaux, avec la même équipe partout.",
   autour: "Autour",
   laRegion: "Toute la région",
   voisins: "Départements voisins",
