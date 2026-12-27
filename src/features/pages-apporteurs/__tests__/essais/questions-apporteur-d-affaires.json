@@ -1,0 +1,74 @@
+{
+  "slug": "questions-apporteur-d-affaires",
+  "titre": "Les questions sur l'apport d'affaires",
+  "description": "Contenu d'essai d'un gabarit, jamais publié : il sert aux tests de rendu et à l'écran.",
+  "h1": "Les questions sur l'apport d'affaires",
+  "h1Accent": "questions",
+  "reponse": "Vous présentez un dirigeant que vous connaissez. Axion-IA.com s'occupe de la suite.",
+  "fil": "Page d'essai",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "essai",
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "toutes",
+      "intertitre": "Par quelle question commencer ?",
+      "accent": "question",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sommaire",
+        "themes": [
+          {
+            "titre": "L'argent",
+            "slugs": [
+              "combien-gagne-un-apporteur-d-affaires",
+              "simulateur-commission-apporteur-d-affaires"
+            ]
+          },
+          {
+            "titre": "Le statut",
+            "slugs": ["siren-apporteur-d-affaires"]
+          },
+          {
+            "titre": "Le déroulé",
+            "slugs": ["comment-fonctionne-l-apport-d-affaires"]
+          },
+          {
+            "titre": "L'offre",
+            "slugs": ["la-journee-ia-ce-que-vous-recommandez"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reste",
+      "intertitre": "Une autre question en tête ?",
+      "accent": "autre",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": ["Le rendez-vous sert aussi à la poser."]
+      }
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie d'en parler avec nous ?",
+    "accent": "parler",
+    "texte": "Prenez un rendez-vous avant toute signature."
+  },
+  "liens": [
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ]
+}

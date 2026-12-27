@@ -1,6 +1,6 @@
-/** Textes de « Mon compte » V10 (E-15). Tous les textes visibles de l'écran vivent ici. */
+/** Textes de « Mes documents » V10 (E-15). Tous les textes visibles de l'écran vivent ici. */
 export const TEXTES_COMPTE_V10 = {
-  titre: "Mon compte",
+  titre: "Mes documents",
   intro: "Vos documents, vos pièces et votre compte bancaire, au même endroit.",
   contrat: {
     titre: "Mon contrat",
@@ -17,6 +17,7 @@ export const TEXTES_COMPTE_V10 = {
     liste: "Vos avenants acceptés, chacun avec son document.",
     ouvrir: (v: string) => `Ouvrir l'avenant ${v} (PDF)`,
     ouvrirContrat: (v: string) => `Ouvrir le contrat ${v} (PDF)`,
+    ouvrirFiche: "Ouvrir la fiche des commissions jointe (PDF)",
     indisponible: "Le document est momentanément indisponible. Réessayez dans quelques minutes.",
     titreAutre: (v: string, date: string) => `Avenant, version ${v} (accepté le ${date})`,
     descriptionAutre: (v: string) =>
@@ -37,9 +38,9 @@ export const TEXTES_COMPTE_V10 = {
     action: "Modifier ma photo",
   },
   page: {
-    titre: "Ma page sur le site",
+    titre: "Ma page web",
     phrase: "Votre page publique : prénom, ville si vous le souhaitez, secteurs.",
-    action: "Ouvrir ma page",
+    action: "Ouvrir Ma page web",
   },
   affichage: {
     titre: "Affichage",
@@ -57,8 +58,9 @@ export const TEXTES_COMPTE_V10 = {
     confirmer: "Me déconnecter",
   },
   documents: {
-    titre: "Mes documents",
+    titre: "Documents remis",
     phrase: "Tout ce que nous vous avons remis.",
+    carteVisite: "Votre carte de visite Axion-IA.com, prête à imprimer.",
     avenantSigne: "Preuve d'acceptation de l'avenant",
   },
   donnees: {

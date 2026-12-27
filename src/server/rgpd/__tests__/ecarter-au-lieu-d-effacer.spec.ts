@@ -25,6 +25,7 @@ const alerte = vi.fn();
 const telegram = vi.fn();
 const alerteTrouvee = vi.fn();
 const alerteMiseAJour = vi.fn();
+const coupure = vi.fn(async () => {});
 
 const interdit = (...a: unknown[]): never => {
   suppressions(...a);
@@ -75,6 +76,9 @@ vi.mock("@/server/guides-reseau/mise-a-l-ecart", () => ({
 vi.mock("@/lib/rgpd-erase", () => ({
   ecarterRapportsAvantAuditPourEmail: (...a: unknown[]) => rapports(...a),
 }));
+vi.mock("@/lib/rgpd-presentation-coupure", () => ({
+  couperPresentationsPourEmail: (...a: unknown[]) => coupure(...(a as [])),
+}));
 vi.mock("@/server/crm-sync/gdpr", () => ({
   propagateGdprToCrm: (...a: unknown[]) => crm(...a),
 }));
@@ -109,6 +113,7 @@ beforeEach(() => {
     telegram,
     alerteTrouvee,
     alerteMiseAJour,
+    coupure,
   ]) {
     f.mockReset();
   }
@@ -119,6 +124,7 @@ beforeEach(() => {
   journal.mockResolvedValue({ id: "log-1" });
   contacts.mockResolvedValue({ ecartes: 2 });
   rapports.mockResolvedValue({ ecartes: 0, annules: 0 });
+  coupure.mockResolvedValue(undefined);
   crm.mockResolvedValue({ status: "deferred", detail: "fermé" });
   alerte.mockResolvedValue({ id: "al-1" });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -190,6 +196,13 @@ describe("Écarter au lieu d'effacer (décision du 11/11/2026)", () => {
     expect(abonnes).not.toHaveBeenCalled();
     expect(rapports).not.toHaveBeenCalled();
     expect(contacts).toHaveBeenCalledWith(ADRESSE);
+  });
+
+  it("« présenté par » : liens coupés si l'adresse est prouvée, jamais sur la parole d'un tiers", async () => {
+    await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "message-prive" });
+    expect(coupure).not.toHaveBeenCalled();
+    await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "libre-service" });
+    expect(coupure).toHaveBeenCalledWith(ADRESSE);
   });
 
   it("console (après vérification) : lettre et rapports avant audit sont mis à l'écart", async () => {

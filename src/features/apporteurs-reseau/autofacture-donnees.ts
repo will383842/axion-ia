@@ -10,9 +10,11 @@ import { ajouterJoursOuvres, estJourFerieFrance } from "@/lib/jours-ouvres";
 import { PALIERS_FORMATION, PALIERS_FORMATION_LONGUE } from "./regles";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { designationPrime, estPrimeChallenge } from "./prime-challenge";
+import { LIBELLE_PRODUIT } from "./challenge-regles";
 import { sirenValide } from "./regles-dossier";
 import type { AutofactureData } from "@/server/qualiopi/documents/templates/autofacture-honoraires";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
 import { computeTotauxFacture, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
 import {
   regimeFactureDepuisHonoraires,
@@ -88,9 +90,14 @@ export function regimesPieces(r: RegimeOuPieces): RegimesPieces {
   return typeof r === "object" && r !== null ? r : { facture: r, avoir: () => r };
 }
 
-/** « 1 900,00 € » : toujours deux décimales sur une pièce comptable. */
+/**
+ * « 1 900,00 € » : toujours deux décimales sur une pièce comptable. Sans espace fine : la police du
+ * PDF ne la connaît pas et dessine une barre en travers du nombre.
+ */
 function eurosHt(cents: number): string {
-  return `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  return assainirEspacesPdf(
+    `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+  );
 }
 
 /**
@@ -152,11 +159,15 @@ export function designationCommission(c: CommissionPourAutofacture): string {
     longue && c.prixPublicHtCents != null
       ? Math.round(c.prixPublicHtCents / longue.prixJourCents)
       : 0;
-  const palier = c.palier
-    ? ` — palier ${c.palier}${
-        journees > 0 ? ` × ${journees} journées` : sessions > 1 ? ` × ${sessions} sessions` : ""
-      }`
-    : "";
+  // La Journée porte son nom : « journee-ia » est un identifiant, pas un mot à imprimer.
+  const palier =
+    c.palier === "journee-ia"
+      ? ` — ${LIBELLE_PRODUIT["journee-ia"]}`
+      : c.palier
+        ? ` — palier ${c.palier}${
+            journees > 0 ? ` × ${journees} journées` : sessions > 1 ? ` × ${sessions} sessions` : ""
+          }`
+        : "";
   const prix =
     c.prixPublicHtCents != null && c.factureHtCents != null
       ? ` — prix public ${eurosHt(c.prixPublicHtCents)} HT, prix facturé ${eurosHt(c.factureHtCents)} HT`

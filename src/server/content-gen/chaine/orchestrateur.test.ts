@@ -29,9 +29,11 @@ import { editerForme } from "./roles/editeur-forme";
 import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat-porte";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Réponse sur kw.",
-  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
+  bodyHtml: `<h2>kw ?</h2><p>x</p>${REMPLISSAGE}<ul><li>a</li></ul>`,
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -251,11 +253,14 @@ describe("lancerContenu : abandons", () => {
     expect(refus[0]).toEqual({ role: "redacteur", code: "plafond_atteint" });
   });
 
-  it("erreur inattendue d'un rôle : abandon « autre », jamais de publication", async () => {
+  it("erreur inattendue après rédaction : texte déposé, relecture obligatoire", async () => {
     vi.mocked(critiquerArticle).mockRejectedValue(new Error("réseau"));
     const { p, deposes } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne", code: "autre" });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
+    expect(deposes).toHaveLength(1);
   });
 
   it("correction globale non grave de l'expert : relecture avec avertissement, sans réécriture ni abandon", async () => {
@@ -293,7 +298,7 @@ describe("lancerContenu : abandons", () => {
     expect(reecrireSections).toHaveBeenCalledTimes(0);
   });
 
-  it("l'expert abandonne pour le FOND : son code de refus est repris", async () => {
+  it("l'expert abandonne pour le FOND : texte déposé, doute portant son code", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "abandonner",
       notes: {},
@@ -302,8 +307,8 @@ describe("lancerContenu : abandons", () => {
     } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "fait_non_source",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 
@@ -320,31 +325,37 @@ describe("lancerContenu : abandons", () => {
 });
 
 describe("lancerContenu : porte fail-closed", () => {
-  it("porte en erreur : le contenu attend, rien en relecture", async () => {
+  it("porte en erreur : texte déposé, relecture obligatoire", async () => {
     const { p, deposes } = ports(async () => ({ etat: "erreur", message: "panne" }));
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "en_attente" });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
+    expect(deposes).toHaveLength(1);
   });
 
-  it("porte qui lève : le contenu attend", async () => {
+  it("porte qui lève : texte déposé, relecture obligatoire", async () => {
     const { p, deposes } = ports(async () => {
       throw new Error("boom");
     });
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "en_attente" });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
+    expect(deposes).toHaveLength(1);
   });
 
-  it("critère bloquant absent de la sortie : jamais en relecture", async () => {
+  it("critère bloquant absent de la sortie : jamais compté réussi, déposé à relire", async () => {
     const { p, deposes } = ports(async () => ({
       etat: "ok",
       sortie: { versionPorte: "v1", verdict: "publiable", note: 95, criteres: [] },
     }));
     const r = await lancerContenu(besoin, p);
-    expect(r.issue).toBe("en_attente");
-    expect(deposes).toHaveLength(0);
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
+    expect(deposes).toHaveLength(1);
   });
 
-  it("verdict bloque sur un échec dur : abandon avec le code du critère, refus enregistré par la porte", async () => {
+  it("verdict bloque sur un échec dur : brouillon à relire, refus enregistré par la porte", async () => {
     const dur: ResultatCritere = {
       id: "B01",
       etat: "echec",
@@ -354,7 +365,7 @@ describe("lancerContenu : porte fail-closed", () => {
     };
     const { p, refus } = ports(async () => ({ etat: "ok", sortie: sortie("bloque", 60, [dur]) }));
     const r = await lancerContenu(besoin, p);
-    expect(r).toMatchObject({ issue: "abandonne" });
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
     expect(refus.some((x) => x.role === "porte" && x.code === "doctrine")).toBe(true);
   });
 
@@ -392,7 +403,7 @@ describe("lancerContenu : porte fail-closed", () => {
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("dérogeable seul (B06) : à trancher par un humain", async () => {
+  it("dérogeable seul (B06) : brouillon à relire, critère listé", async () => {
     const b06: ResultatCritere = {
       id: "B06",
       etat: "echec",
@@ -402,8 +413,8 @@ describe("lancerContenu : porte fail-closed", () => {
     };
     const { p } = ports(async () => ({ etat: "ok", sortie: sortie("a_corriger", 80, [b06]) }));
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "a_trancher",
-      criteres: ["B06"],
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 });
@@ -487,7 +498,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     ]);
   });
 
-  it("section inconnue de la porte : abandon avec le code du critère, pas « autre »", async () => {
+  it("section inconnue de la porte : brouillon à relire, critère listé", async () => {
     const corr: ResultatCritere = {
       id: "B01",
       etat: "echec",
@@ -497,8 +508,8 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     };
     const { p } = ports(async () => ({ etat: "ok", sortie: sortie("a_corriger", 78, [corr]) }));
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "doctrine",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 
@@ -518,14 +529,17 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     expect(refus).toHaveLength(0);
   });
 
-  it("interrupteur d'un rôle éteint : reporté avant son appel", async () => {
+  it("interrupteur d'un rôle éteint après rédaction : texte déposé sans appeler ce rôle", async () => {
     vi.stubEnv("CONTENT_CHAINE_ROLE_EXPERT", "");
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "reporte" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
     expect(critiquerArticle).not.toHaveBeenCalled();
   });
 
-  it("le coût de la porte compte dans le plafond de 3 $ : abandon plutôt que relecture", async () => {
+  it("le coût de la porte compte dans le plafond de 3 $ : brouillon à relire, plus de réécriture", async () => {
     const dur: ResultatCritere = {
       id: "B01",
       etat: "echec",
@@ -544,8 +558,8 @@ describe("lancerContenu : défauts relevés en relecture", () => {
       coutUsd: 3.5,
     }));
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 
@@ -570,7 +584,7 @@ describe("lancerContenu : défauts relevés en relecture", () => {
     expect(deposes).toHaveLength(1);
   });
 
-  it("coût de la porte vu par les rôles suivants : pas de réécriture au-delà de 3 $", async () => {
+  it("coût de la porte vu par les rôles suivants : pas de réécriture au-delà de 3 $, texte déposé", async () => {
     const corr: ResultatCritere = {
       id: "B01",
       etat: "echec",
@@ -588,14 +602,14 @@ describe("lancerContenu : défauts relevés en relecture", () => {
       sortie: sortie("a_corriger", 78, [corr]),
       coutUsd: 2.9,
     }));
-    // Le plafond est atteint avant la 2e porte : abandon, pas de second appel à la porte.
+    // Le plafond est atteint avant la 2e porte : dépôt, pas de second appel à la porte.
     const porte = vi.fn(p.appelerPorte);
     const r = await lancerContenu(besoin, { ...p, appelerPorte: porte });
-    expect(r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
     expect(porte).toHaveBeenCalledTimes(1);
   });
 
-  it("extinction après le verdict : l'issue réelle (à trancher) est conservée", async () => {
+  it("extinction après le verdict : le texte jugé est déposé à relire", async () => {
     const b06: ResultatCritere = {
       id: "B06",
       etat: "echec",
@@ -607,7 +621,10 @@ describe("lancerContenu : défauts relevés en relecture", () => {
       vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "");
       return { etat: "ok", sortie: sortie("a_corriger", 80, [b06]) };
     });
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_trancher" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
   });
 
   it("le plafond de réécritures atteint sur une demande de l'expert : aucun refus écrit, relecture", async () => {
@@ -776,8 +793,7 @@ const depose: ArticleDepose = {
   motCle: "kw",
   article: {
     directAnswer: "Choisir un outil d'IA se fait selon votre besoin réel.",
-    bodyHtml:
-      "<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p><ul><li>Budget</li></ul>",
+    bodyHtml: `<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p>${REMPLISSAGE}<ul><li>Budget</li></ul>`,
     faq: [{ question: "Combien ?", answer: "Entre 20 et 50 euros par mois." }],
     h1DansSortieBrute: false,
   },
@@ -840,7 +856,7 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(critiquerArticle).not.toHaveBeenCalled();
   });
 
-  it("dossier insuffisant : abandon, ni critique ni réécriture", async () => {
+  it("dossier insuffisant : le texte de l'auteur part à relire, ni critique ni réécriture", async () => {
     vi.mocked(collecterFaits).mockResolvedValue({
       verdict: "dossier_insuffisant",
       faits: [],
@@ -849,13 +865,12 @@ describe("lancerRelecture : ordre des rôles", () => {
     } as never);
     const { p, refus, deposes } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "dossier_insuffisant",
-      etatAtteint: "faits",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
     expect(refus).toEqual([{ role: "collecteur", code: "dossier_insuffisant" }]);
     expect(critiquerArticle).not.toHaveBeenCalled();
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
   });
 
   it("faits déjà écrits (reprise) : R3 n'est pas rappelé", async () => {
@@ -889,10 +904,13 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(deposes).toHaveLength(1);
   });
 
-  it("porte en erreur : le contenu attend, échec fermé", async () => {
+  it("porte en erreur : texte de l'auteur à relire, échec fermé", async () => {
     const { p, deposes } = ports(async () => ({ etat: "erreur", message: "panne" }));
-    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "en_attente" });
-    expect(deposes).toHaveLength(0);
+    expect(await lancerRelecture(depose, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
+    expect(deposes).toHaveLength(1);
   });
 });
 
@@ -948,7 +966,7 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     expect(deposes).toHaveLength(1);
   });
 
-  it("une réécriture de fond au plus : au deuxième besoin d'un défaut GRAVE, abandon plafond_atteint imputé à l'expert (C44)", async () => {
+  it("une réécriture de fond au plus : au deuxième besoin d'un défaut GRAVE, texte à relire, refus imputé à l'expert (C44)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       ...critiqueReecrire,
       corrections: [{ section: 0, probleme: "chiffre_sans_source", attendu: "Retirer" }],
@@ -960,8 +978,8 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     } as never);
     const { p, refus } = ports(async () => porteOk);
     expect(await lancerRelecture(depose, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
     expect(reecrireSections).toHaveBeenCalledTimes(1);
     expect(refus).toEqual([{ role: "expert", code: "plafond_atteint" }]);
@@ -977,13 +995,16 @@ describe("lancerRelecture : réécriture par R4 (Q5 : oui par défaut)", () => {
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
-  it("correction globale GRAVE : abandon, jamais de réécriture à l'aveugle", async () => {
+  it("correction globale GRAVE : à relire, jamais de réécriture à l'aveugle", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       ...critiqueReecrire,
       corrections: [{ section: "global", probleme: "html_interdit", attendu: "x" }],
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerRelecture(depose, p)).toMatchObject({ issue: "abandonne", code: "autre" });
+    expect(await lancerRelecture(depose, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
     expect(reecrireSections).not.toHaveBeenCalled();
   });
 
@@ -1102,13 +1123,16 @@ describe("lancerRelecture : réécriture interdite (reecritureAutorisee = false)
     expect(refus.some((x) => x.role === "porte")).toBe(true);
   });
 
-  it("porte non évaluée : le contenu attend, rien n'est déposé", async () => {
+  it("porte non évaluée : texte déposé à relire, jamais compté réussi", async () => {
     const { p, deposes } = ports(async () => ({
       etat: "ok",
       sortie: { versionPorte: "v1", verdict: "publiable", note: 95, criteres: [] },
     }));
-    expect((await lancerRelecture(sansReecriture, p)).issue).toBe("en_attente");
-    expect(deposes).toHaveLength(0);
+    expect(await lancerRelecture(sansReecriture, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
+    expect(deposes).toHaveLength(1);
   });
 
   it("panne du journal après le dépôt : remonte, aucun abandon enregistré", async () => {

@@ -1,5 +1,5 @@
 /**
- * Pose les textes du manifeste, publie (FR) et vérifie les 7 photos du fondateur.
+ * Pose les textes du manifeste, publie (FR) et vérifie les 6 photos du fondateur.
  *
  * Essai à blanc par défaut (aucune écriture). `--ecrire` applique.
  * Usage : `pnpm photos-fondateur:publier [--ecrire] [--verifier-http <urlBase>]`

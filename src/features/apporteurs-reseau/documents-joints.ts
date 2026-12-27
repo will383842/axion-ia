@@ -213,6 +213,8 @@ export async function etatDesAnnexes(
    * fiche Loi IA : les autres ne comptent ni dans le poids ni en lectures R2.
    */
   ids?: readonly string[],
+  /** La fiche des commissions du destinataire (`cleFicheDuDossier`) ; `null` : ne pas la joindre. Absent : la courante. */
+  cleFiche?: string | null,
 ): Promise<EtatAnnexe[]> {
   const etats: EtatAnnexe[] = [];
   let cumul = octetsDejaPris;
@@ -221,8 +223,16 @@ export async function etatDesAnnexes(
     const libelle = `document « ${doc.id} »`;
     // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
     // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
+    const imposee = doc.id === "fiche-commissions" ? cleFiche : undefined;
+    if (imposee === null) {
+      etats.push({ doc, cleR2: doc.cleR2, etat: "absente", taille: null });
+      continue;
+    }
     const cleR2 =
-      doc.versionnee === false ? doc.cleR2 : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2);
+      imposee ??
+      (doc.versionnee === false
+        ? doc.cleR2
+        : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2));
     const taille = await tailleSiJoignable(cleR2, libelle, signalerAbsence);
     if (taille === null) {
       etats.push({ doc, cleR2, etat: "absente", taille: null });
@@ -245,8 +255,11 @@ export async function etatDesAnnexes(
  *
  * @param octetsDejaPris — poids des pièces déjà dans l'e-mail (le contrat).
  */
-export async function documentsAnnexesAJoindre(octetsDejaPris = 0): Promise<PieceJointe[]> {
-  return (await etatDesAnnexes(octetsDejaPris))
+export async function documentsAnnexesAJoindre(
+  octetsDejaPris = 0,
+  cleFiche?: string | null,
+): Promise<PieceJointe[]> {
+  return (await etatDesAnnexes(octetsDejaPris, true, undefined, cleFiche))
     .filter((e) => e.etat === "presente")
     .map((e) => ({
       filename: e.doc.nomFichier,
@@ -266,11 +279,14 @@ export function tailleDuContratSigne(cleContrat: string): Promise<number | null>
  * parties, TOUJOURS, puis les annexes présentes sur R2. Si le contrat lui-même n'est pas
  * lisible à cet instant, il part seul dans la liste : le worker réessaiera, comme avant.
  */
-export async function piecesDuContratSigne(cleContrat: string): Promise<PieceJointe[]> {
+export async function piecesDuContratSigne(
+  cleContrat: string,
+  cleFiche?: string | null,
+): Promise<PieceJointe[]> {
   const contrat: PieceJointe = { filename: NOM_CONTRAT_SIGNE, r2Key: cleContrat, contentType: PDF };
   const taille = await tailleSiJoignable(cleContrat, "contrat signé des deux parties");
   if (taille === null) return [contrat];
-  return [contrat, ...(await documentsAnnexesAJoindre(taille))];
+  return [contrat, ...(await documentsAnnexesAJoindre(taille, cleFiche))];
 }
 
 /**

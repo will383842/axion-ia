@@ -1,0 +1,162 @@
+{
+  "slug": "qui-peut-devenir-apporteur-d-affaires",
+  "titre": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
+  "description": "Consultant, informaticien, membre de club, commercial à son compte, retraité : les profils d'apporteur d'affaires et ce qu'il faut pour signer.",
+  "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
+  "h1Accent": "Qui",
+  "reponse": "Une personne qui côtoie des dirigeants et détient un SIREN actif pour signer. Connaître l'intelligence artificielle n'est pas nécessaire.",
+  "fil": "Qui peut le devenir",
+  "publieLe": "2026-12-27",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Vos relations", "Votre métier"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "profils",
+      "intertitre": "Quel profil se rapproche du vôtre ?",
+      "accent": "vôtre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sommaire",
+        "themes": [
+          {
+            "titre": "Vous conseillez ou dépannez des entreprises",
+            "slugs": [
+              "consultant-apporteur-d-affaires",
+              "prestataire-informatique-apporteur-d-affaires"
+            ]
+          },
+          {
+            "titre": "Vous entretenez un réseau local",
+            "slugs": ["club-d-affaires-apporteur-d-affaires"]
+          },
+          {
+            "titre": "Vous vendez déjà à votre compte",
+            "slugs": ["commercial-independant-apporteur-d-affaires"]
+          },
+          {
+            "titre": "Vous avez quitté la vie salariée",
+            "slugs": ["retraite-apporteur-d-affaires"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "compte",
+      "intertitre": "Qu'est-ce qui compte vraiment au départ ?",
+      "accent": "vraiment",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qui vous sert",
+            "points": [
+              "Des responsables qui décrochent quand vous les sollicitez.",
+              "Une idée nette des soucis de bureau qu'ils racontent.",
+              "Une immatriculation en cours de validité au moment de signer."
+            ]
+          },
+          {
+            "titre": "Ce qui n'est pas exigé",
+            "croix": true,
+            "points": [
+              "Des compétences en informatique.",
+              "Un nombre minimal de dossiers à remplir.",
+              "Un emploi du temps fixé par quelqu'un d'autre.",
+              "Une somme à régler pour commencer."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reglementees",
+      "intertitre": "Votre métier a-t-il ses propres règles ?",
+      "accent": "règles",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Certaines professions suivent des règles propres sur ce type de revenu. Avant de vous lancer, vérifiez auprès de votre ordre ou de votre organisme.",
+          "Cette page n'affirme rien sur votre statut. Elle indique seulement ce qu'Axion-IA.com demande pour signer : un SIREN actif."
+        ]
+      }
+    },
+    {
+      "id": "public",
+      "intertitre": "Vers qui pouvez-vous vous tourner ?",
+      "accent": "qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "points": [
+          "Des sociétés de plusieurs services, où le dirigeant arbitre entre atelier, bureau et terrain.",
+          "Des structures plus modestes, quand vous connaissez bien celui ou celle qui décide.",
+          "Des associations employeuses, des collectivités et des administrations de votre entourage."
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "questions-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous reconnaissez-vous dans une de ces situations ?",
+    "accent": "situations",
+    "texte": "Un rendez-vous permet de parler de votre carnet d'adresses et de lire le contrat avant de décider."
+  }
+}

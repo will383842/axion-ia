@@ -15,9 +15,11 @@ import {
   montantEnLettres,
   type EtatListe,
 } from "@/features/apporteurs-reseau/challenge-regles";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
+import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -43,19 +45,25 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   const peutEcrire = peutEngager(acces.role, "facturer");
+  // La liste est ouverte plus largement que ces deux pages : ne pas montrer un lien qui refuse.
+  const liensProgramme = challengesPaliersActifs() && peutOuvrirRubriqueApporteurs(acces.role);
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
   const tous = await listerChallenges();
+  // Carte réservée aux administrateurs.
+  const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link
-        href={`/fr/${adminPrefix}/apporteurs`}
-        className="text-[length:var(--text-admin-sm)] underline"
-      >
-        ← Apporteurs
-      </Link>
+      {peutOuvrirRubriqueApporteurs(acces.role) ? (
+        <Link
+          href={`/fr/${adminPrefix}/apporteurs`}
+          className="text-[length:var(--text-admin-sm)] underline"
+        >
+          ← Apporteurs
+        </Link>
+      ) : null}
       <AdminPageHeader
         title="Challenges des apporteurs"
         description="Une invitation libre, jamais un objectif."
@@ -73,6 +81,16 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           aucun décompte, aucun objectif individuel.
         </p>
       </AdminCard>
+      {liensProgramme ? (
+        <p className="flex flex-wrap gap-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]">
+          <Link href={`${base}/etat`} className="underline">
+            État du programme
+          </Link>
+          <Link href={`${base}/reglages`} className="underline">
+            Réglages
+          </Link>
+        </p>
+      ) : null}
       {messageRetour(sp.retour) ? (
         <p role="status" className="admin-alert admin-alert-success">
           {messageRetour(sp.retour)}
@@ -82,6 +100,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
         <p role="alert" className="admin-alert admin-alert-error">
           {messageErreur(sp.erreur)}
         </p>
+      ) : null}
+      {moisSansChallenge ? (
+        <AdminCard as="section">
+          <p>
+            Le 1er {moisSansChallenge}, la page publique ne montrera aucun challenge. Pour
+            qu&apos;elle en montre un, publiez un challenge qui couvre ce jour.
+          </p>
+        </AdminCard>
       ) : null}
       {tous.length === 0 ? <p>Aucun challenge pour l&apos;instant.</p> : null}
       {GROUPES.map(({ cle, titre }) => {

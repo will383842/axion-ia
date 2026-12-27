@@ -6,31 +6,37 @@
 // Mode console : lecture seule, aucun jeton, les PDF deviennent du texte non cliquable.
 
 import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
-import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
-import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
-import { LigneCommission, texteDeLaLigne } from "./commissions/LigneCommission";
+import {
+  LigneCommission,
+  sansVersement,
+  texteDeLaLigne,
+  texteDeLEntreprise,
+} from "./commissions/LigneCommission";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import {
   dateLongue,
   TEXTES_ANCIENS as A,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_PART_PARRAINAGE_V10 as P,
 } from "./textes-v10/commissions";
 
 type Ligne = {
   c: EspaceCommissionsVue["horsEntreprise"][number];
-  entreprise: { denomination: string; presenteeLe: Date } | null;
+  /** Unique dans toute la page : la clé d'une commission ne l'est que dans son entreprise. */
+  cle: string;
+  entreprise: EspaceCommissionsVue["entreprises"][number] | null;
 };
 
-/** La nature d'une prime de challenge : la vague challenges est à part, rien n'en paraît tant qu'elle est éteinte. */
-const NATURE_PRIME = "Prime exceptionnelle";
+const LIGNES_MONTREES = 20;
 
 export function VueMesCommissionsV10({
   dossier,
@@ -46,31 +52,56 @@ export function VueMesCommissionsV10({
   /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
   sousContrat: boolean;
 }): React.JSX.Element {
-  const avecPrimes = challengesEspaceActifs();
+  // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
+  const nommerLaPart = challengesPaliersActifs();
+  const horsEntreprise = vue.horsEntreprise.map((c) =>
+    nommerLaPart && !c.prime ? { ...c, nature: P.nature } : c,
+  );
+  const partMontree = nommerLaPart && vue.horsEntreprise.some((c) => !c.prime);
   const lignes: Ligne[] = [
     ...vue.entreprises.flatMap((e) =>
-      e.commissions.map((c) => ({
-        c,
-        entreprise: { denomination: e.denomination, presenteeLe: e.presenteeLe },
-      })),
+      e.commissions.map((c) => ({ c, cle: `${e.cle}-${c.cle}`, entreprise: e })),
     ),
-    ...vue.horsEntreprise
-      .filter((c) => avecPrimes || c.nature !== NATURE_PRIME)
-      .map((c) => ({ c, entreprise: null })),
+    // Une ligne de prime n'existe que facturée et due ou versée : de l'argent réel, toujours montré.
+    ...horsEntreprise.map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
-  const reglee = (l: Ligne) => l.c.etat === "versee" || l.c.etat === "reprise_deduite";
+  const reglee = (l: Ligne) =>
+    l.c.etat === "versee" || (l.c.etat === "reprise_deduite" && l.c.verseeLe !== null);
   const versees = lignes.filter(reglee);
-  const aVenir = lignes.filter((l) => !reglee(l));
+  const closes = lignes.filter((l) => sansVersement(l.c));
+  const aVenir = lignes.filter((l) => !reglee(l) && !sansVersement(l.c));
   const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
   const rien = vue.virements.length === 0 && lignes.length === 0;
-  const liste = (xs: Ligne[]) => (
+  const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
       {xs.map((l) => (
-        <LigneCommission key={l.c.cle} c={l.c} entreprise={l.entreprise} contexte={contexte} />
+        <LigneCommission key={l.cle} c={l.c} entreprise={l.entreprise} contexte={contexte} />
       ))}
     </ul>
   );
+  // Les 20 plus récentes à l'écran, les plus anciennes repliées : sinon une page sans fin au téléphone.
+  const liste = (xs: Ligne[], titre: string) => {
+    if (xs.length <= LIGNES_MONTREES) return cartes(xs);
+    const quand = (l: Ligne) =>
+      (l.c.verseeLe ?? l.c.factureLe ?? l.entreprise?.presenteeLe)?.getTime() ?? 0;
+    // Jamais repliées : une facture bientôt versée et un montant à déduire, même anciens.
+    const aVoir = (l: Ligne) => l.c.etat === "facturee" || l.c.etat === "reprise_a_deduire";
+    const tri = [...xs].sort((a, b) => Number(aVoir(b)) - Number(aVoir(a)) || quand(b) - quand(a));
+    const recentes = new Set(tri.filter((l, i) => i < LIGNES_MONTREES || aVoir(l)));
+    if (recentes.size === xs.length) return cartes(xs);
+    return (
+      <>
+        {cartes(xs.filter((l) => recentes.has(l)))}
+        <details className="mt-3">
+          <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+            {titre} ({xs.length - recentes.size})
+          </summary>
+          {cartes(xs.filter((l) => !recentes.has(l)))}
+        </details>
+      </>
+    );
+  };
 
   // Résilié (coquille simple) : ni menu ni page « Factures » (fermée aux résiliés). Cet écran porte donc
   // ses pièces, ses relevés, la grille et le retour à l'accueil, comme l'espace actuel.
@@ -81,6 +112,7 @@ export function VueMesCommissionsV10({
       {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
+      {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
@@ -95,7 +127,9 @@ export function VueMesCommissionsV10({
         </section>
       ) : null}
 
-      {rien && sansCommission.length === 0 ? (
+      {partMontree ? <p className="mt-3 text-[18px]">{P.explication}</p> : null}
+
+      {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
           <EtatVide icone="commissions" phrase={T.videPhrase} />
           <h2 className="sr-only">{T.videTitre}</h2>
@@ -110,7 +144,7 @@ export function VueMesCommissionsV10({
           >
             {T.avenirTitre}
           </h2>
-          {liste(aVenir)}
+          {liste(aVenir, T.avenirTitre)}
         </section>
       ) : null}
 
@@ -122,18 +156,36 @@ export function VueMesCommissionsV10({
           >
             {T.verseTitre}
           </h2>
-          {liste(versees)}
+          {liste(versees, T.verseTitre)}
+        </section>
+      ) : null}
+
+      {closes.length > 0 ? (
+        <section className="mt-8" aria-labelledby="sans-versement">
+          <h2
+            id="sans-versement"
+            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+          >
+            {T.sansVersementTitre}
+          </h2>
+          {liste(closes, T.sansVersementTitre)}
         </section>
       ) : null}
 
       {sansCommission.length > 0 ? (
         <section className="mt-8" aria-labelledby="sans-commission">
-          <EnTeteSection titre={T.sansCommissionTitre} />
-          <ul className="mt-3 grid gap-3" id="sans-commission">
+          <h2
+            id="sans-commission"
+            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+          >
+            {vue.tronque ? T.autresEntreprisesTitre : T.sansCommissionTitre}
+          </h2>
+          <ul className="mt-3 grid gap-3">
             {sansCommission.map((e) => (
               <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
                 <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
                 <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
+                <p>{texteDeLEntreprise(e)}</p>
               </li>
             ))}
           </ul>

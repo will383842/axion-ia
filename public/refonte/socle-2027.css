@@ -397,6 +397,13 @@
   min-height: 44px;
 }
 
+/* Texte indicatif des champs : 4,5:1 au moins (charte § 14). */
+.p27 input::placeholder,
+.p27 textarea::placeholder {
+  color: var(--color-fg-muted);
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .p27 * {
     transition: none !important;

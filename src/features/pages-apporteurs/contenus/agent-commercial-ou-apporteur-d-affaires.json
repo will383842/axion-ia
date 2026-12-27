@@ -1,0 +1,335 @@
+{
+  "slug": "agent-commercial-ou-apporteur-d-affaires",
+  "titre": "Agent commercial, apporteur d'affaires : quelle différence ?",
+  "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter.",
+  "h1": "Agent commercial, apporteur d'affaires : quelle différence ?",
+  "h1Accent": "différence",
+  "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
+  "fil": "Agent ou apporteur",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "deux-cartes",
+    "mots": ["Mandat", "Signalement"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "tableau",
+      "intertitre": "Qu'est-ce qui distingue les deux positions ?",
+      "accent": "distingue",
+      "fond": "ivoire",
+      "chapo": "La dernière colonne résume la fiche publique citée plus bas. Votre propre contrat peut préciser ces points.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
+        "lignes": [
+          [
+            "Agit-il au nom de la société ?",
+            "Non, jamais",
+            "Oui, au nom et pour le compte de l'entreprise"
+          ],
+          [
+            "Discute-t-il les conditions ?",
+            "Non, il renvoie à l'équipe",
+            "Oui, il négocie et peut conclure"
+          ],
+          [
+            "Suit-il le client ensuite ?",
+            "Aucune obligation de suivi",
+            "Sa mission est permanente"
+          ],
+          [
+            "A-t-il un secteur réservé ?",
+            "Non, seulement les entreprises déclarées, pour un temps",
+            "Voyez votre contrat"
+          ],
+          [
+            "Comment se termine la relation ?",
+            "Courriel et préavis de 30 jours",
+            "En principe une indemnité est due, sauf exceptions : voyez la fiche"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cartes",
+      "intertitre": "Un agent commercial peut-il ajouter l'apport d'affaires à ses cartes ?",
+      "accent": "cartes",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "paragraphes": [
+          "Vous disposez sans doute déjà d'un numéro SIREN et vous rencontrez des décideurs chaque semaine. Avant de vous engager, relisez chacun de vos mandats en cours.",
+          "Une clause d'exclusivité ou de non-concurrence signée ailleurs peut vous en empêcher, même si notre texte n'en prévoit pas. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où consulter la définition de l'agent commercial ?",
+      "accent": "définition",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Devenir agent commercial indépendant",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche du portail public des entreprises."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proposition",
+      "intertitre": "Que confie Axion-IA.com à un apporteur ?",
+      "accent": "confie",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au moyen du seul formulaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il garantit avoir informé cette personne"
+          }
+        ],
+        "points": [
+          "Signaler un établissement par le formulaire, après avoir prévenu la personne rencontrée.",
+          "Transmettre si besoin les documents de présentation tels qu'ils sont remis.",
+          "S'arrêter là : ni chiffrage, ni relance imposée, ni signature."
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Quelle somme pour un contact qui aboutit ?",
+      "accent": "somme",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Qu'apporte cette activité en complément ?",
+      "accent": "complément",
+      "fond": "peche",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Quels portefeuilles se prêtent à l'exercice ?",
+      "accent": "portefeuilles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Des acheteurs de l'industrie agroalimentaire",
+            "texte": "Vous y passez pour vos gammes : la direction cherche aussi à alléger sa paperasse.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un loueur de matériel de chantier",
+            "texte": "Réservations, états des lieux et litiges : plusieurs services se renvoient les dossiers.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Des mairies et leurs services",
+            "texte": "Courriers, marchés et comptes rendus occupent les agents.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un bureau de géomètre à deux",
+            "texte": "Plans, dossiers et relances se font après les visites de terrain.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que vérifier avant de cumuler les deux ?",
+  "questions": [
+    {
+      "question": "Puis-je déclarer une entreprise qui est aussi dans mon portefeuille d'agent ?",
+      "reponse": "Vérifiez d'abord que votre mandant le permet et prévenez la personne concernée. Sans son accord, abstenez-vous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
+      "question": "La commission d'apport remplace-t-elle mes commissions d'agent ?",
+      "reponse": "Non, les deux contrats restent séparés. Le nôtre porte sur des ventes d'Axion-IA.com, selon ses propres règles.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "vdi-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situation-type-agent"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vos mandats vous laissent-ils cette place ?",
+    "accent": "place",
+    "texte": "Une fois vos clauses relues, choisissez un rendez-vous pour parler du cumul."
+  },
+  "avantages": ["espace-personnel", "paiement", "pas-technicien"],
+  "droit": [
+    {
+      "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

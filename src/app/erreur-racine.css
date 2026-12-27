@@ -12,7 +12,7 @@
   background-color: #faf8f3;
   background-image:
     radial-gradient(at 92% 8%, rgba(194, 74, 27, 0.1) 0px, transparent 55%),
-    radial-gradient(at 8% 92%, rgba(26, 77, 217, 0.06) 0px, transparent 60%);
+    radial-gradient(at 8% 92%, rgba(178, 63, 22, 0.06) 0px, transparent 60%);
   color: #1a1815;
   font-family:
     system-ui,
@@ -84,7 +84,7 @@
   padding: 0.75rem 1.5rem;
   border: 0;
   border-radius: calc(infinity * 1px); /* identique à rounded-full de Tailwind 4 */
-  background-color: #1a4dd9;
+  background-color: #b23f16;
   color: #fff;
   font-family: inherit;
   font-size: 1.125rem;
@@ -94,5 +94,5 @@
   transition: background-color 0.2s ease;
 }
 .racine-bouton:hover {
-  background-color: #0f3aae;
+  background-color: #8c3010;
 }

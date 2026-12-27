@@ -24,6 +24,10 @@
  */
 
 import {
+  viderOriginesVentes,
+  viderOriginesVentesClients,
+} from "@/features/apporteurs-reseau/origine-vente-rgpd";
+import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
 } from "@/server/guides-reseau/merci-statut";
@@ -37,11 +41,19 @@ import type {
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
 import { capturerException } from "@/lib/observability/sentry-capture";
 import {
+  estDossierEssaiPoseParLEquipe,
+  PREFIXE_NOTE_ESSAI,
+} from "@/features/apporteurs-reseau/dossier-essai";
+import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
+import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
+import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -119,6 +131,13 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   );
   if (demandes.length > 0) {
     await neutraliserAppelsDesDemandes({ id: { in: demandes } });
+  }
+  // « Présenté par » : le lien est coupé AVANT l'anonymisation (même raison que le journal d'appel).
+  if (fiches.length > 0) {
+    await couperPresentations(
+      { submissionId: { in: fiches.map((f) => f.id) } },
+      { submissionId: null, presenteId: null },
+    );
   }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
@@ -396,16 +415,18 @@ function echapperRegex(s: string): string {
  * PUR — masque une adresse dans un texte (objet, HTML ou version texte d'une
  * copie), sans la casse (l'adresse est en `citext`), sous ses trois écritures
  * courantes : telle quelle, encodée dans un lien (`mailto:a%40b`), et avec
- * l'arobase en entité HTML (`&#64;`).
+ * l'arobase en entité HTML (`&#64;`). S'y ajoute l'adresse en base64url dans un ancien lien
+ * d'opposition `op1.<adresse>.<signature>`, et là seulement.
  */
 export function masquerAdresseDansTexte(texte: string, adresse: string): string {
   const a = adresse.trim();
   if (a === "") return texte;
   const formes = [...new Set([a, encodeURIComponent(a), a.replace("@", "&#64;")])];
-  return formes.reduce(
+  const sansEcritures = formes.reduce(
     (t, forme) => t.replace(new RegExp(echapperRegex(forme), "gi"), ADRESSE_MASQUEE),
     texte,
   );
+  return masquerAdresseDansJetonOp1(sansEcritures, a, ADRESSE_MASQUEE);
 }
 
 /**
@@ -1064,6 +1085,9 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     });
     anonymises += 1;
   }
+  // Origine des ventes d'apporteurs (lot 5-C1) : preuve et motif, texte libre, peuvent nommer le contact. Vidés
+  // aussi sur une fiche retenue : ce ne sont pas des pièces comptables.
+  await viderOriginesVentesClients(fiches.map((c) => c.id));
 
   return { anonymises, retenusObligationComptable: retenus.length };
 }
@@ -1388,8 +1412,7 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
 // passe par les fonctions ci-dessous ; aucun ne pose le drapeau lui-même.
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** Texte mis à la place d'un nom effacé dans le dossier client. */
-export const PERSONNE_EFFACEE = "Personne effacée";
+export { PERSONNE_EFFACEE };
 
 /** Ce dont `executerSousDrapeauEffacement` a besoin : un client qui ouvre une transaction. */
 export type OuvreurDeTransaction = Pick<PrismaClient, "$transaction">;
@@ -1579,6 +1602,8 @@ interface LigneEmailManuelANeutraliser {
   readonly referencesEntete: string | null;
   readonly idRelais: string | null;
   readonly corpsHtml: string | null;
+  /** Texte libre : il peut nommer la personne. */
+  readonly origineAdresse: string | null;
 }
 
 const SELECTION_EMAIL_MANUEL = {
@@ -1595,6 +1620,7 @@ const SELECTION_EMAIL_MANUEL = {
   inReplyTo: true,
   referencesEntete: true,
   idRelais: true,
+  origineAdresse: true,
 } as const;
 
 /** Adresse en clair d'une ligne (null si illisible : la ligne n'est alors pas touchée). */
@@ -1620,6 +1646,8 @@ function emailManuelDejaNeutralise(
   l: LigneEmailManuelANeutraliser,
   mode: "destinataire" | "contenu",
 ): boolean {
+  // Ligne neutralisée avant que l'origine ne soit vidée aussi : à reprendre.
+  if ((l.origineAdresse ?? null) !== null) return false;
   if (mode === "contenu") return contenuDejaVide(l);
   const adresseEffacee = adresseDeLaLigne(l)?.startsWith("erased:") === true;
   // Mode « destinataire » : un contenu déjà vidé (par le mode « contenu », pour une autre personne)
@@ -1635,6 +1663,7 @@ function emailManuelDejaNeutralise(
  *     contenu est vidé (stagiaire : seulement masqué, règle formation) ;
  *   · `contenu` : lignes rattachées à la fiche mais envoyées à une autre adresse ; l'adresse et le nom
  *     du destinataire (un tiers) sont GARDÉS, seul le contenu est vidé.
+ * L'origine de l'adresse (texte libre) est vidée dans tous les cas ; `premier_contact` est gardé.
  * Un e-mail `en_file` ou `echec` passe `retenu` (il ne doit plus partir) ; un brouillon reste brouillon
  * (le CHECK `rendu_si_parti` interdit `retenu` sans rendu). Les lignes déjà neutralisées sont sautées.
  * `adressesDe` rend les adresses à masquer ; `null` = illisible, la ligne n'est pas touchée.
@@ -1657,6 +1686,7 @@ async function neutraliserLignesEmailsManuels(
       inReplyTo: brute.inReplyTo ?? null,
       referencesEntete: brute.referencesEntete ?? null,
       idRelais: brute.idRelais ?? null,
+      origineAdresse: brute.origineAdresse ?? null,
     };
     if (emailManuelDejaNeutralise(l, mode)) continue;
     const stagiaire = mode === "destinataire" && l.entiteType === "Trainee";
@@ -1679,6 +1709,7 @@ async function neutraliserLignesEmailsManuels(
         ? {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             objet: masquer(l.objet).slice(0, 500),
             corpsSource: masquer(l.corpsSource),
             corpsHtml: l.corpsHtml === null ? null : masquer(l.corpsHtml),
@@ -1696,6 +1727,7 @@ async function neutraliserLignesEmailsManuels(
         : {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             ...(mode === "destinataire" ? { destinataireNom: null } : {}),
             objet: OBJET_EMAIL_MANUEL_EFFACE,
             corpsSource: "",
@@ -2912,6 +2944,68 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "démenti d'une présentation, conservé à l'effacement : la ligne ne contient aucune coordonnée, seulement la référence de la présentation, dont l'effacement remplace le nom et l'e-mail par un marqueur et vide les autres coordonnées.",
   },
+  {
+    // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
+    modele: "ChallengePrimeVersement",
+    motif:
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
+  },
+  {
+    modele: "VenteOrigine",
+    motif:
+      "origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce) ; à l'effacement de l'apporteur, la preuve et le motif (texte libre) sont vidés.",
+  },
+  {
+    modele: "ChallengeHistorique",
+    motif:
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeEnveloppe",
+    motif:
+      "budget annuel d'un bloc de primes : un montant global, aucune donnée d'apporteur (identifiant interne de l'auteur et motif sans nom).",
+  },
+  // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif:
+      "table sans écrivain : interlocuteurs du carnet ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -3694,6 +3788,32 @@ export interface EraseReseauApporteurResult {
    * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
    */
   connexionsMisesAEcart?: number;
+  /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À signaler à la direction. */
+  contratSansPdf?: true;
+}
+
+/** Auteur d'un complément après effacement : aucun apporteur (la colonne n'admet pas le vide). */
+const AUTEUR_DETACHE = "00000000-0000-0000-0000-000000000000";
+
+/** Clôt d'abord les propositions en attente, puis applique `donnees`. Aucune ligne n'est supprimée. */
+async function mettreALEcartLesComplements(
+  where: { apporteurId: string } | { presentationId: { in: string[] } },
+  donnees: { apporteurId: string } | { valeur: null },
+): Promise<void> {
+  try {
+    // La valeur part dans la même écriture que la clôture : jamais de ligne en attente et sans valeur.
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: "propose" },
+      data: { ...donnees, statut: "refuse", decideLe: new Date() },
+    });
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: { not: "propose" } },
+      data: donnees,
+    });
+  } catch (err) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -3721,6 +3841,9 @@ export async function eraseReseauApporteurForEmail(
   // Les demandes liées à ces présentations (atteintes par l'empreinte de la personne) : journal d'appel neutralisé.
   if (aAnonymiser.length > 0) {
     await neutraliserAppelsDesDemandes({ presentationId: { in: aAnonymiser.map((l) => l.id) } });
+    // « Compléter » : les valeurs proposées sur ces entreprises sont vidées, les lignes restent.
+    const ids = aAnonymiser.map((l) => l.id);
+    await mettreALEcartLesComplements({ presentationId: { in: ids } }, { valeur: null });
   }
   const donneesPresentation = {
     personneNom: ERASED_PLACEHOLDER,
@@ -3749,13 +3872,28 @@ export async function eraseReseauApporteurForEmail(
     where: { emailHash: empreinte },
     select: {
       id: true,
+      submissionId: true,
       signeParSocieteAt: true,
       contratCle: true,
       contratSigneCle: true,
+      noteInterne: true,
       _count: { select: { commissions: true } },
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
+  // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
+  // Par la candidature AUSSI : le dossier peut ne pas être rattaché, ou son adresse avoir changé.
+  await couperPresentations(
+    { OR: [{ presenteId: a.id }, ...(a.submissionId ? [{ submissionId: a.submissionId }] : [])] },
+    { presenteId: null, submissionId: null },
+  );
+  await couperPresentations({ presentateurId: a.id }, { presentateurId: null, codeLien: null });
+  // Dossier conservé (contrat) : sans ceci son lien resterait actif et de nouvelles lignes le désigneraient.
+  await prisma.apporteurCarteCode.updateMany({
+    where: { apporteurId: a.id, desactiveLe: null },
+    data: { desactiveLe: new Date() },
+  });
   // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
   // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
   // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.
@@ -3777,6 +3915,8 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // « Compléter » : l'auteur est détaché, le contenu (sur l'entreprise, sans personne) reste.
+  await mettreALEcartLesComplements({ apporteurId: a.id }, { apporteurId: AUTEUR_DETACHE });
   // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
   // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
   // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.
@@ -3836,6 +3976,42 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
+  await viderOriginesVentes(a.id);
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true, statut: true, motif: true },
+    });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
+  }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.
@@ -3850,8 +4026,18 @@ export async function eraseReseauApporteurForEmail(
   // Contresigné = date ET PDF signé référencé (posés ensemble, à la fin de la contresignature) :
   // une contresignature interrompue ne fait jamais conserver un dossier. Un contrat résilié
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
+  // Contresigné SANS PDF référencé (hors dossier d'essai) : la date n'est posée qu'avec le contrat,
+  // le dossier est donc gardé et signalé, plutôt que d'effacer la dernière trace d'un vrai contrat.
+  const essai = estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
+  const sansPdf = a.signeParSocieteAt !== null && a.contratSigneCle === null && !essai;
+  if (sansPdf)
+    capturerException(new Error("effacement : contrat contresigné sans PDF, dossier gardé"), {
+      tags: { action: "rgpd-erase", step: "contrat-sans-pdf" },
+    });
   const conserver =
-    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) ||
+    sansPdf ||
+    a._count.commissions > 0;
   // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
   // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
   // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
@@ -3865,12 +4051,18 @@ export async function eraseReseauApporteurForEmail(
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },
-      data: { telephone: null, noteInterne: null, versionLien: { increment: 1 } },
+      data: {
+        telephone: null,
+        // La marque d'essai (sans le reste de la note) reste : sinon l'essai gardé passerait pour un vrai dossier.
+        noteInterne: essai ? `${PREFIXE_NOTE_ESSAI}: note vidée` : null,
+        versionLien: { increment: 1 },
+      },
     });
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
       connexionsMisesAEcart,
+      ...(sansPdf ? { contratSansPdf: true as const } : {}),
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du

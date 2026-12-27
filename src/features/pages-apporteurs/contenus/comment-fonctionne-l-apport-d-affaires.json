@@ -1,0 +1,352 @@
+{
+  "slug": "comment-fonctionne-l-apport-d-affaires",
+  "titre": "Comment fonctionne l'apport d'affaires chez Axion-IA.com ?",
+  "description": "Le déroulé complet : déclarer une entreprise, laisser mener le rendez-vous, suivre la signature, puis recevoir la commission.",
+  "h1": "Comment fonctionne l'apport d'affaires, étape par étape ?",
+  "h1Accent": "fonctionne",
+  "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
+  "fil": "Le déroulé de l'apport",
+  "publieLe": "2026-12-27",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "schema",
+      "intertitre": "Quels sont les quatre temps à retenir ?",
+      "accent": "quatre",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "La fiche",
+            "texte": "Numéro d'établissement, nom et fonction de la personne vue, moyen de la joindre, date de votre contact."
+          },
+          {
+            "titre": "La réservation",
+            "texte": "L'établissement vous est réservé 60 jours, le temps qu'un rendez-vous soit pris."
+          },
+          {
+            "titre": "L'attribution",
+            "texte": "Dès que la structure réserve un rendez-vous dans ce délai, elle vous est attribuée 6 mois."
+          },
+          {
+            "titre": "Le règlement",
+            "texte": "Les commandes signées dans cette période comptent ; votre commission est payée après encaissement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chaine",
+      "intertitre": "Que se passe-t-il entre votre fiche et le virement ?",
+      "accent": "virement",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Visible pour vous",
+            "points": [
+              "La confirmation que la déclaration est prise ou refusée, avec le motif",
+              "L'information quand le rendez-vous valide l'attribution",
+              "Vos commissions dans votre espace personnel"
+            ]
+          },
+          {
+            "titre": "Traité par Axion-IA.com",
+            "points": [
+              "La prise de contact avec la personne déclarée",
+              "La préparation du devis puis sa signature",
+              "La facture et le suivi du paiement"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "signature",
+      "intertitre": "Qui signe avec le client ?",
+      "accent": "signe",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          }
+        ],
+        "paragraphes": [
+          "La structure signe avec Axion-IA.com. Vous ne signez rien avec elle et vous ne la représentez pas.",
+          "Les questions de tarif, de délai ou de financement nous reviennent. Vous n'avez qu'à les transmettre."
+        ]
+      }
+    },
+    {
+      "id": "presence",
+      "intertitre": "Faut-il assister au rendez-vous ?",
+      "accent": "assister",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**sauf invitation écrite de la Société qu'il est libre"
+          }
+        ],
+        "paragraphes": [
+          "Non. Les entretiens de vente se tiennent sans vous, sauf invitation écrite que vous pouvez décliner.",
+          "Même invité, votre rôle s'arrête à présenter les personnes les unes aux autres."
+        ]
+      }
+    },
+    {
+      "id": "moment",
+      "intertitre": "À la signature ou au paiement ?",
+      "accent": "paiement",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est calculée une seule fois, sur le montant net hors taxes"
+          }
+        ],
+        "paragraphes": [
+          "La signature sert à calculer votre part, une seule fois. Le paiement de toute la facture la rend due.",
+          "Le virement suit au plus tard 30 jours après cet encaissement si vos pièces sont à jour, sans paiement anticipé sur un acompte."
+        ]
+      }
+    },
+    {
+      "id": "vigilance",
+      "intertitre": "Qu'est-ce qui empêche ou arrête une réservation ?",
+      "accent": "arrête",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Un rendez-vous pris avant l'enregistrement de la déclaration est sans effet sur celle-ci**"
+          }
+        ],
+        "points": [
+          "Aucun rendez-vous pris ni commande signée pendant les 60 jours",
+          "Un rendez-vous fixé avant l'enregistrement de votre fiche : il ne valide pas l'attribution",
+          "Un rendez-vous réservé par vous : seule l'entreprise peut le réserver",
+          "Une structure déjà cliente ou déjà réservée par un autre apporteur",
+          "Une déclaration envoyée par courriel au lieu du formulaire"
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quelles structures suivent ce parcours ?",
+      "accent": "parcours",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un bureau d'études",
+            "texte": "Ingénieurs, dessinateurs et assistantes : des dossiers techniques à monter et à relire.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise du bâtiment à plusieurs chantiers",
+            "texte": "Conducteurs de travaux et service administratif jonglent avec devis, plannings et situations.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une communauté de communes",
+            "texte": "Des services qui rédigent des actes et répondent aux habitants toute l'année.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un magasin indépendant",
+            "texte": "Une petite équipe où le gérant fait lui-même les commandes et les réponses.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "espace",
+      "intertitre": "Comment gardez-vous la main sur vos dossiers ?",
+      "accent": "dossiers",
+      "fond": "sable",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "intro": "Quelques repères vous évitent de chercher où en est chaque affaire."
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Que recommandez-vous au bout de ce parcours ?",
+      "accent": "recommandez",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "La porte d'entrée est La Journée IA. Vous donnez envie de la découvrir, notre équipe l'explique et répond aux questions."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels cas particuliers se présentent en route ?",
+  "questions": [
+    {
+      "question": "Que se passe-t-il si le rendez-vous a lieu après les soixante jours ?",
+      "reponse": "Rien ne change : l'attribution est acquise dès que l'entreprise réserve son rendez-vous pendant les soixante jours, même s'il se tient plus tard.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je relancer l'entreprise après ma déclaration ?",
+      "reponse": "Non. Aucune démarche ne vous est imposée une fois la fiche enregistrée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Une commande signée une fois l'attribution terminée me rapporte-t-elle quelque chose ?",
+      "reponse": "Non. Seules les commandes signées pendant la réservation ou l'attribution ouvrent un droit, même payées plus tard.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "questions-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "Le métier d'apporteur d'affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un point du déroulé reste-t-il flou ?",
+    "accent": "flou",
+    "texte": "Posez votre question en direct, avec un cas de votre réseau si vous en avez un en tête."
+  },
+  "avantages": ["espace-personnel", "paiement", "contrat-lisible", "challenges"]
+}

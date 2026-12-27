@@ -1,6 +1,7 @@
 /**
  * Deux remplacements exacts dans QUATRE actualités déjà publiées (décision du dirigeant, 26/12/2026) :
  *   « Diagnostic IA gratuit »                        → « un premier échange gratuit »
+ *   la même formule, « Diagnostic IA » en lien vers /audit (champ `body`) → idem, sans le lien
  *   « Pour une direction d'ETI ou de grand groupe »  → « Pour une direction de TPE ou de PME »
  *
  *   tsx scripts/corriger-quatre-actualites.ts            essai à blanc (défaut, comme --dry-run)
@@ -68,7 +69,9 @@ function corrigerChamps<C extends string>(
   for (const champ of Object.keys(champs) as C[]) {
     const valeur = ligne[champ];
     if (!valeur) continue;
-    const { texte, occurrences } = remplacerDansTexte(valeur);
+    const { texte, occurrences } = remplacerDansTexte(valeur, {
+      corpsHtml: champ === "body",
+    });
     for (const v of formulesVoisines(texte)) {
       console.log(`  à relire (${champ}, laissé tel quel) : ${v.replace(/\s+/g, " ")}`);
     }

@@ -136,6 +136,32 @@ describe("export de la liste des apporteurs", () => {
     expect(await (await appeler()).text()).toContain('"0,00";"380,00";');
   });
 
+  it("un « Versé » total négatif sort comme un nombre", async () => {
+    h.fiches = [
+      fiche(1, {
+        commissions: [
+          {
+            statut: "versee",
+            activite: "formation",
+            releveMois: null,
+            montantCents: 10_000,
+            verseeAt: new Date("2026-11-05T10:00:00Z"),
+          },
+          {
+            statut: "reprise",
+            activite: "reprise",
+            releveMois: "2026-12",
+            montantCents: -25_050,
+            verseeAt: new Date("2026-12-05T10:00:00Z"),
+          },
+        ],
+      }),
+    ];
+    const texte = await (await appeler()).text();
+    expect(texte).toContain('"0,00";"-150,50";');
+    expect(texte).not.toContain("'-150");
+  });
+
   it("neutralise les cellules qu'un tableur lirait comme une formule", async () => {
     h.fiches = ["=1+1", "+cmd", "-cmd", "@SUM(A1)"].map((d, i) =>
       fiche(i + 2, { denomination: d }),

@@ -85,6 +85,9 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+const rattache = vi.hoisted(() => vi.fn(async (_id: string) => {}));
+vi.mock("../presentation-lien", () => ({ rattacherPresentation: rattache }));
+
 import {
   envoyerLien,
   ouvrirDossierManuel,
@@ -202,6 +205,11 @@ describe("12) « Nouvel apporteur » : dossier relié à la fiche candidat de la
     ];
     await nouveau();
     expect(h.cree).toHaveBeenCalledWith(expect.objectContaining({ submissionId: "sub-1" }));
+  });
+
+  it("« présenté par » : la fiche créée à la main est rattachée", async () => {
+    const r = await nouveau();
+    expect(rattache).toHaveBeenCalledWith((r as { apporteurId: string }).apporteurId);
   });
 
   it("fiche déjà reliée à un autre dossier : pas de second lien", async () => {

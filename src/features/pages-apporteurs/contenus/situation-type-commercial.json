@@ -1,0 +1,243 @@
+{
+  "slug": "situation-type-commercial",
+  "titre": "Comment un commercial présente-t-il un client ?",
+  "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
+  "h1": "Comment un commercial présente-t-il un client ?",
+  "h1Accent": "présente-t-il",
+  "reponse": "Un commercial présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
+  "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
+  "fil": "Un commercial présente un client",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "portefeuille",
+      "intertitre": "Quels clients ce commercial a-t-il déjà sous la main ?",
+      "accent": "clients",
+      "fond": "sable",
+      "chapo": "Il ne prospecte pas des inconnus : il part des entreprises qu'il visite pour son activité habituelle.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant de pièces",
+            "texte": "Un bureau d'études, un atelier et un service des achats : les devis passent par plusieurs mains.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un grossiste en fournitures",
+            "texte": "Des commandes répétées, des relances à la main et une équipe sédentaire très sollicitée.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération professionnelle",
+            "texte": "Des adhérents à informer et des dossiers qui reviennent à chaque saison.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un bureau de trois associés",
+            "texte": "Peu de monde, beaucoup de courriers à rédiger en fin de journée.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deroule",
+      "intertitre": "Que se passe-t-il pendant et après la visite ?",
+      "accent": "visite",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation : nous menons le rendez-vous, le devis et la facturation."
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "La remarque du responsable",
+            "texte": "Au détour d'un point de suivi, le responsable des achats lâche que ses équipes recopient les mêmes données dans trois outils.",
+            "origine": "piste",
+            "dessin": "siege"
+          },
+          {
+            "titre": "La question posée simplement",
+            "texte": "Le commercial demande : souhaitez-vous que la société Axion-IA.com vous contacte à ce sujet ? Il n'avance ni solution ni tarif.",
+            "origine": "piste",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "La saisie le soir même",
+            "texte": "Il note le numéro SIRET, la personne vue, sa fonction, son adresse électronique, son téléphone et la date de l'échange.",
+            "origine": "page-du-site",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Le passage de relais",
+            "texte": "L'équipe d'Axion-IA.com prend contact. Le commercial retourne à ses propres dossiers.",
+            "origine": "page-du-site",
+            "dessin": "relais"
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Qu'est-ce que ce commercial peut toucher ?",
+      "accent": "toucher",
+      "fond": "peche",
+      "chapo": "Le calcul ne dépend pas de son métier, seulement de ce que l'entreprise achète et règle.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "issues",
+      "intertitre": "Et si le client achète, ou s'il n'achète pas ?",
+      "accent": "achète",
+      "fond": "mocha",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Le client commande",
+            "points": [
+              "La société établit le devis puis la facture.",
+              "Le commercial suit sa commission dans son espace personnel.",
+              "Le virement part 30 jours au plus après l'encaissement complet."
+            ]
+          },
+          {
+            "titre": "Le client décline",
+            "points": [
+              "Aucune somme n'est due au commercial.",
+              "Personne ne lui demande d'explication.",
+              "La réservation s'éteint d'elle-même à son terme."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "refus",
+      "intertitre": "Pourquoi une fiche peut-elle être refusée ?",
+      "accent": "refusée",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune réservation ni aucune attribution ne peut porter sur un établissement que la Société connaît déjà"
+          }
+        ],
+        "paragraphes": [
+          "Un gros portefeuille contient parfois des entreprises qu'Axion-IA.com connaît déjà : facturées récemment, ou destinataires d'un devis encore récent. La déclaration est alors écartée, avec un motif écrit.",
+          "Quand un autre apporteur a réservé l'établissement avant lui, le commercial apprend qu'il n'est pas disponible, sans savoir qui l'occupe."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions un commercial se pose-t-il ?",
+  "questions": [
+    {
+      "question": "Ce commercial doit-il relancer son client ensuite ?",
+      "reponse": "Rien ne l'y oblige. Le contrat ne lui demande aucun compte rendu et ne lui fixe aucun volume à atteindre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun compte rendu d'activité ne lui est demandé"
+        }
+      ]
+    },
+    {
+      "question": "Peut-il donner un tarif si le responsable insiste ?",
+      "reponse": "Non. Il renvoie la question à la société, seule habilitée à répondre sur le prix et le contenu.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un de vos clients vous vient à l'esprit ?",
+    "accent": "clients",
+    "texte": "Parlez-en lors d'un rendez-vous, puis lisez le contrat à tête reposée."
+  },
+  "avantages": []
+}

@@ -7,10 +7,15 @@ const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 const COM = "c0000000-0000-4000-8000-000000000001";
 
+const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   user: true,
   recompte: {} as { nbJournees: number; atteintLe: string | null; preuves: unknown[] },
+  reglement: "",
+  /** Jour de la commande, par facture. */
+  commandes: {} as Record<string, string>,
   prime: {} as Record<string, unknown>,
   commission: {} as Record<string, unknown>,
   journal: [] as Array<Record<string, unknown>>,
@@ -30,6 +35,8 @@ const remettreAZero = () => {
   h.role = "super_admin";
   h.user = true;
   h.recompte = { nbJournees: 0, atteintLe: null, preuves: [] };
+  h.reglement = REGLEMENT_ESSAI;
+  h.commandes = {};
   h.prime = {
     id: PRIME,
     challengeId: CH,
@@ -134,6 +141,7 @@ vi.mock("@/lib/prisma", () => {
       }
     },
     $executeRaw: async () => 1,
+    challengePrimeVersement: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.prime["id"] ? h.prime : null,
@@ -161,7 +169,22 @@ vi.mock("@/lib/prisma", () => {
         primeHtCents: 200_000,
         statut: "publie",
         archiveAt: null,
+        reglement: h.reglement,
       }),
+    },
+    apporteurReseau: {
+      findUnique: async () => ({
+        signeParSocieteAt: new Date("2026-12-05T10:00:00Z"),
+        resilieAt: null,
+      }),
+    },
+    factureFormation: {
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.map((id) => ({
+          id,
+          emiseAt: null,
+          devis: { acceptedAt: new Date(`${h.commandes[id]}T10:00:00Z`) },
+        })),
     },
     commissionApporteur: {
       findUnique: async ({ where }: { where: { id: string } }) =>
@@ -178,7 +201,11 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
-import { confirmerReprisePrime, garderPrime } from "../actions-primes-console";
+import {
+  confirmerReprisePrime,
+  reprendrePrimePourFraude,
+  garderPrime,
+} from "../actions-primes-console";
 
 beforeEach(() => {
   remettreAZero();
@@ -211,11 +238,11 @@ describe("confirmer la reprise d'une prime", () => {
     expect(h.prime["statut"]).toBe("reprise");
   });
 
-  it("3. commission virée : enregistrerReprise du montant entier, daté du passage à reprendre", async () => {
+  it("3. commission virée, fraude : enregistrerReprise du montant entier, daté du passage à reprendre", async () => {
     h.commission["statut"] = "versee";
     h.commission["autofactureNumero"] = "AF-1";
     h.commission["verseeAt"] = new Date("2027-01-01T00:00:00Z");
-    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    const r = await reprendrePrimePourFraude(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
     const e = appel("enregistrerReprise")[0]!.args[0] as {
       commissionId: string;
@@ -225,7 +252,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(e.commissionId).toBe(COM);
     expect(e.demandeeCents).toBe(200_000);
     expect(e.annulationLe.toISOString()).toBe("2027-01-02T07:00:00.000Z");
-    expect(appel("prevenirAjustement")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
   });
 
@@ -235,7 +262,7 @@ describe("confirmer la reprise d'une prime", () => {
       ok: false,
       message: "Plus de vingt-quatre mois depuis l'annulation : reprise impossible (art. 4.5).",
     };
-    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    const r = await reprendrePrimePourFraude(PRIME, "client remboursé");
     expect(r).toMatchObject({
       ok: false,
       message: "Plus de vingt-quatre mois depuis l'annulation : reprise impossible (art. 4.5).",
@@ -245,13 +272,52 @@ describe("confirmer la reprise d'une prime", () => {
   });
 
   it("5. le compte est remonté au clic : refus, aucun mouvement d'argent", async () => {
-    h.recompte = { nbJournees: 10, atteintLe: "2026-12-15", preuves: [] };
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-15", preuves: [{ factureId: "F1" }] };
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r).toMatchObject({
       ok: false,
       message: "Le compte a remonté : la prime est de nouveau due.",
     });
     expect(h.appels.filter((a) => a.fn !== "leverGelPrime")).toHaveLength(0);
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+
+  it("5 bis. compte tenu par une commande signée avant le contrat : la reprise est possible", async () => {
+    h.reglement = "Votre contrat doit être en cours le jour où le client signe la commande.";
+    const preuve = (factureId: string, journees: number) => ({
+      factureId,
+      numero: factureId,
+      jourFacture: "2026-12-15",
+      journees,
+      payeeIntegralementLe: "2026-12-20",
+    });
+    h.commandes = { F1: "2026-12-04", F2: "2026-12-06" };
+    h.recompte = {
+      nbJournees: 10,
+      atteintLe: "2026-12-15",
+      preuves: [preuve("F1", 1), preuve("F2", 9)],
+    };
+    expect(await confirmerReprisePrime(PRIME, "client remboursé")).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+
+  it("le recompte du clic reçoit le règlement du challenge", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    vi.mocked(recompterPrime).mockClear();
+    await confirmerReprisePrime(PRIME, "remboursement");
+    expect(recompterPrime).toHaveBeenCalledWith(
+      expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
+      expect.any(String),
+      expect.any(Boolean),
+    );
+  });
+
+  it("prix minimum non réglé : refus `prix_minimum`, rien n'est écrit", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    const { PrixMinimumNonRegle } = await import("../challenge-reglages-defaut");
+    vi.mocked(recompterPrime).mockRejectedValueOnce(new PrixMinimumNonRegle());
+    const r = await confirmerReprisePrime(PRIME, "remboursement");
+    expect(r).toMatchObject({ ok: false, code: "prix_minimum" });
     expect(h.prime["statut"]).toBe("a_reprendre");
   });
 
@@ -410,6 +476,7 @@ describe("échec partiel : l'argent a bougé, la prime est restée « à reprend
     const { prevenirAjustement } = await import("../avoir-client");
     vi.mocked(prevenirAjustement).mockRejectedValueOnce(new Error("relais en panne"));
     h.commission["statut"] = "versee";
+    h.repriseLiee = { id: "rep-1" };
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
     expect(h.prime["statut"]).toBe("reprise");
@@ -429,6 +496,39 @@ describe("échec partiel : l'argent a bougé, la prime est restée « à reprend
     h.commission["autofactureNumero"] = "AF-1";
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+});
+
+describe("prime versée acquise (CH-23)", () => {
+  it("confirmer la reprise d'une prime virée est refusé, aucun mouvement d'argent", async () => {
+    h.commission["statut"] = "versee";
+    expect(await confirmerReprisePrime(PRIME, "remboursement")).toMatchObject({
+      ok: false,
+      code: "prime_acquise",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+  it("la fraude ne vise qu'une prime virée", async () => {
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toMatchObject({
+      ok: false,
+      code: "pas_versee",
+    });
+  });
+  it("la fraude exige un motif et le super administrateur", async () => {
+    h.commission["statut"] = "versee";
+    expect(await reprendrePrimePourFraude(PRIME, " ")).toMatchObject({ code: "motif" });
+    h.role = "admin";
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toMatchObject({
+      code: "role",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+  it("fraude : l'argent est repris, l'e-mail qui parle d'un avoir du client ne part pas", async () => {
+    h.commission["statut"] = "versee";
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toEqual({ ok: true });
+    expect(appel("enregistrerReprise")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
   });
 });

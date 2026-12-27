@@ -7,6 +7,10 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
+import {
+  EncartAvenantAppel,
+  type EtatEncartAvenantAppel,
+} from "../avenant-appel/EncartAvenantAppel";
 import { enteteAppel } from "../demandes/appel/appel-vue";
 import type { ResultatLu } from "../demandes/appel/lecture-resultat";
 import { BoutonRappel } from "../demandes/BoutonRappel";
@@ -57,6 +61,7 @@ function BlocRappel({
       </Phrase>
     );
   }
+  if (d.ligne.repriseAt) return <Phrase>{D.axionOccupe}</Phrase>;
   return <Phrase>{D.axionRappelle}</Phrase>;
 }
 
@@ -93,7 +98,7 @@ function CarteDemande({
   }
   if (!d.avecCoordonnees) {
     return (
-      <li>
+      <li id={`demande-${d.id}`}>
         <Carte>
           <p className="text-[18px]">{D.sansCoordonnees(jjmm(d.creeAt))}</p>
         </Carte>
@@ -106,7 +111,7 @@ function CarteDemande({
     return (
       <li id={`demande-${d.id}`}>
         <Carte>
-          <h2 className="text-fg text-[22px] leading-tight font-extrabold">{nom}</h2>
+          <h2 className="text-fg text-[22px] leading-tight font-extrabold break-words">{nom}</h2>
           <p className="text-fg-soft mt-1 text-[18px]">
             {[d.ville, d.message].filter(Boolean).join(" · ")}
           </p>
@@ -129,23 +134,28 @@ function CarteDemande({
   }
   const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
   const entreprise = d.entreprise ?? D.entrepriseSansNom;
+  // Reprise par Axion-IA.com ou demande terminée : ni coordonnées ni bouton, comme l'espace actuel.
+  const reprise = d.ligne.repriseAt !== null || etat.phase === "termine";
   const aucunAppelNote =
     d.ligne.rappelPersonneAt === null &&
     d.ligne.rappelAxionAt === null &&
-    etat.phase !== "termine" &&
+    !reprise &&
     !d.regimeOffre &&
     // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
     !d.ligne.regime;
   return (
     <li id={`demande-${d.id}`}>
       <Carte>
-        <h2 className="text-fg text-[22px] leading-tight font-extrabold">{entreprise}</h2>
+        <h2 className="text-fg text-[22px] leading-tight font-extrabold break-words">
+          {entreprise}
+        </h2>
         <p className="text-fg-soft mt-1 text-[18px]">
           {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
         </p>
         <BlocRappel d={d} etat={etat} maintenant={maintenant} />
         {aucunAppelNote && contexte.mode === "apporteur" ? (
           <BoutonRappel
+            corps18
             id={dossierId}
             jeton={contexte.jeton}
             demandeId={d.id}
@@ -155,29 +165,31 @@ function CarteDemande({
             avecEssai={d.ligne.repriseAt === null}
           />
         ) : null}
-        <div className="mt-4 space-y-1 text-[18px]">
-          {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
-          {d.telephone ? (
-            <p>
-              {D.telephone}
-              <a
-                href={`tel:${d.telephone}`}
-                className="text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4"
-              >
-                {d.telephone}
-              </a>
-            </p>
-          ) : null}
-          {d.email ? (
-            <p>
-              {D.email}
-              {d.email}
-            </p>
-          ) : null}
-          {d.ville ? <p>{D.ville(d.ville)}</p> : null}
-          {d.rappelSouhaite ? <p>{D.souhait}</p> : null}
-          {d.message ? <p>{D.message(d.message)}</p> : null}
-        </div>
+        {reprise ? null : (
+          <div className="mt-4 space-y-1 text-[18px] [overflow-wrap:anywhere]">
+            {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
+            {d.telephone ? (
+              <p>
+                {D.telephone}
+                <a
+                  href={`tel:${d.telephone}`}
+                  className="text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4"
+                >
+                  {d.telephone}
+                </a>
+              </p>
+            ) : null}
+            {d.email ? (
+              <p className="break-words">
+                {D.email}
+                {d.email}
+              </p>
+            ) : null}
+            {d.ville ? <p>{D.ville(d.ville)}</p> : null}
+            {d.rappelSouhaite ? <p>{D.souhait}</p> : null}
+            {d.message ? <p>{D.message(d.message)}</p> : null}
+          </div>
+        )}
       </Carte>
     </li>
   );
@@ -215,8 +227,8 @@ function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; main
                 href={`#demande-${d.id}`}
                 className="bg-sand text-fg flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 text-[18px] font-bold"
               >
-                <span>{d.entreprise ?? D.entrepriseSansNom}</span>
-                <span className="text-terracotta-deep whitespace-nowrap">{quand}</span>
+                <span className="min-w-0 break-words">{d.entreprise ?? D.entrepriseSansNom}</span>
+                <span className="text-terracotta-deep text-right">{quand}</span>
               </a>
             </li>
           );
@@ -226,13 +238,42 @@ function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; main
   );
 }
 
+/** Les en-têtes de l'espace actuel (`VueDemandes`) : mêmes textes, même choix entre appel, offre et rappel. */
+function EntetesDemandes({
+  demandes,
+  maintenant,
+}: {
+  demandes: DemandeEspace[];
+  maintenant: Date;
+}) {
+  const appel = enteteAppel(demandes, maintenant);
+  return (
+    <div className="text-[18px] leading-relaxed" data-entetes-demandes="">
+      <p>{D.enteteRecue}</p>
+      {appel === "aucun" ? null : (
+        <p className="mt-2">
+          {appel === "actif"
+            ? D.enteteAppel
+            : demandes.some((d) => d.garde)
+              ? D.enteteOffre
+              : D.enteteFenetre}
+        </p>
+      )}
+      <p className="mt-2">
+        {appel === "actif" ? D.entetePasObligationAppel : D.entetePasObligation}
+      </p>
+    </div>
+  );
+}
+
 export function VueDemandesV10({
   dossier,
   demandes,
   maintenant,
   contexte,
   rappelCoche = false,
-  avecCaseRappel = true,
+  avecCaseRappel = false,
+  encartAppel = null,
   refus = null,
   resultat = null,
   messageDisponible = true,
@@ -244,8 +285,10 @@ export function VueDemandesV10({
   contexte: ContexteEspace;
   /** Case « rappel une heure avant la fin d'une offre » : état enregistré (non cochée par défaut). */
   rappelCoche?: boolean;
-  /** Interrupteur de l'offre éteint : plus aucun rappel ne part, la case n'est pas montrée. */
+  /** Un rappel peut vraiment partir (offre de priorité ou offre d'appel), calculé par la page. */
   avecCaseRappel?: boolean;
+  /** Avenant « option d'appel » : proposé, accepté ou rien. */
+  encartAppel?: EtatEncartAvenantAppel;
   /** Dernier refus du serveur (code de l'adresse de retour) : affiché dans la carte de CETTE demande. */
   refus?: { demandeId: string; code: string } | null;
   /** Ce que la carte « appel réel » vient de faire (?fait= ou ?refus=, plus ?demande=). */
@@ -264,30 +307,14 @@ export function VueDemandesV10({
     >
       <div className="mt-4 space-y-6">
         <OngletsEntreprises contexte={contexte} actif="demandes" avecDemandes />
+        <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />
+        {demandes === null ? null : <EntetesDemandes demandes={demandes} maintenant={maintenant} />}
         {demandes?.some((d) => d.garde) ? (
-          <>
-            <ListeAFaire demandes={demandes} maintenant={maintenant} />
-            {contexte.mode === "apporteur" && avecCaseRappel ? (
-              <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
-            ) : null}
-          </>
-        ) : (
-          <div className="text-[18px] leading-relaxed">
-            <p>{D.enteteRecue}</p>
-            {demandes && enteteAppel(demandes, maintenant) === "aucun" ? null : (
-              <p className="mt-2">
-                {demandes && enteteAppel(demandes, maintenant) === "actif"
-                  ? D.enteteAppel
-                  : D.enteteFenetre}
-              </p>
-            )}
-            <p className="mt-2">
-              {demandes && enteteAppel(demandes, maintenant) === "actif"
-                ? D.entetePasObligationAppel
-                : D.entetePasObligation}
-            </p>
-          </div>
-        )}
+          <ListeAFaire demandes={demandes} maintenant={maintenant} />
+        ) : null}
+        {contexte.mode === "apporteur" && avecCaseRappel ? (
+          <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
+        ) : null}
         {demandes === null ? (
           <EtatErreur href={lienOnglet(contexte, "/demandes")} />
         ) : demandes.length === 0 ? (

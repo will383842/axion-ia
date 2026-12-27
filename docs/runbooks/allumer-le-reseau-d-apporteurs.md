@@ -48,7 +48,11 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est allumé : l'e-mail mène à l'onglet Challenge. Allumer sur le
    worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
    décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
-   (cible « les-deux », imposée). Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
+   (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par les workflows »).
+   ⛔ **Aucun temps fort** (challenge d'une semaine au plus) **n'est annoncé tant que les niveaux ne sont pas
+   allumés** (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`), sur le site **et** le worker : l'e-mail partirait
+   quelques jours avant le temps fort et renverrait à un onglet qui ne le montre pas encore.
+   Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
    (le règlement publié doit porter une date limite de paiement).
    **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
    (super administrateur) décide l'annonce par un geste explicite, bouton « Annoncer ce challenge » sur la
@@ -58,6 +62,19 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 
 ## Poser par les workflows
 
+- **Confirmation écrite** : pour allumer par `coolify-drapeau.yml` un réglage `APPORTEUR_*` ou
+  `APPORTEURS_*`, remplir le champ `confirmation_allumage` avec `ALLUMER <NOM_DU_REGLAGE>`. Sans elle,
+  l'outil refuse et n'écrit rien. Éteindre (`false`) ou retirer les pilotes (valeur vide) ne la demande pas.
+- `APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS` (cible `les-deux`) : un montant en centimes, entier de 1 à
+  100 000 000, jamais imprimé ; valeur vide pour le retirer.
+- Cible imposée pour chaque réglage des challenges et du registre. Après l'écriture, l'outil relit : une clé
+  absente ou une valeur différente arrête tout avant le redéploiement. Si Coolify ne rend pas la valeur (jeton
+  sans ce droit), l'outil l'écrit en avertissement : contrôler alors avec `printenv <NOM>` dans le conteneur
+  du site et dans celui du worker, une fois le redéploiement fini.
+- Essai sans rien écrire : cocher `simulation`.
+- `APPORTEURS_PURGE_RGPD` ne se pose par aucun outil (décision du fondateur).
+- `APPORTEUR_ESPACE_V10_PILOTES` (cible `site`) : identifiants de dossiers en minuscules, 20 au plus,
+  séparés par des virgules, sans espace. Les outils n'en affichent que le nombre.
 - `APPORTEURS_DECLARATION_EMAILS_ENABLED` et `APPORTEURS_LIEN_RESERVATION_ENABLED` (lien personnel
   `/rdv/<code>`, site et worker) : `coolify-drapeau.yml`, cible `les-deux` (imposée), `true` ou `false`.
   La pose vise les deux applications à la fois : « après le worker » veut dire que le **code** du worker
@@ -110,4 +127,16 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 
 **Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
 
-**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et n'est PAS dans `coolify-drapeau.yml`. Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.
+**Encaissement rejeté** : `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` (site et worker, éteint). Allumé, il ajoute en console (super administrateur) le geste qui rouvre une facture client, et refuse tout versement sur une facture dont les encaissements ne sont pas enregistrés : avant d'allumer, vérifier que les factures « payées » des commissions dues ont leurs encaissements.
+
+À savoir avant d'allumer :
+
+- Après un rejet, la suspension se lève à la main, une fois le nouveau paiement enregistré. Ne reprenez pas à la main une commission déjà versée tant que le client peut repayer : s'il ne paie pas, l'avoir de la facture déclenche la reprise.
+- Mauvais encaissement choisi : ressaisissez-le à sa vraie date, puis levez la suspension. Restent la ligne en échec et le journal. Aucun e-mail n'est envoyé à la levée d'une suspension venue d'un rejet.
+- Un paiement reçu mais non enregistré bloque le virement : enregistrer l'encaissement sans attendre.
+- Un client qui repaie après la date limite de paiement d'un challenge : la Journée ne compte plus (conforme au règlement).
+- Éteindre le réglage après un rejet : la suspension reste, mais le contrôle des encaissements avant virement s'arrête.
+- Un rejet sur une commande qui n'a pas encore de commission est refusé. La liste montre les 100 derniers encaissements, tirés des 500 dernières lignes de commission.
+- Rien n'est émis vers Partners, qui garde le « paiement reçu » : à décider avant d'allumer avec le lien Partners. Les dossiers de financement et le relevé mensuel (« en litige ») ne sont pas adaptés.
+
+**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et se pose aussi par `coolify-drapeau.yml` (cible `site`). Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.

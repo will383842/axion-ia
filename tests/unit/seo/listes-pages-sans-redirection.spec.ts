@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { NextRequest } from "next/server";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CHEMINS_NOTIFIES } from "@/lib/indexnow-chemins";
 import { STRATEGIC_PATHS } from "@/lib/seo/indexnow-chemins";
@@ -74,6 +74,15 @@ async function redirection(chemin: string): Promise<string | null> {
   const res = await proxy(new NextRequest(`https://axion-ia.com${chemin}`), {} as never);
   return res?.headers.get("location") ?? null;
 }
+
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 beforeAll(async () => {
   regles = ((await nextConfig.redirects!()) as Regle[])
