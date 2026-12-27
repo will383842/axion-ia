@@ -32,5 +32,8 @@ export function lireRecherche(brut: string | undefined): Recherche | null {
   }
 }
 
+/** Une ancre par page de résultats : la même adresse laisserait l'écran en bas de la nouvelle page. */
+export const ancreResultats = (page: number) => (page > 1 ? `resultats-${page}` : "resultats");
+
 export const cheminTrouver = (id: string, jeton: string) =>
   `/apporteur/dossier/${id}/${jeton}/entreprises/trouver`;
