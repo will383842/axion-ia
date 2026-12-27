@@ -35,7 +35,7 @@ const GESTES = {
     action: (p: EtatGesteChallenge, fd: FormData) => suspendreChallengeAction(p, fd),
     titre: "Suspendre (erreur sur un challenge annoncé)",
     explication:
-      "Ce qui a été facturé et payé en entier au plus tard aujourd'hui compte et reste dû. Ce qui est facturé ou payé après ne compte pas. Exemple : il faut 2 Journées. Deux payées avant : la prime est due. Une payée avant, l'autre après : pas de prime. Les commissions habituelles ne changent pas. Aucun autre challenge de même niveau ne peut le remplacer sur cette période ; les mois suivants continuent comme prévu. Les apporteurs lisent que le challenge est suspendu, jamais la raison. Plus aucune nouvelle annonce ne part, sauf les e-mails déjà en file, pendant une heure au plus.",
+      "Ce qui a été facturé et payé en entier au plus tard aujourd'hui compte et reste dû. Ce qui est facturé ou payé après ne compte pas. Exemple : il faut deux Journées. Deux payées avant : la prime est due. Une payée avant, l'autre après : pas de prime. Les commissions habituelles ne changent pas. Aucun autre challenge de même niveau ne peut le remplacer sur cette période ; les mois suivants continuent comme prévu. Les apporteurs lisent que le challenge est suspendu, jamais la raison. Plus aucune nouvelle annonce ne part, sauf les e-mails déjà en file, pendant une heure au plus.",
     confirmation: "Je confirme la suspension.",
     bouton: "Suspendre le challenge",
   },

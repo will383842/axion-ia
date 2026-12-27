@@ -26,6 +26,9 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   retablirPrimeAction: vi.fn(),
   retirerCorrectionAction: vi.fn(),
 }));
+vi.mock("@/features/apporteurs-reseau/actions-primes-lot", () => ({
+  validerPrimesEnLotAction: vi.fn(),
+}));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async () => ({
     id: CH,

@@ -28,6 +28,15 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrime: h.valider,
   validerPrimeAction: vi.fn(),
   refuserPrimeAction: vi.fn(),
+  confirmerReprisePrimeAction: vi.fn(),
+  garderPrimeAction: vi.fn(),
+  relancerConstatAction: vi.fn(),
+  reprendrePrimePourFraudeAction: vi.fn(),
+  corrigerMontantPrimeAction: vi.fn(),
+  deciderJourneeAction: vi.fn(),
+  ramenerAuNiveauAction: vi.fn(),
+  retablirPrimeAction: vi.fn(),
+  retirerCorrectionAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
   accordsManquants: async () => new Set<string>(),
@@ -69,6 +78,7 @@ vi.mock("@/lib/prisma", () => ({
         })),
     },
     activityLog: { create: h.trace },
+    challengePrimeVersement: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
   },
 }));
