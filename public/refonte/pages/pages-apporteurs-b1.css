@@ -172,18 +172,41 @@
 .p27 .aa--question .aa-b1-d-fond {
   fill: var(--color-paper);
 }
-.p27 .aa--question .aa-b1-d-safran {
+.p27 .aa--question .aa-b1-q-clair {
+  fill: var(--color-paper);
+}
+.p27 .aa--question .aa-b1-q-sable {
+  fill: var(--color-sand-deep);
+}
+.p27 .aa--question .aa-b1-q-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .aa--question .aa-b1-q-safran {
   fill: var(--color-pep-safran);
 }
-.p27 .aa--question .aa-b1-d-trait {
+.p27 .aa--question .aa-b1-q-terre {
+  fill: var(--color-terracotta);
+}
+.p27 .aa--question .aa-b1-q-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .aa--question .aa-b1-q-trait {
   fill: none;
   stroke: var(--color-terracotta);
-  stroke-width: 30;
+  stroke-width: 12;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.p27 .aa--question .aa-b1-d-point {
-  fill: var(--color-mocha);
+.p27 .aa--question .aa-b1-q-trait--fonce {
+  stroke: var(--color-mocha);
+}
+.p27 .aa--question .aa-b1-q-trait--clair {
+  stroke: var(--color-paper);
+  stroke-width: 8;
+}
+.p27 .aa--question .aa-b1-q-trait--fin {
+  stroke: var(--color-mocha);
+  stroke-width: 4;
 }
 .p27 .aa--question .aa-b1-etiquettes {
   display: flex;
@@ -243,6 +266,21 @@
 .p27 .aa--question .aa-b1-dico .aa-def {
   gap: 20px;
   max-width: 72ch;
+}
+
+/* ---- Lexique : plusieurs définitions en grille ---- */
+.p27 .aa .aa-b1-lexique-g {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .aa .aa-b1-lexique-g > .aa-carte {
+  align-content: start;
+  gap: 12px;
+}
+.p27 .aa .aa-b1-lexique-g .aa-h2 {
+  font-size: var(--aa-t-h3);
+  line-height: 1.25;
 }
 
 /* ---- Comparatif : face à face ---- */
@@ -416,6 +454,43 @@
   font-weight: 800;
   text-decoration: none;
 }
+/* Téléphone : tuiles basses et index compact sur deux colonnes. */
+@media (max-width: 759px) {
+  .p27 .aa--sommaire .aa-b1-mosaique {
+    grid-auto-rows: auto;
+    gap: 8px;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    padding: 14px;
+    border-radius: 16px;
+    hyphens: manual;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li .aa-b1-grande-ic {
+    width: 28px;
+    height: 28px;
+  }
+  .p27 .aa--sommaire .aa-b1-mosaique li:nth-child(1) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .p27 .aa--sommaire .aa-b1-theme ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .p27 .aa--sommaire .aa-b1-theme a {
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .p27 .aa--sommaire .aa-b1-theme a .aa-ic {
+    display: none;
+  }
+}
 
 /* ---- Largeurs ---- */
 @media (min-width: 760px) {
@@ -428,6 +503,9 @@
   }
   .p27 .aa--question .aa-b1-tuiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .aa--question .aa-g:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .p27 .aa--comparatif .aa-b1-face tr {
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr);
@@ -455,6 +533,23 @@
   }
 }
 @media (min-width: 900px) {
+  /* Six pistes : la dernière rangée se partage toute la largeur, sans case vide. */
+  .p27 .aa .aa-b1-lexique-g--3 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte {
+    grid-column: span 2;
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 1):nth-last-child(2),
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+  }
+  .p27 .aa .aa-b1-lexique-g--3 > .aa-carte:nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+  .p27 .aa .aa-b1-lexique-g--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .p27 .aa--question .aa-b1-magazine > .p27-in {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

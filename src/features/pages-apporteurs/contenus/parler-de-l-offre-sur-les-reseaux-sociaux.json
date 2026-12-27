@@ -1,0 +1,314 @@
+{
+  "slug": "parler-de-l-offre-sur-les-reseaux-sociaux",
+  "titre": "Peut-on parler de l'offre sur les réseaux sociaux ?",
+  "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
+  "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
+  "h1Accent": "réseaux sociaux",
+  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Vous n'annoncez ni prix, ni remise, ni délai, ni résultat, et n'ouvrez aucun compte au nom d'Axion-IA.com.",
+  "chapo": "Un profil professionnel est souvent le premier endroit où un dirigeant de votre entourage vous lit. Voici la frontière entre ce qui se publie et ce qui reste hors ligne.",
+  "fil": "Publier sur les réseaux",
+  "illustration": {
+    "nom": "affiche",
+    "mots": ["Ce qui se publie", "Ce qui reste hors ligne"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "droit",
+      "intertitre": "Avez-vous le droit d'en faire état en public ?",
+      "accent": "public",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur fait connaître les prestations de la Société s'il le souhaite, par les moyens, sur les supports et au rythme de son choix"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il n'y est jamais tenu et ne soumet aucune communication à l'accord préalable de la Société"
+          }
+        ],
+        "paragraphes": [
+          "Le contrat vous laisse choisir le support, le moment et le rythme. Vous pouvez publier une fois, chaque mois ou jamais, sans soumettre votre texte à quiconque.",
+          "Le contrat pose quelques limites, détaillées plus bas. La loi du 9 juin 2023 encadre l'influence commerciale sur les réseaux sociaux. Ses règles peuvent s'appliquer à une publication rémunérée : renseignez-vous avant de mettre la vôtre en ligne.",
+          "Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Qu'est-ce qui ne doit jamais apparaître dans un message ?",
+      "accent": "message",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Restent interdits en toutes circonstances l'achat de mots-clés ou de référencement reprenant le nom de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "les envois de messages en masse ou automatisés non sollicités, et toute communication relative au compte personnel de formation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à la création d'un compte ou d'une page au nom de la Société"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Un tarif, une réduction, une échéance, un gain ou un mode de financement.",
+          "Une page ou un compte créé sous le nom d'Axion-IA.com.",
+          "Une annonce payée sur un moteur de recherche qui reprend ce nom.",
+          "Une salve d'envois automatiques à des gens qui n'ont rien demandé.",
+          "Quoi que ce soit au sujet du compte personnel de formation.",
+          "Une affirmation inexacte sur la société ou sur ce qu'elle réalise."
+        ]
+      }
+    },
+    {
+      "id": "presenter",
+      "intertitre": "Comment dire qui vous êtes, sans ambiguïté ?",
+      "accent": "qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société"
+          }
+        ],
+        "paragraphes": [
+          "Écrivez en toutes lettres que vous êtes apporteur d'affaires indépendant. Ne vous donnez ni titre de salarié, ni fonction de représentant.",
+          "Nous vous recommandons d'indiquer, dans chaque publication, que vous touchez une commission si une entreprise présentée devient cliente. Taire cet intérêt peut tromper le lecteur."
+        ]
+      }
+    },
+    {
+      "id": "montrer",
+      "intertitre": "Que pouvez-vous reprendre du nom et du logo ?",
+      "accent": "logo",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "un droit d'usage personnel, non exclusif, gratuit et révocable de sa dénomination et de son logo"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la charte ne régit que l'usage des signes, et non le contenu, le format ou la méthode de la communication"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à la création d'un compte ou d'une page au nom de la Société"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Permis",
+            "points": [
+              "Citer Axion-IA.com et La Journée IA.",
+              "Afficher le logo dans les formes prévues par la charte remise.",
+              "Choisir librement le ton, le format et la longueur."
+            ]
+          },
+          {
+            "titre": "Exclu",
+            "croix": true,
+            "points": [
+              "Retoucher le logo ou ses couleurs.",
+              "Déposer une marque ou un nom de domaine qui reprend le nôtre.",
+              "Présenter votre profil comme une page officielle."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "messages",
+      "intertitre": "À quoi ressemble un message qui tient dans les règles ?",
+      "accent": "règles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Annoncer votre activité",
+            "texte": "Je deviens apporteur d'affaires indépendant pour Axion-IA.com. Je touche une commission quand une entreprise que je présente devient cliente."
+          },
+          {
+            "titre": "Partager la page",
+            "texte": "La Journée IA est expliquée sur cette page. Je la recommande en tant qu'apporteur indépendant, rémunéré à la commission."
+          },
+          {
+            "titre": "Ouvrir la discussion",
+            "texte": "Quelles tâches répétées vous prennent le plus de temps ? Parlons-en, je peux vous présenter à Axion-IA.com, qui me commissionne si vous commandez."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Qui publie, et avec quelle précaution ?",
+      "accent": "précaution",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au plus tard sous sept jours"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un consultant en organisation suivi par des directeurs d'usine",
+            "texte": "Il explique sa nouvelle activité sur son profil et dit clairement son intérêt financier. Il renvoie vers la page de La Journée IA pour le reste.",
+            "taille": "pme"
+          },
+          {
+            "titre": "La responsable d'un réseau d'entrepreneurs d'une zone d'activité",
+            "texte": "Elle relaie la page dans le groupe de ses membres, en précisant qu'elle agit pour son propre compte et non au nom du réseau.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un gestionnaire indépendant qui avait écrit un gain chiffré",
+            "texte": "La société lui retire alors, par un écrit motivé, l'usage de notre nom et de notre logo pour ce message. Il cesse de les y employer dans les meilleurs délais, sept jours au plus.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "retrait",
+      "intertitre": "Que se passe-t-il si une publication pose problème ?",
+      "accent": "problème",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Ce retrait ne porte que sur l'usage des signes de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au plus tard sous sept jours"
+          }
+        ],
+        "paragraphes": [
+          "La société peut retirer, par un écrit motivé, le droit d'employer son nom et son logo pour la communication en cause, ou pour l'avenir. Aucune indemnité n'est due.",
+          "Ce retrait n'est ni un avertissement ni une mesure disciplinaire. Il porte seulement sur les signes : votre liberté de parler de votre métier demeure."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et si vous préférez ne rien publier ?",
+  "questions": [
+    {
+      "question": "Suis-je obligé d'avoir une présence en ligne ?",
+      "reponse": "Non, rien dans le contrat ne vous demande de publier. Un échange direct avec un dirigeant que vous connaissez convient tout autant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il n'y est jamais tenu et ne soumet aucune communication à l'accord préalable de la Société"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je envoyer le même texte à tout mon carnet d'adresses ?",
+      "reponse": "Les envois en masse ou automatisés non sollicités sont interdits. Écrivez plutôt à une personne que vous connaissez, avec une raison précise de la contacter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "les envois de messages en masse ou automatisés non sollicités, et toute communication relative au compte personnel de formation"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
+      "type": "page",
+      "slug": "ce-que-nous-fournissons-aux-apporteurs"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-demarchage"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un texte à relire avant de vous lancer ?",
+    "accent": "relire",
+    "texte": "Venez au rendez-vous avec votre projet de publication et vos doutes : nous regarderons les limites ensemble."
+  },
+  "droit": [
+    {
+      "phrase": "La loi du 9 juin 2023 encadre l'influence commerciale sur les réseaux sociaux.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/actualites/A18902",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ],
+  "avantages": [],
+  "misAJour": "2026-12-27"
+}

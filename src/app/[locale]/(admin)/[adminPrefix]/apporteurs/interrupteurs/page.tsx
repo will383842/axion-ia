@@ -20,6 +20,8 @@ import { basculerInterrupteurEquipeAction } from "@/server/actions/apporteurs/in
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 
+import { PanneauOuverturePages } from "./_v2/PanneauOuverturePages";
+
 /** Console V10 allumée, cet écran est « Réglages » : même titre d'onglet que la page qui y renvoie. */
 export function generateMetadata(): Metadata {
   return {
@@ -70,6 +72,8 @@ export default async function InterrupteursApporteursPage({
           <strong>Lecture seule.</strong> {MOTIF_REFUS.piloter_interrupteurs_apporteurs}
         </p>
       ) : null}
+
+      <PanneauOuverturePages peutModifier={peutPiloter} />
 
       {vue.groupes.map((g) => (
         <AdminCard as="section" key={g.id}>

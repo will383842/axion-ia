@@ -17,6 +17,8 @@ describe("suites de 3 mots", () => {
   });
 
   it("une suite ne passe pas d'un bloc à l'autre", () => {
+    expect(suites(["un deux trois quatre"], 5).size).toBe(0);
+    expect(suites(["un deux trois quatre cinq six"], 5).size).toBe(2);
     expect(suites(["un deux", "trois"]).size).toBe(0);
   });
 

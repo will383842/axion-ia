@@ -1,6 +1,6 @@
 /**
- * Gabarit « Question » (pages 5, 12, 15) : la réponse en très grand, dans une carte, à côté d'un grand point
- * d'interrogation dessiné. Variante « définition » (n° 15) : le terme en tête, sa définition en première section.
+ * Gabarit « Question » (pages 5, 12, 15) : la réponse en très grand, dans une carte, à côté du dessin
+ * choisi par la page. Variante « définition » (n° 15) : le terme en tête, sa définition en première section.
  */
 
 import { Bouton } from "../blocs/Appel";
@@ -38,7 +38,11 @@ export default function Question({ ctx, entree }: ProprietesGabarit) {
               <time dateTime={page.misAJour}>{dateLisible(page.misAJour)}</time>
             </p>
           </div>
-          {terme ? <Fiche terme={terme} mots={mots} /> : <Enigme mots={mots} />}
+          {terme ? (
+            <Fiche terme={terme} mots={mots} />
+          ) : (
+            <Enigme nom={page.illustration.nom} mots={mots} />
+          )}
         </div>
       </header>
       <SectionsB1
