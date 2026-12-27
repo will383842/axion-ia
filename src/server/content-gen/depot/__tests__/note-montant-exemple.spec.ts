@@ -79,6 +79,15 @@ describe("dépôt : un montant d'exemple ne coûte pas 30 points", () => {
     "Un accompagnement IA est facturé 2 k€ par mois.",
     "| Offre | Prix |\n| --- | --- |\n| Audit IA | 3 500 € HT |",
     "| Audit IA | Durée |\n| --- | --- |\n| 3 500 € | deux jours |",
+    "Nous réalisons un audit IA complet. Il coûte 3 500 €.",
+    "Nous formons vos équipes avec une formation IA. Le tarif est de 1 900 € HT.",
+    "Nous proposons un accompagnement. Comptez 2 000 € HT par mois.",
+    "L'accompagnement coûte 2 000 € par mois.",
+    "L'automatisation de vos devis est facturée 3 500 €.",
+    "La mise en place coûte 3 500 € HT.",
+    "L'atelier coûte 900 €.",
+    "Un atelier d'une demi-journée : 900 € HT.",
+    "Notre forfait est à 900 € par mois.",
   ])("retire 30 points pour le prix d'une offre, seul ou près d'un exemple : %s", async (prix) => {
     for (const corps of [prix, `${EXEMPLE}\n\n${prix}`]) {
       const sansFaute = await deposer(corps, [], true);
@@ -98,6 +107,10 @@ describe("dépôt : un montant d'exemple ne coûte pas 30 points", () => {
     "Prix de vente : 100 € HT ; coût direct : 60 € HT.",
     "| Fournisseur | Prix |\n| --- | --- |\n| Offre A | 9,80 € |",
     "La Journée IA coûte 1 490 € HT. Un plat se vend 9,80 €.",
+    "Un audit IA repère les pertes. Un plat se vend 9,80 €, prix affiché sur la carte.",
+    "Un cabinet propose un audit IA. Il coûte 4 000 €.",
+    "Le forfait téléphonique coûte 30 € par mois.",
+    "L'automatisation des relances fait gagner 300 € par mois.",
   ])("ne retire rien pour un simple exemple : %s", async (corps) => {
     expect(doctrineDe(corps).passed).toBe(false);
     expect((await deposer(corps)).note).toBe((await deposer(corps, [], true)).note);
