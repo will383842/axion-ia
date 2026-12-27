@@ -5,12 +5,16 @@
   "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation.",
   "h1": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "reponse": "Oui, avec un SIREN actif. Vous travaillez dans plusieurs entreprises à la fois, et vous y voyez où le temps se perd.",
+  "reponse": "Oui, avec un SIREN actif, pour les entreprises que vous suivez en indépendant. Celles qui vous emploient comme salarié, et leurs contacts, restent en dehors de vos présentations.",
   "chapo": "DAF, DRH ou directeur commercial à temps partagé : vous voyez l'entreprise depuis sa direction.",
   "fil": "Temps partagé",
   "illustration": {
     "nom": "table",
-    "mots": ["Plusieurs entreprises", "De l'intérieur", "Deux rôles distincts"],
+    "mots": [
+      "Plusieurs entreprises",
+      "De l'intérieur",
+      "Deux rôles distincts"
+    ],
     "taille": "pme"
   },
   "sections": [

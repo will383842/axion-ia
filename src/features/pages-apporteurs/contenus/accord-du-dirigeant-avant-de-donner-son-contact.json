@@ -11,7 +11,10 @@
   "fil": "Accord du dirigeant",
   "illustration": {
     "nom": "relais",
-    "mots": ["Prévenir", "Transmettre"],
+    "mots": [
+      "Prévenir",
+      "Transmettre"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -37,14 +40,14 @@
         "paragraphes": [
           "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom.",
           "Prévenue, elle reconnaît l'expéditeur et lit d'un autre regard. Vous protégez la confiance qui vous a valu son numéro.",
-          "Selon l'article sept du contrat, vous confirmez l'avoir informée. Il porte sur des coordonnées professionnelles."
+          "Selon l'article sept du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
         ],
         "dessin": "message"
       }
     },
     {
       "id": "gain",
-      "intertitre": "Que vaut un dirigeant bien prévenu ?",
+      "intertitre": "Que gagnez-vous avec un dirigeant bien prévenu ?",
       "accent": "prévenu",
       "fond": "mocha",
       "bloc": {
@@ -168,7 +171,7 @@
           },
           {
             "titre": "Une petite agence de communication",
-            "texte": "La gérante préfère prendre contact elle-même : donnez-lui votre lien personnel et laissez-la réserver quand elle veut.",
+            "texte": "La gérante préfère prendre contact elle-même : avec son accord, déclarez d'abord son entreprise, puis laissez-la réserver son rendez-vous quand elle veut.",
             "taille": "petite",
             "dessin": "conversation"
           }
@@ -331,7 +334,10 @@
       "phrase": "La CNIL indique qu'un professionnel peut recevoir un courriel de prospection en rapport avec sa profession s'il en est informé et peut s'y opposer, alors qu'un particulier donne son accord au préalable.",
       "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {

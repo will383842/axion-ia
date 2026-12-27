@@ -11,7 +11,10 @@
   "fil": "VRP ou apporteur",
   "illustration": {
     "nom": "balance",
-    "mots": ["Salarié", "Indépendant"],
+    "mots": [
+      "Salarié",
+      "Indépendant"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -44,17 +47,37 @@
             "citation": "**2.4** **Aucune exclusivité n'est consentie**"
           }
         ],
-        "entetes": ["Critère", "Apporteur chez Axion-IA.com", "VRP"],
+        "entetes": [
+          "Critère",
+          "Apporteur chez Axion-IA.com",
+          "VRP"
+        ],
         "lignes": [
-          ["Statut", "Indépendant, avec un SIREN actif", "Salarié"],
-          ["Cadre", "Un contrat d'apporteur", "Le code du travail, à partir de l'article L7311-1"],
-          ["Rôle", "Présenter une entreprise, puis s'arrêter là", "Vendre pour son employeur"],
+          [
+            "Statut",
+            "Indépendant, avec un SIREN actif",
+            "Salarié"
+          ],
+          [
+            "Cadre",
+            "Un contrat d'apporteur",
+            "Le code du travail, à partir de l'article L7311-1"
+          ],
+          [
+            "Rôle",
+            "Présenter une entreprise, puis s'arrêter là",
+            "Vendre pour son employeur"
+          ],
           [
             "Exclusivité",
             "Aucune exclusivité consentie",
             "Métier de représentant exercé de façon exclusive et constante"
           ],
-          ["Secteur", "Aucun territoire réservé", "Un secteur ou des clients fixés au contrat"],
+          [
+            "Secteur",
+            "Aucun territoire réservé",
+            "Un secteur ou des clients fixés au contrat"
+          ],
           [
             "Paie",
             "Une commission due quand le client a payé toute sa facture",
@@ -114,7 +137,7 @@
           }
         ],
         "paragraphes": [
-          "La définition légale exclut les opérations commerciales pour votre propre compte. Avant de signer, relisez votre contrat et faites confirmer la compatibilité par votre employeur ou un juriste.",
+          "La définition légale exclut les opérations commerciales pour votre propre compte. Avant de signer, relisez votre contrat de travail et demandez l'accord écrit de votre employeur. Un juriste peut aussi vous éclairer.",
           "Et l'entreprise qui vous emploie ne se présente jamais chez nous. En cas d'hésitation sur un contact, interrogez votre employeur par écrit avant de le citer.",
           "L'activité indépendante demande en plus un SIREN actif, que le salariat ne fournit pas à lui seul."
         ],
@@ -290,7 +313,10 @@
       "phrase": "Le VRP est un salarié : il exerce de façon exclusive et constante le métier de représentant, pour un ou plusieurs employeurs, sans opération commerciale pour son propre compte.",
       "adresseOfficielle": "https://code.travail.gouv.fr/code-du-travail/l7311-3",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {

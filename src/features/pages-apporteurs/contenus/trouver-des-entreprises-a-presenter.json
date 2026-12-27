@@ -4,12 +4,15 @@
   "description": "Une méthode papier et crayon en cinq étapes : faire sa liste de dirigeants connus, la vérifier, la noter et choisir l'ordre des contacts.",
   "h1": "Comment trouver des entreprises à présenter ?",
   "h1Accent": "entreprises",
-  "reponse": "Commencez par les dirigeants qui vous connaissent déjà : anciens collègues, clients, fournisseurs ou voisins d'activité. Une liste courte et vraie vaut mieux qu'un fichier acheté.",
+  "reponse": "Commencez par vos relations personnelles : anciens collègues, voisins d'activité ou, si vous êtes indépendant, vos clients et fournisseurs. Salarié, écartez les contacts de votre employeur et préférez une liste courte à un fichier acheté.",
   "fil": "Trouver des entreprises",
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Votre liste", "Un nom après l'autre"],
+    "mots": [
+      "Votre liste",
+      "Un nom après l'autre"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -46,7 +49,7 @@
           },
           {
             "titre": "Écarter",
-            "texte": "Barrez votre employeur, votre propre société et les personnes que vous n'avez jamais rencontrées."
+            "texte": "Barrez votre employeur, les clients et contacts connus par lui, votre propre société et les personnes que vous n'avez jamais rencontrées."
           },
           {
             "titre": "Vérifier",
@@ -317,7 +320,7 @@
     },
     {
       "question": "Où trouver des dirigeants à qui parler de La Journée IA ?",
-      "reponse": "Parmi vos anciens collègues, clients, fournisseurs, voisins d'activité et membres d'associations : des personnes que vous avez déjà rencontrées et qui vous répondent.",
+      "reponse": "Parmi vos anciens collègues, voisins d'activité, membres d'associations et, en indépendant, vos clients et fournisseurs. Les clients et contacts de votre employeur restent exclus.",
       "sources": [
         {
           "type": "site",

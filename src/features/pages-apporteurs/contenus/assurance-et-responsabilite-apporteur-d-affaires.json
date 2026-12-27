@@ -9,7 +9,10 @@
   "fil": "Assurance et responsabilité",
   "illustration": {
     "nom": "balance",
-    "mots": ["Ce qui vous revient", "Ce qui nous revient"],
+    "mots": [
+      "Ce qui vous revient",
+      "Ce qui nous revient"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -209,7 +212,7 @@
           },
           {
             "titre": "Une société de sécurité",
-            "texte": "La direction demande ce qu'elle y gagnera. Vous renvoyez vers Axion-IA.com sans avancer de chiffre, et vous restez dans votre rôle.",
+            "texte": "La direction demande ce qu'elle y gagnera. Vous renvoyez vers Axion-IA.com, sans avancer de chiffre.",
             "taille": "pme",
             "dessin": "reunion"
           },
@@ -297,7 +300,7 @@
     },
     {
       "question": "Faut-il déclarer son activité d'apporteur d'affaires à son assureur ?",
-      "reponse": "Il est prudent de la lui décrire, surtout si vous exercez déjà un autre métier déjà couvert. Il vous dira par écrit ce que votre contrat couvre.",
+      "reponse": "Il est prudent de la lui décrire, surtout si un autre métier est déjà couvert. Il vous dira par écrit ce que votre contrat couvre.",
       "sources": [
         {
           "type": "site",
@@ -307,7 +310,7 @@
       ]
     },
     {
-      "question": "Que faire avant de transmettre un numéro pour recommander sereinement ?",
+      "question": "Que faire avant de transmettre le numéro d'un dirigeant ?",
       "reponse": "Prévenez la personne de la transmission et de son but, puis cochez la case du formulaire en toute sincérité. Vous respectez ainsi l'engagement prévu au contrat.",
       "sources": [
         {
@@ -356,19 +359,28 @@
       "phrase": "L'obligation de s'assurer dépend de l'activité exercée.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "Certaines professions réglementées y sont tenues.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "Pour les autres, des assurances sont fortement recommandées.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "avantages": [],

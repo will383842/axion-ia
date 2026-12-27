@@ -10,7 +10,12 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Votre carnet", "Votre présentation", "Notre rendez-vous", "Votre commission"],
+    "mots": [
+      "Votre carnet",
+      "Votre présentation",
+      "Notre rendez-vous",
+      "Votre commission"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -269,7 +274,7 @@
         ],
         "paragraphes": [
           "Vous proposez de rencontrer l'équipe qui mène La Journée IA, une intervention d'une journée sur place.",
-          "Le contenu, le tarif et les conditions de remboursement se lisent sur la page client, que vous pouvez simplement transmettre."
+          "Le contenu, le tarif et les conditions se lisent sur la page client, que vous pouvez simplement transmettre."
         ]
       }
     }
@@ -397,7 +402,10 @@
     "accent": "convenir",
     "texte": "Prenez rendez-vous : votre carnet, vos disponibilités et vos questions guideront la conversation, puis vous déciderez."
   },
-  "avantages": ["entreprise-reservee", "pas-technicien"],
+  "avantages": [
+    "entreprise-reservee",
+    "pas-technicien"
+  ],
   "challenges": {
     "intertitre": "Indépendant : des challenges en plus de l'offre ?",
     "accent": "challenges",

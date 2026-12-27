@@ -4,12 +4,15 @@
   "description": "Tenir une activité d'apporteur à côté d'une autre : la place qu'elle prend dans une semaine, ce que vaut une vente et comment s'arrêter.",
   "h1": "L'apport d'affaires peut-il compléter un revenu ?",
   "h1Accent": "compléter",
-  "reponse": "Oui, à côté d'une activité déjà déclarée, sans volume demandé. Ce qu'il ajoute se compte vente par vente et ne se prévoit pas.",
+  "reponse": "Oui, à côté d'une activité déjà déclarée, sans volume demandé. Chaque entreprise présentée qui achète puis paie toute sa facture vous ouvre une commission.",
   "fil": "En complément",
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": ["À côté", "Vente par vente"],
+    "mots": [
+      "À côté",
+      "Vente par vente"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -334,7 +337,7 @@
     },
     {
       "question": "Une personne salariée peut-elle compléter son salaire ainsi ?",
-      "reponse": "Oui, si son contrat de travail le permet et si elle ouvre une activité à son nom. Son propre employeur reste en dehors de ses présentations.",
+      "reponse": "Oui, si son contrat de travail le permet et si elle ouvre une activité à son nom. Son employeur et les clients qu'elle suit pour lui restent en dehors de ses présentations.",
       "sources": [
         {
           "type": "site",
@@ -398,7 +401,11 @@
     "accent": "contacts",
     "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
   },
-  "avantages": ["espace-personnel", "liberte", "arret-libre"],
+  "avantages": [
+    "espace-personnel",
+    "liberte",
+    "arret-libre"
+  ],
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",

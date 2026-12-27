@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],
+    "mots": [
+      "Une réunion à domicile",
+      "Une confidence",
+      "Un formulaire"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -226,7 +230,7 @@
     },
     {
       "question": "Un VDI doit-il acheter un kit ou du stock pour recommander La Journée IA ?",
-      "reponse": "Non, ni kit, ni stock, ni catalogue à commander. Le téléphone et les trajets restent vos seules dépenses, comme pour vos ventes actuelles.",
+      "reponse": "Non, ni kit, ni stock, ni catalogue à commander. Vos frais courants, comme le téléphone et les trajets, restent à votre charge.",
       "sources": [
         {
           "type": "site",

@@ -5,12 +5,16 @@
   "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
   "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "h1Accent": "réaliste",
-  "reponse": "Sans diplôme et sans expérience de vente, oui. Sans connaître aucun dirigeant, non : c'est la seule chose vraiment nécessaire.",
+  "reponse": "Sans diplôme et sans expérience de vente, oui. Il faut connaître au moins un dirigeant, puis disposer d'un SIREN actif pour signer le contrat.",
   "chapo": "Vous débutez ? Aucun droit d'entrée, et une offre claire à prix public que l'équipe explique à votre place.",
   "fil": "Sans expérience",
   "illustration": {
     "nom": "marches",
-    "mots": ["Sans diplôme", "Sans vente", "Avec des contacts"],
+    "mots": [
+      "Sans diplôme",
+      "Sans vente",
+      "Avec des contacts"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -142,10 +146,22 @@
             "citation": "a effectivement rencontré ou joint un"
           }
         ],
-        "entetes": ["Il vous manque", "Réponse", "Pourquoi"],
+        "entetes": [
+          "Il vous manque",
+          "Réponse",
+          "Pourquoi"
+        ],
         "lignes": [
-          ["Un diplôme", "Possible", "Aucun n'est demandé pour signer."],
-          ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
+          [
+            "Un diplôme",
+            "Possible",
+            "Aucun n'est demandé pour signer."
+          ],
+          [
+            "L'expérience de la vente",
+            "Possible",
+            "La vente ne fait pas partie de votre rôle."
+          ],
           [
             "Des dirigeants à contacter",
             "À construire",

@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "studio",
-    "mots": ["Brief", "Maquette", "Facture"],
+    "mots": [
+      "Brief",
+      "Maquette",
+      "Facture"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,14 @@
       }
     ]
   },
-  "casLies": ["SP-49", "SP-50", "ME-48", "ME-47", "SP-51", "NV-19"],
+  "casLies": [
+    "SP-49",
+    "SP-50",
+    "ME-48",
+    "ME-47",
+    "SP-51",
+    "NV-19"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -334,7 +345,7 @@
     },
     {
       "question": "Comment les agences de publicité peuvent-elles gagner en marge avec l'IA ?",
-      "reponse": "En repérant ce qui déborde du contrat et en préparant mieux la facturation ; c'est un but à examiner avec l'équipe, sans résultat promis.",
+      "reponse": "En repérant ce qui déborde du contrat et en préparant mieux la facturation ; l'équipe examine ces points avec le dirigeant, dans ses locaux.",
       "sources": [
         {
           "type": "site",

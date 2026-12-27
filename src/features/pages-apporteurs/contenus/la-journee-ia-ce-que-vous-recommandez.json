@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": ["Une journée", "Sur place", "Pour toute la structure"],
+    "mots": [
+      "Une journée",
+      "Sur place",
+      "Pour toute la structure"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -178,7 +182,7 @@
             "titre": "Vous nous laissez",
             "points": [
               "Le programme détaillé",
-              "Le tarif et le remboursement",
+              "Le tarif et les conditions",
               "Les dates et les modalités"
             ]
           }
@@ -277,7 +281,7 @@
     },
     {
       "question": "Puis-je promettre un gain de temps avec La Journée IA ?",
-      "reponse": "Laissez les résultats à l'équipe : elle examine le travail sur place. Vous dites simplement qu'une journée d'audit et de formation existe.",
+      "reponse": "Non, laissez les résultats à l'équipe, qui examine le travail sur place. Dites simplement qu'une journée d'audit et de formation existe.",
       "sources": [
         {
           "type": "plan12A",
@@ -287,7 +291,7 @@
     },
     {
       "question": "Une entreprise doit-elle déjà utiliser l'IA pour réserver La Journée IA ?",
-      "reponse": "Transmettez la question : Axion-IA.com répond à la structure selon sa situation. Vous n'avez pas à trancher à sa place.",
+      "reponse": "Non, une gêne concrète dans le travail suffit pour commencer. La journée débute par un audit des tâches, puis les équipes sont formées à s'aider de l'IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -297,7 +301,7 @@
     },
     {
       "question": "La Journée IA peut-elle se dérouler à distance ?",
-      "reponse": "Elle se tient dans les locaux de la structure, partout en France, ce qui permet d'observer le travail tel qu'il se fait.",
+      "reponse": "Non, La Journée IA se tient dans les locaux de la structure, partout en France. L'équipe observe ainsi le travail tel qu'il se fait.",
       "sources": [
         {
           "type": "plan12A",

@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "cabinet",
-    "mots": ["Bureau", "Bénévoles", "Assemblée"],
+    "mots": [
+      "Bureau",
+      "Bénévoles",
+      "Assemblée"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,11 @@
       }
     ]
   },
-  "casLies": ["OR-01", "OR-15", "ME-43"],
+  "casLies": [
+    "OR-01",
+    "OR-15",
+    "ME-43"
+  ],
   "sections": [
     {
       "id": "qui-decide",
@@ -260,7 +268,7 @@
         ],
         "paragraphes": [
           "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Elle est réservée à votre nom pendant soixante jours.",
-          "Qu'elle prenne rendez-vous durant ce temps, elle vous est attribuée six mois. Axion-IA.com présente La Journée IA."
+          "Si elle prend rendez-vous pendant ce temps, elle vous est attribuée six mois. Axion-IA.com présente La Journée IA."
         ]
       }
     },
@@ -460,13 +468,19 @@
       "phrase": "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

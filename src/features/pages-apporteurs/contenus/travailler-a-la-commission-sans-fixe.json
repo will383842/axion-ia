@@ -9,7 +9,12 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Présenter", "Attendre", "Facture payée", "Commission"],
+    "mots": [
+      "Présenter",
+      "Attendre",
+      "Facture payée",
+      "Commission"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -75,7 +80,7 @@
             "texte": "Avec l'accord du dirigeant, vous inscrivez son entreprise. Puis vous pouvez retourner à vos autres affaires."
           },
           {
-            "titre": "Vous patientez",
+            "titre": "Le rendez-vous se prend",
             "texte": "Votre réservation dure 60 jours : le rendez-vous de l'entreprise se prend pendant ce délai."
           },
           {
@@ -342,10 +347,14 @@
     "accent": "vous",
     "texte": "Prenez rendez-vous pour parler de votre rythme et lire le contrat avant de signer."
   },
-  "avantages": ["liberte", "paiement", "arret-libre"],
+  "avantages": [
+    "liberte",
+    "paiement",
+    "arret-libre"
+  ],
   "challenges": {
     "intertitre": "Sans fixe, que peuvent ajouter les challenges ?",
     "accent": "challenges",
-    "texte": "Quand on est payé au résultat, un challenge offre une occasion de plus : règlement et dates dans l'espace, participation libre, et une prime qui s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Payé au résultat, vous pouvez ajouter une prime à vos commissions : choisissez un challenge, lisez son règlement et ses dates dans l'espace, puis participez à votre rythme."
   }
 }

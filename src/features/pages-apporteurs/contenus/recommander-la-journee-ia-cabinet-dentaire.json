@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "cabinet",
-    "mots": ["Agenda", "Rappels", "Stocks"],
+    "mots": [
+      "Agenda",
+      "Rappels",
+      "Stocks"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,11 @@
       }
     ]
   },
-  "casLies": ["SA-02", "SA-26", "SA-07"],
+  "casLies": [
+    "SA-02",
+    "SA-26",
+    "SA-07"
+  ],
   "sections": [
     {
       "id": "limite",
@@ -162,7 +170,7 @@
         "exemples": [
           {
             "titre": "Un centre dentaire à plusieurs fauteuils",
-            "texte": "Un responsable arbitre les plannings et les achats : c'est à lui, ou à elle, qu'il faut demander un rendez-vous.",
+            "texte": "Un responsable arbitre les plannings et les achats : demandez-lui s'il accepte d'être contacté.",
             "taille": "pme",
             "dessin": "siege"
           },
@@ -323,7 +331,7 @@
     },
     {
       "question": "La Journée IA touche-t-elle aux dossiers des patients d'un dentiste ?",
-      "reponse": "Parlez seulement d'accueil, de planning et d'achats. Le soin et les dossiers des patients restent hors de votre présentation.",
+      "reponse": "Votre présentation n'aborde que l'accueil, le planning et les achats. Le soin et les dossiers des patients restent en dehors.",
       "sources": [
         {
           "type": "plan12A",
@@ -337,7 +345,7 @@
     },
     {
       "question": "Un visiteur en matériel dentaire peut-il présenter des cabinets ?",
-      "reponse": "Oui, avec un SIREN actif et le contrat signé. Salarié, demandez d'abord à votre employeur s'il autorise cette activité.",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Salarié, demandez l'accord de votre employeur et ne présentez aucun cabinet que vous connaissez par son activité.",
       "sources": [
         {
           "type": "plan12A",
@@ -411,7 +419,10 @@
       "phrase": "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34302",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

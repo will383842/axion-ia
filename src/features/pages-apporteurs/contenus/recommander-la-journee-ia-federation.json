@@ -9,7 +9,11 @@
   "fil": "Auprès d'une fédération",
   "illustration": {
     "nom": "cabinet",
-    "mots": ["Adhérents", "Cotisations", "Services"],
+    "mots": [
+      "Adhérents",
+      "Cotisations",
+      "Services"
+    ],
     "taille": "association-collectivite"
   },
   "faitMetier": {
@@ -27,7 +31,13 @@
       }
     ]
   },
-  "casLies": ["OR-02", "OR-03", "OR-11", "NV-67", "NV-66"],
+  "casLies": [
+    "OR-02",
+    "OR-03",
+    "OR-11",
+    "NV-67",
+    "NV-66"
+  ],
   "sections": [
     {
       "id": "decision",
@@ -425,7 +435,7 @@
     },
     {
       "question": "Une fédération peut-elle parler de La Journée IA à ses adhérents ?",
-      "reponse": "Oui, librement, si elle le juge utile. Chaque entreprise adhérente intéressée se déclare séparément, avec l'accord de son dirigeant.",
+      "reponse": "Oui, librement, si elle le juge utile. Un apporteur peut ensuite déclarer séparément chaque entreprise adhérente intéressée, avec l'accord de son dirigeant.",
       "sources": [
         {
           "type": "site",
@@ -508,7 +518,10 @@
       "phrase": "La loi du 1er juillet 1901 encadre les associations. En Alsace et en Moselle, un droit local peut s'appliquer.",
       "adresseOfficielle": "https://www.associations.gouv.fr/quest-ce-quune-association",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "avantages": [],

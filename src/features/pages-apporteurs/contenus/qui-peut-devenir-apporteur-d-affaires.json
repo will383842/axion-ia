@@ -10,7 +10,13 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": ["Commerçant", "Chef d'entreprise", "Société en B2B", "Consultant", "Retraité"],
+    "mots": [
+      "Commerçant",
+      "Chef d'entreprise",
+      "Société en B2B",
+      "Consultant",
+      "Retraité"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -92,7 +98,7 @@
             "points": [
               "Un nom vous vient à l'esprit au détour d'un repas d'affaires.",
               "Vous présentez l'entreprise, nos équipes prennent la suite.",
-              "Aucun objectif ne vous attend le mois suivant."
+              "Vous reprenez quand une nouvelle occasion se présente."
             ]
           },
           {
@@ -162,7 +168,9 @@
           },
           {
             "titre": "Vous entretenez un réseau local",
-            "slugs": ["club-d-affaires-apporteur-d-affaires"]
+            "slugs": [
+              "club-d-affaires-apporteur-d-affaires"
+            ]
           },
           {
             "titre": "Vous vendez déjà à votre compte",
@@ -211,7 +219,7 @@
         ],
         "points": [
           "Imprimeur, photographe ou fabricant d'enseignes : vos commandes passent souvent par le dirigeant, qui vous connaît déjà.",
-          "Étudiant : d'anciens stages peuvent laisser des contacts, hors de votre employeur actuel. Le SIREN actif reste demandé, comme pour tous.",
+          "Étudiant : vos relations personnelles peuvent compter. Ne présentez jamais les clients ou contacts d'un employeur. Le SIREN actif reste demandé, comme pour tous.",
           "Conseiller en gestion de patrimoine : vous voyez les chefs d'entreprise de près. Consultez d'abord les règles de votre profession."
         ]
       }

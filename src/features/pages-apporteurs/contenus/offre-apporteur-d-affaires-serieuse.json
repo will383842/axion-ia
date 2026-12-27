@@ -9,7 +9,12 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "loupe",
-    "mots": ["Frais", "Montant", "Paiement", "Contrat"],
+    "mots": [
+      "Frais",
+      "Montant",
+      "Paiement",
+      "Contrat"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -310,7 +315,7 @@
     },
     {
       "question": "Comment démarrer après avoir jugé une offre d'apporteur sérieuse ?",
-      "reponse": "Prenez rendez-vous, posez vos quatre questions, lisez le contrat, puis déclarez une première entreprise dont vous avez rencontré un responsable.",
+      "reponse": "Prenez rendez-vous, posez vos quatre questions, lisez le contrat, signez-le avec un SIREN actif, puis déclarez une première entreprise dont vous avez rencontré un responsable.",
       "sources": [
         {
           "type": "plan12A",
@@ -352,7 +357,11 @@
     "accent": "crible",
     "texte": "Prenez rendez-vous avec vos quatre points : commission écrite, frais d'entrée, contrat, sortie."
   },
-  "avantages": ["contrat-lisible", "arret-libre", "pas-de-frais"],
+  "avantages": [
+    "contrat-lisible",
+    "arret-libre",
+    "pas-de-frais"
+  ],
   "challenges": {
     "intertitre": "Des primes en plus, est-ce sérieux ?",
     "accent": "primes",

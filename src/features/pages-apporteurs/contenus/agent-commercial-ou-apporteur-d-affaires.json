@@ -9,7 +9,10 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": ["Mandat", "Signalement"],
+    "mots": [
+      "Mandat",
+      "Signalement"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -50,7 +53,11 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
+        "entetes": [
+          "Question posée",
+          "Réponse pour notre apporteur",
+          "Agent commercial"
+        ],
         "lignes": [
           [
             "Agit-il au nom de la société ?",
@@ -262,7 +269,7 @@
         "exemples": [
           {
             "titre": "Des acheteurs de l'industrie agroalimentaire",
-            "texte": "Vous y passez pour vos gammes : la direction cherche aussi à alléger sa paperasse.",
+            "texte": "Vous les voyez pour vos gammes, et leur direction cherche aussi à alléger sa paperasse.",
             "taille": "pme",
             "dessin": "atelier"
           },
@@ -360,8 +367,8 @@
       ]
     },
     {
-      "question": "Faut-il un second SIREN pour l'apport d'affaires à côté de l'agence ?",
-      "reponse": "Le SIREN de votre agence peut convenir s'il est actif. Voyez avec votre comptable si votre activité déclarée englobe aussi cette mission.",
+      "question": "Faut-il un second SIREN quand on est déjà agent commercial ?",
+      "reponse": "Votre SIREN d'agent commercial peut convenir s'il est actif. Voyez avec votre comptable si votre activité déclarée englobe aussi cette mission.",
       "sources": [
         {
           "type": "site",
@@ -411,7 +418,10 @@
       "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {

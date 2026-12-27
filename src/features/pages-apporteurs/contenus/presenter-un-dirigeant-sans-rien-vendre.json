@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "porte",
-    "mots": ["Vous présentez", "Nous expliquons"],
+    "mots": [
+      "Vous présentez",
+      "Nous expliquons"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -281,7 +284,7 @@
   "questions": [
     {
       "question": "Quelle est la différence entre présenter un dirigeant et lui vendre une prestation ?",
-      "reponse": "Présenter, c'est faire les présentations et déclarer son entreprise. Vendre, avec le prix, le devis et les conditions, revient à Axion-IA.com.",
+      "reponse": "Présenter, c'est obtenir l'accord du dirigeant et déclarer son entreprise. Vendre, avec le prix, le devis et les conditions, revient à Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",

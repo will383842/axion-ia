@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "atelier",
-    "mots": ["Arrêts", "Petites séries", "Charge"],
+    "mots": [
+      "Arrêts",
+      "Petites séries",
+      "Charge"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -23,7 +27,14 @@
       }
     ]
   },
-  "casLies": ["ME-34", "ME-45", "NV-02", "NV-07", "NV-14", "NV-20"],
+  "casLies": [
+    "ME-34",
+    "ME-45",
+    "NV-02",
+    "NV-07",
+    "NV-14",
+    "NV-20"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -383,7 +394,7 @@
     },
     {
       "question": "Peut-on présenter des ateliers d'usinage en plus de son activité de technicien ?",
-      "reponse": "Oui, le contrat ne demande aucune exclusivité. Si vous êtes salarié, relisez votre contrat de travail avant de commencer et demandez l'accord nécessaire.",
+      "reponse": "Oui, sans exclusivité. Salarié, relisez votre contrat de travail, demandez l'accord nécessaire et ne présentez ni les clients ni les contacts de votre employeur.",
       "sources": [
         {
           "type": "plan12A",

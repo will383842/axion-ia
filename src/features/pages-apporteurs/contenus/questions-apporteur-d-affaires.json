@@ -10,7 +10,13 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "mosaique",
-    "mots": ["L'argent", "Le statut", "Le déroulé", "La Journée IA", "Votre cas"],
+    "mots": [
+      "L'argent",
+      "Le statut",
+      "Le déroulé",
+      "La Journée IA",
+      "Votre cas"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -226,8 +232,8 @@
       ]
     },
     {
-      "question": "Faut-il payer quelque chose pour devenir apporteur d'affaires chez Axion-IA.com ?",
-      "reponse": "Aucun droit ni frais d'entrée n'est demandé. Vos dépenses courantes, déplacements et repas, restent à votre charge comme pour toute activité indépendante.",
+      "question": "Quels frais restent à la charge d'un apporteur d'affaires ?",
+      "reponse": "Vos dépenses courantes d'indépendant, comme les trajets et les repas. Côté Axion-IA.com, aucun frais d'entrée ne vous est demandé.",
       "sources": [
         {
           "type": "plan12A",
@@ -268,7 +274,7 @@
     },
     {
       "question": "Un apporteur d'affaires doit-il connaître l'intelligence artificielle pour démarrer ?",
-      "reponse": "Non. Vous ouvrez la conversation avec un dirigeant ; Axion-IA.com explique l'offre, répond aux questions techniques et anime la journée.",
+      "reponse": "Non. Votre rôle s'arrête à la première conversation ; les questions techniques vont aux équipes d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",

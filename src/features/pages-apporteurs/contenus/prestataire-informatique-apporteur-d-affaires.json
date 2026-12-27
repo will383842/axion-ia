@@ -11,7 +11,11 @@
   "fil": "Prestataire informatique",
   "illustration": {
     "nom": "carnet",
-    "mots": ["Parc informatique", "Logiciel de gestion", "Question sur l'IA"],
+    "mots": [
+      "Parc informatique",
+      "Logiciel de gestion",
+      "Question sur l'IA"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -298,7 +302,7 @@
     },
     {
       "question": "Un revendeur de matériel peut-il mettre sa marque sur les documents d'Axion-IA.com ?",
-      "reponse": "Les documents de présentation se transmettent tels quels, sans modification. Ils gardent ainsi une information exacte et à jour pour votre client.",
+      "reponse": "Non, les documents de présentation se transmettent tels quels, sans modification. Ils gardent ainsi une information exacte et à jour pour votre client.",
       "sources": [
         {
           "type": "site",
@@ -352,7 +356,10 @@
     "accent": "question",
     "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
   },
-  "avantages": ["espace-personnel", "pas-technicien"],
+  "avantages": [
+    "espace-personnel",
+    "pas-technicien"
+  ],
   "challenges": {
     "intertitre": "Vos clients informatiques comptent-ils aux challenges ?",
     "accent": "challenges",

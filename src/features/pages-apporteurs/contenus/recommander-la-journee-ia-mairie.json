@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "guichet",
-    "mots": ["Accueil", "Conseil", "Courrier"],
+    "mots": [
+      "Accueil",
+      "Conseil",
+      "Courrier"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,13 @@
       }
     ]
   },
-  "casLies": ["OR-22", "OR-23", "OR-27", "OR-24", "OR-28"],
+  "casLies": [
+    "OR-22",
+    "OR-23",
+    "OR-27",
+    "OR-24",
+    "OR-28"
+  ],
   "sections": [
     {
       "id": "cadre",
@@ -204,12 +214,12 @@
         "cartes": [
           {
             "titre": "Les subventions",
-            "texte": "Des demandes en deux lignes ou quarante pages : pièces réclamées, dossiers comparables, décision aux élus.",
+            "texte": "Les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
             "dessin": "fiche"
           },
           {
             "titre": "Les échéances",
-            "texte": "Un contrat d'entretien reconduit sans que la date soit vue : un suivi des échéances, la commission d'attribution décidant."
+            "texte": "Un contrat d'entretien peut être reconduit sans que la date soit vue. Un suivi des échéances alerte les services, et la commission d'attribution décide."
           }
         ]
       }
@@ -244,7 +254,7 @@
         "points": [
           "Présentez une collectivité autre que celle qui vous emploie.",
           "Élu de la commune ? Par prudence, laissez une autre personne proposer la présentation.",
-          "Choisissez une administration absente de la liste des relations déjà suivies par Axion-IA.com.",
+          "Si Axion-IA.com suit déjà la collectivité, la déclaration le signale : présentez-en alors une autre.",
           "Annoncez tout lien avec un décideur."
         ]
       }
@@ -394,7 +404,7 @@
     },
     {
       "question": "Un marché public est-il nécessaire pour La Journée IA en mairie ?",
-      "reponse": "La mairie applique ses propres règles d'achat : liberté d'accès, égalité de traitement et transparence. L'apporteur ne monte aucun dossier.",
+      "reponse": "Cela dépend des règles d'achat que la mairie applique à sa commande. Elle les détermine elle-même, et l'apporteur ne monte aucun dossier.",
       "sources": [
         {
           "type": "plan12A",
@@ -485,7 +495,10 @@
       "phrase": "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32048",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

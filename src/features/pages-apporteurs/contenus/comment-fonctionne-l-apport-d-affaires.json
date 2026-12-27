@@ -10,7 +10,12 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],
+    "mots": [
+      "Déclaration",
+      "Rendez-vous",
+      "Signature",
+      "Règlement"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -275,7 +280,7 @@
     },
     {
       "id": "suite",
-      "intertitre": "Que recommandez-vous au bout de ce parcours ?",
+      "intertitre": "Quelle offre recommandez-vous ?",
       "accent": "recommandez",
       "fond": "ivoire",
       "bloc": {
@@ -404,10 +409,13 @@
     "accent": "flou",
     "texte": "Prenez rendez-vous et posez votre question avec un cas réel de votre entourage."
   },
-  "avantages": ["espace-personnel", "contrat-lisible"],
+  "avantages": [
+    "espace-personnel",
+    "contrat-lisible"
+  ],
   "challenges": {
     "intertitre": "Où les challenges entrent-ils dans le parcours ?",
     "accent": "challenges",
-    "texte": "Rien ne change dans vos gestes pendant un challenge : les Journées IA facturées puis payées comptent, selon le règlement et les dates publiés dans l'espace apporteur, et la prime complète votre commission."
+    "texte": "Rien ne change dans vos gestes pendant un challenge : chaque Journée IA réglée par son client compte, suivant les règles affichées dans votre espace, et une prime complète votre commission."
   }
 }

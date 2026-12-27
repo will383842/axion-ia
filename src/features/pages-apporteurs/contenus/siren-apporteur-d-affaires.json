@@ -10,7 +10,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carte",
-    "mots": ["Un numéro actif", "Avant la signature"],
+    "mots": [
+      "Un numéro actif",
+      "Avant la signature"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -33,7 +36,7 @@
           }
         ],
         "paragraphes": [
-          "La commission est réglée à une activité déclarée. Le numéro l'identifie sur les documents de facturation.",
+          "Axion-IA.com paie la commission à une activité déclarée. Le numéro l'identifie sur les documents de facturation.",
           "Pour être payé, ajoutez votre régime de TVA et vos coordonnées bancaires.",
           "À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
         ],
@@ -318,13 +321,19 @@
     "accent": "numéro",
     "texte": "Prenez rendez-vous avec ou sans lui : nous voyons ce qui vient avant et après."
   },
-  "avantages": ["pas-de-frais", "contrat-lisible"],
+  "avantages": [
+    "pas-de-frais",
+    "contrat-lisible"
+  ],
   "droit": [
     {
       "phrase": "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {

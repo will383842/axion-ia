@@ -10,7 +10,11 @@
   "fil": "Ancien banquier",
   "illustration": {
     "nom": "table",
-    "mots": ["Des dirigeants connus", "Une autre conversation", "Un secteur familier"],
+    "mots": [
+      "Des dirigeants connus",
+      "Une autre conversation",
+      "Un secteur familier"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -64,7 +68,7 @@
           }
         ],
         "paragraphes": [
-          "Oui, après une conversation d'aujourd'hui : le contrat demande une vraie rencontre ou un vrai échange avec la personne inscrite.",
+          "Oui, si vos engagements envers la banque le permettent. Reprenez d'abord contact : le contrat demande une vraie rencontre ou un vrai échange avec la personne inscrite.",
           "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste chez vous."
         ],
         "dessin": "conversation"

@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "affiche",
-    "mots": ["Affiché ici", "Écrit au contrat"],
+    "mots": [
+      "Affiché ici",
+      "Écrit au contrat"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -192,7 +195,7 @@
           "Demandez le contrat après le premier rendez-vous et cherchez l'annexe des commissions.",
           "Comparez sa ligne sur La Journée IA avec le chiffre de cette page.",
           "Si les deux diffèrent, demandez le motif avant de signer.",
-          "Gardez la version signée : c'est elle qui sert à calculer vos commandes."
+          "Gardez la version signée : c'est elle qui sert à calculer vos commissions."
         ]
       }
     },
@@ -235,7 +238,7 @@
   "questions": [
     {
       "question": "Pourquoi certaines offres d'apporteur d'affaires cachent-elles le montant de la commission ?",
-      "reponse": "Chacune a ses raisons. Axion-IA.com affiche la sienne pour que vous puissiez juger l'offre avant de laisser vos coordonnées, puis la vérifier dans le contrat.",
+      "reponse": "Chacune a ses raisons. Axion-IA.com affiche sa commission pour que vous puissiez juger l'offre avant de laisser vos coordonnées, puis la vérifier dans le contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -352,7 +355,10 @@
     "accent": "suite",
     "texte": "Prenez rendez-vous : vous pourrez comparer le contrat avec le chiffre que vous venez de lire."
   },
-  "avantages": ["contrat-lisible", "pas-de-frais"],
+  "avantages": [
+    "contrat-lisible",
+    "pas-de-frais"
+  ],
   "challenges": {
     "intertitre": "Et les primes, sont-elles affichées ?",
     "accent": "primes",

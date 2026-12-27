@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "reperes",
-    "mots": ["Métropole", "Vos relations", "Aucune zone réservée"],
+    "mots": [
+      "Métropole",
+      "Vos relations",
+      "Aucune zone réservée"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -62,7 +66,7 @@
           "Aucun secteur géographique ne vous est attribué, et personne n'en reçoit un.",
           "La protection porte sur l'établissement que vous déclarez, pas sur une ville ni un département.",
           "Le contrat est le même, que vous soyez au nord ou au sud.",
-          "Une autre personne peut présenter des entreprises près de chez vous."
+          "Vous gardez la liberté de présenter des entreprises près de chez vous comme ailleurs."
         ]
       }
     },

@@ -9,7 +9,11 @@
   "fil": "Auprès d'un hôtelier",
   "illustration": {
     "nom": "guichet",
-    "mots": ["Réservation", "Chambres", "Accueil"],
+    "mots": [
+      "Réservation",
+      "Chambres",
+      "Accueil"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,13 @@
       }
     ]
   },
-  "casLies": ["SP-29", "SP-30", "SP-31", "ME-25", "ME-40"],
+  "casLies": [
+    "SP-29",
+    "SP-30",
+    "SP-31",
+    "ME-25",
+    "ME-40"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -130,7 +140,7 @@
         ],
         "paragraphes": [
           "La journée regarde comment son établissement fonctionne vraiment et ce qui pourrait l'alléger, pour ses marges comme pour ses équipes.",
-          "Dans les exemples du site, une personne approuve chaque changement de tarif. Pour le reste, Axion-IA.com répond directement au dirigeant."
+          "Dans les exemples du site, chaque changement de tarif reste approuvé par une personne. Axion-IA.com répond directement aux questions du dirigeant."
         ]
       }
     },

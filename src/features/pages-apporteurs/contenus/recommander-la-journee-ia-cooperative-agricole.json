@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "domaine",
-    "mots": ["Silo", "Adhérents", "Assemblée"],
+    "mots": [
+      "Silo",
+      "Adhérents",
+      "Assemblée"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,11 @@
       }
     ]
   },
-  "casLies": ["OR-29", "OR-30", "ME-43"],
+  "casLies": [
+    "OR-29",
+    "OR-30",
+    "ME-43"
+  ],
   "sections": [
     {
       "id": "lien",
@@ -331,7 +339,7 @@
     },
     {
       "question": "Un conseiller agricole peut-il devenir apporteur auprès de coopératives ?",
-      "reponse": "Oui, avec un SIREN actif. S'il est salarié d'un organisme, il vérifie son contrat et les règles de son employeur avant de commencer.",
+      "reponse": "Oui, avec un SIREN actif. Salarié d'un organisme, il vérifie les règles de son employeur et ne présente aucune coopérative connue par ce poste.",
       "sources": [
         {
           "type": "plan12A",
@@ -435,7 +443,10 @@
       "phrase": "Dans une coopérative agricole, chaque coopérateur souscrit une part du capital, selon son engagement d'activité.",
       "adresseOfficielle": "https://bofip.impots.gouv.fr/bofip/2184-PGP.html",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

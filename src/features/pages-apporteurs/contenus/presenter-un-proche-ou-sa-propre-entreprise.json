@@ -9,7 +9,10 @@
   "fil": "Proche ou propre entreprise",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": ["Ce qui se déclare", "Ce qui est écarté"],
+    "mots": [
+      "Ce qui se déclare",
+      "Ce qui est écarté"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -37,12 +40,32 @@
             "citation": "Il informe la Société de toute relation d'affaires ou"
           }
         ],
-        "entetes": ["L'entreprise en question", "Déclaration possible", "Ce qu'il faut faire"],
+        "entetes": [
+          "L'entreprise en question",
+          "Déclaration possible",
+          "Ce qu'il faut faire"
+        ],
         "lignes": [
-          ["Celle d'un parent ou d'un ami", "Oui", "Signaler le lien"],
-          ["Celle d'un client de votre métier", "Oui", "Signaler la relation d'affaires"],
-          ["La vôtre, même numéro SIREN", "Non", "Ne pas la déclarer"],
-          ["Celle qui vous emploie", "Non", "Ne pas la déclarer"]
+          [
+            "Celle d'un parent ou d'un ami",
+            "Oui",
+            "Signaler le lien"
+          ],
+          [
+            "Celle d'un client de votre métier",
+            "Oui",
+            "Signaler la relation d'affaires"
+          ],
+          [
+            "La vôtre, même numéro SIREN",
+            "Non",
+            "Ne pas la déclarer"
+          ],
+          [
+            "Celle qui vous emploie",
+            "Non",
+            "Ne pas la déclarer"
+          ]
         ]
       }
     },
@@ -155,7 +178,7 @@
           "Ce n'est ni votre société ni celle de votre employeur.",
           "Vous avez échangé avec une personne de l'établissement.",
           "Le lien familial ou commercial est indiqué.",
-          "Votre lien avec l'entreprise est transparent et désintéressé de son côté."
+          "L'entreprise déclarée ne vous donne rien pour cette présentation."
         ]
       }
     },
@@ -273,7 +296,7 @@
     },
     {
       "question": "Que faire si mon frère a déjà contacté Axion-IA.com de son côté ?",
-      "reponse": "Déclarez-le seulement après en avoir parlé avec lui ; Axion-IA.com vérifie si l'établissement est déjà connu et vous répond sur la suite de votre déclaration.",
+      "reponse": "Parlez-en avec lui avant de déclarer son entreprise ; Axion-IA.com vérifie si l'établissement est déjà connu et vous répond sur la suite de votre déclaration.",
       "sources": [
         {
           "type": "plan12A",
@@ -287,7 +310,7 @@
     },
     {
       "question": "Peut-on recevoir un cadeau du proche que l'on a présenté ?",
-      "reponse": "Non, l'entreprise déclarée ne vous donne rien pour la présentation. Votre commission vient d'Axion-IA.com, quand son client a payé toute sa facture.",
+      "reponse": "Non. Axion-IA.com vous doit la commission quand l'entreprise présentée, devenue cliente, a payé toute sa facture.",
       "sources": [
         {
           "type": "site",

@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "chantier",
-    "mots": ["Chantier", "Planning", "Facture"],
+    "mots": [
+      "Chantier",
+      "Planning",
+      "Facture"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,14 @@
       }
     ]
   },
-  "casLies": ["SP-01", "NV-25", "ME-04", "SP-03", "NV-27", "NV-35"],
+  "casLies": [
+    "SP-01",
+    "NV-25",
+    "ME-04",
+    "SP-03",
+    "NV-27",
+    "NV-35"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -362,7 +373,7 @@
     },
     {
       "question": "Faut-il connaître les chantiers pour recommander La Journée IA ?",
-      "reponse": "Aucune technique n'est demandée. Connaître le dirigeant et son souci de bureau suffit ; l'équipe d'Axion-IA.com s'occupe du reste.",
+      "reponse": "Non, aucune technique n'est demandée. Vous présentez un dirigeant qui accepte d'être contacté ; la commission est due quand son entreprise a payé toute sa facture.",
       "sources": [
         {
           "type": "plan12A",

@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": ["Un déjeuner d'anciens", "Une inquiétude", "Un accord"],
+    "mots": [
+      "Un déjeuner d'anciens",
+      "Une inquiétude",
+      "Un accord"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -143,7 +147,7 @@
       "intertitre": "Que rapporte cette présentation si le devis est signé ?",
       "accent": "signé",
       "fond": "mocha",
-      "chapo": "Elle naît d'une commande payée par l'entreprise présentée : toutes les conditions sont écrites dans le contrat.",
+      "chapo": "La commission est due quand l'entreprise présentée a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat.",
       "bloc": {
         "type": "formule",
         "forme": "courte",

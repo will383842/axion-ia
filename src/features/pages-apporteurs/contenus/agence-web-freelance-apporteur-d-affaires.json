@@ -10,7 +10,11 @@
   "fil": "Agence web et freelance",
   "illustration": {
     "nom": "chemin",
-    "mots": ["Vos clients", "Hors de votre devis", "Une présentation"],
+    "mots": [
+      "Vos clients",
+      "Hors de votre devis",
+      "Une présentation"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -272,8 +276,8 @@
       ]
     },
     {
-      "question": "Puis-je afficher le logo d'Axion-IA.com sur le site de mon agence ?",
-      "reponse": "Oui, une licence gratuite le permet, dans les formes de la charte remise. Présentez-vous comme apporteur indépendant, jamais comme représentant de la société.",
+      "question": "Mon agence peut-elle citer Axion-IA.com sur son site ?",
+      "reponse": "Oui, la marque et le logo s'utilisent gratuitement en suivant la charte. Présentez-vous comme apporteur indépendant, jamais comme représentant de la société.",
       "sources": [
         {
           "type": "site",

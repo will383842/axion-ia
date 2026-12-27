@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "magasin",
-    "mots": ["Vente", "Location", "Copropriété"],
+    "mots": [
+      "Vente",
+      "Location",
+      "Copropriété"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -23,7 +27,11 @@
       }
     ]
   },
-  "casLies": ["SP-13", "SP-16", "ME-12"],
+  "casLies": [
+    "SP-13",
+    "SP-16",
+    "ME-12"
+  ],
   "sections": [
     {
       "id": "vente",
@@ -381,7 +389,7 @@
     },
     {
       "question": "Puis-je présenter mon propre syndic de copropriété à Axion-IA.com ?",
-      "reponse": "Oui, si ce n'est ni votre société ni votre employeur, et avec son accord. Signalez que vous êtes copropriétaire chez lui.",
+      "reponse": "Oui, si ce n'est ni votre société ni votre employeur, et avec son accord. Signalez que ce syndic gère votre copropriété.",
       "sources": [
         {
           "type": "site",

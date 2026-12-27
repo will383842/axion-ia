@@ -9,7 +9,11 @@
   "fil": "Auprès d'une entreprise de propreté",
   "illustration": {
     "nom": "immeubles",
-    "mots": ["Sites", "Agents", "Factures"],
+    "mots": [
+      "Sites",
+      "Agents",
+      "Factures"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -22,7 +26,12 @@
       }
     ]
   },
-  "casLies": ["NV-05", "NV-24", "AO-15", "MC-08"],
+  "casLies": [
+    "NV-05",
+    "NV-24",
+    "AO-15",
+    "MC-08"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -309,7 +318,7 @@
   "challenges": {
     "intertitre": "Un challenge dans le monde de la propreté ?",
     "accent": "propreté",
-    "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : un challenge est ouvert, sans obligation. Ses dates sont publiées, les Journées IA facturées et payées comptent, la prime s'ajoute."
+    "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et la prime s'ajoute."
   },
   "questionsIntertitre": "Que demande-t-on sur les entreprises de propreté ?",
   "questions": [

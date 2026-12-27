@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "bulles",
-    "mots": ["Votre message", "Son accord"],
+    "mots": [
+      "Votre message",
+      "Son accord"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -59,7 +62,7 @@
           }
         ],
         "points": [
-          "Un commentaire sur le tarif, une remise ou un remboursement promis par vous.",
+          "Un commentaire sur le tarif ou une remise annoncée par vous.",
           "Un résultat promis, en temps comme en argent.",
           "Une signature qui laisserait croire que vous êtes salarié d'Axion-IA.com.",
           "Une pièce jointe de votre fabrication sur l'offre."
@@ -310,7 +313,7 @@
     },
     {
       "question": "Faut-il mentionner ma rémunération dans le message de présentation ?",
-      "reponse": "Oui, c'est conseillé : une phrase franche suffit, par exemple que Axion-IA.com vous rémunère si la présentation aboutit et que le dirigeant ne vous paie rien.",
+      "reponse": "Oui, c'est conseillé : une phrase franche suffit, par exemple qu'Axion-IA.com vous rémunère si la présentation aboutit et que le dirigeant ne vous paie rien.",
       "sources": [
         {
           "type": "site",
@@ -320,7 +323,7 @@
       ]
     },
     {
-      "question": "Combien de temps mon entreprise présentée par message reste-t-elle réservée ?",
+      "question": "Combien de temps une entreprise présentée par message me reste-t-elle réservée ?",
       "reponse": "Elle est réservée 60 jours après votre déclaration. Si le dirigeant prend lui-même rendez-vous dans ce délai, l'entreprise vous est attribuée pendant 6 mois.",
       "sources": [
         {
@@ -331,7 +334,7 @@
     },
     {
       "question": "Comment débuter l'apport d'affaires avec un simple message à un contact ?",
-      "reponse": "Commencez par réserver un créneau avec Axion-IA.com, lisez le contrat, puis écrivez à un dirigeant que vous connaissez. Un SIREN actif est demandé pour signer.",
+      "reponse": "Réservez un créneau avec Axion-IA.com, lisez le contrat et signez-le avec un SIREN actif. Écrivez ensuite à un dirigeant que vous connaissez.",
       "sources": [
         {
           "type": "plan12A",

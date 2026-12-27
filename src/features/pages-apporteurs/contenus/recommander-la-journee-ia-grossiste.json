@@ -11,7 +11,11 @@
   "fil": "Auprès d'un grossiste",
   "illustration": {
     "nom": "plateforme",
-    "mots": ["Commande", "Entrepôt", "Tarif"],
+    "mots": [
+      "Commande",
+      "Entrepôt",
+      "Tarif"
+    ],
     "taille": "pme"
   },
   "faitMetier": {
@@ -24,7 +28,16 @@
       }
     ]
   },
-  "casLies": ["AA-46", "CV-56", "PI-22", "G-06", "NV-37", "G-27", "NV-01", "NV-31"],
+  "casLies": [
+    "AA-46",
+    "CV-56",
+    "PI-22",
+    "G-06",
+    "NV-37",
+    "G-27",
+    "NV-01",
+    "NV-31"
+  ],
   "sections": [
     {
       "id": "cas",
@@ -307,7 +320,7 @@
   "challenges": {
     "intertitre": "Un challenge quand on connaît le négoce ?",
     "accent": "négoce",
-    "texte": "Commerciaux de fournisseurs, transporteurs ou experts d'un grossiste : le challenge vous laisse libre de participer. Son règlement précise les dates ; les Journées IA facturées et payées comptent, avec une prime ajoutée à la commission."
+    "texte": "Fournisseurs indépendants, transporteurs ou conseils d'un grossiste : le challenge vous laisse libre de participer. Son règlement précise les dates ; les Journées IA facturées et payées comptent, avec une prime ajoutée à la commission."
   },
   "questionsIntertitre": "Que demande-t-on sur les grossistes ?",
   "questions": [
@@ -358,7 +371,7 @@
     },
     {
       "question": "Un représentant de fabricant peut-il recommander La Journée IA à ses grossistes ?",
-      "reponse": "Oui, avec un SIREN actif. S'il est salarié, il demande d'abord l'accord de son employeur et tient la recommandation à part de ses conditions de vente.",
+      "reponse": "Oui s'il est indépendant, avec un SIREN actif, un contrat signé et des mandats qui le permettent. Salarié du fabricant, il ne présente pas les grossistes qu'il suit pour son employeur.",
       "sources": [
         {
           "type": "plan12A",
