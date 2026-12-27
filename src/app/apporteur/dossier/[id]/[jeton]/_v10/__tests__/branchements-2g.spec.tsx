@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("../../actions-deconnexion", () => ({
@@ -14,6 +14,7 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 
 import type { ContexteEspace } from "../../_vues/contexte";
+import { CadreV10 } from "../CadreV10";
 import { AxeMois } from "../graphiques/AireMois";
 import { Anneau } from "../graphiques/Anneau";
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
@@ -73,6 +74,32 @@ describe("lot 2-G : branchements", () => {
     expect(h.match(/translateX\(-50%\)/g)).toHaveLength(3);
     const seul = renderToStaticMarkup(<AxeMois mois={mois.slice(0, 1) as never} xs={[160]} />);
     expect(seul).toContain("left:50%");
+    const bords = renderToStaticMarkup(<AxeMois mois={mois as never} xs={[14, 160, 306]} />);
+    expect(bords).toContain("left:0");
+    expect(bords).toContain("right:0");
+  });
+
+  it("« Mon activité » : les deux séries de chiffres se coupent au lieu de déborder", () => {
+    expect(
+      lire("VueActiviteV10.tsx").match(/<b className="[^"]*\[overflow-wrap:anywhere\]/g),
+    ).toHaveLength(2);
+  });
+});
+
+describe("lot 2-G : page « Aide », une seule rubrique allumée", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("« Mes documents » n'est jamais dit « page actuelle », l'en-tête et les menus disent « Aide »", () => {
+    vi.stubEnv("APPORTEUR_SUPPORTS_FICHES_ENABLED", "true");
+    const base = `/apporteur/dossier/${ID}/${JETON}`;
+    const h = renderToStaticMarkup(
+      <CadreV10 actif="aide" base={base} id={ID} jeton={JETON} prenom="Marie" titre="Aide">
+        <p>x</p>
+      </CadreV10>,
+    );
+    const actuels = (h.match(/<a [^>]*>/g) ?? []).filter((a) => a.includes('aria-current="page"'));
+    // Panneau de l'ordinateur, en-tête du téléphone, sous-onglet, feuille « Plus ».
+    expect(actuels).toHaveLength(4);
+    for (const a of actuels) expect(a).toContain(`href="${base}/aide"`);
   });
 });
 
@@ -93,31 +120,49 @@ describe("lot 2-G : longue liste de commissions", () => {
     presenteeLe: le,
     commissions: [{ ...c0, cle: nom, ...c }],
   });
-  it("au-delà de 20 : le reste est replié, jamais une facture bientôt versée", () => {
-    const vue = {
-      ...JEU_MIXTE,
-      horsEntreprise: [],
-      virements: [],
-      entreprises: [
-        ...Array.from({ length: 24 }, (_, i) =>
-          e(`Recente-${i}`, jour(i), { etat: "due", numeroFacture: null, factureLe: null }),
-        ),
-        e("Ancienne-facturee", jour(-90), { factureLe: jour(-60) }),
-      ],
-    } as unknown as typeof JEU_MIXTE;
-    const h = renderToStaticMarkup(
+  const due = { etat: "due", numeroFacture: null, factureLe: null };
+  const rendre = (entreprises: unknown[]) =>
+    renderToStaticMarkup(
       <VueMesCommissionsV10
         dossier={{ id: ID, prenom: "Marie" }}
         contexte={ctx}
-        vue={vue}
+        vue={
+          {
+            ...JEU_MIXTE,
+            horsEntreprise: [],
+            virements: [],
+            entreprises,
+          } as unknown as typeof JEU_MIXTE
+        }
         releves={[]}
         sousContrat
       />,
     );
-    const coupe = h.search(/<details class="mt-3"/);
+  const REPLI = /<details class="mt-3"/;
+
+  it.each([
+    ["une facture bientôt versée", { factureLe: jour(-60) }],
+    ["un montant à déduire", { ...due, etat: "reprise_a_deduire", montantCents: -20_000 }],
+  ])("au-delà de 20 : le reste est replié, jamais %s", (_, c) => {
+    const h = rendre([
+      ...Array.from({ length: 24 }, (_, i) => e(`Recente-${i}`, jour(i), due)),
+      e("Ancienne-a-voir", jour(-90), c),
+    ]);
+    const coupe = h.search(REPLI);
     expect(coupe).toBeGreaterThan(0);
     expect(h.slice(coupe)).toContain("(5)");
-    expect(h.indexOf("Ancienne-facturee")).toBeLessThan(coupe);
+    expect(h.indexOf("Ancienne-a-voir")).toBeLessThan(coupe);
     for (let i = 0; i < 24; i++) expect(h).toContain(`Recente-${i}<`);
+  });
+
+  it("plus de 20 factures à verser : toutes montrées, le nombre replié est juste", () => {
+    const factures = Array.from({ length: 25 }, (_, i) =>
+      e(`Facture-${i}`, jour(i), { factureLe: jour(i) }),
+    );
+    expect(rendre(factures)).not.toMatch(REPLI);
+    const h = rendre([...factures, ...[0, 1, 2].map((i) => e(`Due-${i}`, jour(40 + i), due))]);
+    const coupe = h.search(REPLI);
+    expect(h.slice(coupe)).toContain("(3)");
+    for (let i = 0; i < 25; i++) expect(h.indexOf(`Facture-${i}<`)).toBeLessThan(coupe);
   });
 });
