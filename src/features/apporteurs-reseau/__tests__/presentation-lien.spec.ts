@@ -11,10 +11,17 @@ const h = vi.hoisted(() => {
     candidatures: [] as Ligne[],
     liens: [] as Ligne[],
   };
-  const egal = (v: unknown, c: unknown): boolean =>
-    c !== null && typeof c === "object" && "in" in c
-      ? (c as { in: unknown[] }).in.includes(v)
-      : v === c;
+  const egal = (v: unknown, c: unknown): boolean => {
+    if (c === null || typeof c !== "object") return v === c;
+    if ("in" in c) return (c as { in: unknown[] }).in.includes(v);
+    if ("not" in c) return v !== c.not;
+    if ("lt" in c) return (v as Date) < (c.lt as Date);
+    if ("path" in c) {
+      const { path, equals } = c as unknown as { path: string[]; equals: unknown };
+      return (v as Ligne | null)?.[path[0]!] === equals;
+    }
+    return v === c;
+  };
   const correspond = (l: Ligne, ou: Ligne): boolean =>
     Object.entries(ou).every(([k, c]) => {
       if (k === "OR") return (c as Ligne[]).some((o) => correspond(l, o));
@@ -54,14 +61,19 @@ const h = vi.hoisted(() => {
       return { count: t.length };
     }),
   });
+  const prisma = {
+    apporteurReseau: table("apporteurs"),
+    apporteurCarteCode: table("cartes"),
+    submission: table("candidatures"),
+    presentationContact: table("liens"),
+    $executeRaw: vi.fn(async () => 0),
+    $transaction: vi.fn(async (f: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
+      f(prisma),
+    ),
+  };
   return {
     etat,
-    prisma: {
-      apporteurReseau: table("apporteurs"),
-      apporteurCarteCode: table("cartes"),
-      submission: table("candidatures"),
-      presentationContact: table("liens"),
-    },
+    prisma,
     limite: vi.fn(async () => ({ allowed: true })),
     sentry: vi.fn(),
   };
@@ -106,8 +118,14 @@ function fiche(id: string, email: string, plus: Record<string, unknown> = {}) {
     ...plus,
   };
 }
-function candidature(id: string, email: string, nom = "Camille Exemple") {
-  h.etat.candidatures.push({ id, contactEmailHash: `h:${email}`, contactName: nom });
+const APPORTEUR = { unifiedType: "recrutement", subType: "candidature-commerciale" };
+function candidature(id: string, email: string, details: object = APPORTEUR) {
+  h.etat.candidatures.push({
+    id,
+    contactEmailHash: `h:${email}`,
+    submittedAt: new Date(2027, 2, 1 + h.etat.candidatures.length),
+    details,
+  });
   return { submissionId: id, candidat: { email, telephone: null }, entetes };
 }
 
@@ -158,9 +176,10 @@ describe("le lien personnel", () => {
     h.limite.mockResolvedValue({ allowed: false });
     await enregistrerPresentation({
       ...candidature("s1", "c@exemple.invalid"),
+      entetes: { get: (n: string) => (/ip|forwarded/i.test(n) ? "203.0.113.7" : null) },
       codeDuLien: CODE_A,
     });
-    expect(h.limite).toHaveBeenCalledWith(expect.stringMatching(/^presentation:/), {
+    expect(h.limite).toHaveBeenCalledWith(expect.stringMatching(/^presentation:[0-9a-f]{16,}$/), {
       limit: 10,
       windowSec: 3600,
       surPanne: "laisser-passer",
@@ -209,23 +228,35 @@ describe("« présenté par »", () => {
     expect(h.etat.liens[0]).toMatchObject({ presentateurId: B, source: "champ" });
   });
 
-  it("refuse l'auto-présentation à la candidature et à la création de la fiche", async () => {
+  it("refuse l'auto-présentation à la candidature (même téléphone, autre adresse)", async () => {
+    h.etat.apporteurs[0]!.telephone = "+33 6 00 00 00 01";
+    const c = candidature("s1", "autre@exemple.invalid");
     await enregistrerPresentation({
-      ...candidature("s1", "a@exemple.invalid"),
+      ...c,
+      candidat: { ...c.candidat, telephone: "06 00 00 00 01" },
       codeDuLien: CODE_A,
     });
     expect(h.etat.liens).toEqual([]);
+  });
 
+  it("refuse l'auto-présentation quand le SIREN arrive après la création de la fiche", async () => {
     h.etat.apporteurs[0]!.siren = "123456789";
     await enregistrerPresentation({
       ...candidature("s2", "autre@exemple.invalid"),
       codeDuLien: CODE_A,
     });
-    h.etat.apporteurs.push(
-      fiche("f-c", "autre@exemple.invalid", { siren: "123456789", statut: "a_verifier" }),
-    );
-    await rattacherPresentation("s2", "f-c");
-    expect(h.etat.liens[0]).toMatchObject({ presenteId: null, coupeMotif: "auto-présentation" });
+    h.etat.apporteurs.push(fiche("f-c", "autre@exemple.invalid", { statut: "dossier_en_cours" }));
+    await rattacherPresentation("f-c");
+    expect(h.etat.liens[0]).toMatchObject({ presenteId: "f-c", coupeLe: null });
+    h.etat.apporteurs[2]!.siren = "123456789";
+    await rattacherPresentation("f-c");
+    expect(h.etat.liens[0]).toMatchObject({ coupeMotif: "auto-présentation" });
+    const coupeLe = h.etat.liens[0]!.coupeLe;
+    expect(coupeLe).toBeInstanceOf(Date);
+    h.prisma.presentationContact.update.mockClear();
+    await rattacherPresentation("f-c");
+    expect(h.prisma.presentationContact.update).not.toHaveBeenCalled();
+    expect(await listerContactsPresentes(A)).toEqual([]);
   });
 
   it("ne touche jamais au parrainage du contrat", async () => {
@@ -236,36 +267,181 @@ describe("« présenté par »", () => {
     h.etat.apporteurs.push(
       fiche("f-c", "c@exemple.invalid", { submissionId: "s1", statut: "a_verifier" }),
     );
-    await rattacherPresentation("s1", "f-c");
+    await rattacherPresentation("f-c");
     expect(h.etat.liens[0]).toMatchObject({ presenteId: "f-c" });
     expect(h.etat.apporteurs[2]).not.toHaveProperty("parrainId");
+  });
+
+  it("rattache la fiche ouverte depuis une autre candidature de la même personne", async () => {
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    candidature("s2", "c@exemple.invalid");
+    h.etat.apporteurs.push(fiche("f-c", "c@exemple.invalid", { submissionId: "s2" }));
+    await rattacherPresentation("f-c");
+    expect(h.etat.liens[0]).toMatchObject({ submissionId: "s1", presenteId: "f-c" });
+  });
+
+  it("ne rattache rien quand l'interrupteur est éteint", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_COOPTATION_ENABLED", "");
+    h.prisma.presentationContact.findUnique.mockClear();
+    await rattacherPresentation("f-c");
+    expect(h.prisma.presentationContact.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("une personne déjà connue avant le lien n'est pas présentée ; une ancienne demande de client compte", async () => {
+    candidature("s0", "c@exemple.invalid");
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    for (const statut of ["dossier_en_cours", "signe", "refuse", "resilie"]) {
+      const email = `${statut}@exemple.invalid`;
+      h.etat.apporteurs.push(fiche(`f-${statut}`, email, { statut }));
+      await enregistrerPresentation({
+        ...candidature(`s-${statut}`, email),
+        codeDuLien: CODE_A,
+      });
+    }
+    expect(h.etat.liens).toEqual([]);
+
+    candidature("s8", "k@exemple.invalid", { unifiedType: "contact" });
+    await enregistrerPresentation({
+      ...candidature("s9", "k@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    expect(h.etat.liens).toHaveLength(1);
+  });
+
+  it("le lien passe avant le champ ; désactivé, le code saisi sert", async () => {
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+      codeDuChamp: CODE_B,
+    });
+    h.etat.cartes[0]!.desactiveLe = new Date();
+    await enregistrerPresentation({
+      ...candidature("s2", "d@exemple.invalid"),
+      codeDuLien: CODE_A,
+      codeDuChamp: CODE_B,
+    });
+    expect(h.etat.liens).toMatchObject([
+      { presentateurId: A, source: "lien" },
+      { presentateurId: B, source: "champ" },
+    ]);
+  });
+
+  it.each([{ statut: "a_verifier" }, { effaceLe: new Date() }, { resilieAt: new Date() }])(
+    "le présentateur doit avoir un contrat en vigueur (%o)",
+    async (plus) => {
+      Object.assign(h.etat.apporteurs[0]!, plus);
+      expect(await lienPresentation(A)).toBeNull();
+      await enregistrerPresentation({
+        ...candidature("s1", "c@exemple.invalid"),
+        codeDuLien: CODE_A,
+      });
+      expect(h.etat.liens).toEqual([]);
+    },
+  );
+
+  it("ne lève jamais : base en panne signalée, doublon ignoré", async () => {
+    const c = { ...candidature("s1", "c@exemple.invalid"), codeDuLien: CODE_A };
+    h.sentry.mockClear();
+    h.prisma.presentationContact.create.mockRejectedValueOnce(
+      Object.assign(new Error("doublon"), { code: "P2002" }),
+    );
+    await enregistrerPresentation(c);
+    expect(h.sentry).not.toHaveBeenCalled();
+    h.prisma.presentationContact.create.mockRejectedValueOnce(new Error("panne"));
+    await enregistrerPresentation(c);
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("pannes et limite", () => {
+  it("le rattachement ne lève jamais : la panne est signalée", async () => {
+    h.sentry.mockClear();
+    h.prisma.presentationContact.findUnique.mockRejectedValueOnce(new Error("panne"));
+    await expect(rattacherPresentation("f-c")).resolves.toBeUndefined();
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+
+  it("limite de débit atteinte : rien d'enregistré, signalé sans donnée personnelle", async () => {
+    h.sentry.mockClear();
+    h.limite.mockResolvedValue({ allowed: false });
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    expect(h.etat.liens).toEqual([]);
+    expect(h.sentry).toHaveBeenCalledTimes(1);
+    expect(String(h.sentry.mock.calls[0]?.[0])).not.toContain("exemple.invalid");
+  });
+
+  it("deux candidatures de la même personne : une seule présentation, dans les deux ordres", async () => {
+    for (const ordre of [
+      [0, 1],
+      [1, 0],
+    ]) {
+      h.etat.candidatures = [];
+      h.etat.liens = [];
+      const envois = [
+        { ...candidature("s1", "c@exemple.invalid"), codeDuLien: CODE_A },
+        { ...candidature("s2", "c@exemple.invalid"), codeDuLien: CODE_B },
+      ];
+      for (const i of ordre) await enregistrerPresentation(envois[i]!);
+      expect(h.etat.liens).toMatchObject([{ submissionId: "s1", presentateurId: A }]);
+    }
   });
 });
 
 describe("la liste, à deux apporteurs", () => {
-  it("chacun ne voit que ses présentés : prénom, initiale, état", async () => {
-    await enregistrerPresentation({
-      ...candidature("s1", "c@exemple.invalid", "Camille Exemple"),
-      codeDuLien: CODE_A,
-    });
-    await enregistrerPresentation({
-      ...candidature("s2", "d@exemple.invalid", "Dominique"),
-      codeDuLien: CODE_B,
-    });
-    h.etat.apporteurs.push(
-      fiche("f-d", "d@exemple.invalid", { submissionId: "s2", prenom: "Dominique", nom: "Martin" }),
-    );
+  const presenter = async (id: string, code: string, plus: Record<string, unknown>) => {
+    const email = `${id}@exemple.invalid`;
+    await enregistrerPresentation({ ...candidature(`s-${id}`, email), codeDuLien: code });
+    h.etat.apporteurs.push(fiche(id, email, { submissionId: `s-${id}`, ...plus }));
+    await rattacherPresentation(id);
+  };
 
+  it("chacun ne voit que ses présentés : prénom, initiale, état, RIEN d'autre (article 4.6)", async () => {
+    await presenter("c", CODE_A, { prenom: "Camille", nom: "Exemple", statut: "a_verifier" });
+    await presenter("d", CODE_B, { prenom: "Dominique", nom: "Martin" });
     expect(await listerContactsPresentes(A)).toEqual([
-      {
-        prenom: "Camille",
-        initiale: "E.",
-        etat: "candidature_recue",
-        presenteLe: expect.any(Date),
-      },
+      { prenom: "Camille", initiale: "E.", etat: "en_signature" },
     ]);
     expect(await listerContactsPresentes(B)).toEqual([
-      { prenom: "Dominique", initiale: "M.", etat: "contrat_signe", presenteLe: expect.any(Date) },
+      { prenom: "Dominique", initiale: "M.", etat: "signe" },
+    ]);
+  });
+
+  it("refusé, contrat terminé, effacé ou simple candidature : absent de la liste", async () => {
+    await presenter("r", CODE_A, { statut: "refuse" });
+    await presenter("t", CODE_A, { statut: "resilie", resilieAt: new Date() });
+    await presenter("p", CODE_A, { resilieAt: new Date() });
+    await presenter("e", CODE_A, { effaceLe: new Date() });
+    await enregistrerPresentation({
+      ...candidature("s-x", "x@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    expect(h.etat.liens).toHaveLength(5);
+    expect(await listerContactsPresentes(A)).toEqual([]);
+  });
+
+  it.each(["06 00 00 00 01", "[erased-rgpd-art17]", "[encrypted — key missing]"])(
+    "jamais un numéro ni un marqueur technique à la place d'un nom (%s)",
+    async (valeur) => {
+      await presenter("m", CODE_A, { prenom: valeur, nom: valeur });
+      expect(await listerContactsPresentes(A)).toEqual([
+        { prenom: "Contact", initiale: "", etat: "signe" },
+      ]);
+    },
+  );
+
+  it("jamais une adresse e-mail à la place d'un prénom", async () => {
+    await presenter("m", CODE_A, { prenom: "m@exemple.invalid", nom: "" });
+    expect(await listerContactsPresentes(A)).toEqual([
+      { prenom: "Contact", initiale: "", etat: "signe" },
     ]);
   });
 });

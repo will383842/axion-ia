@@ -2,6 +2,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
+
 import { PresenterUnContact } from "./PresenterUnContact";
 
 const LIEN = "https://exemple.invalid/fr/apporteur-affaires?presente-par=aaaaaaaaaa";
@@ -14,6 +16,9 @@ describe("PresenterUnContact", () => {
     const html = rendu({ lien: LIEN, presentes: [] });
     expect(html).toContain("aaaaaaaaaa");
     expect(html).toContain("Aucun contact présenté pour le moment.");
+    expect(html).toMatch(/compte seulement si elle n’a\s+encore ni candidature ni contrat/);
+    expect(html).toContain("le premier lien enregistré qui compte");
+    expect(formulesInterdites(html)).toEqual([]);
   });
 
   it("état normal : prénom, initiale, état, sans montant", () => {
@@ -23,13 +28,15 @@ describe("PresenterUnContact", () => {
         {
           prenom: "Camille",
           initiale: "E.",
-          etat: "dossier_en_cours",
-          presenteLe: new Date("2027-03-02"),
+          etat: "en_signature",
         },
+        { prenom: "Dominique", initiale: "M.", etat: "signe" },
       ],
     });
     expect(html).toContain("Camille E.");
-    expect(html).toContain("Dossier en cours");
+    expect(html).toContain("En signature");
+    expect(html).toContain("Signé");
+    expect(html).not.toMatch(/présenté le|\d{4}|sans suite|refus/i);
     expect(html).toContain("Votre lien n’est pas disponible");
     expect(html).not.toContain("€");
   });

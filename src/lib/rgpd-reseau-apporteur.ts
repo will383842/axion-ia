@@ -313,8 +313,16 @@ async function presentateursDe(
     where: { contactEmailHash: empreinte },
     select: { id: true },
   });
+  // La candidature de la fiche AUSSI : dossier pas rattaché, ou adresse changée depuis.
+  const fiche = apporteurId
+    ? await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { submissionId: true },
+      })
+    : null;
   const ou = [
     ...(apporteurId ? [{ presenteId: apporteurId }] : []),
+    ...(fiche?.submissionId ? [{ submissionId: fiche.submissionId }] : []),
     ...(candidatures.length > 0 ? [{ submissionId: { in: candidatures.map((c) => c.id) } }] : []),
   ];
   if (ou.length === 0) return [];

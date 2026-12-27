@@ -8,18 +8,9 @@ import { EtatVide } from "../blocs/EtatVide";
 const TITRE = "Présenter un contact";
 const PHRASE = "Une personne veut rejoindre le réseau ? Donnez-lui votre lien personnel.";
 const ETATS: Readonly<Record<EtatPresente, string>> = {
-  candidature_recue: "Candidature reçue",
-  dossier_en_cours: "Dossier en cours",
-  contrat_signe: "Contrat signé",
-  sans_suite: "Sans suite",
+  en_signature: "En signature",
+  signe: "Signé",
 };
-const JOUR = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Europe/Paris",
-});
-
 /**
  * Lien personnel et liste des contacts présentés (prénom, initiale, état). Serveur, sans JavaScript.
  * Les données viennent de `presentation-lien.ts`, lues pour le SEUL apporteur de la page. `erreur` : la lecture
@@ -48,8 +39,9 @@ export function PresenterUnContact(
                   {props.lien}
                 </p>
                 <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-                  Copiez-le et envoyez-le vous-même à la personne. Si elle a déjà été présentée,
-                  c’est le premier lien qui compte.
+                  Copiez-le et envoyez-le vous-même à la personne. Il compte seulement si elle n’a
+                  encore ni candidature ni contrat chez Axion-IA.com. Si plusieurs apporteurs la
+                  présentent, c’est le premier lien enregistré qui compte.
                 </p>
               </>
             ) : (
@@ -59,10 +51,16 @@ export function PresenterUnContact(
             )}
           </Carte>
           {props.presentes.length === 0 ? (
-            <EtatVide icone="partager" phrase="Aucun contact présenté pour le moment." />
+            <EtatVide
+              icone="partager"
+              phrase="Aucun contact présenté pour le moment. Une personne apparaît ici quand son dossier est ouvert."
+            />
           ) : (
             <Carte>
               <h3 className="text-fg text-[20px] font-extrabold">Vos contacts présentés</h3>
+              <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">
+                Une personne apparaît ici quand son dossier est ouvert.
+              </p>
               <ul className="divide-border mt-2 divide-y">
                 {props.presentes.map((c, i) => (
                   <li
@@ -72,9 +70,7 @@ export function PresenterUnContact(
                     <span className="text-fg min-w-0 text-[19px] font-bold break-words">
                       {c.prenom} {c.initiale}
                     </span>
-                    <span className="text-fg-soft text-[18px]">
-                      {ETATS[c.etat]} · présenté le {JOUR.format(c.presenteLe)}
-                    </span>
+                    <span className="text-fg-soft text-[18px]">{ETATS[c.etat]}</span>
                   </li>
                 ))}
               </ul>

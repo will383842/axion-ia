@@ -43,6 +43,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -170,25 +171,6 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
 }
 
 const CODES_MIGRATION_PAS_JOUEE = new Set(["P2021", "P2022"]);
-
-/**
- * « Présenté par » : le lien entre deux personnes est COUPÉ quand l'une demande l'effacement. Son identifiant est
- * vidé, la ligne reste (jamais de suppression). `coupeLe` déjà posé : la date d'origine est gardée.
- */
-async function couperPresentations(
-  ou: Prisma.PresentationContactWhereInput,
-  vides: { presentateurId?: null; codeLien?: null; submissionId?: null; presenteId?: null },
-): Promise<void> {
-  try {
-    await prisma.presentationContact.updateMany({
-      where: { AND: [ou, { coupeLe: null }] },
-      data: { coupeLe: new Date(), coupeMotif: "effacement RGPD" },
-    });
-    await prisma.presentationContact.updateMany({ where: ou, data: vides });
-  } catch (e) {
-    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
-  }
-}
 
 /** Identifiants des demandes d'une personne : par fiche, ou par empreinte d'affectation. Table pas migrée : aucune. */
 async function lireDemandesDesFiches(
@@ -3824,6 +3806,7 @@ export async function eraseReseauApporteurForEmail(
     where: { emailHash: empreinte },
     select: {
       id: true,
+      submissionId: true,
       signeParSocieteAt: true,
       contratCle: true,
       contratSigneCle: true,
@@ -3833,8 +3816,17 @@ export async function eraseReseauApporteurForEmail(
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
   // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
   // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
-  await couperPresentations({ presenteId: a.id }, { presenteId: null, submissionId: null });
+  // Par la candidature AUSSI : le dossier peut ne pas être rattaché, ou son adresse avoir changé.
+  await couperPresentations(
+    { OR: [{ presenteId: a.id }, ...(a.submissionId ? [{ submissionId: a.submissionId }] : [])] },
+    { presenteId: null, submissionId: null },
+  );
   await couperPresentations({ presentateurId: a.id }, { presentateurId: null, codeLien: null });
+  // Dossier conservé (contrat) : sans ceci son lien resterait actif et de nouvelles lignes le désigneraient.
+  await prisma.apporteurCarteCode.updateMany({
+    where: { apporteurId: a.id, desactiveLe: null },
+    data: { desactiveLe: new Date() },
+  });
   // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
   // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
   // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.

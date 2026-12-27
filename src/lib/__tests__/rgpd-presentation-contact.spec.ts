@@ -37,6 +37,7 @@ vi.mock("@/lib/security/email-hash", () => ({
 }));
 
 import { eraseReseauApporteurForEmail, eraseSubmissionsForEmail } from "@/lib/rgpd-erase";
+import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 
 const liens = () =>
@@ -64,19 +65,38 @@ describe("effacement", () => {
   it("d'une fiche : coupé des deux côtés, le présentateur avec son code", async () => {
     h.reponses["apporteurReseau.findUnique"] = () => ({
       id: "f1",
+      submissionId: "s1",
       signeParSocieteAt: new Date(),
       contratCle: null,
       contratSigneCle: "c",
       _count: { commissions: 1 },
     });
     await eraseReseauApporteurForEmail("a@exemple.invalid");
+    // Par la candidature AUSSI : un dossier pas rattaché est coupé quand même.
+    const presentee = { OR: [{ presenteId: "f1" }, { submissionId: "s1" }] };
     expect(liens().map((l) => [l.where, l.data])).toEqual([
-      [{ AND: [{ presenteId: "f1" }, { coupeLe: null }] }, COUPURE],
-      [{ presenteId: "f1" }, { presenteId: null, submissionId: null }],
+      [{ AND: [presentee, { coupeLe: null }] }, COUPURE],
+      [presentee, { presenteId: null, submissionId: null }],
       [{ AND: [{ presentateurId: "f1" }, { coupeLe: null }] }, COUPURE],
       [{ presentateurId: "f1" }, { presentateurId: null, codeLien: null }],
     ]);
     expect(h.ecritures.some((e) => /presentationContact\.delete/.test(e.modele))).toBe(false);
+    // Dossier conservé : son code ne doit plus rien désigner.
+    expect(h.ecritures.filter((e) => e.modele === "apporteurCarteCode.updateMany")).toHaveLength(1);
+  });
+
+  it("demande d'effacement (mise à l'écart) : liens coupés des deux côtés, rien de vidé", async () => {
+    h.reponses["submission.findMany"] = () => [{ id: "s1" }];
+    h.reponses["apporteurReseau.findUnique"] = () => ({ id: "f1", submissionId: "s2" });
+    await couperPresentationsPourEmail("a@exemple.invalid");
+    const ou = {
+      OR: [{ submissionId: { in: ["s1", "s2"] } }, { presenteId: "f1" }, { presentateurId: "f1" }],
+    };
+    expect(liens()).toEqual([
+      { where: { AND: [ou, { coupeLe: null }] }, data: COUPURE },
+      { where: ou, data: {} },
+    ]);
+    expect(h.ecritures.filter((e) => e.modele === "apporteurCarteCode.updateMany")).toHaveLength(1);
   });
 });
 
@@ -93,14 +113,30 @@ describe("export", () => {
     ]);
   });
 
+  it("qui m'a présenté : trouvé par la candidature de la fiche, même adresse changée", async () => {
+    h.reponses["apporteurReseau.findUnique"] = (arg) =>
+      JSON.stringify(arg).includes("emailHash")
+        ? { id: "f1", statut: "signe" }
+        : { submissionId: "s9" };
+    const vus: unknown[] = [];
+    h.reponses["presentationContact.findMany"] = (arg) => {
+      vus.push((arg as { where: unknown }).where);
+      return [];
+    };
+    await exporterReseauApporteurPour("c@exemple.invalid");
+    expect(vus).toContainEqual({ OR: [{ presenteId: "f1" }, { submissionId: "s9" }] });
+  });
+
   it("le présentateur ne reçoit que la date, l'origine et la coupure", async () => {
     h.reponses["apporteurReseau.findUnique"] = () => ({ id: "a1", statut: "signe" });
     const vus: unknown[] = [];
     h.reponses["presentationContact.findMany"] = (arg) => {
       vus.push((arg as { select: unknown }).select);
-      return [];
+      return vus.length === 1 ? [LIGNE] : [];
     };
-    await exporterReseauApporteurPour("a@exemple.invalid");
+    const LIGNE = { presenteLe: new Date("2027-03-02"), source: "lien", coupeLe: null };
+    const e = await exporterReseauApporteurPour("a@exemple.invalid");
+    expect(e.apporteur?.contactsPresentes).toEqual([LIGNE]);
     expect(vus[0]).toEqual({ presenteLe: true, source: true, coupeLe: true });
   });
 });
