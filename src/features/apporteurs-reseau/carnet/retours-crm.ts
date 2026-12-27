@@ -84,18 +84,62 @@ export async function trouverPersonneTransmise(
   return { transmission, adresse: null, plafonne: fiches.length >= MAX_SCAN_FICHES };
 }
 
+const cleNom = (v: string | null) =>
+  (v ? (decryptPii(v) ?? "") : "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+interface FicheLiee {
+  readonly id: string;
+  readonly apporteurId: string;
+}
+
+/**
+ * Les AUTRES fiches de la même personne, chez tous les apporteurs : même nom, à la même adresse ou au
+ * même numéro (règle du CRM). Une adresse ou un numéro partagés ne relient jamais deux noms ; nom de la
+ * personne inconnu, ou prénom noté d'un seul côté : aucune (doute).
+ */
+async function autresFichesDeLaPersonne(p: PersonneTransmise): Promise<FicheLiee[]> {
+  const designee = p.transmission?.interlocuteurId
+    ? await prisma.apporteurListeInterlocuteur.findFirst({
+        where: { id: p.transmission.interlocuteurId, effaceLe: null },
+        select: { id: true, nom: true, prenom: true, phoneHash: true },
+      })
+    : null;
+  const nom = cleNom(designee?.nom ?? null);
+  if (!designee || !nom) return [];
+  const prenom = cleNom(designee.prenom);
+  const emailHash = hashEmailForLookup(p.adresse);
+  const ou = [
+    ...(emailHash ? [{ emailHash }] : []),
+    ...(designee.phoneHash ? [{ phoneHash: designee.phoneHash }] : []),
+  ];
+  if (ou.length === 0) return [];
+  const fiches = await prisma.apporteurListeInterlocuteur.findMany({
+    where: { OR: ou, effaceLe: null, id: { not: designee.id } },
+    select: { id: true, apporteurId: true, nom: true, prenom: true },
+  });
+  return fiches
+    .filter((f) => cleNom(f.nom) === nom && cleNom(f.prenom) === prenom)
+    .map(({ id, apporteurId }) => ({ id, apporteurId }));
+}
+
 /** Trace exigée AVANT le geste : des identifiants, jamais une saisie. */
 async function tracer(
-  t: NonNullable<PersonneTransmise["transmission"]>,
+  apporteurId: string,
   action: "opposition_crm" | "effacement_crm",
+  changes: { transmissionId: string } | { personneId: string },
 ) {
   await journaliser(
     prisma,
     {
       action: `apporteur.carnet.${action}`,
       targetType: "ApporteurReseau",
-      targetId: t.apporteurId,
-      changes: { transmissionId: t.id },
+      targetId: apporteurId,
+      changes,
       session: null,
     },
     { exiger: true },
@@ -109,11 +153,23 @@ export async function bloquerPersonneTransmise(p: PersonneTransmise): Promise<bo
   if (t?.interlocuteurId) cles.push({ id: t.interlocuteurId, apporteurId: t.apporteurId });
   const emailHash = hashEmailForLookup(adresse);
   if (emailHash) cles.push({ emailHash });
-  if (t) await tracer(t, "opposition_crm");
+  const autres = await autresFichesDeLaPersonne(p);
+  if (autres.length > 0) cles.push({ id: { in: autres.map((f) => f.id) } });
+  if (t) await tracer(t.apporteurId, "opposition_crm", { transmissionId: t.id });
   if (cles.length === 0) return t !== null;
   // La première date reste : un rejeu ne la déplace pas.
-  const r = await prisma.apporteurListeInterlocuteur.updateMany({
+  const aBloquer = await prisma.apporteurListeInterlocuteur.findMany({
     where: { OR: cles, bloqueLe: null, effaceLe: null },
+    select: { id: true, apporteurId: true },
+  });
+  // Aucune fiche modifiée sans trace, chez quelque apporteur que ce soit.
+  for (const f of aBloquer) {
+    if (f.id !== t?.interlocuteurId) {
+      await tracer(f.apporteurId, "opposition_crm", { personneId: f.id });
+    }
+  }
+  const r = await prisma.apporteurListeInterlocuteur.updateMany({
+    where: { id: { in: aBloquer.map((f) => f.id) }, bloqueLe: null, effaceLe: null },
     data: { bloqueLe: new Date() },
   });
   return t !== null || r.count > 0;
@@ -123,9 +179,12 @@ export async function bloquerPersonneTransmise(p: PersonneTransmise): Promise<bo
 export async function effacerPersonneTransmise(p: PersonneTransmise): Promise<boolean> {
   const { transmission: t, adresse } = p;
   const emailHash = hashEmailForLookup(adresse);
-  if (t) await tracer(t, "effacement_crm");
-  // Toutes les fiches qui portent l'adresse, chez tous les apporteurs.
-  if (emailHash) await viderListeEtCarnet({ emailHash });
+  // Les autres fiches D'ABORD : une fois la fiche désignée vidée, son nom ne se retrouve plus.
+  for (const f of await autresFichesDeLaPersonne(p)) {
+    await tracer(f.apporteurId, "effacement_crm", { personneId: f.id });
+    await viderListeEtCarnet({ apporteurId: f.apporteurId, id: f.id });
+  }
+  if (t) await tracer(t.apporteurId, "effacement_crm", { transmissionId: t.id });
   if (t?.interlocuteurId) {
     await viderListeEtCarnet({ apporteurId: t.apporteurId, id: t.interlocuteurId });
   } else if (t) {

@@ -54,16 +54,24 @@ async function apporteur(): Promise<string> {
 }
 
 /** Une fiche et sa transmission, posée à la main : l'écriture des transmissions est le lot 10-E2. */
-async function transmise(apporteurId: string, saisie: { email?: string; telephone?: string }) {
+type Saisie = { nom?: string; prenom?: string; email?: string; telephone?: string };
+
+/** Une fiche notée dans un carnet, jamais transmise. */
+async function notee(apporteurId: string, saisie: Saisie) {
   const e = await ajouterEntreprise(apporteurId, { entreprise: `Atelier ${randomUUID()}` });
   if (!e.ok) throw new Error(e.refus);
   const p = await ajouterPersonne(apporteurId, e.id, { nom: "Dupuis", ...saisie });
   if (!p.ok) throw new Error(p.refus);
+  return { entreprise: e.id, fiche: p.id };
+}
+
+async function transmise(apporteurId: string, saisie: Saisie) {
+  const { entreprise, fiche } = await notee(apporteurId, saisie);
   const { id } = await prisma.apporteurTransmission.create({
     data: {
       apporteurId,
-      listeId: e.id,
-      interlocuteurId: p.id,
+      listeId: entreprise,
+      interlocuteurId: fiche,
       chargeChiffree: "copie",
       empreinte: "a".repeat(64),
       attesteInformationArt13: true,
@@ -72,7 +80,7 @@ async function transmise(apporteurId: string, saisie: { email?: string; telephon
     },
     select: { id: true },
   });
-  return { transmission: id, fiche: p.id };
+  return { transmission: id, fiche };
 }
 
 async function retour(type: string, transmission: string, emailHash?: string | null) {
@@ -105,8 +113,18 @@ beforeAll(async () => {
   [a, b] = [await apporteur(), await apporteur()];
 });
 
+/** Les traces du carnet posées chez un apporteur, pour un geste. */
+const traces = async (apporteurId: string, action: "opposition_crm" | "effacement_crm") =>
+  (
+    await prisma.activityLog.findMany({
+      where: { targetId: apporteurId, action: `apporteur.carnet.${action}` },
+      select: { changes: true },
+    })
+  ).map((l) => l.changes as { transmissionId?: string; personneId?: string });
+
 afterAll(async () => {
   const ou = { apporteurId: { in: [a, b] } };
+  await prisma.activityLog.deleteMany({ where: { targetId: { in: [a, b] } } });
   await prisma.apporteurTransmission.deleteMany({ where: ou });
   await prisma.apporteurListeInterlocuteur.deleteMany({ where: ou });
   await prisma.apporteurListe.deleteMany({ where: ou });
@@ -203,5 +221,68 @@ describe("retours du CRM sur un contact transmis", () => {
     expect((await retour("consent_optout", inconnue)).issue).toBe("no_match");
     expect((await retour("reseau_enrichissement_pris_en_compte", inconnue)).issue).toBe("no_match");
     expect((await fiche(t.fiche)).bloqueLe).toBeNull();
+  });
+
+  it("adresse partagée : effacer une personne n'efface pas son collègue", async () => {
+    const email = adresse();
+    const dupuis = await transmise(a, { email });
+    const collegueA = await notee(a, { nom: "Martin", email });
+    const collegueB = await transmise(b, { nom: "Martin", email });
+    const prenomSeul = await notee(b, { prenom: "Claude", email });
+    const memeB = await notee(b, { email });
+    await retour("erasure", dupuis.transmission, sha(email));
+    for (const x of [dupuis, memeB]) expect((await fiche(x.fiche)).effaceLe).not.toBeNull();
+    for (const x of [collegueA, collegueB, prenomSeul])
+      expect((await fiche(x.fiche)).effaceLe).toBeNull();
+    expect((await copie(collegueB.transmission)).etat).toBe("envoyee");
+  });
+
+  it("même nom et même numéro chez un autre apporteur : bloquée puis vidée, pas le collègue", async () => {
+    const telephone = "0611000001";
+    const t = await transmise(a, { telephone });
+    const meme = await notee(b, { telephone });
+    const collegue = await notee(b, { nom: "Martin", telephone });
+    await retour("consent_optout", t.transmission);
+    expect((await fiche(meme.fiche)).bloqueLe).not.toBeNull();
+    expect((await fiche(collegue.fiche)).bloqueLe).toBeNull();
+    await retour("erasure", t.transmission);
+    expect((await fiche(meme.fiche)).effaceLe).not.toBeNull();
+    expect((await fiche(collegue.fiche)).effaceLe).toBeNull();
+  });
+
+  it("chaque fiche modifiée est tracée, chez l'apporteur qui la porte", async () => {
+    const email = adresse();
+    const t = await transmise(a, { email });
+    const chezB = await notee(b, { email });
+    await retour("consent_optout", t.transmission, sha(email));
+    expect(await traces(a, "opposition_crm")).toContainEqual({ transmissionId: t.transmission });
+    expect(await traces(b, "opposition_crm")).toContainEqual({ personneId: chezB.fiche });
+    await retour("erasure", t.transmission, sha(email));
+    expect(await traces(a, "effacement_crm")).toContainEqual({ transmissionId: t.transmission });
+    expect(await traces(b, "effacement_crm")).toContainEqual({ personneId: chezB.fiche });
+  });
+
+  it("second refus, nouvel événement : la première date de blocage reste", async () => {
+    const t = await transmise(a, { telephone: "0611000002" });
+    await retour("consent_optout", t.transmission);
+    const premiere = new Date("2026-01-02T00:00:00Z");
+    await prisma.apporteurListeInterlocuteur.update({
+      where: { id: t.fiche },
+      data: { bloqueLe: premiere },
+    });
+    expect((await retour("consent_optout", t.transmission)).issue).toBe("applied");
+    expect((await fiche(t.fiche)).bloqueLe).toEqual(premiere);
+  });
+
+  it("transmission sans fiche désignée : sa copie est vidée et gardée", async () => {
+    const t = await transmise(a, { telephone: "0611000003" });
+    await prisma.apporteurTransmission.update({
+      where: { id: t.transmission },
+      data: { interlocuteurId: null },
+    });
+    await retour("erasure", t.transmission);
+    const c = await copie(t.transmission);
+    expect(c).toMatchObject({ chargeChiffree: "[effacé]", etat: "retiree" });
+    expect(c.effaceLe).not.toBeNull();
   });
 });
