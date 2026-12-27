@@ -40,6 +40,7 @@ import {
 import { prestationRefusee } from "@/server/email-manuel/projet";
 import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
 import { suivrePersonne } from "@/server/email-manuel/personne";
+import { lireTrace } from "@/server/email-manuel/trace-effacement";
 import { suppressionDemandee } from "@/server/email-manuel/suppression-stagiaire";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
@@ -370,6 +371,20 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
           ligne.id,
           "retenu au départ : les informations sur cette personne ont été effacées",
         );
+      }
+      // Trace durable d'un effacement. Lecture impossible : l'erreur remonte, rien ne part.
+      const trace = await lireTrace(personne);
+      if (trace === "effacement") {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      if (trace === "opposition") {
+        return retenir(ligne.id, "retenu au départ : opposition sur une adresse de la personne");
+      }
+      if (trace === "inconnu") {
+        return retenir(ligne.id, "retenu au départ : traces d'effacement à vérifier");
       }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
