@@ -1,0 +1,171 @@
+{
+  "slug": "secteurs-apporteur-d-affaires",
+  "titre": "Dans quel secteur connaissez-vous des dirigeants ?",
+  "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant.",
+  "h1": "Dans quel secteur connaissez-vous des dirigeants ?",
+  "h1Accent": "secteur",
+  "reponse": "Choisissez le milieu où vous avez travaillé, acheté ou rendu service. Chaque page de métier propose des questions à poser et des exemples types à montrer.",
+  "fil": "Par secteur d'activité",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "mosaique",
+    "mots": ["Votre secteur", "Vos dirigeants"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "metiers",
+      "intertitre": "Quel métier ressemble à votre carnet d'adresses ?",
+      "accent": "carnet",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sommaire",
+        "themes": [
+          {
+            "titre": "Produire et transporter",
+            "slugs": [
+              "recommander-la-journee-ia-industriel",
+              "recommander-la-journee-ia-transporteur",
+              "recommander-la-journee-ia-viticulteur"
+            ]
+          },
+          {
+            "titre": "Les cabinets",
+            "slugs": [
+              "recommander-la-journee-ia-cabinet-dentaire",
+              "recommander-la-journee-ia-cabinet-d-avocats"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "depart",
+      "intertitre": "Par où commencer quand vous hésitez ?",
+      "accent": "commencer",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Ne cherchez pas le secteur le plus porteur : personne ici ne peut vous dire lequel achète le plus. Cherchez celui dont vous comprenez les journées sans qu'on vous les explique.",
+          "Un ancien poste, un fournisseur fidèle, des voisins de zone d'activité, un bureau d'association : ces liens vous donnent le droit de poser une question simple sans paraître intrus.",
+          "Puis pensez à une personne précise. Si vous ne voyez aucun visage, le secteur est une idée et pas encore une piste."
+        ]
+      }
+    },
+    {
+      "id": "signes",
+      "intertitre": "Quels indices montrent que vous connaissez assez ce milieu ?",
+      "accent": "indices",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "points": [
+          "Vous savez quel mois est chargé et lequel est calme.",
+          "Vous pouvez nommer la tâche que l'on repousse au soir.",
+          "Vous savez qui décide d'un achat, et qui subit la corvée.",
+          "Un dirigeant de ce milieu répondrait à votre message sans se demander qui vous êtes."
+        ]
+      }
+    },
+    {
+      "id": "absent",
+      "intertitre": "Votre domaine ne figure pas ci-dessus, que faire ?",
+      "accent": "domaine",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "paragraphes": [
+          "La liste des pages n'est pas la liste des entreprises que vous pouvez présenter. Commerce, bâtiment, hôtellerie, services à la personne ou collectivité : l'absence de page ne ferme rien.",
+          "La bibliothèque des exemples types se parcourt par situation. Repérez une tâche que votre contact reconnaîtrait, puis posez la question avec ses mots à lui.",
+          "Une entreprise peut déjà être connue d'Axion-IA.com ou réservée par quelqu'un d'autre. La déclaration dans votre espace vous fixe sur ce point."
+        ]
+      }
+    },
+    {
+      "id": "nuance",
+      "intertitre": "Faut-il se limiter à un seul secteur ?",
+      "accent": "seul",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Rien ne vous y oblige. Le contrat ne fixe aucun objectif : vous pouvez présenter un transporteur, puis une mairie, si vous les connaissez tous les deux.",
+          "En revanche, avancer milieu par milieu aide à parler juste. Une phrase entendue dans un atelier ne vaut rien dans un caveau."
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-viticulteur"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cabinet-dentaire"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cabinet-d-avocats"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "La bibliothèque des exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous avez un milieu en tête, mais aucun nom ?",
+    "accent": "milieu",
+    "texte": "Un rendez-vous permet d'y voir clair : quels contacts ont du sens, et lesquels il vaut mieux laisser de côté."
+  }
+}

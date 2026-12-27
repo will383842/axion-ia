@@ -1,0 +1,288 @@
+{
+  "slug": "recommander-la-journee-ia-cabinet-dentaire",
+  "titre": "Comment présenter La Journée IA à un cabinet dentaire ?",
+  "description": "Agenda, fauteuils libres, stocks : de quoi parler à un cabinet dentaire sans jamais toucher au soin ni aux dossiers des patients.",
+  "h1": "Comment présenter La Journée IA à un cabinet dentaire ?",
+  "h1Accent": "dentaire",
+  "reponse": "Parlez du secrétariat et de l'intendance : l'agenda qui se troue, les commandes faites dans l'urgence. Laissez dehors le soin et les dossiers des patients, et dites-le avant tout le reste.",
+  "fil": "Auprès d'un cabinet dentaire",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Agenda", "Rappels", "Stocks"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur la stérilisation, l'assistante valide les commandes proposées, et le praticien reste responsable des règles d'hygiène.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "L'assistante valide les commandes proposées, et le praticien reste responsable des protocoles d'hygiène."
+      }
+    ]
+  },
+  "casLies": ["SA-02", "SA-26", "SA-07"],
+  "sections": [
+    {
+      "id": "limite",
+      "intertitre": "Quelle frontière poser dès la première phrase ?",
+      "accent": "frontière",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "Annoncez au praticien que votre idée ne concerne ni le geste clinique ni ce qu'il note sur ses patients. Elle porte sur ce qui se passe autour : l'accueil, le planning, les achats.",
+          "Cette précaution vous protège aussi. Vous n'avez à lire aucun document du cabinet, à demander aucun nom et à donner aucun avis sur la façon de soigner.",
+          "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples types montrer à un dentiste ?",
+      "accent": "dentiste",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les rendez-vous non honorés réduits et leurs créneaux repris"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'organisation des vacations et des consultations des médecins salariés"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les consommables, les dates limites et la traçabilité de la stérilisation"
+          }
+        ],
+        "intro": "Trois fiches publiées comme des exemples : les absences à l'agenda, les heures de praticiens salariés restées libres, et le suivi des produits avant leur date limite."
+      }
+    },
+    {
+      "id": "accueil",
+      "intertitre": "Quelles questions glisser à l'accueil ?",
+      "accent": "accueil",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des rappels par message, sans aucun détail médical"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "cinq créneaux vides"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des produits dépassent leur date limite au fond d'un tiroir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "le registre de stérilisation se remplit à la main"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Quand un patient ne vient pas, qui propose la place à un autre ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Des demi-journées restent-elles creuses alors que l'attente s'allonge ailleurs ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Vous arrive-t-il de retrouver un produit périmé au fond d'un tiroir ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Le registre de stérilisation se remplit-il encore à la main, parfois en retard ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "qui",
+      "intertitre": "À qui parler dans le cabinet ?",
+      "accent": "qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "centre dentaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "centre de santé"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "dentiste"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un centre dentaire à plusieurs fauteuils",
+            "texte": "Un responsable arbitre les plannings et les achats : c'est à lui, ou à elle, qu'il faut demander un rendez-vous.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un centre de santé géré par une association",
+            "texte": "La direction signe, l'accueil sait où le temps s'en va. Commencez par écouter l'accueil, puis demandez à voir la direction.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un praticien avec une seule assistante",
+            "texte": "Le titulaire décide de tout, souvent entre deux patients. Une phrase courte suffit, à un moment calme.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jamais",
+      "intertitre": "Que laisser hors de la conversation ?",
+      "accent": "hors",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "Aucun outil qui poserait un diagnostic, proposerait un traitement ou lirait une radio.",
+          "Aucune promesse sur le nombre de rendez-vous sauvés : vous n'en savez rien.",
+          "Aucune copie d'écran, liste de patients ou photo de l'agenda, même pour illustrer votre propos.",
+          "Vous êtes vous-même patient du cabinet ? Ne profitez pas du fauteuil pour insister."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Et une fois le praticien intéressé ?",
+      "accent": "praticien",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Demandez-lui s'il accepte d'être présenté, puis déclarez la structure dans votre espace. Elle vous est alors réservée soixante jours.",
+          "Axion-IA.com lui présente La Journée IA et répond à ses questions. Votre rôle s'arrête à la présentation."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quelle commission pour vous si le cabinet achète ?",
+      "accent": "commission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SA-02"
+    },
+    {
+      "type": "cas",
+      "id": "SA-26"
+    },
+    {
+      "type": "cas",
+      "id": "SA-07"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un praticien vous a-t-il parlé de son agenda ?",
+    "accent": "agenda",
+    "texte": "Venez en discuter à un rendez-vous : nous verrons si ce souci relève du bureau, et donc de cette journée."
+  },
+  "droit": [
+    {
+      "phrase": "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34302",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à relire : premier relecteur", "à relire : second relecteur"]
+    }
+  ]
+}
