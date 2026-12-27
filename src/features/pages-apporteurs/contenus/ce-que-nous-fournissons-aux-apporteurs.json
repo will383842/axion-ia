@@ -81,21 +81,45 @@
         "cartes": [
           {
             "titre": "Entreprises",
-            "texte": "Le formulaire de déclaration et la liste de ce que vous avez déjà signalé."
+            "texte": "Le formulaire de déclaration et la liste de ce que vous avez signalé.",
+            "dessin": "fiche"
           },
           {
             "titre": "Mes commissions",
-            "texte": "Un état de compte en lecture, pour savoir ce qui est attendu et ce qui est payé."
+            "texte": "Un état de compte en lecture, pour savoir ce qui est attendu et ce qui est payé.",
+            "dessin": "ecran"
           },
           {
             "titre": "Factures",
-            "texte": "Les autofactures établies en votre nom, les avoirs et les relevés du mois, à télécharger."
+            "texte": "Les autofactures établies en votre nom et les relevés du mois, à télécharger.",
+            "dessin": "accord"
           },
           {
             "titre": "Documents",
-            "texte": "Le contrat signé, la fiche des commissions, le guide, le livret et la charte de marque."
+            "texte": "Le contrat signé, la fiche des commissions, le guide, le livret et la charte de marque.",
+            "dessin": "contrat"
           }
         ]
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Que rapportent ces outils quand une vente aboutit ?",
+      "accent": "rapportent",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
@@ -178,7 +202,7 @@
             ]
           },
           {
-            "titre": "À votre charge",
+            "titre": "Entre vos mains",
             "points": [
               "Vos déplacements et votre téléphone",
               "Vos cotisations et votre comptabilité",
@@ -194,7 +218,7 @@
       "accent": "marque",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -211,10 +235,11 @@
             "citation": "La Société remet à l'Apporteur des documents de présentation"
           }
         ],
-        "paragraphes": [
-          "Le contrat vous accorde un droit gratuit d'utiliser notre nom et notre logo, dans les formes de la charte remise, pour la durée de la collaboration.",
-          "Vous vous présentez toujours comme apporteur d'affaires indépendant, sans commenter ni négocier de prix, ni promettre de résultat. Aucun compte ni aucune page ne s'ouvre au nom de la société.",
-          "Les documents de présentation se transmettent tels quels, sans modification, et vous les rendez ou les détruisez quand le contrat prend fin."
+        "points": [
+          "Un droit gratuit d'utiliser notre nom et notre logo, dans les formes de la charte remise.",
+          "Vous vous présentez comme apporteur indépendant, sans parler de prix ni promettre de résultat.",
+          "Aucun compte ni aucune page ne s'ouvre au nom de la société.",
+          "Les documents de présentation se transmettent tels quels."
         ]
       }
     },
@@ -290,12 +315,14 @@
           {
             "titre": "Une société de formation professionnelle",
             "texte": "Vous remettez le document de présentation à sa direction, puis vous déclarez l'établissement avec son accord.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une épicerie fine",
             "texte": "Une simple conversation au comptoir, notée le soir même dans le formulaire avec la date.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -304,28 +331,93 @@
   "questionsIntertitre": "Que se demande-t-on sur ces outils ?",
   "questions": [
     {
-      "question": "Suis-je obligé de me connecter régulièrement ?",
-      "reponse": "Non. Aucune fréquence de connexion n'est demandée, et un message resté sans réponse n'entraîne rien.",
+      "question": "Que reçoit un apporteur d'affaires Axion-IA.com pour démarrer ?",
+      "reponse": "Un espace personnel en ligne, des documents de présentation, la documentation et des réunions d'information. Leur usage est libre, et aucun droit d'entrée n'est demandé.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur n'est tenu à aucune fréquence de connexion"
-        }
-      ]
-    },
-    {
-      "question": "Faut-il rédiger un bilan de ses visites ?",
-      "reponse": "Aucun compte rendu d'activité n'est réclamé. Seules les informations nécessaires à la déclaration d'une entreprise sont recueillies.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.8"
+          "citation": "sont proposés à son usage"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**2.3** **Aucun compte rendu d'activité ne lui est demandé**"
+          "citation": "n'est redevable d'aucun droit d'entrée"
+        }
+      ]
+    },
+    {
+      "question": "Comment un apporteur d'affaires déclare-t-il une entreprise en ligne ?",
+      "reponse": "Par le formulaire de son lien personnel : SIRET de l'établissement, personne rencontrée, moyen de la joindre et date du contact. La date de fin de réservation est indiquée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de "
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La date de fin de la réservation est indiquée"
+        }
+      ]
+    },
+    {
+      "question": "Où suivre ses commissions d'apporteur d'affaires ?",
+      "reponse": "Dans la partie « Mes commissions » de l'espace personnel : un état de compte en lecture, avec ce qui est attendu et ce qui est payé.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.7"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je utiliser le logo Axion-IA.com sur mes supports d'apporteur ?",
+      "reponse": "Oui, une licence gratuite le permet dans les formes de la charte remise. Présentez-vous toujours comme apporteur d'affaires indépendant, jamais comme représentant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**22 bis.2 — Licence de marque.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.2** Il ne se présente pas comme salarié, "
+        }
+      ]
+    },
+    {
+      "question": "Faut-il se connecter souvent à l'espace apporteur ?",
+      "reponse": "Non, aucune fréquence de connexion n'est demandée et un message resté sans réponse ne change rien à vos droits ni à vos commissions.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est tenu à aucune fréquence de "
+        }
+      ]
+    },
+    {
+      "question": "Les réunions d'information pour apporteurs sont-elles obligatoires ?",
+      "reponse": "Non, les outils, documents et réunions sont proposés à votre usage libre. Vous choisissez ce qui vous sert, à votre rythme.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "sont proposés à son usage"
+        }
+      ]
+    },
+    {
+      "question": "Que faut-il faire des documents si l'on quitte le réseau ?",
+      "reponse": "Cessez de les utiliser et détruisez-les ou rendez-les. Ils restent la propriété d'Axion-IA.com, tout comme son nom et son logo.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La Société remet à l'Apporteur des documents "
         }
       ]
     }
@@ -348,7 +440,12 @@
   "appel": {
     "intertitre": "Voulez-vous voir à quoi ressemble le point de départ ?",
     "accent": "départ",
-    "texte": "Au premier échange, demandez-nous de décrire la déclaration d'une entreprise du début à la fin."
+    "texte": "Prenez rendez-vous et demandez-nous de vous montrer la déclaration d'une entreprise du début à la fin."
   },
-  "avantages": ["espace-personnel", "pas-de-frais", "contrat-lisible"]
+  "avantages": ["espace-personnel", "pas-de-frais", "contrat-lisible"],
+  "challenges": {
+    "intertitre": "Où suivre les challenges et leurs primes ?",
+    "accent": "challenges",
+    "texte": "Le règlement et les dates de chaque challenge sont publiés dans votre espace apporteur. Les Journées IA facturées puis payées par le client peuvent compter, et la prime s'ajoute à la commission. Rien ne vous oblige à participer."
+  }
 }
