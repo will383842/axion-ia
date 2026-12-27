@@ -282,6 +282,7 @@
 .p27[data-page="glossaire"] .gr-liens{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:767px){
+.p27[data-page="glossaire"] .gr-hero .gr-vis{margin-inline:auto}
 .p27[data-page="glossaire"] .gr-rech{margin-top:16px}
 .p27[data-page="glossaire"] .gr-pastille{margin-top:16px;padding:10px 16px}
 .p27[data-page="glossaire"] .gr-th{margin-top:16px}

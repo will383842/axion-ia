@@ -8,7 +8,9 @@ const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 
-const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+// Il demande l'avenant : sans version qui prévoit les primes, la validation est refusée.
+const REGLEMENT_ESSAI =
+  "Une Journée compte si son prix net facturé est d’au moins 700 € HT. Il faut avoir accepté l’avenant.";
 
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
@@ -31,6 +33,7 @@ const h = vi.hoisted(() => ({
   erreurTransaction: null as { code?: string } | null,
   avenants: [] as Array<Record<string, unknown>>,
   erreurAvenants: false,
+  commandeLe: "2026-12-18",
 }));
 
 const primeDefaut = () => ({
@@ -93,17 +96,24 @@ const remettreAZero = () => {
   h.erreurTransaction = null;
   h.avenants = [];
   h.erreurAvenants = false;
+  h.commandeLe = "2026-12-18";
 };
 
 vi.mock("@/auth", () => ({
   auth: async () => (h.user ? { user: { id: "adm-1", role: h.role } } : null),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(url);
+  },
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async () => h.registre),
   lireRegistre: vi.fn(async () => h.registre),
 }));
-// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+// On simule une version qui couvre les primes (« 2.8 ») ; la vraie liste : `valider-prime-contrat.spec.ts`.
 vi.mock("../contrat-primes", () => ({
   contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
@@ -152,6 +162,14 @@ vi.mock("@/lib/prisma", () => {
         );
       },
     },
+    factureFormation: {
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.map((id) => ({
+          id,
+          emiseAt: null,
+          devis: { acceptedAt: new Date(`${h.commandeLe}T10:00:00Z`) },
+        })),
+    },
     apporteurReseau: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.apporteur["id"] ? h.apporteur : null,
@@ -191,13 +209,13 @@ vi.mock("@/lib/prisma", () => {
       ...prisma,
       $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
         if (h.erreurTransaction) throw h.erreurTransaction;
-        return cb(make());
+        return cb({ ...make(), $executeRaw: async () => 1 });
       },
     },
   };
 });
 
-import { refuserPrime, validerPrime } from "../actions-primes-console";
+import { refuserPrime, validerPrime, validerPrimeAction } from "../actions-primes-console";
 
 beforeEach(remettreAZero);
 
@@ -233,6 +251,20 @@ describe("validerPrime : un clic, une commission", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+    );
+  });
+
+  it("le contrôle avant validation reçoit le règlement, l'apporteur et le jour", async () => {
+    const { controlerComptage } = await import("../challenge-controle-comptage");
+    vi.mocked(controlerComptage).mockClear();
+    await validerPrime(PRIME, true);
+    expect(controlerComptage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reglement: REGLEMENT_ESSAI,
+        apporteurId: APP,
+        preuves: h.recompte.preuves,
+        aujourdhui: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
     );
   });
 
@@ -448,6 +480,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
     h.apporteur["signeParSocieteAt"] = new Date("2026-12-12T00:00:00Z");
+    h.commandeLe = "2026-12-10";
     expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat" });
     expect(h.commissions).toHaveLength(0);
   });
@@ -486,20 +519,20 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
 
 describe("contrat qui ne prévoit pas les primes", () => {
   it.each([
-    ["version non couverte", { version: "2.9" }],
-    ["signature sans version", {}],
-    ["version illisible", { version: "deux" }],
-    ["aucune signature", null],
-  ])("%s → refus `contrat_primes`, rien n'est écrit", async (_cas, signature) => {
+    [
+      "version non couverte",
+      { version: "2.9" },
+      "contrat_primes",
+      /^Mandat non accepté : .*avenant/,
+    ],
+    ["signature sans version", {}, "contrat_illisible", /^La version du contrat signé/],
+    ["version illisible", { version: "deux" }, "contrat_illisible", /^La version du contrat signé/],
+    ["aucune signature", null, "contrat_illisible", /^La version du contrat signé/],
+  ])("%s → refus, rien n'est écrit", async (_cas, signature, code, message) => {
     h.apporteur["signatureApporteur"] = signature;
     h.vigilance = { statut: "en_attente_vigilance", demander: true };
     const r = await validerPrime(PRIME, true);
-    expect(r).toEqual({
-      ok: false,
-      code: "contrat_primes",
-      message:
-        "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.",
-    });
+    expect(r).toEqual({ ok: false, code, message: expect.stringMatching(message) });
     expect(h.prime).toEqual(primeDefaut());
     expect(h.commissions).toHaveLength(0);
     expect(h.journal).toHaveLength(0);
@@ -546,7 +579,7 @@ describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
   it("version signée illisible : l'avenant ne la remplace pas", async () => {
     h.apporteur["signatureApporteur"] = { version: "deux" };
     h.avenants = [avenant()];
-    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_illisible" });
     expect(h.commissions).toHaveLength(0);
   });
 
@@ -599,5 +632,60 @@ describe("origine contrôlée à la main", () => {
     expect(h.commissions).toHaveLength(0);
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(JSON.stringify(h.journal)).toContain("origineControleeALaMain");
+  });
+});
+
+describe("adresse ou domaine en commun avec un client : vérifié et écrit par une personne", () => {
+  const trace = () => JSON.stringify(h.journal);
+  it("sans phrase : refus, et le motif garde le code pour la page", async () => {
+    h.controle = "lien_client";
+    expect(await validerPrime(PRIME, true, " ")).toMatchObject({ ok: false, code: "lien_client" });
+    expect(String(h.prime["motif"])).toMatch(/^\[contrôle\] lien_client : /);
+    expect(h.commissions).toHaveLength(0);
+  });
+  it("avec une phrase : validée, et la phrase est au journal", async () => {
+    h.controle = "lien_client";
+    const r = await validerPrime(PRIME, true, "Même centre d'affaires, SIREN différents");
+    expect(r).toEqual({ ok: true });
+    expect(h.commissions).toHaveLength(1);
+    expect(trace()).toContain('"lienClientVerifie":"Même centre d\'affaires, SIREN différents"');
+  });
+  it.each(["rapport_non_date", "attente_rapport", "demande_en_cours"])(
+    "%s : une phrase ne passe pas outre",
+    async (code) => {
+      h.controle = code;
+      expect(await validerPrime(PRIME, true, "vérifié")).toMatchObject({ ok: false, code });
+      expect(h.commissions).toHaveLength(0);
+    },
+  );
+  it("sans lien trouvé, une phrase envoyée n'est pas tracée", async () => {
+    expect(await validerPrime(PRIME, true, "rien à dire")).toEqual({ ok: true });
+    expect(trace()).not.toContain("lienClientVerifie");
+  });
+});
+
+describe("validerPrimeAction : ce que le formulaire envoie arrive au contrôle", () => {
+  const envoyer = async (champs: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ id: PRIME, challengeId: CH, ...champs })) fd.set(k, v);
+    return validerPrimeAction(fd).then(
+      () => "",
+      (e: Error) => e.message,
+    );
+  };
+  it("sans la case : redirection avec l'erreur, aucune commission", async () => {
+    expect(await envoyer({})).toContain("?erreur=origine_non_controlee");
+    expect(h.commissions).toHaveLength(0);
+  });
+  it("avec la case : validée", async () => {
+    expect(await envoyer({ origine: "on" })).toContain("?retour=validee");
+    expect(h.commissions).toHaveLength(1);
+  });
+  it("la phrase sur le lien est transmise", async () => {
+    h.controle = "lien_client";
+    expect(await envoyer({ origine: "on" })).toContain("?erreur=lien_client");
+    expect(await envoyer({ origine: "on", lien: "Domiciliation commune" })).toContain(
+      "?retour=validee",
+    );
   });
 });

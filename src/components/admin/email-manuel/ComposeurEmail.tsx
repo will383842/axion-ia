@@ -33,6 +33,7 @@ import { OBJET_MAX } from "@/lib/email-manuel/composeur";
 interface Props {
   entiteType: EntiteDestinataire;
   entiteId: string;
+  projetId?: string;
   onFermer: () => void;
 }
 
@@ -69,11 +70,15 @@ function cleAleatoire(): string {
   return crypto.randomUUID().replace(/-/g, "");
 }
 
-export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props) {
+export default function ComposeurEmail({ entiteType, entiteId, projetId, onFermer }: Props) {
   const routeur = useRouter();
   // La fiche client range l'historique dans un onglet ; les autres l'affichent sous le bouton.
   const ficheClient = entiteType === "Client" || entiteType === "ClientContact";
-  const ou = ficheClient ? "dans l'onglet E-mails de la fiche" : "dans l'historique de la fiche";
+  const ou = projetId
+    ? "dans l'historique de la prestation"
+    : ficheClient
+      ? "dans l'onglet E-mails de la fiche"
+      : "dans l'historique de la fiche";
   const dialogue = useRef<HTMLDialogElement | null>(null);
   const continuer = useRef<HTMLButtonElement | null>(null);
   const terminer = useRef<HTMLButtonElement | null>(null);
@@ -120,7 +125,12 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   useEffect(() => {
     dialogue.current?.showModal();
     let annule = false;
-    ouvrirComposeurAction({ entiteType, entiteId, cleIdempotence: cle })
+    ouvrirComposeurAction({
+      entiteType,
+      entiteId,
+      cleIdempotence: cle,
+      ...(projetId ? { projetId } : {}),
+    })
       .then((r) => {
         if (annule) return;
         if (!r.ok) {
@@ -144,7 +154,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
     return () => {
       annule = true;
     };
-  }, [entiteType, entiteId, cle]);
+  }, [entiteType, entiteId, projetId, cle]);
 
   // Recharger ou quitter la page perdrait aussi le texte.
   useEffect(() => {

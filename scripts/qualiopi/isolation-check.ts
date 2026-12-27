@@ -149,6 +149,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",
+  // « Écrire à une nouvelle adresse » (F8) : la fiche prospect naît par la porte UNIQUE de création
+  // des clients (`crm/porte-client`), jamais par une seconde porte à côté.
+  "src/server/email-manuel/adresse-libre.ts",
   // Le worker de ces e-mails relit la même liste d’essai juste avant de donner l’e-mail au fournisseur.
   "src/server/queue/workers/email-manuel-worker.ts",
   // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
@@ -331,6 +334,18 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    (même pièce, vendeur et acheteur inversés) plutôt que d'en écrire une seconde. Nommés un par un.
   "src/features/apporteurs-reseau/autofacture-donnees.ts",
   "src/features/apporteurs-reseau/commissions.ts",
+  // Encaissement rejeté (3-G3, PR #5184) — avant un versement, les encaissements de la facture client sont
+  //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
+  //    secondes. Rien n'y est écrit. Nommé seul.
+  "src/features/apporteurs-reseau/facturation.ts",
+  // Signalements de présentation (2026-12-26, PR #5179) — un devis signé dont la facture non payée a été
+  //    annulée par avoir est de nouveau « à facturer » : même règle que la console des devis
+  //    (`factureEteinteSansPaiement`, lecture seule), pour ne pas en écrire une seconde. Rien d'autre
+  //    n'en est importé. Nommé seul.
+  "src/features/apporteurs-reseau/signalements-presentation.ts",
+  // Entreprises déjà connues (2026-12-27, PR #5220) — un solde annulé par avoir reste à facturer : même
+  //    règle que les signalements (`factureEteinteSansPaiement`, lecture seule). Nommé seul.
+  "src/features/apporteurs-reseau/etablissement-presentation.ts",
   // Réseau d'apporteurs (2026-12-04, PR #2961) — un e-mail d'argent qui ne part pas lève une alerte
   //    dans la console (`creerOuDedup`, import PARESSEUX) EN PLUS de l'e-mail interne : la panne de la
   //    file d'e-mails est précisément le cas où l'alerte par e-mail ne partirait pas. Voie unique du
@@ -948,6 +963,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
   //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
+  // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
+  // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
+  "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
@@ -963,6 +981,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
+  // #5139 : le test appelle les vraies actions d’approbation et de refus de la file retenue.
+  "src/server/email/__tests__/retenue-des-ajouts.spec.ts",
   // #4928 et #4930 : tests qui lisent les vraies règles du domaine.
   "src/app/questionnaire/__tests__/l-alerte-interne-part-meme-pour-un-essai.spec.ts",
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",

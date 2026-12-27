@@ -39,6 +39,7 @@ import {
 import { alerteInterne } from "./alerte-interne";
 import { dateFr } from "./autofacture-donnees";
 import {
+  compteDansLaCommande,
   commandeRenduePourLaLigne,
   etatDeLaCommande,
   netDeLaCommande,
@@ -62,6 +63,7 @@ import {
   type GrilleCommission,
 } from "./regles";
 import { litigeDisponible } from "./litige";
+import { suspenduePourRejet } from "./encaissement-rejete";
 import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
 import { retenir, type Piece } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
@@ -834,10 +836,17 @@ export async function reprendreApresAvoirsClients(
       // jamais du moment où le passage l'a vu : la ligne se réduit quand l'argent part, REMONTE
       // quand il revient (facture refaite ou complément payé), sans jamais dépasser la cible.
       const etat = etatDeLaCommande(lu.membres, lu.avoirs, lu.totalDevisCents);
+      // Encaissement rejeté puis vente annulée par avoir : plus aucune facture n'est payée ni ne
+      // reste à payer. Les avoirs comptent alors tous, sinon la commission resterait due à vie.
+      const vivantes = lu.membres.filter((m) => m.statut !== "brouillon" && m.statut !== "annulee");
+      const toutAnnule =
+        vivantes.length > 0 && !vivantes.some((m) => compteDansLaCommande(m, lu.avoirs));
       const { avoirs: actifs } = netDeLaCommande(
-        lu.membres.filter((m) => m.statut === "payee"),
+        toutAnnule ? vivantes : lu.membres.filter((m) => m.statut === "payee"),
         lu.avoirs,
       );
+      // Rejet en attente d'un nouveau paiement : rien ne bouge, la commission reprendra telle quelle.
+      if (etat.enAttente && groupe.some(suspenduePourRejet)) continue;
       // Tour 2/2 (défaut 5) : un avoir brouillon ou ANNULÉ n'a pas d'effet — mais la reprise faite
       // quand il était actif est compensée (complément), et une ligne réduite remonte. Rien ne se
       // réduit ni ne se reprend sans avoir actif (une suspension automatique est levée).

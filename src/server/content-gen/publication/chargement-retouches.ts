@@ -23,6 +23,7 @@ import { controlerSurfacePublication, resumerViolations } from "../quality/barri
 import { financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { countWords } from "../shared/meta-length";
 import { texteDuCorps } from "../shared/sources-et-chapo";
+import { refusDePublication } from "./adresse-finale";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 
 export const PLAFOND_ENTREES = 60;
@@ -108,7 +109,7 @@ interface FicheLue {
   promotedToTier1At: Date | null;
   reviewNotes: string | null;
   reviewedBy?: string | null;
-  job: { outputJsonRaw: unknown; contentType?: string };
+  job: { outputJsonRaw: unknown; inputPayload?: unknown; contentType: string };
 }
 
 export interface LectureChargement {
@@ -122,7 +123,7 @@ export interface LectureChargement {
         promotedToTier1At: true;
         reviewNotes: true;
         reviewedBy: true;
-        job: { select: { outputJsonRaw: true; contentType: true } };
+        job: { select: { outputJsonRaw: true; inputPayload: true; contentType: true } };
       };
     }): Promise<FicheLue[]>;
     updateMany(args: {
@@ -339,6 +340,14 @@ async function evaluer(
   if (violations.length > 0) {
     return refus(`interdit de doctrine : ${resumerViolations(violations)}`);
   }
+  // Même refus immédiat qu'à l'approbation : la phrase est citée.
+  const interdit = refusDePublication({
+    ...fiche.job,
+    id: fiche.jobId,
+    inputPayload: fiche.job.inputPayload,
+    outputJsonRaw: fusion,
+  });
+  if (interdit) return refus(interdit);
   if (fiche.reviewedBy) {
     avertissements.push(
       "fiche déjà relue par un humain : le worker ne rejoue ni fact-check ni gardes liens/chiffres sur ce texte, à relire soi-même",
@@ -360,7 +369,7 @@ async function evaluerTout(db: LectureChargement, entrees: EntreeRetouche[]) {
       promotedToTier1At: true,
       reviewNotes: true,
       reviewedBy: true,
-      job: { select: { outputJsonRaw: true, contentType: true } },
+      job: { select: { outputJsonRaw: true, inputPayload: true, contentType: true } },
     },
   });
   const parId = new Map(fiches.map((f) => [f.id, f]));

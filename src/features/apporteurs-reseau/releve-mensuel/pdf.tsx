@@ -19,6 +19,7 @@ import { uploadToR2 } from "@/lib/r2-storage";
 // enregistrées à son import ; aucun import direct du domaine Qualiopi (garde d'isolation).
 import { styles as base, txt, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
 import { DELAI_CONTESTATION_APPORTEUR_JOURS } from "../autofacture-donnees";
+import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
 import { sha256Hex } from "./empreinte";
 import type { ContenuReleveV1, LigneReleve, PieceReleve, VirementReleve } from "./types";
 
@@ -298,7 +299,9 @@ export function ReleveMensuelPdf({
               <View key={`e${i}`} style={styles.ligne} wrap={false}>
                 <Text>
                   {txt(
-                    `En attente d'autofacture depuis le ${jour(r.depuisLe)} : ${r.entreprise ?? "entreprise présentée"}${r.prestation ? `, ${r.prestation}` : ""}, ${eur(r.montantHtCents)} HT${r.motif ? ` (${r.motif})` : ""}`,
+                    r.motif === MOTIF_FACTURE_APPORTEUR
+                      ? `En attente de votre facture depuis le ${jour(r.depuisLe)} : ${r.prestation ?? "prime exceptionnelle"}, ${eur(r.montantHtCents)} HT. Aucune autofacture ne sera établie pour cette somme : envoyez-nous votre facture.`
+                      : `En attente d'autofacture depuis le ${jour(r.depuisLe)} : ${r.entreprise ?? "entreprise présentée"}${r.prestation ? `, ${r.prestation}` : ""}, ${eur(r.montantHtCents)} HT${r.motif ? ` (${r.motif})` : ""}`,
                   )}
                 </Text>
               </View>

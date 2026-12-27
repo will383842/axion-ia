@@ -24,9 +24,11 @@ import type { ResultatAppelPorte, ResultatCritere, SortiePorte } from "./contrat
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 import type { CompteurCout } from "./roles/commun";
 
+// Corps assez long : un article de quelques mots est désormais signalé « texte incomplet ».
+const REMPLISSAGE = `<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`;
 const article = {
   directAnswer: "Réponse sur kw.",
-  bodyHtml: "<h2>kw ?</h2><p>x</p><ul><li>a</li></ul>",
+  bodyHtml: `<h2>kw ?</h2><p>x</p>${REMPLISSAGE}<ul><li>a</li></ul>`,
   faq: [],
   h1DansSortieBrute: false,
 };
@@ -131,8 +133,7 @@ const depose: ArticleDepose = {
   motCle: "kw",
   article: {
     directAnswer: "Choisir un outil d'IA se fait selon votre besoin réel.",
-    bodyHtml:
-      "<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p><ul><li>Budget</li></ul>",
+    bodyHtml: `<h2>Comment choisir un outil d'IA ?</h2><p>Environ 60 % des PME testent un outil. Voyez le budget.</p>${REMPLISSAGE}<ul><li>Budget</li></ul>`,
     faq: [{ question: "Combien ?", answer: "Entre 20 et 50 euros par mois." }],
     h1DansSortieBrute: false,
   },
@@ -177,16 +178,16 @@ describe("C44 : la forme ne coûte aucune réécriture ; le fond en a une seule"
     });
   });
 
-  it("(c) deux défauts graves : une réécriture, puis abandon plafond_atteint (le fond bloque)", async () => {
+  it("(c) deux défauts graves : une réécriture, puis relecture obligatoire (le fond bloque la publication)", async () => {
     vi.mocked(reecrireSections).mockResolvedValue(avecProblemes([]));
     vi.mocked(verifierFaits).mockResolvedValue(verifGrave);
     const { p, deposes } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
     expect(reecrireSections).toHaveBeenCalledTimes(1);
-    expect(deposes).toHaveLength(0);
+    expect(deposes).toHaveLength(1);
   });
 
   it("voie de reprise : forme sans réécriture, défaut grave : une réécriture de fond, pas d'abandon", async () => {
@@ -277,7 +278,7 @@ describe("C44 : plafond de coût et FOND non corrigé", () => {
 });
 
 describe("C44 : expert, abandon fond sur q3 faible ou conseil faire seul", () => {
-  it("q3 < 3 : abandon, même quand la question la plus faible est de forme (code generique)", async () => {
+  it("q3 < 3 : à relire, même quand la question la plus faible est de forme (code generique)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: { q1: 1, q3: 1 },
@@ -285,10 +286,13 @@ describe("C44 : expert, abandon fond sur q3 faible ou conseil faire seul", () =>
       codeRefus: "generique",
     } as never);
     const { p } = ports(async () => porteOk);
-    expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "abandonne" });
+    expect(await lancerContenu(besoin, p)).toMatchObject({
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
+    });
   });
 
-  it("conseil_faire_seul : abandon (doctrine)", async () => {
+  it("conseil_faire_seul : à relire (doctrine)", async () => {
     vi.mocked(critiquerArticle).mockResolvedValue({
       verdict: "reecrire",
       notes: { q3: 4 },
@@ -297,8 +301,8 @@ describe("C44 : expert, abandon fond sur q3 faible ou conseil faire seul", () =>
     } as never);
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "doctrine",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
   });
 

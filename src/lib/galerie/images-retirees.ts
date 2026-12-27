@@ -10,6 +10,7 @@ import type { Prisma } from "../../../prisma/generated/client";
 /** Slugs (identiques en fr et en) des images retirées. Ajouter ici, nulle part ailleurs. */
 export const SLUGS_IMAGES_RETIREES: readonly string[] = [
   "axion-ia-williams-jullin-portrait-salle-de-reunion",
+  "williams-jullin-reunion-de-travail-en-salle-de-reunion",
 ];
 
 export function estImageRetiree(slug: string): boolean {

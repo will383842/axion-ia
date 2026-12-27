@@ -1,5 +1,6 @@
 // Challenges d'apporteurs — création d'un BROUILLON. Écriture : administrateurs (`facturer`).
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
@@ -12,7 +13,7 @@ import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles"
 import {
   LIBELLES_RECOMPENSE,
   NIVEAUX_CREABLES,
-  TYPES_RECOMPENSE,
+  TYPES_CREABLES,
   type TypeRecompense,
 } from "@/features/apporteurs-reseau/challenge-reglement-genere";
 import { lireReglagesChallenges } from "@/features/apporteurs-reseau/challenge-reglages";
@@ -21,6 +22,8 @@ import { prisma } from "@/lib/prisma";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Nouveau challenge | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +113,7 @@ export default async function NouveauChallengePage({
         ) : null}
         {reglages.prix_net_minimum_cents.valeur === null ? (
           <p role="alert" className="admin-alert admin-alert-error">
-            Aucun prix minimum n&apos;est réglé : le règlement généré n&apos;en parlera pas.{" "}
+            Aucun prix minimum n&apos;est réglé : réglez-le avant de générer le règlement.{" "}
             <Link href={`${base}/reglages`} className="underline">
               Réglages
             </Link>
@@ -118,9 +121,10 @@ export default async function NouveauChallengePage({
         ) : null}
         <FormulaireChallengePaliers
           key={modele?.c.id ?? "neuf"}
+          depuis={modele?.c.id}
           marchesMax={marchesMax}
           niveaux={Object.entries(NIVEAUX_CREABLES).map(([value, label]) => ({ value, label }))}
-          types={TYPES_RECOMPENSE.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
+          types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
           initial={{
             textes: modele
               ? {
