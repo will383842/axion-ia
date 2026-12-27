@@ -122,9 +122,10 @@
           }
         ],
         "paragraphes": [
-          "Oui. Le contrat écrit que vous organisez librement votre activité et vos horaires, et qu'aucun objectif, quota ou volume minimum ne vous est assigné.",
-          "Un trimestre sans aucune présentation n'est donc pas une faute, et aucun message reçu de la société ne vaut consigne. Vous déclarez une entreprise quand l'occasion se présente."
-        ]
+          "Oui : vous organisez librement votre activité et vos horaires, sans objectif ni volume minimum.",
+          "Une occasion se présente ? Vous déclarez l'entreprise. Le reste du temps, rien n'est attendu de vous."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -132,7 +133,7 @@
       "intertitre": "Que rapporte une vente, prise isolément ?",
       "accent": "vente",
       "fond": "peche",
-      "chapo": "Raisonnez une entreprise à la fois : c'est la seule unité honnête.",
+      "chapo": "Chaque entreprise présentée qui achète compte pour elle-même.",
       "bloc": {
         "type": "formule",
         "sources": [
@@ -160,11 +161,11 @@
     },
     {
       "id": "total",
-      "intertitre": "Pourquoi n'annonçons-nous aucun total ?",
-      "accent": "total",
+      "intertitre": "Comment ce complément se construit-il, vente après vente ?",
+      "accent": "vente après vente",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -175,9 +176,22 @@
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Nous ignorons qui vous connaissez, qui achètera et à quelle date la facture sera réglée.",
-          "Ne bâtissez donc aucun budget sur ces sommes : un loyer ou un crédit demande une ressource que celle-ci n'est pas."
+        "cartes": [
+          {
+            "titre": "Une rencontre",
+            "texte": "Un dirigeant que vous connaissez parle d'une tâche qui lui pèse.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Une déclaration",
+            "texte": "Vous l'inscrivez avec son accord, en quelques minutes de saisie.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Une facture payée",
+            "texte": "La commission est due quand le client a payé toute sa facture.",
+            "dessin": "accord"
+          }
         ]
       }
     },
@@ -200,9 +214,9 @@
           }
         ],
         "points": [
-          "Oui : sans numéro actif, pas de contrat signé ni de paiement.",
-          "Si vous avez déjà une structure, vérifiez que l'apport d'affaires entre dans ce qu'elle déclare faire.",
-          "La page consacrée au SIREN explique comment s'en assurer."
+          "Un numéro SIREN actif est demandé pour signer et être payé.",
+          "Une structure existante convient, si l'apport d'affaires entre dans son activité déclarée.",
+          "La page consacrée au SIREN explique comment le vérifier."
         ]
       }
     },
@@ -245,41 +259,108 @@
           {
             "titre": "Un concessionnaire automobile",
             "texte": "Vous y passez pour votre métier et son directeur parle des relances d'atelier et des dossiers de financement.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une crèche associative",
             "texte": "Parent ou bénévole, vous voyez la direction jongler avec les plannings et les dossiers des familles.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "table"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Et si ce complément ne vous convient plus ?",
+  "questionsIntertitre": "Comment tenir ce complément à côté de votre métier ?",
   "questions": [
     {
-      "question": "Peut-on arrêter pendant qu'une commande est en cours ?",
-      "reponse": "Oui, avec 30 jours de préavis. La fin du contrat ne retire pas une commission déjà acquise.",
+      "question": "Comment gagner un complément de revenu en recommandant des entreprises ?",
+      "reponse": "En présentant à Axion-IA.com des dirigeants que vous connaissez. Quand l'un d'eux achète et paie toute sa facture, vous touchez la commission prévue au contrat.",
       "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.8"
-        },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "La fin\ndu mandat, quelle qu'en soit la cause, ne fait obstacle ni à l'acquisition ni au paiement des commissions"
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },
     {
-      "question": "Est-ce ouvert à une personne salariée ?",
-      "reponse": "Le contrat exige un SIREN actif. Une personne salariée vérifie d'abord son contrat de travail, et ne présente pas son employeur.",
+      "question": "Peut-on être apporteur d'affaires le soir ou le week-end ?",
+      "reponse": "Oui, vous choisissez librement vos horaires. La déclaration se remplit quand vous le souhaitez, et l'équipe d'Axion-IA.com mène ensuite les rendez-vous avec l'entreprise.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.3"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horai"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        }
+      ]
+    },
+    {
+      "question": "L'apport d'affaires se cumule-t-il avec une activité d'indépendant ?",
+      "reponse": "Oui, le contrat n'impose aucune exclusivité. Vérifiez les clauses de vos autres contrats et les règles de votre profession avant de présenter vos propres contacts.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on arrêter l'apport d'affaires quand on n'a plus le temps ?",
+      "reponse": "Oui, à tout moment, par courriel, avec 30 jours de préavis et sans motif à donner. Les commissions déjà acquises restent payées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**11.1** Chaque partie peut résilier le contrat à tout moment"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Les autofactures émises avant la fin du contrat restent payables"
+        }
+      ]
+    },
+    {
+      "question": "Une personne salariée peut-elle compléter son salaire ainsi ?",
+      "reponse": "Oui, avec un SIREN actif et après lecture de son contrat de travail. Elle présente d'autres entreprises que son employeur, qui ne peut pas être déclaré.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "numéro SIREN valide et actif"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens "
+        }
+      ]
+    },
+    {
+      "question": "Faut-il avancer de l'argent pour démarrer ce complément ?",
+      "reponse": "Non, aucun droit d'entrée ni contribution n'est demandé. Vos propres frais, comme vos déplacements, restent à votre charge : vous les maîtrisez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.5** L'Apporteur supporte seul ses frais."
         }
       ]
     }
@@ -305,7 +386,12 @@
   "appel": {
     "intertitre": "Quelques contacts vous viennent-ils déjà en tête ?",
     "accent": "contacts",
-    "texte": "Un rendez-vous permet de voir si l'activité tient à côté de la vôtre, avant toute signature."
+    "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
   },
-  "avantages": ["espace-personnel", "liberte", "arret-libre"]
+  "avantages": ["espace-personnel", "liberte", "arret-libre"],
+  "challenges": {
+    "intertitre": "Un complément peut-il aussi rapporter des primes ?",
+    "accent": "primes",
+    "texte": "Même à temps partiel, vos Journées IA facturées puis payées par le client peuvent compter dans un challenge, et la prime s'ajoute à la commission. Vous y prenez part quand votre agenda le permet."
+  }
 }
