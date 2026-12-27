@@ -51,6 +51,7 @@ import {
 } from "@/server/partners-sync/producteurs/facturation";
 import {
   facturesVivantesDeLaPlace,
+  retenirSession,
   verrouillerInscription,
 } from "@/server/qualiopi/sessions/reaffectation";
 
@@ -266,6 +267,9 @@ export async function genererFactureParInscriptionAction(
       return transactionFaitFacturation(
         prisma,
         async (tx) => {
+          // La session AVANT l'inscription : même ordre que le retour en intra, sinon les deux
+          // s'interbloquent (la clé étrangère de la facture demande aussi la session).
+          await retenirSession(tx, enrollment.session.id);
           // Le destinataire vient d'une lecture faite plus haut : sous verrou, on vérifie que
           // l'employeur est toujours le même. Sinon la facture de l'un suivrait la place de l'autre.
           const actuelle = await verrouillerInscription(tx, enrollment.id);

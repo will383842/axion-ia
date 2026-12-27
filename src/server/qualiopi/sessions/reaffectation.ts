@@ -15,6 +15,10 @@
  * l'inscription a pu changer de main et garder les factures de l'ancienne entreprise. La visibilité
  * devra comparer le SIREN de `destinataireSiret` à celui de l'entreprise connectée.
  *
+ * ORDRE DES VERROUS, partout : la session d'abord, l'inscription ensuite. Le retour en intra tient
+ * la session puis prend les places ; une émission de facture qui prendrait la place puis (par la
+ * clé étrangère de la facture) la session s'interbloquerait avec lui.
+ *
  * Module sans `"use server"` : ce n'est pas un point d'entrée HTTP.
  */
 
@@ -154,6 +158,22 @@ export async function verrouillerSession(
   return tx.trainingSession.findUnique({
     where: { id: sessionId },
     select: { interEntreprises: true, clientId: true },
+  });
+}
+
+/**
+ * Retient la session pendant l'émission d'une facture de place ; `null` si elle n'existe pas. À
+ * appeler AVANT `verrouillerInscription`. `KEY SHARE` suffit : il exclut le `FOR UPDATE` de la
+ * bascule inter/intra, sans faire attendre les autres émissions de la même session.
+ */
+export async function retenirSession(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ interEntreprises: boolean } | null> {
+  await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${sessionId}::uuid FOR KEY SHARE`;
+  return tx.trainingSession.findUnique({
+    where: { id: sessionId },
+    select: { interEntreprises: true },
   });
 }
 

@@ -10,10 +10,14 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
 const h = vi.hoisted(() => ({
   userId: "",
   /** Exécuté entre la LECTURE de l'inscription et la CRÉATION de la facture. */
   pendantEmission: null as null | (() => Promise<void>),
+  /** Exécuté dans la transaction qui vient de verrouiller une inscription. */
+  placeVerrouillee: null as null | ((tx: Tx) => Promise<void>),
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -25,6 +29,17 @@ vi.mock("@/server/actions/knowledge/_guards", () => {
     requireAdminPublish: s,
     requireAdminDelete: s,
     requireSuperAdmin: s,
+  };
+});
+vi.mock("@/server/qualiopi/sessions/reaffectation", async (original) => {
+  const vrai = await original<typeof import("@/server/qualiopi/sessions/reaffectation")>();
+  return {
+    ...vrai,
+    verrouillerInscription: async (tx: Tx, id: string) => {
+      const place = await vrai.verrouillerInscription(tx, id);
+      await h.placeVerrouillee?.(tx);
+      return place;
+    },
   };
 });
 vi.mock("@/server/qualiopi/documents/organisme", async (original) => ({
@@ -154,17 +169,37 @@ const estInter = async (id: string) =>
 const traces = (targetId: string) =>
   prisma.activityLog.findMany({ where: { targetId }, orderBy: { createdAt: "asc" } });
 
+/**
+ * Attend qu'une autre connexion soit BLOQUÉE par un verrou que tient `tx` (lu dans `pg_locks`),
+ * au lieu de dormir un temps fixe. Si `action` se termine sans jamais attendre, le verrou manque.
+ */
+async function attendreUnBloque(tx: Tx, action: Promise<unknown>): Promise<void> {
+  let finie = false;
+  const fin = () => void (finie = true);
+  action.then(fin, fin);
+  const [moi] = await tx.$queryRaw<[{ pid: number }]>`SELECT pg_backend_pid() AS pid`;
+  const limite = Date.now() + 4_000; // sous le délai de 5 s d'une transaction Prisma
+  while (Date.now() < limite) {
+    const [{ n }] = await prisma.$queryRaw<[{ n: number }]>`
+      SELECT count(*)::int AS n FROM pg_locks
+      WHERE NOT granted AND ${moi.pid}::int = ANY(pg_blocking_pids(pid))`;
+    if (n > 0) return;
+    if (finie) throw new Error("l'action s'est terminée sans attendre le verrou");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  throw new Error("aucune connexion bloquée par cette transaction");
+}
+
 /** Garde `travail` dans une transaction ouverte, lance `action`, valide, puis rend son résultat. */
 async function pendantUneTransaction<T>(
-  travail: (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => Promise<unknown>,
+  travail: (tx: Tx) => Promise<unknown>,
   action: () => Promise<T>,
 ): Promise<T> {
   let enCours!: Promise<T>;
   await prisma.$transaction(async (tx) => {
     await travail(tx);
     enCours = action();
-    // Laisse à l'action le temps d'arriver au verrou (ou, sans verrou, de passer à côté).
-    await new Promise((r) => setTimeout(r, 700));
+    await attendreUnBloque(tx, enCours);
   });
   return enCours;
 }
@@ -213,6 +248,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   h.pendantEmission = null;
+  h.placeVerrouillee = null;
 });
 
 afterAll(async () => {
@@ -620,6 +656,36 @@ describe("repasser une session d'inter à intra", () => {
     );
     expect(r).toHaveProperty("error");
     expect(await estInter(s)).toBe(true);
+  });
+});
+
+describe("émettre une facture pendant un retour en intra", () => {
+  const basculer = (sessionId: string) =>
+    setSessionInterEntreprisesAction({ sessionId, interEntreprises: false });
+
+  async function placeFacturable() {
+    const e = await inscription(await session({ inter: true, clientId: ids.a }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  it("COURSE : l'émission tient la place, la bascule attend : aucun interblocage", async () => {
+    const e = await placeFacturable();
+    let bascule!: ReturnType<typeof basculer>;
+    h.placeVerrouillee = async (tx) => {
+      h.placeVerrouillee = null;
+      bascule = basculer(e.sessionId);
+      // Prise dans le mauvais ordre, la bascule tiendrait ici la session et attendrait la place :
+      // la création de la facture, juste après, fermerait la boucle.
+      await attendreUnBloque(tx, bascule);
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toHaveProperty("data");
+    expect(await bascule).toEqual({ data: { sessionId: e.sessionId } });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(1);
+    expect(await estInter(e.sessionId)).toBe(false);
   });
 });
 

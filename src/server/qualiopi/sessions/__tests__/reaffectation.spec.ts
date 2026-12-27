@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   refusChangementEmployeur,
   refusRetourIntra,
+  retenirSession,
   verrouillerInscription,
   verrouillerSession,
 } from "../reaffectation";
@@ -157,13 +158,14 @@ describe("refusRetourIntra", () => {
 
 describe("le verrou est posé AVANT la lecture", () => {
   it.each([
-    ["inscription", verrouillerInscription, "enrollments", "place"],
-    ["session", verrouillerSession, "training_sessions", "session"],
-  ] as const)("%s", async (_n, verrouiller, table, lecture) => {
+    ["inscription", verrouillerInscription, "enrollments", "place", "FOR UPDATE"],
+    ["session", verrouillerSession, "training_sessions", "session", "FOR UPDATE"],
+    ["session, émission", retenirSession, "training_sessions", "session", "FOR KEY SHARE"],
+  ] as const)("%s", async (_n, verrouiller, table, lecture, force) => {
     const { tx, journal } = fausseTx({});
     await verrouiller(tx, "x");
     expect(journal).toHaveLength(2);
-    expect(journal[0]).toMatch(new RegExp(`"${table}".*FOR UPDATE`));
+    expect(journal[0]).toMatch(new RegExp(`"${table}".*${force}$`));
     expect(journal[1]).toBe(lecture);
   });
 
