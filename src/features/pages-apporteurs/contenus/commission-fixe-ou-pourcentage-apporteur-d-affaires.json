@@ -20,6 +20,7 @@
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "fiche",
         "sources": [
           {
             "type": "plan12A",
@@ -33,7 +34,7 @@
         ],
         "paragraphes": [
           "Un forfait est une somme décidée d'avance pour une vente précise. Vous la connaissez avant même d'avoir parlé à un dirigeant.",
-          "Son intérêt tient à sa lisibilité. Sa limite aussi : un prix plus élevé pour la même journée ne l'augmente pas."
+          "Sa force : il se lit d'un coup d'œil."
         ]
       }
     },
@@ -44,6 +45,7 @@
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "ecran",
         "sources": [
           {
             "type": "plan12A",
@@ -56,8 +58,8 @@
           }
         ],
         "paragraphes": [
-          "Un pourcentage est une part du montant facturé hors taxes. Il grandit avec la vente et rétrécit avec elle.",
-          "Il oblige à connaître l'assiette, c'est-à-dire les lignes de la facture sur lesquelles on le calcule, et celles qu'on écarte."
+          "Un pourcentage est une part du montant facturé hors taxes, qui suit la taille de la vente.",
+          "Sa force : une mise en service plus large rapporte davantage."
         ]
       }
     },
@@ -93,12 +95,12 @@
           [
             "Connu avant la vente",
             "Oui, pour le prix de référence",
-            "Non, il faut attendre le devis"
+            "Oui, dès que le devis est établi"
           ],
           [
-            "Effet d'une remise",
-            "La somme baisse dans la même proportion",
-            "La part baisse avec le montant facturé"
+            "Ce qui le fait grandir",
+            "Le nombre de Journées IA payées",
+            "Le montant de la mise en service payée"
           ],
           [
             "Ce qu'il faut lire",
@@ -160,10 +162,9 @@
         ],
         "points": [
           "Sur quel montant le calcul se fait-il : hors taxes ou avec taxes ?",
-          "Quelles prestations sont écartées, et où est écrite cette liste ?",
-          "Que devient la somme si le prix est remisé ?",
-          "Quel événement la rend due : la signature, la livraison ou le paiement ?",
-          "Pendant combien de temps une somme déjà reçue peut-elle être reprise ?"
+          "Quelles prestations entrent dans le calcul, et où est écrite cette liste ?",
+          "Quel événement rend la somme due : la signature, la livraison ou le paiement ?",
+          "Sous quel délai, écrit dans le contrat, la somme est-elle payée ?"
         ]
       }
     },
@@ -173,26 +174,22 @@
       "accent": "identique",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
           },
           {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "vingt-quatre mois suivant **la date de l'annulation**"
+            "type": "plan12A",
+            "ref": "A.3"
           }
         ],
-        "paragraphes": [
-          "Dans notre contrat, les deux calculs attendent la même chose : que le client ait réglé toute la facture de la part concernée.",
-          "Un avoir les touche aussi l'un et l'autre, avec une reprise possible pendant 24 mois après l'annulation."
+        "points": [
+          "Les deux calculs attendent le paiement complet de la part concernée.",
+          "Les deux sont écrits dans le même contrat, à lire avant de signer.",
+          "Les deux portent sur des ventes que la société facture elle-même."
         ]
       }
     },
@@ -217,12 +214,14 @@
           {
             "titre": "Un négoce de matériaux",
             "texte": "Une journée pour l'équipe du comptoir, puis peut-être l'automatisation de la saisie des bons de commande.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une association sportive départementale",
             "texte": "Des salariés qui gèrent licences et calendriers, pour qui une journée peut suffire.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "route"
           }
         ]
       }
@@ -249,6 +248,64 @@
           "ref": "A.3"
         }
       ]
+    },
+    {
+      "question": "Commission au forfait ou au pourcentage : laquelle rapporte le plus ?",
+      "reponse": "Cela dépend de la vente : le forfait récompense le nombre de journées, le pourcentage la taille de la mise en service. Chez Axion-IA.com, les deux existent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Quel est le montant de la commission fixe par Journée IA chez Axion-IA.com ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, au prix public de la journée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        }
+      ]
+    },
+    {
+      "question": "Quel pourcentage un apporteur touche-t-il sur une mise en service d'IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{taux}} du montant hors taxes des frais de mise en service payés par le client, hors maintenance et licences.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment vérifier le calcul d'une commission au pourcentage après une vente ?",
+      "reponse": "Retrouvez le montant hors taxes des lignes retenues sur la facture, puis appliquez le taux du contrat. La société établit ensuite votre facture de commission.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        }
+      ]
     }
   ],
   "liens": [
@@ -268,7 +325,12 @@
   "appel": {
     "intertitre": "Un de vos contacts aurait-il les deux besoins ?",
     "accent": "besoins",
-    "texte": "Parlons-en en rendez-vous, avec le contrat à portée de main pour vérifier chaque ligne."
+    "texte": "Prenez rendez-vous : nous lisons les deux calculs ensemble, contrat à portée de main."
   },
-  "avantages": ["deux-commissions", "contrat-lisible"]
+  "avantages": ["deux-commissions", "contrat-lisible"],
+  "challenges": {
+    "intertitre": "Les challenges changent-ils le forfait ?",
+    "accent": "challenges",
+    "texte": "Le calcul reste le même, et la prime vient en plus. Chaque challenge publie son règlement et ses dates ; il compte les Journées IA facturées puis payées, et vous y participez seulement si vous le souhaitez."
+  }
 }
