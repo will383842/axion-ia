@@ -16,9 +16,12 @@ import { LIBELLE_FAMILLE, TEXTES_DOCUMENTS } from "./contenu-2027";
 export function MesDocuments2027({
   documents,
   personne,
+  avecMesRessources = false,
 }: {
   documents: RecipientDocument[];
   personne: string;
+  /** Vrai si la personne a aussi une session de la console, seule à ouvrir « Mes ressources ». */
+  avecMesRessources?: boolean;
 }) {
   const groupes = new Map<string, { label: string; famille: string; docs: RecipientDocument[] }>();
   for (const d of documents) {
@@ -36,6 +39,7 @@ export function MesDocuments2027({
       cle="espace-ressources"
       libelle="Espace ressources"
       courant="documents"
+      avecMesRessources={avecMesRessources}
       personne={personne}
       deconnexion={<RessourcesLogoutButton v2027 />}
       pied="long"

@@ -32,6 +32,7 @@ import { OPCO_IDS, isOpcoId, type OpcoId } from "@/server/qualiopi/financements/
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { DELAI_PAIEMENT_MAX_JOURS } from "@/server/qualiopi/financements/conditions-client";
 import { definirContactFacturation } from "@/server/qualiopi/crm/contact-facturation";
+import { ErreurTraceAdresse } from "@/server/email-manuel/trace-effacement";
 import {
   rafraichirEffectifInsee,
   type BaseEffectif,
@@ -843,6 +844,7 @@ export async function updateClientAction(
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) return { error: e.message };
+    if (e instanceof ErreurTraceAdresse) return { error: e.message };
     throw e;
   }
 
