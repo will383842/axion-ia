@@ -906,9 +906,9 @@ jobs:
           #     sur `failed|cancelled-by-user`)
           #   - SSH dump disk+docker Hetzner si HETZNER_SSH_KEY présent
           DEADLINE=$((SECONDS + 1500))  # 25 min
-          POLL_INTERVAL=30  # poll plus rapide pour early-fail efficace
+          POLL_INTERVAL=10  # poll plus rapide pour early-fail efficace
           QUEUED_STREAK=0
-          QUEUED_MAX=10  # 10 polls × 30s = 5 min queued = considéré gelé
+          QUEUED_MAX=30  # 30 polls × 10s = 5 min queued = considéré gelé
           RELANCE_FAITE=0  # relance UNIQUE sur « pull access denied » (cf. attendre_repos)
 
           dump_failure_logs() {
@@ -1323,9 +1323,9 @@ jobs:
           # Pas de dump de journal ni de SSH ici : le journal Coolify recopie des secrets
           # (cf. étape du site). On n'affiche que status / created_at / finished_at.
           DEADLINE=$((SECONDS + 1500))  # 25 min
-          POLL_INTERVAL=30
+          POLL_INTERVAL=10
           QUEUED_STREAK=0
-          QUEUED_MAX=10  # 10 relevés × 30 s = 5 min en file = gelé
+          QUEUED_MAX=30  # 30 relevés × 10 s = 5 min en file = gelé
           while [ $SECONDS -lt $DEADLINE ]; do
             RESPONSE=$(curl -fsSL -m 15 \
               -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
