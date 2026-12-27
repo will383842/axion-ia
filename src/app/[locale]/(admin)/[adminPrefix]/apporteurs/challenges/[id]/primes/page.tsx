@@ -659,6 +659,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             : "Chaque apporteur au seuil gagne la même prime."
         } Liste triée par nom, jamais par nombre.`}
       />
+      {challenge.suspendu ? (
+        <p className="admin-alert">
+          Challenge suspendu : le constat ne compte que ce qui a été facturé et payé avant la
+          suspension.
+        </p>
+      ) : null}
       {texte(sp.retour, MESSAGES_RETOUR) ? (
         <p role="status" className="admin-alert admin-alert-success">
           {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")

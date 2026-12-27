@@ -997,6 +997,19 @@ export interface RecomptePrime {
 }
 
 /**
+ * Suspendu : seules comptent les Journées facturées ET payées au plus tard le jour de la suspension. Ce
+ * qui était gagné reste dû ; ce qui vient après ne compte pas. Non suspendu : tout.
+ */
+export function acquisesALaSuspension(lues: JourneeLue[], suspenduLe: Date | null): JourneeLue[] {
+  if (!suspenduLe) return lues;
+  const arret = jourParisDe(suspenduLe);
+  return lues.filter(
+    (l) =>
+      l.jourFacture <= arret && l.payeeIntegralementLe !== null && l.payeeIntegralementLe <= arret,
+  );
+}
+
+/**
  * Les ventes de tout le réseau, telles que le recompte les compte. Elles dépendent du réseau, pas du
  * challenge : une page qui affiche plusieurs challenges peut les lire une seule fois.
  */
@@ -1053,6 +1066,8 @@ export async function recompterPrime(
     reglement: string;
     statut?: string;
     archiveAt?: Date | null;
+    /** Obligatoire : la validation d'une prime compte comme le constat d'un challenge suspendu. */
+    suspenduLe: Date | null;
     /** Lot 5-C2 : obligatoires, sinon le recompte au clic ne compterait pas comme le constat. */
     produit: string;
     produitsEligibles: unknown;
@@ -1086,9 +1101,12 @@ export async function recompterPrime(
   const paliersActifs = challengesPaliersActifs();
   const produits = paliersActifs ? produitsQuiComptent(challenge) : (["journee-ia"] as const);
   if (!produits) throw new Error("liste des produits du challenge illisible");
-  const brutes = ventes
-    ? await ventes()
-    : await lireVentes(excluAutoAchat, produits.includes("formation"), paliersActifs);
+  const brutes = acquisesALaSuspension(
+    ventes
+      ? await ventes()
+      : await lireVentes(excluAutoAchat, produits.includes("formation"), paliersActifs),
+    challenge.suspenduLe,
+  );
   // Les décisions à la main sont propres à CE challenge : posées après la lecture, partagée entre challenges.
   const lues = paliersActifs
     ? appliquerDecisions(brutes, challenge.id ? await lireDecisionsJournees(challenge.id) : [])
@@ -1330,6 +1348,7 @@ type ChallengeACompter = {
   departAuPlusTotLe?: Date | null;
   entrantsDepuis?: Date | null;
   entrantsJusquAu?: Date | null;
+  suspenduLe: Date | null;
 };
 
 /**
@@ -1399,7 +1418,10 @@ async function repartirEntreChallenges(
     const lisible = !!paliers && !!produits && condition !== "illisible";
     const eligibles = lisible
       ? compterParApporteur(
-          lues.filter((l) => !ecartee(l)),
+          acquisesALaSuspension(
+            lues.filter((l) => !ecartee(l)),
+            c.suspenduLe,
+          ),
           {
             debutLe: jour(c.debutLe),
             finLe: finEffectiveDe(c),
@@ -1584,6 +1606,7 @@ export async function constaterChallengesAvecEtat(
         seuil: true,
         reglement: true,
         niveau: true,
+        suspenduLe: true,
         // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
         ...(paliersActifs
           ? {
@@ -1831,13 +1854,14 @@ export async function constaterChallengesAvecEtat(
         });
       }
       // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
+      const acquises = acquisesALaSuspension(luesDuChallenge, c.suspenduLe);
       const comptes = compterParApporteur(
         illisible
-          ? luesDuChallenge.map((l) => ({
+          ? acquises.map((l) => ({
               ...l,
               netJourneesCents: l.netJourneesCents ?? l.netHtCents,
             }))
-          : luesDuChallenge,
+          : acquises,
         periode,
       );
       if (typeof condition === "number") {
@@ -1901,9 +1925,7 @@ export async function constaterChallengesAvecEtat(
       );
       if (retablies.size > 0 && !illisible) {
         const corriges = compterParApporteur(
-          luesDuChallenge.map((l) =>
-            retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l,
-          ),
+          acquises.map((l) => (retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l)),
           periode,
         );
         for (const id of retablies) {
@@ -2092,7 +2114,7 @@ export async function constaterChallengesAvecEtat(
             ? compteDesPieces(
                 p,
                 // Rétablie par une personne : l'avoir mixte va sur l'autre prestation, comme au clic.
-                estPrimeRetablie(p.motif) ? lues.map(avoirSurAutrePrestation) : lues,
+                estPrimeRetablie(p.motif) ? acquises.map(avoirSurAutrePrestation) : acquises,
                 periode,
               )
             : comptes.get(p.apporteurId);

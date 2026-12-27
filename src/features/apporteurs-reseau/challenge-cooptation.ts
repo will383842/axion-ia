@@ -68,6 +68,7 @@ export interface ChallengeDePresentation {
   carenceJours?: number | null;
   fenetreMois?: number | null;
   plafondBeneficiaires?: number | null;
+  suspenduLe: Date | null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);

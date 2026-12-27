@@ -14,7 +14,12 @@
 import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
-import { compterParApporteur, type JourneeLue, type PreuveJournee } from "./challenge-constat";
+import {
+  acquisesALaSuspension,
+  compterParApporteur,
+  type JourneeLue,
+  type PreuveJournee,
+} from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
 import {
   jourParisDe,
@@ -51,6 +56,7 @@ export type MotifEcart =
   | "commission_annulee"
   | "pas_payee"
   | "payee_trop_tard"
+  | "apres_suspension"
   | "case_non_cochee"
   | "sans_devis";
 
@@ -342,7 +348,12 @@ async function comparer(
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
     return null;
   }
-  const aujourdhui = compterParApporteur(lu.lues, periode).get(apporteurId);
+  const acquises = acquisesALaSuspension(lu.lues, c.suspenduLe);
+  const aujourdhui = compterParApporteur(acquises, periode).get(apporteurId);
+  // Comptée sans la suspension : c'est elle qui l'écarte.
+  const sansSuspension = new Set(
+    (compterParApporteur(lu.lues, periode).get(apporteurId)?.preuves ?? []).map(cle),
+  );
   const comptees = aujourdhui?.preuves ?? [];
   const retenues = new Set(comptees.map(cle));
   const nouvelles = comptees.filter((r) => !photo.some((p) => memeJournee(p, r)));
@@ -365,7 +376,7 @@ async function comparer(
       jourFacture: l.jourFacture,
       journees: l.journeesDevis ?? l.journees,
       payeeLe: l.payeeIntegralementLe,
-      motif: motifDe(l, periode),
+      motif: sansSuspension.has(cle(l)) ? ("apres_suspension" as const) : motifDe(l, periode),
       etaitComptee: photographiees.has(cle(l)),
     }));
   ecartees.push(

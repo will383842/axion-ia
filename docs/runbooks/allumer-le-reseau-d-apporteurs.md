@@ -59,6 +59,9 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    fiche, avec case de confirmation. L'e-mail part ensuite du worker, une seule fois par apporteur.
 5. **Retour arrière** : retirer la variable (ou la passer à autre chose que `true`) et
    redémarrer. Aucune donnée n'est effacée.
+   ⚠️ **Challenge suspendu** : la suspension reste appliquée même si `APPORTEUR_CHALLENGES_PALIERS_ENABLED`
+   est ensuite éteint, mais la fiche ne la montre plus et ne peut plus la lever. Reprendre le challenge
+   **avant** d'éteindre ce réglage, ou le rallumer le temps de le reprendre.
 
 ## Poser par les workflows
 

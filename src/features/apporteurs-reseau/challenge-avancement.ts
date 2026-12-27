@@ -424,6 +424,7 @@ async function calculer(
     select: {
       id: true,
       titre: true,
+      suspenduLe: true,
       statut: true,
       publieAt: true,
       archiveAt: true,

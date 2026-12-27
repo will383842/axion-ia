@@ -77,6 +77,8 @@ export interface VueEncartChallenge {
   niveaux?: readonly NiveauMontre[];
   /** Aperçu de la console seulement : les apporteurs ne voient pas ce challenge. */
   aTaire?: true;
+  /** Suspendu : la mention remplace la règle, et aucune affiche n'est proposée. */
+  suspendu?: true;
   /** À plusieurs niveaux : conditions et dates lues dans le règlement, pour l'affiche. */
   faits?: FaitsReglement;
   /** Le règlement pose un prix minimum par Journée. */
@@ -95,6 +97,8 @@ export interface VueReglementChallenge {
   finLe: string;
   /** Jour de Paris de l'arrêt, pour un challenge archivé lisible ; null sinon. */
   arreteLe: string | null;
+  /** Suspendu : absent sinon. */
+  suspendu?: true;
 }
 
 /** Une ligne de la liste des règlements passés : titre et période, rien d'autre. */
@@ -116,6 +120,7 @@ const selectEncart = () => ({
   reglement: true,
   debutLe: true,
   finLe: true,
+  suspenduLe: true,
   ...colonnesNiveaux(),
 });
 
@@ -132,6 +137,7 @@ type LigneEncart = {
   finLe: Date;
   version?: number | null;
   niveau?: string | null;
+  suspenduLe?: Date | null;
 };
 
 /** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
@@ -151,6 +157,7 @@ async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
     ...accordAffiche(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
     ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
+    ...(c.suspenduLe ? { suspendu: true as const } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),
@@ -181,7 +188,10 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     select: selectEncart(),
   });
   const vues = await Promise.all(lignes.map(versEncart));
-  const [premier, ...autres] = vues.filter((v) => v !== null);
+  // Un suspendu ne passe jamais devant un challenge en vigueur.
+  const [premier, ...autres] = vues
+    .filter((v) => v !== null)
+    .sort((a, b) => Number(!!a.suspendu) - Number(!!b.suspendu));
   if (!premier) return null;
   return autres.length ? { ...premier, autres } : premier;
 }
@@ -197,7 +207,8 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
 export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
   if (challengesPaliersActifs()) {
     const lus = await prisma.challengeApporteur.findMany({
-      where: { statut: "publie", debutLe: { gt: deJour(aujourdhui) } },
+      // Un challenge suspendu ne s'annonce pas.
+      where: { statut: "publie", suspenduLe: null, debutLe: { gt: deJour(aujourdhui) } },
       orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
       select: selectEncart(),
     });
@@ -217,11 +228,13 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
   const c = await prisma.challengeApporteur.findFirst({
     where: {
       statut: "publie",
+      suspenduLe: null,
       debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
     },
     orderBy: { debutLe: "asc" },
     select: selectEncart(),
   });
+  // Un challenge suspendu ne s'annonce pas.
   return c ? versEncart(c) : null;
 }
 
@@ -248,6 +261,7 @@ export async function lireChallengeDuMois(
     const c = await prisma.challengeApporteur.findFirst({
       where: {
         statut: "publie",
+        suspenduLe: null,
         debutLe: { lte: deJour(aujourdhui) },
         finLe: { gte: deJour(aujourdhui) },
       },
@@ -315,6 +329,7 @@ export async function lireReglementChallenge(
       statut: true,
       publieAt: true,
       archiveAt: true,
+      suspenduLe: true,
     },
   });
   if (!c || !estLisible(c)) return null;
@@ -333,6 +348,7 @@ export async function lireReglementChallenge(
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     arreteLe: c.statut === "archive" && c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    ...(c.suspenduLe ? { suspendu: true as const } : {}),
   };
 }
 
@@ -361,9 +377,10 @@ export async function lireAfficheChallenge(
       statut: true,
       publieAt: true,
       archiveAt: true,
+      suspenduLe: true,
     },
   });
-  if (!c || !estLisible(c)) return null;
+  if (!c || !estLisible(c) || c.suspenduLe) return null;
   const debutLe = enJour(c.debutLe);
   if (
     debutLe > aujourdhui &&
@@ -431,11 +448,14 @@ export interface ChallengeConsole extends SaisieChallenge {
   annonceDecision: string | null;
   annonceDecideeAt: Date | null;
   annonceTermineeAt: Date | null;
+  /** Suspendu : absent sinon. */
+  suspendu?: true;
 }
 
 type Ligne = {
   id: string;
   titre: string;
+  suspenduLe?: Date | null;
   debutLe: Date;
   finLe: Date;
   paiementJusquAu: Date | null;
@@ -475,6 +495,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    ...(c.suspenduLe ? { suspendu: true as const } : {}),
     annonceDecision: c.annonceDecision ?? null,
     annonceDecideeAt: c.annonceDecideeAt ?? null,
     annonceTermineeAt: c.annonceTermineeAt ?? null,
@@ -793,14 +814,14 @@ export async function deciderAnnonce(
 ): Promise<ResultatEcriture> {
   const c = await prisma.challengeApporteur.findUnique({
     where: { id },
-    select: { statut: true, annonceDecision: true, finLe: true },
+    select: { statut: true, annonceDecision: true, finLe: true, suspenduLe: true },
   });
-  if (!c || c.statut !== "publie" || enJour(c.finLe) < aujourdhui)
+  if (!c || c.statut !== "publie" || c.suspenduLe || enJour(c.finLe) < aujourdhui)
     return refus("annonce_impossible");
   if (c.annonceDecision) return refus("annonce_deja_decidee");
   const decider = (db: Pick<Prisma.TransactionClient, "challengeApporteur">) =>
     db.challengeApporteur.updateMany({
-      where: { id, statut: "publie", annonceDecision: null },
+      where: { id, statut: "publie", annonceDecision: null, suspenduLe: null },
       data: {
         annonceDecision: "a_envoyer",
         annonceDecideePar: auteur,
