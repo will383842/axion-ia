@@ -301,6 +301,7 @@ describe("EmargementForm", () => {
             formateurNom: "",
             etat: "signable",
             mentions: ["Mention."],
+            mentionVersion: "v3",
           },
         ]}
         signerAction={vi.fn(async () => ({ ok: false as const, ...refus }))}

@@ -1352,6 +1352,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                   parties={etatReleveConsole.parties}
                   peutAgir={etatReleveConsole.peutAgir}
                   mentions={etatReleveConsole.mentions}
+                  mentionVersion={etatReleveConsole.mentionVersion}
                   plafondProbant={etatReleveConsole.plafondProbant}
                   libelleBouton="Viser le relevé"
                   labelSignature="Visa du responsable pédagogique"
@@ -1397,6 +1398,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                   peutAgir={etatLettreConsole.peutAgir}
                   motifBlocage={etatLettreConsole.motifBlocage}
                   mentions={etatLettreConsole.mentions}
+                  mentionVersion={etatLettreConsole.mentionVersion}
                   plafondProbant={etatLettreConsole.plafondProbant}
                   libelleBouton="Contresigner la lettre de mission"
                   labelSignature="Signature pour l'organisme de formation"

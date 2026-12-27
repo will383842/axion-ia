@@ -957,6 +957,7 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
                   motifBlocage={contrat.motifBlocage}
                   urlPiece={`/api/qualiopi/documents/${contrat.documentGenereId}`}
                   mentions={contrat.mentions}
+                  mentionVersion={contrat.mentionVersion}
                   plafondProbant={contrat.plafondProbant}
                   libelleBouton="Signer le contrat pour l'employeur"
                   labelSignature="Signature de l'employeur"
@@ -986,6 +987,7 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
                   peutAgir={lettre.peutAgir}
                   motifBlocage={lettre.motifBlocage}
                   mentions={lettre.mentions}
+                  mentionVersion={lettre.mentionVersion}
                   plafondProbant={lettre.plafondProbant}
                   libelleBouton="Contresigner la lettre de mission"
                   labelSignature="Signature pour l'organisme de formation"

@@ -44,6 +44,11 @@ import {
 import { REFUS_PIECE_INTROUVABLE } from "@/server/qualiopi/documents/signature/refus-piece-introuvable";
 import type { PartieSignataire } from "@/server/qualiopi/documents/signature/document-signature-hash";
 import { partiesRequisesPour } from "@/server/qualiopi/documents/signature/parties-requises";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
+import { MENTION_VERSION_DOCUMENT } from "@/server/qualiopi/documents/signature/mentions-document";
 import { SignatureStockageError } from "@/server/qualiopi/emargement/storage";
 import { contexteRequete } from "@/server/qualiopi/documents/signature/contexte-requete";
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
@@ -59,7 +64,7 @@ import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/g
 const PARTIES_RELEVE: readonly PartieSignataire[] = partiesRequisesPour("releve_connexion") ?? [];
 
 export type RefusReleve =
-  RefusSignatureDocument | "requete_invalide" | "role_insuffisant" | "stockage";
+  RefusSignatureDocument | "requete_invalide" | "mention_perimee" | "role_insuffisant" | "stockage";
 
 export type ResultatSignatureReleve =
   | { ok: true; signatureId: string; statutSignature: "partielle" | "signee" }
@@ -75,6 +80,8 @@ const entreeSchema = z.object({
   documentGenereId: z.string().uuid(),
   methode: z.enum(["trace", "papier_scanne", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -118,6 +125,7 @@ export async function signerReleveFormateurAction(input: {
   documentGenereId: string;
   methode: "trace" | "papier_scanne" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignatureReleve> {
   const formateur = await requireFormateurAction();
 
@@ -151,6 +159,13 @@ export async function signerReleveFormateurAction(input: {
     // un autre ne doit pas se distinguer d'un relevé qui n'existe pas.
     return { ...RELEVE_INTROUVABLE };
   }
+
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   try {
     const res = await signerDocument({
@@ -191,6 +206,7 @@ export async function viserReleveResponsablePedagogiqueAction(input: {
   documentGenereId: string;
   methode: "trace" | "papier_scanne" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignatureReleve> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) {
@@ -219,6 +235,13 @@ export async function viserReleveResponsablePedagogiqueAction(input: {
   if (piece === null || piece.type !== "releve_connexion") {
     return { ok: false, raison: "piece_introuvable", message: "Relevé de connexion introuvable." };
   }
+
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   try {
     const res = await signerDocument({
