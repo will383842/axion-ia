@@ -1346,7 +1346,8 @@ async function reprendreCommission(
     // Dans la transaction : le retrait de la facture vient d'écrire sur cette ligne.
     const r = await annulerCommission(commission.id, o.motif, o.adminId, undefined, tx);
     if (!r.ok) return echec(r.message);
-    if (o.prevenir)
+    // Ligne libérée par le retrait de sa facture : aucun e-mail, comme pour la première ligne.
+    if (o.prevenir && !estFactureRecue(lue.autofactureNumero))
       await sansBloquer(() =>
         prevenirAjustement({
           apporteurId: commission.apporteurId,

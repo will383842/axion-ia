@@ -888,7 +888,11 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await annuler(c2);
       await annuler(c3);
       await constater();
+      const { prevenirAjustement } = await import("@/features/apporteurs-reseau/avoir-client");
+      vi.mocked(prevenirAjustement).mockClear();
       expect(await ramener()).toEqual({ ok: true });
+      // Facture retirée : la console demande de prévenir la personne, aucun e-mail partiel.
+      expect(prevenirAjustement).not.toHaveBeenCalled();
       expect(await vives()).toEqual([11_100]);
       expect((await sommes()).filter((l) => l.avoirNumero !== null)).toEqual([]);
     });
