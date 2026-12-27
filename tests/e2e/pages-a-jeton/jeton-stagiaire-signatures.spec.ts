@@ -194,8 +194,8 @@ test.describe("pages à jeton du portail", () => {
     const { id, jeton } = await semis.questionnaire(i.enrollmentId, "satisfaction_entreprise");
     const second = await context.newPage();
     for (const [p, note] of [
-      [page, "5 — Très satisfait"],
-      [second, "1 — Très insatisfait"],
+      [page, "5 : Très satisfait"],
+      [second, "1 : Très insatisfait"],
     ] as const) {
       await ouvrir(p, `enquete/${jeton}`);
       const choix = p.getByLabel(note);
