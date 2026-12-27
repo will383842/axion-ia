@@ -8,7 +8,10 @@ import { faitsContredits } from "@/server/content-gen/approbation-forcee";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-import { pointsNonForcables } from "@/server/content-gen/quality/refus-non-forcables";
+import {
+  montantsDExempleAVerifier,
+  pointsNonForcables,
+} from "@/server/content-gen/quality/refus-non-forcables";
 
 export interface PointEnDoute {
   /** Phrase visée ; `null` quand le contrôle n'en désigne pas. */
@@ -176,6 +179,7 @@ export function pointsEnDoute(
       phrase,
       motif: `À corriger avant d'approuver. ${motif}`,
     })),
+    ...montantsDExempleAVerifier(contentType, s),
     ...corrections(s),
     ...barrieres(s),
     ...fautesDures(s),
@@ -224,6 +228,7 @@ export function problemesAvantPublication(
   const points: PointEnDoute[] = [];
   const nonForcables = pointsNonForcables(contentType, s, adresse);
   for (const p of nonForcables) points.push({ phrase: p.phrase, motif: p.motif });
+  points.push(...montantsDExempleAVerifier(contentType, s));
   for (const fait of faitsContredits(s)) {
     points.push({ phrase: fait, motif: "Affirmation contredite par la vérification des faits" });
   }

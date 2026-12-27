@@ -36,6 +36,7 @@ import {
   verrouillerFichePourAcces,
 } from "@/features/dossier-client/couper-acces-espace-client";
 import { definirContactFacturation } from "@/server/qualiopi/crm/contact-facturation";
+import { ErreurTraceAdresse } from "@/server/email-manuel/trace-effacement";
 import {
   rafraichirEffectifInsee,
   type BaseEffectif,
@@ -875,6 +876,7 @@ export async function updateClientAction(
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) return { error: e.message };
+    if (e instanceof ErreurTraceAdresse) return { error: e.message };
     throw e;
   }
 

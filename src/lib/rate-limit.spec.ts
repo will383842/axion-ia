@@ -285,7 +285,7 @@ describe("🔴 garde de FAMILLE — tout appel sensible déclare sa conduite", (
    * de liens de connexion, et les demandes RGPD (dont l'effacement, plafonné à
    * UNE par jour).
    */
-  const PREFIXES_SENSIBLES = ["auth:login", "gdpr:", ":magic:"];
+  const PREFIXES_SENSIBLES = ["auth:login", "gdpr:", ":magic:", "portail:reacces"];
 
   /**
    * 🔴 2026-09-06 — CETTE GARDE A FAILLI CESSER DE COUVRIR SON MEMBRE LE PLUS

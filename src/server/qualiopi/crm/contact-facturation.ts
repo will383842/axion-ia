@@ -61,6 +61,11 @@ import {
 } from "@/features/dossier-client/couper-acces-espace-client";
 import { natureAdresse } from "@/lib/email/nature-adresse";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+import {
+  ecrireTrace,
+  ErreurTraceAdresse,
+  preparerTraceRemplacement,
+} from "@/server/email-manuel/trace-effacement";
 
 /** Nom posé quand seule une adresse est connue : `ClientContact.nom` est obligatoire. */
 export const NOM_A_COMPLETER = "Nom à compléter";
@@ -429,9 +434,21 @@ export async function definirContactFacturation(
   } else if (email === null && fiche.contactEmail) {
     const ancienne = hashEmailForLookup(fiche.contactEmail);
     if (ancienne !== null) {
-      await tx.clientContactAdresse.deleteMany({
-        where: { contactId: cible.id, emailHash: ancienne },
-      });
+      const retiree = { contactId: cible.id, emailHash: ancienne };
+      // La ligne va disparaître : la trace d'abord, seulement si la personne est déjà interdite.
+      if (await tx.clientContactAdresse.findFirst({ where: retiree, select: { id: true } })) {
+        const trace = await preparerTraceRemplacement(
+          { adresses: [fiche.contactEmail], contactId: cible.id },
+          "contact_adresse",
+          cible.id,
+        );
+        try {
+          await ecrireTrace(tx, trace);
+        } catch {
+          throw new ErreurTraceAdresse();
+        }
+      }
+      await tx.clientContactAdresse.deleteMany({ where: retiree });
       await retirerMembresSansLeurAdresse(tx, entree.clientId);
     }
   }

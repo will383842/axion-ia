@@ -79,16 +79,16 @@ export async function couperAccesAvantFusion(
 interface Defusion {
   readonly absorbeeId: string;
   readonly absorbanteId: string;
-  readonly contactsRendus: readonly string[];
 }
 
 /**
- * Les fiches qu'un « Défaire » concerne : la rendue, la restée, celles qui ont absorbé la restée depuis
- * (A dans B, puis B dans C : le périmètre de C comprenait A), et celles où sont les personnes rendues.
+ * La fiche restée, puis celles qui l'ont absorbée depuis (A dans B, puis B dans C : le périmètre de C
+ * comprenait A). C'est là, et nulle part ailleurs, que se trouve ce que « Défaire » peut rendre.
  */
-async function fichesConcernees(tx: Tx, f: Defusion): Promise<ReadonlySet<string>> {
-  const fiches = new Set([f.absorbeeId]);
-  for (let fiche: string | undefined = f.absorbanteId; fiche && !fiches.has(fiche);) {
+async function resteeEtSuivantes(tx: Tx, f: Defusion): Promise<ReadonlySet<string>> {
+  const fiches = new Set<string>();
+  let fiche: string | undefined = f.absorbanteId;
+  while (fiche && fiche !== f.absorbeeId && !fiches.has(fiche)) {
     fiches.add(fiche);
     const suivante: { absorbantId: string } | null = await tx.clientFusion.findFirst({
       where: { absorbeId: fiche, defaiteLe: null },
@@ -96,26 +96,35 @@ async function fichesConcernees(tx: Tx, f: Defusion): Promise<ReadonlySet<string
     });
     fiche = suivante?.absorbantId;
   }
-  const personnes = await tx.clientContact.findMany({
-    where: { id: { in: [...f.contactsRendus] } },
-    select: { clientId: true },
-  });
-  for (const p of personnes) fiches.add(p.clientId);
   return fiches;
 }
 
 /**
- * « Défaire » : les personnes rendues perdent l'accès reçu depuis la fusion, où qu'elles soient. Les
- * membres propres aux autres fiches concernées le gardent, mais leurs sessions se ferment : ouvertes sur
- * un périmètre qui comprenait la fiche rendue, elles repartent d'une nouvelle entrée.
+ * Verrouille la fiche rendue, la fiche restée et celles qui l'ont absorbée depuis ; rend ces deux
+ * dernières familles, relues sous verrou. Ensuite, plus aucune fusion ni aucun « Défaire » ne les change.
  */
-export async function couperAccesAvantDefusion(tx: Tx, f: Defusion): Promise<void> {
-  const fiches = await fichesConcernees(tx, f);
-  await verrouillerFiches(tx, [...fiches]);
-  for (const fiche of await fichesConcernees(tx, f)) {
-    if (!fiches.has(fiche)) throw new FichesDeplaceesPendantLeVerrou();
+export async function verrouillerAvantDefusion(tx: Tx, f: Defusion): Promise<ReadonlySet<string>> {
+  const lues = await resteeEtSuivantes(tx, f);
+  await verrouillerFiches(tx, [f.absorbeeId, ...lues]);
+  const restees = await resteeEtSuivantes(tx, f);
+  for (const fiche of restees) {
+    if (!lues.has(fiche)) throw new FichesDeplaceesPendantLeVerrou();
   }
-  await verrouillerMembres(tx, [...fiches], f.contactsRendus);
+  return restees;
+}
+
+/**
+ * « Défaire » : les personnes rendues perdent l'accès reçu depuis la fusion. Les membres propres aux
+ * fiches restées le gardent, mais leurs sessions se ferment : ouvertes sur un périmètre qui comprenait
+ * la fiche rendue, elles repartent d'une nouvelle entrée. `contactsRendus` ne liste que les personnes
+ * que CE « Défaire » rend : une personne déjà rendue à une autre fiche y garde son accès.
+ */
+export async function couperAccesAvantDefusion(
+  tx: Tx,
+  f: Defusion & { readonly contactsRendus: readonly string[] },
+): Promise<void> {
+  const restees = await verrouillerAvantDefusion(tx, f);
+  await verrouillerMembres(tx, [f.absorbeeId, ...restees], f.contactsRendus);
 
   const le = new Date();
   const perdus = {
@@ -129,7 +138,7 @@ export async function couperAccesAvantDefusion(tx: Tx, f: Defusion): Promise<voi
   });
 
   const restes = await tx.espaceClientMembre.findMany({
-    where: { clientId: { in: [...fiches].filter((fiche) => fiche !== f.absorbeeId) } },
+    where: { clientId: { in: [...restees] } },
     select: { id: true },
   });
   await tx.espaceClientSession.updateMany({

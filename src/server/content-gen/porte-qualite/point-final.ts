@@ -210,14 +210,17 @@ export async function appliquerPointFinal(
     }
 
     const maintenant = deps.maintenant();
-    const contenu = contenuDepuisSortie(entree.contentType, entree.sortie, maintenant);
-    if (!contenu) {
+    const lu = contenuDepuisSortie(entree.contentType, entree.sortie, maintenant);
+    if (!lu) {
       return {
         action: "retenir",
         code: "porte_sortie_inexploitable",
         raison: "Sortie du générateur inexploitable.",
       };
     }
+    const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
+    // Sans approbation humaine, rien ne change : le contrôle automatique garde sa sévérité.
+    const contenu = validePar === "" ? lu : { ...lu, relectureHumaine: true };
     let config: unknown = null;
     // Réglages illisibles (lecture en erreur ou valeur hors schéma) : défauts figés dans la ligne
     // écrite, mais JAMAIS de dérogation humaine : elle serait jugée sur des seuils qui ne sont pas les réglés.
@@ -246,7 +249,6 @@ export async function appliquerPointFinal(
       }
     }
     const verdict = evaluerPorte(contenu, contexte);
-    const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
     // DÉCISION UNIQUE (C50) : seul le FOND retient ; la forme est notée et le contenu passe.
     const decision = decider(verdict, contenu, contexte);
     const passe = !decision.bloque;
