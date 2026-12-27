@@ -7,6 +7,7 @@ export const LIENS_SITE: ReadonlySet<string> = new Set([
   "/fr/journee-ia",
   "/fr/cas-concrets",
   "/fr/equipe/williams",
+  "/fr/implantations",
 ]);
 
 export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
@@ -17,6 +18,16 @@ export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
   "entreprises.gouv.fr",
   "lassuranceretraite.fr",
   "legifrance.gouv.fr",
+  "orias.fr",
+  "impots.gouv.fr",
+  "francetravail.fr",
+  "code.travail.gouv.fr",
+  "insee.fr",
+  "economie.gouv.fr",
+  "cnil.fr",
+  "associations.gouv.fr",
+  "collectivites-locales.gouv.fr",
+  "justice.gouv.fr",
 ];
 
 export function estOfficiel(adresse: string): boolean {
