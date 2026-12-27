@@ -25,6 +25,10 @@ import {
 } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import {
+  commissionsDeLaPrime,
+  STATUTS_COMMISSION_ETEINTE,
+} from "@/features/apporteurs-reseau/prime-challenge";
 import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
 import { voiesDesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
@@ -104,7 +108,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   rapport_non_date:
-    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+    "Il manque un rapport daté pour une Journée comptée : dossier de garantie absent, non daté, ou non rattaché à la commande. Vérifiez les dossiers du client et indiquez le devis.",
   attente_rapport:
     "Trop tôt : la prime attend le nombre de jours écrit au règlement, après la remise du rapport de chaque Journée comptée.",
   demande_en_cours:
@@ -138,6 +142,8 @@ interface LignePrime {
   surFacture: boolean;
   /** Le virement est fait : la prime est acquise (fraude exceptée). */
   versee: boolean;
+  /** À reprendre, et une de ses commissions n'est pas encore virée. */
+  resteAReprendre: boolean;
   /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
   lienAVerifier: boolean;
 }
@@ -231,6 +237,20 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           })
         ).map((c) => c.id),
   );
+  // Une prime versée en plusieurs fois : sa première somme peut être virée, et une autre rester à reprendre.
+  const resteAReprendre = new Set<string>();
+  for (const p of primes) {
+    if (p.statut !== "a_reprendre" || p.palierRang == null) continue;
+    if (!p.commissionId || !versees.has(p.commissionId)) continue;
+    const sommes = await commissionsDeLaPrime(prisma, p);
+    if (
+      sommes.some(
+        ({ commission: c }) =>
+          c.statut !== "versee" && !STATUTS_COMMISSION_ETEINTE.includes(c.statut),
+      )
+    )
+      resteAReprendre.add(p.id);
+  }
   const lignes: LignePrime[] = primes
     .map((p) => ({
       id: p.id,
@@ -244,6 +264,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       ferme: voies?.get(p.apporteurId) === "ferme",
       surFacture: voies?.get(p.apporteurId) === "facture_apporteur",
       versee: !!p.commissionId && versees.has(p.commissionId),
+      resteAReprendre: resteAReprendre.has(p.id),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
@@ -279,7 +300,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       ) : null}
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
         Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, ou la
-        retient si elle est déjà facturée. Une prime déjà virée est acquise.
+        retient si elle est déjà facturée. Une somme déjà virée est acquise.
       </p>
       {lignes.some(
         (l) => l.statut === "a_valider" && l.contratSansPrimes && !l.contratIllisible,
@@ -384,8 +405,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                           action: confirmerReprisePrimeAction,
                           bouton: "Confirmer la reprise",
                           classe: "admin-button-danger",
-                          // Déjà virée : elle est acquise, le serveur refuserait.
-                          cache: l.versee,
+                          // Tout est déjà viré : elle est acquise, le serveur refuserait.
+                          cache: l.versee && !l.resteAReprendre,
                         },
                         {
                           action: garderPrimeAction,
