@@ -2,6 +2,7 @@
 // Virements à faire (autofactures émises dès l'encaissement : « Virement fait »), puis la liste
 // par statut, avec « Qualifier » pour une formation. Export annuel des versements (DAS2).
 
+import type { Metadata } from "next";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 
@@ -24,6 +25,7 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "@/components/admin/apporteurs/commissions/DecisionsCommission";
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
   etatHorsGrille,
   LIBELLE_HORS_GRILLE,
@@ -78,6 +80,8 @@ import { statutDemande } from "@/components/admin/apporteurs/v10/argent/regroupe
 import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
+
+export const metadata: Metadata = { title: "Commissions apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -584,7 +588,17 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       Avoir : <LienPdf numero={c.avoirNumero} base={base} actif={peutPayer} />
                     </p>
                   ) : null}
-                  {c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
+                  {c.statut === "due" &&
+                  !c.autofactureNumero &&
+                  c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR ? (
+                    <p
+                      className="text-[length:var(--text-admin-sm)]"
+                      style={{ color: "var(--color-admin-warning)" }}
+                    >
+                      Prime sans autofacture : demandez sa facture à la personne. Rien ne partira
+                      tout seul.
+                    </p>
+                  ) : c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
                     <p
                       className="text-[length:var(--text-admin-sm)]"
                       style={{ color: "var(--color-admin-warning)" }}

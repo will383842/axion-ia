@@ -317,6 +317,31 @@ describe("plans par type : pas de fausse alerte (V5-1 suite)", () => {
     expect(alerter).not.toHaveBeenCalled();
     expect(lues.some((u) => u.includes("/sitemap/faq.xml"))).toBe(false);
   });
+  it("fiche d'équipe : equipe.xml est lu, une fiche absente est un écart", async () => {
+    const url = `${H}/fr/equipe/nouvelle`;
+    for (const [locs, ok_] of [
+      [[url], true],
+      [[`${H}/fr/equipe/ancienne`], false],
+    ] as const) {
+      viderCachePlans();
+      const { prisma } = faux();
+      const lues: string[] = [];
+      const r = await tacheControlePublication(
+        { type: "equipe", url, origine: "test" },
+        {
+          prisma,
+          env: ENV,
+          alerter: vi.fn().mockResolvedValue(true),
+          lire: async (u) => {
+            lues.push(u);
+            return u === url ? ok(page({ canon: url })) : ok(plan(...locs));
+          },
+        },
+      );
+      expect(r).toMatchObject({ issue: "fait", ok: ok_ });
+      expect(lues.some((u) => u.startsWith(`${H}/sitemaps/equipe.xml`))).toBe(true);
+    }
+  });
   it("lot d'épingles : l'index et les plans sont lus une fois, pas une fois par adresse", async () => {
     const { prisma } = faux();
     const urls = [1, 2, 3, 4, 5].map((i) => `${H}/fr/implantations/v${i}`);
