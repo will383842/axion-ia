@@ -52,8 +52,8 @@ export function Entonnoir({
         })}
       </svg>
       <ol
-        className="m-0 grid list-none gap-2 p-0 pt-2 text-center text-[var(--color-fg)]"
-        style={{ gridTemplateColumns: `repeat(${Math.max(n, 1)},minmax(0,1fr))` }}
+        className="m-0 grid list-none grid-cols-2 gap-2 p-0 pt-2 text-center text-[var(--color-fg)] min-[480px]:[grid-template-columns:var(--colonnes)]"
+        style={{ "--colonnes": `repeat(${Math.max(n, 1)},minmax(0,1fr))` } as React.CSSProperties}
       >
         {etapes.map((e) => (
           <li key={e.libelle} className="flex flex-col">

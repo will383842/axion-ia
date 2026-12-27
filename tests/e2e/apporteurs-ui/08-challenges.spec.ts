@@ -187,7 +187,7 @@ test.describe.serial("@apporteur parcours 8 — challenges", () => {
     });
     for (const c of ["case1", "case2", "case3"]) await page.locator(`input[name="${c}"]`).check();
     await page.getByRole("button", { name: "Publier le challenge" }).click();
-    await expect(page.getByText(/deux primes d.un même niveau ne se cumulent pas/)).toBeVisible({
+    await expect(page.getByText(/deux primes d.un même type ne se cumulent pas/)).toBeVisible({
       timeout: 60_000,
     });
     await expect(page.getByText(/Ce challenge est publié/)).toHaveCount(0);

@@ -53,6 +53,7 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
   "/coordonnees-presentation.ts:personnePrenom": ["presentationCoordonnees"],
   "/coordonnees-presentation.ts:personneNomFamille": ["presentationCoordonnees"],
   "/coordonnees-presentation.ts:adresse": ["presentationCoordonnees"],
+  "/completer/complements.ts:valeur": ["presentationComplement"],
   "/correction-nom.ts:nom": ["apporteurReseau"],
   "/correction-nom.ts:prenom": ["apporteurReseau"],
   "/donnees.ts:prenom": ["apporteurReseau"],

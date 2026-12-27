@@ -7,11 +7,11 @@ export interface Etat {
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
   paliers?: Array<Record<string, unknown>>;
-  versements?: Array<Record<string, unknown>>;
-  garanties?: Array<Record<string, unknown>>;
   origines?: Array<Record<string, unknown>>;
   historique?: Array<Record<string, unknown>>;
   clients?: Array<Record<string, unknown>>;
+  versements?: Array<Record<string, unknown>>;
+  garanties?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
   refuserCreation: boolean;
@@ -121,6 +121,7 @@ export function commande(
 }
 
 const ok = (v: unknown, c: unknown): boolean => {
+  if (v instanceof Date && c instanceof Date) return v.getTime() === c.getTime();
   if (c && typeof c === "object") {
     const o = c as { in?: unknown[]; notIn?: unknown[]; not?: unknown };
     if (o.in) return o.in.includes(v);
@@ -162,8 +163,12 @@ export function creerPrisma(e: Etat) {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
     },
     apporteurReseau: {
-      findUnique: async (a: { where: { id: string } }) =>
-        e.apporteurs?.find((d) => d["id"] === a.where.id) ?? null,
+      // Le contrat d'une fiche ordinaire : signé avant les challenges d'essai, sans fin.
+      findUnique: async (a: { where: { id: string } }) => ({
+        signeParSocieteAt: new Date("2026-01-02T10:00:00Z"),
+        resilieAt: null,
+        ...e.apporteurs?.find((d) => d["id"] === a.where.id),
+      }),
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
           (id) =>
@@ -182,9 +187,9 @@ export function creerPrisma(e: Etat) {
     },
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
-      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
-      findFirst: async (a: { where: Record<string, unknown> }) =>
+      findFirst: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.commissions, a.where)[0] ?? null,
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
         // Unicité réelle : (factureId, apporteurId, parrainage).
         if (
@@ -224,13 +229,13 @@ export function creerPrisma(e: Etat) {
         );
       },
     },
-    garantieJourneeIa: {
-      findMany: async (a: { where?: Record<string, unknown> }) =>
-        filtre(e.garanties ?? [], a.where),
-    },
     devis: {
       findUnique: async (a: { where: { id: string } }) => un(e.devis, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where),
+    },
+    garantieJourneeIa: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.garanties ?? [], a.where),
     },
     challengeHistorique: {
       findMany: async (a: { where?: Record<string, unknown> }) =>

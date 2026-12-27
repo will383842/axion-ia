@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Ligne = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   challenges: [] as Ligne[],
+  paliers: [] as Ligne[],
   apporteurs: [] as Ligne[],
   registre: [] as Ligne[],
   lignes: [] as Ligne[],
@@ -19,6 +20,7 @@ const h = vi.hoisted(() => ({
   opposes: [] as string[],
   erreur: null as null | { code: string },
   erreurOpposition: null as null | { code: string },
+  pendantLePassage: null as null | (() => void),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -48,10 +50,19 @@ vi.mock("@/lib/prisma", () => ({
         return h.opposes.map((apporteurId) => ({ apporteurId }));
       },
     },
-    apporteurControleRegistre: { findMany: async () => h.registre },
+    apporteurControleRegistre: {
+      findMany: async () => {
+        h.pendantLePassage?.();
+        return h.registre;
+      },
+    },
+    challengePalier: {
+      findMany: async () => h.paliers,
+      count: async () => h.paliers.length,
+    },
     challengeAnnonce: {
-      findMany: async (a: { where: { challengeId: string } }) =>
-        h.lignes.filter((l) => l["challengeId"] === a.where.challengeId),
+      findMany: async (a: { where: { challengeId?: string } }) =>
+        h.lignes.filter((l) => !a.where.challengeId || l["challengeId"] === a.where.challengeId),
       create: async (a: { data: Ligne }) => void h.lignes.push(a.data),
     },
   },
@@ -132,10 +143,44 @@ beforeEach(() => {
   h.erreur = null;
   h.erreurOpposition = null;
   h.opposes = [];
+  h.pendantLePassage = null;
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+});
+
+describe("niveaux dans l'e-mail (réglage allumé)", () => {
+  const palier = (rang: number, seuilJournees: number, montantHtCents: number) => ({
+    challengeId: C,
+    versionReglement: 1,
+    rang,
+    seuilJournees,
+    montantHtCents,
+  });
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    challenge({ version: 1, niveau: "mensuel", seuil: 3, primeHtCents: 11_100 });
+    h.apporteurs.push(apporteur(1));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    h.paliers = [];
+  });
+  it("tous les niveaux sont dits, « en tout »", async () => {
+    h.paliers = [palier(1, 3, 11_100), palier(2, 7, 44_400)];
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toHaveLength(1);
+    const charge = JSON.stringify(h.envois[0]).replace(/\u00a0/g, " ");
+    expect(charge).toContain("111 € HT en tout");
+    expect(charge).toContain("444 € HT en tout");
+  });
+  it("niveaux illisibles : aucun e-mail, une alerte", async () => {
+    h.paliers = [palier(1, 3, 11_100), palier(3, 7, 44_400)];
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toEqual([]);
+    expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_niveaux"]);
+  });
 });
 
 describe("clause de non-cumul dans l'e-mail", () => {
@@ -505,6 +550,101 @@ describe("la forme de l'envoi", () => {
     expect(h.envois).toEqual([]);
     expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_texte_refuse"]);
     expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
+  });
+});
+
+describe("plusieurs challenges : une seule annonce par apporteur et par jour (5-D4)", () => {
+  const C2 = "c0000000-0000-4000-8000-000000000002";
+  const second = () => challenge({ id: C2, titre: "Autre prime" });
+  const paires = () => h.envois.map((e) => [e["entityId"], String(e["jobId"]).includes(C2)]);
+
+  it("deux challenges dus le même jour : un e-mail chacun, le second le lendemain", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    await etapeAnnonceChallenge(JOUR_J);
+    await etapeAnnonceChallenge(new Date("2026-12-20T14:00:00Z"));
+    expect(paires()).toEqual([
+      [id(1), false],
+      [id(2), false],
+    ]);
+    expect(h.challenges[1]!["annonceDecision"]).toBe("a_envoyer");
+    h.envois = [];
+    await etapeAnnonceChallenge(new Date("2026-12-21T08:00:00Z"));
+    expect(paires()).toEqual([
+      [id(1), true],
+      [id(2), true],
+    ]);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("45 apporteurs : 30 par challenge, personne en double le même jour, envois étalés", async () => {
+    challenge();
+    second();
+    for (let n = 1; n <= 45; n++) h.apporteurs.push(apporteur(n));
+    await etapeAnnonceChallenge(JOUR_J);
+    const ids = h.envois.map((e) => e["entityId"]);
+    expect(ids).toHaveLength(45);
+    expect(new Set(ids).size).toBe(45);
+    expect(h.envois.map((e) => e["delaiMs"])).toEqual(ids.map((_, i) => i * 120_000));
+    for (const j of ["21", "22"]) await etapeAnnonceChallenge(new Date(`2026-12-${j}T08:00:00Z`));
+    expect(h.lignes).toHaveLength(90);
+    expect(new Set(h.envois.map((e) => e["jobId"])).size).toBe(90);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("le temps fort dû le premier passe devant", async () => {
+    challenge();
+    challenge({
+      id: C2,
+      debutLe: new Date("2026-12-22T00:00:00Z"),
+      finLe: new Date("2026-12-23T00:00:00Z"),
+      annonceDecideeAt: new Date("2026-12-10T10:00:00Z"),
+    });
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(paires()).toEqual([[id(1), true]]);
+  });
+
+  it("passages manqués trois jours : le second attend son tour, il n'expire pas", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    await etapeAnnonceChallenge(new Date("2026-12-23T08:00:00Z"));
+    await etapeAnnonceChallenge(new Date("2026-12-24T08:00:00Z"));
+    expect(h.envois).toHaveLength(4);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("aucun passage pendant quatre jours : la grâce reste de trois jours", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(new Date("2026-12-24T08:00:00Z"));
+    expect(h.envois).toEqual([]);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["expiree", "expiree"]);
+  });
+
+  it("un passage concurrent sert une personne en cours de route : pas de seconde annonce ce jour", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.pendantLePassage = () => {
+      h.pendantLePassage = null;
+      h.lignes.push({ challengeId: C2, apporteurId: id(1), issue: "envoye", creeAt: JOUR_J });
+    };
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
+  });
+
+  it("interrupteur éteint : zéro e-mail avec plusieurs challenges", async () => {
+    delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toEqual([]);
+    expect(h.lectures).toBe(0);
   });
 });
 

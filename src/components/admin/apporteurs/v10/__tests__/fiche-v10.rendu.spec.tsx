@@ -25,7 +25,6 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
   lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
 }));
 
-import { BienDemarrerLecture } from "../fiche/BienDemarrerLecture";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
 import { EnTeteFicheApporteur } from "../fiche/EnTeteFicheApporteur";
@@ -49,6 +48,7 @@ const commission = (statut: string, cents: number, verseeAt: string | null) => (
   parrainage: false,
   creeAt: new Date("2026-06-01T10:00:00Z"),
   verseeAt: verseeAt ? new Date(verseeAt) : null,
+  releveMois: null,
   autofactureAttenteMotif: null,
 });
 
@@ -112,6 +112,20 @@ describe("CourbeDouzeMois", () => {
     expect((h.match(/tabindex="0"/g) ?? []).length).toBe(12);
   });
 
+  it("un mois négatif reste dans le dessin et se lit dans le tableau", () => {
+    const negatif = renderToStaticMarkup(
+      <CourbeDouzeMois
+        titre="Commissions versées"
+        mois={mois.map((m) => (m.cle === "2026-12" ? { ...m, cents: -12000 } : m))}
+      />,
+    );
+    const hauteurs = [...negatif.matchAll(/cy="([\d.-]+)"/g)].map((m) => Number(m[1]));
+    expect(hauteurs).toHaveLength(12);
+    expect(Math.min(...hauteurs)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...hauteurs)).toBeLessThanOrEqual(180);
+    expect(texte(negatif)).toContain("-120 €");
+  });
+
   it("offre le tableau équivalent dans un <details>", () => {
     expect(h).toContain("<details");
     expect(h).toContain("Voir les chiffres en tableau");
@@ -134,31 +148,6 @@ describe("CourbeDouzeMois", () => {
     );
     expect(vide).not.toContain("<svg");
     expect(texte(vide)).toContain("Aucune commission versée sur ces douze mois");
-  });
-});
-
-describe("BienDemarrerLecture", () => {
-  const etapes = [
-    { cle: "photo", libelle: "Photo et profil", etat: "fait" as const },
-    { cle: "google", libelle: "Fiche Google Business Profile", etat: "deja" as const },
-    { cle: "linkedin", libelle: "Page LinkedIn", etat: "pas_encore" as const },
-    { cle: "tiktok", libelle: "Compte TikTok", etat: "pas_pour_moi" as const },
-  ];
-
-  it("sans étape lue, ne rend rien", () => {
-    expect(renderToStaticMarkup(<BienDemarrerLecture etapes={[]} />)).toBe("");
-  });
-
-  it("dit l'état de chaque étape en mots, sans chiffre, sans relance ni jugement", () => {
-    const t = texte(renderToStaticMarkup(<BienDemarrerLecture etapes={etapes} />));
-    expect(t).toContain("Photo et profil");
-    expect(t).toContain("Fait");
-    expect(t).toContain("Déjà en place");
-    expect(t).toContain("Pas encore");
-    expect(t).toContain("Mis de côté");
-    expect(t).toContain("Aucun message n'en part");
-    expect(t).not.toMatch(/\d/);
-    expect(t).not.toMatch(/relanc|retard|en avance|bravo/i);
   });
 });
 
@@ -313,6 +302,15 @@ describe("OngletActiviteV10", () => {
     expect(h.indexOf("<svg")).toBeLessThan(h.indexOf("[[ancien contenu]]"));
   });
 
+  it("définit « Versé » sous les tuiles", () => {
+    const h = renderToStaticMarkup(
+      <OngletActiviteV10 fiche={fiche()} maintenant={MAINTENANT}>
+        <p>[[ancien contenu]]</p>
+      </OngletActiviteV10>,
+    );
+    expect(texte(h)).toContain("Versé : total depuis le début, hors taxes, déductions faites.");
+  });
+
   it("« Versé (HT) » et « À verser (dues et suspendues) » reprennent les totaux du serveur, sans resommer", () => {
     // Les totaux serveur diffèrent volontairement de la somme des lignes : si le composant resommait,
     // il afficherait 1 500 et non 7 777 / 3 333.
@@ -340,23 +338,13 @@ describe("OngletActiviteV10", () => {
     expect(t).not.toMatch(/prime|challenge|palier|présenter un contact/i);
   });
 
-  it("Bien démarrer n'apparaît que si des étapes sont données", () => {
-    const sans = renderToStaticMarkup(
+  it("« Bien démarrer » est retiré : aucun bloc sans donnée dans l'onglet", () => {
+    const h = renderToStaticMarkup(
       <OngletActiviteV10 fiche={fiche()} maintenant={MAINTENANT}>
         <p>x</p>
       </OngletActiviteV10>,
     );
-    expect(sans).not.toContain("Bien démarrer");
-    const avec = renderToStaticMarkup(
-      <OngletActiviteV10
-        fiche={fiche()}
-        maintenant={MAINTENANT}
-        bienDemarrer={[{ cle: "photo", libelle: "Photo et profil", etat: "fait" }]}
-      >
-        <p>x</p>
-      </OngletActiviteV10>,
-    );
-    expect(avec).toContain("Bien démarrer");
+    expect(h).not.toContain("Bien démarrer");
   });
 });
 
@@ -364,9 +352,8 @@ describe("garde : dossier admin/apporteurs/v10/fiche", () => {
   const dossier = path.join(__dirname, "..", "fiche");
   const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".tsx"));
 
-  it("contient les cinq blocs du lot DS-22 et les deux du lot DS-24", () => {
+  it("contient les quatre blocs du lot DS-22 et les deux du lot DS-24", () => {
     expect(fichiers.sort()).toEqual([
-      "BienDemarrerLecture.tsx",
       "CourbeDouzeMois.tsx",
       "EnTeteFicheApporteur.tsx",
       "OngletActiviteV10.tsx",

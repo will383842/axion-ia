@@ -49,6 +49,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     apporteurReseauSiret: { findUnique: async () => null },
     crmReseauSynchro: { findUnique: async () => null },
     teamPageBrouillon: { findUnique: async () => null },
@@ -79,6 +83,8 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: async () => ({ count: 0 }),
     },
     presentationEntreprise: { updateMany: async () => ({ count: 0 }), findMany: async () => [] },
+    presentationContact: { updateMany: async () => ({ count: 0 }) },
+    apporteurCarteCode: { updateMany: async () => ({ count: 0 }) },
     pieceApporteurContenu: { deleteMany: async () => ({ count: 0 }) },
     pieceApporteur: { updateMany: async () => ({ count: 0 }), findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },

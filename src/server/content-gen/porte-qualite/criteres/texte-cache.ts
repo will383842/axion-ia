@@ -73,7 +73,7 @@ const CONSIGNES_CACHEES: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 
 // Marqueur EXACT seulement (ouvrant `apport:A`..`D` ou fermant) : un texte libre dans le commentaire reste cherché.
-const MARQUEUR_APPORT = /<!--\s*(?:apport\s*:\s*[A-D]|\/\s*apport)\s*--!?>/gi;
+export const MARQUEUR_APPORT = /<!--\s*(?:apport\s*:\s*[A-D]|\/\s*apport)\s*--!?>/gi;
 
 function champsVisibles(c: ContenuPorte): string[] {
   return [

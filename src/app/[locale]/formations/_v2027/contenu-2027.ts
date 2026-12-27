@@ -38,6 +38,9 @@ export const HUB = {
   description: `Formation IA en entreprise : ${NB_GENERALES} formations générales, ${NB_METIERS} par métier, ${NB_SECTEURS} par secteur, sur vos dossiers. Sur site ou à distance, par groupe, sur devis.`,
   enBref: `Axion-IA.com forme vos équipes à l’IA sur leurs propres dossiers : ${NB_FORMATIONS} formations, générales, par métier ou par secteur. Par groupe de ${EFFECTIF_MIN} à ${EFFECTIF_MAX} personnes, sur site partout en France ou à distance, sur devis.`,
   nom: "Formations IA",
+  /** Texte de remplacement du dessin du héros : ce qu'il montre, avec le sujet de la page. */
+  altVisuel:
+    "Dessin d’une formation IA en entreprise : au tableau, une formatrice montre trois tâches enchaînées à une équipe vue de dos.",
 } as const;
 
 /** Cartes des formations générales : libellé de pastille et phrase d'appui (une ligne, sans durée). */
@@ -94,12 +97,12 @@ export const SECTEURS: Readonly<Record<string, { nom: string; icone: string }>> 
 export const SEMINAIRE_SLUG = "seminaire-ia-toute-l-entreprise-1j";
 
 export const HUB_SECTIONS = {
-  commencer: { avant: "Par où ", accent: "commencer", apres: " ?" },
-  generales: { avant: "Quatre formations pour ", accent: "tous" },
+  commencer: { avant: "Formation IA : par où ", accent: "commencer", apres: " ?" },
+  generales: { avant: "Quatre formations IA pour ", accent: "toute l’équipe" },
   metiers: { avant: "Une formation IA par ", accent: "métier" },
   secteurs: { avant: "Une formation IA par ", accent: "secteur" },
-  regulier: { avant: "Séminaire et rendez-vous ", accent: "réguliers" },
-  faq: { avant: "Vos questions sur les ", accent: "Formations IA" },
+  regulier: { avant: "Séminaire IA et rendez-vous ", accent: "réguliers" },
+  faq: { avant: "Vos questions sur la ", accent: "formation IA", apres: " en entreprise" },
   fin: { avant: "Des équipes plus ", accent: "productives", apres: " ?" },
 } as const;
 

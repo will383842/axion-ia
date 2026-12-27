@@ -1,0 +1,233 @@
+{
+  "slug": "situation-type-consultant",
+  "titre": "Que fait une consultante quand son client lui parle d'IA ?",
+  "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle oriente, déclare l'entreprise et reste dans son métier.",
+  "h1": "Que fait une consultante quand son client lui parle d'IA ?",
+  "h1Accent": "parle d'IA",
+  "reponse": "Une consultante peut dire qu'elle connaît une société qui traite ce sujet, et proposer au dirigeant d'être contacté. Elle garde sa mission intacte, car l'offre, le devis et la facture restent l'affaire d'Axion-IA.com.",
+  "chapo": "Prenez ce récit pour ce qu'il est, un exemple type, ce n'est pas un témoignage : la mission décrite est imaginée.",
+  "fil": "Une consultante et son client",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["Comité de direction", "Question sur l'IA", "Relais à l'équipe"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "mission",
+      "intertitre": "Comment la scène commence-t-elle en pleine mission ?",
+      "accent": "mission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation : nous menons le rendez-vous, le devis et la facturation."
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "La question hors programme",
+            "texte": "La mission porte sur l'organisation. En fin de réunion, le directeur général demande ce que son équipe devrait faire de l'IA.",
+            "origine": "piste",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "La réponse honnête",
+            "texte": "La consultante dit que ce n'est pas son domaine. Elle propose un contact, sans rien promettre sur le résultat.",
+            "origine": "piste",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "La transparence",
+            "texte": "Elle prévient le dirigeant qu'un contrat d'apporteur la lie à la société, et qu'une commission peut lui revenir.",
+            "origine": "piste",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "La suite se fait sans elle",
+            "texte": "Le rendez-vous, la proposition et la facture se font sans elle. Elle reprend son ordre du jour.",
+            "origine": "page-du-site",
+            "dessin": "relais"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clients",
+      "intertitre": "Chez quels clients la question surgit-elle ?",
+      "accent": "clients",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un cabinet à plusieurs associés",
+            "texte": "Dossiers volumineux, recherches longues et associés qui veulent une ligne commune.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise de travaux à plusieurs équipes",
+            "texte": "Devis, comptes rendus de chantier et conducteurs de travaux débordés.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une communauté de communes",
+            "texte": "Des services aux usages différents et des élus qui demandent un cadre clair.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un cabinet de conseil à deux",
+            "texte": "Deux personnes, beaucoup de propositions commerciales à écrire.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi une fois l'entreprise déclarée ?",
+      "accent": "fait quoi",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "La consultante",
+            "points": [
+              "Elle continue sa mission comme prévu.",
+              "Elle ne commente ni la durée ni le prix de l'offre.",
+              "Elle n'assiste à la vente que sur invitation écrite, qu'elle peut décliner."
+            ]
+          },
+          {
+            "titre": "La société",
+            "points": [
+              "Elle contacte le dirigeant.",
+              "Elle établit sa proposition.",
+              "Elle réalise et facture la prestation."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "interet",
+      "intertitre": "Que demande le contrat sur ses liens avec le client ?",
+      "accent": "liens",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou\nd'intérêt le liant à une entreprise qu'il déclare."
+          }
+        ],
+        "paragraphes": [
+          "Une mission en cours est un lien d'affaires. Le contrat demande à l'apporteur de le signaler à la société quand il déclare cette entreprise.",
+          "Il prévoit aussi qu'aucune somme ne soit reçue du client pour cette introduction : la consultante n'ajoute pas de ligne à ses honoraires."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Combien revient à la consultante si la commande suit ?",
+      "accent": "consultante",
+      "fond": "mocha",
+      "chapo": "Ses honoraires restent à part. La commission, elle, vient du contrat d'apporteur.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels doutes une consultante peut-elle avoir ?",
+  "questions": [
+    {
+      "question": "Que dire si le client demande son avis sur l'offre ?",
+      "reponse": "Elle peut dire qu'elle ne la commente pas et renvoyer à la société, seule habilitée à répondre sur le contenu et le financement.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    },
+    {
+      "question": "Son activité de conseil est-elle limitée par ce contrat ?",
+      "reponse": "Non. Aucune exclusivité n'est consentie, elle peut travailler avec qui elle veut, y compris des concurrents.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "consultant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vos clients vous posent déjà la question ?",
+    "accent": "question",
+    "texte": "Un rendez-vous permet de lire le contrat avant d'en parler à un seul d'entre eux."
+  },
+  "avantages": []
+}

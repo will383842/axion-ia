@@ -58,6 +58,9 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
+const rattache = vi.hoisted(() => vi.fn(async (_id: string) => {}));
+vi.mock("../presentation-lien", () => ({ rattacherPresentation: rattache }));
+
 import { ouvrirDossierDepuisCandidature } from "../donnees";
 import { sortirCandidatDeLaCorbeille } from "../sortir-candidat-corbeille";
 
@@ -70,6 +73,22 @@ beforeEach(() => {
   h.subFindMany.mockResolvedValue([]);
   h.subUpdateMany.mockResolvedValue({ count: 1 });
   h.log.mockResolvedValue({});
+});
+
+describe("« présenté par » à l'ouverture depuis la candidature", () => {
+  it("rattache la fiche créée, après la transaction", async () => {
+    await ouvrirDossierDepuisCandidature("s1");
+    expect(rattache).toHaveBeenCalledWith("a1");
+    expect(h.create.mock.invocationCallOrder[0]).toBeLessThan(
+      rattache.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("fiche à la corbeille : aucune fiche créée, aucun rattachement", async () => {
+    h.ficheTx.mockResolvedValue({ deletedAt: new Date() });
+    await ouvrirDossierDepuisCandidature("s1");
+    expect(rattache).not.toHaveBeenCalled();
+  });
 });
 
 describe("ouverture du dossier : même verrou que l'effacement (P2)", () => {

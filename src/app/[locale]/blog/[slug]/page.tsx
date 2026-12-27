@@ -92,6 +92,7 @@ import {
   texteDuCorps,
   unSeulBlocSources,
 } from "@/server/content-gen/shared/sources-et-chapo";
+import { nettoyerCitations } from "@/lib/blog/citations-affichees";
 // H3 (audit grounding 2026-06-05) — résout les tokens prix {{price:...}} au
 // rendu (no-op si aucun) : filet anti-fuite de token brut + cohérence SSOT.
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
@@ -337,7 +338,8 @@ export default async function BlogArticle({ params }: Props) {
   // Audit Qualiopi du 16/10/2026 — des articles EN BASE affirment ou nient la
   // certification d'Axion-IA.com (corps, tableau, FAQ). Neutralisés au rendu selon
   // l'interrupteur, sans toucher la base : cf. `affirmations-en-base.ts`.
-  const view = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
+  const viewLue = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
+  const view = viewLue && { ...viewLue, citations: nettoyerCitations(viewLue.citations) };
   if (!view) {
     // Audit indexation 2026-05-15 P0-5 — redirect permanent via ArticleSlugHistory
     // si rename slug. Préserve SEO accumulé (avant patch : 404 immédiat = perte
@@ -639,7 +641,7 @@ export default async function BlogArticle({ params }: Props) {
   // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
-    const { hrefVilleComplement } = await import("../_v2027/href-ville");
+    const { lienVilleComplement } = await import("../_v2027/href-ville");
     const {
       auteurArticle2027,
       photoArticle2027,
@@ -714,10 +716,14 @@ export default async function BlogArticle({ params }: Props) {
           citation: <ArticleExpertQuote quote={view.expertQuote} locale={loc} />,
           ville:
             anchorVilleHref && anchorVille
-              ? {
-                  href: hrefVilleComplement(anchorVille.region, anchorVille.slug),
-                  nom: anchorVille.nameFr,
-                }
+              ? lienVilleComplement(
+                  {
+                    region: anchorVille.region,
+                    slug: anchorVille.slug,
+                    nom: anchorVille.nameFr,
+                  },
+                  slug,
+                )
               : null,
           infographies: <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />,
           questions: <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />,

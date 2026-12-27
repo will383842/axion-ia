@@ -76,6 +76,7 @@ async function decider(fd: FormData, decision: DecisionAvenant): Promise<Resulta
       ipHash: await ipHachee(),
       userAgent: await getClientUserAgent(),
       empreinteLue: empreinteLueDe(fd.get("empreinteLue")),
+      ...(fd.has("ficheLue") ? { ficheLue: empreinteLueDe(fd.get("ficheLue")) } : {}),
     });
     return r.ok ? { ok: true } : { ok: false, message: r.message };
   } catch (e) {

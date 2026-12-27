@@ -36,6 +36,7 @@ export type Signalement =
   | {
       type: "devis_signe_non_facture";
       nombre: number;
+      posterieurA?: Date;
       demandeRecueLe?: Date;
       soldeAnnule?: true;
     }
@@ -56,7 +57,7 @@ export function signalementDejaConnue(s: Signalement): boolean {
       return s.posterieurA === undefined && s.demandeRecueLe === undefined;
     case "devis_signe_non_facture":
       // Solde annulé par avoir : à refaire (connue) ou vente annulée (libre, contrat 3.3) ? L'équipe juge.
-      return s.demandeRecueLe === undefined && s.soldeAnnule !== true;
+      return s.posterieurA === undefined && s.demandeRecueLe === undefined && !s.soldeAnnule;
     case "deja_cliente":
       // Indication pour l'équipe (recette lot 2, D2) : le contrat 3.3 ne fait pas d'un client actif sans facture,
       // devis récent ni devis signé une entreprise « connue » ; la règle d'attribution ne change donc pas.
@@ -239,13 +240,13 @@ export async function lireSignalements(
         .map((f) => f.montantHtCents),
     }),
   );
-  // Réception `appel_v4` : une commande signée APRÈS la réception est rendue à part. Date de signature illisible :
-  // comptée avant (échec prudent, comme aujourd'hui).
+  // Une commande signée APRÈS la coupure (transmission de la page ou réception de la demande) est rendue à part.
+  // Date de signature illisible : comptée avant (échec prudent).
   const signeeApres = (d: { acceptedAt: Date | null }) =>
-    !!recueAt &&
+    !!coupure &&
     d.acceptedAt instanceof Date &&
     Number.isFinite(d.acceptedAt.getTime()) &&
-    d.acceptedAt.getTime() > recueAt.getTime();
+    d.acceptedAt.getTime() > coupure.getTime();
   // Entièrement facturé au brut : seul un avoir le rend « non facturé ».
   const parAvoir = (d: (typeof nonFactures)[number]) =>
     !devisSigneNonFacture({
@@ -259,6 +260,8 @@ export async function lireSignalements(
   if (signesAvant > 0) out.push({ type: "devis_signe_non_facture", nombre: signesAvant });
   if (annules > 0)
     out.push({ type: "devis_signe_non_facture", nombre: annules, soldeAnnule: true });
+  if (ouverteAt && signesApres > 0)
+    out.push({ type: "devis_signe_non_facture", nombre: signesApres, posterieurA: ouverteAt });
   if (recueAt && signesApres > 0)
     out.push({ type: "devis_signe_non_facture", nombre: signesApres, demandeRecueLe: recueAt });
   // Recette lot 2, D2 : un client actif sans facture récente est signalé à part (une facture récente porte déjà

@@ -37,6 +37,7 @@ import type {
   EvenementJournal,
   RepriseApresEcriture,
   CorrectionARelire,
+  ContenuARelire,
 } from "../orchestrateur";
 import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
 import type { ArticleRedige } from "../roles/redacteur";
@@ -319,6 +320,62 @@ async function memoriserArticle(
 
 async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<void> {
   await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
+}
+
+/** Dépôt de secours, rangé à côté de `reprise` (clé ajoutée : aucune migration). */
+async function memoriserDepotSecours(jobId: string, contenu: ContenuARelire): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, brief: true },
+  });
+  const env =
+    typeof ligne?.brief === "object" && ligne.brief !== null
+      ? (ligne.brief as Record<string, unknown>)
+      : {};
+  const brief = { ...env, depotSecours: { version: 1, contenu } } as never;
+  // Voie dépôt arrêtée avant le dossier de preuves : aucune ligne n'existe encore.
+  if (ligne) await prisma.contenuBrief.update({ where: { id: ligne.id }, data: { brief } });
+  else await prisma.contenuBrief.create({ data: { jobId, statut: "valide", brief } });
+}
+
+/** Dépôt de secours relu : forme vérifiée, sinon `null` (on rejoue la chaîne). */
+export function depotSecoursDepuisJson(brief: unknown): ContenuARelire | null {
+  if (typeof brief !== "object" || brief === null) return null;
+  const d = (brief as Record<string, unknown>)["depotSecours"] as
+    Record<string, unknown> | undefined;
+  if (!d || typeof d !== "object" || d["version"] !== 1) return null;
+  const c = d["contenu"] as Record<string, unknown> | undefined;
+  const a = c?.["article"] as Record<string, unknown> | undefined;
+  if (
+    !c ||
+    !a ||
+    typeof a["directAnswer"] !== "string" ||
+    typeof a["bodyHtml"] !== "string" ||
+    !Array.isArray(a["faq"]) ||
+    typeof c["titre"] !== "string" ||
+    typeof c["metaDescription"] !== "string" ||
+    !Array.isArray(c["faits"]) ||
+    typeof c["note"] !== "number" ||
+    typeof c["versionPorte"] !== "string" ||
+    typeof c["reecrituresFaites"] !== "number" ||
+    typeof c["coutUsd"] !== "number" ||
+    typeof c["relectureObligatoire"] !== "boolean" ||
+    (c["correctionsARelire"] !== undefined &&
+      !(Array.isArray(c["correctionsARelire"]) && c["correctionsARelire"].every(estAvisRelu)))
+  ) {
+    return null;
+  }
+  return c as unknown as ContenuARelire;
+}
+
+async function relireDepotSecours(jobId: string): Promise<ContenuARelire | null> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  return ligne ? depotSecoursDepuisJson(ligne.brief) : null;
 }
 
 const estAvisRelu = (x: unknown): boolean => {
@@ -675,6 +732,8 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
       memoriserArticle(jobId, article, reecritures, avis, autreMotif),
     memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
     relireReprise: () => relireReprise(jobId),
+    memoriserDepotSecours: (_id, contenu) => memoriserDepotSecours(jobId, contenu),
+    relireDepotSecours: () => relireDepotSecours(jobId),
     verifierAvantEcriture: () => verifierAvantEcriture(),
   };
 }

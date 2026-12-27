@@ -83,6 +83,7 @@ export async function enqueuePublish(
   reviewQueueId: string,
   promoteToTier1: boolean,
   forcer = false,
+  derogationTotale = false,
 ): Promise<void> {
   const queue = getPublishQueue();
   if (!queue) {
@@ -101,16 +102,22 @@ export async function enqueuePublish(
   const etat = existing ? await avecDelai(existing.getState(), "getState") : null;
   const action = resolveReenqueueAction(etat);
   if (action === "remove-then-enqueue" && existing) await avecDelai(existing.remove(), "remove");
-  if (action === "skip-in-flight") return;
-  await avecDelai(
-    // `forcer` (C52) : posé seulement s'il est vrai, la forme de la charge ne change pas sinon.
-    queue.add(
-      "publish",
-      forcer ? { reviewQueueId, promoteToTier1, forcer: true } : { reviewQueueId, promoteToTier1 },
-      { jobId: bullJobId },
-    ),
-    "add",
-  );
+  // `forcer` (C52) et `derogationTotale` : posés seulement s'ils sont vrais, la forme de la charge
+  // ne change pas sinon. La dérogation n'a de sens qu'avec `forcer`.
+  const charge = {
+    reviewQueueId,
+    promoteToTier1,
+    ...(forcer ? { forcer: true } : {}),
+    ...(forcer && derogationTotale ? { derogationTotale: true } : {}),
+  };
+  if (action === "skip-in-flight") {
+    // Un job encore en attente (plafond, fenêtre) garde son report mais reçoit la dérogation.
+    if (forcer && derogationTotale && existing) {
+      await avecDelai(existing.updateData(charge), "updateData");
+    }
+    return;
+  }
+  await avecDelai(queue.add("publish", charge, { jobId: bullJobId }), "add");
 }
 
 export interface PortAnnulationApprobation {

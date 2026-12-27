@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   compte: { value: 1 },
   article: { value: null as null | Record<string, unknown> },
   porte: vi.fn(async (..._a: unknown[]) => ({ action: "publier" }) as Record<string, unknown>),
+  purge: vi.fn(async (..._a: unknown[]) => ({ cheminsRevalides: [] as string[] })),
 }));
 
 vi.mock("@/auth", () => ({
@@ -45,7 +46,7 @@ vi.mock("@/server/content-gen/porte-qualite-mise-a-jour-io", () => ({
   controlerMiseAJourPorte: (...a: unknown[]) => h.porte(...a),
 }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({
-  revalidateAndPurge: async () => ({ cheminsRevalides: [] }),
+  revalidateAndPurge: (...a: unknown[]) => h.purge(...a),
 }));
 
 import { demoteArticle, archiveArticle, unarchiveArticle, rollbackArticle } from "../article";
@@ -70,6 +71,7 @@ beforeEach(() => {
   h.compte.value = 1;
   h.article.value = article({});
   h.porte.mockClear();
+  h.purge.mockClear();
   h.porte.mockResolvedValue({ action: "publier" });
 });
 
@@ -148,4 +150,23 @@ describe("succès et contrôle de rôle conservés", () => {
       expect(h.ecritures).toEqual([]);
     },
   );
+});
+
+describe("remise en ligne : purge du CDN, comme à l'archivage", () => {
+  it("purge les mêmes chemins que l'archivage", async () => {
+    await archiveArticle("11111111-1111-4111-8111-111111111111");
+    const archivage = h.purge.mock.calls[0]![0];
+    h.purge.mockClear();
+    h.article.value = article({ status: "archived" });
+    await unarchiveArticle("11111111-1111-4111-8111-111111111111");
+    expect(h.purge).toHaveBeenCalledTimes(1);
+    expect(h.purge.mock.calls[0]![0]).toEqual(archivage);
+    expect(h.purge.mock.calls[0]![2]).toBe("article-unarchive");
+  });
+
+  it("une purge en échec n'annule pas la remise en ligne", async () => {
+    h.article.value = article({ status: "archived" });
+    h.purge.mockRejectedValueOnce(new Error("cdn"));
+    expect(await unarchiveArticle("11111111-1111-4111-8111-111111111111")).toEqual({ ok: true });
+  });
 });

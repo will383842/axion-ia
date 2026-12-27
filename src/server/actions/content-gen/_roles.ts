@@ -10,7 +10,12 @@
 
 export type ResultatAction =
   | { readonly ok: true; readonly message?: string }
-  | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly message: string;
+      /** « Publier quand même » : la liste des problèmes de contenu qui ont motivé le refus. */
+      readonly problemes?: ReadonlyArray<string>;
+    };
 
 export const MESSAGE_RESERVE_ADMIN = "Réservé aux administrateurs.";
 
