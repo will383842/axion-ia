@@ -53,9 +53,11 @@ function Fil({ echanges }: { echanges: Echange[] }) {
           <Carte className="[overflow-wrap:anywhere]">
             <details>
               <summary className={`min-h-[48px] cursor-pointer rounded-xl text-[18px] ${ANNEAU}`}>
-                <span className="text-fg-soft block">{dateEchange(e.le)}</span>
-                <span className="text-fg block font-bold">{e.titre}</span>
-                <span className="text-fg block">{e.entreprise}</span>
+                <span className="inline-block align-top">
+                  <span className="text-fg-soft block">{dateEchange(e.le)}</span>
+                  <span className="text-fg block font-bold">{e.titre}</span>
+                  <span className="text-fg block">{e.entreprise}</span>
+                </span>
               </summary>
               <p className="text-fg-soft mt-2 text-[18px]">{e.detail}</p>
             </details>
