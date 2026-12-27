@@ -113,7 +113,7 @@ export default async function NouveauChallengePage({
         ) : null}
         {reglages.prix_net_minimum_cents.valeur === null ? (
           <p role="alert" className="admin-alert admin-alert-error">
-            Aucun prix minimum n&apos;est réglé : le règlement généré n&apos;en parlera pas.{" "}
+            Aucun prix minimum n&apos;est réglé : réglez-le avant de générer le règlement.{" "}
             <Link href={`${base}/reglages`} className="underline">
               Réglages
             </Link>

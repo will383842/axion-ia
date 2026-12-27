@@ -141,6 +141,12 @@ export function creerPrisma(e: Etat) {
       return suite;
     },
     apporteurReseau: {
+      // Le contrat d'une fiche ordinaire : signé avant les challenges d'essai, sans fin.
+      findUnique: async (a: { where: { id: string } }) => ({
+        signeParSocieteAt: new Date("2026-01-02T10:00:00Z"),
+        resilieAt: null,
+        ...e.apporteurs?.find((d) => d["id"] === a.where.id),
+      }),
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
           (id) =>

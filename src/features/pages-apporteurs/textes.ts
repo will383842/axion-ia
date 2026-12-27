@@ -27,6 +27,7 @@ const MUETS = new Set([
   "id",
   "fond",
   "accent",
+  "dessin",
 ]);
 
 function chaines(v: unknown, sortie: string[]): void {
@@ -55,6 +56,7 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     }
     z.push({ nom: s.id, textes: t });
   }
+  if (page.faitMetier) z.push({ nom: "fait-metier", textes: [page.faitMetier.texte] });
   if (page.questions.length > 0) {
     z.push({
       nom: "questions",

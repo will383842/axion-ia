@@ -2,7 +2,7 @@
 /** `/fr/fr/x` mène à la même page finale que `/fr/x`, en une seule redirection. */
 import { NextRequest } from "next/server";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listerRedirectionsLegacy } from "@/lib/legacy-redirects";
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: (h: unknown) => h }) }));
@@ -12,6 +12,15 @@ vi.mock("next-intl/middleware", () => ({
 
 import proxy from "@/proxy";
 import nextConfig from "../../../next.config";
+
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 const ev = { waitUntil: () => undefined } as never;
 type Regle = { source: string; destination: string; has?: unknown; missing?: unknown };

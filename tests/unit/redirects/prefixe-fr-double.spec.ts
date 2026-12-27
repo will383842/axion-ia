@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** `/fr/fr/…` et `/FR/…` : une seule 301 jusqu'à la destination finale, paramètres conservés. */
 import { NextRequest } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: (h: unknown) => h }) }));
 vi.mock("next-intl/middleware", () => ({
@@ -14,6 +14,15 @@ vi.mock("@/lib/seo/redirections-edge", () => ({
 }));
 
 import proxy from "@/proxy";
+
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 const ev = { waitUntil: () => undefined } as never;
 const appeler = async (chemin: string) =>

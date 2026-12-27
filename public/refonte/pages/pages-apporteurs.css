@@ -46,6 +46,9 @@
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
+.p27 .aa .aa-insecable {
+  white-space: nowrap;
+}
 .p27 .aa .aa-h2 {
   font-size: var(--aa-t-h2);
   font-weight: 800;
@@ -529,6 +532,11 @@
   .p27 .aa .aa-g--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* Quatre cartes : deux par deux, puis quatre de front. Jamais une carte seule sur sa ligne. */
+  .p27 .aa .aa-g--3:has(> :nth-child(4):last-child),
+  .p27 .aa .aa-b1-tuiles:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (min-width: 900px) {
   .p27 .aa .aa-hero-g {
@@ -540,6 +548,16 @@
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: center;
   }
+  /* Une section de texte seul : le titre à gauche, le texte à droite, jamais une moitié d'écran vide. */
+  .p27 .aa .aa-sec > .p27-in:has(> .aa-texte) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .p27 .aa .aa-sec > .p27-in:has(> .aa-texte) > .aa-tete {
+    margin-bottom: 0;
+  }
   .p27 .aa .aa-clot {
     grid-template-columns: minmax(0, 7fr) auto;
     align-items: center;
@@ -548,6 +566,10 @@
 }
 @media (min-width: 1000px) {
   .p27 .aa .aa-g--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p27 .aa .aa-g--3:has(> :nth-child(4):last-child),
+  .p27 .aa .aa-b1-tuiles:has(> :nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .p27 .aa .aa-frise {
