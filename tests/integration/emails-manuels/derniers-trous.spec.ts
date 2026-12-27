@@ -231,3 +231,55 @@ describe("point 27 : la demande liée a été vidée par l'effacement", () => {
     expect(await ouvrir("Client", (await client(d)).clientId)).toMatchObject({ ok: true });
   });
 });
+
+/** Une rencontre tenue sur ce rendez-vous, avec ce contact comme participant. */
+const rencontre = (
+  calendlyEventId: string,
+  k: { clientId: string; contactId: string },
+  adresse: string,
+) =>
+  garder(
+    "rencontres",
+    db.rencontre.create({
+      data: {
+        source: "calendly",
+        calendlyEventId,
+        rattachementStatut: "valide",
+        type: "visio",
+        titre: "Rencontre fictive",
+        clientId: k.clientId,
+        participants: {
+          create: { ...k, nomAffiche: "Camille Fictive", role: "client", emailHash: hash(adresse) },
+        },
+      },
+    }),
+  );
+
+describe("point 28 : contact client, rencontre et rendez-vous sont reliés", () => {
+  const REFUS = { ok: false, message: BLOCAGES.effacement };
+
+  it("effacement sur la demande liée au rendez-vous du contact : refus, composition et départ", async () => {
+    const [a, b, c] = [neuve(), neuve(), neuve()];
+    const k = await client(a);
+    // `b` n'est connue du contact que par sa participation : aucune adresse ne la porte en clair.
+    await rencontre(await rdv(b, { linkedSubmissionId: await demande(c) }), k, b);
+    const depart = await enFile("Client", k.clientId);
+
+    await marquer(c);
+
+    expect(await depart(a)).toMatchObject(RETENU);
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(REFUS);
+  });
+
+  it("témoin : le rendez-vous pris par un collègue ne relie pas le participant", async () => {
+    const [a, b, reservant, c] = [neuve(), neuve(), neuve(), neuve()];
+    const k = await client(a);
+    await rencontre(await rdv(reservant, { linkedSubmissionId: await demande(c) }), k, b);
+    const depart = await enFile("Client", k.clientId);
+
+    await marquer(c);
+
+    expect(await depart(a)).toMatchObject(PARTI);
+    expect(await ouvrir("Client", k.clientId)).toMatchObject({ ok: true });
+  });
+});

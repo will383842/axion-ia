@@ -85,6 +85,7 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 | `emails_manuels`                             | `destinataire_hash`, `destinataire_chiffre`, `contact_id`, fiche d'origine (sauf fiche client)                       |
 | `client_contact_adresses`                    | `email_hash`, `email`, `contact_id`                                                                                  |
 | `rencontre_participants`                     | `email_hash` avec `contact_id` (adresse du contact relevée à un rendez-vous)                                         |
+| `rencontres`                                 | `calendly_event_id` avec les participants (`contact_id`, `email_hash`) : contact, rencontre, rendez-vous             |
 | `trainers`                                   | `email`, `email_remplace`, `candidature_id`                                                                          |
 | `job_applications`                           | `email_hash`, `email`, `trainer_id`                                                                                  |
 | `job_interviews`                             | `application_id` avec `calendly_event_id`                                                                            |

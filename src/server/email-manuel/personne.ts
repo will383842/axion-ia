@@ -14,7 +14,8 @@
  *     l'annuaire des documents d'un formateur, la page « Équipe » d'un apporteur et ses invitations ;
  *   · dans les deux sens, la demande ou la candidature liée à un formateur, un apporteur ou un
  *     rendez-vous (y compris par un entretien) ;
- *   · l'adresse d'un contact client relevée à un rendez-vous.
+ *   · l'adresse d'un contact client relevée à un rendez-vous, et ce rendez-vous lui-même (une
+ *     rencontre le relie au participant) ; pris par quelqu'un d'autre, il ne relie pas les deux.
  * Une ligne sans empreinte est relue en clair ; une adresse ou une empreinte neutralisée ne relie rien.
  *
  * Une fiche client porte plusieurs personnes : elle ne relie jamais rien, ses autres contacts restent
@@ -252,6 +253,12 @@ async function fichesActuelles(
         OR: [
           { id: ids("CalendlyEvent") },
           { inviteeEmail: connues },
+          // Adresse connue par la seule participation : `calendly_events` n'a pas d'empreinte.
+          {
+            rencontre: {
+              participants: { some: { contactId: { not: null }, emailHash: parEmpreinte } },
+            },
+          },
           { linkedSubmissionId: ids("Submission") },
           { linkedJobApplicationId: ids("JobApplication") },
         ],
