@@ -6,16 +6,19 @@
  * qu'une prime existe en base. L'interface ne calcule rien.
  *
  * Éteint (ou hors espace V10) : `{ etat: "eteint" }`, sans aucune lecture.
- * Les Premiers pas et la présentation d'un contact n'ont pas encore de ligne ici : `absent`.
+ * Premiers pas (lot 5-E2) : la période est celle de l'apporteur, et un niveau atteint s'allume sans attendre
+ * sa fin. La présentation d'un contact n'a pas encore de ligne ici : `absent`.
  */
 import { prisma } from "@/lib/prisma";
 
 import { lireVentes, recompterPrime, type PreuveJournee } from "./challenge-constat";
 import { controlerRapports } from "./challenge-controle-comptage";
+import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
   attenteApresRapport,
   challengeConstatable,
   estPrimeRetablie,
+  fenetreDeLaPrime,
   jourParisDe,
   reglementExclutToutDecompte,
   type StatutChallenge,
@@ -93,8 +96,8 @@ export interface LigneAvancement {
 export type ResultatAvancement =
   | { etat: "eteint" }
   /**
-   * Challenge inconnu, pas encore commencé, d'avant les niveaux, d'un genre qui n'a pas de ligne ici, ou
-   * dont le règlement exclut tout décompte : aucun relevé.
+   * Challenge inconnu, pas encore commencé (pour cet apporteur), d'avant les niveaux, d'un genre qui n'a
+   * pas de ligne ici, ou dont le règlement exclut tout décompte : aucun relevé.
    */
   | { etat: "absent" }
   /** Une source ne se lit pas : ne rien afficher plutôt qu'un chiffre faux. */
@@ -416,22 +419,25 @@ async function calculer(
       produit: true,
       produitsEligibles: true,
       prixNetMinimumCents: true,
+      dureeIndividuelleJours: true,
+      departAuPlusTotLe: true,
+      entrantsDepuis: true,
+      entrantsJusquAu: true,
     },
   });
   if (!c) return { etat: "absent" };
-  const debutLe = enJour(c.debutLe);
-  const finLe = enJour(c.finLe);
   const niveau = niveauDe(c);
+  const premiersPas = niveau === "demarrage";
   if (
     c.niveau === null ||
     reglementExclutToutDecompte(c.reglement) ||
     niveau === "cooptation" ||
-    niveau === "demarrage" ||
+    (premiersPas && !c.dureeIndividuelleJours) ||
     c.typeLigne === "presentes" ||
-    aujourdhui < debutLe ||
+    aujourdhui < enJour(c.debutLe) ||
     !challengeConstatable({
-      debutLe,
-      finLe,
+      debutLe: enJour(c.debutLe),
+      finLe: enJour(c.finLe),
       statut: c.statut as StatutChallenge,
       archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
     })
@@ -447,10 +453,43 @@ async function calculer(
   // Une prime rétablie par une personne se recompte comme à la validation.
   const enBase = await prisma.challengePrime.findFirst({
     where: { challengeId: c.id, apporteurId },
-    select: { motif: true },
+    select: {
+      motif: true,
+      fenetreDebutLe: true,
+      fenetreFinLe: true,
+      fenetrePaiementJusquAu: true,
+    },
   });
+  // Premiers pas : SA période (contresignature, ou la fenêtre écrite sur sa prime).
+  const propre = premiersPas
+    ? periodePremiersPas(
+        c,
+        apporteur.signeParSocieteAt ? jourParisDe(apporteur.signeParSocieteAt) : null,
+        enBase,
+      )
+    : null;
+  if (premiersPas && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
+  const debutLe = propre?.debutLe ?? enJour(c.debutLe);
+  const finLe = propre?.finLe ?? enJour(c.finLe);
+  const paiementJusquAu = propre
+    ? propre.paiementJusquAu
+    : c.paiementJusquAu
+      ? enJour(c.paiementJusquAu)
+      : null;
   const recompte = await recompterPrime(
-    { ...c, seuil: paliers[0]!.seuil },
+    {
+      ...c,
+      seuil: paliers[0]!.seuil,
+      // Les autres niveaux gardent leur recompte d'avant : la période publiée.
+      ...(premiersPas
+        ? { fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null }
+        : {
+            dureeIndividuelleJours: null,
+            departAuPlusTotLe: null,
+            entrantsDepuis: null,
+            entrantsJusquAu: null,
+          }),
+    },
     apporteurId,
     estPrimeRetablie(enBase?.motif),
     () => ventesUneSeuleFois(maintenant),
@@ -476,11 +515,12 @@ async function calculer(
   const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
-  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
+  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit). Premiers pas :
+  // la prime naît au franchissement, sa marche s'allume avec elle.
   const close = aujourdhui > finLe;
   const etats = paliers.map((p) => {
     const e = argent.etatDe(p);
-    return { p, ...(close || e.verseeLe ? e : NEUTRE) };
+    return { p, ...(premiersPas || close || e.verseeLe ? e : NEUTRE) };
   });
   const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
   const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();
@@ -504,7 +544,7 @@ async function calculer(
       validableAPartirDe: validable,
       verseeAuPlusTard: verseeAuPlusTard({
         attenteAuReglement: attenteApresRapport(c.reglement) !== null,
-        paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+        paiementJusquAu,
         validableAPartirDe: validable,
         delaiJours,
       }),

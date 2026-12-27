@@ -64,6 +64,7 @@ import {
 import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./propositions-ouvertes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
+import { etapeAccueilPremiersPas, etapeConstatFranchissement } from "./challenge-premiers-pas";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapeEnveloppes } from "./enveloppes-etape";
@@ -475,8 +476,10 @@ type NomEtape =
   | "reprise-rendez-vous-avenant"
   | "confirmation-tacite"
   | "terme"
+  | "accueil-premiers-pas"
   | "commissions"
   | "constat-primes"
+  | "constat-franchissement"
   | "avoirs-clients"
   | "appels-non-retenus"
   | "autofacturation"
@@ -662,9 +665,13 @@ async function passer(
     ],
     ["confirmation-tacite", () => etapeConfirmationTacite(maintenant, bilan)],
     ["terme", () => etapeTerme(maintenant, bilan)],
+    // Lot 5-E2 : « Premiers pas » (éteint avec les niveaux). Aucun envoi à l'apporteur.
+    ["accueil-premiers-pas", () => etapeAccueilPremiersPas(maintenant)],
     ["commissions", () => etapeCommissions(maintenant, bilan)],
     // Lot I : constat des primes, APRÈS les commissions (source unique des Journées).
     ["constat-primes", async () => void (await etapeConstatPrimes(maintenant))],
+    // Lot 5-E2 : la prime de démarrage naît au niveau atteint, AVANT l'autofacturation.
+    ["constat-franchissement", async () => void (await etapeConstatFranchissement(maintenant))],
     // Les commissions devenues dues (ci-dessus) sont facturées dans la foulée, puis celles que la
     // vigilance libère (ci-dessous) le sont au passage horaire suivant.
     // Art. 4.5 (essai réel du 09/10) : une facture client annulée ou réduite par un avoir réduit,
