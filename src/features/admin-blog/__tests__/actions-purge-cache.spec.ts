@@ -193,3 +193,41 @@ describe("enregistrement", () => {
     expect(purgeMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("création", () => {
+  it.each(["draft", "published"])(
+    "article créé en %s, aucun état avant : aucune purge",
+    async (s) => {
+      const fd = formEnregistrement(s, "nouveau-slug");
+      fd.delete("id");
+      const r = await upsertArticleAction({ ok: false, error: "" }, fd);
+      expect(r).toMatchObject({ ok: true, created: true });
+      expect(tx.article.create).toHaveBeenCalledTimes(1);
+      expect(purgeMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("accès en écriture refusé", () => {
+  it.each([
+    ["sans session", null],
+    ["rôle en lecture", { user: { id: "u2", role: "viewer" } }],
+  ])("%s : aucune écriture en base, aucune purge", async (_cas, session) => {
+    authMock.mockResolvedValue(session);
+    etatAvant("published");
+    const refus = { ok: false, error: "Permission insuffisante." };
+    expect(await archiveArticleAction({ ok: true }, formArchive())).toEqual(refus);
+    expect(
+      await upsertArticleAction(
+        { ok: false, error: "" },
+        formEnregistrement("draft", "ancien-slug"),
+      ),
+    ).toEqual(refus);
+    expect(transactionMock).not.toHaveBeenCalled();
+    for (const table of Object.values(tx)) {
+      for (const ecriture of Object.values(table)) expect(ecriture).not.toHaveBeenCalled();
+    }
+    expect(journal).toEqual([]);
+    expect(purgeMock).not.toHaveBeenCalled();
+  });
+});
