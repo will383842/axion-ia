@@ -707,6 +707,11 @@ export function reglementExclutVentesAxion(reglement: string | undefined): boole
   return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
 }
 
+/** Le règlement DU challenge dit-il qu'aucun décompte n'est communiqué ? Seule définition : aucun relevé alors. */
+export function reglementExclutToutDecompte(reglement: string | undefined): boolean {
+  return /aucun décompte/.test(aPlat(reglement?.normalize("NFC")));
+}
+
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
 export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
   const apresRapport = plusJours(rapportRemisLe, jours);

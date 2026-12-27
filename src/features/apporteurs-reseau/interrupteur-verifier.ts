@@ -8,9 +8,12 @@ export function verifierActif(): boolean {
   return process.env.APPORTEUR_VERIFIER_ENABLED === "true";
 }
 
-export const PLAFOND_PAR_JOUR_DEFAUT = 50;
+export const PLAFOND_PAR_JOUR_DEFAUT = 15;
 
-/** Vérifications permises par apporteur sur 24 h : `APPORTEUR_VERIFIER_PLAFOND`, sinon 50. */
+/** Vérifications d'une MÊME entreprise permises à un apporteur sur 24 h. */
+export const PLAFOND_PAR_ENTREPRISE_PAR_JOUR = 3;
+
+/** Vérifications permises par apporteur sur 24 h : `APPORTEUR_VERIFIER_PLAFOND`, sinon 15. */
 export function plafondVerifications(): number {
   const n = Number(process.env.APPORTEUR_VERIFIER_PLAFOND);
   return Number.isInteger(n) && n > 0 ? n : PLAFOND_PAR_JOUR_DEFAUT;

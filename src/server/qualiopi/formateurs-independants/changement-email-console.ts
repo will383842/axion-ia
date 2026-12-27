@@ -37,6 +37,13 @@
 import { prisma } from "@/lib/prisma";
 import type { AdminSession } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
+import {
+  ecrireTrace,
+  ErreurTraceAdresse,
+  operationsTrace,
+  preparerTraceRemplacement,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
 import { invaliderCodesSignatureFormateur } from "@/server/qualiopi/documents/signature/code-signature";
 
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -209,6 +216,35 @@ export function donneesChangementEmail(
 }
 
 /**
+ * L'adresse que cette écriture fait disparaître de la fiche : l'actuelle, ou, quand elle est gardée
+ * comme adresse remplacée, celle qui l'était avant elle. Trace seulement si la personne est déjà
+ * interdite.
+ */
+async function traceAdressePerdue(
+  trainerId: string,
+  data: Prisma.TrainerUpdateInput,
+  changement: ChangementEmailIndependant | null,
+): Promise<LigneTrace[]> {
+  if (typeof data.email !== "string") return [];
+  const avant = await prisma.trainer.findUnique({
+    where: { id: trainerId },
+    select: { email: true, emailRemplace: true },
+  });
+  if (!avant) return [];
+  const perdue = changement === null ? avant.email : avant.emailRemplace;
+  const gardees = [data.email, ...(changement === null ? [] : [changement.ancienneAdresse])];
+  if (!perdue || gardees.some((a) => memeAdresse(a, perdue))) return [];
+  return preparerTraceRemplacement(
+    {
+      adresses: [avant.email, avant.emailRemplace],
+      fiches: [{ entiteType: "Trainer", entiteId: trainerId }],
+    },
+    "formateur_adresse",
+    trainerId,
+  );
+}
+
+/**
  * L'ÉCRITURE de la fiche. Avec un changement d'adresse d'un indépendant : une seule
  * transaction porte l'adresse, la révocation des liens du dossier, l'adresse
  * remplacée, l'invalidation des codes de signature vivants (V1-A-8) ET la révocation
@@ -226,12 +262,30 @@ export async function ecrireFicheAvecChangementEmail(input: {
   readonly parAdminId?: string | null;
 }): Promise<{ piecesARenvoyer: number }> {
   const { trainerId, data, changement } = input;
+  const trace = await traceAdressePerdue(trainerId, data, changement);
   if (changement === null) {
-    await prisma.trainer.update({ where: { id: trainerId }, data });
+    if (trace.length === 0) {
+      await prisma.trainer.update({ where: { id: trainerId }, data });
+    } else {
+      try {
+        await prisma.$transaction([
+          prisma.trainer.update({ where: { id: trainerId }, data }),
+          ...operationsTrace(prisma, trace),
+        ]);
+      } catch (err) {
+        if ((err as { code?: string })?.code === "P2002") throw err;
+        throw new ErreurTraceAdresse();
+      }
+    }
     return { piecesARenvoyer: 0 };
   }
   const maintenant = input.maintenant ?? new Date();
   return prisma.$transaction(async (tx) => {
+    try {
+      await ecrireTrace(tx, trace);
+    } catch {
+      throw new ErreurTraceAdresse();
+    }
     await tx.trainer.update({
       where: { id: trainerId },
       data: { ...data, ...donneesChangementEmail(changement, maintenant) },
