@@ -1,4 +1,7 @@
-/** Les 27 pages de la vague 1 (plan 13, B.2). Les adresses sont figées ici. */
+/**
+ * Les 27 pages de la vague 1 (plan 13, B.2), puis les 41 de la vague 2 (plan 14). Les adresses sont figées ici.
+ * Une ligne sans fichier dans `contenus/` est une page à écrire : elle répond 404.
+ */
 import type { EntreeRegistre, Famille } from "./types";
 
 type Ligne = [
@@ -40,6 +43,48 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["19d", "situation-type-retraite", "situation", "aa-situation-retraite", 2, "Situation type : un retraité et son réseau"],
   ["19e", "situation-type-agent", "situation", "aa-situation-agent", 2, "Situation type : un agent commercial"],
   ["19f", "situation-type-club", "situation", "aa-situation-club", 2, "Situation type : un membre de club d'affaires"],
+  // Vague 2.
+  ["26", "commission-fixe-ou-pourcentage-apporteur-d-affaires", "question", "aa-fixe-ou-pourcentage", 1, "Commission fixe ou pourcentage : laquelle choisir ?"],
+  ["37", "presenter-un-dirigeant-sans-rien-vendre", "question", "aa-presenter-sans-vendre", 1, "Comment présenter un dirigeant sans rien vendre ?"],
+  ["95", "entreprises-qui-recherchent-des-apporteurs-d-affaires", "question", "aa-entreprises-qui-recherchent", 1, "Quelles entreprises recherchent des apporteurs d'affaires ?"],
+  ["36", "apporteur-d-affaires-sans-exclusivite", "question", "aa-sans-exclusivite", 1, "Apporteur d'affaires sans exclusivité : est-ce possible ?"],
+  ["40", "apporteur-d-affaires-sans-demarchage", "question", "aa-sans-demarchage", 1, "Faut-il démarcher pour être apporteur d'affaires ?"],
+  ["25", "comparer-les-offres-d-apporteur-d-affaires", "guide", "aa-dix-questions", 1, "Comment comparer deux offres d'apporteur d'affaires ?"],
+  ["24", "travailler-a-la-commission-sans-fixe", "guide", "aa-sans-fixe", 1, "Travailler à la commission, sans fixe : comment faire ?"],
+  ["100", "vivre-de-l-apport-d-affaires", "guide", "aa-en-vivre", 2, "Peut-on vivre de l'apport d'affaires ?", "D"],
+  ["102", "primes-et-challenges-apporteur-d-affaires", "guide", "aa-primes-challenges", 2, "Primes et challenges : comment s'ajoutent-ils ?", "D"],
+  ["27", "agence-web-freelance-apporteur-d-affaires", "profil", "aa-agence-web", 1, "Agence web ou freelance : devenir apporteur d'affaires ?"],
+  ["30", "formateur-independant-apporteur-d-affaires", "profil", "aa-formateur", 1, "Formateur indépendant : recommander La Journée IA ?"],
+  ["31", "assistante-independante-apporteur-d-affaires", "profil", "aa-assistante", 1, "Assistante indépendante : devenir apporteur d'affaires ?"],
+  ["29", "apport-d-affaires-complement-de-revenu", "guide", "aa-complement", 1, "L'apport d'affaires peut-il compléter un revenu ?"],
+  ["103", "apporteur-d-affaires-sans-experience", "question", "aa-sans-experience", 1, "Apporteur d'affaires sans expérience : est-ce réaliste ?"],
+  ["77", "reconversion-apporteur-d-affaires", "profil", "aa-reconversion", 1, "Reconversion : l'apport d'affaires, un bon début ?"],
+  ["32", "courtier-assurance-apporteur-d-affaires", "profil", "aa-courtier-assurance", 2, "Courtier en assurance : devenir apporteur d'affaires ?", "D"],
+  ["33", "mandataire-immobilier-apporteur-d-affaires", "profil", "aa-mandataire-immobilier", 1, "Mandataire immobilier : présenter une offre aux PME ?"],
+  ["34", "contact-deja-equipe-prestataire-informatique", "question", "aa-deja-equipe", 1, "Mon contact a déjà un prestataire informatique : que faire ?"],
+  ["38", "parler-d-ia-a-un-dirigeant-que-vous-connaissez", "question", "aa-parler-ia", 1, "Comment parler d'IA à un dirigeant que vous connaissez ?"],
+  ["39", "a-quelle-entreprise-proposer-la-journee-ia", "question", "aa-quelle-entreprise", 1, "À quelle entreprise proposer La Journée IA ?"],
+  ["43", "commission-pour-recommander-une-journee-d-ia", "question", "aa-recommander-journee", 1, "Une commission pour recommander une journée d'IA ?"],
+  ["44", "secteurs-apporteur-d-affaires", "sommaire", "aa-secteurs", 2, "Dans quel secteur connaissez-vous des dirigeants ?"],
+  ["48", "recruteur-consultant-rh-apporteur-d-affaires", "profil", "aa-recruteur-rh", 1, "Recruteur ou consultant RH : devenir apporteur d'affaires ?"],
+  ["49", "coach-de-dirigeants-apporteur-d-affaires", "profil", "aa-coach", 1, "Coach de dirigeants : recommander La Journée IA ?"],
+  ["50", "ancien-banquier-apporteur-d-affaires", "profil", "aa-ancien-banquier", 1, "Ancien chargé d'affaires en banque : et maintenant ?"],
+  ["51", "temps-partage-apporteur-d-affaires", "profil", "aa-temps-partage", 1, "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?"],
+  ["52", "courtier-energie-telecoms-apporteur-d-affaires", "profil", "aa-courtier-energie", 1, "Courtier en énergie : ajouter l'apport d'affaires ?"],
+  ["53", "salarie-apporteur-d-affaires", "profil", "aa-salarie", 2, "Un salarié peut-il être apporteur d'affaires ?", "D"],
+  ["55", "commercial-salarie-ou-apporteur-d-affaires", "comparatif", "aa-salarie-comparatif", 2, "Commercial salarié ou apporteur d'affaires : que choisir ?", "D"],
+  ["56", "revendeur-ia-ou-apporteur-d-affaires", "question", "aa-revendeur-ia", 1, "Revendeur IA ou apporteur d'affaires : quelle différence ?"],
+  ["57", "creer-une-micro-entreprise-apporteur-d-affaires", "guide", "aa-micro-entreprise", 2, "Créer une micro-entreprise pour l'apport d'affaires ?", "D"],
+  ["58", "facturer-une-commission-d-apporteur-d-affaires", "guide", "aa-facturer", 2, "Comment facturer une commission d'apporteur d'affaires ?", "D"],
+  ["59", "trouver-des-entreprises-a-presenter", "guide", "aa-trouver-entreprises", 1, "Comment trouver des entreprises à présenter ?"],
+  ["62", "contrat-apporteur-d-affaires-clause-par-clause", "guide", "aa-contrat", 2, "Que contient le contrat d'apporteur d'affaires ?", "D"],
+  ["64", "ce-que-nous-fournissons-aux-apporteurs", "guide", "aa-fournitures", 2, "Que fournit Axion-IA.com à ses apporteurs d'affaires ?"],
+  ["65", "prescripteur-definition", "question", "aa-prescripteur", 1, "Prescripteur : définition, et comment le devenir ?"],
+  ["68", "glossaire-apporteur-d-affaires", "question", "aa-glossaire", 2, "Glossaire de l'apporteur d'affaires : quels mots ?", "D"],
+  ["69", "pourquoi-un-montant-fixe-et-public", "question", "aa-montant-public", 1, "Pourquoi un montant fixe et public pour les apporteurs ?"],
+  ["99-20", "recommander-la-journee-ia-cabinet-dentaire", "metier", "aa-secteur-dentaire", 2, "Comment présenter La Journée IA à un cabinet dentaire ?", "D"],
+  ["99-21", "recommander-la-journee-ia-cabinet-d-avocats", "metier", "aa-secteur-avocats", 2, "Comment présenter La Journée IA à un cabinet d'avocats ?", "D"],
+  ["99-25", "recommander-la-journee-ia-viticulteur", "metier", "aa-secteur-viticulture", 2, "Comment présenter La Journée IA à un viticulteur ?", "D"],
 ];
 
 export const REGISTRE: ReadonlyArray<EntreeRegistre> = LIGNES.map(
@@ -67,7 +112,7 @@ export const NOM_GABARIT: Readonly<Record<Famille, string>> = {
 };
 
 /** Pages qui n'ont plus d'objet sans montant affiché (plan 13, A.4). */
-export const NUMEROS_QUI_EXIGENT_LES_MONTANTS: ReadonlySet<string> = new Set(["1", "61"]);
+export const NUMEROS_QUI_EXIGENT_LES_MONTANTS: ReadonlySet<string> = new Set(["1", "61", "100"]);
 
 export function entreeParSlug(slug: string): EntreeRegistre | null {
   return REGISTRE.find((e) => e.slug === slug) ?? null;

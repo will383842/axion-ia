@@ -91,7 +91,7 @@ describe("route des guides apporteurs, tout éteint", () => {
       expect(html, e.slug).toMatch(/<svg/);
       expect(html, e.slug).not.toMatch(/\{\{|undefined|\[object/);
     }
-    expect(ecrites).toBe(27);
+    expect(ecrites).toBeGreaterThanOrEqual(27);
   });
 
   it("la page hérite de la mise en page du site, sans redéclarer ni en-tête ni pied", async () => {

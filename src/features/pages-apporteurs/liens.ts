@@ -17,6 +17,11 @@ export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
   "entreprises.gouv.fr",
   "lassuranceretraite.fr",
   "legifrance.gouv.fr",
+  "orias.fr",
+  "impots.gouv.fr",
+  "francetravail.fr",
+  "insee.fr",
+  "economie.gouv.fr",
 ];
 
 export function estOfficiel(adresse: string): boolean {
