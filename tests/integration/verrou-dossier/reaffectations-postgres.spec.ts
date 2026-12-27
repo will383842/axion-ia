@@ -70,6 +70,10 @@ import { genererFactureDepuisDevisAction } from "@/server/actions/qualiopi/factu
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
 import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
+import {
+  alignerDossiersSurSubrogation,
+  transitionnerDossier,
+} from "@/server/qualiopi/financements/dossier-financement";
 
 const SIREN_A = "732829320";
 const SIREN_B = "552100554";
@@ -1187,6 +1191,131 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     ).toBe(2);
     expect(await facturerA(e.sessionId, "opco")).toHaveProperty("error");
     expect(await facturerA(e.sessionId, "entreprise")).toHaveProperty("data");
+  });
+
+  describe("la décision du financeur arrive après la facture de l'OPCO (1 000 €)", () => {
+    /** Dossier envoyé, part OPCO de 1 000 € facturée, puis `avoirs` posés sur cette facture. */
+    async function factureAvantDecision(
+      avoirs: ReadonlyArray<{ ht: number; geste?: boolean }>,
+    ): Promise<{ e: { id: string; sessionId: string }; dossierId: string; factureId: string }> {
+      const e = await place(false);
+      await enSubrogation(e.sessionId, 100_000);
+      // L'inscription suit le financement et le prix de la session.
+      await prisma.enrollment.update({
+        where: { id: e.id },
+        data: { financementType: null, montantHtCents: null },
+      });
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      for (const a of avoirs) await facture(e, { ...a, avoirDeId: opco.data.factureId });
+      const { id } = await prisma.dossierFinancement.findFirstOrThrow({
+        where: { trainingSessionId: e.sessionId },
+      });
+      await prisma.dossierPayeur.deleteMany({ where: { dossierId: id, montantAttenduCents: 0 } });
+      await prisma.dossierFinancement.update({ where: { id }, data: { statut: "envoye" } });
+      return { e, dossierId: id, factureId: opco.data.factureId };
+    }
+    const decider = (dossierId: string, accordeCents: number | null) =>
+      transitionnerDossier({
+        dossierId,
+        ...(accordeCents === null
+          ? { vers: "refuse" as const }
+          : { vers: "accord_recu" as const, montantAccordeCents: accordeCents }),
+      });
+    /** Les parts du dossier : type, montant, facture encore liée ou non. */
+    const parts = async (dossierId: string) =>
+      (
+        await prisma.dossierPayeur.findMany({
+          where: { dossierId },
+          orderBy: { montantAttenduCents: "desc" },
+        })
+      ).map((p) => [p.payeurType, p.montantAttenduCents, p.factureFormationId]);
+
+    const TOTAL = [{ ht: -100_000 }];
+
+    it("avoir total puis accord à 600 € : 600 € à l'OPCO, 400 € à l'entreprise", async () => {
+      const { e, dossierId, factureId } = await factureAvantDecision(TOTAL);
+      await decider(dossierId, 60_000);
+      expect(await parts(dossierId)).toEqual([
+        ["opco_subroge", 60_000, null],
+        ["entreprise", 40_000, null],
+      ]);
+      expect(await facturerA(e.sessionId, "opco")).toMatchObject({
+        data: { totalHtCents: 60_000 },
+      });
+      expect(await facturerA(e.sessionId, "entreprise")).toMatchObject({
+        data: { totalHtCents: 40_000 },
+      });
+      // La facture annulée et son avoir restent, rattachés à leur session et à leur dossier.
+      const ancienne = await prisma.factureFormation.findUniqueOrThrow({
+        where: { id: factureId },
+        include: { avoirs: true },
+      });
+      expect(ancienne).toMatchObject({
+        sessionId: e.sessionId,
+        dossierFinancementId: dossierId,
+        montantHtCents: 100_000,
+        avoirs: [{ montantHtCents: -100_000 }],
+      });
+    });
+
+    it("avoir total puis refus : 1 000 € à l'entreprise, rien à l'OPCO", async () => {
+      const { dossierId } = await factureAvantDecision(TOTAL);
+      await decider(dossierId, null);
+      expect(await parts(dossierId)).toEqual([["entreprise", 100_000, null]]);
+    });
+
+    it("facture vivante : la part reste engagée, rien ne s'ajoute (accord à 600 €, ou refus)", async () => {
+      for (const accorde of [60_000, null]) {
+        const { e, dossierId, factureId } = await factureAvantDecision([]);
+        await decider(dossierId, accorde);
+        expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+        expect(await facturerA(e.sessionId, "entreprise")).toHaveProperty("error");
+      }
+    });
+
+    it("geste commercial, même total : la part reste engagée pour 1 000 €", async () => {
+      const { dossierId, factureId } = await factureAvantDecision([{ ht: -100_000, geste: true }]);
+      await decider(dossierId, 60_000);
+      expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+    });
+
+    it("avoir partiel de 400 € : la part reste engagée, pour les 600 € encore facturés", async () => {
+      const { dossierId, factureId } = await factureAvantDecision([{ ht: -40_000 }]);
+      await decider(dossierId, 60_000);
+      expect(await parts(dossierId)).toEqual([
+        ["opco_subroge", 100_000, factureId],
+        ["entreprise", 40_000, null],
+      ]);
+    });
+
+    it("second dossier sur la même session : la part facturée du premier compte", async () => {
+      const { e } = await factureAvantDecision([]);
+      const second = await prisma.dossierFinancement.create({
+        data: { type: "opco", statut: "envoye", trainingSessionId: e.sessionId, subrogation: true },
+      });
+      await decider(second.id, 60_000);
+      expect(await parts(second.id)).toEqual([]);
+    });
+
+    it("subrogation décochée : le dossier suit après un avoir total, reste engagé sinon", async () => {
+      const libre = await factureAvantDecision(TOTAL);
+      await prisma.trainingSession.update({
+        where: { id: libre.e.sessionId },
+        data: { opcoSubrogation: false },
+      });
+      expect(await alignerDossiersSurSubrogation(libre.e.sessionId, false)).toEqual({
+        alignes: [libre.dossierId],
+        engages: [],
+      });
+      expect(await parts(libre.dossierId)).toEqual([["entreprise", 100_000, null]]);
+
+      const engage = await factureAvantDecision([{ ht: -40_000 }]);
+      expect(await alignerDossiersSurSubrogation(engage.e.sessionId, false)).toEqual({
+        alignes: [],
+        engages: [{ id: engage.dossierId, statut: "envoye" }],
+      });
+    });
   });
 
   describe("facturer un devis dont des places sont déjà facturées", () => {
