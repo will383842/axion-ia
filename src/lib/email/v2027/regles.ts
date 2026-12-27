@@ -18,7 +18,18 @@ import type { FamilleEmail2027 } from "./interrupteur";
 
 /** Messages dont la sobriété est une fonction de sécurité : un lien, pas de réseau, pas d'opposition. */
 const MESSAGE_DE_SECURITE =
-  /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$|^qualiopi-portail-acces$|^qualiopi-emargement-lien$|^apporteur-dossier-lien$/;
+  /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$|^qualiopi-portail-acces$|^qualiopi-emargement-lien$|^apporteur-dossier-lien$|^espace-client-(?:invitation|lien)$/;
+
+/**
+ * Messages dont le pied neutre (`piedNeutre`) est repris en 2027. Liste positive : les autres gabarits
+ * gardent leur rendu 2027, y compris `qualiopi-portail-acces`, qui le demande aussi quand l'organisme
+ * ouvre l'accès (à ajouter ici sur décision, avant d'allumer la famille « formation »).
+ */
+const PIED_NEUTRE = /^espace-client-invitation$/;
+
+export function piedNeutreRepris(nom: string, piedNeutre: boolean | undefined): boolean {
+  return piedNeutre === true && PIED_NEUTRE.test(nom);
+}
 
 export function estMessageDeSecurite(nom: string): boolean {
   return MESSAGE_DE_SECURITE.test(nom);
