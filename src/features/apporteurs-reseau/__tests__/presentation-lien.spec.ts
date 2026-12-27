@@ -10,6 +10,7 @@ const h = vi.hoisted(() => {
     cartes: [] as Ligne[],
     candidatures: [] as Ligne[],
     liens: [] as Ligne[],
+    oppositions: [] as Ligne[],
   };
   const egal = (v: unknown, c: unknown): boolean => {
     if (c === null || typeof c !== "object") return v === c;
@@ -66,6 +67,7 @@ const h = vi.hoisted(() => {
     apporteurCarteCode: table("cartes"),
     submission: table("candidatures"),
     presentationContact: table("liens"),
+    emailOpposition: table("oppositions"),
     $executeRaw: vi.fn(async () => 0),
     $transaction: vi.fn(async (f: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
       f(prisma),
@@ -344,6 +346,45 @@ describe("« présenté par »", () => {
       expect(h.etat.liens).toEqual([]);
     },
   );
+
+  it("après une demande d'effacement, le présentateur n'a plus de lien et ne présente plus", async () => {
+    h.etat.oppositions = [{ emailHash: "h:a@exemple.invalid", effacementDemandeLe: new Date() }];
+    expect(await lienPresentation(A)).toBeNull();
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    expect(h.etat.liens).toEqual([]);
+    // Une simple opposition à la prospection ne ferme pas le lien.
+    h.etat.oppositions = [{ emailHash: "h:a@exemple.invalid", effacementDemandeLe: null }];
+    expect(await lienPresentation(A)).toContain(CODE_A);
+    h.etat.oppositions = [];
+  });
+
+  it("une présentation enregistrée reste la seule, même si une candidature plus ancienne arrive après", async () => {
+    await enregistrerPresentation({
+      ...candidature("s2", "c@exemple.invalid"),
+      codeDuLien: CODE_B,
+    });
+    const ancienne = candidature("s1", "c@exemple.invalid");
+    h.etat.candidatures.at(-1)!.submittedAt = new Date(2027, 0, 1);
+    h.etat.candidatures.reverse();
+    await enregistrerPresentation({ ...ancienne, codeDuLien: CODE_A });
+    expect(h.etat.liens).toMatchObject([{ submissionId: "s2", presentateurId: B }]);
+  });
+
+  it("le verrou par personne est pris avant toute lecture de ses candidatures", async () => {
+    h.prisma.$executeRaw.mockClear();
+    h.prisma.submission.findMany.mockClear();
+    await enregistrerPresentation({
+      ...candidature("s1", "c@exemple.invalid"),
+      codeDuLien: CODE_A,
+    });
+    expect(h.prisma.$executeRaw).toHaveBeenCalledTimes(1);
+    expect(h.prisma.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      h.prisma.submission.findMany.mock.invocationCallOrder[0]!,
+    );
+  });
 
   it("ne lève jamais : base en panne signalée, doublon ignoré", async () => {
     const c = { ...candidature("s1", "c@exemple.invalid"), codeDuLien: CODE_A };

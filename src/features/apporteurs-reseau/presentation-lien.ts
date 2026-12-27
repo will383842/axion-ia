@@ -61,7 +61,7 @@ interface Presentateur extends IdentiteParrainage {
 
 const clair = (v: string | null) => (v ? (decryptPii(v) ?? null) : null);
 
-/** Le présentateur, seulement s'il a un contrat en vigueur. */
+/** Le présentateur, seulement s'il a un contrat en vigueur et n'a pas demandé l'effacement de ses données. */
 async function presentateurEnVigueur(apporteurId: string): Promise<Presentateur | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
@@ -70,6 +70,7 @@ async function presentateurEnVigueur(apporteurId: string): Promise<Presentateur 
       statut: true,
       effaceLe: true,
       resilieAt: true,
+      emailHash: true,
       siren: true,
       email: true,
       telephone: true,
@@ -77,6 +78,11 @@ async function presentateurEnVigueur(apporteurId: string): Promise<Presentateur 
     },
   });
   if (!a || a.statut !== "signe" || a.effaceLe || a.resilieAt) return null;
+  const opposition = await prisma.emailOpposition.findUnique({
+    where: { emailHash: a.emailHash },
+    select: { effacementDemandeLe: true },
+  });
+  if (opposition?.effacementDemandeLe) return null;
   return {
     id: a.id,
     siren: a.siren,

@@ -82,7 +82,15 @@ describe("effacement", () => {
     ]);
     expect(h.ecritures.some((e) => /presentationContact\.delete/.test(e.modele))).toBe(false);
     // Dossier conservé : son code ne doit plus rien désigner.
-    expect(h.ecritures.filter((e) => e.modele === "apporteurCarteCode.updateMany")).toHaveLength(1);
+    expect(h.ecritures.filter((e) => e.modele === "apporteurCarteCode.updateMany")).toEqual([
+      {
+        modele: "apporteurCarteCode.updateMany",
+        arg: {
+          where: { apporteurId: "f1", desactiveLe: null },
+          data: { desactiveLe: expect.any(Date) },
+        },
+      },
+    ]);
   });
 
   it("demande d'effacement (mise à l'écart) : liens coupés des deux côtés, rien de vidé", async () => {
@@ -96,7 +104,8 @@ describe("effacement", () => {
       { where: { AND: [ou, { coupeLe: null }] }, data: COUPURE },
       { where: ou, data: {} },
     ]);
-    expect(h.ecritures.filter((e) => e.modele === "apporteurCarteCode.updateMany")).toHaveLength(1);
+    // La carte de visite continue de marcher : rien n'est changé tant que personne n'a décidé.
+    expect(h.ecritures.some((e) => e.modele.startsWith("apporteurCarteCode"))).toBe(false);
   });
 });
 
@@ -111,6 +120,21 @@ describe("export", () => {
     expect(e.presentateurs).toEqual([
       { nom: "Alix Durand", presenteLe: new Date("2027-03-02"), source: "lien" },
     ]);
+  });
+
+  it("qui m'a présenté : le nom du BON présentateur, même quand il y en a plusieurs", async () => {
+    const presenteLe = new Date("2027-03-02");
+    h.reponses["submission.findMany"] = () => [{ id: "s1" }, { id: "s2" }];
+    h.reponses["presentationContact.findMany"] = () => [
+      { presentateurId: "a2", presenteLe, source: "lien" },
+      { presentateurId: "a1", presenteLe, source: "champ" },
+    ];
+    h.reponses["apporteurReseau.findMany"] = () => [
+      { id: "a1", prenom: "Alix", nom: "Un" },
+      { id: "a2", prenom: "Bao", nom: "Deux" },
+    ];
+    const e = await exporterReseauApporteurPour("c@exemple.invalid");
+    expect(e.presentateurs?.map((x) => x.nom)).toEqual(["Bao Deux", "Alix Un"]);
   });
 
   it("qui m'a présenté : trouvé par la candidature de la fiche, même adresse changée", async () => {

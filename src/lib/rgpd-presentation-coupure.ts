@@ -10,12 +10,10 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 const CODES_MIGRATION_PAS_JOUEE = new Set(["P2021", "P2022"]);
 
 /**
- * « Présenté par » : le lien entre deux personnes est COUPÉ quand l'une demande l'effacement. Son identifiant est
- * vidé, la ligne reste (jamais de suppression). `coupeLe` déjà posé : la date d'origine est gardée.
- */
-/**
  * Demande d'effacement reçue (mise à l'écart, aucune donnée vidée) : les liens « présenté par » de la personne sont
  * COUPÉS, des deux côtés. Le vidage reste le geste humain (`eraseReseauApporteurForEmail`).
+ * La carte de visite n'est PAS touchée : la marque « effacement demandé » suffit à fermer le lien personnel
+ * (`presentation-lien.ts`), et le QR imprimé d'un contrat en cours continue de marcher.
  */
 export async function couperPresentationsPourEmail(email: string): Promise<void> {
   const empreinte = hashEmailForLookup(email);
@@ -40,14 +38,12 @@ export async function couperPresentationsPourEmail(email: string): Promise<void>
     },
     {},
   );
-  if (fiche) {
-    await prisma.apporteurCarteCode.updateMany({
-      where: { apporteurId: fiche.id, desactiveLe: null },
-      data: { desactiveLe: new Date() },
-    });
-  }
 }
 
+/**
+ * Coupe les liens visés, puis vide les identifiants demandés ; la ligne reste (jamais de suppression). `coupeLe`
+ * déjà posé : la date d'origine est gardée.
+ */
 export async function couperPresentations(
   ou: Prisma.PresentationContactWhereInput,
   vides: { presentateurId?: null; codeLien?: null; submissionId?: null; presenteId?: null },
