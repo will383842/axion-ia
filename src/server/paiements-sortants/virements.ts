@@ -155,7 +155,8 @@ export async function lireVirementsSortants(
     import("@/features/apporteurs-reseau/virement-compte"),
   ]);
   const [apporteurs, releves] = await Promise.all([
-    lireVirementsAFaire(),
+    // 3-G3 : une pièce dont le client n'a pas payé n'est pas proposée au virement.
+    lireVirementsAFaire().then((l) => l.filter((x) => !x.facturesNonCouvertes)),
     prisma.trainerStatement.findMany({
       where: {
         statut: { in: [...STATUTS_RELEVE_A_VIRER] },

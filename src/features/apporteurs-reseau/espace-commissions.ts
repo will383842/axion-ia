@@ -18,6 +18,7 @@ import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
@@ -217,6 +218,23 @@ export async function lireEspaceCommissions(
 
   // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
   const recues = await lireEcheancesRecues([...parAutofacture.keys()]);
+  // Suspendue par un paiement rejeté (3-G3) ? Identifiants seuls, lus seulement s'il y a une ligne
+  // suspendue : une contestation du client se dit autrement.
+  const suspenduesIds = mesCommissions.flatMap((c) => (c.litigeDepuis ? [c.id] : []));
+  const rejetees = new Set(
+    suspenduesIds.length === 0
+      ? []
+      : (
+          await prisma.commissionApporteur.findMany({
+            where: {
+              apporteurId,
+              id: { in: suspenduesIds },
+              litigeMotif: { startsWith: PREFIXE_MOTIF_ENCAISSEMENT_REJETE },
+            },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+  );
 
   const vue = assemblerEspaceCommissions({
     apporteurId,
@@ -245,6 +263,7 @@ export async function lireEspaceCommissions(
       motifNul: motifNul?.motif ?? null,
       paiementIntegralLe: paiementsParFacture.get(factureId) ?? null,
       geleeParRecompte: geleesParRecompte.has(c.id),
+      rejetBancaire: rejetees.has(c.id),
       presentationApporteurId: presentation?.apporteurId ?? null,
     })),
     tronque,

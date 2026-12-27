@@ -69,6 +69,8 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         // Rien à virer (total nul ou négatif) : ni annonce, ni rappel, et une ligne déjà payée garde sa trace
         // (pas de réouverture).
         if (v.totalCents <= 0) continue;
+        // 3-G3 : encaissement non couvert, on ne réclame pas un virement qui serait refusé.
+        if (v.facturesNonCouvertes) continue;
         let ligne = suivis.get(v.numero);
         let rouvert = false;
         // Un numéro encore dans `lireVirementsAFaire` alors que `payeAt` est posé : suspension levée après un

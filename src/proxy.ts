@@ -234,7 +234,7 @@ function destinationFinaleFr(chemin: string, req: NextRequest): { url: URL; annu
 
 const authPipeline = auth(async (req) => {
   // 0-fr. `/fr/fr/…` et `/FR/…` → 301 en UN saut jusqu'à la destination finale.
-  //   Avant toutes les autres règles ; `/en/*` et `/fr/*` ne sont pas concernés.
+  //   Avant toutes les autres règles ; `/en/*` (cf. règle 0) et `/fr/*` ne sont pas concernés.
   {
     const chemin = cheminSansPrefixeFrDouble(req.nextUrl.pathname);
     if (chemin) {
@@ -300,6 +300,14 @@ const authPipeline = auth(async (req) => {
     const path = req.nextUrl.pathname;
     if (path === "/en" || path.startsWith("/en/")) {
       const frPathBrut = mapEnToFr(path);
+      // GSC-13 : `/en/fr/…` donnerait `/fr/fr/…`. La règle 0-fr s'applique d'avance (un seul saut).
+      const sansDouble = cheminSansPrefixeFrDouble(frPathBrut);
+      if (sansDouble) {
+        const { url, annulable } = destinationFinaleFr(sansDouble, req);
+        const res = NextResponse.redirect(url, 301);
+        if (annulable) poserCacheAnnulable(req, res);
+        return res;
+      }
       // G9-3 : un doublon de galerie part directement vers sa fiche juste (un seul saut).
       const frPath = cheminRedirectionGalerie(frPathBrut) ?? frPathBrut;
       const dest = new URL(frPath + req.nextUrl.search, req.url);
