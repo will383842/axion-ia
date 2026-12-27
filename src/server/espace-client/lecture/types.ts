@@ -80,7 +80,10 @@ export interface PieceVue {
   readonly famille: FamilleVisible;
   readonly numero: string;
   readonly date: Date;
-  /** Un fichier existe pour elle. `false` : la ligne se montre sans bouton. */
+  /**
+   * Un fichier existe, et peut lui être donné. `false` : la ligne se montre sans bouton. C'est aussi le cas
+   * d'une facture de session dont le fichier nomme les salariés d'une autre entreprise.
+   */
   readonly servable: boolean;
   /** Statut du devis ou de la facture ; `null` pour un document. */
   readonly statut: string | null;
@@ -104,8 +107,8 @@ export interface MesPieces {
 export interface MesPrestations {
   /**
    * La plus récente d'abord. En V1, `presence.tauxPct` vaut TOUJOURS `null` : seule la phrase s'affiche.
-   * Absents : un projet perdu ou abandonné (jugement interne), un devis seul refusé ou expiré (il reste
-   * dans les documents).
+   * Absents : un projet perdu ou abandonné (jugement interne), un devis seul refusé ou expiré, des
+   * exécutions toutes annulées sans devis vivant (leurs pièces restent dans les documents).
    */
   readonly prestations: readonly PrestationVue[];
   readonly tronque: boolean;
@@ -164,13 +167,14 @@ export type FamilleDemandee = (role: RoleEspaceClient, valeur: unknown) => Famil
 export type ResultatPiece =
   /** Hors périmètre, hors rôle, annulée, remplacée, spécimen, mal formée, absente : la MÊME réponse. */
   | { readonly etat: "introuvable" }
-  /** Débit dépassé, stockage ou journal en panne, fichier absent : retour à la liste, sans pièce. */
+  /** Débit dépassé, base, stockage ou journal en panne, fichier absent ou changé : retour à la liste. */
   | { readonly etat: "echec" }
   /** Adresse signée, courte. La trace est déjà écrite. */
   | { readonly etat: "servie"; readonly url: string };
 
 export type ServirPiece = (
-  membre: Membre,
+  /** `sessionId` : la session d'accès est relue juste avant de servir. */
+  membre: Membre & Pick<MembreConnecte, "sessionId">,
   demande: {
     readonly genre: string;
     readonly id: string;
