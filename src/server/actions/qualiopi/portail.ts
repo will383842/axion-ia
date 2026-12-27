@@ -45,6 +45,7 @@ import {
   revoquerAcces,
   demanderAccesParEmail,
 } from "@/server/qualiopi/portail/portail-service";
+import { executerApresReponse } from "@/lib/apres-reponse";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -181,7 +182,10 @@ async function resolveTraineeIdFromCookie(): Promise<{ traineeId: string } | { e
  * - PUBLIC (aucun cookie/admin requis).
  * - Anti-énumération : retourne TOUJOURS le même résultat, que l'email existe
  *   ou non (l'envoi éventuel se fait côté service, silencieusement).
- * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing.
+ * - Même DURÉE aussi : la recherche, la création de l'accès et la mise en file
+ *   se font après la réponse. Un échec est tracé, il ne change pas la réponse.
+ * - Rate-limité par IP (5 demandes / 15 min) pour éviter l'email-bombing. Compteur
+ *   en panne = demande refusée, avec la même réponse.
  */
 export async function demanderAccesPortailAction(input: {
   email: string;
@@ -193,17 +197,20 @@ export async function demanderAccesPortailAction(input: {
   try {
     const hdrs = await headers();
     const ip = ipDepuisEntetes(hdrs);
-    const rl = await checkRateLimit(`portail:reacces:${ip}`, { limit: 5, windowSec: 900 });
+    const rl = await checkRateLimit(`portail:reacces:${ip}`, {
+      limit: 5,
+      windowSec: 900,
+      surPanne: "refuser",
+    });
     if (!rl.allowed) return generic; // silencieux
-  } catch {
-    // fail-open : un rate-limit indisponible ne doit pas bloquer la demande
+  } catch (err) {
+    // Sans verdict de débit, on n'envoie rien : même réponse neutre.
+    Sentry.captureException(err, { tags: { area: "portail", action: "demanderAccesPortail" } });
+    return generic;
   }
 
-  try {
-    await demanderAccesParEmail(parsed.data.email);
-  } catch {
-    // fail-soft : ne jamais révéler d'erreur interne au public
-  }
+  const { email } = parsed.data;
+  executerApresReponse(() => demanderAccesParEmail(email), "portail:reacces");
   return generic;
 }
 
