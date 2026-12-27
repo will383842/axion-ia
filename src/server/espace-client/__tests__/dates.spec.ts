@@ -64,8 +64,13 @@ describe("le jour de Paris", () => {
 describe("ce qui est à venir", () => {
   const MAINTENANT = "2027-02-01T09:00:00Z";
 
-  it("seulement ce qui est planifié", () => {
-    for (const statut of ["annulee", "reportee", "realisee", "en_cours"]) {
+  it("une séance passée en cours reste affichée tout son jour, pas le lendemain", () => {
+    expect(montree("2027-02-10T08:00:00Z", "2027-02-10T17:00:00Z", "en_cours")).toBe(true);
+    expect(montree("2027-02-10T08:00:00Z", "2027-02-11T08:00:00Z", "en_cours")).toBe(false);
+  });
+
+  it("ni annulée, ni reportée, ni réalisée", () => {
+    for (const statut of ["annulee", "reportee", "realisee"]) {
       expect(montree("2027-02-10T08:00:00Z", MAINTENANT, statut), statut).toBe(false);
     }
     expect(montree("2027-02-10T08:00:00Z", MAINTENANT)).toBe(true);

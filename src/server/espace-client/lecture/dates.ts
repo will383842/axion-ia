@@ -32,7 +32,10 @@ export function debutDuJourParis(maintenant: Date): Date {
   return debut;
 }
 
-/** La plus proche d'abord. Seul `planifiee` est à venir : ni reportée, ni annulée. */
+/** Une tâche de fond passe en `en_cours` la séance du jour, dès le matin : elle reste affichée ce jour-là. */
+const A_VENIR: ReadonlySet<string> = new Set(["planifiee", "en_cours"]);
+
+/** La plus proche d'abord. Ni reportée, ni annulée, ni réalisée. */
 export function datesAVenir(
   prestations: readonly Pick<PrestationVue, "cle" | "libelle" | "sessions" | "missions">[],
   rencontres: readonly RencontreVue[],
@@ -43,7 +46,7 @@ export function datesAVenir(
     const vers =
       (genre: "seance" | "mission") =>
       (x: PrestationVue["missions"][number]): DateAVenir[] =>
-        x.statut === "planifiee"
+        A_VENIR.has(x.statut)
           ? [
               {
                 genre,
