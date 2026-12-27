@@ -17,11 +17,19 @@ const h = vi.hoisted(() => ({
   findFirstAvenant: vi.fn(),
   findManyAvenant: vi.fn(),
   updateMany: vi.fn(),
+  lireR2: vi.fn(),
+  fiche: null as { cle: string; sha256: string } | null,
 }));
 
 vi.mock("../pieces", () => ({ piecesDeLAvenantEnregistre: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
-vi.mock("@/lib/r2-storage", () => ({ getObjectBufferR2: vi.fn() }));
+vi.mock("@/lib/r2-storage", () => ({
+  getObjectBufferR2: (...a: unknown[]) => h.lireR2(...a),
+}));
+vi.mock("../fiche-acceptee", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ficheEnService: async () => h.fiche,
+}));
 vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 vi.mock("../../interrupteur-contrat-2-13", () => ({ contrat2_13Actif: () => h.allume13 }));
 vi.mock("../depot", () => {
@@ -64,6 +72,7 @@ vi.mock("@/lib/prisma", () => ({
 import {
   apercuAvenant,
   lireEligiblesAvenant,
+  lirePdfAvenant,
   proposerAvenant,
   proposerAvenantATous,
   relancerAvenant,
@@ -99,6 +108,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.allume = true;
   h.allume13 = true;
+  h.fiche = { cle: "k", sha256: "s" };
   h.apporteurs = [
     apporteur(ID_26, "2.6"),
     apporteur(ID_26_N1, "2.6"),
@@ -184,6 +194,23 @@ describe("allumé : avenant n° 4", () => {
   });
 });
 
+describe("aucune fiche des commissions enregistrée : l'avenant n° 4 ne part pas", () => {
+  it("proposer, à tous, aperçu, relancer : refus, ni ligne ni e-mail", async () => {
+    h.fiche = null;
+    const refus = { ok: false, message: expect.stringContaining("fiche des commissions") };
+    expect(await proposerAvenant(ID_29)).toMatchObject(refus);
+    expect(await proposerAvenantATous(4)).toMatchObject(refus);
+    expect(await apercuAvenant(ID_29, "proposer")).toMatchObject(refus);
+    h.avenantActif.mockResolvedValue(ligne213);
+    const plusTard = new Date("2027-02-01T00:00:00Z");
+    expect(await relancerAvenant(ID_211, plusTard)).toMatchObject(refus);
+    expect(await apercuAvenant(ID_211, "relancer", plusTard)).toMatchObject(refus);
+    expect(h.creerProposition).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
+
 describe("2.13 éteint : ni ligne, ni e-mail", () => {
   beforeEach(() => {
     h.allume13 = false;
@@ -204,5 +231,23 @@ describe("2.13 éteint : ni ligne, ni e-mail", () => {
     for (const r of [await relancerAvenant(ID_211), await apercuAvenant(ID_211, "relancer")])
       expect(r).toMatchObject({ ok: false, message: expect.stringContaining("n° 4") });
     expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("la fiche jointe à l'avenant n° 4, ouverte depuis la console", () => {
+  const CLE = `documents-apporteurs/fiche-commissions/${"a".repeat(64)}.pdf`;
+
+  it("celle de la preuve, sur une ligne de CET apporteur ; sans fiche dans la preuve : rien", async () => {
+    h.lireR2.mockImplementation(async (cle: string) => Buffer.from(cle));
+    h.findFirstAvenant.mockResolvedValue({
+      id: "L4",
+      preuve: { ficheCommissions: { cle: CLE, sha256: "a".repeat(64) } },
+    });
+    expect((await lirePdfAvenant(ID_29, "fiche", "L4"))?.toString()).toBe(CLE);
+    expect(h.findFirstAvenant.mock.calls[0]?.[0]).toMatchObject({
+      where: { id: "L4", apporteurId: ID_29 },
+    });
+    h.findFirstAvenant.mockResolvedValue({ id: "L4", preuve: { texteRempliSha256: "s" } });
+    expect(await lirePdfAvenant(ID_29, "fiche", "L4")).toBeNull();
   });
 });
