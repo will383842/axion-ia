@@ -139,7 +139,9 @@ export async function verifierDisponibilite(
     }),
     occupeParAutrui(apporteurId, perimetre, page, maintenant),
     fenetreOuverteParUnAutre({ siren, apporteurId }, moi, maintenant),
-    lireSignalements(siren, maintenant, undefined, moi, page ?? undefined),
+    lireSignalements(siren, maintenant, undefined, moi, page ?? undefined, undefined, {
+      sansApporteur: true,
+    }),
     premierRangEnAttenteQuiSeraitInforme(prisma, { siren, apporteurId }, moi),
   ]);
 

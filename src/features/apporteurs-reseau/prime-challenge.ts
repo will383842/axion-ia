@@ -12,8 +12,10 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
+import { lirePaliers } from "./challenge-paliers";
 import { MOTIF_REFUS_RECOMPTE } from "./challenge-regles";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import type { PrimeExpliquee } from "./releve-mensuel/types";
 
 export const ACTIVITE_PRIME_CHALLENGE = "prime_challenge";
 export const PREFIXE_PALIER_CHALLENGE = "challenge:";
@@ -47,24 +49,201 @@ export function facturesClientDesLignes(
   return lignes.filter((l) => !estPrimeChallenge(l)).map((l) => l.factureId);
 }
 
-/** Titre de chaque challenge cité par le palier de ces lignes (`challenge:<id>`). Absent : repli au libellé par défaut. */
+/** Copié de `resiliation.ts` (module trop lourd pour le worker ici) : la ligne d'avoir vise sa commission d'origine. */
+const PREFIXE_AVOIR = "reprise-de:";
+
+type LigneDePrime = { id?: string; activite: string; palier: string | null };
+
+/** La commission de prime que cette ligne raconte : elle-même, ou celle que son avoir rend. */
+function commissionRacontee(l: LigneDePrime): string | null {
+  if (l.palier?.startsWith(PREFIXE_AVOIR)) return l.palier.slice(PREFIXE_AVOIR.length);
+  return estPrimeChallenge(l) ? (l.id ?? null) : null;
+}
+
+/**
+ * Lot 5-E3 : l'explication de chaque commission de prime (titre, période, palier payé), par identifiant de
+ * ligne ; la ligne d'un avoir porte celle de la commission rendue. Lecture seule. Réglage des paliers
+ * éteint : rien, sans aucune lecture. Challenge d'avant les niveaux (ni niveau ni version) : rien non plus,
+ * sa pièce et son relevé restent ceux d'avant, réglage allumé compris.
+ *
+ * Tout se lit sur les COMMISSIONS, telles qu'elles étaient à la création de la ligne, jamais sur l'état du
+ * versement : une ligne déjà écrite sur une pièce garde sa phrase quand le niveau baisse ou remonte ensuite.
+ */
+export async function explicationsDesPrimes(
+  lignes: ReadonlyArray<LigneDePrime>,
+): Promise<Map<string, PrimeExpliquee>> {
+  if (!challengesPaliersActifs()) return new Map();
+  const cibles = lignes.flatMap((l) => {
+    const visee = commissionRacontee(l);
+    return l.id && visee ? [{ ligne: l.id, visee, avoir: visee !== l.id }] : [];
+  });
+  if (cibles.length === 0) return new Map();
+  const champs = {
+    id: true,
+    apporteurId: true,
+    factureId: true,
+    palier: true,
+    montantCents: true,
+    statut: true,
+    creeAt: true,
+    majAt: true,
+  } as const;
+  const visees = await prisma.commissionApporteur.findMany({
+    where: { id: { in: cibles.map((c) => c.visee) }, activite: ACTIVITE_PRIME_CHALLENGE },
+    select: champs,
+  });
+  const challenges = (
+    await prisma.challengeApporteur.findMany({
+      where: {
+        id: {
+          in: visees.flatMap((v) => challengeIdDuPalier(v.palier) ?? []),
+        },
+      },
+      select: {
+        id: true,
+        titre: true,
+        debutLe: true,
+        finLe: true,
+        seuil: true,
+        primeHtCents: true,
+        niveau: true,
+        version: true,
+      },
+    })
+  ).filter((c) => c.niveau !== null || c.version !== null);
+  if (challenges.length === 0) return new Map();
+
+  const apporteurs = [...new Set(visees.map((v) => v.apporteurId))];
+  const [primes, soeurs, versements] = await Promise.all([
+    prisma.challengePrime.findMany({
+      where: {
+        challengeId: { in: challenges.map((c) => c.id) },
+        apporteurId: { in: apporteurs },
+      },
+      select: {
+        id: true,
+        challengeId: true,
+        apporteurId: true,
+        versionReglement: true,
+        fenetreDebutLe: true,
+        fenetreFinLe: true,
+      },
+    }),
+    prisma.commissionApporteur.findMany({
+      where: {
+        apporteurId: { in: apporteurs },
+        activite: ACTIVITE_PRIME_CHALLENGE,
+        palier: { in: challenges.map((c) => `${PREFIXE_PALIER_CHALLENGE}${c.id}`) },
+      },
+      select: champs,
+    }),
+    // Retiré ou non : la marche pour laquelle la ligne a été écrite.
+    prisma.challengePrimeVersement.findMany({
+      where: { commissionId: { in: visees.map((v) => v.id) } },
+      select: { commissionId: true, palierRang: true },
+    }),
+  ]);
+  // Le jour où une ligne a cessé de compter : son avoir s'il existe, sinon sa dernière mise à jour.
+  const avoirs = new Map(
+    (
+      await prisma.commissionApporteur.findMany({
+        where: { palier: { in: soeurs.map((s) => `${PREFIXE_AVOIR}${s.id}`) } },
+        select: { palier: true, creeAt: true },
+      })
+    ).map((a) => [a.palier!.slice(PREFIXE_AVOIR.length), a.creeAt]),
+  );
+  const comptaitLe = (s: (typeof soeurs)[number], le: Date): boolean =>
+    s.creeAt < le &&
+    (!STATUTS_COMMISSION_ETEINTE.includes(s.statut) || (avoirs.get(s.id) ?? s.majAt) > le);
+
+  const resultat = new Map<string, PrimeExpliquee>();
+  for (const { ligne, visee, avoir } of cibles) {
+    const c = visees.find((v) => v.id === visee);
+    const challenge = c && challenges.find((x) => x.id === challengeIdDuPalier(c.palier));
+    if (!c || !challenge) continue;
+    // Plusieurs primes d'une même personne au même challenge (présentations) : seule la prime citée compte.
+    const siennes = primes.filter(
+      (p) => p.challengeId === challenge.id && p.apporteurId === c.apporteurId,
+    );
+    const prime =
+      siennes.find((p) => p.id === c.factureId) ?? (siennes.length === 1 ? siennes[0] : null);
+    if (!prime) continue;
+    // La première somme d'une prime est rangée sous l'identifiant de la prime : rien avant elle.
+    const avant =
+      c.factureId === prime.id
+        ? 0
+        : soeurs
+            .filter(
+              (s) =>
+                s.apporteurId === c.apporteurId && s.palier === c.palier && comptaitLe(s, c.creeAt),
+            )
+            .reduce((n, s) => n + (s.montantCents ?? 0), 0);
+    // Un palier paie son total : la ligne et ce qui la précède désignent un seul palier, ou aucun.
+    const paliers = (
+      await lirePaliers([{ ...challenge, version: prime.versionReglement ?? challenge.version }])
+    ).get(challenge.id);
+    const deduit = paliers?.find((p) => p.montantHtCents === avant + (c.montantCents ?? 0)) ?? null;
+    // Une somme plus ancienne, pas encore facturée, a pu baisser SUR PLACE depuis : le total retombe alors
+    // parfois sur un autre niveau. En désaccord avec la marche de la ligne : ni niveau ni calcul.
+    const marche = versements.find((v) => v.commissionId === c.id)?.palierRang ?? null;
+    const palier = marche === null || deduit?.marche === marche ? deduit : null;
+    resultat.set(ligne, {
+      titre: challenge.titre,
+      debutLe: (prime.fenetreDebutLe ?? challenge.debutLe).toISOString().slice(0, 10),
+      finLe: (prime.fenetreFinLe ?? challenge.finLe).toISOString().slice(0, 10),
+      seuil: palier?.seuil ?? null,
+      montantPalierCents: palier?.montantHtCents ?? null,
+      complement: avant > 0,
+      dejaCompteCents: avant > 0 && palier ? avant : null,
+      avoir,
+    });
+  }
+  return resultat;
+}
+
+const jourFr = (iso: string): string => iso.split("-").reverse().join("/");
+/** « 2 000,00 € » : mêmes milliers que le reste du relevé et de la pièce. */
+const eurosFr = (cents: number): string =>
+  `${String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")},${String(cents % 100).padStart(2, "0")} €`;
+
+/** Période, niveau et calcul d'une prime : la MÊME phrase sur le relevé et sur l'autofacture. */
+export function precisionDePrime(p: PrimeExpliquee): string {
+  const periode = `du ${jourFr(p.debutLe)} au ${jourFr(p.finLe)}`;
+  if (p.seuil === null) return periode;
+  const mot = p.seuil > 1 ? "Journées" : "Journée";
+  const calcul =
+    p.dejaCompteCents !== null && p.montantPalierCents !== null
+      ? ` : ${eurosFr(p.montantPalierCents)} HT en tout, moins ${eurosFr(p.dejaCompteCents)} HT déjà comptés`
+      : "";
+  return `${periode}, niveau de ${p.seuil} ${mot}${calcul}`;
+}
+
+/**
+ * Le titre à écrire sur l'autofacture pour CHAQUE commission de prime, par identifiant de commission (deux
+ * sommes du même challenge sur la même pièce ont chacune leur palier). Absent : repli au libellé par défaut.
+ * Paliers allumés, challenge à niveaux : le titre porte aussi la période, le niveau et le calcul (lot 5-E3).
+ */
 export async function titresDesPrimes(
-  lignes: ReadonlyArray<{ activite: string; palier: string | null }>,
+  lignes: ReadonlyArray<LigneDePrime>,
 ): Promise<Map<string, string>> {
-  const ids = [
-    ...new Set(
-      lignes
-        .filter(estPrimeChallenge)
-        .map((l) => challengeIdDuPalier(l.palier))
-        .filter((x): x is string => x !== null),
-    ),
-  ];
-  if (ids.length === 0) return new Map();
+  const visees = lignes.flatMap((l) => {
+    const challengeId = estPrimeChallenge(l) ? challengeIdDuPalier(l.palier) : null;
+    return l.id && challengeId ? [{ id: l.id, challengeId }] : [];
+  });
+  if (visees.length === 0) return new Map();
   const lus = await prisma.challengeApporteur.findMany({
-    where: { id: { in: ids } },
+    where: { id: { in: [...new Set(visees.map((v) => v.challengeId))] } },
     select: { id: true, titre: true },
   });
-  return new Map(lus.map((c) => [c.id, c.titre]));
+  const explications = await explicationsDesPrimes(lignes);
+  return new Map(
+    visees.flatMap((v) => {
+      const c = lus.find((x) => x.id === v.challengeId);
+      const e = explications.get(v.id);
+      if (!c) return [];
+      return [[v.id, [c.titre.trim(), e ? precisionDePrime(e) : ""].filter(Boolean).join(", ")]];
+    }),
+  );
 }
 
 /** Versements qui engagent de l'argent (un versement refusé ou repris ne compte plus). */

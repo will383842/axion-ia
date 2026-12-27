@@ -8,9 +8,17 @@ const h = vi.hoisted(() => ({
   revalidations: [] as string[],
   purges: 0,
   purgeRatee: false,
+  journal: [] as Array<Record<string, unknown>>,
+  journalEnPanne: false,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    activityLog: {
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        if (h.journalEnPanne) throw new Error("journal en panne");
+        h.journal.push(data);
+      },
+    },
     setting: {
       findMany: async ({ where }: { where: { key: { startsWith: string } } }) => {
         if (h.panne) throw new Error("base en panne");
@@ -106,6 +114,8 @@ beforeEach(() => {
   h.revalidations = [];
   h.purges = 0;
   h.purgeRatee = false;
+  h.journal = [];
+  h.journalEnPanne = false;
   oublierPages();
   vi.stubEnv("REVALIDATE_SECRET", "s3cret");
   vi.stubEnv("BUILD_SHA", "abc");
@@ -116,6 +126,20 @@ beforeEach(() => {
 });
 
 describe("ouvrir", () => {
+  it("laisse une trace dans le journal ; un journal en panne n'empêche rien", async () => {
+    const r = (await ouvrirProchainePages(MAINTENANT)) as { slugs: string[] };
+    expect(h.journal).toHaveLength(1);
+    expect(h.journal[0]).toMatchObject({
+      action: "apporteurs_pages.vague_ouverte",
+      changes: { vague: "vague-2", pages: r.slugs.length, google: "mesure" },
+    });
+
+    for (const s of r.slugs) h.lignes.delete(cleDePage(s));
+    oublierPages();
+    h.journalEnPanne = true;
+    expect(await ouvrirProchainePages(MAINTENANT)).toMatchObject({ ouverte: "vague-2" });
+  });
+
   it("la vague 2 sans ses pages de droit non relues, une ligne par page", async () => {
     const r = await ouvrirProchainePages(MAINTENANT);
     expect(r).toMatchObject({ ouverte: "vague-2", google: "mesure" });

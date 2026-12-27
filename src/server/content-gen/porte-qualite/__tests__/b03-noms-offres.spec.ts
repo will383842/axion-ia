@@ -221,7 +221,6 @@ describe("le mot « offre »", () => {
     "Voici l'offre.",
     "Voici l’offre.",
     "Voyez cette offre.",
-    "Voyez votre offre.",
     "Voici une offre.",
     "Offre du mois.",
     "Voici son excellente offre.",

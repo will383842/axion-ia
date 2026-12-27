@@ -65,10 +65,15 @@ export interface MomentCle {
 
 export interface PassageVideo extends PassageCommun {
   type: "videos" | "podcasts";
-  /** Identifiant YouTube (lecteur `youtube-nocookie.com`, chargé au clic, après consentement). Absent : lien seul. */
+  /** Identifiant YouTube : adresse horodatée des moments clés et `embedUrl` du JSON-LD (aucun lecteur intégré, la CSP l'interdit). */
   idYoutube?: string;
-  /** Vignette de la PLATEFORME (jamais une copie hébergée chez nous, sauf vidéo à nous). */
+  /**
+   * Vignette de la PLATEFORME (jamais une copie hébergée chez nous, sauf vidéo à nous). Une adresse de tiers ne sert
+   * qu'au JSON-LD ; seule une vignette de notre site (`/…`) est affichée (aucun chargement de tiers avant le clic).
+   */
   vignette?: string;
+  /** Genre affiché dans la pastille de la fiche (« Vidéo · entretien »). Absent : « Vidéo » seul, jamais deviné. */
+  genre?: "entretien" | "reportage" | "épisode";
   /** Durée ISO 8601 (ex. `PT12M40S`). */
   duree?: string;
   momentsCles?: readonly MomentCle[];
@@ -95,17 +100,17 @@ export const LIBELLES_TYPES: Record<
   TypePassage,
   { pluriel: string; ancre: string; intro: string }
 > = {
-  presse: { pluriel: "Presse", ancre: "presse", intro: "Articles de journaux et de magazines." },
-  videos: { pluriel: "Vidéos", ancre: "videos", intro: "Entretiens et reportages." },
+  presse: { pluriel: "Presse", ancre: "presse", intro: "Articles de journaux et de revues" },
+  videos: { pluriel: "Vidéos", ancre: "videos", intro: "Entretiens et reportages" },
   podcasts: {
     pluriel: "Podcasts",
     ancre: "podcasts",
-    intro: "Épisodes où l'on parle d'Axion-IA.com.",
+    intro: "Épisodes où nous sommes invités",
   },
   sites: {
     pluriel: "Sites et blogs",
     ancre: "sites",
-    intro: "Mentions indépendantes, sans contrepartie.",
+    intro: "Mentions indépendantes, sans contrepartie",
   },
 };
 
@@ -149,6 +154,8 @@ export function erreursPassage(p: Passage): string[] {
     if (p.capture && (!p.capture.largeur || !p.capture.hauteur || !p.capture.alt))
       e.push("capture sans dimensions ou sans alt");
   } else {
+    // Google ignore une vidéo décrite sans vignette (`thumbnailUrl`).
+    if (p.type === "videos" && !p.vignette) e.push("vidéo sans vignette");
     if (p.transcription && !p.transcriptionAutorisee) e.push("transcription sans autorisation");
     if (p.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)) e.push("slug invalide");
     const m = p.momentsCles ?? [];

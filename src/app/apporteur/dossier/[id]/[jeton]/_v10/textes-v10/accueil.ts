@@ -6,7 +6,8 @@ export const TEXTES_ACCUEIL_V10 = {
   activitePeriode: "Les six derniers mois de versements",
   prochainVersement: "Prochain versement",
   versementEnVerification: "En vérification",
-  versementLe: (date: string) => `le ${date}`,
+  // Jamais un jour ferme : « au plus tard », avec la même règle que « Mes commissions ».
+  versementAuPlusTardLe: (date: string) => `au plus tard le ${date}`,
   voirActivite: "Voir mon activité",
   entreprisesTitre: "Mes entreprises en cours",
   entreprisesVide:
