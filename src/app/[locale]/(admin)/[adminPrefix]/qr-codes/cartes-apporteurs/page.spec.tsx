@@ -19,6 +19,13 @@ vi.mock("@/features/admin-qr-codes/actions", () => ({ basculerCarteApporteurActi
 
 import Page from "./page";
 
+const LIGNE = {
+  code: "0123456789",
+  apporteur: "Camille Exemple",
+  url: "https://example.com/c/0123456789",
+  etat: "en-ligne",
+  desactive: false,
+};
 const params = Promise.resolve({ locale: "fr", adminPrefix: "gestion" });
 
 describe("console — cartes de visite des apporteurs : contrôle de rôle côté serveur", () => {
@@ -42,7 +49,7 @@ describe("console — cartes de visite des apporteurs : contrôle de rôle côt�
     },
   );
 
-  it.each(["responsable_qualite", "secretaire", "reader"])(
+  it.each(["editor", "reader"])(
     "rôle %s : un refus nommé avec un titre lisible, sans lire les cartes",
     async (role) => {
       auth.mockResolvedValue({ user: { id: "u", role } });
@@ -52,9 +59,20 @@ describe("console — cartes de visite des apporteurs : contrôle de rôle côt�
     },
   );
 
-  it.each(["super_admin", "admin", "editor"])("rôle %s : la page se rend", async (role) => {
+  it.each(["super_admin", "admin"])("rôle %s : lit et peut désactiver", async (role) => {
     auth.mockResolvedValue({ user: { id: "u", role } });
-    await expect(Page({ params })).resolves.toBeTruthy();
-    expect(lister).toHaveBeenCalledOnce();
+    lister.mockResolvedValueOnce([LIGNE] as never);
+    expect(renderToStaticMarkup(await Page({ params }))).toContain("Désactiver");
   });
+
+  it.each(["responsable_qualite", "secretaire"])(
+    "rôle %s : lit les cartes, sans le bouton de désactivation",
+    async (role) => {
+      auth.mockResolvedValue({ user: { id: "u", role } });
+      lister.mockResolvedValueOnce([LIGNE] as never);
+      const html = renderToStaticMarkup(await Page({ params }));
+      expect(html).toContain("Camille Exemple");
+      expect(html).not.toContain("Désactiver");
+    },
+  );
 });
