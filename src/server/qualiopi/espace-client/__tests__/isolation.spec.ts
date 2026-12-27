@@ -45,6 +45,7 @@ import {
   MISSIONS,
   PASSAGE,
   PROJETS,
+  PROJETS_A_DOCUMENTS,
   REPASSEE,
   SESSIONS,
 } from "./jeu-d-essai.spec-util";
@@ -81,7 +82,9 @@ const LECTURES: Record<string, (p: PerimetreClient) => string[]> = {
   // Reçoit TOUTES les inscriptions, y compris celles des autres : elle doit les écarter seule.
   documentsNominatifsVisiblesPar: (p) =>
     lire(DOCUMENTS, documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)),
-  documentsProjetVisiblesPar: (p) => lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p)),
+  // Même chose : reçoit les projets de tout le monde.
+  documentsProjetVisiblesPar: (p) =>
+    lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p, PROJETS_A_DOCUMENTS)),
 };
 
 const certificats = (...ids: string[]) => ids.map((i) => `certificat-${i}`);

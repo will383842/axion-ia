@@ -6,18 +6,15 @@
  * `null` veut dire « a toujours été cette entreprise », et il faut une preuve pour l'écrire.
  */
 import { prisma } from "@/lib/prisma";
+import { TRACE_SURE_DEPUIS } from "@/server/qualiopi/espace-client/perimetre-espace-client";
+
+export { TRACE_SURE_DEPUIS };
 
 /**
  * Depuis cette date, une fiche qui porte une pièce ne change plus de type : toute pièce qui existe est donc
  * née après le passage en entreprise. Mise en ligne de la règle, arrondie vers le tard.
  */
 export const REGLE_SANS_PIECE_DEPUIS = new Date("2026-11-19T00:00:00Z");
-
-/**
- * Depuis cette date, la trace d'un changement de type s'écrit dans sa transaction : pour une fiche créée
- * après, l'absence de trace est une preuve. Mise en ligne, arrondie vers le tard.
- */
-export const TRACE_SURE_DEPUIS = new Date("2026-12-27T20:00:00Z");
 
 export interface TraceDeFiche {
   readonly action: string;

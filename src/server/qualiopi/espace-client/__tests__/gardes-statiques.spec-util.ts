@@ -32,6 +32,8 @@ const NOMS_INTERDITS: ReadonlyMap<string, string> = new Map([
 /** Les seuls modules extérieurs au dossier, par fichier. Un ajout se justifie en relecture. */
 const IMPORTS_EXTERIEURS: Readonly<Record<string, readonly string[]>> = {
   [MODULE_PERIMETRE]: [
+    // Le TYPE seul : la liste des types de projet, pour qu'un type ajouté doive être classé.
+    "@/features/dossier-client/prestations",
     "@/server/qualiopi/financements/inter-entreprises",
     "../../../../prisma/generated/client",
   ],
