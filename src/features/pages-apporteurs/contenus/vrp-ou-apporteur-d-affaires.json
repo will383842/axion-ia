@@ -114,7 +114,7 @@
           }
         ],
         "paragraphes": [
-          "La réponse se trouve dans votre contrat de travail, pas ici. La définition du métier parle d'une activité exclusive et constante : relisez-la avec vos clauses avant toute démarche.",
+          "La définition légale exclut les opérations commerciales pour votre propre compte. Avant de signer, relisez votre contrat et faites confirmer la compatibilité par votre employeur ou un juriste.",
           "Et l'entreprise qui vous emploie ne se présente jamais chez nous. En cas d'hésitation sur un contact, interrogez votre employeur par écrit avant de le citer.",
           "L'activité indépendante demande en plus un SIREN actif, que le salariat ne fournit pas à lui seul."
         ],
@@ -188,8 +188,8 @@
   "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
   "questions": [
     {
-      "question": "Quand un apporteur est-il payé, contrairement à un VRP ?",
-      "reponse": "Un VRP touche la rémunération fixée à son contrat de travail ; l'apporteur est commissionné quand le client a payé toute sa facture.",
+      "question": "Quand un apporteur est-il payé, et quand un VRP ?",
+      "reponse": "Le VRP est payé comme salarié, selon son contrat de travail. L'apporteur touche sa commission quand le client a payé toute sa facture, dans le délai écrit au contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -255,8 +255,8 @@
       ]
     },
     {
-      "question": "Que gagne un VRP devenu apporteur sur une Journée IA ?",
-      "reponse": "Un forfait par Journée IA et un pourcentage sur la mise en service, écrits au contrat d'apporteur, dus après paiement complet.",
+      "question": "Un VRP en poste peut-il présenter les clients qu'il suit ?",
+      "reponse": "Non, pas ceux qu'il suit pour son employeur. Cette clientèle relève de son contrat de travail, et la loyauté envers l'entreprise qui l'emploie passe avant toute autre activité.",
       "sources": [
         {
           "type": "plan12A",
@@ -297,7 +297,7 @@
     }
   ],
   "challenges": {
-    "intertitre": "Des challenges sans être VRP salarié ?",
+    "intertitre": "Des challenges aussi pour les apporteurs ?",
     "accent": "challenges",
     "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
   }

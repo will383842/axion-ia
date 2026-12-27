@@ -19,7 +19,7 @@
       "intertitre": "Quels clients ce commercial a-t-il déjà sous la main ?",
       "accent": "clients",
       "fond": "sable",
-      "chapo": "Il ne prospecte pas des inconnus : il part des entreprises qu'il visite pour son activité habituelle.",
+      "chapo": "Ce commercial est indépendant. Il part des entreprises qu'il visite déjà, sans prospecter d'inconnus.",
       "bloc": {
         "type": "exemples",
         "sources": [
@@ -198,7 +198,7 @@
   "questionsIntertitre": "Quelles questions un commercial se pose-t-il ?",
   "questions": [
     {
-      "question": "Ce commercial doit-il relancer son client ensuite ?",
+      "question": "Un commercial doit-il relancer le client qu'il a présenté ?",
       "reponse": "Rien ne l'y oblige. Le contrat ne lui demande aucun compte rendu et ne lui fixe aucun volume à atteindre.",
       "sources": [
         {
@@ -209,8 +209,8 @@
       ]
     },
     {
-      "question": "Peut-il donner un tarif si le responsable insiste ?",
-      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Il ne discute rien : la société répond aux questions.",
+      "question": "Un commercial peut-il annoncer le tarif de La Journée IA ?",
+      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Axion-IA.com répond ensuite aux questions du dirigeant.",
       "sources": [
         {
           "type": "site",
@@ -221,7 +221,7 @@
     },
     {
       "question": "Un commercial peut-il proposer La Journée IA à un client qu'il visite ?",
-      "reponse": "Oui, hors de son employeur et de ses clients suivis au travail s'il est salarié : il demande l'accord du dirigeant, puis déclare l'entreprise.",
+      "reponse": "Oui s'il est indépendant et que le dirigeant accepte. Salarié, il ne présente ni son employeur ni les clients qu'il suit pour lui.",
       "sources": [
         {
           "type": "site",
@@ -247,27 +247,13 @@
       ]
     },
     {
-      "question": "Un commercial indépendant garde-t-il ses cartes en signant un contrat d'apporteur ?",
+      "question": "Un commercial indépendant garde-t-il ses autres mandats ?",
       "reponse": "Oui. Aucune exclusivité n'est consentie : ses autres mandats et clients restent les siens, sous réserve de ce qu'ils lui autorisent.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**Aucune exclusivité n'est consentie**"
-        }
-      ]
-    },
-    {
-      "question": "Combien un commercial touche-t-il quand son client achète La Journée IA ?",
-      "reponse": "Le contrat fixe un forfait par journée réglée et un pourcentage sur la mise en service ; il se lit avant de parler au premier client.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
         }
       ]
     },

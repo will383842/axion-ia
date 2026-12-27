@@ -178,7 +178,7 @@
   "questions": [
     {
       "question": "La directrice refuse après votre premier échange : que faire ?",
-      "reponse": "Vous n'avez aucune justification à donner. Passez à une autre relation : la réservation s'éteint à son terme, et toutes les conditions sont au contrat.",
+      "reponse": "Rien n'est à saisir et vous n'avez aucune justification à donner. Passez à une autre relation, à un moment distinct de vos ventes.",
       "sources": [
         {
           "type": "site",
@@ -225,22 +225,8 @@
       ]
     },
     {
-      "question": "Que gagne un VDI qui recommande une entreprise à Axion-IA.com ?",
-      "reponse": "Une commission par Journée IA et un pourcentage sur la mise en service, écrits au contrat et dus quand le client a payé toute sa facture.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
-        }
-      ]
-    },
-    {
       "question": "Un VDI doit-il acheter un kit ou du stock pour recommander La Journée IA ?",
-      "reponse": "Non, rien à acheter ni à transporter : aucun droit d'entrée n'est demandé, et vos déplacements restent les seuls frais à votre charge.",
+      "reponse": "Non, rien à acheter ni à transporter : aucun droit d'entrée n'est demandé. Vos frais courants d'indépendant, comme le téléphone et les trajets, restent les vôtres.",
       "sources": [
         {
           "type": "site",
@@ -256,7 +242,7 @@
     },
     {
       "question": "Quel dirigeant un VDI peut-il contacter parmi ses hôtesses et ses invités ?",
-      "reponse": "Toute personne qui dirige une structure que vous avez rencontrée et qui accepte d'être contactée : entreprise, association ou collectivité.",
+      "reponse": "Toute personne rencontrée qui dirige une entreprise, une association ou une collectivité et qui accepte d'être contactée par Axion-IA.com au sujet de l'IA.",
       "sources": [
         {
           "type": "site",

@@ -82,7 +82,7 @@
             "titre": "Déjà proches",
             "points": [
               "Les anciens collègues devenus responsables ailleurs",
-              "Les clients de votre activité actuelle",
+              "Les clients de votre activité indépendante",
               "Les fournisseurs avec qui vous échangez"
             ]
           },
@@ -287,7 +287,7 @@
   "questions": [
     {
       "question": "Puis-je acheter un fichier de dirigeants ?",
-      "reponse": "Ces noms ne pourraient pas être déclarés : il faut avoir rencontré ou joint un représentant de l'entreprise avant de l'inscrire dans votre espace.",
+      "reponse": "Ce n'est pas nécessaire. Seules comptent les entreprises dont vous avez rencontré ou joint un représentant : une courte liste de vos relations suffit.",
       "sources": [
         {
           "type": "plan12A",
@@ -358,20 +358,6 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
-        }
-      ]
-    },
-    {
-      "question": "Que rapporte une entreprise trouvée et présentée qui passe commande ?",
-      "reponse": "Un forfait par Journée IA et un pourcentage sur la mise en service, prévus au contrat et dus après le paiement complet.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
         }
       ]
     }
