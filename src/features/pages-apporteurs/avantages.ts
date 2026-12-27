@@ -62,7 +62,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   },
   "pas-de-frais": {
     titre: "Aucun frais d'entrée",
-    texte: fixe("Aucun frais d'entrée. Vous payez vos propres frais et il n'y a pas de fixe."),
+    texte: fixe("Vous démarrez sans payer d'entrée et sans exclusivité, à votre rythme."),
   },
   "entreprise-reservee": {
     titre: "Une entreprise réservée",

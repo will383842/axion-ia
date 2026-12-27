@@ -4,6 +4,7 @@
  * rendue ; l'ouverture reste bloquée par `publication.ts` tant qu'il n'y en a pas trois.
  */
 import { Bloc } from "../blocs/Bloc";
+import { Challenges } from "../blocs/Challenges";
 import { Hero } from "../blocs/Hero";
 import { IllustrationHero } from "../illustrations/catalogue";
 import { Picto } from "../illustrations/Pictos";
@@ -18,6 +19,7 @@ export default function Metier({ ctx, entree }: ProprietesGabarit) {
   return (
     <>
       <Hero
+        c={ctx.c}
         page={page}
         entree={entree}
         visuel={
@@ -37,8 +39,13 @@ export default function Metier({ ctx, entree }: ProprietesGabarit) {
           </div>
         </aside>
       ) : null}
-      {sections.map((s) => (
-        <SectionB2 key={s.id} section={s} forme={s.bloc.type}>
+      {sections.map((s, rang) => (
+        <SectionB2
+          key={s.id}
+          section={s}
+          suite={rang === 0 ? <Challenges page={page} /> : null}
+          forme={s.bloc.type}
+        >
           {s.bloc.type === "cas-concrets" ? (
             <>
               <p className="aa-intro">{s.bloc.intro}</p>

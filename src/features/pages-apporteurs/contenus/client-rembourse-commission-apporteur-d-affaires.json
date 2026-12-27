@@ -9,7 +9,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "pieces",
-    "mots": ["Facture payée", "Avoir", "Décompte"],
+    "mots": [
+      "Facture payée",
+      "Avoir",
+      "Décompte"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -57,44 +61,6 @@
           "Le prix de La Journée IA déduit d'une commande suivante, dans le délai prévu, n'est pas un remboursement.",
           "Un avoir accordé dans le seul but de vous priver de la somme reste sans effet sur elle.",
           "La facture d'origine n'est pas modifiée : un document séparé constate la correction."
-        ]
-      }
-    },
-    {
-      "id": "cas",
-      "intertitre": "Et si le prix payé change ensuite ?",
-      "accent": "change",
-      "fond": "peche",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "lorsque le remboursement est partiel, la commission est réduite dans la même proportion."
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Il en va ainsi du remboursement de la Journée IA au titre de la garantie que la Société consent à ses clients"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "Aucun remboursement",
-            "texte": "La commission reste entière. C'est la situation ordinaire."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Client remboursé en totalité",
-            "texte": "La commission est annulée, ou reprise sur les suivantes si elle vous avait déjà été payée. Cela vaut aussi pour une Journée IA remboursée au client."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Remboursement d'une partie",
-            "texte": "La somme baisse dans la même proportion que ce qui est rendu au client, et l'écart est repris."
-          }
         ]
       }
     },

@@ -59,16 +59,15 @@ export const SEUILS: Readonly<Record<Famille, { ressemblance: number; propre: nu
 export const PHRASES_COMMUNES_MAX = 3;
 export const PART_COMMUNE_MAX = 0.25;
 export const MOTS_PAR_PARAGRAPHE_MAX = 40;
+/** Questions par page : visibilité dans la recherche et les réponses des IA (Will, 27/12/2026). */
+export const QUESTIONS_MIN = 6;
+export const QUESTIONS_MAX = 9;
+/** Deux questions de deux pages qui partagent plus de cette part de leurs mots disent la même chose. */
+export const QUESTIONS_PROCHES_MAX = 0.75;
 
 /** Suite des blocs imposée par famille (B.4) : présents, dans cet ordre (d'autres blocs peuvent s'intercaler). */
 export const SUITES: Readonly<Record<Famille, ReadonlyArray<ReadonlyArray<TypeBloc>>>> = {
-  argent: [
-    ["formule"],
-    ["tableau-commission", "simulateur"],
-    ["exemple-contrat"],
-    ["frise"],
-    ["cas-commission"],
-  ],
+  argent: [["formule"], ["tableau-commission", "simulateur"], ["exemple-contrat"], ["frise"]],
   guide: [["frise"], ["colonnes"], ["offre"]],
   question: [["paragraphes"], ["coches"]],
   comparatif: [["tableau"], ["paragraphes"], ["sites-officiels"]],
@@ -207,8 +206,22 @@ function controlerSeule(
 
   const titres: Array<[string, string | undefined]> = [
     ...page.sections.map((s): [string, string | undefined] => [s.intertitre, s.accent]),
+    ...(page.challenges
+      ? [[page.challenges.intertitre, page.challenges.accent] as [string, string | undefined]]
+      : []),
     [page.appel.intertitre, page.appel.accent],
   ];
+  if (!page.challenges) e.push("bloc « challenges » absent");
+  else {
+    const n = mots(page.challenges.texte).length;
+    if (n < 18) e.push(`challenges : ${n} mots (18 à 40)`);
+    if (!/challenge/i.test(page.challenges.texte) || !/prime/i.test(page.challenges.texte)) {
+      e.push("challenges : le texte parle des challenges et des primes");
+    }
+  }
+  if (page.questions.length < QUESTIONS_MIN || page.questions.length > QUESTIONS_MAX) {
+    e.push(`${page.questions.length} question(s) (${QUESTIONS_MIN} à ${QUESTIONS_MAX})`);
+  }
   if (page.questions.length > 0) {
     if (!page.questionsIntertitre) e.push("questions sans intertitre");
     else titres.push([page.questionsIntertitre, undefined]);
@@ -479,6 +492,12 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     }
     for (const x of donnees) {
       if (x === d) continue;
+      for (const q of d.page.questions) {
+        const jumelle = x.page.questions.find((y) => proches(q.question, y.question));
+        if (jumelle) {
+          d.r.erreurs.push(`question « ${q.question} » déjà posée par ${x.r.slug}`);
+        }
+      }
       const n = communes(d.phrases, x.phrases);
       if (n.length > PHRASES_COMMUNES_MAX) {
         d.r.erreurs.push(`${n.length} phrases identiques avec ${x.r.slug} (3 au plus)`);
@@ -491,6 +510,15 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     }
   }
   return rapports;
+}
+
+/** Même question à quelques mots près (les petits mots ne comptent pas). */
+export function proches(a: string, b: string): boolean {
+  const sens = (t: string) => new Set(mots(normaliser(t)).filter((m) => m.length > 3));
+  const [x, y] = [sens(a), sens(b)];
+  const communs = [...x].filter((m) => y.has(m)).length;
+  const total = new Set([...x, ...y]).size;
+  return total > 0 && communs / total > QUESTIONS_PROCHES_MAX;
 }
 
 export const pc = (n: number): string => `${Math.round(n * 100)} %`;

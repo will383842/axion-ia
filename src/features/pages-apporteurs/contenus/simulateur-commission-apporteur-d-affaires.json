@@ -10,7 +10,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "recu",
-    "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"],
+    "mots": [
+      "Une Journée IA réglée",
+      "Des frais de mise en service réglés"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -123,43 +126,6 @@
           {
             "titre": "Le virement arrive",
             "texte": "Il suit l'encaissement de la totalité, dans le délai écrit dans votre contrat, si vos pièces sont à jour."
-          }
-        ]
-      }
-    },
-    {
-      "id": "ecarts",
-      "intertitre": "Qu'est-ce qui peut faire baisser le résultat ?",
-      "accent": "baisser",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "Facture réglée en entier",
-            "texte": "Le montant affiché correspond alors à ce que prévoit le contrat pour ce nombre de journées."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Journée remboursée",
-            "texte": "Un avoir de la totalité retire cette journée de votre compte, même après votre virement."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Remise accordée",
-            "texte": "Une journée facturée moins cher donne un forfait réduit dans la même proportion."
           }
         ]
       }
@@ -311,7 +277,10 @@
       "phrase": "Un apporteur d'affaires met en relation, il ne conclut pas la vente",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

@@ -15,11 +15,41 @@ export function formuleCourte(c: ChiffresPages): string {
   return `${c.commission}\u00a0HT par Journée IA payée et ${c.taux} des frais de mise en service payés, à titre indicatif, selon le contrat.`;
 }
 
-/** Deux paragraphes (40 mots au plus chacun), aux mots exacts du plan 12. */
+/** Deux paragraphes (40 mots au plus chacun). Le détail (avoir, remise) est dans le contrat, pas ici (Will, 27/12/2026). */
 export function conditions(c: ChiffresPages): readonly string[] {
   if (!c.affiches) return [COMMISSION_QUALITATIVE.prudence];
   return [
-    "La commission est due quand le client a payé toute sa facture. Si le client reçoit un avoir total, la commission est annulée ; un avoir partiel la réduit au prorata.",
-    "Une remise au client réduit le forfait en proportion. Les montants sont hors taxes et avant vos cotisations. Il faut un SIREN actif pour signer.",
+    "La commission est due quand le client a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat, à lire avant de signer.",
+    "Montants hors taxes, avant vos cotisations, pour une Journée IA vendue au prix public. Avec un SIREN actif, vous signez sans frais d'entrée ni exclusivité.",
   ];
 }
+
+export interface Repere {
+  fort: string;
+  texte: string;
+}
+
+/** La bande de repères sous le haut de page : les deux montants, les challenges, l'entrée libre. */
+export function reperes(c: ChiffresPages): readonly Repere[] {
+  return [
+    ...(c.affiches
+      ? [
+          { fort: `${c.commission}\u00a0HT`, texte: "par Journée IA payée" },
+          { fort: c.taux, texte: "des frais de mise en service payés" },
+        ]
+      : [{ fort: "Une commission", texte: "sur chaque Journée IA payée" }]),
+    { fort: "Des challenges", texte: "chaque mois, avec des primes en plus" },
+    { fort: "Entrée libre", texte: "sans frais d'entrée ni exclusivité" },
+  ];
+}
+
+export function mentionReperes(c: ChiffresPages): string {
+  return c.affiches ? "À titre indicatif, selon le contrat." : "Selon le contrat.";
+}
+
+/** Les trois temps d'un challenge, écrits sur le dessin. Seule partie commune du bloc « challenges ». */
+export const TEMPS_DU_CHALLENGE = [
+  "Le règlement s'ouvre",
+  "Vos Journées IA sont payées",
+  "La prime s'ajoute à la commission",
+] as const;

@@ -9,7 +9,12 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Présenter", "Attendre", "Facture payée", "Commission"],
+    "mots": [
+      "Présenter",
+      "Attendre",
+      "Facture payée",
+      "Commission"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -170,43 +175,6 @@
       }
     },
     {
-      "id": "reprise",
-      "intertitre": "Dans quels cas une somme attendue disparaît-elle ?",
-      "accent": "disparaît",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "La facture est soldée",
-            "texte": "Votre droit est acquis, même si le travail chez le client n'est pas terminé."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Le client est entièrement remboursé",
-            "texte": "La somme s'annule. Déjà touchée, elle est retenue sur les commissions suivantes. Si aucune ne suffit pendant douze mois, son remboursement peut vous être demandé."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Le client obtient un geste partiel",
-            "texte": "Votre part est recalculée sur ce que la société conserve."
-          }
-        ]
-      }
-    },
-    {
       "id": "offre",
       "intertitre": "Quelle offre présenter quand on débute sans filet ?",
       "accent": "filet",
@@ -302,5 +270,9 @@
     "accent": "tenable",
     "texte": "Posez en rendez-vous vos questions sur les temps d'attente, avant de signer."
   },
-  "avantages": ["liberte", "paiement", "arret-libre"]
+  "avantages": [
+    "liberte",
+    "paiement",
+    "arret-libre"
+  ]
 }

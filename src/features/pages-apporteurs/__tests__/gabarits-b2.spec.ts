@@ -136,7 +136,7 @@ describe("gabarit Situation", () => {
     communs(html, "aa-situation-commercial");
     expect(html).toContain(ETIQUETTE_SITUATION.replace("'", "&#x27;"));
     expect(html.indexOf('class="aa-bandeau"')).toBeLessThan(html.indexOf('class="aa-hero"'));
-    expect(compter(html, /data-scene="/g)).toBe(3);
+    expect(compter(html, /data-scene="/g)).toBe(5);
     expect(html).toContain('data-stations="3"');
     expect(html).toContain('class="aa-formule"');
   });

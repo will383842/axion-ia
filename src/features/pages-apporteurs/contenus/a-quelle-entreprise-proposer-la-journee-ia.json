@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "reperes",
-    "mots": ["Tâches répétées", "Plusieurs personnes"],
+    "mots": [
+      "Tâches répétées",
+      "Plusieurs personnes"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -54,18 +57,27 @@
             "ref": "B.3"
           }
         ],
-        "entetes": ["Signe", "Ce que vous entendez ou voyez"],
+        "entetes": [
+          "Signe",
+          "Ce que vous entendez ou voyez"
+        ],
         "lignes": [
           [
             "Saisie en double",
             "Une commande reçue par courrier est retapée dans un autre logiciel"
           ],
-          ["Relances à la main", "Quelqu'un passe en revue les impayés ou les dossiers incomplets"],
+          [
+            "Relances à la main",
+            "Quelqu'un passe en revue les impayés ou les dossiers incomplets"
+          ],
           [
             "Documents récurrents",
             "Devis, comptes rendus ou attestations suivent toujours la même trame"
           ],
-          ["Demandes répétées", "L'accueil répond sans cesse aux mêmes questions"],
+          [
+            "Demandes répétées",
+            "L'accueil répond sans cesse aux mêmes questions"
+          ],
           [
             "Dirigeant débordé",
             "Le responsable rattrape le soir ce que la journée n'a pas laissé faire"
@@ -126,42 +138,6 @@
         "paragraphes": [
           "Aucun seuil n'est posé ici. Les sociétés organisées en plusieurs services sont les plus faciles à reconnaître, car les mêmes tâches y passent de main en main.",
           "Pour une grande organisation, la journée peut se tenir par site, par service ou par équipe. Associations, collectivités et administrations sont aussi concernées."
-        ]
-      }
-    },
-    {
-      "id": "refus",
-      "intertitre": "Quelles entreprises ne peuvent pas être déclarées ?",
-      "accent": "déclarées",
-      "fond": "sable",
-      "bloc": {
-        "type": "exclusions",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 — Antériorité de la Société.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 bis — Autres cas de refus.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
-          }
-        ],
-        "lignes": [
-          "Un client facturé au cours des vingt-quatre derniers mois, ou un devis de moins de six mois.",
-          "Une administration inscrite sur la liste des organismes déjà en relation avec Axion-IA.com.",
-          "Un établissement fermé administrativement.",
-          "Votre propre société, ou celle qui vous emploie."
         ]
       }
     },

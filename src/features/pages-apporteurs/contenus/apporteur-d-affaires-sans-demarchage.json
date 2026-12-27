@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": ["Des gens connus", "Aucun volume"],
+    "mots": [
+      "Des gens connus",
+      "Aucun volume"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -134,45 +137,6 @@
           "Par ceux qui vous appellent encore : un ancien client, un fournisseur avec qui vous avez bien travaillé, le voisin d'atelier qui vous salue chaque matin.",
           "Abordez le sujet à la fin d'une conversation prévue pour autre chose. Si le moment est mauvais, laissez tomber : aucun calendrier ne vous presse.",
           "Si vous ne connaissez encore personne qui dirige une structure, ne fabriquez pas de liste. Attendez qu'une vraie rencontre se présente, ou évoquez votre situation avec Axion-IA.com."
-        ]
-      }
-    },
-    {
-      "id": "refus",
-      "intertitre": "Quels noms Axion-IA.com écarte-t-il d'office ?",
-      "accent": "écarte",
-      "fond": "sable",
-      "bloc": {
-        "type": "exclusions",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 — Antériorité de la Société.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 bis — Autres cas de refus.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
-          }
-        ],
-        "lignes": [
-          "L'établissement est déjà connu d'Axion-IA.com, par une facture ou un devis récents.",
-          "Il est déjà réservé ou attribué à un autre apporteur.",
-          "Il a cessé son activité, ou la personne s'est opposée à toute prospection.",
-          "Il s'agit de votre propre société ou de votre employeur."
-        ],
-        "notes": [
-          "Un refus est motivé et n'a aucune autre conséquence : ce n'est pas un manquement."
         ]
       }
     },

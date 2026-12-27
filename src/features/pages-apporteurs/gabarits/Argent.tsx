@@ -13,6 +13,7 @@ export default function Argent({ ctx, entree }: ProprietesGabarit) {
   return (
     <>
       <Hero
+        c={ctx.c}
         page={page}
         entree={entree}
         visuel={<Illustration mots={page.illustration.mots ?? []} c={c} />}

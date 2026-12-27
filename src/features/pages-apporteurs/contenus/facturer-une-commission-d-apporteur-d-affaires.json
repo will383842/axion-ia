@@ -10,7 +10,11 @@
   "fil": "Facturer sa commission",
   "illustration": {
     "nom": "trajet",
-    "mots": ["Client payé", "Autofacture", "Virement"],
+    "mots": [
+      "Client payé",
+      "Autofacture",
+      "Virement"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -165,48 +169,6 @@
         "paragraphes": [
           "À titre indicatif, selon le contrat : {{exempleBase}} HT de mise en service payés en entier donnent {{exempleResultat}} HT sur votre document.",
           "Ce montant est brut et hors taxes : la société n'en retire ni vos impôts ni vos cotisations."
-        ]
-      }
-    },
-    {
-      "id": "avoir",
-      "intertitre": "Que se passe-t-il en cas d'avoir ?",
-      "accent": "avoir",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**Lorsque le client est remboursé en totalité par un avoir, la commission correspondante est annulée"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "À défaut de commissions à venir permettant cette imputation dans un délai de douze mois"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "Aucun avoir",
-            "texte": "Le document reste tel quel et le virement suit dans le délai prévu."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Avoir total au client",
-            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée. Si vos commissions des douze mois suivants ne suffisent pas, Axion-IA.com peut réclamer le reste par écrit."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Avoir partiel au client",
-            "texte": "La somme est recalculée sur le prix net, et l'écart fait l'objet d'une reprise."
-          }
         ]
       }
     },
@@ -373,7 +335,10 @@
       "phrase": "Le document porte la mention d'autofacturation.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ]
 }

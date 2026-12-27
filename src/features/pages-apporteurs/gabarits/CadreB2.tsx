@@ -12,26 +12,32 @@ import type { ProprietesGabarit } from "./Page";
 export function SectionB2({
   section: s,
   forme,
+  suite,
   children,
 }: {
   section: SectionPage;
   forme: string;
+  /** Ce qui vient juste après la section. */
+  suite: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section
-      id={s.id}
-      className={`aa-sec aa-sec--${s.fond} aa-s-${forme}`}
-      aria-labelledby={`${s.id}-titre`}
-    >
-      <div className="p27-in">
-        <div className="aa-tete">
-          <Titre niveau={2} id={`${s.id}-titre`} texte={s.intertitre} accent={s.accent} />
-          {s.chapo ? <p className="aa-chapo">{s.chapo}</p> : null}
+    <>
+      <section
+        id={s.id}
+        className={`aa-sec aa-sec--${s.fond} aa-s-${forme}`}
+        aria-labelledby={`${s.id}-titre`}
+      >
+        <div className="p27-in">
+          <div className="aa-tete">
+            <Titre niveau={2} id={`${s.id}-titre`} texte={s.intertitre} accent={s.accent} />
+            {s.chapo ? <p className="aa-chapo">{s.chapo}</p> : null}
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
-    </section>
+      </section>
+      {suite}
+    </>
   );
 }
 
