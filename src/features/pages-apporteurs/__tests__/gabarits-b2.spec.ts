@@ -17,6 +17,7 @@ import { blocagesOuverture } from "../publication";
 import { entreeParSlug } from "../registre";
 import { pageSchema } from "../types";
 import { essaiMetier, essaiProfil, essaiSituation } from "./essais/gabarits-b2";
+import pageModele from "../contenus/qui-peut-devenir-apporteur-d-affaires.json";
 import { DOSSIER, OPTIONS, RACINE } from "./essais";
 
 const rendre = async (brut: { slug: string }) => {
@@ -39,9 +40,17 @@ function communs(html: string, depuis: string) {
   expect(html).not.toMatch(/<text[\s>]/);
 }
 
+/** Les essais portent leur gabarit ; challenges et questions, exigés partout, viennent d'une vraie page. */
+const complet = <T extends object>(brut: T) => ({
+  ...brut,
+  challenges: pageModele.challenges,
+  questionsIntertitre: pageModele.questionsIntertitre,
+  questions: pageModele.questions,
+});
+
 describe("contenus d'essai", () => {
   it.each([essaiProfil(), essaiMetier(), essaiSituation()])("$slug passe le contrôle", (brut) => {
-    const [r] = controler([{ slug: brut.slug, brut }], OPTIONS);
+    const [r] = controler([{ slug: brut.slug, brut: complet(brut) }], OPTIONS);
     expect(r!.erreurs).toEqual([]);
   });
 
