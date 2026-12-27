@@ -41,6 +41,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     depuis: "2026-12-26",
     raison: "photo : revenir à la photo précédente n'existe que dans le nouvel espace",
   },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/verifier/actions#verifierEntrepriseAction`,
+    depuis: "2026-12-27",
+    raison: "« Vérifier une entreprise » (lot 10-B) n'existe que dans le nouvel espace",
+  },
 ];
 
 const estTest = (f: string) => /\.(spec|test)\.tsx?$/.test(f) || f.includes("/__tests__/");
