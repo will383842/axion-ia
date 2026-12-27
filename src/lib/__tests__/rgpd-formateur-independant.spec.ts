@@ -26,6 +26,13 @@ const m = vi.hoisted(() => ({
   jobFindMany: vi.fn(),
 }));
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => {
   const client = {
     setting: { findUnique: (...a: unknown[]) => m.setting(...a) },

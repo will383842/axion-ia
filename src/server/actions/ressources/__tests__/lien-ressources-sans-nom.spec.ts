@@ -3,6 +3,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 const { enqueueEmail } = vi.hoisted(() => ({ enqueueEmail: vi.fn() }));
+// `after` retenu par le test : le travail d'envoi part après la réponse.
+const taches = vi.hoisted((): Array<() => Promise<void>> => []);
+vi.mock("next/server", () => ({ after: (t: () => Promise<void>) => void taches.push(t) }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { documentRecipient: { findFirst: async () => ({ id: "r1", nom: "Camille Exemple" }) } },
 }));
@@ -23,7 +26,9 @@ describe("lien de connexion ressources", () => {
   it("la charge porte le lien et sa durée, rien d'autre", async () => {
     const fd = new FormData();
     fd.set("email", "camille@exemple-fictif.fr");
+    enqueueEmail.mockResolvedValue({ enqueued: true });
     await sendRessourcesMagicLinkAction(undefined, fd);
+    for (const tache of taches) await tache();
     expect(enqueueEmail.mock.calls[0]?.[3]).toStrictEqual({
       magicLink: "https://axion-ia.com/lien",
       expiresInMin: 15,

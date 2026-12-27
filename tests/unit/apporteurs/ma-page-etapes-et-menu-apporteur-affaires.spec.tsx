@@ -59,7 +59,7 @@ describe("Ma page web : 4 étapes visibles et l'état", () => {
 });
 
 describe("/apporteur-affaires : le menu complet du site", () => {
-  it("avec le menu : l'en-tête du site n'est plus masqué, la barre « nom seul » disparaît", () => {
+  it("avec le menu : l'en-tête du site n'est plus masqué, la barre « logo seul » disparaît", () => {
     const html = renderToStaticMarkup(
       <TunnelFacebookShell sousTitre="Apporteurs d'affaires" avecMenuDuSite>
         <p>CONTENU</p>
@@ -77,7 +77,12 @@ describe("/apporteur-affaires : le menu complet du site", () => {
       </TunnelFacebookShell>,
     );
     expect(html).toContain('header[data-chrome="entete-public"]');
-    // Charte § 0 : « Axion-IA » seul n'est jamais écrit au public.
-    expect(html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, "")).toMatch(/^\s*Axion-IA\.com/);
+    // Charte § 3 : le logo officiel, jamais le nom recomposé en texte ; § 0 : « Axion-IA » seul n'est jamais écrit.
+    expect(html).toMatch(
+      /<span(?=[^>]*role="img")(?=[^>]*aria-label="Axion-IA\.com")(?=[^>]*axion-ia-logo-vectoriel-couleur\.svg)[^>]*>/,
+    );
+    expect(html).not.toMatch(/(?:alt|aria-label)="Axion-IA"/);
+    // Aucune <img> avant le titre : elle serait préchargée et passerait devant lui.
+    expect(html).not.toContain("<img");
   });
 });

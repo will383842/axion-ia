@@ -1,6 +1,8 @@
 // Faux Prisma en mémoire pour les tests du constat des primes de challenge (lot I, #2464). Valeurs fictives.
 export interface Etat {
   challenges: Array<Record<string, unknown>>;
+  /** Accords donnés sur un règlement : `{ challengeId, apporteurId }`. */
+  acceptations?: Array<Record<string, unknown>>;
   commissions: Array<Record<string, unknown>>;
   factures: Array<Record<string, unknown>>;
   devis: Array<Record<string, unknown>>;
@@ -328,6 +330,14 @@ export function creerPrisma(e: Etat) {
         }
         return { count: l.length };
       },
+    },
+    challengeAcceptation: {
+      findFirst: async (a: { where: Record<string, unknown> }) =>
+        (e.acceptations ?? []).find(
+          (x) =>
+            x["challengeId"] === a.where["challengeId"] &&
+            x["apporteurId"] === a.where["apporteurId"],
+        ) ?? null,
     },
     challengePrime: {
       findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),

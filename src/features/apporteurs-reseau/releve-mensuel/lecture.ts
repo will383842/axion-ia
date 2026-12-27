@@ -10,7 +10,7 @@
  * (le worker l'atteint par `tsx`).
  */
 import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
-import { facturesClientDesLignes } from "../prime-challenge";
+import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
 import { paiementsIntegrauxParFacture } from "../paiement-integral";
@@ -142,6 +142,7 @@ export async function lireEntreeReleve(
 
   // Une prime de challenge n'a pas de facture client : ni jointure ni paiement intégral à lire.
   const factureIds = [...new Set(facturesClientDesLignes(brutes))];
+  const primes = await explicationsDesPrimes(brutes);
   const [factures, paiements] = await Promise.all([
     factureIds.length
       ? prisma.factureFormation.findMany({
@@ -181,6 +182,7 @@ export async function lireEntreeReleve(
       majAt: c.majAt,
       regleAppliquee: c.regleAppliquee,
       versionContrat: c.versionContrat,
+      ...(primes.has(c.id) ? { prime: primes.get(c.id)! } : {}),
     };
   });
   const pieces: PieceLue[] = piecesBrutes.map((p) => ({

@@ -62,6 +62,37 @@ export async function recompteSousContrat(
 }
 
 /**
+ * Les ventes commandées hors contrat, par « apporteur:facture » : `avant` sa conclusion, ou contrat `fini`.
+ * Une date introuvable n'écarte rien ici : la validation tranche.
+ */
+export async function commandesHorsContrat(
+  lues: ReadonlyArray<{ apporteurId: string; factureId: string }>,
+): Promise<Map<string, "avant" | "fini">> {
+  const contrats = new Map(
+    (
+      await prisma.apporteurReseau.findMany({
+        where: { id: { in: [...new Set(lues.map((l) => l.apporteurId))] } },
+        select: { id: true, signeParSocieteAt: true, resilieAt: true },
+      })
+    ).map((a) => [a.id, a]),
+  );
+  const factures = await prisma.factureFormation.findMany({
+    where: { id: { in: [...new Set(lues.map((l) => l.factureId))] } },
+    select: { id: true, emiseAt: true, devis: { select: { acceptedAt: true } } },
+  });
+  const commandeLe = new Map(factures.map((f) => [f.id, f.devis?.acceptedAt ?? f.emiseAt]));
+  const out = new Map<string, "avant" | "fini">();
+  for (const l of lues) {
+    const contrat = contrats.get(l.apporteurId);
+    const le = commandeLe.get(l.factureId);
+    if (!contrat || !le || contratEnCoursAuJour(contrat, jourParis(le))) continue;
+    const fini = !!contrat.resilieAt && jourParis(contrat.resilieAt) <= jourParis(le);
+    out.set(`${l.apporteurId}:${l.factureId}`, fini ? "fini" : "avant");
+  }
+  return out;
+}
+
+/**
  * Le compte d'une prime DÉJÀ validée, pour la garder ou la reprendre, avec la règle de la validation : une
  * Journée commandée hors contrat ne compte pas si le règlement regarde la commande, ou si le contrat
  * n'était plus en cours au jour d'atteinte du seuil (un remboursement peut reculer ce jour).
