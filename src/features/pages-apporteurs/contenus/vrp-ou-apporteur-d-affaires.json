@@ -259,12 +259,9 @@
       "reponse": "Non, pas ceux qu'il suit pour son employeur. Cette clientèle relève de son contrat de travail, et la loyauté envers l'entreprise qui l'emploie passe avant toute autre activité.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "qui lui serait applicable, et qu'il a vérifié sa situation, le cas échéant, auprès de son employeur, de son"
         }
       ]
     }

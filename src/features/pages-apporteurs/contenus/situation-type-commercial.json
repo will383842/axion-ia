@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": [
-      "Une visite de suivi",
-      "Un besoin entendu",
-      "Une fiche remplie"
-    ],
+    "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
     "taille": "pme"
   },
   "sections": [
@@ -214,7 +210,7 @@
     },
     {
       "question": "Un commercial peut-il annoncer le tarif de La Journée IA ?",
-      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Axion-IA.com répond ensuite aux questions du dirigeant.",
+      "reponse": "Il montre la page publique de La Journée IA, où le tarif figure. Remises, options et devis ne passent jamais par lui.",
       "sources": [
         {
           "type": "site",
@@ -241,7 +237,7 @@
     },
     {
       "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
-      "reponse": "Demandez-lui simplement s'il souhaite être contacté par Axion-IA.com au sujet de l'IA dans son entreprise, sans avancer ni tarif ni solution.",
+      "reponse": "Une phrase suffit : « Je connais une équipe qui regarde où l'IA fait gagner du temps, voulez-vous que je lui parle de vous ? ». Ni tarif ni solution.",
       "sources": [
         {
           "type": "site",
@@ -311,6 +307,6 @@
   "challenges": {
     "intertitre": "Un commercial et les challenges : quel atout ?",
     "accent": "challenges",
-    "texte": "Qui visite des clients toute l'année peut suivre un challenge : son règlement et ses dates sont dans l'espace apporteur, et la prime sur les Journées IA payées s'ajoute à la commission."
+    "texte": "Visiter des clients toute l'année donne des occasions de suivre un challenge. Son règlement se consulte dans l'espace apporteur, et une prime vient compléter la commission des Journées IA payées."
   }
 }

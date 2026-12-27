@@ -9,10 +9,7 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": [
-      "Mandat",
-      "Signalement"
-    ],
+    "mots": ["Mandat", "Signalement"],
     "taille": "pme"
   },
   "sections": [
@@ -53,11 +50,7 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "entetes": [
-          "Question posée",
-          "Réponse pour notre apporteur",
-          "Agent commercial"
-        ],
+        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
         "lignes": [
           [
             "Agit-il au nom de la société ?",
@@ -299,7 +292,7 @@
   "questions": [
     {
       "question": "Un agent commercial peut-il être aussi apporteur d'affaires ?",
-      "reponse": "Oui chez Axion-IA.com, qui n'impose aucune exclusivité. Vérifiez seulement que vos mandats en cours l'autorisent, car leurs clauses continuent de s'appliquer à vous.",
+      "reponse": "Oui, les deux rôles cohabitent bien : Axion-IA.com ne vous réclame pas l'exclusivité. Gardez un œil sur vos mandats en cours, dont les clauses continuent de s'appliquer.",
       "sources": [
         {
           "type": "site",
@@ -336,7 +329,7 @@
     },
     {
       "question": "Dois-je négocier La Journée IA comme les produits de mes mandants ?",
-      "reponse": "Non, vous ne discutez ni prix ni conditions. Vous présentez l'entreprise, et Axion-IA.com propose, négocie et conclut seule avec le dirigeant.",
+      "reponse": "Non, la négociation ne vous revient pas ici. Vous faites les présentations ; tarif, devis et signature se règlent directement avec le dirigeant.",
       "sources": [
         {
           "type": "site",
@@ -368,7 +361,7 @@
     },
     {
       "question": "Faut-il un second SIREN pour l'apport d'affaires à côté de l'agence ?",
-      "reponse": "Non, le contrat demande un numéro SIREN valide et actif, le vôtre peut convenir. Vérifiez avec votre comptable que votre activité déclarée couvre l'apport d'affaires.",
+      "reponse": "Le SIREN de votre agence peut convenir s'il est actif. Voyez avec votre comptable si votre activité déclarée englobe aussi cette mission.",
       "sources": [
         {
           "type": "site",
@@ -418,15 +411,12 @@
       "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {
     "intertitre": "Un agent commercial vise-t-il les challenges ?",
     "accent": "challenges",
-    "texte": "Vos tournées vous font croiser des décideurs : chaque Journée IA facturée puis payée par le client peut compter dans un challenge, avec une prime en plus de la commission. Rien ne vous oblige à participer."
+    "texte": "Vos tournées vous mènent déjà chez des décideurs. Lors d'un challenge, les Journées IA que vos présentations ont fait naître, une fois réglées, ouvrent droit à une prime en complément. Libre à vous d'y entrer."
   }
 }

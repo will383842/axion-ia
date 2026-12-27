@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": [
-      "À côté",
-      "Vente par vente"
-    ],
+    "mots": ["À côté", "Vente par vente"],
     "taille": "pme"
   },
   "sections": [
@@ -279,7 +276,7 @@
   "questions": [
     {
       "question": "Comment gagner un complément de revenu en recommandant des entreprises ?",
-      "reponse": "En présentant à Axion-IA.com des dirigeants que vous connaissez. Quand l'un d'eux achète et paie toute sa facture, vous touchez la commission prévue au contrat.",
+      "reponse": "Vous signalez une entreprise de votre entourage professionnel, avec l'accord de la personne qui la dirige. Si elle achète puis règle sa facture, la commission vous revient.",
       "sources": [
         {
           "type": "site",
@@ -294,7 +291,7 @@
     },
     {
       "question": "Peut-on être apporteur d'affaires le soir ou le week-end ?",
-      "reponse": "Oui, vous choisissez librement vos horaires. La déclaration se remplit quand vous le souhaitez, et l'équipe d'Axion-IA.com mène ensuite les rendez-vous avec l'entreprise.",
+      "reponse": "Oui, aucun horaire ne vous est fixé. Le formulaire se remplit aussi bien un dimanche soir, et les rendez-vous avec l'entreprise se tiennent sans vous.",
       "sources": [
         {
           "type": "site",
@@ -310,7 +307,7 @@
     },
     {
       "question": "L'apport d'affaires se cumule-t-il avec une activité d'indépendant ?",
-      "reponse": "Oui, le contrat n'impose aucune exclusivité. Vérifiez les clauses de vos autres contrats et les règles de votre profession avant de présenter vos propres contacts.",
+      "reponse": "Oui, vos autres clients et contrats restent en place. Relisez simplement leurs clauses, et le code de votre profession si elle en suit un.",
       "sources": [
         {
           "type": "site",
@@ -321,7 +318,7 @@
     },
     {
       "question": "Peut-on arrêter l'apport d'affaires quand on n'a plus le temps ?",
-      "reponse": "Oui, à tout moment, par courriel, avec 30 jours de préavis et sans motif à donner. Les commissions déjà acquises restent payées.",
+      "reponse": "Oui, un courriel suffit, 30 jours avant la date choisie, et personne ne vous demandera pourquoi. Les commissions déjà acquises restent payées.",
       "sources": [
         {
           "type": "site",
@@ -337,7 +334,7 @@
     },
     {
       "question": "Une personne salariée peut-elle compléter son salaire ainsi ?",
-      "reponse": "Oui, avec un SIREN actif et après lecture de son contrat de travail. Elle présente d'autres entreprises que son employeur, qui ne peut pas être déclaré.",
+      "reponse": "Oui, si son contrat de travail le permet et si elle ouvre une activité à son nom. Son propre employeur reste en dehors de ses présentations.",
       "sources": [
         {
           "type": "site",
@@ -353,7 +350,7 @@
     },
     {
       "question": "Faut-il avancer de l'argent pour démarrer ce complément ?",
-      "reponse": "Non, aucun droit d'entrée ni contribution n'est demandé. Vos propres frais, comme vos déplacements, restent à votre charge : vous les maîtrisez.",
+      "reponse": "Non, l'inscription est gratuite. Restent vos dépenses habituelles, un trajet ou un café, dont le montant dépend de vous.",
       "sources": [
         {
           "type": "site",
@@ -401,14 +398,10 @@
     "accent": "contacts",
     "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
   },
-  "avantages": [
-    "espace-personnel",
-    "liberte",
-    "arret-libre"
-  ],
+  "avantages": ["espace-personnel", "liberte", "arret-libre"],
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",
-    "texte": "Même à temps partiel, vos Journées IA facturées puis payées par le client peuvent compter dans un challenge, et la prime s'ajoute à la commission. Vous y prenez part quand votre agenda le permet."
+    "texte": "Même avec quelques heures libres, un challenge reste à votre portée : une Journée IA réglée par votre contact peut y compter, et la prime vient en complément de la commission. Entrez-y quand votre agenda le permet."
   }
 }

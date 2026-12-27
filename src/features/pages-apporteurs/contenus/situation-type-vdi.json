@@ -226,7 +226,7 @@
     },
     {
       "question": "Un VDI doit-il acheter un kit ou du stock pour recommander La Journée IA ?",
-      "reponse": "Non, rien à acheter ni à transporter : aucun droit d'entrée n'est demandé. Vos frais courants d'indépendant, comme le téléphone et les trajets, restent les vôtres.",
+      "reponse": "Non, ni kit, ni stock, ni catalogue à commander. Le téléphone et les trajets restent vos seules dépenses, comme pour vos ventes actuelles.",
       "sources": [
         {
           "type": "site",
@@ -284,6 +284,6 @@
   "challenges": {
     "intertitre": "Des challenges pour un VDI, aussi ?",
     "accent": "VDI",
-    "texte": "La vente à domicile vous a habitué aux animations : ici, chaque challenge a son règlement et ses dates dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "La vente à domicile vous a habitué aux animations commerciales. Un challenge en reprend le plaisir : des dates claires, un règlement à lire dans l'espace, une prime en complément pour les Journées IA payées."
   }
 }

@@ -802,6 +802,12 @@
 .p27 .aa .aa-duo-t.aa-officiels > .aa-carte {
   display: block;
 }
+.p27 .aa .aa-duo-t.aa-officiels > .aa-carte > * + * {
+  margin-top: 10px;
+}
+.p27 .aa .aa-formule blockquote + * {
+  margin-top: 4px;
+}
 .p27 .aa .aa-duo-ic {
   flex: none;
   width: 44px;

@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "porte",
-    "mots": [
-      "Vous présentez",
-      "Nous expliquons"
-    ],
+    "mots": ["Vous présentez", "Nous expliquons"],
     "taille": "pme"
   },
   "sections": [
@@ -373,7 +370,7 @@
     },
     {
       "question": "Que répondre si le dirigeant pose une question technique ?",
-      "reponse": "Dites simplement que vous ne connaissez pas la réponse et que l'équipe la lui donnera. Notez sa question dans la déclaration : elle prépare un premier échange utile.",
+      "reponse": "Dites simplement que vous ne connaissez pas la réponse et que l'équipe la lui donnera. Encouragez-le à la poser dès le premier échange : c'est là qu'elle trouve sa réponse.",
       "sources": [
         {
           "type": "plan12A",
