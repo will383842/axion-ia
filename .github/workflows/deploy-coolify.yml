@@ -576,8 +576,9 @@ jobs:
           nproc || true
           grep -c "^processor" /proc/cpuinfo || true
 
-  # Image du worker bâtie ici et poussée sur GHCR. SANS effet en production : Coolify bâtit toujours
-  # `Dockerfile.worker` depuis les sources. Aucun job n'attend celui-ci.
+  # Image du worker bâtie ici et poussée sur GHCR. Elle n'est servie en production que si l'application
+  # worker de Coolify lit `Dockerfile.worker-pull` ; sinon Coolify bâtit `Dockerfile.worker` depuis les
+  # sources. Aucun job n'attend celui-ci.
   build_worker:
     name: Image du worker (GHCR)
     needs: precheck
@@ -1332,6 +1333,18 @@ jobs:
             echo "::notice::La prod sert ${prod}, plus récent que ${SHA} : le worker partira avec ce lot-là."
             echo "saute=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # Worker en mode image (variable de dépôt WORKER_PAR_IMAGE) : sans l'image de ce lot, Coolify
+      # relancerait l'ancienne et le run serait vert à tort.
+      - name: Image du worker prête
+        if: ${{ vars.WORKER_PAR_IMAGE == 'true' && steps.perime.outputs.saute != 'true' }}
+        env:
+          ETAT: ${{ needs.deploy.outputs.worker_image }}
+        run: |
+          case "${ETAT}" in
+            prete|inchangee) echo "Image du worker : ${ETAT}" ;;
+            *) echo "::error::Image du worker absente : worker NON redéployé, l'ancien reste en service. Relancer le workflow."; exit 1 ;;
+          esac
 
       - name: Coolify au repos (avant le worker)
         id: repos_worker
