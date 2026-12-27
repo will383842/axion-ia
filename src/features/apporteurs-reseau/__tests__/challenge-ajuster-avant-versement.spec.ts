@@ -823,6 +823,31 @@ describe("ramener au niveau atteint", () => {
     expect(du()).toBe(11_100);
   });
 
+  it("suspendue à la main, puis prime « à reprendre » : ni la première somme ni le complément ne se lèvent", async () => {
+    commander(2);
+    await constater();
+    await valider();
+    commander(5);
+    await constater();
+    await valider();
+    for (const [i, c] of commissions().entries())
+      Object.assign(c, {
+        autofactureNumero: `AF-${i}`,
+        litigeDepuis: APRES,
+        litigeMotif: "à vérifier",
+      });
+    for (const f of h.e.factures.map((x) => x["id"] as string)) rembourser(f);
+    await constater();
+    expect(prime()["statut"]).toBe("a_reprendre");
+    for (const c of commissions()) {
+      expect(await leverSuspension(c["id"] as string, "admin-1", APRES)).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("reprise de la prime"),
+      });
+      expect(c["litigeDepuis"]).toEqual(APRES);
+    }
+  });
+
   it("la suspension « niveau » ne se lève pas à la main", async () => {
     await premiereFacturee();
     const r = await leverSuspension(commissions()[0]!["id"] as string, "admin-1");
