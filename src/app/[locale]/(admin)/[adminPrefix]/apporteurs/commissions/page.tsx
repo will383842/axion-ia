@@ -162,12 +162,14 @@ function Echeances({
   emission,
   maintenant,
   paiementIntegral,
+  figee,
 }: {
   emission: Date;
   maintenant: Date;
   paiementIntegral?: Date | null;
+  figee?: Date | null | undefined;
 }) {
-  const e = etatEcheances(emission, maintenant, paiementIntegral);
+  const e = etatEcheances(emission, maintenant, paiementIntegral, figee);
   return (
     <p className="text-[length:var(--text-admin-sm)]">
       <span style={e.objectifDepasse ? { color: "var(--color-admin-warning)" } : undefined}>
@@ -440,10 +442,12 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   montant={euros(v.totalCents)}
                   attenduCents={v.totalCents}
                   echeance={dateFr(
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeance,
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeance,
                   )}
                   echeanceDepassee={
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeanceDepassee
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeanceDepassee
                   }
                   siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
@@ -472,6 +476,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       emission={v.emissionAt}
                       maintenant={maintenant}
                       paiementIntegral={v.paiementIntegralAt}
+                      figee={v.echeanceFigee}
                     />
                     <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
                     {gel ? (
@@ -629,6 +634,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         emission={c.emissionAt}
                         maintenant={maintenant}
                         paiementIntegral={c.paiementIntegralAt}
+                        figee={c.echeanceFigee}
                       />
                     </>
                   ) : null}

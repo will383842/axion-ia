@@ -233,6 +233,34 @@ export async function piecesFigees(
 }
 
 /**
+ * L'échéance FIGÉE de ces pièces : seules celles qui en portent une sont dans la carte. Lue À PART de
+ * `piecesFigees` : colonne absente (migration pas encore passée) = aucune, sans rien faire perdre
+ * d'autre.
+ */
+export async function echeancesFigees(
+  numeros: readonly string[],
+  apporteurId?: string,
+): Promise<Map<string, Date>> {
+  const out = new Map<string, Date>();
+  const ids = [...new Set(numeros.filter((n) => !!n))];
+  if (ids.length === 0) return out;
+  try {
+    const l = await prisma.pieceAutofactureApporteur.findMany({
+      where: {
+        numero: { in: ids },
+        echeanceAt: { not: null },
+        ...(apporteurId ? { apporteurId } : {}),
+      },
+      select: { numero: true, echeanceAt: true },
+    });
+    for (const p of l) if (p.echeanceAt) out.set(p.numero, p.echeanceAt);
+  } catch {
+    // Colonne ou table absente : le calcul habituel.
+  }
+  return out;
+}
+
+/**
  * Le régime FIGÉ de chaque pièce, par numéro. Un numéro sans ligne (ou une table absente) n'est
  * PAS dans la carte : l'appelant se replie sur la fiche, c'est-à-dire sur le comportement d'avant.
  */
@@ -257,6 +285,8 @@ export interface PieceAFiger {
   factureRectifiee?: string | null;
   emiseAt: Date;
   origine?: OriginePiece;
+  /** Seulement pour une facture retardée par une information manquante ; sinon la colonne reste vide. */
+  echeanceAt?: Date | null;
 }
 
 /**
@@ -279,6 +309,7 @@ export async function figerPiece(db: Db, p: PieceAFiger): Promise<void> {
         factureRectifiee: p.factureRectifiee ?? null,
         emiseAt: p.emiseAt,
         origine: p.origine ?? "emission",
+        ...(p.echeanceAt ? { echeanceAt: p.echeanceAt } : {}),
       },
     ],
     skipDuplicates: true,

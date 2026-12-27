@@ -444,8 +444,16 @@ export function jourParis(d: Date): string {
  * délai court depuis le PAIEMENT INTÉGRAL du client (`paiementIntegral`), pas depuis l'émission de
  * l'autofacture (qui peut attendre une donnée de l'apporteur). Sans date de paiement connue, ou si
  * elle est postérieure à l'émission, on garde l'émission (jamais plus tard que l'ancien calcul).
+ *
+ * `figee` : échéance inscrite sur la pièce à son émission (facture retardée par une information
+ * manquante, art. 5.4). Remplie, elle prime ; absente, rien ne change.
  */
-export function echeancePaiement(emission: Date, paiementIntegral?: Date | null): Date {
+export function echeancePaiement(
+  emission: Date,
+  paiementIntegral?: Date | null,
+  figee?: Date | null,
+): Date {
+  if (figee) return figee;
   const depart =
     paiementIntegral && paiementIntegral.getTime() < emission.getTime()
       ? paiementIntegral
@@ -486,6 +494,7 @@ export function etatEcheances(
   emission: Date,
   maintenant: Date,
   paiementIntegral?: Date | null,
+  figee?: Date | null,
 ): {
   objectif: Date;
   echeance: Date;
@@ -493,7 +502,7 @@ export function etatEcheances(
   echeanceDepassee: boolean;
 } {
   const objectif = objectifVirement(emission);
-  const echeance = echeancePaiement(emission, paiementIntegral);
+  const echeance = echeancePaiement(emission, paiementIntegral, figee);
   const jour = jourParis(maintenant);
   return {
     objectif,
@@ -568,6 +577,8 @@ function datesDePrestation(
 export function construireDonneesAutofacture(e: {
   /** Paiement intégral du client : le délai de 30 jours court de là (règle du 25/11). */
   paiementIntegral?: Date | null;
+  /** Échéance à inscrire telle quelle (facture retardée par une information manquante). */
+  echeanceFigee?: Date | null;
   numero: string;
   /** Période des prestations imprimée sur la pièce, ex. « commissions exigibles au 6 octobre 2026 ». */
   periodeLibelle: string;
@@ -606,7 +617,7 @@ export function construireDonneesAutofacture(e: {
       // L'autofacture est datée du jour d'établissement ; la date de prestation est celle de
       // l'encaissement INTÉGRAL du client (art. 4.7) quand elle est connue, sinon l'encaissement retenu.
       datePrestation: prestation?.libelle ?? dateFr(dateEncaissementRetenue(e.dateEmission)),
-      dateEcheance: dateFr(echeancePaiement(e.dateEmission, e.paiementIntegral)),
+      dateEcheance: dateFr(echeancePaiement(e.dateEmission, e.paiementIntegral, e.echeanceFigee)),
       contestationAvant: dateFr(limite),
       periodeLabel: e.periodeLibelle,
       sousTraitant: {

@@ -14,6 +14,7 @@ import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challen
 import { prisma } from "@/lib/prisma";
 
 import { paiementsIntegrauxParFacture } from "../paiement-integral";
+import { echeancesFigees } from "../tva-pieces";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
 import { conditionsCommissionQ4b } from "./statistiques";
 import type { CommissionLue, EntreeReleve, PieceLue } from "./types";
@@ -185,6 +186,10 @@ export async function lireEntreeReleve(
       ...(primes.has(c.id) ? { prime: primes.get(c.id)! } : {}),
     };
   });
+  const figees = await echeancesFigees(
+    piecesBrutes.map((p) => p.numero),
+    apporteurId,
+  );
   const pieces: PieceLue[] = piecesBrutes.map((p) => ({
     numero: p.numero,
     genre: p.genre,
@@ -194,6 +199,7 @@ export async function lireEntreeReleve(
     totalTtcCents: p.totalTtcCents,
     factureRectifiee: p.factureRectifiee,
     emiseAt: p.emiseAt,
+    ...(figees.has(p.numero) ? { echeanceAt: figees.get(p.numero)! } : {}),
   }));
   return { periode, preparationAt, commissions, pieces };
 }

@@ -10,7 +10,7 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 
-import { dateEmissionDeLaPiece } from "./tva-pieces";
+import { dateEmissionDeLaPiece, echeancesFigees } from "./tva-pieces";
 import { dateFr, etatEcheances, jourParis } from "./autofacture-donnees";
 import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
 import { delaiDepasse } from "@/server/equipe/demandes/examen-appel-delai";
@@ -119,6 +119,7 @@ export async function lireVersementsEnExamen(
   });
   const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
 
+  const figees = await echeancesFigees(numeros);
   const out: VersementEnExamen[] = [];
   for (const numero of numeros) {
     const ls = tenues.filter((l) => l.autofactureNumero === numero);
@@ -129,7 +130,12 @@ export async function lireVersementsEnExamen(
       return d ? [d] : [];
     });
     const paiement = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
-    const limiteLe = etatEcheances(dateEmissionDeLaPiece(piece), maintenant, paiement).echeance;
+    const limiteLe = etatEcheances(
+      dateEmissionDeLaPiece(piece),
+      maintenant,
+      paiement,
+      figees.get(numero),
+    ).echeance;
     out.push({
       numero,
       apporteurId: premiere.apporteurId,
@@ -217,6 +223,8 @@ export async function passerBornesVersementsEnExamen(
     });
     const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
 
+    const figees = await echeancesFigees(numeros);
+
     // Une présentation est libérée à la première borne atteinte de TOUTES les pièces qui la portent.
     const aLiberer = new Map<string, string>(); // présentation → demande
     for (const l of tenues) {
@@ -234,6 +242,7 @@ export async function passerBornesVersementsEnExamen(
         ouvertAt,
         emissionAutofacture: dateEmissionDeLaPiece(piece),
         paiementIntegral: paiement,
+        echeanceFigee: figees.get(l.autofactureNumero!),
       });
       // Une date manquante : la seule borne connue est le 15e jour.
       if (borne ? borneAtteinte(borne, maintenant) : delaiDepasse(ouvertAt, maintenant)) {

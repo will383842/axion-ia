@@ -234,6 +234,7 @@ export async function enrichirVirements(
     apporteurId: string;
     emissionAt: Date;
     paiementIntegralAt: Date | null;
+    echeanceFigee?: Date;
   }>,
   maintenant: Date,
 ): Promise<Map<string, VirementEnrichi>> {

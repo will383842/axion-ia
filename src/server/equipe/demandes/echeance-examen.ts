@@ -16,6 +16,8 @@ export interface EntreeEcheanceExamen {
   emissionAutofacture: Date | null | undefined;
   /** Paiement intégral du client, s'il est connu (il peut avancer l'échéance, comme sur le PDF). */
   paiementIntegral?: Date | null | undefined;
+  /** Échéance figée sur la pièce, si elle en porte une. */
+  echeanceFigee?: Date | null | undefined;
 }
 
 /** Les deux dates sont à midi UTC du jour de Paris : comparables entre elles. `null` si l'une des deux manque. */
@@ -25,6 +27,7 @@ export function echeanceExamen(e: EntreeEcheanceExamen): Date | null {
   const trente = echeancePaiement(
     e.emissionAutofacture,
     valide(e.paiementIntegral) ? e.paiementIntegral : null,
+    valide(e.echeanceFigee) ? e.echeanceFigee : null,
   );
   return quinzieme.getTime() <= trente.getTime() ? quinzieme : trente;
 }

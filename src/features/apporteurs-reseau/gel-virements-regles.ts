@@ -15,6 +15,7 @@ export const MESSAGE_GEL = "Virements gelés : changement de compte en cours";
 export interface LigneGelee {
   readonly emissionAt: Date;
   readonly paiementIntegralAt?: Date | null;
+  readonly echeanceFigee?: Date | null;
 }
 
 export interface EtatGel {
@@ -42,7 +43,9 @@ export function etatGelDesLignes(
   maintenant: Date,
 ): EtatGel | null {
   if (lignes.length === 0) return null;
-  const echeances = lignes.map((l) => echeancePaiement(l.emissionAt, l.paiementIntegralAt ?? null));
+  const echeances = lignes.map((l) =>
+    echeancePaiement(l.emissionAt, l.paiementIntegralAt ?? null, l.echeanceFigee),
+  );
   const plus = echeances.reduce((a, b) => (b.getTime() < a.getTime() ? b : a));
   return {
     statut: demande.statut,

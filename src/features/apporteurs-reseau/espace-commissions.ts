@@ -22,6 +22,7 @@ import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
+  echeancesFigees,
   lectureGroupeeDesRegimes,
   piecesFigeesDisponible,
   regimeAuJourDEmission,
@@ -139,6 +140,9 @@ export async function lireEspaceCommissions(
   for (const [numero, factureIds] of parAutofacture)
     paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
 
+  // Facture retardée par une information manquante : l'échéance inscrite sur la pièce prime.
+  const figees = await echeancesFigees([...parAutofacture.keys()], apporteurId);
+
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(
     facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
@@ -250,6 +254,7 @@ export async function lireEspaceCommissions(
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
+    ...(figees.size > 0 ? { echeancesFigees: figees } : {}),
     maintenant,
     presentations: mesPresentations,
     reservations,
