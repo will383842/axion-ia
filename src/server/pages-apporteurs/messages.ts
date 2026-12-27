@@ -39,6 +39,10 @@ export const messageControlesAnnules = (): string =>
   "Pages apporteurs : le contrôle n'aboutit pas, deux versions du site répondent en même temps. " +
   "Rien ne s'ouvre tant que cela dure.";
 
+export const messageRelectureRatee = (): string =>
+  "Pages apporteurs : après une mise en ligne, le site n'a pas pu se remettre à jour. " +
+  "Rien ne s'ouvre tant que cela dure. Nouvel essai au prochain passage.";
+
 export const messageRougeInstable = (base: string, defauts: ReadonlyArray<Defaut>): string =>
   "Pages apporteurs : les contrôles échouent, sur des pages différentes à chaque fois. " +
   `Dernier exemple : ${exemples(base, defauts.slice(0, 1))}. Rien ne s'ouvre tant que cela dure.`;

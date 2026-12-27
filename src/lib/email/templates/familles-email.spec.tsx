@@ -71,6 +71,8 @@ const PAYLOAD_APPEL: Record<string, unknown> = {
 };
 
 const PAYLOAD: Record<string, unknown> = {
+  // Espace client (L3) : le rendu refuse de partir sans son lien d'accès (jamais de repli).
+  lienEspaceClient: `https://${new URL(SITE_URL).host}/fr/espace-client/acces/jeton-de-demonstration`,
   // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
   cas: "modification",
   changements: ["dates"],

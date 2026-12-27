@@ -1,6 +1,8 @@
 // Faux Prisma en mémoire pour les tests du constat des primes de challenge (lot I, #2464). Valeurs fictives.
 export interface Etat {
   challenges: Array<Record<string, unknown>>;
+  /** Accords donnés sur un règlement : `{ challengeId, apporteurId }`. */
+  acceptations?: Array<Record<string, unknown>>;
   commissions: Array<Record<string, unknown>>;
   factures: Array<Record<string, unknown>>;
   devis: Array<Record<string, unknown>>;
@@ -121,6 +123,7 @@ export function commande(
 }
 
 const ok = (v: unknown, c: unknown): boolean => {
+  if (v instanceof Date && c instanceof Date) return v.getTime() === c.getTime();
   if (c && typeof c === "object") {
     const o = c as { in?: unknown[]; notIn?: unknown[]; not?: unknown };
     if (o.in) return o.in.includes(v);
@@ -186,9 +189,9 @@ export function creerPrisma(e: Etat) {
     },
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
-      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
-      findFirst: async (a: { where: Record<string, unknown> }) =>
+      findFirst: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.commissions, a.where)[0] ?? null,
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
         // Unicité réelle : (factureId, apporteurId, parrainage).
         if (
@@ -287,6 +290,11 @@ export function creerPrisma(e: Etat) {
         return { count };
       },
     },
+    // Aucun lot (lot 5-G1) : la reprise d'une prime les consulte.
+    challengeRemiseLot: {
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     challengePrimeVersement: {
       findMany: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.versements ?? [], a.where).map((r) => ({ ...r })),
@@ -317,6 +325,14 @@ export function creerPrisma(e: Etat) {
         }
         return { count: l.length };
       },
+    },
+    challengeAcceptation: {
+      findFirst: async (a: { where: Record<string, unknown> }) =>
+        (e.acceptations ?? []).find(
+          (x) =>
+            x["challengeId"] === a.where["challengeId"] &&
+            x["apporteurId"] === a.where["apporteurId"],
+        ) ?? null,
     },
     challengePrime: {
       findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),

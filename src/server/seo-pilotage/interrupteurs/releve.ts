@@ -88,8 +88,8 @@ export async function publierReleveInterrupteurs(deps: DepsPublication = {}): Pr
   const demarrage = deps.maintenant ?? new Date();
   const releve = JSON.stringify({
     ecritLe: demarrage.toISOString(),
-    // Le worker n'a pas d'image GHCR : Coolify lui injecte `SOURCE_COMMIT`.
-    sha: premierSha(env["SOURCE_COMMIT"], env["SENTRY_RELEASE"]),
+    // Image GHCR : son propre commit. Bâti depuis les sources : `SOURCE_COMMIT` de Coolify.
+    sha: premierSha(env["AXION_IMAGE_SHA"], env["SOURCE_COMMIT"], env["SENTRY_RELEASE"]),
     etats: Object.fromEntries(
       INTERRUPTEURS_SEO.map(({ nom }) => [nom, interrupteurAllume(nom, env)]),
     ),

@@ -47,6 +47,8 @@ export const TEXTES = {
     opposition: "Ne plus recevoir de sollicitations commerciales d'Axion-IA.com",
     autoNotice: "Cet e-mail vous a été envoyé automatiquement suite à une action sur votre compte.",
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
+    autoNoticeNeutre: "Cet e-mail vous a été envoyé automatiquement.",
+    autoNoticeAskNeutre: "Une question ? Écrivez-nous :",
     ouvrirMonEspace: "Ouvrir mon espace d'apporteur",
     lienPerdu: "Lien perdu ? Retrouvez votre espace :",
   },
@@ -80,6 +82,8 @@ export const TEXTES = {
     opposition: "Stop receiving commercial messages from Axion-IA.com",
     autoNotice: "This email was sent automatically following an action on your account.",
     autoNoticeAsk: "Didn't request this? Write to us:",
+    autoNoticeNeutre: "This email was sent automatically.",
+    autoNoticeAskNeutre: "Any question? Write to us:",
     // L'ancien châssis écrit ces deux phrases en français quelle que soit la langue : copie fidèle.
     ouvrirMonEspace: "Ouvrir mon espace d'apporteur",
     lienPerdu: "Lien perdu ? Retrouvez votre espace :",

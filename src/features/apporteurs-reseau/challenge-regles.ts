@@ -144,6 +144,23 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
   };
 }
 
+/**
+ * Le règlement demande-t-il un accord avant le versement ? Seule la phrase du règlement généré vaut
+ * demande. « douteux » : il parle de l'accepter autrement, ou se dit aussi « sans inscription ».
+ */
+export function accordDuReglement(reglement: string): "demande" | "aucun" | "douteux" {
+  const t = reglement
+    .normalize("NFC")
+    .replace(/[\u00a0\u202f\s]+/g, " ")
+    .replace(/’/g, "'")
+    .toLowerCase();
+  const demande = t.includes("vous acceptez ce règlement dans votre espace avant le versement");
+  if (demande) return /(?:sans|aucune) inscription/.test(t) ? "douteux" : "demande";
+  return /accept[^.;:]{0,60}\brèglement|\brèglement[^.;:]{0,60}accept/.test(t)
+    ? "douteux"
+    : "aucun";
+}
+
 type RegleFigee = Pick<
   SaisieChallenge,
   | "titre"
@@ -531,6 +548,18 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 
 /** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Gel d'une commission déjà sur autofacture dont le niveau a baissé : une personne décide. */
+export const PREFIXE_MOTIF_NIVEAU_A_VERIFIER = "[niveau à vérifier]";
+/** Les suspensions posées par le recompte, jamais par la contestation d'un client. */
+export const PREFIXES_GEL_RECOMPTE = [
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+] as const;
+/** Portée par le `motif` d'une prime refusée qu'une personne a rétablie : la garder dans tout nouveau motif. */
+export const MARQUE_PRIME_RETABLIE = "(rétablie)";
+export const estPrimeRetablie = (motif: string | null | undefined): boolean =>
+  (motif ?? "").includes(MARQUE_PRIME_RETABLIE);
+
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
 
@@ -691,3 +720,24 @@ export function seuilAtteint(n: number, seuil: number): boolean {
 
 /** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
 export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
+
+// ── Lot 5-C2 : les produits qui comptent, challenge par challenge ──────────────────────────────
+
+/** Ce qu'une vente comptée peut être. Une « formation » ne compte que si le challenge la coche. */
+export type ProduitQuiCompte = ProduitChallenge | "formation";
+
+const PRODUITS_QUI_COMPTENT: readonly ProduitQuiCompte[] = [...PRODUITS_CHALLENGE, "formation"];
+
+/**
+ * La liste d'un challenge : sans liste, son seul `produit` ; sinon les produits connus de la liste.
+ * `null` : la liste ne se lit pas (ou ne porte aucun produit connu), l'appelant ne décide rien.
+ */
+export function produitsQuiComptent(c: {
+  produit: string;
+  produitsEligibles?: unknown;
+}): readonly ProduitQuiCompte[] | null {
+  const liste = c.produitsEligibles ?? [c.produit];
+  if (!Array.isArray(liste)) return null;
+  const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
+  return connus.length > 0 ? connus : null;
+}

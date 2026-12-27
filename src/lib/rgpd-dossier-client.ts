@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes techniques (adresse ou fiche, jamais en clair) qui empêchent de vous écrire à nouveau après un effacement ; aucune donnée lisible à restituer.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
@@ -306,7 +311,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "acceptation du règlement d'un challenge : pas dans la partie « dossier client » ; rendue avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`reglementsAcceptes`).",
   },
   {
     modele: "PresentationContact",
@@ -316,7 +321,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+      "lot remis à la place d'une prime : exporté avec le dossier du réseau d'apporteurs (`lotsChallenge`), pas avec le dossier client.",
   },
   {
     modele: "ChallengeDecisionJournee",
@@ -331,7 +336,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationComplement",
     motif:
-      "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
+      "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
   },
   {
     modele: "ApporteurListe",
@@ -385,13 +390,11 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
-  "ChallengeAcceptation",
-  "ChallengeRemiseLot",
+  // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",
-  // « Compléter » : à retirer avec son export (lot 10-C2).
+  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
   // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
   "ApporteurListe",

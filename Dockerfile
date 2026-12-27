@@ -137,6 +137,11 @@ ENV BUILD_SSG_VILLES_INDEXABLE_ONLY=${BUILD_SSG_VILLES_INDEXABLE_ONLY:-false}
 # d'erreur (voir next.config.ts). Défaut `false` : tout autre build garde la vérification.
 ARG SKIP_NEXT_TYPECHECK
 ENV SKIP_NEXT_TYPECHECK=${SKIP_NEXT_TYPECHECK:-false}
+# Cartes de source Sentry : `true` coupe leur génération ET leur envoi (next.config.ts). La release
+# (SENTRY_RELEASE, NEXT_PUBLIC_SENTRY_RELEASE) ne change pas. Piloté par la variable de dépôt
+# SENTRY_ENVOI_CARTES (deploy-coolify.yml).
+ARG SENTRY_DISABLE_AUTO_UPLOAD
+ENV SENTRY_DISABLE_AUTO_UPLOAD=${SENTRY_DISABLE_AUTO_UPLOAD:-false}
 
 # 🔴 Audit certification 2026-07-26 (F32) — drapeaux de visibilité OF.
 #

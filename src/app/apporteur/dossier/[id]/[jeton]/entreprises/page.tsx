@@ -21,6 +21,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { urlLienReservation } from "@/features/apporteurs-reseau/lien-reservation";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { TEXTES_ENTREPRISES as TEXTES_ENTREPRISES_V10 } from "../_v10/textes-v10/entreprises";
 import { VueEntreprisesV10 } from "../_v10/VueEntreprisesV10";
 import { VueEntreprises } from "../_vues/VueEntreprises";
 import { Coquille, EcranEtat } from "../Coquille";
@@ -40,7 +41,7 @@ export default async function EntreprisesPage({
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ etat?: string }>;
+  searchParams?: Promise<{ etat?: string; verification?: string }>;
 }) {
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
@@ -90,7 +91,15 @@ export default async function EntreprisesPage({
         base: `/apporteur/dossier/${dossier.id}/${jeton}`,
       },
       ...liens,
-      declaration: (l) => <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={l} />,
+      verification: (await searchParams)?.verification,
+      declaration: (l) => (
+        <DeclarationEntreprise
+          id={dossier.id}
+          jeton={jeton}
+          lignesComment={l}
+          confirmation={TEXTES_ENTREPRISES_V10.confirmationDeclaration}
+        />
+      ),
     }); // V10 : interrupteur éteint = ce fichier tel quel
 
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.

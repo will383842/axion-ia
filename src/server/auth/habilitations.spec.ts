@@ -380,7 +380,11 @@ const CHALLENGES_EN_CONSULTATION = [
   `${CONSOLE}/challenges/[id]/affiche/route.ts`,
   `${CONSOLE}/challenges/[id]/affiche/pdf/route.ts`,
 ];
-const PAGES_FERMEES = PAGES.filter((f) => !CHALLENGES_EN_CONSULTATION.includes(f));
+/** Ouvert lui aussi à ces deux rôles : des nombres seulement, aucun nom (lot 6-E1, ses propres tests). */
+const PILOTAGE_EN_CONSULTATION = `${CONSOLE}/pilotage/page.tsx`;
+const PAGES_FERMEES = PAGES.filter(
+  (f) => !CHALLENGES_EN_CONSULTATION.includes(f) && f !== PILOTAGE_EN_CONSULTATION,
+);
 const ROUTES_FERMEES = ROUTES.filter((f) => !CHALLENGES_EN_CONSULTATION.includes(f));
 const PAGES_CHALLENGES = PAGES.filter((f) => CHALLENGES_EN_CONSULTATION.includes(f));
 const ROUTES_CHALLENGES = ROUTES.filter((f) => CHALLENGES_EN_CONSULTATION.includes(f));
@@ -497,6 +501,7 @@ beforeEach(() => {
     "CHANGEMENT_IBAN",
     "COMMISSION_TEST",
     "CONSOLE_V10",
+    "PILOTAGE_CONSOLE",
   ])
     vi.stubEnv(`APPORTEUR_${nom}_ENABLED`, "true");
   vi.stubEnv("IBAN_EMPREINTE_SECRET", "secret-factice-de-test");
@@ -511,6 +516,12 @@ describe("console des apporteurs — droits par rôle", () => {
     expect([...PAGES_CHALLENGES, ...ROUTES_CHALLENGES].sort()).toEqual(
       [...CHALLENGES_EN_CONSULTATION].sort(),
     );
+  });
+
+  it.each(ROLES_LIMITES)("pilotage ouvert au rôle « %s »", async (role) => {
+    h.role = role;
+    expect(PAGES).toContain(PILOTAGE_EN_CONSULTATION);
+    expect(estRefus(await rendrePage(PILOTAGE_EN_CONSULTATION))).toBe(false);
   });
 
   describe.each(ROLES_LIMITES)("rôle « %s »", (role) => {
@@ -577,13 +588,22 @@ describe("console des apporteurs — droits par rôle", () => {
   });
 
   describe("droits des administrateurs inchangés", () => {
+    // Origine des ventes (lot 5-D7) : le super administrateur seul, lecture comprise.
+    const PAGES_SUPER_ADMIN_SEUL = new Set(
+      PAGES.filter((f) => f.endsWith("/apporteurs/ventes-origine/page.tsx")),
+    );
+
+    it("l'exception « super administrateur seul » désigne bien une page", () => {
+      expect(PAGES_SUPER_ADMIN_SEUL.size).toBe(1);
+    });
+
     it.each(PAGES)(
       "page ouverte au super-administrateur et à l'administrateur : %s",
       async (f) => {
         for (const role of ["super_admin", "admin"]) {
           h.role = role;
           const rendu = await rendrePage(f);
-          expect(estRefus(rendu), role).toBe(false);
+          expect(estRefus(rendu), role).toBe(role === "admin" && PAGES_SUPER_ADMIN_SEUL.has(f));
           // Une page qui plante n'est pas « ouverte » : seules les issues des doublures passent.
           if (rendu instanceof Error)
             expect(rendu.message, role).toMatch(/^(BASE_TOUCHEE|INTROUVABLE|REDIRECTION )/);

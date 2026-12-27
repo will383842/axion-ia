@@ -29,6 +29,10 @@ vi.mock("@/lib/prisma", () => ({
         signeParSocieteAt: null,
       }),
     },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: { findMany: async () => [] },
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
@@ -43,6 +47,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageAvenant: { findMany: async () => [] },
     apporteurPageProvisoireAccord: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
+    challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },

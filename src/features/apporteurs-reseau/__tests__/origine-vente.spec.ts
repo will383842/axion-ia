@@ -299,6 +299,18 @@ it("une formation déclarée par l'apporteur n'est jamais écrite « Axion » d'
   expect(origines()).toEqual([]);
 });
 
+it("confirmation sur un écran périmé : la décision d'une autre personne n'est pas écrasée", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1 });
+  declarees();
+  await reprendreOriginesAction();
+  const e = { factureId: f, motif: "vérifié", attendue: APPORTEUR };
+  expect(await corrigerOrigineVenteAction({ ...e, origine: AXION })).toEqual({ ok: true });
+  expect(await corrigerOrigineVenteAction({ ...e, origine: APPORTEUR })).toMatchObject({
+    code: "modifiee",
+  });
+  expect(origines()[0]).toMatchObject({ origine: AXION });
+});
+
 it("activité pas encore classée, vente déclarée : jamais « Axion » d'office", async () => {
   const f = commande(h.e, { apporteurId: A1, journees: 1, journeeIa: false });
   h.e.devis[0]!["lignes"] = [{ designation: "Prestation", quantite: 1 }];
@@ -306,6 +318,21 @@ it("activité pas encore classée, vente déclarée : jamais « Axion » d'offic
   h.e.commissions[0]!["activite"] = "inconnue";
   expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, aVerifier: [f] } });
   expect(origines()).toEqual([]);
+});
+
+it("retrait sur un écran périmé : la confirmation d'une autre personne n'est pas écrasée", async () => {
+  const f = commande(h.e, { apporteurId: A1, journees: 1 });
+  declarees();
+  await reprendreOriginesAction();
+  const e = { factureId: f, motif: "vérifié", attendue: APPORTEUR, ecrituresVues: 1 };
+  expect(await corrigerOrigineVenteAction({ ...e, origine: APPORTEUR })).toEqual({ ok: true });
+  expect(await corrigerOrigineVenteAction({ ...e, origine: AXION })).toMatchObject({
+    code: "modifiee",
+  });
+  expect(origines()[0]).toMatchObject({ origine: APPORTEUR });
+  expect(await corrigerOrigineVenteAction({ ...e, origine: AXION, ecrituresVues: 2 })).toEqual({
+    ok: true,
+  });
 });
 
 describe("deux gestes à la fois", () => {

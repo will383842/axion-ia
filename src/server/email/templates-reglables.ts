@@ -14,6 +14,7 @@
  */
 
 import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
+import { NOMS_ESPACE_CLIENT } from "@/lib/email/templates/espace-client-noms";
 import {
   EMAILS_A_VALIDER_PAR_DEFAUT,
   EMAILS_AUTOMATIQUES_PAR_DEFAUT,
@@ -38,6 +39,8 @@ export const TEMPLATES_RETIRES_DU_MENU: readonly string[] = [
   "devis-code-signature",
   // Lien de confirmation valable 24 h : retenu, il risquerait d'expirer avant d'être relu.
   "apporteur-email-a-confirmer",
+  // Lien d'accès à l'espace client : retenu, il expirerait et resterait en clair dans la corbeille.
+  ...NOMS_ESPACE_CLIENT,
 ];
 
 /** La liste du menu « Nature d'email » de la console. */

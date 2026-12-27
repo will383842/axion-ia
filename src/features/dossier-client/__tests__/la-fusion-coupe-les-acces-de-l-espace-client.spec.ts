@@ -362,7 +362,12 @@ const FICHIERS_PERMIS = [
   `${DOSSIER}couper-acces-espace-client.ts`,
   "src/lib/rgpd-dossier-client.ts",
   "src/lib/rgpd-erase.ts",
-];
+  // Le NOM du gabarit d'e-mail « espace-client-lien », pas la table.
+  "src/lib/email/templates/espace-client-acces.tsx",
+  "src/lib/email/templates/espace-client-noms.ts",
+  "src/lib/email/templates/index.tsx",
+  "src/server/email/outbox-policy.ts",
+].sort();
 
 describe("aucun code ne crée encore d'accès", () => {
   const sources = ["src", "scripts"].flatMap((racine) =>
