@@ -21,6 +21,9 @@ export function contratEnCoursAuJour(
   return !(c.resilieAt && jourParis(c.resilieAt) <= jour);
 }
 
+/** Les Journées hors contrat sont déjà sorties du compte : aucun autre jour n'est à regarder. */
+export const CONTRAT_DEJA_REGARDE = { signeParSocieteAt: new Date(0), resilieAt: null };
+
 /** Pur : le recompte réduit aux Journées gardées, jour d'atteinte du seuil recalculé. */
 export function recompteReduit(
   preuves: readonly PreuveJournee[],
@@ -80,4 +83,28 @@ export async function recompteDeLaPrimeValidee(
   if (!parCommande && recompte.atteintLe && contratEnCoursAuJour(contrat, recompte.atteintLe))
     return recompte;
   return recompteSousContrat(recompte, contrat, seuil);
+}
+
+/**
+ * Preuves et contrat à donner à `paliersCouverts` pour une prime DÉJÀ validée : même jour regardé qu'à la
+ * validation. La COMMANDE si le règlement le dit, ou si le seuil a été atteint hors contrat ; sinon la
+ * facture. Un autre choix baisserait une somme due.
+ */
+export async function preuvesSousContrat<
+  C extends { signeParSocieteAt: Date | null; resilieAt: Date | null },
+>(
+  recompte: RecomptePrime,
+  contrat: C,
+  reglement: string,
+  seuil: number,
+): Promise<{
+  preuves: RecomptePrime["preuves"];
+  contrat: C | typeof CONTRAT_DEJA_REGARDE;
+}> {
+  const parCommande =
+    reglementRegardeLaCommande(reglement) ||
+    (!!recompte.atteintLe && !contratEnCoursAuJour(contrat, recompte.atteintLe));
+  if (!parCommande) return { preuves: recompte.preuves, contrat };
+  const { preuves } = await recompteSousContrat(recompte, contrat, seuil);
+  return { preuves, contrat: CONTRAT_DEJA_REGARDE };
 }

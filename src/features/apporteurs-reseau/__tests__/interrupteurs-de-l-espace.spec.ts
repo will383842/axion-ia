@@ -10,6 +10,7 @@ import { challengesAnnonceActifs } from "../interrupteur-challenges-annonce";
 import { challengesEspaceActifs } from "../interrupteur-challenges-espace";
 import { mesCommissionsActive } from "../interrupteur-mes-commissions";
 import { supportsFichesActifs } from "../supports/interrupteur";
+import { ongletJourneeIaActif } from "../interrupteur-onglet-journee-ia";
 import { kitReseauxActif } from "../supports/interrupteur-kit-reseaux";
 
 const CAS = [
@@ -20,6 +21,7 @@ const CAS = [
   ["APPORTEUR_CARTE_VISITE_ENABLED", carteVisiteActive],
   ["APPORTEUR_SUPPORTS_FICHES_ENABLED", supportsFichesActifs],
   ["APPORTEUR_KIT_RESEAUX_ENABLED", kitReseauxActif],
+  ["APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", ongletJourneeIaActif],
 ] as const;
 
 afterEach(() => {
