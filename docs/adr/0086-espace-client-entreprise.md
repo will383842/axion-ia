@@ -95,6 +95,8 @@ Le code vit dans `src/server/qualiopi/espace-client/`. Sept points précisent le
 6. **Fiche elle-même absorbée.** `construirePerimetre` exige un paramètre `fusionOuJeSuisAbsorbee` : la fusion vivante qui absorbe la fiche, ou `null` si la base n'en a aucune. Non `null` = aucun périmètre. La liste des fusions que la fiche a absorbées ne suffit pas à le savoir.
 7. **Date de passage en entreprise.** `FicheLue.passageEnEntrepriseLe` n'a **pas de colonne en base**. Sa source sera le journal du changement de type de client (voir `src/server/qualiopi/crm/changer-type-client.ts`), branchée au lot L2 ou L7. Tant qu'elle ne l'est pas, la borne est **inconnue**, et `null` ne doit pas servir à le dire : `null` signifie « a toujours été une entreprise ». Le lot de lecture traite une fiche qui a changé de type comme bornée à la date du changement si elle est connue, sinon comme **fermée** (aucun périmètre).
 
+   La trace `qualiopi.client.type_change` est écrite **dans la transaction** du changement de type, et exigée : si elle échoue, le type ne change pas. L'absence de trace ne prouve « a toujours été une entreprise » (`null`) que pour une fiche **créée après la mise en ligne de ce changement**. Avant, la trace était écrite après coup et son échec toléré : une fiche plus ancienne sans trace est donc **bornée à une date sûre**, jamais montrée sans borne.
+
 La liste blanche contient le programme, avec les conventions dont il est l'annexe. Elle ne contient pas la convocation : la base ne distingue pas une convocation collective d'une convocation nominative.
 
 ## Précisions apportées par L2
