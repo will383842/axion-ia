@@ -1,0 +1,70 @@
+import { AdminCard } from "@/components/admin/ui";
+import {
+  LIMITE_COMPLEMENTS,
+  type ComplementsATraiter,
+} from "@/features/apporteurs-reseau/completer/complements";
+import { LIBELLE_TYPE_COMPLEMENT } from "@/features/apporteurs-reseau/completer/regles";
+import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
+
+import { DecisionComplement } from "./DecisionComplement";
+
+/** Compléments proposés par les apporteurs. Rendue pour les administrateurs seulement. */
+export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter }) {
+  const { lignes: complements, illisibles } = aTraiter;
+  const discret = "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]";
+  return (
+    <AdminCard as="section">
+      <div className="flex flex-col gap-[var(--space-admin-3)]">
+        <h2 className="text-[length:var(--text-admin-lg)] font-semibold">Compléments proposés</h2>
+        <p className={discret}>
+          Vérifiez qu&apos;il s&apos;agit de l&apos;entreprise et qu&apos;aucun nom de personne
+          n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle). La
+          validation n&apos;envoie encore rien au CRM.
+        </p>
+        {complements.length + illisibles.length >= LIMITE_COMPLEMENTS ? (
+          <p role="status" className="text-[length:var(--text-admin-sm)]">
+            Liste limitée aux {LIMITE_COMPLEMENTS} plus anciens.
+          </p>
+        ) : null}
+        {illisibles.length > 0 ? (
+          <div className="flex flex-col gap-[var(--space-admin-2)]">
+            <p role="status" className="text-[length:var(--text-admin-sm)]">
+              {illisibles.length} illisible{illisibles.length > 1 ? "s" : ""} : à refuser.
+            </p>
+            {illisibles.map((id) => (
+              <DecisionComplement key={id} id={id} refusSeul />
+            ))}
+          </div>
+        ) : null}
+        {complements.length === 0 && illisibles.length === 0 ? (
+          <p className="text-[color:var(--color-admin-fg-muted)]">Aucun complément à examiner.</p>
+        ) : (
+          <ul className="flex flex-col gap-[var(--space-admin-3)]">
+            {complements.map((c) => (
+              <li
+                key={c.id}
+                className="flex flex-col gap-[var(--space-admin-2)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)] first:border-t-0 first:pt-0"
+              >
+                <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                  <strong>{c.entreprise}</strong>
+                  <span className={discret}>
+                    {c.siren} · proposé le {heureConsole(c.proposeLe)}
+                  </span>
+                </div>
+                <p className="text-[length:var(--text-admin-sm)] break-words">
+                  {LIBELLE_TYPE_COMPLEMENT[c.type]} : {c.valeur}
+                </p>
+                {c.type === "telephone" && /^(?:\+33 ?|0)[67]/.test(c.valeur) ? (
+                  <p className="text-[length:var(--text-admin-sm)]">
+                    Numéro de portable : vérifiez que c&apos;est celui de l&apos;entreprise.
+                  </p>
+                ) : null}
+                <DecisionComplement id={c.id} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </AdminCard>
+  );
+}
