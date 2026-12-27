@@ -96,7 +96,7 @@ function ChampMotif({ id, libelle }: { id: string; libelle: string }) {
 function Gestes({ l }: { l: LigneRecompense }) {
   if (!l.lotId) return null;
   const champ = "flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]";
-  const formulaire = "flex flex-col items-start gap-[var(--space-admin-2)]";
+  const formulaire = "relative flex flex-col items-start gap-[var(--space-admin-2)]";
   const refus = (
     <form action={refuserRecompenseAction} className={formulaire}>
       <input type="hidden" name="lotId" value={l.lotId} />
@@ -372,14 +372,17 @@ export default async function GagnantsPage({ params, searchParams }: PageProps) 
         ) : null}
       </form>
       <AdminCard as="section">
-        <AdminTable
-          columns={colonnes}
-          rows={lignes}
-          getRowId={(l) => l.id}
-          caption="Primes et lots"
-          emptyState={<p>Aucune récompense pour ces critères.</p>}
-          {...(peutDecider ? { rowAction: (l: LigneRecompense) => <Gestes l={l} /> } : {})}
-        />
+        {/* L'en-tête « Actions », lu au lecteur d'écran, élargissait la page sur mobile. */}
+        <div className="relative overflow-hidden">
+          <AdminTable
+            columns={colonnes}
+            rows={lignes}
+            getRowId={(l) => l.id}
+            caption="Primes et lots"
+            emptyState={<p>Aucune récompense pour ces critères.</p>}
+            {...(peutDecider ? { rowAction: (l: LigneRecompense) => <Gestes l={l} /> } : {})}
+          />
+        </div>
       </AdminCard>
     </div>
   );
