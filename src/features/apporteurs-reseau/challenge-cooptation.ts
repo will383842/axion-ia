@@ -151,6 +151,16 @@ function identite(f: Fiche): IdentiteParrainage {
 const memeActeur = (a: Fiche, b: Fiche): boolean =>
   a.id === b.id || coordonneesCommunes(identite(a), identite(b)).length > 0;
 
+/** Pour une simple alerte : une coordonnée illisible se signale, elle n'arrête pas le recompte de la prime. */
+function memeActeurSiLisible(a: Fiche, b: Fiche): boolean {
+  try {
+    return memeActeur(a, b);
+  } catch (err) {
+    signalerErreurReseau("présentation : coordonnées non comparées", err);
+    return false;
+  }
+}
+
 /**
  * Un AUTRE dossier contresigné avant celui-ci, avec le même SIREN, IBAN, téléphone ou e-mail : la personne
  * avait déjà un contrat, elle ne se présente pas deux fois. Une coordonnée illisible ailleurs ne compte pas.
@@ -214,7 +224,10 @@ async function alerterAVerifier(
   });
 }
 
-/** Aucune prime encore créée : rien n'est écrit, mais le seuil atteint ne reste pas silencieux. */
+/**
+ * Lien coupé par un effacement. Aucune prime : rien n'est écrit. Prime refusée par le SEUL recompte : elle
+ * redevient « à valider » (jamais payée ici). Dans les deux cas, le seuil atteint ne reste pas silencieux.
+ */
 async function signalerSansPresentateur(
   c: ChallengeDePresentation,
   presenteId: string,
@@ -222,9 +235,40 @@ async function signalerSansPresentateur(
 ): Promise<void> {
   const presente = await lireFiche(presenteId);
   if (!presente || presente.effaceLe) return;
-  if ((await prisma.challengePrime.count({ where: { presenteId } })) > 0) return;
+  const sienne = await prisma.challengePrime.findFirst({
+    where: { presenteId, apporteurId: presenteId },
+  });
+  const refuseeParLeCompte = {
+    statut: "refusee",
+    motif: MOTIF_REFUS_RECOMPTE,
+    decideePar: null,
+  } as const;
+  if (
+    sienne &&
+    (sienne.challengeId !== c.id ||
+      sienne.statut !== refuseeParLeCompte.statut ||
+      sienne.motif !== refuseeParLeCompte.motif ||
+      sienne.decideePar !== null)
+  )
+    return;
   const r = await recompterPresentation(c, presente, null);
   if (!seuilAtteint(r.nbJournees, c.seuil) || !contratsEnCours(r, presente)) return;
+  if (sienne)
+    await prisma.challengePrime.updateMany({
+      where: { id: sienne.id, ...refuseeParLeCompte },
+      data: {
+        statut: "a_valider",
+        motif: null,
+        decideeAt: null,
+        nbJournees: r.nbJournees,
+        preuves: r.preuves as unknown as object[],
+        atteintLe: new Date(`${r.atteintLe!}T00:00:00Z`),
+        payableLe: await payableLe(
+          fondatrices(r.preuves, c.seuil),
+          c.carenceJours ?? CARENCE_JOURS_DEFAUT,
+        ),
+      },
+    });
   await alerterAVerifier(c.id, presenteId, maintenant);
 }
 
@@ -779,7 +823,7 @@ async function recompterExistante(
     return;
   }
   // La même personne des deux côtés, vue APRÈS la validation : alerte seule, rien n'est gelé.
-  if (prime.statut === "validee" && presentateur && memeActeur(presente, presentateur))
+  if (prime.statut === "validee" && presentateur && memeActeurSiLisible(presente, presentateur))
     await alerteInterne({
       jobId: `challenge-presentation-meme-personne-${prime.presenteId}`,
       code: "challenge_presentation_meme_personne",

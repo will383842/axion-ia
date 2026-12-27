@@ -1047,4 +1047,62 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect((await primeDe(parrain)).statut).toBe("validee");
     expect((await sommes(parrain))[0]!.litigeDepuis).toBeNull();
   });
+  it("coordonnée illisible après la validation : un remboursement gèle quand même la prime", async () => {
+    const [, seconde] = await deux();
+    await constater();
+    expect(await valider(parrain)).toEqual({ ok: true });
+    await maj(presente, { iban: "enc:v1:00:00:00" });
+    await prisma.commissionApporteur.update({
+      where: { id: seconde! },
+      data: { statut: "annulee" },
+    });
+    await constater();
+    expect((await primeDe(parrain)).statut).toBe("a_reprendre");
+    expect((await sommes(parrain))[0]!.litigeDepuis).not.toBeNull();
+  });
+  it("qui présente effacé, Journée remboursée puis remplacée : de nouveau à vérifier, alerte", async () => {
+    const [, seconde] = await deux();
+    await constater();
+    await effacerParrain();
+    await prisma.commissionApporteur.update({
+      where: { id: seconde! },
+      data: { statut: "annulee" },
+    });
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("refusee");
+    h.alertes.length = 0;
+    await journee(presente);
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("a_valider");
+    expect(h.alertes).toContain("challenge_presentation_a_verifier");
+    expect(await valider(presente)).toMatchObject({ ok: false, code: "presentation_a_verifier" });
+    expect(await sommes(presente)).toHaveLength(0);
+  });
+  it("qui présente effacé, prime refusée par une personne : elle le reste", async () => {
+    await deux();
+    await constater();
+    await effacerParrain();
+    const { id } = await primeDe(presente);
+    await prisma.challengePrime.update({
+      where: { id },
+      data: { statut: "refusee", motif: "décision", decideePar: "adm-1" },
+    });
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("refusee");
+  });
+  it("contrat fini avant la commande, appris après le constat : validation refusée", async () => {
+    await deux();
+    await constater();
+    await maj(parrain, { resilieAt: new Date("2020-01-05T10:00:00Z") });
+    expect(await valider(parrain)).toMatchObject({ ok: false, code: "contrat" });
+    expect(await valider(presente)).toMatchObject({ ok: false, code: "contrat" });
+  });
+  it("même personne, qui présente a signé APRÈS la personne présentée : validation refusée", async () => {
+    await maj(parrain, signe("2019-12-15T10:00:00Z"));
+    await deux();
+    await constater();
+    await maj(parrain, { iban: "FR7600000000000000000000099" });
+    await maj(presente, { iban: "FR7600000000000000000000099" });
+    expect(await valider(parrain)).toMatchObject({ ok: false, code: "presentation_coupee" });
+  });
 });
