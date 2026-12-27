@@ -341,6 +341,23 @@ describe("challenges finis et genres", () => {
     releves({ "c-dec": ligne({ prime: { etat: "validee", montantHtCents: 11100 } }) });
     expect(await lireVosChallenges(A, tard)).toHaveLength(1);
     expect(h.primes.mock.calls.every((c) => c[0].where.apporteurId === A)).toBe(true);
+    // Une prime validée et pas encore virée attend toujours, comme une prime à valider ou à reprendre.
+    expect(h.primes.mock.calls[0]![0].where.statut.in.toSorted()).toEqual([
+      "a_reprendre",
+      "a_valider",
+      "validee",
+    ]);
+  });
+
+  it("fini depuis longtemps, accord encore attendu : la carte reste", async () => {
+    h.lignes = [DECEMBRE];
+    h.aAccepter.mockResolvedValue([{ id: "c-dec", titre: "Décembre essai" }]);
+    expect(await lireVosChallenges(A, new Date("2027-05-20T10:00:00Z"))).toHaveLength(1);
+  });
+
+  it("le deux-points d'un niveau ne passe jamais seul à la ligne", async () => {
+    h.lignes = [JANVIER];
+    expect(await html()).toMatch(/comptées?\u00a0: /);
   });
 
   it("seuls les genres mensuel, temps fort, annuel (ou sans genre) sont lus", async () => {
