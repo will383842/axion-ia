@@ -247,6 +247,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
     libelle: "Challenges : présenter un contact",
     effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",

@@ -11,11 +11,14 @@ export function LienExpire({
   id,
   jeton,
   integre = false,
+  astuce,
 }: {
   id: string;
   jeton: string;
   /** Nouveau design : la page (titre, phrase) est posée autour ; ne rend que le bouton et la réponse. */
   integre?: boolean;
+  /** Nouveau design : conseil montré seulement une fois le nouveau lien envoyé. */
+  astuce?: string;
 }) {
   const [etat, action, enCours] = useActionState<EtatNouveauLien | undefined, FormData>(
     demanderNouveauLien,
@@ -39,6 +42,9 @@ export function LienExpire({
           <p role="status" className="text-fg text-[18px]">
             {etat.message}
           </p>
+        ) : null}
+        {etat?.envoye && astuce ? (
+          <p className="text-fg-soft text-[18px] leading-relaxed">{astuce}</p>
         ) : null}
       </>
     );

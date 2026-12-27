@@ -367,8 +367,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             </div>
           </div>
           {!enConsole && visibles.includes("entreprises") && lien("entreprises") !== null ? (
-            <BoutonPrincipal href={`${lien("entreprises")}#declarer`} className="mt-3 w-full">
-              <Icone nom="declarer" taille={22} />
+            <BoutonPrincipal
+              href={`${lien("entreprises")}#declarer`}
+              className="mt-3 w-full px-1! text-[18px]! whitespace-nowrap"
+            >
+              {/* Pas d'icône : dans ces 228 px, elle était écrasée à zéro. */}
               {T.declarer}
             </BoutonPrincipal>
           ) : null}
@@ -427,7 +430,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       <main
         id="contenu"
-        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))] min-[900px]:px-10 min-[900px]:pb-12"
+        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))] min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}

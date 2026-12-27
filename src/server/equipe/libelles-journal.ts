@@ -13,6 +13,8 @@ export const LIBELLES_JOURNAL_COLLABORATEUR: Readonly<Record<string, string>> = 
   relie_apporteur: "Fiche reliée à un compte apporteur",
   "apporteur_reseau.fiche_equipe_reliee": "Fiche reliée à un compte apporteur",
   "apporteur_reseau.photo_page_equipe_retiree": "Photo de la page retirée",
+  "apporteur_reseau.photo_retiree_console": "Photo retirée depuis la console",
+  photo_retiree_console: "Photo retirée depuis la console",
   photo_validee: "Photo validée",
   photo_masquee: "Photo masquée",
   precisions_demandees: "Précisions demandées à la personne",

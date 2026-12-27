@@ -40,6 +40,7 @@ vi.mock("node:fs/promises", async (orig) => {
   return { ...s, default: s };
 });
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
+import { empreintePhotoVue } from "../../photo-variantes";
 import {
   changerPhotoApporteur,
   retirerPhotoParLaConsole,
@@ -208,6 +209,58 @@ describe("retirerPhotoParLaConsole", () => {
       jeton: "c".repeat(32),
       examenVerdict: "humain",
     });
+  });
+});
+
+describe("un seul geste (lot 6-C4) : la photo visée est celle que la fiche sert", () => {
+  const retirer = (e: { photoId?: string; photoVue?: string } = {}) =>
+    retirerPhotoParLaConsole({
+      apporteurId: DOSSIER.id,
+      motif: "autre",
+      adminUserId: ADMIN,
+      ...e,
+    });
+  /** La photo est changée par un autre chemin : l'ancienne ligne reste notée « publiée ». */
+  const changerHorsCircuit = () => {
+    const url = `/api/equipe/photo/${"d".repeat(32)}/256`;
+    Object.assign(m.faux.etat.members[0]!, { photoUrl256: url, photoKind: "reelle" });
+    return url;
+  };
+
+  it("sans photoId : l'ancienne ligne n'est pas accusée, la photo servie est retirée", async () => {
+    await deposer();
+    changerHorsCircuit();
+    expect((await retirer()).ok).toBe(true);
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBeNull();
+    expect(m.faux.etat.photos[0]!["etat"]).not.toBe("retiree");
+    expect(m.faux.etat.photos.find((p) => p["jeton"] === "d".repeat(32))).toMatchObject({
+      etat: "retiree",
+      retraitOrigine: "console",
+      retraitMotif: "autre",
+    });
+  });
+
+  it("une ligne « publiée » que la fiche ne sert plus : refusée, la photo actuelle reste", async () => {
+    await deposer();
+    const url = changerHorsCircuit();
+    const r = await retirer({ photoId: m.faux.etat.photos[0]!["id"] as string });
+    expect(r.ok).toBe(false);
+    expect(m.faux.etat.members[0]!["photoUrl256"]).toBe(url);
+  });
+
+  it("page restée ouverte : la photo vue n'est plus la photo servie, rien n'est écrit", async () => {
+    await deposer();
+    const vue = empreintePhotoVue(m.faux.etat.members[0]!["photoUrl256"] as string);
+    changerHorsCircuit();
+    const avant = JSON.stringify(m.faux.etat);
+    expect((await retirer({ photoVue: vue })).ok).toBe(false);
+    expect(JSON.stringify(m.faux.etat)).toBe(avant);
+  });
+
+  it("la photo vue est bien celle qui est servie : retirée", async () => {
+    await deposer();
+    const vue = empreintePhotoVue(m.faux.etat.members[0]!["photoUrl256"] as string);
+    expect((await retirer({ photoVue: vue })).ok).toBe(true);
   });
 });
 
