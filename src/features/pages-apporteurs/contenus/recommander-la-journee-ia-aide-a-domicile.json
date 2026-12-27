@@ -42,11 +42,12 @@
           }
         ],
         "paragraphes": [
-          "Dans ces structures, une matinée bascule vite : une intervenante est absente, une famille attend, et le planning construit la veille ne tient plus.",
-          "Restez du côté du bureau : qui passe chez qui, à quelle heure, et ce qui a réellement été fait. Le geste d'accompagnement, lui, ne se commente pas.",
-          "Ne demandez aucun détail sur les personnes aidées ni sur leurs proches. Une présentation n'a besoin d'aucune information sur elles.",
-          "Selon son activité et son public, une structure de services à la personne peut faire une déclaration, facultative, ou avoir besoin d'un agrément ou d'une autorisation. Service-Public le détaille : c'est une information générale, pas un conseil."
-        ]
+          "Une intervenante absente, une famille qui attend, et le planning de la veille ne tient plus.",
+          "Restez du côté du bureau : qui passe chez qui, à quelle heure, et ce qui a été fait. Les personnes aidées n'entrent pas dans la conversation.",
+          "Selon son activité et son public, une structure de services à la personne peut faire une déclaration, facultative, ou avoir besoin d'un agrément ou d'une autorisation.",
+          "Service-Public le détaille : c'est une information générale, pas un conseil."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -143,17 +144,20 @@
           {
             "titre": "Une entreprise à plusieurs agences",
             "texte": "La direction compare les agences et arbitre les dépenses. Une responsable d'agence vous ouvrira souvent la porte, sans pouvoir signer.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une association d'aide à domicile",
             "texte": "La direction et le bureau se partagent les décisions selon les statuts. Demandez qui engage une journée de formation.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Une petite société de ménage et d'aide",
             "texte": "La gérante fait le planning elle-même, souvent le soir. Proposez-lui un moment fixé à l'avance.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "table"
           }
         ]
       }
@@ -184,7 +188,7 @@
           "La santé, l'autonomie ou la famille d'une personne accompagnée.",
           "Une copie de planning, d'adresses ou de notes de passage, même barrée.",
           "Une promesse d'heures retrouvées : vous ne connaissez pas leurs comptes.",
-          "Votre employeur, s'il s'agit de cette structure : le contrat refuse cette déclaration."
+          "Votre propre employeur : ne le présentez pas."
         ]
       }
     },
@@ -301,6 +305,95 @@
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23633",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ],
+  "challenges": {
+    "intertitre": "Aide à domicile : quelle prime possible ?",
+    "accent": "prime",
+    "texte": "Une structure d'aide à domicile que vous présentez peut compter dans un challenge quand elle paie sa Journée IA ; sa prime s'ajoute à la commission, avec des conditions publiées dans votre espace."
+  },
+  "questionsIntertitre": "Que demander avant d'approcher un service d'aide ?",
+  "questions": [
+    {
+      "question": "Comment présenter La Journée IA à un directeur de service d'aide à domicile ?",
+      "reponse": "Parlez des plannings qui changent et des heures prévues restées sans intervenant, puis demandez l'accord du directeur pour qu'Axion-IA.com le contacte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "L'IA peut-elle aider une association d'aide à domicile à remplacer les absences ?",
+      "reponse": "Une fiche du site décrit cette situation type : la recherche d'un remplaçant est préparée et la coordinatrice choisit. Aucun résultat n'est promis.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "La coordinatrice choisit le remplaçant"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il donner des informations sur les personnes aidées pour présenter la structure ?",
+      "reponse": "Non, aucune. La présentation porte sur l'organisation du bureau et sur les coordonnées du responsable, jamais sur une personne accompagnée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Qui contacter dans une entreprise de services à la personne ?",
+      "reponse": "La direction ou la gérance, qui peut engager une journée. La coordinatrice, qui connaît bien le planning, vous indique souvent la bonne personne à contacter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Trois agences d'aide à domicile"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je recommander La Journée IA à l'aide à domicile de ma famille ?",
+      "reponse": "Oui, avec l'accord de son responsable et en signalant que votre famille en est cliente, sans rien dire de la personne accompagnée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on à présenter un service d'aide à domicile ?",
+      "reponse": "{{commission}} HT par Journée IA payée par la structure, à titre indicatif, selon le contrat, plus {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment démarrer comme apporteur quand on travaille près du secteur social ?",
+      "reponse": "Prenez rendez-vous, lisez le contrat, signez avec un SIREN actif, puis présentez une structure autre que celle qui vous emploie.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ]
 }

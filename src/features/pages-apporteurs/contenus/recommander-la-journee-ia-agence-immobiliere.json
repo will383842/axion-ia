@@ -139,9 +139,10 @@
           }
         ],
         "paragraphes": [
-          "Le gestionnaire suit des baux, des indices, des charges et des demandes de locataires. Une date oubliée coûte cher, et un état des lieux sur papier se perd.",
-          "Parlez de ces gestes répétés plutôt que de logiciels. Le dirigeant sait mieux que vous quel parc pèse le plus sur son équipe."
-        ]
+          "Le gestionnaire suit baux, indices, charges et demandes de locataires. Une date oubliée coûte cher et un état des lieux sur papier se perd.",
+          "Parlez de ces gestes répétés : le dirigeant sait quel parc pèse le plus sur son équipe."
+        ],
+        "dessin": "telephone"
       }
     },
     {
@@ -158,9 +159,10 @@
           }
         ],
         "paragraphes": [
-          "Un syndic prépare des assemblées, suit des appels de fonds et répond à des copropriétaires. Demandez-lui quelle tâche se répète pour chaque immeuble, sans présumer de sa réponse.",
-          "Aucune fiche citée ici ne porte sur les assemblées : ne prétendez pas le contraire devant lui."
-        ]
+          "Un syndic prépare des assemblées, suit des appels de fonds et répond à des copropriétaires.",
+          "Demandez-lui quelle tâche revient pour chaque immeuble, et laissez-le décrire son quotidien."
+        ],
+        "dessin": "reunion"
       }
     },
     {
@@ -183,7 +185,7 @@
         "points": [
           "« Je connais une société qui vient une journée dans votre agence regarder ce que l'IA peut faire sur vos dossiers. Puis-je vous présenter ? »",
           "Ne dites rien sur le prix des mandats ni sur les honoraires de l'agence.",
-          "N'annoncez aucun gain de temps chiffré.",
+          "Laissez l'équipe parler du temps : ne chiffrez rien.",
           "Si le dirigeant hésite, n'insistez pas."
         ]
       }
@@ -211,18 +213,21 @@
           {
             "titre": "Un administrateur de biens d'une trentaine de salariés",
             "texte": "Gestion locative et copropriété sous le même toit, avec un service comptable qui court après les pièces.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un réseau de plusieurs agences",
             "texte": "La direction voudrait que chaque bureau suive ses mandats de la même manière.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Une agence de quartier",
             "texte": "La gérante et deux négociateurs tiennent la vitrine, les visites et les relances.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "table"
           }
         ]
       }
@@ -247,8 +252,10 @@
           }
         ],
         "paragraphes": [
-          "La déclaration par le formulaire réserve l'établissement 60 jours. S'il réserve un premier rendez-vous dans ce délai, il vous est attribué pour 6 mois à compter de cette réservation."
-        ]
+          "La déclaration réserve l'établissement 60 jours.",
+          "S'il réserve un premier rendez-vous dans ce délai, il vous est attribué pour 6 mois à compter de cette réservation."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -337,6 +344,99 @@
   "appel": {
     "intertitre": "Connaissez-vous un responsable d'agence ?",
     "accent": "agence",
-    "texte": "Racontez-nous en rendez-vous ce qu'il vous a dit de ses dossiers, de ses locataires ou de ses immeubles."
-  }
+    "texte": "Prenez rendez-vous et racontez ce qu'il vous a dit de ses dossiers, de ses locataires ou de ses immeubles."
+  },
+  "challenges": {
+    "intertitre": "Un gestionnaire d'immeubles, une prime en vue ?",
+    "accent": "prime",
+    "texte": "Quand une agence immobilière présentée par vous paie sa Journée IA, elle peut entrer dans un challenge en cours : la prime s'ajoute à la commission, selon les dates du règlement."
+  },
+  "questionsIntertitre": "Comment aborder une agence immobilière ?",
+  "questions": [
+    {
+      "question": "Comment présenter l'IA à un directeur d'agence immobilière que je connais ?",
+      "reponse": "Parlez d'un mandat qui expire sans rappel ou d'une révision oubliée, puis demandez s'il accepte qu'Axion-IA.com le contacte pour La Journée IA.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les mandats de vente suivis et renouvelés à temps"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Quelles tâches une agence immobilière peut-elle simplifier avec l'IA ?",
+      "reponse": "Le suivi des mandats, les révisions de loyer, les états des lieux et les demandes des locataires : les fiches du site les décrivent comme des situations types.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les mandats de vente suivis et renouvelés à temps"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter mon propre syndic de copropriété à Axion-IA.com ?",
+      "reponse": "Oui, si ce n'est ni votre société ni votre employeur, et avec son accord. Signalez que vous êtes copropriétaire chez lui.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Un mandataire immobilier peut-il recommander La Journée IA à une agence ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé, et dans le respect des règles de son réseau. Il déclare l'agence et son dirigeant.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que touche un apporteur quand une agence immobilière achète La Journée IA ?",
+      "reponse": "{{commission}} HT par Journée IA payée, à titre indicatif, selon le contrat, due quand l'agence a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître le métier de l'immobilier pour présenter une agence ?",
+      "reponse": "Non. Il suffit de connaître son responsable et un tracas qu'il a cité ; Axion-IA.com examine ensuite les dossiers avec l'équipe.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que dire si l'agence utilise déjà un logiciel de gestion ?",
+      "reponse": "Que la journée regarde les tâches sans chercher à remplacer son logiciel : ce qui se répète autour de lui est souvent le bon sujet à examiner.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    }
+  ]
 }

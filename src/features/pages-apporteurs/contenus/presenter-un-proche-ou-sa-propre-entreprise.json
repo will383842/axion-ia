@@ -1,11 +1,11 @@
 {
   "slug": "presenter-un-proche-ou-sa-propre-entreprise",
   "titre": "Peut-on présenter un proche ou sa propre entreprise ?",
-  "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer et ce qu'il refuse.",
+  "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer.",
   "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
   "h1Accent": "proche",
-  "reponse": "Vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. La vôtre et celle de votre employeur ne peuvent pas être déclarées, et leur commande n'ouvre aucune commission.",
-  "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Tous ne se traitent pas de la même façon.",
+  "reponse": "Oui, vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. Votre société et celle de votre employeur restent des clients ordinaires, hors commission.",
+  "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Voici comment traiter chacun.",
   "fil": "Proche ou propre entreprise",
   "illustration": {
     "nom": "deux-cartes",
@@ -71,19 +71,20 @@
           }
         ],
         "paragraphes": [
-          "Le contrat vous demande d'informer la société de toute relation d'affaires ou d'intérêt avec une entreprise que vous déclarez. Un cousin gérant ou un ami associé en fait partie, par prudence.",
-          "Dites-le dès la déclaration, en une ligne. N'attendez par ailleurs aucun avantage de cette entreprise pour la présentation : la commission vient d'Axion-IA.com seule.",
-          "Le proche ne devient pas une exception : il faut l'avoir réellement rencontré ou joint à ce sujet, et lui avoir parlé de la démarche."
-        ]
+          "Le contrat vous demande de signaler toute relation d'affaires ou d'intérêt avec une entreprise déclarée. Un cousin gérant ou un ami associé en fait partie.",
+          "Dites-le dès la déclaration, en une ligne. La commission vient d'Axion-IA.com seule.",
+          "Il faut avoir réellement rencontré ou joint ce proche, et lui avoir parlé de la démarche."
+        ],
+        "dessin": "conversation"
       }
     },
     {
       "id": "propre",
-      "intertitre": "Et l'entreprise dont vous tenez les rênes ?",
-      "accent": "rênes",
+      "intertitre": "Et votre société, ou votre employeur ?",
+      "accent": "employeur",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "site",
@@ -99,26 +100,6 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
             "citation": "Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur"
-          }
-        ],
-        "paragraphes": [
-          "Si elle porte votre numéro SIREN, elle est écartée : aucune commission n'est due sur sa commande, y compris depuis votre page ou votre lien personnel. Si elle porte un autre numéro, exposez la situation avant de la déclarer.",
-          "Vous pouvez évidemment acheter une Journée IA pour elle. Ce n'est pas une faute, simplement un achat ordinaire sans rémunération pour vous."
-        ]
-      }
-    },
-    {
-      "id": "employeur",
-      "intertitre": "La société qui vous emploie peut-elle être déclarée ?",
-      "accent": "emploie",
-      "fond": "peche",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
           },
           {
             "type": "site",
@@ -126,9 +107,23 @@
             "citation": "Le refus est notifié avec sa catégorie ; il n'emporte aucune autre conséquence et n'est pas un manquement"
           }
         ],
-        "paragraphes": [
-          "Non, le contrat refuse sa déclaration. Si vous l'envoyez par mégarde, le refus est notifié avec sa catégorie et n'a pas d'autre suite.",
-          "L'employeur n'est donc pas une porte d'entrée dans votre activité d'apporteur, même si vous savez qu'il a des tâches à simplifier."
+        "colonnes": [
+          {
+            "titre": "Votre société",
+            "points": [
+              "Même numéro SIREN : elle commande comme tout client, hors commission.",
+              "Autre numéro SIREN : exposez la situation avant de déclarer.",
+              "Vous pouvez acheter une Journée IA pour elle."
+            ]
+          },
+          {
+            "titre": "Votre employeur",
+            "points": [
+              "Il commande librement, sans passer par une déclaration.",
+              "Ne le déclarez pas.",
+              "Présentez d'autres entreprises de votre réseau."
+            ]
+          }
         ]
       }
     },
@@ -160,7 +155,7 @@
           "Ce n'est ni votre société ni celle de votre employeur.",
           "Vous avez échangé avec une personne de l'établissement.",
           "Le lien familial ou commercial est indiqué.",
-          "Aucune contrepartie ne vous est promise par l'entreprise."
+          "Votre lien avec l'entreprise est transparent et désintéressé de son côté."
         ]
       }
     },
@@ -192,25 +187,28 @@
           {
             "titre": "Une imprimerie dirigée par votre belle-sœur",
             "texte": "Vous la déclarez après en avoir parlé avec elle, et vous mentionnez la parenté. La déclaration suit ensuite le chemin habituel.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un grossiste client régulier de votre cabinet de conseil",
             "texte": "La déclaration reste possible. Vous signalez qu'il vous paie des missions, pour que la société connaisse cet intérêt.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une société de services que vous gérez vous-même",
-            "texte": "Aucune déclaration si elle porte votre numéro SIREN : elle commande alors comme n'importe quel client. Avec un autre numéro, posez-nous la question avant.",
-            "taille": "petite"
+            "texte": "Elle commande alors comme n'importe quel client si elle porte votre numéro SIREN. Avec un autre numéro, posez-nous la question avant.",
+            "taille": "petite",
+            "dessin": "ecran"
           }
         ]
       }
     },
     {
       "id": "faute",
-      "intertitre": "Un refus est-il retenu contre vous ?",
-      "accent": "refus",
+      "intertitre": "Un doute sur un nom : que faire ?",
+      "accent": "doute",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -227,33 +225,103 @@
           }
         ],
         "paragraphes": [
-          "Non. Un refus au titre de ces cas n'est pas un manquement et n'entraîne rien d'autre. Vous pouvez déclarer librement d'autres entreprises le lendemain.",
-          "Une situation ambiguë, par exemple une société où vous détenez des parts sans la diriger, mérite d'être exposée avant la déclaration. Posez la question par écrit et gardez la réponse."
-        ]
+          "Exposez la situation par écrit avant de déclarer, par exemple une société dont vous détenez des parts sans la diriger.",
+          "Gardez la réponse : vous déclarez ensuite avec sérénité, et les autres noms de votre réseau restent ouverts."
+        ],
+        "dessin": "accord"
       }
     }
   ],
-  "questionsIntertitre": "Que se demande-t-on le plus souvent sur ces liens ?",
+  "questionsIntertitre": "Ami, famille, client : qui peut-on présenter ?",
   "questions": [
     {
-      "question": "Mon ami dirigeant peut-il me remercier par une somme ou un cadeau ?",
-      "reponse": "Aucune rémunération ni avantage venant de l'entreprise déclarée n'est admis au titre de la présentation. Refusez et signalez la proposition.",
-      "sources": [
-        {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage au"
-        }
-      ]
-    },
-    {
-      "question": "Que faire si le lien apparaît après la déclaration ?",
-      "reponse": "Informez la société sans attendre, par écrit. Le contrat vous demande de signaler les relations qui vous lient à une entreprise déclarée. Sans ce signalement, la commission de cette affaire n'est pas due.",
+      "question": "Peut-on présenter l'entreprise de son conjoint en tant qu'apporteur d'affaires ?",
+      "reponse": "Oui si elle n'est ni votre société ni celle de votre employeur, en signalant le lien. Il faut aussi que ce proche soit d'accord pour être contacté.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Un ami dirigeant peut-il être ma première entreprise présentée ?",
+      "reponse": "Oui. Signalez votre amitié à la déclaration, parlez-lui avant, et transmettez ses coordonnées seulement avec son accord : c'est un bon point de départ.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter un client qui achète déjà mes services ?",
+      "reponse": "Oui. Indiquez que vous travaillez avec lui : la déclaration reste possible, et la société connaît cet intérêt dès le départ.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Que faire si mon frère a déjà contacté Axion-IA.com de son côté ?",
+      "reponse": "Déclarez-le seulement après en avoir parlé avec lui ; Axion-IA.com vérifie si l'établissement est déjà connu et vous répond sur la suite de votre déclaration.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on recevoir un cadeau du proche que l'on a présenté ?",
+      "reponse": "Non, l'entreprise déclarée ne vous donne rien pour la présentation. Votre commission vient d'Axion-IA.com, quand son client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage au"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je déclarer une association dont je suis bénévole ?",
+      "reponse": "Oui, si ce n'est ni votre propre structure ni votre employeur. Signalez votre rôle de bénévole et demandez l'accord d'un responsable avant de transmettre ses coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Comment se passe la présentation d'un proche à Axion-IA.com ?",
+      "reponse": "Vous parlez à votre proche, vous déclarez son entreprise en signalant le lien, puis Axion-IA.com lui écrit. L'entreprise est réservée 60 jours.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
         }
       ]
     }
@@ -284,8 +352,13 @@
   "appel": {
     "intertitre": "Un nom vous fait hésiter ?",
     "accent": "hésiter",
-    "texte": "Exposez la situation au rendez-vous avant de saisir quoi que ce soit dans votre espace."
+    "texte": "Exposez la situation au rendez-vous : nous vous dirons comment la déclarer."
   },
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-27",
+  "challenges": {
+    "intertitre": "Un proche peut-il compter pour une prime ?",
+    "accent": "prime",
+    "texte": "L'entreprise d'un proche, déclarée avec ce lien, peut compter dans un challenge quand sa Journée IA est facturée puis payée ; la prime s'ajoute à la commission et le règlement fixe les dates."
+  }
 }
