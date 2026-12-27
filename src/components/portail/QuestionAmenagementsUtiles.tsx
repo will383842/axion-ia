@@ -19,14 +19,17 @@ export function QuestionAmenagementsUtiles({
   valeur,
   onChange,
   desactive,
+  lien,
 }: {
   questionnaireId: string;
   valeur: boolean | null;
   onChange: (v: boolean) => void;
   desactive: boolean;
+  /** Attributs d'erreur (`useErreurChamp`), sur le groupe. */
+  lien?: object | undefined;
 }): React.ReactElement {
   return (
-    <fieldset className="rounded-md border border-gray-200 p-3">
+    <fieldset className="rounded-md border border-gray-200 p-3" {...lien}>
       <legend className="px-1 text-sm text-gray-700">
         Les aménagements prévus pour vous vous ont-ils été utiles ?
       </legend>

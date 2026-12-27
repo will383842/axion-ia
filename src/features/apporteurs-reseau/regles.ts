@@ -838,6 +838,15 @@ export const CODES_REGLE_APPLIQUEE = [
   "tarif_avant_date_effet",
   "journee_ia",
   "prime_challenge",
+  // Lot 5-E3 (challenges à plusieurs niveaux) : codes distincts par genre de prime. Aucun n'est encore posé.
+  "prime_demarrage",
+  "prime_paliers_mois",
+  "prime_temps_fort",
+  "prime_carte_annee",
+  "prime_cooptation_parrain",
+  "prime_cooptation_presente",
+  "prime_complement",
+  "prime_reprise",
 ] as const;
 export type RegleAppliquee = (typeof CODES_REGLE_APPLIQUEE)[number];
 

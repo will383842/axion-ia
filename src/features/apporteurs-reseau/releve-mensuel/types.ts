@@ -30,9 +30,38 @@ export const CODES_REGLE_AFFICHABLES = [
   "tarif_avant_date_effet",
   "journee_ia",
   "prime_challenge",
+  // Lot 5-E3 (challenges à plusieurs niveaux) : codes distincts par genre de prime. Aucun n'est encore posé.
+  "prime_demarrage",
+  "prime_paliers_mois",
+  "prime_temps_fort",
+  "prime_carte_annee",
+  "prime_cooptation_parrain",
+  "prime_cooptation_presente",
+  "prime_complement",
+  "prime_reprise",
 ] as const;
 export type CodeRegleAffichable = (typeof CODES_REGLE_AFFICHABLES)[number];
 export const CODE_REGLE_RESERVE = "formation_3j_plus";
+
+/**
+ * Lot 5-E3 : ce qui explique une prime (lu par `explicationsDesPrimes`, `prime-challenge.ts`). Jamais
+ * d'entreprise ni de base : une prime ne porte aucune commande.
+ */
+export interface PrimeExpliquee {
+  readonly titre: string | null;
+  /** « AAAA-MM-JJ ». */
+  readonly debutLe: string;
+  readonly finLe: string;
+  /** Seuil du palier payé par CETTE ligne ; `null` : prime sans palier. */
+  readonly seuil: number | null;
+  /** Montant TOTAL du palier (« en tout »). */
+  readonly montantPalierCents: number | null;
+  readonly complement: boolean;
+  /** Ce qui était déjà compté avant ce complément ; `null` quand les montants ne se recoupent pas. */
+  readonly dejaCompteCents: number | null;
+  /** La ligne est l'avoir qui rend cette somme. */
+  readonly avoir?: boolean;
+}
 
 // ── Entrées (lignes DÉJÀ lues en base ; ce module n'accède à aucune base) ────────────────────
 
@@ -70,6 +99,8 @@ export interface CommissionLue {
   readonly recue?: { readonly numero: string; readonly echeanceLe: Date | null };
   /** Contrat 2.13 : l'échéance de la pièce ; absent, calcul à 30 jours. */
   readonly echeanceContrat?: Date;
+  /** Prime de challenge seulement ; absent : la ligne s'écrit comme avant les niveaux. */
+  readonly prime?: PrimeExpliquee;
 }
 
 export interface PieceLue {

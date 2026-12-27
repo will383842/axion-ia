@@ -6,6 +6,7 @@ import { Carte } from "../blocs/Carte";
 import {
   dateAffichable,
   dateLongue,
+  echeancePassee,
   euros,
   TEXTES_ANCIENS as A,
   TEXTES_COMMISSIONS_V10 as T,
@@ -53,6 +54,8 @@ export function ChiffreProchainVersement({
         <p className="text-[18px]">{v.versement}</p>
       ) : v.prime ? (
         <p className="text-[18px]">{T.virementPrime}</p>
+      ) : dateMax && echeancePassee(dateMax) ? (
+        <p className="text-[18px]">{T.sansDateDeVersement}</p>
       ) : (
         <>
           <p className="text-[18px]">{T.virementGroupe}</p>

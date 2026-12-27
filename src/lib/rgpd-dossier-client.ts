@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes techniques (adresse ou fiche, jamais en clair) qui empêchent de vous écrire à nouveau après un effacement ; aucune donnée lisible à restituer.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
@@ -306,7 +311,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "acceptation du règlement d'un challenge : pas dans la partie « dossier client » ; rendue avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`reglementsAcceptes`).",
   },
   {
     modele: "PresentationContact",
@@ -342,6 +347,27 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : la fusion de fiches peut RETIRER un accès, aucun
+    // code n'en crée. L'export est livré avant l'ouverture (lot L11).
+    modele: "EspaceClientMembre",
+    motif:
+      "accès à l'espace client de l'entreprise (rôle, empreinte de l'adresse invitée, jamais l'adresse, " +
+      "dates d'invitation, de retrait et de dernière connexion) : l'espace n'est pas ouvert, aucun accès " +
+      "n'est donné à ce jour.",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "liens d'entrée dans l'espace client (dates et empreinte du jeton, jamais le jeton) : l'espace " +
+      "n'est pas ouvert, aucun lien n'est émis à ce jour.",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "sessions de l'espace client (dates et empreinte du jeton, sans adresse IP ni navigateur) : " +
+      "l'espace n'est pas ouvert, aucune session n'existe à ce jour.",
+  },
 ];
 
 /**
@@ -359,8 +385,7 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
-  "ChallengeAcceptation",
+  // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
   // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
@@ -368,6 +393,10 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ApporteurListe",
   "ApporteurListeInterlocuteur",
   "ApporteurTransmission",
+  // Espace client entreprise : à retirer avec leur export (ADR 0086, lot L11).
+  "EspaceClientMembre",
+  "EspaceClientLien",
+  "EspaceClientSession",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
@@ -496,6 +525,26 @@ export interface ExportDossierClient {
     readonly payload: unknown;
     readonly ficheLien: string;
   }>;
+  /**
+   * Ses accès à l'espace client de son entreprise (ADR 0086) : rôle et dates. Ni jeton, ni empreinte, ni
+   * l'identifiant de la personne qui l'a invitée.
+   */
+  readonly accesEspaceClient: ReadonlyArray<{
+    readonly entreprise: string;
+    readonly role: string;
+    readonly inviteLe: Date;
+    readonly retireLe: Date | null;
+    readonly derniereConnexionLe: Date | null;
+    readonly liensEnvoyes: ReadonlyArray<{
+      readonly creeLe: Date;
+      readonly utiliseLe: Date | null;
+    }>;
+    readonly sessions: ReadonlyArray<{
+      readonly ouverteLe: Date;
+      readonly derniereUtilisationLe: Date | null;
+      readonly fermeeLe: Date | null;
+    }>;
+  }>;
   readonly avertissements: readonly string[];
 }
 
@@ -522,6 +571,7 @@ const VIDE: ExportDossierClient = {
   questionnairesPreaudit: [],
   rapportsAvantAudit: [],
   brouillonsDevis: [],
+  accesEspaceClient: [],
   avertissements: [],
 };
 
@@ -815,6 +865,39 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             orderBy: { createdAt: "asc" },
           });
 
+    const accesEspace =
+      contactIds.length === 0
+        ? []
+        : await prisma.espaceClientMembre.findMany({
+            where: { contactId: { in: contactIds } },
+            select: {
+              id: true,
+              role: true,
+              inviteLe: true,
+              retireLe: true,
+              derniereConnexionLe: true,
+              client: { select: { raisonSociale: true } },
+            },
+            orderBy: { inviteLe: "asc" },
+          });
+    const desAcces = { membreId: { in: accesEspace.map((m) => m.id) } };
+    const liensEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientLien.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, usedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+    const sessionsEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientSession.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, lastUsedAt: true, revokedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+
     const siens = new Set(contactIds);
     // « Elle l'a dit » exige un locuteur VALIDÉ (plan §3.15 : « ses citations
     // (locuteur validé) ») : `contactLocuteurId` n'est posé qu'après la
@@ -972,6 +1055,23 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         statut: b.statut,
         payload: b.payload,
         ficheLien: `client:${b.clientId}`,
+      })),
+      accesEspaceClient: accesEspace.map((m) => ({
+        entreprise: m.client.raisonSociale,
+        role: m.role,
+        inviteLe: m.inviteLe,
+        retireLe: m.retireLe,
+        derniereConnexionLe: m.derniereConnexionLe,
+        liensEnvoyes: liensEspace
+          .filter((l) => l.membreId === m.id)
+          .map((l) => ({ creeLe: l.creeLe, utiliseLe: l.usedAt })),
+        sessions: sessionsEspace
+          .filter((x) => x.membreId === m.id)
+          .map((x) => ({
+            ouverteLe: x.creeLe,
+            derniereUtilisationLe: x.lastUsedAt,
+            fermeeLe: x.revokedAt,
+          })),
       })),
       avertissements,
     };

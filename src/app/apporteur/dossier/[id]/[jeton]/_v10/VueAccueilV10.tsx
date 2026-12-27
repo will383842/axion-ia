@@ -64,6 +64,8 @@ import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
+import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
+import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
@@ -271,6 +273,14 @@ export async function VueAccueilV10({
         )[0] ?? null);
   // Versement mensuel allumé : le montant du prochain groupe et le moment, selon le contrat.
   const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
+  // La date suit la règle de « Mes commissions » (`ChiffreProchainVersement`) : une prime tient sa date du
+  // règlement ; sinon « au plus tard », et rien de daté au-delà de la limite.
+  const quandVirement = (v: NonNullable<typeof prochain>): string => {
+    if (v.prime) return TEXTES_COMMISSIONS_V10.virementPrime;
+    const max = dateAffichable(v.echeanceLe, v.factureLe);
+    if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
+    return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
+  };
   const chiffreLu: ChiffreVersement | null = !commissions
     ? null
     : prochain === null
@@ -279,24 +289,19 @@ export async function VueAccueilV10({
           phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
         }
       : prochain.montants === null
-        ? { genre: "verification", date: jourParis(prochain.echeanceLe) }
+        ? { genre: "verification", quand: quandVirement(prochain) }
         : {
             genre: "montant",
             montant: `${euros(prochain.montants.htCents)} HT`,
-            date: jourParis(prochain.echeanceLe),
+            quand: quandVirement(prochain),
           };
 
   const chiffre: ChiffreVersement | null =
     chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
       ? chiffreLu
       : annonce.htCents === null
-        ? { genre: "verification", date: chiffreLu.date, quand: annonce.quand }
-        : {
-            genre: "montant",
-            montant: `${euros(annonce.htCents)} HT`,
-            date: chiffreLu.date,
-            quand: annonce.quand,
-          };
+        ? { genre: "verification", quand: annonce.quand }
+        : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -333,7 +338,7 @@ export async function VueAccueilV10({
       cle: "fiche",
       libelle: T.imprimerFiche,
       icone: "imprimer",
-      href: lienOnglet(contexte, "/supports#remettre"),
+      href: lienOnglet(contexte, "/supports#fiches"),
     });
   if (carteVisiteActive())
     raccourcis.push({
@@ -569,9 +574,13 @@ export async function VueAccueilV10({
                 id={dossier.id}
                 jeton={contexte.jeton}
                 vue={sectionCompte}
+                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
               />
             ) : (
-              <CompteEtat vue={sectionCompte} />
+              <CompteEtat
+                vue={sectionCompte}
+                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
+              />
             )
           ) : null}
         </div>

@@ -4,10 +4,20 @@
  * filtrés par son périmètre, avec téléchargement à la demande.
  */
 
+import { auth } from "@/auth";
 import { pageNouvelle } from "@/lib/refonte/choix";
 import { requireRecipient } from "@/server/ressources/guard";
 import { listDocumentsForRecipientEmail } from "@/server/ressources/queries";
 import { DocumentDownloadList } from "@/components/espace-ressources/DocumentDownloadList";
+
+/** Même condition que `/mes-ressources` ; une panne de lecture masque l'entrée, elle ne casse pas la page. */
+async function sessionConsole(): Promise<boolean> {
+  try {
+    return Boolean((await auth())?.user);
+  } catch {
+    return false;
+  }
+}
 
 export default async function RessourcesPage(): Promise<React.ReactElement> {
   const session = await requireRecipient();
@@ -16,7 +26,13 @@ export default async function RessourcesPage(): Promise<React.ReactElement> {
   // Refonte 2027 : habillage de la maquette « mes documents » (éteint = page actuelle, inchangée).
   if (await pageNouvelle("espace-ressources", "fr")) {
     const { MesDocuments2027 } = await import("./_v2027/MesDocuments");
-    return <MesDocuments2027 documents={documents} personne={session.nom ?? session.email} />;
+    return (
+      <MesDocuments2027
+        documents={documents}
+        personne={session.nom ?? session.email}
+        avecMesRessources={await sessionConsole()}
+      />
+    );
   }
 
   return (

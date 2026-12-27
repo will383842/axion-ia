@@ -13,6 +13,8 @@ const ESSAIS_PAR_JOUR = 3;
 /** Une heure, moins la dérive d'un passage. */
 const ENTRE_ESSAIS_MS = 55 * 60_000;
 const PART_DE_REPONSES = 0.8;
+/** Une mesure coupée en route ne perd que les dernières réponses. */
+const ENREGISTRER_TOUTES_LES = 10;
 
 export interface DepsMesure {
   pages: ReadonlyArray<{ slug: string; url: string }>;
@@ -22,6 +24,8 @@ export interface DepsMesure {
   inspecter: (url: string) => Promise<ResultatInspection>;
   attendre: (ms: number) => Promise<void>;
   maintenant: () => Date;
+  /** Garde les réponses déjà reçues, « indisponible » tant que la mesure n'est pas finie. */
+  enregistrer?: (mesure: MesureGoogle) => Promise<void>;
 }
 
 export function mesureDue(precedente: MesureGoogle | null, maintenant: Date): boolean {
@@ -43,6 +47,18 @@ export async function mesurerGoogle(deps: DepsMesure): Promise<MesureGoogle> {
   const duJour = avant?.jour === jour ? avant : null;
   const pages: MesureGoogle["pages"] = { ...duJour?.pages };
   let interrompue = false;
+  const bilan = (ok: boolean): MesureGoogle => ({
+    jour,
+    etat: ok ? "ok" : "indisponible",
+    derniereReussite: ok
+      ? jour
+      : (avant?.derniereReussite ?? (avant?.etat === "ok" ? avant.jour : null)),
+    pages: { ...pages },
+    // Le même numéro d'essai pour l'enregistrement en cours de route et pour la fin.
+    essais: (duJour?.essais ?? 0) + 1,
+    essaiLe: maintenant.toISOString(),
+  });
+  let recues = 0;
   try {
     const restantes = deps.pages.filter((p) => !pages[p.slug]);
     const accordees = restantes.length > 0 ? await deps.reserver(restantes.length) : 0;
@@ -59,6 +75,8 @@ export async function mesurerGoogle(deps: DepsMesure): Promise<MesureGoogle> {
         verdict: r.resultat.verdict ?? null,
         passage: r.resultat.dernierPassageRobot?.toISOString() ?? null,
       };
+      if (++recues % ENREGISTRER_TOUTES_LES === 0)
+        await deps.enregistrer?.(bilan(false)).catch(() => undefined);
     }
   } catch {
     interrompue = true;
@@ -66,14 +84,5 @@ export async function mesurerGoogle(deps: DepsMesure): Promise<MesureGoogle> {
   const reponses = deps.pages.filter((p) => pages[p.slug]).length;
   const ok =
     !interrompue && deps.pages.length > 0 && reponses >= PART_DE_REPONSES * deps.pages.length;
-  return {
-    jour,
-    etat: ok ? "ok" : "indisponible",
-    derniereReussite: ok
-      ? jour
-      : (avant?.derniereReussite ?? (avant?.etat === "ok" ? avant.jour : null)),
-    pages,
-    essais: (duJour?.essais ?? 0) + 1,
-    essaiLe: maintenant.toISOString(),
-  };
+  return bilan(ok);
 }

@@ -7,8 +7,8 @@ import { Sparkline } from "../graphiques/Sparkline";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
 export type ChiffreVersement =
-  | { genre: "montant"; montant: string; date: string; quand?: string }
-  | { genre: "verification"; date: string; quand?: string }
+  | { genre: "montant"; montant: string; quand: string }
+  | { genre: "verification"; quand: string }
   | { genre: "aucun"; phrase: string };
 
 export function ActiviteEnBref({
@@ -35,9 +35,7 @@ export function ActiviteEnBref({
               <p className="text-[32px] leading-tight font-extrabold">
                 {chiffre.genre === "montant" ? chiffre.montant : T.versementEnVerification}
               </p>
-              <p className="text-fg-soft text-[18px]">
-                {chiffre.quand ?? T.versementLe(chiffre.date)}
-              </p>
+              <p className="text-fg-soft text-[18px]">{chiffre.quand}</p>
             </>
           )}
         </div>

@@ -8,8 +8,9 @@
  * le reste facultatif — deux minutes, c'est la promesse de l'email.
  */
 
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
+import { useErreurChamp } from "./useErreurChamp";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
   { valeur: 1, libelle: "1 : Très insatisfait" },
@@ -19,23 +20,29 @@ const NOTES: Array<{ valeur: number; libelle: string }> = [
   { valeur: 5, libelle: "5 : Très satisfait" },
 ];
 
-export function EnqueteEntrepriseForm({ token }: { token: string }): React.ReactElement {
+/** `v2027` : les notes en cinq cases côte à côte (maquette). Mêmes champs, mêmes valeurs envoyées. */
+export function EnqueteEntrepriseForm({
+  token,
+  v2027 = false,
+}: {
+  token: string;
+  v2027?: boolean;
+}): React.ReactElement {
   const [note, setNote] = useState<number | null>(null);
   const [commentaire, setCommentaire] = useState("");
   const [repondantNom, setRepondantNom] = useState("");
   const [repondantFonction, setRepondantFonction] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (note === null) {
-      setErreur("Merci de choisir une note.");
+      signaler("Merci de choisir une note.", "note");
       return;
     }
-    setErreur(null);
-    startTransition(async () => {
+    signaler();
+    demarrer(async () => {
       const result = await soumettreEnqueteEntrepriseAction({
         token,
         noteGlobale: note,
@@ -44,7 +51,7 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
         ...(repondantFonction.trim() !== "" ? { repondantFonction: repondantFonction.trim() } : {}),
       });
       if ("error" in result) {
-        setErreur(result.error);
+        signaler(result.error);
         return;
       }
       setEnvoye(true);
@@ -64,19 +71,23 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <fieldset>
+      <fieldset {...lier("note")}>
         <legend className="mb-2 text-sm font-medium text-gray-900">
-          Globalement, votre entreprise est… <span aria-hidden="true">*</span>
+          Globalement, votre entreprise est…&nbsp;<span aria-hidden="true">*</span>
         </legend>
-        <div className="flex flex-col gap-2">
+        <div className={v2027 ? "note-r" : "flex flex-col gap-2"}>
           {NOTES.map((n) => (
             <label
               key={n.valeur}
-              className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
-                note === n.valeur
-                  ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
-                  : "border-gray-200 text-gray-700 hover:border-gray-400"
-              }`}
+              className={
+                v2027
+                  ? undefined
+                  : `flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
+                      note === n.valeur
+                        ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
+                        : "border-gray-200 text-gray-700 hover:border-gray-400"
+                    }`
+              }
             >
               <input
                 type="radio"
@@ -84,12 +95,26 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
                 value={n.valeur}
                 checked={note === n.valeur}
                 onChange={() => setNote(n.valeur)}
-                className="h-4 w-4"
+                className={v2027 ? undefined : "h-4 w-4"}
+                aria-label={v2027 ? n.libelle : undefined}
               />
-              {n.libelle}
+              {v2027 ? (
+                <span className="note-chiffre" aria-hidden="true">
+                  {n.valeur}
+                </span>
+              ) : (
+                n.libelle
+              )}
             </label>
           ))}
         </div>
+        {/* Écrit ici et non importé d'`EchelleNote` : l'étoile de ce module n'a rien à faire dans cette page. */}
+        {v2027 ? (
+          <p className="rate-e">
+            <span>Pas du tout satisfait</span>
+            <span>Très satisfait</span>
+          </p>
+        ) : null}
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm">
@@ -129,11 +154,7 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
         </label>
       </div>
 
-      {erreur !== null && (
-        <p role="alert" className="text-sm text-red-700">
-          {erreur}
-        </p>
-      )}
+      {alerte("text-sm text-red-700")}
 
       <button
         type="submit"

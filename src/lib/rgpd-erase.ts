@@ -48,7 +48,22 @@ import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
+import {
+  retirerPersonnesEspaceClient,
+  verrouillerFichesDesPersonnes,
+} from "@/features/dossier-client/couper-acces-espace-client";
 import { prisma } from "@/lib/prisma";
+import {
+  ecrireTrace,
+  preparerTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  ErreurTraceNonPreparee,
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -98,6 +113,20 @@ export interface EraseNewsletterResult {
 }
 
 /**
+ * Trace durable d'un geste par adresse, écrite AVANT le premier `update` : ces fonctions n'ont pas
+ * de transaction d'ensemble, et une trace posée pour un effacement interrompu est sans danger.
+ */
+async function tracerAvantEffacement(emails: readonly string[], origine: string): Promise<void> {
+  const [premiere] = emails.flatMap((e) => hashEmailForLookup(e) ?? []);
+  if (premiere === undefined) return;
+  const lignes = await preparerTrace(
+    { adresses: emails },
+    { regle: "toujours", origine, cibleId: premiere },
+  );
+  await ecrireTrace(prisma, lignes);
+}
+
+/**
  * Anonymise toutes les Submission ayant `contactEmail = email`.
  *
  * Remplace : contactName, contactRole, contactPhone, address, internalNotes,
@@ -109,6 +138,7 @@ export interface EraseNewsletterResult {
  * dédup et empêcher un nouveau profilage croisé.
  */
 export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubmissionsResult> {
+  await tracerAvantEffacement([email], "demandes_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est
   // chiffrée avec un IV aléatoire : l'égalité SQL qui se trouvait ici
@@ -1054,6 +1084,17 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
   const retenus = fiches.filter((c) => c._count.facturesFormation > 0);
   const effacables = fiches.filter((c) => c._count.facturesFormation === 0);
 
+  // Effacement DEMANDÉ : la personne est tracée même si toutes ses fiches sont retenues.
+  const empreinte = hashEmailForLookup(email);
+  const trace =
+    empreinte === null
+      ? []
+      : await preparerTrace(
+          { adresses: [email] },
+          { regle: "toujours", origine: "client_adresse", cibleId: empreinte },
+        );
+  if (effacables.length === 0) await ecrireTrace(prisma, trace);
+
   let anonymises = 0;
   for (const fiche of effacables) {
     // INT-T03 (émission unique) : l'effacement écrit `raisonSociale`, une colonne que surveille
@@ -1062,6 +1103,7 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     // sociale nulle, et les contacts n'y sont pas. L'émission le CONSTATE (charges égales) et
     // n'écrit aucun fait.
     await prisma.$transaction(async (tx) => {
+      await ecrireTrace(tx, trace);
       const avant = await chargeClientAvant(tx, fiche.id);
       await tx.client.update({
         where: { id: fiche.id },
@@ -1126,6 +1168,7 @@ export interface EraseDocumentRecipientsResult {
 export async function eraseDocumentRecipientsForEmail(
   email: string,
 ): Promise<EraseDocumentRecipientsResult> {
+  await tracerAvantEffacement([email], "annuaire_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   const destinataires = await prisma.documentRecipient.findMany({
@@ -1250,6 +1293,7 @@ export interface EraseCalendlyResult {
  * l'objet d'une demande d'effacement.
  */
 export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseCalendlyResult> {
+  await tracerAvantEffacement([email], "rendez_vous_adresse");
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
   /**
@@ -1542,6 +1586,8 @@ async function effacerCeQuiSuitLesPersonnes(
   });
   await tx.emailSuivi.deleteMany({ where: { contactId: { in: ids } } });
   await tx.projetContact.deleteMany({ where: { contactId: { in: ids } } });
+  // Espace client (ADR 0086) : la personne effacée perd son accès. Idempotent (rejeu).
+  await retirerPersonnesEspaceClient(tx, ids, "effacement");
   return questions.count;
 }
 
@@ -1771,6 +1817,7 @@ export async function neutraliserEmailsManuelsPour(
   email: string,
   options: { readonly aussiRattachesAutreAdresse?: boolean } = {},
 ): Promise<NeutralisationEmailsManuels> {
+  await tracerAvantEffacement([email], "emails_manuels_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) {
     return {
@@ -1886,19 +1933,21 @@ interface PerimetrePilote {
 }
 
 /**
- * Personnes d'essai visées par au moins un e-mail écrit à la main (`contact_id`, RESTRICT) : elles ne
- * sont pas supprimées par la purge du pilote.
+ * Personnes d'essai GARDÉES par la purge du pilote : visées par au moins un e-mail écrit à la main
+ * (`contact_id`, RESTRICT), ou ayant eu un accès à l'espace client, même retiré (ADR 0086 : la trace de
+ * qui avait accès ne se supprime pas).
  */
-async function personnesPiloteAvecEmailManuel(
-  db: Pick<Prisma.TransactionClient, "emailManuel">,
+async function personnesPiloteAGarder(
+  db: Pick<Prisma.TransactionClient, "emailManuel" | "espaceClientMembre">,
   contactIds: readonly string[],
 ): Promise<Set<string>> {
   if (contactIds.length === 0) return new Set();
-  const lignes = await db.emailManuel.findMany({
-    where: { contactId: { in: [...contactIds] } },
-    select: { contactId: true },
-  });
-  return new Set(lignes.flatMap((l) => (l.contactId === null ? [] : [l.contactId])));
+  const visees = { where: { contactId: { in: [...contactIds] } }, select: { contactId: true } };
+  const [emails, acces] = [
+    await db.emailManuel.findMany(visees),
+    await db.espaceClientMembre.findMany(visees),
+  ];
+  return new Set([...emails, ...acces].flatMap((l) => (l.contactId === null ? [] : [l.contactId])));
 }
 
 /**
@@ -1938,9 +1987,10 @@ async function supprimerDonneesPilote(
 }> {
   // Fiche F1b : seule la clé `contact_id` (RESTRICT) d'un e-mail écrit à la main compte ici ; aucune
   // fiche n'est supprimée, donc `client_id` ne bloque rien. Une personne d'essai visée par au moins un
-  // e-mail écrit à la main est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
+  // e-mail écrit à la main, ou qui a eu un accès à l'espace client, est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
   // la purge et le rejeu ne lèvent jamais à cause d'elle.
-  const gardees = await personnesPiloteAvecEmailManuel(tx, p.contactIds);
+  await verrouillerFichesDesPersonnes(tx, p.contactIds);
+  const gardees = await personnesPiloteAGarder(tx, p.contactIds);
   const contactsASupprimer = p.contactIds.filter((id) => !gardees.has(id));
   // Même règle pour un PROJET visé par un e-mail (`projet_id`, RESTRICT) : la ligne du projet est
   // gardée et signalée ; ses documents et son suivi d'essai partent comme ceux des autres.
@@ -1971,6 +2021,8 @@ async function supprimerDonneesPilote(
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
   await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
+  // Espace client (ADR 0086) : une personne qui a eu un accès est gardée ; elle le perd, la trace reste.
+  await retirerPersonnesEspaceClient(tx, [...gardees], "acces_coupes");
   await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
   return {
     faits: faits.count,
@@ -2169,6 +2221,7 @@ export async function effacerCibleParAdresses(
   emails: readonly string[],
   options: { readonly parAdminId?: string | null; readonly motif?: MotifEffacement } = {},
 ): Promise<EffacementCibleResultat> {
+  await tracerAvantEffacement(emails, "cible_adresses");
   const motif = options.motif ?? "art17_cible";
   const parAdminId = options.parAdminId ?? null;
   const empreintes = [
@@ -2209,6 +2262,9 @@ export async function effacerCibleParAdresses(
   }
 
   const resultat = await executerSousDrapeauEffacement(prisma, async (tx) => {
+    // Les fiches d'abord (ADR 0086) : une invitation à l'espace client en cours est attendue, et la
+    // fermeture plus bas la voit.
+    await verrouillerFichesDesPersonnes(tx, contactIds);
     const participants = await tx.rencontreParticipant.findMany({
       where: {
         OR: [{ emailHash: { in: toutesEmpreintes } }, { contactId: { in: contactIds } }],
@@ -2327,7 +2383,17 @@ export async function effacerCibleParAdresses(
   // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
   // supprimés), avant que ses adresses ne soient retirées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
-  await prisma.$transaction((tx) => neutraliserAdressesDe(tx, contactIds));
+  // Fiches verrouillées, adresses neutralisées, puis espace client refermé, dans la MÊME transaction :
+  // une invitation acceptée depuis la fermeture ci-dessus tombe ; la suivante ne trouve plus d'adresse.
+  await prisma.$transaction(
+    async (tx) => {
+      await verrouillerFichesDesPersonnes(tx, contactIds);
+      await neutraliserAdressesDe(tx, contactIds);
+      await retirerPersonnesEspaceClient(tx, contactIds, "effacement");
+    },
+    // Elle attend un verrou : le délai des autres transactions verrouillées, pas les 5 s de Prisma.
+    { timeout: 30_000 },
+  );
   // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
@@ -2637,6 +2703,27 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly modele: string;
   readonly motif: string;
 }> = [
+  {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes seules (jamais d'adresse) qui empêchent d'écrire à nouveau à une personne effacée : les effacer rouvrirait l'envoi. Durée et base légale à confirmer avant la mise en service.",
+  },
+  // Espace client (ADR 0086) : fermé par `retirerPersonnesEspaceClient` (`couper-acces-espace-client.ts`),
+  // jamais supprimé. Les lignes sont la preuve de qui avait accès ; purge à 12 mois au lot L11a.
+  {
+    modele: "EspaceClientMembre",
+    motif:
+      "l'accès est retiré et daté (`effacement`) ; la ligne ne porte ni nom ni adresse, seulement l'empreinte à clé de l'adresse invitée",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif: "les liens sont révoqués ; la ligne ne porte que l'empreinte d'un jeton et des dates",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "les sessions sont révoquées ; la ligne ne porte que l'empreinte d'un jeton et des dates",
+  },
   {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
     modele: "TeamMemberPhoto",
@@ -2970,7 +3057,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
     modele: "PresentationContact",
@@ -3001,6 +3088,29 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
+    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
+    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
+    modele: "EspaceClientMembre",
+    motif:
+      "aucun nom ni adresse en clair dans la ligne (le nom est dans `client_contacts`, pseudonymisé ici) ; " +
+      "l'empreinte à clé de l'adresse invitée y est, comme dans `client_contact_adresses` qui la garde " +
+      "aussi ; aucun accès ne peut encore être créé ; le retrait à l'effacement est livré avec " +
+      "l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
+      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
+      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
 ];
 
@@ -3331,7 +3441,38 @@ export async function purgerPreuvesAccordEchues(maintenant: Date): Promise<{
     -(CONSERVATION_VISIO.clientAns + CONSERVATION_VISIO.preuvesApresDossierAns),
   );
 
+  // Ménage : la participation peut être le seul lien vers une ancienne adresse d'un contact opposé
+  // ou effacé. Lue avant la transaction, écrite dedans.
+  const participants =
+    rencontresEchues.length === 0
+      ? []
+      : await prisma.rencontreParticipant.findMany({
+          where: { rencontreId: { in: rencontresEchues }, contactId: { not: null } },
+          distinct: ["contactId"],
+          select: { contactId: true },
+        });
+  let traces: LigneTrace[][] = [];
+  if (participants.length > 0) {
+    try {
+      traces = await preparerTraces(
+        participants
+          .flatMap((x) => x.contactId ?? [])
+          .map((contactId) => ({
+            depart: { contactId },
+            regle: "si_interdite" as const,
+            origine: "fin_conservation",
+            cibleId: contactId,
+            sansSuivi: "refuser" as const,
+          })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("fin de conservation", err);
+      throw new ErreurTraceNonPreparee(MESSAGE_MENAGE_REFUSE);
+    }
+  }
+
   return executerSousDrapeauEffacement(prisma, async (tx) => {
+    await ecrireTrace(tx, traces.flat());
     const p = await tx.enregistrementConsentement.deleteMany({ where: { id: { in: aSupprimer } } });
     const a = await tx.consentEvent.deleteMany({
       where: {
@@ -3490,6 +3631,7 @@ export async function rejouerEffacements(
     | "enregistrementConsentement"
     | "emailManuel"
     | "emailManuelPieceJointe"
+    | "espaceClientMembre"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
     | "emailOutbox"
@@ -3524,9 +3666,9 @@ export async function rejouerEffacements(
     return { destinataire, contenu, illisibles };
   };
 
-  /** Personnes d'essai gardées : visées par un e-mail écrit à la main (jamais une levée). */
+  /** Personnes d'essai gardées : e-mail écrit à la main ou accès à l'espace client (jamais une levée). */
   const personnesGardees = async (db: Lecteur): Promise<Set<string>> =>
-    personnesPiloteAvecEmailManuel(db, contactsPilote);
+    personnesPiloteAGarder(db, contactsPilote);
   const projetsGardes = async (db: Lecteur): Promise<Set<string>> =>
     projetsPiloteAvecEmailManuel(db, projetsPilote);
 
@@ -3667,6 +3809,8 @@ export async function rejouerEffacements(
   }
 
   return executerSousDrapeauEffacement(prisma, async (tx) => {
+    // Toutes les fiches, une seule fois, avant le reste (ADR 0086).
+    await verrouillerFichesDesPersonnes(tx, contacts);
     const reappliquees = await compter(tx);
     const cr = await trierComptesRendus(tx);
     const perimetre = await perimetrePilote(tx);
@@ -3815,6 +3959,7 @@ async function mettreALEcartLesComplements(
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
+  await tracerAvantEffacement([email], "apporteur_adresse");
   const empreinte = hashEmailForLookup(email);
   if (!empreinte) return { apporteur: "aucun", presentationsAnonymisees: 0 };
   // Coordonnées séparées (prénom, nom de famille, adresse) : la ligne est ANONYMISÉE, jamais supprimée.
@@ -3970,6 +4115,16 @@ export async function eraseReseauApporteurForEmail(
     });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.

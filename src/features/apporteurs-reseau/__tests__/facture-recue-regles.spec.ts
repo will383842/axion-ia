@@ -1,6 +1,7 @@
 /** Règles des factures reçues et date promise (lot 4-F1). Montants INVENTÉS. */
 import { describe, expect, it } from "vitest";
 
+import { genererReglement } from "../challenge-reglement-genere";
 import { datePromisePrime, jourSeuilPaye } from "../date-promise-prime";
 import {
   controlerSaisie,
@@ -125,4 +126,27 @@ describe("texte du détail", () => {
     expect(t).toContain("article 293 B");
     expect(t).toContain("reste due");
   });
+
+  it.each([
+    ["2027-01-31", null, "2027-04-21"],
+    ["2027-01-31", 15, "2027-04-21"],
+    ["2027-12-31", null, "2027-02-24"],
+    ["2027-12-31", 15, "2027-02-24"],
+  ])(
+    "règlement généré, fin %s, délai après rapport %s : date promise lue",
+    (finLe, carence, jour) => {
+      const reglement = genererReglement({
+        debutLe: "2027-01-01",
+        finLe,
+        paiementJusquAu: "2027-03-17",
+        marches: [
+          { seuil: 2, montantHtCents: 11_100, typeRecompense: "argent", libelleRecompense: null },
+        ],
+        prixNetMinimumCents: null,
+        carenceJours: carence,
+      });
+      const preuves = [{ journees: 2, payeeIntegralementLe: "2027-01-20" }];
+      expect(datePromisePrime({ reglement, seuil: 2, preuves })).toBe(jour);
+    },
+  );
 });

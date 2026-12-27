@@ -35,3 +35,14 @@
 .esp .note-chiffre{display:inline}
 /* Bouton-lien sur deux lignes (320 px) : aligné à gauche comme le texte autour, pas centré. */
 .esp .reprise button.underline{text-align:left}
+/* Les mêmes cinq cases quand la note est un choix (`EnqueteEntrepriseForm`, boutons radio) : la case est l'étiquette, le
+   rond la recouvre sans se voir, pour garder les flèches du clavier et le champ `note`. */
+.esp .reprise .note-r>label:has(>input){position:relative;display:grid;place-items:center;min-height:56px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--mocha);font:800 1.25rem/1 var(--font-sans);cursor:pointer}
+.esp .reprise .note-r>label>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+@media (hover:hover){.esp .reprise .note-r>label:hover{background:var(--sand)}}
+.esp .reprise .note-r>label:has(:checked){background:var(--tc);border-color:var(--tc);color:var(--color-paper)}
+.esp .reprise .note-r>label:has(:focus-visible){outline:3px solid var(--mocha);outline-offset:2px}
+/* Émargement : la demi-journée ouverte se voit au premier coup d'œil. */
+.esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
+/* « Signaler un besoin d'aménagement » : au téléphone étroit, l'exemple du champ tient en entier. */
+@media (max-width:389px){.esp .card textarea#besoin-adaptation{min-height:200px}}

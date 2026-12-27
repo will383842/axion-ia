@@ -43,10 +43,10 @@ describe("interrupteur et plafond", () => {
     expect(verifierActif()).toBe(true);
   });
 
-  it("plafond : 50 par défaut, jamais illimité sur une valeur illisible", () => {
+  it("plafond : 15 par défaut, jamais illimité sur une valeur illisible", () => {
     for (const v of ["", "0", "-3", "beaucoup", "2.5"]) {
       vi.stubEnv("APPORTEUR_VERIFIER_PLAFOND", v);
-      expect(plafondVerifications()).toBe(50);
+      expect(plafondVerifications()).toBe(15);
     }
     vi.stubEnv("APPORTEUR_VERIFIER_PLAFOND", "7");
     expect(plafondVerifications()).toBe(7);

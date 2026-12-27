@@ -34,7 +34,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   challenges: {
     titre: "Des challenges chaque mois",
     texte: fixe(
-      "Des challenges différents chaque mois. Ils portent sur les Journées IA apportées par vous et payées en entier. Participer est libre : aucun objectif n'est imposé.",
+      "Chaque challenge a son règlement et porte sur des commandes payées en entier. Participer est libre : aucun objectif n'est imposé.",
     ),
   },
   "espace-personnel": {
@@ -71,9 +71,9 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
     ),
   },
   paiement: {
-    titre: "Un paiement daté",
+    titre: "Un paiement prévu au contrat",
     texte: fixe(
-      "Commission payée au plus tard 30 jours après le paiement complet du client, si vos pièces sont à jour.",
+      "Le client a tout payé : votre commission vous est virée, dans le délai écrit dans votre contrat, si vos pièces sont à jour.",
     ),
   },
   "arret-libre": {
@@ -85,8 +85,8 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
     texte: fixe("Vous n'avez pas à connaître l'IA pour présenter une entreprise."),
   },
   "contrat-lisible": {
-    titre: "Un contrat lisible avant",
-    texte: fixe("Les autres conditions sont dans le contrat, lisible avant de signer."),
+    titre: "Un contrat à lire avant de signer",
+    texte: fixe("Les autres conditions de la commission y sont écrites."),
   },
 };
 

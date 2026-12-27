@@ -31,6 +31,13 @@ const etat = vi.hoisted(() => ({
   tables: {} as Record<string, Array<Record<string, unknown>>>,
 }));
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string) => `h:${e.trim().toLowerCase()}`,
 }));
@@ -105,6 +112,9 @@ vi.mock("@/lib/prisma", () => {
     questionnaireQuestion: modele("questionnaireQuestion"),
     emailSuivi: modele("emailSuivi"),
     projetContact: modele("projetContact"),
+    espaceClientMembre: modele("espaceClientMembre"),
+    espaceClientLien: modele("espaceClientLien"),
+    espaceClientSession: modele("espaceClientSession"),
     clientTache: modele("clientTache"),
     effacementJournal: modele("effacementJournal"),
   };

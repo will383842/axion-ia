@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   pieces: vi.fn(),
   commissions: vi.fn(),
   factures: vi.fn(),
+  primes: vi.fn(async () => new Map<string, unknown>()),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -16,11 +17,18 @@ vi.mock("@/lib/prisma", () => ({
     pieceAutofactureApporteur: { findMany: m.pieces },
     commissionApporteur: { findMany: m.commissions },
     factureFormation: { findMany: m.factures },
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
   },
 }));
 vi.mock("../../paiement-integral", () => ({
   paiementsIntegrauxParFacture: async () => new Map(),
   lirePaiementsIntegrauxParFacture: async () => new Map(),
+}));
+
+vi.mock("../../prime-challenge", async (original) => ({
+  ...(await original<typeof import("../../prime-challenge")>()),
+  explicationsDesPrimes: m.primes,
 }));
 
 import {
@@ -124,6 +132,17 @@ describe("lireEntreeReleve", () => {
     expect(JSON.stringify(e)).not.toContain(PREFIXE_MOTIF_PRIME_A_REPRENDRE);
     const lecture = m.commissions.mock.calls[0]![0] as { select: Record<string, unknown> };
     expect(lecture.select["litigeMotif"]).toBe(true);
+  });
+
+  it("porte l'explication d'une prime, à sa seule ligne", async () => {
+    const prime = { titre: "Challenge d'essai" };
+    m.primes.mockResolvedValueOnce(new Map([["c1", prime]]));
+    m.commissions.mockResolvedValueOnce([
+      brute("c1", { activite: "prime_challenge" }),
+      brute("c2"),
+    ]);
+    const e = await lireEntreeReleve("a1", "2026-10", MAINTENANT);
+    expect(e.commissions.map((c) => c.prime)).toEqual([prime, undefined]);
   });
 
   it("refuse de tronquer : au-delà de la borne, la lecture échoue", async () => {

@@ -55,6 +55,7 @@ import {
   noterTentativeEchouee,
   noterIssueInconnue,
 } from "@/server/email/email-log";
+import { cloreTacheEspaceClientBloquee } from "@/server/email/tache-espace-client-bloquee";
 import { motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
@@ -928,6 +929,11 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           new Error("lien de signature non retiré après un échec définitif"),
         ),
       );
+    }
+    // E-mail d'accès à l'espace client tué deux fois : BullMQ ne rappelle pas le processeur, la ligne
+    // du journal resterait « en attente ». Les autres gabarits ne changent pas.
+    if (job && err.message === MESSAGE_BLOCAGE_BULLMQ) {
+      void cloreTacheEspaceClientBloquee({ id: job.id, gabarit: job.data.template });
     }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas
     // le processeur, la ligne resterait `pending`. `finishedOn` n'est posé que si le job ne sera
