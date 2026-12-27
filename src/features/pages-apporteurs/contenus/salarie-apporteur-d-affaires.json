@@ -1,0 +1,308 @@
+{
+  "slug": "salarie-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Un salarié peut-il être apporteur d'affaires ?",
+  "description": "Garder son emploi et recommander La Journée IA : contrat de travail à relire, SIREN actif, et ce que vous ne pouvez pas présenter chez Axion-IA.com.",
+  "h1": "Un salarié peut-il être apporteur d'affaires ?",
+  "h1Accent": "salarié",
+  "reponse": "Cela dépend d'abord de votre contrat de travail, à relire avant toute démarche. Du côté d'Axion-IA.com, un SIREN actif est demandé pour signer.",
+  "chapo": "Que vous occupiez un poste commercial ou non, la question est la même : garder son emploi et ajouter une activité indépendante.",
+  "fil": "Salarié et apport d'affaires",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Votre contrat d'abord", "Puis un SIREN"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "depart",
+      "intertitre": "Par quoi commencer avant de vous inscrire ?",
+      "accent": "commencer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Relisez votre contrat de travail avant de commencer.",
+          "Cherchez une clause d'exclusivité, une clause de non-concurrence et toute règle de confidentialité.",
+          "Demandez-vous si votre activité d'apporteur touche au métier de votre employeur.",
+          "Prévoyez du temps et du matériel qui sont bien les vôtres.",
+          "Prévoyez un numéro SIREN en activité, demandé pour signer."
+        ]
+      }
+    },
+    {
+      "id": "contrat",
+      "intertitre": "Que faut-il relire dans votre contrat de travail ?",
+      "accent": "contrat",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Axion-IA.com ne lit pas votre contrat de travail et ne tranche pas à sa place. En signant avec nous, vous déclarez que cette activité ne heurte aucune clause que vous avez déjà acceptée.",
+          "Une convention collective ou un statut professionnel peut aussi fixer des limites. Si un point reste flou, posez la question par écrit à votre service des ressources humaines ou à un conseil.",
+          "La fiche publique sur le cumul d'un emploi et d'une micro-entreprise figure plus bas. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Comment avancer sans mettre votre emploi en jeu ?",
+      "accent": "emploi",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Relire",
+            "texte": "Contrat, avenants et règlement intérieur, avant le moindre contact."
+          },
+          {
+            "titre": "Déclarer une activité",
+            "texte": "Le numéro SIREN s'obtient auprès du guichet des formalités."
+          },
+          {
+            "titre": "Signer avec Axion-IA.com",
+            "texte": "Vous lisez le contrat avant, puis vous fournissez votre numéro actif."
+          },
+          {
+            "titre": "Recommander hors de votre poste",
+            "texte": "Vos contacts personnels, sur votre temps à vous, avec l'accord de chacun."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que recommandez-vous à côté de votre métier ?",
+      "accent": "métier",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se déroule chez l'entreprise cliente. Vous n'avez pas à l'expliquer ni à la vendre : vous signalez qu'une équipe peut y avoir intérêt.",
+          "Le reste se passe entre l'entreprise et Axion-IA.com. Aucun compte rendu ne vous est ensuite demandé."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Quelle commission prévoit le contrat ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles sur le cumul ?",
+      "accent": "cumul",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Cumuler un emploi salarié et une micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+            "texte": "La fiche publique pour les personnes en poste."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Les cotisations et déclarations d'une activité indépendante."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quelles entreprises pouvez-vous avoir en tête ?",
+      "accent": "entreprises",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de maintenance industrielle",
+            "texte": "Connue par un ami dirigeant : interventions, devis et rapports s'accumulent au bureau.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association de services à la personne",
+            "texte": "Rencontrée dans votre vie de quartier : plannings et comptes rendus prennent du temps.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et si vous êtes commercial en poste ?",
+  "questions": [
+    {
+      "question": "Puis-je présenter mon employeur ou ses clients ?",
+      "reponse": "Votre employeur, non : le contrat exclut aussi votre propre entreprise. Pour ses clients, relisez d'abord votre contrat de travail, qui peut l'interdire. Axion-IA.com ne tranche pas à sa place.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        }
+      ]
+    },
+    {
+      "question": "Un commercial salarié peut-il se servir de son fichier clients ?",
+      "reponse": "Relisez d'abord votre contrat de travail : il peut l'interdire. Tenez-vous à vos relations personnelles, et demandez un avis si vous hésitez. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il prévenir mon employeur ?",
+      "reponse": "Votre contrat de travail peut le demander. Relisez-le, puis décidez : Axion-IA.com n'informe pas votre employeur à votre place.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercial-salarie-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous avez un emploi et des contacts à part ?",
+    "accent": "contacts",
+    "texte": "Un rendez-vous permet de lire notre contrat ensemble, avant toute signature."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "Relisez votre contrat de travail avant de commencer.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+    }
+  ]
+}

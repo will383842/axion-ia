@@ -1,0 +1,364 @@
+{
+  "slug": "facturer-une-commission-d-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Comment facturer une commission d'apporteur d'affaires ?",
+  "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, avoir, TVA et cotisations, point par point.",
+  "h1": "Comment facturer une commission d'apporteur d'affaires ?",
+  "h1Accent": "facturer",
+  "reponse": "Chez Axion-IA.com, vous n'écrivez pas la facture : la société l'établit à votre nom, c'est une autofacture. Elle est préparée quand le client a payé toute sa facture.",
+  "chapo": "Voici quel document part, qui le fait et où le retrouver.",
+  "fil": "Facturer sa commission",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Client payé", "Autofacture", "Virement"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "circuit",
+      "intertitre": "Dans quel ordre tout se passe-t-il ?",
+      "accent": "ordre",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "le virement a lieu au plus tard 30 jours après cet encaissement"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Le client paie",
+            "texte": "La totalité de la part qui ouvre commission arrive sur le compte de la société."
+          },
+          {
+            "titre": "L'autofacture est établie",
+            "texte": "Ce jour-là, ou au premier jour ouvré où le paiement est constaté."
+          },
+          {
+            "titre": "Vous la recevez",
+            "texte": "Elle arrive par courrier électronique, avec un décompte détaillé."
+          },
+          {
+            "titre": "Le virement part",
+            "texte": "Au plus tard 30 jours après le paiement complet du client."
+          }
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi autour de la facture ?",
+      "accent": "fait",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Une autofacture est établie pour chaque encaissement intégral"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Fait par Axion-IA.com",
+            "points": [
+              "La facture à votre nom et pour votre compte.",
+              "Le décompte : prix facturé, prix public, commission, date de paiement.",
+              "L'envoi du document et le virement."
+            ]
+          },
+          {
+            "titre": "Reste à vous",
+            "points": [
+              "Vérifier le document reçu et signaler une erreur dans les trente jours.",
+              "Tenir à jour votre régime de taxe et vos coordonnées bancaires.",
+              "Déclarer vos sommes et payer vos cotisations."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "autofacture",
+      "intertitre": "Qu'est-ce qu'une autofacture ?",
+      "accent": "autofacture",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Une autofacture est établie pour chaque encaissement intégral"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Ce mandat est exclusivement un mandat de facturation"
+          }
+        ],
+        "paragraphes": [
+          "C'est une facture émise par le client au nom de son prestataire, grâce à un mandat de facturation. Le document porte la mention d'autofacturation.",
+          "Une autofacture couvre un paiement complet. Si plusieurs commissions deviennent dues le même jour, un seul document les réunit. Le mandat peut être dénoncé avec un préavis de trente jours.",
+          "La fiche publique sur les mentions d'une facture figure plus bas. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "exemple",
+      "intertitre": "Quel montant peut figurer sur une facture ?",
+      "accent": "montant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "une mise en service facturée 6 000 € HT et payée en totalité donne 900 €"
+          }
+        ],
+        "etiquette": "Exemple écrit dans le contrat",
+        "paragraphes": [
+          "À titre indicatif, selon le contrat : {{exempleBase}} HT de mise en service payés en entier donnent {{exempleResultat}} HT sur votre document.",
+          "Ce montant est brut et hors taxes : la société n'en retire ni vos impôts ni vos cotisations."
+        ]
+      }
+    },
+    {
+      "id": "avoir",
+      "intertitre": "Que se passe-t-il en cas d'avoir ?",
+      "accent": "avoir",
+      "fond": "mocha",
+      "bloc": {
+        "type": "cas-commission",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Lorsque le client est remboursé en totalité par un avoir, la commission correspondante est annulée"
+          }
+        ],
+        "cas": [
+          {
+            "etat": "due",
+            "titre": "Aucun avoir",
+            "texte": "Le document reste tel quel et le virement suit dans le délai prévu."
+          },
+          {
+            "etat": "annulee",
+            "titre": "Avoir total au client",
+            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée."
+          },
+          {
+            "etat": "reduite",
+            "titre": "Avoir partiel au client",
+            "texte": "La somme est recalculée sur le prix net, et l'écart fait l'objet d'une reprise."
+          }
+        ]
+      }
+    },
+    {
+      "id": "taxe",
+      "intertitre": "Et la TVA, et les cotisations ?",
+      "accent": "cotisations",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "TVA non applicable, article 293 B du CGI"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**La commission est un montant brut, exprimé hors taxes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**6.3** L'Apporteur garantit l'exactitude"
+          }
+        ],
+        "paragraphes": [
+          "La facture suit le régime de taxe que vous avez déclaré. En franchise en base, elle porte la mention de non-application prévue par le code des impôts.",
+          "Ne choisissez pas un régime au hasard : une information inexacte peut vous coûter un rappel. Un comptable peut confirmer le vôtre.",
+          "Les cotisations et les impôts sur ces sommes sont à votre charge. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles de facturation ?",
+      "accent": "règles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Les mentions obligatoires d'une facture",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
+            "texte": "Dont la mention propre à l'autofacturation."
+          },
+          {
+            "nom": "La facturation entre professionnels",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23208",
+            "texte": "La fiche générale sur la facture."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Pour les déclarations et cotisations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas-types",
+      "intertitre": "Quel type de client donne lieu à ces documents ?",
+      "accent": "client",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un négoce de boissons",
+            "texte": "La commande payée par ce client déclenche un document à votre nom.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un établissement public de coopération culturelle",
+            "texte": "Le même circuit s'applique quand le payeur est un organisme public.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que vérifie-t-on sur ses documents ?",
+  "questions": [
+    {
+      "question": "Où retrouver mes factures et mes documents ?",
+      "reponse": "Ils vous sont envoyés par courrier électronique, et votre espace personnel liste vos factures quand il est ouvert.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.7"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je émettre moi-même la facture ?",
+      "reponse": "Le contrat prévoit que la société l'établit à votre nom. La fin du mandat ne supprime pas la commission : un autre circuit prend alors le relais.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne fait obstacle ni à l'acquisition ni au paiement des commissions"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une question sur le circuit des factures ?",
+    "accent": "factures",
+    "texte": "Le rendez-vous sert aussi à relire ces articles du contrat avec vous."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "Le document porte la mention d'autofacturation.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Page officielle non ouverte : à relire", "Seconde relecture à faire"]
+    }
+  ]
+}
