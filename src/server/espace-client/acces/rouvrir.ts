@@ -6,7 +6,10 @@
 import type { Tx } from "./membre";
 import { accesRouvrable } from "./regles";
 
-type Lecteur = Pick<Tx, "clientContact" | "espaceClientMembre" | "clientFusionElement">;
+type Lecteur = Pick<
+  Tx,
+  "activityLog" | "clientContact" | "espaceClientMembre" | "clientFusionElement"
+>;
 
 export interface AccesFerme {
   readonly id: string;
@@ -17,7 +20,8 @@ export interface AccesFerme {
 
 /**
  * Le DERNIER accès de chaque personne toujours là, sans accès vivant ni adresse libre sur la fiche, fermé
- * pour un motif qui se rouvre, et qu'aucune fusion n'a déplacée depuis. `contactId` borne à une personne.
+ * pour un motif qui se rouvre, qu'aucune fusion n'a déplacée depuis, et dont la fiche n'a pas changé
+ * d'entreprise depuis. `contactId` borne à une personne.
  */
 export async function accesARouvrir(
   db: Lecteur,
@@ -59,8 +63,9 @@ export async function accesARouvrir(
     return [{ id, contactId: p.id, nom: p.nom, role, retireLe }];
   });
   const deplacees = await deplaceesParUneFusion(db, candidats);
+  const change = await dernierChangementDEntreprise(db, clientId, candidats);
   return candidats
-    .filter((c) => !deplacees.has(c.contactId))
+    .filter((c) => !deplacees.has(c.contactId) && (change === null || change < c.retireLe))
     .map(({ id, contactId: personne, nom, role }) => ({ id, contactId: personne, nom, role }));
 }
 
@@ -91,4 +96,36 @@ async function deplaceesParUneFusion(
       })
       .map((x) => x.elementId),
   );
+}
+
+/**
+ * Quand la fiche a-t-elle changé d'entreprise ou de type pour la dernière fois, depuis la plus ancienne de
+ * ces fermetures ? Le changement ferme les accès VIVANTS (`entreprise_changee`) ; un accès déjà fermé garde
+ * son motif, qui ne dit pas que la fiche est devenue celle d'une autre entreprise.
+ *
+ * Les deux traces sont écrites dans la transaction du changement, qui échoue sans elles. Un premier SIREN
+ * posé (`sirenAvant` nul) n'est pas un changement ; une trace illisible en est un, vers le plus fermé.
+ */
+async function dernierChangementDEntreprise(
+  db: Pick<Lecteur, "activityLog">,
+  clientId: string,
+  acces: readonly { readonly retireLe: Date }[],
+): Promise<Date | null> {
+  if (acces.length === 0) return null;
+  const traces = await db.activityLog.findMany({
+    where: {
+      targetType: "Client",
+      targetId: clientId,
+      action: { in: ["qualiopi.client.siren_change", "qualiopi.client.type_change"] },
+      createdAt: { gte: new Date(Math.min(...acces.map((a) => a.retireLe.getTime()))) },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { action: true, changes: true, createdAt: true },
+  });
+  const premierSiren = (changes: unknown): boolean =>
+    (changes as { sirenAvant?: unknown } | null)?.sirenAvant === null;
+  const change = traces.find(
+    (t) => t.action !== "qualiopi.client.siren_change" || !premierSiren(t.changes),
+  );
+  return change?.createdAt ?? null;
 }

@@ -72,7 +72,7 @@ export function sessionVivante(s: SessionLue, maintenant: Date): boolean {
 }
 
 /** Un accès fermé pour ces motifs ne se rouvre pas d'un geste : on invite de nouveau, rien n'est hérité. */
-const FERMETURES_DEFINITIVES = new Set(["fusion", "effacement"]);
+const FERMETURES_DEFINITIVES = new Set(["fusion", "effacement", "entreprise_changee"]);
 export const accesRouvrable = (motif: string | null): boolean =>
   !FERMETURES_DEFINITIVES.has(motif ?? "");
 

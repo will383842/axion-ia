@@ -13,6 +13,7 @@ import {
 import { lireEtatEspaceClient } from "../interrupteur";
 import { avertissementAdresse, type AvertissementAdresse } from "./avertissements";
 import { inviterMembre, type ResultatInvitation } from "./inviter";
+import type { ActionAcces, MotifDeRetrait } from "./journal";
 import {
   espaceOuvertPourFiche,
   ficheOuvrable,
@@ -30,7 +31,7 @@ export const CHOIX_DE_ROLE = ROLES_ESPACE_CLIENT.map((value) => ({
 export const estRoleConnu = (role: string): role is RoleEspaceClient =>
   ROLES_ESPACE_CLIENT.some((r) => r === role);
 
-const MOTIFS: Readonly<Record<string, string>> = {
+const LIBELLE_MOTIF: Readonly<Record<MotifDeRetrait, string>> = {
   retrait: "Accès retiré par nos soins",
   contact_parti: "A quitté l'entreprise",
   fusion: "Fiche fusionnée avec une autre",
@@ -38,7 +39,10 @@ const MOTIFS: Readonly<Record<string, string>> = {
   effacement: "Données personnelles effacées",
   dormant: "Aucune visite depuis 12 mois",
   acces_coupes: "Tous les accès de l'entreprise ont été coupés",
+  entreprise_changee: "La fiche a changé d'entreprise ou de type",
 };
+const libelleMotif = (motif: string | null): string =>
+  LIBELLE_MOTIF[motif as MotifDeRetrait] ?? "Accès retiré";
 
 const MEMBRES_MAX = 200;
 const RETIRES_MAX = 50;
@@ -210,7 +214,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
                 m.retireMotif === "retrait" &&
                 (ontUnAcces.has(m.contactId) || dernierRetrait.get(m.contactId) !== m.id)
                   ? "Remplacé par un nouvel accès"
-                  : (MOTIFS[m.retireMotif ?? ""] ?? "Accès retiré"),
+                  : libelleMotif(m.retireMotif),
               retireLe: m.retireLe,
               derniereConnexionLe: m.derniereConnexionLe,
             },
@@ -227,6 +231,76 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
     ),
     propose: propose?.id ?? null,
   };
+}
+
+// ── Le journal ───────────────────────────────────────────────────────────────
+
+const LIBELLE_ACTION: Readonly<Record<ActionAcces, string>> = {
+  lien_demande: "Nouveau lien demandé",
+  // « Créé », pas « reçu » : l'échec d'un e-mail se lit dans « E-mails envoyés ».
+  lien_envoye: "Lien créé pour l'envoi",
+  connexion: "Connexion",
+  membre_invite: "Accès donné",
+  membre_retire: "Accès fermé",
+  role_change: "Rôle changé",
+  adresse_changee: "Adresse d'accès changée",
+  acces_coupes: "Tous les accès coupés",
+  piece_ouverte: "Pièce ouverte",
+  changement_espace: "Changement d'espace",
+};
+const JOURNAL_MAX = 50;
+
+export interface LigneDuJournal {
+  readonly id: string;
+  readonly le: Date;
+  readonly action: string;
+  /** Le rôle donné, ou le motif du retrait. */
+  readonly precision: string | null;
+  /** `null` : le geste vise toute la fiche. */
+  readonly personne: string | null;
+  readonly auteur: string;
+}
+
+/**
+ * Les 50 dernières lignes de CETTE fiche. Le journal ne porte que des identifiants : les noms se lisent
+ * ici, au moment d'afficher. Lecture seule, réservée à la console : l'entreprise ne voit jamais ce journal.
+ */
+export async function lireJournalDeLaFiche(clientId: string): Promise<readonly LigneDuJournal[]> {
+  const lignes = await prisma.espaceClientJournal.findMany({
+    where: { clientId },
+    orderBy: [{ creeLe: "desc" }, { id: "desc" }],
+    take: JOURNAL_MAX,
+  });
+  const auteurs = (type: string) =>
+    lignes.flatMap((l) => (l.acteurType === type && l.acteurId !== null ? [l.acteurId] : []));
+  const membres = [...lignes.flatMap((l) => l.membreId ?? []), ...auteurs("membre")];
+  // Par identifiant, sans `clientId` : une fusion a pu emmener la personne sur une autre fiche.
+  const [personnes, comptes] = await Promise.all([
+    prisma.espaceClientMembre.findMany({
+      where: { id: { in: [...new Set(membres)] } },
+      select: { id: true, contact: { select: { nom: true } } },
+    }),
+    prisma.adminUser.findMany({
+      where: { id: { in: [...new Set(auteurs("console"))] } },
+      select: { id: true, name: true },
+    }),
+  ]);
+  const nomDuMembre = new Map(personnes.map((m) => [m.id, m.contact.nom]));
+  const nomDuCompte = new Map(comptes.map((c) => [c.id, c.name]));
+  const auteur = (type: string, id: string | null): string => {
+    if (type === "systeme") return "automatique";
+    if (type === "public") return "depuis la page de connexion";
+    return (type === "membre" ? nomDuMembre : nomDuCompte).get(id ?? "") ?? "compte supprimé";
+  };
+  return lignes.map((l) => ({
+    id: l.id,
+    le: l.creeLe,
+    action: LIBELLE_ACTION[l.action as ActionAcces] ?? "Geste inconnu",
+    precision:
+      l.role !== null ? libelleRole(l.role) : l.motif !== null ? libelleMotif(l.motif) : null,
+    personne: l.membreId === null ? null : (nomDuMembre.get(l.membreId) ?? "Personne introuvable"),
+    auteur: auteur(l.acteurType, l.acteurId),
+  }));
 }
 
 /**

@@ -10,7 +10,7 @@ import Link from "next/link";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
-import { formatDateFrShort } from "@/lib/format-date-fr";
+import { formatDateFrShort, formatTimeFr } from "@/lib/format-date-fr";
 import {
   changerAdresseEspaceClientFormAction,
   changerRoleEspaceClientFormAction,
@@ -23,9 +23,11 @@ import { peutEngager } from "@/server/auth/habilitations";
 import {
   CHOIX_DE_ROLE,
   lireEspaceDeLaFiche,
+  lireJournalDeLaFiche,
   type AccesARouvrir,
   type AccesRetire,
   type EspaceDeLaFiche,
+  type LigneDuJournal,
   type MembreDeLaListe,
 } from "@/server/espace-client/acces/console";
 import {
@@ -68,12 +70,13 @@ export const voitOngletEspaceClient = (role: string): boolean =>
 
 export async function ongletEspaceClient(ctx: ContexteFiche): Promise<React.ReactElement | null> {
   if (!voitOngletEspaceClient(ctx.role)) return null;
-  const [espace, rapports] = await Promise.all([
+  const [espace, rapports, journal] = await Promise.all([
     lireEspaceDeLaFiche(ctx.clientId),
     // Une panne des rapports ne cache pas la liste des accès, et ne se lit pas comme « rien ».
     lireRapportsEspaceClient(ctx.clientId).catch(() => null),
+    lireJournalDeLaFiche(ctx.clientId).catch(() => null),
   ]);
-  return <VueEspaceClient ctx={ctx} espace={espace} rapports={rapports} />;
+  return <VueEspaceClient ctx={ctx} espace={espace} rapports={rapports} journal={journal} />;
 }
 
 type Contexte = Pick<ContexteFiche, "clientId" | "qBase" | "message" | "erreur" | "sp">;
@@ -83,10 +86,12 @@ export function VueEspaceClient({
   ctx,
   espace,
   rapports,
+  journal,
 }: {
   ctx: Contexte;
   espace: EspaceDeLaFiche;
   rapports: RapportsEspaceClient | null;
+  journal: readonly LigneDuJournal[] | null;
 }): React.ReactElement {
   const peutInviter = espace.etat === "ouvert" && espace.ficheOuvrable;
   // Rendu tel quel au serveur, qui seul le juge ; une forme inconnue n'affiche rien.
@@ -118,6 +123,7 @@ export function VueEspaceClient({
         <CouperTout clientId={ctx.clientId} n={espace.membres.length} />
       ) : null}
       {espace.ficheOuvrable ? <Rapports rapports={rapports} qBase={ctx.qBase} /> : null}
+      <Journal lignes={journal} />
     </div>
   );
 }
@@ -518,6 +524,45 @@ function CouperTout({ clientId, n }: { clientId: string; n: number }): React.Rea
           </AdminButton>
         </form>
       </details>
+    </section>
+  );
+}
+
+// ── Le journal ───────────────────────────────────────────────────────────────
+
+/** Pour l'équipe seulement. `null` : lecture en panne, à ne pas confondre avec un journal vide. */
+function Journal({ lignes }: { lignes: readonly LigneDuJournal[] | null }): React.ReactElement {
+  return (
+    <section className={carteCls} aria-labelledby="espace-client-journal">
+      <h2 id="espace-client-journal" className={titreCls}>
+        Journal des accès
+      </h2>
+      {lignes === null ? (
+        <p role="status" className={texteCls}>
+          Lecture impossible pour le moment. Rechargez la page.
+        </p>
+      ) : lignes.length === 0 ? (
+        <p className={`${texteCls} ${mutedCls}`}>Aucun geste enregistré.</p>
+      ) : (
+        <details>
+          <summary className={resumeCls}>
+            {lignes.length > 1
+              ? `Voir les ${lignes.length} derniers gestes`
+              : "Voir le dernier geste"}
+          </summary>
+          <ul className={`mt-[var(--space-admin-2)] space-y-[var(--space-admin-2)] ${texteCls}`}>
+            {lignes.map((l) => (
+              <li key={l.id} className="break-words">
+                {formatDateFrShort(l.le)} à {formatTimeFr(l.le)} :{" "}
+                <span className="font-medium">{l.action}</span>
+                {l.precision === null ? "" : ` (${l.precision})`}
+                {l.personne === null ? "" : `, ${l.personne}`}
+                <span className={mutedCls}> · {l.auteur}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }
