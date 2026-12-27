@@ -131,6 +131,23 @@ describe("valider plusieurs primes : l'écran", () => {
     expect(html).not.toContain("Valider les primes cochées");
   });
 
+  it("bouton désactivé pendant l'envoi, limite annoncée, case juste après le nom", async () => {
+    const html = await rendre();
+    // `aria-busy` : le bouton suit l'envoi en cours (`AdminSubmitButton`), un second clic ne part pas.
+    expect(html).toMatch(/<button[^>]*aria-busy="false"[^>]*>Valider les primes cochées/);
+    expect(html).toContain("30 primes au plus en une fois");
+    const titres = [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) =>
+      m[1]!.replace(/<[^>]+>/g, ""),
+    );
+    expect(titres.indexOf("En lot")).toBe(1);
+  });
+
+  it("rapport : quand demander la facture, seulement si une prime est validée", async () => {
+    expect(await rendre({ lot: "1" })).toContain("demandez sa facture à la personne");
+    const rien = await rendre({ lot: "0", refus: `${P(1)}:litige` });
+    expect(rien.split('role="status"')[1]!.split("</ul>")[0]).not.toContain("demandez sa facture");
+  });
+
   it("rapport : le compte, chaque refus avec le nom et le motif ; rien d'inventé par l'adresse", async () => {
     const html = await rendre({
       lot: "2",
