@@ -15,6 +15,38 @@ export interface Mise {
   contenu?: ReactNode;
 }
 
+type SectionDefinition = SectionPage & { bloc: Extract<BlocPage, { type: "definition" }> };
+
+const estDefinition = (s: SectionPage): s is SectionDefinition => s.bloc.type === "definition";
+
+/** Les définitions qui se suivent sont réunies ; toute autre section reste seule. */
+function groupes(sections: ReadonlyArray<SectionPage>): SectionPage[][] {
+  return sections.reduce<SectionPage[][]>((acc, s) => {
+    const dernier = acc.at(-1);
+    if (dernier && estDefinition(s) && estDefinition(dernier[0]!)) dernier.push(s);
+    else acc.push([s]);
+    return acc;
+  }, []);
+}
+
+/** Plusieurs définitions à la suite : une grille de fiches, l'intertitre sert de titre à chaque fiche. */
+function Lexique({ definitions }: { definitions: ReadonlyArray<SectionDefinition> }) {
+  const n = definitions.length;
+  const colonnes = n % 2 === 0 && n % 3 !== 0 ? 2 : 3;
+  return (
+    <div className={`aa-sec aa-sec--${definitions[0]!.fond} aa-b1-lexique`}>
+      <div className={`p27-in aa-b1-lexique-g aa-b1-lexique-g--${colonnes}`}>
+        {definitions.map((s) => (
+          <section key={s.id} id={s.id} className="aa-carte" aria-labelledby={`${s.id}-titre`}>
+            <Titre niveau={2} id={`${s.id}-titre`} texte={s.intertitre} accent={s.accent} />
+            <p>{s.bloc.definition}</p>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SectionsB1({
   ctx,
   sections = ctx.page.sections,
@@ -25,8 +57,10 @@ export function SectionsB1({
   /** `null` : la section entière est absente (rien à montrer). */
   mise: (bloc: BlocPage, rang: number) => Mise | null;
 }) {
-  return sections.map((s, rang) => {
-    const m = mise(s.bloc, rang);
+  return groupes(sections).map((groupe) => {
+    const s = groupe[0]!;
+    if (groupe.length > 1) return <Lexique key={s.id} definitions={groupe.filter(estDefinition)} />;
+    const m = mise(s.bloc, sections.indexOf(s));
     if (!m) return null;
     return (
       <section

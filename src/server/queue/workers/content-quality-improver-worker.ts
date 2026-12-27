@@ -625,7 +625,12 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
   }
   // Chemin le plus fréquent de sortie de boucle (cap atteint, rejet ferme sans
   // P0) : c'est lui qui produisait le gros des orphelins.
-  if (nextStatus === "needs_review") {
+  // Un rejet ferme (quarantaine) qui porte un texte a aussi sa fiche : sans elle, aucun écran ne
+  // le montrait. Aucune voie automatique ne publie ni ne relance une fiche en quarantaine.
+  const corps = (existingOutput as { bodyHtml?: unknown }).bodyHtml;
+  const quarantaineAvecTexte =
+    nextStatus === "quarantined_critical" && typeof corps === "string" && corps.trim() !== "";
+  if (nextStatus === "needs_review" || quarantaineAvecTexte) {
     await ensurePendingReviewRow(contentGenJobId, debutPasse);
   }
 

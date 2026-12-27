@@ -309,19 +309,46 @@ function plusJours(jour: string, n: number): string {
 }
 
 /**
+ * Le premier jour où un challenge peut être annoncé, selon sa durée (bornes incluses) : un ou deux jours,
+ * trois jours avant (J-3) ; une semaine au plus, sept jours avant (J-7) ; au-delà, ou sans `finLe`, le 20 du
+ * mois précédent.
+ */
+export function ouvertureAnnonce(c: { debutLe: string; finLe?: string }): string {
+  if (c.finLe) {
+    const jours = (Date.parse(c.finLe) - Date.parse(c.debutLe)) / 86_400_000 + 1;
+    if (jours <= 2) return plusJours(c.debutLe, -3);
+    if (jours <= 7) return plusJours(c.debutLe, -7);
+  }
+  return ouvertureReglement(c.debutLe);
+}
+
+/** « À venir » quand les paliers sont allumés : publié, annoncé (`ouvertureAnnonce`), pas encore commencé. */
+export function annonceAVenir(
+  c: { statut: StatutChallenge; debutLe: string; finLe?: string },
+  aujourdhui: string,
+): boolean {
+  return c.statut === "publie" && ouvertureAnnonce(c) <= aujourdhui && aujourdhui < c.debutLe;
+}
+
+/**
  * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
- * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
- * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le jour
+ * d'ouverture selon la durée (`ouvertureAnnonce`). Une seule règle pour « publié avant le 20 », « publié après le 20 » et
  * « publié en cours de mois ».
  *
  * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
- * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
- * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ * lendemain (décision du dirigeant, 2026-12-05). Ouverture selon la durée (`ouvertureAnnonce`) ; l'encart
+ * « À venir » ne la suit que niveaux allumés. Éteints, il ouvre le 20 (`fenetreAnnonce`), même pour un
+ * temps fort : l'e-mail et l'encart n'apparaissent alors pas le même jour.
  */
-export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
-  const le20 = ouvertureReglement(c.debutLe);
+export function jourAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const ouverture = ouvertureAnnonce(c);
   const decision = jourParisDe(c.annonceDecideeAt);
-  return decision > le20 ? decision : le20;
+  return decision > ouverture ? decision : ouverture;
 }
 
 /**
@@ -331,11 +358,13 @@ export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): str
 export function annonceDansSaFenetre(
   c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
   aujourdhui: string,
+  /** Jours passés à attendre qu'un autre challenge ait fini de servir (une annonce par jour et par personne). */
+  joursDAttente = 0,
 ): boolean {
   const jour = jourAnnonce(c);
   return (
     jour <= aujourdhui &&
-    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE + joursDAttente) &&
     aujourdhui <= c.finLe
   );
 }
@@ -656,6 +685,11 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
   return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
 }
 
+/** Le règlement DU challenge écarte-t-il une Journée trouvée par Axion ? Muet : il n'est jamais durci. */
+export function reglementExclutVentesAxion(reglement: string | undefined): boolean {
+  return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
+}
+
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
 export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
   const apresRapport = plusJours(rapportRemisLe, jours);
@@ -669,3 +703,24 @@ export function seuilAtteint(n: number, seuil: number): boolean {
 
 /** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
 export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
+
+// ── Lot 5-C2 : les produits qui comptent, challenge par challenge ──────────────────────────────
+
+/** Ce qu'une vente comptée peut être. Une « formation » ne compte que si le challenge la coche. */
+export type ProduitQuiCompte = ProduitChallenge | "formation";
+
+const PRODUITS_QUI_COMPTENT: readonly ProduitQuiCompte[] = [...PRODUITS_CHALLENGE, "formation"];
+
+/**
+ * La liste d'un challenge : sans liste, son seul `produit` ; sinon les produits connus de la liste.
+ * `null` : la liste ne se lit pas (ou ne porte aucun produit connu), l'appelant ne décide rien.
+ */
+export function produitsQuiComptent(c: {
+  produit: string;
+  produitsEligibles?: unknown;
+}): readonly ProduitQuiCompte[] | null {
+  const liste = c.produitsEligibles ?? [c.produit];
+  if (!Array.isArray(liste)) return null;
+  const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
+  return connus.length > 0 ? connus : null;
+}

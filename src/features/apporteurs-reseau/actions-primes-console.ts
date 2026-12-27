@@ -33,7 +33,12 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
-import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
+import {
+  constaterChallengesAvecEtat,
+  leverGelPrime,
+  niveauxPubliesIntacts,
+  recompterPrime,
+} from "./challenge-constat";
 import {
   controlerComptage,
   controlerRapports,
@@ -50,6 +55,13 @@ import {
   PREFIXES_GEL_RECOMPTE,
   seuilAtteint,
 } from "./challenge-regles";
+import {
+  annulerRemiseLot,
+  marquerLotCommande,
+  marquerLotRemis,
+  refuserLot,
+} from "./challenge-recompenses";
+import type { ResultatLot } from "./challenge-recompenses";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { retenir } from "./manquement";
@@ -58,8 +70,9 @@ import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recu
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
-import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
+import { preuveEcarteeSousVerrou } from "./origine-vente";
 import {
   contratCourait,
   jourAtteint,
@@ -114,6 +127,7 @@ export type CodeErreurPrime =
   | "avenant_refuse"
   | "registre"
   | "sous_seuil"
+  | "niveaux_modifies"
   | "litige"
   | "challenge_annule"
   | "source"
@@ -134,6 +148,7 @@ export type CodeErreurPrime =
   | "prime_acquise"
   | "pas_versee"
   | "rien_a_ramener"
+  | "lot_commande"
   | "technique";
 
 export type ResultatPrime =
@@ -154,6 +169,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  niveaux_modifies:
+    "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   litige: "Une commission retenue est en litige : validation impossible.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible (source manquante) : validation impossible.",
@@ -185,6 +202,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -245,13 +263,14 @@ async function tracer(
   id: string,
   adminId: string,
   changes: Record<string, unknown>,
+  targetType: "challenge_prime" | "challenge_lot" = "challenge_prime",
 ): Promise<void> {
   try {
     await prisma.activityLog.create({
       data: {
         adminUserId: adminId,
         action,
-        targetType: "challenge_prime",
+        targetType,
         targetId: id,
         changes: changes as object,
       },
@@ -381,6 +400,9 @@ export async function validerPrime(
           ])
         ).get(challenge.id) ?? null;
       if (!paliers) return refus("source");
+      // Mêmes conditions que le constat. D'avant les niveaux, à un seul seuil : rien n'est vérifié.
+      const aNiveaux = challenge.version != null || challenge.niveau != null || paliers.length > 1;
+      if (aNiveaux && !niveauxPubliesIntacts(challenge, paliers)) return refus("niveaux_modifies");
     }
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
 
@@ -394,6 +416,8 @@ export async function validerPrime(
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
         prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
@@ -571,10 +595,19 @@ export async function validerPrime(
         }
       : {};
 
+    let origineChangee = false;
     // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
+        // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
+        if (
+          challengesPaliersActifs() &&
+          (await preuveEcarteeSousVerrou(tx, id, challenge.reglement, recompte.preuves))
+        ) {
+          origineChangee = true;
+          return null;
+        }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
         const recompteEcrit = {
@@ -677,6 +710,8 @@ export async function validerPrime(
         return { commissionId: commission.id, montantCents: montant };
       },
     );
+    // « Réessayez » : le clic suivant recompte sans la vente retirée.
+    if (origineChangee) return refus("technique");
     if (!ecrit) return refus("deja_decidee");
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",
@@ -767,6 +802,8 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
         prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
@@ -1241,9 +1278,13 @@ type Argent = "rien" | "annulee" | "retenue" | "reprise";
  */
 async function reprendreCommission(
   tx: Tx,
-  commission: Commission,
+  lue: Commission,
   o: { motif: string; annulationLe: Date; maintenant: Date; adminId: string; prevenir: boolean },
 ): Promise<{ argent: Argent; factureRetiree?: true } | { fin: ResultatPrime }> {
+  // Relue : une ligne d'avant, sur la même facture reçue, a pu la retirer et libérer celle-ci.
+  const commission = estFactureRecue(lue.autofactureNumero)
+    ? ((await tx.commissionApporteur.findUnique({ where: { id: lue.id } })) ?? lue)
+    : lue;
   const montant = commission.montantCents ?? 0;
   const echec = (message: string) => ({
     fin: { ok: false, code: "reprise_impossible", message } as const,
@@ -1292,7 +1333,8 @@ async function reprendreCommission(
     return { argent: "retenue" };
   }
   if (["a_qualifier", "due", "en_attente_vigilance"].includes(commission.statut)) {
-    const r = await annulerCommission(commission.id, o.motif, o.adminId);
+    // Dans la transaction : le retrait de la facture vient d'écrire sur cette ligne.
+    const r = await annulerCommission(commission.id, o.motif, o.adminId, undefined, tx);
     if (!r.ok) return echec(r.message);
     if (o.prevenir)
       await sansBloquer(() =>
@@ -1362,6 +1404,8 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
         prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
@@ -1390,6 +1434,13 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         (acquise ? acquises : aReprendre).push(l);
       }
       if (acquises.length > 0 && aReprendre.length === 0) return { fin: refus("prime_acquise") };
+      // Un lot commandé et pas encore réglé serait donné sans rien reprendre : la commande d'abord.
+      const lotCommande = await tx.challengeRemiseLot.findFirst({
+        where: { primeId: id, statut: "commande" },
+        select: { id: true },
+      });
+      if (lotCommande && aReprendre.some((l) => l.commission.id === relue.commissionId))
+        return { fin: refus("lot_commande") };
       const argents: Argent[] = [];
       let factureRetiree = false;
       for (const l of aReprendre) {
@@ -1446,6 +1497,11 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           },
           data: { litigeDepuis: null, litigeMotif: null },
         });
+      // Un lot pas encore commandé ne se commandera plus : il est refusé avec le motif de la reprise.
+      await tx.challengeRemiseLot.updateMany({
+        where: { primeId: id, statut: "lot_a_commander" },
+        data: { statut: "refuse", motif: m, modifiePar: s.adminId },
+      });
       return {
         commissionId: relue.commissionId,
         argent: argents[0] ?? ("rien" as Argent),
@@ -1618,4 +1674,64 @@ export async function garderPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=gardee`);
+}
+
+// ── Récompenses en nature (lot 5-G1) : commande, remise, refus d'un lot. Éteint : aucun effet. ──
+
+async function gesteSurLot(
+  fd: FormData,
+  action: string,
+  geste: (id: string, adminId: string) => Promise<ResultatLot>,
+): Promise<never> {
+  const challengeId = texte(fd, "challengeId");
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${primesListe(challengeId)}?erreur=${s.code}`);
+  const id = texte(fd, "lotId");
+  if (!UUID.test(id)) return redirect(`${primesListe(challengeId)}?erreur=inconnu`);
+  let r: ResultatLot | null = null;
+  try {
+    r = await geste(id, s.adminId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-lot" },
+    });
+  }
+  if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
+  revalidatePath(primesListe(challengeId));
+  return redirect(`${primesListe(challengeId)}?retour=lot`);
+}
+
+export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.commande", (id, adminId) =>
+    marquerLotCommande(id, adminId, {
+      fournisseur: texte(fd, "fournisseur"),
+      commandeLe: texte(fd, "commandeLe"),
+      montantTtcCents: Number(texte(fd, "montantTtcCents")),
+    }),
+  );
+}
+
+export async function marquerLotRemisAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remis", (id, adminId) =>
+    marquerLotRemis(id, adminId, {
+      remisLe: texte(fd, "remisLe"),
+      preuve: texte(fd, "preuve"),
+      factureNumero: texte(fd, "factureNumero"),
+      factureAuNomDeLApporteur: texte(fd, "factureAuNom") === "on",
+      coutReelTtcCents: Number(texte(fd, "coutReelTtcCents")),
+    }),
+  );
+}
+
+export async function annulerRemiseLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.remise_annulee", (id, adminId) =>
+    annulerRemiseLot(id, adminId, texte(fd, "motif")),
+  );
+}
+
+export async function refuserLotAction(fd: FormData): Promise<void> {
+  await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
+    refuserLot(id, adminId, texte(fd, "motif"), texte(fd, "commandeRemboursee") === "on"),
+  );
 }

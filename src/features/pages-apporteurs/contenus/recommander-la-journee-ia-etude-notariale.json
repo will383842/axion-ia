@@ -1,0 +1,306 @@
+{
+  "slug": "recommander-la-journee-ia-etude-notariale",
+  "titre": "Comment présenter La Journée IA à une étude notariale ?",
+  "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
+  "h1": "Comment présenter La Journée IA à une étude notariale ?",
+  "h1Accent": "notariale",
+  "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
+  "fil": "Auprès d'une étude notariale",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Pièces", "Formalités", "Étude"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les formalités, le clerc valide l'état de chaque démarche et le notaire reste responsable du dossier.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le clerc valide l'état de chaque formalité ; le notaire reste responsable de l'accomplissement complet du dossier."
+      }
+    ]
+  },
+  "casLies": ["JC-10", "ME-18", "PI-05"],
+  "sections": [
+    {
+      "id": "secret",
+      "intertitre": "Quelle précaution passe avant tout le reste ?",
+      "accent": "précaution",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "Le notaire est un officier public et ministériel, soumis au secret professionnel. Le ministère de la Justice publie une fiche sur ce métier : ceci reste une information générale, pas un conseil.",
+          "Pour vous, la conséquence est simple : aucun nom de client de l'étude, aucun projet d'acte, aucune pièce ne passe entre vos mains.",
+          "C'est l'étude qui jugera de ce qu'elle peut confier à un outil. Vous n'avez pas à la rassurer sur ce point, ni à répondre à sa place.",
+          "Votre sujet tient en deux moments : avant la signature, quand il manque un papier, et après, quand une démarche reste sans retour."
+        ]
+      }
+    },
+    {
+      "id": "montrer",
+      "intertitre": "Quels exemples types ouvrir devant un clerc ?",
+      "accent": "clerc",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les formalités après signature suivies jusqu'à leur aboutissement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les délais de procédure et les audiences suivis sans angoisse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Retrouvez le bon document pendant que le client est au téléphone"
+          }
+        ],
+        "intro": "Une fiche d'exemple écrite pour le notariat, le suivi des formalités, et deux autres sur les échéances d'un dossier et le document introuvable."
+      }
+    },
+    {
+      "id": "interroger",
+      "intertitre": "Que demander sur la semaine d'une étude ?",
+      "accent": "semaine",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "le message dormait dans la boîte d'une collègue absente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Elles sont dans l'agenda de l'un, dans le dossier papier de l'autre"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Trois personnes fouillent dans les mails, les dossiers partagés et les clés USB"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Les échéances d'un dossier figurent-elles dans un seul agenda ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Combien de personnes fouillent quand un document signé reste introuvable ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Quand un collègue est absent, qui voit qu'une formalité a été rejetée ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Combien de relances partent encore à la main ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "interlocuteurs",
+      "intertitre": "Qui écouter, du notaire au clerc ?",
+      "accent": "clerc",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "service des formalités d'un office"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "l'office ne reprend plus un travail déjà payé une fois"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une étude à plusieurs notaires associés",
+            "texte": "Les associés décident ensemble des achats. Un responsable administratif prépare souvent le terrain : commencez par lui.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un office avec un bureau annexe",
+            "texte": "Les dossiers circulent entre deux adresses et deux équipes. Demandez qui répond du suivi à chaque endroit.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un notaire installé seul avec une assistante",
+            "texte": "Le titulaire tranche seul, entre deux rendez-vous. Une phrase sur les pièces manquantes vaut mieux qu'un long exposé.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "frontiere",
+      "intertitre": "Quelles limites ne pas franchir ?",
+      "accent": "limites",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Aucun avis sur un acte, une clause ou une succession.",
+          "Aucune anecdote tirée de votre propre dossier chez ce notaire.",
+          "Aucune idée qu'un outil relirait ou authentifierait à la place du notaire.",
+          "Vous travaillez dans cette étude ? Le contrat refuse que vous la déclariez."
+        ]
+      }
+    },
+    {
+      "id": "texte",
+      "intertitre": "Où lire les règles de la profession ?",
+      "accent": "profession",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Ministère de la Justice : le notaire",
+            "adresse": "https://www.justice.gouv.fr/justice-france/acteurs-justice/notaire",
+            "texte": "La fiche officielle sur le métier de notaire, à laisser parler si l'on vous interroge sur le secret."
+          }
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Que se passe-t-il quand l'étude accepte ?",
+      "accent": "accepte",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Déclarez l'office dans votre espace. La réservation court soixante jours ; si l'étude prend elle-même rendez-vous durant cette période, elle vous est attribuée six mois.",
+          "La suite appartient à Axion-IA.com : expliquer La Journée IA et ce qu'elle demande à l'étude. Vous ne négociez rien."
+        ]
+      }
+    },
+    {
+      "id": "revenu",
+      "intertitre": "Quelle somme revient à l'apporteur ensuite ?",
+      "accent": "somme",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "JC-10"
+    },
+    {
+      "type": "cas",
+      "id": "ME-18"
+    },
+    {
+      "type": "cas",
+      "id": "PI-05"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cabinet-d-avocats"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un office proche de vous attend-il toujours des papiers ?",
+    "accent": "papiers",
+    "texte": "Parlez-en avec nous à un rendez-vous, sans citer de dossier. Nous regarderons ensemble comment aborder l'étude."
+  },
+  "droit": [
+    {
+      "phrase": "Le notaire est un officier public et ministériel, soumis au secret professionnel.",
+      "adresseOfficielle": "https://www.justice.gouv.fr/justice-france/acteurs-justice/notaire",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

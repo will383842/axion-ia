@@ -24,6 +24,10 @@
  */
 
 import {
+  viderOriginesVentes,
+  viderOriginesVentesClients,
+} from "@/features/apporteurs-reseau/origine-vente-rgpd";
+import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
 } from "@/server/guides-reseau/merci-statut";
@@ -45,10 +49,12 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
+import { neutraliserLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -1080,6 +1086,9 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     });
     anonymises += 1;
   }
+  // Origine des ventes d'apporteurs (lot 5-C1) : preuve et motif, texte libre, peuvent nommer le contact. Vidés
+  // aussi sur une fiche retenue : ce ne sont pas des pièces comptables.
+  await viderOriginesVentesClients(fiches.map((c) => c.id));
 
   return { anonymises, retenusObligationComptable: retenus.length };
 }
@@ -1404,8 +1413,7 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
 // passe par les fonctions ci-dessous ; aucun ne pose le drapeau lui-même.
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** Texte mis à la place d'un nom effacé dans le dossier client. */
-export const PERSONNE_EFFACEE = "Personne effacée";
+export { PERSONNE_EFFACEE };
 
 /** Ce dont `executerSousDrapeauEffacement` a besoin : un client qui ouvre une transaction. */
 export type OuvreurDeTransaction = Pick<PrismaClient, "$transaction">;
@@ -2946,12 +2954,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "VenteOrigine",
     motif:
-      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+      "origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce) ; à l'effacement de l'apporteur, la preuve et le motif (texte libre) sont vidés.",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiant interne de l'auteur, aucun nom d'apporteur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
   {
     modele: "ChallengeEnveloppe",
@@ -2972,17 +2980,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+      "lot remis à la place d'une prime : pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison est vidée et datée, un lot pas encore commandé est refusé ; la preuve de remise, chiffrée, est gardée avec la pièce.",
   },
   {
     modele: "ChallengeDecisionJournee",
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
-  },
-  {
-    modele: "PresentationComplement",
-    motif:
-      "table sans écrivain : complément proposé sur une entreprise ; le lot qui l'écrit videra la valeur à l'effacement.",
   },
   {
     modele: "ApporteurListe",
@@ -3785,6 +3788,30 @@ export interface EraseReseauApporteurResult {
   contratSansPdf?: true;
 }
 
+/** Auteur d'un complément après effacement : aucun apporteur (la colonne n'admet pas le vide). */
+const AUTEUR_DETACHE = "00000000-0000-0000-0000-000000000000";
+
+/** Clôt d'abord les propositions en attente, puis applique `donnees`. Aucune ligne n'est supprimée. */
+async function mettreALEcartLesComplements(
+  where: { apporteurId: string } | { presentationId: { in: string[] } },
+  donnees: { apporteurId: string } | { valeur: null },
+): Promise<void> {
+  try {
+    // La valeur part dans la même écriture que la clôture : jamais de ligne en attente et sans valeur.
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: "propose" },
+      data: { ...donnees, statut: "refuse", decideLe: new Date() },
+    });
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: { not: "propose" } },
+      data: donnees,
+    });
+  } catch (err) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+}
+
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
@@ -3810,6 +3837,9 @@ export async function eraseReseauApporteurForEmail(
   // Les demandes liées à ces présentations (atteintes par l'empreinte de la personne) : journal d'appel neutralisé.
   if (aAnonymiser.length > 0) {
     await neutraliserAppelsDesDemandes({ presentationId: { in: aAnonymiser.map((l) => l.id) } });
+    // « Compléter » : les valeurs proposées sur ces entreprises sont vidées, les lignes restent.
+    const ids = aAnonymiser.map((l) => l.id);
+    await mettreALEcartLesComplements({ presentationId: { in: ids } }, { valeur: null });
   }
   const donneesPresentation = {
     personneNom: ERASED_PLACEHOLDER,
@@ -3881,6 +3911,8 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // « Compléter » : l'auteur est détaché, le contenu (sur l'entreprise, sans personne) reste.
+  await mettreALEcartLesComplements({ apporteurId: a.id }, { apporteurId: AUTEUR_DETACHE });
   // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
   // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
   // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.
@@ -3940,6 +3972,8 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
+  await viderOriginesVentes(a.id);
   // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
   // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
   // complément de lui-même, il alerte l'équipe une fois et une personne décide.
@@ -3974,6 +4008,8 @@ export async function eraseReseauApporteurForEmail(
     const code = (err as { code?: unknown } | null)?.code;
     if (code !== "P2021" && code !== "P2022") throw err;
   }
+  // Lots des primes (5-G1) : pièces gardées ; adresse de livraison vidée.
+  await neutraliserLotsDe(a.id);
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.

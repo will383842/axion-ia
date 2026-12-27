@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PAGES_OUVERTES } from "../interrupteurs";
 import { entreesPlan, lignesLlms } from "../plan-et-llms";
 import { etatReel } from "../publication";
 import { TEMOIN, temoin } from "./essais";
@@ -14,9 +15,15 @@ const ouvert = () => ({
 });
 
 describe("plan du site et llms.txt", () => {
-  it("vides tant que tout est fermé", async () => {
-    expect(await entreesPlan()).toEqual([]);
-    expect(await lignesLlms()).toEqual([]);
+  it("vides quand l'interrupteur général est éteint", async () => {
+    const eteint = { ...etatReel(), allumees: false };
+    expect(await entreesPlan(eteint)).toEqual([]);
+    expect(await lignesLlms(eteint)).toEqual([]);
+  });
+
+  it("une adresse par page ouverte, sans doublon", async () => {
+    const adresses = (await entreesPlan()).map((e) => e.loc);
+    expect(new Set(adresses).size).toBe(PAGES_OUVERTES.length);
   });
 
   it("une ligne par page ouverte, sans jeton", async () => {

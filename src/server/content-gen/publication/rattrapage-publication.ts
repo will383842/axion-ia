@@ -19,6 +19,8 @@
  */
 import type { Prisma } from "../../../../prisma/generated/client";
 import { refusDePublication } from "./adresse-finale";
+import { derogationEnBase, MARQUEUR_DEROGATION, porteMarqueDerogation } from "./derogation-totale";
+import { estEnQuarantaine, STATUTS_QUARANTAINE } from "./motifs-retenue";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -54,17 +56,23 @@ function actualitePerimee(maintenant: Date): Prisma.ContentGenJobWhereInput {
 
 const STATUTS_JOB = ["needs_review", "approved", "publishing"] as const;
 
-/** Fiches PUBLIABLES : actualités de plus de 7 jours exclues. */
+/**
+ * Fiches PUBLIABLES : actualités de plus de 7 jours exclues. Un job en quarantaine n'est repris que
+ * si la fiche porte la marque de « Publier quand même » (la trace est ensuite relue en base).
+ */
 export function conditionFichesARattraper(
   maintenant: Date = new Date(),
 ): Prisma.ReviewQueueWhereInput {
+  const job = { outputBlogPostId: null, NOT: actualitePerimee(maintenant) };
   return {
     ...baseCondition(maintenant),
-    job: {
-      status: { in: [...STATUTS_JOB] },
-      outputBlogPostId: null,
-      NOT: actualitePerimee(maintenant),
-    },
+    OR: [
+      { job: { ...job, status: { in: [...STATUTS_JOB] } } },
+      {
+        reviewNotes: { startsWith: MARQUEUR_DEROGATION },
+        job: { ...job, status: { in: [...STATUTS_QUARANTAINE] } },
+      },
+    ],
   };
 }
 
@@ -97,7 +105,13 @@ export interface LigneBrute {
   id: string;
   jobId: string;
   reviewNotes?: string | null;
-  job: { contentType: string; createdAt: Date; inputPayload?: unknown; outputJsonRaw: unknown };
+  job: {
+    contentType: string;
+    createdAt: Date;
+    status?: string;
+    inputPayload?: unknown;
+    outputJsonRaw: unknown;
+  };
 }
 
 export interface PortRattrapage {
@@ -109,7 +123,13 @@ export interface PortRattrapage {
         jobId: true;
         reviewNotes: true;
         job: {
-          select: { contentType: true; createdAt: true; inputPayload: true; outputJsonRaw: true };
+          select: {
+            contentType: true;
+            createdAt: true;
+            status: true;
+            inputPayload: true;
+            outputJsonRaw: true;
+          };
         };
       };
       orderBy: { reviewedAt: "asc" };
@@ -163,7 +183,13 @@ async function listerBrut(
       jobId: true,
       reviewNotes: true,
       job: {
-        select: { contentType: true, createdAt: true, inputPayload: true, outputJsonRaw: true },
+        select: {
+          contentType: true,
+          createdAt: true,
+          status: true,
+          inputPayload: true,
+          outputJsonRaw: true,
+        },
       },
     },
     orderBy: { reviewedAt: "asc" },
@@ -267,9 +293,31 @@ export interface BilanRattrapage {
 }
 
 export interface DepsRattrapage {
-  enfiler?: (id: string) => Promise<void>;
+  enfiler?: (id: string, derogationTotale?: boolean) => Promise<void>;
+  /** Trace de « Publier quand même » relue en base. */
+  derogation?: (id: string) => Promise<boolean>;
   enVol?: (id: string) => Promise<boolean>;
   signaler?: (e: unknown, id: string) => void;
+}
+
+async function derogationDeLaFiche(db: unknown, id: string): Promise<boolean> {
+  const lecteur = db as { reviewQueue: { findUnique(a: unknown): PromiseLike<unknown> } };
+  const fiche = (await lecteur.reviewQueue.findUnique({
+    where: { id },
+    select: {
+      reviewedBy: true,
+      reviewedAt: true,
+      reviewNotes: true,
+      job: { select: { outputJsonRaw: true } },
+    },
+  })) as {
+    reviewedBy: string | null;
+    reviewedAt: Date | null;
+    reviewNotes: string | null;
+    job: { outputJsonRaw: unknown } | null;
+  } | null;
+  if (!fiche) return false;
+  return derogationEnBase(db, { id, ...fiche, sortie: fiche.job?.outputJsonRaw });
 }
 
 export async function rattraperPublications(
@@ -277,7 +325,11 @@ export async function rattraperPublications(
   deps: DepsRattrapage = {},
   maintenant: Date = new Date(),
 ): Promise<BilanRattrapage> {
-  const enfiler = deps.enfiler ?? ((id: string) => enqueuePublish(id, true));
+  const enfiler =
+    deps.enfiler ??
+    ((id: string, derogee?: boolean) =>
+      derogee ? enqueuePublish(id, true, true, true) : enqueuePublish(id, true));
+  const derogation = deps.derogation ?? ((id: string) => derogationDeLaFiche(db, id));
   const enVol = deps.enVol ?? publicationEnVol;
   const fiches = await listerBrut(db, conditionFichesARattraper(maintenant), PLAFOND_RATTRAPAGE);
   let refusees = 0;
@@ -290,7 +342,13 @@ export async function rattraperPublications(
     const id = fiches[i]!.id;
     try {
       const { job, jobId, reviewNotes } = fiches[i]!;
-      const interdit = refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
+      // « Publier quand même » : la dérogation, relue en base, suit la fiche remise en file.
+      const derogee = porteMarqueDerogation(reviewNotes) && (await derogation(id));
+      // Quarantaine sans trace de dérogation en base : rien n'est enfilé ni modifié.
+      if (!derogee && estEnQuarantaine(fiches[i]!.job.status)) continue;
+      const interdit = derogee
+        ? null
+        : refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
       if (interdit) {
         const remise = await db.reviewQueue.updateMany({
           where: { id, status: "approved" },
@@ -313,7 +371,8 @@ export async function rattraperPublications(
         dejaEnFile++;
         continue;
       }
-      await enfiler(id);
+      if (derogee) await enfiler(id, true);
+      else await enfiler(id);
       enfilees++;
     } catch (e) {
       echecs++;

@@ -40,6 +40,7 @@ export function TableauCommission({
   );
 }
 
+/** Au téléphone, chaque ligne devient une fiche ; les rôles gardent le tableau aux lecteurs d'écran. */
 export function TableauCriteres({
   entetes,
   lignes,
@@ -48,26 +49,28 @@ export function TableauCriteres({
   lignes: ReadonlyArray<ReadonlyArray<string>>;
 }) {
   return (
-    <table className="aa-table">
-      <thead>
-        <tr>
+    <table className="aa-table aa-table--fiches" role="table">
+      <thead role="rowgroup">
+        <tr role="row">
           {entetes.map((e) => (
-            <th key={e} scope="col">
+            <th key={e} scope="col" role="columnheader">
               {e}
             </th>
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {lignes.map((l) => (
-          <tr key={l.join("|")}>
+          <tr key={l.join("|")} role="row">
             {l.map((x, i) =>
               i === 0 ? (
-                <th key={i} scope="row">
+                <th key={i} scope="row" role="rowheader">
                   {x}
                 </th>
               ) : (
-                <td key={i}>{x}</td>
+                <td key={i} role="cell" data-entete={entetes[i]}>
+                  {x}
+                </td>
               ),
             )}
           </tr>

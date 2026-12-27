@@ -99,6 +99,8 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 
 Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relue en clair pour recalculer la sienne. Une adresse ou une empreinte neutralisée ne relie jamais deux personnes. Adresse illisible, lignes trop nombreuses ou lecture impossible : refus.
 
+**Fiches vidées par un effacement.** Une fiche liée à la personne dont l'adresse a été remplacée ne mène plus à cette adresse : refus, et texte du brouillon masqué. Comptent : `submissions`, `calendly_events`, `trainees`, `trainers` et ses lignes `document_recipients`, `apporteurs_reseau` (ou un changement d'adresse confirmé vidé, `efface_at`), et une participation (`rencontre_participants`) d'un contact renommée « Personne effacée ». Un dossier apporteur jamais engagé, effacé par ménage (`efface_le`), ne compte pas. L'adresse du réservant d'un rendez-vous n'est suivie que si ce rendez-vous est rattaché à la personne.
+
 `rgpd_demandes` (demandes des stagiaires) est lue à la composition et au départ, sans rien écrire : suppression demandée ou traitée = refus ; demande d'accès ou suppression refusée = pas de blocage ; type ou état inconnu, ou lecture impossible = refus (`src/server/email-manuel/suppression-stagiaire.ts`).
 
 **Écartées**, avec la raison :
@@ -186,6 +188,17 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
 - **Migration `20261226100000_emails_manuels_projet_origine`.** Dès que le code qui la porte est en ligne, vérifier en production qu'elle est passée. `src/server/email-manuel/envoyer.ts` lit la ligne entière : une colonne absente ferait échouer tous les envois.
 - **Masquage d'un ancien lien `op1`, à corriger dans le code.** Les stagiaires étant ouverts par #5044, `masquerAdresseDansTexte` (`src/lib/rgpd-erase.ts`) doit aussi retirer l'adresse codée dans le lien.
 - **Aucune demande sans empreinte.** Une seule demande sans empreinte et illisible, ou 2 000 sans empreinte, bloquent tous les envois (cause au journal : « envois bloqués »). À lire en production, résultat attendu `0` : `SELECT count(*) FROM submissions WHERE contact_email_hash IS NULL AND contact_email NOT LIKE 'erased:%';`. Sinon, `pnpm backfill:cle-personne` (essai à blanc), puis `--appliquer` sur décision du fondateur ; il saute les lignes effacées.
+- **Aucune candidature liée ni changement d'adresse d'apporteur sans empreinte.** Résultat attendu `0` pour chacune des deux requêtes ci-dessous (mêmes filtres que `lignesSansEmpreinte`, `src/server/email-manuel/personne.ts`). Le script de rattrapage ne traite **que** les demandes : un nombre non nul ne bloque que si une ligne est illisible ou s'il atteint 2 000 ; toute correction passe par le fondateur.
+
+```sql
+SELECT count(*) FROM job_applications c WHERE c.email_hash IS NULL AND (c.trainer_id IS NOT NULL
+  OR EXISTS (SELECT 1 FROM trainers t WHERE t.candidature_id = c.id)
+  OR EXISTS (SELECT 1 FROM calendly_events e WHERE e.linked_job_application_id = c.id)
+  OR EXISTS (SELECT 1 FROM job_interviews i WHERE i.application_id = c.id AND i.calendly_event_id IS NOT NULL));
+SELECT count(*) FROM apporteur_changements_email WHERE statut = 'confirmee'
+  AND ancien_email IS NOT NULL AND (ancien_email_hash IS NULL OR ancien_email_hash = '');
+```
+
 - Les autres points de la liste privée « à faire avant tout allumage » du chantier.
 
 ### Les trois variables

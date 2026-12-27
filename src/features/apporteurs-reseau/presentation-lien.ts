@@ -30,8 +30,11 @@ import { coordonneesCommunes, type IdentiteParrainage } from "./parrainage";
 
 /** Paramètre d'adresse que la page de candidature transmet à `enregistrerPresentation`. */
 export const PARAMETRE_PRESENTATION = "presente-par";
-const PAGE_CANDIDATURE = "/fr/apporteur-affaires";
-const MOTIF_AUTO_PRESENTATION = "auto-présentation";
+/** La page qui PORTE le formulaire : le code est dans son adresse, il arrive avec la candidature. */
+const PAGE_CANDIDATURE = "/fr/devenir-commercial-ia/candidature";
+export const MOTIF_AUTO_PRESENTATION = "auto-présentation";
+/** Au-delà, l'appelant n'attend plus : le rattachement continue seul, le retard est signalé. */
+export const DELAI_RATTACHEMENT_MS = 2_000;
 
 /** Les DEUX seuls états que l'article 4.6 du contrat permet de montrer à celui qui présente. */
 export type EtatPresente = "en_signature" | "signe";
@@ -165,7 +168,7 @@ export async function enregistrerPresentation(c: CandidaturePresentee): Promise<
 
     const ip = hashIp(ipDepuisEntetes(c.entetes));
     const limite = await checkRateLimit(`presentation:${ip ?? "inconnue"}`, {
-      limit: 10,
+      limit: 20,
       windowSec: 3600,
       surPanne: "laisser-passer",
     });
@@ -243,15 +246,22 @@ async function presentationDe(apporteurId: string) {
  * contrat est contresigné (le SIREN et l'IBAN ne sont saisis qu'entre les deux). La fiche peut être ouverte depuis
  * une autre candidature que celle du lien (premier contact, dossier complet, rendez-vous). Si la fiche porte une
  * coordonnée du présentateur (SIREN, e-mail, téléphone ou IBAN), le lien est coupé. Rejouable sans effet.
- * Ne lève jamais : l'ouverture et la signature d'un dossier ne dépendent pas de ce résultat.
+ * Ne lève jamais et ne fait jamais attendre plus de `DELAI_RATTACHEMENT_MS` : l'ouverture et la signature d'un
+ * dossier ne dépendent pas de ce résultat.
  */
 export async function rattacherPresentation(apporteurId: string): Promise<void> {
   if (!challengesCooptationActifs()) return;
-  try {
-    await rattacher(apporteurId);
-  } catch (err) {
+  const signaler = (err: unknown) =>
     capturerException(err, { tags: { action: "apporteurs", step: "presentation-rattacher" } });
-  }
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  const delai = new Promise<void>((finir) => {
+    minuterie = setTimeout(() => {
+      signaler(new Error("présentation : rattachement trop long"));
+      finir();
+    }, DELAI_RATTACHEMENT_MS);
+  });
+  await Promise.race([rattacher(apporteurId).catch(signaler), delai]);
+  clearTimeout(minuterie);
 }
 
 async function rattacher(apporteurId: string): Promise<void> {
@@ -274,11 +284,13 @@ async function rattacher(apporteurId: string): Promise<void> {
     lien.presentateurId === apporteurId ||
     coordonneesCommunes(identite(fiche), identite(presentateur)).length > 0;
   if (!soiMeme && lien.presenteId) return;
-  await prisma.presentationContact.update({
-    where: { id: lien.id },
-    data: soiMeme
-      ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION }
-      : { presenteId: apporteurId },
+  // Conditionné à ce qui a été lu : une demande d'effacement passée entre-temps n'est jamais défaite.
+  await prisma.presentationContact.updateMany({
+    where: { id: lien.id, coupeLe: null, presentateurId: lien.presentateurId },
+    data: {
+      presenteId: apporteurId,
+      ...(soiMeme ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION } : {}),
+    },
   });
 }
 

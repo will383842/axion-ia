@@ -60,7 +60,7 @@ export async function soumettreEnqueteEntrepriseAction(input: {
   const tokenHash = createHash("sha256").update(v.token).digest("hex").slice(0, 32);
   const rl = await checkRateLimit(`enquete-entreprise:${tokenHash}`, LIMITE_PAR_JETON);
   if (!rl.allowed) {
-    return { error: "Trop de tentatives — réessayez dans une minute." };
+    return { error: "Trop de tentatives. Réessayez dans une minute." };
   }
 
   const questionnaire = await prisma.questionnaire.findUnique({
@@ -76,7 +76,7 @@ export async function soumettreEnqueteEntrepriseAction(input: {
     return { error: "Ce lien n'est pas valide." };
   }
   if (questionnaire.reponduAt !== null) {
-    return { error: "Cette enquête a déjà été renseignée — merci !" };
+    return { error: "Cette enquête a déjà été renseignée, merci !" };
   }
 
   const result = await soumettreReponses({
@@ -107,7 +107,7 @@ export async function soumettreEnqueteEntrepriseAction(input: {
       select: { reponduAt: true },
     });
     return relu !== null && relu.reponduAt !== null
-      ? { error: "Cette enquête a déjà été renseignée — merci !" }
+      ? { error: "Cette enquête a déjà été renseignée, merci !" }
       : { error: "Ce lien n'est pas valide." };
   }
   return { data: { ok: true } };

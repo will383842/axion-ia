@@ -1,0 +1,327 @@
+{
+  "slug": "presenter-un-dirigeant-sans-rien-vendre",
+  "titre": "Comment présenter un dirigeant sans rien vendre ?",
+  "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission.",
+  "h1": "Comment présenter un dirigeant sans rien vendre ?",
+  "h1Accent": "présenter",
+  "reponse": "Vous déclarez son entreprise et vous faites les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite.",
+  "fil": "Présenter sans vendre",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "porte",
+    "mots": ["Vous présentez", "Nous expliquons"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "gestes",
+      "intertitre": "Quels gestes vous reviennent exactement ?",
+      "accent": "gestes",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "paragraphes": [
+          "Vous avez une conversation avec un responsable que vous connaissez. Vous lui demandez si vous pouvez transmettre ses coordonnées, puis vous saisissez sa fiche depuis votre lien personnel.",
+          "La fiche demande l'établissement et son SIRET, la personne rencontrée, son adresse électronique, son numéro et la date de votre échange. Rien sur son budget, rien sur ses projets."
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Que dites-vous, et que ne dites-vous jamais ?",
+      "accent": "jamais",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Dire que vous avez simplement pensé à lui, et pourquoi.",
+          "Annoncer un tarif, une remise ou un échéancier.",
+          "Promettre un délai, un résultat ou une prise en charge financière.",
+          "Vous présenter comme salarié ou mandataire d'Axion-IA.com."
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui parle du prix et de la suite ?",
+      "accent": "prix",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Vous",
+            "points": [
+              "Le moment et le lieu de la conversation",
+              "La confiance qui vous lie au dirigeant",
+              "La phrase qui ouvre la porte"
+            ]
+          },
+          {
+            "titre": "Axion-IA.com",
+            "points": [
+              "Le contenu de la journée",
+              "Le tarif et les conditions",
+              "Le rendez-vous, le devis et la facture"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Comment ouvrir la conversation en une phrase ?",
+      "accent": "phrase",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Je connais une équipe qui passe une journée sur l'IA dans les entreprises. Voulez-vous en parler avec elle ?",
+            "origine": "piste"
+          },
+          {
+            "question": "Voulez-vous que je lui donne vos coordonnées, pour qu'elle vous explique ?",
+            "origine": "piste"
+          },
+          {
+            "question": "Pour le tarif et le programme, c'est elle qui répond, pas moi.",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Que devient l'entreprise après votre présentation ?",
+      "accent": "présentation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**L'Apporteur est informé que ses prénom et nom sont communiqués à la personne qu'il déclare**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Réservation",
+            "texte": "La déclaration enregistrée réserve l'établissement pendant 60 jours."
+          },
+          {
+            "titre": "Premier message",
+            "texte": "Axion-IA.com écrit à la personne et lui dit que ses coordonnées viennent de vous, avec votre prénom et votre nom."
+          },
+          {
+            "titre": "Attribution",
+            "texte": "Si l'entreprise réserve elle-même un rendez-vous dans ce délai, elle vous est attribuée 6 mois."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ia",
+      "intertitre": "Faut-il connaître l'IA pour présenter quelqu'un ?",
+      "accent": "connaître",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Non. Le dirigeant n'attend pas de vous une démonstration. Vous n'avez ni outil à montrer ni question technique à trancher.",
+          "Si une question vous dépasse, ou même si vous pensez connaître la réponse, renvoyez-la à Axion-IA.com : c'est le seul à pouvoir répondre sur son offre."
+        ]
+      }
+    },
+    {
+      "id": "tailles",
+      "intertitre": "Chez quels dirigeants ce geste a-t-il sa place ?",
+      "accent": "dirigeants",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant d'emballages",
+            "texte": "Vous croisez son directeur de site aux mêmes salons, et il se plaint des bons de commande recopiés.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une mutuelle régionale",
+            "texte": "Un administrateur que vous connaissez vous parle des courriers d'adhérents qui s'accumulent.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un garage de centre-bourg",
+            "texte": "Le gérant vous raconte ses soirées passées à préparer des devis.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "transparence",
+      "intertitre": "Comment dire que vous touchez une commission ?",
+      "accent": "commission",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "paragraphes": [
+          "En une phrase, sans détour : « Si cela aboutit, Axion-IA.com me rémunère. Vous, vous ne me payez rien. »",
+          "Le contrat vous interdit de recevoir quoi que ce soit du dirigeant pour cette présentation. Signalez aussi à Axion-IA.com tout lien d'affaires ou d'intérêt avec lui."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions reviennent sur ce rôle ?",
+  "questions": [
+    {
+      "question": "Puis-je assister au rendez-vous ?",
+      "reponse": "Seulement sur invitation écrite d'Axion-IA.com, que vous restez libre de refuser, et pour présenter les personnes entre elles.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je envoyer mon propre argumentaire ?",
+      "reponse": "Transmettez plutôt la page de La Journée IA telle qu'elle est, sans la commenter.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous voir comment déclarer une première entreprise ?",
+    "accent": "déclarer",
+    "texte": "Un rendez-vous permet de parcourir la fiche à remplir et le contrat avant de vous engager."
+  }
+}
