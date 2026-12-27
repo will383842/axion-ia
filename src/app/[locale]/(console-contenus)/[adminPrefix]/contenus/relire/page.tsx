@@ -12,7 +12,11 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
-import { filtreARelire } from "@/features/console-contenus/compteurs-donnees";
+import {
+  filtreARelire,
+  filtreQuarantaineARelire,
+} from "@/features/console-contenus/compteurs-donnees";
+import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
@@ -38,9 +42,9 @@ const MAX_FICHES = 500;
 
 // Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
 // Même définition de « à relire » que la pastille du menu : `filtreARelire()`.
-async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
-  const jobs = await prisma.contentGenJob.findMany({
-    where: filtreARelire(),
+function lireJobs(where: ReturnType<typeof filtreARelire>) {
+  return prisma.contentGenJob.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     take: MAX_FICHES,
     select: {
@@ -54,9 +58,36 @@ async function lireFiches(): Promise<ReadonlyArray<FicheARelire>> {
       campaign: { select: { name: true } },
       reviewQueue: { select: { id: true, status: true } },
       errorMessage: true,
+      inputPayload: true,
+      status: true,
+      outputBlogPostId: true,
     },
   });
-  return jobs.map(ficheDepuisLigne);
+}
+
+/** Fiches à relire et, pour le super_admin, fiches en quarantaine, avec leurs problèmes. */
+async function lireFiches(superAdmin: boolean, seuil: number) {
+  const [jobs, quarantaine] = await Promise.all([
+    lireJobs(filtreARelire()),
+    superAdmin ? lireJobs(filtreQuarantaineARelire()) : Promise.resolve([]),
+  ]);
+  // Une lecture GROUPÉE pour toute la page (aucune requête par ligne).
+  const problemes = superAdmin
+    ? await listerProblemesDesFiches(
+        [...jobs, ...quarantaine].flatMap((j) =>
+          j.reviewQueue?.status === "pending"
+            ? [{ ...j, reviewId: j.reviewQueue.id, jobId: j.id }]
+            : [],
+        ),
+        { seuil },
+      )
+    : new Map<string, string[]>();
+  const fiche = (j: (typeof jobs)[number]): FicheARelire => {
+    const f = ficheDepuisLigne(j);
+    const liste = f.reviewId ? problemes.get(f.reviewId) : undefined;
+    return liste ? { ...f, problemes: liste } : f;
+  };
+  return { toutes: jobs.map(fiche), enQuarantaine: quarantaine.map(fiche) };
 }
 
 export default async function PageARelire({
@@ -72,15 +103,22 @@ export default async function PageARelire({
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecrit = peutEcrire(session?.user?.role ?? null);
+  const superAdmin = session?.user?.role === "super_admin";
 
   // Seuil : même lecture que `ReviewDetailV2` et que `approveReview` (défaut partagé si illisible).
   const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
   const seuil = seuilMinDepuisReglage(reglage);
 
-  const [toutes, total] = await Promise.all([lireFiches(), compterARelire()]);
+  const [{ toutes, enQuarantaine }, total] = await Promise.all([
+    lireFiches(superAdmin, seuil),
+    compterARelire(),
+  ]);
   const comptes = { ...compterParFamille(toutes), tous: total };
   const visibles = filtrer(toutes, filtre);
-  const bloquees = visibles.filter((f) => estSousSeuil(f.note, seuil));
+  const bloquees = [
+    ...visibles.filter((f) => estSousSeuil(f.note, seuil)),
+    ...filtrer(enQuarantaine, filtre),
+  ];
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
@@ -123,6 +161,7 @@ export default async function PageARelire({
           seuil={seuil}
           maintenant={maintenant}
           peutEcrire={ecrit}
+          superAdmin={superAdmin}
           message={message}
         />
       </section>
@@ -133,6 +172,7 @@ export default async function PageARelire({
         seuil={seuil}
         maintenant={maintenant}
         peutEcrire={ecrit}
+        superAdmin={superAdmin}
         message={message}
       />
     </Cadre>

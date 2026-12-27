@@ -485,9 +485,13 @@ describe("salle de presse sans communiqué publié", () => {
     expect(plein).toContain('class="pr-filtres"');
   });
 
-  it("photos de la galerie : titre du socle 2027", async () => {
-    for (const html of [await salle(), await kit()]) {
-      expect(html).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
-    }
+  it("« Ses photos dans la galerie » : absente de la salle de presse, gardée au kit média", async () => {
+    // Sans la feuille `presse.css` intégrée à la page : le kit média s'en sert encore.
+    const h = (await salle()).replace(/<style[\s\S]*?<\/style>/g, "");
+    expect(h).not.toMatch(/photos-galerie|fiches-photos-williams|pr-fiches|pr-vig/);
+    expect(texteDe(h).replace(/\s+/g, " ")).not.toMatch(/Ses photos dans la/i);
+    expect(h).not.toMatch(/href="\/fr\/galerie\/[^"]*williams/);
+    // Témoin : le kit média la montre toujours, avec le titre du socle 2027.
+    expect(await kit()).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
   });
 });

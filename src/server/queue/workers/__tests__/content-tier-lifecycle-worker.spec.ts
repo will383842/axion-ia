@@ -215,11 +215,12 @@ describe("content-tier-lifecycle-worker — Sub-agent D Sprint S+5 P2-10", () =>
     expect(alertTier3Mock).not.toHaveBeenCalled();
   });
 
-  it("edge case : demote tier-1 → tier-2 + alertTier3Stagnant câblée si stagnants présents", async () => {
+  it("edge case : demote actualité tier-1 → tier-2 + alertTier3Stagnant câblée si stagnants présents", async () => {
     // Article tier-1 vieux 60j, CTR < 1% → demote
     const article = makeArticle({
       id: "art-audit-demote",
       slug: "audit-conformite-rgpd-ia",
+      isNews: true,
       publishedAt: new Date(Date.now() - 60 * 86_400_000),
       indexationTier: "tier_1_indexable",
       promotedAt: null, // pas de manual promote protection
@@ -256,8 +257,47 @@ describe("content-tier-lifecycle-worker — Sub-agent D Sprint S+5 P2-10", () =>
     // AVANT le ping URL_UPDATED, sitemaps inclus.
     expect(revalidateContentMock).toHaveBeenCalledTimes(1);
     const [revalInput] = revalidateContentMock.mock.calls[0] as [{ paths: string[] }];
-    expect(revalInput.paths).toContain("/fr/blog/audit-conformite-rgpd-ia");
+    expect(revalInput.paths).toContain("/fr/actualites/audit-conformite-rgpd-ia");
     expect(revalInput.paths).toContain("/sitemap.xml");
+  });
+
+  it("GSC-7 : un article de blog qui remplit les conditions de rétrogradation reste à son palier", async () => {
+    const article = makeArticle({
+      id: "art-blog-garde",
+      slug: "automatisation-comptable-pme",
+      isNews: false,
+      publishedAt: new Date(Date.now() - 60 * 86_400_000),
+      indexationTier: "tier_1_indexable",
+      promotedAt: null,
+    });
+    articleFindManyMock
+      .mockResolvedValueOnce([]) // promote scan
+      .mockResolvedValueOnce([article]) // demote scan
+      .mockResolvedValueOnce([]); // tier3 stagnant scan
+    fetchCtrMock.mockResolvedValue({ ctr: 0.005, impressions: 1500 });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    await loadAndRunProcessor();
+
+    expect(articleUpdateMock).not.toHaveBeenCalled();
+    expect(revalidateContentMock).not.toHaveBeenCalled();
+    expect(enqueueIndexingMock).not.toHaveBeenCalled();
+    const lignes = log.mock.calls.map((c) => String(c[0]));
+    expect(lignes.some((l) => l.includes("DEMOTE"))).toBe(false);
+    expect(lignes.some((l) => l.includes("demoted=0 noop=1"))).toBe(true);
+    log.mockRestore();
+  });
+
+  it("GSC-7 : la recherche des rétrogradables ne porte que sur les actualités, la promotion reste ouverte à tout", async () => {
+    articleFindManyMock.mockResolvedValue([]);
+
+    await loadAndRunProcessor();
+
+    const [promotion, retrogradation] = articleFindManyMock.mock.calls.map(
+      ([args]) => (args as { where: Record<string, unknown> }).where,
+    );
+    expect(promotion).not.toHaveProperty("isNews");
+    expect(retrogradation).toMatchObject({ indexationTier: "tier_1_indexable", isNews: true });
   });
 
   it("boucle des tâches planifiées : aucun champ de corps demandé (select, jamais include) + maxStartedAttempts", async () => {

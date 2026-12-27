@@ -8,6 +8,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { ApercuFiche } from "./ApercuFiche";
+import { LiensImprimeur } from "./LiensImprimeur";
 
 /** Une fiche du catalogue : aperçu, titre, quand, format, lien vers le PDF existant. Serveur. */
 export function CarteSupport({
@@ -27,7 +28,14 @@ export function CarteSupport({
         <ApercuFiche fiche={fiche} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="text-fg text-[22px] leading-snug font-extrabold">{fiche.titre}</h3>
+        {fiche.audience === "apporteur" ? (
+          <p className="bg-mocha text-mocha-fg mb-2 self-start rounded-full px-3 py-1 text-[18px] font-bold">
+            {T.pourMoi.pastille}
+          </p>
+        ) : null}
+        <h3 className="text-fg text-[22px] leading-snug font-extrabold [overflow-wrap:anywhere] hyphens-auto">
+          {fiche.titre}
+        </h3>
         {fiche.quand ? <p className="mt-1 text-[18px] leading-relaxed">{fiche.quand}</p> : null}
         <p className="text-fg-soft mt-1 text-[18px]">{formatLibelle(fiche)}</p>
         <p className="mt-auto pt-3 text-[18px] font-bold">
@@ -45,6 +53,7 @@ export function CarteSupport({
             <LienInerte texte={T.ouvrirPdf} />
           )}
         </p>
+        <LiensImprimeur fiche={fiche} ctx={ctx} />
       </div>
     </li>
   );

@@ -18,7 +18,7 @@ import {
 } from "@/lib/equipe/repli-fiche";
 import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
-import { paletteCarte } from "@/components/equipe/libelle-role";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import type { FichePublique } from "@/lib/equipe";
 import { FormulaireEcrireA } from "@/components/forms/FormulaireEcrireA";
 import { Link } from "@/i18n/navigation";
@@ -31,7 +31,8 @@ import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
-import { altPortrait, titreFiche } from "@/lib/equipe/reponse-courte";
+import { nomDepartementSansArticle } from "@/lib/equipe/departements";
+import { altPortrait, libellePastille, titreFiche } from "@/lib/equipe/reponse-courte";
 import { metaContactEquipe } from "@/lib/equipe/image-partage";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -167,11 +168,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Bascule en deux colonnes de `equipe-contact.css` : le grand portrait ne se charge qu'à partir de là. */
+const ORDINATEUR = "(min-width: 1024px)";
+/** Largeur affichée du grand portrait (arche de `equipe-contact.css`). */
+const TAILLE_PORTRAIT = "264px";
+
 /**
- * Photo carrée du rappel : `<picture>` sur les variantes à adresse lisible, sans `next/image` (ce composant
- * client ajouterait plusieurs Ko à la route) ; sans photo consentie : avatar à initiales.
+ * Portrait en arche : grand (4:5) à l'ordinateur, carré de 256 px au téléphone, où il reste petit pour que le
+ * formulaire vienne vite. `<picture>` sur les variantes à adresse lisible, sans `next/image` (ce composant client
+ * ajouterait plusieurs Ko à la route) ; sans photo consentie : avatar à initiales.
  */
-function PortraitRappel({ fiche }: { fiche: FichePublique }) {
+function PortraitArche({ fiche }: { fiche: FichePublique }) {
   const photo =
     fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
       ? fiche.photo
@@ -189,18 +196,31 @@ function PortraitRappel({ fiche }: { fiche: FichePublique }) {
   }
   return (
     <picture>
+      <source media={ORDINATEUR} type="image/avif" srcSet={v.avif} sizes={TAILLE_PORTRAIT} />
+      <source media={ORDINATEUR} type="image/webp" srcSet={v.webp} sizes={TAILLE_PORTRAIT} />
       <source type="image/avif" srcSet={v.carre256Avif} />
       <source type="image/webp" srcSet={v.carre256} />
       <img
         src={v.carre256}
         width={256}
         height={256}
-        alt=""
+        alt={altPortrait(fiche)}
         decoding="async"
-        loading="lazy"
-        className="h-full w-full object-cover"
+        fetchPriority="high"
       />
     </picture>
+  );
+}
+
+/** « Titre. Précision » : le titre de l'étape en gras, le texte au mot près. */
+function TexteEtape({ texte }: { texte: string }) {
+  const fin = texte.indexOf(". ");
+  if (fin < 0) return <strong>{texte}</strong>;
+  return (
+    <>
+      <strong>{texte.slice(0, fin + 1)}</strong>
+      {texte.slice(fin + 1)}
+    </>
   );
 }
 
@@ -211,6 +231,8 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
   if (!("servir" in lecture)) redirect(lecture.vers);
   const c = lecture.servir;
   setRequestLocale(locale as Locale);
+  // Ville masquée ou absente : le département, comme sur la fiche ; jamais deviné.
+  const lieu = c.fiche.ville ?? nomDepartementSansArticle(c.fiche.departement);
 
   return (
     <CadreLiens2027 page="equipe-contact">
@@ -222,69 +244,77 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           url: `${SITE_URL}/fr/equipe/${slug}/contact`,
         }}
       />
-      <div className="eql-fil">
-        <Breadcrumbs
-          emitJsonLd={false}
-          items={[
-            { href: "/equipe", label: "Équipe" },
-            { href: `/equipe/${slug}`, label: c.prenom },
-            { href: `/equipe/${slug}/contact`, label: `Écrire à ${c.prenom}` },
-          ]}
-        />
-      </div>
-      <div className="eql">
-        <h1>Écrire à {c.prenom}</h1>
-        {c.provisoire ? null : (
-          <p className="eql-intro">
-            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
-          </p>
-        )}
-        <ol
-          aria-label="Mise en relation"
-          data-palette={paletteCarte(c.fiche)}
-          className="eql-schema bg-sand data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
-        >
-          <li className="min-w-0">Vous</li>
-          <li aria-hidden="true">→</li>
-          <li className="whitespace-nowrap">Axion-IA.com</li>
-          <li aria-hidden="true">→</li>
-          <li className="flex min-w-0 flex-col items-center gap-1 [overflow-wrap:anywhere]">
-            <span className="bg-paper block h-14 w-14 overflow-hidden rounded-t-[999px] rounded-b-xl">
-              <PortraitRappel fiche={c.fiche} />
-            </span>
-            <span>{c.prenom}</span>
-            {c.fiche.ville ? (
-              <span className="text-fg-muted text-sm font-normal">{c.fiche.ville}</span>
-            ) : null}
-          </li>
-        </ol>
-        <p>
-          <Link href={`/equipe/${slug}` as never} className="eql-retour">
-            Revenir à la page de {c.prenom}
-          </Link>
-        </p>
-        {c.provisoire ? (
-          // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
-          <p>{sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}</p>
-        ) : null}
-        <div className="eql-ecrire">
-          <FormulaireEcrireA
-            action={submitContactEquipeAction.bind(null, slug)}
-            prenom={c.prenom}
-            accord={c.accord}
-            promesse={c.promesse}
-            depuisAppel={depuisDeLaFiche(slug, true)}
-            provisoire={c.provisoire}
+      <FeuillePage2027 cle="equipe-contact" />
+      <div className="eql eqc">
+        <div className="eqc-fil">
+          <Breadcrumbs
+            emitJsonLd={false}
+            items={[
+              { href: "/equipe", label: "Équipe" },
+              { href: `/equipe/${slug}`, label: c.prenom },
+              { href: `/equipe/${slug}/contact`, label: `Écrire à ${c.prenom}` },
+            ]}
           />
         </div>
-        <section aria-labelledby="ensuite" className="eql-suite eql-carte">
-          <h2 id="ensuite">Ce qui se passe ensuite</h2>
-          <ol className="text-fg-soft eql-frise">
-            {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ol>
-        </section>
+        <div className="eqc-grille">
+          <div className="eqc-tete">
+            <div className="eqc-portrait">
+              <div className="eqc-arche">
+                <PortraitArche fiche={c.fiche} />
+              </div>
+            </div>
+            <div className="eqc-titre">
+              <h1>Écrire à {c.prenom}</h1>
+              <p className="eqc-role">{libellePastille(c.accord)}</p>
+              {lieu ? <p className="eqc-lieu">{lieu}</p> : null}
+            </div>
+            <div className="eqc-accroche">
+              {c.provisoire ? null : (
+                <p className="eql-intro">
+                  {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+                </p>
+              )}
+              <Link href={`/equipe/${slug}` as never} className="eql-retour">
+                Revenir à la page de {c.prenom}
+              </Link>
+            </div>
+          </div>
+          <div className="eqc-form">
+            {c.provisoire ? (
+              // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
+              <p className="eqc-avant">
+                {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+              </p>
+            ) : null}
+            <div className="eql-ecrire">
+              <FormulaireEcrireA
+                action={submitContactEquipeAction.bind(null, slug)}
+                prenom={c.prenom}
+                accord={c.accord}
+                promesse={c.promesse}
+                depuisAppel={depuisDeLaFiche(slug, true)}
+                provisoire={c.provisoire}
+              />
+            </div>
+          </div>
+          <div className="eqc-suite">
+            <ol aria-label="Mise en relation" className="eqc-reperes">
+              <li>Vous</li>
+              <li className="whitespace-nowrap">Axion-IA.com</li>
+              <li>{c.prenom}</li>
+            </ol>
+            <section aria-labelledby="ensuite" className="eqc-ensuite">
+              <h2 id="ensuite">Ce qui se passe ensuite</h2>
+              <ol className="text-fg-soft eqc-frise">
+                {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
+                  <li key={e}>
+                    <TexteEtape texte={e} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
         <p className="eql-statut">{LIGNE_STATUT}</p>
       </div>
     </CadreLiens2027>

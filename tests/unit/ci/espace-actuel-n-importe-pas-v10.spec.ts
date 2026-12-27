@@ -26,26 +26,19 @@ const AIGUILLAGE = new Set([
     "stats",
     "supports",
   ].map((d) => `${J}/${d}/page.tsx`),
-  "src/app/apporteur/dossier/retrouver/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
-const PERMIS = /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|photo|textes-v10)\/[\w-]+)$/;
-
-/** Exception datée du 26/12/2026, à retirer par le lot 0-C2 (qui sort `Feuille` de `_v10`). */
-const EXCEPTIONS = new Set(
-  ["FeuilleContact", "FeuilleEssai", "FeuilleMessage"].map(
-    (f) => `${J}/demandes/appel/${f}.tsx|blocs/Feuille`,
-  ),
-);
+const PERMIS = /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|journee-ia|photo|textes-v10)\/[\w-]+)$/;
 
 /**
  * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
  * avant publication. Ce n'est pas l'espace actuel : aucune page servie à un apporteur n'est concernée.
  */
 const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.tsx";
-for (const cible of ["avancement", "lecture", "VosChallenges"])
-  EXCEPTIONS.add(`${APERCU_CONSOLE}|challenge/${cible}`);
+const EXCEPTIONS = new Set(
+  ["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
+);
 
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
 function ciblesV10(chemin: string, source: string): string[] {
@@ -79,13 +72,13 @@ const FICHIERS = sources("src").map((f) => relative(".", f).replaceAll("\\", "/"
 const lire = (f: string) => readFileSync(f, "utf8");
 
 describe("l'espace actuel n'importe pas _v10", () => {
-  it("aucun import de _v10 hors de la liste d'aiguillage et des exceptions datées", () => {
+  it("aucun import de _v10 hors de la liste d'aiguillage", () => {
     expect(FICHIERS.length).toBeGreaterThan(1000);
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 15 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(15);
+  it("la liste compte 14 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(14);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

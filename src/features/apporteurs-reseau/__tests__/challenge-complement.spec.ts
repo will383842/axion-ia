@@ -36,6 +36,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 // Les trois mouvements d'argent, réduits à leur effet sur la commission.
@@ -128,31 +129,6 @@ const net = () =>
     .filter((c) => !["annulee", "retenue"].includes(c["statut"] as string))
     .reduce((n, c) => n + (c["montantCents"] as number), 0);
 
-/** Un challenge à plusieurs niveaux publié porte l'empreinte de sa règle et de ses niveaux (5-D1). */
-const figerEmpreinte = () => {
-  const c = h.e.challenges[0]!;
-  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
-  c["reglementSha256"] = empreinteChallenge(
-    {
-      titre: c["titre"] as string,
-      debutLe: jour(c["debutLe"]),
-      finLe: jour(c["finLe"]),
-      paiementJusquAu: jour(c["paiementJusquAu"]),
-      produit: "journee-ia",
-      critere: c["critere"] as "facturees_dans_la_periode",
-      seuil: c["seuil"] as number,
-      primeHtCents: c["primeHtCents"] as number,
-      reglement: c["reglement"] as string,
-      affiche: null,
-    },
-    (h.e.paliers ?? []).map((p) => ({
-      marche: p["rang"] as number,
-      seuil: p["seuilJournees"] as number,
-      montantHtCents: p["montantHtCents"] as number,
-    })),
-  );
-};
-
 beforeEach(() => {
   h.pannes.clear();
   h.emails.length = 0;
@@ -183,13 +159,51 @@ beforeEach(() => {
       },
     ],
   });
-  figerEmpreinte();
+  h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
 });
 
+/** Empreinte de publication, niveaux compris : le second argument sert dès que la fonction le lit. */
+const empreinte = (c: Record<string, unknown>) => {
+  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
+  return (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+    {
+      ...c,
+      debutLe: jour(c["debutLe"]),
+      finLe: jour(c["finLe"]),
+      paiementJusquAu: jour(c["paiementJusquAu"]),
+      affiche: undefined,
+    },
+    h.e.paliers!.map((p) => ({
+      marche: p["rang"],
+      seuil: p["seuilJournees"],
+      montantHtCents: p["montantHtCents"],
+    })),
+  );
+};
+
 describe("palier puis complément", () => {
+  it("accord demandé par le règlement : exigé aussi pour le complément", async () => {
+    const c = h.e.challenges[0]!;
+    c["reglement"] = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    c["acceptationRequise"] = true;
+    c["reglementSha256"] = empreinte(c);
+    h.e.acceptations = [{ challengeId: c["id"], apporteurId: A1, accepteLe: new Date() }];
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    h.e.acceptations = [];
+    expect(await valider()).toMatchObject({ ok: false, code: "reglement_non_accepte" });
+    expect(verse()).toBe(11_100);
+    h.e.acceptations = [{ challengeId: c["id"], apporteurId: A1, accepteLe: new Date() }];
+    expect(await valider()).toEqual({ ok: true });
+    expect(verse()).toBe(33_300);
+  });
+
   it("premier palier versé, puis la différence seulement, deux fois de suite", async () => {
     commande(h.e, { apporteurId: A1, journees: 2 });
     await constater();
@@ -334,7 +348,7 @@ describe("quel palier, quel montant", () => {
 
   it("2, 6, 7 puis 10 Journées, avec les seuils 2, 6 et 10 : la différence, puis rien à 7", async () => {
     h.e.paliers!.forEach((p, i) => (p["seuilJournees"] = [2, 6, 10][i]));
-    figerEmpreinte();
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     await gagner(2);
     expect(verse()).toBe(11_100);
     await gagner(4);
@@ -506,6 +520,67 @@ describe("remboursement : toutes les commissions de la prime suivent", () => {
   });
 });
 
+describe("reprise coupée, puis compte remonté", () => {
+  it("la prime redevient validée avec une somme annulée : alerte critique", async () => {
+    await gagner(2);
+    await gagner(3);
+    const avant = h.e.commissions.filter((c) => c["activite"] === "formation");
+    toutRembourser();
+    await constater();
+    expect(prime()["statut"]).toBe("a_reprendre");
+    // Coupure avant la dernière écriture : les commissions sont déjà annulées.
+    for (const c of commissions()) c["statut"] = "annulee";
+    h.e.commissions.push(...avant);
+    await constater();
+    expect(prime()["statut"]).toBe("validee");
+    expect(h.e.alertes).toContain(`challenge-prime-remise-eteinte-${PRIME}`);
+  });
+});
+
+describe("niveau regagné après une reprise : jamais perdu en silence", () => {
+  const alertes = () => h.e.alertes.filter((a) => a.startsWith("challenge-niveau-regagne-"));
+  const reprendreTout = async () => {
+    const avant = h.e.commissions.filter((c) => c["activite"] === "formation");
+    toutRembourser();
+    await constater();
+    expect(await confirmerReprisePrime(PRIME, "client remboursé")).toEqual({ ok: true });
+    h.e.commissions.push(...avant);
+  };
+
+  it("première somme virée, compléments repris : le niveau revient, une personne est prévenue", async () => {
+    await gagner(2);
+    commissions()[0]!["statut"] = "versee";
+    await gagner(2);
+    await gagner(3);
+    await reprendreTout();
+    await constater();
+    expect(net()).toBe(11_100);
+    expect(enAttente()).toEqual([]);
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-3`]);
+  });
+
+  it("complément viré, première somme reprise : même alerte", async () => {
+    await gagner(2);
+    commissions()[0]!["litigeDepuis"] = new Date();
+    await gagner(2);
+    commissions()[1]!["statut"] = "versee";
+    await reprendreTout();
+    await constater();
+    expect(net()).toBe(22_200);
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-2`]);
+  });
+
+  it("première somme annulée à la main : silence au même niveau, alerte au niveau suivant", async () => {
+    await gagner(2);
+    commissions()[0]!["statut"] = "annulee";
+    await constater();
+    expect(alertes()).toEqual([]);
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-2`]);
+  });
+});
+
 describe("une erreur sur une personne n'arrête jamais les suivantes", () => {
   it("le complément de la première échoue : la seconde est tout de même mise à reprendre", async () => {
     await gagner(2);
@@ -593,7 +668,7 @@ describe("contrôle niveau par niveau", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-01T10:00:00Z") });
     h.e.garanties = [];
     h.e.challenges[0]!["reglement"] = REGLEMENT;
-    figerEmpreinte();
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
   });
   afterEach(() => void vi.useRealTimers());
 
@@ -619,7 +694,7 @@ describe("contrôle niveau par niveau", () => {
 
   it("une Journée contestée : le palier atteint sans elle se verse, elle attend", async () => {
     h.e.challenges[0]!["reglement"] = "Règlement d'essai.";
-    figerEmpreinte();
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     vente(2, null);
     const contestee = vente(2, null);
     contester(contestee);

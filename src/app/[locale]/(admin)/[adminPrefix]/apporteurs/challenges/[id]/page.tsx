@@ -9,6 +9,7 @@ import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApe
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { acceptationDemandee } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { ajouterCartesAfficheAction } from "@/features/apporteurs-reseau/actions-cartes-affiche-console";
 import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
@@ -40,6 +41,7 @@ import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/Aff
 import { prisma } from "@/lib/prisma";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +62,13 @@ async function lireApercuAccueil(c: {
 }) {
   const l = await prisma.challengeApporteur.findUnique({
     where: { id: c.id },
-    select: { version: true, niveau: true, acceptationRequise: true },
+    select: {
+      version: true,
+      niveau: true,
+      acceptationRequise: true,
+      typeLigne: true,
+      cumulMention: true,
+    },
   });
   if (!l) return null;
   const paliers = await lirePaliers([
@@ -74,8 +82,11 @@ async function lireApercuAccueil(c: {
   ]);
   return {
     paliers: paliers.get(c.id) ?? null,
-    acceptationDemandee: l.acceptationRequise === true,
+    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
     reglement: c.reglement,
+    niveau: l.niveau,
+    typeLigne: l.typeLigne,
+    cumulMention: l.cumulMention === true,
   };
 }
 
@@ -94,7 +105,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
-  const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && challengesPrimesActifs();
+  const primesOuvertes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
+  const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
   const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
@@ -130,7 +142,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
-  const jourEnvoi = dateFr(jourAnnonce({ debutLe: c.debutLe, annonceDecideeAt: maintenant }));
+  const jourEnvoi = dateFr(
+    jourAnnonce({ debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant }),
+  );
   const nbEnvoyes =
     c.annonceDecision === "envoyee"
       ? await prisma.challengeAnnonce
@@ -157,7 +171,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ? await lireApercuAccueil(c).catch(() => null)
       : null;
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
-  const apercuAffiche = (
+  const apercuAffiche = vue.aTaire ? null : (
     <section aria-label="Aperçu de l'affiche">
       <AfficheChallenge
         modele={modeleAffiche(vue)}
@@ -179,6 +193,24 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
           Version page web (A4, secours)
         </a>
+        {vue.niveaux ? (
+          <>
+            <a
+              href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
+              className="underline"
+              target="_blank"
+              rel="noopener"
+            >
+              Fiche de challenge (A4)
+            </a>
+            <a
+              href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
+              className="underline"
+            >
+              Fiche pour l&apos;imprimeur (fond perdu 3 mm)
+            </a>
+          </>
+        ) : null}
       </p>
     </section>
   );

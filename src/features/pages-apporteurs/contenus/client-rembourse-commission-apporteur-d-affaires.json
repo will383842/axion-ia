@@ -1,0 +1,234 @@
+{
+  "slug": "client-rembourse-commission-apporteur-d-affaires",
+  "titre": "Le client est remboursé : que devient ma commission ?",
+  "description": "Cas normal, avoir total, avoir partiel : ce que l'article 4.5 du contrat prévoit pour votre commission quand un client est remboursé.",
+  "h1": "Le client est remboursé : que devient ma commission ?",
+  "h1Accent": "commission",
+  "reponse": "Dans le cas normal, rien ne change : la commission est due quand le client a payé toute sa facture. Si un remboursement ou un avoir arrive ensuite, l'article 4.5 du contrat dit comment elle suit.",
+  "fil": "Client remboursé",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "pieces",
+    "mots": ["Facture payée", "Avoir", "Décompte"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "normal",
+      "intertitre": "Que se passe-t-il quand tout va bien ?",
+      "accent": "bien",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "paragraphes": [
+          "Le client règle sa facture en entier, la commission devient due, et la société établit la facture à votre nom. Aucun remboursement ne vient ensuite : il n'y a rien d'autre à faire.",
+          "La suite de cette page décrit l'exception. La connaître évite une mauvaise surprise en lisant un décompte."
+        ]
+      }
+    },
+    {
+      "id": "repere",
+      "intertitre": "Quels repères garder en tête ?",
+      "accent": "repères",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Toutefois, une annulation, un remboursement ou un avoir consenti dans le seul but de priver l'Apporteur de sa commission est sans effet sur celle-ci"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déduction prévue à l'article 4.1 ter n'est pas un remboursement et ne donne lieu à aucune reprise."
+          }
+        ],
+        "points": [
+          "Le calcul suit ce que le client a réellement payé au bout du compte.",
+          "Le prix de La Journée IA déduit d'une commande suivante, dans le délai prévu, n'est pas un remboursement.",
+          "Un avoir accordé dans le seul but de vous priver de la somme reste sans effet sur elle.",
+          "La facture d'origine n'est pas modifiée : un document séparé constate la correction."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Et si le prix payé change ensuite ?",
+      "accent": "change",
+      "fond": "peche",
+      "bloc": {
+        "type": "cas-commission",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "lorsque le remboursement est partiel, la commission est réduite dans la même proportion."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il en va ainsi du remboursement de la Journée IA au titre de la garantie que la Société consent à ses clients"
+          }
+        ],
+        "cas": [
+          {
+            "etat": "due",
+            "titre": "Aucun remboursement",
+            "texte": "La commission reste entière. C'est la situation ordinaire."
+          },
+          {
+            "etat": "annulee",
+            "titre": "Client remboursé en totalité",
+            "texte": "La commission est annulée, ou reprise sur les suivantes si elle vous avait déjà été payée. Cela vaut aussi pour une Journée IA remboursée au client."
+          },
+          {
+            "etat": "reduite",
+            "titre": "Remboursement d'une partie",
+            "texte": "La somme baisse dans la même proportion que ce qui est rendu au client, et l'écart est repris."
+          }
+        ]
+      }
+    },
+    {
+      "id": "article",
+      "intertitre": "Que dit le contrat, mot pour mot ?",
+      "accent": "contrat",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Un avoir ou un remboursement partiel diminue le prix facturé : la commission est recalculée sur le prix net"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La reprise ne peut intervenir que dans les vingt-quatre mois suivant **la date de l'annulation**"
+          }
+        ],
+        "etiquette": "Extraits de l'article 4.5 du contrat",
+        "sansCalcul": true,
+        "paragraphes": [
+          "« Un avoir ou un remboursement partiel diminue le prix facturé : la commission est recalculée sur le prix net »",
+          "« La reprise ne peut intervenir que dans les vingt-quatre mois suivant la date de l'annulation »"
+        ]
+      }
+    },
+    {
+      "id": "delai",
+      "intertitre": "Jusqu'à quand une reprise reste-t-elle possible ?",
+      "accent": "reprise",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La reprise ne peut intervenir que dans les vingt-quatre mois suivant **la date de l'annulation**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "À défaut de commissions à venir permettant cette imputation dans un délai de douze mois"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la Société peut en demander le remboursement par écrit, avec l'avoir"
+          }
+        ],
+        "paragraphes": [
+          "La reprise est possible pendant les vingt-quatre mois qui suivent la date de l'annulation. Elle se règle d'abord par déduction sur vos commissions à venir.",
+          "Si aucune commission ne permet cette déduction dans les douze mois, la société peut demander la somme par écrit, dans les limites prévues au contrat."
+        ]
+      }
+    },
+    {
+      "id": "information",
+      "intertitre": "Comment êtes-vous prévenu d'une correction ?",
+      "accent": "prévenu",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**La reprise est constatée par un avoir d'autofacture**"
+          }
+        ],
+        "paragraphes": [
+          "Un avoir d'autofacture est établi à votre nom. Il cite la facture d'origine, indique la commission corrigée et la somme reprise. Le décompte suivant montre ce qui a été déduit.",
+          "Le texte complet se lit dans le contrat, avant toute signature."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Chez quels clients la question peut-elle se poser ?",
+      "accent": "clients",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.4"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant de menuiseries",
+            "texte": "Sa commande est corrigée par un avoir sur une partie du montant : votre somme suit la même proportion.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un groupe de cliniques vétérinaires",
+            "texte": "Il paie sa facture en entier et ne demande rien ensuite : la commission reste telle quelle.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération sportive",
+            "texte": "Elle reçoit un avoir total : la commission liée à cette facture est annulée ou reprise.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "page",
+      "slug": "facturer-une-commission-d-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous relire cet article ensemble ?",
+    "accent": "article",
+    "texte": "Prenez un créneau : nous parcourons avec vous le passage sur les remboursements avant que vous ne signiez."
+  }
+}

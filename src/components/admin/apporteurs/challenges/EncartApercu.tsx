@@ -1,8 +1,9 @@
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import type { Palier } from "@/features/apporteurs-reseau/challenge-paliers";
+import type { LigneAvancement } from "@/features/apporteurs-reseau/challenge-avancement";
+import { reglementExclutToutDecompte } from "@/features/apporteurs-reseau/challenge-regles";
 // La carte de l'Accueil de l'espace, ELLE-MÊME : l'aperçu ne la recopie pas.
-import type { AvancementChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/challenge/avancement";
 import type { ChallengeVu } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/challenge/lecture";
 import { VosChallenges } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/challenge/VosChallenges";
 
@@ -13,38 +14,80 @@ export interface ApercuAccueil {
   acceptationDemandee: boolean;
   /** Le règlement lui-même : un règlement qui exclut tout décompte n'a pas d'aperçu avec avancement. */
   reglement: string;
+  niveau: string | null;
+  typeLigne: string | null;
+  cumulMention: boolean;
 }
 
-/** Un règlement qui dit « aucun décompte de votre activité » : aucun compte n'est montré. */
-export const reglementSansDecompte = (reglement: string): boolean =>
-  /aucun\s+décompte/i.test(reglement.normalize("NFC"));
+/** Les genres que « Vos challenges » montre (`lecture.ts` de l'espace) : les autres n'y ont pas de carte. */
+const genreSansCarte = (niveau: string | null): boolean =>
+  niveau !== null && !["mensuel", "temps_fort", "annuel"].includes(niveau);
 
-/** Un avancement INVENTÉ : la première marche atteinte. Aucune date de versement n'est inventée. */
-function avancementExemple(vue: VueEncartChallenge, paliers: readonly Palier[] | null) {
-  const premier = paliers?.[0];
-  const nb = premier?.seuil ?? vue.seuil;
+/** Pourquoi l'espace n'aurait aucun relevé pour ce challenge (mêmes cas que `avancementChallenge`). */
+function sansReleve(a: ApercuAccueil): string | null {
+  if (reglementExclutToutDecompte(a.reglement))
+    return "Pas d'aperçu avec avancement : ce règlement exclut tout décompte.";
+  if (a.niveau === null || a.typeLigne === "presentes" || !a.paliers)
+    return "Pas d'aperçu avec avancement : l'espace ne tient aucun relevé pour ce challenge.";
+  return null;
+}
+
+/**
+ * Un avancement INVENTÉ, période close (l'espace n'allume aucun niveau avant) : tous les niveaux atteints
+ * sauf le plus haut, ou le seul niveau. Aucune date de versement n'est inventée.
+ */
+function avancementExemple(
+  vue: VueEncartChallenge,
+  paliers: readonly Palier[],
+  a: ApercuAccueil,
+): LigneAvancement {
+  const atteints = paliers.slice(0, Math.max(1, paliers.length - 1));
+  const haut = atteints[atteints.length - 1]!;
   return {
-    journees: Array.from({ length: nb }, (_, i) => ({
-      client: `Entreprise d'exemple ${i + 1}`,
-      jour: vue.debutLe,
+    challengeId: `${vue.id}-exemple`,
+    titre: vue.titre,
+    typeLigne: a.typeLigne === "etapes_passees" ? "etapes_passees" : "marches",
+    periode: { debutLe: vue.debutLe, finLe: vue.finLe, libelle: null, close: true },
+    releve: {
+      nombre: haut.seuil,
+      lignes: Array.from({ length: haut.seuil }, (_, i) => ({
+        produit: vue.produit,
+        clientNom: `Entreprise d'exemple ${i + 1}`,
+        jourFacture: vue.debutLe,
+        journees: 1,
+        payeeLe: vue.debutLe,
+      })),
+    },
+    marches: paliers.map((p) => ({
+      ...p,
+      etat: p.marche <= haut.marche ? "en_cours" : "neutre",
+      validableAPartirDe: null,
+      verseeAuPlusTard: null,
+      verseeLe: null,
     })),
-    marches: premier
-      ? [{ rang: premier.marche, etat: "enregistree", verseeAuPlusTardLe: null, verseeLe: null }]
-      : [],
-    totalHtCents: premier?.montantHtCents ?? vue.primeHtCents,
-    primeRefusee: null,
-    majLe: vue.debutLe,
-  } satisfies AvancementChallenge;
+    prime: { etat: "enregistree", montantHtCents: haut.montantHtCents },
+    totalEnregistreHtCents: haut.montantHtCents,
+    cumulMention: a.cumulMention,
+  };
 }
 
 /** « Vos challenges » tel que l'espace le rend ; liens inertes, rien n'est lu, écrit ni envoyé. */
 function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: ApercuAccueil }) {
+  if (genreSansCarte(accueil.niveau))
+    return (
+      <p className="mt-4">
+        Ce genre de challenge n&apos;a pas de carte dans « Vos challenges » : pas d&apos;aperçu de
+        l&apos;Accueil.
+      </p>
+    );
   const commun = {
     arreteLe: null,
     paliers: accueil.paliers,
     acceptation: accueil.acceptationDemandee
-      ? { demandee: true as const, accepteLe: null }
+      ? { demandee: true as const, accepteLe: null, empreinte: "" }
       : { demandee: false as const },
+    aAccepter: accueil.acceptationDemandee,
+    replie: false,
   };
   const carte = (c: ChallengeVu, titre: string, note: string) => (
     <section aria-label={titre} className="max-w-[390px] rounded-lg border p-3">
@@ -53,6 +96,7 @@ function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: Ap
       <VosChallenges challenges={[c]} contexte={{ mode: "console", id: c.vue.id, base: "" }} />
     </section>
   );
+  const refus = sansReleve(accueil);
   return (
     <div className="mt-4 flex flex-col gap-4">
       <p>
@@ -60,22 +104,23 @@ function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: Ap
         enregistré ni envoyé.
       </p>
       {carte(
-        { ...commun, vue, moment: "a_venir", avancement: null },
+        { ...commun, vue, moment: "a_venir", aujourdhui: vue.debutLe, avancement: null },
         "Avant le début",
         "Avec les conditions enregistrées de ce brouillon.",
       )}
-      {reglementSansDecompte(accueil.reglement) ? (
-        <p>Pas d&apos;aperçu avec avancement : ce règlement exclut tout décompte.</p>
+      {refus || !accueil.paliers ? (
+        <p>{refus}</p>
       ) : (
         carte(
           {
             ...commun,
             vue: { ...vue, id: `${vue.id}-exemple` },
-            moment: "en_cours",
-            avancement: avancementExemple(vue, accueil.paliers),
+            moment: "fini",
+            aujourdhui: vue.finLe,
+            avancement: avancementExemple(vue, accueil.paliers, accueil),
           },
           "Exemple : avancement inventé",
-          "Exemple : ces Journées et cette prime sont inventées. Elles ne concernent personne.",
+          "Exemple, période terminée : ces Journées et cette prime sont inventées. Elles ne concernent personne.",
         )
       )}
     </div>
@@ -94,6 +139,13 @@ export function EncartApercu({
   vue: VueEncartChallenge;
   accueil?: ApercuAccueil | null | undefined;
 }) {
+  if (vue.aTaire)
+    return (
+      <p role="alert" className="admin-alert admin-alert-error">
+        Les apporteurs ne voient pas ce challenge dans leur espace : ses niveaux sont absents ou
+        incohérents, ou sa période est propre à chacun. Aucune affiche n&apos;est proposée.
+      </p>
+    );
   const p = phrasesDeLEncart(vue);
   const encart = (
     <div role="group" className="rounded-lg border p-4" aria-label="Aperçu de l'encart de l'espace">

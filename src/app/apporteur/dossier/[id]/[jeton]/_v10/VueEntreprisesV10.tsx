@@ -5,13 +5,20 @@
 // cartes ; les commissions de « Terminées » sont lues telles qu'enregistrées, jamais recalculées.
 // Vue administrateur : même rendu, sans feuille ni formulaire.
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import {
+  lireDeclarationsDe,
+  type DeclarationVue,
+} from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
+import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
+import { existeDemandeAppel, gardeAllumee } from "../demandes/garde-lecture";
 import { fenetreRappelAllumee } from "../demandes/lecture";
+import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
@@ -20,6 +27,7 @@ import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/Ba
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
+import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
 export async function VueEntreprisesV10({
@@ -27,6 +35,8 @@ export async function VueEntreprisesV10({
   contexte,
   declaration,
   etat,
+  liensReservation,
+  verification,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -34,17 +44,36 @@ export async function VueEntreprisesV10({
   declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
   /** `?etat=` brut : « suivre », « protegees », « terminees » ; toute autre valeur ne filtre rien. */
   etat?: string | undefined;
+  /** Lien personnel de réservation par déclaration, calculé par la page (interrupteur allumé seulement). */
+  liensReservation?: (
+    declarations: readonly DeclarationVue[],
+  ) => Promise<ReadonlyMap<string, string>>;
+  /** `?verification=` brut : la réponse de « Vérifier une entreprise » (bloc montré interrupteur allumé). */
+  verification?: string | undefined;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
-  const avecDemandes = await fenetreRappelAllumee();
+  // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
+  // fenêtre de rappel éteinte : la page l'ouvre aussi.
+  const avecDemandes =
+    (await fenetreRappelAllumee()) ||
+    (await existeDemandeAppel(dossier.id)) ||
+    (await gardeAllumee()) ||
+    (await lireAccueilAppel(dossier.id, new Date())).rubrique;
+  const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
   const indisponibles = declarations.filter((d) => d.etat === "non_disponible");
   const affichees = filtre ? groupes[filtre] : declarations;
+  // Même calcul que l'espace actuel (`VueEntreprises`) : contrat signé en 2.11 ET « la réservation suffit ».
+  const reservation2_11 =
+    dossier.contratSigne2_11 === true &&
+    dossier.regleAttribution != null &&
+    reservationSuffitActive();
   const lignes = lignesComment(
     dossier.regleAttribution ?? null,
     PROTECTION_MOIS,
     RESERVATION_PROVISOIRE_JOURS,
+    reservation2_11,
   );
   // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
   // qu'on vient de lire), et seulement si le groupe est affiché.
@@ -89,6 +118,14 @@ export async function VueEntreprisesV10({
           </>
         )}
 
+        {contexte.mode === "apporteur" && verifierActif()
+          ? await VerifierEntreprise({
+              id: dossier.id,
+              jeton: contexte.jeton,
+              resultat: verification,
+            })
+          : null}
+
         <FeuilleDeclaration
           contexte={contexte}
           formulaire={declaration && contexte.mode === "apporteur" ? declaration(lignes) : null}
@@ -103,6 +140,8 @@ export async function VueEntreprisesV10({
             filtre={filtre}
             commissions={commissions}
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
+            {...(liens ? { liens } : {})}
+            prenomApporteur={dossier.prenom}
           />
         )}
       </div>

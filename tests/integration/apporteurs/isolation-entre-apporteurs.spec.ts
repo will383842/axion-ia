@@ -123,7 +123,11 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  // Rendu complet d'une page (accueil V10) : les composants clients les demandent.
+  useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined }),
+  useParams: () => ({}),
   RedirectType: { push: "push", replace: "replace" },
+  usePathname: () => "/",
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
@@ -134,7 +138,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9", "user-agent": "vitest" }),
-  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    has: () => false,
+    set: () => undefined,
+  }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
 vi.mock("next/server", async (importOriginal) => ({
@@ -271,6 +280,9 @@ const challengesCrees: string[] = [];
 const interrupteursPoses: string[] = [];
 let dossierPhotos = "";
 let CHALLENGE_ID = "";
+/** La phrase qui demande l'accord (lot 5-E1) : sans elle, rien n'est exigé. */
+const REGLEMENT_A_ACCEPTER =
+  "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
 let A: Apporteur;
 let B: Apporteur;
 let AE: Apporteur;
@@ -900,8 +912,8 @@ beforeAll(async () => {
       critere: "facturees_dans_la_periode",
       seuil: 3,
       primeHtCents: 50000,
-      reglement: "Règlement d'essai.",
-      reglementSha256: sha256("Règlement d'essai."),
+      reglement: REGLEMENT_A_ACCEPTER,
+      reglementSha256: sha256(REGLEMENT_A_ACCEPTER),
       statut: "publie",
       publieAt: new Date("2026-01-01T00:00:00Z"),
       // Lot 5-E1 : ne compte que challenges à paliers allumés.
@@ -1166,6 +1178,8 @@ type PageDef = {
   neutre: "404" | "reserve" | "invalide";
   /** Écran V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
   v10?: true;
+  /** La même page dans le nouveau design : hors du compte « un cas par page.tsx », et sa vue est rendue. */
+  nouvelEspace?: true;
 };
 
 const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
@@ -1345,6 +1359,11 @@ const PAGES: PageDef[] = [
   },
 ];
 
+for (const nom of ["accueil", "entreprises", "demandes"]) {
+  const actuel = PAGES.find((p) => p.nom === nom)!;
+  PAGES.push({ ...actuel, v10: true, nouvelEspace: true });
+}
+
 describe("isolation A/B : pages de l'espace", () => {
   it("la liste des pages couvre chaque page.tsx de l'espace (aucune oubliée)", async () => {
     const { readdirSync } = await import("node:fs");
@@ -1356,7 +1375,11 @@ describe("isolation A/B : pages de l'espace", () => {
       .map((f) => f.replace(/\/?page\.tsx$/, ""))
       .map((f) => (f === "" ? "accueil" : f))
       .sort();
-    expect(PAGES.map((p) => p.nom).sort()).toEqual(trouvees);
+    expect(
+      PAGES.filter((p) => !p.nouvelEspace)
+        .map((p) => p.nom)
+        .sort(),
+    ).toEqual(trouvees);
   });
 
   const appeler = (def: PageDef, id: string, jeton: string) => async () => {
@@ -1368,7 +1391,7 @@ describe("isolation A/B : pages de l'espace", () => {
   };
 
   for (const def of PAGES) {
-    describe(def.nom, () => {
+    describe(def.nouvelEspace ? `${def.nom} (nouvel espace)` : def.nom, () => {
       avecV10(def.v10);
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
@@ -1395,6 +1418,16 @@ describe("isolation A/B : pages de l'espace", () => {
           const texte = JSON.stringify(sortie, (_k, v) => (typeof v === "bigint" ? String(v) : v));
           expect(texte).not.toContain(B.id);
           expect(texte).not.toContain(B.facture);
+        }
+        if (def.nouvelEspace) {
+          // La page ne rend que « <Vue …/> » : sans rendre la vue, ses lectures ne seraient pas jouées.
+          const vue = sortie as { type: (props: unknown) => Promise<unknown>; props: unknown };
+          const { renderToStaticMarkup } = await import("react-dom/server");
+          const html = renderToStaticMarkup((await vue.type(vue.props)) as never);
+          expect(html).toContain(BASE(A));
+          expect(html).not.toContain(B.id);
+          expect(html).not.toContain(B.facture);
+          expect(html).not.toContain(B.jeton);
         }
       });
 
@@ -1800,7 +1833,13 @@ const ACTIONS: Action[] = [
       process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
       try {
         return await accepterReglementAction(
-          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, accepte: "oui" }),
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            challengeId: CHALLENGE_ID,
+            accepte: "oui",
+            empreinte: sha256(REGLEMENT_A_ACCEPTER),
+          }),
         );
       } finally {
         if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -1809,7 +1848,7 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) =>
       expect(i).toBe(
-        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}`,
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
       ),
     ecrit: true,
   },
@@ -1837,6 +1876,29 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
+  },
+  // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
+  {
+    nom: "verifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { verifierEntrepriseAction } = await import(`${D}/_v10/verifier/actions`);
+      process.env["APPORTEUR_VERIFIER_ENABLED"] = "true";
+      try {
+        // SIRET invalide : le lien est contrôlé AVANT, aucune vérification n'est faite.
+        return await verifierEntrepriseAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_VERIFIER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
+      ),
+    ecrit: false,
   },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {
@@ -2342,6 +2404,18 @@ const ACTIONS: Action[] = [
       expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/ma-page?ok=envoye"),
     ecrit: true,
   },
+  // ── _communs/retirer-photo-action.ts ───────────────────────────────────────
+  {
+    nom: "retirerPhotoCommuneAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerPhotoCommuneAction } = await import(`${D}/_communs/retirer-photo-action`);
+      return retirerPhotoCommuneAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    // Nouvel espace éteint : la photo de la fiche DU dossier est retirée, retour à « Mes documents ».
+    attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/documents"),
+    ecrit: true,
+  },
   // ── _v10/photo/actions-photo.ts ────────────────────────────────────────────
   {
     nom: "changerPhotoAction",
@@ -2719,7 +2793,12 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
     process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
     try {
       for (const a of [moi, autre]) {
-        await accepterReglement({ challengeId: CHALLENGE_ID, apporteurId: a.id, ipHash: "h" });
+        await accepterReglement({
+          challengeId: CHALLENGE_ID,
+          apporteurId: a.id,
+          ipHash: "h",
+          empreinte: sha256(REGLEMENT_A_ACCEPTER),
+        });
       }
     } finally {
       if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -2736,6 +2815,7 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
 
     const exporte = await rgpd.exporterReseauApporteurPour(adresse);
     expect(exporte.apporteur?.reglementsAcceptes).toHaveLength(1);
+    expect(exporte.apporteur?.reglementsAcceptes?.[0]?.challengeId).toBe(CHALLENGE_ID);
 
     await eraseReseauApporteurForEmail(adresse);
     const efface = await lire(moi.id);
@@ -2745,5 +2825,176 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
 
     await eraseReseauApporteurForEmail(adresse);
     expect((await lire(moi.id)).ipVideeLe).toEqual(efface.ipVideeLe);
+  });
+});
+
+describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, un accord et une Journée chacun", () => {
+  const REGLAGES = [
+    "APPORTEUR_ESPACE_V10_ENABLED",
+    "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+    "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+  ] as const;
+  const factures: string[] = [];
+  const miennes: string[] = [];
+  const devisCrees: string[] = [];
+  const clientsCrees: string[] = [];
+  let avant: Array<string | undefined> = [];
+
+  beforeAll(() => {
+    avant = REGLAGES.map((r) => process.env[r]);
+    for (const r of REGLAGES) process.env[r] = "true";
+  });
+  afterAll(async () => {
+    REGLAGES.forEach((r, i) => {
+      if (avant[i] === undefined) delete process.env[r];
+      else process.env[r] = avant[i];
+    });
+    await prisma.commissionApporteur.deleteMany({ where: { factureId: { in: miennes } } });
+    await prisma.factureFormation.deleteMany({ where: { id: { in: factures } } });
+    await prisma.devis.deleteMany({ where: { id: { in: devisCrees } } });
+    await prisma.client.deleteMany({ where: { id: { in: clientsCrees } } });
+  });
+
+  it("chacun voit sa Journée et son accord à donner, rien de l'autre", async () => {
+    const moi = await semer("accueil-moi");
+    const autre = await semer("accueil-autre");
+    const reglement =
+      "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    const challenge = await prisma.challengeApporteur.create({
+      data: {
+        titre: `${PREFIXE_SOCIETE}accueil`,
+        niveau: "temps_fort",
+        debutLe: new Date("2026-12-01"),
+        finLe: new Date("2099-12-31"),
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 11100,
+        reglement,
+        reglementSha256: sha256(reglement),
+        statut: "publie",
+        publieAt: new Date("2026-11-25T00:00:00Z"),
+        acceptationRequise: true,
+      },
+      select: { id: true },
+    });
+    challengesCrees.push(challenge.id);
+    await prisma.challengePalier.create({
+      data: {
+        challengeId: challenge.id,
+        rang: 1,
+        seuilJournees: 1,
+        montantHtCents: 11100,
+        libelle: "Niveau d'essai",
+      },
+    });
+    // Le recompte lit toutes les commissions de la base : celles semées plus haut avec une facture
+    // fictive en reçoivent une le temps de ce cas (sinon : « paiements incomplets », carte indisponible).
+    const toutes = await prisma.commissionApporteur.findMany({ select: { factureId: true } });
+    const connues = await prisma.factureFormation.findMany({ select: { id: true } });
+    const avecFacture = new Set(connues.map((x) => x.id));
+    const orphelines = [...new Set(toutes.map((x) => x.factureId))].filter(
+      (x): x is string => !!x && !avecFacture.has(x),
+    );
+    for (const id of orphelines) {
+      const clientId = randomUUID();
+      clientsCrees.push(clientId);
+      factures.push(id);
+      await prisma.client.create({
+        data: { id: clientId, numero: `CLI-${clientId.slice(0, 8)}`, raisonSociale: "Essai" },
+      });
+      await prisma.factureFormation.create({
+        data: {
+          id,
+          numero: `FAC-${randomUUID().slice(0, 12)}`,
+          clientId,
+          destinataire: "entreprise",
+          destinataireNom: "Essai",
+          montantHtCents: 100,
+          statut: "emise",
+        },
+      });
+    }
+    const noms = new Map<string, string>();
+    for (const a of [moi, autre]) {
+      const [clientId, devisId, factureId] = [randomUUID(), randomUUID(), randomUUID()];
+      const nom = `Client-Accueil-${a.marque}`;
+      noms.set(a.id, nom);
+      clientsCrees.push(clientId);
+      devisCrees.push(devisId);
+      factures.push(factureId);
+      miennes.push(factureId);
+      await prisma.apporteurReseau.update({
+        where: { id: a.id },
+        data: { signeParSocieteAt: new Date("2026-01-02T10:00:00Z") },
+      });
+      // Une entreprise déclarée : sans elle, l'Accueil est celui du premier jour (aucun challenge).
+      await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: a.id,
+          siren: SIREN_ESSAI,
+          denomination: `Declaree-${a.marque}`,
+          personneNom: "x",
+          personneEmail: "x",
+          recueAt: new Date("2026-11-02T10:00:00Z"),
+        },
+      });
+      await prisma.client.create({
+        data: { id: clientId, numero: `CLI-${clientId.slice(0, 8)}`, raisonSociale: nom },
+      });
+      await prisma.devis.create({
+        data: {
+          id: devisId,
+          numero: `DEV-${devisId.slice(0, 8)}`,
+          clientId,
+          journeeIa: true,
+          montantTotalHtCents: 298_000,
+          lignes: [{ designation: "Journée IA", quantite: 2, prixUnitaireHtCents: 149_000 }],
+          mentionTva: "essai",
+          dateValidite: new Date("2026-12-31T00:00:00Z"),
+        },
+      });
+      await prisma.factureFormation.create({
+        data: {
+          id: factureId,
+          numero: `FAC-${factureId.slice(0, 8)}`,
+          clientId,
+          destinataire: "entreprise",
+          destinataireNom: nom,
+          montantHtCents: 298_000,
+          statut: "payee",
+          devisId,
+          emiseAt: new Date("2026-12-02T10:00:00Z"),
+          paidAt: new Date("2026-12-03T10:00:00Z"),
+        },
+      });
+      await prisma.commissionApporteur.create({
+        data: {
+          apporteurId: a.id,
+          factureId,
+          activite: "journee-ia",
+          factureHtCents: 298_000,
+          statut: "due",
+        },
+      });
+    }
+
+    const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    for (const [a, b] of [
+      [moi, autre],
+      [autre, moi],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        (await Page({
+          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
+        })) as React.ReactElement,
+      );
+      const carte = html.split(`data-challenge="${challenge.id}"`)[1]!.split("</section>")[0]!;
+      expect(carte).toContain(noms.get(a.id)!);
+      expect(carte).toContain("Accepter le règlement");
+      expect(html).not.toContain(noms.get(b.id)!);
+      expect(html).not.toContain(b.id);
+    }
   });
 });

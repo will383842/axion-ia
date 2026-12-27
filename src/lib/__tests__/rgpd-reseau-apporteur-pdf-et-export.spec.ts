@@ -28,10 +28,15 @@ const h = vi.hoisted(() => ({
   blocagesFindMany: vi.fn(),
   absencesFindMany: vi.fn(),
   changementUpdateMany: vi.fn(),
+  origineFindMany: vi.fn(),
+  origineUpdateMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    submission: { findMany: async () => [] },
+    apporteurCarteCode: { updateMany: async () => ({ count: 0 }) },
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
@@ -46,6 +51,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageAvenant: { findMany: async () => [] },
     apporteurPageProvisoireAccord: { findUnique: async () => null },
     challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
+    challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurMessageRecu: {
@@ -80,6 +86,10 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: async () => ({ count: 0 }),
     },
     crmReseauDementi: { findMany: (...a: unknown[]) => h.dementiFindMany(...a) },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
       findMany: (...a: unknown[]) => h.presFindMany(...a),
@@ -90,6 +100,13 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.pieceFindMany(...a),
     },
     commissionApporteur: { findMany: (...a: unknown[]) => h.commissionFindMany(...a) },
+    // Origine des ventes (lot 5-C1).
+    factureFormation: { findMany: async () => [{ id: "fac-1", devisId: null }] },
+    challengeHistorique: { findMany: async () => [] },
+    venteOrigine: {
+      findMany: (...a: unknown[]) => h.origineFindMany(...a),
+      updateMany: (...a: unknown[]) => h.origineUpdateMany(...a),
+    },
   },
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
@@ -124,6 +141,7 @@ beforeEach(() => {
   h.dementiFindMany.mockReset();
   h.dementiFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
+  h.commissionFindMany.mockReset();
   h.commissionFindMany.mockResolvedValue([]);
   h.fileUpdateMany.mockResolvedValue({ count: 0 });
   h.brouillonFind.mockReset();
@@ -139,6 +157,29 @@ beforeEach(() => {
   h.changementFindMany.mockResolvedValue([]);
   h.changementFindFirst.mockResolvedValue(null);
   h.changementUpdateMany.mockResolvedValue({ count: 0 });
+  h.origineFindMany.mockResolvedValue([]);
+  h.origineUpdateMany.mockResolvedValue({ count: 0 });
+});
+
+const commissionsDe = async (a: { where?: { apporteurId?: unknown } }) =>
+  a.where?.apporteurId === ID ? [{ activite: "audit", factureId: "fac-1" }] : [];
+
+describe("effacement : l'origine de ses ventes", () => {
+  it("l'effacement vide la preuve et le motif, sans supprimer la ligne", async () => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: null,
+      contratCle: null,
+      contratSigneCle: null,
+      _count: { commissions: 1 },
+    });
+    h.commissionFindMany.mockImplementation(commissionsDe);
+    await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(h.origineUpdateMany).toHaveBeenCalledWith({
+      where: { factureId: { in: ["fac-1"] } },
+      data: { preuve: null, motif: null },
+    });
+  });
 });
 
 describe("effacement : la file d'attente du réseau s'éteint", () => {
@@ -257,6 +298,47 @@ describe("effacement : les PDF signés quittent R2 si le dossier n'est pas conse
     expect(h.appUpdate.mock.calls[0]![0].data).not.toHaveProperty("contratCle");
   });
 
+  it.each([
+    [
+      "vrai dossier contresigné dont le PDF manque : conservé, signalé",
+      null,
+      "conserve_obligation_legale",
+      1,
+    ],
+    ["dossier d'essai dans le même état : effacé", "ESSAI recette 10/12/2026", "efface", 0],
+  ])("%s", async (_n, noteInterne, attendu, signalements) => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: new Date(),
+      contratCle: null,
+      contratSigneCle: null,
+      noteInterne,
+      _count: { commissions: 0 },
+    });
+    const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(r.apporteur).toBe(attendu);
+    expect(r.contratSansPdf).toBe(signalements === 1 ? true : undefined);
+    expect(h.captureException).toHaveBeenCalledTimes(signalements);
+    expect(JSON.stringify(h.captureException.mock.calls)).not.toContain("claire");
+  });
+
+  it("essai gardé pour sa commission : la marque d'essai reste, le reste de la note part", async () => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: new Date(),
+      contratCle: null,
+      contratSigneCle: null,
+      noteInterne: "ESSAI recette 10/12/2026 : appeler Claire",
+      _count: { commissions: 1 },
+    });
+    const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(r.apporteur).toBe("conserve_obligation_legale");
+    expect(r.contratSansPdf).toBeUndefined();
+    const note = h.appUpdate.mock.calls[0]![0].data.noteInterne as string;
+    expect(note.startsWith("ESSAI recette ")).toBe(true);
+    expect(note).not.toContain("Claire");
+  });
+
   it("dossier avec commissions : conservé, PDF gardés", async () => {
     h.appFindUnique.mockResolvedValue({
       id: ID,
@@ -333,6 +415,17 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
         autofactureNumero: "AXI-APP-2026-0001",
       },
     ]);
+  });
+
+  it("l'origine de ses ventes, avec la preuve et le motif", async () => {
+    h.commissionFindMany.mockReset();
+    h.commissionFindMany.mockImplementation(commissionsDe);
+    const ligne = { origine: "trouvee_par_apporteur", preuve: "preuve fictive", motif: null };
+    h.origineFindMany.mockResolvedValue([
+      { ...ligne, factureId: "fac-1", poseeLe: new Date("2026-12-10T00:00:00Z") },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.apporteur!.originesVentes).toMatchObject([ligne]);
   });
 
   it("ses entreprises présentées ne disent rien d'un démenti : qui l'a démenti est la donnée d'un tiers", async () => {

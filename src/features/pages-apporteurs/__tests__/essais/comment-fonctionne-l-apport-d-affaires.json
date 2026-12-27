@@ -1,0 +1,158 @@
+{
+  "slug": "comment-fonctionne-l-apport-d-affaires",
+  "titre": "Comment fonctionne l'apport d'affaires chez Axion-IA.com ?",
+  "description": "Contenu d'essai d'un gabarit, jamais publié : il sert aux tests de rendu et à l'écran.",
+  "h1": "Comment fonctionne l'apport d'affaires chez Axion-IA.com ?",
+  "h1Accent": "fonctionne",
+  "reponse": "Vous présentez un dirigeant que vous connaissez. Axion-IA.com s'occupe de la suite.",
+  "fil": "Page d'essai",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "essai",
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "etapes",
+      "intertitre": "Comment se déroule une présentation ?",
+      "accent": "présentation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Vous pensez à un dirigeant",
+            "texte": "Quelqu'un que vous connaissez et qui vous écoute."
+          },
+          {
+            "titre": "Vous lui en parlez",
+            "texte": "Avec vos mots, sans rien chiffrer."
+          },
+          {
+            "titre": "Vous déclarez son entreprise",
+            "texte": "Dans votre espace personnel."
+          },
+          {
+            "titre": "L'équipe prend le relais",
+            "texte": "Elle rencontre le dirigeant."
+          }
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Qui fait quoi entre vous et l'équipe ?",
+      "accent": "quoi",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Vous",
+            "points": [
+              "Vous choisissez qui présenter.",
+              "Vous gardez votre rythme.",
+              "Vous ne vendez pas."
+            ]
+          },
+          {
+            "titre": "L'équipe",
+            "points": [
+              "Elle explique l'offre.",
+              "Elle établit le devis.",
+              "Elle réalise la journée."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles structures pouvez-vous présenter ?",
+      "accent": "structures",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un atelier industriel",
+            "texte": "Production, bureau d'études et bureaux.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association employeuse",
+            "texte": "Des services et des dossiers nombreux.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un cabinet de proximité",
+            "texte": "Une petite structure que vous connaissez.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Et que présentez-vous au dirigeant ?",
+      "accent": "présentez",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "Une journée dans les locaux de la structure, à prix fixe.",
+          "Axion-IA.com explique l'offre : vous n'avez rien à chiffrer."
+        ]
+      }
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie d'en parler avec nous ?",
+    "accent": "parler",
+    "texte": "Prenez un rendez-vous avant toute signature."
+  },
+  "liens": [
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "questionsIntertitre": "Que demande-t-on avant de commencer ?",
+  "questions": [
+    {
+      "question": "Faut-il assister au rendez-vous de l'essai ?",
+      "reponse": "Non, sauf si le dirigeant le souhaite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
+}

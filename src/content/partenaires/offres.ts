@@ -46,7 +46,7 @@ export const OFFRES_PARRAINAGE = [
   {
     id: "boursobank",
     actif: true,
-    lien: "https://bour.so/p/z5r0az5HVtX",
+    lien: "https://www.boursobank.com/landing/parrainage?code_parrain=WIJU1201&origine=868",
     nom: "BoursoBank",
     cible: "perso",
     nature: "Banque en ligne, compte personnel",

@@ -3,10 +3,11 @@
 // Éteint (`APPORTEUR_CHALLENGES_ESPACE_ENABLED` ou `APPORTEUR_CHALLENGES_PALIERS_ENABLED`) : `null` SANS
 // AUCUNE LECTURE, et l'Accueil garde sa carte d'avant. Une panne rend aussi `null` : l'espace ne casse jamais.
 // Visibilité : la règle existante (`lireAfficheChallenge`), sans condition d'accord. Un challenge fini reste
-// montré quelques mois, le temps que ses primes soient versées.
+// montré quelques mois, et au-delà tant qu'une prime enregistrée n'est pas versée.
 
 import {
   etatAcceptation,
+  reglementsAAccepter,
   type EtatAcceptation,
 } from "@/features/apporteurs-reseau/acceptation-reglement";
 import {
@@ -23,6 +24,15 @@ import { lireAvancements, type AvancementChallenge } from "./avancement";
 
 /** Jours après la fin pendant lesquels un challenge reste montré (affichage seul, aucun droit). */
 const JOURS_APRES_LA_FIN = 120;
+/** Au-delà, seul un challenge où une prime attend encore est montré. */
+const JOURS_DE_RECHERCHE = 400;
+/** Les autres genres (cooptation, démarrage, entrants) ont leurs propres lots et leurs propres textes. */
+const NIVEAUX_MONTRES = ["mensuel", "temps_fort", "annuel"];
+const PRIME_EN_ATTENTE: ReadonlySet<string> = new Set([
+  "enregistree",
+  "validee",
+  "en_verification",
+]);
 /** Le mois suivant est annoncé à partir du 20 : un début plus lointain n'est jamais lisible. */
 const JOURS_AVANT_LE_DEBUT = 45;
 
@@ -30,11 +40,17 @@ export interface ChallengeVu {
   vue: VueEncartChallenge;
   moment: "en_cours" | "a_venir" | "fini";
   arreteLe: string | null;
+  /** Jour de Paris de la page : une date de versement passée n'est plus promise. */
+  aujourdhui: string;
   /** Les paliers publiés ; nul : ils ne se lisent pas, la phrase de la règle les remplace. */
   paliers: readonly Palier[] | null;
   acceptation: EtatAcceptation;
-  /** Nul : les données de l'apporteur ne sont pas disponibles. */
+  /** Vrai seulement si l'accord sert encore (même règle que la page « Challenge »). */
+  aAccepter: boolean;
+  /** Nul : aucun relevé pour ce challenge. */
   avancement: AvancementChallenge | null;
+  /** Challenge fini sans rien qui attende : la carte est repliée. */
+  replie: boolean;
 }
 
 const ORDRE = { en_cours: 0, a_venir: 1, fini: 2 } as const;
@@ -56,7 +72,8 @@ export async function lireVosChallenges(
       where: {
         statut: { in: ["publie", "archive"] },
         publieAt: { not: null },
-        finLe: { gte: decaler(aujourdhui, -JOURS_APRES_LA_FIN) },
+        finLe: { gte: decaler(aujourdhui, -JOURS_DE_RECHERCHE) },
+        OR: [{ niveau: null }, { niveau: { in: NIVEAUX_MONTRES } }],
         debutLe: { lte: decaler(aujourdhui, JOURS_AVANT_LE_DEBUT) },
       },
       orderBy: { debutLe: "desc" },
@@ -69,7 +86,7 @@ export async function lireVosChallenges(
         statut: true,
         archiveAt: true,
       },
-      take: 30,
+      take: 60,
     });
     const lus = await Promise.all(
       lignes.map(async (l) => {
@@ -77,12 +94,38 @@ export async function lireVosChallenges(
         return vue ? { ligne: l, vue } : null;
       }),
     );
-    const visibles = lus.filter((x) => x !== null);
+    const limite = decaler(aujourdhui, -JOURS_APRES_LA_FIN).toISOString().slice(0, 10);
+    // Fini depuis longtemps : lu seulement si une prime ou un accord de CET apporteur y attend encore. Chaque
+    // avancement relit les ventes comptées : jamais tous les challenges de l'année à chaque ouverture.
+    const anciens = lus.filter((x) => x !== null && x.vue.finLe < limite).map((x) => x!.ligne.id);
+    const [attendus, primes] = await Promise.all([
+      reglementsAAccepter(apporteurId, aujourdhui)
+        .then((l) => new Set(l.map((c) => c.id)))
+        .catch(() => new Set<string>()),
+      anciens.length === 0
+        ? []
+        : prisma.challengePrime.findMany({
+            where: {
+              apporteurId,
+              challengeId: { in: anciens },
+              statut: { in: ["a_valider", "validee", "a_reprendre"] },
+            },
+            select: { challengeId: true },
+          }),
+    ]);
+    const enAttente = new Set(primes.map((p) => p.challengeId));
+    const visibles = lus
+      .filter((x) => x !== null)
+      .filter(
+        (x) => x.vue.finLe >= limite || enAttente.has(x.ligne.id) || attendus.has(x.ligne.id),
+      );
     if (visibles.length === 0) return [];
     const ids = visibles.map((x) => x.ligne.id);
     const [paliers, avancements, acceptations] = await Promise.all([
       lirePaliers(visibles.map((x) => x.ligne)).catch(() => null),
-      lireAvancements(apporteurId, ids).catch(() => null),
+      lireAvancements(apporteurId, ids, maintenant).catch(
+        () => new Map<string, AvancementChallenge>(ids.map((id) => [id, "indisponible"])),
+      ),
       // Une panne de cette lecture ne masque pas le challenge : le lien du règlement reste.
       Promise.all(
         ids.map((id) =>
@@ -91,22 +134,39 @@ export async function lireVosChallenges(
       ),
     ]);
     return visibles
-      .map(({ ligne, vue }, i): ChallengeVu => {
-        const arreteLe =
+      .flatMap(({ ligne, vue }, i): ChallengeVu[] => {
+        const archiveLe =
           ligne.statut === "archive" && ligne.archiveAt ? jourParisDe(ligne.archiveAt) : null;
-        return {
-          vue,
-          arreteLe,
-          moment:
-            arreteLe !== null || vue.finLe < aujourdhui
-              ? "fini"
-              : vue.debutLe > aujourdhui
-                ? "a_venir"
-                : "en_cours",
-          paliers: paliers?.get(ligne.id) ?? null,
-          acceptation: acceptations[i] ?? { demandee: false },
-          avancement: avancements?.get(ligne.id) ?? null,
-        };
+        // Archivé APRÈS sa fin : simple rangement, jamais « arrêté ».
+        const arreteLe = archiveLe !== null && archiveLe <= vue.finLe ? archiveLe : null;
+        const moment =
+          arreteLe !== null || vue.finLe < aujourdhui
+            ? "fini"
+            : vue.debutLe > aujourdhui
+              ? "a_venir"
+              : "en_cours";
+        const avancement = avancements.get(ligne.id) ?? null;
+        const aAccepter = attendus.has(ligne.id);
+        const primeAttend =
+          avancement !== null &&
+          avancement !== "indisponible" &&
+          avancement.prime !== null &&
+          PRIME_EN_ATTENTE.has(avancement.prime.etat);
+        if (vue.finLe < limite && !primeAttend && !aAccepter) return [];
+        return [
+          {
+            vue,
+            arreteLe,
+            aujourdhui,
+            moment,
+            paliers: paliers?.get(ligne.id) ?? null,
+            acceptation: acceptations[i] ?? { demandee: false },
+            aAccepter,
+            avancement,
+            replie:
+              moment === "fini" && !primeAttend && !aAccepter && avancement !== "indisponible",
+          },
+        ];
       })
       .sort((a, b) => ORDRE[a.moment] - ORDRE[b.moment]);
   } catch {

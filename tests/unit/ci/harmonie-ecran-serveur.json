@@ -2,6 +2,12 @@
   "note": "Espace actuel (surface) et nouvel espace. ecranV10 : écrans du nouvel espace où l'information ou le geste apparaît. Vide : page ou route actuelle conservée, action appelée par une page conservée ou par un élément commun aux deux espaces, action sans bouton, ou geste absent du nouvel espace. Lot : numéros du plan du chantier, tous ceux qui reprennent la ligne.",
   "lignes": [
     {
+      "surface": "dossier/[id]/[jeton]/_communs/retirer-photo-action.ts#retirerPhotoCommuneAction",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/photo/VuePhotoV10.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/actions-compte.ts#demanderChangementCompteAction",
       "ecranV10": [
         "dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx",

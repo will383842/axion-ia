@@ -5,11 +5,14 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   primes: vi.fn(),
   versements: [] as Array<Record<string, unknown>>,
+  accords: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseauSiret: { findUnique: async () => null },
+    submission: { findMany: async () => [] },
+    presentationContact: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: {
       findUnique: async () => ({
@@ -30,6 +33,10 @@ vi.mock("@/lib/prisma", () => ({
         signeParSocieteAt: null,
       }),
     },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: { findMany: async () => [] },
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
@@ -40,6 +47,11 @@ vi.mock("@/lib/prisma", () => ({
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
     challengePrimeVersement: { findMany: async () => m.versements },
+    challengeAcceptation: {
+      findMany: async (a: { select: Record<string, true> }) =>
+        m.accords.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => a.select[k]))),
+    },
+    challengeApporteur: { findMany: async () => [{ id: "ch-1", titre: "Essai de mars" }] },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -62,6 +74,7 @@ vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | n
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 
+import { NOTICE_EXCLUSIONS_DOSSIER } from "../rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
 
 const le = new Date("2027-02-01T08:00:00Z");
@@ -112,5 +125,31 @@ describe("export : primes de challenge", () => {
     expect(await primes()).toEqual([
       { statut: "a_valider", atteintLe: le, nbJournees: 7, creeLe: le },
     ]);
+  });
+});
+
+describe("export : règlements acceptés", () => {
+  it("dit de QUEL règlement il s'agit (identifiant et titre)", async () => {
+    m.primes.mockResolvedValue([]);
+    const accord = {
+      challengeId: "ch-1",
+      versionReglement: 1,
+      empreinteSha256: "a".repeat(64),
+      accepteLe: le,
+      canal: "espace_clic",
+    };
+    m.accords = [accord, { ...accord, challengeId: "ch-disparu" }];
+    const lu = (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.reglementsAcceptes;
+    expect(lu).toEqual([
+      { ...accord, titre: "Essai de mars" },
+      { ...accord, challengeId: "ch-disparu", titre: null },
+    ]);
+    m.accords = [];
+  });
+
+  it("la notice ne dit plus « rien n'y est écrit » et renvoie au dossier d'apporteur", () => {
+    const [ligne] = NOTICE_EXCLUSIONS_DOSSIER.filter((n) => n.includes("ChallengeAcceptation"));
+    expect(ligne).toContain("reglementsAcceptes");
+    expect(ligne).not.toContain("rien n'y est écrit");
   });
 });

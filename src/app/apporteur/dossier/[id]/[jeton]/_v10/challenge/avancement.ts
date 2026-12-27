@@ -1,42 +1,27 @@
-// Ce que les écrans attendent du lot 5-C4 (`F/challenge-avancement.ts`), pas encore livré. TYPE MINIMAL, et
-// rien d'autre : aucun calcul ici. Tant que la fonction n'existe pas, la lecture ne rend RIEN, donc ni Journée,
-// ni prime, ni date ne s'affiche (jamais « zéro » à la place d'une donnée absente). Au branchement de 5-C4,
-// seule `lireAvancements` change.
+// Branchement du lot 5-C4 (`F/challenge-avancement.ts`) : la seule lecture des données d'un apporteur pour
+// ses challenges. Aucun calcul ici. Challenge sans relevé (`absent`, `eteint`) : pas d'entrée, donc ni
+// Journée, ni zéro, ni prime. Source illisible : « indisponible », jamais un chiffre faux.
+import {
+  avancementChallenge,
+  type LigneAvancement,
+} from "@/features/apporteurs-reseau/challenge-avancement";
 
-export interface JourneeComptee {
-  /** Nom d'usage du client. */
-  client: string;
-  /** Jour de Paris « AAAA-MM-JJ ». */
-  jour: string;
-}
+export type AvancementChallenge = LigneAvancement | "indisponible";
 
-export interface MarcheAvancement {
-  /** Rang du palier publié (1 = le plus bas). */
-  rang: number;
-  /** « enregistree » : la prime existe en base. Une marche absente de la liste est neutre. */
-  etat: "enregistree" | "versee";
-  /** « À verser au plus tard le » ; puis le jour du versement. Calculés par le serveur. */
-  verseeAuPlusTardLe: string | null;
-  verseeLe: string | null;
-}
-
-export interface AvancementChallenge {
-  journees: readonly JourneeComptee[];
-  marches: readonly MarcheAvancement[];
-  /** Total « en tout » des primes enregistrées, additionné par le serveur ; nul : aucune. */
-  totalHtCents: number | null;
-  /** Prime non retenue, avec son motif court. */
-  primeRefusee: { motif: string | null } | null;
-  /** Jour de la dernière mise à jour. */
-  majLe: string | null;
-}
-
-/** Par identifiant de challenge, les données de CET apporteur. Vide tant que 5-C4 n'est pas là. */
+/** Par identifiant de challenge, les données de CET apporteur, à l'instant de la page. */
 export async function lireAvancements(
   apporteurId: string,
   challengeIds: readonly string[],
+  maintenant: Date,
 ): Promise<ReadonlyMap<string, AvancementChallenge>> {
-  void apporteurId;
-  void challengeIds;
-  return new Map();
+  const lus = await Promise.all(
+    challengeIds.map(async (id) => {
+      const r = await avancementChallenge(apporteurId, id, maintenant).catch(() => ({
+        etat: "indisponible" as const,
+      }));
+      if (r.etat === "ok") return [id, r.ligne] as const;
+      return r.etat === "indisponible" ? ([id, "indisponible"] as const) : null;
+    }),
+  );
+  return new Map<string, AvancementChallenge>(lus.filter((x) => x !== null));
 }

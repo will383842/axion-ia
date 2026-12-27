@@ -114,7 +114,11 @@ const lienMort = (url: string, section: Correction["section"] = 0): Correction =
 const reparer = (a: ArticleRedige, c: Correction[], entree = e) =>
   reparerDefautsDuVerificateur(entree, a, c);
 const renonce = (a: ArticleRedige, c: Correction[], raison: string) =>
-  expect(reparer(a, c)).toEqual({ ok: false, raison: expect.stringContaining(raison) });
+  expect(reparer(a, c)).toEqual({
+    ok: false,
+    raison: expect.stringContaining(raison),
+    gardes: expect.any(Array),
+  });
 
 describe("phrase visée par le vérificateur", () => {
   it.each([
@@ -222,13 +226,23 @@ describe("on renonce : l'article d'avant est rendu", () => {
       [{ section: 0, probleme: "affirmation non confirmée : « x »", attendu: "Retirer" }],
       "sans cible",
     ],
-    [
-      "une seule cible sur deux est retrouvée",
-      article(FAUX),
-      [nonConfirmee(FAUX), nonConfirmee("Une phrase jamais écrite ici.")],
-      "introuvable",
-    ],
   ])("%s", (_n, a, c, raison) => renonce(a, c, raison));
+
+  it("une seule cible sur deux est retrouvée : elle est retirée, l'autre est gardée et signalée", () => {
+    const r = reparer(article(`${FAUX} Le reste demeure.`), [
+      nonConfirmee(FAUX),
+      nonConfirmee("Une phrase jamais écrite ici."),
+    ]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.article.bodyHtml).not.toContain(FAUX);
+    expect(r.gardes).toEqual([
+      expect.objectContaining({
+        phrase: "Une phrase jamais écrite ici.",
+        motif: expect.stringContaining("introuvable"),
+      }),
+    ]);
+  });
 
   it("bloc apport qui deviendrait vide", () => {
     const seul = article(`<!--apport:C-->${FAUX}<!--/apport--> Le reste demeure.`);
@@ -311,20 +325,22 @@ describe("lien mort : toutes ses occurrences", () => {
     ["attribution", `Selon cette ${a("étude")}, le tri aide.`],
     ["renvoi", `Voir ${a("la marche à suivre")} pour commencer.`],
     ["adresse en clair", `La méthode est sur ${a("https://www.exemple.org")} en détail.`],
-  ])("phrase avec %s : elle part entière", (_n, p) => {
+  ])("phrase avec %s : le lien part, la phrase est gardée et signalée", (_n, p) => {
     const r = reparer(article(`${p} Le reste demeure.`), [lienMort(MORT)], avecMort);
-    expect(r.ok && r.retraits.map((x) => x.nature)).toEqual(["phrase"]);
-    expect(r.ok && r.article.bodyHtml).toContain(`${remplissage} Le reste demeure.`);
+    expect(r.ok && r.retraits.map((x) => x.nature)).toEqual(["lien"]);
+    if (!r.ok) return;
+    expect(r.article.bodyHtml).not.toContain(MORT);
+    expect(r.article.bodyHtml).toContain(p.replace(/<[^>]+>/g, ""));
+    expect(r.gardes).toEqual([expect.objectContaining({ probleme: "lien_mort" })]);
   });
 
-  it("lien mort dans un tableau : on renonce", () => {
+  it("lien mort dans un tableau : la balise part, le texte reste", () => {
     const art = article("", {
       bodyHtml: `${corps(`La ${a("méthode")} aide.`)}<table><tr><td>${a("page")}</td></tr></table>`,
     });
-    expect(reparer(art, [lienMort(MORT)], avecMort)).toMatchObject({
-      ok: false,
-      raison: expect.stringContaining("hors du texte courant"),
-    });
+    const r = reparer(art, [lienMort(MORT)], avecMort);
+    expect(r.ok && r.article.bodyHtml).toContain("<td>page</td>");
+    expect(r.ok && r.article.bodyHtml).not.toContain(MORT);
   });
 });
 
@@ -478,7 +494,7 @@ describe("chaîne complète", () => {
     ]);
   });
 
-  it("borne cumulée dépassée par la seconde réparation : abandon d'avant", async () => {
+  it("borne cumulée dépassée par la seconde réparation : phrase gardée, à relire", async () => {
     const gros = Array.from({ length: 13 }, () => HORS_DOSSIER).join(" ");
     const faux = `${FAUX_2.slice(0, -1)}, ${"avec une armoire neuve et un registre signé, ".repeat(7)}sans exception.`;
     const apres = article(`${gros} Une idée simple aide. ${SOURCEE} ${faux} Fin.`);
@@ -490,14 +506,14 @@ describe("chaîne complète", () => {
     const sansGros = article(`Une idée simple aide. ${SOURCEE} ${faux} Fin.`);
     expect(reparer(sansGros, [nonConfirmee(faux)]).ok).toBe(true);
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
     expect(texte()).toContain("réparation sans appel, section 0");
     expect(texte()).toContain("réparation sans appel impossible : plus de 20 %");
   });
 
-  it("affirmation introuvable : abandon d'avant, critère et preuve gardés", async () => {
+  it("affirmation introuvable : texte à relire, critère et preuve gardés", async () => {
     preparer(article(`${SOURCEE} Fin.`));
     const { p, refus, texte } = ports({
       affirmations: [
@@ -505,9 +521,8 @@ describe("chaîne complète", () => {
       ],
     });
     expect(await lancerContenu(besoin, p)).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-      raison: "Plafond de réécritures atteint",
+      issue: "a_relire",
+      contenu: { relectureObligatoire: true },
     });
     expect(refus.at(-1)).toMatchObject({ role: "verificateur", critere: "fait_non_source" });
     expect(texte()).toContain("réparation sans appel impossible : affirmation introuvable");

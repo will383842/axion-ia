@@ -1,0 +1,320 @@
+{
+  "slug": "entreprises-qui-recherchent-des-apporteurs-d-affaires",
+  "titre": "Quelles entreprises recherchent des apporteurs d'affaires ?",
+  "description": "Reconnaître une entreprise qui cherche des apporteurs d'affaires, savoir où lire ses offres et ce qu'Axion-IA.com propose partout en France.",
+  "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
+  "h1Accent": "recherchent",
+  "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
+  "fil": "Qui recherche des apporteurs",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "immeubles",
+    "mots": ["Offre", "Public", "Contrat", "Contact"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "genre",
+      "intertitre": "Quel genre d'entreprise fait appel à des apporteurs ?",
+      "accent": "genre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Le modèle a du sens quand la vente demande une conversation : un besoin à comprendre, un devis à préparer, un responsable à convaincre. Un produit acheté en deux clics n'a guère besoin d'intermédiaire.",
+          "Il faut aussi que le vendeur sache qu'un inconnu passe moins facilement la porte qu'une personne recommandée. Il paie alors celui ou celle qui ouvre cette porte, quand la vente aboutit.",
+          "Vous ne trouverez ici aucune liste de noms ni aucun chiffre de marché : nous n'avons pas de source sérieuse à citer. Voici plutôt comment reconnaître une vraie recherche."
+        ]
+      }
+    },
+    {
+      "id": "signes",
+      "intertitre": "À quoi reconnaît-on une recherche réelle ?",
+      "accent": "reconnaît",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "points": [
+          "La société dit clairement ce qu'elle vend et à quels publics.",
+          "Elle explique où s'arrête votre rôle et qui mène la suite.",
+          "Elle nomme le fait qui déclenche votre paiement.",
+          "Elle accepte de montrer son contrat avant que vous vous engagiez.",
+          "Elle répond à vos questions sans vous presser de signer."
+        ]
+      }
+    },
+    {
+      "id": "lieux",
+      "intertitre": "Où ces offres se publient-elles ?",
+      "accent": "publient",
+      "fond": "peche",
+      "chapo": "Inutile de tout parcourir. Quatre endroits suffisent pour commencer, et chacun apprend quelque chose de différent.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.5"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "entetes": ["Où chercher", "Ce que vous y trouvez", "Ce qu'il faut vérifier"],
+        "lignes": [
+          [
+            "Le site de l'entreprise, rubrique partenaires ou recrutement",
+            "La version de la société elle-même, avec ses mots",
+            "La date de la page et la présence d'un contrat"
+          ],
+          [
+            "Les sites d'annonces pour indépendants",
+            "Un résumé court, rédigé pour attirer",
+            "Le nom exact de la société derrière l'annonce"
+          ],
+          [
+            "Les réseaux professionnels en ligne",
+            "Des appels publiés par un dirigeant ou un salarié",
+            "Que l'auteur travaille bien pour la société"
+          ],
+          [
+            "Vos propres relations d'affaires",
+            "Une proposition de vive voix, souvent sans papier",
+            "Qu'un écrit suive avant toute présentation"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "annonce",
+      "intertitre": "Comment lire une annonce avant de répondre ?",
+      "accent": "lire",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qui mérite une réponse",
+            "points": [
+              "Une rémunération expliquée et rattachée à une vente",
+              "Un interlocuteur identifié chez le vendeur",
+              "Une offre que vous pouvez résumer en une phrase"
+            ]
+          },
+          {
+            "titre": "Ce qui doit vous arrêter",
+            "points": [
+              "Un paiement demandé pour entrer dans le réseau",
+              "Une promesse de revenu fixée d'avance",
+              "Un nom de société introuvable"
+            ],
+            "croix": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ia",
+      "intertitre": "Et les entreprises d'IA, qu'attendent-elles de vous ?",
+      "accent": "attendent-elles",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          }
+        ],
+        "paragraphes": [
+          "Chez Axion-IA.com, on ne vous demande pas d'expliquer la technique. Vous signalez une organisation que vous connaissez, et nous prenons le relais pour l'échange, le devis et la facture.",
+          "Une autre société du secteur peut fonctionner autrement et vous confier la démonstration ou la négociation. Demandez-le avant de commencer, car le temps à y consacrer n'est pas le même."
+        ]
+      }
+    },
+    {
+      "id": "chez-nous",
+      "intertitre": "Que propose Axion-IA.com à ses apporteurs ?",
+      "accent": "propose",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "Axion-IA.com prend le relais après votre présentation"
+          }
+        ],
+        "paragraphes": [
+          "L'offre à faire connaître en premier est La Journée IA : audit le matin, équipes formées l'après-midi, dans les locaux de l'organisation. Elle s'adresse aux entreprises, associations, collectivités et administrations."
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Et pour la rémunération ?",
+      "accent": "rémunération",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Quelles organisations pouvez-vous avoir en tête ?",
+      "accent": "organisations",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un éditeur de logiciels de gestion",
+            "texte": "Support, commerce et développement : des réponses écrites à la chaîne et une documentation à tenir.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération professionnelle",
+            "texte": "Elle informe ses adhérents, prépare des notes et répond à beaucoup de questions semblables.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions se posent avant de répondre à une offre ?",
+  "questions": [
+    {
+      "question": "Faut-il envoyer un curriculum vitae pour être retenu ?",
+      "reponse": "Chez nous, non : le premier échange se réserve en ligne, sans CV. Ailleurs, chaque société fixe sa propre entrée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+          "citation": "sans CV"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on répondre à plusieurs offres à la fois ?",
+      "reponse": "Notre contrat ne demande aucune exclusivité. Relisez toutefois les autres contrats que vous avez signés, qui peuvent en prévoir une.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-independant"
+    },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "comparer-les-offres-d-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Comment prendre contact avec nous ?",
+    "accent": "contact",
+    "texte": "Réservez un premier échange en ligne et dites-nous quel genre d'organisations vous côtoyez."
+  },
+  "avantages": []
+}

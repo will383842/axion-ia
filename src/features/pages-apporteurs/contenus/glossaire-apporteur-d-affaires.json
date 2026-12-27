@@ -1,0 +1,869 @@
+{
+  "slug": "glossaire-apporteur-d-affaires",
+  "titre": "Glossaire de l'apporteur d'affaires : quels mots ?",
+  "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille.",
+  "h1": "Glossaire de l'apporteur d'affaires : quels mots ?",
+  "h1Accent": "Glossaire",
+  "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
+  "chapo": "Ces définitions suivent le contrat d'Axion-IA.com : ailleurs, un mot peut recouvrir autre chose. Information générale, pas un conseil.",
+  "fil": "Glossaire",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "mosaique",
+    "mots": ["Argent", "Contrat", "Structure"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "reperes",
+      "intertitre": "Comment lire ce lexique ?",
+      "accent": "lexique",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
+          }
+        ],
+        "paragraphes": [
+          "Les mots sont rangés par sujet : ce qui touche à la somme, au contrat, à votre propre activité, puis aux noms que l'on confond. Allez droit à celui qui vous arrête.",
+          "Une définition courte ne remplace pas la clause : en cas d'écart, le texte signé l'emporte sur cette page."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que veut dire « commission » ?",
+      "accent": "commission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.5 — Annulation d'un encaissement, remboursement, avoir.**"
+          }
+        ],
+        "terme": "Commission",
+        "definition": "La somme due à l'apporteur sur une commande de l'entreprise qui lui est attribuée. Elle devient exigible quand le client a payé toute sa facture ; un avoir la réduit ou l'annule."
+      }
+    },
+    {
+      "id": "autofacture",
+      "intertitre": "Qu'est-ce qu'une « autofacture » ?",
+      "accent": "autofacture",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+          }
+        ],
+        "terme": "Autofacture",
+        "definition": "La facture de votre commission, que la société rédige à votre nom avec votre accord. Elle est établie le jour où la commande est réglée en entier."
+      }
+    },
+    {
+      "id": "facture-de-commission",
+      "intertitre": "Qu'appelle-t-on « facture de commission » ?",
+      "accent": "facture de commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+          }
+        ],
+        "terme": "Facture de commission",
+        "definition": "Le document qui demande le paiement d'une commission. Chez Axion-IA.com, vous ne l'écrivez pas vous-même : elle prend la forme de l'autofacture définie juste au-dessus."
+      }
+    },
+    {
+      "id": "mandat-de-facturation",
+      "intertitre": "À quoi sert le « mandat de facturation » ?",
+      "accent": "mandat de facturation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.2 — Mandat de facturation.** L'Apporteur donne mandat à la Société d'établir en son nom et pour son"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "aux seules fins d'établir des factures en son nom"
+          }
+        ],
+        "terme": "Mandat de facturation",
+        "definition": "L'autorisation que vous donnez à la société d'établir en votre nom vos factures de commission et leurs avoirs. Elle s'arrête à ces documents et ne vous permet pas de représenter la société."
+      }
+    },
+    {
+      "id": "franchise-en-base",
+      "intertitre": "Que veut dire « franchise en base de TVA » ?",
+      "accent": "franchise en base",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "s'ajoute à la commission et figure sur la facture ; lorsqu'il bénéficie de la franchise en base, la facture"
+          }
+        ],
+        "terme": "Franchise en base de TVA",
+        "definition": "Un régime qui dispense l'entreprise de déclarer et de payer la TVA tant que son chiffre d'affaires reste sous certains seuils. Si vous en relevez, votre facture de commission le signale par une mention."
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Où lire la suite sur l'argent ?",
+      "accent": "argent",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "La commission",
+            "texte": "Son montant et les cas où elle est annulée.",
+            "lien": "combien-gagne-un-apporteur-d-affaires"
+          },
+          {
+            "titre": "La facturation",
+            "texte": "Le circuit complet du document au virement.",
+            "lien": "facturer-une-commission-d-apporteur-d-affaires"
+          }
+        ]
+      }
+    },
+    {
+      "id": "contrat-apport",
+      "intertitre": "Qu'est-ce qu'un « contrat d'apport d'affaires » ?",
+      "accent": "contrat",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Contrat d'apport d'affaires",
+        "definition": "L'accord écrit qui dit à quelles conditions la société rémunère la personne qui lui indique une entreprise. Il ne lui donne aucun pouvoir d'engager la société."
+      }
+    },
+    {
+      "id": "reservation",
+      "intertitre": "Que désigne la « réservation » ?",
+      "accent": "réservation",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "provisoire** de l'établissement déclaré, pour une durée de **60 jours**"
+          }
+        ],
+        "terme": "Réservation",
+        "definition": "Les 60 jours qui suivent votre déclaration : l'établissement déclaré ne peut alors être réservé ni attribué à un autre apporteur."
+      }
+    },
+    {
+      "id": "attribution",
+      "intertitre": "Et le mot « attribution » ?",
+      "accent": "attribution",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'attribution définitive est consentie pour **6 mois"
+          }
+        ],
+        "terme": "Attribution",
+        "definition": "La période de 6 mois pendant laquelle les commandes de l'établissement vous ouvrent droit à commission. Elle naît quand il réserve un rendez-vous ou commande pendant la réservation."
+      }
+    },
+    {
+      "id": "non-exclusivite",
+      "intertitre": "Que dit une « clause de non-exclusivité » ?",
+      "accent": "non-exclusivité",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "terme": "Clause de non-exclusivité",
+        "definition": "La clause qui laisse chacun libre. Vous pouvez exercer une autre activité, même auprès d'un concurrent, sans divulguer nos informations confidentielles. En retour, aucun territoire ni secteur ne vous est réservé."
+      }
+    },
+    {
+      "id": "entreprise-reservee",
+      "intertitre": "Qu'est-ce qu'une « entreprise réservée » ?",
+      "accent": "entreprise réservée",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**numéro SIRET** (14 chiffres) : l'Apporteur n'est commissionné que sur les commandes de cet établissement."
+          }
+        ],
+        "terme": "Entreprise réservée",
+        "definition": "L'établissement que vous avez déclaré, tant que dure la réservation. Il est repéré par son numéro SIRET : c'est ce site précis qui est retenu, pas un nom d'enseigne."
+      }
+    },
+    {
+      "id": "regles",
+      "intertitre": "Où lire la suite sur le contrat ?",
+      "accent": "contrat",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Exclusivité",
+            "texte": "Ce que le contrat laisse libre, pour vous comme pour la société.",
+            "lien": "apporteur-d-affaires-sans-exclusivite"
+          },
+          {
+            "titre": "Comparer les offres",
+            "texte": "Les questions à poser avant de signer, ici ou ailleurs.",
+            "lien": "comparer-les-offres-d-apporteur-d-affaires"
+          }
+        ]
+      }
+    },
+    {
+      "id": "siren",
+      "intertitre": "Que signifie « SIREN » ?",
+      "accent": "SIREN",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "terme": "SIREN",
+        "definition": "Le numéro qui désigne votre entreprise ; le SIRET, lui, désigne un établissement. Chez nous, un SIREN actif est demandé pour signer et pour être payé."
+      }
+    },
+    {
+      "id": "micro-entreprise",
+      "intertitre": "Qu'entend-on par « micro-entreprise » ?",
+      "accent": "micro-entreprise",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "terme": "Micro-entreprise",
+        "definition": "Une manière d'exercer à son compte que beaucoup choisissent pour démarrer. Notre contrat ne l'impose pas : il demande un SIREN actif et le régime de taxe sur la valeur ajoutée."
+      }
+    },
+    {
+      "id": "vdi",
+      "intertitre": "Que cache le sigle « VDI » ?",
+      "accent": "VDI",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/pages-apporteurs/contenus/vdi-ou-apporteur-d-affaires.json",
+            "citation": "Vendeur à domicile indépendant"
+          }
+        ],
+        "terme": "VDI",
+        "definition": "Vendeur à domicile indépendant. Ce statut vise des ventes aux particuliers, un cadre différent du nôtre ; la page de l'administration, listée en fin de lexique, en donne les règles."
+      }
+    },
+    {
+      "id": "siret",
+      "intertitre": "Et le « SIRET » ?",
+      "accent": "SIRET",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**numéro SIRET** (14 chiffres) : l'Apporteur n'est commissionné que sur les commandes de cet établissement."
+          }
+        ],
+        "terme": "SIRET",
+        "definition": "L'identifiant d'un établissement : 14 chiffres, dont les 9 du SIREN. Vous l'indiquez en déclarant une entreprise, pour désigner le bon site."
+      }
+    },
+    {
+      "id": "cumul-emploi-retraite",
+      "intertitre": "Que désigne le « cumul emploi-retraite » ?",
+      "accent": "cumul emploi-retraite",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ordre professionnel ou de sa caisse de retraite"
+          }
+        ],
+        "terme": "Cumul emploi-retraite",
+        "definition": "Une pension et un revenu d'activité, ensemble. Service-Public indique que le cumul d'une pension de l'Assurance retraite et d'un revenu d'activité obéit à des conditions, qui varient selon la date de départ."
+      }
+    },
+    {
+      "id": "lien-de-subordination",
+      "intertitre": "Que signifie « lien de subordination » ?",
+      "accent": "lien de subordination",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.1** L'Apporteur exerce une activité indépendante. Il organise librement son activité, ses horaires,"
+          }
+        ],
+        "terme": "Lien de subordination",
+        "definition": "Le lien par lequel un salarié travaille sous l'autorité d'un employeur, qui dirige, contrôle et peut sanctionner. Notre contrat n'en crée pas : vous organisez seul vos horaires et vos méthodes."
+      }
+    },
+    {
+      "id": "salariat-deguise",
+      "intertitre": "Qu'entend-on par « salariat déguisé » ?",
+      "accent": "salariat déguisé",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "terme": "Salariat déguisé",
+        "definition": "Une expression courante, absente de notre contrat : un travail affiché comme indépendant mais mené, dans les faits, sous les ordres de celui qui paie. Ici, aucun objectif ni quota ne vous est fixé."
+      }
+    },
+    {
+      "id": "structure",
+      "intertitre": "Où lire la suite sur votre activité ?",
+      "accent": "activité",
+      "fond": "peche",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Le numéro",
+            "texte": "Pourquoi il est demandé et comment le trouver.",
+            "lien": "siren-apporteur-d-affaires"
+          },
+          {
+            "titre": "Créer son activité",
+            "texte": "Les étapes, puis les pages publiques utiles.",
+            "lien": "creer-une-micro-entreprise-apporteur-d-affaires"
+          },
+          {
+            "titre": "Le sigle VDI en détail",
+            "texte": "Un tableau met ce statut et le nôtre côte à côte.",
+            "lien": "vdi-ou-apporteur-d-affaires"
+          },
+          {
+            "titre": "Un statut voisin, comparé",
+            "texte": "Une autre façon de travailler pour une société, mise face à la nôtre.",
+            "lien": "agent-commercial-ou-apporteur-d-affaires"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prescripteur",
+      "intertitre": "Qui appelle-t-on « prescripteur » ?",
+      "accent": "prescripteur",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Prescripteur",
+        "definition": "Celui ou celle dont le conseil oriente un achat, avec ou sans accord écrit. Le mot seul n'ouvre aucun droit à une somme."
+      }
+    },
+    {
+      "id": "apporteur-de-clients",
+      "intertitre": "Et « apporteur de clients » ?",
+      "accent": "clients",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Apporteur de clients",
+        "definition": "Une autre façon de dire apporteur d'affaires, centrée sur l'acheteur trouvé. Elle n'ajoute ni tâche ni pouvoir."
+      }
+    },
+    {
+      "id": "indicateur",
+      "intertitre": "Que veut dire « indicateur d'affaires » ?",
+      "accent": "indicateur",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Indicateur d'affaires",
+        "definition": "La personne qui signale une occasion et s'arrête là. Dans certaines professions encadrées, le terme peut avoir un sens plus étroit : vérifiez avant de vous en servir."
+      }
+    },
+    {
+      "id": "mandataire",
+      "intertitre": "Qui est un « mandataire » ?",
+      "accent": "mandataire",
+      "fond": "sable",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Mandataire",
+        "definition": "Une personne chargée d'agir au nom et pour le compte d'une autre. L'apporteur d'Axion-IA.com n'en est pas un : il ne signe rien pour la société."
+      }
+    },
+    {
+      "id": "ambassadeur",
+      "intertitre": "Et le mot « ambassadeur » ?",
+      "accent": "ambassadeur",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société."
+          }
+        ],
+        "terme": "Ambassadeur",
+        "definition": "Un terme de tous les jours pour qui recommande une marque autour de soi. Notre contrat ne l'emploie pas : il vous demande de vous dire apporteur d'affaires indépendant."
+      }
+    },
+    {
+      "id": "affiliation",
+      "intertitre": "Que recouvre le mot « affiliation » ?",
+      "accent": "affiliation",
+      "fond": "peche",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "terme": "Affiliation",
+        "definition": "Un mode de rémunération surtout connu sur internet, où une somme suit un achat en ligne. Notre contrat part d'autre chose : une entreprise précise, déclarée par vous."
+      }
+    },
+    {
+      "id": "noms",
+      "intertitre": "Où lire la suite sur les noms voisins ?",
+      "accent": "voisins",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Prescripteur",
+            "texte": "La différence entre conseiller et recommander sous contrat.",
+            "lien": "prescripteur-definition"
+          },
+          {
+            "titre": "Apporteur d'affaires",
+            "texte": "Le mot central, défini en long.",
+            "lien": "apporteur-d-affaires-definition"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mot-manquant",
+      "intertitre": "Un mot vous arrête encore ?",
+      "accent": "arrête",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
+          }
+        ],
+        "points": [
+          "Cherchez-le d'abord dans le contrat, lisible avant toute signature.",
+          "Notez la phrase où il apparaît, puis posez la question pendant un rendez-vous.",
+          "Ne devinez pas son sens d'après un autre métier."
+        ],
+        "croixDes": 2
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où vérifier un mot auprès de l'administration ?",
+      "accent": "vérifier",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Apporteur d'affaires",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche officielle qui explique la différence avec un statut voisin."
+          },
+          {
+            "nom": "Numéros SIREN et SIRET",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+            "texte": "La page qui décrit ces deux identifiants."
+          },
+          {
+            "nom": "Le VDI vu par l'État",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
+            "texte": "Les conditions de ce statut, côté administration."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Le site des cotisations et des démarches sociales."
+          },
+          {
+            "nom": "Franchise en base de TVA",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F21746",
+            "texte": "Le régime et ses seuils, expliqués par l'administration."
+          },
+          {
+            "nom": "Cumul emploi-retraite",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13243",
+            "texte": "Les conditions selon la date de départ."
+          },
+          {
+            "nom": "Code du travail numérique",
+            "adresse": "https://code.travail.gouv.fr/glossaire/lien-de-subordination",
+            "texte": "La définition publique du lien de subordination."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Où ces mots se croisent-ils ?",
+      "accent": "mots",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un transporteur sanitaire",
+            "texte": "Vous le déclarez : la réservation commence. Son dirigeant prend rendez-vous : on parle alors d'attribution.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un comité social interentreprises",
+            "texte": "Le mot autofacture y surprend un trésorier devenu apporteur : la société rédige le document à sa place.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un relieur travaillant seul",
+            "texte": "Le mot SIREN surgit quand il lit ce qu'il faut pour signer.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-definition"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "vdi-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Les mots sont clairs, et maintenant ?",
+    "accent": "maintenant",
+    "texte": "Prenez un rendez-vous pour relier ces définitions à votre propre situation."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "la page de l'administration, listée en fin de lexique, en donne les règles.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Un régime qui dispense l'entreprise de déclarer et de payer la TVA tant que son chiffre d'affaires reste sous certains seuils.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F21746",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "L'identifiant d'un établissement : 14 chiffres, dont les 9 du SIREN.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Service-Public indique que le cumul d'une pension de l'Assurance retraite et d'un revenu d'activité obéit à des conditions, qui varient selon la date de départ.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13243",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Le lien par lequel un salarié travaille sous l'autorité d'un employeur, qui dirige, contrôle et peut sanctionner.",
+      "adresseOfficielle": "https://code.travail.gouv.fr/glossaire/lien-de-subordination",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Une personne chargée d'agir au nom et pour le compte d'une autre.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

@@ -10,7 +10,7 @@
  * `axion_utm=eyJ1dG1fc291cmNlIjoieCJ9; Max-Age=2592000; …` et rougit.
  */
 import { NextRequest } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({
   default: () => ({
@@ -28,6 +28,15 @@ vi.mock("next-intl/middleware", async () => {
     },
   };
 });
+
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe("proxy() exécuté sur une arrivée de campagne", () => {
   it.each(["/fr/blog?utm_source=x", "/fr/appel?utm_source=linkedin&utm_campaign=tour"])(

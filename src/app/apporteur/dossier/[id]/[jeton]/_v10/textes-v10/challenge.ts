@@ -1,5 +1,5 @@
 /** Textes de « Vos challenges » sur l'Accueil V10 (lots 5-E5 et 5-E6). Aucun montant ni date écrits ici. */
-/** L'espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots de comparaison). */
+/** L'espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits). */
 export const premierDuMois = (t: string) => t.replace(/\b1er\b/g, "1ᵉʳ");
 
 export const TEXTES_CHALLENGE_V10 = {
@@ -12,19 +12,35 @@ export const TEXTES_CHALLENGE_V10 = {
   arrete: (le: string) => premierDuMois(`Challenge arrêté le ${le}`),
   periode: (periode: string) => premierDuMois(`Journées IA facturées ${periode}`),
   palier: (n: number, montant: string) =>
-    `${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"} : ${montant} HT en tout`,
+    `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"}\u00a0: ${montant} HT en tout`,
+  conditions: (paiementJusquAu: string | null) =>
+    premierDuMois(
+      `Seules comptent les Journées payées en entier par le client${paiementJusquAu ? `, au plus tard le ${paiementJusquAu}` : ""}. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.`,
+    ),
+  nonCumul: "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
+  cumul:
+    "Les primes de challenges différents se cumulent ; dans un même challenge, seul le niveau le plus haut est payé.",
   primeEnregistree: "Prime enregistrée",
+  niveauAtteint: "Niveau atteint",
   aVerser: (le: string) => premierDuMois(`À verser au plus tard le ${le}`),
   versee: (le: string) => premierDuMois(`Versée le ${le}`),
-  total: (montant: string) => `Primes en tout : ${montant} HT`,
-  refusee: "Prime non retenue",
-  journeesTitre: (periode: string, n: number) =>
-    premierDuMois(`Vos Journées IA comptées ${periode} : ${n}`),
-  journeesAucune: "Aucune Journée IA comptée sur cette période pour le moment.",
-  toutesLesJournees: "Afficher toutes les Journées",
-  maj: (le: string) => premierDuMois(`Mis à jour le ${le}`),
+  total: (montant: string) => `Prime en tout : ${montant} HT`,
+  refusee: "Prime non retenue. Une question ? Écrivez-nous.",
+  enVerification: "Prime en cours de vérification",
+  indisponible: "Mise à jour en cours. Revenez un peu plus tard.",
+  releveTitre: (genre: "journees" | "formations" | "ventes", periode: string, n: number) =>
+    premierDuMois(
+      `${genre === "journees" ? "Vos Journées IA comptées" : genre === "formations" ? "Vos formations comptées" : "Vos ventes comptées"} ${periode} : ${n}`,
+    ),
+  client: "Client",
+  journeesDeLaLigne: (n: number) => `${n} Journées IA`,
+  formation: (n: number) => (n > 1 ? `${n} formations` : "Formation"),
+  toutesLesLignes: "Afficher tout le relevé",
+  termines: "Challenges terminés",
   lireReglement: "Lire le règlement",
   accepter: "Accepter le règlement",
+  rassuranceAccord:
+    "Participer reste libre : ne pas obtenir la prime ne change rien à votre contrat ni à vos commissions.",
   accordDemande: "Votre accord est demandé avant tout versement.",
-  accepte: (le: string) => `Vous avez accepté ce règlement le ${le}.`,
+  accepte: (le: string) => premierDuMois(`Vous avez accepté ce règlement le ${le}.`),
 } as const;

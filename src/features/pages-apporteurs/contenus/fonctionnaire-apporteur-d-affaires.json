@@ -1,0 +1,263 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "fonctionnaire-apporteur-d-affaires",
+  "titre": "Un fonctionnaire peut-il être apporteur d'affaires ?",
+  "description": "Agent public et recommandation d'entreprises : interroger son administration avant tout, puis SIREN actif demandé pour signer avec Axion-IA.com.",
+  "h1": "Un fonctionnaire peut-il être apporteur d'affaires ?",
+  "h1Accent": "fonctionnaire",
+  "reponse": "Seule votre administration peut répondre, car les agents publics suivent des règles de cumul d'activités. Posez-lui la question par écrit avant tout, et sachez que notre contrat demande un SIREN actif.",
+  "chapo": "La page qui suit décrit la démarche, pas la réponse : celle-ci dépend de votre poste et de votre employeur public.",
+  "fil": "Agent public",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Administration", "Accord", "SIREN"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "demarche",
+      "intertitre": "Que disent les règles de cumul d'activités ?",
+      "accent": "cumul",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Certaines activités accessoires sont possibles avec l'autorisation écrite préalable de l'administration qui vous emploie.",
+          "La demande se fait par écrit : organisme, nature, durée, périodicité et rémunération de l'activité.",
+          "Sans réponse écrite dans le délai prévu, la demande est considérée comme refusée.",
+          "Une activité autorisée s'exerce en dehors de vos heures de service.",
+          "Créer une entreprise suit des conditions propres : à temps complet, il faut d'abord obtenir un temps partiel.",
+          "La liste des activités qui peuvent être autorisées est limitée, et l'apport d'affaires n'y est pas nommé : votre administration tranche."
+        ]
+      }
+    },
+    {
+      "id": "frise",
+      "intertitre": "À qui poser la question, et quand ?",
+      "accent": "question",
+      "fond": "sable",
+      "chapo": "Un ordre prudent : l'autorisation d'abord, le contrat en dernier.",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "c'est une condition de la signature du présent contrat"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Écrire",
+            "texte": "Adressez votre demande au service qui gère votre carrière, avec l'activité décrite en toutes lettres."
+          },
+          {
+            "titre": "Attendre l'écrit",
+            "texte": "Ne commencez rien tant que vous n'avez pas de réponse écrite de votre administration."
+          },
+          {
+            "titre": "Créer la structure",
+            "texte": "Vérifiez les conditions propres à la création, puis obtenez votre numéro SIREN."
+          },
+          {
+            "titre": "Signer ensuite",
+            "texte": "Lisez le contrat d'apporteur en entier, et signez seulement si votre situation le permet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qu'est-ce que vous recommanderiez, au juste ?",
+      "accent": "recommanderiez",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Il s'agit de La Journée IA, une journée menée dans les locaux de l'entreprise intéressée. Votre part s'arrête à la présentation de la personne à Axion-IA.com.",
+          "Prix, contenu et calendrier relèvent de nous. Décrivez cette activité ainsi dans votre demande : présenter des contacts, sans vendre et sans représenter l'entreprise.",
+          "L'administration reste libre de juger si cette description entre dans ce qu'elle peut autoriser. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Quelle rémunération prévoit le contrat ?",
+      "accent": "rémunération",
+      "fond": "ivoire",
+      "chapo": "Indiquez à votre administration que la somme dépend du paiement du client, et qu'aucun revenu n'est promis.",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "entreprises",
+      "intertitre": "Quelle entreprise ne pouvez-vous pas présenter ?",
+      "accent": "présenter",
+      "fond": "sable",
+      "chapo": "Votre employeur est exclu par le contrat. Tenez aussi à l'écart toute entreprise connue par vos fonctions : c'est la précaution que nous vous recommandons.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de travaux publics",
+            "texte": "Connue par un voisin qui la dirige, hors de tout dossier que vous traitez au travail.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un éditeur de logiciels",
+            "texte": "Son responsable est un ancien camarade d'études : le lien est privé, étranger à vos fonctions.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association de quartier",
+            "texte": "Vous y êtes bénévole et son bureau manque de temps pour ses comptes rendus.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire la fiche officielle ?",
+      "accent": "officielle",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Cumul d'activités d'un agent public",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
+            "texte": "La fiche de l'administration française, à lire avant d'écrire votre demande."
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et un contractuel, ou un temps partiel ?",
+  "questions": [
+    {
+      "question": "Mon statut change-t-il la réponse ?",
+      "reponse": "Il peut la changer : contractuel, titulaire ou temps partiel ne sont pas forcément traités pareil. Demandez à votre service du personnel quelle règle vous concerne, sans vous fier à un collègue.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je démarrer pendant que la demande est examinée ?",
+      "reponse": "Non : attendez la réponse écrite. La fiche officielle indique qu'un silence au-delà du délai vaut refus.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-mairie"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Découvrir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous avez la réponse de votre administration ?",
+    "accent": "réponse",
+    "texte": "Prenez un rendez-vous une fois l'écrit en main : nous lirons ensemble le contrat."
+  },
+  "droit": [
+    {
+      "phrase": "Certaines activités accessoires sont possibles avec l'autorisation écrite préalable de l'administration qui vous emploie.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Sans réponse écrite dans le délai prévu, la demande est considérée comme refusée.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

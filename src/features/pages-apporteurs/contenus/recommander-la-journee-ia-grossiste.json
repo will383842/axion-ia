@@ -1,0 +1,325 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "recommander-la-journee-ia-grossiste",
+  "titre": "Comment présenter La Journée IA à un grossiste ?",
+  "description": "Bons de commande recopiés, tarifs fournisseurs qui bougent, rayons vides : des exemples types pour parler de La Journée IA à un grossiste ou un négoce.",
+  "h1": "Comment présenter La Journée IA à un grossiste ?",
+  "h1Accent": "grossiste",
+  "reponse": "Partez de ce qui se passe entre le bon de commande, l'entrepôt et le tarif du fournisseur. Si le dirigeant veut y voir clair, présentez-le à Axion-IA.com, qui prend la suite.",
+  "chapo": "Un négoce vend à d'autres entreprises, avec des comptes clients, des prix négociés et des stocks qui ne pardonnent pas l'erreur.",
+  "fil": "Auprès d'un grossiste",
+  "illustration": {
+    "nom": "plateforme",
+    "mots": ["Commande", "Entrepôt", "Tarif"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les commandes reçues, la saisie manuelle transforme un chiffre et fait partir des cartons en trop.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "À la ligne 31, un 6 devient un 9. Le lendemain, trois cartons de trop partent, reviennent"
+      }
+    ]
+  },
+  "casLies": ["AA-46", "CV-56", "PI-22", "G-06", "NV-37", "G-27", "NV-01", "NV-31"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Sur quels exemples de négoce s'appuyer ?",
+      "accent": "négoce",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Évitez les erreurs de commande sans les recopier à la main"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Protégez vos marges quand vos fournisseurs augmentent leurs prix"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Évitez les ventes perdues avec une alerte avant la rupture"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Même client, trois agences, trois remises différentes"
+          }
+        ],
+        "intro": "Des fiches du site racontent la commande mal recopiée, la hausse d'un fournisseur restée hors des prix de vente, la rupture découverte trop tard et les remises qui diffèrent d'un site à l'autre."
+      }
+    },
+    {
+      "id": "paroles",
+      "intertitre": "Quelles questions poser entre deux quais ?",
+      "accent": "questions",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le fournisseur a augmenté ses tarifs en janvier."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'équipe l'apprend en préparant la commande"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'assistante recopie."
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Quand un fournisseur change son tarif, qui met à jour vos prix de vente, et quand ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Comment découvrez-vous qu'un article à vendre manque en stock ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les commandes reçues en pièce jointe sont-elles tapées à la main par quelqu'un ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Vos vendeurs appliquent-ils tous la même remise au même compte client ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decide",
+      "intertitre": "Qui décide chez un grossiste ?",
+      "accent": "décide",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          }
+        ],
+        "paragraphes": [
+          "Dans un négoce familial, la direction commerciale et le gérant sont souvent la même personne. Ailleurs, un responsable des achats ou de l'entrepôt porte le sujet avant de le remonter.",
+          "Parlez à celui que vous connaissez vraiment, puis demandez-lui qui tranche. C'est la personne rencontrée que vous saisirez, avec l'établissement où vous l'avez vue."
+        ]
+      }
+    },
+    {
+      "id": "tailles",
+      "intertitre": "Quelles structures de gros approcher ?",
+      "accent": "approcher",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "fournisseur du bâtiment"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "grossiste alimentaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "réserve d'un négoce avec tarifs sur le bureau"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un négoce de matériaux à plusieurs dépôts",
+            "texte": "Chaque dépôt prend des commandes au comptoir et par message, puis les achats regroupent les besoins en fin de semaine.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un grossiste alimentaire",
+            "texte": "Les bons arrivent l'après-midi pour une livraison le lendemain : une ligne mal tapée coûte un aller et un retour.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une centrale d'achat de commerçants",
+            "texte": "Elle gère les tarifs de nombreux fournisseurs pour le compte de ses adhérents.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "materiaux",
+      "intertitre": "Et pour un négoce de matériaux ou un distributeur ?",
+      "accent": "distributeur",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Remontez votre marge avec une grille de remises tenue au comptoir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Encaissez les remises de fin d'année que vos fournisseurs vous doivent"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Trop de stock en février, plus rien à vendre en mai"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Saisissez chaque commande une seule fois et servez mieux vos clients"
+          }
+        ],
+        "paragraphes": [
+          "Au comptoir des matériaux, le rabais se décide souvent de mémoire. Un exemple type montre un sac de ciment vendu à trois prix selon le vendeur, puis le barème par volume que le dirigeant arrête lui-même.",
+          "Un autre regarde du côté des achats : des accords signés prévoient un geste du fournisseur en fin d'année, mais plus personne ne compte les volumes atteints ni ne le réclame.",
+          "Avec un distributeur, deux scènes reviennent : le stock acheté comme l'année d'avant, trop lourd en hiver puis absent en pleine saison, et la commande arrivée en photo ou en message vocal, retapée au bureau."
+        ]
+      }
+    },
+    {
+      "id": "prudence",
+      "intertitre": "Que ne devez-vous pas dire à ce dirigeant ?",
+      "accent": "dire",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Aucun chiffre de marge retrouvée ou de commandes en plus : rien ne permet de l'annoncer.",
+          "Aucun avis sur son logiciel de gestion ni sur celui de ses clients.",
+          "Aucune allusion à une équipe plus réduite au bureau des commandes.",
+          "Si vous lui vendez déjà des marchandises, gardez la recommandation à part de vos conditions."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que montre La Journée IA à ce dirigeant ?",
+      "accent": "montre",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Une journée se tient dans ses locaux, à partir du travail réel de ses équipes. Le détail du déroulé et le prix figurent sur la page de La Journée IA.",
+          "Une fois le nom transmis, Axion-IA.com échange avec lui et répond à ses questions. Vous n'avez rien à chiffrer ni à démontrer."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que vous revient-il quand la journée est payée ?",
+      "accent": "payée",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "AA-46"
+    },
+    {
+      "type": "cas",
+      "id": "CV-56"
+    },
+    {
+      "type": "cas",
+      "id": "PI-22"
+    },
+    {
+      "type": "cas",
+      "id": "G-06"
+    },
+    { "type": "cas", "id": "NV-37" },
+    { "type": "cas", "id": "G-27" },
+    { "type": "cas", "id": "NV-01" },
+    { "type": "cas", "id": "NV-31" },
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les cas concrets"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-reseau-de-magasins"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous connaissez un négoce qui court après ses commandes ?",
+    "accent": "négoce",
+    "texte": "Prenez un créneau pour le décrire, et voyez avec nous si cette journée lui parle."
+  }
+}

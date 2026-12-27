@@ -144,6 +144,23 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
   };
 }
 
+/**
+ * Le règlement demande-t-il un accord avant le versement ? Seule la phrase du règlement généré vaut
+ * demande. « douteux » : il parle de l'accepter autrement, ou se dit aussi « sans inscription ».
+ */
+export function accordDuReglement(reglement: string): "demande" | "aucun" | "douteux" {
+  const t = reglement
+    .normalize("NFC")
+    .replace(/[\u00a0\u202f\s]+/g, " ")
+    .replace(/’/g, "'")
+    .toLowerCase();
+  const demande = t.includes("vous acceptez ce règlement dans votre espace avant le versement");
+  if (demande) return /(?:sans|aucune) inscription/.test(t) ? "douteux" : "demande";
+  return /accept[^.;:]{0,60}\brèglement|\brèglement[^.;:]{0,60}accept/.test(t)
+    ? "douteux"
+    : "aucun";
+}
+
 type RegleFigee = Pick<
   SaisieChallenge,
   | "titre"
@@ -309,19 +326,46 @@ function plusJours(jour: string, n: number): string {
 }
 
 /**
+ * Le premier jour où un challenge peut être annoncé, selon sa durée (bornes incluses) : un ou deux jours,
+ * trois jours avant (J-3) ; une semaine au plus, sept jours avant (J-7) ; au-delà, ou sans `finLe`, le 20 du
+ * mois précédent.
+ */
+export function ouvertureAnnonce(c: { debutLe: string; finLe?: string }): string {
+  if (c.finLe) {
+    const jours = (Date.parse(c.finLe) - Date.parse(c.debutLe)) / 86_400_000 + 1;
+    if (jours <= 2) return plusJours(c.debutLe, -3);
+    if (jours <= 7) return plusJours(c.debutLe, -7);
+  }
+  return ouvertureReglement(c.debutLe);
+}
+
+/** « À venir » quand les paliers sont allumés : publié, annoncé (`ouvertureAnnonce`), pas encore commencé. */
+export function annonceAVenir(
+  c: { statut: StatutChallenge; debutLe: string; finLe?: string },
+  aujourdhui: string,
+): boolean {
+  return c.statut === "publie" && ouvertureAnnonce(c) <= aujourdhui && aujourdhui < c.debutLe;
+}
+
+/**
  * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
- * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
- * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le jour
+ * d'ouverture selon la durée (`ouvertureAnnonce`). Une seule règle pour « publié avant le 20 », « publié après le 20 » et
  * « publié en cours de mois ».
  *
  * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
- * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
- * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ * lendemain (décision du dirigeant, 2026-12-05). Ouverture selon la durée (`ouvertureAnnonce`) ; l'encart
+ * « À venir » ne la suit que niveaux allumés. Éteints, il ouvre le 20 (`fenetreAnnonce`), même pour un
+ * temps fort : l'e-mail et l'encart n'apparaissent alors pas le même jour.
  */
-export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
-  const le20 = ouvertureReglement(c.debutLe);
+export function jourAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const ouverture = ouvertureAnnonce(c);
   const decision = jourParisDe(c.annonceDecideeAt);
-  return decision > le20 ? decision : le20;
+  return decision > ouverture ? decision : ouverture;
 }
 
 /**
@@ -331,11 +375,13 @@ export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): str
 export function annonceDansSaFenetre(
   c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
   aujourdhui: string,
+  /** Jours passés à attendre qu'un autre challenge ait fini de servir (une annonce par jour et par personne). */
+  joursDAttente = 0,
 ): boolean {
   const jour = jourAnnonce(c);
   return (
     jour <= aujourdhui &&
-    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE + joursDAttente) &&
     aujourdhui <= c.finLe
   );
 }
@@ -393,6 +439,15 @@ export function periodeEnLettres(debutLe: string, finLe: string): string {
     return `entre le ${d1 === 1 ? "1er" : d1} et le ${jourEnLettres(finLe, true)}`;
   }
   return `entre le ${jourEnLettres(debutLe, true)} et le ${jourEnLettres(finLe, true)}`;
+}
+
+/** « en décembre » pour un mois ENTIER, sinon les deux jours : « entre le 6 et le 7 décembre 2031 ». */
+export function facturationEnLettres(debutLe: string, finLe: string): string {
+  const [a, m] = finLe.split("-").map(Number) as [number, number];
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const moisEntier =
+    debutLe === `${finLe.slice(0, 7)}-01` && finLe === `${finLe.slice(0, 7)}-${dernier}`;
+  return moisEntier ? `en ${MOIS[m - 1]}` : periodeEnLettres(debutLe, finLe);
 }
 
 export function nombreEnLettres(n: number): string {
@@ -493,6 +548,18 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 
 /** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Gel d'une commission déjà sur autofacture dont le niveau a baissé : une personne décide. */
+export const PREFIXE_MOTIF_NIVEAU_A_VERIFIER = "[niveau à vérifier]";
+/** Les suspensions posées par le recompte, jamais par la contestation d'un client. */
+export const PREFIXES_GEL_RECOMPTE = [
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+] as const;
+/** Portée par le `motif` d'une prime refusée qu'une personne a rétablie : la garder dans tout nouveau motif. */
+export const MARQUE_PRIME_RETABLIE = "(rétablie)";
+export const estPrimeRetablie = (motif: string | null | undefined): boolean =>
+  (motif ?? "").includes(MARQUE_PRIME_RETABLIE);
+
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
 
@@ -581,7 +648,7 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
   // Le calcul est en HT : un montant TTC serait lu de travers.
-  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
     String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
@@ -635,6 +702,16 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
   return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
 }
 
+/** Le règlement DU challenge écarte-t-il une Journée trouvée par Axion ? Muet : il n'est jamais durci. */
+export function reglementExclutVentesAxion(reglement: string | undefined): boolean {
+  return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
+}
+
+/** Le règlement DU challenge dit-il qu'aucun décompte n'est communiqué ? Seule définition : aucun relevé alors. */
+export function reglementExclutToutDecompte(reglement: string | undefined): boolean {
+  return /aucun décompte/.test(aPlat(reglement?.normalize("NFC")));
+}
+
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
 export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
   const apresRapport = plusJours(rapportRemisLe, jours);
@@ -648,3 +725,24 @@ export function seuilAtteint(n: number, seuil: number): boolean {
 
 /** Motif du refus posé PAR LE CONSTAT seul : le seul refus qu'un recompte peut rouvrir. */
 export const MOTIF_REFUS_RECOMPTE = "recompte sous le seuil";
+
+// ── Lot 5-C2 : les produits qui comptent, challenge par challenge ──────────────────────────────
+
+/** Ce qu'une vente comptée peut être. Une « formation » ne compte que si le challenge la coche. */
+export type ProduitQuiCompte = ProduitChallenge | "formation";
+
+const PRODUITS_QUI_COMPTENT: readonly ProduitQuiCompte[] = [...PRODUITS_CHALLENGE, "formation"];
+
+/**
+ * La liste d'un challenge : sans liste, son seul `produit` ; sinon les produits connus de la liste.
+ * `null` : la liste ne se lit pas (ou ne porte aucun produit connu), l'appelant ne décide rien.
+ */
+export function produitsQuiComptent(c: {
+  produit: string;
+  produitsEligibles?: unknown;
+}): readonly ProduitQuiCompte[] | null {
+  const liste = c.produitsEligibles ?? [c.produit];
+  if (!Array.isArray(liste)) return null;
+  const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
+  return connus.length > 0 ? connus : null;
+}

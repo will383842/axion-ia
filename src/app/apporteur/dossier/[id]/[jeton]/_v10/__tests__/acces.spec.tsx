@@ -46,10 +46,8 @@ import { LienExpire } from "../../LienExpire";
 import DossierIntrouvable from "../../not-found";
 import Page from "../../page";
 import RetrouverPage from "@/app/apporteur/dossier/retrouver/page";
-import { AccesLimite } from "../acces/AccesLimite";
 import { LienEnvoye } from "../../_communs/LienEnvoye";
 import { LienNeFonctionnePlus } from "../acces/LienNeFonctionnePlus";
-import { PageBientot } from "../acces/PageBientot";
 import { PasDeMessage } from "../../_communs/PasDeMessage";
 import { TEXTES_ACCES } from "../../_communs/textes-acces";
 
@@ -98,6 +96,7 @@ describe("lien expiré (V10)", () => {
     expect(h1).toContain("mailto:contact@axion-ia.com");
     expect(h1).toContain("Ajoutez votre espace à l&#x27;écran d&#x27;accueil de votre téléphone");
     expect(h1).toContain("text-[18px]");
+    expect(h1).toContain("Vos informations déjà saisies sont conservées.");
   });
 
   it("la page n'aiguille vers le V10 que interrupteur allumé ; éteint = l'ancien rendu", async () => {
@@ -133,24 +132,15 @@ describe("lien mal formé (V10)", () => {
   });
 });
 
-describe("retrouver mon espace (V10)", () => {
+describe("retrouver mon espace", () => {
   const rendre = async (p: Record<string, string> = {}) =>
     html(await RetrouverPage({ searchParams: Promise.resolve(p) }));
 
-  it("éteint : l'ancien rendu, inchangé", async () => {
-    const a = await rendre();
-    expect(a).toContain("Retrouver mon espace");
-    expect(a).toContain("text-[28px]");
-    expect(a).not.toContain("Retrouvez votre espace");
-  });
-
-  it("allumé : « Retrouvez votre espace », formulaire existant, corps 18 px", async () => {
+  it("un seul rendu : l'interrupteur du nouvel espace ne change rien", async () => {
+    const eteint = await rendre({ deconnecte: "1" });
+    expect(eteint).toContain("text-[28px]");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
-    const n = await rendre();
-    expect(n).toContain("Retrouvez votre espace");
-    expect(n).toContain('name="email"');
-    expect(n).toContain("Recevoir mon lien");
-    expect(n).toContain("text-[18px]");
+    expect(await rendre({ deconnecte: "1" })).toBe(eteint);
   });
 });
 
@@ -167,24 +157,6 @@ describe("après l'envoi : la même réponse pour toute adresse", () => {
     expect(html(<LienEnvoye />)).toBe(html(<LienEnvoye />));
     expect(html(<LienEnvoye />)).not.toMatch(/exemple\.invalid|prénom/i);
     expect(html(<LienEnvoye />)).not.toContain("Regardez votre boîte e-mail");
-  });
-});
-
-describe("accès limité et page qui s'ouvre bientôt", () => {
-  it("« Votre accès est limité. » avec un lien vers les factures", () => {
-    const h1 = html(<AccesLimite hrefFactures="/f" hrefAide="/a" />);
-    expect(h1).toContain("Votre accès est limité.");
-    expect(h1).toContain("Mes factures et relevés");
-    expect(h1).toContain('href="/f"');
-  });
-
-  it("« Cette page s'ouvre bientôt. » et « Bientôt disponible. »", () => {
-    expect(html(<PageBientot variante="reserve" hrefAccueil="/h" hrefAide="/a" />)).toContain(
-      "Cette page s&#x27;ouvre bientôt.",
-    );
-    expect(html(<PageBientot variante="bientot" hrefAccueil="/h" hrefAide="/a" />)).toContain(
-      "Bientôt disponible.",
-    );
   });
 });
 

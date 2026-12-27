@@ -28,6 +28,7 @@ const p = vi.hoisted(() => ({
   contenuDeleteMany: vi.fn(),
   retraitUpdateMany: vi.fn(),
   changementEmailUpdateMany: vi.fn(),
+  presentationUpdateMany: vi.fn(),
   retraitUpsert: vi.fn(),
   retraitUpdate: vi.fn(),
   apporteurUpdateMany: vi.fn(),
@@ -63,6 +64,7 @@ vi.mock("@/lib/prisma", () => {
     // Changements d'adresse e-mail (plan 2026-12-12) : neutralisés dans la même transaction, jamais supprimés.
     siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: { updateMany: p.changementEmailUpdateMany },
+    presentationContact: { updateMany: p.presentationUpdateMany },
     pieceApporteur: { deleteMany: p.pieceDeleteMany, updateMany: p.pieceUpdateMany },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, updateMany: p.contenuUpdateMany },
     // 🔴 La fiche CANDIDAT ne doit JAMAIS être écrite : toute écriture lève dans ce test.
@@ -184,6 +186,22 @@ describe("retirer du réseau", () => {
   });
 });
 
+describe("classer un dossier déjà remis, deux clics en même temps", () => {
+  it("le second clic ne trouve plus la ligne remise : refus, ni nouveau lien ni journal", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ id: ID, statut: "dossier_en_cours" });
+    p.retraitFindUnique.mockResolvedValue({ apporteurId: ID, remisLe: new Date() });
+    p.retraitUpdateMany.mockResolvedValue({ count: 0 });
+    const r = await retirerDuReseau(ID, "adm-1", "Sans suite.");
+    expect(r).toMatchObject({ ok: false, message: "Ce dossier est déjà classé." });
+    expect(p.retraitUpdateMany.mock.calls[0]![0].where).toEqual({
+      apporteurId: ID,
+      remisLe: { not: null },
+    });
+    expect(p.apporteurUpdate).not.toHaveBeenCalled();
+    expect(p.journal).not.toHaveBeenCalled();
+  });
+});
+
 describe("remettre dans le réseau", () => {
   it("date la remise (aucune suppression) et crée un NOUVEAU lien (versionLien + 1), sans envoi", async () => {
     const r = await remettreDansLeReseau(ID, "adm-1");
@@ -214,14 +232,14 @@ describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)
     p.retraitCreate.mockImplementation(async () => {
       ligne = { apporteurId: ID, remisLe: null };
     });
-    p.retraitUpdate.mockImplementation(async (a: { data: { remisLe?: null } }) => {
-      if (ligne && a.data.remisLe === null) ligne.remisLe = null;
-    });
-    p.retraitUpdateMany.mockImplementation(async (a: { data: { remisLe: Date } }) => {
-      if (!ligne || ligne.remisLe) return { count: 0 };
-      ligne.remisLe = a.data.remisLe;
-      return { count: 1 };
-    });
+    p.retraitUpdateMany.mockImplementation(
+      async (a: { where: { remisLe: null | { not: null } }; data: { remisLe: Date | null } }) => {
+        // `remisLe: null` : la remise ; `{ not: null }` : le reclassement d'une ligne remise.
+        if (!ligne || (a.where.remisLe === null) !== (ligne.remisLe === null)) return { count: 0 };
+        ligne.remisLe = a.data.remisLe;
+        return { count: 1 };
+      },
+    );
     p.retraitFindMany.mockImplementation(async (a: { where: { remisLe: null } }) =>
       ligne && (a.where.remisLe !== null || !ligne.remisLe) && !ligne.remisLe
         ? [{ apporteurId: ID }]
@@ -239,7 +257,10 @@ describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)
     expect(p.retraitDeleteMany).not.toHaveBeenCalled();
     expect(p.apporteurDelete).not.toHaveBeenCalled();
     expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
-    expect(p.retraitUpdate.mock.calls[0]![0].data).toMatchObject({ remisLe: null, remisPar: null });
+    expect(p.retraitUpdateMany.mock.calls[1]![0].data).toMatchObject({
+      remisLe: null,
+      remisPar: null,
+    });
   });
 });
 
@@ -332,6 +353,15 @@ describe("effacer le dossier (neutralisation, aucune suppression)", () => {
     expect(j).toMatchObject({ action: "apporteur.dossier_efface", targetId: ID });
     expect(JSON.stringify(j.changes)).not.toMatch(/Claire|Durand/);
     expect(j.changes).toMatchObject({ submissionId: "sub-1", piecesNeutralisees: 2 });
+  });
+
+  it("« présenté par » : le lien revient à la candidature, il n'est pas perdu", async () => {
+    p.apporteurFindUnique.mockResolvedValue(dossier());
+    await supprimerDefinitivement(ID, "admin-1", "Claire Durand");
+    expect(p.presentationUpdateMany).toHaveBeenCalledWith({
+      where: { presenteId: ID, submissionId: { not: null } },
+      data: { presenteId: null },
+    });
   });
 
   it("🔴 la ligne est VERROUILLÉE (FOR UPDATE) AVANT d'être relue et contrôlée", async () => {

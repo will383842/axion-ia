@@ -50,7 +50,7 @@ const plan = `<urlset><url><loc>${URL_PAGE}</loc></url></urlset>`;
 function faux(page: () => Response | Promise<Response>) {
   return vi.fn(async (u: string | URL | Request) => {
     const url = String(u);
-    if (url.endsWith("/sitemap/pages.xml")) return reponse(plan, 200, "application/xml");
+    if (url.endsWith("/sitemaps/equipe.xml")) return reponse(plan, 200, "application/xml");
     return page();
   });
 }

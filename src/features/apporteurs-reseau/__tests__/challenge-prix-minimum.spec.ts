@@ -136,6 +136,8 @@ describe("réglage absent ou illisible", () => {
           paiementJusquAu: null,
           seuil: 1,
           reglement: AVEC,
+          produit: "journee-ia",
+          produitsEligibles: null,
         },
         A1,
       ),
@@ -325,6 +327,7 @@ describe("lecture du règlement", () => {
     "Le prix net est d'au moins 700 € HT, ou son prix net est d'au moins 900 € HT.",
     "Chaque Journée est vendue 700 euros au moins.",
     "Son prix net facturé est d’au moins 700 € TTC.",
+    "Son prix net facturé est d’au moins 700 € (TTC).",
     `${AVEC} Une remise de plus de 10 % exclut la Journée.`,
     `Une remise de plus de 10 % exclut la Journée. ${AVEC}`,
   ])("condition que le calcul ne sait pas lire : %s", (t) => {

@@ -53,6 +53,7 @@
   display: contents;
 }
 .p27 .br-hero-t > .p27-fil { order: 1; }
+.p27 .br-hero-t > .p27-fil a { min-width: 44px; }
 .p27 .br-hero-t > .p27-h { order: 2; }
 .p27 .br-hero-v { order: 3; }
 .p27 .br-hero-t > .br-appui { order: 4; }

@@ -11,6 +11,8 @@ const h = vi.hoisted(() => ({
   avenants: [] as Array<Record<string, unknown>>,
   erreurAvenants: false,
   lecturesAvenants: 0,
+  reglement: "",
+  accords: [] as Array<{ apporteurId: string }>,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -27,7 +29,7 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   refuserPrimeAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
-  lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre" }),
+  lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre", reglement: h.reglement }),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-console", () => ({
   challengesConsoleActifs: () => true,
@@ -44,17 +46,35 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurAvenant: {
-      findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
+      findMany: async ({
+        where,
+      }: {
+        where: { apporteurId: { in: string[] }; statut: string | { in: string[] } };
+      }) => {
+        const statuts = typeof where.statut === "string" ? [where.statut] : where.statut.in;
         h.lecturesAvenants += 1;
         if (h.erreurAvenants) throw new Error("base muette");
         return h.avenants.filter(
           (a) =>
             where.apporteurId.in.includes(a["apporteurId"] as string) &&
-            a["statut"] === where.statut,
+            statuts.includes(a["statut"] as string),
         );
       },
     },
+    challengeApporteur: {
+      findUnique: async () => ({
+        publieAt: new Date("2026-12-01T08:00:00Z"),
+        finLe: new Date("2026-12-31T00:00:00Z"),
+        dureeIndividuelleJours: null,
+        departAuPlusTotLe: null,
+        id: CH,
+        acceptationRequise: true,
+        version: null,
+        reglement: h.reglement,
+      }),
+    },
     challengePrime: { findMany: async () => h.primes },
+    challengeAcceptation: { findMany: async () => h.accords },
     apporteurReseau: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         h.apporteurs.filter((a) => where.id.in.includes(a["id"] as string)),
@@ -100,6 +120,9 @@ beforeEach(() => {
   h.avenants = [];
   h.erreurAvenants = false;
   h.lecturesAvenants = 0;
+  h.reglement = "";
+  h.accords = [];
+  delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
   h.apporteurs = [
     { id: "APP1", prenom: "Zoe", nom: "Zeta" },
     { id: "APP2", prenom: "Alice", nom: "Adam" },
@@ -109,10 +132,27 @@ beforeEach(() => {
 
 describe("primes de la console : contrat sans les primes", () => {
   it("le blocage est expliqué avant le clic et le bouton est désactivé", async () => {
+    for (const a of h.apporteurs) a["signatureApporteur"] = { version: "2.6" };
     const html = await rendre();
-    expect(html).toContain("ne prévoit pas encore les primes");
+    expect(html).toContain("ne prévoit pas encore cette prime");
+    expect(html).not.toContain("La version du contrat signé");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
     expect(html).toContain("Refuser");
+  });
+  it("version du contrat non enregistrée : la vraie raison, jamais « faites accepter l'avenant »", async () => {
+    const html = await rendre();
+    expect(html).toContain("La version du contrat signé n");
+    expect(html).not.toContain("ne prévoit pas encore cette prime");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
+  });
+});
+
+describe("primes de la console : ce que l'apporteur voit après la validation", () => {
+  it("une prime due sans avenant n'apparaît pas dans l'espace : la page dit de prévenir la personne", async () => {
+    const html = (await rendre()).replace(/\s+/g, " ");
+    expect(html).toContain("apparaît dans l&#x27;espace quand son autofacture est établie");
+    expect(html).toContain("prévenez la personne et demandez-lui sa facture");
+    expect(html).not.toContain("comme une commission ordinaire");
   });
 });
 
@@ -143,6 +183,20 @@ describe("primes de la console : version en vigueur, une seule lecture", () => {
   ])("avenant %s : bouton désactivé", async (_cas, autres) => {
     h.avenants = [avenant("APP1", autres)];
     for (const b of boutons(await rendre())) expect(b).toContain("disabled");
+  });
+
+  it("avenant refusé avant la publication : la raison est dite sur la ligne, les autres restent libres", async () => {
+    h.reglement =
+      "Si vous avez refusé, avant la publication de ce règlement, l’avenant, ce challenge s’ouvre à son acceptation. Sinon, la prime vous reste due.";
+    h.avenants = [avenant("APP3", { statut: "decline", updatedAt: new Date("2026-11-20") })];
+    const html = await rendre();
+    const [bob, zoe] = boutons(html);
+    expect(bob).toContain("disabled");
+    expect(bob).toContain('aria-describedby="ferme-p3"');
+    expect(html).toContain('id="ferme-p3"');
+    expect(html).toContain("pas ouvert à cette personne");
+    expect(html).not.toContain("Mandat non accepté");
+    expect(zoe).not.toContain("disabled");
   });
 
   it("lecture des avenants en échec : tout est bloqué, et la page le dit", async () => {
@@ -178,5 +232,23 @@ describe("primes de la console : tri par nom, jamais de classement", () => {
   it("aucun rang, aucune médaille, aucun « top »", async () => {
     const html = await rendre();
     expect(html).not.toMatch(/\brang\b|\bmédaille\b|\bmedaille\b|\btop\b|🥇|🥈|🥉/i);
+  });
+});
+
+describe("primes de la console : accord du règlement", () => {
+  const compte = (html: string) => html.split("Accord pas encore donné").length - 1;
+
+  it("demandé : la ligne le dit avant tout clic, pour celui qui ne l'a pas donné", async () => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    h.reglement = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    h.accords = [{ apporteurId: "APP1" }];
+    // APP3 n'a rien donné ; APP1 l'a donné ; la prime d'APP2 est déjà validée.
+    expect(compte(await rendre())).toBe(1);
+  });
+
+  it("non demandé ou niveaux éteints : rien de plus à l'écran", async () => {
+    expect(compte(await rendre())).toBe(0);
+    h.reglement = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    expect(compte(await rendre())).toBe(0);
   });
 });
