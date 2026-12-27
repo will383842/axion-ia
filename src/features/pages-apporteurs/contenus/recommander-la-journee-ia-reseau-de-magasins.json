@@ -250,6 +250,10 @@
       "type": "site",
       "href": "/fr/cas-concrets",
       "libelle": "Les cas concrets du site"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-grossiste"
     }
   ],
   "appel": {

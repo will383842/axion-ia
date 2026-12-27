@@ -89,7 +89,7 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["98-3","recommander-la-journee-ia-societe-de-services","metier","aa-secteur-services",3,"Comment présenter La Journée IA à une société de services ?"],
   ["97-02","client-rembourse-commission-apporteur-d-affaires","question","aa-remboursement",3,"Le client est remboursé : que devient ma commission ?"],
   ["97-05","message-pour-presenter-un-dirigeant","question","aa-message",3,"Quel message envoyer pour présenter un dirigeant ?"],
-  ["85","ou-devenir-apporteur-d-affaires-en-france","question","aa-carte",3,"Où devenir apporteur d'affaires en France ? La carte"],
+  ["85","ou-devenir-apporteur-d-affaires-en-france","question","aa-carte",3,"Où devenir apporteur d'affaires en France ? Les régions"],
   ["99-19","recommander-la-journee-ia-aide-a-domicile","metier","aa-secteur-aide-domicile",3,"Présenter La Journée IA à un service d'aide à domicile","D"],
   ["99-22","recommander-la-journee-ia-etude-notariale","metier","aa-secteur-notaires",3,"Comment présenter La Journée IA à une étude notariale ?","D"],
   ["99-26","recommander-la-journee-ia-cooperative-agricole","metier","aa-secteur-cooperative",3,"Comment présenter La Journée IA à une coopérative agricole ?","D"],

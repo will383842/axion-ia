@@ -226,6 +226,10 @@
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
     }
   ],
   "appel": {

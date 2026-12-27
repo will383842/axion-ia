@@ -7,6 +7,7 @@ export const LIENS_SITE: ReadonlySet<string> = new Set([
   "/fr/journee-ia",
   "/fr/cas-concrets",
   "/fr/equipe/williams",
+  "/fr/implantations",
 ]);
 
 export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
