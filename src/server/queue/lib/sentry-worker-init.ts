@@ -62,11 +62,15 @@ export function initialiserSentryWorker(): boolean {
   }
 
   const options = optionsSentryServeur(dsn);
-  // P-obs-5 : release = SHA déployé. Le worker n'a pas d'image GHCR (Coolify le
-  // bâtit depuis les sources) : `SENTRY_RELEASE` s'il est posé, sinon le
-  // `SOURCE_COMMIT` que Coolify injecte.
+  // P-obs-5 : release = SHA déployé. `SENTRY_RELEASE` s'il est posé, sinon le commit
+  // porté par l'image (`AXION_IMAGE_SHA`, image GHCR), sinon le `SOURCE_COMMIT` que
+  // Coolify injecte quand il bâtit depuis les sources. L'image prime sur Coolify : son
+  // `SOURCE_COMMIT` peut être plus récent que le code embarqué.
   const release =
-    process.env["SENTRY_RELEASE"]?.trim() || process.env["SOURCE_COMMIT"]?.trim() || undefined;
+    process.env["SENTRY_RELEASE"]?.trim() ||
+    process.env["AXION_IMAGE_SHA"]?.trim() ||
+    process.env["SOURCE_COMMIT"]?.trim() ||
+    undefined;
   Sentry.init(release ? { ...options, release } : options);
   // La confirmation est journalisée par l'appelant (`worker.ts`), qui porte
   // déjà la bannière de démarrage — et où `console.log` est admis. Ici on rend

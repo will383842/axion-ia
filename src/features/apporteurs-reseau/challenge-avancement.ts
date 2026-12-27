@@ -10,7 +10,12 @@
  */
 import { prisma } from "@/lib/prisma";
 
-import { lireVentes, recompterPrime, type PreuveJournee } from "./challenge-constat";
+import {
+  lireVentes,
+  niveauxPubliesIntacts,
+  recompterPrime,
+  type PreuveJournee,
+} from "./challenge-constat";
 import { controlerRapports } from "./challenge-controle-comptage";
 import {
   attenteApresRapport,
@@ -416,6 +421,9 @@ async function calculer(
       produit: true,
       produitsEligibles: true,
       prixNetMinimumCents: true,
+      critere: true,
+      affiche: true,
+      reglementSha256: true,
     },
   });
   if (!c) return { etat: "absent" };
@@ -443,7 +451,8 @@ async function calculer(
   });
   if (!apporteur) return { etat: "absent" };
   const paliers = (await lirePaliers([c])).get(c.id);
-  if (!paliers) return { etat: "indisponible" };
+  // Niveaux ou règlement changés depuis la publication : ni constat ni validation, donc aucun chiffre.
+  if (!paliers || !niveauxPubliesIntacts(c, paliers)) return { etat: "indisponible" };
   // Une prime rétablie par une personne se recompte comme à la validation.
   const enBase = await prisma.challengePrime.findFirst({
     where: { challengeId: c.id, apporteurId },

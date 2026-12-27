@@ -614,6 +614,73 @@ describe("rien n'est promis que la validation refuserait", () => {
     expect(l.marches.every((m) => m.verseeAuPlusTard === null)).toBe(true);
   });
 
+  /** Commande signée le 5 janvier, contrat fini le 10, facture le 15. */
+  const commandeAvantLaFin = () => {
+    const id = journees(A1, 2);
+    h.e.factures.find((f) => f["id"] === id)!["devis"] = {
+      acceptedAt: new Date("2027-01-05T10:00:00Z"),
+    };
+    fiche()["resilieAt"] = new Date("2027-01-10T10:00:00Z");
+  };
+
+  it("contrat fini entre la commande et la facture : annoncée, comme la validation l'accepte", async () => {
+    commandeAvantLaFin();
+    await constater("2027-02-21");
+    const l = await ligne();
+    expect(l.prime).toEqual({ etat: "enregistree", montantHtCents: 10_000 });
+    expect(l.marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+  });
+
+  it("même cas, sans avenant qui garde la prime : la validation refuse, rien n'est promis", async () => {
+    commandeAvantLaFin();
+    await constater("2027-02-21");
+    h.voie = "facture_apporteur";
+    const l = await ligne();
+    expect(l.prime?.etat).toBe("en_verification");
+    expect(l.totalEnregistreHtCents).toBeNull();
+  });
+
+  it("prime rétablie par une personne : l'avoir d'une commande mixte porte sur l'autre prestation", async () => {
+    h.e.challenges = [
+      janvier({
+        reglement: `${ATTENTE} Le prix net de chaque Journée est d'au moins 1 300 € HT.`,
+        prixNetMinimumCents: 130_000,
+      }),
+    ];
+    const id = commande(h.e, {
+      apporteurId: A1,
+      journees: 2,
+      emiseAt: "2027-01-15T10:00:00Z",
+      payeLe: "2027-02-03T10:00:00Z",
+      montantHtCents: 400_000,
+      avoirHtCents: 80_000,
+    });
+    const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"];
+    h.e.devis.find((d) => d["id"] === devisId)!["lignes"] = [
+      {
+        offreCode: "journee-ia",
+        designation: "Journée IA",
+        quantite: 2,
+        prixUnitaireHtCents: 150_000,
+      },
+      { offreCode: "autre", designation: "Conseil", quantite: 1, prixUnitaireHtCents: 100_000 },
+    ];
+    // Au prorata : 2 400 € pour deux Journées, sous le minimum. Rétablie : 3 000 €.
+    expect((await ligne()).releve.nombre).toBe(0);
+    h.e.primes.push({ id: "p", challengeId: CH, apporteurId: A1, motif: "essai (rétablie)" });
+    expect((await ligne()).releve.nombre).toBe(2);
+  });
+
+  it("niveaux changés depuis la publication : la validation refuse, rien n'est affiché", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    expect((await ligne()).totalEnregistreHtCents).toBe(10_000);
+    h.e.challenges[0]!["reglementSha256"] = "0".repeat(64);
+    expect(await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"))).toEqual({
+      etat: "indisponible",
+    });
+  });
+
   it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
     journees(A1, 2);
     await constater("2027-02-21");

@@ -30,7 +30,8 @@ import { coordonneesCommunes, type IdentiteParrainage } from "./parrainage";
 
 /** Paramètre d'adresse que la page de candidature transmet à `enregistrerPresentation`. */
 export const PARAMETRE_PRESENTATION = "presente-par";
-const PAGE_CANDIDATURE = "/fr/apporteur-affaires";
+/** La page qui PORTE le formulaire : le code est dans son adresse, il arrive avec la candidature. */
+const PAGE_CANDIDATURE = "/fr/devenir-commercial-ia/candidature";
 export const MOTIF_AUTO_PRESENTATION = "auto-présentation";
 /** Au-delà, l'appelant n'attend plus : le rattachement continue seul, le retard est signalé. */
 export const DELAI_RATTACHEMENT_MS = 2_000;
@@ -167,7 +168,7 @@ export async function enregistrerPresentation(c: CandidaturePresentee): Promise<
 
     const ip = hashIp(ipDepuisEntetes(c.entetes));
     const limite = await checkRateLimit(`presentation:${ip ?? "inconnue"}`, {
-      limit: 10,
+      limit: 20,
       windowSec: 3600,
       surPanne: "laisser-passer",
     });
@@ -283,11 +284,13 @@ async function rattacher(apporteurId: string): Promise<void> {
     lien.presentateurId === apporteurId ||
     coordonneesCommunes(identite(fiche), identite(presentateur)).length > 0;
   if (!soiMeme && lien.presenteId) return;
-  await prisma.presentationContact.update({
-    where: { id: lien.id },
-    data: soiMeme
-      ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION }
-      : { presenteId: apporteurId },
+  // Conditionné à ce qui a été lu : une demande d'effacement passée entre-temps n'est jamais défaite.
+  await prisma.presentationContact.updateMany({
+    where: { id: lien.id, coupeLe: null, presentateurId: lien.presentateurId },
+    data: {
+      presenteId: apporteurId,
+      ...(soiMeme ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION } : {}),
+    },
   });
 }
 

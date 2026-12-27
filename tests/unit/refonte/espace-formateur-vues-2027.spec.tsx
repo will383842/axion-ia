@@ -53,6 +53,22 @@ function vues(dir: string): string[] {
 }
 
 describe("feuilles des vues v2027", () => {
+  it("suivi : à 320 px, une étape du fil par ligne (la page débordait de 3 px)", () => {
+    expect(lire("public/refonte/pages/formateur-suivi.css")).toMatch(
+      /@media \(max-width: 379px\) \{\s*\.p27 \.fd \.fd-fil \{\s*grid-template-columns: minmax\(0, 1fr\);/,
+    );
+  });
+
+  it("fin de formation : bouton brique en pilule, contour des choix à 3:1", () => {
+    const css = lire("public/refonte/pages/formateur-formation.css");
+    expect(css).toMatch(
+      /button\.efb-envoi:not\(\.efb-contour\) \{[^}]*border-radius: var\(--radius-pill\);\s*background: var\(--color-terracotta\);/,
+    );
+    expect(css).toMatch(
+      /input\.peer:not\(:checked\) \+ span \{\s*border-color: var\(--color-border-field\)/,
+    );
+  });
+
   it.each(FEUILLES)("%s : aucun hex, aucun rgb, toutes les règles sous .p27", (nom) => {
     const css = sansCommentaires(lire(`public/refonte/pages/${nom}.css`));
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
