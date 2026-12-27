@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { operationsTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { logActivity } from "@/server/intervention-documents/activity-log";
 import { requireAdminWrite } from "./_guards";
 
@@ -68,7 +69,24 @@ export async function deleteRecipientAction(
   const session = await requireAdminWrite();
   const parsed = deleteSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Paramètres invalides." };
-  await prisma.documentRecipient.delete({ where: { id: parsed.data.id } });
+  const { id } = parsed.data;
+  const ligne = await prisma.documentRecipient.findUnique({
+    where: { id },
+    select: { email: true, trainerId: true },
+  });
+  // Ménage : une trace seulement si la personne est déjà opposée ou effacée (cette ligne peut être
+  // le seul lien vers son autre adresse).
+  const trace = await preparerTrace(
+    {
+      adresses: [ligne?.email],
+      fiches: ligne?.trainerId ? [{ entiteType: "Trainer", entiteId: ligne.trainerId }] : [],
+    },
+    { regle: "si_interdite", origine: "retrait_annuaire", cibleId: id },
+  );
+  await prisma.$transaction([
+    ...operationsTrace(prisma, trace),
+    prisma.documentRecipient.delete({ where: { id } }),
+  ]);
   await logActivity({
     action: "documents-interventions.recipient.delete",
     targetType: "DocumentRecipient",

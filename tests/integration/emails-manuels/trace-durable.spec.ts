@@ -31,6 +31,10 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireHabilitation: async () => ({ userId: h.admin, role: "admin" }),
   logQualiopiActivity: async () => {},
 }));
+vi.mock("@/server/actions/intervention-documents/_guards", () => ({
+  requireAdminWrite: async () => ({ user: { id: h.admin, role: "admin" } }),
+}));
+vi.mock("@/server/intervention-documents/activity-log", () => ({ logActivity: async () => {} }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock("@/env", () => ({ env: h.env }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
@@ -69,13 +73,21 @@ import { Prisma, PrismaClient } from "../../../prisma/generated/client";
 import { deleteApplicationAction } from "../../../src/features/admin-job-applications/actions";
 import { eraseSubmissionAction } from "../../../src/features/admin-submissions/actions";
 import { supprimerDefinitivement } from "../../../src/features/apporteurs-reseau/retrait";
+import {
+  bilanSuppression,
+  preparerSuppression,
+  supprimerManuellement,
+} from "../../../src/features/dossier-client/suppression-manuelle";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import {
   effacerCibleParAdresses,
+  eraseClientsForEmail,
+  purgerPreuvesAccordEchues,
   eraseReseauApporteurForEmail,
   eraseSubmissionsForEmail,
 } from "../../../src/lib/rgpd-erase";
 import { effacerFormateurIndependant } from "../../../src/lib/rgpd-formateur-independant";
+import { deleteRecipientAction } from "../../../src/server/actions/intervention-documents/recipients.actions";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { effacerCandidaturesPour } from "../../../src/server/careers/candidature-rgpd";
 import { effacerCandidatureParLeCandidat } from "../../../src/server/careers/effacement-par-le-candidat";
@@ -153,22 +165,28 @@ afterAll(async () => {
   }
   await db.emailManuel.deleteMany({ where: { ecritParId: acteur.id } });
   await db.documentRecipient.deleteMany({ where: id("annuaire") });
-  await db.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: crees.apporteurs } } });
-  await db.apporteurReseau.deleteMany({ where: id("apporteurs") });
-  await db.calendlyEvent.deleteMany({ where: id("rdvs") });
-  await db.trainer.deleteMany({ where: id("formateurs") });
-  await db.jobApplication.deleteMany({ where: id("candidatures") });
-  await db.submission.deleteMany({ where: id("demandes") });
-  await db.rgpdDemande.deleteMany({ where: { traineeId: { in: crees.stagiaires } } });
-  // Les feuilles signées du cas 2 : registre en ajout seul, retiré avec les gardes suspendues.
   await db.$transaction(async (tx) => {
     await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
     await tx.emargementSignature.deleteMany({
       where: { enrollment: { traineeId: { in: crees.stagiaires } } },
     });
+    await db.apporteurReseauRetrait.deleteMany({
+      where: { apporteurId: { in: crees.apporteurs } },
+    });
+    await db.apporteurReseau.deleteMany({ where: id("apporteurs") });
+    await db.calendlyEvent.deleteMany({ where: id("rdvs") });
+    await db.trainer.deleteMany({ where: id("formateurs") });
+    await db.jobApplication.deleteMany({ where: id("candidatures") });
+    await db.submission.deleteMany({ where: id("demandes") });
+    await db.rgpdDemande.deleteMany({ where: { traineeId: { in: crees.stagiaires } } });
+    // Les feuilles signées du cas 2 : registre en ajout seul, retiré avec les gardes suspendues.
     await tx.enrollment.deleteMany({ where: { traineeId: { in: crees.stagiaires } } });
+    await tx.apporteurChangementEmail.deleteMany({
+      where: { apporteurId: { in: crees.apporteurs } },
+    });
   });
   await db.trainee.deleteMany({ where: id("stagiaires") });
+  await db.rencontre.deleteMany({ where: { clientId: { in: crees.clients } } });
   await db.clientContact.deleteMany({ where: id("contacts") });
   await db.client.deleteMany({ where: id("clients") });
   await db.$disconnect();
@@ -639,5 +657,139 @@ describe("trace durable d'un effacement", () => {
     const lignes = await db.empreinteInterdite.findMany();
     expect(lignes.length).toBeGreaterThan(0);
     expect(JSON.stringify(lignes)).not.toContain("@");
+  });
+
+  it("15. trace incomplète : relancer le geste la répare, la personne reste refusée", async () => {
+    const [a, temoin] = [neuve(), neuve()];
+    const t = await client(temoin);
+    const illisible = await demande(neuve());
+    await db.submission.update({
+      where: { id: illisible },
+      data: { contactEmail: "enc:v1:illisible", contactEmailHash: null },
+    });
+    try {
+      await eraseSubmissionsForEmail(a);
+    } finally {
+      await db.submission.delete({ where: { id: illisible } });
+    }
+    // Une ligne que le suivi ne rend pas (trace minimale), à une autre nature, et levée.
+    await db.empreinteInterdite.create({
+      data: {
+        empreinte: hash(neuve()),
+        nature: "opposition",
+        origine: "demandes_adresse",
+        cibleId: hash(a),
+        complete: false,
+        leveeLe: new Date(),
+      },
+    });
+    expect(await ouvrir("Client", t.clientId)).toMatchObject({ ok: false });
+    await eraseSubmissionsForEmail(a);
+    const lignes = await traces(hash(a));
+    expect(lignes.every((l) => l.complete && l.nature === "effacement")).toBe(true);
+    expect(await ouvrir("Client", t.clientId)).toMatchObject(ACCEPTE);
+    expect(await ouvrir("Client", (await client(a)).clientId)).toMatchObject(EFFACEE);
+  });
+
+  const OPPOSEE = { ok: false, message: BLOCAGES.oppose };
+
+  it("16. ménage d'un dossier apporteur : l'opposition « sans retour » est gardée", async () => {
+    const a = neuve();
+    const id = await apporteur(a, await demande(neuve()));
+    const idChangement = randomUUID();
+    const chiffre = (champ: string) =>
+      encryptPii(neuve(), { aad: `changement-email:${idChangement}:${champ}` });
+    await db.apporteurChangementEmail.create({
+      data: {
+        id: idChangement,
+        ancienEmail: chiffre("ancien"),
+        nouvelEmail: chiffre("nouvel"),
+        apporteurId: id,
+        statut: "opposee",
+        origine: "espace",
+        ancienMasque: "a***",
+        nouveauMasque: "b***",
+        motifAbandon: "opposition_sans_retour",
+        opposeeAt: new Date(),
+      },
+    });
+    const k = await client(a);
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(OPPOSEE);
+    expect(await supprimerDefinitivement(id, acteur.id, "Camille Fictive")).toMatchObject({
+      ok: true,
+    });
+    expect((await traces(id)).map((l) => l.nature)).toContain("opposition");
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(OPPOSEE);
+  });
+
+  /** Contact opposé sur une ancienne adresse connue par sa seule participation à un rendez-vous. */
+  async function rencontreOpposee(quand: Date) {
+    const [ancienne, actuelle] = [neuve(), neuve()];
+    const k = await client(actuelle);
+    const rencontre = await db.rencontre.create({
+      data: {
+        source: "calendly",
+        type: "visio",
+        titre: "Rencontre fictive",
+        rattachementStatut: "valide",
+        clientId: k.clientId,
+        debutPrevu: quand,
+        participants: {
+          create: {
+            ...k,
+            nomAffiche: "Camille Fictive",
+            role: "client",
+            emailHash: hash(ancienne),
+          },
+        },
+      },
+    });
+    await opposer(ancienne);
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(OPPOSEE);
+    return { ...k, rencontreId: rencontre.id };
+  }
+
+  it("17. rendez-vous supprimé à la main : l'opposition de la participation est gardée", async () => {
+    const k = await rencontreOpposee(new Date());
+    const cible = { type: "rencontre" as const, id: k.rencontreId, acteurId: acteur.id };
+    const p = await preparerSuppression({ ...cible, confirmation: "EFFACER" });
+    if (!p.ok) throw new Error(p.motif);
+    const code = (await bilanSuppression("rencontre", k.rencontreId))!.code;
+    expect(await supprimerManuellement({ ...cible, jeton: p.jeton, code })).toMatchObject({
+      ok: true,
+    });
+    expect((await traces(k.contactId)).map((l) => l.nature)).toContain("opposition");
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(OPPOSEE);
+  });
+
+  it("18. ligne d'annuaire supprimée : l'opposition de son adresse est gardée", async () => {
+    const [ancienne, actuelle] = [neuve(), neuve()];
+    const { trainerId } = await candidatureEtFormateur();
+    await db.trainer.update({ where: { id: trainerId }, data: { email: actuelle } });
+    const ligne = await garder(
+      "annuaire",
+      db.documentRecipient.create({ data: { email: ancienne, role: "formateur", trainerId } }),
+    );
+    await opposer(ancienne);
+    expect(await ouvrir("Trainer", trainerId)).toMatchObject(OPPOSEE);
+    expect(await deleteRecipientAction({ id: ligne })).toMatchObject({ ok: true });
+    expect((await traces(ligne)).map((l) => l.nature)).toContain("opposition");
+    expect(await ouvrir("Trainer", trainerId)).toMatchObject(OPPOSEE);
+  });
+
+  it("19. fin de conservation d'un rendez-vous : l'opposition de la participation est gardée", async () => {
+    const k = await rencontreOpposee(new Date("2000-01-01"));
+    await purgerPreuvesAccordEchues(new Date("2100-01-01"));
+    expect(await db.rencontre.count({ where: { id: k.rencontreId } })).toBe(0);
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(OPPOSEE);
+  });
+
+  it("20. effacement demandé d'une fiche client : la personne est tracée", async () => {
+    const a = neuve();
+    const k = await client(a);
+    await db.client.update({ where: { id: k.clientId }, data: { contactEmail: a } });
+    await eraseClientsForEmail(a);
+    expect((await traces(hash(a))).map((l) => l.nature)).toContain("effacement");
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(EFFACEE);
   });
 });
