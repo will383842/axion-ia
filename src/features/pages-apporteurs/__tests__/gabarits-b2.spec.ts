@@ -70,6 +70,21 @@ describe("gabarit Profil", () => {
   });
 });
 
+describe("dessins de héros", () => {
+  const cas = (["profil", "metier"] as const).flatMap((famille) =>
+    CATALOGUE[famille].map((nom) => ({ famille, nom })),
+  );
+
+  it.each(cas)("$famille « $nom » : son propre dessin, sans nombre faux", ({ famille, nom }) => {
+    const dessin = (mots: string[]) =>
+      renderToStaticMarkup(createElement(IllustrationHero, { famille, nom, mots, nombre: 4 }));
+    const trois = dessin(["a", "b", "c"]);
+    expect(trois).toContain(`data-dessin="${nom}"`);
+    expect(trois).not.toMatch(/NaN|undefined|Infinity/);
+    expect(dessin(["a", "b", "c", "d", "e"]).length).toBeGreaterThan(trois.length);
+  });
+});
+
 describe("gabarit Métier", () => {
   it("sans cas publié : section des cas absente et ouverture refusée", async () => {
     const brut = essaiMetier();
@@ -107,6 +122,7 @@ describe("gabarit Métier", () => {
 
   it("le transport a son propre décor ; un nom inconnu retombe sur l'atelier", () => {
     expect(nomRetenu("metier", "plateforme")).toBe("plateforme");
+    expect(nomRetenu("metier", "domaine")).toBe("domaine");
     expect(nomRetenu("metier", "recu")).toBe(CATALOGUE.metier[0]);
   });
 });
