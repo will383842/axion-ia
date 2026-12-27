@@ -167,6 +167,35 @@
       }
     },
     {
+      "id": "transition",
+      "intertitre": "Et pour un manager de transition, qu'est-ce qui change ?",
+      "accent": "manager de transition",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          }
+        ],
+        "paragraphes": [
+          "Le manager de transition arrive pour une durée bornée, souvent lors d'un départ, d'une réorganisation ou d'un projet à remettre sur pied. Il repère vite ce qui ralentit les équipes.",
+          "Les précautions restent les mêmes : si vous intervenez en indépendant, signalez ce lien d'affaires et relisez votre contrat de mission. Salarié de l'entreprise le temps de la mission, vous ne la présentez pas."
+        ]
+      }
+    },
+    {
       "id": "portefeuille",
       "intertitre": "Dans quelles entreprises à temps partagé la question vient-elle ?",
       "accent": "question",

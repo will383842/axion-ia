@@ -137,6 +137,11 @@
             "taille": "pme"
           },
           {
+            "titre": "Un opticien à plusieurs magasins",
+            "texte": "Montures, verres à commander et dossiers de mutuelle suivent un circuit différent selon l'adresse, et la gérante recolle le tout.",
+            "taille": "pme"
+          },
+          {
             "titre": "Une famille qui tient deux boutiques",
             "texte": "Les commandes et les plannings passent par la même personne, le soir.",
             "taille": "petite"
@@ -254,6 +259,10 @@
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-grossiste"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-vente-en-ligne"
     }
   ],
   "appel": {

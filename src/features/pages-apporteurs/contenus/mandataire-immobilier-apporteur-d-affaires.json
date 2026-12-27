@@ -65,6 +65,30 @@
       }
     },
     {
+      "id": "entreprise",
+      "intertitre": "Et si vous faites de l'immobilier d'entreprise ?",
+      "accent": "immobilier d'entreprise",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Bureaux, locaux d'activité, plateaux à diviser : ici, chaque dossier vous assoit face à un dirigeant. Vous savez combien de postes il lui faut, où il veut grandir et ce qui coince dans ses murs actuels.",
+          "Vous l'avez donc réellement rencontré, ce que le contrat attend avant une déclaration. Tenez pourtant la recommandation à l'écart de la négociation du bail ou de la vente."
+        ]
+      }
+    },
+    {
       "id": "immatriculation",
       "intertitre": "Votre immatriculation suffit-elle ?",
       "accent": "immatriculation",
@@ -307,6 +331,10 @@
     {
       "type": "page",
       "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-agence-immobiliere"
     },
     {
       "type": "site",

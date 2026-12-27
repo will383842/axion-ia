@@ -29,11 +29,17 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "L'Apporteur supporte seul ses frais"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
           }
         ],
         "paragraphes": [
           "Aucune somme ne tombe à date régulière. Il n'y a ni salaire, ni avance, ni remboursement de vos déplacements.",
-          "C'est le contraire d'un emploi : personne ne vous donne d'horaires, et personne ne couvre une période creuse."
+          "C'est le contraire d'un emploi : personne ne vous donne d'horaires, et personne ne couvre une période creuse.",
+          "La franchise est d'une autre nature : le franchisé exploite en général sa propre affaire sous l'enseigne d'un réseau et vend à ses clients. Ici, vous ne vendez rien et ne payez aucun droit d'entrée."
         ]
       }
     },

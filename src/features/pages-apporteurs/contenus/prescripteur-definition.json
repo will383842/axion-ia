@@ -212,6 +212,35 @@
       }
     },
     {
+      "id": "ambassadeur",
+      "intertitre": "Un ambassadeur d'une marque fait-il la même chose ?",
+      "accent": "ambassadeur",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur fait connaître les prestations de la Société s'il le souhaite"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
+          }
+        ],
+        "paragraphes": [
+          "L'ambassadeur prête son image à une marque : il en parle autour de lui ou en public, pour la faire connaître. Son rôle touche à la notoriété, pas à une entreprise désignée.",
+          "L'apporteur d'Axion-IA.com peut faire connaître les prestations s'il le souhaite, sans y être tenu. Sa commission ne vient pourtant que d'un établissement déclaré, puis d'une commande payée en entier."
+        ]
+      }
+    },
+    {
       "id": "exemples",
       "intertitre": "Qui conseille qui, concrètement ?",
       "accent": "conseille",

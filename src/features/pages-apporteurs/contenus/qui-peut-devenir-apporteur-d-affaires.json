@@ -26,7 +26,13 @@
             "titre": "Vous conseillez ou dépannez des entreprises",
             "slugs": [
               "consultant-apporteur-d-affaires",
-              "prestataire-informatique-apporteur-d-affaires"
+              "prestataire-informatique-apporteur-d-affaires",
+              "temps-partage-apporteur-d-affaires",
+              "coach-de-dirigeants-apporteur-d-affaires",
+              "recruteur-consultant-rh-apporteur-d-affaires",
+              "formateur-independant-apporteur-d-affaires",
+              "agence-web-freelance-apporteur-d-affaires",
+              "assistante-independante-apporteur-d-affaires"
             ]
           },
           {
@@ -35,11 +41,28 @@
           },
           {
             "titre": "Vous vendez déjà à votre compte",
-            "slugs": ["commercial-independant-apporteur-d-affaires"]
+            "slugs": [
+              "commercial-independant-apporteur-d-affaires",
+              "courtier-assurance-apporteur-d-affaires",
+              "courtier-energie-telecoms-apporteur-d-affaires",
+              "mandataire-immobilier-apporteur-d-affaires"
+            ]
           },
           {
             "titre": "Vous avez quitté la vie salariée",
-            "slugs": ["retraite-apporteur-d-affaires"]
+            "slugs": [
+              "retraite-apporteur-d-affaires",
+              "ancien-banquier-apporteur-d-affaires",
+              "reconversion-apporteur-d-affaires"
+            ]
+          },
+          {
+            "titre": "Vous avez un emploi, ou vous en cherchez un",
+            "slugs": [
+              "salarie-apporteur-d-affaires",
+              "fonctionnaire-apporteur-d-affaires",
+              "demandeur-d-emploi-apporteur-d-affaires"
+            ]
           }
         ]
       }
@@ -84,6 +107,30 @@
               "Une somme à régler pour commencer."
             ]
           }
+        ]
+      }
+    },
+    {
+      "id": "autres",
+      "intertitre": "Votre activité n'est pas dans la liste ?",
+      "accent": "dans la liste",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "points": [
+          "Imprimeur, photographe ou fabricant d'enseignes : vos commandes passent souvent par le dirigeant, qui vous connaît déjà.",
+          "Étudiant : un stage ou une alternance laisse des contacts. Le SIREN actif reste demandé, comme pour tous.",
+          "Conseiller en gestion de patrimoine : vous voyez les chefs d'entreprise de près. Consultez d'abord les règles de votre profession."
         ]
       }
     },

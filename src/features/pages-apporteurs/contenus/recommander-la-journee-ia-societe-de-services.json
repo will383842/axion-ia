@@ -252,6 +252,14 @@
       "slug": "contact-deja-equipe-prestataire-informatique"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-agence-de-communication"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-entreprise-de-nettoyage"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"

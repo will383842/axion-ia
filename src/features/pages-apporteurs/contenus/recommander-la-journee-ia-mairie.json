@@ -22,7 +22,7 @@
       }
     ]
   },
-  "casLies": ["OR-22", "OR-23", "OR-27"],
+  "casLies": ["OR-22", "OR-23", "OR-27", "OR-24", "OR-28"],
   "sections": [
     {
       "id": "cadre",
@@ -73,7 +73,7 @@
             "citation": "Moins de déplacements et de carburant grâce aux signalements regroupés"
           }
         ],
-        "intro": "Trois fiches d'exemple destinées aux collectivités : la préparation des délibérations, le suivi des actes et le tri des signalements."
+        "intro": "Des fiches d'exemple destinées aux collectivités, dont trois pour une mairie : la préparation des délibérations, le suivi des actes et le tri des signalements."
       }
     },
     {
@@ -155,6 +155,37 @@
             "texte": "Elle n'est pas la mairie : sa direction décide de ses propres achats, comme toute société. Déclarez-la sous son nom.",
             "taille": "pme"
           }
+        ]
+      }
+    },
+    {
+      "id": "intercommunalite",
+      "intertitre": "Et pour une communauté de communes ?",
+      "accent": "communauté",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un budget de subventions tenu, avec des dossiers complets et comparables"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Payer le juste prix en remettant vos contrats en concurrence à temps"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les élus décident de chaque subvention et le service finances valide les montants."
+          }
+        ],
+        "paragraphes": [
+          "Dans une communauté de communes, adressez-vous au service qui instruit les dossiers. Deux exemples types du site aident à ouvrir la discussion avec lui.",
+          "Le premier part des demandes d'aide des associations : certaines tiennent en deux lignes, d'autres en quarante pages. Les pièces manquantes y sont réclamées, les dossiers deviennent comparables, et les élus décident de chaque subvention.",
+          "Le second raconte un contrat d'entretien reconduit tout seul, parce que la date avait échappé à tout le monde. Il porte sur le suivi des échéances, sans note automatique : la commission d'attribution garde la main."
         ]
       }
     },
@@ -263,6 +294,8 @@
       "type": "cas",
       "id": "OR-27"
     },
+    { "type": "cas", "id": "OR-24" },
+    { "type": "cas", "id": "OR-28" },
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-association"

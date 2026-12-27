@@ -94,6 +94,40 @@
       }
     },
     {
+      "id": "rythme",
+      "intertitre": "Peut-on vraiment avancer à son rythme ?",
+      "accent": "à son rythme",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "instruction, une directive, une consigne de méthode ou une demande de compte rendu"
+          }
+        ],
+        "paragraphes": [
+          "Oui. Le contrat écrit que vous organisez librement votre activité et vos horaires, et qu'aucun objectif, quota ou volume minimum ne vous est assigné.",
+          "Un trimestre sans aucune présentation n'est donc pas une faute, et aucun message reçu de la société ne vaut consigne. Vous déclarez une entreprise quand l'occasion se présente."
+        ]
+      }
+    },
+    {
       "id": "vente",
       "intertitre": "Que rapporte une vente, prise isolément ?",
       "accent": "vente",

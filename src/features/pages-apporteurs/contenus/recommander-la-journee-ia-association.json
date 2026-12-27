@@ -290,6 +290,10 @@
       "slug": "secteurs-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-federation"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"

@@ -178,6 +178,35 @@
       }
     },
     {
+      "id": "affiliation",
+      "intertitre": "Et l'affiliation, est-ce encore autre chose ?",
+      "accent": "l'affiliation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun droit n'est acquis du seul fait d'une démarche non déclarée."
+          }
+        ],
+        "paragraphes": [
+          "L'affiliation repose d'ordinaire sur un lien suivi : un visiteur clique, commande en ligne, et le site qui l'a envoyé touche une part. Personne ne se rencontre.",
+          "L'apport d'affaires part d'une personne présentée : vous avez rencontré ou joint un responsable, puis vous déclarez son établissement. Un clic sur un lien ne vaut pas déclaration, et rien n'est acquis sans elle."
+        ]
+      }
+    },
+    {
       "id": "offre",
       "intertitre": "Que transmettez-vous, concrètement ?",
       "accent": "transmettez-vous",

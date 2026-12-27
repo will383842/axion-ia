@@ -99,6 +99,53 @@
       }
     },
     {
+      "id": "suivre",
+      "intertitre": "Comment suivre une entreprise présentée ?",
+      "accent": "suivre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La date de fin de la réservation est indiquée à l'Apporteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "en indiquant la date de la validation et le terme de l'attribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur est informé de la prolongation."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "est informé que l'entreprise n'est pas disponible"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+          }
+        ],
+        "points": [
+          "Dès l'enregistrement, vous connaissez le jour où la réservation s'arrête.",
+          "Quand l'entreprise est validée, la société vous l'écrit par courriel, avec la date et le terme de l'attribution.",
+          "Si cette attribution est prolongée, vous en êtes informé.",
+          "Si l'établissement n'est pas disponible, vous l'apprenez aussi, sans savoir qui l'a déclaré avant vous.",
+          "Vous n'avez personne à relancer : la société conduit la suite avec l'entreprise."
+        ]
+      }
+    },
+    {
       "id": "partage",
       "intertitre": "Qu'est-ce qui est fourni, et qu'est-ce qui reste à votre charge ?",
       "accent": "charge",

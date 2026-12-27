@@ -22,18 +22,61 @@
         "type": "sommaire",
         "themes": [
           {
-            "titre": "Produire et transporter",
+            "titre": "Produire et construire",
             "slugs": [
               "recommander-la-journee-ia-industriel",
-              "recommander-la-journee-ia-transporteur",
-              "recommander-la-journee-ia-viticulteur"
+              "recommander-la-journee-ia-atelier-d-usinage",
+              "recommander-la-journee-ia-entreprise-du-batiment"
             ]
           },
           {
-            "titre": "Les cabinets",
+            "titre": "Transporter et distribuer",
+            "slugs": [
+              "recommander-la-journee-ia-transporteur",
+              "recommander-la-journee-ia-grossiste",
+              "recommander-la-journee-ia-reseau-de-magasins",
+              "recommander-la-journee-ia-vente-en-ligne"
+            ]
+          },
+          {
+            "titre": "Rendre service aux entreprises",
+            "slugs": [
+              "recommander-la-journee-ia-societe-de-services",
+              "recommander-la-journee-ia-agence-de-communication",
+              "recommander-la-journee-ia-organisme-de-formation",
+              "recommander-la-journee-ia-entreprise-de-nettoyage"
+            ]
+          },
+          {
+            "titre": "Accueillir et accompagner",
+            "slugs": [
+              "recommander-la-journee-ia-hotelier",
+              "recommander-la-journee-ia-restaurateur",
+              "recommander-la-journee-ia-aide-a-domicile",
+              "recommander-la-journee-ia-agence-immobiliere"
+            ]
+          },
+          {
+            "titre": "Les cabinets et les études",
             "slugs": [
               "recommander-la-journee-ia-cabinet-dentaire",
-              "recommander-la-journee-ia-cabinet-d-avocats"
+              "recommander-la-journee-ia-cabinet-d-avocats",
+              "recommander-la-journee-ia-etude-notariale"
+            ]
+          },
+          {
+            "titre": "La terre et la vigne",
+            "slugs": [
+              "recommander-la-journee-ia-viticulteur",
+              "recommander-la-journee-ia-cooperative-agricole"
+            ]
+          },
+          {
+            "titre": "Les associations et les collectivités",
+            "slugs": [
+              "recommander-la-journee-ia-association",
+              "recommander-la-journee-ia-federation",
+              "recommander-la-journee-ia-mairie"
             ]
           }
         ]
@@ -106,7 +149,7 @@
           }
         ],
         "paragraphes": [
-          "La liste des pages n'est pas la liste des entreprises que vous pouvez présenter. Commerce, bâtiment, hôtellerie, services à la personne ou collectivité : l'absence de page ne ferme rien.",
+          "La liste des pages n'est pas la liste des entreprises que vous pouvez présenter. Un imprimeur, un bureau d'études ou un éditeur de logiciels se présentent de la même façon.",
           "La bibliothèque des exemples types se parcourt par situation. Repérez une tâche que votre contact reconnaîtrait, puis posez la question avec ses mots à lui.",
           "Une entreprise peut déjà être connue d'Axion-IA.com ou réservée par quelqu'un d'autre. La déclaration dans votre espace vous fixe sur ce point."
         ]

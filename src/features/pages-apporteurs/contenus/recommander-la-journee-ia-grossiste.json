@@ -24,7 +24,7 @@
       }
     ]
   },
-  "casLies": ["AA-46", "CV-56", "PI-22", "G-06"],
+  "casLies": ["AA-46", "CV-56", "PI-22", "G-06", "NV-37", "G-27", "NV-01", "NV-31"],
   "sections": [
     {
       "id": "cas",
@@ -170,6 +170,42 @@
       }
     },
     {
+      "id": "materiaux",
+      "intertitre": "Et pour un négoce de matériaux ou un distributeur ?",
+      "accent": "distributeur",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Remontez votre marge avec une grille de remises tenue au comptoir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Encaissez les remises de fin d'année que vos fournisseurs vous doivent"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Trop de stock en février, plus rien à vendre en mai"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Saisissez chaque commande une seule fois et servez mieux vos clients"
+          }
+        ],
+        "paragraphes": [
+          "Au comptoir des matériaux, le rabais se décide souvent de mémoire. Un exemple type montre un sac de ciment vendu à trois prix selon le vendeur, puis le barème par volume que le dirigeant arrête lui-même.",
+          "Un autre regarde du côté des achats : des accords signés prévoient un geste du fournisseur en fin d'année, mais plus personne ne compte les volumes atteints ni ne le réclame.",
+          "Avec un distributeur, deux scènes reviennent : le stock acheté comme l'année d'avant, trop lourd en hiver puis absent en pleine saison, et la commande arrivée en photo ou en message vocal, retapée au bureau."
+        ]
+      }
+    },
+    {
       "id": "prudence",
       "intertitre": "Que ne devez-vous pas dire à ce dirigeant ?",
       "accent": "dire",
@@ -258,6 +294,10 @@
       "type": "cas",
       "id": "G-06"
     },
+    { "type": "cas", "id": "NV-37" },
+    { "type": "cas", "id": "G-27" },
+    { "type": "cas", "id": "NV-01" },
+    { "type": "cas", "id": "NV-31" },
     {
       "type": "page",
       "slug": "trouver-des-entreprises-a-presenter"
