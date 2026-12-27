@@ -8,6 +8,8 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { jourParisDe } from "./challenge-regles";
+
 /** Énumération unique des niveaux d'un challenge (les mêmes valeurs que la contrainte en base). */
 export const NIVEAUX_CHALLENGE = [
   "mensuel",
@@ -75,6 +77,51 @@ export function palierDu(
   if (!palier) return null;
   const atteintLe = jourAtteint(compte.preuves, palier.seuil);
   return atteintLe === null ? null : { palier, atteintLe };
+}
+
+/** Les deux dates d'un contrat qui disent s'il courait un jour donné. */
+export interface DatesContrat {
+  signeParSocieteAt: Date | null;
+  resilieAt: Date | null;
+}
+
+const finiLe = (c: DatesContrat, le: string): boolean =>
+  c.resilieAt !== null && jourParisDe(c.resilieAt) <= le;
+
+/**
+ * Le contrat est conclu (contresigné) au plus tard ce jour, et pas résilié au plus tard ce même jour.
+ * Jours de Paris « AAAA-MM-JJ ». La même règle sert au constat et à la validation.
+ */
+export function contratCourait(contrat: DatesContrat | undefined, le: string): boolean {
+  if (!contrat?.signeParSocieteAt || jourParisDe(contrat.signeParSocieteAt) > le) return false;
+  return !finiLe(contrat, le);
+}
+
+/** Les paliers franchis pendant que le contrat courait, du plus bas au plus haut. */
+export function paliersCouverts(
+  paliers: readonly Palier[],
+  preuves: readonly PreuveDatee[],
+  contrat: DatesContrat | undefined,
+): Array<{ palier: Palier; atteintLe: string }> {
+  return paliers.flatMap((palier) => {
+    const atteintLe = jourAtteint(preuves, palier.seuil);
+    return atteintLe !== null && contratCourait(contrat, atteintLe) ? [{ palier, atteintLe }] : [];
+  });
+}
+
+/**
+ * Les Journées qui peuvent servir à un versement : vérifiées (`prete`), et facturées avant la fin du
+ * contrat. Un palier se verse dès qu'elles suffisent à l'atteindre : les autres ne le retardent pas.
+ */
+export function journeesPretes<P extends PreuveDatee>(
+  preuves: readonly P[],
+  contrat: DatesContrat,
+  prete: (p: P, i: number) => boolean,
+): number {
+  return preuves.reduce(
+    (n, p, i) => (prete(p, i) && !finiLe(contrat, p.jourFacture) ? n + p.journees : n),
+    0,
+  );
 }
 
 export interface ChallengeAPaliers {
