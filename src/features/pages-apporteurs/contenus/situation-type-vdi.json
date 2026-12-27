@@ -32,22 +32,26 @@
           {
             "titre": "La clinique où travaille une cliente",
             "texte": "Secrétariats, plannings et comptes rendus : la direction cherche à soulager plusieurs services.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "L'entreprise de transport d'un voisin",
             "texte": "Tournées, bons de livraison et appels entrants à traiter chaque matin.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "L'association sportive du quartier",
             "texte": "Des salariés, des bénévoles et des inscriptions à gérer à chaque rentrée.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un salon de soins",
             "texte": "Une responsable seule pour les réservations, les messages et la comptabilité.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -129,7 +133,7 @@
       "intertitre": "Quelle somme pour ce VDI, et à quel moment ?",
       "accent": "moment",
       "fond": "mocha",
-      "chapo": "Rien ne tombe à la signature : tout part du règlement par l'entreprise.",
+      "chapo": "Tout part du règlement par l'entreprise, dans les conditions écrites au contrat.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -165,30 +169,103 @@
         "paragraphes": [
           "Dans cet exemple, les catalogues restent rangés quand il est question d'IA. Les deux sujets se traitent à des moments différents, avec des mots différents.",
           "Le VDI ne se présente jamais comme un membre de l'équipe d'Axion-IA.com. Il dit simplement qu'il peut signaler son intérêt."
-        ]
+        ],
+        "dessin": "message"
       }
     }
   ],
   "questionsIntertitre": "Que se demande un VDI avant de se lancer ?",
   "questions": [
     {
-      "question": "La directrice dit non après le premier échange : que se passe-t-il ?",
-      "reponse": "Rien n'est facturé à personne pour cela, et le VDI ne doit aucune justification. La réservation expire à la date prévue.",
+      "question": "La directrice refuse après votre premier échange : que faire ?",
+      "reponse": "Vous n'avez aucune justification à donner. Passez à une autre relation : la réservation s'éteint à son terme, et toutes les conditions sont au contrat.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence"
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
         }
       ]
     },
     {
       "question": "Faut-il suivre une formation avant de parler d'une entreprise ?",
-      "reponse": "Aucune n'est exigée. La présentation porte sur une personne à contacter, les explications techniques viennent d'Axion-IA.com.",
+      "reponse": "Aucune formation n'est exigée : vous présentez une personne à contacter, et les explications techniques viennent d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "B.2"
+        }
+      ]
+    },
+    {
+      "question": "Comment un VDI peut-il parler de l'IA à une cliente dirigeante ?",
+      "reponse": "Choisissez un moment distinct de vos ventes, demandez-lui si elle accepte d'être contactée, puis saisissez son entreprise avec la date.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "La vente à domicile est-elle compatible avec l'apport d'affaires chez Axion-IA.com ?",
+      "reponse": "Aucune exclusivité n'est imposée par Axion-IA.com. Vérifiez toutefois les clauses de votre contrat de vente directe avant de commencer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un VDI qui recommande une entreprise à Axion-IA.com ?",
+      "reponse": "Une commission par Journée IA et un pourcentage sur la mise en service, écrits au contrat et dus quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un VDI doit-il acheter un kit ou du stock pour recommander La Journée IA ?",
+      "reponse": "Non, rien à acheter ni à transporter : aucun droit d'entrée n'est demandé, et vos déplacements restent à vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur supporte seul ses frais"
+        }
+      ]
+    },
+    {
+      "question": "Quel dirigeant un VDI peut-il contacter parmi ses hôtesses et ses invités ?",
+      "reponse": "Toute personne qui dirige une structure que vous avez rencontrée et qui accepte d'être contactée : entreprise, association ou collectivité.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
         }
       ]
     }
@@ -217,5 +294,10 @@
     "accent": "saisie",
     "texte": "Prenez rendez-vous pour voir comment le contrat encadre ce genre de présentation."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Des challenges pour un VDI, aussi ?",
+    "accent": "VDI",
+    "texte": "La vente à domicile vous a habitué aux animations : ici, chaque challenge a son règlement et ses dates dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

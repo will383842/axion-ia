@@ -81,22 +81,26 @@
           {
             "titre": "Un cabinet à plusieurs associés",
             "texte": "Dossiers volumineux, recherches longues et associés qui veulent une ligne commune.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une entreprise de travaux à plusieurs équipes",
             "texte": "Devis, comptes rendus de chantier et conducteurs de travaux débordés.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une communauté de communes",
             "texte": "Des services aux usages différents et des élus qui demandent un cadre clair.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "quai"
           },
           {
             "titre": "Un cabinet de conseil à deux",
             "texte": "Deux personnes, beaucoup de propositions commerciales à écrire.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -144,7 +148,7 @@
       "accent": "liens",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -152,9 +156,17 @@
             "citation": "Il informe la Société de toute relation d'affaires ou\nd'intérêt le liant à une entreprise qu'il déclare."
           }
         ],
-        "paragraphes": [
-          "Une mission en cours est un lien d'affaires. Le contrat demande à l'apporteur de le signaler à la société quand il déclare cette entreprise.",
-          "Il prévoit aussi qu'aucune somme ne soit reçue du client pour cette introduction : la consultante n'ajoute pas de ligne à ses honoraires."
+        "cartes": [
+          {
+            "titre": "Signaler le lien",
+            "texte": "Une mission en cours est un lien d'affaires : la consultante le signale à la société quand elle déclare l'entreprise.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Garder ses honoraires à part",
+            "texte": "Aucune somme du client ne rémunère cette introduction : ses honoraires restent ceux de sa mission.",
+            "dessin": "accord"
+          }
         ]
       }
     },
@@ -203,6 +215,66 @@
           "citation": "**Aucune exclusivité n'est consentie**"
         }
       ]
+    },
+    {
+      "question": "Comment répondre à un client qui demande conseil sur l'IA pendant ma mission ?",
+      "reponse": "Dites que ce n'est pas votre domaine et proposez-lui d'être contacté par Axion-IA.com, qui mène le rendez-vous et le devis.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je toucher une commission sur un client de mon cabinet de conseil ?",
+      "reponse": "Oui, en déclarant le lien d'affaires à la société et en informant le dirigeant. Relisez aussi votre lettre de mission avant de présenter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Quand une consultante est-elle payée sur la commission d'une Journée IA ?",
+      "reponse": "Quand le client a payé toute sa facture, dans le délai écrit dans son contrat d'apporteur, avec un SIREN actif.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "Une consultante doit-elle connaître l'IA pour orienter son client ?",
+      "reponse": "Non. Elle présente une personne à contacter, et les explications techniques viennent d'Axion-IA.com, qui réalise la prestation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne mon client de conseil à rencontrer Axion-IA.com ?",
+      "reponse": "La Journée IA réunit audit le matin et formation des équipes l'après-midi, dans ses locaux, à un prix public : un point de départ concret.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
     }
   ],
   "liens": [
@@ -229,5 +301,10 @@
     "accent": "question",
     "texte": "Un rendez-vous permet de lire le contrat avant d'en parler à un seul d'entre eux."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Quels challenges pour une consultante occupée ?",
+    "accent": "challenges",
+    "texte": "Sa mission reste prioritaire, et participer à un challenge est libre : règlement et dates sont affichés dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

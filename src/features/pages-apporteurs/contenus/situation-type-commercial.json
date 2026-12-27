@@ -32,22 +32,26 @@
           {
             "titre": "Un fabricant de pièces",
             "texte": "Un bureau d'études, un atelier et un service des achats : les devis passent par plusieurs mains.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un grossiste en fournitures",
             "texte": "Des commandes répétées, des relances à la main et une équipe sédentaire très sollicitée.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une fédération professionnelle",
             "texte": "Des adhérents à informer et des dossiers qui reviennent à chaque saison.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un bureau de trois associés",
             "texte": "Peu de monde, beaucoup de courriers à rédiger en fin de journée.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -125,8 +129,8 @@
     },
     {
       "id": "issues",
-      "intertitre": "Et si le client achète, ou s'il n'achète pas ?",
-      "accent": "achète",
+      "intertitre": "Que garde le commercial après la visite ?",
+      "accent": "garde",
       "fond": "mocha",
       "bloc": {
         "type": "colonnes",
@@ -149,17 +153,17 @@
           {
             "titre": "Le client commande",
             "points": [
-              "La société établit le devis puis la facture.",
-              "Le commercial suit sa commission dans son espace personnel.",
-              "Le virement part après l'encaissement complet, dans le délai écrit dans le contrat."
+              "Devis et facture partent du siège d'Axion-IA.com.",
+              "Sa commission apparaît dans l'espace, ligne par ligne.",
+              "Elle est due quand le client a payé toute sa facture."
             ]
           },
           {
-            "titre": "Le client décline",
+            "titre": "Le commercial reste libre",
             "points": [
-              "Aucune somme n'est due au commercial.",
-              "Personne ne lui demande d'explication.",
-              "La réservation s'éteint d'elle-même à son terme."
+              "Ses tournées continuent comme avant.",
+              "Le prochain client présenté reste son choix.",
+              "Ses droits et ses obligations figurent dans le contrat signé."
             ]
           }
         ]
@@ -167,8 +171,8 @@
     },
     {
       "id": "refus",
-      "intertitre": "Pourquoi une fiche peut-elle être refusée ?",
-      "accent": "refusée",
+      "intertitre": "Comment savoir si un client est disponible ?",
+      "accent": "disponible",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -184,9 +188,10 @@
           }
         ],
         "paragraphes": [
-          "Un gros portefeuille contient parfois des entreprises qu'Axion-IA.com connaît déjà : facturées récemment, ou destinataires d'un devis encore récent. La déclaration est alors écartée, avec un motif écrit.",
-          "Quand un autre apporteur a réservé l'établissement avant lui, le commercial apprend qu'il n'est pas disponible, sans savoir qui l'occupe."
-        ]
+          "La déclaration indique si l'établissement est disponible : un client déjà connu d'Axion-IA.com, ou réservé par un autre apporteur, est signalé avec un motif.",
+          "Passez alors au client suivant de votre tournée."
+        ],
+        "dessin": "message"
       }
     }
   ],
@@ -211,6 +216,69 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    },
+    {
+      "question": "Un commercial peut-il proposer La Journée IA à un client qu'il visite ?",
+      "reponse": "Oui, hors de son employeur et de ses clients suivis au travail s'il est salarié : il demande l'accord du dirigeant, puis déclare l'entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
+      "reponse": "Demandez-lui simplement s'il souhaite être contacté par Axion-IA.com au sujet de l'IA dans son entreprise, sans avancer ni tarif ni solution.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        }
+      ]
+    },
+    {
+      "question": "Un commercial indépendant garde-t-il ses cartes en signant un contrat d'apporteur ?",
+      "reponse": "Oui. Aucune exclusivité n'est consentie : ses autres mandats et clients restent les siens, sous réserve de ce qu'ils lui autorisent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Combien un commercial touche-t-il quand son client achète La Journée IA ?",
+      "reponse": "Le contrat fixe un forfait par journée réglée et un pourcentage sur la mise en service ; il se lit avant de parler au premier client.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un numéro SIREN pour un commercial qui veut devenir apporteur ?",
+      "reponse": "Oui, un SIREN actif est demandé pour signer. Un commercial indépendant le possède déjà ; un salarié doit d'abord ouvrir une activité autorisée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         }
       ]
     }
@@ -239,5 +307,10 @@
     "accent": "clients",
     "texte": "Parlez-en lors d'un rendez-vous, puis lisez le contrat à tête reposée."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un commercial et les challenges : quel atout ?",
+    "accent": "challenges",
+    "texte": "Qui visite des clients toute l'année peut suivre un challenge : son règlement et ses dates sont dans l'espace apporteur, et la prime sur les Journées IA payées s'ajoute à la commission."
+  }
 }
