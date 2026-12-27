@@ -33,10 +33,14 @@ interface Props {
 
 /** Normalise pour la recherche (minuscules, sans accents). */
 function norm(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "");
+  return (
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      // RegExp construite, pas littérale : SWC remplace un littéral `\p{…}` par sa table
+      // Unicode complète (plusieurs ko dans la page). Tous les navigateurs visés la gèrent.
+      .replace(new RegExp("\\p{Diacritic}", "gu"), "")
+  );
 }
 
 /**

@@ -31,10 +31,14 @@ type SortKey = "recent" | "alpha";
 
 // Normalise pour une recherche insensible casse/accents (parité BlogSearch).
 function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "");
+  return (
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      // RegExp construite, pas littérale : SWC remplace un littéral `\p{…}` par sa table
+      // Unicode complète (plusieurs ko dans la page). Tous les navigateurs visés la gèrent.
+      .replace(new RegExp("\\p{Diacritic}", "gu"), "")
+  );
 }
 
 const focusClasses =
