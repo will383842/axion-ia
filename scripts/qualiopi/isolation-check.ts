@@ -346,6 +346,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Entreprises déjà connues (2026-12-27, PR #5220) — un solde annulé par avoir reste à facturer : même
   //    règle que les signalements (`factureEteinteSansPaiement`, lecture seule). Nommé seul.
   "src/features/apporteurs-reseau/etablissement-presentation.ts",
+  // Carte « Présenter un contact » (2026-12-27, PR #5297) — couleurs et polices de la marque lues à la
+  //    source UNIQUE (`brand-tokens`, lecture seule), pour ne pas les recopier. Nommé seul.
+  "src/features/apporteurs-reseau/supports/rendu/carte-presentation.tsx",
   // Réseau d'apporteurs (2026-12-04, PR #2961) — un e-mail d'argent qui ne part pas lève une alerte
   //    dans la console (`creerOuDedup`, import PARESSEUX) EN PLUS de l'e-mail interne : la panne de la
   //    file d'e-mails est précisément le cas où l'alerte par e-mail ne partirait pas. Voie unique du

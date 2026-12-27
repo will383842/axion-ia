@@ -9,10 +9,11 @@ import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import { annulerChangementCompteAction, demanderChangementCompteAction } from "./actions-compte";
 import { TEXTES_COMPTE as T } from "./textes-compte";
 
-const champ =
-  "border-border-strong bg-paper focus:border-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px]";
-const bouton =
-  "bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white disabled:opacity-60";
+// Sans `corps18`, les classes de l'espace actuel, au caractère près.
+const champ = (corps18: boolean) =>
+  `border-border-strong bg-paper focus:border-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 ${corps18 ? "text-[18px]" : "text-[17px]"}`;
+const BOUTON =
+  "bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white";
 
 export type VueCompte =
   | {
@@ -33,17 +34,24 @@ export function MonCompteBancaire({
   id,
   jeton,
   vue,
+  corps18 = false,
 }: {
+  /** Nouvel espace : textes en 18 px, et un bouton inactif qui ne pâlit pas. */
+  corps18?: boolean;
   id: string;
   jeton: string;
   vue: VueCompte;
 }) {
   const uid = useId();
+  const t = (actuel: string) => (corps18 ? "text-[18px]" : actuel);
+  const bouton = `${BOUTON} ${corps18 ? "disabled:bg-sand-deep disabled:text-fg-soft" : "disabled:opacity-60"}`;
   const routeur = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, demarrer] = useTransition();
-  const actuel = vue.fin4 ? <p className="mt-2 text-[17px]">{T.compteActuel(vue.fin4)}</p> : null;
+  const actuel = vue.fin4 ? (
+    <p className={`mt-2 ${t("text-[17px]")}`}>{T.compteActuel(vue.fin4)}</p>
+  ) : null;
 
   const annuler = (demandeId: string | null) => (
     <form
@@ -82,19 +90,21 @@ export function MonCompteBancaire({
       {vue.etat === "ferme" ? (
         <>
           {actuel}
-          <p className="mt-2 text-[17px]">{T.ferme}</p>
+          <p className={`mt-2 ${t("text-[17px]")}`}>{T.ferme}</p>
         </>
       ) : null}
-      {vue.etat === "sans-telephone" ? <p className="mt-2 text-[17px]">{T.sansTelLigne}</p> : null}
+      {vue.etat === "sans-telephone" ? (
+        <p className={`mt-2 ${t("text-[17px]")}`}>{T.sansTelLigne}</p>
+      ) : null}
       {vue.etat === "a-confirmer" ? (
         <>
-          <p className="mt-2 text-[17px]">{T.regardezLigne}</p>
+          <p className={`mt-2 ${t("text-[17px]")}`}>{T.regardezLigne}</p>
           {annuler(vue.demandeId)}
         </>
       ) : null}
       {vue.etat === "confirmee" ? (
         <>
-          <p className="mt-2 text-[17px]">
+          <p className={`mt-2 ${t("text-[17px]")}`}>
             {T.enCoursLigne(vue.demandee, vue.reponse, vue.fin4 ?? "")}
           </p>
           {annuler(vue.demandeId)}
@@ -103,7 +113,7 @@ export function MonCompteBancaire({
       {vue.etat === "refusee" || vue.etat === "normal" ? (
         <>
           {vue.etat === "refusee" ? (
-            <p className="mt-2 text-[17px]">
+            <p className={`mt-2 ${t("text-[17px]")}`}>
               {T.refuseRaison} {vue.motif} {T.refuseLigne}
             </p>
           ) : null}
@@ -133,33 +143,35 @@ export function MonCompteBancaire({
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="jeton" value={jeton} />
               <h3 className="text-[19px] font-semibold">{T.formTitre}</h3>
-              <label className="block text-[15px] font-semibold" htmlFor={`${uid}-iban`}>
+              <label className={`block ${t("text-[15px]")} font-semibold`} htmlFor={`${uid}-iban`}>
                 {T.formIban}
                 <input
                   id={`${uid}-iban`}
                   name="iban"
-                  className={champ}
+                  className={champ(corps18)}
                   autoComplete="off"
                   inputMode="text"
                   maxLength={60}
                   required
                 />
               </label>
-              <label className="block text-[15px] font-semibold" htmlFor={`${uid}-rib`}>
+              <label className={`block ${t("text-[15px]")} font-semibold`} htmlFor={`${uid}-rib`}>
                 {T.formRib}
                 <input
                   id={`${uid}-rib`}
                   name="rib"
                   type="file"
                   accept="application/pdf,image/*,.heic,.heif,.webp"
-                  className={champ}
+                  className={champ(corps18)}
                   required
                 />
-                <span className="text-fg-soft block text-[15px] font-normal">{T.formRibAide}</span>
+                <span className={`text-fg-soft block ${t("text-[15px]")} font-normal`}>
+                  {T.formRibAide}
+                </span>
               </label>
               <div>
-                <p className="text-[16px] font-semibold">{T.ceQuiVaSePasser}</p>
-                <ul className="list-disc pl-6 text-[16px]">
+                <p className={`${t("text-[16px]")} font-semibold`}>{T.ceQuiVaSePasser}</p>
+                <ul className={`list-disc pl-6 ${t("text-[16px]")}`}>
                   <li>{T.etape1}</li>
                   <li>{T.etape2}</li>
                   <li>{T.etape3}</li>
@@ -173,7 +185,7 @@ export function MonCompteBancaire({
         </>
       ) : null}
       {erreur ? (
-        <p role="alert" className="text-danger mt-3 text-[16px] font-semibold">
+        <p role="alert" className={`text-danger mt-3 ${t("text-[16px]")} font-semibold`}>
           {erreur}
         </p>
       ) : null}

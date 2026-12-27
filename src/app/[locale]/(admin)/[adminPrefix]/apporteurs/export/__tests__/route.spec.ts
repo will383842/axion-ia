@@ -14,6 +14,22 @@ const h = vi.hoisted(() => ({
   journal: vi.fn(async (_: unknown) => ({})),
 }));
 
+/** Comme la base : seules les colonnes de commissions DEMANDÉES sont rendues. */
+const selon = (fiches: Array<Record<string, unknown>>, select: unknown) => {
+  const cles = Object.keys(
+    (select as { commissions: { select: Record<string, true> } }).commissions.select,
+  );
+  return (
+    fiches &&
+    fiches.map((f) => ({
+      ...f,
+      commissions: (f.commissions as Array<Record<string, unknown>>).map((c) =>
+        Object.fromEntries(cles.map((k) => [k, c[k]])),
+      ),
+    }))
+  );
+};
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/auth", () => ({
   auth: async () => (h.role === null ? null : { user: { id: "u1", role: h.role } }),
@@ -37,7 +53,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({ select, where }: Record<"select" | "where", Record<string, unknown>>) => {
         h.where = where;
         h.select = select;
-        return h.fiches;
+        return selon(h.fiches, select);
       },
     },
     pieceApporteur: { groupBy: async () => [] },
@@ -99,6 +115,51 @@ describe("export de la liste des apporteurs", () => {
     expect(Object.keys(h.select)).not.toContain("iban");
     expect(Object.keys(h.select)).not.toContain("pieces");
     expect(texte).toContain('Prénom Fictif 1;;En préavis;0;0;"12,50";"0,00";');
+  });
+
+  it("exporte « Versé » net des reprises", async () => {
+    const commun = { statut: "versee", activite: "formation", releveMois: null };
+    h.fiches = [
+      fiche(1, {
+        commissions: [
+          { ...commun, montantCents: 50_000, verseeAt: new Date("2026-11-05T10:00:00Z") },
+          {
+            statut: "reprise",
+            activite: "reprise",
+            montantCents: -12_000,
+            verseeAt: new Date("2026-12-05T10:00:00Z"),
+            releveMois: "2026-12",
+          },
+        ],
+      }),
+    ];
+    expect(await (await appeler()).text()).toContain('"0,00";"380,00";');
+  });
+
+  it("un « Versé » total négatif sort comme un nombre", async () => {
+    h.fiches = [
+      fiche(1, {
+        commissions: [
+          {
+            statut: "versee",
+            activite: "formation",
+            releveMois: null,
+            montantCents: 10_000,
+            verseeAt: new Date("2026-11-05T10:00:00Z"),
+          },
+          {
+            statut: "reprise",
+            activite: "reprise",
+            releveMois: "2026-12",
+            montantCents: -25_050,
+            verseeAt: new Date("2026-12-05T10:00:00Z"),
+          },
+        ],
+      }),
+    ];
+    const texte = await (await appeler()).text();
+    expect(texte).toContain('"0,00";"-150,50";');
+    expect(texte).not.toContain("'-150");
   });
 
   it("neutralise les cellules qu'un tableur lirait comme une formule", async () => {
