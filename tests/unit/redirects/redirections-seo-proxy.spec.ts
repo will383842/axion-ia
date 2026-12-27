@@ -28,7 +28,11 @@ const vider = async () => {
   await new Promise((r) => setTimeout(r, 0));
 };
 
-beforeEach(() => reinitialiserRedirectionsSeo());
+beforeEach(() => {
+  reinitialiserRedirectionsSeo();
+  // Le proxy lit aussi la liste des articles retirés : jamais d'appel réseau depuis les tests.
+  vi.stubGlobal("fetch", liste(""));
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -167,7 +171,8 @@ describe("proxy réel", () => {
     const chemins = [A, "/blog/ancien", "/en/blog/ancien", "/fr/a-propos"];
     const eteint = [];
     for (const c of chemins) eteint.push(await empreinte(await passer(c)));
-    expect(f).not.toHaveBeenCalled();
+    // Le proxy lit aussi la liste des articles retirés (410) : seule celle des redirections compte ici.
+    expect(JSON.stringify(f.mock.calls)).not.toContain("redirections");
     expect(eteint.map((e) => e.statut)).toEqual([200, 301, 301, 200]);
     // Allumé avec une liste vide : mêmes octets.
     vi.stubGlobal("fetch", liste(""));

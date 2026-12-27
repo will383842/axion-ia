@@ -16,13 +16,14 @@
  *
  * 🔴 Les liens se suivent dans UN SEUL sens : d'un rendez-vous vers la demande ou la candidature
  * liée, jamais l'inverse. L'adresse de réservation d'un rendez-vous relié à la demande ou à la
- * candidature d'une fiche n'est donc PAS lue : une opposition posée sur cette seule adresse n'est pas
- * vue depuis la fiche.
+ * candidature d'une fiche n'est donc PAS lue ICI ; `personne.ts` suit ces liens dans les deux sens.
  *
  * Limites : d'un formateur, seule la DERNIÈRE adresse remplacée est gardée en base ; l'ancienne
  * adresse d'un stagiaire est écrasée sans trace, et vider l'adresse d'un contact de facturation
  * supprime sa ligne, empreinte comprise ; les adresses propres aux autres fiches d'une personne
- * (apporteur, stagiaire, formateur) ne sont pas rapprochées.
+ * (apporteur, stagiaire, formateur) ne sont pas rapprochées ICI. `personne.ts` complète cette liste
+ * par les e-mails déjà écrits, les autres fiches, les demandes et les candidatures avant tout refus,
+ * départ ou masque.
  *
  * Ce module ne contrôle NI le droit d'écrire NI l'interrupteur, et ne lit pas l'opposition : c'est à
  * l'appelant (préparer, voir, envoyer) de le faire avant de rendre quoi que ce soit à l'écran.

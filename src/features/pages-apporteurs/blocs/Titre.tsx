@@ -1,3 +1,18 @@
+/** « devient-il », « a-t-il », « qu'est-ce », « Axion-IA.com » : jamais coupés au trait d'union en fin de ligne. */
+const INVERSION = /(\S*-(?:IA\.com|je|tu|il|elle|on|nous|vous|ils|elles|ce)(?![\p{L}-])[^\s]*)/iu;
+
+function insecable(texte: string) {
+  return texte.split(INVERSION).map((bout, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="aa-insecable">
+        {bout}
+      </span>
+    ) : (
+      bout
+    ),
+  );
+}
+
 /** Titre avec, au plus, un mot entier en italique de couleur (charte § 7). */
 export function Titre({
   niveau,
@@ -15,12 +30,12 @@ export function Titre({
   return (
     <Balise id={id} className={`aa-h${niveau}`}>
       {i < 0 || !accent ? (
-        texte
+        insecable(texte)
       ) : (
         <>
-          {texte.slice(0, i)}
-          <em className="aa-acc">{accent}</em>
-          {texte.slice(i + accent.length)}
+          {insecable(texte.slice(0, i))}
+          <em className="aa-acc">{insecable(accent)}</em>
+          {insecable(texte.slice(i + accent.length))}
         </>
       )}
     </Balise>

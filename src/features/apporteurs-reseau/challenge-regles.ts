@@ -387,6 +387,15 @@ export function periodeEnLettres(debutLe: string, finLe: string): string {
   return `entre le ${jourEnLettres(debutLe, true)} et le ${jourEnLettres(finLe, true)}`;
 }
 
+/** « en décembre » pour un mois ENTIER, sinon les deux jours : « entre le 6 et le 7 décembre 2031 ». */
+export function facturationEnLettres(debutLe: string, finLe: string): string {
+  const [a, m] = finLe.split("-").map(Number) as [number, number];
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const moisEntier =
+    debutLe === `${finLe.slice(0, 7)}-01` && finLe === `${finLe.slice(0, 7)}-${dernier}`;
+  return moisEntier ? `en ${MOIS[m - 1]}` : periodeEnLettres(debutLe, finLe);
+}
+
 export function nombreEnLettres(n: number): string {
   return n >= 0 && n <= 20 ? NOMBRES[n]! : String(n);
 }

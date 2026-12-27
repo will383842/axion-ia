@@ -24,6 +24,8 @@ import type { TocItem } from "@/components/seo/ArticleTOC";
 import { estARelire } from "../compteurs-donnees";
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
+import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
+import { notesLisibles, pointsEnDoute, type PointEnDoute } from "../relire/points-en-doute";
 import { corpsAvecSommaire, preparerHtml, preparerTexte, vueDepuisJob } from "./vue-depuis-job";
 
 interface ApercuCommun {
@@ -47,12 +49,18 @@ export interface FichePubliee extends ApercuCommun {
 export interface FicheARelire extends ApercuCommun {
   readonly genre: "j";
   readonly jobId: string;
+  /** Fiche de relecture, où se trouve « Corriger un passage » ; `null` s'il n'y en a pas. */
+  readonly relectureId: string | null;
   /** Statut de la relecture (`pending`, `approved`…) ; `null` : pas de ligne de relecture. */
   readonly statutRelecture: string | null;
   /** Même règle que la liste et la pastille (`estARelire`) : faux si la relecture est déjà tranchée. */
   readonly aRelire: boolean;
   /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
   readonly empreinte: string | null;
+  /** Phrases en doute et leur motif, en français. */
+  readonly points?: ReadonlyArray<PointEnDoute>;
+  /** Notes de la fiche, sans étiquettes internes. */
+  readonly notes?: string;
 }
 
 export interface FichePrevue {
@@ -178,7 +186,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       createdAt: true,
       outputJsonRaw: true,
       errorMessage: true,
-      reviewQueue: { select: { id: true, status: true } },
+      reviewQueue: { select: { id: true, status: true, reviewNotes: true } },
     },
   });
   if (!job) return null;
@@ -186,6 +194,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
   return {
     genre: "j",
     jobId: job.id,
+    relectureId: job.reviewQueue?.id ?? null,
     titre: vue.titre,
     famille: vue.famille,
     view: vue.view,
@@ -197,5 +206,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     empreinte: empreinteSortie(job.outputJsonRaw),
+    points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
+    notes: notesLisibles(job.reviewQueue?.reviewNotes),
   };
 }

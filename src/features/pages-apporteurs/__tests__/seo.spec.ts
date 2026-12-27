@@ -48,6 +48,24 @@ describe("données structurées", () => {
     );
   });
 
+  it("sommaire : la liste balisée ne contient que les pages affichées à l'écran", () => {
+    const sommaire = structuredClone(page);
+    sommaire.sections[0]!.bloc = {
+      type: "sommaire",
+      themes: [{ titre: "Thème", slugs: ["dans-un-theme"] }],
+    } as (typeof sommaire.sections)[number]["bloc"];
+    const cible = { ...entree, famille: "sommaire" as const };
+    const liste = (ouvertes: Array<{ slug: string; nom: string }>) =>
+      donneesStructurees(sommaire, cible, ouvertes).find((n) => n["@type"] === "ItemList");
+    const dedans = { slug: "dans-un-theme", nom: "Dedans" };
+    const dehors = { slug: "hors-theme", nom: "Dehors" };
+    const noms = (liste([dehors, dedans])!["itemListElement"] as Array<{ name: string }>).map(
+      (x) => x.name,
+    );
+    expect(noms).toEqual(["Dedans"]);
+    expect(liste([dehors])).toBeUndefined();
+  });
+
   it("FAQPage seulement s'il y a des questions", () => {
     expect(noeud("FAQPage")).toBeDefined();
     expect(

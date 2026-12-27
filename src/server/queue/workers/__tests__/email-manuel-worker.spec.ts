@@ -49,6 +49,7 @@ vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (v === null ? null : String(v).replace(/^chiffre\(|\)$/g, "")),
   isDecryptedEmailUsable: (v: string) => /@/.test(v),
+  PII_DECRYPT_PLACEHOLDER: "illisible",
 }));
 vi.mock("@/server/email/opposition-jeton", () => ({
   jetonOpposition: () => "op1.jeton",

@@ -16,7 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
-import { paiementIntegralLe } from "./paiement-integral";
+import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
@@ -88,6 +88,8 @@ export async function lireEspaceCommissions(
         litigeDepuis: true,
         verseeAt: true,
         majAt: true,
+        regleAppliquee: true,
+        motifNul: { select: { motif: true } },
         presentation: { select: { apporteurId: true } },
       },
     }),
@@ -135,6 +137,11 @@ export async function lireEspaceCommissions(
   const paiementsIntegraux = new Map<string, Date | null>();
   for (const [numero, factureIds] of parAutofacture)
     paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
+
+  // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
+  const paiementsParFacture = await paiementsIntegrauxParFacture(
+    facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
+  );
 
   // Le régime de TVA FIGÉ de chaque pièce de CET apporteur : le virement affiché suit le PDF, pas la
   // fiche. Table absente : carte vide, repli sur la fiche.
@@ -227,8 +234,11 @@ export async function lireEspaceCommissions(
     maintenant,
     presentations: mesPresentations,
     reservations,
-    commissions: mesCommissions.map(({ presentation, factureId: _factureId, ...c }) => ({
+    examenIllisible: lectureExamenEnPanne,
+    commissions: mesCommissions.map(({ presentation, factureId, motifNul, ...c }) => ({
       ...c,
+      motifNul: motifNul?.motif ?? null,
+      paiementIntegralLe: paiementsParFacture.get(factureId) ?? null,
       geleeParRecompte: geleesParRecompte.has(c.id),
       presentationApporteurId: presentation?.apporteurId ?? null,
     })),

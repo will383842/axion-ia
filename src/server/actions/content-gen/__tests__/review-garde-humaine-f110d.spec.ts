@@ -12,6 +12,8 @@ const reviewFindMany = vi.fn();
 const jobUpdateMany = vi.fn();
 const queueAdd = vi.fn();
 
+import { avecCorps, avecCorpsListe } from "./corps-neutre";
+
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
@@ -21,8 +23,8 @@ vi.mock("@/lib/prisma", () => {
     factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => reviewUpdateMany(a),
-      findUnique: (a: unknown) => reviewFindUnique(a),
-      findMany: (a: unknown) => reviewFindMany(a),
+      findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
+      findMany: async (a: unknown) => avecCorpsListe(await reviewFindMany(a)),
     },
     contentGenJob: {
       update: vi.fn(async () => ({})),
@@ -149,7 +151,7 @@ describe("approuver pendant une réécriture", () => {
         job: {
           id: "j1",
           contentType: "blog_from_title",
-          outputJsonRaw: {},
+          outputJsonRaw: { title: "Titre", bodyHtml: "<p>Texte neutre.</p>" },
           inputPayload: {},
           campaign: null,
         },
