@@ -641,7 +641,7 @@ export default async function BlogArticle({ params }: Props) {
   // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
   if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
-    const { hrefVilleComplement } = await import("../_v2027/href-ville");
+    const { lienVilleComplement } = await import("../_v2027/href-ville");
     const {
       auteurArticle2027,
       photoArticle2027,
@@ -716,10 +716,14 @@ export default async function BlogArticle({ params }: Props) {
           citation: <ArticleExpertQuote quote={view.expertQuote} locale={loc} />,
           ville:
             anchorVilleHref && anchorVille
-              ? {
-                  href: hrefVilleComplement(anchorVille.region, anchorVille.slug),
-                  nom: anchorVille.nameFr,
-                }
+              ? lienVilleComplement(
+                  {
+                    region: anchorVille.region,
+                    slug: anchorVille.slug,
+                    nom: anchorVille.nameFr,
+                  },
+                  slug,
+                )
               : null,
           infographies: <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />,
           questions: <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />,

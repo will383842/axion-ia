@@ -20,6 +20,10 @@
  *   · apporteur RETIRÉ du réseau : permis, avec un avertissement (le retrait ne résilie rien) ;
  *   · apporteur en PRÉAVIS (contrat toujours `signe`) : permis.
  *
+ *   · présentation SANS ligne de réservation (contrat signé avant la 2.8) : refus, sauf si le contrat en vigueur
+ *     à la date de PRISE du rendez-vous vaut attribution par la réservation (`termeSansLigne`). La ligne naît
+ *     alors ICI, déjà validée : créée plus tôt, elle arrêterait la confirmation par le silence.
+ *
  * Aucun texte n'est écrit ici à l'extérieur : l'e-mail à l'apporteur est celui, existant, de
  * `annoncerAttribution` (une fois par `jobId`).
  *
@@ -36,8 +40,14 @@ import {
 } from "./conflit-rattrapage";
 import { annoncerAttribution } from "./attribution-annonce";
 import { annoncerPropositionEcarte } from "./ecart-annonce";
-import { lireAvenantEnregistre } from "./avenant/depot";
-import { finDuNiemeJourParis } from "./regles";
+import { lireAvenantEnregistre, lireAvenantsEnregistres } from "./avenant/depot";
+import { idsPriseDeContactRebondie } from "./rebonds";
+import {
+  dateConfirmationTaciteAvecContact,
+  dateConfirmationTaciteSansContact,
+  finDuNiemeJourParis,
+  versionContratSignee,
+} from "./regles";
 import { lireAttributionsMaintenues } from "./resiliation";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
@@ -49,13 +59,118 @@ import { lireReceptionAppel, type DbReceptionAppel } from "./reception-appel";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
+  finReservation,
   modeDeValidation,
   presentationOccupe,
   rendezVousRecevable,
   versionAuMoins,
 } from "./regle-attribution";
-import { lireIdsEnGrace, regleAvecRendezVous, tableAbsente } from "./reservation-presentation";
+import {
+  lireIdsEnGrace,
+  REGLE_RESERVATION,
+  regleAvecRendezVous,
+  tableAbsente,
+} from "./reservation-presentation";
 import { heureConsole, lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
+
+/**
+ * Présentation encore en attente et SANS ligne de réservation : le terme (fin du 60e jour) sous lequel juger un
+ * rendez-vous pris à `prisAt`, ou `null` si l'ancienne règle demeure. Il faut un contrat signé avant la 2.8 et un
+ * avenant 2.11 ou plus en vigueur à la date de PRISE (art. 13.5, exception a). Pur, partagé avec le rapprochement.
+ */
+export function termeSansLigne(e: {
+  signature: unknown;
+  /** Les avenants ENREGISTRÉS de l'apporteur. */
+  avenant: unknown;
+  recueAt: Date;
+  prisAt: Date;
+  reservationSuffit: boolean;
+}): Date | null {
+  if (versionContratSignee(e.signature) === null || versionAuMoins(e.signature, "2.8")) return null;
+  const mode = modeDeValidation({ ...e, regleLigne: "" });
+  return mode === "reservation" ? finReservation(e.recueAt) : null;
+}
+
+/** Date à laquelle le silence confirme une présentation sans ligne (art. 3.2 des contrats d'avant la 2.8). */
+export function dateDuSilence(p: { contactEnvoyeAt: Date | null; recueAt: Date }): Date {
+  return p.contactEnvoyeAt
+    ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
+    : dateConfirmationTaciteSansContact(p.recueAt);
+}
+
+/**
+ * La date de prise connue d'un rendez-vous. Rencontre saisie à la main : la seule date connue est celle de la SAISIE,
+ * mais un rendez-vous déjà passé a forcément été pris avant de se tenir.
+ */
+export function prisAuPlusTard(r: {
+  rendezVousCle: string;
+  prisAt: Date;
+  rendezVousAt: Date | null;
+}): Date {
+  return r.rendezVousCle.startsWith("rencontre:") &&
+    r.rendezVousAt &&
+    r.rendezVousAt.getTime() < r.prisAt.getTime()
+    ? r.rendezVousAt
+    : r.prisAt;
+}
+
+/**
+ * Parmi ces présentations SANS ligne, celles dont un rendez-vous réservé à temps (avant la date du silence) attend
+ * encore une décision. La confirmation habituelle attend cette décision : écarté, elle reprend, dates comprises.
+ */
+export async function lireRendezVousADecider(ids: readonly string[]): Promise<Set<string>> {
+  const sortie = new Set<string>();
+  if (ids.length === 0 || !validationParRendezVousActive() || !reservationSuffitActive())
+    return sortie;
+  let propositions: Array<{
+    presentationId: string;
+    rendezVousCle: string;
+    prisAt: Date;
+    rendezVousAt: Date | null;
+  }>;
+  try {
+    propositions = await prisma.propositionRendezVousPresentation.findMany({
+      where: { presentationId: { in: [...ids] }, ecarteeAt: null, retenueAt: null },
+      select: { presentationId: true, rendezVousCle: true, prisAt: true, rendezVousAt: true },
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return sortie;
+    throw err;
+  }
+  if (propositions.length === 0) return sortie;
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: { id: { in: [...new Set(propositions.map((x) => x.presentationId))] } },
+    select: {
+      id: true,
+      apporteurId: true,
+      recueAt: true,
+      contactEnvoyeAt: true,
+      apporteur: { select: { signatureApporteur: true } },
+    },
+  });
+  const avenants = await lireAvenantsEnregistres([
+    ...new Set(presentations.map((p) => p.apporteurId)),
+  ]);
+  // Un contact revenu en erreur suspend le silence (art. 3.2) : sa date ne départage plus rien.
+  const rebonds = await idsPriseDeContactRebondie(presentations.map((p) => p.id));
+  for (const p of presentations) {
+    const silence = dateDuSilence(p).getTime();
+    for (const proposition of propositions) {
+      if (proposition.presentationId !== p.id) continue;
+      const prisAt = prisAuPlusTard(proposition);
+      if (!rebonds.has(p.id) && prisAt.getTime() >= silence) continue;
+      const terme = termeSansLigne({
+        signature: p.apporteur?.signatureApporteur,
+        avenant: avenants.get(p.apporteurId) ?? null,
+        recueAt: p.recueAt,
+        prisAt,
+        reservationSuffit: true,
+      });
+      if (terme && prisAt.getTime() <= terme.getTime()) sortie.add(p.id);
+    }
+  }
+  return sortie;
+}
 
 const UUID_ADMIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -168,8 +283,22 @@ export function messageAncienneEnGrace(saisies: Date[]): string {
 
 const MESSAGE_SANS_PROPOSITION = "Rendez-vous sans proposition : rien n'est validé.";
 
+const MESSAGE_AVANT_LA_REGLE =
+  "Cette présentation est d'avant la règle par rendez-vous : elle suit la confirmation habituelle.";
+
 const MESSAGE_CONCURRENCE =
   "Une autre validation est en cours sur cette entreprise : réessayez dans un instant.";
+
+export const MESSAGE_RDV_DEJA_UTILISE =
+  "Ce rendez-vous a déjà validé une autre entreprise : écartez cette proposition.";
+
+/** Refus de l'index unique « un rendez-vous ne valide qu'une entreprise » (et non d'un double clic). */
+function rendezVousDejaUtilise(err: unknown): boolean {
+  const cible = (err as { meta?: { target?: unknown } } | null)?.meta?.target;
+  return (Array.isArray(cible) ? cible : [cible]).some(
+    (c) => typeof c === "string" && c.includes("rendez_vous_cle"),
+  );
+}
 
 export const MESSAGE_DEJA_VALIDEE = "Cette entreprise est déjà validée : rien de plus à faire.";
 
@@ -235,6 +364,16 @@ export async function validerParRendezVous(
       ? await lireAvenantEnregistre(presentationAvant.apporteurId)
       : null;
 
+  // Présentation sans ligne : possible seulement pour un contrat signé avant la 2.8 qui porte un avenant.
+  const exceptionPossible =
+    reservationSuffit &&
+    avenant !== null &&
+    !versionAuMoins(presentationAvant?.apporteur.signatureApporteur, "2.8");
+  // Un contact revenu en erreur suspend la confirmation par le silence (art. 3.2).
+  const rebond =
+    exceptionPossible &&
+    (await idsPriseDeContactRebondie([e.presentationId])).has(e.presentationId);
+
   const avertissements: string[] = [];
   let retire = false;
   let rattrapage = false;
@@ -249,6 +388,7 @@ export async function validerParRendezVous(
             siren: true,
             statut: true,
             recueAt: true,
+            contactEnvoyeAt: true,
             confirmeeAt: true,
             apporteur: { select: { statut: true, signatureApporteur: true } },
           },
@@ -259,14 +399,18 @@ export async function validerParRendezVous(
         if (p.statut !== "reservee" && p.statut !== "terminee")
           throw new Refus(MESSAGE_SEULE_EN_ATTENTE);
 
-        const reservation = await tx.presentationReservation.findUnique({
+        const ligne = await tx.presentationReservation.findUnique({
           where: { presentationId: p.id },
           select: { regle: true, reserveeJusquAt: true, echueAt: true, valideeAt: true },
         });
-        if (!reservation || !regleAvecRendezVous(reservation.regle))
-          throw new Refus(
-            "Cette présentation est d'avant la règle par rendez-vous : elle suit la confirmation habituelle.",
-          );
+        if (ligne ? !regleAvecRendezVous(ligne.regle) : !exceptionPossible)
+          throw new Refus(MESSAGE_AVANT_LA_REGLE);
+        const reservation = ligne ?? {
+          regle: "", // aucune règle figée à la saisie : seul le contrat à la date de prise décide
+          reserveeJusquAt: finReservation(p.recueAt),
+          echueAt: null,
+          valideeAt: null,
+        };
         if (reservation.valideeAt) throw new Refus(MESSAGE_DEJA_VALIDEE);
         // Rattrapage : une réservation ÉCHUE sans validation (présentation `terminee`, jamais
         // confirmée) se valide encore si le rendez-vous a été PRIS avant le terme. Une `terminee`
@@ -367,6 +511,21 @@ export async function validerParRendezVous(
         } else {
           prisAt = e.prisAt as Date; // lisibilité vérifiée en tête de fonction
           mode = jugerMode(prisAt);
+        }
+        if (!ligne) {
+          const silenceAt = dateDuSilence(p);
+          if (
+            !termeSansLigne({
+              signature: p.apporteur.signatureApporteur,
+              avenant,
+              recueAt: p.recueAt,
+              prisAt,
+              reservationSuffit,
+            }) ||
+            // Acquise par le silence avant la prise : elle n'était plus en attente.
+            (!rebond && silenceAt.getTime() <= prisAt.getTime())
+          )
+            throw new Refus(MESSAGE_AVANT_LA_REGLE);
         }
         // Départ des 6 mois : la RÉSERVATION en mode « reservation » (art. 3.4 de la 2.11), la tenue sinon.
         const debutProtection = mode === "reservation" ? prisAt : tenuAt;
@@ -584,19 +743,32 @@ export async function validerParRendezVous(
 
         // 🔑 Écritures CONDITIONNELLES : la première prend la réservation (`valideeAt` vide) ;
         // un double clic, ou un second onglet, n'en passe jamais deux.
-        const prise = await tx.presentationReservation.updateMany({
-          where: { presentationId: p.id, valideeAt: null },
-          data: {
-            rendezVousPrisAt: prisAt,
-            rendezVousAt: tenuAt,
-            rendezVousCle: e.rendezVousCle,
-            validationMotif: e.motif?.trim().slice(0, 200) || null,
-            validationSource: e.source,
-            valideeAt: maintenant,
-            valideeParId: e.acteurId,
-          },
-        });
-        if (prise.count !== 1) throw new Refus(MESSAGE_DEJA_VALIDEE);
+        const validation = {
+          rendezVousPrisAt: prisAt,
+          rendezVousAt: tenuAt,
+          rendezVousCle: e.rendezVousCle,
+          validationMotif: e.motif?.trim().slice(0, 200) || null,
+          validationSource: e.source,
+          valideeAt: maintenant,
+          valideeParId: e.acteurId,
+        };
+        if (ligne) {
+          const prise = await tx.presentationReservation.updateMany({
+            where: { presentationId: p.id, valideeAt: null },
+            data: validation,
+          });
+          if (prise.count !== 1) throw new Refus(MESSAGE_DEJA_VALIDEE);
+        } else {
+          // Clé primaire : une ligne née entre-temps fait échouer la transaction entière (P2002).
+          await tx.presentationReservation.create({
+            data: {
+              presentationId: p.id,
+              regle: REGLE_RESERVATION,
+              reserveeJusquAt: reservation.reserveeJusquAt,
+              ...validation,
+            },
+          });
+        }
         const confirmee = await tx.presentationEntreprise.updateMany({
           where: { id: p.id, statut: { in: ["reservee", "terminee"] }, confirmeeAt: null },
           data: {
@@ -626,6 +798,7 @@ export async function validerParRendezVous(
               tenuAt: tenuAt.toISOString(),
               mode,
               apporteurRetire: retire,
+              ...(ligne ? {} : { ligneCreee: true }),
               rattrapage,
             },
           },
@@ -638,7 +811,10 @@ export async function validerParRendezVous(
       if (err.conflit) await alerterConflitRattrapage(e.presentationId, maintenant);
       return { ok: false, message: err.refus };
     }
-    if ((err as { code?: unknown } | null)?.code === "P2034")
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code === "P2002" && rendezVousDejaUtilise(err))
+      return { ok: false, message: MESSAGE_RDV_DEJA_UTILISE };
+    if (code === "P2034" || (code === "P2002" && exceptionPossible))
       return { ok: false, message: MESSAGE_CONCURRENCE };
     throw err;
   }

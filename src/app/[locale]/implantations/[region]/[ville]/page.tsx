@@ -50,6 +50,7 @@ import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { type Ville, isVilleIndexable } from "@/content/villes";
 import { villesPrerenduesAuBuild } from "@/content/villes/prerendu";
 import { resolveVilleWithCopy } from "@/content/villes/resolve-with-copy";
+import { liensReference } from "@/content/villes/page-de-reference";
 import {
   aVille,
   CHEMIN_JOURNEE_IA,
@@ -214,6 +215,8 @@ export default async function VillePage({ params }: Props) {
   const fiche = ficheLocale(ville.slug);
   const faq = [...faqVille(ville), ...(fiche ? fiche.faqLocale : [])];
   const [ancre1, ancre2] = ancresJourneeIa(ville.slug);
+  // Liens vers les pages service × ville (38 villes seulement), formation en premier.
+  const liensVille = liensReference(ville);
 
   const villeContext: VilleContext = {
     name: ville.nameFr,
@@ -441,6 +444,25 @@ export default async function VillePage({ params }: Props) {
             {`La Journée IA ${enRegion(region)}`}
           </Link>
         </p>
+        {liensVille.length > 0 ? (
+          <div className="text-fg-soft mt-6 text-center text-base">
+            <p>{`Nos pages détaillées ${aVille(ville.nameFr)} :`}</p>
+            <ul className="mt-2 space-y-1">
+              {liensVille.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href as never}
+                    data-cta-tracking="ville_page_reference"
+                    data-source-ville={ville.slug}
+                    className="text-fg font-semibold underline-offset-4 hover:underline"
+                  >
+                    {l.ancre}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </Section>
 
       {/* ── FAQ courte, cohérente avec le texte visible (FAQPage en ligne) ── */}
