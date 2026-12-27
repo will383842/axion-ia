@@ -136,6 +136,8 @@ describe("réglage absent ou illisible", () => {
           paiementJusquAu: null,
           seuil: 1,
           reglement: AVEC,
+          produit: "journee-ia",
+          produitsEligibles: null,
         },
         A1,
       ),

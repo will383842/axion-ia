@@ -180,12 +180,15 @@ export async function controlerRapports(e: {
     );
   });
   const rattaches = new Set(liesDe.flat());
-  const manque = e.preuves.map((p, i) => Math.max(0, p.journees - journeesProuvees(liesDe[i]!)));
+  const manque = e.preuves.map((p, i) =>
+    p.produit === "formation" ? 0 : Math.max(0, p.journees - journeesProuvees(liesDe[i]!)),
+  );
   const autreJournee = manque.some((m) => m > 0)
     ? await clientsAvecAutreJournee(clientIds, devis)
     : new Set<string>();
 
   return e.preuves.map((preuve, i): CodeControle | null => {
+    if (preuve.produit === "formation") return "rapport_non_date";
     let siens = liesDe[i]!;
     if (manque[i]! > 0) {
       // Il en manque : les dossiers du client sans devis complètent, s'ils ne peuvent pas parler d'une
