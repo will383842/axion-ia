@@ -27,6 +27,15 @@ const CHEMINS: ReadonlyArray<[string, string]> = [
   ["enquête stagiaire", `/fr/portail/enquete/${V}`],
   ["signature", `/fr/portail/signer/${V}`],
   ["documents du devis", `/fr/portail/documents/${V}`],
+  ...["signer", "documents"].flatMap((page): Array<[string, string]> => [
+    [`${page}, sans langue`, `/portail/${page}/${V}`],
+    [`${page}, en anglais, avec requête`, `/en/portail/${page}/${V}?utm_source=x`],
+    [`${page}, encodé`, `/fr/x?suite=${encodeURIComponent(`/fr/portail/${page}/${V}?a=1`)}`],
+    [
+      `${page}, encodé deux fois`,
+      `/x?suite=${encodeURIComponent(encodeURIComponent(`/portail/${page}/${V}`))}`,
+    ],
+  ]),
   ["avis collaborateur", `/fr/avis/collaborateur/${ID}/${V}`],
   ["avis invité", `/fr/avis/donner/${ID}/${V}`],
   ["document", `/document/${ID}/${V}`],

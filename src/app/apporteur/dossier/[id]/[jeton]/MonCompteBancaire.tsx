@@ -34,6 +34,7 @@ export function MonCompteBancaire({
   id,
   jeton,
   vue,
+  aConfirmer,
   corps18 = false,
 }: {
   /** Nouvel espace : textes en 18 px, et un bouton inactif qui ne pâlit pas. */
@@ -41,6 +42,8 @@ export function MonCompteBancaire({
   id: string;
   jeton: string;
   vue: VueCompte;
+  /** Nouvel espace seulement : titre et phrase qui disent quoi confirmer. Absent : textes d'origine. */
+  aConfirmer?: { titre: string; ligne: string };
 }) {
   const uid = useId();
   const t = (actuel: string) => (corps18 ? "text-[18px]" : actuel);
@@ -78,7 +81,7 @@ export function MonCompteBancaire({
     <section aria-labelledby={`${uid}-t`} className="mt-8">
       <h2 id={`${uid}-t`} className="font-display text-[24px]">
         {vue.etat === "a-confirmer"
-          ? T.regardezTitre
+          ? (aConfirmer?.titre ?? T.regardezTitre)
           : vue.etat === "confirmee"
             ? T.enCoursTitre
             : vue.etat === "refusee"
@@ -98,7 +101,7 @@ export function MonCompteBancaire({
       ) : null}
       {vue.etat === "a-confirmer" ? (
         <>
-          <p className={`mt-2 ${t("text-[17px]")}`}>{T.regardezLigne}</p>
+          <p className={`mt-2 ${t("text-[17px]")}`}>{aConfirmer?.ligne ?? T.regardezLigne}</p>
           {annuler(vue.demandeId)}
         </>
       ) : null}

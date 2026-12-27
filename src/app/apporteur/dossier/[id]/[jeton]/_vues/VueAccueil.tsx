@@ -20,6 +20,7 @@ import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-ent
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
@@ -459,6 +460,14 @@ export async function VueAccueil({
             );
           })}
         </ul>
+        {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
+        {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
+          <p className="mt-4">
+            <a href={lienOnglet(contexte, "/mes-commissions")} className={`${LIEN} text-[18px]`}>
+              {TEXTES.restreintVoirCommissions}
+            </a>
+          </p>
+        ) : null}
       </Enveloppe>
     );
   }

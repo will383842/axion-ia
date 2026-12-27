@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes techniques (adresse ou fiche, jamais en clair) qui empêchent de vous écrire à nouveau après un effacement ; aucune donnée lisible à restituer.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
@@ -316,7 +321,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+      "lot remis à la place d'une prime : exporté avec le dossier du réseau d'apporteurs (`lotsChallenge`), pas avec le dossier client.",
   },
   {
     modele: "ChallengeDecisionJournee",
@@ -387,7 +392,6 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
   "ChallengeAcceptation",
-  "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",

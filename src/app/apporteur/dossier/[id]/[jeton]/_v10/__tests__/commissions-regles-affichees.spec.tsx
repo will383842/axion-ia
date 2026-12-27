@@ -101,9 +101,12 @@ const rendre = (v: EspaceCommissionsVue) =>
   );
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T09:00:00Z"));
   process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
 });
 afterEach(() => {
+  vi.useRealTimers();
   delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
 });
 

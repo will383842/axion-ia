@@ -14395,6 +14395,26 @@ model EmailOpposition {
   @@map("email_oppositions")
 }
 
+/// rgpd: dossier-client — empreintes (jamais d'adresse) des personnes effacées, lues par le bouton « Écrire un e-mail ». Gardées : exclues de l'effacement et de l'export. Durée et base légale à confirmer avant la mise en service.
+model EmpreinteInterdite {
+  id        String    @id @default(uuid()) @db.Uuid
+  /// Empreinte d'une adresse (`hashEmailForLookup`) ou d'une fiche (`empreinteFiche`).
+  empreinte String    @db.VarChar(64)
+  /// `effacement` ou `opposition`. Valeur inconnue du code = refus.
+  nature    String    @db.VarChar(16)
+  /// Code fixe du geste.
+  origine   String    @db.VarChar(40)
+  cibleId   String    @map("cible_id") @db.VarChar(64)
+  /// Faux : tous les liens de la personne n'ont pas pu être lus.
+  complete  Boolean   @default(true)
+  creeLe    DateTime  @default(now()) @map("cree_le") @db.Timestamptz(6)
+  /// Posée à la main pour lever une erreur ; la ligne reste.
+  leveeLe   DateTime? @map("levee_le") @db.Timestamptz(6)
+
+  @@unique([empreinte, origine, cibleId])
+  @@map("empreintes_interdites")
+}
+
 // ═════════════════════════════════════════════════════════════════════════════
 // DOSSIER CLIENT ET ENREGISTREMENT DES VISIOS (chantier visio, 2026-09-29)
 //

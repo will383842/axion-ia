@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CLE_CONTROLE, CLE_OUVERTURE_AUTO } from "@/features/pages-apporteurs/vagues/etat";
 
 import { reconcilierPagesAuDemarrage } from "../reconcilier-au-demarrage";
-import { passerVeilleur } from "../veilleur";
+import { demarrerVeilleurPages, passerVeilleur } from "../veilleur";
 
 const passer = async (lignes: Array<{ key: string; value: unknown }>) => {
   const messages: string[] = [];
@@ -41,6 +41,29 @@ describe("veilleur", () => {
   it("contrôle récent, ou arrêt : silence", async () => {
     expect(await passer([controle("2027-01-10T06:00:00Z")])).toEqual([]);
     expect(await passer([{ key: CLE_OUVERTURE_AUTO, value: { mode: "arret" } }])).toEqual([]);
+  });
+});
+
+describe("démarrage du veilleur", () => {
+  it("premier passage à cinq minutes, puis toutes les heures ; rien à la construction", () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv("DATABASE_URL", "postgresql://x@stub.invalid/x");
+      demarrerVeilleurPages();
+      expect(vi.getTimerCount()).toBe(0);
+      vi.stubEnv("DATABASE_URL", "postgresql://x@base/x");
+      const unique = vi.spyOn(globalThis, "setTimeout");
+      const repete = vi.spyOn(globalThis, "setInterval");
+      demarrerVeilleurPages();
+      expect(unique).toHaveBeenCalledWith(expect.any(Function), 5 * 60_000);
+      expect(repete).toHaveBeenCalledWith(expect.any(Function), 60 * 60_000);
+    } finally {
+      // Les espions d'abord : l'inverse remettrait les fausses minuteries en place.
+      vi.restoreAllMocks();
+      vi.clearAllTimers();
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
   });
 });
 

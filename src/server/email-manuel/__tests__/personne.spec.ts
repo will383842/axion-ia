@@ -20,6 +20,8 @@ const b = vi.hoisted(() => ({
   annuaire: vi.fn(),
   equipe: vi.fn(),
   releves: vi.fn(),
+  feuilles: vi.fn(),
+  effaces: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -35,6 +37,8 @@ vi.mock("@/lib/prisma", () => ({
     documentRecipient: { findMany: b.annuaire },
     teamMember: { findMany: b.equipe },
     rencontreParticipant: { findMany: b.releves },
+    emargementSignature: { findMany: b.feuilles },
+    clientContact: { findMany: b.effaces },
   },
 }));
 vi.mock("../destinataires", () => ({ elargirAuxContacts: b.contacts }));
@@ -74,6 +78,8 @@ beforeEach(() => {
     b.candidatures,
     b.annuaire,
     b.equipe,
+    b.feuilles,
+    b.effaces,
     b.releves,
   ]) {
     l.mockResolvedValue([]);
