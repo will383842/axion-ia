@@ -10,13 +10,14 @@ import { estMontantAffichable } from "@/server/content-gen/quality/price-gate";
 const OFFRE_IA =
   /\b(?:audits?|formations?|coachings?)\b|\b(?:accompagnements?|ateliers?|interventions?|diagnostics?|journees?|missions?|prestations?|offres?|forfaits?|automatisations?|conferences?|seminaires?|programmes?)\b.*\b(?:ia|intelligence artificielle)\b/;
 /** Offres de la maison citées sans « IA » : le mot de prix, « HT » ou l'article les désigne. */
-const OFFRE_SANS_IA = /\b(?:accompagnements?|automatisations?|mises? en place)\b/;
+const OFFRE_SANS_IA =
+  /\b(?:accompagnements?|automatisations?|mises? en place)\b[^,;]*?\b(?:coute(?:nt)?|(?:est|sont) facture(?:e|s|es)?|demarre\w*|a partir de|ht|ttc|tarifs?)\b/;
 const OFFRE_COURANTE = /\b(?:ateliers?|interventions?|forfaits?)\b/;
 const OFFRE_COURANTE_DESIGNEE =
-  /\b(?:notre|nos)\s+(?:ateliers?|interventions?|forfaits?)\b|\bl'(?:atelier|intervention)\b/;
+  /\b(?:notre|nos)\s+(?:ateliers?|interventions?|forfaits?)\b|\bl'(?:atelier|intervention)\s+(?:coute|demarre|est (?:facture|propose|a)e?)\b/;
 /** Une phrase qui continue la précédente : « Il coûte… », « Le prix est de… », « Comptez… ». */
 const SUITE =
-  /^(?:ils?|elles?|cela|ca|celui-ci|celle-ci|comptez|a partir de|son|leur|(?:le|les)? ?(?:prix|tarifs?|couts?|tout))\b/;
+  /^(?:comptez|a partir de|(?:ils?|elles?|cela|ca|celui-ci|celle-ci|le tout)\s+(?:vous\s+)?(?:coute(?:nt)?|revient|demarre\w*|commence\w*|(?:est|sont) (?:facture|propose|a)(?:e|s|es)?)|(?:(?:le|les|son|leur)\s+)?(?:prix|tarifs?|couts?)\s*(?:est|sont|demarre\w*|commence\w*|:))(?!\w)/;
 /** « Tarif : 3 500 € HT », « Prix : 3 500 € HT » : un prix affiché sans dire de quoi. */
 const PRIX_NU = /^(?:tarifs?|prix)\s*(?:[:;=]|a partir de|des\b)/;
 /** Le prix est celui d'un autre, ou d'un exemple annoncé comme tel. */
@@ -45,7 +46,7 @@ function citeUnMontantHorsGrille(phrase: string): boolean {
 function nommeUneOffre(t: string): boolean {
   return (
     OFFRE_IA.test(t) ||
-    (OFFRE_SANS_IA.test(t) && MOT_DE_PRIX.test(t)) ||
+    OFFRE_SANS_IA.test(t) ||
     (OFFRE_COURANTE.test(t) && /\bht\b/.test(t)) ||
     OFFRE_COURANTE_DESIGNEE.test(t)
   );

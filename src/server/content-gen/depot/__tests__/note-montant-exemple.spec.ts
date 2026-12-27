@@ -111,6 +111,13 @@ describe("dépôt : un montant d'exemple ne coûte pas 30 points", () => {
     "Un cabinet propose un audit IA. Il coûte 4 000 €.",
     "Le forfait téléphonique coûte 30 € par mois.",
     "L'automatisation des relances fait gagner 300 € par mois.",
+    "L'automatisation permet de relancer un devis de 2 000 € oublié.",
+    "Avec l'automatisation, une facture de 1 200 € est relancée.",
+    "Sans automatisation, traiter une facture coûte 15 €.",
+    "L'intervention du plombier est facturée 120 €.",
+    "L'atelier facture 70 € de l'heure.",
+    "Une formation IA aide l'artisan. Il facture 450 € la pose.",
+    "Un audit repère les postes coûteux. Le coût horaire chargé est de 35 €.",
   ])("ne retire rien pour un simple exemple : %s", async (corps) => {
     expect(doctrineDe(corps).passed).toBe(false);
     expect((await deposer(corps)).note).toBe((await deposer(corps, [], true)).note);
