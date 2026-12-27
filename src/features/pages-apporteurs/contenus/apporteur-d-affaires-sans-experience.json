@@ -1,0 +1,313 @@
+{
+  "slug": "apporteur-d-affaires-sans-experience",
+  "misAJour": "2026-12-27",
+  "titre": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
+  "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
+  "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
+  "h1Accent": "réaliste",
+  "reponse": "Sans diplôme et sans expérience de vente, oui. Sans connaître aucun dirigeant, non : c'est la seule chose vraiment nécessaire.",
+  "chapo": "Trois manques reviennent souvent. Ils ne pèsent pas le même poids.",
+  "fil": "Sans expérience",
+  "illustration": {
+    "nom": "marches",
+    "mots": ["Sans diplôme", "Sans vente", "Avec des contacts"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "diplome",
+      "intertitre": "Un diplôme est-il demandé ?",
+      "accent": "diplôme",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+            "citation": "sans CV, directement en ligne"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          }
+        ],
+        "paragraphes": [
+          "Aucun. Le premier échange se réserve en ligne, sans curriculum vitae à envoyer.",
+          "La signature dépend d'un statut d'entreprise en règle, pas d'un parcours scolaire. Personne ne vous demande un titre pour présenter un dirigeant que vous connaissez."
+        ]
+      }
+    },
+    {
+      "id": "vendre",
+      "intertitre": "Faut-il savoir vendre ?",
+      "accent": "vendre",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne participe à"
+          }
+        ],
+        "paragraphes": [
+          "Non, et il ne faut pas essayer. L'apporteur ne discute ni le prix ni le contenu, et ne participe pas aux entretiens de vente.",
+          "Savoir écouter un responsable qui décrit sa journée est plus utile qu'un argumentaire appris. Vous notez, vous demandez son accord, vous transmettez."
+        ]
+      }
+    },
+    {
+      "id": "technique",
+      "intertitre": "Faut-il connaître l'IA ?",
+      "accent": "IA",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Pas davantage. Les explications, la démonstration et la journée reviennent à l'équipe d'Axion-IA.com.",
+          "Si un contact pose une question technique, répondez que vous ne savez pas et orientez-le vers la page de l'offre."
+        ]
+      }
+    },
+    {
+      "id": "tri",
+      "intertitre": "Ces trois manques sont-ils bloquants ?",
+      "accent": "trois",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "entetes": ["Il vous manque", "Réponse", "Pourquoi"],
+        "lignes": [
+          ["Un diplôme", "Possible", "Aucun n'est demandé pour signer."],
+          ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
+          [
+            "Des dirigeants à contacter",
+            "Bloquant",
+            "Une déclaration suppose un échange réel avec l'entreprise."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reseau",
+      "intertitre": "Et sans réseau ?",
+      "accent": "réseau",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "paragraphes": [
+          "C'est le vrai mur. Une liste achetée ou une adresse trouvée sur un site ne remplace pas une personne que vous avez rencontrée ou jointe.",
+          "Avant de conclure que vous ne connaissez personne, pensez à votre commune, à vos loisirs, à vos anciens stages et aux commerces où l'on vous salue."
+        ]
+      }
+    },
+    {
+      "id": "rencontrer",
+      "intertitre": "Comment rencontrer des dirigeants ?",
+      "accent": "rencontrer",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          }
+        ],
+        "paragraphes": [
+          "Allez là où ils se parlent : associations d'entrepreneurs, forums locaux, bénévolat, clubs sportifs qui cherchent des partenaires.",
+          "Présentez-vous tel que vous êtes, sans laisser croire que vous appartenez à Axion-IA.com. Les frais de ces sorties restent à votre charge."
+        ]
+      }
+    },
+    {
+      "id": "signer",
+      "intertitre": "Qu'est-ce qui est demandé pour signer ?",
+      "accent": "signer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "points": [
+          "Un SIREN actif, au nom de votre activité.",
+          "La déclaration que rien, dans votre situation, ne s'oppose à cette activité.",
+          "Un diplôme ou un titre scolaire.",
+          "Un nombre minimal d'entreprises à présenter.",
+          "Un droit d'entrée."
+        ],
+        "croixDes": 2
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "À qui un débutant pourrait-il penser ?",
+      "accent": "débutant",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un négoce de pièces détachées",
+            "texte": "Un ancien maître de stage y gère les références et les retours.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association d'insertion",
+            "texte": "Vous y êtes bénévole et connaissez la personne qui la dirige.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Votre salon de coiffure habituel",
+            "texte": "Plusieurs fauteuils, un agenda chargé et une gérante ou un gérant qui vous connaît.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demandent ceux qui débutent ?",
+  "questions": [
+    {
+      "question": "Quand une première commission peut-elle arriver ?",
+      "reponse": "Seulement après qu'une entreprise présentée a commandé puis payé toute sa facture. Aucune date ne peut vous être annoncée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "la commission ne naît que dans les conditions de l'article 4"
+        }
+      ]
+    },
+    {
+      "question": "Qu'arrive-t-il si l'entreprise ne prend pas de rendez-vous ?",
+      "reponse": "La réservation s'éteint à son terme, sans reproche ni pénalité pour vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence**"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je suivre des réunions pour rester inscrit ?",
+      "reponse": "Non. Les outils et réunions d'information proposés sont d'usage libre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "leur utilisation n'est pas une condition du contrat"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "reconversion-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous avez au moins un dirigeant en tête ?",
+    "accent": "dirigeant",
+    "texte": "Un rendez-vous permet de voir si ce premier contact peut être déclaré, et comment."
+  },
+  "avantages": []
+}

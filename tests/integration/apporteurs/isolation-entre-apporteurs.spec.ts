@@ -123,12 +123,10 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: () => {} }),
-  useParams: () => ({}),
-  RedirectType: { push: "push", replace: "replace" },
   // Rendu complet d'une page (accueil V10) : les composants clients les demandent.
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined }),
   useParams: () => ({}),
+  RedirectType: { push: "push", replace: "replace" },
   usePathname: () => "/",
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {

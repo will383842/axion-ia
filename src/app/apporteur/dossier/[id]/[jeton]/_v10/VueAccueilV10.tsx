@@ -201,6 +201,10 @@ export async function VueAccueilV10({
     surLeSite,
     provisoireEnLigne,
     slugProvisoire,
+    demandesAppel,
+    encartAvenantAppel,
+    vueEmail,
+    afficheAllumee,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -233,6 +237,13 @@ export async function VueAccueilV10({
     enConsole ? Promise.resolve(false) : pageProvisoireEnLigne(dossier.id),
     // « Votre page est en ligne » : seulement si l'adresse répond vraiment au public.
     enConsole ? Promise.resolve(null) : slugPageProvisoireEnLigne(dossier.id),
+    // Demandes d'appel et avenant « option d'appel » : jamais en console (aucun geste possible).
+    enConsole ? Promise.resolve(null) : demandesDAppel(dossier.id, maintenant),
+    enConsole ? Promise.resolve(null) : lireEtatEncartAvenantAppel(dossier.id),
+    // Lu seulement au retour d'un changement d'adresse : sinon la carte vit dans « Mon compte ».
+    enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
+    // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
+    fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
