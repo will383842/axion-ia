@@ -25,6 +25,8 @@ const INSCRIPTIONS: Readonly<Record<string, string>> = {
   "src/server/queue/options-lien-espace-client.ts": "options de tâche",
   "src/server/queue/lib/sanitize-job-data.ts": "masque la charge",
   "src/server/email/outbox-policy.ts": "« part seul » et libellés",
+  "src/server/email/tache-espace-client-bloquee.ts":
+    "clôt le journal d'une tâche morte par blocage",
   "src/server/email/templates-reglables.ts": "hors du menu des règles",
   "src/server/email/apercu/catalogue.ts": "aperçu de la console",
 };
