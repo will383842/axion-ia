@@ -415,6 +415,17 @@ export function refusSessionReportee(session: {
     : "Cette session a été reportée : facturez la session qui la remplace.";
 }
 
+/** Reportée : une place ajoutée là ne serait ni convoquée, ni facturable. */
+export function refusInscriptionReportee(
+  session: Parameters<typeof refusSessionReportee>[0],
+): string | null {
+  if (session.statut !== "reportee") return null;
+  const remplacante = session.sessionRemplacement[0]?.numero;
+  return remplacante
+    ? `Cette session a été reportée : inscrivez la personne à la session ${remplacante}, qui la remplace.`
+    : "Cette session a été reportée : inscrivez la personne à la session qui la remplace.";
+}
+
 /** Verrouille la session et rend son état ACTUEL ; `null` si elle n'existe pas. */
 export async function verrouillerSession(
   tx: Tx,
@@ -433,9 +444,9 @@ export async function verrouillerSession(
 }
 
 /**
- * Retient la session pendant l'émission d'une facture de place ; `null` si elle n'existe pas. À
- * appeler AVANT `verrouillerInscription`. `KEY SHARE` suffit : il exclut le `FOR UPDATE` de la
- * bascule inter/intra, sans faire attendre les autres émissions de la même session.
+ * Retient la session pendant l'émission d'une facture de place, ou l'ajout d'une inscription ; `null`
+ * si elle n'existe pas. À appeler AVANT `verrouillerInscription`. `KEY SHARE` suffit : il exclut le `FOR UPDATE` de la
+ * bascule inter/intra et du report, sans faire attendre les autres émissions de la même session.
  */
 export async function retenirSession(
   tx: Tx,

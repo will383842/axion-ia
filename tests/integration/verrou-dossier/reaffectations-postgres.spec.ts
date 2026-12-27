@@ -79,6 +79,7 @@ import {
 } from "@/server/actions/qualiopi/facturation-hub";
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
 import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
+import { enrollTraineeAction } from "@/server/actions/qualiopi/enrollments";
 import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
 import {
@@ -1815,6 +1816,82 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
 });
 
 describe("reporter une session", () => {
+  const reporterSession = async (sessionId: string): Promise<{ id: string; numero: string }> => {
+    const r = await reportSessionAction({
+      sessionId,
+      nouvelleDateDebut: new Date("2027-04-01T09:00:00Z"),
+      nouvelleDateFin: new Date("2027-04-01T17:00:00Z"),
+      motif: "Report d'essai",
+    });
+    if (!("data" in r)) throw new Error(r.error);
+    ids.sessions.push(r.data.nouvelleSessionId);
+    return { id: r.data.nouvelleSessionId, numero: r.data.nouvelleSessionNumero };
+  };
+  const nouveauStagiaire = async () => {
+    const t = await prisma.trainee.create({
+      data: { nom: "Essai", prenom: "Sam", email: `${suivant()}@exemple.invalid` },
+      select: { id: true },
+    });
+    stagiaires.push(t.id);
+    return t.id;
+  };
+  const places = (sessionId: string) => prisma.enrollment.count({ where: { sessionId } });
+
+  it("COURSE : place ajoutée pendant que le report attend la session : elle suit, et se facture", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    await inscription(s, ids.a);
+    const traineeId = await nouveauStagiaire();
+    const nouvelle = await pendantUneTransaction(
+      // La clé étrangère de l'inscription retient la session : le report a déjà tout lu, et attend.
+      (tx) =>
+        tx.enrollment.create({
+          data: {
+            sessionId: s,
+            traineeId,
+            clientId: ids.a,
+            financementType: "direct",
+            montantHtCents: 50_000,
+          },
+        }),
+      () => reporterSession(s),
+    );
+    expect(await places(s)).toBe(0);
+    expect(await places(nouvelle.id)).toBe(2);
+    const { id } = await prisma.enrollment.findFirstOrThrow({ where: { traineeId } });
+    expect(await genererFactureParInscriptionAction({ enrollmentId: id })).toHaveProperty("data");
+  });
+
+  it("session reportée : une nouvelle inscription est refusée et nomme la remplaçante, qui l'accepte", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    const { id, numero } = await reporterSession(s);
+    const traineeId = await nouveauStagiaire();
+    expect(await enrollTraineeAction({ sessionId: s, traineeId })).toEqual({
+      error: expect.stringContaining(numero),
+    });
+    expect(await places(s)).toBe(0);
+    expect(await enrollTraineeAction({ sessionId: id, traineeId })).toHaveProperty("data");
+  });
+
+  it("COURSE : inscription demandée pendant le report : elle l'attend, puis est refusée", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    const traineeId = await nouveauStagiaire();
+    let demande: Promise<unknown> | null = null;
+    h.sessionVerrouillee = async () => {
+      h.sessionVerrouillee = null;
+      let finie = false;
+      demande = enrollTraineeAction({ sessionId: s, traineeId }).finally(() => void (finie = true));
+      for (let i = 0; i < 300 && !finie; i++) {
+        const [{ n }] = await prisma.$queryRaw<[{ n: number }]>`
+          SELECT count(*)::int AS n FROM pg_locks WHERE NOT granted`;
+        if (n > 0) return;
+        await new Promise((r) => setTimeout(r, 10));
+      }
+    };
+    const { numero } = await reporterSession(s);
+    expect(await demande).toEqual({ error: expect.stringContaining(numero) });
+    expect(await places(s)).toBe(0);
+  });
+
   it.each([true, false])(
     "inter = %s : la session de remplacement garde la valeur",
     async (inter) => {

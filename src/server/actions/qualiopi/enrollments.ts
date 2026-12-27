@@ -28,6 +28,7 @@ import {
 } from "@/server/qualiopi/adaptation/reponse-organisme";
 import { fermerAlertesAdaptationConsignee } from "@/server/qualiopi/adaptation/fermeture-alertes";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
+import { refusInscriptionReportee, retenirSession } from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -89,6 +90,7 @@ const setEnrollmentAdaptationsSchema = z.object({
  *
  * Statut initial : 'planifiee'.
  * @@unique [sessionId, traineeId] : P2002 → error "déjà inscrit".
+ * Session reportée : refus, qui nomme la session de remplacement.
  */
 export async function enrollTraineeAction(input: {
   sessionId: string;
@@ -102,7 +104,7 @@ export async function enrollTraineeAction(input: {
   const verrou = await assertDossierOuvert(v.sessionId);
   if (!verrou.ok) return verrou;
 
-  let created: { id: string };
+  let created: { id: string } | { refus: string };
   try {
     // QNC L02 — l'inscription à une session d'ESSAI est d'essai elle aussi :
     // elle hérite du drapeau de sa session, une fois pour toutes.
@@ -110,20 +112,27 @@ export async function enrollTraineeAction(input: {
       where: { id: v.sessionId },
       select: { estTestInterne: true },
     });
-    created = await prisma.enrollment.create({
-      data: {
-        sessionId: v.sessionId,
-        traineeId: v.traineeId,
-        statut: "planifiee",
-        ...(cible?.estTestInterne === true ? { estTestInterne: true } : {}),
-      },
-      select: { id: true },
+    created = await prisma.$transaction(async (tx) => {
+      // Un report en cours est attendu, puis vu : la place ne naît jamais sur la session qu'il quitte.
+      const actuelle = await retenirSession(tx, v.sessionId);
+      const refus = actuelle && refusInscriptionReportee(actuelle);
+      if (refus) return { refus };
+      return tx.enrollment.create({
+        data: {
+          sessionId: v.sessionId,
+          traineeId: v.traineeId,
+          statut: "planifiee",
+          ...(cible?.estTestInterne === true ? { estTestInterne: true } : {}),
+        },
+        select: { id: true },
+      });
     });
   } catch (err) {
     const code = (err as { code?: string })?.code;
     if (code === "P2002") return { error: "Ce stagiaire est déjà inscrit à cette session" };
     return { error: "Erreur lors de l'inscription" };
   }
+  if ("refus" in created) return { error: created.refus };
 
   // Les 3 questionnaires naissent AVEC l'inscription (idempotent) : le
   // positionnement (ind. 8) est disponible dans le portail sans attendre un

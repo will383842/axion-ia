@@ -45,7 +45,10 @@ vi.mock("@/lib/prisma", () => {
       update: (...a: unknown[]) => mockSessionUpdate(...a),
     },
     sessionJour: { createMany: (...a: unknown[]) => mockSessionJourCreateMany(...a) },
-    enrollment: { update: (...a: unknown[]) => mockEnrollmentUpdate(...a) },
+    enrollment: {
+      findMany: async () => [],
+      update: (...a: unknown[]) => mockEnrollmentUpdate(...a),
+    },
     sessionFormateur: { createMany: (...a: unknown[]) => mockSessionFormateurCreateMany(...a) },
   };
   return {
@@ -128,7 +131,6 @@ function ancienne() {
       { trainerId: CO, role: "co_formateur", tarifHtCents: 35000 },
     ],
     formation: { dureeHeures: 14 },
-    enrollments: [],
   };
 }
 

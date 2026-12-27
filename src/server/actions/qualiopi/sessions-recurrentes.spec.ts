@@ -35,6 +35,7 @@ const mockSessionFindUnique = vi.fn();
 const mockSessionCreate = vi.fn();
 const mockSessionUpdate = vi.fn();
 const mockSessionJourCreateMany = vi.fn();
+const mockEnrollmentFindMany = vi.fn();
 const mockEnrollmentUpdate = vi.fn();
 const mockSessionFormateurCreateMany = vi.fn();
 const mockTrainerFindUnique = vi.fn();
@@ -49,7 +50,10 @@ vi.mock("@/lib/prisma", () => {
       update: (...a: unknown[]) => mockSessionUpdate(...a),
     },
     sessionJour: { createMany: (...a: unknown[]) => mockSessionJourCreateMany(...a) },
-    enrollment: { update: (...a: unknown[]) => mockEnrollmentUpdate(...a) },
+    enrollment: {
+      findMany: (...a: unknown[]) => mockEnrollmentFindMany(...a),
+      update: (...a: unknown[]) => mockEnrollmentUpdate(...a),
+    },
     sessionFormateur: { createMany: (...a: unknown[]) => mockSessionFormateurCreateMany(...a) },
   };
   return {
@@ -133,10 +137,6 @@ function makeAncienne(overrides: Record<string, unknown> = {}) {
       { trainerId: TRAINER_ID, role: "principal", heuresAnimees: 7, tarifHtCents: 50000 },
     ],
     formation: { dureeHeures: 14 },
-    enrollments: [
-      { id: "enr-1", traineeId: "trainee-1", statut: "inscrit" },
-      { id: "enr-2", traineeId: "trainee-2", statut: "inscrit" },
-    ],
     ...overrides,
   };
 }
@@ -165,6 +165,8 @@ beforeEach(() => {
   mockSessionCreate.mockResolvedValue({ id: NOUVELLE_ID, numero: "AXI-SESS-2026-042" });
   mockSessionUpdate.mockResolvedValue({});
   mockSessionJourCreateMany.mockResolvedValue({ count: 2 });
+  // Lues sous le verrou de la session, jamais avec elle.
+  mockEnrollmentFindMany.mockResolvedValue([{ id: "enr-1" }, { id: "enr-2" }]);
   mockEnrollmentUpdate.mockResolvedValue({});
   mockSessionFormateurCreateMany.mockResolvedValue({ count: 1 });
   mockTrainerFindUnique.mockResolvedValue(makeTrainerHabilite());

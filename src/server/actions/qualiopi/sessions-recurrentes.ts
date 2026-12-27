@@ -497,7 +497,6 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       tarifHtCents: number | null;
     }>;
     formation: { dureeHeures: number };
-    enrollments: Array<{ id: string; traineeId: string; statut: string }>;
   } | null;
 
   try {
@@ -568,9 +567,6 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
         // L5 — durée du catalogue, pour proposer les journées de la session
         // reportée (sinon aucun jour → aucun lien d'émargement émissible).
         formation: { select: { dureeHeures: true } },
-        enrollments: {
-          select: { id: true, traineeId: true, statut: true },
-        },
       },
     });
   } catch {
@@ -723,6 +719,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
 
   let nouvelleSessionId: string;
   let nouvelleSessionNumero: string;
+  let places: Array<{ id: string }> = [];
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -744,6 +741,15 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
           "Cette session vient de changer. Rechargez la page, puis recommencez le report.",
         );
       }
+
+      // Les places se lisent ICI, pas avec la session plus haut : une inscription ajoutée entre-temps
+      // resterait sur la session reportée, où elle ne se facture plus. Le verrou de la session fait
+      // attendre toute nouvelle inscription, qui la trouvera reportée.
+      places = await tx.enrollment.findMany({
+        where: { sessionId: ancienne!.id },
+        select: { id: true },
+        orderBy: { id: "asc" },
+      });
 
       // 1. Créer la session de remplacement
       const nouvelle = await tx.trainingSession.create({
@@ -872,7 +878,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       // nouvelle session (cas rare : inscription manuelle préalable), on LAISSE
       // l'inscription source sur la session reportée (L12 : elle peut porter une
       // preuve, non supprimable). Sinon on la transfère.
-      for (const enrollment of ancienne!.enrollments) {
+      for (const enrollment of places) {
         try {
           await tx.enrollment.update({
             where: { id: enrollment.id },
@@ -963,7 +969,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
   // `planifiee`). On révoque : le stagiaire recevra un nouveau lien pour les
   // nouvelles dates. Hors transaction (échec non bloquant), avec trace.
   try {
-    for (const e of ancienne.enrollments) {
+    for (const e of places) {
       await revoquerTokensInscription({
         enrollmentId: e.id,
         motif: `Session reportée (${ancienne.numero})`,
@@ -1023,7 +1029,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       nouvelleDateDebut: v.nouvelleDateDebut,
       nouvelleDateFin: v.nouvelleDateFin,
       motif: v.motif,
-      enrollmentsMigres: ancienne.enrollments.length,
+      enrollmentsMigres: places.length,
       // Tracé explicitement : un formateur ÉCARTÉ par la garde d'habilitation
       // est une décision de la machine sur un acte engageant. Elle doit être
       // lisible au journal, sinon l'admin découvre la session sans formateur
