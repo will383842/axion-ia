@@ -23,3 +23,30 @@ export type Teinte =
   | "brique"
   | "mocha"
   | "trait";
+
+/** Les noms de dessin acceptés par famille : `controle.ts` refuse tout autre nom. */
+export const CATALOGUE: Readonly<Record<FamilleDessinee, ReadonlyArray<string>>> = {
+  profil: ["carnet"],
+  metier: ["atelier", "plateforme"],
+  situation: ["situation"],
+};
+
+/** Les scènes des situations types. Les quatre premières servent par défaut, dans cet ordre. */
+export const SCENES = [
+  "siege",
+  "reunion",
+  "atelier",
+  "quai",
+  "conversation",
+  "telephone",
+  "accord",
+  "fiche",
+  "ecran",
+  "relais",
+  "contrat",
+  "message",
+  "agenda",
+  "route",
+  "table",
+] as const;
+export type NomScene = (typeof SCENES)[number];

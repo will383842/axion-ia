@@ -74,22 +74,26 @@
           {
             "titre": "Entre deux démonstrations",
             "texte": "Une invitée, directrice administrative, raconte que les comptes rendus occupent ses soirées.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "siege"
           },
           {
             "titre": "Un autre moment, à part",
             "texte": "Le VDI n'en fait pas un argument de vente. Il rappelle cette personne plus tard et lui parle d'une démarche distincte de ses produits.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "telephone"
           },
           {
             "titre": "Le feu vert",
             "texte": "La directrice accepte d'être contactée. Sans cet accord, rien ne serait saisi.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "accord"
           },
           {
             "titre": "Le formulaire",
             "texte": "L'établissement est identifié par son SIRET. La date de l'échange est indiquée, puis la demande est enregistrée.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "fiche"
           }
         ]
       }

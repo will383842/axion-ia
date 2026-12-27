@@ -33,7 +33,7 @@
         ],
         "paragraphes": [
           "Votre commission est réglée à une activité déclarée, et non à un particulier. Le numéro permet de l'identifier sur les documents de facturation.",
-          "Vous avez déjà un numéro actif ? Apportez-le à la signature. Pour être payé, votre régime de taxe et vos coordonnées bancaires sont aussi nécessaires."
+          "Vous avez déjà un numéro actif ? Apportez-le à la signature. Pour être payé, ajoutez votre régime de taxe et vos coordonnées bancaires. À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
         ]
       }
     },
@@ -65,7 +65,8 @@
           "Possible : faire la liste des dirigeants que vous connaissez",
           "Impossible : signer le contrat",
           "Impossible : déclarer une structure à votre nom et recevoir une commission"
-        ]
+        ],
+        "croixDes": 3
       }
     },
     {
@@ -87,7 +88,7 @@
           }
         ],
         "paragraphes": [
-          "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Les fiches officielles détaillent leur composition.",
+          "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée. Les fiches officielles détaillent leur composition.",
           "Vous rencontrerez aussi le SIRET en déclarant une structure : c'est celui de l'établissement que vous avez visité."
         ]
       }
@@ -252,5 +253,13 @@
     "accent": "numéro",
     "texte": "Venez avec ou sans lui : nous regardons ensemble ce qui vient avant et après."
   },
-  "avantages": ["liberte", "pas-de-frais", "contrat-lisible"]
+  "avantages": ["liberte", "pas-de-frais", "contrat-lisible"],
+  "droit": [
+    {
+      "phrase": "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

@@ -40,22 +40,26 @@
           {
             "titre": "La question hors programme",
             "texte": "La mission porte sur l'organisation. En fin de réunion, le directeur général demande ce que son équipe devrait faire de l'IA.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "reunion"
           },
           {
             "titre": "La réponse honnête",
             "texte": "La consultante dit que ce n'est pas son domaine. Elle propose un contact, sans rien promettre sur le résultat.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "conversation"
           },
           {
             "titre": "La transparence",
             "texte": "Elle prévient le dirigeant qu'un contrat d'apporteur la lie à la société, et qu'une commission peut lui revenir.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "contrat"
           },
           {
             "titre": "La suite hors d'elle",
             "texte": "Le rendez-vous, la proposition et la facture se font sans elle. Elle reprend son ordre du jour.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "relais"
           }
         ]
       }

@@ -3,6 +3,7 @@
  * Plan : `apporteurs-recrutement/plan/13-plan-technique-vague-1.md`, B.3, B.4 et F. Module pur.
  */
 import { z } from "zod";
+import { SCENES } from "./illustrations/types";
 
 export const FAMILLES = [
   "argent",
@@ -69,10 +70,14 @@ export const blocSchema = z.discriminatedUnion("type", [
   }),
   bloc("exclusions", { lignes: textes, notes: z.array(texte).optional() }),
   bloc("paragraphes", { paragraphes: textes }),
+  /** `croix` : les points de la colonne portent une croix, pas une coche. */
   bloc("colonnes", {
-    colonnes: z.array(z.object({ titre: texte, points: textes }).strict()).length(2),
+    colonnes: z
+      .array(z.object({ titre: texte, points: textes, croix: z.boolean().optional() }).strict())
+      .length(2),
   }),
-  bloc("coches", { points: textes }),
+  /** `croixDes` : les points à partir de ce rang (0 = tous) portent une croix, pas une coche. */
+  bloc("coches", { points: textes, croixDes: z.number().int().min(0).optional() }),
   bloc("cartes", { cartes: z.array(carte.extend({ lien: texte.optional() }).strict()).min(2) }),
   bloc("tableau", { entetes: textes, lignes: z.array(textes).min(1) }),
   bloc("exemples", {
@@ -92,7 +97,18 @@ export const blocSchema = z.discriminatedUnion("type", [
   }),
   bloc("cas-concrets", { intro: texte }),
   bloc("situations", {
-    scenes: z.array(z.object({ titre: texte, texte, origine: z.enum(ORIGINES) }).strict()).min(2),
+    scenes: z
+      .array(
+        z
+          .object({
+            titre: texte,
+            texte,
+            origine: z.enum(ORIGINES),
+            dessin: z.enum(SCENES).optional(),
+          })
+          .strict(),
+      )
+      .min(2),
   }),
   bloc("bulles", {
     bulles: z.array(z.object({ question: texte, origine: z.enum(ORIGINES) }).strict()).min(2),

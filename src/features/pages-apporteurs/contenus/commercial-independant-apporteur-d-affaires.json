@@ -66,7 +66,7 @@
         "paragraphes": [
           "Vous n'argumentez pas, vous ne chiffrez pas et vous ne concluez pas. Toute question sur l'offre revient à Axion-IA.com.",
           "Vous n'avez aucun mandat. Le contrat n'est pas un contrat d'agence commerciale et ne vous réserve aucun secteur.",
-          "Le montant par Journée IA est un forfait fixe. Le pourcentage ne concerne que les frais de mise en service."
+          "Le montant par Journée IA est un forfait fixe. Le pourcentage porte notamment sur les frais de mise en service."
         ]
       }
     },
@@ -166,8 +166,8 @@
             "taille": "pme"
           },
           {
-            "titre": "Un office de tourisme associatif",
-            "texte": "Accueil, billetterie et animation de tout un territoire.",
+            "titre": "Une association de formation",
+            "texte": "Inscriptions, plannings et attestations passent de main en main.",
             "taille": "association-collectivite"
           }
         ]
@@ -315,5 +315,5 @@
     "accent": "débordés",
     "texte": "Un rendez-vous permet de comparer ce contrat avec ceux que vous portez déjà."
   },
-  "avantages": ["paiement", "espace-personnel", "pas-de-frais"]
+  "avantages": ["paiement", "espace-personnel", "pas-de-frais", "challenges"]
 }

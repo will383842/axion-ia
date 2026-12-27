@@ -63,7 +63,7 @@
           }
         ],
         "paragraphes": [
-          "Le dire simplement est une bonne pratique : votre conseil reste lisible, et le client juge en connaissance de cause.",
+          "Dites-le simplement : votre conseil reste lisible, et le client juge en connaissance de cause.",
           "Vous ne recevez rien de votre client pour cette recommandation. Le contrat l'écarte expressément.",
           "Signalez à Axion-IA.com toute relation d'affaires ou d'intérêt avec l'entreprise que vous déclarez."
         ]
@@ -199,7 +199,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un fabricant d'emballages",
+            "titre": "Un équipementier automobile",
             "texte": "Vous revoyez son organisation ; méthodes et achats croulent sous les tableaux.",
             "taille": "pme"
           },
@@ -209,7 +209,7 @@
             "taille": "pme"
           },
           {
-            "titre": "Une communauté de communes",
+            "titre": "Un centre de gestion",
             "texte": "Vous y menez une étude, et les services préparent beaucoup de courriers.",
             "taille": "association-collectivite"
           }
@@ -330,5 +330,13 @@
     "accent": "doute",
     "texte": "Venez en rendez-vous avec vos questions, puis lisez le contrat à tête reposée."
   },
-  "avantages": ["contrat-lisible", "liberte", "entreprise-reservee"]
+  "avantages": ["contrat-lisible", "liberte", "entreprise-reservee"],
+  "droit": [
+    {
+      "phrase": "Le site officiel ci-dessous aide à savoir si une activité est réglementée.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

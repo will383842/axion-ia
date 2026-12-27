@@ -34,7 +34,7 @@ export default function Situation({ ctx, entree }: ProprietesGabarit) {
             <ol className="aa-planches">
               {s.bloc.scenes.map((x, i) => (
                 <li key={x.titre}>
-                  <Scene rang={i} />
+                  <Scene rang={i} dessin={x.dessin} />
                   <div>
                     <h3 className="aa-h3">{x.titre}</h3>
                     <p>{x.texte}</p>

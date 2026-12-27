@@ -373,6 +373,13 @@
   background: var(--color-terracotta);
   color: var(--color-paper);
 }
+/* Deux ou quatre tuiles : la dernière remplit la case qui resterait vide. */
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(2):last-child {
+  grid-row: span 2;
+}
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(4):last-child {
+  grid-column: 1 / -1;
+}
 .p27 .aa--sommaire .aa-b1-mosaique li:nth-child(4) {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);

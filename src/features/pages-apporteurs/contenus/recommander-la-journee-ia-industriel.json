@@ -163,7 +163,8 @@
           "N'annoncez aucune économie sur les rebuts : vous n'avez aucun chiffre pour le soutenir.",
           "Ne promettez pas qu'une machine sera pilotée. Les exemples cités portent sur des informations de bureau.",
           "Vous fournissez déjà cette usine ? Tenez la recommandation à l'écart de vos commandes en cours et de vos prix."
-        ]
+        ],
+        "croixDes": 0
       }
     },
     {

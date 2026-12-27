@@ -4,12 +4,13 @@
   "description": "Choisissez un nombre de Journées IA payées et lisez le calcul de la commission : un exemple tiré du contrat, sans promesse de revenu.",
   "h1": "Que donne le simulateur de commissions d'apporteur d'affaires ?",
   "h1Accent": "simulateur",
-  "reponse": "À titre indicatif, selon le contrat, chaque Journée IA payée compte pour {{commission}} HT, et l'outil multiplie ce montant par le nombre que vous choisissez. Vous lisez un exemple de calcul, jamais une prévision.",
+  "reponse": "L'outil multiplie la commission prévue au contrat par le nombre de Journées IA payées que vous choisissez. Vous lisez un exemple de calcul, jamais une prévision.",
   "fil": "Le simulateur de commissions",
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "recu",
-    "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"]
+    "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"],
+    "taille": "pme"
   },
   "sections": [
     {
@@ -176,7 +177,7 @@
           }
         ],
         "paragraphes": [
-          "L'outil s'arrête au montant hors taxes. Il ne calcule ni net, ni impôt, ni cotisation sociale.",
+          "Un apporteur d'affaires met en relation, il ne conclut pas la vente : la fiche publique des entreprises le précise. L'outil s'arrête au montant hors taxes. Il ne calcule ni net, ni impôt, ni cotisation sociale.",
           "Pour vos cotisations, consultez l'Urssaf sur urssaf.fr. Cette page donne une information générale, pas un conseil."
         ]
       }
@@ -303,5 +304,13 @@
     "intertitre": "Voulez-vous revoir le calcul avec nous ?",
     "accent": "calcul",
     "texte": "Réservez un échange et venez avec vos questions sur la règle et ses exceptions."
-  }
+  },
+  "droit": [
+    {
+      "phrase": "Un apporteur d'affaires met en relation, il ne conclut pas la vente",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

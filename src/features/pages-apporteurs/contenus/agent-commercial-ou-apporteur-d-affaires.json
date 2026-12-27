@@ -4,7 +4,7 @@
   "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter.",
   "h1": "Agent commercial, apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "reponse": "L'apporteur d'Axion-IA.com n'a reçu aucun mandat : il désigne un contact et ne négocie rien. La situation d'un agent commercial se lit dans son propre contrat et dans les textes publics indiqués ci-dessous.",
+  "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
   "fil": "Agent ou apporteur",
   "misAJour": "2026-12-26",
   "illustration": {
@@ -18,7 +18,7 @@
       "intertitre": "Qu'est-ce qui distingue les deux positions ?",
       "accent": "distingue",
       "fond": "ivoire",
-      "chapo": "Gardez vos contrats sous la main pour remplir la dernière colonne.",
+      "chapo": "La dernière colonne résume la fiche publique citée plus bas. Votre propre contrat peut préciser ces points.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -50,32 +50,32 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "entetes": ["Question posée", "Réponse pour notre apporteur", "Pour votre mandat d'agent"],
+        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
         "lignes": [
           [
             "Agit-il au nom de la société ?",
             "Non, jamais",
-            "Ouvrez la clause qui décrit vos pouvoirs"
+            "Oui, au nom et pour le compte de l'entreprise"
           ],
           [
             "Discute-t-il les conditions ?",
             "Non, il renvoie à l'équipe",
-            "Notez jusqu'où va votre marge de discussion"
+            "Oui, il négocie et peut conclure"
           ],
           [
             "Suit-il le client ensuite ?",
             "Aucune obligation de suivi",
-            "Regardez vos devoirs de prospection et de compte rendu"
+            "Sa mission est permanente"
           ],
           [
             "A-t-il un secteur réservé ?",
             "Non, seulement les entreprises déclarées, pour un temps",
-            "Repérez la zone ou la clientèle attribuée"
+            "Voyez votre contrat"
           ],
           [
             "Comment se termine la relation ?",
             "Courriel et préavis de 30 jours",
-            "Lisez la clause de rupture et ses suites"
+            "Une indemnité de fin de contrat peut exister : voyez la fiche"
           ]
         ]
       }
@@ -131,11 +131,6 @@
             "nom": "Devenir agent commercial indépendant",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
             "texte": "La fiche du portail public des entreprises."
-          },
-          {
-            "nom": "Code de commerce, article L134-1",
-            "adresse": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044056333",
-            "texte": "Le texte à lire à la source."
           }
         ]
       }
@@ -253,8 +248,8 @@
             "taille": "pme"
           },
           {
-            "titre": "Des sociétés de transport frigorifique",
-            "texte": "Tournées, relevés et litiges : plusieurs services se renvoient les dossiers.",
+            "titre": "Un loueur de matériel de chantier",
+            "texte": "Réservations, états des lieux et litiges : plusieurs services se renvoient les dossiers.",
             "taille": "pme"
           },
           {
@@ -328,5 +323,13 @@
     "accent": "place",
     "texte": "Une fois vos clauses relues, choisissez un rendez-vous pour parler du cumul."
   },
-  "avantages": ["espace-personnel", "paiement", "pas-technicien"]
+  "avantages": ["espace-personnel", "paiement", "pas-technicien"],
+  "droit": [
+    {
+      "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

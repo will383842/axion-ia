@@ -8,7 +8,7 @@
   "fil": "Auprès d'un transporteur",
   "misAJour": "2026-12-27",
   "illustration": {
-    "nom": "quai",
+    "nom": "plateforme",
     "mots": ["Tournée", "Quai", "Facture"],
     "taille": "pme"
   },
@@ -163,7 +163,8 @@
           "Pas de litres de gazole économisés ni de tournées raccourcies : rien ne permet de les annoncer.",
           "Aucun mot sur la surveillance des chauffeurs. Ce sujet demande des précautions qui ne sont pas de votre ressort.",
           "Vous travaillez déjà avec ce transporteur ? Ne mêlez pas cette suggestion à vos propres tarifs ni à vos chargements."
-        ]
+        ],
+        "croixDes": 0
       }
     },
     {

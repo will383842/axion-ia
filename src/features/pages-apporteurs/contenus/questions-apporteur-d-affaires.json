@@ -9,7 +9,8 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "mosaique",
-    "mots": ["Argent", "Statut", "Déroulé", "Offre"]
+    "mots": ["Argent", "Statut", "Déroulé", "Offre"],
+    "taille": "pme"
   },
   "sections": [
     {

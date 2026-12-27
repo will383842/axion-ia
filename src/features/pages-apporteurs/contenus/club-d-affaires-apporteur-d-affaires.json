@@ -70,7 +70,7 @@
           },
           {
             "titre": "Noter la rencontre",
-            "texte": "La fiche attend le nom, la fonction, un courriel, un téléphone et la date de votre échange."
+            "texte": "La fiche attend le SIRET de l'établissement, le nom et la fonction de la personne, son courriel, son téléphone et la date de votre échange."
           },
           {
             "titre": "Déclarer sans tarder",
@@ -167,7 +167,7 @@
           },
           {
             "titre": "Un photographe du club",
-            "texte": "Seul, il passe ses soirées sur ses devis et ses relances.",
+            "texte": "Il gère seul ses commandes et ses factures.",
             "taille": "petite"
           }
         ]
@@ -288,8 +288,8 @@
     }
   ],
   "appel": {
-    "intertitre": "Un nom vous vient déjà en tête ?",
-    "accent": "nom",
+    "intertitre": "Votre club vous semble-t-il un bon point de départ ?",
+    "accent": "club",
     "texte": "Réservez un rendez-vous et posez vos questions avant d'en parler à votre club."
   },
   "avantages": ["liberte", "arret-libre", "entreprise-reservee"]

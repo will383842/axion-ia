@@ -28,6 +28,8 @@ export interface EtatPublication {
   droitVerifie: ReadonlyArray<RelectureDroit>;
   casPublie?: CasPublie;
   lire?: (slug: string) => Promise<PageApporteur | null>;
+  /** Par défaut, la présence réelle du fichier du gabarit. */
+  gabarit?: (famille: Famille) => Promise<boolean>;
 }
 
 export const etatReel = (): EtatPublication => ({
@@ -130,7 +132,7 @@ export async function pagesOuvertes(etat: EtatPublication = etatReel()): Promise
       etat.casPublie ?? (entree.famille === "metier" ? await casPublieReel() : () => false);
     const b = blocagesOuverture(page, entree, { droitVerifie: etat.droitVerifie, casPublie });
     if (b.length > 0) defauts.push(...b.map((x) => `${slug} : ${x}`));
-    else if (await gabaritExiste(entree.famille)) sortie.push({ entree, page });
+    else if (await (etat.gabarit ?? gabaritExiste)(entree.famille)) sortie.push({ entree, page });
   }
   if (defauts.length > 0) {
     throw new Error(`Pages apporteurs, configuration invalide :\n- ${defauts.join("\n- ")}`);

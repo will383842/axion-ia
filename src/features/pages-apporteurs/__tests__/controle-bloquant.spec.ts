@@ -321,8 +321,9 @@ describe("chaque règle rougit sur un contenu fautif", () => {
   });
 
   it("gabarit pas encore écrit : ouverture bloquée", () => {
-    const r = rapport(() => undefined, "comment-fonctionne-l-apport-d-affaires");
-    expect(r.blocages.join()).toMatch(/gabarit pas encore écrit/);
+    const contenu = [{ slug: TEMOIN, brut: temoin() }];
+    const [r] = controler(contenu, { ...OPTIONS, racine: "dossier-absent" });
+    expect(r!.blocages.join()).toMatch(/gabarit pas encore écrit/);
   });
 
   it("page [D] : droit, mention et adresse officielle exigés ; ouverture bloquée sans relecture", () => {

@@ -97,8 +97,8 @@
     },
     {
       "id": "demandes",
-      "intertitre": "Qu'attend-on de vous, et qu'attend-on pas ?",
-      "accent": "attend",
+      "intertitre": "Qu'est-ce qui vous est demandé, et qu'est-ce qui ne l'est pas ?",
+      "accent": "demandé",
       "fond": "peche",
       "bloc": {
         "type": "coches",
@@ -122,8 +122,9 @@
           "Demandé : respecter les règles de communication du contrat",
           "Pas demandé : un chiffre à atteindre ou une cadence",
           "Pas demandé : un rapport sur vos journées",
-          "Pas demandé : de diplôme technique en intelligence artificielle"
-        ]
+          "Pas demandé : un diplôme technique en intelligence artificielle"
+        ],
+        "croixDes": 2
       }
     },
     {

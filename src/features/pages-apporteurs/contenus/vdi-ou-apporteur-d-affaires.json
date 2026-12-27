@@ -4,7 +4,7 @@
   "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
   "h1": "VDI ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "reponse": "Chez Axion-IA.com, l'apporteur indique des organisations et ne vend rien lui-même. Pour le vendeur à domicile indépendant, reportez-vous à la définition publique, liée plus bas, puis comparez ligne à ligne.",
+  "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
   "fil": "VDI ou apporteur",
   "misAJour": "2026-12-26",
   "illustration": {
@@ -18,7 +18,7 @@
       "intertitre": "Sur quels critères comparer les deux activités ?",
       "accent": "critères",
       "fond": "ivoire",
-      "chapo": "La colonne de droite reste à remplir avec vos propres documents.",
+      "chapo": "La colonne de droite résume la fiche publique citée plus bas. Votre contrat peut préciser ces points.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -50,36 +50,32 @@
             "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
           }
         ],
-        "entetes": [
-          "Critère",
-          "Apporteur chez Axion-IA.com",
-          "À relever dans votre contrat de VDI"
-        ],
+        "entetes": ["Critère", "Apporteur chez Axion-IA.com", "Vendeur à domicile indépendant"],
         "lignes": [
           [
             "Interlocuteur",
             "Un responsable d'entreprise, d'association ou de collectivité",
-            "Le public auquel vous vous adressez"
+            "Un consommateur, chez lui ou à son travail"
           ],
           [
             "Objet présenté",
             "La société elle-même, sans détailler ses offres",
-            "Les produits ou services que vous proposez"
+            "Les produits ou services de l'entreprise"
           ],
           [
             "Signature",
             "La société signe avec son client",
-            "Qui signe la commande et au nom de qui"
+            "Mandataire : au nom de l'entreprise. Acheteur-revendeur : sur ses propres bons"
           ],
           [
             "Stock et matériel",
             "Rien à acheter ni à transporter",
-            "Achats, échantillons ou caution éventuels"
+            "Mandataire : aucun stock à acheter. Acheteur-revendeur : il achète son stock"
           ],
           [
             "Immatriculation demandée",
             "Un SIREN actif pour signer",
-            "Ce que votre situation actuelle comporte"
+            "Inscrit ou non à un registre selon les cas : vérifiez si vous avez un SIREN actif"
           ]
         ]
       }
@@ -135,11 +131,6 @@
             "nom": "Devenir vendeur à domicile indépendant",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
             "texte": "La fiche publique sur cette activité."
-          },
-          {
-            "nom": "Urssaf, le vendeur à domicile",
-            "adresse": "https://www.urssaf.fr/accueil/employeur/cotisations/base-forfaitaire-franchise-cotis/vendeur-a-domicile.html",
-            "texte": "Le volet des cotisations sociales."
           }
         ]
       }
@@ -326,5 +317,13 @@
     "accent": "hésitez",
     "texte": "Apportez votre contrat actuel au rendez-vous : nous regarderons ensemble ce que le nôtre prévoit."
   },
-  "avantages": ["pas-de-frais", "entreprise-reservee", "pas-technicien"]
+  "avantages": ["pas-de-frais", "entreprise-reservee", "pas-technicien"],
+  "droit": [
+    {
+      "phrase": "Un consommateur, chez lui ou à son travail",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

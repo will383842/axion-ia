@@ -150,7 +150,7 @@
           }
         ],
         "paragraphes": [
-          "Cette page ne donne aucune règle sur le cumul d'une retraite et d'une activité. Votre caisse connaît votre dossier.",
+          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. Ces conditions changent au 1er janvier 2027 pour les nouveaux retraités. Votre caisse connaît votre dossier ; interrogez aussi votre caisse complémentaire.",
           "Le contrat vous demande de déclarer que vous avez vérifié votre situation auprès d'elle.",
           "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
         ]
@@ -173,7 +173,7 @@
         "sites": [
           {
             "nom": "L'Assurance retraite",
-            "adresse": "https://www.lassuranceretraite.fr/portail-info/home/retraite/vie-retraite-bien-vieillir/cumul-emploi-retraite.html",
+            "adresse": "https://www.lassuranceretraite.fr/portail-info/hors-menu/actualites-nationales/actif/2026/cumuler-emploi-et-retraite.html",
             "texte": "La page officielle sur la reprise d'une activité à la retraite."
           }
         ]
@@ -338,5 +338,13 @@
     "accent": "relations",
     "texte": "Réservez un rendez-vous, après avoir noté les questions à poser à votre caisse."
   },
-  "avantages": ["arret-libre", "pas-technicien", "paiement"]
+  "avantages": ["arret-libre", "pas-technicien", "paiement"],
+  "droit": [
+    {
+      "phrase": "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. Ces conditions changent au 1er janvier 2027 pour les nouveaux retraités.",
+      "adresseOfficielle": "https://www.lassuranceretraite.fr/portail-info/hors-menu/actualites-nationales/actif/2026/cumuler-emploi-et-retraite.html",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

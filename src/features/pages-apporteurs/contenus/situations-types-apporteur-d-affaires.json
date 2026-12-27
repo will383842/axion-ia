@@ -9,7 +9,8 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "scenes",
-    "mots": ["Rencontre", "Présentation", "Suite"]
+    "mots": ["Rencontre", "Présentation", "Suite"],
+    "taille": "pme"
   },
   "sections": [
     {
@@ -62,6 +63,7 @@
           },
           {
             "titre": "Ce qu'ils ne montrent pas",
+            "croix": true,
             "points": [
               "Un gain réellement obtenu par quelqu'un.",
               "Une durée ou un taux de réussite qu'on pourrait attendre."

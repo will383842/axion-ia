@@ -66,7 +66,7 @@
         "points": [
           "Aucune somme réclamée pour commencer : ni droit d'entrée, ni formation obligatoire payante.",
           "Une somme ou un taux inscrit dans un document signé, et non dans une simple publicité.",
-          "Un paiement déclenché par une vente encaissée, jamais par le recrutement d'autres personnes.",
+          "Un paiement déclenché par une vente encaissée.",
           "Un texte complet que l'on vous laisse lire avant de vous demander une signature."
         ]
       }
@@ -110,7 +110,7 @@
           },
           {
             "titre": "La somme",
-            "texte": "L'annexe consacrée aux commissions fixe les montants ; la page dédiée à ce sujet les reprend."
+            "texte": "L'annexe du contrat fixe les montants ; la page dédiée en explique deux."
           },
           {
             "titre": "Le déclencheur",
@@ -204,7 +204,7 @@
             "taille": "pme"
           },
           {
-            "titre": "Une communauté de communes",
+            "titre": "Un syndicat des eaux",
             "texte": "Des élus, des agents et des dossiers répartis entre plusieurs services.",
             "taille": "association-collectivite"
           },

@@ -72,22 +72,26 @@
           {
             "titre": "Autour d'une table",
             "texte": "Un ancien confrère explique que ses cadres passent trop de temps à rédiger et à chercher des documents.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "table"
           },
           {
             "titre": "La proposition mesurée",
             "texte": "Le retraité dit connaître une société qui intervient sur place. Il demande s'il peut transmettre son nom.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "conversation"
           },
           {
             "titre": "Une réponse différée",
             "texte": "Le dirigeant réfléchit quelques jours, puis donne son accord par courriel.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "message"
           },
           {
             "titre": "La saisie, chez soi",
             "texte": "La fiche est remplie depuis le lien personnel, sans horaire imposé.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "ecran"
           }
         ]
       }

@@ -78,22 +78,26 @@
           {
             "titre": "La remarque du responsable",
             "texte": "Au détour d'un point de suivi, le responsable des achats lâche que ses équipes recopient les mêmes données dans trois outils.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "siege"
           },
           {
             "titre": "La question posée simplement",
             "texte": "Le commercial demande : souhaitez-vous que la société Axion-IA.com vous contacte à ce sujet ? Il n'avance ni solution ni tarif.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "conversation"
           },
           {
             "titre": "La saisie le soir même",
             "texte": "Il note le numéro SIRET, la personne vue, sa fonction, son adresse électronique, son téléphone et la date de l'échange.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "fiche"
           },
           {
             "titre": "Le passage de relais",
             "texte": "L'équipe d'Axion-IA.com prend contact. Le commercial retourne à ses propres dossiers.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "relais"
           }
         ]
       }

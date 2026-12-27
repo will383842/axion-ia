@@ -171,8 +171,8 @@
     },
     {
       "id": "vigilance",
-      "intertitre": "Quels points font perdre une réservation ?",
-      "accent": "perdre",
+      "intertitre": "Qu'est-ce qui empêche ou arrête une réservation ?",
+      "accent": "arrête",
       "fond": "peche",
       "bloc": {
         "type": "coches",
@@ -193,10 +193,11 @@
         ],
         "points": [
           "Aucun rendez-vous pris ni commande signée pendant les 60 jours",
-          "Une rencontre fixée avant l'enregistrement de votre fiche",
+          "Un rendez-vous fixé avant l'enregistrement de votre fiche : il ne valide pas l'attribution",
           "Une structure déjà cliente ou déjà réservée par un autre apporteur",
           "Une déclaration envoyée par courriel au lieu du formulaire"
-        ]
+        ],
+        "croixDes": 0
       }
     },
     {
@@ -302,7 +303,7 @@
       ]
     },
     {
-      "question": "Une commande signée après l'attribution me rapporte-t-elle quelque chose ?",
+      "question": "Une commande signée une fois l'attribution terminée me rapporte-t-elle quelque chose ?",
       "reponse": "Non. Seules les commandes signées pendant la réservation ou l'attribution ouvrent un droit, même payées plus tard.",
       "sources": [
         {
@@ -345,5 +346,5 @@
     "accent": "flou",
     "texte": "Posez votre question en direct, avec un cas de votre réseau si vous en avez un en tête."
   },
-  "avantages": ["espace-personnel", "paiement", "contrat-lisible"]
+  "avantages": ["espace-personnel", "paiement", "contrat-lisible", "challenges"]
 }

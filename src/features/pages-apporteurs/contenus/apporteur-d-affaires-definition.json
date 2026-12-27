@@ -100,7 +100,8 @@
           "Il ne fixe aucun tarif, n'accorde aucune remise et ne promet aucune échéance.",
           "Il n'encaisse rien auprès de l'acheteur et ne lui facture rien.",
           "Il n'a ni fiche de paie ni salaire fixe au titre de ce contrat."
-        ]
+        ],
+        "croixDes": 1
       }
     },
     {
@@ -164,7 +165,7 @@
           ],
           [
             "Prescripteur",
-            "Le mot désigne souvent un conseil spontané, sans contrat ni rémunération prévue."
+            "Le mot a plusieurs sens : regardez s'il y a un contrat écrit et une commission."
           ],
           ["Vendeur à domicile indépendant", "Un statut à part : voyez la page qui le compare."],
           [
@@ -189,9 +190,9 @@
         ],
         "sites": [
           {
-            "nom": "Urssaf",
-            "adresse": "https://www.urssaf.fr/portail/sites/urssaf/home/employeur/employer-du-personnel/le-statut-social-du-salarie/les-cas-particuliers/les-apporteurs-ou-indicateurs-da.html",
-            "texte": "La page consacrée aux apporteurs et indicateurs d'affaires."
+            "nom": "Entreprendre, fiche officielle",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche publique qui explique ce que fait un apporteur d'affaires."
           },
           {
             "nom": "Entreprendre, service public",
@@ -295,5 +296,13 @@
     "accent": "déjà",
     "texte": "Prenez un rendez-vous pour confronter cette définition à votre situation."
   },
-  "avantages": []
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "Il agit au nom d'autrui",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
 }

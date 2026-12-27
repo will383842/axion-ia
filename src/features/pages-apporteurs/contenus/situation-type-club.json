@@ -72,22 +72,26 @@
           {
             "titre": "Le tour de table",
             "texte": "Un membre signale qu'il ne sait pas par où commencer avec l'IA dans son entreprise.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "table"
           },
           {
             "titre": "L'aparté au café",
             "texte": "Notre membre le retrouve à part et dit clairement qu'il est apporteur, donc intéressé si une commande suit.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "conversation"
           },
           {
             "titre": "La bonne adresse",
             "texte": "La page de La Journée IA est partagée. L'autre membre lit à son rythme avant de répondre.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "ecran"
           },
           {
             "titre": "La fiche",
             "texte": "Une fois l'accord donné, l'établissement est saisi depuis le lien personnel.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "fiche"
           }
         ]
       }

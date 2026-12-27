@@ -1,10 +1,12 @@
 /** Rend n'importe quel bloc du catalogue (`types.ts`). Les gabarits ne font que mettre en page. */
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
 import { avantagesVisibles } from "../avantages";
 import type { ChiffresPages } from "../chiffres";
 import { cheminPage } from "../liens";
 import type { Bloc as BlocPage, PageApporteur, Taille } from "../types";
+import { Coches } from "./Coches";
 import { Formule } from "./Formule";
 import type { Cible } from "./Liens";
 import { Simulateur } from "./Simulateur";
@@ -65,19 +67,6 @@ function Cartes({
           {x.etiquette ? <p className="aa-etq">{x.etiquette}</p> : null}
           <h3 className="aa-h3">{x.href ? <a href={x.href}>{x.titre}</a> : x.titre}</h3>
           <p>{x.texte}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Coches({ points }: { points: ReadonlyArray<string> }) {
-  return (
-    <ul className="aa-coches">
-      {points.map((p) => (
-        <li key={p}>
-          <PictoTrait nom="coche" classe="aa-ic" />
-          <span>{p}</span>
         </li>
       ))}
     </ul>
@@ -148,13 +137,13 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
           {bloc.colonnes.map((col) => (
             <div key={col.titre} className="aa-carte">
               <h3 className="aa-h3">{col.titre}</h3>
-              <Coches points={col.points} />
+              <Coches points={col.points} croixDes={col.croix ? 0 : undefined} />
             </div>
           ))}
         </div>
       );
     case "coches":
-      return <Coches points={bloc.points} />;
+      return <Coches points={bloc.points} croixDes={bloc.croixDes} />;
     case "cartes":
       return <Cartes cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))} />;
     case "tableau":
@@ -162,7 +151,7 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
     case "exemples":
       return (
         <Cartes
-          classe="aa-g aa-g--4"
+          classe={`aa-g aa-g--${bloc.exemples.length === 3 ? 3 : 4}`}
           cartes={bloc.exemples.map((x) => ({ ...x, etiquette: NOM_TAILLE[x.taille] }))}
         />
       );
@@ -170,7 +159,10 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return (
         <>
           {bloc.intro ? <p className="aa-intro">{bloc.intro}</p> : null}
-          <Cartes cartes={avantagesVisibles(page.avantages, c)} classe="aa-g aa-g--3" />
+          <Cartes
+            cartes={avecEspacesInsecables(avantagesVisibles(page.avantages, c))}
+            classe="aa-g aa-g--3"
+          />
         </>
       );
     case "offre":

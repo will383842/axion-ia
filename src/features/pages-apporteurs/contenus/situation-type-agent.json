@@ -40,22 +40,26 @@
           {
             "titre": "La commande d'abord",
             "texte": "La visite porte sur le réassort. Il prend la commande habituelle avant tout autre sujet.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "fiche"
           },
           {
             "titre": "La question en partant",
             "texte": "Sur le pas de la porte, il demande au chef d'atelier si la direction réfléchit à l'IA.",
-            "origine": "piste"
+            "origine": "piste",
+            "dessin": "conversation"
           },
           {
             "titre": "Entre deux adresses",
             "texte": "Avec l'accord obtenu, il enregistre l'établissement avant de reprendre la route.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "route"
           },
           {
             "titre": "Le rendez-vous convenu",
             "texte": "Il suffit que la rencontre soit fixée pendant la réservation, même si elle a lieu plus tard.",
-            "origine": "page-du-site"
+            "origine": "page-du-site",
+            "dessin": "agenda"
           }
         ]
       }

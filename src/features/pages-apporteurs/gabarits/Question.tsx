@@ -2,9 +2,9 @@
  * Gabarit « Question » (pages 5, 12, 15) : la réponse en très grand, dans une carte, à côté d'un grand point
  * d'interrogation dessiné. Variante « définition » (n° 15) : le terme en tête, sa définition en première section.
  */
-import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
 import { Bouton } from "../blocs/Appel";
+import { Signe, estCroix } from "../blocs/Coches";
 import { Fil } from "../blocs/Fil";
 import { Fin } from "../blocs/Fin";
 import { dateLisible } from "../blocs/Hero";
@@ -51,9 +51,9 @@ export default function Question({ ctx, entree }: ProprietesGabarit) {
               classe: "aa-b1-controle",
               contenu: (
                 <ul className="aa-b1-tuiles">
-                  {bloc.points.map((p) => (
+                  {bloc.points.map((p, i) => (
                     <li key={p}>
-                      <PictoTrait nom="coche" classe="aa-b1-grande-ic" />
+                      <Signe croix={estCroix(i, bloc.croixDes)} classe="aa-b1-grande-ic" />
                       <span>{p}</span>
                     </li>
                   ))}

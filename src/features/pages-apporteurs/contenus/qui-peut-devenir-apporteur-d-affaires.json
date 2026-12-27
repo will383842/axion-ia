@@ -9,7 +9,8 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": ["Vos relations", "Votre métier"]
+    "mots": ["Vos relations", "Votre métier"],
+    "taille": "pme"
   },
   "sections": [
     {
@@ -74,6 +75,7 @@
           },
           {
             "titre": "Ce qui n'est pas exigé",
+            "croix": true,
             "points": [
               "Des compétences en informatique.",
               "Un nombre minimal de dossiers à remplir.",

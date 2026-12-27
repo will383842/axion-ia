@@ -55,7 +55,11 @@ export const essaiProfil = () => ({
   reponse:
     "Vous pouvez leur recommander La Journée IA sans la vendre. Vous indiquez l'entreprise, puis notre équipe prend le relais.",
   fil: "Prestataire informatique",
-  illustration: { nom: "carnet", mots: ["Industrie", "Négoce", "Clinique", "Transport"] },
+  illustration: {
+    nom: "carnet",
+    mots: ["Industrie", "Négoce", "Clinique", "Transport"],
+    taille: "pme",
+  },
   sections: [
     {
       id: "acquis",
@@ -167,7 +171,11 @@ export const essaiSituation = () => ({
     "Il demande l'accord du dirigeant puis déclare l'entreprise. Notre équipe mène ensuite les échanges.",
   chapo: "Ceci est un exemple type, ce n'est pas un témoignage.",
   fil: "Situation : commercial",
-  illustration: { nom: "chemin", mots: ["Le commercial", "Le dirigeant", "Axion-IA.com"] },
+  illustration: {
+    nom: "situation",
+    mots: ["Le commercial", "Le dirigeant", "Axion-IA.com"],
+    taille: "pme",
+  },
   sections: [
     {
       id: "deroule",
