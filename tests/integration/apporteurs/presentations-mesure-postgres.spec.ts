@@ -39,6 +39,7 @@ describe.skipIf(!jetable)("mesures des présentations sur Postgres réel", () =>
   const apporteurs: string[] = [];
   const clients: string[] = [];
   const presentes: string[] = [];
+  const challenges: string[] = [];
   const A = randomUUID();
   const B = randomUUID();
   let ancienCout: number | null = null;
@@ -163,6 +164,12 @@ describe.skipIf(!jetable)("mesures des présentations sur Postgres réel", () =>
   afterAll(async () => {
     vi.unstubAllEnvs();
     if (!prisma) return;
+    // Base jetable : la garde « une prime ne se supprime pas » est levée pour ce seul nettoyage.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+      await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
+      await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
+    });
     await prisma.presentationContact.deleteMany({ where: { presentateurId: { in: [A, B] } } });
     await prisma.presentationEntreprise.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
@@ -230,11 +237,126 @@ describe.skipIf(!jetable)("mesures des présentations sur Postgres réel", () =>
     r = await lire();
     expect(r.ensemble.chiffres!.complementairesHtCents).toBe(120_000);
     expect(r.ensemble.indicateur.etat).toBe("a_trancher");
+
+    // Un prix de ligne manque : la vente compte en entier hors Journée, jamais zéro.
+    const id = await facture(clientId, 70_000, 1);
+    const { devisId } = (await prisma.factureFormation.findUnique({ where: { id } }))!;
+    const devis = (await prisma.devis.findUnique({ where: { id: devisId! } }))!;
+    await prisma.devis.update({
+      where: { id: devis.id },
+      data: {
+        lignes: [...(devis.lignes as object[]), { designation: "Accompagnement", quantite: 1 }],
+      },
+    });
+    r = await lire();
+    await prisma.factureFormation.delete({ where: { id } });
+    expect(r.ensemble.chiffres!.complementairesHtCents).toBe(190_000);
   });
 
   it("moins de deux mois de recul : pas assez de recul", async () => {
     const r = (await m.mesurerPresentations(new Date("2027-03-25T08:00:00Z")))!;
     expect(r.ensemble).toMatchObject({ presentes: null, chiffres: null });
+    expect(r.ensemble.indicateur.etat).toBe("pas_assez_de_recul");
+  });
+
+  it("primes, part du présentateur, reprise et dossier d'essai : l'argent compte juste", async () => {
+    const avant = (await lire()).ensemble.chiffres!;
+    const challenge = async (niveau: string) => {
+      const c = await prisma.challengeApporteur.create({
+        data: {
+          titre: "Essai",
+          debutLe: new Date("2027-02-01"),
+          finLe: new Date("2027-04-30"),
+          seuil: 1,
+          primeHtCents: 7_000,
+          statut: "publie",
+          produit: "journee-ia",
+          critere: "facturees_dans_la_periode",
+          reglement: "Essai",
+          niveau,
+        },
+      });
+      challenges.push(c.id);
+      return c.id;
+    };
+    const mensuel = await challenge("mensuel");
+    const cooptation = await challenge("cooptation");
+    const prime = (
+      challengeId: string,
+      apporteurId: string,
+      montantHtCents: number,
+      plus: { presenteId?: string; statut?: string; motif?: string } = {},
+    ) =>
+      prisma.challengePrime.create({
+        data: {
+          challengeId,
+          apporteurId,
+          atteintLe: new Date("2027-03-20"),
+          nbJournees: 1,
+          preuves: [],
+          montantHtCents,
+          ...plus,
+        },
+      });
+    const presente = presentes[2]!;
+    // Comptent : 5 000 + 7 000 + 7 000. Ne comptent pas : la refusée, et la prime ordinaire du présentateur.
+    await prime(mensuel, presentes[0]!, 5_000);
+    await prime(cooptation, A, 7_000, { presenteId: presente });
+    await prime(cooptation, presente, 7_000, { presenteId: presente });
+    await prime(mensuel, presentes[3]!, 9_999, { statut: "refusee", motif: "essai" });
+    await prime(mensuel, A, 8_888);
+    let c = (await lire()).ensemble.chiffres!;
+    expect(c.primesCents).toBe(19_000);
+    expect(c.resultatJourneesCents).toBe(avant.resultatJourneesCents! - 19_000);
+
+    // La part du présentateur coûte 2 000 de plus ; une reprise rend 4 000.
+    const ligne = (await prisma.commissionApporteur.findFirst({
+      where: { apporteurId: presente, parrainage: false },
+    }))!;
+    const commune = { factureHtCents: 100_000, activite: "formation" };
+    await prisma.commissionApporteur.create({
+      data: {
+        ...commune,
+        apporteurId: A,
+        factureId: ligne.factureId,
+        parrainage: true,
+        montantCents: 2_000,
+        statut: "due",
+      },
+    });
+    await prisma.commissionApporteur.create({
+      data: {
+        ...commune,
+        apporteurId: presente,
+        factureId: randomUUID(),
+        activite: "reprise",
+        palier: `reprise-de:${ligne.id}`,
+        montantCents: -4_000,
+        statut: "reprise",
+      },
+    });
+    c = (await lire()).ensemble.chiffres!;
+    expect(c.resultatJourneesCents).toBe(avant.resultatJourneesCents! - 17_000);
+
+    // Un dossier d'essai présenté ne change rien.
+    const essai = await apporteur();
+    await prisma.apporteurReseau.update({
+      where: { id: essai },
+      data: { noteInterne: "ESSAI recette : dossier d'essai" },
+    });
+    await presenter(A, essai);
+    await commission(essai, await facture(clients[0]!, 100_000, 1), 90_000);
+    const r = await lire();
+    expect(r.ensemble.presentes).toBe(10);
+    expect(r.ensemble.chiffres).toEqual(c);
+  });
+
+  it("moins de dix personnes avec une Journée : aucun chiffre", async () => {
+    const une = { apporteurId: presentes[9]!, parrainage: false };
+    await prisma.commissionApporteur.updateMany({ where: une, data: { statut: "annulee" } });
+    const r = await lire();
+    await prisma.commissionApporteur.updateMany({ where: une, data: { statut: "due" } });
+    expect(r.ensemble).toMatchObject({ presentes: 10, chiffres: null });
     expect(r.ensemble.indicateur.etat).toBe("pas_assez_de_recul");
   });
 

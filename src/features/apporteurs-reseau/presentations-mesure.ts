@@ -61,8 +61,9 @@ export interface ChiffresPresentes {
 export interface GroupePresentes {
   /** Mois (Paris) de la présentation, « AAAA-MM » ; `null` : tous ceux qui ont assez de recul. */
   mois: string | null;
-  /** `null` sous le minimum, comme les chiffres. */
+  /** `null` sous le minimum. */
   presentes: number | null;
+  /** `null` aussi quand moins de personnes que le minimum ont une Journée. */
   chiffres: ChiffresPresentes | null;
   indicateur: IndicateurPresentations;
 }
@@ -221,7 +222,8 @@ async function lireVentesSansCommission(
       0,
       netDeLaCommande([{ ...f, statut: "payee", avoirDeId: null }], avoirs).netCents,
     );
-    const journees = f.devis?.journeeIa ? (netDesJournees(f.devis.lignes, net) ?? net) : 0;
+    // Un prix de ligne manque : tout compte hors Journée, ce chiffre doit rester un majorant.
+    const journees = f.devis?.journeeIa ? (netDesJournees(f.devis.lignes, net) ?? 0) : 0;
     return [{ apporteurIds, horsJourneesHtCents: net - journees }];
   });
 }
@@ -299,7 +301,8 @@ async function mesurerGroupe(
   return {
     mois,
     presentes: ids.size,
-    chiffres: resume,
+    // Trop peu de personnes avec une Journée : l'argent affiché serait le leur.
+    chiffres: resume.avecJournee < PRESENTES_MINIMUM ? null : resume,
     indicateur: jugerPresentes({ chiffres: resume, nbAQualifier: chiffres.nbAQualifier }),
   };
 }
