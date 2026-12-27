@@ -8,14 +8,17 @@
  * public, le contrat qui prévoit les primes, la session, les e-mails et l'indicateur du jalon sont
  * simulés. Sans `DATABASE_URL` jetable, il est sauté.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  /** Verrou du plafond : la seule personne présentée que CE passage traite. */
+  seule: { lire: (): string | undefined => undefined },
   alertes: [] as string[],
   nonCouverts: new Set<string>(),
-  indicateur: null as null | { etat: "vert" | "rouge"; motif: string },
+  indicateur: null as null | { etat: "vert" | "rouge" | "pas_assez_de_recul"; motif: string },
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -40,6 +43,16 @@ vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
     new Map(a.filter((x) => !h.nonCouverts.has(x.id)).map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
+vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", async (original) => {
+  const m = await original<typeof import("@/features/apporteurs-reseau/dossiers-essai-lecture")>();
+  return {
+    ...m,
+    idsDossiersEssai: async (ids: string[]) => {
+      const seule = h.seule.lire();
+      return seule !== undefined && ids[0] !== seule ? new Set(ids) : m.idsDossiersEssai(ids);
+    },
+  };
+});
 vi.mock("@/features/apporteurs-reseau/challenge-cooptation", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/challenge-cooptation")>()),
   lireIndicateurDuJalon: async () => h.indicateur,
@@ -92,6 +105,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         statut: "signe",
         siren: String(200_000_000 + rang),
         signeParSocieteAt: new Date("2019-09-01T10:00:00Z"),
+        signatureApporteur: { version: "2.13" },
         ...data,
       },
     });
@@ -462,19 +476,25 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect(await valider()).toEqual({ ok: true });
   });
 
-  it("R45 bis : rouge après le jalon, validation suspendue avec un motif ; vert, possible", async () => {
+  it("R45 bis : rouge après le jalon, la validation passe avec une alerte et son motif", async () => {
     await deux();
     await constater();
-    h.indicateur = { etat: "rouge", motif: "essai" };
-    expect(await valider()).toMatchObject({ ok: false, code: "jalon_rouge" });
-    expect(await primeDe(parrain)).toMatchObject({
-      statut: "a_valider",
-      motif: expect.stringContaining("suspendues"),
-    });
-    h.indicateur = null;
-    expect(await valider()).toMatchObject({ ok: false, code: "indicateur_absent" });
-    h.indicateur = { etat: "vert", motif: "essai" };
+    h.indicateur = { etat: "rouge", motif: "essai rouge" };
     expect(await valider()).toEqual({ ok: true });
+    expect((await primeDe(parrain)).motif).toBe("[jalon] rouge : essai rouge");
+    expect(h.alertes).toContain("challenge_presentation_jalon");
+  });
+
+  it("ni vert ni rouge, ou indicateur illisible : validation possible, motif écrit", async () => {
+    await deux();
+    await constater();
+    h.indicateur = { etat: "pas_assez_de_recul", motif: "trop tôt" };
+    expect(await valider()).toEqual({ ok: true });
+    expect((await primeDe(parrain)).motif).toBe("[jalon] pas_assez_de_recul : trop tôt");
+    h.indicateur = null;
+    expect(await valider(presente)).toEqual({ ok: true });
+    expect((await primeDe(presente)).motif).toContain("[jalon] illisible");
+    expect(h.alertes).not.toContain("challenge_presentation_jalon");
   });
 
   it("R45 bis : avant le jalon, l'indicateur n'est pas regardé", async () => {
@@ -651,7 +671,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     await constater();
     const { id } = await primeDe(parrain);
     await prisma.challengePrime.update({ where: { id }, data: { motif: "motif (rétablie)" } });
-    h.indicateur = null;
+    h.nonCouverts.add(presente);
     await valider();
     expect((await primeDe(parrain)).motif).toContain("(rétablie)");
   });
@@ -716,5 +736,65 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     });
     await constater();
     expect((await primeDe(parrain)).payableLe).toEqual(new Date("2020-03-21"));
+  });
+
+  it("avenant accepté après la fin, ou sans date : refus ; accepté à temps : validable", async () => {
+    await maj(presente, { signatureApporteur: { version: "2.11" } });
+    await deux();
+    await constater();
+    const id = randomUUID();
+    const avenant = (accepteAt: Date | null) =>
+      prisma.apporteurAvenant.upsert({
+        where: { id },
+        update: { accepteAt },
+        create: {
+          id,
+          apporteurId: presente,
+          numero: 1,
+          versionCible: "2.13",
+          versionDepart: "2.11",
+          texteAvenant: "essai",
+          texteAvenantSha256: "0".repeat(64),
+          texteContratSha256: "0".repeat(64),
+          statut: "accepte",
+          accepteAt,
+        },
+      });
+    try {
+      await avenant(new Date("2021-01-02T10:00:00Z"));
+      expect(await valider()).toMatchObject({ ok: false, code: "avenant_hors_delai" });
+      await avenant(null);
+      expect(await valider()).toMatchObject({ ok: false, code: "avenant_sans_date" });
+      await avenant(new Date("2020-12-31T10:00:00Z"));
+      expect(await valider()).toEqual({ ok: true });
+    } finally {
+      await prisma.apporteurAvenant.deleteMany({ where: { id } });
+    }
+  });
+
+  it("verrou du plafond : deux personnes présentées traitées en même temps, une seule place", async () => {
+    challengeId = await nouveauChallenge({ plafondBeneficiaires: 1 });
+    const p2 = await nouvelApporteur(signe("2019-12-01T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux();
+    await deux(p2);
+    const contexte = new AsyncLocalStorage<string>();
+    h.seule.lire = () => contexte.getStore();
+    // L'écriture est ralentie : sans verrou, les deux passages compteraient la place libre.
+    await prisma.$executeRawUnsafe(
+      "CREATE OR REPLACE FUNCTION essai_lenteur() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.3); RETURN NEW; END $$",
+    );
+    await prisma.$executeRawUnsafe(
+      "CREATE TRIGGER essai_lenteur BEFORE INSERT ON challenges_primes FOR EACH ROW EXECUTE FUNCTION essai_lenteur()",
+    );
+    try {
+      await Promise.all([presente, p2].map((p) => contexte.run(p, () => constater())));
+    } finally {
+      h.seule.lire = () => undefined;
+      await prisma.$executeRawUnsafe("DROP TRIGGER essai_lenteur ON challenges_primes");
+      await prisma.$executeRawUnsafe("DROP FUNCTION essai_lenteur()");
+    }
+    expect((await primes()).filter((p) => p.apporteurId === parrain)).toHaveLength(1);
+    expect((await primes()).filter((p) => p.apporteurId !== parrain)).toHaveLength(2);
   });
 });

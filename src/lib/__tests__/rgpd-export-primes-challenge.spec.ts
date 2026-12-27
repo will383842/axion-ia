@@ -93,6 +93,25 @@ describe("export : primes de challenge", () => {
     ]);
   });
 
+  it("une prime de présentation le dit, sans identifier l'autre personne", async () => {
+    const autre = "22222222-2222-4222-8222-222222222222";
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      const ligne = { ...ancienne, presenteId: autre };
+      return [Object.fromEntries(Object.entries(ligne).filter(([k]) => a.select[k]))];
+    });
+    const lues = await primes();
+    expect(lues).toEqual([
+      {
+        statut: "a_valider",
+        atteintLe: le,
+        nbJournees: 7,
+        creeLe: le,
+        nature: "prime de présentation",
+      },
+    ]);
+    expect(JSON.stringify(lues)).not.toContain(autre);
+  });
+
   it("ses versements : niveau, montant, statut et date ; absents quand il n'y en a aucun", async () => {
     m.primes.mockResolvedValue([ancienne]);
     const lire = async () =>

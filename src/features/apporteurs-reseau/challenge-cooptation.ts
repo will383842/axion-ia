@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { jourParis } from "./autofacture-donnees";
+import { contratCouvreLesPrimes } from "./contrat-primes";
 import {
   leverGelPrime,
   recompterPrime,
@@ -39,14 +40,14 @@ import { coordonneesCommunes, type IdentiteParrainage } from "./parrainage";
 import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
 import { recompteReduit, recompteSousContrat } from "./prime-contrat-commande";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
-import { ajouterMois } from "./regles";
+import { ajouterMois, versionContratSignee } from "./regles";
 import { signalerErreurReseau } from "./signaler";
 
 /** Règles du plan, quand le challenge n'écrit pas les siennes. */
 export const FENETRE_MOIS_DEFAUT = 6;
 export const PLAFOND_PRESENTES_DEFAUT = 20;
 export const CARENCE_JOURS_DEFAUT = 30;
-/** Au-delà de ce délai après le départ, un indicateur « rouge » suspend la validation. */
+/** Passé ce délai après le départ, l'indicateur est regardé à la validation. Il alerte, il ne suspend rien. */
 export const JALON_MOIS = 2;
 
 export interface ChallengeDePresentation {
@@ -95,7 +96,7 @@ export interface IndicateurJalon {
 
 /**
  * RACCORD 5-F6 : à remplacer par `lireIndicateurPresentations` dès que ce lot est dans la base. D'ici là
- * `null` (indicateur illisible), et la validation après le jalon est refusée : jamais un vert supposé.
+ * `null` (indicateur illisible) : la validation reste possible et le dit, jamais un vert supposé.
  */
 export async function lireIndicateurDuJalon(): Promise<IndicateurJalon | null> {
   return null;
@@ -285,8 +286,8 @@ export type CodePresentation =
   | "contrat"
   | "plafond_presentes"
   | "contrat_primes"
-  | "jalon_rouge"
-  | "indicateur_absent"
+  | "avenant_hors_delai"
+  | "avenant_sans_date"
   | "rapport_non_date"
   | "attente_rapport"
   | "demande_en_cours"
@@ -301,8 +302,26 @@ export type ControlePresentation =
       preuves: PreuveJournee[];
       /** Adresse ou domaine en commun avec un client : à vérifier par une personne. */
       lienClient: boolean;
+      /** Après le jalon, indicateur pas au vert : à afficher. La validation reste possible. */
+      jalon: IndicateurJalon | { etat: "illisible"; motif: string } | null;
     }
   | { ok: false; code: CodePresentation };
+
+/**
+ * Contrat signé qui ne prévoit pas ces primes : l'avenant qui les prévoit doit avoir été accepté au plus
+ * tard le dernier jour du challenge. Date d'acceptation absente : refus, rien n'est supposé.
+ */
+async function refusAvenant(f: Fiche, finLe: string): Promise<CodePresentation | null> {
+  if (contratCouvreLesPrimes(versionContratSignee(f.signatureApporteur))) return null;
+  const couvrants = (
+    await prisma.apporteurAvenant.findMany({
+      where: { apporteurId: f.id, statut: { in: ["accepte", "enregistre"] } },
+      select: { versionCible: true, accepteAt: true },
+    })
+  ).filter((a) => contratCouvreLesPrimes(a.versionCible));
+  if (couvrants.some((a) => a.accepteAt && jourParis(a.accepteAt) <= finLe)) return null;
+  return couvrants.some((a) => a.accepteAt) ? "avenant_hors_delai" : "avenant_sans_date";
+}
 
 /** Prime + part de parrainage : au plus un tiers des commissions des Journées qui fondent la prime. */
 async function depasseLeTiers(
@@ -381,6 +400,10 @@ export async function controlerPresentation(
   if (voies === null) throw new Error("présentation : contrats illisibles");
   if ([presente, presentateur].some((f) => voies.get(f.id) !== "autofacture"))
     return non("contrat_primes");
+  for (const f of [presente, presentateur]) {
+    const refusee = await refusAvenant(f, jour(c.finLe));
+    if (refusee) return non(refusee);
+  }
   // Le plafond ne retient que la prime de qui présente.
   if (
     cotePresentateur &&
@@ -420,10 +443,11 @@ export async function controlerPresentation(
   const pretes = recompte.preuves.filter((_, i) => codes[i] === null);
   if (pretes.reduce((n, p) => n + p.journees, 0) < c.seuil)
     return non(premierRefus(codes) ?? "sous_seuil");
+  let jalon: Extract<ControlePresentation, { ok: true }>["jalon"] = null;
   if (jalonPasse(c, aujourdhui)) {
     const lu = await indicateur();
-    if (!lu) return non("indicateur_absent");
-    if (lu.etat === "rouge") return non("jalon_rouge");
+    if (!lu) jalon = { etat: "illisible", motif: "l'indicateur du jalon ne peut pas être lu" };
+    else if (lu.etat !== "vert") jalon = lu;
   }
 
   const lienClient =
@@ -439,6 +463,7 @@ export async function controlerPresentation(
     atteintLe: recompte.atteintLe,
     preuves: recompte.preuves,
     lienClient,
+    jalon,
   };
 }
 

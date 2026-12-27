@@ -33,6 +33,7 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
+import { alerteInterne } from "./alerte-interne";
 import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
 import {
   constaterPresentations,
@@ -198,10 +199,10 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
   plafond_presentes:
     "Le plafond de personnes présentées est atteint : la prime de qui a présenté n'est pas validable. Celle de la personne présentée l'est.",
-  jalon_rouge:
-    "Primes de présentation suspendues : les ventes complémentaires des personnes présentées ne couvrent pas leurs coûts. La prime reste « à valider », rien n'est annulé.",
-  indicateur_absent:
-    "Primes de présentation suspendues : l'indicateur du jalon ne peut pas être lu. La prime reste « à valider », rien n'est annulé.",
+  avenant_hors_delai:
+    "L'avenant qui prévoit ces primes a été accepté après le dernier jour du challenge : la prime de présentation n'est pas validable.",
+  avenant_sans_date:
+    "La date d'acceptation de l'avenant qui prévoit ces primes manque : vérifiez l'avenant des deux personnes avant de valider.",
 };
 
 const refus = (code: CodeErreurPrime): { ok: false; code: CodeErreurPrime; message: string } => ({
@@ -539,6 +540,9 @@ export async function validerPrime(
       });
       return refus(controle);
     }
+    // Jalon des présentations pas au vert : le motif reste écrit sur la prime, affiché à la console.
+    const jalon = presentation?.jalon ?? null;
+    const motifJalon = jalon ? `[jalon] ${jalon.etat} : ${jalon.motif}` : null;
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
@@ -701,7 +705,11 @@ export async function validerPrime(
             statut: "validee",
             decideePar: s.adminId,
             decideeAt: maintenant,
-            motif: estPrimeRetablie(relue.motif) ? MARQUE_PRIME_RETABLIE : null,
+            motif: motifJalon
+              ? motifGardantLaMarque(relue.motif, motifJalon)
+              : estPrimeRetablie(relue.motif)
+                ? MARQUE_PRIME_RETABLIE
+                : null,
             commissionId: commission.id,
             ...marquePalier,
             // Les valeurs du recompte remplacent celles du constat (les anciennes sont dans la trace).
@@ -741,7 +749,19 @@ export async function validerPrime(
       ...(surFacture ? { factureParLApporteur: true } : {}),
       ...(entrepriseFermee ? { entrepriseFermee: true } : {}),
       ...(motifLien ? { lienClientVerifie: motifLien } : {}),
+      ...(jalon ? { jalon: jalon.etat, jalonMotif: jalon.motif } : {}),
     });
+    if (jalon?.etat === "rouge")
+      await alerteInterne({
+        jobId: `challenge-presentation-jalon-${id}`,
+        code: "challenge_presentation_jalon",
+        titre: "Présentation : indicateur du jalon au rouge",
+        message:
+          "Une prime de présentation a été validée alors que l'indicateur du jalon est au rouge.",
+        cibleType: "challenge_prime",
+        cibleId: id,
+        maintenant,
+      });
     // Après la transaction, comme les autres créations de commission : le franchissement du seuil
     // de vigilance déclenche la demande de pièces. Son échec ne remet pas en cause l'écriture.
     if (vigilance.demander) {

@@ -118,6 +118,8 @@ export interface ExportReseauApporteur {
       readonly atteintLe: Date;
       readonly nbJournees: number;
       readonly creeLe: Date;
+      /** Prime née d'une présentation. L'autre personne n'est jamais désignée. */
+      readonly nature?: "prime de présentation";
       readonly palierRang?: number;
       readonly montantHtCents?: number;
       readonly versionReglement?: number;
@@ -479,6 +481,7 @@ async function lirePrimesDeChallenge(apporteurId: string) {
   try {
     return await lire({
       ...base,
+      presenteId: true,
       palierRang: true,
       montantHtCents: true,
       versionReglement: true,
@@ -493,6 +496,7 @@ async function lirePrimesDeChallenge(apporteurId: string) {
     const anciennes = await lire(base);
     return anciennes.map((p) => ({
       ...p,
+      presenteId: null,
       palierRang: null,
       montantHtCents: null,
       versionReglement: null,
@@ -958,6 +962,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             atteintLe: p.atteintLe,
             nbJournees: p.nbJournees,
             creeLe: p.creeAt,
+            ...(p.presenteId != null ? { nature: "prime de présentation" as const } : {}),
             // Colonnes des paliers : rendues quand elles sont remplies.
             ...(p.palierRang != null ? { palierRang: p.palierRang } : {}),
             ...(p.montantHtCents != null ? { montantHtCents: p.montantHtCents } : {}),
