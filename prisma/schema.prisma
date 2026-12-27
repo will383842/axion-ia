@@ -22076,3 +22076,117 @@ model CrmReseauDementi {
 
   @@map("crm_reseau_dementi")
 }
+
+/// « Compléter » une entreprise : un champ proposé par un apporteur sur sa présentation, à valider en console
+/// avant tout envoi au CRM Pro. Aucune personne : liste fermée de types (CHECK). `valeur` chiffrée (`encryptPii`),
+/// NULL = effacée. Sans clé étrangère (fenêtre app/worker). Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// En SQL brut (migration) : les CHECK et l'index unique partiel `(presentation_id, type) WHERE statut = 'propose'`.
+/// rgpd: dossier-client
+model PresentationComplement {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  presentationId String    @map("presentation_id") @db.Uuid
+  apporteurId    String    @map("apporteur_id") @db.Uuid
+  /// telephone | adresse | code_postal | ville | page_linkedin
+  type           String    @db.VarChar(20)
+  valeur         String?   @db.Text
+  /// propose | valide | refuse (texte, pas d'énumération : fenêtre app/worker).
+  statut         String    @default("propose") @db.VarChar(12)
+  proposeLe      DateTime  @default(now()) @map("propose_le") @db.Timestamptz(3)
+  decideLe       DateTime? @map("decide_le") @db.Timestamptz(3)
+  decideParId    String?   @map("decide_par_id") @db.Text
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  resultat       String?   @db.VarChar(64)
+  dernierCode    String?   @map("dernier_code") @db.VarChar(32)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([presentationId])
+  @@index([statut, proposeLe])
+  @@map("presentation_complements")
+}
+
+/// « Ma liste » : les entreprises qu'un apporteur garde pour lui ; ce sont aussi celles de son carnet.
+/// Jamais lue par la console ni par le CRM. `note` chiffrée (`encryptPii`). Retirer = `retireeLe` et note
+/// vidée ; effacer = champs vidés et `effaceLe`. Sans clé étrangère (fenêtre app/worker). Aucun code ne la
+/// lit ni ne l'écrit pour l'instant. En SQL brut (migration) : les CHECK et l'index unique partiel
+/// `(apporteur_id, siren)` des lignes actives.
+/// rgpd: dossier-client
+model ApporteurListe {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  apporteurId  String    @map("apporteur_id") @db.Uuid
+  denomination String?   @db.Text
+  siren        String?   @db.Char(9)
+  siret        String?   @db.Char(14)
+  codePostal   String?   @map("code_postal") @db.VarChar(10)
+  ville        String?   @db.Text
+  siteWeb      String?   @map("site_web") @db.Text
+  estMedia     Boolean   @default(false) @map("est_media")
+  note         String?   @db.Text
+  creeLe       DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  modifieLe    DateTime  @default(now()) @updatedAt @map("modifie_le") @db.Timestamptz(3)
+  retireeLe    DateTime? @map("retiree_le") @db.Timestamptz(3)
+  effaceLe     DateTime? @map("efface_le") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@map("apporteur_liste")
+}
+
+/// Carnet privé : les interlocuteurs d'une entreprise de la liste. Aucun texte libre. Nom, fonction et
+/// coordonnées chiffrés (`encryptPii`) ; empreintes pour les oppositions. Jamais lue par la console ni par
+/// le CRM. Effacer = champs vidés et `effaceLe`. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// rgpd: dossier-client
+model ApporteurListeInterlocuteur {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  apporteurId      String    @map("apporteur_id") @db.Uuid
+  listeId          String    @map("liste_id") @db.Uuid
+  prenom           String?   @db.Text
+  nom              String?   @db.Text
+  fonction         String?   @db.Text
+  emailChiffre     String?   @map("email_chiffre") @db.Text
+  telephoneChiffre String?   @map("telephone_chiffre") @db.Text
+  emailHash        String?   @map("email_hash") @db.VarChar(64)
+  phoneHash        String?   @map("phone_hash") @db.VarChar(64)
+  bloqueLe         DateTime? @map("bloque_le") @db.Timestamptz(3)
+  creeLe           DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  modifieLe        DateTime  @default(now()) @updatedAt @map("modifie_le") @db.Timestamptz(3)
+  effaceLe         DateTime? @map("efface_le") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@index([listeId])
+  @@index([emailHash])
+  @@index([phoneHash])
+  @@map("apporteur_liste_interlocuteurs")
+}
+
+/// Copie figée d'un contact que l'apporteur choisit de transmettre ; lue par l'envoi seulement, jamais par
+/// la console. `chargeChiffree` remplacée par « [effacé] » à l'effacement. Aucun code ne la lit ni ne
+/// l'écrit pour l'instant. En SQL brut (migration) : les CHECK (attestation obligatoire, états).
+/// rgpd: dossier-client
+model ApporteurTransmission {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  apporteurId             String    @map("apporteur_id") @db.Uuid
+  listeId                 String    @map("liste_id") @db.Uuid
+  interlocuteurId         String?   @map("interlocuteur_id") @db.Uuid
+  chargeChiffree          String    @map("charge_chiffree") @db.Text
+  empreinte               String    @db.Char(64)
+  attesteInformationArt13 Boolean   @map("atteste_information_art13")
+  /// a_envoyer | envoyee | prise_en_compte | retiree (texte, pas d'énumération : fenêtre app/worker).
+  etat                    String    @default("a_envoyer") @db.VarChar(16)
+  eventId                 String    @unique @map("event_id") @db.Uuid
+  creeLe                  DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  envoyeeLe               DateTime? @map("envoyee_le") @db.Timestamptz(3)
+  priseEnCompteLe         DateTime? @map("prise_en_compte_le") @db.Timestamptz(3)
+  dernierEssaiLe          DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  dernierCode             String?   @map("dernier_code") @db.VarChar(32)
+  essais                  Int       @default(0)
+  effaceLe                DateTime? @map("efface_le") @db.Timestamptz(3)
+
+  @@index([apporteurId, empreinte])
+  @@index([etat, creeLe])
+  @@index([interlocuteurId])
+  @@map("apporteur_transmissions")
+}

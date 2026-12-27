@@ -60,6 +60,7 @@ import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
 import { BlocAvenantPage } from "@/components/admin/apporteurs/fiche/BlocAvenantPage";
+import { BandeauPreuveContrat } from "@/components/admin/apporteurs/fiche/BandeauPreuveContrat";
 import { lireAvenantPageConsole } from "@/features/apporteurs-reseau/avenant-page/proposition";
 import { BlocPageProvisoire } from "@/components/admin/apporteurs/fiche/BlocPageProvisoire";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
@@ -894,6 +895,13 @@ async function OngletContrat({
     <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
       <AdminCard as="section">
         <h2 className="mb-[var(--space-admin-2)] font-semibold">Contrat</h2>
+        <BandeauPreuveContrat
+          statut={d.statut}
+          signature={fiche.signature}
+          aContratSigne={fiche.aContratSigne}
+          noteInterne={fiche.noteInterne}
+          peutLire={voitContratEtPieces}
+        />
         <Ligne libelle="Date d'entrée" valeur={fiche.creeAt ? jourHeure(fiche.creeAt) : null} />
         <Ligne
           libelle="Signé par l'apporteur"
@@ -905,7 +913,13 @@ async function OngletContrat({
         />
         {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
             lue dans sa signature archivée — pas la dernière version publiée. */}
-        <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
+        <Ligne
+          libelle="Version signée"
+          valeur={
+            libelleVersionSignee ??
+            (d.statut === "signe" || d.statut === "resilie" ? "non enregistrée" : null)
+          }
+        />
         <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
           {voitContratEtPieces && fiche.aContratApporteur ? (
             <a

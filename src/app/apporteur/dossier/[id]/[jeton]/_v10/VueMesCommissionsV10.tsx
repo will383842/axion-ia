@@ -6,6 +6,7 @@
 // Mode console : lecture seule, aucun jeton, les PDF deviennent du texte non cliquable.
 
 import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
@@ -25,6 +26,7 @@ import {
   dateLongue,
   TEXTES_ANCIENS as A,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_PART_PARRAINAGE_V10 as P,
 } from "./textes-v10/commissions";
 
 type Ligne = {
@@ -50,12 +52,18 @@ export function VueMesCommissionsV10({
   /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
   sousContrat: boolean;
 }): React.JSX.Element {
+  // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
+  const nommerLaPart = challengesPaliersActifs();
+  const horsEntreprise = vue.horsEntreprise.map((c) =>
+    nommerLaPart && !c.prime ? { ...c, nature: P.nature } : c,
+  );
+  const partMontree = nommerLaPart && vue.horsEntreprise.some((c) => !c.prime);
   const lignes: Ligne[] = [
     ...vue.entreprises.flatMap((e) =>
       e.commissions.map((c) => ({ c, cle: `${e.cle}-${c.cle}`, entreprise: e })),
     ),
     // Une ligne de prime n'existe que facturée et due ou versée : de l'argent réel, toujours montré.
-    ...vue.horsEntreprise.map((c) => ({ c, cle: c.cle, entreprise: null })),
+    ...horsEntreprise.map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
   const reglee = (l: Ligne) =>
@@ -118,6 +126,8 @@ export function VueMesCommissionsV10({
           ))}
         </section>
       ) : null}
+
+      {partMontree ? <p className="mt-3 text-[18px]">{P.explication}</p> : null}
 
       {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">

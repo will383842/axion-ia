@@ -55,9 +55,33 @@ export async function lirePaiementsIntegrauxParFacture(
             avoirDeId: null,
             statut: { notIn: ["brouillon", "annulee"] },
           },
-          select: { id: true, devisId: true, paidAt: true },
+          select: {
+            id: true,
+            devisId: true,
+            paidAt: true,
+            statut: true,
+            montantHtCents: true,
+            avoirs: {
+              where: { statut: { notIn: ["brouillon", "annulee"] } },
+              select: { montantHtCents: true },
+            },
+            payments: { where: { status: "failed" }, select: { id: true }, take: 1 },
+          },
         })
       : [];
+    // Un encaissement rejeté (3-G3) et pas remplacé : la commande n'est plus payée en entier. Sans
+    // cela, la date de l'acompte passerait pour celle du paiement intégral.
+    const rejetes = new Set(
+      membres
+        .filter(
+          (f) =>
+            f.statut !== "payee" &&
+            (f.payments?.length ?? 0) > 0 &&
+            // Annulée par avoir (puis refaite) : elle n'attend plus rien.
+            (f.avoirs ?? []).reduce((s, a) => s + a.montantHtCents, f.montantHtCents) > 0,
+        )
+        .map((f) => f.devisId),
+    );
     // Une commande = un devis (sinon la facture seule) ; son paiement intégral = le plus tardif.
     const parCommande = new Map<string, number[]>();
     const ajouter = (cle: string, d: Date | null | undefined) => {
@@ -67,7 +91,8 @@ export async function lirePaiementsIntegrauxParFacture(
     for (const f of membres) ajouter(`devis:${f.devisId}`, f.paidAt);
     for (const f of cles) {
       const t = parCommande.get(f.devisId ? `devis:${f.devisId}` : `facture:${f.id}`);
-      out.set(f.id, t ? new Date(Math.max(...t)) : null);
+      const rejete = f.devisId !== null && rejetes.has(f.devisId);
+      out.set(f.id, t && !rejete ? new Date(Math.max(...t)) : null);
     }
     return out;
   }

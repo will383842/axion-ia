@@ -109,6 +109,13 @@ async function verifier(numero: string, montantCents: number, now: Date): Promis
   // puis levée), le numéro reste à virer même si le suivi porte un `payeAt` plus ancien.
   const aFaire = (await lireVirementsAFaire()).find((v) => v.numero === numero);
   if (!aFaire) return { ok: false, motif: "deja", texte: "Déjà traité" };
+  if (aFaire.facturesNonCouvertes) {
+    return {
+      ok: false,
+      motif: "console",
+      texte: texteConsole("Ne pas virer : encaissement du client non enregistré."),
+    };
+  }
   if ((await lireSuivi(numero))?.payeAt) {
     return {
       ok: false,

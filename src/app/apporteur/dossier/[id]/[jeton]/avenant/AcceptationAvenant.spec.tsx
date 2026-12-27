@@ -45,6 +45,26 @@ describe("AcceptationAvenant", () => {
     expect(h.refresh).toHaveBeenCalled();
   });
 
+  it.each([
+    ["avenant n° 4 : l'empreinte de la fiche montrée part avec la réponse", "FICHE"],
+    ["autres avenants : aucune fiche dans la réponse", undefined],
+  ])("%s", async (_nom, ficheLue) => {
+    h.accepter.mockResolvedValue({ ok: true });
+    render(
+      <AcceptationAvenant
+        id="ID"
+        jeton="J"
+        empreinteLue="SHA"
+        version="2.13"
+        {...(ficheLue ? { ficheLue } : {})}
+      />,
+    );
+    for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
+    fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+    await screen.findByText("Votre acceptation est bien reçue");
+    expect((h.accepter.mock.calls[0]![0] as FormData).get("ficheLue")).toBe(ficheLue ?? null);
+  });
+
   it("après acceptation, l'écran ne dit jamais « enregistrée »", async () => {
     h.accepter.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" version="2.8" />);

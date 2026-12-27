@@ -130,6 +130,8 @@ vi.mock("@/lib/prisma", () => {
       create: async ({ data }: { data: Record<string, unknown> }) => h.journal.push(data),
     },
     $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prisma),
+    $executeRaw: async () => 0,
+    $queryRaw: async () => [],
   };
   return { prisma };
 });

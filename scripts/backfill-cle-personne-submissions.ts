@@ -70,6 +70,8 @@ const LOT = 500;
  */
 function adressePlausible(valeur: string | null | undefined): valeur is string {
   if (!valeur) return false;
+  // `erased:<empreinte>@erased.local` a la forme d'une adresse : c'est une ligne effacée.
+  if (valeur.startsWith("erased:") || valeur.startsWith("[erased")) return false;
   if (valeur.startsWith("[efface")) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeur.trim());
 }

@@ -96,6 +96,9 @@ export const COPY_AVENANT = {
     rien: "Il n'y a rien d'autre à faire.",
     garder:
       "Vous pouvez aussi garder votre version actuelle : cela n'a aucune conséquence pour vous.",
+    /** Avenant n° 4 (version 2.13) : un refus a une conséquence, et une seule (article 8.3). */
+    garderQuatre:
+      "Vous pouvez aussi garder votre version actuelle : ce n'est pas une faute. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous (article 8.3 de l'avenant).",
     cta: "Voir la mise à jour",
   },
   enregistreAppel: {
@@ -122,6 +125,9 @@ export const COPY_AVENANT = {
     documents: "Vous trouvez ci-joint l'avenant, le contrat 2.8 et la preuve de votre acceptation.",
     documentsVersion: (cible: string) =>
       `Vous trouvez ci-joint l'avenant, le contrat ${cible} et la preuve de votre acceptation.`,
+    /** Avenant n° 4 : la fiche des commissions est la quatrième pièce jointe. */
+    documentsQuatre:
+      "Vous trouvez ci-joint l'avenant, le contrat 2.13, la preuve de votre acceptation et la fiche des commissions.",
     retrouver: "Vous les retrouvez aussi à tout moment dans « Mes documents », sur votre espace.",
   },
 } as const;
@@ -192,7 +198,9 @@ function Proposition({
       <Text style={emailStyles.paragraphStyle}>
         {COPY_AVENANT.commun.lien} {COPY_AVENANT.commun.rien}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{COPY_AVENANT.commun.garder}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {cibleDe(p) === "2.13" ? COPY_AVENANT.commun.garderQuatre : COPY_AVENANT.commun.garder}
+      </Text>
     </EmailLayout>
   );
 }
@@ -283,7 +291,12 @@ export function ApporteurAvenantEnregistreEmail({ locale, payload }: Props) {
       </Text>
       <Text style={emailStyles.paragraphStyle}>{c.effet(texte(p.dateEffet), cible)}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {cible === "2.8" ? c.documents : c.documentsVersion(cible)} {c.retrouver}
+        {cible === "2.8"
+          ? c.documents
+          : cible === "2.13"
+            ? c.documentsQuatre
+            : c.documentsVersion(cible)}{" "}
+        {c.retrouver}
       </Text>
     </EmailLayout>
   );

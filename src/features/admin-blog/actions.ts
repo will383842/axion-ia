@@ -20,6 +20,7 @@ import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
+import { purgerArticleRetire } from "@/server/actions/content-gen/article-purge";
 import { depuisSaisieParis } from "./date-paris";
 import { decidePhotoCouverture } from "./photo-couverture";
 import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
@@ -38,6 +39,15 @@ async function requireAdminRead() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
   return session.user.id;
+}
+
+/** Cache seulement, APRÈS l'écriture : un échec ne change pas le résultat de l'action. */
+async function purgerSansEchec(slug: string, isNews: boolean, contexte: string): Promise<void> {
+  try {
+    await purgerArticleRetire({ slug, isNews }, contexte);
+  } catch (err) {
+    console.warn(`[admin-blog] ${contexte} — purge échouée pour ${slug} :`, err);
+  }
 }
 
 // ============================================================
@@ -365,17 +375,20 @@ export async function upsertArticleAction(
     const oldSlugs: { fr?: string; en?: string } = {};
     let ancienCorpsFr: string | null = null;
     let articleIsNews = false;
+    let etaitPublie = false;
     let idCree: string | undefined;
     if (parsed.data.id) {
       const existing = await prisma.article.findUnique({
         where: { id: parsed.data.id },
         select: {
+          status: true,
           isNews: true,
           translations: { select: { locale: true, slug: true, body: true } },
         },
       });
       if (existing) {
         articleIsNews = existing.isNews;
+        etaitPublie = existing.status === "published";
         for (const e of existing.translations) {
           if (e.locale === "fr") {
             oldSlugs.fr = e.slug;
@@ -512,6 +525,17 @@ export async function upsertArticleAction(
     revalidatePath(`/fr/blog/${parsed.data.fr.slug}`);
     if (enEcrite) revalidatePath(`/en/blog/${enEcrite.slug}`);
 
+    // GSC-14 — purge du CDN dans deux cas seulement : article publié qui cesse de
+    // l'être, ou article publié qui change d'adresse.
+    if (etaitPublie && oldSlugs.fr) {
+      if (parsed.data.status !== "published") {
+        await purgerSansEchec(oldSlugs.fr, articleIsNews, "admin-blog-retrait");
+      } else if (oldSlugs.fr !== parsed.data.fr.slug) {
+        await purgerSansEchec(oldSlugs.fr, articleIsNews, "admin-blog-adresse");
+        await purgerSansEchec(parsed.data.fr.slug, articleIsNews, "admin-blog-adresse");
+      }
+    }
+
     // IndexNow notify (Bing+Yandex+...) à la publication. 2026-05-13 :
     // migré vers helper centralisé `pingIndexNow` qui appelle directement
     // api.indexnow.org (vs ancien round-trip fetch vers /api/indexnow qui
@@ -592,7 +616,7 @@ export async function archiveArticleAction(
   // vs 6 mois en 404 silent).
   const translations = await prisma.articleTranslation.findMany({
     where: { articleId: id },
-    select: { locale: true, slug: true },
+    select: { locale: true, slug: true, article: { select: { isNews: true } } },
   });
 
   await prisma.$transaction([
@@ -610,6 +634,13 @@ export async function archiveArticleAction(
   revalidatePath(adminPath("fr", "blog"));
   revalidatePath("/fr/blog");
   revalidatePath("/en/blog");
+
+  // GSC-14 — FR seulement, comme les retraits de la console des contenus.
+  for (const t of translations) {
+    if (t.locale === "fr") {
+      await purgerSansEchec(t.slug, t.article.isNews, "admin-blog-archive");
+    }
+  }
 
   // Audit indexation 2026-05-15 P0-8 — ping IndexNow + Google `URL_DELETED`
   // pour chaque URL devenue archivée. Sans ce ping, Bing/Yandex continuaient à

@@ -1,5 +1,7 @@
 // Réglages des challenges : saisie, priorité des sources, historique, plafond qui avertit seulement.
 // Tous les montants sont inventés.
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
@@ -28,6 +30,7 @@ import {
   ecrireReglageChallenge,
   lireReglagesChallenges,
   validerValeurReglage,
+  REGLAGES_LUS,
 } from "../challenge-reglages";
 import { DEFINITIONS_REGLAGES } from "../challenge-reglages-defaut";
 
@@ -148,4 +151,9 @@ describe("plafond annuel : une alerte, jamais un refus", () => {
     expect(alertePlafondAnnuel({ ...base, plafondCents: 9999 })).toContain("n'est pas réduite");
     expect(alertePlafondAnnuel({ ...base, plafondCents: null })).toBeNull();
   });
+});
+
+it("chaque réglage annoncé comme lu l'est vraiment", () => {
+  const code = readFileSync("src/features/apporteurs-reseau/actions-challenges-console.ts", "utf8");
+  for (const cle of REGLAGES_LUS) expect(code).toContain(`reglages.${cle}.valeur`);
 });

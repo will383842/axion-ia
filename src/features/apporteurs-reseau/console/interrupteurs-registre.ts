@@ -227,10 +227,16 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
+    libelle: "Challenges : présenter un contact",
+    effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
@@ -260,6 +266,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Commission d'essai",
     effet: "Le calcul de commission d'essai est disponible.",
     risque: "argent",
+  },
+  {
+    nom: "APPORTEUR_ENCAISSEMENT_REJETE_ENABLED",
+    libelle: "Encaissement rejeté",
+    effet:
+      "Le super administrateur peut rouvrir une facture client dont le paiement a été rejeté ; aucun versement ne part sur une facture dont les encaissements ne sont pas enregistrés.",
+    risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_ENABLED",
