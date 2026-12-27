@@ -10,6 +10,8 @@ import {
   type DeclarationVue,
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
+import { carnetActif } from "@/features/apporteurs-reseau/interrupteur-carnet";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
@@ -23,11 +25,13 @@ import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
+import { VueCarnet } from "./carnet/VueCarnet";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
+import { TEXTES_CARNET } from "./textes-v10/carnet";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
 export async function VueEntreprisesV10({
@@ -37,6 +41,8 @@ export async function VueEntreprisesV10({
   etat,
   liensReservation,
   verification,
+  vue,
+  carnet,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -50,7 +56,16 @@ export async function VueEntreprisesV10({
   ) => Promise<ReadonlyMap<string, string>>;
   /** `?verification=` brut : la réponse de « Vérifier une entreprise » (bloc montré interrupteur allumé). */
   verification?: string | undefined;
+  /** `?vue=carnet` ouvre « Mon carnet » (interrupteur allumé, apporteur lui-même). */
+  vue?: string | undefined;
+  /** `?carnet=` brut : la réponse d'un geste du carnet. */
+  carnet?: string | undefined;
 }): Promise<React.JSX.Element> {
+  const montrerCarnet =
+    vue === "carnet" &&
+    carnetActif() &&
+    contexte.mode === "apporteur" &&
+    contexte.jeton !== JETON_EMPRUNT;
   const declarations = await lireDeclarationsDe(dossier.id);
   // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
   // fenêtre de rappel éteinte : la page l'ouvre aussi.
@@ -59,6 +74,27 @@ export async function VueEntreprisesV10({
     (await existeDemandeAppel(dossier.id)) ||
     (await gardeAllumee()) ||
     (await lireAccueilAppel(dossier.id, new Date())).rubrique;
+  if (montrerCarnet)
+    return (
+      <EspaceCadre
+        actif="entreprises"
+        base={contexte.base}
+        id={dossier.id}
+        jeton={contexte.jeton}
+        prenom={dossier.prenom}
+        titre={TEXTES_CARNET.titre}
+      >
+        <div className="mt-4 space-y-6">
+          <OngletsEntreprises contexte={contexte} actif="carnet" avecDemandes={avecDemandes} />
+          {await VueCarnet({
+            id: dossier.id,
+            jeton: contexte.jeton,
+            base: contexte.base,
+            reponse: carnet,
+          })}
+        </div>
+      </EspaceCadre>
+    );
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);

@@ -1690,6 +1690,20 @@ describe("isolation A/B : layout du journal des connexions", () => {
 
 const D = "@/app/apporteur/dossier/[id]/[jeton]";
 
+/** Un geste de « Mon carnet » (lot 10-D3), interrupteur allumé le temps de l'appel. */
+async function gesteCarnet(cible: Cible, action: string, champs: Record<string, string>) {
+  const actions = (await import(`${D}/_v10/carnet/actions`)) as unknown as Record<
+    string,
+    (fd: FormData) => Promise<void>
+  >;
+  process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+  try {
+    return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, ...champs }));
+  } finally {
+    delete process.env["APPORTEUR_CARNET_ENABLED"];
+  }
+}
+
 type Action = {
   nom: string;
   /** Sujet attaqué : « signe » (A/B) ou « en_cours » (AE/BE, complet pour signer). */
@@ -1898,69 +1912,85 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
-  // ── _v10/entreprises/actions-ma-liste.ts (lot 10-D4) ───────────────────────
+  // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────
   {
-    nom: "ajouterLigneAction",
+    nom: "ajouterContactAction",
     v10: true,
     famille: "signe",
-    appel: async (c) => {
-      const { ajouterLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
-      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
-      try {
-        return await ajouterLigneAction(
-          formulaire({ id: c.id, jeton: c.jeton, nom: "Atelier inventé" }),
-        );
-      } finally {
-        delete process.env["APPORTEUR_CARNET_ENABLED"];
-      }
-    },
+    appel: (c) => gesteCarnet(c, "ajouterContactAction", { entreprise: "Atelier inventé" }),
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=ajoutee#ma-liste",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
       ),
     ecrit: true,
   },
   {
-    nom: "noterLigneAction",
+    nom: "modifierEntrepriseAction",
     v10: true,
     famille: "signe",
-    appel: async (c) => {
-      const { noterLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
-      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
-      try {
-        return await noterLigneAction(
-          formulaire({ id: c.id, jeton: c.jeton, ligne: "ligne-inexistante", note: "note" }),
-        );
-      } finally {
-        delete process.env["APPORTEUR_CARNET_ENABLED"];
-      }
-    },
+    appel: (c) =>
+      gesteCarnet(c, "modifierEntrepriseAction", { ligne: "ligne-inexistante", entreprise: "X" }),
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=indisponible#ma-liste",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
       ),
     ecrit: false,
   },
   {
-    nom: "retirerLigneAction",
+    nom: "ajouterPersonneAction",
     v10: true,
     famille: "signe",
-    appel: async (c) => {
-      const { retirerLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
-      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
-      try {
-        return await retirerLigneAction(
-          formulaire({ id: c.id, jeton: c.jeton, ligne: "ligne-inexistante" }),
-        );
-      } finally {
-        delete process.env["APPORTEUR_CARNET_ENABLED"];
-      }
-    },
+    appel: (c) => gesteCarnet(c, "ajouterPersonneAction", { ligne: "ligne-inexistante", nom: "X" }),
     attendu: (i) =>
       expect(i).toBe(
-        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=indisponible#ma-liste",
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
       ),
     ecrit: false,
+  },
+  {
+    nom: "modifierPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "modifierPersonneAction", { personne: "fiche-inexistante", nom: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerPersonneAction", { personne: "fiche-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "retirerEntrepriseAction", { ligne: "ligne-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerCarnetAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerCarnetAction", { confirme: "oui" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=toutEfface",
+      ),
+    ecrit: true,
   },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {
