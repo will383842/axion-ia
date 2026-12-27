@@ -84,7 +84,15 @@ export async function lireListeApporteurs(o: {
       creeAt: true,
       signeParSocieteAt: true,
       _count: { select: { presentations: true } },
-      commissions: { select: { statut: true, montantCents: true } },
+      commissions: {
+        select: {
+          statut: true,
+          montantCents: true,
+          activite: true,
+          verseeAt: true,
+          releveMois: true,
+        },
+      },
     },
   });
 

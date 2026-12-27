@@ -196,7 +196,15 @@ export async function listerApporteurs(
       creeAt: true,
       signeParSocieteAt: true,
       _count: { select: { presentations: true } },
-      commissions: { select: { statut: true, montantCents: true } },
+      commissions: {
+        select: {
+          statut: true,
+          montantCents: true,
+          activite: true,
+          verseeAt: true,
+          releveMois: true,
+        },
+      },
     },
   });
   // UNE requête groupée pour toute la page (pas de lecture par apporteur).
@@ -247,6 +255,8 @@ export interface CommissionDeLApporteur {
   parrainage: boolean;
   creeAt: Date;
   verseeAt: Date | null;
+  /** Posé quand une reprise est imputée sur une autofacture. */
+  releveMois: string | null;
   /** Autofacture impossible faute de donnée : ce qui manque. */
   autofactureAttenteMotif: string | null;
 }
@@ -303,6 +313,7 @@ export async function lireFicheApporteur(id: string) {
         parrainage: true,
         creeAt: true,
         verseeAt: true,
+        releveMois: true,
         autofactureAttenteMotif: true,
       },
     }),

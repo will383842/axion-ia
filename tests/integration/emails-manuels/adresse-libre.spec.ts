@@ -1749,7 +1749,11 @@ describe("25. liens déjà en base, adresse saisie librement", () => {
     await db.emailOpposition.create({
       data: { emailHash: hash(marquee), effacementDemandeLe: new Date() },
     });
-    expect(await ecrireAAdresseLibre(entree(saisie))).toMatchObject({ statut: "connue" });
+    // L'adresse saisie est cherchée aussi : la fiche, et son autre adresse, sont vues avant tout.
+    expect(await ecrireAAdresseLibre(entree(saisie))).toEqual({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
     expect(await fiches(saisie)).toEqual([]);
     expect(await ouvrirSur("Trainer", f.id)).toMatchObject({
       ok: false,

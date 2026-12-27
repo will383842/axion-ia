@@ -35,6 +35,7 @@ import {
   virementsFaitsFormAction,
 } from "@/server/actions/qualiopi/virements-a-faire";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import {
   lireVirementsSortants,
   totauxVirements,
@@ -96,7 +97,10 @@ export default async function VirementsAFairePage({ params, searchParams }: Page
   }
 
   const maintenant = new Date();
-  const vue = await lireVirementsSortants(maintenant, echeanceEffective);
+  const lus = await lireVirementsSortants(maintenant, echeanceEffective);
+  // Retirées AVANT tout calcul : les totaux ne portent que sur les lignes que le rôle peut ouvrir.
+  const voitApporteurs = peutOuvrirRubriqueApporteurs(acces.role);
+  const vue = voitApporteurs ? lus : lus.filter((v) => v.flux !== "apporteur");
   const missions = vue.filter(
     (v) => v.flux === "formateur" && v.origineReleve === "passage_mission",
   );
@@ -287,8 +291,8 @@ export default async function VirementsAFairePage({ params, searchParams }: Page
       <AdminCard>
         <h2 className="admin-h2">Autres virements (inchangés)</h2>
         <p className="admin-muted">
-          « Virement fait » reste sur leur écran : relevés mensuels sur le relevé, commissions sur
-          la page des commissions.
+          « Virement fait » reste sur leur écran : relevés mensuels sur le relevé
+          {voitApporteurs ? ", commissions sur la page des commissions" : ""}.
         </p>
         <table className="admin-table mt-[var(--space-admin-3)]">
           <thead>

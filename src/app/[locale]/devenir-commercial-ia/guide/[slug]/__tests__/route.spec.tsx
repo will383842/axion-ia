@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const SUJET = "combien-gagne-un-apporteur-d-affaires";
+const FERMEE = "recommander-la-journee-ia-industriel";
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -22,14 +23,24 @@ async function route(apercu: boolean) {
 
 afterEach(() => vi.doUnmock("@/lib/refonte/apercu"));
 
-describe("route des guides apporteurs, tout éteint", () => {
-  it("aucune adresse construite", async () => {
+describe("route des guides apporteurs", () => {
+  it("une adresse construite par page ouverte", async () => {
     const r = await route(false);
-    expect(await r.generateStaticParams()).toEqual([]);
+    const { PAGES_OUVERTES } = await import("@/features/pages-apporteurs/interrupteurs");
+    const slugs = (await r.generateStaticParams()).map((p) => p.slug);
+    expect(slugs.sort()).toEqual([...PAGES_OUVERTES].sort());
+  });
+
+  it("public : une page ouverte s'affiche, indexable", async () => {
+    const r = await route(false);
+    const meta = await r.generateMetadata(props(SUJET));
+    expect(JSON.stringify(meta.robots ?? {})).not.toContain('"index":false');
+    expect(String(meta.alternates?.canonical)).toContain(`/guide/${SUJET}`);
+    await expect(r.default(props(SUJET))).resolves.toBeTruthy();
   });
 
   it.each([
-    [SUJET, "fr"],
+    [FERMEE, "fr"],
     [SUJET, "en"],
     ["inconnu", "fr"],
   ])("public : %s (%s) répond 404", async (slug, locale) => {
@@ -40,7 +51,7 @@ describe("route des guides apporteurs, tout éteint", () => {
 
   it("aperçu administrateur : rendue, en noindex", async () => {
     const r = await route(true);
-    expect((await r.generateMetadata(props(SUJET))).robots).toEqual({
+    expect((await r.generateMetadata(props(FERMEE))).robots).toEqual({
       index: false,
       follow: false,
     });
@@ -54,7 +65,9 @@ describe("route des guides apporteurs, tout éteint", () => {
     expect(bouton).toBeGreaterThan(html.indexOf("aa-hero-t"));
     expect(bouton).toBeLessThan(html.indexOf("aa-vis"));
     // Aucun lien vers une page fermée, aucun texte de maquette, aucun jeton.
-    expect(html).not.toContain("/guide/simulateur");
+    const { PAGES_OUVERTES } = await import("@/features/pages-apporteurs/interrupteurs");
+    for (const [, slug] of html.matchAll(/\/devenir-commercial-ia\/guide\/([a-z0-9-]+)/g))
+      expect(PAGES_OUVERTES).toContain(slug);
     expect(html).not.toMatch(/emplacement|à créer|affiché seulement si|\{\{/i);
     expect(html).toContain('type="application/ld+json"');
     expect(html).not.toContain("<script src");
@@ -62,14 +75,14 @@ describe("route des guides apporteurs, tout éteint", () => {
 
   it("aperçu : contenu écrit mais gabarit absent, 404 et jamais d'erreur", async () => {
     const reel = await import("@/features/pages-apporteurs/publication");
-    const contenu = await reel.lireContenu(SUJET);
+    const contenu = await reel.lireContenu(FERMEE);
     vi.doMock("@/features/pages-apporteurs/publication", () => ({
       ...reel,
       lireContenu: async () => contenu,
       gabaritExiste: async () => false,
     }));
     const r = await route(true);
-    const guide = props("comment-fonctionne-l-apport-d-affaires");
+    const guide = props(FERMEE);
     await expect(r.default(guide)).rejects.toThrow("NOT_FOUND");
     expect(await r.generateMetadata(guide)).toEqual({});
     vi.doUnmock("@/features/pages-apporteurs/publication");
@@ -121,7 +134,7 @@ describe("route des guides apporteurs, tout éteint", () => {
       lireContenu: async () => null,
     }));
     const r = await route(true);
-    await expect(r.default(props("questions-apporteur-d-affaires"))).rejects.toThrow("NOT_FOUND");
+    await expect(r.default(props(FERMEE))).rejects.toThrow("NOT_FOUND");
     vi.doUnmock("@/features/pages-apporteurs/publication");
   });
 });
