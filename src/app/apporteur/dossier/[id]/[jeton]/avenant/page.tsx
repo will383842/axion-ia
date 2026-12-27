@@ -350,10 +350,10 @@ export default async function AvenantPage({ params }: PageProps) {
   );
 }
 
-/** Le texte de l'avenant n° 2, 3 ou 4 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
 /** Ce qui tient lieu de date d'acceptation à l'écran tant que le clic n'est pas fait. */
 const DATE_ACCEPTATION_AVANT_CLIC = "date de votre acceptation";
 
+/** Le texte de l'avenant n° 2, 3 ou 4 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
 function avenantRempliOuModele(
   dossier: Parameters<typeof remplirAvenantAccepte>[0],
   avenant: Parameters<typeof remplirAvenantAccepte>[1],
