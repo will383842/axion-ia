@@ -79,6 +79,10 @@ statut sur **`/api/internal/backups`** (auth **HMAC** calquée sur `kb/ingest`, 
 `.github/workflows/restore-drill-monthly.yml` (gardé par `vars.MONTHLY_RESTORE_DRILL_ENABLED`) :
 restore multi-composant sur cibles jetables, écrit un `RestoreDrill` + Telegram + Healthchecks.
 
+Depuis le 2026-12-28, sept tests : Postgres, Secrets, DocuSeal, Plausible Postgres, Plausible ClickHouse,
+fichiers déposés (lus en flux) et pièces légales (20 copies comparées à la source). Un seul à la fois :
+`gh workflow run restore-drill-monthly.yml -f test=pieces-legales` (« tous » par défaut).
+
 ## RTO / RPO cibles (à chiffrer après premier drill)
 
 | Classe                     | RPO actuel  | RPO cible (ADR 0032) | RTO cible                            |
