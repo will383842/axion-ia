@@ -102,14 +102,14 @@ export async function VueEntreprisesV10({
     RESERVATION_PROVISOIRE_JOURS,
     reservation2_11,
   );
-  // Les montants de « Terminées » et « Réservées et confirmées » (une vente payée y reste longtemps) : lus
-  // du figé, pour les seules déclarations de CET apporteur, et seulement si le groupe est affiché.
-  const idsTerminees = [
-    ...(!filtre || filtre === "protegees" ? groupes.protegees : []),
-    ...(!filtre || filtre === "terminees" ? groupes.terminees : []),
-  ].map((d) => d.id);
+  // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
+  // qu'on vient de lire), et seulement si le groupe est affiché.
+  const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
+  // « Réservées et confirmées » aussi : une vente payée y reste des mois, l'argent gagné doit s'y voir.
+  const idsReservees = !filtre || filtre === "protegees" ? groupes.protegees.map((d) => d.id) : [];
+  const idsAvecArgent = [...idsReservees, ...idsTerminees];
   const commissions =
-    idsTerminees.length > 0 ? await lireCommissionsDesPresentations(idsTerminees) : new Map();
+    idsAvecArgent.length > 0 ? await lireCommissionsDesPresentations(idsAvecArgent) : new Map();
 
   // « Compléter » : `null` interrupteur éteint (aucune lecture) ; jamais en console.
   const complements = contexte.mode === "apporteur" ? await lireMesComplements(dossier.id) : null;

@@ -108,12 +108,13 @@ export async function lireFacturesRefusees(apporteurId: string): Promise<Map<str
       orderBy: { saisieAt: "asc" },
       select: { commissionIds: true, statut: true, motifCode: true },
     });
-    const out = new Map<string, string>();
-    for (const f of l)
-      for (const id of f.commissionIds)
-        if (f.statut === "refusee") out.set(id, f.motifCode ?? "autre");
-        else out.delete(id);
-    return out;
+    // La facture la plus récente de chaque ligne : la liste est lue dans l'ordre de saisie.
+    const derniere = new Map(l.flatMap((f) => f.commissionIds.map((id) => [id, f] as const)));
+    return new Map(
+      [...derniere]
+        .filter(([, f]) => f.statut === "refusee")
+        .map(([id, f]) => [id, f.motifCode ?? "autre"]),
+    );
   } catch {
     return new Map();
   }

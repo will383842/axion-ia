@@ -53,7 +53,7 @@ export function CarteEntreprise({
 }: {
   declaration: DeclarationVue;
   contratDepuis2_8: boolean;
-  /** Les commissions ENREGISTRÉES de cette déclaration (« Terminées » et « Réservées et confirmées »). */
+  /** Les commissions ENREGISTRÉES de cette déclaration (groupe « Terminées » seulement). */
   commissions?: ReadonlyArray<Pick<CommissionDeLaPresentation, "montantCents" | "statut">>;
   /** Lien personnel de réservation (déclaration réservée, interrupteur allumé) : bloc réemployé tel quel. */
   lienReservation?: string | undefined;
