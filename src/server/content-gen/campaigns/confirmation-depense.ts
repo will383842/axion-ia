@@ -56,7 +56,13 @@ export function evaluerDepense(d: {
     maxUsd,
     resteJourUsd,
     resteMoisUsd,
-    montants: [estimeUsd, maxUsd, resteJourUsd, resteMoisUsd].map(montant).join("|"),
+    montants: [
+      ...[estimeUsd, maxUsd, resteJourUsd, resteMoisUsd].map(montant),
+      // Les chiffres de l'alerte de réservation sont eux aussi montrés à l'écran.
+      (alerteReservation?.match(/\d+(?:,\d+)?/g) ?? []).join("_"),
+    ]
+      .join("|")
+      .slice(0, 200),
     phrases: [
       estimeUsd === null
         ? "Montant estimé : inconnu, la campagne est sans limite."

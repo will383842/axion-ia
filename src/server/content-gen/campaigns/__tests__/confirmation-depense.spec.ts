@@ -34,3 +34,19 @@ describe("jugerConfirmation", () => {
     expect(jugerConfirmation(null, { confirmee: false, montants: "" })).toBe("ok");
   });
 });
+
+describe("empreinte des montants", () => {
+  const avec = (alerteReservation: string) =>
+    evaluerDepense({
+      estimeUsd: 15,
+      maxUsd: 30,
+      resteJourUsd: 10,
+      resteMoisUsd: 100,
+      alerteReservation,
+    })!.montants;
+
+  it("une autre campagne a changé le montant réservé : les montants ont changé", () => {
+    expect(avec("réserve jusqu'à 18 $ sur 10 $")).not.toBe(avec("réserve jusqu'à 27 $ sur 10 $"));
+    expect(avec("réserve jusqu'à 18 $ sur 10 $").length).toBeLessThanOrEqual(200);
+  });
+});
