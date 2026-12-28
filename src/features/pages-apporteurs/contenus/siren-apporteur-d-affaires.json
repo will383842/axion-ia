@@ -1,9 +1,10 @@
 {
   "slug": "siren-apporteur-d-affaires",
   "titre": "Faut-il un SIREN pour être apporteur d'affaires ?",
-  "description": "Chez Axion-IA.com, la signature demande un SIREN actif. Ce que vous pouvez faire sans numéro, et où vous renseigner.",
+  "description": "Oui, chez Axion-IA.com la signature demande un SIREN actif. Ce que vous pouvez déjà faire sans numéro, micro-entreprise ou société, et où vous renseigner.",
   "h1": "Faut-il un SIREN pour être apporteur d'affaires ?",
   "h1Accent": "SIREN",
+  "accroche": "Sans numéro SIREN, se lancer paraît flou : un premier rendez-vous permet déjà de savoir quoi préparer.",
   "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
@@ -221,6 +222,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Une fois immatriculé, que trouvez-vous ?",
+    "accent": "immatriculé",
+    "espace": "Au moment de déclarer une entreprise, votre espace demande l'établissement visité, identifié par son propre numéro SIRET.",
+    "pageWeb": "La page à votre nom accompagne une activité déclarée, avec laquelle vous vous présentez aux dirigeants en indépendant.",
+    "carte": "Une carte à imprimer donne à votre jeune activité un premier support concret, sans maquette à concevoir vous-même."
+  },
   "premierClient": {
     "intertitre": "SIREN en poche, quel premier geste ?",
     "accent": "premier geste",

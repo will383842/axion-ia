@@ -1750,13 +1750,16 @@ export async function constaterChallengesAvecEtat(
           : {}),
       },
     });
-    const constatables = lus.filter((c) =>
-      challengeConstatable({
-        debutLe: jour(c.debutLe),
-        finLe: jour(c.finLe),
-        statut: c.statut,
-        archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
-      }),
+    const constatables = lus.filter(
+      (c) =>
+        // Niveaux éteints : un challenge à niveaux n'est ni constaté, ni recompté, ni ajusté.
+        (paliersActifs || (c.niveau ?? null) === null || c.niveau === "cooptation") &&
+        challengeConstatable({
+          debutLe: jour(c.debutLe),
+          finLe: jour(c.finLe),
+          statut: c.statut,
+          archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+        }),
     );
     const challenges = constatables.filter(
       (c) => options.challengeId === undefined || c.id === options.challengeId,

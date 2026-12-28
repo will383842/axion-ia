@@ -12,6 +12,7 @@ import { View, Document, Text, StyleSheet, Image } from "@react-pdf/renderer";
 import { QualiopiPage, DocSection, FieldRow, NdaFieldRow, BulletList, pdfStyles } from "./cadre-v2";
 import { LEGAL_MENTIONS, HANDICAP_PARTENAIRES } from "@/server/qualiopi/legal/legal-mentions";
 import { ASSISTANCE_DISTANCE } from "@/server/qualiopi/legal/assistance-distance";
+import { ESPACE_CLIENT_LIVRET } from "@/content/information-espace-client";
 import { ENCART_VIOLENCES, TITRE_ENCART_VIOLENCES } from "@/content/prevention-violences";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { phraseEffectifEtModalite } from "@/server/qualiopi/convocation-v2/decision";
@@ -369,6 +370,12 @@ export function LivretAccueilPdf({
             sont conservées tant que la relation dure, puis le temps des délais légaux de
             réclamation.
           </Text>
+          {/* Espace client de l'employeur : texte partagé (`information-espace-client.ts`). */}
+          {ESPACE_CLIENT_LIVRET.map((paragraphe) => (
+            <Text key={paragraphe.slice(0, 12)} style={local.bodyText}>
+              {paragraphe}
+            </Text>
+          ))}
           <Text style={local.bodyText}>
             Vous disposez des droits d'accès, de rectification, d'effacement, de limitation et de
             portabilité de vos données, ainsi que du droit de vous opposer à leur traitement.

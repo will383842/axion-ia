@@ -2,10 +2,11 @@
   "avantages": [],
   "misAJour": "2026-12-27",
   "slug": "fonctionnaire-apporteur-d-affaires",
-  "titre": "Un fonctionnaire peut-il être apporteur d'affaires ?",
+  "titre": "Fonctionnaire et apporteur d'affaires : est-ce permis ?",
   "description": "Agent public et recommandation d'entreprises : interroger son administration avant tout, puis SIREN actif demandé pour signer avec Axion-IA.com.",
   "h1": "Un fonctionnaire peut-il être apporteur d'affaires ?",
   "h1Accent": "fonctionnaire",
+  "accroche": "Agent public, vous hésitez à parler d'une activité annexe tant que les règles de cumul restent floues.",
   "reponse": "Seule votre administration peut répondre, car les agents publics suivent des règles de cumul d'activités. Posez-lui la question par écrit avant tout, et sachez que notre contrat demande un SIREN actif.",
   "chapo": "La page qui suit décrit la démarche, pas la réponse : celle-ci dépend de votre poste et de votre employeur public.",
   "fil": "Agent public",
@@ -197,6 +198,13 @@
       "accent": "officielle"
     }
   ],
+  "vitrine": {
+    "intertitre": "Quoi préparer après l'accord de votre administration ?",
+    "accent": "administration",
+    "espace": "Seulement après une réponse écrite favorable et le contrat signé, l'espace personnel accueille vos premières entreprises déclarées.",
+    "pageWeb": "Relisez avec soin ce qu'affiche votre page web, pour qu'elle reste compatible avec l'autorisation obtenue de votre employeur.",
+    "carte": "Une carte à imprimer, réservée à la sphère privée, porte un QR vers votre page et non vers votre service."
+  },
   "premierClient": {
     "intertitre": "Comment débuter dans un cadre autorisé ?",
     "accent": "cadre autorisé",

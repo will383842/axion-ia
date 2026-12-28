@@ -103,6 +103,9 @@ export type Antivirus = (
   delaiMs: number,
 ) => Promise<VerdictAntivirus>;
 
+const antivirusContact: Antivirus = (flux, delaiMs) =>
+  analyserFlux(flux, delaiMs, "pièce jointe d'un message");
+
 // ---- 1. L'annonce ----------------------------------------------------------
 
 export interface PieceAnnoncee {
@@ -339,7 +342,7 @@ async function parcourir(
  */
 export async function verifierObjetTemporaire(
   ligne: Pick<LigneAControler, "nomFichier" | "tailleOctets" | "cleStockage">,
-  antivirus: Antivirus = analyserFlux,
+  antivirus: Antivirus = antivirusContact,
 ): Promise<VerdictObjet> {
   const { nomFichier: nom, cleStockage: cle } = ligne;
   try {
@@ -525,7 +528,7 @@ export interface BilanFinalisation {
 export async function finaliserPiecesJointes(
   submissionId: string,
   jeton: string,
-  antivirus: Antivirus = analyserFlux,
+  antivirus: Antivirus = antivirusContact,
 ): Promise<BilanFinalisation> {
   const jetonHash = empreinteJeton(jeton);
   const pris = await prisma.submissionAttachment.updateMany({
@@ -628,7 +631,7 @@ export async function nettoyerPiecesJointesContact(
   } = {},
 ): Promise<BilanNettoyage> {
   if (!isR2Configured()) return { demandesReprises: 0, temporairesSupprimes: 0 };
-  const antivirus = deps.antivirus ?? analyserFlux;
+  const antivirus = deps.antivirus ?? antivirusContact;
   const accuse =
     deps.accuse ??
     (async (id: string) => (await import("./accuse-contact")).envoyerAccuseDiffere(id));

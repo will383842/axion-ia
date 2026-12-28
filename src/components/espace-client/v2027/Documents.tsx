@@ -37,7 +37,7 @@ export const PHRASE_LIEN_ENVOYE =
 
 /** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
 export const PHRASE_REMIS_AUTREMENT =
-  "Certains documents de session, comme la convention ou les certificats, vous sont remis par votre interlocuteur habituel.";
+  "Certains documents de session, comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
 
 export interface DocumentASigner {
   readonly cle: string;

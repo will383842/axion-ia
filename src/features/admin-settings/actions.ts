@@ -28,6 +28,10 @@ const ECRANS_DES_CLES_PROTEGEES: ReadonlyArray<readonly [prefixe: string, refus:
     "Ce texte se change dans Apporteurs › E-mails envoyés aux apporteurs",
   ],
   [
+    "espace_client.",
+    "Ce réglage est protégé : il se change dans Interrupteurs Qualiopi, carte « Espace client »",
+  ],
+  [
     "questionnaire_avant_audit.",
     "Ce texte se change sur la page d'un questionnaire avant audit, « Texte de base du premier e-mail »",
   ],

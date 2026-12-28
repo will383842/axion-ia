@@ -7,6 +7,7 @@ vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 import { renderEmailTemplate } from "./index";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import { horsOutlook } from "./__tests__/hors-outlook";
 
 const JETON = "JETONabc123.SIGNATUREdef456";
 const LIEN = `https://axion-ia.com/fr/portail/signer/${JETON}`;
@@ -21,7 +22,7 @@ describe("devis-envoi : le lien de signature n'est jamais imprimé en clair", ()
   it("lien valide → bouton présent, jeton une seule fois (le href), aperçu sans lien", async () => {
     const r = await renderEmailTemplate("devis-envoi", "fr", BASE);
     expect(r.html).toContain("Signer le devis en ligne");
-    expect(r.html.split(JETON).length - 1).toBe(1);
+    expect(horsOutlook(r.html).split(JETON).length - 1).toBe(1);
     expect(r.html).toMatch(new RegExp(`<a[^>]*href="${LIEN}"`));
     expect(r.html).toContain("Pour signer, ouvrez");
   });
