@@ -111,7 +111,7 @@ export function commissionVsl(montant: string | null): {
       montant: "Sur chaque mission signée",
       apres: "et payée, détaillée dans votre contrat",
       sousLigne:
-        "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %, réduite au prorata en cas de remise.",
+        "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
     };
   }
   return {
@@ -121,7 +121,7 @@ export function commissionVsl(montant: string | null): {
     montant: `${montant}\u00a0HT`,
     apres: "par journée de formation facturée",
     sousLigne:
-      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %, réduite au prorata en cas de remise.",
+      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
   };
 }
 

@@ -49,6 +49,7 @@ import {
   SURTITRE,
   TAUX_MISE_EN_SERVICE,
   UN_OU_DIX,
+  type QuestionApporteur,
 } from "./contenu-2027";
 import {
   ICONE_MISE_EN_SERVICE,
@@ -71,6 +72,8 @@ export interface ReglagesCorpsApporteurs {
   depuis: Readonly<Record<Place, string>>;
   /** Données structurées de la page : la principale seulement (une annexe n'en émet pas). */
   donnees?: ReactNode;
+  /** Questions affichées ; absentes : celles de la page principale. */
+  questions?: ReadonlyArray<QuestionApporteur>;
   /** Fil d'Ariane : la principale seulement. */
   fil?: ReactNode;
 }
@@ -158,6 +161,7 @@ function Duo({
 export function CorpsCommunApporteurs2027({
   depuis,
   donnees = null,
+  questions = FAQ,
   fil = null,
 }: ReglagesCorpsApporteurs) {
   return (
@@ -366,7 +370,7 @@ export function CorpsCommunApporteurs2027({
         <p className="lap-detail lap-detail--sombre">{COMMENCER.statut}</p>
         <div className="lap-faq">
           <h3 className="lap-faq-t">{FAQ_TITRE}</h3>
-          <FaqListe id="faq-apporteurs" questions={FAQ} />
+          <FaqListe id="faq-apporteurs" questions={questions} />
         </div>
         {liensComprendre().map((l) => (
           <p key={l.href} className="lap-lien">

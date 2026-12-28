@@ -201,7 +201,8 @@ export const essaiSituation = () => ({
           },
           {
             titre: "La demande d'accord",
-            texte: "Il demande au dirigeant s'il peut le présenter.",
+            texte:
+              "Il demande au dirigeant s'il peut le présenter, puis attend une réponse claire avant d'aller plus loin dans la démarche, sans insister ni promettre quoi que ce soit au dirigeant.",
             origine: "page-du-site",
           },
           {

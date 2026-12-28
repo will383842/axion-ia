@@ -23,7 +23,7 @@ export const DESCRIPTION_PAGE =
   "Devenez apporteur d’affaires indépendant pour Axion-IA.com : une commission sur chaque Journée IA payée, sans exclusivité ni frais d’entrée. Postulez.";
 
 /** Date de la dernière mise à jour des textes de cette page : affichée, et `dateModified` du JSON-LD. */
-export const DATE_MAJ = { iso: "2026-12-25", lisible: "25 décembre 2026" } as const;
+export const DATE_MAJ = { iso: "2026-12-28", lisible: "28 décembre 2026" } as const;
 
 export const RESERVATION_REJOINDRE = "/appel/apporteur?depuis=rejoindre";
 
