@@ -73,14 +73,16 @@
 .p27 .aa .aa-ap-menu b {
   width: 100%;
 }
-.p27 .aa .aa-ap-menu span {
+.p27 .aa .aa-ap-menu > span {
   width: 8px;
   height: 8px;
   overflow: hidden;
   border-radius: 50%;
   background: currentColor;
-  color: transparent;
-  overflow-wrap: anywhere;
+}
+/* Au téléphone, une rangée de points : le mot n'est pas rendu, rien ne déborde. */
+.p27 .aa .aa-ap-mot {
+  display: none;
 }
 .p27 .aa .aa-ap-menu .aa-ap-ici {
   background: var(--color-terracotta-on-mocha);
@@ -299,13 +301,16 @@
   .p27 .aa .aa-ap-menu b {
     margin-bottom: 8px;
   }
-  .p27 .aa .aa-ap-menu span {
+  .p27 .aa .aa-ap-menu > span {
     width: auto;
     height: auto;
     padding: 4px 8px;
     border-radius: 8px;
     background: transparent;
     color: inherit;
+  }
+  .p27 .aa .aa-ap-mot {
+    display: contents;
   }
   .p27 .aa .aa-ap-menu .aa-ap-ici {
     background: var(--color-terracotta-on-mocha);
