@@ -27,6 +27,7 @@ import {
   ajouterEntreprise,
   ajouterPersonne,
   lireCarnet,
+  modifierPersonne,
 } from "@/features/apporteurs-reseau/carnet/service";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -248,6 +249,19 @@ describe("retours du CRM sur un contact transmis", () => {
     await retour("erasure", t.transmission);
     expect((await fiche(meme.fiche)).effaceLe).not.toBeNull();
     expect((await fiche(collegue.fiche)).effaceLe).toBeNull();
+  });
+
+  it("fiche renommée après l'envoi : le remplaçant noté ailleurs reste intact", async () => {
+    const telephone = "0611000009";
+    const t = await transmise(a, { telephone });
+    const remplacant = await notee(b, { nom: "Martin", telephone });
+    expect(await modifierPersonne(a, t.fiche, { nom: "Martin", telephone })).toMatchObject({
+      ok: true,
+    });
+    await retour("consent_optout", t.transmission);
+    await retour("erasure", t.transmission);
+    expect(await fiche(remplacant.fiche)).toMatchObject({ bloqueLe: null, effaceLe: null });
+    expect((await fiche(t.fiche)).effaceLe).not.toBeNull();
   });
 
   it("chaque fiche modifiée est tracée, chez l'apporteur qui la porte", async () => {
