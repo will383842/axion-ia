@@ -192,8 +192,15 @@ if [ -n "${RESTORE_KEY:-}" ]; then
   echo "→ Mode restore depuis : s3://${R2_BUCKET_NAME}/${RESTORE_KEY}"
   s3 s3 cp "s3://${R2_BUCKET_NAME}/${RESTORE_KEY}" "${WORK_DIR}/restore.enc"
   echo "→ Decrypt + decompress"
+  # Phrase précédente (rotation) : seulement si la bibliothèque est à côté du script.
+  PHRASE_SAUVEGARDE_VAR=BACKUP_ENCRYPTION_PASSPHRASE
+  if [ -f "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh" ]; then
+    # shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+    source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+    choisir_phrase_sauvegarde "${WORK_DIR}/restore.enc"
+  fi
   openssl enc -d -aes-256-cbc -pbkdf2 -salt \
-    -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
+    -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
     -in "${WORK_DIR}/restore.enc" -out "${WORK_DIR}/restore.dump.gz"
   gunzip "${WORK_DIR}/restore.dump.gz"
   echo "→ Test pg_restore --list (validates dump integrity, no DB write)"
