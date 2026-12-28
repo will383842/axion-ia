@@ -9,7 +9,7 @@ import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 export async function lireComplementsAValider(
   challengeId?: string,
-): Promise<Array<{ creeAt: Date }>> {
+): Promise<Array<{ creeAt: Date; challengeId: string }>> {
   if (!challengesPaliersActifs()) return [];
   const versements = await prisma.challengePrimeVersement.findMany({
     where: { statut: "a_valider" },
@@ -23,14 +23,14 @@ export async function lireComplementsAValider(
       statut: "validee",
       ...(challengeId ? { challengeId } : {}),
     },
-    select: { id: true },
+    select: { id: true, challengeId: true },
   });
-  const restent = new Set(validees.map((p) => p.id));
+  const restent = new Map(validees.map((p) => [p.id, p.challengeId]));
   // Une ligne par prime : la plus ancienne l'emporte.
   const vues = new Set<string>();
   return versements.flatMap((v) => {
     if (!restent.has(v.primeId) || vues.has(v.primeId)) return [];
     vues.add(v.primeId);
-    return [{ creeAt: v.creeAt }];
+    return [{ creeAt: v.creeAt, challengeId: restent.get(v.primeId)! }];
   });
 }

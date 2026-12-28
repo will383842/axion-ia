@@ -2,7 +2,27 @@
 
 import { AdminCard } from "@/components/admin/ui";
 import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
-import type { ResultatSimulation } from "@/features/apporteurs-reseau/challenge-simulation";
+import type {
+  LigneSimulation,
+  ResultatSimulation,
+} from "@/features/apporteurs-reseau/challenge-simulation";
+
+const STATUTS: Readonly<Record<string, string>> = {
+  a_valider: "prime à valider",
+  validee: "prime déjà validée",
+  refusee: "prime refusée",
+  a_reprendre: "prime à reprendre",
+  reprise: "prime reprise",
+};
+
+/** Où en est cette ligne, et ce qu'elle ajoute au total : sans cela, un niveau atteint passe pour dû. */
+function suite(l: LigneSimulation): string {
+  if (l.autrePrimeSurLaPeriode) return "une autre prime couvre déjà la période, rien à valider";
+  const statut = l.primeStatut ? (STATUTS[l.primeStatut] ?? l.primeStatut) : null;
+  if (l.aValiderHtCents === 0)
+    return `${statut ?? "délai de création terminé"}, rien de plus à valider`;
+  return `${statut ? `${statut}, ` : ""}à valider : ${montantEnLettres(l.aValiderHtCents)} HT`;
+}
 
 export function SimulationPrimes({
   s,
@@ -28,8 +48,7 @@ export function SimulationPrimes({
               .map((l) => (
                 <li key={l.apporteurId}>
                   {l.nom} : {l.nbJournees} Journée(s), niveau {l.palierRang},{" "}
-                  {montantEnLettres(l.montantHtCents)} HT
-                  {l.autrePrimeSurLaPeriode ? " (une autre prime couvre déjà la période)" : ""}
+                  {montantEnLettres(l.montantHtCents)} HT en tout ({suite(l)})
                 </li>
               ))}
           </ul>

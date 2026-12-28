@@ -20,6 +20,7 @@ import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupte
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { prisma } from "@/lib/prisma";
@@ -43,6 +44,20 @@ const GROUPES: ReadonlyArray<{ cle: EtatListe; titre: string }> = [
 
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
+async function compterPrimesAValider(): Promise<Map<string, number>> {
+  const [primes, complements] = await Promise.all([
+    prisma.challengePrime.groupBy({
+      by: ["challengeId"],
+      where: { statut: "a_valider" },
+      _count: { _all: true },
+    }),
+    lireComplementsAValider(),
+  ]);
+  const nombres = new Map(primes.map((g) => [g.challengeId, g._count._all]));
+  for (const c of complements) nombres.set(c.challengeId, (nombres.get(c.challengeId) ?? 0) + 1);
+  return nombres;
+}
+
 export default async function ChallengesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
@@ -55,19 +70,8 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
     !liensProgramme && challengesPrimesActifs() && peutOuvrirRubriqueApporteurs(acces.role);
   // Combien de primes attendent, challenge par challenge : un nombre seul, jamais un nom.
   const voitLesPrimes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
-  const enAttente = new Map(
-    voitLesPrimes
-      ? (
-          await prisma.challengePrime
-            .groupBy({
-              by: ["challengeId"],
-              where: { statut: "a_valider" },
-              _count: { _all: true },
-            })
-            .catch(() => [])
-        ).map((g) => [g.challengeId, g._count._all])
-      : [],
-  );
+  // Même compte que la fiche : primes et compléments. `null` : panne, jamais montrée comme un zéro.
+  const enAttente = voitLesPrimes ? await compterPrimesAValider().catch(() => null) : new Map();
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
@@ -158,6 +162,11 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           </p>
         </AdminCard>
       ) : null}
+      {enAttente === null ? (
+        <p role="alert">
+          Le nombre de primes à valider est indisponible : ouvrez les primes de chaque challenge.
+        </p>
+      ) : null}
       {tous.length === 0 ? <p>Aucun challenge pour l&apos;instant.</p> : null}
       {GROUPES.map(({ cle, titre }) => {
         const lignes = tous.filter((c) => etatDansLaListe(c, aujourdhui) === cle);
@@ -185,7 +194,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
                   {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
-                  {enAttente.has(c.id) ? (
+                  {enAttente?.has(c.id) ? (
                     <Link
                       href={`${base}/${c.id}/primes`}
                       className="inline-flex min-h-[44px] items-center underline"

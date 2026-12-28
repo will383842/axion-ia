@@ -46,7 +46,10 @@ export function CreerPrimeALaMain({
             <input name="motif" required minLength={3} maxLength={300} className="admin-input" />
           </label>
           <p className="text-[length:var(--text-admin-sm)]">
-            La prime reste « à valider » : rien n&apos;est versé par ce geste.
+            La prime reste « à valider » : rien n&apos;est versé par ce geste. Une seule prime par
+            personne et par challenge : le constat ne complétera jamais celle-ci, même si la
+            personne atteint ensuite un niveau plus haut. Avant la fin de sa période, laissez faire
+            le constat.
           </p>
           <div>
             <BoutonEnvoi className="admin-button">Créer la prime à valider</BoutonEnvoi>
