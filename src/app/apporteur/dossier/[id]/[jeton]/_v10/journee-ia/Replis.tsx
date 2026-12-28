@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { Bloc, type Fond } from "../blocs/Bloc";
 
@@ -25,17 +25,16 @@ function Chevron() {
   );
 }
 
+const MARQUE = "Axion-IA.com";
+
 /** Le nom de la marque ne se coupe jamais en fin de ligne. */
 export function SansCoupure({ texte }: { texte: string }) {
-  return texte.split(/(Axion-IA\.com)/).map((bout, i) =>
-    i % 2 === 1 ? (
-      <span key={i} className="whitespace-nowrap">
-        {bout}
-      </span>
-    ) : (
-      bout
-    ),
-  );
+  return texte.split(MARQUE).map((bout, i) => (
+    <Fragment key={i}>
+      {i > 0 ? <span className="whitespace-nowrap">{MARQUE}</span> : null}
+      {bout}
+    </Fragment>
+  ));
 }
 
 export function Pli({
