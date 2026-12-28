@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -275,5 +276,29 @@ describe("etapesDuParcours", () => {
       expect(e[3]!.etat).toBe("hors_parcours");
       expect(e.slice(0, 3).every((x) => x.etat === "a_venir")).toBe(true);
     }
+  });
+});
+
+describe("Fiche client : aucune teinte bleue sous la console, nom entier", () => {
+  it("l'en-tête remplace les jetons bleus de la peau dossier par ceux de la charte", () => {
+    const source = readFileSync(
+      "src/components/admin/dossier-client/fiche/EnTeteFiche.tsx",
+      "utf8",
+    );
+    for (const jeton of ["bg", "border", "accent", "title"]) {
+      expect(source).toContain(
+        `"--color-admin-bloc-bleu-${jeton}": "var(--color-admin-bloc-terracotta-${jeton})"`,
+      );
+    }
+    expect(source).toContain('"--color-admin-info": "var(--color-admin-solid-neutral)"');
+    expect(source).toContain("style={SANS_BLEU}");
+  });
+
+  it("le nom de l'entreprise passe à la ligne au lieu d'être coupé", () => {
+    const page = readFileSync(
+      "src/app/[locale]/(admin)/[adminPrefix]/qualiopi/clients/[id]/page.tsx",
+      "utf8",
+    );
+    expect(page).toMatch(/title=\{client\.raisonSociale\}\s+titreSurPlusieursLignes/);
   });
 });

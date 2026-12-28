@@ -41,11 +41,27 @@ export function etapesDuParcours(
   return hors === undefined ? etapes : [...etapes, { libelle: hors, etat: "hors_parcours" }];
 }
 
+/**
+ * La peau « dossier » peint en bleu les cartes de chiffres et l'étape courante. Ici, les couleurs de la charte,
+ * comme la console des apporteurs. Posé sur l'en-tête seul : `admin.css` ne change pas.
+ */
+const SANS_BLEU = {
+  "--color-admin-bloc-bleu-bg": "var(--color-admin-bloc-terracotta-bg)",
+  "--color-admin-bloc-bleu-border": "var(--color-admin-bloc-terracotta-border)",
+  "--color-admin-bloc-bleu-accent": "var(--color-admin-bloc-terracotta-accent)",
+  "--color-admin-bloc-bleu-title": "var(--color-admin-bloc-terracotta-title)",
+  "--color-admin-info": "var(--color-admin-solid-neutral)",
+  "--color-admin-info-soft": "var(--color-admin-neutral-soft)",
+} as React.CSSProperties;
+
 export async function enTeteFiche(ctx: ContexteFiche): Promise<React.ReactElement | null> {
   const enTete = await lireEnTete(ctx, lireClient360Cache);
   if (enTete === null) return null;
   return (
-    <div className="mb-[var(--space-admin-6)] flex flex-col gap-[var(--space-admin-4)]">
+    <div
+      className="mb-[var(--space-admin-6)] flex flex-col gap-[var(--space-admin-4)]"
+      style={SANS_BLEU}
+    >
       {enTete.statut !== "" ? (
         <Frise etiquette="Parcours du client" etapes={etapesDuParcours(enTete.statut)} />
       ) : null}

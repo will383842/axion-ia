@@ -5,7 +5,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CHEMIN_DEMANDER } from "@/server/espace-client/routes";
+import { INTROUVABLE } from "@/server/espace-client/pieces/introuvable";
+import { CHEMIN_DEMANDER, CHEMIN_ESPACE_CLIENT } from "@/server/espace-client/routes";
 
 import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "../../portail/_v2027/pieces";
 
@@ -63,6 +64,20 @@ export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
           Recevoir un nouveau lien
         </Link>
         <LienEcrire principal={false} />
+      </Etat>
+    </ChassisJeton>
+  );
+}
+
+/** Une pièce ou une prestation introuvable. Rien n'est lu : la même page pour tous. */
+export function Introuvable2027() {
+  return (
+    <ChassisJeton etiquette="client">
+      <Etat ton="neu" icone="info" titre={INTROUVABLE.titre} phrase={INTROUVABLE.phrase}>
+        <a className="btn" href={CHEMIN_ESPACE_CLIENT}>
+          <Ico n="home" />
+          {INTROUVABLE.retour}
+        </a>
       </Etat>
     </ChassisJeton>
   );
