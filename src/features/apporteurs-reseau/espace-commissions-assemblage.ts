@@ -210,6 +210,7 @@ function verificationDe(
   examen: ExamenAffiche | undefined,
   maintenant: Date,
   paiements?: PaiementsIntegraux,
+  figees?: EcheancesFigees,
 ): { verification: VerificationVue } | Record<string, never> {
   if (!examen || l.presentationId === null || !VERIFIABLE.has(etat)) return {};
   if (examen.enCours.has(l.presentationId)) {
@@ -219,6 +220,7 @@ function verificationDe(
       ouvertAt: examen.ouvertures?.get(l.presentationId),
       emissionAutofacture: l.autofactureNumero ? emission(l) : null,
       paiementIntegral: l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null,
+      echeanceFigee: l.autofactureNumero ? figees?.get(l.autofactureNumero) : null,
     });
     return {
       verification: {
@@ -263,6 +265,7 @@ function vueLigne(
   cle: string,
   paiements?: PaiementsIntegraux,
   verification: { verification: VerificationVue } | Record<string, never> = {},
+  figees?: EcheancesFigees,
 ): CommissionVue {
   const m = l.montantCents;
   const reprise = etat === "reprise_a_deduire" || etat === "reprise_deduite";
@@ -283,7 +286,8 @@ function vueLigne(
     factureLe: etat === "facturee" || etat === "versee" ? e : null,
     echeanceLe:
       etat === "facturee" && e
-        ? echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null)
+        ? ((l.autofactureNumero ? figees?.get(l.autofactureNumero) : null) ??
+          echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null))
         : null,
     verseeLe: etat === "versee" || etat === "reprise_deduite" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
@@ -312,6 +316,7 @@ function virements(
   regimes?: RegimesLus,
   paiements?: PaiementsIntegraux,
   enExamen?: ReadonlySet<string>,
+  figees?: EcheancesFigees,
 ): VirementAVenirVue[] {
   // Présentation dont l'appel d'origine est en examen ou non retenu : même chemin que le litige (la ligne n'est pas
   // comptée « à virer »), SANS en dire la raison (aucun libellé, aucun état de ligne ne change).
@@ -339,7 +344,7 @@ function virements(
     const base = {
       numero,
       factureLe: date,
-      echeanceLe: echeancePaiement(date, paiements?.get(numero)),
+      echeanceLe: figees?.get(numero) ?? echeancePaiement(date, paiements?.get(numero)),
       regime,
       ...(aVirer.some((l) => l.activite === "prime_challenge") ? { prime: true as const } : {}),
     };
@@ -371,6 +376,9 @@ function virements(
   return out.sort((a, b) => a.factureLe.getTime() - b.factureLe.getTime());
 }
 
+/** Échéance figée des pièces qui en portent une, par numéro. */
+export type EcheancesFigees = ReadonlyMap<string, Date>;
+
 /** Régime de TVA FIGÉ de chaque pièce (autofacture ou avoir), par numéro. */
 export type RegimesLus = ReadonlyMap<string, RegimeTva>;
 
@@ -380,6 +388,8 @@ export function assemblerEspaceCommissions(e: {
   regimeTva: RegimeTva;
   regimes?: RegimesLus;
   paiementsIntegraux?: PaiementsIntegraux;
+  /** Échéances figées sur les pièces, par numéro. Absent : calcul habituel. */
+  echeancesFigees?: EcheancesFigees;
   /** Factures reçues de l'apporteur, par référence interne : son numéro et l'échéance fixée au contrôle. */
   recues?: ReadonlyMap<string, { numero: string; dateFacture: Date; echeanceLe: Date | null }>;
   maintenant: Date;
@@ -482,6 +492,8 @@ export function assemblerEspaceCommissions(e: {
                     : etat,
               `h${hors.length}`,
               e.paiementsIntegraux,
+              {},
+              e.echeancesFigees,
             ),
             nature: "Prime exceptionnelle",
             prime: true,
@@ -499,7 +511,8 @@ export function assemblerEspaceCommissions(e: {
           etat === "suspendue" && c.rejetBancaire ? "suspendue_paiement" : etat,
           `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
           e.paiementsIntegraux,
-          verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
+          verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux, e.echeancesFigees),
+          e.echeancesFigees,
         ),
         ...pourquoiDe(c, sansDate),
       }),
@@ -541,7 +554,8 @@ export function assemblerEspaceCommissions(e: {
         etat: "facturee",
         numeroFacture: numero,
         factureLe: d,
-        echeanceLe: echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
+        echeanceLe:
+          e.echeancesFigees?.get(numero) ?? echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
         verseeLe: null,
         numeroAvoir: null,
         // Examen illisible : une de ces parts peut être en examen. Aucune raison n'est dite.
@@ -616,19 +630,24 @@ export function assemblerEspaceCommissions(e: {
     // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
     virements: e.tronque
       ? []
-      : virements(mes, e.regimeTva, e.regimes, e.paiementsIntegraux, e.presentationsSuspendues).map(
-          (v) => {
-            if (!estFactureRecue(v.numero)) return v;
-            const r = e.recues?.get(v.numero);
-            return {
-              ...v,
-              numero: r?.numero ?? v.numero,
-              factureLe: r?.dateFacture ?? v.factureLe,
-              echeanceLe: r?.echeanceLe ?? v.echeanceLe,
-              factureRecue: true as const,
-            };
-          },
-        ),
+      : virements(
+          mes,
+          e.regimeTva,
+          e.regimes,
+          e.paiementsIntegraux,
+          e.presentationsSuspendues,
+          e.echeancesFigees,
+        ).map((v) => {
+          if (!estFactureRecue(v.numero)) return v;
+          const r = e.recues?.get(v.numero);
+          return {
+            ...v,
+            numero: r?.numero ?? v.numero,
+            factureLe: r?.dateFacture ?? v.factureLe,
+            echeanceLe: r?.echeanceLe ?? v.echeanceLe,
+            factureRecue: true as const,
+          };
+        }),
     // Aucune pièce à télécharger pour une facture reçue : la route ne sert que notre série.
     pieces: [...pieces.values()]
       .filter((p) => !estFactureRecue(p.numero))

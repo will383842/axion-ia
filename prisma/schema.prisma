@@ -17704,6 +17704,9 @@ model PieceAutofactureApporteur {
   /// « emission » | « reprise_migration » | « rattrapage » (contrôlé par le code).
   origine          String             @db.VarChar(20)
   creeAt           DateTime           @default(now()) @map("cree_at") @db.Timestamptz(3)
+  /// Échéance figée à l'émission d'une facture retardée par une information manquante (art. 5.4).
+  /// NULL (toutes les autres pièces) : l'échéance se calcule comme avant.
+  echeanceAt       DateTime?          @map("echeance_at") @db.Timestamptz(3)
 
   @@index([apporteurId])
   @@map("pieces_autofacture_apporteur")

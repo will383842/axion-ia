@@ -570,6 +570,8 @@ function datesDePrestation(
 export function construireDonneesAutofacture(e: {
   /** Paiement intégral du client : le délai de 30 jours court de là (règle du 25/11). */
   paiementIntegral?: Date | null;
+  /** Échéance à inscrire telle quelle (facture retardée par une information manquante). */
+  echeanceFigee?: Date | null;
   numero: string;
   /** Période des prestations imprimée sur la pièce, ex. « commissions exigibles au 6 octobre 2026 ». */
   periodeLibelle: string;
@@ -608,7 +610,7 @@ export function construireDonneesAutofacture(e: {
       // L'autofacture est datée du jour d'établissement ; la date de prestation est celle de
       // l'encaissement INTÉGRAL du client (art. 4.7) quand elle est connue, sinon l'encaissement retenu.
       datePrestation: prestation?.libelle ?? dateFr(dateEncaissementRetenue(e.dateEmission)),
-      dateEcheance: dateFr(echeancePaiement(e.dateEmission, e.paiementIntegral)),
+      dateEcheance: dateFr(e.echeanceFigee ?? echeancePaiement(e.dateEmission, e.paiementIntegral)),
       contestationAvant: dateFr(limite),
       periodeLabel: e.periodeLibelle,
       sousTraitant: {
