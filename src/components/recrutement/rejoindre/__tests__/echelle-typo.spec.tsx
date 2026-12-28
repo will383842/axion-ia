@@ -19,8 +19,8 @@ describe("échelle typographique de la page Rejoindre (décision de Will, 08/12/
 
   it("pose les jetons agrandis sur le conteneur", () => {
     expect(JETONS_TYPO["--fs-body"]).toBe("clamp(1.125rem,1.05rem + 0.3vw,1.25rem)");
-    expect(JETONS_TYPO["--fs-h1"]).toBe("clamp(2.25rem,5vw,3.5rem)");
-    expect(JETONS_TYPO["--fs-h2"]).toBe("clamp(1.625rem,3vw,2.25rem)");
+    expect(JETONS_TYPO["--fs-h1"]).toBe("clamp(2.25rem, 1rem + 5vw, 5rem)");
+    expect(JETONS_TYPO["--fs-h2"]).toBe("clamp(1.85rem, 1rem + 3vw, 3.5rem)");
     expect(JETONS_TYPO["--fs-btn"]).toBe("1.125rem");
     expect(html).toContain("--fs-body:clamp(1.125rem,1.05rem + 0.3vw,1.25rem)");
   });

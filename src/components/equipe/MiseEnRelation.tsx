@@ -18,7 +18,8 @@ const ETAPES_V1A: ReadonlyArray<Etape> = [
   {
     numero: "1",
     titre: "Vous écrivez à Axion-IA.com",
-    texte: "Depuis cette page, avec le bouton « Écrire à Axion-IA.com », ou en réservant un appel.",
+    texte:
+      "Depuis cette page, avec le bouton «\u00a0Écrire à Axion-IA.com\u00a0», ou en réservant un appel.",
     qui: "Avec vous",
     ill: "ill-env",
   },
@@ -82,7 +83,7 @@ export function MiseEnRelation({
           <p className="chap">
             <span>
               {avecMarque(
-                `${prenom} transmet votre demande ; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
+                `${prenom} transmet votre demande\u00a0; Axion-IA.com fait la proposition et réalise l'accompagnement.`,
               )}
             </span>
           </p>
