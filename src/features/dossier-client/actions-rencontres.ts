@@ -24,6 +24,7 @@ import {
   garderSuiteEtEcheance,
   suiviApresLAppelSchema,
 } from "@/features/admin-rendezvous/suivi";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import { exigerAccesEchanges } from "./acces";
 import { assurerRencontrePourCalendly } from "./rencontre-calendly";
 import { relancerApresRattachement, validerRattachement } from "./rattacher";
@@ -110,9 +111,10 @@ export async function rangerRencontreAction(fd: FormData): Promise<void> {
       : `rendez-vous/rencontres/${rencontreId}?vue=apres-l-appel`;
   if (!clientId.success) erreurVers(retour, new MessagePourWill("Choisissez la fiche client."));
   try {
-    await prisma.$transaction((tx) =>
-      validerRattachement(tx, { rencontreId, clientId: clientId.data, parAdminId: userId }),
-    );
+    await prisma.$transaction(async (tx) => {
+      await validerRattachement(tx, { rencontreId, clientId: clientId.data, parAdminId: userId });
+      await controlerAvantDeValider(tx);
+    });
     await relancerApresRattachement(prisma, rencontreId);
   } catch (e) {
     if (estRedirection(e)) throw e;

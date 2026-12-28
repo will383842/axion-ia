@@ -28,6 +28,7 @@ import type {
   Prisma,
 } from "../../../../prisma/generated/client";
 import type { VerdictAntivirus } from "@/server/careers/clamav";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import {
   FORMATS,
   TAILLE_MAX_FICHIER_OCTETS,
@@ -218,6 +219,7 @@ async function ecrire(
             parAdminId: e.parAdminId,
           },
         });
+        await controlerAvantDeValider(tx);
         return { id: doc.id };
       },
       { timeout: DELAI_TRANSACTION_MS },

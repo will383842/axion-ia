@@ -125,9 +125,8 @@ export const RETRAIT = {
   bouton: "Retirer mes réponses",
   vide: "Saisissez votre code de retrait.",
   invalide: `Ce code est incomplet : il compte ${NB_CARACTERES} caractères (${NB_CARACTERES / 4} groupes de 4).`,
-  antiRobotEnCours: "Vérification anti-robot en cours : réessayez dans un instant.",
+  enCours: "Demande en cours…",
   erreur: "Une erreur est survenue. Réessayez plus tard.",
-  antiRobotBloque: "La vérification anti-robot n'a pas pu se charger. Réessayez plus tard.",
 } as const;
 
 export const METHODE = {

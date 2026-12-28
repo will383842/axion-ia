@@ -72,6 +72,7 @@ import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/pro
 import { TYPES_EVENEMENT } from "@/server/partners/contrat";
 import { payloadClientFusionne } from "@/server/partners/payloads";
 
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import type { BaseTransactionnelle, Tx } from "./base";
 import { estClientTestInterne } from "./client-test";
 import { couperAccesAvantFusion } from "./couper-acces-espace-client";
@@ -358,6 +359,7 @@ async function fusionnerDansUneTransaction(
       });
     }
 
+    await controlerAvantDeValider(tx);
     return {
       fusionId: fusion.id,
       contacts: contacts.length,
