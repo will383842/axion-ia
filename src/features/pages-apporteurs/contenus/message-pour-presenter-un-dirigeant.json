@@ -267,7 +267,7 @@
   "challenges": {
     "intertitre": "Votre message peut-il mener à une prime ?",
     "accent": "prime",
-    "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : sa prime s'ajoute à votre commission, selon le règlement publié dans votre espace."
+    "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : une prime peut s'ajouter à votre commission, selon le règlement publié dans votre espace."
   },
   "premierClient": {
     "intertitre": "Et si vous remettiez le message en main propre ?",

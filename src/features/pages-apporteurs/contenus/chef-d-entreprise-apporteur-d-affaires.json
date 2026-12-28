@@ -308,7 +308,7 @@
     },
     {
       "question": "Faut-il signer au nom de ma société pour toucher la commission ?",
-      "reponse": "Oui, votre société signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
+      "reponse": "Oui, votre entreprise signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
       "sources": [
         {
           "type": "site",

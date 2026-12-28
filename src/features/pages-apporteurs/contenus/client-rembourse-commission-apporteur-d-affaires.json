@@ -31,7 +31,7 @@
         ],
         "paragraphes": [
           "La commission est due quand le client a payé toute sa facture. Elle suit le prix finalement payé.",
-          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, explique comment la commission est alors calculée."
+          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, dit ce que devient la commission."
         ]
       }
     },
@@ -195,7 +195,7 @@
   "challenges": {
     "intertitre": "Et les primes des challenges, quand arrivent-elles ?",
     "accent": "primes",
-    "texte": "Le règlement de chaque challenge dit quand sa prime est payée ; il figure, avec ses dates, dans l'espace apporteur. La prime porte sur des Journées IA facturées puis payées et s'ajoute à la commission. Vous participez librement."
+    "texte": "Le règlement de chaque challenge dit quand sa prime est payée ; il figure, avec ses dates, dans l'espace apporteur. Selon ce règlement, une prime peut s'ajouter à la commission pour des Journées IA facturées puis payées. Participation libre."
   },
   "premierClient": {
     "intertitre": "Quelle entreprise présenter en premier ?",

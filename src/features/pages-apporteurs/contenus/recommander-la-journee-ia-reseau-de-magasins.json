@@ -324,7 +324,7 @@
     },
     {
       "question": "Combien rapporte la recommandation d'une chaîne de magasins à Axion-IA.com ?",
-      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut étendre l'attribution aux autres magasins.",
+      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut ajouter un magasin de même SIREN.",
       "sources": [
         {
           "type": "plan12A",
