@@ -25,6 +25,8 @@ const refusee = (role: string, chemin: string): boolean => {
   if (chemin === "/apporteurs/documents" || chemin === "/apporteurs/modeles-emails")
     return !peutEngager(role, "contresigner");
   if (chemin === "/apporteurs/challenges") return false;
+  if (chemin.startsWith("/annonces") || chemin === "/tunnels/apporteurs")
+    return !peutOuvrirRubriqueApporteurs(role);
   return chemin.startsWith("/apporteurs") && !peutOuvrirRubriqueApporteurs(role);
 };
 
