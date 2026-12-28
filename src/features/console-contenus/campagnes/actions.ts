@@ -16,27 +16,38 @@ import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
   avecVerrouLancement,
   basculerLancement,
+  retirerAncienRepetable,
   type Tx,
 } from "@/server/content-gen/campaigns/lancement";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  lireReponseConfirmation,
+  messageConfirmation,
+  type ReponseConfirmation,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienCampagneAxion, lienConsole } from "../liens";
-import { campagneDejaCreee, consommerJeton } from "./garde-envoi";
+import {
+  campagneDejaCreee,
+  consommerJeton,
+  MESSAGE_JETON_DEJA_PRIS,
+  MESSAGE_PANNE_JETON,
+} from "./garde-envoi";
 import { lireContexteNouvelle } from "./lire-nouvelle";
 import {
   assainirChamps,
   champsDepuisPaires,
   lireEntrees,
   planifierNouvelle,
-  refusBudget,
-  rythmeSimultaneDuPlan,
   type ChampsBruts,
   type EntreesNouvelle,
   type Plan,
 } from "./nouvelle-pure";
 
-type Retour = { ok: boolean; message?: string };
+type Retour = { ok: boolean; message?: string; confirmation?: unknown };
 
 async function appliquer(
   formData: FormData,
@@ -46,17 +57,16 @@ async function appliquer(
   if (prefixe === null) return;
   const page = lienConsole(prefixe, "campagnes");
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
-  }
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
+  if (!peutEcrire(session?.user?.role ?? null)) return;
   const id = formData.get("id");
   if (typeof id !== "string" || id === "") return;
   let erreur: string | undefined;
   let fait: string | undefined;
+  let aConfirmer = false;
   try {
     const r = await action(id);
+    aConfirmer = !r.ok && r.confirmation != null;
     if (!r.ok) erreur = r.message ?? "L'action n'a pas abouti.";
     else fait = r.message;
   } catch (e) {
@@ -64,6 +74,8 @@ async function appliquer(
   }
   revalidatePath(page);
   rafraichirCompteurs();
+  // Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
+  if (aConfirmer) redirect(lienConsole(prefixe, "campagnes", { lancer: id }, "lancer"));
   if (erreur) redirect(lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }));
   redirect(fait ? lienConsole(prefixe, "campagnes", { fait }) : page);
 }
@@ -102,6 +114,7 @@ interface SortieEcriture {
   erreur?: string | undefined;
   message?: string | undefined;
   ouvrir?: string | undefined;
+  revoirRecap?: boolean;
 }
 
 /** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
@@ -114,7 +127,9 @@ async function ecrireNouvelle(
   prefixe: string,
   maintenant: Date,
   ecrites: string[],
-  admin: AdminSession | null,
+  repetables: Array<readonly [string, string | null]>,
+  admin: AdminSession,
+  reponse: ReponseConfirmation,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -122,18 +137,22 @@ async function ecrireNouvelle(
   const ctxFrais = await lireContexteNouvelle(maintenant, tx);
   const plan = planifierNouvelle(entrees, ctxFrais, { lancer: mode === "lancer" });
   if (!plan.ok) return { erreur: plan.message };
-  if (plan.recap.rythmeReel !== planVu.recap.rythmeReel) {
+  if (
+    plan.recap.rythmeReel !== planVu.recap.rythmeReel ||
+    plan.recap.relectureObligatoire !== planVu.recap.relectureObligatoire
+  ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
+  }
+  if (mode === "lancer") {
+    const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+    if (verdict !== "ok") return { erreur: messageConfirmation(verdict), revoirRecap: true };
   }
   const etatJeton = await consommerJeton(jeton);
   if (etatJeton === "panne" && mode === "lancer") {
-    return { erreur: "Service momentané indisponible, réessayez." };
+    return { erreur: MESSAGE_PANNE_JETON };
   }
   if (etatJeton === "absent" || etatJeton === "deja") {
-    return {
-      erreur:
-        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.",
-    };
+    return { erreur: MESSAGE_JETON_DEJA_PRIS };
   }
   if (
     await campagneDejaCreee(
@@ -169,26 +188,24 @@ async function ecrireNouvelle(
       message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
     };
   }
-  // Budget : le contexte relu sous le verrou (ci-dessus), UNE fois, sur le rythme SIMULTANÉ maximal du
-  // plan (Guides puis Villes à la suite ne comptent qu'un rythme ; en parallèle, la somme).
-  const refus = refusBudget(ctxFrais, rythmeSimultaneDuPlan(plan.campagnes));
-  if (refus !== null) {
-    return { erreur: `Aucune campagne lancée : ${refus} Les brouillons sont dans Campagnes.` };
-  }
   const lancees: string[] = [];
   for (const id of ids) {
     try {
       // Déjà sous verrou et déjà contrôlé : le cœur, pas `launchCampaign` (qui reprendrait le
       // verrou). La garde de rôle de `launchCampaign` est faite par l'appelant (`admin`).
-      if (!admin) throw new Error("forbidden");
       const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
+      repetables.push([id, bascule.recurringSchedule]);
       await logActivity({
         session: admin,
         action: "content-gen.campaign.launch",
         targetType: "CoverageCampaign",
         targetId: id,
-        changes: { recurringSchedule: bascule.recurringSchedule, statut: bascule.statut },
+        changes: {
+          recurringSchedule: bascule.recurringSchedule,
+          statut: bascule.statut,
+          ...journalConfirmation(plan.recap.avertissement),
+        },
       });
     } catch (e) {
       const raison = traduireErreurAction(e);
@@ -237,13 +254,19 @@ async function etatReel(ids: ReadonlyArray<string>): Promise<string> {
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
+  // Droits AVANT toute lecture, pour les trois boutons (créer un brouillon exige déjà ce rôle).
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
-  }
+  if (!peutEcrire(session?.user?.role ?? null)) return;
   const champs = champsDepuisPaires(formData.entries());
+  let admin: AdminSession;
+  try {
+    admin = await requireAdmin();
+  } catch (e) {
+    // Compte de la console (il a passé `peutEcrire`) : le refus est dit, rien n'est lu ni écrit.
+    versFormulaire(prefixe, champs, traduireErreurAction(e));
+  }
+  const reponse = lireReponseConfirmation(formData);
   const maintenant = new Date();
   const lecture = lireEntrees(champs, maintenant);
   if (!lecture.ok) versFormulaire(prefixe, champs, lecture.erreurs.join(" "));
@@ -254,20 +277,24 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let ouvrir: string | undefined;
   let revoirRecap = false;
   const ecrites: string[] = [];
+  const repetables: Array<readonly [string, string | null]> = [];
   try {
-    // Lancer est réservé aux administrateurs (plus étroit que `peutEcrire`) : vérifié avant toute
-    // écriture.
-    const admin = mode === "lancer" ? await requireAdmin() : null;
     const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
       lancer: mode === "lancer",
     });
     if (!plan.ok) {
       erreur = plan.message;
     } else if (
-      champs.rythmeAffiche !== undefined &&
-      champs.rythmeAffiche !== String(plan.recap.rythmeReel)
+      (champs.rythmeAffiche !== undefined &&
+        champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
+      (champs.relectureAffiche !== undefined &&
+        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0"))
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
+      revoirRecap = true;
+    } else if (mode === "lancer" && jugerConfirmation(plan.recap.avertissement, reponse) !== "ok") {
+      const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+      erreur = messageConfirmation(verdict === "changee" ? "changee" : "manquante");
       revoirRecap = true;
     } else {
       // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par
@@ -283,7 +310,9 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
           prefixe,
           maintenant,
           ecrites,
+          repetables,
           admin,
+          reponse,
         );
         return faite;
       }).catch((e: unknown) => {
@@ -291,6 +320,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
         if (faite && !faite.erreur) return faite;
         throw e;
       });
+      revoirRecap = sortie.revoirRecap ?? false;
       erreur = sortie.erreur;
       message = sortie.message;
       ouvrir = sortie.ouvrir;
@@ -301,6 +331,8 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     // on relit l'état réel des campagnes créées avant de l'écrire à l'écran.
     if (ecrites.length > 0) erreur = `${erreur} ${await etatReel(ecrites)}`;
   }
+  // Hors transaction : la file ne doit pas tenir le verrou.
+  for (const [id, recurrence] of repetables) await retirerAncienRepetable(id, recurrence);
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
   if (erreur) versFormulaire(prefixe, champs, erreur, revoirRecap);

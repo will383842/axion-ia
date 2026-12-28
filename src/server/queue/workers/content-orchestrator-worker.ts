@@ -1022,7 +1022,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   });
 
   const runningCampaigns = await prisma.coverageCampaign.findMany({
-    where: { status: "running" },
+    // Une campagne archivée n'enfile plus aucun travail (dépense invisible).
+    where: { status: "running", archivedAt: null },
     orderBy: { createdAt: "asc" },
   });
 
