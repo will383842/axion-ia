@@ -13,6 +13,8 @@
 #   PLAUSIBLE_CH_USER / PLAUSIBLE_CH_PASSWORD
 #   TELEGRAM_*, HEALTHCHECK_URL_PLAUSIBLE_PG / _PLAUSIBLE_CLICKHOUSE, BACKUP_REPORT_*
 #
+#   TELEGRAM_SUCCES=non : pas de message quand tout va bien (les échecs partent toujours)
+#
 # Usage : bash scripts/backup-plausible.sh [--type daily|weekly|monthly]
 
 set -euo pipefail
@@ -28,11 +30,13 @@ PLAUSIBLE_CH_DB="${PLAUSIBLE_CH_DB:-plausible_events_db}"
 
 # Source la lib avec un composant générique ; on POST deux runs distincts.
 COMPONENT="plausible_pg"
-COMPONENT_LABEL="PLAUSIBLE"
+COMPONENT_LABEL="PLAUSIBLE BASE" # chaque moitié signe ses messages
 source "$(dirname "$0")/backup-lib.sh"
 
 WORK_DIR="$(mktemp -d -t axion-ia-plausible-XXXXXX)"
-trap 'rm -rf "${WORK_DIR}"' EXIT
+# `|| true` : juste après une fusion, la bibliothèque téléchargée peut être plus ancienne que ce script.
+trap 'code=$?; rm -rf "${WORK_DIR}"; signaler_sortie "${code}" || true' EXIT
+ECHECS="" # les moitiés ratées ; vide si tout est fait
 RETENTION_COUNT="${PLAUSIBLE_RETENTION:-7}"
 
 healthcheck_ping "/start"
@@ -45,22 +49,40 @@ require_var R2_ENDPOINT
 # ─── 1. Postgres Plausible ───────────────────────────────────────────────────
 START_TS=$(date +%s)
 PG_NAME="axion-ia-plausible-pg-${BACKUP_TYPE}-${DATE_TAG}-${HOSTNAME_TAG}.dump.gz.enc"
+PG_RAISON=""
 echo "→ pg_dump Plausible (${PLAUSIBLE_PG_CONTAINER}/${PLAUSIBLE_PG_DB})"
 if docker exec "${PLAUSIBLE_PG_CONTAINER}" sh -c \
      "pg_dump --format=custom --no-owner --no-acl -U '${PLAUSIBLE_PG_USER}' '${PLAUSIBLE_PG_DB}'" 2>/dev/null \
      | gzip -9 | encrypt_aes > "${WORK_DIR}/${PG_NAME}"; then
   PG_BYTES=$(stat -c%s "${WORK_DIR}/${PG_NAME}")
   PG_KEY="plausible/pg/${BACKUP_TYPE}/${PG_NAME}"
-  upload_r2 "${WORK_DIR}/${PG_NAME}" "${R2_BUCKET_NAME}" "${PG_KEY}" || { record_fail "pg_r2_upload"; exit 1; }
-  prune_r2 "${R2_BUCKET_NAME}" "plausible/pg/${BACKUP_TYPE}/" "${RETENTION_COUNT}"
-  report_backup_run "success" "${PG_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${PG_KEY}"
-  echo "  ✅ PG OK ($(du -h "${WORK_DIR}/${PG_NAME}" | cut -f1))"
+  if upload_r2 "${WORK_DIR}/${PG_NAME}" "${R2_BUCKET_NAME}" "${PG_KEY}"; then
+    prune_r2 "${R2_BUCKET_NAME}" "plausible/pg/${BACKUP_TYPE}/" "${RETENTION_COUNT}"
+    record_success
+    report_backup_run "success" "${PG_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${PG_KEY}"
+    healthcheck_ping
+    echo "  ✅ PG OK ($(du -h "${WORK_DIR}/${PG_NAME}" | cut -f1))"
+  else
+    PG_RAISON="pg_r2_upload"
+  fi
 else
-  record_fail "plausible_pg_dump_failed"
+  PG_RAISON="plausible_pg_dump_failed"
+fi
+# Un échec de la base n'empêche pas de copier les visites : il est dit, et rappelé à la fin.
+if [ -n "${PG_RAISON}" ]; then
+  echo "  ❌ PG en échec (${PG_RAISON})"
+  record_fail "${PG_RAISON}"
+  report_backup_run "failed" "null" "$(( $(date +%s) - START_TS ))" "r2" "" "${PG_RAISON}"
+  ECHECS="base"
 fi
 
 # ─── 2. ClickHouse events ────────────────────────────────────────────────────
 COMPONENT="plausible_clickhouse"
+COMPONENT_LABEL="PLAUSIBLE VISITES"
+# Composant suivant : ce qui a été dit de la base ne vaut pas pour les visites.
+DERNIER_ECHEC="" ECHEC_RAPPORTE="" CONSECUTIVE_FAILURES=0
+ETAPE="export_visites"
+CH_ECHEC=""
 CH_RESERVE="" # ce qui manque à la copie ClickHouse, en clair ; vide si rien ne manque
 START_TS=$(date +%s)
 CH_NAME="axion-ia-plausible-ch-${BACKUP_TYPE}-${DATE_TAG}-${HOSTNAME_TAG}.sql.gz.enc"
@@ -140,21 +162,40 @@ if ch_requete "SHOW TABLES FROM ${PLAUSIBLE_CH_DB}" > "${WORK_DIR}/ch_tables.txt
   [ -z "${CH_RESERVE}" ] || CH_STATUT="warning" CH_SIGNE="⚠️ ${CH_RESERVE} :"
   CH_BYTES=$(stat -c%s "${WORK_DIR}/${CH_NAME}")
   CH_KEY="plausible/ch/${BACKUP_TYPE}/${CH_NAME}"
-  upload_r2 "${WORK_DIR}/${CH_NAME}" "${R2_BUCKET_NAME}" "${CH_KEY}" \
-    && prune_r2 "${R2_BUCKET_NAME}" "plausible/ch/${BACKUP_TYPE}/" "${RETENTION_COUNT}" \
-    && report_backup_run "${CH_STATUT}" "${CH_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${CH_KEY}" "${CH_RAISON}" \
-    && echo "  ${CH_SIGNE} ClickHouse ($(du -h "${WORK_DIR}/${CH_NAME}" | cut -f1))" \
-    || record_fail "ch_r2_upload"
+  if upload_r2 "${WORK_DIR}/${CH_NAME}" "${R2_BUCKET_NAME}" "${CH_KEY}"; then
+    prune_r2 "${R2_BUCKET_NAME}" "plausible/ch/${BACKUP_TYPE}/" "${RETENTION_COUNT}"
+    record_success
+    report_backup_run "${CH_STATUT}" "${CH_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${CH_KEY}" "${CH_RAISON}"
+    healthcheck_ping
+    echo "  ${CH_SIGNE} ClickHouse ($(du -h "${WORK_DIR}/${CH_NAME}" | cut -f1))"
+  else
+    CH_ECHEC="ch_r2_upload"
+  fi
 else
-  record_fail "plausible_ch_export_failed"
+  CH_ECHEC="plausible_ch_export_failed"
+fi
+if [ -n "${CH_ECHEC}" ]; then
+  echo "  ❌ ClickHouse en échec (${CH_ECHEC})"
+  record_fail "${CH_ECHEC}"
+  report_backup_run "failed" "null" "$(( $(date +%s) - START_TS ))" "r2" "" "${CH_ECHEC}"
+  ECHECS="${ECHECS:+${ECHECS}, }visites"
 fi
 
-record_success
-healthcheck_ping
+# ─── Bilan ───────────────────────────────────────────────────────────────────
+# Tout est déjà rapporté, moitié par moitié : la sortie n'a plus qu'à faire le ménage.
+trap 'rm -rf "${WORK_DIR}"' EXIT
+COMPONENT_LABEL="PLAUSIBLE"
+if [ -n "${CH_RESERVE}" ] && [ -z "${CH_ECHEC}" ]; then
+  notify_telegram "Plausible ${BACKUP_TYPE} : ${CH_RESERVE}" "🟠"
+fi
+if [ -n "${ECHECS}" ]; then
+  # Le message 🔴 est déjà parti : surtout pas de « 🟢 OK » derrière.
+  echo "❌ Backup Plausible en échec : ${ECHECS}."
+  exit 1
+fi
 if [ -z "${CH_RESERVE}" ]; then
-  notify_telegram "Plausible OK ${BACKUP_TYPE}" "🟢"
+  [ "${TELEGRAM_SUCCES:-oui}" = "non" ] || notify_telegram "Plausible OK ${BACKUP_TYPE}" "🟢"
   echo "✅ Backup Plausible terminé."
 else
-  notify_telegram "Plausible ${BACKUP_TYPE} : ${CH_RESERVE}" "🟠"
   echo "⚠️ Backup Plausible terminé : ${CH_RESERVE}."
 fi
