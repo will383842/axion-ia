@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 
 import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -22,7 +23,9 @@ import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { lireVosChallenges } from "../_v10/challenge/lecture";
 import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnContact";
+import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { VueChallenge } from "../_vues/VueChallenge";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +70,10 @@ export default async function ChallengePage({
   // Éteint : `null`, la page est inchangée.
   const presenter = await SectionPresenterUnContact({ id: dossier.id, base });
 
+  // Nouvel espace : même garde que le reste de ses écrans. Éteint : la page actuelle, inchangée.
+  const nouveau = espaceV10Pour(dossier.id);
+  const challenges = nouveau ? await lireVosChallenges(dossier.id) : null;
+
   return (
     <EspaceCadre
       actif="challenge"
@@ -76,24 +83,39 @@ export default async function ChallengePage({
       prenom={dossier.prenom}
       titre={TITRE}
     >
-      {aAccepter.length > 0 ? (
-        <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
-          <h2 className="font-serif text-[22px] font-medium">Règlement à accepter</h2>
-          <p className="text-fg-soft mt-2">
-            La participation reste libre. L&apos;accord est demandé avant tout versement.
-          </p>
-          {aAccepter.map((c) => (
-            <a
-              key={c.id}
-              href={`${base}/challenge/reglement/${c.id}`}
-              className="text-terracotta-deep mt-2 flex min-h-[48px] items-center font-bold underline underline-offset-4"
-            >
-              {c.titre} →
-            </a>
-          ))}
-        </section>
-      ) : null}
-      <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} affiche={affiche} />
+      {nouveau ? (
+        <VueChallengeV10
+          contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+          base={base}
+          affiche={affiche}
+          challenges={challenges}
+          aAccepter={aAccepter}
+        />
+      ) : (
+        <>
+          {aAccepter.length > 0 ? (
+            <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
+              <h2 className="font-serif text-[22px] font-medium">Règlement à accepter</h2>
+              <p className="text-fg-soft mt-2">
+                La participation reste libre. L&apos;accord est demandé avant tout versement.
+              </p>
+              {aAccepter.map((c) => (
+                <a
+                  key={c.id}
+                  href={`${base}/challenge/reglement/${c.id}`}
+                  className="text-terracotta-deep mt-2 flex min-h-[48px] items-center font-bold underline underline-offset-4"
+                >
+                  {c.titre} →
+                </a>
+              ))}
+            </section>
+          ) : null}
+          <VueChallenge
+            ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
+            affiche={affiche}
+          />
+        </>
+      )}
       {presenter}
     </EspaceCadre>
   );
