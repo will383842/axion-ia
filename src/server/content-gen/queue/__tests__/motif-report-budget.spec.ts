@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  solder: vi.fn(async (..._a: unknown[]) => undefined),
   ligne: null as Record<string, unknown> | null,
   touches: 0,
 }));
@@ -23,6 +24,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
+vi.mock("../../providers/blog-claude-ledger", async (orig) => ({
+  ...(await orig<object>()),
+  solderReservation: (...a: unknown[]) => h.solder(...a),
+}));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: async () => true }));
 vi.mock("../../lib/config-reader", () => ({
   readProviderConfig: async () => ({
@@ -38,6 +43,8 @@ import { assertCostCapAvailable, reserveCostCap } from "../../lib/cost-tracker";
 import { assertPlafondsClaude } from "../../providers/blog-claude";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { openaiProvider } from "../../providers/openai";
+import { anthropicProvider } from "../../providers/anthropic";
+import { perplexityProvider } from "../../providers/perplexity";
 import { ProviderError } from "../../providers/IProvider";
 import { PlafondMensuelError } from "../../providers/plafond-mensuel-error";
 import { ErreurEquipeTransitoire } from "../../equipe/orchestration";
@@ -85,6 +92,25 @@ describe("plafond mensuel d'un fournisseur", () => {
     h.ligne = ligne({ enabled: false, extraConfig: MARQUEUR });
     const e = await leve(openaiProvider.generate({ role: "text" } as never));
     expect(motifReportBudget(e)).toBe("plafond_mois");
+  });
+});
+
+describe("Anthropic et Perplexity coupés par leur plafond", () => {
+  beforeEach(() => {
+    h.ligne = ligne({ enabled: false, extraConfig: MARQUEUR });
+  });
+
+  it("Perplexity : reporté au mois", async () => {
+    const e = await leve(perplexityProvider.generate({ role: "data" } as never));
+    expect(motifReportBudget(e)).toBe("plafond_mois");
+  });
+
+  it("Anthropic : reporté au mois, et la réservation posée est rendue", async () => {
+    const e = await leve(
+      anthropicProvider.generate({ role: "text", reservationId: "r1" } as never),
+    );
+    expect(motifReportBudget(e)).toBe("plafond_mois");
+    expect(h.solder).toHaveBeenCalledWith("r1", 0, { input: 0, output: 0 });
   });
 });
 

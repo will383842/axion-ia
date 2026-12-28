@@ -2,7 +2,8 @@
  * Budget jamais bloquant : les articles créés AVANT aujourd'hui et encore en attente d'un budget
  * passent devant la production neuve. Sans cette déduction, les créations d'après minuit
  * consommeraient le budget du jour avant leur réveil (7 h à 9 h) et ils pourraient ne jamais passer.
- * Ne peut que réduire la création.
+ * Ne peut que réduire la création. Ne sert JAMAIS à brider le balayage qui remet en file : sinon des
+ * reportés dont l'entrée est perdue rempliraient le plafond pour toujours.
  */
 import { prisma } from "@/lib/prisma";
 import { PREFIXE_REPORT_BUDGET } from "./reports-et-reservation";
@@ -21,9 +22,27 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
   try {
     const lignes = await prisma.contentGenJob.findMany({
       where: {
-        status: "queued",
         createdAt: { lt: debutJour },
         errorMessage: { startsWith: PREFIXE_REPORT_BUDGET },
+        status: { not: "cancelled" },
+        AND: [
+          // En attente, ou écrit aujourd'hui : la place reste prise après le réveil.
+          { OR: [{ status: "queued" }, { startedAt: { gte: debutJour } }] },
+          // Une campagne en pause, annulée ou archivée ne retient la place de personne.
+          {
+            OR: [
+              { campaignId: null },
+              {
+                campaign: {
+                  status: { in: ["running", "scheduled", "completed"] },
+                  archivedAt: null,
+                },
+              },
+            ],
+          },
+        ],
+        // Déjà compté parmi les relances du jour : pas deux fois.
+        NOT: { retryCount: { gt: 0 }, updatedAt: { gte: debutJour } },
       },
       select: { contentType: true },
       take: LECTURE_MAX,

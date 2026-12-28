@@ -23,9 +23,27 @@ describe("reportés pour budget : déduits du volume du jour", () => {
       parType: { blog_article: 2, qa_derived: 1 },
     });
     expect(findMany.mock.calls[0]![0].where).toEqual({
-      status: "queued",
       createdAt: { lt: DEBUT },
       errorMessage: { startsWith: "report_plafond_" },
+      status: { not: "cancelled" },
+      AND: [
+        // En attente, ou écrit aujourd'hui : la place reste prise après le réveil.
+        { OR: [{ status: "queued" }, { startedAt: { gte: DEBUT } }] },
+        // Une campagne en pause, annulée ou archivée ne retient la place de personne.
+        {
+          OR: [
+            { campaignId: null },
+            {
+              campaign: {
+                status: { in: ["running", "scheduled", "completed"] },
+                archivedAt: null,
+              },
+            },
+          ],
+        },
+      ],
+      // Déjà compté parmi les relances du jour : pas deux fois.
+      NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
     });
   });
 

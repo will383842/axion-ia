@@ -1135,6 +1135,52 @@ export async function extendCampaignDeadline(id: string, newEndDate: Date): Prom
 // son statut : réversible via unarchiveCampaign. La suppression, elle, est
 // définitive (une campagne supprimée ne peut plus être réactivée).
 
+/**
+ * Une campagne finie par sa date garde en file les articles en attente de budget. L'archiver ou la
+ * supprimer les abandonne : sans cela ils dépenseraient plus tard pour elle. Campagne non terminée :
+ * rien ne change.
+ */
+async function abandonnerReliquat(id: string): Promise<number> {
+  const campagne = await prisma.coverageCampaign.findUnique({
+    where: { id },
+    select: { status: true },
+  });
+  if (!campagne || !TERMINAL_CAMPAIGN_STATUSES.includes(campagne.status)) return 0;
+  const enFile = await prisma.contentGenJob.findMany({
+    where: { campaignId: id, status: "queued" },
+    select: { id: true },
+    take: 5000,
+  });
+  if (enFile.length === 0) return 0;
+  const ids = enFile.map((j) => j.id);
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: { id: { in: ids }, status: "queued" },
+    data: {
+      status: "cancelled",
+      errorMessage: `Campagne ${id} archivée ou supprimée après sa fin`,
+      completedAt: new Date(),
+    },
+  });
+  if (count === 0) return 0;
+  await rendreFichesDesJobsAnnules(ids);
+  const queue = getContentGenQueue();
+  if (queue) {
+    const annules = await prisma.contentGenJob.findMany({
+      where: { id: { in: ids }, status: "cancelled" },
+      select: { id: true },
+    });
+    for (const job of annules) {
+      try {
+        const bullJob = await queue.getJob(`gen-${job.id}`);
+        if (bullJob && (await bullJob.getState()) !== "active") await bullJob.remove();
+      } catch {
+        // Best-effort : le worker ignore l'entrée d'un job annulé.
+      }
+    }
+  }
+  return count;
+}
+
 /** Archive une campagne (la masque de la liste par défaut). Réversible. */
 export async function archiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
@@ -1143,6 +1189,7 @@ export async function archiveCampaign(id: string): Promise<void> {
     where: { id },
     data: { archivedAt: new Date() },
   });
+  const cancelledJobs = await abandonnerReliquat(id);
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1150,6 +1197,7 @@ export async function archiveCampaign(id: string): Promise<void> {
     action: "content-gen.campaign.archive",
     targetType: "CoverageCampaign",
     targetId: id,
+    ...(cancelledJobs > 0 ? { changes: { cancelledJobs } } : {}),
   });
 }
 
@@ -1190,6 +1238,8 @@ export async function deleteCampaignPermanently(
     where: { id },
     select: { recurringSchedule: true },
   });
+  // Avant le détachement : ensuite plus rien ne relie ces jobs à la campagne.
+  await abandonnerReliquat(id);
   const [detach] = await prisma.$transaction([
     prisma.contentGenJob.updateMany({ where: { campaignId: id }, data: { campaignId: null } }),
     prisma.coverageCampaign.delete({ where: { id } }),

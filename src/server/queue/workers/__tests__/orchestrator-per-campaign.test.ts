@@ -17,6 +17,7 @@ const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
 const contentGenJobFindManyMock = vi.fn();
+const sweepStuckJobsMock = vi.fn();
 const contentGenJobCountMock = vi.fn();
 const contentGenJobGroupByMock = vi.fn();
 const contentGenJobAggregateMock = vi.fn();
@@ -90,7 +91,7 @@ vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal)
     stuckAfterMinutes: 60,
   },
   drainFailedJobs: vi.fn(async () => ({ requeued: 0, skipped: 0 })),
-  sweepStuckJobs: vi.fn(async () => ({ requeued: 0, skipped: 0 })),
+  sweepStuckJobs: (...a: unknown[]) => sweepStuckJobsMock(...a),
   sweepStrandedQualityJobs: vi.fn(async () => ({ requeued: 0, skipped: 0 })),
 }));
 
@@ -225,6 +226,7 @@ beforeEach(() => {
   });
   contentGenJobCountMock.mockResolvedValue(0);
   contentGenJobFindManyMock.mockResolvedValue([]);
+  sweepStuckJobsMock.mockResolvedValue({ requeued: 0, skipped: 0 });
   contentGenJobGroupByMock.mockResolvedValue([]);
   contentGenJobAggregateMock.mockResolvedValue({ _sum: { costUsd: 0 }, _avg: { qualityScore: 0 } });
   cityGenerationOrderFindManyMock.mockResolvedValue([]);
@@ -362,6 +364,47 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     await getProcessor()(MOCK_JOB);
 
     expect(contentGenJobCreateMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("reportés qui remplissent le plafond : le balayage garde sa place pour les remettre en file", async () => {
+    const jour = await import("@/server/content-gen/plan-365/jour");
+    vi.mocked(jour.msDepuisDebutJourParis).mockReturnValueOnce(24 * 3_600_000);
+    campaignFindManyMock.mockResolvedValue([]);
+    readConfigMock.mockImplementation(async (key: string) => {
+      if (key === "daily_generation_cap") return { maxPerDay: 15 };
+      if (key === "policies") return { publicationSansRelectureAutorisee: true };
+      if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
+      return {};
+    });
+    contentGenJobFindManyMock.mockResolvedValue(
+      Array.from({ length: 20 }, () => ({ contentType: "landing_ville" })),
+    );
+
+    await getProcessor()(MOCK_JOB);
+
+    expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBeGreaterThan(0);
+  });
+
+  it("par type : les reportés sont déduits de leur type", async () => {
+    const antiBurst = await import("@/server/content-gen/scheduler/anti-burst");
+    campaignFindManyMock.mockResolvedValue([makeCampaign()]);
+    readConfigMock.mockImplementation(async (key: string) => {
+      if (key === "batches") return { dailyTargetByType: { landing_ville: 5 } };
+      return {};
+    });
+    contentGenJobGroupByMock.mockResolvedValue([
+      { contentType: "landing_ville", _count: { _all: 1 } },
+    ]);
+    contentGenJobFindManyMock.mockResolvedValue([
+      { contentType: "landing_ville" },
+      { contentType: "landing_ville" },
+    ]);
+
+    await getProcessor()(MOCK_JOB);
+
+    expect(antiBurst.computeAntiBurstSchedule).toHaveBeenCalledWith(
+      expect.objectContaining({ createdTodayByType: { landing_ville: 3 } }),
+    );
   });
 
   it("P1: dailyArticles=96 → ceil(96/96)=1 job enqueued per tick", async () => {

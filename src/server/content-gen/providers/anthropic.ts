@@ -375,8 +375,8 @@ export const anthropicProvider: IProvider = {
     }
     if (!config.enabled) {
       const plafond = await erreurSiCoupeParPlafond("anthropic");
-      if (plafond) throw plafond;
       await soldeZeroAvantAppel();
+      if (plafond) throw plafond;
       throw new ProviderError(
         "Anthropic provider disabled in DB",
         "auth_failed",

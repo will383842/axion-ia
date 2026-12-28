@@ -916,6 +916,14 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
+  // La reprise ignore la déduction des reportés : c'est elle qui remet en file ceux dont l'entrée
+  // est perdue.
+  const placeReprise = computeCampaignTickBudget({
+    dailyTarget: capPerDay,
+    createdToday: consommes,
+    msSinceStartOfDay: msDepuisMinuitParis,
+    antiBurstEnabled: true,
+  });
   // Plan 365 en publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO) : sa voie n'est pas
   // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
   // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
@@ -951,7 +959,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       capPerDay,
       shareOfDailyCap: recovery.shareOfDailyCap,
       requeuedToday: requeuedTodayAll,
-      globalRoom,
+      globalRoom: placeReprise,
     });
     const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom);
     recoveryRoom = Math.max(0, recoveryRoom - stuck.requeued);
