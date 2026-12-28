@@ -2,13 +2,14 @@
 // Rien n'est affiché d'un apporteur ici ; rien n'est visible des apporteurs tant qu'un challenge
 // n'est pas publié.
 
+import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
-import { listerChallenges } from "@/features/apporteurs-reseau/challenge-donnees";
+import { listerChallenges, lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import {
   etatDansLaListe,
   LIBELLE_PRODUIT,
@@ -51,6 +52,17 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
   const tous = await listerChallenges();
+  // Challenges à niveaux : la liste dit du premier au dernier, comme l'apporteur. Panne : un montant.
+  const niveaux = new Map(
+    challengesPaliersActifs()
+      ? await Promise.all(
+          tous.map(async (c) => {
+            const lu = await lireChallenge(c.id).catch(() => null);
+            return [c.id, lu?.niveaux ?? null] as const;
+          }),
+        )
+      : [],
+  );
   // Carte réservée aux administrateurs.
   const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
 
@@ -136,7 +148,11 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   </Link>
                   <span>
                     {LIBELLE_PRODUIT[c.produit]} · du {dateFr(c.debutLe)} au {dateFr(c.finLe)} ·{" "}
-                    {montantEnLettres(c.primeHtCents)} HT
+                    {niveaux.get(c.id)
+                      ? libelleNiveaux(
+                          niveaux.get(c.id)!.map((n) => montantEnLettres(n.montantHtCents)),
+                        )
+                      : `${montantEnLettres(c.primeHtCents)} HT`}
                   </span>
                   {c.statut === "brouillon" ? (
                     <AdminBadge>Non visible des apporteurs</AdminBadge>

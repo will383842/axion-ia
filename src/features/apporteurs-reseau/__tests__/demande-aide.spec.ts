@@ -203,7 +203,7 @@ describe("l'équipe est prévenue par l'alerte interne existante", () => {
       cibleType: "ApporteurReseau",
       cibleId: ID,
       rubrique: "apporteurs",
-      chemin: `apporteurs/${ID}`,
+      chemin: `apporteurs/${ID}?onglet=echanges`,
     });
     expect(payload.message).toContain("Mes commissions");
     expect(payload.message).toContain(MESSAGE);

@@ -5,7 +5,7 @@
   "h1": "Primes et challenges : comment ça marche ?",
   "h1Accent": "challenges",
   "accroche": "Présenter des entreprises seul dans son coin lasse vite : les challenges, libres, ajoutent un rendez-vous à suivre.",
-  "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Sa prime s'ajoute à la commission selon un règlement propre, à lire dans votre espace.",
+  "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission selon un règlement propre, à lire dans votre espace.",
   "fil": "Primes et challenges",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -282,7 +282,7 @@
   "questions": [
     {
       "question": "Qu'est-ce qu'un challenge d'apporteur d'affaires ?",
-      "reponse": "C'est une invitation libre, avec un règlement et des dates, liée à des Journées IA facturées puis payées. Sa prime s'ajoute à la commission habituelle.",
+      "reponse": "C'est une invitation libre, avec un règlement et des dates, liée à des Journées IA facturées puis payées. Une prime peut s'ajouter à la commission habituelle.",
       "sources": [
         {
           "type": "plan12A",
@@ -405,6 +405,6 @@
   "challenges": {
     "intertitre": "Envie d'ajouter une prime à vos commissions ?",
     "accent": "prime",
-    "texte": "Un challenge est une chance en plus : son règlement et ses dates sont dans votre espace, il porte sur des Journées IA facturées puis payées, et sa prime s'ajoute à la commission. Participation libre."
+    "texte": "Un challenge est une chance en plus : son règlement et ses dates sont dans votre espace, il porte sur des Journées IA facturées puis payées, et une prime peut s'ajouter à la commission. Participation libre."
   }
 }

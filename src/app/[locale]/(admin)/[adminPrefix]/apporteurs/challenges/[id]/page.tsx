@@ -1,6 +1,7 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
 // (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
 
+import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,6 +43,7 @@ import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/AfficheChallenge";
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
 import { prisma } from "@/lib/prisma";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -57,49 +59,14 @@ interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
-/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
-async function lireApercuAccueil(c: {
-  id: string;
-  seuil: number;
-  primeHtCents: number;
-  reglement: string;
-}) {
-  const l = await prisma.challengeApporteur.findUnique({
-    where: { id: c.id },
-    select: {
-      version: true,
-      niveau: true,
-      acceptationRequise: true,
-      typeLigne: true,
-      cumulMention: true,
-    },
-  });
-  if (!l) return null;
-  const paliers = await lirePaliers([
-    {
-      id: c.id,
-      seuil: c.seuil,
-      primeHtCents: c.primeHtCents,
-      version: l.version,
-      niveau: l.niveau,
-    },
-  ]);
-  return {
-    paliers: paliers.get(c.id) ?? null,
-    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
-    reglement: c.reglement,
-    niveau: l.niveau,
-    typeLigne: l.typeLigne,
-    cumulMention: l.cumulMention === true,
-  };
-}
-
 export default async function ChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   if (!UUID.test(id)) notFound();
+  // Le rôle d'abord : les primes relèvent du dossier client, rien n'est lu avant de savoir qui regarde.
+  const primesOuvertes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
   const c = await lireChallenge(id);
   if (!c) notFound();
   const peutEcrire = peutEngager(acces.role, "facturer");
@@ -109,7 +76,6 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
-  const primesOuvertes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
   const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
@@ -164,9 +130,13 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .catch(() => 0)
       : 0;
   const nbPrimes = lienPrimes
-    ? await prisma.challengePrime
-        .count({ where: { challengeId: c.id, statut: "a_valider" } })
-        .catch(() => 0)
+    ? await Promise.all([
+        prisma.challengePrime.count({ where: { challengeId: c.id, statut: "a_valider" } }),
+        lireComplementsAValider(c.id),
+      ])
+        .then(([primes, complements]) => primes + complements.length)
+        // Une panne n'est pas un zéro : des primes peuvent attendre.
+        .catch(() => null)
     : 0;
 
   // Un brouillon à niveaux ne se modifie pas avec le formulaire à un seuil, qui n'en montre qu'un.
@@ -240,11 +210,19 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       </Link>
       <AdminPageHeader
         title={c.titre}
-        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${montantEnLettres(c.primeHtCents)} HT`}
+        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${
+          c.niveaux
+            ? libelleNiveaux(c.niveaux.map((n) => montantEnLettres(n.montantHtCents)))
+            : `${montantEnLettres(c.primeHtCents)} HT`
+        }`}
         actions={
           lienPrimes ? (
             <Link href={`${retour}/${c.id}/primes`} className="admin-button-secondary">
-              {nbPrimes > 0 ? `Primes à valider (${nbPrimes})` : "Primes"}
+              {nbPrimes === null
+                ? "Primes (nombre indisponible)"
+                : nbPrimes > 0
+                  ? `Primes à valider (${nbPrimes})`
+                  : "Primes"}
             </Link>
           ) : null
         }
@@ -426,7 +404,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <dl className="mt-[var(--space-admin-3)] grid gap-1">
             <dt className="font-semibold">Condition</dt>
             <dd>
-              {LIBELLE_CRITERE[c.critere]}, seuil : {c.seuil}
+              {LIBELLE_CRITERE[c.critere]}, seuil :{" "}
+              {c.niveaux ? c.niveaux.map((n) => n.seuil).join(", puis ") : c.seuil}
             </dd>
             {c.paiementJusquAu ? (
               <>
@@ -551,4 +530,41 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ) : null}
     </div>
   );
+}
+
+/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
+async function lireApercuAccueil(c: {
+  id: string;
+  seuil: number;
+  primeHtCents: number;
+  reglement: string;
+}) {
+  const l = await prisma.challengeApporteur.findUnique({
+    where: { id: c.id },
+    select: {
+      version: true,
+      niveau: true,
+      acceptationRequise: true,
+      typeLigne: true,
+      cumulMention: true,
+    },
+  });
+  if (!l) return null;
+  const paliers = await lirePaliers([
+    {
+      id: c.id,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+      version: l.version,
+      niveau: l.niveau,
+    },
+  ]);
+  return {
+    paliers: paliers.get(c.id) ?? null,
+    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
+    reglement: c.reglement,
+    niveau: l.niveau,
+    typeLigne: l.typeLigne,
+    cumulMention: l.cumulMention === true,
+  };
 }

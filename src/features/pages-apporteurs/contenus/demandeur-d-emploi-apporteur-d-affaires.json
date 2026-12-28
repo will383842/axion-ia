@@ -107,7 +107,7 @@
     },
     {
       "id": "montant",
-      "intertitre": "Combien vaut une entreprise présentée ?",
+      "intertitre": "Quand une entreprise présentée paie, que touchez-vous ?",
       "fond": "ivoire",
       "chapo": "Une offre à prix public, et une commission écrite dans votre contrat.",
       "bloc": {
@@ -129,7 +129,7 @@
         ],
         "forme": "courte"
       },
-      "accent": "vaut"
+      "accent": "touchez-vous"
     },
     {
       "id": "urgence",
@@ -398,8 +398,8 @@
     }
   ],
   "challenges": {
-    "intertitre": "Que gagner en plus, sans emploi ?",
-    "accent": "en plus",
+    "intertitre": "Un challenge pendant la recherche d'emploi ?",
+    "accent": "challenge",
     "texte": "Entre deux candidatures, un challenge peut compter : ses dates et son règlement sont affichés dans l'espace, et une Journée IA réglée par le client peut ajouter une prime, après facturation. Libre à vous d'y prendre part."
   }
 }
