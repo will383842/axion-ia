@@ -25,6 +25,14 @@ describe("reponseEnAttente", () => {
     expect(reponseEnAttente("lien-envoye", ctx(j(5)), [j(6)])).toBe(false);
     expect(reponseEnAttente("clos", ctx(j(5)), [])).toBe(false);
   });
+  it("faux quand la personne a réservé après sa réponse, vrai si la réservation est antérieure", () => {
+    const avec = (reservationLe: Date) => {
+      const c = ctx(j(5));
+      return { ...c, suivi: { ...c.suivi!, echange: "reserve" as const, reservationLe } };
+    };
+    expect(reponseEnAttente("echange-reserve", avec(j(6)), [])).toBe(false);
+    expect(reponseEnAttente("echange-reserve", avec(j(4)), [])).toBe(true);
+  });
   it("trie une réponse après le contrat à envoyer et avant « À noter »", () => {
     const a = { onglet: "lien-envoye" as const, depuis: j(1), aRepondu: true };
     expect(comparerAFaire(a, { onglet: "a-noter", depuis: j(1) })).toBeLessThan(0);
@@ -35,7 +43,7 @@ describe("reponseEnAttente", () => {
 describe("contrat demandé", () => {
   it("la fiche n'est pas rangée toute seule", () => {
     const l = { archivedAt: null, deletedAt: null, status: "new" };
-    const details = { unifiedType: "recrutement", subType: "apporteur" };
+    const details = { unifiedType: "recrutement", subType: "candidature-commerciale" };
     expect(
       doitArchiverAutomatiquement({
         ...l,

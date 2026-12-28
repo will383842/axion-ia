@@ -286,6 +286,8 @@
 
 /* « Tout replier » sans JavaScript : case cachée à l'œil, pilotée par son libellé ; masque le texte de toutes les rubriques */
 .p27 .l-act { margin-top: var(--s-3); }
+/* Boutons d'action des pages de données personnelles : jamais masqués au téléphone. */
+.p27 .l-gestes { margin-top: var(--s-3); }
 .p27 .l-replier-c { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .p27 .l-bt {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-min-h, 48px); padding: 0 24px;

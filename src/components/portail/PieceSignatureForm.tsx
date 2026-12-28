@@ -1057,7 +1057,7 @@ export function PieceSignatureForm({
           </div>
         )}
 
-        {alerte("mt-4 text-sm text-red-700")}
+        {alerte("mt-4 text-sm text-error")}
 
         <button
           type="button"

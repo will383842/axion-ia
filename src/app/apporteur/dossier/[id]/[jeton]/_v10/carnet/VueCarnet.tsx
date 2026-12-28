@@ -4,7 +4,9 @@
 // Jamais rendue en console ni en « voir en tant que ».
 
 import * as Sentry from "@sentry/nextjs";
+import { cookies } from "next/headers";
 
+import { datesDesEffacementsDemandes } from "@/features/apporteurs-reseau/carnet/console";
 import { contenuATransmettre } from "@/features/apporteurs-reseau/carnet/contenu-transmis";
 import { construireCsvCarnet } from "@/features/apporteurs-reseau/carnet/export-csv";
 import {
@@ -36,6 +38,7 @@ import {
   retirerEntrepriseAction,
   transmettreContactAction,
 } from "./actions";
+import { COOKIE_SAISIE_CARNET, ouvrirSaisie, type SaisieRefusee } from "./saisie-refusee";
 
 const CHAMP =
   "border-border focus-visible:outline-terracotta bg-paper mt-1 min-h-[48px] w-full rounded-xl border px-3 text-[18px] focus-visible:outline-2 focus-visible:outline-solid";
@@ -46,6 +49,8 @@ const LIEN = `text-terracotta-deep ${FOCUS} inline-flex min-h-[48px] cursor-poin
 
 /** Les refus de l'AJOUT seulement : ceux d'une fiche existante ont leurs propres réponses. */
 const A_CORRIGER: readonly string[] = ["nom", "numero"];
+/** Les réponses d'un ajout refusé : la saisie gardée est alors remise dans le formulaire. */
+const AJOUT_REFUSE: readonly string[] = [...A_CORRIGER, "champ", "deja", "indisponible"];
 
 function Champ({
   nom,
@@ -78,24 +83,41 @@ function Champ({
   );
 }
 
-function ChampsEntreprise({ e }: { e?: EntrepriseCarnet }) {
+function ChampsEntreprise({ e, saisie }: { e?: EntrepriseCarnet; saisie?: SaisieRefusee | null }) {
   return (
     <>
       <Champ
         nom="entreprise"
         libelle={T.entreprise}
         max={LONGUEUR_NOM}
-        valeur={e?.entreprise}
+        valeur={e?.entreprise ?? saisie?.entreprise}
         requis
       />
-      <Champ nom="ville" libelle={T.ville} max={LONGUEUR_VILLE} valeur={e?.ville} />
+      <Champ
+        nom="ville"
+        libelle={T.ville}
+        max={LONGUEUR_VILLE}
+        valeur={e?.ville ?? saisie?.ville}
+      />
       {/* 14 chiffres et leurs espaces. */}
-      <Champ nom="numero" libelle={T.numero} max={20} valeur={e?.siret ?? e?.siren} />
+      <Champ
+        nom="numero"
+        libelle={T.numero}
+        max={20}
+        valeur={e?.siret ?? e?.siren ?? saisie?.numero}
+      />
     </>
   );
 }
 
-function ChampsPersonne({ p, facultative }: { p?: PersonneCarnet; facultative?: boolean }) {
+function ChampsPersonne({
+  p,
+  facultative,
+}: {
+  /** La fiche enregistrée, ou la saisie d'un ajout refusé. */
+  p?: Partial<PersonneCarnet> | null | undefined;
+  facultative?: boolean;
+}) {
   return (
     <>
       <Champ nom="prenom" libelle={T.prenom} max={LONGUEUR_PRENOM} valeur={p?.prenom} />
@@ -229,12 +251,15 @@ export async function VueCarnet({
   jeton,
   base,
   reponse,
+  ligne: ligneDuGeste,
 }: {
   id: string;
   jeton: string;
   base: string;
   /** `?carnet=` brut : toute valeur inconnue est ignorée. */
   reponse?: string | undefined;
+  /** `?ligne=` brut : l'entreprise du geste, qui porte alors le message. */
+  ligne?: string | undefined;
 }): Promise<React.JSX.Element> {
   let carnet: EntrepriseCarnet[] | null = null;
   try {
@@ -265,6 +290,13 @@ export async function VueCarnet({
   }
   const message =
     reponse && Object.hasOwn(T.reponses, reponse) ? T.reponses[reponse as ReponseCarnet] : null;
+  const surLaLigne = carnet?.some((e) => e.id === ligneDuGeste) ? ligneDuGeste : null;
+  const saisie =
+    reponse && AJOUT_REFUSE.includes(reponse)
+      ? ouvrirSaisie(id, (await cookies()).get(COOKIE_SAISIE_CARNET)?.value)
+      : null;
+  // Effacements demandés par des personnes : l'apporteur en est informé ici (contrat, article 7.9.5).
+  const effacements = await datesDesEffacementsDemandes(id).catch(() => []);
   const caches = (
     <>
       <input type="hidden" name="id" value={id} />
@@ -278,8 +310,14 @@ export async function VueCarnet({
       <p className="text-fg-soft">{T.intro}</p>
       {/* Toujours rendue : un lecteur d'écran n'annonce que les changements d'une zone déjà là. */}
       <p role="status" className="font-bold empty:!m-0">
-        {message}
+        {surLaLigne ? null : message}
       </p>
+
+      {effacements.map((d) => (
+        <p key={d.getTime()} className="bg-sand rounded-2xl px-4 py-3 font-bold">
+          {T.effaceSurDemande} {JOUR.format(d)}.
+        </p>
+      ))}
 
       {carnet === null ? (
         <p role="alert" className="bg-paper border-border-strong rounded-2xl border-2 px-4 py-3">
@@ -289,7 +327,7 @@ export async function VueCarnet({
         <>
           <details
             className="bg-paper border-border rounded-2xl border"
-            open={reponse !== undefined && A_CORRIGER.includes(reponse)}
+            open={saisie !== null || (reponse !== undefined && A_CORRIGER.includes(reponse))}
           >
             <summary
               className={`bg-terracotta-deep text-paper ${FOCUS} flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-4 font-bold`}
@@ -298,10 +336,10 @@ export async function VueCarnet({
             </summary>
             <form action={ajouterContactAction} className="space-y-3 px-4 py-3">
               {caches}
-              <ChampsEntreprise />
+              <ChampsEntreprise saisie={saisie} />
               <fieldset className="space-y-3">
                 <legend className="font-bold">{T.personne}</legend>
-                <ChampsPersonne facultative />
+                <ChampsPersonne p={saisie} facultative />
               </fieldset>
               <button type="submit" className={PLEIN}>
                 {T.enregistrer}
@@ -315,7 +353,16 @@ export async function VueCarnet({
           ) : (
             <ul className="space-y-3">
               {carnet.map((e) => (
-                <li key={e.id} className="bg-paper border-border rounded-2xl border px-4 py-3">
+                <li
+                  key={e.id}
+                  id={`ligne-${e.id}`}
+                  className="bg-paper border-border scroll-mt-[72px] rounded-2xl border px-4 py-3 min-[900px]:scroll-mt-4"
+                >
+                  {surLaLigne === e.id && message ? (
+                    <p role="status" className="bg-sand mb-2 rounded-xl px-3 py-2 font-bold">
+                      {message}
+                    </p>
+                  ) : null}
                   <h2 className="text-fg text-[19px] font-bold">{e.entreprise}</h2>
                   {e.ville ? <p className="text-fg-soft">{e.ville}</p> : null}
 
@@ -343,27 +390,30 @@ export async function VueCarnet({
                           {suivis ? (
                             <Transmettre e={e} p={p} quoi={nomComplet} suivi={suivis.get(p.id)}>
                               {caches}
+                              {ligne(e)}
                             </Transmettre>
                           ) : null}
-                          <Pli libelle={T.modifierPersonne} quoi={nomComplet}>
+                          <Pli libelle={T.gestes} quoi={nomComplet}>
                             <form action={modifierPersonneAction} className="space-y-3">
                               {caches}
+                              {ligne(e)}
                               <input type="hidden" name="personne" value={p.id} />
                               <ChampsPersonne p={p} />
                               <button type="submit" className={PLEIN}>
                                 {T.enregistrer}
                               </button>
                             </form>
-                          </Pli>
-                          <Pli libelle={T.effacerPersonne} quoi={nomComplet}>
-                            <form action={effacerPersonneAction} className="space-y-3">
-                              {caches}
-                              <input type="hidden" name="personne" value={p.id} />
-                              <p>{T.avertissementPersonne}</p>
-                              <button type="submit" className={PLEIN}>
-                                {T.confirmerPersonne}
-                              </button>
-                            </form>
+                            <Pli libelle={T.effacerPersonne} quoi={nomComplet}>
+                              <form action={effacerPersonneAction} className="space-y-3">
+                                {caches}
+                                {ligne(e)}
+                                <input type="hidden" name="personne" value={p.id} />
+                                <p>{T.avertissementPersonne}</p>
+                                <button type="submit" className={PLEIN}>
+                                  {T.confirmerPersonne}
+                                </button>
+                              </form>
+                            </Pli>
                           </Pli>
                         </div>
                       </div>
@@ -371,7 +421,7 @@ export async function VueCarnet({
                   })}
 
                   <div className="border-border mt-3 flex flex-col items-start border-t pt-2">
-                    <a href={`${base}/entreprises#declarer`} className={LIEN}>
+                    <a href={`${base}/entreprises?declarer=${e.id}#declarer`} className={LIEN}>
                       {T.declarer}
                       <span className="sr-only"> : {e.entreprise}</span>
                     </a>
@@ -385,7 +435,7 @@ export async function VueCarnet({
                         </button>
                       </form>
                     </Pli>
-                    <Pli libelle={T.modifierEntreprise} quoi={e.entreprise}>
+                    <Pli libelle={T.gestes} quoi={e.entreprise}>
                       <form action={modifierEntrepriseAction} className="space-y-3">
                         {caches}
                         {ligne(e)}
@@ -394,16 +444,16 @@ export async function VueCarnet({
                           {T.enregistrer}
                         </button>
                       </form>
-                    </Pli>
-                    <Pli libelle={T.retirer} quoi={e.entreprise}>
-                      <form action={retirerEntrepriseAction} className="space-y-3">
-                        {caches}
-                        {ligne(e)}
-                        <p>{T.avertissementRetrait}</p>
-                        <button type="submit" className={PLEIN}>
-                          {T.confirmerRetrait}
-                        </button>
-                      </form>
+                      <Pli libelle={T.retirer} quoi={e.entreprise}>
+                        <form action={retirerEntrepriseAction} className="space-y-3">
+                          {caches}
+                          {ligne(e)}
+                          <p>{T.avertissementRetrait}</p>
+                          <button type="submit" className={PLEIN}>
+                            {T.confirmerRetrait}
+                          </button>
+                        </form>
+                      </Pli>
                     </Pli>
                   </div>
                 </li>

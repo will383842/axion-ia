@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import { renderEmailTemplate } from "../index";
 import { qualiopiAlerteInterneSubject } from "../qualiopi-alerte-interne";
+import { horsOutlook } from "./hors-outlook";
 
 const AVANT = process.env["ADMIN_URL_PREFIX"];
 afterEach(() => {
@@ -43,7 +44,7 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
     expect(html).toContain("/fr/console-prod-zz91/apporteurs/abc123");
     expect(html).not.toContain("/qualiopi/alertes");
     // ctaSecret gardé : l'adresse n'est pas recopiée en clair dans le corps.
-    expect(html.split("/fr/console-prod-zz91/apporteurs/abc123").length - 1).toBe(1);
+    expect(horsOutlook(html).split("/fr/console-prod-zz91/apporteurs/abc123").length - 1).toBe(1);
   });
 
   it("🔴 un code sans le mot « apporteur » : la rubrique seule suffit à l'objet", () => {
@@ -74,6 +75,24 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
       expect(html).not.toContain("evil.example");
       expect(html).not.toContain("/qualiopi/alertes");
       expect(html).not.toContain("../");
+    },
+  );
+
+  it("🔴 la fiche d'un candidat (contrat demandé) : le bouton y mène", async () => {
+    process.env["ADMIN_URL_PREFIX"] = "console-prod-zz91";
+    const id = "11111111-1111-4111-8111-111111111111";
+    const { html } = await rendre({ ...AVEC, chemin: `contacts/commercial/${id}` });
+    expect(html).toContain(`/fr/console-prod-zz91/contacts/commercial/${id}`);
+    expect(html).toContain("Ouvrir la fiche");
+    expect(html).not.toContain("Ouvrir les apporteurs");
+  });
+
+  it.each(["contacts/commercial", "contacts/messages/abc", "contacts/commercial/../x"])(
+    "un chemin de contacts autre qu'une fiche candidat (%s) est ignoré",
+    async (chemin) => {
+      process.env["ADMIN_URL_PREFIX"] = "console-prod-zz91";
+      const { html } = await rendre({ ...AVEC, chemin });
+      expect(html).not.toContain("/contacts/");
     },
   );
 

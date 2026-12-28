@@ -1,11 +1,12 @@
 {
   "slug": "duree-de-reservation-d-une-entreprise-presentee",
-  "titre": "Combien de temps une entreprise vous est-elle réservée ?",
+  "titre": "Apporteur d'affaires : la durée de réservation",
   "description": "De votre déclaration à la fin de l'attribution : les durées du contrat d'apporteur d'Axion-IA.com, les conditions de prolongation et ce qui suit.",
   "h1": "Combien de temps une entreprise vous est-elle réservée ?",
   "h1Accent": "réservée",
+  "accroche": "Présenter un dirigeant puis perdre le fil de sa réservation, voilà comment un effort bien mené finit oublié.",
   "reponse": "Dès que votre déclaration est enregistrée, l'entreprise vous est réservée 60 jours. Si son dirigeant réserve un premier rendez-vous pendant ce délai, elle vous est attribuée 6 mois.",
-  "chapo": "Deux périodes se suivent : un rendez-vous réservé par l'entreprise, ou une commande signée, fait passer de la première à la seconde. Voici le calendrier, article par article.",
+  "chapo": "Deux périodes se suivent : un rendez-vous réservé par l'entreprise, ou une commande signée, fait passer de la première à la seconde. Voici le calendrier complet.",
   "fil": "Durée de réservation",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -182,7 +183,7 @@
             "Seules les commandes signées pendant la période comptent : suivez vos dates dans l'espace."
           ],
           [
-            "Journée IA, puis commande avec son prix déduit dans les 60 jours",
+            "Commande dans les 60 jours après la Journée IA, prix de la journée déduit",
             "Votre commission sur la Journée IA reste entière."
           ]
         ]
@@ -287,7 +288,7 @@
             "dessin": "conversation"
           },
           {
-            "titre": "Une fédération professionnelle",
+            "titre": "Une union interprofessionnelle",
             "texte": "Un devis est encore à l'étude au terme des 6 mois : l'attribution continue trois mois de plus.",
             "taille": "association-collectivite",
             "dessin": "reunion"
@@ -297,6 +298,13 @@
       "accent": "dates"
     }
   ],
+  "vitrine": {
+    "intertitre": "Où suivre vos entreprises réservées ?",
+    "accent": "réservées",
+    "espace": "La liste de vos entreprises, dans l'espace personnel, vous permet de revoir chaque déclaration et de penser à la suite.",
+    "pageWeb": "Encouragez le dirigeant à passer par votre page web, puis à réserver son premier rendez-vous sans attendre.",
+    "carte": "Avec la carte à imprimer en poche, il retrouve par le QR votre page au moment de se décider."
+  },
   "premierClient": {
     "intertitre": "Comment bien utiliser ces soixante jours ?",
     "accent": "soixante jours",
@@ -366,7 +374,7 @@
       ]
     },
     {
-      "question": "Que voir dans son espace pour suivre les jours restants ?",
+      "question": "Comment suivre dans son espace les jours de réservation restants ?",
       "reponse": "L'espace en ligne indique le nombre de jours restants de la réservation provisoire, ce qui permet de recontacter le dirigeant à temps.",
       "sources": [
         {

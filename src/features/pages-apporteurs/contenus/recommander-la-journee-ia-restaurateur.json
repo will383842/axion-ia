@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-restaurateur",
-  "titre": "Comment présenter La Journée IA à un restaurateur ?",
+  "titre": "Apporteur d'affaires : La Journée IA au restaurant",
   "description": "Marge de chaque plat, commandes, plannings, plateformes de livraison : de quoi parler à la direction de plusieurs restaurants ou à un traiteur.",
   "h1": "Comment présenter La Journée IA à un restaurateur ?",
   "h1Accent": "restaurateur",
+  "accroche": "Coûts des plats mal connus, horaires bricolés : votre restaurateur se confie, et vous repartez sans rien proposer.",
   "reponse": "Commencez par ce qui se calcule mal entre la cuisine et le bureau : coût des plats, achats, horaires. Si la personne qui dirige veut y voir clair, faites-la connaître à Axion-IA.com.",
   "fil": "Auprès d'un restaurateur",
   "misAJour": "2026-12-27",
@@ -291,6 +292,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Qu'est-ce qui ronge la marge en salle ?",
+    "accent": "marge",
+    "espace": "La personne qui dirige veut y voir clair ? Déclarez son restaurant dans votre espace personnel, puis reprenez votre repas.",
+    "pageWeb": "Après le service, la personne qui dirige consulte votre page web au calme et choisit de vous répondre ou non.",
+    "carte": "Posée avec l'addition, la carte à imprimer invite le restaurateur à scanner le code après le coup de feu."
+  },
   "liens": [
     {
       "type": "cas",

@@ -16,6 +16,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
@@ -58,7 +59,10 @@ export default async function ChallengePage({
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const affiche = await lireAffichePourEspace();
   // Éteint ou rien à accepter : liste vide, la page est inchangée. Une panne ne la casse jamais.
-  const aAccepter = await reglementsAAccepter(dossier.id).catch(() => []);
+  const aAccepter = await reglementsAAccepter(dossier.id).catch((err) => {
+    signalerErreurReseau("challenge : lecture des règlements à accepter", err);
+    return [];
+  });
 
   // Éteint : `null`, la page est inchangée.
   const presenter = await SectionPresenterUnContact({ id: dossier.id, base });

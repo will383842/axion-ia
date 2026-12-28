@@ -202,14 +202,64 @@ export interface TransmissionAEnvoyer {
   readonly interlocuteurId: string | null;
   readonly chargeChiffree: string;
   readonly essais: number;
+  readonly creeLe: Date;
 }
 
 /** Attente après un plafond du CRM. */
 export const ATTENTE_PLAFOND_MS = 60 * 60 * 1000;
+/** `dernier_code` d'un 429 sans motif : le canal est saturé, pour un instant. */
+export const SATURE = "429_canal";
+export const ATTENTE_SATURE_MS = 60 * 1000;
+/** Préfixe des `dernier_code` « apporteur inconnu ou inactif au CRM » : jamais définitifs. */
+export const APPORTEUR_ABSENT = "422_";
+
+/** Temps à laisser passer après le dernier essai. Apporteur absent : 15 min, doublées à chaque essai, 24 h au plus. */
+function attenteApres(code: string | null, essais: number): number {
+  if (code === "429") return ATTENTE_PLAFOND_MS;
+  if (code === SATURE) return ATTENTE_SATURE_MS;
+  if (!code?.startsWith(APPORTEUR_ABSENT)) return 0;
+  return Math.min(15 * 60 * 1000 * 2 ** Math.max(0, essais - 1), 24 * 60 * 60 * 1000);
+}
 /** Préfixe d'un `dernier_code` définitif : la ligne ne repart plus. */
 export const FIGEE = "fige_";
 /** `dernier_code` d'une ligne close sans envoi : la personne s'est opposée avant. */
 export const RETENUE = "retenue";
+
+/** `dernier_code` d'une ligne close : le contrat de l'apporteur est terminé, elle ne repart jamais. */
+export const APPORTEUR_TERMINE = `${FIGEE}contrat_termine`;
+
+/** Un contrat terminé, et lui seul : un apporteur suspendu ou incomplet attend. */
+const termine = (maintenant: Date) => ({
+  OR: [{ statut: "resilie" as const }, { resilieAt: { lte: maintenant } }],
+});
+
+/**
+ * Close, sans rien effacer, les transmissions encore à envoyer des apporteurs dont le contrat est
+ * terminé. Rend le nombre de lignes closes.
+ */
+export async function clorePourContratTermine(maintenant: Date): Promise<number> {
+  const aEnvoyer = {
+    etat: "a_envoyer",
+    effaceLe: null,
+    OR: [{ dernierCode: null }, { NOT: { dernierCode: { startsWith: FIGEE } } }],
+  };
+  const lignes = await prisma.apporteurTransmission.findMany({
+    where: aEnvoyer,
+    select: { apporteurId: true },
+    distinct: ["apporteurId"],
+  });
+  if (lignes.length === 0) return 0;
+  const finis = await prisma.apporteurReseau.findMany({
+    where: { id: { in: lignes.map((l) => l.apporteurId) }, ...termine(maintenant) },
+    select: { id: true },
+  });
+  if (finis.length === 0) return 0;
+  const { count } = await prisma.apporteurTransmission.updateMany({
+    where: { ...aEnvoyer, apporteurId: { in: finis.map((a) => a.id) } },
+    data: { dernierCode: APPORTEUR_TERMINE, dernierEssaiLe: maintenant },
+  });
+  return count;
+}
 
 /**
  * Les transmissions qui peuvent partir : apporteur contresigné, ni résilié, ni effacé, hors dossiers
@@ -230,6 +280,7 @@ export async function transmissionsAEnvoyer(maintenant: Date): Promise<Transmiss
       interlocuteurId: true,
       chargeChiffree: true,
       essais: true,
+      creeLe: true,
       dernierCode: true,
       dernierEssaiLe: true,
     },
@@ -252,10 +303,8 @@ export async function transmissionsAEnvoyer(maintenant: Date): Promise<Transmiss
   return lignes.filter(
     (l) =>
       horsEssai.has(l.apporteurId) &&
-      !(
-        l.dernierCode === "429" &&
-        maintenant.getTime() - (l.dernierEssaiLe?.getTime() ?? 0) < ATTENTE_PLAFOND_MS
-      ),
+      maintenant.getTime() - (l.dernierEssaiLe?.getTime() ?? 0) >=
+        attenteApres(l.dernierCode, l.essais),
   );
 }
 
@@ -272,16 +321,22 @@ export function corpsDe(t: TransmissionAEnvoyer): string | null {
 /**
  * Prend la ligne pour cet essai. `null` : un autre passage l'a prise, ou elle a été effacée.
  * `bloquee` : la personne s'est opposée depuis le geste, rien ne doit partir.
+ * `terminee` : le contrat de l'apporteur a pris fin depuis la lecture de la file.
  */
 export async function reserverEnvoi(
   t: TransmissionAEnvoyer,
   maintenant: Date,
-): Promise<"reservee" | "bloquee" | null> {
+): Promise<"reservee" | "bloquee" | "terminee" | null> {
   const { count } = await prisma.apporteurTransmission.updateMany({
     where: { id: t.id, etat: "a_envoyer", effaceLe: null, essais: t.essais },
     data: { essais: { increment: 1 }, dernierEssaiLe: maintenant },
   });
   if (count !== 1) return null;
+  const fini = await prisma.apporteurReseau.findFirst({
+    where: { id: t.apporteurId, ...termine(maintenant) },
+    select: { id: true },
+  });
+  if (fini) return "terminee";
   if (!t.interlocuteurId) return "reservee";
   const fiche = await prisma.apporteurListeInterlocuteur.findFirst({
     where: { id: t.interlocuteurId, apporteurId: t.apporteurId, effaceLe: null },
@@ -294,8 +349,14 @@ export async function reserverEnvoi(
  * Close : le CRM l'a reçue, ou elle ne doit plus partir (opposition). Dans les deux cas l'apporteur
  * lit le même « Transmis le » : un refus ne se montre jamais.
  */
-export async function marquerEnvoyee(id: string, code: string, maintenant: Date): Promise<void> {
-  const oppose = code === RETENUE || code === "opposee";
+export async function marquerEnvoyee(
+  id: string,
+  code: string,
+  maintenant: Date,
+  /** Personne seulement rapprochée (numéro, nom) : la copie se garde, elle n'a peut-être rien demandé. */
+  garderCopie = false,
+): Promise<void> {
+  const oppose = !garderCopie && (code === RETENUE || code === "opposee");
   await prisma.apporteurTransmission.updateMany({
     where: { id, etat: "a_envoyer", effaceLe: null },
     data: {

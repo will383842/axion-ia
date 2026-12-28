@@ -445,8 +445,15 @@ export async function submitJobApplicationAction(
 
   // 7quater. Écriture disque, maintenant qu'aucun refus ne peut plus survenir
   // avant la création de la ligne.
-  const cvStoragePath = cvBuffer ? await storeCv(cvBuffer, cvRawName) : null;
-  const photoStoragePath = photoBuffer ? await storeCv(photoBuffer, photoRawName) : null;
+  let candidatureId: string | null = null;
+  const dossier = () =>
+    candidatureId ? { type: "JobApplication" as const, id: candidatureId } : null;
+  const cvStoragePath = cvBuffer
+    ? await storeCv(cvBuffer, cvRawName, "candidature", dossier)
+    : null;
+  const photoStoragePath = photoBuffer
+    ? await storeCv(photoBuffer, photoRawName, "candidature", dossier)
+    : null;
 
   // 8. Réponses aux questions de l'offre : collectées et vérifiées au §6bis.
 
@@ -549,6 +556,8 @@ export async function submitJobApplicationAction(
     });
     return { ok: false, error: "Une erreur est survenue. Réessayez." };
   }
+
+  candidatureId = app.id;
 
   // La candidature est enregistrée : plus rien ne doit répondre « réessayez »,
   // le renvoi serait reconnu et ne referait rien. Un incident est signalé.

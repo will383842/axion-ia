@@ -5,6 +5,7 @@
   "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
   "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "h1Accent": "Chef d'entreprise",
+  "accroche": "Entre pairs, vos conseils circulent déjà sans rien rapporter à votre société : un contrat écrit peut les encadrer.",
   "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
   "chapo": "Entre dirigeants, on se dit ce qui marche. Cette page explique comment une recommandation à un pair peut passer par un contrat écrit.",
   "fil": "Chef d'entreprise et apport d'affaires",
@@ -155,7 +156,7 @@
         ],
         "paragraphes": [
           "La Journée IA se tient chez l'entreprise, avec ses équipes, sur leur travail réel. Entre dirigeants, vous en parlez comme d'une piste d'organisation.",
-          "Axion-IA.com réalise tout. Votre commission vient d'elle, selon le contrat, et l'entreprise présentée ne vous paie rien pour cette présentation."
+          "Axion-IA.com réalise tout. Votre commission vient d'Axion-IA.com, selon le contrat, et l'entreprise présentée ne vous paie rien pour cette présentation."
         ]
       }
     },
@@ -199,7 +200,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un fabricant d'emballages",
+            "titre": "Un imprimeur d'étiquettes",
             "texte": "Votre fournisseur de longue date : ses offres de prix se préparent encore à la main.",
             "taille": "pme",
             "dessin": "quai"
@@ -220,6 +221,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Vos recommandations entre dirigeants comptent-elles vraiment ?",
+    "accent": "vraiment",
+    "espace": "Au nom de votre société, l'espace recense les confrères et fournisseurs présentés, avec l'état de chaque démarche en cours.",
+    "pageWeb": "La page web permet à un pair de savoir qui le recommande, avant d'accepter que ses coordonnées soient transmises.",
+    "carte": "Lors d'une réunion professionnelle, la carte à imprimer accompagne la conversation sans la transformer en argumentaire commercial."
+  },
   "premierClient": {
     "intertitre": "À quel confrère en parler d'abord ?",
     "accent": "confrère",
@@ -267,7 +275,7 @@
       ]
     },
     {
-      "question": "Comment parler de La Journée IA à un autre dirigeant sans paraître vendre ?",
+      "question": "Comment glisser La Journée IA dans une discussion entre pairs ?",
       "reponse": "Partez de ce qu'il vous raconte de son organisation, puis proposez de transmettre ses coordonnées. Axion-IA.com présente ensuite la journée, son prix et son contenu.",
       "sources": [
         {
@@ -299,8 +307,8 @@
       ]
     },
     {
-      "question": "Faut-il un contrat au nom de l'entreprise pour toucher cette commission ?",
-      "reponse": "Oui, votre société signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
+      "question": "Faut-il signer au nom de ma société pour toucher la commission ?",
+      "reponse": "Oui, votre entreprise signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
       "sources": [
         {
           "type": "site",

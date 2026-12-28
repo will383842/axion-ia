@@ -271,6 +271,16 @@ function Carte({
             Voir les résultats<span className="cc-sr"> de la campagne {c.name}</span>
           </a>
         ) : null}
+        {ecriture && groupe === "brouillons" ? (
+          // Un LIEN, pas un formulaire : il ne lance rien, il montre le coût.
+          <a
+            className="cc-btn cc-btn-p cc-sm"
+            href={lienConsole(adminPrefix, "campagnes", { lancer: c.id }, "lancer")}
+            aria-label={`Lancer ${c.name} : voir le coût avant de confirmer`}
+          >
+            Lancer
+          </a>
+        ) : null}
         {ecriture && c.status === "running" ? (
           <form action={mettreEnPause}>
             <input type="hidden" name="id" value={c.id} />
@@ -294,6 +304,14 @@ function Carte({
               Reprendre
             </SubmitButton>
           </form>
+        ) : null}
+        {ecriture && c.status === "paused" ? (
+          <a
+            className="cc-btn cc-btn-s cc-sm"
+            href={lienConsole(adminPrefix, "campagnes", { lancer: c.id }, "lancer")}
+          >
+            Voir le coût de la reprise<span className="cc-sr"> de la campagne {c.name}</span>
+          </a>
         ) : null}
       </div>
     </li>

@@ -399,6 +399,10 @@ export type ApporteurCronJobType =
   // fil de leur demande. Planifié ET consommé par le worker ; éteint par `CONTACTS_REPONSES_RECUES_ENABLED`.
   // Un ancien worker ignore ce nom (journalisé).
   | "contacts-reponses-entrantes"
+  // 2026-12 (e-mails non rangés, PR 2) — inscrit les messages reçus rattachés à aucun dossier. Il n'envoie
+  // RIEN. Planifié ET consommé par le worker ; éteint par `EMAILS_NON_RANGES_ENABLED`. Un ancien worker
+  // ignore ce nom (journalisé).
+  | "emails-non-ranges"
   // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
   // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
   | "demandes-reprise"

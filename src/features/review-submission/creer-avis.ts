@@ -88,12 +88,15 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
 
   // Photo facultative : stockée en PRIVÉ ; les variantes publiques naissent à la validation.
   let photoStoragePath: string | null = null;
+  let avisId: string | null = null;
   let photoKind: string | null = null;
   if (a.photo && a.photo.size > 0) {
     const pbuf = Buffer.from(await a.photo.arrayBuffer());
     const erreurPhoto = validatePhoto(a.photo, pbuf);
     if (erreurPhoto) return { ok: false, code: "photo", error: erreurPhoto };
-    photoStoragePath = await storeCv(pbuf, a.photo.name);
+    photoStoragePath = await storeCv(pbuf, a.photo.name, "photo d'avis client", () =>
+      avisId ? { type: "customer_review", id: avisId } : null,
+    );
     photoKind = d.photoKind;
   }
 
@@ -170,6 +173,7 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
       return { ok: false, code: "erreur", error: "Une erreur est survenue. Réessayez." };
     }
     avisCree = true;
+    avisId = review.id;
 
     // Synchro CRM : le CONTENU de l'avis reste sur le site ; le CRM ne reçoit que la fiche.
     await syncReviewToCrm({

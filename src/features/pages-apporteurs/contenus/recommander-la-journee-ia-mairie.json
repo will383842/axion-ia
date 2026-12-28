@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-mairie",
-  "titre": "Comment présenter La Journée IA à une mairie ?",
+  "titre": "Apporteur d'affaires : La Journée IA en mairie",
   "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
   "h1": "Comment présenter La Journée IA à une mairie ?",
   "h1Accent": "mairie",
+  "accroche": "Vous connaissez des agents communaux débordés par les demandes d'habitants, mais les offres d'IA semblent trop compliquées à présenter.",
   "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie applique ensuite ses règles d'achat, sans que vous ayez à la guider.",
   "fil": "Auprès d'une mairie",
   "misAJour": "2026-12-27",
@@ -204,7 +205,7 @@
         "cartes": [
           {
             "titre": "Les subventions",
-            "texte": "Les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
+            "texte": "Dans un exemple type, les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
             "dessin": "fiche"
           },
           {
@@ -305,10 +306,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Par où commencer avec la mairie ?",
+    "accent": "mairie",
+    "espace": "La commune que vous signalez apparaît dans votre espace personnel, tandis que l'achat suit les règles publiques.",
+    "pageWeb": "Un secrétaire de mairie peut transmettre votre page web à sa direction pour situer votre démarche.",
+    "carte": "Après une réunion publique, la carte à imprimer offre à votre interlocuteur un chemin simple vers vous."
+  },
   "challenges": {
     "intertitre": "Un challenge quand on connaît le secteur local ?",
     "accent": "local",
-    "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et la prime complète la commission, selon le règlement publié dans l'espace."
+    "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et une prime peut compléter la commission, selon le règlement publié dans l'espace."
   },
   "premierClient": {
     "intertitre": "À qui remettre un flyer en mairie ?",

@@ -148,7 +148,7 @@
 }
 .cc-app .cc-nv-couts {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: fit-content(60%) 1fr;
   gap: 4px 14px;
   margin: 0 0 10px;
 }

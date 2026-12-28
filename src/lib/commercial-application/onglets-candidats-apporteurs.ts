@@ -155,7 +155,7 @@ export function ligneDansAFaire(de: OngletEtape, etape: EtapeSuivi, c: ContexteL
 
 /**
  * La personne a répondu par e-mail et rien n'a suivi : ni invitation, ni rappel, ni décision, ni contrat,
- * ni réponse écrite depuis la console, ni appel noté. Elle entre alors dans « À faire ».
+ * ni échange réservé, ni réponse écrite depuis la console, ni appel noté. Elle entre alors dans « À faire ».
  */
 export function reponseEnAttente(
   de: OngletEtape,
@@ -164,7 +164,7 @@ export function reponseEnAttente(
 ): boolean {
   const reponse = c.suivi?.reponse;
   if (!reponse || de === "clos" || de === "signes") return false;
-  const suites = [derniereAction(c.suivi, c.dossier), ...gestes];
+  const suites = [derniereAction(c.suivi, c.dossier), c.suivi?.reservationLe, ...gestes];
   return suites.every((g) => !g || g.getTime() <= reponse.getTime());
 }
 

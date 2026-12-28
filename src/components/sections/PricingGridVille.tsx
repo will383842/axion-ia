@@ -227,7 +227,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
               <Link href="/contact" className="text-terracotta font-semibold hover:underline">
                 Parlons-en
               </Link>{" "}
-              — un consultant senior Axion-IA.com vous recontacte personnellement, sans engagement.
+              — nous vous recontactons personnellement, sans engagement.
             </>
           ) : (
             <>
@@ -235,7 +235,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
               <Link href="/contact" className="text-terracotta font-semibold hover:underline">
                 Parlons-en
               </Link>{" "}
-              — un consultant senior Axion-IA.com vous recontacte personnellement, sans engagement.
+              — nous vous recontactons personnellement, sans engagement.
             </>
           )}
         </p>

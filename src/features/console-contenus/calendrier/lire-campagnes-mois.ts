@@ -38,6 +38,8 @@ export interface LigneCampagneMois {
   readonly fin: string | null;
   /** Programmée dont le début est déjà passé : le planificateur va la démarrer. */
   readonly imminente: boolean;
+  /** Date de fin passée alors que la campagne est encore « en cours ». */
+  readonly finDepassee: boolean;
 }
 
 export interface DonneesCampagnesMois {
@@ -117,8 +119,17 @@ export async function lireCampagnesDuMois(
   };
   for (const c of campagnes) {
     const { debut, fin } = intervalleCampagne(c, maintenant);
+    const borne = jour(c.endDate);
+    const finDepassee = c.status === "running" && borne !== null && borne < aujourdhui;
+    // Ce qui traîne (brouillon à date dépassée, campagne en cours après sa date de fin) reste
+    // visible au mois courant : sinon on l'oublie.
+    const traine =
+      moisCourant &&
+      (finDepassee || (c.status === "draft" && debut !== null && debut < aujourdhui));
     const visible =
-      debut === null ? moisCourant : debut <= finMois && (fin === null || fin >= debutMois);
+      debut === null
+        ? moisCourant
+        : traine || (debut <= finMois && (fin === null || fin >= debutMois));
     if (!visible) continue;
     listes[c.status as (typeof STATUTS)[number]]?.push({
       id: c.id,
@@ -129,6 +140,7 @@ export async function lireCampagnesDuMois(
       imminente:
         c.status === "scheduled" &&
         (c.startDate === null || c.startDate.getTime() <= maintenant.getTime()),
+      finDepassee,
     });
   }
   return {

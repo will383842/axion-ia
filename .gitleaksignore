@@ -153,3 +153,22 @@ e8ac31a378f4ae9d4ad1d89e46f496ebf20b51a5:scripts/cas-concrets/repetition-ouvertu
 # Faux positifs du 25/12/2026 : textes factices des tests de la garde des envois chiffrés (#4988).
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte.spec.ts:generic-api-key:120
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte-rendu.spec.ts:generic-api-key:106
+
+# Faux positifs du passage quotidien de décembre 2026, relus un par un.
+# Noms de réglage en base écrits dans un script de répétition locale, aucune valeur.
+04d7db03616ed8c28f1fa52a9c72cf5c009ce893:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:296
+# Secrets de test en mots clairs (« secret … fictif / de test … »), posés par vi.stubEnv.
+1550603bc38577fbdc36398ab6b8f277fd3a88e4:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/accueil-v10.spec.tsx:generic-api-key:805
+73d3b3bd284f4f50e721dacda3b8dbf35e13b864:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/fonctions-allumees-v10.spec.tsx:generic-api-key:124
+73d3b3bd284f4f50e721dacda3b8dbf35e13b864:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/fonctions-allumees-v10.spec.tsx:generic-api-key:170
+806aba3e7d93073d147eddc3c1245c69616137ec:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/accueil-v10.spec.tsx:generic-api-key:833
+806aba3e7d93073d147eddc3c1245c69616137ec:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/fonctions-allumees-v10.spec.tsx:generic-api-key:124
+806aba3e7d93073d147eddc3c1245c69616137ec:src/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/fonctions-allumees-v10.spec.tsx:generic-api-key:170
+d943a4ad482a37b77addbfe1f1cc0fc489c2b9ea:src/app/[locale]/appel/annuler/__tests__/choisir-un-autre-creneau-deplace.spec.tsx:generic-api-key:54
+# Clé factice : la suite hexadécimale 0 à f répétée quatre fois, dans un script de captures local.
+5bb220a9b3b96d9e196e0cbcecde24fa40e9d65d:_recette-captures/formateur/outils/env-local.sh:generic-api-key:11
+# Valeur inventée (un mot puis une suite de chiffres) pour éprouver le masquage des secrets.
+f2f1bd3e7bc0c3a616d613711e66731c74b4675d:tests/unit/contenu/essai-chaine-souple.spec.ts:generic-api-key:686
+
+# Faux positif du 28/12/2026 : clé factice d'un essai du carnet (TRAIN 107).
+01b21f0e92918a00c9516c21a59e47a1f3d6adfb:src/app/apporteur/dossier/[id]/[jeton]/_v10/carnet/__tests__/carnet.spec.tsx:generic-api-key:428

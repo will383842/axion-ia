@@ -1,10 +1,11 @@
 {
   "slug": "courtier-energie-telecoms-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Courtier en énergie : ajouter l'apport d'affaires ?",
+  "titre": "Courtier en énergie : devenir apporteur d'affaires ?",
   "description": "Courtier en énergie ou en télécoms : un sujet de plus chez les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours.",
   "h1": "Courtier en énergie : ajouter l'apport d'affaires ?",
   "h1Accent": "ajouter",
+  "accroche": "Entre deux renouvellements de fournisseur, vos visites rapportent peu alors que les dirigeants vous confient leurs autres soucis.",
   "reponse": "Oui, le contrat ne demande aucune exclusivité. Vous êtes déjà payé à la commission et vous voyez déjà les dirigeants pour leurs contrats.",
   "chapo": "Factures d'électricité, forfaits de lignes, renouvellements : vos visites ouvrent souvent sur la manière dont la maison travaille.",
   "fil": "Courtier en énergie",
@@ -140,8 +141,8 @@
     },
     {
       "id": "cartes",
-      "intertitre": "Pouvez-vous garder vos autres cartes ?",
-      "accent": "cartes",
+      "intertitre": "Pouvez-vous garder vos autres mandats ?",
+      "accent": "mandats",
       "fond": "peche",
       "bloc": {
         "type": "paragraphes",
@@ -275,6 +276,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que gagnent vos visites de courtier ?",
+    "accent": "visites",
+    "espace": "Au sortir d'un rendez-vous énergie, notez l'entreprise dans votre espace personnel, avec l'accord du signataire rencontré.",
+    "pageWeb": "Envoyez au décideur votre page web à son retour au bureau : il y découvre un autre sujet que ses factures.",
+    "carte": "À la fin de l'entretien, une carte à imprimer avec QR ouvre la porte vers votre page, sans allonger la visite."
+  },
   "premierClient": {
     "intertitre": "Quelle facture ouvre la discussion ?",
     "accent": "facture",
@@ -300,7 +308,7 @@
       ]
     },
     {
-      "question": "Mon client doit-il citer mon nom pour que cela compte ?",
+      "question": "Mon client doit-il citer mon nom pour que la commission me revienne ?",
       "reponse": "Non, Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise : votre client n'a pas à citer votre nom.",
       "sources": [
         {
@@ -328,7 +336,7 @@
     },
     {
       "question": "Combien gagne un courtier en télécoms qui présente une entreprise à Axion-IA.com ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "reponse": "Pour chaque Journée IA réglée par le client présenté : {{commission}} HT. Et, à part, {{taux}} des frais de mise en service payés. À titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",

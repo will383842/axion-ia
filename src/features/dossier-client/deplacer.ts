@@ -9,6 +9,10 @@
  * mais le code ne s'en remet pas à elle. Garde :
  * `deplacer-une-rencontre-a-moitie-echoue-en-entier.spec.ts`.
  *
+ * Les deux fiches puis le rendez-vous sont verrouillés en premier
+ * (`verrouiller-rencontre.ts`) ; une fiche d'arrivée absorbée par une fusion est
+ * refusée ; un interblocage rejoue la transaction, annulée en entier.
+ *
  * Ce qui change, et pourquoi :
  *   · la rencontre : nouvelle fiche, nouveau projet (facultatif) ;
  *   · ses faits : nouvelle fiche ; ceux d'un PROJET de l'ancienne fiche vont
@@ -22,9 +26,12 @@
  *     `FaitEvenement(deplace)` par fait.
  */
 
+import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
+
 import type { BaseTransactionnelle } from "./base";
 import { estClientTestInterne } from "./client-test";
 import { MESSAGE_RENCONTRE_DE_TEST, relierParticipantsAuxPersonnes } from "./rattacher";
+import { verrouillerFichesPuisRencontre } from "./verrouiller-rencontre";
 
 export class ErreurDeplacement extends Error {}
 
@@ -39,7 +46,20 @@ export async function deplacerRencontre(
   db: BaseTransactionnelle,
   e: EntreeDeplacer,
 ): Promise<{ faits: number; participants: number }> {
+  return reessayerSiInterblocage(() => deplacerDansUneTransaction(db, e));
+}
+
+async function deplacerDansUneTransaction(
+  db: BaseTransactionnelle,
+  e: EntreeDeplacer,
+): Promise<{ faits: number; participants: number }> {
   return db.$transaction(async (tx) => {
+    // AVANT toute lecture, comme « Défaire » : un autre geste sur ce rendez-vous
+    // (déplacement, écriture de ses faits) se termine d'abord, puis on lit.
+    await verrouillerFichesPuisRencontre(tx, e.rencontreId, {
+      autresFiches: [e.versClientId],
+      changeDeFiche: true,
+    });
     const r = await tx.rencontre.findUnique({
       where: { id: e.rencontreId },
       select: { id: true, clientId: true, projetId: true, estTestInterne: true },
@@ -59,6 +79,15 @@ export async function deplacerRencontre(
       select: { id: true },
     });
     if (cible === null) throw new ErreurDeplacement("Fiche d'arrivée introuvable.");
+    // Lu sous le verrou de la fiche : une fusion en cours est terminée, donc vue.
+    const fusions = await tx.clientFusion.count({
+      where: { absorbeId: e.versClientId, defaiteLe: null },
+    });
+    if (fusions > 0) {
+      throw new ErreurDeplacement(
+        "La fiche d'arrivée a été fusionnée : choisissez la fiche qui l'a absorbée.",
+      );
+    }
     const versProjetId = e.versProjetId ?? null;
     if (versProjetId !== null) {
       const p = await tx.projet.findUnique({

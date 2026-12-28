@@ -117,6 +117,16 @@ export function messagePhotosNonSupprimees(n: number): string {
   return `Données effacées, mais ${n} fichiers photo n'ont pas pu être supprimés du disque : à supprimer à la main.`;
 }
 
+/** Combien de photos restent après un effacement (rien n'est effacé en plus) ; `null` : non comptées. */
+export function messagePhotosGardees(n: number | null): string {
+  if (n === 0) return "";
+  if (n === null) {
+    return "Les anciennes photos de cette personne n'ont pas pu être comptées : à vérifier à la main.";
+  }
+  if (n === 1) return "1 ancienne photo de cette personne reste gardée : elle n'a pas été effacée.";
+  return `${n} anciennes photos de cette personne restent gardées : elles n'ont pas été effacées.`;
+}
+
 /**
  * Le rechargement qui suit un refus change la version de la fiche, donc la clé du formulaire, donc
  * l'état local est perdu : le message du refus disparaissait avec lui (premier clic « sans effet »).
@@ -829,9 +839,9 @@ export function CollaborateurForm({
             </div>
             <div className="border-terracotta space-y-2 rounded border p-3">
               <p>
-                <strong>Effacer définitivement</strong> : supprime la fiche, ses réponses, ses
-                photos et ses invitations. Irréversible. Seule une trace sans donnée personnelle
-                (date de la demande, date du traitement) est conservée.
+                <strong>Effacer définitivement</strong> : supprime la fiche, ses réponses, sa photo
+                en place et ses invitations. Irréversible. Les anciennes photos envoyées depuis « Ma
+                photo » ne sont pas effacées : leur nombre est affiché ensuite.
               </p>
               <label className="flex flex-col gap-1">
                 Date de réception de la demande (facultatif)
@@ -868,12 +878,22 @@ export function CollaborateurForm({
                       setErreur(r.erreur);
                       return;
                     }
-                    if (r.photosNonSupprimees > 0) {
+                    const gardees = messagePhotosGardees(r.photosGardees);
+                    if (r.photosNonSupprimees > 0 || gardees) {
                       // Pas de retour silencieux : l'administrateur voit l'avertissement et la
                       // liste reste accessible pour la reprise à la main. La fiche n'existe plus :
                       // toutes les actions du formulaire sont neutralisées.
                       setEfface(true);
-                      setAvertissementPhoto(messagePhotosNonSupprimees(r.photosNonSupprimees));
+                      setAvertissementPhoto(
+                        [
+                          r.photosNonSupprimees > 0
+                            ? messagePhotosNonSupprimees(r.photosNonSupprimees)
+                            : "Données effacées.",
+                          gardees,
+                        ]
+                          .filter(Boolean)
+                          .join(" "),
+                      );
                       return;
                     }
                     router.push("./");

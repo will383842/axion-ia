@@ -173,8 +173,7 @@ const LABELS = {
     submit: "Envoyer ma demande",
     sending: "Envoi…",
     successTitle: "Demande reçue.",
-    successBody:
-      "Un consultant senior Axion-IA.com vous recontacte personnellement. Votre projet a notre entière attention.",
+    successBody: "Nous vous recontactons personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
       "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez, ou écrivez-nous directement à contact@axion-ia.com.",
@@ -183,12 +182,7 @@ const LABELS = {
     typeRequired: "Choisissez un objet pour continuer.",
     submitAgain: "Faire une autre demande",
     referenceLabel: "Référence",
-    trustPills: [
-      "Réponse personnelle",
-      "Lu par un consultant senior",
-      "RGPD · données en UE",
-      "Sans engagement",
-    ],
+    trustPills: ["Réponse personnelle", "RGPD · données en UE", "Sans engagement"],
   },
   en: {
     formAriaLabel: "Axion-IA.com contact form",
@@ -272,8 +266,7 @@ const LABELS = {
     submit: "Send my request",
     sending: "Sending…",
     successTitle: "Request received.",
-    successBody:
-      "A senior Axion-IA.com consultant will get back to you personally. Your project has our full attention.",
+    successBody: "We will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
       "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again, or email us directly at contact@axion-ia.com.",
@@ -282,12 +275,7 @@ const LABELS = {
     typeRequired: "Pick a topic to continue.",
     submitAgain: "Send another request",
     referenceLabel: "Reference",
-    trustPills: [
-      "Personal reply",
-      "Read by a senior consultant",
-      "GDPR · data in the EU",
-      "No commitment",
-    ],
+    trustPills: ["Personal reply", "GDPR · data in the EU", "No commitment"],
   },
 } as const;
 
@@ -447,7 +435,7 @@ function MessageMeter({
       <span
         className={cn(
           "text-[12px] font-semibold tabular-nums",
-          len >= 2000 ? "text-accent-red" : "text-fg-muted",
+          len >= 2000 ? "text-error" : "text-fg-muted",
         )}
         aria-live="polite"
       >
@@ -967,7 +955,7 @@ function UnifiedContactFormBody({
           </p>
 
           {errors.type ? (
-            <p role="alert" className="text-accent-red text-xs">
+            <p role="alert" className="text-error text-[16px]">
               {errors.type.message ?? t.typeRequired}
             </p>
           ) : null}
@@ -994,7 +982,7 @@ function UnifiedContactFormBody({
             <option value="monsieur">{t.monsieur}</option>
           </select>
           {errors.civilite ? (
-            <p id="unified-civilite-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-civilite-err" role="alert" className="text-error text-[16px]">
               {errors.civilite.message}
             </p>
           ) : null}
@@ -1017,7 +1005,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.prenom ? "unified-prenom-err" : undefined}
           />
           {errors.prenom ? (
-            <p id="unified-prenom-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-prenom-err" role="alert" className="text-error text-[16px]">
               {errors.prenom.message}
             </p>
           ) : null}
@@ -1040,7 +1028,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.nomFamille ? "unified-nom-famille-err" : undefined}
           />
           {errors.nomFamille ? (
-            <p id="unified-nom-famille-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-nom-famille-err" role="alert" className="text-error text-[16px]">
               {errors.nomFamille.message}
             </p>
           ) : null}
@@ -1070,7 +1058,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.email ? "unified-email-err" : undefined}
           />
           {errors.email ? (
-            <p id="unified-email-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-email-err" role="alert" className="text-error text-[16px]">
               {errors.email.message}
             </p>
           ) : null}
@@ -1115,11 +1103,11 @@ function UnifiedContactFormBody({
             }
           />
           {errors.telephone ? (
-            <p id="unified-tel-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-tel-err" role="alert" className="text-error text-[16px]">
               {errors.telephone.message}
             </p>
           ) : (
-            <p id="unified-tel-hint" className="text-fg-muted text-[12px]">
+            <p id="unified-tel-hint" className="text-fg-muted text-[16px]">
               {t.telephoneHint}
             </p>
           )}
@@ -1143,7 +1131,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.ville ? "unified-ville-err" : undefined}
           />
           {errors.ville ? (
-            <p id="unified-ville-err" role="alert" className="text-accent-red text-xs">
+            <p id="unified-ville-err" role="alert" className="text-error text-[16px]">
               {errors.ville.message}
             </p>
           ) : null}
@@ -1163,7 +1151,7 @@ function UnifiedContactFormBody({
               autoComplete="off"
               aria-describedby="unified-siret-aide"
             />
-            <p id="unified-siret-aide" className="text-fg-muted text-xs">
+            <p id="unified-siret-aide" className="text-fg-muted text-[16px]">
               14 chiffres. Sans SIRET, indiquez simplement le nom de votre entreprise.
             </p>
           </div>
@@ -1202,7 +1190,7 @@ function UnifiedContactFormBody({
           aria-describedby={errors.message ? "unified-msg-err" : undefined}
         />
         {errors.message ? (
-          <p id="unified-msg-err" role="alert" className="text-accent-red text-xs">
+          <p id="unified-msg-err" role="alert" className="text-error text-[16px]">
             {errors.message.message}
           </p>
         ) : null}
@@ -1219,7 +1207,7 @@ function UnifiedContactFormBody({
         <p id="unified-pieces-titre" className="text-fg text-sm leading-none font-medium">
           {t.piecesLabel}
         </p>
-        <p id="unified-pieces-hint" className="text-fg-muted text-[12.5px] leading-relaxed">
+        <p id="unified-pieces-hint" className="text-fg-muted text-[16px] leading-relaxed">
           {t.piecesHint}
         </p>
         <label
@@ -1284,7 +1272,7 @@ function UnifiedContactFormBody({
           </ul>
         ) : null}
         {erreurPieces ? (
-          <p id="unified-pieces-err" role="alert" className="text-accent-red text-xs">
+          <p id="unified-pieces-err" role="alert" className="text-error text-[16px]">
             {erreurPieces}
           </p>
         ) : null}
@@ -1311,7 +1299,7 @@ function UnifiedContactFormBody({
           id="unified-advanced"
           className={cn("mt-4 space-y-4", advancedOpen ? "block" : "hidden")}
         >
-          <p className="text-fg-muted text-[12.5px] leading-relaxed">{t.advancedHint}</p>
+          <p className="text-fg-muted text-[16px] leading-relaxed">{t.advancedHint}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="unified-companySize">{t.companySize}</Label>
@@ -1384,7 +1372,7 @@ function UnifiedContactFormBody({
         <Label
           htmlFor="unified-consent"
           id="unified-consent-text"
-          className="text-fg-soft cursor-pointer text-[13px] leading-relaxed font-normal"
+          className="text-fg-soft cursor-pointer text-[16px] leading-relaxed font-normal"
         >
           {t.consentLead}
           <Link
@@ -1400,7 +1388,7 @@ function UnifiedContactFormBody({
         </Label>
       </div>
       {errors.consent ? (
-        <p role="alert" className="text-accent-red text-xs">
+        <p role="alert" className="text-error text-[16px]">
           {errors.consent.message}
         </p>
       ) : null}

@@ -8,6 +8,14 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { contratDejaSigne } from "@/features/apporteurs-reseau/contrat-deja-signe";
+import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
+import {
+  LIBELLE_ACTIVITE,
+  libelleStatutApporteur,
+  MOTS_RESEAU,
+  PREFIXE_PALIER_REPRISE_MOT,
+} from "@/features/apporteurs-reseau/mots-reseau";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import Link from "next/link";
@@ -50,6 +58,7 @@ import { BlocChangementsAdresse } from "@/components/admin/apporteurs/fiche/Bloc
 import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { lireChangementsAdresse } from "@/features/apporteurs-reseau/changements-adresse-console";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
+import { BlocCarnet } from "@/components/admin/apporteurs/fiche/BlocCarnet";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
 import {
@@ -78,6 +87,7 @@ import {
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
 import { CarteSonEspace } from "@/components/admin/apporteurs/espace/CarteSonEspace";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
+import { marquerMessageReponduAction } from "@/features/apporteurs-reseau/actions-messages";
 import {
   LIBELLE_EN_PREAVIS,
   PHRASE_ESPACE_OUVERT,
@@ -265,6 +275,8 @@ function actionPrincipale(statut: string, base: string): { libelle: string; href
     return { libelle: "Vérifier le dossier", href: `${base}?onglet=dossier` };
   if (statut === "dossier_en_cours")
     return { libelle: "Envoyer le lien du dossier", href: `${base}?onglet=contrat` };
+  if (statut === "a_completer")
+    return { libelle: "Renvoyer le lien du dossier", href: `${base}?onglet=contrat` };
   if (statut === "signe")
     return { libelle: "Voir les commissions", href: `${base}?onglet=activite#commissions` };
   return null;
@@ -364,7 +376,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const enPreavis = finEnCours?.preavis === true;
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
-    : { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] };
+    : {
+        libelle: libelleStatutApporteur(LIBELLE_STATUT_APPORTEUR[d.statut], d.statut, v10),
+        ton: TON_STATUT[d.statut],
+      };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = v10
     ? await EnTeteFicheApporteur({
@@ -447,6 +462,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     case "echanges":
       contenu = await OngletEchanges({
+        erreur,
         fiche,
         adminPrefix,
         voitPii,
@@ -578,6 +594,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           statut passe à « signe », l'onglet par défaut change et l'onglet dossier est démonté. La clé
           évite qu'un message d'une fiche reste affiché sur celle d'un autre apporteur. */}
       <BlocDecision key={d.id}>{contenu}</BlocDecision>
+
+      {peutAgir ? await BlocCarnet({ apporteurId: d.id }) : null}
 
       {await SectionEmailsManuels({
         role: acces.role,
@@ -1173,7 +1191,9 @@ async function OngletActivite({
                   </th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
-                  <th className="py-[var(--space-admin-2)]">Protégée jusqu&apos;au</th>
+                  <th className="py-[var(--space-admin-2)]">
+                    {v10 ? "Réservée ou confirmée jusqu'au" : "Protégée jusqu'au"}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1187,7 +1207,10 @@ async function OngletActivite({
                       <div className="text-[color:var(--color-admin-fg-muted)]">{e.siren}</div>
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {LIBELLE_PRESENTATION[e.statut] ?? e.statut}
+                      {(v10 && e.statut === "confirmee" ? MOTS_RESEAU.confirmee : undefined) ??
+                        (v10 && e.statut === "reservee" ? MOTS_RESEAU.reservee : undefined) ??
+                        LIBELLE_PRESENTATION[e.statut] ??
+                        e.statut}
                       {e.prolongeeAt ? " (prolongée)" : ""}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
@@ -1196,7 +1219,11 @@ async function OngletActivite({
                         : "règle 2.6 (silence)"}
                     </td>
                     <td className="py-[var(--space-admin-2)]">
-                      {e.protegeeJusquAt ? jour(e.protegeeJusquAt) : "—"}
+                      {e.protegeeJusquAt
+                        ? jour(e.protegeeJusquAt)
+                        : v10 && e.statut === "reservee" && reservations.get(e.id)
+                          ? jour(reservations.get(e.id)!.reserveeJusquAt)
+                          : "—"}
                     </td>
                   </tr>
                 ))}
@@ -1256,8 +1283,14 @@ async function OngletActivite({
                   className="flex flex-wrap justify-between gap-[var(--space-admin-2)]"
                 >
                   <span>
-                    {jour(c.creeAt)} · {c.parrainage ? "Parrainage" : c.activite}
-                    {c.palier ? ` (${c.palier})` : ""} · facture {euros(c.factureHtCents)} HT
+                    {jour(c.creeAt)} ·{" "}
+                    {c.parrainage ? "Parrainage" : (LIBELLE_ACTIVITE[c.activite] ?? c.activite)}
+                    {c.palier?.startsWith(PREFIXE_PALIER_REPRISE_MOT)
+                      ? ` (${MOTS_RESEAU.repriseSurVersee})`
+                      : c.palier
+                        ? ` (${libellePalierFormation(c.palier) ?? c.palier})`
+                        : ""}{" "}
+                    · facture {euros(c.factureHtCents)} HT
                   </span>
                   <span className="font-semibold">
                     {c.montantCents !== null ? euros(c.montantCents) : "—"} ·{" "}
@@ -1318,7 +1351,10 @@ async function OngletEchanges({
   voitContratEtPieces,
   peutAgir,
   v10,
+  erreur,
 }: {
+  /** Message scellé d'une action de l'onglet (« Répondu » qui échoue). */
+  erreur?: string | null | undefined;
   fiche: Fiche;
   adminPrefix: string;
   voitPii: boolean;
@@ -1332,7 +1368,13 @@ async function OngletEchanges({
 }) {
   const { dossier: d } = fiche;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
-  const messagesRecus = voitPii ? await lireMessagesRecus(d.id).catch(() => []) : null;
+  let panneMessages = false;
+  const messagesRecus = voitPii
+    ? await lireMessagesRecus(d.id).catch(() => {
+        panneMessages = true;
+        return [];
+      })
+    : null;
   // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
   const rendezVousCalendly = voitEmails
     ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
@@ -1363,7 +1405,19 @@ async function OngletEchanges({
           hrefBase={`/fr/${adminPrefix}/contacts/appels`}
         />
       ) : null}
-      {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
+      {erreur ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          {erreur.slice(0, 400)}
+        </p>
+      ) : null}
+      {messagesRecus ? (
+        <MessagesRecus
+          messages={messagesRecus}
+          panne={panneMessages}
+          apporteurId={d.id}
+          {...(peutAgir ? { repondre: marquerMessageReponduAction } : {})}
+        />
+      ) : null}
       {voitEmails ? (
         <HistoriqueEmails
           emails={historique.emails}
@@ -1447,6 +1501,7 @@ async function OngletReseau({
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
           peutModifier={peutAgir}
+          contratSigne={contratDejaSigne(fiche.dossier)}
         />
         <BlocSyncCrm suivi={suiviCrm} />
         <LienCrm href={lienCrm} />
@@ -1610,6 +1665,7 @@ function CarteParrainage({
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
         peutModifier={peutAgir}
+        contratSigne={contratDejaSigne(fiche.dossier)}
       />
       <BlocSyncCrm suivi={suiviCrm} />
       <LienCrm href={lienCrm} />

@@ -157,7 +157,7 @@ export default async function AccessibilityPage({ params }: Props) {
             ? "Accessibilité des formations & situation de handicap"
             : "Training accessibility & disability",
           intro: isFr
-            ? "Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes en situation de handicap ou avez des besoins spécifiques, notre référent handicap (indicateur 26 du Référentiel national qualité) étudie avec vous les aménagements possibles — écrivez-lui avant le début de la formation."
+            ? "Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes en situation de handicap ou avez des besoins spécifiques, notre référent handicap étudie avec vous les aménagements possibles — écrivez-lui avant le début de la formation."
             : "We are committed to making our training accessible to everyone. If you have a disability or specific needs, our disability officer will assess possible accommodations with you — please write to them before the training starts.",
           libelleReferent: isFr ? "Référent handicap : " : "Disability officer: ",
         }}
@@ -218,7 +218,7 @@ export default async function AccessibilityPage({ params }: Props) {
               </h2>
               <p className="text-fg-soft text-base leading-relaxed">
                 {isFr
-                  ? "Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes en situation de handicap ou avez des besoins spécifiques, notre référent handicap (indicateur 26 du Référentiel national qualité) étudie avec vous les aménagements possibles — écrivez-lui avant le début de la formation."
+                  ? "Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes en situation de handicap ou avez des besoins spécifiques, notre référent handicap étudie avec vous les aménagements possibles — écrivez-lui avant le début de la formation."
                   : "We are committed to making our training accessible to everyone. If you have a disability or specific needs, our disability officer will assess possible accommodations with you — please write to them before the training starts."}
               </p>
               <p className="text-fg-soft text-base leading-relaxed">

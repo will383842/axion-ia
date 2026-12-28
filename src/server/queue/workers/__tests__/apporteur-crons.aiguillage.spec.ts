@@ -21,6 +21,7 @@ const d = vi.hoisted(() => ({
   annuler: vi.fn(),
   envoyes: vi.fn(),
   contacts: vi.fn(),
+  nonRanges: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -46,6 +47,9 @@ vi.mock("@/features/admin-emails/zoho-envoyes/passage", () => ({
 }));
 vi.mock("@/features/admin-submissions/reponses-entrantes-contact", () => ({
   passerReponsesContacts: (...a: unknown[]) => d.contacts(...a),
+}));
+vi.mock("@/features/emails-non-ranges/releve", () => ({
+  passerEmailsNonRanges: (...a: unknown[]) => d.nonRanges(...a),
 }));
 vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: (...a: unknown[]) => d.annuler(...a),
@@ -410,6 +414,41 @@ describe("🔴 les réponses des contacts du site (lot L5b, 2026-12)", () => {
       data: { type: "contacts-reponses-entrantes" },
     });
     expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe("🔴 les e-mails non rangés (2026-12)", () => {
+  const job = { name: "emails-non-ranges", data: { type: "emails-non-ranges" } };
+  const bilan = { lus: 4, enregistres: 0, illisibles: 0, bloque: false };
+
+  it("le job lance ce relevé et AUCUN autre passage", async () => {
+    const autres = [d.relances, d.reponses, d.invitations, d.envoyes, d.contacts, d.annuler];
+    for (const f of autres) f.mockClear();
+    d.nonRanges.mockReset().mockResolvedValue({ mode: "eteint", suspendu: "eteint" });
+    await processeur()(job);
+    expect(d.nonRanges).toHaveBeenCalledTimes(1);
+    for (const f of autres) expect(f).not.toHaveBeenCalled();
+  });
+
+  it("le programme le pose à :13/:28/:43/:58, jobId stable", () => {
+    const queues = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    expect(queues).toMatch(/PATTERN_EMAILS_NON_RANGES = "13,28,43,58 \* \* \* \*"/);
+    expect(queues).toMatch(
+      /type: "emails-non-ranges" as const,\s*pattern: PATTERN_EMAILS_NON_RANGES,\s*jobId: "apporteur-emails-non-ranges-cron"/,
+    );
+  });
+
+  it.each([
+    ["essai : toujours dit", { mode: "essai", reception: bilan }, 1],
+    ["rien de neuf : se tait", { mode: "actif", reception: bilan }, 0],
+    ["une ligne écrite : dit", { mode: "actif", reception: { ...bilan, enregistres: 1 } }, 1],
+    ["curseur bloqué : dit", { mode: "actif", spam: { ...bilan, bloque: true } }, 1],
+  ])("%s", async (_nom, r, fois) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    d.nonRanges.mockReset().mockResolvedValue(r);
+    await processeur()(job);
+    expect(warn).toHaveBeenCalledTimes(fois);
     warn.mockRestore();
   });
 });

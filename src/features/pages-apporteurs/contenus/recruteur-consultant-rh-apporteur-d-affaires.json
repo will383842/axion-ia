@@ -1,10 +1,11 @@
 {
   "slug": "recruteur-consultant-rh-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Recruteur ou consultant RH : devenir apporteur d'affaires ?",
+  "titre": "Consultant RH : devenir apporteur d'affaires ?",
   "description": "Recruteur ou consultant RH : quand un poste manque ou change, présenter l'entreprise à Axion-IA.com sans sortir de votre mission.",
   "h1": "Recruteur ou consultant RH : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Un poste qui reste vacant, un dirigeant débordé : vous l'entendez souvent, sans avoir de réponse à lui proposer.",
   "reponse": "Oui, un recruteur ou un consultant RH peut le devenir. Vous rencontrez des dirigeants quand un poste manque ou change, et c'est souvent là que la question de l'organisation se pose.",
   "chapo": "Le moment de l'embauche ouvre des conversations qu'un catalogue ne provoque pas.",
   "fil": "Recruteur ou consultant RH",
@@ -93,7 +94,7 @@
           },
           {
             "titre": "Le bon moment",
-            "texte": "Vous le remarquez tôt : une ouverture naturelle pour parler d'organisation au dirigeant.",
+            "texte": "Vous repérez ces corvées tôt : une ouverture naturelle pour parler d'organisation au dirigeant.",
             "dessin": "agenda"
           }
         ]
@@ -231,6 +232,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Du brief de poste à l'organisation ?",
+    "accent": "organisation",
+    "espace": "Après le brief, enregistrez l'établissement depuis votre espace, à part de vos mandats de recrutement en cours.",
+    "pageWeb": "Avec une page distincte de votre cabinet, le dirigeant voit clairement à quel titre vous lui parlez d'organisation.",
+    "carte": "Gardez sur vous une carte à imprimer pour le moment où la conversation quitte le poste à pourvoir."
+  },
   "premierClient": {
     "intertitre": "Quel dirigeant peine à recruter ?",
     "accent": "peine à recruter",
@@ -254,7 +262,7 @@
       ]
     },
     {
-      "question": "Comment parler d'IA à un DRH sans sortir de son rôle de recruteur ?",
+      "question": "Comment parler d'IA à un DRH sans sortir de votre rôle de recruteur ?",
       "reponse": "Terminez la mission, puis demandez quelles tâches répétitives pèsent sur l'équipe et s'il accepte qu'Axion-IA.com le contacte.",
       "sources": [
         {
@@ -278,8 +286,8 @@
       ]
     },
     {
-      "question": "Mon client est aussi celui qui me paie des honoraires : est-ce compatible ?",
-      "reponse": "Il faut le signaler à Axion-IA.com comme une relation d'affaires. Vos honoraires de recrutement restent les vôtres ; la recommandation n'est pas facturée au client.",
+      "question": "Puis-je déclarer une entreprise qui me paie des honoraires de recrutement ?",
+      "reponse": "Oui, en le signalant à Axion-IA.com comme une relation d'affaires. Vos honoraires de recrutement restent les vôtres ; la recommandation n'est pas facturée au client.",
       "sources": [
         {
           "type": "site",
@@ -294,7 +302,7 @@
       ]
     },
     {
-      "question": "Suis-je tenu de rendre compte de mes entretiens avec un client recruteur ?",
+      "question": "Suis-je tenu de rendre compte de mes entretiens avec un client du cabinet ?",
       "reponse": "Non. Aucun compte rendu d'activité n'est demandé, en dehors des informations d'identification de la déclaration.",
       "sources": [
         {
@@ -358,6 +366,6 @@
   "challenges": {
     "intertitre": "Recruteurs : un challenge en plus des missions ?",
     "accent": "challenge",
-    "texte": "Vous parlez à des dirigeants toute l'année : un challenge transforme aussi ces relations en prime, lorsque leurs Journées IA sont facturées puis payées. Vous restez libre d'y entrer."
+    "texte": "Vous parlez à des dirigeants toute l'année : un challenge peut aussi transformer ces relations en prime, lorsque leurs Journées IA sont facturées puis payées. Vous restez libre d'y entrer."
   }
 }

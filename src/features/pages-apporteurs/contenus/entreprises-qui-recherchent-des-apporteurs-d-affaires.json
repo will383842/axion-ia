@@ -1,9 +1,10 @@
 {
   "slug": "entreprises-qui-recherchent-des-apporteurs-d-affaires",
-  "titre": "Quelles entreprises recherchent des apporteurs d'affaires ?",
+  "titre": "Quelles entreprises cherchent un apporteur d'affaires ?",
   "description": "Reconnaître une entreprise qui cherche des apporteurs d'affaires, savoir où lire ses offres et ce qu'Axion-IA.com propose partout en France.",
   "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
   "h1Accent": "recherchent",
+  "accroche": "Beaucoup d'annonces cherchent des apporteurs sans rien fournir, et vous repartez avec une offre impossible à expliquer.",
   "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
   "fil": "Qui recherche des apporteurs",
   "misAJour": "2026-12-27",
@@ -267,6 +268,13 @@
       "accent": "organisations"
     }
   ],
+  "vitrine": {
+    "intertitre": "Que met Axion-IA.com entre vos mains ?",
+    "accent": "entre vos mains",
+    "espace": "Regardez d'abord l'espace personnel proposé, où déclarations, supports et commissions se retrouvent au même endroit pour vous.",
+    "pageWeb": "Toute entreprise sérieuse doit vous aider à vous présenter : ici, une page web porte votre nom et votre rôle.",
+    "carte": "Vous recevez aussi un modèle de carte à imprimer, avec un QR qui amène vos interlocuteurs directement sur votre page."
+  },
   "premierClient": {
     "intertitre": "Que vous donne-t-on pour démarrer ?",
     "accent": "démarrer",
@@ -277,7 +285,7 @@
   "questions": [
     {
       "question": "Comment trouver une entreprise qui cherche des apporteurs d'affaires ?",
-      "reponse": "Lisez les sites d'entreprises, les annonces d'indépendants et vos relations. Gardez celles qui disent ce qu'elles vendent, ce qui déclenche le paiement et qui montrent leur contrat.",
+      "reponse": "Lisez les sites d'entreprises, les annonces d'indépendants et vos relations. Gardez les sociétés qui disent ce qu'elles vendent et ce qui déclenche le paiement, et qui montrent leur contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -318,8 +326,8 @@
       ]
     },
     {
-      "question": "Peut-on travailler avec plusieurs entreprises à la fois ?",
-      "reponse": "Avec Axion-IA.com, oui, puisque aucune exclusivité n'est demandée. Relisez les autres contrats que vous avez signés, qui peuvent en prévoir une.",
+      "question": "Une entreprise qui recrute des apporteurs peut-elle imposer l'exclusivité ?",
+      "reponse": "Certaines le prévoient au contrat : lisez la clause avant de signer. Axion-IA.com n'en demande aucune, ni sur un territoire ni sur vos autres activités.",
       "sources": [
         {
           "type": "site",

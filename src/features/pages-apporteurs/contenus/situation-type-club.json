@@ -1,9 +1,10 @@
 {
   "slug": "situation-type-club",
-  "titre": "Membre d'un club : comment proposer La Journée IA ?",
+  "titre": "Apporteur d'affaires : un exemple en club d'affaires",
   "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA.",
   "h1": "Comment un membre de club d'affaires propose-t-il La Journée IA ?",
   "h1Accent": "club d'affaires",
+  "accroche": "Au club, vous craignez de passer pour un démarcheur : un échange à part change entièrement le ton.",
   "reponse": "Il demande en tête-à-tête à un autre membre s'il accepte d'être contacté par Axion-IA.com, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement, puis l'équipe explique la journée.",
   "chapo": "Ce qui suit reste un exemple type, ce n'est pas un témoignage : aucun club n'est nommé ni visé.",
   "fil": "Un membre de club d'affaires",
@@ -81,7 +82,7 @@
           },
           {
             "titre": "L'aparté au café",
-            "texte": "Notre membre le retrouve à part et dit clairement qu'il est apporteur, donc intéressé si une commande suit.",
+            "texte": "Vous le retrouvez à part et dites clairement que vous êtes apporteur, donc intéressé si une commande suit.",
             "origine": "piste",
             "dessin": "conversation"
           },
@@ -184,6 +185,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment prolonger l'aparté au café ?",
+    "accent": "aparté",
+    "espace": "Déclarez sans tarder, depuis votre espace personnel, le membre qui vous a donné son accord en tête-à-tête.",
+    "pageWeb": "Curieux après le tour de table, un membre ouvre votre page et vous écrit à l'écart du groupe.",
+    "carte": "Parmi les cartes échangées au petit-déjeuner, la vôtre, à imprimer, annonce clairement que vous agissez comme apporteur."
+  },
   "premierClient": {
     "intertitre": "Que faire après la réunion du club ?",
     "accent": "après la réunion",
@@ -301,6 +309,6 @@
   "challenges": {
     "intertitre": "Quels challenges pour un membre assidu ?",
     "accent": "challenges",
-    "texte": "Entre deux réunions, un membre peut suivre un challenge au règlement publié dans son espace : des Journées IA facturées puis payées, et une prime qui s'ajoute à sa commission."
+    "texte": "Entre deux réunions, un membre peut suivre un challenge au règlement publié dans son espace : des Journées IA facturées puis payées, et une prime qui peut s'ajouter à sa commission."
   }
 }

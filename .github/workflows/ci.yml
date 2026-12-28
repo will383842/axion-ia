@@ -2839,6 +2839,11 @@ jobs:
           # réel build de toute façon en indexable-only (~1 776 villes) : le smoke test doit
           # valider le MÊME artefact (Dockerfile + boot + healthz), pas une SSG plus large.
           # (Fix ENOSPC Gate C 2026-06-22.)
+          # SKIP_NEXT_TYPECHECK=true : ALIGNÉ sur deploy-coolify.yml et sur Gate B. Le tsc de
+          # `next build` remplissait le tas de 9728 Mo juste après un compile réussi (« heap out
+          # of memory » à « Running TypeScript », run 52135932173) : le conteneur n'était plus
+          # jamais démarré. Le contrôle des types n'est pas perdu : « Gate A · per-commit » lance
+          # `next typegen` puis `pnpm typecheck` sur le même commit, passage quotidien compris.
           docker build \
             --build-arg NEXT_PUBLIC_SITE_URL=https://smoke.test \
             --build-arg NEXT_PUBLIC_APP_ENV=production \
@@ -2847,6 +2852,7 @@ jobs:
             --build-arg REDIS_URL=redis://stub.invalid:6379 \
             --build-arg BULLMQ_DISABLED=true \
             --build-arg BUILD_SSG_VILLES_INDEXABLE_ONLY=true \
+            --build-arg SKIP_NEXT_TYPECHECK=true \
             -t axion-ia:smoke .
 
       - name: Run container with smoke env

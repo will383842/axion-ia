@@ -1,9 +1,10 @@
 {
   "slug": "apporteur-d-affaires-sans-demarchage",
-  "titre": "Faut-il démarcher pour être apporteur d'affaires ?",
+  "titre": "Apporteur d'affaires : faut-il démarcher ?",
   "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas.",
   "h1": "Faut-il démarcher pour être apporteur d'affaires ?",
   "h1Accent": "démarcher",
+  "accroche": "Vous n'aimez pas frapper chez des inconnus : commencez par les responsables qui vous connaissent déjà et vous parlent volontiers.",
   "reponse": "Non, pas au sens d'aller frapper chez des inconnus. Vous présentez des responsables que vous avez déjà rencontrés, et le contrat ne fixe aucun volume.",
   "fil": "Sans démarcher",
   "misAJour": "2026-12-27",
@@ -15,7 +16,7 @@
   "sections": [
     {
       "id": "sens",
-      "intertitre": "Qu'appelle-t-on ici aller chercher des clients ?",
+      "intertitre": "Que veut dire, ici, aller chercher des clients ?",
       "accent": "clients",
       "fond": "sable",
       "bloc": {
@@ -226,6 +227,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si vous n'aviez personne à démarcher ?",
+    "accent": "démarcher",
+    "espace": "Aucun volume n'est demandé : votre espace enregistre seulement les entreprises dont vous connaissez réellement un interlocuteur, quand vous le souhaitez.",
+    "pageWeb": "Plutôt que d'envoyer des messages en masse, orientez une connaissance vers votre page web, qu'elle consulte à son propre moment.",
+    "carte": "Tendre une carte à imprimer à la fin d'une discussion reste une démarche douce, sans relance ni discours préparé."
+  },
   "premierClient": {
     "intertitre": "Comment avoir un client sans démarcher ?",
     "accent": "sans démarcher",
@@ -283,7 +291,7 @@
       ]
     },
     {
-      "question": "Un apporteur d'affaires discret peut-il rester inactif plusieurs mois ?",
+      "question": "Un apporteur d'affaires peut-il rester inactif plusieurs mois ?",
       "reponse": "Oui, l'absence d'activité, quelle qu'en soit la durée, n'est pas un manquement. Vous reprenez quand une occasion se présente, sans justification.",
       "sources": [
         {

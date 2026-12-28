@@ -76,9 +76,15 @@ export function BlocAppel({
       ((l.controle === "doute" && l.controleAt !== null) ||
         ((l.controle === "coherent" || l.controle === "a_controler") && l.controleAt === null)),
   );
-  // Se corrige : une ligne de l'équipe, ni examinée ni déjà remplacée (mêmes règles que le serveur).
+  // Se corrige : une ligne de l'équipe, pas examinée (mêmes règles que le serveur), et jamais un « ne plus
+  // être contacté » : l'opposition resterait posée. Une ligne déjà remplacée reste montée, sans formulaire,
+  // pour que la confirmation de la correction reste affichée.
   const corrigeable = (l: LigneJournal) =>
-    l.auteur === "societe" && !l.remplacee && l.controle === "coherent" && l.controleAt === null;
+    l.auteur === "societe" &&
+    l.controle === "coherent" &&
+    l.controleAt === null &&
+    l.suite !== "opposition" &&
+    l.suite !== "ne_plus_contacter";
   return (
     <section id="appel" className="mb-6 scroll-mt-4 space-y-6" aria-labelledby="appel-titre">
       <h2 id="appel-titre" className="text-lg font-semibold">
@@ -96,18 +102,16 @@ export function BlocAppel({
               <li key={l.id}>
                 {phrase(l)}
                 {corrigeable(l) ? (
-                  <details>
-                    <summary className="min-h-11 cursor-pointer py-2 underline">Corriger</summary>
-                    <FormulaireAppel
-                      demandeId={d.demandeId}
-                      ligneId={l.id}
-                      cleEnvoi={nouvelleCleEnvoi()}
-                      derniereLigneId={d.derniereLigneId}
-                      action={corrigerAppel}
-                      reessayer={reessayerOppositionAppel}
-                      principal={false}
-                    />
-                  </details>
+                  <FormulaireAppel
+                    demandeId={d.demandeId}
+                    ligneId={l.id}
+                    ligne={l}
+                    cleEnvoi={nouvelleCleEnvoi()}
+                    derniereLigneId={d.derniereLigneId}
+                    action={corrigerAppel}
+                    reessayer={reessayerOppositionAppel}
+                    principal={false}
+                  />
                 ) : null}
               </li>
             ))}

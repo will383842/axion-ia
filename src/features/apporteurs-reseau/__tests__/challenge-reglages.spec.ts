@@ -154,6 +154,13 @@ describe("plafond annuel : une alerte, jamais un refus", () => {
 });
 
 it("chaque réglage annoncé comme lu l'est vraiment", () => {
-  const code = readFileSync("src/features/apporteurs-reseau/actions-challenges-console.ts", "utf8");
-  for (const cle of REGLAGES_LUS) expect(code).toContain(`reglages.${cle}.valeur`);
+  const code = [
+    "actions-challenges-console",
+    "actions-primes-console",
+    "challenge-budget",
+    "presentations-mesure",
+  ]
+    .map((f) => readFileSync(`src/features/apporteurs-reseau/${f}.ts`, "utf8"))
+    .join("\n");
+  for (const cle of REGLAGES_LUS) expect(code).toContain(`${cle}.valeur`);
 });

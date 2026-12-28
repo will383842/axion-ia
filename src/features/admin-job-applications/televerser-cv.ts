@@ -125,7 +125,10 @@ export async function televerserCvAction(
 
   try {
     const octets = Buffer.from(await fichier.arrayBuffer());
-    const chemin = await storeCv(octets, fichier.name);
+    const chemin = await storeCv(octets, fichier.name, "CV ajouté en console", () => ({
+      type: "JobApplication",
+      id,
+    }));
     await prisma.jobApplication.update({
       where: { id },
       data: {

@@ -1,7 +1,7 @@
 // Bloc « Campagnes du mois », sous la grille du calendrier. Server Component, aucun JavaScript client.
 // L'état est écrit dans chaque ligne ; le trait (plein, tirets, gris, pointillés) ne fait que le doubler.
 
-import { lienCampagneAxion } from "../liens";
+import { lienCampagneAxion, lienConsole } from "../liens";
 import type { DonneesCampagnesMois, LigneCampagneMois } from "./lire-campagnes-mois";
 import "./campagnes-mois.css";
 
@@ -27,7 +27,9 @@ const LISTES: ReadonlyArray<{
     titre: "En cours",
     classe: "cc-cm-cours",
     texte: (l, a) =>
-      `${l.fin === null ? "sans date de fin" : `jusqu'au ${libelle(l.fin, a)} environ`}, ${l.parJour} par jour`,
+      l.finDepassee && l.fin !== null
+        ? `date de fin dépassée (${libelle(l.fin, a)})`
+        : `${l.fin === null ? "sans date de fin" : `jusqu'au ${libelle(l.fin, a)} environ`}, ${l.parJour} par jour`,
   },
   {
     cle: "programmees",
@@ -58,9 +60,11 @@ const LISTES: ReadonlyArray<{
 export function CampagnesDuMois({
   adminPrefix,
   donnees,
+  ecriture = false,
 }: {
   adminPrefix: string;
   donnees: DonneesCampagnesMois;
+  ecriture?: boolean;
 }) {
   const pleines = LISTES.filter((x) => donnees[x.cle].length > 0);
   return (
@@ -75,6 +79,17 @@ export function CampagnesDuMois({
               <li key={l.id}>
                 <a href={lienCampagneAxion(adminPrefix, l.id)}>{l.nom}</a>
                 {` — ${x.texte(l, donnees.aujourdhui)}`}
+                {ecriture && x.cle === "brouillons" ? (
+                  <>
+                    {" "}
+                    <a
+                      href={lienConsole(adminPrefix, "campagnes", { lancer: l.id }, "lancer")}
+                      aria-label={`Lancer ${l.nom} : voir le coût avant de confirmer`}
+                    >
+                      Lancer
+                    </a>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

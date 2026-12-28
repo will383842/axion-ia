@@ -8,6 +8,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import { renderEmailTemplate } from "@/lib/email/templates";
 
 import { validerModele } from "../modeles-emails";
+import { horsOutlook } from "@/lib/email/templates/__tests__/hors-outlook";
 
 const URL_SECRETE = "https://axion-ia.com/apporteur/dossier/abc123/jeton-secret-xyz";
 
@@ -20,7 +21,7 @@ describe("modèle Kbis rendu avec {lien}", () => {
       texteLibre: "Un Kbis suffit, promis !\n\n{lien}\n\nÀ très vite.",
     });
     expect(r.subject).toBe("Claire, un petit Kbis ?");
-    expect(r.html.split("jeton-secret-xyz").length - 1).toBe(1);
+    expect(horsOutlook(r.html).split("jeton-secret-xyz").length - 1).toBe(1);
     expect(r.html).toMatch(/href="[^"]*jeton-secret-xyz[^"]*"/);
     expect(r.html).not.toContain("{lien}");
     expect(r.html).toContain("À très vite.");
@@ -33,7 +34,7 @@ describe("modèle Kbis rendu avec {lien}", () => {
     });
     expect(r.html).not.toContain("{lien}");
     // Exactement UNE occurrence dans le HTML, et c'est le href du bouton.
-    expect(r.html.split("jeton-secret-xyz").length - 1).toBe(1);
+    expect(horsOutlook(r.html).split("jeton-secret-xyz").length - 1).toBe(1);
     expect(r.html).toMatch(/href="[^"]*jeton-secret-xyz[^"]*"/);
     expect(r.text.split("jeton-secret-xyz").length - 1).toBeLessThanOrEqual(1);
   });

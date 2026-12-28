@@ -2,6 +2,7 @@
 // Onglets « À traiter » (réponse à donner), « Protégées », « Toutes », et le formulaire
 // de saisie à la réception de l'e-mail de l'apporteur.
 
+import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -50,7 +51,10 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
-import { lireComplementsATraiter } from "@/features/apporteurs-reseau/completer/complements";
+import {
+  lireComplementsATraiter,
+  lireComplementsNonTransmis,
+} from "@/features/apporteurs-reseau/completer/complements";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { SectionComplements } from "./_completer/SectionComplements";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
@@ -98,6 +102,11 @@ const ONGLETS: ReadonlyArray<{ cle: OngletPresentations; libelle: string }> = [
   { cle: "protegees", libelle: "Protégées" },
   { cle: "toutes", libelle: "Toutes" },
 ];
+
+/** Console V10 : les mots de l'espace, et un onglet qui dit ce qu'il contient. */
+const STATUT_V10 = { reservee: MOTS_RESEAU.reservee, confirmee: MOTS_RESEAU.confirmee } as Readonly<
+  Record<string, string>
+>;
 
 const STATUT: Record<
   string,
@@ -148,16 +157,16 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const lignes = pagePresentations.lignes;
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
   const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
+  const nonTransmis = complements ? await lireComplementsNonTransmis() : [];
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
     lignes.filter((p) => p.statut === "deja_connue").map((p) => p.id),
   ).catch(() => new Set<string>());
+  const reservations = await lireReservations(lignes.map((p) => p.id));
   // Règle par rendez-vous : la ligne de réservation fait foi (pas de « Confirmer maintenant »).
   const parRendezVous = new Set(
-    [...(await lireReservations(lignes.map((p) => p.id))).entries()]
-      .filter(([, r]) => suitLaRegleRendezVous(r))
-      .map(([id]) => id),
+    [...reservations.entries()].filter(([, r]) => suitLaRegleRendezVous(r)).map(([id]) => id),
   );
   // E-mails envoyés à l'entreprise présentée : rattachés à SA présentation, et
   // adressés au contact de l'entreprise (adresse déchiffrée par `lirePresentations`).
@@ -277,7 +286,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         />
       ) : null}
 
-      {complements ? <SectionComplements aTraiter={complements} /> : null}
+      {complements ? <SectionComplements aTraiter={complements} nonTransmis={nonTransmis} /> : null}
 
       <ZoneConfirmation />
 
@@ -285,7 +294,10 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         current={onglet}
         options={ONGLETS.map((o) => ({
           value: o.cle,
-          label: o.libelle,
+          label:
+            consoleV10Active() && o.cle === "protegees"
+              ? MOTS_RESEAU.reserveesEtConfirmees
+              : o.libelle,
           href: `${base}?onglet=${o.cle}${gardeFiltre}`,
           count: comptes[o.cle],
         }))}
@@ -325,6 +337,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
               peutMarquer={peutMarquer}
               onglet={onglet}
               parRendezVous={parRendezVous.has(p.id)}
+              reserveeJusquAt={reservations.get(p.id)?.reserveeJusquAt ?? null}
               emails={emailsDesPresentations?.get(p.id) ?? null}
               baseAdmin={baseAdmin}
             />
@@ -359,6 +372,7 @@ function Carte({
   peutMarquer,
   onglet,
   parRendezVous,
+  reserveeJusquAt,
   emails,
   baseAdmin,
 }: {
@@ -375,6 +389,8 @@ function Carte({
   onglet: string;
   /** La présentation suit la règle par rendez-vous : pas de confirmation manuelle. */
   parRendezVous: boolean;
+  /** Fin de la réservation, telle que l'espace la compte ; `null` sans ligne. */
+  reserveeJusquAt: Date | null;
   /** Les e-mails envoyés à cette entreprise ; `null` quand le rôle n'y a pas droit. */
   emails: EmailsDEntite | null;
   /** `/fr/<adminPrefix>` — préfixe du journal, que la carte ne connaît pas. */
@@ -383,6 +399,8 @@ function Carte({
   const statut = p.aTraiter
     ? { libelle: "À traiter", ton: "warning" as const }
     : (STATUT[p.statut] ?? STATUT.terminee!);
+  const libelleStatut =
+    consoleV10Active() && !p.aTraiter ? (STATUT_V10[p.statut] ?? statut.libelle) : statut.libelle;
   return (
     <AdminCard as="article">
       <div className="flex flex-col gap-[var(--space-admin-3)]">
@@ -394,7 +412,7 @@ function Carte({
             </p>
           </div>
           <AdminBadge tone={statut.ton} dot>
-            {statut.libelle}
+            {libelleStatut}
           </AdminBadge>
         </div>
 
@@ -463,6 +481,12 @@ function Carte({
                     : `Établissement SIRET ${p.etablissement.siret}`}
             </dd>
           </>
+          {consoleV10Active() && p.statut === "reservee" && reserveeJusquAt ? (
+            <>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">{MOTS_RESEAU.reservee}</dt>
+              <dd>Jusqu&apos;au {dateCourte(reserveeJusquAt)}</dd>
+            </>
+          ) : null}
           {p.statut === "reservee" && p.contactEnvoyeAt ? (
             <>
               <dt className="text-[color:var(--color-admin-fg-muted)]">Prise de contact</dt>
