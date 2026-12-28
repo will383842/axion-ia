@@ -1,10 +1,11 @@
 {
   "slug": "mandataire-immobilier-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Mandataire immobilier : présenter une offre aux PME ?",
+  "titre": "Mandataire immobilier : être apporteur d'affaires ?",
   "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez.",
   "h1": "Mandataire immobilier : présenter une offre aux PME ?",
   "h1Accent": "PME",
+  "accroche": "Les ventes immobilières vont et viennent, tandis que les dirigeants que vous croisez pour leurs locaux restent une piste inexploitée.",
   "reponse": "Oui, si votre immatriculation est active. Vous présentez des dirigeants que vous croisez pour leurs locaux, sans lien avec vos mandats.",
   "chapo": "Vos journées se passent surtout avec des familles. Quelques rencontres, pourtant, mettent un chef d'entreprise en face de vous.",
   "fil": "Mandataire immobilier",
@@ -292,6 +293,13 @@
       "accent": "payé"
     }
   ],
+  "vitrine": {
+    "intertitre": "Que faire des dirigeants croisés en visite ?",
+    "accent": "croisés en visite",
+    "espace": "Rangez à part de vos mandats, dans l'espace personnel, les chefs d'entreprise qui acceptent d'être présentés.",
+    "pageWeb": "Partagez votre page web après la visite d'un entrepôt, pour aborder leurs équipes sans parler d'immobilier.",
+    "carte": "Différente de celle du réseau, cette carte à imprimer porte un QR qui ouvre votre page d'apporteur."
+  },
   "premierClient": {
     "intertitre": "Quel professionnel de votre secteur visiter ?",
     "accent": "votre secteur",

@@ -14,6 +14,7 @@ export const LIBELLES_AFFICHE = {
   lienPageWeb: "Version page web (secours)",
   avenir: "À venir",
   aucun: "Aucun challenge en cours.",
+  indisponible: "Momentanément indisponible.",
   aideImpression: "Pour l'imprimer ou l'enregistrer en PDF : menu Imprimer de votre navigateur",
   question: "Une question ?",
   contact: "contact@axion-ia.com",

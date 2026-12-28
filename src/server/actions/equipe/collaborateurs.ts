@@ -1004,7 +1004,7 @@ export async function effacerCollaborateurDefinitivement(
   id: unknown,
   confirmation: unknown,
   demandeLe?: unknown,
-): Promise<ResultatAction<{ photosNonSupprimees: number }>> {
+): Promise<ResultatAction<{ photosNonSupprimees: number; photosGardees: number | null }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   if (admin.role !== "super_admin") {

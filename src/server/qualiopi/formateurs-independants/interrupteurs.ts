@@ -165,6 +165,7 @@ export function estCleProtegee(key: string): boolean {
   // `textes_valides.` : le registre « texte validé » (FAC-1), écrit par son acte seul.
   // `cas_concrets.` : ouvertures de vagues (jamais modifiées ni supprimées), bouton et contrôle.
   // `apporteurs_pages.` : même règle pour les pages du guide des apporteurs.
+  // `espace_client.` : l'ouverture de l'espace client, avec confirmation et trace, par sa carte seule.
   // Les textes d'e-mails modifiables (modèles apporteurs, texte de base du questionnaire) : leurs
   // écrans contrôlent le contenu et tracent ; l'éditeur brut contournerait les deux.
   return (
@@ -172,6 +173,7 @@ export function estCleProtegee(key: string): boolean {
     k === "questionnaire_avant_audit.gabarit_invitation" ||
     k.startsWith("cas_concrets.") ||
     k.startsWith("apporteurs_pages.") ||
+    k.startsWith("espace_client.") ||
     k.startsWith(PREFIXE_CLES_FORMATEURS) ||
     k.startsWith("signature.") ||
     k.startsWith("textes_valides.")

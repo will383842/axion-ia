@@ -129,7 +129,7 @@ export async function ajouterDocumentFormAction(formData: FormData): Promise<voi
       verifierTailleAnnoncee(fichier.size);
       const octets = new Uint8Array(await fichier.arrayBuffer());
       ajoute = await ajouterFichier(prisma, { ...commun, nom: fichier.name, octets }, (o) =>
-        analyserOctets(o, DELAI_ANTIVIRUS_MS),
+        analyserOctets(o, DELAI_ANTIVIRUS_MS, "document de projet"),
       );
     } else {
       ajoute = await ajouterLien(prisma, { ...commun, lien });

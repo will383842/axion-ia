@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-agence-immobiliere",
-  "titre": "Présenter La Journée IA à une agence immobilière",
+  "titre": "Apporteur d'affaires : La Journée IA en agence immobilière",
   "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
   "h1": "Présenter La Journée IA à une agence immobilière",
   "h1Accent": "agence immobilière",
+  "accroche": "Un mandat qui expire sans rappel, vous l'avez entendu : présentez l'agence sans avoir à expliquer l'IA vous-même.",
   "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
   "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
   "fil": "Auprès d'une agence immobilière",
@@ -310,6 +311,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel tracas de l'agence évoquer d'abord ?",
+    "accent": "tracas",
+    "espace": "L'accord du directeur obtenu, inscrivez l'agence dans votre espace personnel et suivez-la parmi vos autres entreprises.",
+    "pageWeb": "Entre deux visites, le responsable de l'agence parcourt votre page web et voit comment vous joindre.",
+    "carte": "Votre carte à imprimer se pose sur le bureau d'accueil et mène, par son code QR, tout droit vers votre présentation."
+  },
   "liens": [
     {
       "type": "cas",

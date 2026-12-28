@@ -1,6 +1,6 @@
 // Déclaration d'entreprise, côté navigateur : une coupure réseau ne perd pas la saisie,
 // et la date du contact est plafonnée à « aujourd'hui » en heure de Paris.
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -406,5 +406,64 @@ describe("confirmation selon la place de la liste", () => {
     const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
     expect(container.querySelector("details")).toBeNull();
     expect(container.textContent).toContain("Comment ça se passe");
+  });
+});
+
+describe("EN-B6 : « Déclarer » depuis le carnet, avec SIRET et ville", () => {
+  const CARNET = { siret: "73282932000074", denomination: "Boulangerie Martin", ville: "Lyon" };
+  const REGISTRE = {
+    ok: true,
+    denomination: "BOULANGERIE MARTIN",
+    adresse: { rue: "12 rue des Fleurs", codePostal: "69002", ville: "LYON" },
+  };
+  const champDe = (c: HTMLElement, nom: string) =>
+    c.querySelector(`input[name="${nom}"]`) as HTMLInputElement;
+  const rendreCarnet = (carnet = CARNET) =>
+    render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} depuisCarnet={carnet} />)
+      .container;
+
+  it("la recherche part à l'ouverture et remplit l'adresse malgré la ville du carnet", async () => {
+    h.rechercher.mockResolvedValue(REGISTRE);
+    const c = rendreCarnet();
+    await waitFor(() => expect(champDe(c, "adresseRue").value).toBe("12 rue des Fleurs"));
+    expect(h.rechercher).toHaveBeenCalledWith("i", "j", CARNET.siret);
+    expect(champDe(c, "adresseCodePostal").value).toBe("69002");
+    expect(champDe(c, "adresseVille").value).toBe("LYON");
+    expect(champDe(c, "denomination").value).toBe(CARNET.denomination);
+  });
+
+  it("une ville corrigée par l'apporteur n'est jamais écrasée", async () => {
+    let repondre!: (r: unknown) => void;
+    h.rechercher.mockReturnValue(new Promise((ok) => (repondre = ok)));
+    const c = rendreCarnet();
+    await waitFor(() => expect(h.rechercher).toHaveBeenCalledTimes(1));
+    fireEvent.change(champDe(c, "adresseVille"), { target: { value: "Villeurbanne" } });
+    await act(async () => repondre(REGISTRE));
+    expect(champDe(c, "adresseVille").value).toBe("Villeurbanne");
+    expect(champDe(c, "adresseRue").value).toBe("");
+  });
+
+  it("SIRET changé avant la réponse : l'adresse de l'ancien n'est pas posée", async () => {
+    let repondre!: (r: unknown) => void;
+    h.rechercher.mockReturnValue(new Promise((ok) => (repondre = ok)));
+    const c = rendreCarnet();
+    await waitFor(() => expect(h.rechercher).toHaveBeenCalledTimes(1));
+    fireEvent.change(champDe(c, "siret"), { target: { value: "35600000000048" } });
+    await act(async () => repondre(REGISTRE));
+    expect(champDe(c, "adresseRue").value).toBe("");
+    expect(champDe(c, "adresseVille").value).toBe("Lyon");
+  });
+
+  it("registre en panne à l'ouverture : la ville du carnet reste", async () => {
+    h.rechercher.mockRejectedValue(new Error("coupure"));
+    const c = rendreCarnet();
+    await waitFor(() => expect(h.rechercher).toHaveBeenCalledTimes(1));
+    expect(champDe(c, "adresseVille").value).toBe("Lyon");
+  });
+
+  it("sans SIRET au carnet : aucune recherche à l'ouverture", async () => {
+    rendreCarnet({ ...CARNET, siret: "" });
+    await act(() => new Promise((ok) => setTimeout(ok, 10)));
+    expect(h.rechercher).not.toHaveBeenCalled();
   });
 });

@@ -35,7 +35,8 @@
 //     site et a figé l'adresse dans le code (voir le commentaire de
 //     `buildSiegePostalAddress`), en notant explicitement : « `COMPANY_ADDRESS`
 //     continue de servir le pied de page des e-mails — cette PR n'y touche
-//     pas. » Ce fichier est cette PR-là.
+//     pas. » Ce fichier est cette PR-là. Le défaut était la DIVERGENCE ; depuis,
+//     le propriétaire a décidé de ne plus afficher ce complément, ici non plus.
 //
 // LA RÈGLE : une adresse de siège n'est pas un réglage. Elle est publique,
 // figée au Kbis, et ne change qu'au transfert de siège — qui passera de toute
@@ -55,7 +56,7 @@ import { MENTION_NON_AGREMENT, NDA_NUMERO } from "@/server/qualiopi/legal/legal-
 import {
   COORDONNEES_PUBLIQUES,
   IDENTITE_LEGALE,
-  adresseSiegeUneLigne,
+  adresseSiegeSansComplement,
 } from "@/lib/identite-legale-ssot";
 
 /**
@@ -73,10 +74,10 @@ export const EMAIL_LEGAL = {
   legalFormFr: IDENTITE_LEGALE.legalFormFr,
   legalFormEn: IDENTITE_LEGALE.legalFormEn,
   /**
-   * Adresse du siège sur une ligne, complément de domiciliation COMPRIS —
-   * « ELITE BUREAUX - boîte 53 » fait partie de l'adresse immatriculée.
+   * Adresse du siège sur une ligne, SANS le complément de domiciliation : décision du
+   * propriétaire, la même que sur `/mentions-legales`. Les documents émis gardent l'adresse complète.
    */
-  address: adresseSiegeUneLigne(),
+  address: adresseSiegeSansComplement(),
   /** SIREN à 9 chiffres — l'identifiant que la LCEN exige d'afficher. */
   siren: IDENTITE_LEGALE.siren,
   /** SIRET du siège (SIREN + NIC 00011), clé de Luhn valide. */

@@ -1,9 +1,10 @@
 {
   "slug": "deux-apporteurs-presentent-la-meme-entreprise",
-  "titre": "Deux apporteurs, une même entreprise : qui est retenu ?",
+  "titre": "Apporteur d'affaires : deux présentations, qui l'emporte ?",
   "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée.",
   "h1": "Deux apporteurs, une même entreprise : qui est retenu ?",
   "h1Accent": "qui est retenu",
+  "accroche": "Découvrir qu'un autre a déclaré votre contact avant vous décourage, surtout quand rien ne permettait de le prévoir.",
   "reponse": "La première déclaration enregistrée l'emporte, quel que soit le nom que le dirigeant cite ensuite. Le suivant peut être mis en attente et déclarer à son tour si la première réservation prend fin.",
   "chapo": "Vous connaissez un dirigeant que d'autres connaissent aussi. Aucune appréciation ne tranche : une heure d'enregistrement le fait.",
   "fil": "Deux déclarations",
@@ -274,6 +275,13 @@
       "accent": "rencontres"
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment garder une trace de votre déclaration ?",
+    "accent": "trace",
+    "espace": "Déclarez sans tarder depuis votre espace personnel : l'enregistrement y laisse une trace de ce que vous avez annoncé.",
+    "pageWeb": "Quand le dirigeant hésite encore, votre page web lui rappelle qui lui a parlé d'Axion-IA.com, avant toute autre rencontre.",
+    "carte": "Remise de la main à la main, la carte à imprimer relie son QR à votre page plutôt qu'à une adresse générale."
+  },
   "premierClient": {
     "intertitre": "Comment être le premier à présenter ?",
     "accent": "le premier",

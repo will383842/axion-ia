@@ -79,10 +79,15 @@ export interface MessageZoho {
   readonly receivedAt: Date;
   /** La liste dit que le message porte au moins une pièce jointe (Zoho ne donne pas le nombre ici). */
   readonly aPieceJointe?: true;
-  /** Destinataires « À » tels que Zoho les donne (`toAddress`) — dossier « Envoyés » (2026-12). */
+  /**
+   * Destinataires « À » tels que Zoho les donne (`toAddress`). Toujours présents pour le dossier
+   * « Envoyés » ; pour la réception et le Spam, seulement si Zoho les donne (e-mails non rangés).
+   */
   readonly toAddress?: string;
   /** Destinataires en copie (`ccAddress`). Les copies cachées ne sont jamais données par la liste. */
   readonly ccAddress?: string;
+  /** Nom affiché de l'expéditeur (`sender`), réception et Spam, si Zoho le donne. */
+  readonly sender?: string;
   /** Compte lu (`accountId`) — dossier « Envoyés » (2026-12). */
   readonly accountId?: string;
 }
@@ -128,8 +133,14 @@ export interface ClientZohoMailEnvoyes extends ClientZohoMail {
 export interface ClientZohoMailContact extends ClientZohoMail {
   /** Le CORPS d'un message, en HTML tel que Zoho le donne. Lève `ErreurZohoMail` (statut 401/403/404 : route ou portée refusée). */
   lireContenu(folderId: string, messageId: string): Promise<string>;
-  /** Messages du dossier « Spam » reçus à partir de `depuis`. Un compte sans dossier « Spam » rend une liste vide. LECTURE SEULE. */
-  listerMessagesIndesirables(depuis: Date): Promise<ResultatListe>;
+  /**
+   * Messages du dossier « Spam » reçus à partir de `depuis`. Un compte sans dossier « Spam » rend une liste
+   * vide. LECTURE SEULE. `plusAnciensDabord` : comme pour `listerMessagesRecus`.
+   */
+  listerMessagesIndesirables(
+    depuis: Date,
+    options?: { readonly plusAnciensDabord?: boolean },
+  ): Promise<ResultatListe>;
 }
 
 export class ErreurZohoMail extends Error {
@@ -288,10 +299,10 @@ export function creerClientZohoMail(
     depuis: Date,
     plusAnciensDabord = false,
   ): Promise<ResultatListe> {
-    // Lecture « fenêtre entière puis coupe aux plus anciens » : Envoyés toujours, Réception à la demande.
+    // Lecture « fenêtre entière puis coupe aux plus anciens » : Envoyés toujours, Réception et Spam à la demande.
     // LIMITE : au-delà de PAGES_MAX_ENVOYES pages (~95 000 messages dans la fenêtre), l'appel LÈVE « trop
     // dense » ; l'appelant doit s'abandonner (curseur figé) plutôt que sauter des messages.
-    const fenetreEntiere = type === "sent" || (type === "inbox" && plusAnciensDabord);
+    const fenetreEntiere = type === "sent" || plusAnciensDabord;
     const acc = await idCompte();
     const folderId = await idDossier(type);
     if (!folderId) return { messages: [], complet: true };
@@ -350,14 +361,18 @@ export function creerClientZohoMail(
                 ccAddress: chaine(l["ccAddress"]),
                 accountId: acc,
               }
-            : {}),
+            : {
+                ...(chaine(l["toAddress"]) ? { toAddress: chaine(l["toAddress"]) } : {}),
+                ...(chaine(l["ccAddress"]) ? { ccAddress: chaine(l["ccAddress"]) } : {}),
+                ...(chaine(l["sender"]) ? { sender: chaine(l["sender"]) } : {}),
+              }),
         });
       }
       if (lignes.length < TAILLE_PAGE) return fin(true);
     }
     if (fenetreEntiere) {
       throw new ErreurZohoMail(
-        `dossier ${type === "sent" ? "des envoyés" : "de réception"} : fenêtre trop dense pour être lue en entier`,
+        `dossier ${{ sent: "des envoyés", inbox: "de réception", spam: "Spam" }[type]} : fenêtre trop dense pour être lue en entier`,
         null,
       );
     }
@@ -368,7 +383,10 @@ export function creerClientZohoMail(
     listerMessagesRecus: (depuis: Date, options?: { readonly plusAnciensDabord?: boolean }) =>
       listerDossier("inbox", depuis, options?.plusAnciensDabord === true),
     listerMessagesEnvoyes: (depuis: Date) => listerDossier("sent", depuis),
-    listerMessagesIndesirables: (depuis: Date) => listerDossier("spam", depuis),
+    listerMessagesIndesirables: (
+      depuis: Date,
+      options?: { readonly plusAnciensDabord?: boolean },
+    ) => listerDossier("spam", depuis, options?.plusAnciensDabord === true),
 
     async lireContenu(folderId: string, messageId: string): Promise<string> {
       const acc = await idCompte();

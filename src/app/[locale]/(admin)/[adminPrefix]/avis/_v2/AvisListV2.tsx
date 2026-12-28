@@ -17,6 +17,7 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import type { AdminReview } from "@/features/admin-reviews/actions";
 import { clientSectorLabel } from "@/content/sectors";
 import { serviceLineLabel } from "@/lib/reviews/service-lines";
+import { estPublieSansPhoto, TEXTE_PUBLIE_SANS_PHOTO } from "@/lib/reviews/publication-sans-photo";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { publishForm, hideForm } from "../actions-form";
 
@@ -140,6 +141,11 @@ export function AvisListV2({
       {sp["erreur"] ? (
         <p role="alert" className="admin-alert admin-alert-error mb-[var(--space-admin-4)]">
           {sp["erreur"]}
+        </p>
+      ) : null}
+      {estPublieSansPhoto(sp["publie"]) ? (
+        <p role="status" className="admin-alert admin-alert-warning mb-[var(--space-admin-4)]">
+          {TEXTE_PUBLIE_SANS_PHOTO}
         </p>
       ) : null}
 

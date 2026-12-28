@@ -44,11 +44,11 @@ beforeEach(() => {
 });
 
 describe("la constante livrée", () => {
-  it("est vide", async () => {
+  it("est le lendemain de la mise en ligne des textes, à minuit UTC", async () => {
     const vraie = await vi.importActual<{ INFORMATION_STAGIAIRES_DEPUIS: Date | null }>(
       "../information-stagiaires",
     );
-    expect(vraie.INFORMATION_STAGIAIRES_DEPUIS).toBeNull();
+    expect(vraie.INFORMATION_STAGIAIRES_DEPUIS).toEqual(new Date("2026-12-29T00:00:00Z"));
   });
 });
 

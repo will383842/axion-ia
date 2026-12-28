@@ -27,7 +27,7 @@ vi.mock("@/server/paiements-sortants/das2", () => ({ exportDas2Commune: vi.fn() 
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
   interrupteurAllume: vi.fn(),
 }));
-vi.mock("@/server/careers/cv-storage", () => ({ readCv: vi.fn() }));
+vi.mock("@/server/careers/cv-storage", () => ({ lireCvVerifie: vi.fn() }));
 vi.mock("@/features/admin-planning/queries", () => ({ getPlanningRange: vi.fn() }));
 vi.mock("@/server/qualiopi/trainers/trainers", () => ({ getTrainer: vi.fn() }));
 

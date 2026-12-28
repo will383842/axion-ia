@@ -58,7 +58,8 @@ export const IDENTITE_LEGALE = {
    * Adresse du siège, en composants.
    *
    * 🔴 `complement` fait partie de l'adresse immatriculée : SIRENE le porte sur
-   * sa propre ligne, et l'omettre casse l'exact-match NAP. Ne pas « nettoyer ».
+   * sa propre ligne. Gardé pour les documents émis, ne pas « nettoyer » ici ; il n'est
+   * affiché ni sur le site ni dans les e-mails (`adresseSiegeSansComplement`).
    */
   rue: "11 Avenue Paul Verlaine",
   complement: "ELITE BUREAUX - boîte 53",
@@ -107,8 +108,14 @@ export const COORDONNEES_PUBLIQUES = {
   linkedinEntreprise: "https://www.linkedin.com/company/axion-ia-france",
 } as const;
 
-/** Adresse du siège sur une ligne, complément compris. Pied de page e-mail. */
+/** Adresse du siège sur une ligne, complément compris (documents émis). */
 export function adresseSiegeUneLigne(): string {
   const i = IDENTITE_LEGALE;
   return `${i.rue}, ${i.complement}, ${i.codePostal} ${i.ville}, ${i.pays}`;
+}
+
+/** Adresse du siège AFFICHÉE dans les e-mails : sans le complément, comme sur `/mentions-legales`. */
+export function adresseSiegeSansComplement(): string {
+  const i = IDENTITE_LEGALE;
+  return `${i.rue}, ${i.codePostal} ${i.ville}, ${i.pays}`;
 }

@@ -5,6 +5,7 @@
   "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
   "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "h1Accent": "Chef d'entreprise",
+  "accroche": "Entre pairs, vos conseils circulent déjà sans rien rapporter à votre société : un contrat écrit peut les encadrer.",
   "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
   "chapo": "Entre dirigeants, on se dit ce qui marche. Cette page explique comment une recommandation à un pair peut passer par un contrat écrit.",
   "fil": "Chef d'entreprise et apport d'affaires",
@@ -220,6 +221,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Vos recommandations entre dirigeants comptent-elles vraiment ?",
+    "accent": "vraiment",
+    "espace": "Au nom de votre société, l'espace recense les confrères et fournisseurs présentés, avec l'état de chaque démarche en cours.",
+    "pageWeb": "La page web permet à un pair de savoir qui le recommande, avant d'accepter que ses coordonnées soient transmises.",
+    "carte": "Lors d'une réunion professionnelle, la carte à imprimer accompagne la conversation sans la transformer en argumentaire commercial."
+  },
   "premierClient": {
     "intertitre": "À quel confrère en parler d'abord ?",
     "accent": "confrère",

@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-federation",
-  "titre": "Comment présenter La Journée IA à une fédération ?",
+  "titre": "Apporteur d'affaires : La Journée IA en fédération",
   "description": "Cotisations, questions des adhérents, formations, renouvellements : comment parler de La Journée IA au responsable d'une fédération ou d'une union.",
   "h1": "Comment présenter La Journée IA à une fédération ?",
   "h1Accent": "fédération",
+  "accroche": "Vous siégez près d'une fédération aux relances interminables, et ce lien ne vous sert aujourd'hui à rien.",
   "reponse": "Parlez des services rendus aux membres : cotisations, réponses, formations, renouvellements. Cherchez d'abord qui décide, puis proposez de présenter ce responsable à Axion-IA.com.",
   "chapo": "Une fédération vit par ses adhérents. Ce qui pèse sur son secrétariat se voit rarement de l'extérieur, et c'est pourtant là que la conversation commence.",
   "fil": "Auprès d'une fédération",
@@ -333,6 +334,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que proposer à votre fédération ?",
+    "accent": "fédération",
+    "espace": "Une fois la direction d'accord, la fédération rejoint la liste de vos entreprises dans l'espace à votre nom.",
+    "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et présente chacun la même chose.",
+    "carte": "Lors d'un congrès, distribuez à la bonne personne une carte à imprimer qui mène à vos coordonnées."
+  },
   "challenges": {
     "intertitre": "Quel challenge autour du monde fédéral ?",
     "accent": "fédéral",
