@@ -488,7 +488,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Utilisez-vous Zapier, Make ou des plateformes no-code ?",
       answer:
-        "Non, pas par défaut. Axion-IA.com écrit un code sur mesure, installé directement dans vos systèmes, et non sur une plateforme extérieure qui héberge l'accès à vos données.\n\nLes raisons sont simples : vos données restent chez vous, comme le demande le RGPD ; le code et la documentation vous appartiennent, vous n'êtes donc lié à aucun éditeur ; et chaque action laisse une trace, avec des essais avant la mise en service.\n\nMake, Zapier, n8n, Bubble ou Airtable restent possibles si vous le demandez, surtout quand vos équipes les utilisent déjà et veulent les garder. Nous y ajoutons alors l'IA avec des garde-fous, une gestion des erreurs et des limites surveillées, et nous écrivons comment tout fonctionne, pour que vous puissiez passer plus tard à un code sur mesure.",
+        "Non, pas par défaut. Axion-IA.com écrit un code sur mesure, directement dans vos systèmes, et non sur une plateforme extérieure qui héberge l'accès à vos données.\n\nLes raisons sont simples : vos données restent chez vous, comme le demande le RGPD ; le code et la documentation vous appartiennent, vous n'êtes donc lié à aucun éditeur ; et chaque action laisse une trace, avec des essais avant la mise en service.\n\nMake, Zapier, n8n, Bubble ou Airtable restent possibles si vous le demandez, surtout quand vos équipes les utilisent déjà et veulent les garder. Nous y ajoutons alors l'IA avec des garde-fous, une gestion des erreurs et des limites surveillées, et nous écrivons comment tout fonctionne, pour que vous puissiez passer plus tard à un code sur mesure.",
       keyPoints: [
         "Par défaut : un code sur mesure dans vos systèmes, pas sur une plateforme louée",
         "Le code et la documentation vous appartiennent",
@@ -521,7 +521,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Utilisez-vous Zapier, Make ou des plateformes no-code ?",
       answer:
-        "Not by default. Axion-IA.com writes custom code, installed directly in your systems rather than on an outside platform that hosts access to your data. Your data stays with you, the code and documentation belong to you, and every action leaves a trace, with tests before go-live. Make, Zapier, n8n, Bubble or Airtable remain possible if you ask for them, especially when your teams already use them.",
+        "Not by default. Axion-IA.com writes custom code directly in your systems rather than on an outside platform that hosts access to your data. Your data stays with you, the code and documentation belong to you, and every action leaves a trace, with tests before go-live. Make, Zapier, n8n, Bubble or Airtable remain possible if you ask for them, especially when your teams already use them.",
     },
   },
   {
