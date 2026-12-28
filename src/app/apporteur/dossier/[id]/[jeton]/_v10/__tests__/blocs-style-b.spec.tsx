@@ -104,6 +104,21 @@ describe("blocs du style B", () => {
     expect(selecteurs.filter((s) => !s.startsWith("[data-cadre-v10]"))).toEqual([]);
   });
 
+  it("feuille : une carte claire dans un bloc sombre repart de zéro ; anneau de focus dans la carte", () => {
+    // Aucune règle ne vise la jauge ou le chemin À TRAVERS un fond : elle traverserait les cartes imbriquées.
+    expect(STYLE_B).not.toMatch(/\[data-fond[^{]*\.sb-(?:trait|point|jauge)/);
+    const zero = /\[data-fond\] \{([^}]*)\}/.exec(STYLE_B)?.[1] ?? "";
+    for (const v of ["accent", "focus", "fait", "fait-texte", "arc", "piste"])
+      expect(zero).toContain(`--sb-${v}:`);
+    for (const f of ["encre", "terracotta", "vert"]) {
+      const regle = new RegExp(`\\[data-fond="${f}"\\] \\{([^}]*)\\}`).exec(STYLE_B)?.[1] ?? "";
+      for (const v of ["focus", "fait", "arc", "piste"]) expect(regle).toContain(`--sb-${v}:`);
+    }
+    expect(STYLE_B).toMatch(/\.sb-bloc:focus-visible \{\s*outline-offset: -6px/);
+    expect(STYLE_B).toMatch(/\.sb-tete h2 em\[data-accent\] \{[^}]*font-variation-settings/);
+    expect(STYLE_B.slice(STYLE_B.lastIndexOf("@media"))).toContain(".sb-case[data-moitie]");
+  });
+
   it("la page de démonstration se rend, avec un seul grand montant et un seul h1", () => {
     const h = html(<PageDemoStyleB />);
     expect(h.match(/data-taille="geant"/g)).toHaveLength(1);

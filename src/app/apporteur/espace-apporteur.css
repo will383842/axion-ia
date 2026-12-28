@@ -220,11 +220,19 @@ header.h-14[class*="bg-mocha"] > :last-child {
   outline: 3px solid var(--sb-focus, var(--color-mocha));
   outline-offset: 3px;
 }
+/* Une carte entière en lien : l'anneau est tracé DANS la carte, seul endroit où sa couleur se voit à coup sûr. */
+[data-cadre-v10] .sb-bloc:focus-visible {
+  outline-offset: -6px;
+}
 /* Chaque fond repart de zéro : une carte claire posée dans un bloc sombre ne garde pas ses accents. */
 [data-cadre-v10] [data-fond] {
   --sb-accent: var(--color-terracotta-deep);
   --sb-montant-couleur: currentColor;
   --sb-focus: var(--color-mocha);
+  --sb-fait: var(--color-pep-vert);
+  --sb-fait-texte: var(--color-paper);
+  --sb-arc: var(--color-terracotta);
+  --sb-piste: var(--color-sand-deep);
 }
 [data-cadre-v10] [data-fond="blanc"] {
   background: var(--color-paper);
@@ -258,18 +266,30 @@ header.h-14[class*="bg-mocha"] > :last-child {
   color: var(--color-mocha-fg);
   --sb-accent: var(--color-pep-safran);
   --sb-montant-couleur: var(--color-pep-safran);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-safran);
+  --sb-piste: var(--color-mocha-soft);
 }
 [data-cadre-v10] [data-fond="terracotta"] {
   --sb-focus: var(--color-mocha-fg);
   background: var(--color-terracotta);
   color: var(--color-paper);
   --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-jaune-clair);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-terracotta-deep);
 }
 [data-cadre-v10] [data-fond="vert"] {
   --sb-focus: var(--color-mocha-fg);
   background: var(--color-pep-vert);
   color: var(--color-mocha-fg);
   --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-mocha);
 }
 [data-cadre-v10] [data-fond="vertdoux"] {
   color: var(--color-fg);
@@ -287,6 +307,9 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-family: "Fraunces accent", var(--font-serif);
   font-style: italic;
   font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
   color: var(--sb-accent, var(--color-terracotta));
 }
 [data-cadre-v10] .sb-tete-bas {
@@ -307,7 +330,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-size: var(--sb-chiffre);
 }
 [data-cadre-v10] .sb-montant[data-taille="geant"] {
-  font-size: var(--sb-montant);
+  font-size: min(var(--sb-montant), 13vw);
   letter-spacing: -0.05em;
   color: var(--sb-montant-couleur, inherit);
 }
@@ -355,7 +378,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-sand-deep);
 }
 [data-cadre-v10] .sb-trait[data-fait] {
-  background: var(--color-pep-vert);
+  background: var(--sb-fait, var(--color-pep-vert));
 }
 [data-cadre-v10] .sb-point {
   flex: none;
@@ -365,7 +388,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-sand-deep);
 }
 [data-cadre-v10] .sb-point[data-etat="fait"] {
-  background: var(--color-pep-vert);
+  background: var(--sb-fait, var(--color-pep-vert));
 }
 [data-cadre-v10] .sb-point[data-etat="ici"],
 [data-cadre-v10] .sb-point[data-etat="fini"] {
@@ -378,16 +401,8 @@ header.h-14[class*="bg-mocha"] > :last-child {
   color: var(--color-ink);
 }
 [data-cadre-v10] .sb-point[data-etat="fini"] {
-  background: var(--color-pep-vert);
-  color: var(--color-paper);
-}
-
-/* Sur un fond sombre, le chemin fait se voit en vert clair. */
-[data-cadre-v10] :is([data-fond="vert"], [data-fond="encre"]) .sb-trait[data-fait],
-[data-cadre-v10] :is([data-fond="vert"], [data-fond="encre"]) .sb-point[data-etat="fait"],
-[data-cadre-v10] :is([data-fond="vert"], [data-fond="encre"]) .sb-point[data-etat="fini"] {
-  background: var(--color-pep-vert-light);
-  color: var(--color-ink);
+  background: var(--sb-fait, var(--color-pep-vert));
+  color: var(--sb-fait-texte, var(--color-paper));
 }
 
 /* La jauge ronde. */
@@ -412,22 +427,15 @@ header.h-14[class*="bg-mocha"] > :last-child {
   stroke-width: 11;
 }
 [data-cadre-v10] .sb-jauge-piste {
-  stroke: var(--color-sand-deep);
+  stroke: var(--sb-piste, var(--color-sand-deep));
 }
 [data-cadre-v10] .sb-jauge-arc {
-  stroke: var(--color-terracotta);
+  stroke: var(--sb-arc, var(--color-terracotta));
   stroke-linecap: round;
 }
 [data-cadre-v10] .sb-jauge b {
   display: block;
   font-size: var(--sb-chiffre);
-}
-
-[data-cadre-v10] [data-fond="encre"] .sb-jauge-piste {
-  stroke: var(--color-mocha-soft);
-}
-[data-cadre-v10] [data-fond="encre"] .sb-jauge-arc {
-  stroke: var(--color-pep-safran);
 }
 
 /* La date en feuille de calendrier. */
@@ -559,5 +567,11 @@ header.h-14[class*="bg-mocha"] > :last-child {
   }
   [data-cadre-v10] .sb-etapes {
     max-width: 100%;
+  }
+}
+/* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
+@media (max-width: 319px) {
+  [data-cadre-v10] .sb-case[data-moitie] {
+    grid-column: span 12;
   }
 }
