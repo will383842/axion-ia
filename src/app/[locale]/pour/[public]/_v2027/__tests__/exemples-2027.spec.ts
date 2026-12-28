@@ -1,20 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import catalogue from "@/content/cas-concrets/catalogue-cas-concrets.json";
+import { casPublieParSlug } from "@/lib/cas-concrets/publication";
 
 import { lienResolu } from "../../../../../../../tests/unit/refonte/outils/liens";
 import { PAGES_POUR } from "../contenu-2027";
 import { EXEMPLES } from "../exemples-2027";
 
-const slugs = new Set((catalogue as ReadonlyArray<{ slug: string }>).map((c) => c.slug));
+vi.mock("server-only", () => ({}));
+
+/** Seules pages hors cas concrets admises : `lienResolu` accepte tout sous un dossier `[slug]`. */
+const PAGES_FIXES = new Set(["/fr/ce-que-l-ia-fait/tableaux-de-bord-sans-excel"]);
 const fiches = new Set(PAGES_POUR.flatMap((p) => p.taches.map((t) => t.fiche)));
 
 describe("pages Pour v2027 : bouton « Voir l'exemple »", () => {
-  it("chaque exemple mène à une page qui existe", () => {
+  it("chaque exemple mène à une page publiée", () => {
     for (const [fiche, href] of Object.entries(EXEMPLES)) {
       const cas = /^\/fr\/cas-concrets\/([a-z0-9-]+)$/.exec(href)?.[1];
-      if (cas) expect(slugs.has(cas), `${fiche} → ${href}`).toBe(true);
-      else expect(lienResolu(href.replace(/^\/fr/, "")), `${fiche} → ${href}`).toBe(true);
+      if (cas) expect(casPublieParSlug(cas), `${fiche} → ${href}`).not.toBeNull();
+      else {
+        expect(PAGES_FIXES.has(href), `${fiche} → ${href}`).toBe(true);
+        expect(lienResolu(href.replace(/^\/fr/, "")), `${fiche} → ${href}`).toBe(true);
+      }
     }
   });
 
