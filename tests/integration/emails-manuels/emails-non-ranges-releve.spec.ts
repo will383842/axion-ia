@@ -10,7 +10,7 @@ vi.hoisted(() => {
 });
 
 import { PrismaClient } from "../../../prisma/generated/client";
-import { REMETTRE_A_TRAITER } from "../../../src/features/emails-non-ranges/categories";
+import { REMETTRE_A_TRAITER, ROUVRIR } from "../../../src/features/emails-non-ranges/categories";
 import { exclusionsTrenteJours } from "../../../src/features/emails-non-ranges/compte-rendu";
 import { chargerCompteRendu } from "../../../src/features/emails-non-ranges/compte-rendu-lecture";
 import {
@@ -394,6 +394,69 @@ describe("retrait automatique", () => {
     await db.emailNonRange.update({ where: { id: l!.id }, data: REMETTRE_A_TRAITER });
     await passer(client, plus(T0, 30));
     expect(await lignes()).toMatchObject([{ rangeLe: null, situation: "connu" }]);
+  });
+
+  it.each(["fiche créée", "message rangé"])(
+    "rouvert à la main, puis %s : jamais rangé automatiquement",
+    async (cas) => {
+      const qui = cas === "fiche créée" ? "rouvert-fiche" : "rouvert-message";
+      const m = msg(qui);
+      const { client } = boite([m]);
+      await passer(client);
+      const where = { zohoMessageId: m.messageId };
+      await db.emailNonRange.update({ where, data: { traiteLe: T0, traitePar: randomUUID() } });
+      await db.emailNonRange.update({ where, data: ROUVRIR });
+      const submissionId = await demande(qui);
+      if (cas === "message rangé") {
+        await db.submissionInboundReply.create({
+          data: {
+            submissionId,
+            zohoMessageId: m.messageId,
+            fromEmailHash: hash(m.fromAddress),
+            receivedAt: T0,
+            subject: "x",
+          },
+        });
+      }
+      expect((await passer(client, plus(T0, 15))).retires).toEqual({
+        "fiche-creee": 0,
+        "message-range": 0,
+      });
+      expect(await lignes()).toMatchObject([{ traiteLe: null, traitePar: null, rangeLe: null }]);
+    },
+  );
+
+  it("dpo-handicap : une fiche créée ne range pas la ligne ; le message rangé lui-même, si", async () => {
+    const m = msg("droits", { toAddress: "dpo@axion-ia.com" });
+    const { client } = boite([m]);
+    await passer(client);
+    const submissionId = await demande("droits");
+    expect((await passer(client, plus(T0, 15))).retires).toMatchObject({ "fiche-creee": 0 });
+    expect(await lignes()).toMatchObject([
+      { categorie: "dpo-handicap", situation: "inconnu", rangeLe: null },
+    ]);
+    await db.submissionInboundReply.create({
+      data: {
+        submissionId,
+        zohoMessageId: m.messageId,
+        fromEmailHash: hash(m.fromAddress),
+        receivedAt: T0,
+        subject: "x",
+      },
+    });
+    expect((await passer(client, plus(T0, 30))).retires).toMatchObject({ "message-range": 1 });
+  });
+
+  it("le compte rendu enregistré ne dit rien des messages réservés", async () => {
+    const m = msg("reserve", { toAddress: "handicap@axion-ia.com" });
+    const spam = msg("reserve-spam", { toAddress: "dpo@axion-ia.com" });
+    const { client } = boite([m, msg("banal")], [spam]);
+    const r = await passer(client);
+    expect(r.reception?.categories).toMatchObject({ "dpo-handicap": 1 });
+    const cr = (await db.setting.findUniqueOrThrow({ where: { key: CLES_ETAT.compteRendu } }))
+      .value as Record<string, unknown>;
+    expect(JSON.stringify(cr)).not.toMatch(/dpo|handicap|categorie|enregistres/);
+    expect(cr["exclusions"]).toEqual({});
   });
 
   it("message rangé ensuite par un autre relevé : retiré ; une ligne traitée ou écartée n'est pas touchée", async () => {

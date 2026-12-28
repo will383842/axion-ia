@@ -56,7 +56,22 @@ export const LIBELLES_EXCLUSIONS: Readonly<Record<RaisonExclusion, string>> = {
 };
 
 /**
- * Ce qu'écrit « Remettre à traiter ». `rangeMotif` n'est volontairement PAS vidé : c'est lui qui dit au
- * relevé qu'un humain a repris la ligne, et qu'elle ne doit plus être retirée automatiquement.
+ * `rangeMotif` d'une ligne ouverte qu'un humain a reprise : le relevé ne range que les lignes SANS motif,
+ * donc plus jamais celle-ci, quel que soit le motif.
  */
-export const REMETTRE_A_TRAITER = { rangeLe: null, situation: "connu" } as const;
+export const MOTIF_REPRISE = "repris-a-la-main";
+
+/** Ce qu'écrit « Remettre à traiter » (ligne rangée automatiquement). */
+export const REMETTRE_A_TRAITER = {
+  rangeLe: null,
+  rangeMotif: MOTIF_REPRISE,
+  situation: "connu",
+} as const;
+
+/** Ce qu'écrit « Rouvrir » (ligne marquée comme traitée). */
+export const ROUVRIR = {
+  traiteLe: null,
+  traitePar: null,
+  rangeLe: null,
+  rangeMotif: MOTIF_REPRISE,
+} as const;

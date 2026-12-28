@@ -1,14 +1,18 @@
 // RETRAIT AUTOMATIQUE : une ligne ouverte quitte « À traiter » quand son message est rangé dans un dossier, ou
 // quand son expéditeur, inconnu à l'enregistrement, a désormais une fiche. Rien n'est supprimé.
 //
-// Une ligne déjà retirée une fois puis remise à traiter par un humain garde son `rangeMotif`
-// (`REMETTRE_A_TRAITER`) : elle n'est plus jamais reprise ici.
+// Une ligne rouverte ou remise à traiter par un humain porte un `rangeMotif` (`MOTIF_REPRISE`) : elle n'est
+// plus jamais reprise ici, quel que soit le motif.
+//
+// Boîtes dpo et handicap : une fiche créée ne dit pas que la demande est traitée (droit RGPD, handicap). Ces
+// lignes ne sont retirées que si le message lui-même est rangé dans un dossier.
 
 import { empreintesConnues } from "@/features/admin-emails/zoho-envoyes/personnes-connues";
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifRangement } from "./categories";
 import { identifiantsRanges } from "./rapprochement";
+import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 const TAILLE_LOT = 500;
 const OUVERTE = { traiteLe: null, rangeLe: null, ecarteLe: null, rangeMotif: null } as const;
@@ -36,6 +40,7 @@ export async function retirerLignesRangees(
         fromEmailHash: true,
         adresseChiffree: true,
         situation: true,
+        categorie: true,
       },
       orderBy: { id: "asc" },
       take: TAILLE_LOT,
@@ -54,7 +59,12 @@ export async function retirerLignesRangees(
       retires["message-range"] += r.count;
     }
 
-    const inconnus = lot.filter((l) => l.situation === "inconnu" && !ranges.has(l.zohoMessageId));
+    const inconnus = lot.filter(
+      (l) =>
+        l.situation === "inconnu" &&
+        l.categorie !== CATEGORIE_SANS_TEXTE &&
+        !ranges.has(l.zohoMessageId),
+    );
     const adresses = new Map<string, string>();
     for (const l of inconnus) {
       const a = adresses.has(l.fromEmailHash) ? null : adresseEnClair(l.adresseChiffree);
