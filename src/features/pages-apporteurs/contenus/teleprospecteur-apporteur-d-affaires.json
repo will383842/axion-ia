@@ -47,7 +47,7 @@
           "Aucun volume d'appels n'est attendu, ni script, ni objectif.",
           "Vous ne déclarez qu'une entreprise dont vous avez rencontré ou joint un responsable.",
           "Les fichiers de votre employeur et de ses donneurs d'ordre restent hors jeu.",
-          "Les envois de messages en masse ou automatisés sont interdits par le contrat.",
+          "Les envois de messages en masse ou automatisés non sollicités sont interdits par le contrat.",
           "Un numéro SIREN actif est demandé pour signer."
         ]
       }
@@ -245,7 +245,7 @@
         ],
         "exemples": [
           {
-            "titre": "Une société de négoce de matériaux",
+            "titre": "Une entreprise de distribution de boissons",
             "texte": "Son gérant est un ancien collègue : commandes et relances de devis y occupent le bureau.",
             "taille": "pme",
             "dessin": "route"
@@ -416,6 +416,6 @@
   "challenges": {
     "intertitre": "Challenges et primes sans appels en série ?",
     "accent": "primes",
-    "texte": "Un téléprospecteur garde ici la main sur son rythme : participer à un challenge est libre, son règlement figure dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Un téléprospecteur garde ici la main sur son rythme : participer à un challenge est libre, son règlement figure dans l'espace, et une prime peut s'ajouter à la commission sur les Journées IA payées."
   }
 }

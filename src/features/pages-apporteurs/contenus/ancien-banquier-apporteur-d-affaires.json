@@ -230,7 +230,7 @@
     },
     {
       "id": "somme",
-      "intertitre": "Qu'est-ce qui vous est payé ?",
+      "intertitre": "Qu'est-ce qui vous est payé quand un dirigeant achète ?",
       "accent": "payé",
       "fond": "mocha",
       "bloc": {
@@ -263,13 +263,13 @@
     "intertitre": "Que faire de votre carnet de dirigeants ?",
     "accent": "carnet",
     "espace": "Dans votre espace, chaque dirigeant revu et déclaré a sa ligne, à part des dossiers que vous avez connus à la banque.",
-    "pageWeb": "Les dirigeants qui vous ont connu au guichet découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
+    "pageWeb": "Les dirigeants qui vous ont connu à la banque découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
     "carte": "Lors d'un déjeuner ou d'un salon, la carte à imprimer remplace l'ancienne et dit simplement ce que vous faites désormais."
   },
   "premierClient": {
     "intertitre": "Qui revoir après la banque ?",
     "accent": "après la banque",
-    "connaissances": "Reprenez contact avec des dirigeants devenus des relations personnelles. Le flyer de l'audit IA parle de charges et de marge, un langage que vous partagez déjà.",
+    "connaissances": "Reprenez contact avec des dirigeants devenus des relations personnelles. Le flyer de l'audit IA montre où l'IA fait gagner du temps, avant d'investir.",
     "visites": "Dans un parc d'entreprises, vous savez lire une activité d'un coup d'œil. Présentez-vous au dirigeant et laissez le flyer de La Journée IA."
   },
   "questionsIntertitre": "Que vérifie un ancien banquier avant de signer ?",

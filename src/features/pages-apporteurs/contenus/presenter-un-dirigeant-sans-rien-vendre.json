@@ -177,7 +177,7 @@
           },
           {
             "titre": "Attribution",
-            "texte": "Quand l'entreprise réserve un rendez-vous dans ce délai et s'y rend, elle vous est attribuée 6 mois."
+            "texte": "Quand l'entreprise réserve un rendez-vous dans ce délai, elle vous est attribuée 6 mois à compter de cette réservation."
           }
         ]
       }
@@ -370,7 +370,7 @@
     },
     {
       "question": "Que touche-t-on pour avoir seulement présenté un dirigeant ?",
-      "reponse": "Si son entreprise paie sa Journée IA : {{commission}} HT, à titre indicatif, selon le contrat, plus {{taux}} sur les frais de mise en service payés.",
+      "reponse": "Si son entreprise paie sa Journée IA : {{commission}} HT, à titre indicatif, selon le contrat. Et, à part, {{taux}} sur la mise en service, si elle la règle.",
       "sources": [
         {
           "type": "plan12A",
