@@ -56,12 +56,6 @@
   max-width: 15ch;
   margin: 0;
 }
-.p27 .cch-hero .p27-acc {
-  text-decoration: underline;
-  text-decoration-color: var(--color-pep-mandarine);
-  text-decoration-thickness: 4px;
-  text-underline-offset: 8px;
-}
 .p27 .cch-act .p27-micro {
   margin-top: var(--s-1);
 }

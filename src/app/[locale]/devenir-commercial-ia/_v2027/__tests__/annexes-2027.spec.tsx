@@ -281,7 +281,9 @@ describe("métadonnées", () => {
     expect(m.description).toBe(TUNNEL_FACEBOOK_META.description);
     expect(TUNNEL_FACEBOOK_META.title).not.toBe(TITRE_META);
     expect(TUNNEL_FACEBOOK_META.description).not.toBe(DESCRIPTION_META);
-    expect((await metaAnnexeApporteurs2027("independant")).title).toEqual({ absolute: TITRE_META });
+    expect((await metaAnnexeApporteurs2027("independant")).title).toEqual({
+      absolute: "Apporteur d’affaires indépendant IA · Axion-IA.com",
+    });
   });
 
   it("la page des apporteurs est indexable, la page indépendant reste en noindex", async () => {

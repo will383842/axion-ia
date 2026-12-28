@@ -46,6 +46,7 @@ import {
   TERMINAL_CAMPAIGN_STATUSES,
   type CampaignListView,
 } from "./coverage-status-groups";
+import { lireAjout } from "@/server/content-gen/campaigns/ajout";
 import {
   avecVerrouLancement,
   basculerLancement,
@@ -943,36 +944,73 @@ export async function cancelCampaign(
 }
 
 /**
- * Incrémente le compteur cible d'une campagne (bouton "+50 slots" § 12.1).
- * La campagne doit être en `running` ou `paused`. Le orchestrateur picke
- * automatiquement les nouveaux slots au prochain tick.
+ * Ajoute des articles à une campagne en cours ou en pause (l'orchestrateur les prend au passage
+ * suivant). L'ajout augmente la dépense : il se confirme toujours, sur les montants montrés, comparés
+ * sous le verrou du lancement.
  */
-export async function incrementCampaignTarget(id: string, delta: number): Promise<void> {
+export async function incrementCampaignTarget(
+  id: string,
+  delta: number,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   DeltaSchema.parse(delta);
-  if (delta < 1 || delta > 1000) throw new Error("delta_range");
-  const campaign = await prisma.coverageCampaign.findUnique({
-    where: { id },
-    select: { status: true },
-  });
-  if (!campaign) throw new Error("campaign_not_found");
-  if (campaign.status !== "running" && campaign.status !== "paused") {
-    throw new Error("campaign_not_active");
+  let confirme: AvertissementDepense | null = null;
+  try {
+    const refus = await avecVerrouLancement(async (tx) => {
+      const plan = await lireAjout(tx, id, delta, new Date());
+      if (!plan.ok) return { message: plan.message };
+      const verdict = jugerConfirmation(plan.avertissement, confirmation);
+      if (verdict !== "ok") {
+        return {
+          message:
+            verdict === "manquante"
+              ? "Lisez les montants, cochez « Je confirme cette dépense », puis recommencez. Rien n'a été ajouté."
+              : `${messageConfirmation(verdict)} Rien n'a été ajouté.`,
+          confirmation: plan.avertissement,
+        };
+      }
+      confirme = plan.avertissement;
+      const r = await tx.coverageCampaign.updateMany({
+        where: {
+          id,
+          status: { in: ["running", "paused"] },
+          archivedAt: null,
+          totalTargetCount: plan.totalAvant,
+        },
+        data: { totalTargetCount: { increment: delta } },
+      });
+      if (r.count === 0) {
+        return {
+          message:
+            "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été ajouté.",
+        };
+      }
+      return null;
+    });
+    if (refus !== null) {
+      // La fiche se relit : les montants montrés redeviennent ceux du moment.
+      revalidatePath(`${adminBase()}/${id}`);
+      return { ok: false, ...refus };
+    }
+  } catch (e) {
+    // L'écriture est dans la transaction : si elle échoue, rien n'est ajouté.
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "incrementCampaignTarget" },
+    });
+    throw e;
   }
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { totalTargetCount: { increment: delta } },
-  });
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
     session,
     action: "content-gen.campaign.add-slots",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { delta },
+    changes: { delta, ...journalConfirmation(confirme) },
   });
+  return { ok: true };
 }
 
 /**
