@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 
 import { completerActif } from "../interrupteur-completer";
 import {
+  estRange,
   lireSansFiche,
   normaliserComplement,
   resteAuSite,
@@ -159,7 +160,7 @@ export async function proposerComplement(entree: {
 
 export interface MonComplement {
   type: TypeComplement;
-  /** « transmis » : le CRM a répondu l'avoir reçu ; un essai sans réponse ou refusé ne compte pas. */
+  /** « transmis » : le CRM l'a rangé dans une fiche ; « entreprise inconnue » ne compte pas. */
   etat: "en_verification" | "valide_non_transmis" | "transmis" | "non_retenu";
 }
 
@@ -182,7 +183,7 @@ export async function lireMesComplements(
     const lignes = await prisma.presentationComplement.findMany({
       where: { apporteurId, presentationId: { in: ouvertes.map((p) => p.id) } },
       orderBy: [{ proposeLe: "desc" }, { id: "desc" }],
-      select: { presentationId: true, type: true, statut: true, acquitteLe: true },
+      select: { presentationId: true, type: true, statut: true, acquitteLe: true, resultat: true },
     });
     for (const l of lignes) {
       const liste = parPresentation.get(l.presentationId);
@@ -193,7 +194,7 @@ export async function lireMesComplements(
           ? "en_verification"
           : l.statut !== "valide"
             ? "non_retenu"
-            : l.acquitteLe
+            : l.acquitteLe && estRange(l.resultat)
               ? "transmis"
               : "valide_non_transmis";
       liste.push({ type, etat });
@@ -274,8 +275,9 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
           { acquitteLe: null },
           { resultat: { startsWith: "entreprise_inconnue" } },
           { resultat: { startsWith: "fiche_a_la_corbeille" } },
-          // Nouvel essai en cours.
+          // Nouvel essai en cours, ou refusé après une réponse sans fiche.
           { resultat: { startsWith: "corps:" } },
+          { resultat: null },
         ],
       },
       orderBy: [{ decideLe: "desc" }, { id: "desc" }],
@@ -286,6 +288,7 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
         valeur: true,
         acquitteLe: true,
         resultat: true,
+        dernierCode: true,
       },
     });
     if (lignes.length === 0) return [];
@@ -305,10 +308,12 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
     return lignes.flatMap((l): ComplementNonTransmis[] => {
       const p = parId.get(l.presentationId);
       const type = TYPES_COMPLEMENT.find((t) => t === l.type);
-      if (!p || !type) return [];
+      // Une valeur close pour effacement ne se montre pas.
+      if (!p || !type || l.dernierCode === "effacement") return [];
       const sansFiche = lireSansFiche(l.resultat);
       const motif =
         sansFiche?.motif ??
+        (l.acquitteLe && !estRange(l.resultat) ? "entreprise_inconnue" : null) ??
         (!l.acquitteLe && resteAuSite(type, avecEtablissement.has(l.presentationId))
           ? "etablissement"
           : null);

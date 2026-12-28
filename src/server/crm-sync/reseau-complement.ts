@@ -9,8 +9,12 @@
  * décrit un établissement (`resteAuSite`) ne part pas ; la ligne attend et la console la signale.
  *
  * `entreprise_inconnue` et `fiche_a_la_corbeille` sont mémorisés par le CRM : jusqu'à deux nouveaux
- * essais, espacés, chacun avec une clé neuve (`site-rc:<id>:2`, puis `:3`). La ligne reste acquittée
- * (l'apporteur lit la même chose pour tout 200) ; `resultat` porte le numéro de l'essai.
+ * essais, espacés, chacun avec une clé neuve (`site-rc:<id>:2`, puis `:3`). `resultat` porte le numéro
+ * de l'essai. Ces réponses (une fiche du CRM sans SIRET les rend aussi) ne valent jamais « reçu » :
+ * ni « transmis » à l'écran de l'apporteur, ni rangé ; la console les montre.
+ *
+ * Effacement demandé (personne présentée, apporteur, ou numéro d'une personne effacée) ou contrat
+ * terminé : la ligne est CLOSE avant tout envoi (`dernierCode`), gardée, rien n'est effacé.
  *
  * Ne part qu'une ligne « valide », non effacée, dont la présentation, le contrat et la personne
  * sont revérifiés AU MOMENT d'envoyer. Plusieurs valeurs validées du même type sur une entreprise :
@@ -29,6 +33,7 @@
 import { createHmac } from "node:crypto";
 
 import {
+  estRange,
   lireSansFiche,
   normaliserComplement,
   resteAuSite,
@@ -54,7 +59,7 @@ export const BUDGET_COMPLEMENTS_MS = 60_000;
 /** Après un 429, ou un essai dont la réponse n'est pas (encore) notée. */
 export const ATTENTE_COURTE_MS = 60_000;
 export const ATTENTE_LONGUE_MS = 24 * 60 * 60 * 1000;
-/** 500 reçus de suite avant d'abandonner la ligne. */
+/** 500 reçus de suite avant de n'essayer qu'une fois par jour et de prévenir l'équipe. */
 export const ESSAIS_500_MAX = 8;
 /** Attente avant le 2e, puis le 3e essai après « entreprise inconnue » ou « fiche à la corbeille ». */
 export const ATTENTES_SANS_FICHE_MS = [7 * ATTENTE_LONGUE_MS, 30 * ATTENTE_LONGUE_MS] as const;
@@ -74,7 +79,7 @@ const STATUTS_CONNUS = [400, 401, 403, 404, 429, 500, 502, 503, 504];
 export interface BilanComplements {
   envoyes: number;
   acquittes: number;
-  /** Figés : 409, 413, corps refusé, 500 répétés. */
+  /** Figés : 409, 413, corps refusé. */
   refus: number;
   /** 422 `apporteur_inconnu` ou `apporteur_inactif` : la ligne attend. */
   attentes: number;
@@ -176,6 +181,8 @@ async function photosConnues(ids: string[]): Promise<Map<string, Date>> {
   return new Map(photos.map((p) => [p.apporteurId, p.acquitteLe!]));
 }
 
+const suite500 = (code: string | null): number => Number(/^500:(\d+)$/.exec(code ?? "")?.[1] ?? 0);
+
 /** Le moment de réessayer est-il venu ? `photo` : dernière photo de l'apporteur acquittée. */
 function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
   if (!l.dernierEssaiLe) return true;
@@ -186,7 +193,79 @@ function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
   if (l.dernierCode === null || l.dernierCode === "429") return age >= ATTENTE_COURTE_MS;
   if (l.dernierCode === "422_inconnu") return synchroDepuis || age >= ATTENTE_LONGUE_MS;
   if (l.dernierCode === "422_inactif") return synchroDepuis;
+  if (suite500(l.dernierCode) >= ESSAIS_500_MAX) return age >= ATTENTE_LONGUE_MS;
   return true;
+}
+
+/** Numéro au format du complément (`+33…`), ou `null`. */
+function numero(chiffre: string | null): string | null {
+  const c = chiffre ? normaliserComplement("telephone", decryptPii(chiffre) ?? "") : null;
+  return c?.ok ? c.valeur : null;
+}
+
+/**
+ * Clôt ce qui ne doit plus jamais partir et rend le reste. Effacement : marque sur la personne
+ * présentée ou sur l'apporteur, ou, pour un téléphone, numéro d'une personne présentée marquée.
+ * Rien n'est effacé. Une lecture en échec lève : rien ne part.
+ */
+async function ecarter(
+  lignes: Ligne[],
+  ecartes: ReadonlySet<string>,
+  maintenant: Date,
+): Promise<Ligne[]> {
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: { id: { in: lignes.map((l) => l.presentationId) } },
+    select: {
+      id: true,
+      personneEmailHash: true,
+      apporteur: { select: { statut: true, resilieAt: true, effaceLe: true } },
+    },
+  });
+  const parId = new Map(presentations.map((p) => [p.id, p]));
+  let marquees: Set<string>;
+  const numeros = new Set<string>();
+  try {
+    const telephones = lignes.some((l) => l.type === "telephone");
+    const hashes = presentations.flatMap((p) => p.personneEmailHash ?? []);
+    const oppositions = await prisma.emailOpposition.findMany({
+      where: {
+        effacementDemandeLe: { not: null },
+        // Pour un numéro, la personne effacée peut venir d'une autre présentation.
+        ...(telephones ? {} : { emailHash: { in: hashes } }),
+      },
+      select: { emailHash: true },
+    });
+    marquees = new Set(oppositions.map((o) => o.emailHash));
+    if (telephones && marquees.size > 0) {
+      const personnes = await prisma.presentationEntreprise.findMany({
+        where: { personneEmailHash: { in: [...marquees] } },
+        select: { personneTelephone: true },
+      });
+      for (const p of personnes) {
+        const n = numero(p.personneTelephone);
+        if (n) numeros.add(n);
+      }
+    }
+  } catch {
+    throw new OppositionsIllisibles();
+  }
+  const restent: Ligne[] = [];
+  for (const l of lignes) {
+    const p = parId.get(l.presentationId);
+    const a = p?.apporteur;
+    const efface =
+      ecartes.has(l.apporteurId) ||
+      (p?.personneEmailHash != null && marquees.has(p.personneEmailHash)) ||
+      (l.type === "telephone" && numeros.has(numero(l.valeur) ?? ""));
+    const termine = !!a && (a.statut === "resilie" || a.resilieAt !== null || a.effaceLe !== null);
+    if (efface || termine) {
+      await noter(l.id, l.essais, {
+        refuseLe: maintenant,
+        dernierCode: efface ? "effacement" : "apporteur_termine",
+      });
+    } else restent.push(l);
+  }
+  return restent;
 }
 
 /**
@@ -232,12 +311,12 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true, acquitteLe: true },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true, resultat: true },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   });
   const gagnantes = new Map<string, string>();
   for (const v of validees) {
-    if (!v.acquitteLe && !envoyables.has(v.presentationId)) continue;
+    if (!(v.acquitteLe && estRange(v.resultat)) && !envoyables.has(v.presentationId)) continue;
     // La page LinkedIn est celle de l'entreprise ; le reste, celui de l'établissement présenté.
     const cible =
       v.type === "page_linkedin" ? sirenDe.get(v.presentationId) : parId.get(v.presentationId);
@@ -293,7 +372,10 @@ async function preparer(
   seule?: string,
   bilan?: BilanComplements,
 ): Promise<Pret[]> {
-  const lignes = await aEnvoyer(seule);
+  const enAttente = await aEnvoyer(seule);
+  if (enAttente.length === 0) return [];
+  const ecartes = await lireEcartes([...new Set(enAttente.map((l) => l.apporteurId))]);
+  const lignes = await ecarter(enAttente, ecartes, maintenant);
   if (lignes.length === 0) return [];
   const ids = [...new Set(lignes.map((l) => l.apporteurId))];
   const presentations = await prisma.presentationEntreprise.findMany({
@@ -314,7 +396,6 @@ async function preparer(
   });
   const ouvertes = new Map(presentations.map((p) => [p.id, p]));
   const photos = await photosConnues(ids);
-  const ecartes = await lireEcartes(ids);
   const horsEssai = await idsApporteursHorsEssai(ids);
   const etablissements = await prisma.presentationEtablissement.findMany({
     where: { presentationId: { in: lignes.map((l) => l.presentationId) } },
@@ -328,7 +409,6 @@ async function preparer(
       p?.apporteurId === l.apporteurId &&
       !resteAuSite(l.type, avecEtablissement.has(l.presentationId)) &&
       photo !== undefined &&
-      !ecartes.has(l.apporteurId) &&
       horsEssai.has(l.apporteurId) &&
       mure(l, photo, maintenant)
     );
@@ -457,28 +537,11 @@ async function alerterCanal(nature: string, detail: string): Promise<void> {
   await alertCrmSync({ kind: "reseau_canal", nature: `complements_${nature}`, detail });
 }
 
-/** Signature refusée il y a moins de 24 h : rien ne sert de réessayer avant correction. */
-async function signatureRefusee(maintenant: Date): Promise<boolean> {
-  const ligne = await prisma.presentationComplement.findFirst({
-    where: {
-      statut: "valide",
-      dernierCode: "401",
-      dernierEssaiLe: { gt: new Date(maintenant.getTime() - ATTENTE_LONGUE_MS) },
-    },
-    select: { id: true },
-  });
-  return ligne !== null;
-}
-
 async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> {
   const config = configReseauComplement();
   if (!config) {
     bilan.arret = "configuration";
     await alerterCanal(bilan.arret, bilan.arret);
-    return;
-  }
-  if (await signatureRefusee(maintenant)) {
-    bilan.arret = "401";
     return;
   }
   const debut = Date.now();
@@ -503,7 +566,7 @@ async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> 
         resultat: `${issue.resultat}${numero}`,
         dernierCode: "200",
       });
-      bilan.acquittes += 1;
+      if (estRange(issue.resultat)) bilan.acquittes += 1;
     } else if (issue.genre === "fige") {
       await noter(id, essais, { refuseLe: new Date(), dernierCode: issue.code, resultat: null });
       bilan.refus += 1;
@@ -511,18 +574,18 @@ async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> 
       await noter(id, essais, { dernierCode: issue.code });
       bilan.attentes += 1;
     } else if (issue.genre === "erreur_500") {
-      const suite = Number(/^500:(\d+)$/.exec(dernierCode ?? "")?.[1] ?? 0) + 1;
-      const abandon = suite >= ESSAIS_500_MAX;
-      await noter(id, essais, {
-        dernierCode: `500:${suite}`,
-        ...(abandon ? { refuseLe: new Date(), resultat: null } : {}),
-      });
-      if (abandon) bilan.refus += 1;
+      const suite = suite500(dernierCode) + 1;
+      await noter(id, essais, { dernierCode: `500:${suite}` });
+      if (suite >= ESSAIS_500_MAX)
+        await alertCrmSync({
+          kind: "reseau_refus",
+          nature: "complement_500",
+          detail: "complément en erreur répétée chez le CRM : un essai par jour",
+        });
     } else {
-      // La suite des 500 survit à un arrêt du canal, sauf 401 : `signatureRefusee` doit le voir.
+      // La suite des 500 survit à un arrêt du canal. Un arrêt (401 compris) coûte une ligne par passage.
       await noter(id, essais, {
-        dernierCode:
-          issue.code !== "401" && dernierCode?.startsWith("500:") ? dernierCode : issue.code,
+        dernierCode: suite500(dernierCode) > 0 ? dernierCode! : issue.code,
       });
       bilan.arret = issue.code;
       // 404 : canal éteint côté CRM, la ligne attend sans alerte.

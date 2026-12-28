@@ -56,6 +56,7 @@ import { refuserComplementAction, validerComplementAction } from "../actions";
 import {
   lireComplementsATraiter,
   lireComplementsNonTransmis,
+  lireMesComplements,
   proposerComplement,
 } from "../complements";
 
@@ -280,6 +281,33 @@ describe("validés que le CRM n'a pas rangés", () => {
       ["garde", "etablissement", false],
       ["inconnue", "entreprise_inconnue", true],
     ]);
+  });
+
+  it("nouvel essai en cours ou refusé : montré ; close pour effacement : jamais", async () => {
+    h.findMany.mockResolvedValue([
+      ligne("essai", { acquitteLe: new Date(), resultat: "corps:abc:2" }),
+      ligne("refusee", { acquitteLe: new Date() }),
+      ligne("effacee", { dernierCode: "effacement" }),
+    ]);
+    h.presentations.mockResolvedValue([{ id: "p1", denomination: "Test", siren: "123456789" }]);
+    h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
+    const lues = await lireComplementsNonTransmis();
+    expect(lues.map((l) => l.id)).toEqual(["essai", "refusee"]);
+  });
+
+  it.each([
+    ["entreprise_inconnue", "valide_non_transmis"],
+    ["fiche_a_la_corbeille:2", "valide_non_transmis"],
+    ["corps:abc:2", "valide_non_transmis"],
+    ["entreprise_rapprochee:1_rempli_0_proposee", "transmis"],
+  ])("à l'écran de l'apporteur, « %s » se lit « %s »", async (resultat, etat) => {
+    h.apporteur.mockResolvedValue({ id: ID });
+    h.presentations.mockResolvedValue([{ id: "p1" }]);
+    h.findMany.mockResolvedValue([
+      { presentationId: "p1", type: "ville", statut: "valide", acquitteLe: new Date(), resultat },
+    ]);
+    const lus = await lireMesComplements(ID);
+    expect(lus?.get("p1")).toEqual([{ type: "ville", etat }]);
   });
 
   it("éteint : aucune lecture", async () => {

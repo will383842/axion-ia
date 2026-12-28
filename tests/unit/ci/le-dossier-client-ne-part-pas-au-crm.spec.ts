@@ -431,7 +431,7 @@ const LECTURES_DES_COMPLEMENTS = [
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true, acquitteLe: true },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true, resultat: true },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   })`,
   `.presentationEntreprise.findMany({
@@ -450,13 +450,17 @@ const LECTURES_DES_COMPLEMENTS = [
     },
     select: { id: true, apporteurId: true, siren: true },
   })`,
-  `.presentationComplement.findFirst({
-    where: {
-      statut: "valide",
-      dernierCode: "401",
-      dernierEssaiLe: { gt: new Date(maintenant.getTime() - ATTENTE_LONGUE_MS) },
+  `.presentationEntreprise.findMany({
+    where: { id: { in: lignes.map((l) => l.presentationId) } },
+    select: {
+      id: true,
+      personneEmailHash: true,
+      apporteur: { select: { statut: true, resilieAt: true, effaceLe: true } },
     },
-    select: { id: true },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { personneEmailHash: { in: [...marquees] } },
+    select: { personneTelephone: true },
   })`,
 ];
 const COLONNES_DES_COMPLEMENTS = `const SELECTION = {
@@ -518,7 +522,7 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fautifs, "le dossier client ne part pas au CRM (PA-12) :").toEqual([]);
   });
 
-  it("l'exception des compléments : six lectures, sous leur forme entière", () => {
+  it("l'exception des compléments : sept lectures, sous leur forme entière", () => {
     const source = sansCommentaires(lire(FICHIER_DES_COMPLEMENTS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionComplements(source)).toEqual([]);

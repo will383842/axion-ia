@@ -31,6 +31,13 @@ export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
 export const resteAuSite = (type: string, aUnEtablissement: boolean): boolean =>
   aUnEtablissement && type !== "page_linkedin";
 
+/** Seule réponse du CRM qui dit que la valeur est rangée dans une fiche. */
+export const estRange = (resultat: string | null): boolean =>
+  resultat?.startsWith("entreprise_rapprochee:") ?? false;
+
+/** Longueur maximale de l'adresse de page envoyée au CRM, une fois encodée. */
+export const PAGE_LINKEDIN_MAX = 150;
+
 /** « Aucune fiche » mémorisé par le CRM : motif et numéro de l'essai (`motif`, `motif:2`, `motif:3`). */
 export function lireSansFiche(
   resultat: string | null,
@@ -149,8 +156,16 @@ export function normaliserComplement(type: string, brut: string): Complement {
           valeur,
         );
       const page = m ? pageEntreprise(m[1]!) : null;
-      return page
-        ? ok(`https://www.linkedin.com/company/${encodeURIComponent(page)}`)
+      // `encodeURIComponent` laisse l'apostrophe telle quelle.
+      const url = page
+        ? `https://www.linkedin.com/company/${encodeURIComponent(page).replace(/'/g, "%27")}`
+        : null;
+      if (url && url.length > PAGE_LINKEDIN_MAX)
+        return refus(
+          `Cette adresse de page est trop longue (${PAGE_LINKEDIN_MAX} signes au plus une fois encodée).`,
+        );
+      return url
+        ? ok(url)
         : refus(
             "Indiquez la page de l'entreprise (https://www.linkedin.com/company/…), pas celle d'une personne.",
           );

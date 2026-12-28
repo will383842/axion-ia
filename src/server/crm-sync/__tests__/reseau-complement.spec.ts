@@ -8,6 +8,7 @@ const h = vi.hoisted(() => {
     presentations: [] as Ligne[],
     etablissements: [] as Ligne[],
     photos: [] as Ligne[],
+    oppositions: [] as Ligne[],
     ecartes: new Set<string>(),
     essais: new Set<string>(),
     lectures: 0,
@@ -75,6 +76,7 @@ const h = vi.hoisted(() => {
     presentationEntreprise: lecture(() => etat.presentations),
     presentationEtablissement: lecture(() => etat.etablissements),
     crmReseauSynchro: lecture(() => etat.photos),
+    emailOpposition: lecture(() => etat.oppositions),
   };
   return { etat, prisma, alerte: vi.fn(async (_: unknown) => undefined) };
 });
@@ -182,6 +184,7 @@ beforeEach(() => {
   h.etat.presentations = [];
   h.etat.etablissements = [];
   h.etat.photos = [];
+  h.etat.oppositions = [];
   h.etat.ecartes = new Set();
   h.etat.essais = new Set();
   h.etat.lectures = 0;
@@ -353,15 +356,6 @@ describe("chaque réponse du tableau", () => {
     expect(corpsBrut(1)).toBe(corpsBrut(0));
   });
 
-  it(`500 : ${ESSAIS_500_MAX} essais puis abandon avec alerte`, async () => {
-    cas(1);
-    fetchMock.mockImplementation(async () => statut(500));
-    for (let i = 0; i < ESSAIS_500_MAX + 3; i += 1) await passage(i * 10 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX);
-    expect(ligne()["refuseLe"]).not.toBeNull();
-    expect(natures()).toContain("complement_fige");
-  });
-
   it("503 : arrêt, la ligne reste en attente et repart", async () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(503));
@@ -406,18 +400,6 @@ describe("chaque réponse du tableau", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(ligne()["dernierCode"]).toBe(code);
     expect(natures()).toContain("complement_fige");
-  });
-
-  it("401 : tout le canal attend 24 h, puis repart une fois corrigé", async () => {
-    cas(1);
-    cas(2);
-    fetchMock.mockImplementationOnce(async () => statut(401));
-    await passage();
-    await passage(10 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(natures()).toEqual(["complements_canal"]);
-    await passage(JOUR);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("404 : en attente, sans alerte", async () => {
@@ -465,12 +447,13 @@ describe("ne lève jamais", () => {
 });
 
 describe("relecture 10C4-A", () => {
-  it("500 puis 401 : le canal attend 24 h", async () => {
+  it("500 puis 401 : une ligne par passage, le compte des 500 reste", async () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(500));
     fetchMock.mockImplementation(async () => statut(401));
-    for (let i = 0; i < 12; i += 1) await passage(i * 15 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (let i = 0; i < 3; i += 1) await passage(i * 15 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(ligne()["dernierCode"]).toBe("500:1");
   });
 
   it("l'empreinte dépend de la clé, et disparaît d'une ligne figée", async () => {
@@ -510,7 +493,11 @@ describe("relecture 10C4-A", () => {
   it("déjà reçue par le CRM puis contrat résilié : l'ancienne ne l'écrase pas", async () => {
     cas(1);
     cas(2, {
-      complement: { ...recente, acquitteLe: T0 },
+      complement: {
+        ...recente,
+        acquitteLe: T0,
+        resultat: "entreprise_rapprochee:1_rempli_0_proposee",
+      },
       presentation: { siren: "100000001" },
       apporteur: { resilieAt: T0 },
     });
@@ -653,21 +640,100 @@ describe("entreprise inconnue ou fiche à la corbeille : nouvel essai avec une c
     },
   );
 
-  it("401 pendant un 2e essai : tout le canal attend 24 h", async () => {
-    cas(1);
-    fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
-    await passage();
-    fetchMock.mockImplementationOnce(async () => statut(401));
-    await passage(UN);
-    cas(2);
-    await passage(UN + 10 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
   it("rapprochée : jamais réessayée", async () => {
     cas(1);
     await passage();
     await passage(365 * JOUR);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("effacement demandé et contrat terminé : la ligne est close, rien d'effacé", () => {
+  const marque = (hash: string) =>
+    h.etat.oppositions.push({ emailHash: hash, effacementDemandeLe: T0 });
+  const close = (code: string, n = 1) => {
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(ligne(n)).toMatchObject({ dernierCode: code, valeur: expect.any(String) });
+    expect(ligne(n)["refuseLe"]).not.toBeNull();
+  };
+
+  it("la personne présentée, par son e-mail", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    marque("h1");
+    await passage();
+    close("effacement");
+  });
+
+  it("un téléphone : le numéro d'une personne effacée, vue sur une autre présentation", async () => {
+    cas(1, { complement: { type: "telephone", valeur: "chiffre:+33123456789" } });
+    h.etat.presentations.push({
+      id: presId(9),
+      siren: "999999999",
+      personneEmailHash: "h9",
+      personneTelephone: "chiffre:01 23 45 67 89",
+    });
+    marque("h9");
+    await passage();
+    close("effacement");
+  });
+
+  it("l'apporteur lui-même", async () => {
+    cas(1);
+    h.etat.ecartes = new Set([appId(1)]);
+    await passage();
+    close("effacement");
+  });
+
+  it("contrat terminé", async () => {
+    cas(1, { apporteur: { statut: "resilie", resilieAt: T0 } });
+    await passage();
+    close("apporteur_termine");
+  });
+
+  it("relu avant un renvoi : effacement demandé après le 1er essai, le 2e ne part pas", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
+    await passage();
+    marque("h1");
+    await passage(ATTENTES_SANS_FICHE_MS[0] + MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ligne()).toMatchObject({ dernierCode: "effacement", resultat: "entreprise_inconnue" });
+  });
+
+  it("une autre personne effacée ne retient rien", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    marque("h2");
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("pannes répétées", () => {
+  it("401 : une seule ligne d'essai par passage, sans attendre 24 h", async () => {
+    cas(1);
+    cas(2);
+    fetchMock.mockImplementation(async () => statut(401));
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await passage(10 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    fetchMock.mockImplementation(async () => ok());
+    await passage(20 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("500 répétés : jamais figée, un essai par jour, équipe prévenue", async () => {
+    cas(1);
+    fetchMock.mockImplementation(async () => statut(500));
+    for (let i = 0; i < ESSAIS_500_MAX; i += 1) await passage(i * 10 * MINUTE);
+    expect(ligne()["refuseLe"]).toBeNull();
+    expect(natures()).toContain("complement_500");
+    const apres = ESSAIS_500_MAX * 10 * MINUTE;
+    await passage(apres);
+    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX);
+    fetchMock.mockImplementation(async () => ok());
+    await passage(apres + JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX + 1);
+    expect(ligne()["acquitteLe"]).not.toBeNull();
   });
 });
