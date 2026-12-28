@@ -105,6 +105,15 @@ describe("jetons de signature", () => {
     });
     expect(base.jetons[1]).toEqual(ligne("2", voisine));
   });
+
+  it.each(["", "   "])("adresse vide « %s » : aucune ligne touchée", async (saisie) => {
+    base.jetons = [ligne("1", ""), ligne("2", "   ")];
+    await expect(eraseSignatureTokensForEmail(saisie)).resolves.toEqual({
+      revoques: 0,
+      pseudonymises: 0,
+    });
+    expect(base.jetons).toEqual([ligne("1", ""), ligne("2", "   ")]);
+  });
 });
 
 describe("signatures de séance (adresse stockée telle que saisie)", () => {

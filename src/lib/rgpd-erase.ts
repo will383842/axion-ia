@@ -402,9 +402,11 @@ export interface EraseSignatureTokensResult {
 export async function eraseSignatureTokensForEmail(
   email: string,
 ): Promise<EraseSignatureTokensResult> {
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { revoques: 0, pseudonymises: 0 };
   // Le seul émetteur (`creerTokenDocument`) écrit l'adresse élaguée et en minuscules : égalité
   // exacte sur ces formes, jamais `mode: "insensitive"` (ILIKE, `_` et `%` non échappés).
-  const formes = [...new Set([email, email.trim().toLowerCase()])];
+  const formes = [...new Set([email, cible])];
 
   const revocation = await prisma.documentSignatureToken.updateMany({
     where: { signataireEmail: { in: formes }, revokedAt: null, usedAt: null },
