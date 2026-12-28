@@ -123,7 +123,7 @@ export function adresseDe(m: MessageATrier): string | null {
   );
 }
 
-/** Raison d'écarter ce message sans lire ses en-têtes, ou `null`. */
+/** Raison d'écarter ce message d'après son seul expéditeur, ou `null`. Ne vaut pas pour une boîte réservée. */
 export function exclusionSansReseau(m: MessageATrier): RaisonExclusion | null {
   const adresse = adresseDe(m);
   if (!adresse) return "expediteur-illisible";
@@ -188,7 +188,31 @@ function estAutomatique(entetes: Entetes): boolean {
 }
 
 const ADRESSES_AXION = /[^\s<>"',;:()]+@(?:[\w-]+\.)*axion-ia\.(?:com|fr)(?![\w-]|\.\w)/gi;
-const EN_TETES_DESTINATAIRE = ["to", "cc", "delivered-to", "x-original-to", "envelope-to"];
+const EN_TETES_DESTINATAIRE = [
+  "to",
+  "cc",
+  "bcc",
+  "delivered-to",
+  "x-delivered-to",
+  "x-original-to",
+  "x-forwarded-to",
+  "envelope-to",
+  "x-envelope-to",
+];
+
+/**
+ * Une copie cachée n'est écrite ni dans `To` ni dans `Cc`. Deux autres traces la montrent parfois : le « for »
+ * d'un `Received`, et le `List-Id` d'une adresse de groupe de notre domaine (`dpo.axion-ia.com`).
+ */
+function destinatairesDeTransport(entetes: Entetes): string[] {
+  const recus = (entetes["received"] ?? []).flatMap((v) =>
+    [...champAdresse(v).matchAll(/\bfor\s+(<[^<>]*>|[^\s;]+)/gi)].map((x) => x[1]!),
+  );
+  const groupes = (entetes["list-id"] ?? [])
+    .filter(estListeAxion)
+    .map((v) => champAdresse(v).replace(/([\w-]+)\.(axion-ia\.(?:com|fr))/gi, "$1@$2"));
+  return [...recus, ...groupes];
+}
 
 /** Nos adresses qui ont reçu le message : liste Zoho d'abord, puis en-têtes (copie cachée, alias). */
 function nosAdresses(m: MessageATrier, entetes: Entetes | null): string[] {
@@ -196,6 +220,7 @@ function nosAdresses(m: MessageATrier, entetes: Entetes | null): string[] {
     m.toAddress ?? "",
     m.ccAddress ?? "",
     ...EN_TETES_DESTINATAIRE.flatMap((n) => entetes?.[n] ?? []),
+    ...(entetes ? destinatairesDeTransport(entetes) : []),
   ];
   return champs.flatMap((c) => champAdresse(c).toLowerCase().match(ADRESSES_AXION) ?? []);
 }
@@ -245,6 +270,14 @@ export function aRetenirDuSpam(m: MessageATrier): boolean {
   );
 }
 
+/** Adressé à une boîte réservée ? `entetes: null` : d'après la liste Zoho seule, donc sans les copies cachées. */
+export function pourBoiteReservee(m: MessageATrier, entetes: Entetes | null): boolean {
+  return nosAdresses(m, entetes).some((a) => BOITES_RESERVEES.test(a));
+}
+
+/** Tient lieu d'adresse quand celle de l'expéditeur est illisible : la colonne ne peut pas être vide. */
+export const ADRESSE_ILLISIBLE = "expediteur-illisible@message.invalid";
+
 function nomAffiche(m: MessageATrier): string | null {
   const de = champAdresse(m.fromAddress);
   const avantAdresse = /^(.*?)<[^<>]+>\s*$/.exec(de)?.[1] ?? "";
@@ -255,12 +288,12 @@ function nomAffiche(m: MessageATrier): string | null {
 
 /**
  * Le tri complet. `entetes: null` = illisibles après plusieurs essais : le message est gardé quand même,
- * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu par ses en-têtes.
+ * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu, quel que soit son expéditeur.
  */
 export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
-  const exclu = exclusionSansReseau(m);
-  if (exclu) return { exclu };
   const { categorie, destinataire } = categoriser(m, entetes);
+  const exclu = categorie === CATEGORIE_SANS_TEXTE ? null : exclusionSansReseau(m);
+  if (exclu) return { exclu };
   const code = porteUnCode(m);
   if (entetes && categorie !== CATEGORIE_SANS_TEXTE) {
     if (estAutomatique(entetes)) return { exclu: code ? "code-connexion" : "robot" };
@@ -276,7 +309,7 @@ export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
   const objet = sansUrl(m.subject);
   return {
     garde: {
-      adresse: adresseDe(m)!,
+      adresse: adresseDe(m) ?? ADRESSE_ILLISIBLE,
       nom: nomAffiche(m),
       objet: masquer || !objet ? null : objetEnregistre(objet),
       extrait: masquer ? null : extraitCourt(sansUrl(m.summary)),

@@ -424,8 +424,14 @@ passage. Il **n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce 
 - codes et liens de connexion envoyés par un robot ;
 - adresses mises à l'écart ; expéditeur illisible ; autres messages du « Spam ».
 
-Un message pour dpo, handicap ou accessibilite n'est jamais exclu par ses en-têtes ; il l'est encore si son
-expéditeur est un robot (`noreply`…), de notre domaine, illisible ou mis à l'écart.
+**Boîtes réservées.** Un message pour dpo, handicap ou accessibilite est toujours inscrit, sans objet ni extrait,
+que son expéditeur soit une personne, un robot, de notre domaine ou illisible. En copie cachée, il est reconnu si ses
+en-têtes le montrent (`Delivered-To`, `Received … for`, adresse de groupe…) : les en-têtes des messages exclus
+d'après leur expéditeur, et de tout le « Spam », sont donc lus aussi, sur le même plafond.
+
+**Personne effacée.** Rien n'est inscrit, que l'effacement vienne d'une demande ou d'un effacement ciblé par
+adresse. Seule exception : un message pour une boîte réservée, **postérieur** à l'effacement, inscrit sans objet,
+extrait ni nom.
 
 **Relecture quotidienne.** Une fois par jour, la liste de la réception sur 30 jours (10 pages au plus) est comparée
 aux messages déjà vus : un message remis du « Spam » à la réception est ainsi retrouvé en un jour environ. Au-delà de
@@ -440,8 +446,10 @@ passage à l'autre.
    `20261228140000_emails_non_ranges` est passée ; la fiche du registre (`docs/rgpd/echanges-par-email-conservation.md`)
    est importée ; `PII_ENCRYPTION_KEY` est posée sur le worker (sans elle, le relevé refuse de démarrer).
 2. `essai`, un passage au moins : lire la ligne `[emails-non-ranges]` du journal du worker et expliquer tout écart
-   avec le compte attendu. L'essai s'arrête au plafond de 200 lectures (`plafond: true`) et repart du même point à
-   chaque passage : son total est alors partiel.
+   avec le compte attendu. L'essai s'arrête au plafond de lectures (150 en réception, le reste pour le « Spam » ;
+   `plafond: true`) et repart du même point à chaque passage : son total est alors partiel. Pour chaque dossier,
+   `lus` moins la somme de `enregistres`, `dejaRanges`, `dejaConnus`, `exclus`, `enAttente` et `illisibles` donne les
+   messages pas encore examinés.
 3. `true`. Après deux passages : contrôler une dizaine de lignes dans Zoho, aucun doublon, aucun nouvel envoi
    attribuable au lot dans « E-mails envoyés ».
 

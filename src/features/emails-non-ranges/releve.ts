@@ -12,7 +12,7 @@
 // ── Un passage, pour la réception puis pour le Spam (curseurs séparés) ─────
 //   1. liste du plus ancien au plus récent depuis le curseur moins 2 h ; premier passage : 7 décembre 2026 ;
 //      un message de moins de 45 minutes attend, pour laisser passer les autres relevés ;
-//   2. exclusions sans réseau, messages déjà rangés ou déjà inscrits, adresses mises à l'écart ;
+//   2. messages déjà rangés ou déjà inscrits ; exclusions d'après l'expéditeur ; adresses mises à l'écart ;
 //   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture ;
 //   4. curseur, identifiants déjà réglés (ni relus ni recomptés) et compte rendu, ensemble ; si un autre
 //      passage a écrit entre-temps, celui-ci n'écrit ni curseur ni nombres : les siens feraient double compte.
@@ -24,7 +24,17 @@
 //   autres sont examinés, APRÈS les messages ordinaires et sur le même plafond d'en-têtes. Coût : 10 pages de
 //   liste au plus ; inachevée, elle est reprise au plus tôt une heure après. Elle ne retient pas le curseur.
 //
-// Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné.
+// Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné. S'il devait être
+// exclu d'après son expéditeur, il est alors compté.
+//
+// ── Boîtes réservées (dpo, handicap, accessibilite) ────────────────────────
+//   Jamais écartées ni seulement comptées, quel que soit l'expéditeur. Une copie cachée ne se voit que dans les
+//   en-têtes : ils sont donc lus AVANT toute exclusion, réception et Spam, sur le même plafond.
+//   Personne effacée : inscrit, sans texte ni nom, si le message est POSTÉRIEUR à l'effacement.
+//
+// ── Effacement ─────────────────────────────────────────────────────────────
+//   Deux preuves, lues avant et après chaque écriture : la marque de `email_oppositions`, et la trace non levée
+//   d'un effacement ciblé par adresse (`empreintes_interdites`), qui ne pose pas cette marque.
 //
 // ── Interrupteur `EMAILS_NON_RANGES_ENABLED` (WORKER seulement), éteint par défaut ─
 //   `true` : actif. `essai` : lit et compte, sans rien écrire ni avancer. Toute autre valeur : rien, ni
@@ -51,10 +61,12 @@ import {
 import type { Categorie, Dossier, MotifRangement, RaisonExclusion, Situation } from "./categories";
 import { chiffrerTexteOuNull } from "./chiffrer-texte";
 import {
+  ADRESSE_ILLISIBLE,
   aRetenirDuSpam,
   adresseDe,
   classer,
   exclusionSansReseau,
+  pourBoiteReservee,
   sansCaractereInvalide,
   type MessageGarde,
 } from "./classer";
@@ -67,6 +79,7 @@ import {
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
 import { estRangeAilleurs, identifiantsRanges } from "./rapprochement";
 import { retirerLignesRangees } from "./retrait";
+import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 export const INTERRUPTEUR = "EMAILS_NON_RANGES_ENABLED";
 export type ModeReleve = "actif" | "essai" | "eteint";
@@ -89,6 +102,8 @@ export const DEBUT_REPRISE = new Date("2026-12-06T23:00:00Z");
 const CHEVAUCHEMENT_MS = 2 * 60 * 60 * 1000;
 const ATTENTE_MS = 45 * 60 * 1000;
 export const LECTURES_ENTETES_MAX = 200;
+/** L'essai repart toujours du même point : sans cette part, une réception chargée cacherait le Spam. */
+const LECTURES_SPAM_EN_ESSAI = 50;
 const ECHECS_MAX = 5;
 const ECHECS_DUREE_MIN_MS = 24 * 60 * 60 * 1000;
 /** Au-delà, c'est Zoho (ou la base) qui ne répond plus, pas un message : le passage s'arrête. */
@@ -239,9 +254,9 @@ async function enregistrer(
     }
   }
   // Relu juste avant d'écrire : une demande d'effacement a pu arriver pendant le passage.
-  if (await prisma.emailOpposition.findFirst({ where: ecartee([fromEmailHash]) })) {
-    return "mise-a-l-ecart";
-  }
+  const reserve = g.categorie === CATEGORIE_SANS_TEXTE;
+  const effaceLe = (await effacements([fromEmailHash])).get(fromEmailHash);
+  if (ecarteParEffacement(m, effaceLe, reserve)) return "mise-a-l-ecart";
   const data = {
     zohoMessageId: m.messageId,
     zohoFolderId: m.folderId || null,
@@ -250,7 +265,7 @@ async function enregistrer(
     recuLe: m.receivedAt,
     fromEmailHash,
     adresseChiffree: chiffrer(g.adresse)!, // jamais vide : lue par `adresseDe`
-    nomChiffre: chiffrer(g.nom),
+    nomChiffre: effaceLe ? null : chiffrer(g.nom),
     objetChiffre: chiffrer(g.objet),
     extraitChiffre: chiffrer(g.extrait),
     categorie: g.categorie,
@@ -259,17 +274,58 @@ async function enregistrer(
     aPieceJointe: m.aPieceJointe === true,
   };
   if (essai) return "enregistre";
+  let id: string;
   try {
-    await prisma.emailNonRange.create({ data, select: { id: true } });
-    return "enregistre";
+    ({ id } = await prisma.emailNonRange.create({ data, select: { id: true } }));
   } catch (e) {
     if ((e as { code?: unknown } | null)?.code === "P2002") return "deja-connu";
     throw e;
   }
+  // Un effacement pose sa preuve PUIS écarte les lignes : s'il est passé entre le contrôle et l'écriture, sa
+  // preuve est là et cette ligne lui a échappé.
+  const depuis = (await effacements([fromEmailHash])).get(fromEmailHash);
+  if (!ecarteParEffacement(m, depuis, reserve)) return "enregistre";
+  await prisma.emailNonRange.update({ where: { id }, data: { ecarteLe: new Date() } });
+  return "mise-a-l-ecart";
 }
 
-function ecartee(empreintes: readonly string[]) {
-  return { emailHash: { in: [...empreintes] }, effacementDemandeLe: { not: null } };
+/** L'origine que pose `effacerCibleParAdresses` (`rgpd-erase.ts`, hors du graphe d'imports de ce relevé). */
+const ORIGINE_EFFACEMENT_CIBLE = "cible_adresses";
+
+/** Empreinte → date de l'effacement, la plus récente. Lecture impossible : LÈVE. */
+async function effacements(empreintes: readonly string[]): Promise<Map<string, Date>> {
+  const [marques, traces] = await Promise.all([
+    prisma.emailOpposition.findMany({
+      where: { emailHash: { in: [...empreintes] }, effacementDemandeLe: { not: null } },
+      select: { emailHash: true, effacementDemandeLe: true },
+    }),
+    prisma.empreinteInterdite.findMany({
+      where: {
+        empreinte: { in: [...empreintes] },
+        nature: "effacement",
+        origine: ORIGINE_EFFACEMENT_CIBLE,
+        leveeLe: null,
+      },
+      select: { empreinte: true, creeLe: true },
+    }),
+  ]);
+  const dates = new Map<string, Date>();
+  const noter = (empreinte: string, le: Date): void => {
+    const deja = dates.get(empreinte);
+    if (!deja || le > deja) dates.set(empreinte, le);
+  };
+  for (const o of marques) noter(o.emailHash, o.effacementDemandeLe!);
+  for (const t of traces) noter(t.empreinte, t.creeLe);
+  return dates;
+}
+
+/** Une personne effacée n'est plus inscrite, sauf un message POSTÉRIEUR adressé à une boîte réservée. */
+function ecarteParEffacement(
+  m: MessageZoho,
+  effaceLe: Date | undefined,
+  reserve: boolean,
+): boolean {
+  return effaceLe !== undefined && (!reserve || m.receivedAt <= effaceLe);
 }
 
 async function sortirDuSpam(id: string, m: MessageZoho): Promise<void> {
@@ -385,25 +441,23 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
 
   // ── Ce que la base sait déjà, en une fois ─────────────────────────────────
   const aExaminer = [...murs, ...retrouves];
-  const aRegarder = aExaminer.flatMap((m) => {
-    if (exclusionSansReseau(m)) return [];
-    const adresse = adresseDe(m)!;
-    return [{ id: m.messageId, adresse, empreinte: hashEmailForLookup(adresse)! }];
+  const aRegarder = aExaminer.map((m) => {
+    const adresse = adresseDe(m) ?? ADRESSE_ILLISIBLE;
+    return { id: m.messageId, adresse, empreinte: hashEmailForLookup(adresse)! };
   });
   const empreinteDe = new Map(aRegarder.map((x) => [x.id, x.empreinte]));
   const empreintes = [...new Set(aRegarder.map((x) => x.empreinte))];
   const ids = aRegarder.map((x) => x.id);
-  const [ranges, inscrits, oppositions, connues] = await Promise.all([
+  const [ranges, inscrits, effaces, connues] = await Promise.all([
     identifiantsRanges(ids),
     prisma.emailNonRange.findMany({
       where: { zohoMessageId: { in: ids } },
       select: { id: true, zohoMessageId: true, dossier: true },
     }),
-    prisma.emailOpposition.findMany({ where: ecartee(empreintes), select: { emailHash: true } }),
+    effacements(empreintes),
     empreintesConnues(empreintes, new Map(aRegarder.map((x) => [x.empreinte, x.adresse]))),
   ]);
   const inscrit = new Map(inscrits.map((l) => [l.zohoMessageId, l]));
-  const aLEcart = new Set(oppositions.map((o) => o.emailHash));
 
   // ── Message par message, du plus ancien au plus récent ────────────────────
   const exclus: NombresParRaison = {};
@@ -422,6 +476,8 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   let echecsRepetes = 0;
   let plafond = false;
   const lecturesAvant = p.lectures;
+  const lecturesMax =
+    LECTURES_ENTETES_MAX - (essai && dossier === "reception" ? LECTURES_SPAM_EN_ESSAI : 0);
 
   const exclure = (m: MessageZoho, raison: RaisonExclusion): void => {
     vus.add(m.messageId);
@@ -434,7 +490,9 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     m: MessageZoho,
     entetes: Entetes | null,
     empreinte: string,
+    raison: RaisonExclusion | null,
   ): Promise<void> => {
+    if (raison && !pourBoiteReservee(m, entetes)) return exclure(m, raison);
     const tri = classer(m, entetes);
     if ("exclu" in tri) return exclure(m, tri.exclu);
     const issue = await enregistrer(
@@ -463,11 +521,6 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
 
   for (const m of aExaminer) {
     const retrouve = idsRetrouves.has(m.messageId);
-    const exclu = exclusionSansReseau(m);
-    if (exclu) {
-      exclure(m, exclu);
-      continue;
-    }
     const empreinte = empreinteDe.get(m.messageId)!;
     if (ranges.has(m.messageId)) {
       vus.add(m.messageId);
@@ -483,15 +536,17 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       dejaConnus += 1;
       continue;
     }
-    if (aLEcart.has(empreinte)) {
-      exclure(m, "mise-a-l-ecart");
+    const effaceLe = effaces.get(empreinte);
+    if (ecarteParEffacement(m, effaceLe, true)) {
+      exclure(m, "mise-a-l-ecart"); // d'avant l'effacement : ses en-têtes ne sont même pas lus
       continue;
     }
-    if (dossier === "spam" && !aRetenirDuSpam(m)) {
-      exclure(m, "spam-autre");
-      continue;
-    }
-    if (p.lectures >= LECTURES_ENTETES_MAX || Date.now() >= p.finMs) {
+    // Exclu, sauf si ses en-têtes montrent une boîte réservée (`inscrire`).
+    const raison =
+      exclusionSansReseau(m) ??
+      (effaceLe ? "mise-a-l-ecart" : null) ??
+      (dossier === "spam" && !aRetenirDuSpam(m) ? "spam-autre" : null);
+    if (p.lectures >= lecturesMax || Date.now() >= p.finMs) {
       if (retrouve) break; // la relecture reprendra ; le relevé ordinaire, lui, est à jour
       plafond = true;
       enSuspens ??= m.receivedAt;
@@ -501,7 +556,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     try {
       const entetes = await client.lireEntetes(m.folderId, m.messageId);
       entetesLus += 1;
-      await inscrire(m, entetes, empreinte);
+      await inscrire(m, entetes, empreinte, raison);
       echecsDeSuite = 0;
     } catch (e) {
       if (estTableOuColonneAbsente(e)) throw e;
@@ -516,7 +571,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
         maintenant.getTime() - Date.parse(a) >= ECHECS_DUREE_MIN_MS
       ) {
         try {
-          await inscrire(m, null, empreinte);
+          await inscrire(m, null, empreinte, raison);
           continue;
         } catch (e2) {
           if (estTableOuColonneAbsente(e2)) throw e2;
