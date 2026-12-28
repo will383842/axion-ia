@@ -1,8 +1,12 @@
 // Récapitulatif avant de lancer un brouillon ou de reprendre une campagne en pause. PUR : aucune
 // base, aucun Next. Les coûts portent sur ce qui reste à écrire, le rythme est abaissé à ce que le
-// plafond commun ET le budget du jour laissent (l'écran le dit, la confirmation le répète).
+// plafond commun laisse. Le budget ne refuse rien : une dépense qui le dépasse se confirme.
 
-import { controlerActivation } from "@/server/content-gen/campaigns/controle-lancement-pur";
+import { type AvertissementDepense } from "@/server/content-gen/campaigns/confirmation-depense";
+import {
+  articlesRestants,
+  controlerActivation,
+} from "@/server/content-gen/campaigns/controle-lancement-pur";
 import { mentionneJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { ajouteJours, aujourdhuiParis } from "../dates-paris";
@@ -38,7 +42,9 @@ export interface CampagneALancer {
 export interface RecapLancement {
   readonly id: string;
   readonly nom: string;
-  readonly statut: "draft" | "paused";
+  readonly statut: "draft" | "paused" | "scheduled";
+  /** Dépense à confirmer par une case cochée ; `null` = rien à confirmer. */
+  readonly avertissement: AvertissementDepense | null;
   /** `null` = sans limite. */
   readonly restant: number | null;
   readonly coutEstimeUsd: number | null;
@@ -82,7 +88,10 @@ export function planifierLancement(
     message,
     ...(reprise ? { reprise } : {}),
   });
-  if ((c.status !== "draft" && c.status !== "paused") || c.archivedAt !== null) {
+  if (
+    (c.status !== "draft" && c.status !== "paused" && c.status !== "scheduled") ||
+    c.archivedAt !== null
+  ) {
     return refus(
       reprise
         ? "Cette campagne est archivée : elle ne peut pas être reprise d'ici."
@@ -95,10 +104,7 @@ export function planifierLancement(
       `Cette campagne est réglée à 0 article par jour : fixez son rythme avant de la ${verbe}.`,
     );
   }
-  const restant =
-    c.durationMode === "unlimited"
-      ? null
-      : Math.max(0, c.totalTargetCount - c.generatedCount) + c.nonEcrits;
+  const restant = articlesRestants(c);
   if (restant === 0) return refus("Cette campagne n'a plus d'article à écrire.");
 
   const controle = controlerActivation(c, ctx, { reduire: true });
@@ -106,7 +112,9 @@ export function planifierLancement(
 
   const coutMaxParContenuUsd = ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD;
   // Mêmes règles que la bascule : une campagne jamais démarrée, datée dans le futur, est programmée.
+  // « Démarrer maintenant » une campagne programmée la démarre tout de suite.
   const departImmediat = !(
+    c.status !== "scheduled" &&
     c.startDate !== null &&
     c.startDate.getTime() > ctx.maintenant.getTime() &&
     (c.status === "draft" || c.startedAt === null)
@@ -134,6 +142,7 @@ export function planifierLancement(
       id: c.id,
       nom: c.name,
       statut: c.status,
+      avertissement: controle.avertissement,
       restant,
       coutEstimeUsd: restant === null ? null : coutAfficheUsd(restant),
       coutMaxUsd: restant === null ? null : centimes(restant * coutMaxParContenuUsd),

@@ -26,6 +26,7 @@ const RECAP: RecapLancement = {
   finEstimeeJour: "2026-12-21",
   relectureObligatoire: true,
   pauseDepuis: "",
+  avertissement: null,
 };
 
 function rendre(plan: PlanLancement, peutLancer = true, erreur?: string) {
@@ -107,5 +108,32 @@ describe("bloc « Lancer »", () => {
     const { container } = rendre(ok(), false, "Les chiffres ont changé.");
     expect(container.querySelector("form")).toBeNull();
     expect(screen.getByRole("alert").textContent).toContain("Les chiffres ont changé.");
+  });
+});
+
+describe("bloc « Lancer » : dépense au-dessus du budget", () => {
+  const avertissement = {
+    estimeUsd: 9,
+    maxUsd: 18,
+    resteJourUsd: 5,
+    resteMoisUsd: 100,
+    montants: "9.00|18.00|5.00|100.00",
+    phrases: ["Montant estimé : 9 $.", "Budget restant aujourd'hui : 5 $."],
+  };
+
+  it("montants, case obligatoire non cochée et montants montrés dans le formulaire", () => {
+    const { container } = rendre(ok({ avertissement }));
+    expect(container.textContent).toContain("Budget restant aujourd'hui : 5 $.");
+    const boite = screen.getByRole("checkbox", { name: "Je confirme cette dépense" });
+    expect((boite as HTMLInputElement).required).toBe(true);
+    expect((boite as HTMLInputElement).checked).toBe(false);
+    const champs = new FormData(container.querySelector("form")!);
+    expect(champs.get("montantsAffiches")).toBe(avertissement.montants);
+    expect(champs.get("confirmeDepense")).toBeNull();
+  });
+
+  it("dans le budget : aucune case", () => {
+    rendre(ok());
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

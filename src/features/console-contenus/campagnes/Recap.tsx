@@ -7,6 +7,7 @@ import {
   brouillonNouvelleCampagne,
   lancerNouvelleCampagne,
 } from "./actions";
+import { ConfirmationDepense } from "./ConfirmationDepense";
 import type { EntreesNouvelle, Plan } from "./nouvelle-pure";
 import { randomUUID } from "node:crypto";
 import { lienConsole } from "../liens";
@@ -129,6 +130,7 @@ export function Recap({
         <div className="cc-camp-actions">
           <form action={lancerNouvelleCampagne}>
             <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
+            <ConfirmationDepense avertissement={r.avertissement} />
             <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Lancement…">
               Lancer la campagne
             </SubmitButton>

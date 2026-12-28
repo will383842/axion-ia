@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { lienConsole } from "../liens";
+import { ConfirmationDepense } from "./ConfirmationDepense";
 import { confirmerLancement } from "./lancer-actions";
 import type { PlanLancement } from "./lancer-pure";
 
@@ -32,11 +33,12 @@ export function Lancer({
 }) {
   const annuler = lienConsole(adminPrefix, "campagnes");
   const reprise = plan.ok ? plan.recap.statut === "paused" : plan.reprise === true;
+  const verbe = reprise ? "Reprendre" : "Lancer";
   return (
     <section className="cc-nv-recap" id="lancer" aria-labelledby="lancer-titre">
       <h2 id="lancer-titre" tabIndex={-1}>
         {plan.ok
-          ? `${reprise ? "Reprendre" : "Lancer"} « ${plan.recap.nom} »`
+          ? `${verbe} « ${plan.recap.nom} »`
           : reprise
             ? "Reprendre la campagne"
             : "Lancer une campagne"}
@@ -141,6 +143,7 @@ function Detail({
             <input type="hidden" name="debutAffiche" value={r.debutJour} />
             <input type="hidden" name="pauseAffiche" value={r.pauseDepuis} />
             <input type="hidden" name="jeton" value={randomUUID()} />
+            <ConfirmationDepense avertissement={r.avertissement} />
             <SubmitButton
               className="cc-btn cc-btn-p"
               pendingLabel={reprise ? "Reprise…" : "Lancement…"}

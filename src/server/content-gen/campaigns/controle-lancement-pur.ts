@@ -2,29 +2,56 @@
 // reprise, programmation). PUR : aucune base, aucun import Next. Une seule règle pour toutes les voies.
 
 import {
+  alerteBudget,
   COUT_MAX_PAR_CONTENU_USD,
   messagePlafondEpuise,
-  refusBudget,
+  resteJourUsd,
   type ContexteNouvelle,
 } from "@/features/console-contenus/campagnes/nouvelle-pure";
+import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
+import { evaluerDepense, type AvertissementDepense } from "./confirmation-depense";
 
 export interface CampagneAControler {
   readonly status: string;
   readonly dailyArticles: number;
+  readonly totalTargetCount: number;
+  /** Compte les MISES EN FILE, pas les articles écrits : voir `nonEcrits`. */
+  readonly generatedCount: number;
+  readonly nonEcrits: number;
+  readonly durationMode: string;
 }
 
 export type Controle =
-  { readonly ok: true; readonly rythme: number } | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: true;
+      readonly rythme: number;
+      /** Dépense à confirmer ; le coût ne refuse jamais. */
+      readonly avertissement: AvertissementDepense | null;
+    }
+  | { readonly ok: false; readonly message: string };
+
+/** Articles qui restent à payer ; `null` = sans limite. */
+export function articlesRestants(c: CampagneAControler): number | null {
+  if (c.durationMode === "unlimited") return null;
+  return Math.max(0, c.totalTargetCount - c.generatedCount) + c.nonEcrits;
+}
 
 /**
  * `ctx` compte déjà les campagnes running et scheduled. `reduire` : le rythme est abaissé à ce que
- * le plafond ET le budget laissent ; sans lui, on refuse sans jamais réduire.
+ * le plafond commun laisse ; sans lui, on refuse sans jamais réduire. Le budget ne refuse ni ne
+ * réduit rien : il rend un avertissement à confirmer.
  */
 export function controlerActivation(
   c: CampagneAControler,
   ctx: Pick<
     ContexteNouvelle,
-    "plafondGenerationJour" | "dejaUtiliseJour" | "budgetJour" | "coutMaxParContenuUsd"
+    | "plafondGenerationJour"
+    | "dejaUtiliseJour"
+    | "budgetJour"
+    | "coutMaxParContenuUsd"
+    | "depenseJourUsd"
+    | "resteJourClaudeUsd"
+    | "resteMoisUsd"
   >,
   options: { readonly reduire?: boolean } = {},
 ): Controle {
@@ -38,18 +65,9 @@ export function controlerActivation(
   const reprise = c.status === "paused";
   if (reste < 1) return { ok: false, message: messagePlafondEpuise(plafond, autres, reprise) };
 
-  const sansMoi = { ...ctx, dejaUtiliseJour: autres };
   let rythme = demande;
   if (options.reduire) {
     rythme = Math.min(demande, reste);
-    const budget = ctx.budgetJour?.valeur;
-    // Budget absent, nul ou illisible : jamais de réduction, `refusBudget` refuse ci-dessous.
-    if (budget != null && Number.isFinite(budget) && budget > 0) {
-      const cout = ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD;
-      const parBudget = Math.floor(budget / cout) - autres;
-      // < 1 : on garde `rythme`, que `refusBudget` refuse avec son message.
-      if (parBudget >= 1) rythme = Math.min(rythme, parBudget);
-    }
   } else if (demande > reste) {
     if (demande > plafond) {
       return {
@@ -63,6 +81,14 @@ export function controlerActivation(
     };
   }
 
-  const refus = refusBudget(sansMoi, rythme, reprise);
-  return refus === null ? { ok: true, rythme } : { ok: false, message: refus };
+  const restant = articlesRestants(c);
+  const avertissement = evaluerDepense({
+    estimeUsd: restant === null ? null : coutAfficheUsd(restant),
+    maxUsd:
+      restant === null ? null : restant * (ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD),
+    resteJourUsd: resteJourUsd(ctx),
+    resteMoisUsd: ctx.resteMoisUsd ?? null,
+    alerteReservation: alerteBudget({ ...ctx, dejaUtiliseJour: autres }, rythme),
+  });
+  return { ok: true, rythme, avertissement };
 }

@@ -59,14 +59,16 @@ describe("planifierLancement", () => {
     expect([r.rythmeDemande, r.rythmeReel, r.autres, r.plafond]).toEqual([10, 3, 17, 20]);
   });
 
-  it("budget refusé, plafond épuisé", () => {
-    expect(refus(camp(), { budgetJour: { valeur: 0, brideur: "t" } })).toMatch(/Budget du jour/);
+  it("budget jamais refusé, à confirmer ; plafond épuisé refusé", () => {
+    const r = recap(camp(), { budgetJour: { valeur: 6, brideur: "t" } });
+    expect(r.rythmeReel).toBe(3);
+    expect(r.avertissement).toMatchObject({ maxUsd: 30, resteJourUsd: 6 });
     expect(refus(camp(), { dejaUtiliseJour: 20 })).toMatch(/plafond commun de 20 par jour/);
   });
 
   it("statut inattendu, archivée, introuvable", () => {
     const attendu = "Cette campagne n'est plus un brouillon : elle ne peut pas être lancée d'ici.";
-    for (const status of ["running", "scheduled", "completed", "cancelled"]) {
+    for (const status of ["running", "completed", "cancelled"]) {
       expect(refus(camp({ status }))).toBe(attendu);
     }
     expect(refus(camp({ archivedAt: MAINTENANT }))).toBe(attendu);
@@ -151,8 +153,13 @@ describe("planifierLancement — relectures", () => {
     };
     en_pause({ archivedAt: MAINTENANT });
     en_pause({}, { dejaUtiliseJour: 20 });
-    en_pause({}, { budgetJour: { valeur: 0, brideur: "t" } });
-    en_pause({}, { budgetJour: { valeur: 1, brideur: "t" } });
+    // Le budget ne refuse pas une reprise : il se confirme.
+    const p = planifierLancement(
+      camp({ status: "paused" }),
+      ctx({ budgetJour: { valeur: 0, brideur: "t" } }),
+    );
+    if (!p.ok) throw new Error(p.message);
+    expect(p.recap.avertissement?.phrases.join(" ")).not.toMatch(/brouillon|avant de lancer/);
     en_pause({ dailyArticles: 0 });
     en_pause({ endDate: new Date("2020-01-01T00:00:00Z") });
   });

@@ -7,6 +7,7 @@ import { FormulaireAction } from "@/components/admin/content-gen/FormulaireActio
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { lienConsole } from "@/features/console-contenus/liens";
 import { Pause, Play, PlayCircle, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import {
   AdminPageShell,
@@ -100,24 +101,32 @@ async function pauseRow(id: string) {
   }
 }
 
-async function resumeRow(id: string) {
-  "use server";
-  try {
-    return await resumeCampaign(id);
-  } catch (e) {
-    return { ok: false as const, message: traduireErreurAction(e) };
-  }
+// Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
+function versConfirmation(adminPrefix: string, id: string): never {
+  redirect(lienConsole(adminPrefix, "campagnes", { lancer: id }, "lancer"));
 }
 
-// Onglet ou filtre « En pause » : la ligne disparaît dès la reprise, et son message avec elle. Il
-// passe alors par l'adresse (deux nombres seulement, jamais un texte libre).
-async function resumeRowDepuisPause(retour: string, id: string) {
+async function resumeRow(adminPrefix: string, id: string) {
   "use server";
   // Appel direct de l'action gardée : le contrôle d'accès reste visible dans ce corps.
   const r = await resumeCampaign(id).catch((e: unknown) => ({
     ok: false as const,
     message: traduireErreurAction(e),
   }));
+  if ("confirmation" in r && r.confirmation) versConfirmation(adminPrefix, id);
+  return r;
+}
+
+// Onglet ou filtre « En pause » : la ligne disparaît dès la reprise, et son message avec elle. Il
+// passe alors par l'adresse (deux nombres seulement, jamais un texte libre).
+async function resumeRowDepuisPause(retour: string, adminPrefix: string, id: string) {
+  "use server";
+  // Appel direct de l'action gardée : le contrôle d'accès reste visible dans ce corps.
+  const r = await resumeCampaign(id).catch((e: unknown) => ({
+    ok: false as const,
+    message: traduireErreurAction(e),
+  }));
+  if ("confirmation" in r && r.confirmation) versConfirmation(adminPrefix, id);
   const rythmes = r.ok ? /à (\d+) articles par jour au lieu de (\d+)/.exec(r.message ?? "") : null;
   if (rythmes) {
     const lien = retour.includes("?") ? "&" : "?";
@@ -126,13 +135,14 @@ async function resumeRowDepuisPause(retour: string, id: string) {
   return r;
 }
 
-async function launchRow(id: string, statutAffiche: "draft" | "scheduled") {
+async function launchRow(adminPrefix: string, id: string, statutAffiche: "draft" | "scheduled") {
   "use server";
-  try {
-    return await launchCampaign(id, statutAffiche);
-  } catch (e) {
-    return { ok: false as const, message: traduireErreurAction(e) };
-  }
+  const r = await launchCampaign(id, statutAffiche).catch((e: unknown) => ({
+    ok: false as const,
+    message: traduireErreurAction(e),
+  }));
+  if ("confirmation" in r && r.confirmation) versConfirmation(adminPrefix, id);
+  return r;
 }
 
 async function archiveRow(id: string) {
@@ -342,7 +352,7 @@ export async function CoverageListV2({
       {reprise ? (
         <p role="status" className="admin-meta-small">
           Reprise à {reprise[1]} articles par jour au lieu de {reprise[2]}, pour tenir dans le
-          plafond et le budget.
+          plafond commun.
         </p>
       ) : null}
 
@@ -420,8 +430,8 @@ export async function CoverageListV2({
                       <FormulaireAction
                         action={
                           view === "paused" || status === "paused"
-                            ? resumeRowDepuisPause.bind(null, retourReprise, r.id)
-                            : resumeRow.bind(null, r.id)
+                            ? resumeRowDepuisPause.bind(null, retourReprise, adminPrefix, r.id)
+                            : resumeRow.bind(null, adminPrefix, r.id)
                         }
                         afficherMessageRetour
                         className="inline"
@@ -437,7 +447,7 @@ export async function CoverageListV2({
                       </FormulaireAction>
                     ) : r.status === "draft" ? (
                       <FormulaireAction
-                        action={launchRow.bind(null, r.id, "draft")}
+                        action={launchRow.bind(null, adminPrefix, r.id, "draft")}
                         className="inline"
                       >
                         <button
@@ -451,7 +461,7 @@ export async function CoverageListV2({
                       </FormulaireAction>
                     ) : r.status === "scheduled" ? (
                       <FormulaireAction
-                        action={launchRow.bind(null, r.id, "scheduled")}
+                        action={launchRow.bind(null, adminPrefix, r.id, "scheduled")}
                         className="inline"
                       >
                         <ConfirmSubmitButton

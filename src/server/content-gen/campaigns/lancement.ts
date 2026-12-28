@@ -9,6 +9,7 @@
 import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";
+import { STATUTS_NON_ECRITS } from "@/features/console-contenus/campagnes/lancer-pure";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { writeContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { controlerActivation, type Controle } from "./controle-lancement-pur";
@@ -45,6 +46,9 @@ export async function controlerSousVerrou(
       name: true,
       contentTypeWeights: true,
       archivedAt: true,
+      totalTargetCount: true,
+      generatedCount: true,
+      durationMode: true,
     },
   });
   if (!campagne) return { ok: false, message: "Cette campagne n'existe plus." };
@@ -54,7 +58,14 @@ export async function controlerSousVerrou(
   if (campagne.archivedAt) {
     return { ok: false, message: "Cette campagne est archivée : elle ne peut plus être lancée." };
   }
-  return controlerActivation(campagne, await lireContexteNouvelle(maintenant, tx), options);
+  const nonEcrits = await tx.contentGenJob.count({
+    where: { campaignId: id, status: { in: [...STATUTS_NON_ECRITS] } },
+  });
+  return controlerActivation(
+    { ...campagne, nonEcrits },
+    await lireContexteNouvelle(maintenant, tx),
+    options,
+  );
 }
 
 let contentGenQueue: Queue | null = null;

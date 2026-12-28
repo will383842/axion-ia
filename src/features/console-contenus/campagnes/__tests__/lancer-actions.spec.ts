@@ -25,12 +25,14 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs: () => rafraichir() }));
 vi.mock("@/lib/redis", () => ({ redis: { set: (...a: unknown[]) => redisSet(...a) } }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => {
   // Verrou consultatif simulé : les transactions passent UNE à la fois.
   let verrou: Promise<void> = Promise.resolve();
   return {
     prisma: {
       coverageCampaign: { findUnique: async () => relire() },
+      contentGenJob: { count: async () => nonEcrits },
       $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
         const precedent = verrou;
         let liberer: () => void = () => undefined;
@@ -76,6 +78,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
 
 import { aujourdhuiParis } from "../../dates-paris";
 import { confirmerLancement } from "../lancer-actions";
+import { lireLancement } from "../lire-lancer";
 
 const ID = "cabc0000000000000000000001";
 const DRAFT = {
@@ -202,15 +205,6 @@ describe("confirmerLancement — refus sans écriture", () => {
     await sansEcriture(/Les chiffres ont changé/);
   });
 
-  it("budget refusé : jeton intact", async () => {
-    contexte.mockReturnValue({
-      ...contexte(),
-      budgetJour: { valeur: 1, brideur: "test" },
-    });
-    await sansEcriture(/Budget du jour/);
-    expect(redisSet).not.toHaveBeenCalled();
-  });
-
   it("campagne archivée ou déjà lancée", async () => {
     campagne = { ...DRAFT, archivedAt: new Date() };
     await sansEcriture(/n'est plus un brouillon/);
@@ -223,6 +217,80 @@ describe("confirmerLancement — refus sans écriture", () => {
     expect(erreur(u)).toBeTruthy();
     expect(u.searchParams.get("lancer")).toBeNull();
     expect(ecrire).not.toHaveBeenCalled();
+  });
+});
+
+describe("confirmerLancement — dépense au-dessus du budget", () => {
+  const serre = () =>
+    contexte.mockReturnValue({ ...contexte(), budgetJour: { valeur: 20, brideur: "test" } });
+  const montants = async () => {
+    const plan = await lireLancement(ID, new Date());
+    if (!plan.ok || !plan.recap.avertissement) throw new Error("pas d'avertissement");
+    return plan.recap.avertissement.montants;
+  };
+
+  it("sans la case : redemandé, rien d'écrit, jeton intact", async () => {
+    serre();
+    const u = await envoyer(formulaire({ montantsAffiches: await montants() }));
+    expect(erreur(u)).toContain("Je confirme cette dépense");
+    expect(u.searchParams.get("lancer")).toBe(ID);
+    expect(ecrire).not.toHaveBeenCalled();
+    expect(redisSet).not.toHaveBeenCalled();
+  });
+
+  it("écran sans avertissement alors qu'il en faut un : redemandé", async () => {
+    serre();
+    expect(erreur(await envoyer())).toContain("Je confirme cette dépense");
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["brouillon", "draft"],
+    ["reprise", "paused"],
+    ["programmée démarrée maintenant", "scheduled"],
+  ])("avec la case (%s) : fait, montants journalisés", async (_n, statut) => {
+    campagne = { ...DRAFT, status: statut };
+    serre();
+    const u = await envoyer(
+      formulaire({ statut, confirmeDepense: "oui", montantsAffiches: await montants() }),
+    );
+    expect(fait(u)).toContain("Comptabilité");
+    expect(ecrire).toHaveBeenCalledTimes(1);
+    expect(journal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({
+          confirmationDepense: expect.objectContaining({ maxUsd: 30, resteJourUsd: 20 }),
+        }),
+      }),
+    );
+  });
+
+  it("montants périmés (dépense faite depuis l'écran) : redemandé", async () => {
+    serre();
+    const vus = await montants();
+    contexte.mockReturnValue({ ...contexte(), depenseJourUsd: 4 });
+    const u = await envoyer(formulaire({ confirmeDepense: "oui", montantsAffiches: vus }));
+    expect(erreur(u)).toContain("Les chiffres ont changé");
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("rôle refusé même avec la case", async () => {
+    serre();
+    const vus = await montants();
+    session.mockReturnValue(utilisateur("reader"));
+    // Appel refusé : aucune redirection, rien d'écrit.
+    await expect(
+      confirmerLancement(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
+    ).resolves.toBeUndefined();
+    expect(ecrire).not.toHaveBeenCalled();
+    expect(redisSet).not.toHaveBeenCalled();
+  });
+
+  it("double clic avec la case : un seul lancement", async () => {
+    serre();
+    const envoi = { confirmeDepense: "oui", montantsAffiches: await montants() };
+    await Promise.all([envoyer(formulaire(envoi)), envoyer(formulaire(envoi))]);
+    expect(ecrire).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -324,6 +392,17 @@ describe("confirmerLancement — erreur juste après l'écriture", () => {
     relire.mockRejectedValue(new Error("base coupée"));
     const u = await envoyer();
     expect(erreur(u)).toMatch(/n'a pas pu être relu/);
+    expect(journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("confirmerLancement — programmée « démarrer maintenant », panne sans écriture", () => {
+  it("toujours programmée en base : aucun succès annoncé", async () => {
+    campagne = { ...DRAFT, status: "scheduled" };
+    ecrire.mockRejectedValueOnce(new Error("connexion perdue"));
+    const u = await envoyer(formulaire({ statut: "scheduled" }));
+    expect(fait(u)).toBeNull();
+    expect(erreur(u)).toBeTruthy();
     expect(journal).not.toHaveBeenCalled();
   });
 });

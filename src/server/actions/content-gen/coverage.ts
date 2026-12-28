@@ -29,6 +29,13 @@ import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-quali
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  messageConfirmation,
+  type AvertissementDepense,
+  type ReponseConfirmation,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { refusEditeur, type ResultatAction } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
@@ -490,12 +497,24 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
   }
 }
 
+/** Case manquante ou montants changés : le refus à renvoyer, avec les montants ; sinon `null`. */
+function refusSansConfirmation(
+  avertissement: AvertissementDepense | null,
+  reponse: ReponseConfirmation | undefined,
+): { message: string; confirmation: AvertissementDepense | null } | null {
+  const verdict = jugerConfirmation(avertissement, reponse);
+  return verdict === "ok"
+    ? null
+    : { message: messageConfirmation(verdict), confirmation: avertissement };
+}
+
 /** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
 export type StatutAfficheLancement = "draft" | "scheduled";
 
 export async function launchCampaign(
   id: string,
   statutAffiche: StatutAfficheLancement,
+  confirmation?: ReponseConfirmation,
 ): Promise<ResultatAction> {
   try {
     const session = await requireAdmin();
@@ -505,17 +524,21 @@ export async function launchCampaign(
       throw new Error("campaign_changed");
     }
     let bascule: Awaited<ReturnType<typeof basculerLancement>> | undefined;
+    let confirme: AvertissementDepense | null = null;
     try {
       const refus = await avecVerrouLancement(async (tx) => {
         // Le statut AVANT le budget : une campagne changée entre-temps répond « a changé ».
         const controle = await controlerSousVerrou(tx, id, new Date(), {
           statutAttendu: statutAffiche,
         });
-        if (!controle.ok) return controle.message;
+        if (!controle.ok) return { message: controle.message };
+        const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+        if (aConfirmer) return aConfirmer;
+        confirme = controle.avertissement;
         bascule = await basculerLancement(id, statutAffiche);
         return null;
       });
-      if (refus !== null) return { ok: false, message: refus };
+      if (refus !== null) return { ok: false, ...refus };
     } catch (e) {
       // La bascule est écrite hors transaction : si elle est faite, on journalise et on le dit.
       if (!bascule) throw e;
@@ -533,6 +556,7 @@ export async function launchCampaign(
       changes: {
         recurringSchedule: bascule?.recurringSchedule ?? null,
         statut: bascule?.statut,
+        ...journalConfirmation(confirme),
       },
     });
     return { ok: true };
@@ -648,35 +672,45 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
   return { ok: true };
 }
 
-export async function resumeCampaign(id: string): Promise<ResultatAction> {
+export async function resumeCampaign(
+  id: string,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   let reprise: Extract<Awaited<ReturnType<typeof basculerReprise>>, { ok: true }> | undefined;
   let rythmeDemande = 1;
   let rythmeReel = 1;
+  let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {
       const avant = await tx.coverageCampaign.findUnique({
         where: { id },
         select: { status: true, dailyArticles: true },
       });
-      if (!avant) return "Cette campagne n'existe plus.";
+      if (!avant) return { message: "Cette campagne n'existe plus." };
       // Seule une campagne en pause peut être reprise (pas une campagne annulée ou terminée).
       if (avant.status !== "paused") {
-        return "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.";
+        return {
+          message:
+            "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.",
+        };
       }
       // La reprise ne doit pas être sans issue : le rythme est abaissé à ce qui tient.
       const controle = await controlerSousVerrou(tx, id, new Date(), { reduire: true });
-      if (!controle.ok) return controle.message;
+      if (!controle.ok) return { message: controle.message };
+      const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+      if (aConfirmer) return aConfirmer;
+      confirme = controle.avertissement;
       rythmeDemande = avant.dailyArticles >= 1 ? avant.dailyArticles : 1;
       rythmeReel = controle.rythme;
       const r = await basculerReprise(id, rythmeReel < rythmeDemande ? { rythme: rythmeReel } : {});
-      if (!r.ok) return r.message;
+      if (!r.ok) return { message: r.message };
       reprise = r;
       return null;
     });
-    if (refus !== null) return { ok: false, message: refus };
+    if (refus !== null) return { ok: false, ...refus };
   } catch (e) {
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
@@ -689,12 +723,17 @@ export async function resumeCampaign(id: string): Promise<ResultatAction> {
     action: "content-gen.campaign.resume",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { statut: reprise?.statut, rythmeDemande, rythmeReel },
+    changes: {
+      statut: reprise?.statut,
+      rythmeDemande,
+      rythmeReel,
+      ...journalConfirmation(confirme),
+    },
   });
   if (rythmeReel < rythmeDemande) {
     return {
       ok: true,
-      message: `Reprise à ${rythmeReel} articles par jour au lieu de ${rythmeDemande}, pour tenir dans le plafond et le budget.`,
+      message: `Reprise à ${rythmeReel} articles par jour au lieu de ${rythmeDemande}, pour tenir dans le plafond commun.`,
     };
   }
   return { ok: true };
@@ -991,7 +1030,11 @@ export async function estimateCampaign(
  * Le scheduler worker (content-gen-scheduler-worker) scanne toutes les 5 min
  * les campagnes scheduled dont startDate <= NOW() et les passe running.
  */
-export async function scheduleCampaign(id: string, startDate: Date): Promise<ResultatAction> {
+export async function scheduleCampaign(
+  id: string,
+  startDate: Date,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
@@ -999,29 +1042,39 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<Res
   const now = new Date();
   if (startDate <= now) throw new Error("start_date_must_be_future");
   let ecrite = false;
+  let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {
       const avant = await tx.coverageCampaign.findUnique({
         where: { id },
         select: { status: true },
       });
-      if (!avant) return "Cette campagne n'existe plus.";
+      if (!avant) return { message: "Cette campagne n'existe plus." };
       if (avant.status !== "draft" && avant.status !== "scheduled") {
-        return "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.";
+        return {
+          message:
+            "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.",
+        };
       }
       const controle = await controlerSousVerrou(tx, id, now);
-      if (!controle.ok) return controle.message;
+      if (!controle.ok) return { message: controle.message };
+      const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+      if (aConfirmer) return aConfirmer;
+      confirme = controle.avertissement;
       const r = await prisma.coverageCampaign.updateMany({
         where: { id, status: avant.status, archivedAt: null },
         data: { status: "scheduled", startDate },
       });
       if (r.count === 0) {
-        return "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été programmé.";
+        return {
+          message:
+            "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été programmé.",
+        };
       }
       ecrite = true;
       return null;
     });
-    if (refus !== null) return { ok: false, message: refus };
+    if (refus !== null) return { ok: false, ...refus };
   } catch (e) {
     if (!ecrite) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "scheduleCampaign" } });
@@ -1033,7 +1086,7 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<Res
     action: "content-gen.campaign.schedule",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { startDate: startDate.toISOString() },
+    changes: { startDate: startDate.toISOString(), ...journalConfirmation(confirme) },
   });
   return { ok: true };
 }

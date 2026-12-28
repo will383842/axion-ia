@@ -324,6 +324,14 @@ describe("actions serveur", () => {
     expect(reprise).toHaveBeenCalledWith("abc");
   });
 
+  it("reprise avec une dépense à confirmer : renvoi vers le récapitulatif", async () => {
+    role.mockReturnValue("admin");
+    reprise.mockResolvedValue({ ok: false, message: "x", confirmation: { montants: "1" } });
+    expect(await destination(reprendre(formulaire("abc")))).toBe(
+      "/fr/pfx-essai/contenus/campagnes?lancer=abc#lancer",
+    );
+  });
+
   it("refus de l'action (ok:false) : le message revient dans ?erreur=", async () => {
     role.mockReturnValue("admin");
     pause.mockResolvedValue({ ok: false, message: "Cette campagne n'est pas en cours." });

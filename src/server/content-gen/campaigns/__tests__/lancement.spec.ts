@@ -12,6 +12,7 @@ const tx = {
     journal.push(`sql:${s.join("?")}`);
     return 1;
   },
+  contentGenJob: { count: async () => 0 },
   coverageCampaign: {
     findUnique: (a: unknown) => {
       journal.push("lecture:tx");
@@ -66,6 +67,9 @@ const CAMPAGNE = {
   name: "c",
   contentTypeWeights: {},
   archivedAt: null,
+  totalTargetCount: 10,
+  generatedCount: 0,
+  durationMode: "fixed",
 };
 
 beforeEach(() => {
@@ -84,7 +88,7 @@ beforeEach(() => {
 describe("avecVerrouLancement + controlerSousVerrou", () => {
   it("verrou pris avant toute lecture ; campagne et contexte lus avec tx", async () => {
     const r = await avecVerrouLancement((t) => controlerSousVerrou(t, "c1", new Date()));
-    expect(r).toEqual({ ok: true, rythme: 3 });
+    expect(r).toEqual({ ok: true, rythme: 3, avertissement: null });
     expect(journal).toEqual([
       "sql:SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))",
       "lecture:tx",
