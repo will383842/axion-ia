@@ -97,6 +97,17 @@ describe.each(["false", "true"])("réglage des niveaux : %s", (paliers) => {
     expect((await lireChallengeDuMois(AUJOURDHUI))?.titre).toBe("valable");
   });
 
+  it.each(["annuel", "demarrage", "cooptation"])(
+    "e-mail du contrat : %s n'est pas « le challenge du mois »",
+    async (niveau) => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+      h.challenges = [ligne("autre", { niveau })];
+      expect(await lireChallengeDuMois(AUJOURDHUI)).toBeNull();
+      h.challenges.push(ligne("sans type", { niveau: null }));
+      expect((await lireChallengeDuMois(AUJOURDHUI))?.titre).toBe("sans type");
+    },
+  );
+
   it("page publique : jamais un suspendu", async () => {
     h.challenges = [ligne("suspendu", SUSPENDU)];
     const midi = new Date(`${AUJOURDHUI}T10:00:00Z`);

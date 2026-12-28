@@ -1142,11 +1142,14 @@ export async function modifierChallengeAVenir(
       await tx.challengeApporteur.updateMany({
         where: { id },
         data: {
-          publieAt: c.publieAt,
-          publiePar: c.publiePar,
+          // « Présenter un contact » compte depuis sa publication : c'est celle de CE règlement, aujourd'hui.
+          ...(s.presentation?.niveau === "cooptation"
+            ? {}
+            : { publieAt: c.publieAt, publiePar: c.publiePar }),
           // L'annonce demandée est gardée. Dates avancées : elle est due à partir d'aujourd'hui, sinon
           // sa fenêtre de trois jours serait déjà close et elle expirerait sans partir.
-          ...(c.annonceDecision === "a_envoyer"
+          ...(c.annonceDecision === "a_envoyer" &&
+          !(s.presentation && regleProprePourChacun(s.presentation))
             ? {
                 annonceDecision: c.annonceDecision,
                 annonceDecideePar: c.annonceDecideePar,
