@@ -1,7 +1,7 @@
 /**
  * Famille « transactionnel » en 2027 (lot E1) : sécurité sans réseau ni opposition, confirmations de service qui
  * gardent « Ne plus recevoir », récapitulatif « Votre message » (sujet seulement), aucun NaN ni « undefined ».
- * L'interrupteur reste « ancienne » : on rend en aperçu.
+ * Rendu forcé par l'aperçu : ne dépend pas de l'interrupteur.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -37,9 +37,9 @@ beforeAll(async () => {
   }
 }, 120_000);
 
-describe("transactionnel : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.transactionnel).toBe("ancienne");
+describe("transactionnel : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.transactionnel).toBe("v2027");
   });
 });
 
