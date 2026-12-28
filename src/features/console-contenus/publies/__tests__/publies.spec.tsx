@@ -7,11 +7,13 @@ const mocks = vi.hoisted(() => ({
   aggregate: vi.fn(),
   findMany: vi.fn(),
   jobs: vi.fn(),
+  campagne: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { count: mocks.count, aggregate: mocks.aggregate, findMany: mocks.findMany },
     contentGenJob: { findMany: mocks.jobs },
+    coverageCampaign: { findUnique: mocks.campagne },
   },
 }));
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
@@ -140,5 +142,71 @@ describe("page Publiés", () => {
     brancher(Array.from({ length: 1000 }, (_, i) => ART(`x${i}`, { isNews: true })));
     await rendre({ filtre: "actualite" });
     expect(screen.getByText("Résultats limités aux 1 000 plus récents.")).toBeTruthy();
+  });
+});
+
+describe("filtre par campagne", () => {
+  const CID = "cm1234567890abcdefghijklm";
+  const wheres = () =>
+    [...mocks.count.mock.calls, ...mocks.aggregate.mock.calls, ...mocks.findMany.mock.calls].map(
+      (c) => c[0].where,
+    );
+
+  function campagneAvec(jobs: string[], articles: object[], total = articles.length) {
+    brancher(articles, total);
+    mocks.campagne.mockResolvedValue({ name: "Guides BTP" });
+    mocks.jobs.mockImplementation(async (a: { where: { campaignId?: string } }) =>
+      a.where.campaignId ? jobs.map((id) => ({ id })) : [],
+    );
+  }
+
+  it("chiffres, total et liste portent tous sur la campagne ; bandeau et retour", async () => {
+    campagneAvec(["j1", "j2"], [ART("a1", { generatedByJobId: "j1" })]);
+    await rendre({ campagne: CID });
+    expect(mocks.jobs).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { campaignId: CID }, select: { id: true } }),
+    );
+    expect(wheres().length).toBeGreaterThanOrEqual(4);
+    for (const w of wheres()) expect(w.generatedByJobId).toEqual({ in: ["j1", "j2"] });
+    expect(screen.getByText("Articles de la campagne « Guides BTP ».")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Voir tous les articles publiés" }).getAttribute("href"),
+    ).toBe(`/fr/${P}/contenus/publies`);
+  });
+
+  it("zéro travail = zéro article, jamais tout le site", async () => {
+    campagneAvec([], [], 0);
+    await rendre({ campagne: CID });
+    for (const w of wheres()) expect(w.generatedByJobId).toEqual({ in: [] });
+    expect(screen.getByText("Aucun article de cette campagne n'est encore en ligne.")).toBeTruthy();
+  });
+
+  it("filtres et pagination gardent la campagne", async () => {
+    campagneAvec(["j1"], [ART("a1")], 120);
+    await rendre({ campagne: CID });
+    expect(screen.getByRole("link", { name: "Page suivante" }).getAttribute("href")).toBe(
+      `/fr/${P}/contenus/publies?page=2&campagne=${CID}`,
+    );
+    expect(screen.getByRole("link", { name: "Actualité" }).getAttribute("href")).toBe(
+      `/fr/${P}/contenus/publies?filtre=actualite&campagne=${CID}`,
+    );
+  });
+
+  it("campagne inconnue : alerte et liste vide", async () => {
+    campagneAvec([], [ART("a1")]);
+    mocks.campagne.mockResolvedValue(null);
+    await rendre({ campagne: CID });
+    expect(screen.getByRole("alert").textContent).toContain("Cette campagne n'existe plus.");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(mocks.findMany).not.toHaveBeenCalled();
+  });
+
+  it("identifiant mal formé : refusé sans lecture, jamais « tout »", async () => {
+    campagneAvec([], [ART("a1")]);
+    await rendre({ campagne: "../x" });
+    expect(screen.getByRole("alert").textContent).toContain("Cette campagne n'existe plus.");
+    expect(mocks.campagne).not.toHaveBeenCalled();
+    expect(mocks.findMany).not.toHaveBeenCalled();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
