@@ -38,6 +38,10 @@ vi.mock("@/lib/r2-storage", async (original) => ({
   uploadToR2: vi.fn(async () => ({ key: "k", etag: null, sizeBytes: 1 })),
   deleteFromR2: vi.fn(async () => undefined),
 }));
+vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/annuaire")>()),
+  lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
+}));
 vi.mock("@/server/queue/queues", async (original) => ({
   ...(await original<typeof import("@/server/queue/queues")>()),
   enqueueEmail: async () => ({ enqueued: true }),
@@ -46,6 +50,7 @@ vi.mock("@/server/queue/queues", async (original) => ({
 import { prisma } from "@/lib/prisma";
 import { encryptPii } from "@/lib/pii-crypto";
 import {
+  facturerCommissionsDues,
   imputerReprisesSurPiecesEmises,
   lireVirementsAFaire,
   marquerVerse,
@@ -202,6 +207,48 @@ describe("reprise en attente déduite du virement", () => {
     await Promise.all([imputerReprisesSurPiecesEmises(a), imputerReprisesSurPiecesEmises(a)]);
     expect(await aVirer(F)).toBe(20_000);
     expect(await totalReprises(a)).toBe(10_000);
+  });
+
+  it("300 dus, 300 à reprendre : facture soldée, aucun virement", async () => {
+    const { a, F } = await cas(30_000, 30_000);
+    expect(await marquerVerse(a, new Date(), F, { montantAttenduCents: 30_000 })).toMatchObject({
+      ok: false,
+    });
+    expect(await aVirer(F)).toBeNull();
+    expect(await enAttente(a)).toBe(0);
+    expect(await marquerVerse(a, new Date(), F)).toMatchObject({ ok: false });
+  });
+
+  it("avoir déjà établi plus fort que la facture : aucun virement, l'avoir attend entier", async () => {
+    const { a, F } = await cas(10_000, 20_000);
+    const avoirNumero = numeroPiece();
+    await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a, statut: "reprise" },
+      data: { avoirNumero },
+    });
+    expect(await marquerVerse(a, new Date(), F, { montantAttenduCents: 10_000 })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("Ne faites pas ce virement"),
+    });
+    expect(await enAttente(a)).toBe(20_000);
+  });
+
+  it("facture reçue de la personne : virée telle quelle, la reprise attend nos factures", async () => {
+    const { a, F } = await cas(30_000, 10_000);
+    const recue = `AXI-FRA-2099-${randomInt(1_000_000, 9_999_999)}`;
+    await ligne(a, recue, 20_000, "due");
+    expect(await marquerVerse(a, new Date(), recue, { montantAttenduCents: 20_000 })).toMatchObject(
+      { ok: true, totalCents: 20_000 },
+    );
+    await imputerReprisesSurPiecesEmises(a);
+    expect(await aVirer(F)).toBe(20_000);
+  });
+
+  it("le passage automatique déduit la reprise sans aucun clic", async () => {
+    const { a, F } = await cas(30_000, 10_000);
+    await facturerCommissionsDues();
+    expect(await aVirer(F)).toBe(20_000);
+    expect(await enAttente(a)).toBe(0);
   });
 
   it("réglage éteint : rien n'est écrit, le virement reste entier", async () => {

@@ -924,14 +924,6 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
           estFactureRecue(c.autofactureNumero) ||
           c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
       );
-      // Un lot commandé règle cette ligne : l'avoir ne reprendrait pas la récompense. La commande d'abord.
-      if (neutralisees.has(relue.commissionId)) {
-        const lotCommande = await tx.challengeRemiseLot.findFirst({
-          where: { primeId: id, statut: "commande" },
-          select: { id: true },
-        });
-        if (lotCommande) return { fin: refus("lot_commande") };
-      }
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
           motif: m,

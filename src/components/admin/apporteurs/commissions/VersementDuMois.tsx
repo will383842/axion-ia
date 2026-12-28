@@ -80,8 +80,8 @@ function Compte({ compte }: { compte: CompteDuVirement }) {
       <EtatDuCompte compte={compte} />
       {compte.repriseEnAttenteCents > 0 ? (
         <p className="font-semibold" style={{ color: "var(--color-admin-warning)" }}>
-          Reprise en attente : {euros(compte.repriseEnAttenteCents)} HT, pas encore déduite de ce
-          virement.
+          Reprise en attente : {euros(compte.repriseEnAttenteCents)} HT, pas encore déduite. Ne
+          virez pas nos factures à cette personne tant que cette ligne est affichée.
         </p>
       ) : null}
     </>
@@ -124,6 +124,8 @@ function Geste(props: {
 }) {
   const { c, compte, pieces, groupe } = props;
   if (!c.peutPayer || compte.gelee) return null;
+  // Le montant n'est pas le bon tant qu'une reprise attend (la facture de la personne n'en porte pas).
+  if (compte.repriseEnAttenteCents > 0 && pieces.some((p) => !p.recue)) return null;
   const total = pieces.reduce((t, p) => t + p.totalCents, 0);
   const premiere = [...pieces].sort((a, b) => a.echeance.getTime() - b.echeance.getTime())[0]!;
   const forme = (

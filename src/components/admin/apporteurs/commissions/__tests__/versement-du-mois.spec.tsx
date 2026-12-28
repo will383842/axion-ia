@@ -92,6 +92,18 @@ describe("versement du mois à l'écran", () => {
     expect(container.querySelector("form")).toBeNull();
   });
 
+  it("reprise en attente : dite, aucun bouton, sauf pour la facture de la personne", () => {
+    const p = { ...LU.personnes[0]!, repriseEnAttenteCents: 1_000 };
+    const { container } = monter({ ...LU, personnes: [p] });
+    expect(container.textContent).toContain("Ne virez pas nos factures à cette personne");
+    expect(container.querySelector('input[name="attenduCents"]')).toBeNull();
+    cleanup();
+    const recue = { ...piece("AXI-FRA-2027-0001", 700, "2027-02-10"), recue: true };
+    const r = monter({ ...LU, personnes: [{ ...p, autres: [recue] }] });
+    const champs = r.container.querySelectorAll<HTMLInputElement>('input[name="attenduCents"]');
+    expect([...champs].map((x) => x.value)).toEqual(["700"]);
+  });
+
   it("vide", () => {
     const { container } = monter({ ...LU, personnes: [], totalCents: 0, arrive: [] });
     expect(container.textContent).toContain("Rien à virer pour les paiements de janvier.");

@@ -1287,10 +1287,13 @@ async function imputerSurUnePiece(
   if (compensation) {
     const plan = planCompensation(regimeFacture, duesCents, toutes);
     // Un avoir déjà établi plus fort que la facture : il attend une facture plus grande.
-    if (!plan || "bloque" in plan) return 0;
-    if (plan.scinder && !(await scinderReprise(plan.scinder))) return 0;
-    const garder = new Set([...plan.imputees, ...(plan.scinder ? [plan.scinder.id] : [])]);
-    libres = (await lireLibres()).filter((c) => garder.has(c.id));
+    if (plan && "bloque" in plan) return 0;
+    // `null` : les reprises égalent la facture au centime près, elles la soldent en entier.
+    if (plan) {
+      if (plan.scinder && !(await scinderReprise(plan.scinder))) return 0;
+      const garder = new Set([...plan.imputees, ...(plan.scinder ? [plan.scinder.id] : [])]);
+      libres = (await lireLibres()).filter((c) => garder.has(c.id));
+    }
   }
   if (libres.length === 0) return 0;
 
@@ -1925,8 +1928,23 @@ export async function marquerVerse(
   if (!compte.ok) return compte;
 
   // Une reprise encore en attente est d'abord déduite : le montant affiché n'est alors plus le bon.
-  if ((await imputerReprisesSurPiecesEmises(apporteurId, maintenant)) > 0) {
-    return { ok: false, message: "Le montant a changé, rechargez la page." };
+  // La facture REÇUE de la personne se vire telle quelle : aucune reprise n'y est imputée.
+  const surFactureRecue = typeof numero === "string" && numero.startsWith(PREFIXE_FACTURE_RECUE);
+  if (!surFactureRecue && versementMensuelActif()) {
+    if ((await imputerReprisesSurPiecesEmises(apporteurId, maintenant)) > 0) {
+      return { ok: false, message: "Le montant a changé, rechargez la page." };
+    }
+    // Rien n'a pu être déduit alors qu'une reprise attend : jamais un virement entier à la place.
+    if (
+      (await piecesFigeesDisponible()) &&
+      (await prisma.commissionApporteur.count({ where: { apporteurId, ...REPRISE_LIBRE } })) > 0
+    ) {
+      return {
+        ok: false,
+        message:
+          "Une reprise en attente n'a pas pu être déduite : rien n'est confirmé. Ne faites pas ce virement.",
+      };
+    }
   }
 
   // Examen de l'appel d'origine : ni versées (en examen), ni facturées ni versées (non retenues).

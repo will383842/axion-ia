@@ -54,7 +54,7 @@ export interface CompteDuVirement {
   gelee: boolean;
   compteFin4: string | null;
   precedentFin4: string | null;
-  /** Reprises de la personne qu'aucune pièce ne porte encore (HT) : le virement ne les déduit pas. */
+  /** Reprises de la personne pas encore déduites (HT) : aucun virement de nos factures d'ici là. */
   repriseEnAttenteCents: number;
 }
 
