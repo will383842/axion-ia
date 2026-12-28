@@ -265,11 +265,12 @@ jobs:
   backup-drill:
     name: Backup restore drill (test DB)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     if: ${{ !inputs.zap_only && vars.NIGHTLY_BACKUP_DRILL_ENABLED != 'false' }}
     services:
       postgres:
-        image: mirror.gcr.io/library/postgres:16-alpine
+        # pgvector obligatoire : `articles` porte une colonne `vector` et ne se restaure pas sans.
+        image: mirror.gcr.io/pgvector/pgvector:pg16
         env:
           POSTGRES_USER: axionia_drill
           POSTGRES_PASSWORD: drill
@@ -303,6 +304,26 @@ jobs:
           chmod +x scripts/restore-postgres-test-r2.sh
           DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill \
             bash scripts/restore-postgres-test-r2.sh
+      # Seconde copie quotidienne : âge < 30 h, puis restauration dans une base à part (une base
+      # déjà remplie par l'étape précédente donnerait un faux vert). Tant qu'aucune copie n'est
+      # arrivée : avertissement. Une fois la première constatée, poser la variable de dépôt
+      # COPIE_VERROUILLEE_EXIGEE=true : le bucket expire à 36 jours, un bucket redevenu vide
+      # ne doit pas repasser en simple avertissement.
+      - name: Contrôler la seconde copie (bucket verrouillé)
+        if: ${{ !cancelled() }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COPIE_VERROUILLEE_EXIGEE: ${{ vars.COPIE_VERROUILLEE_EXIGEE }}
+        run: |
+          psql postgresql://axionia_drill:drill@localhost:5432/postgres \
+            -c 'CREATE DATABASE axionia_drill_verrouillee'
+          DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill_verrouillee \
+            bash scripts/controle-copie-verrouillee.sh
 
   lighthouse-history:
     name: Lighthouse history (5 URLs)

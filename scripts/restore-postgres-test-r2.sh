@@ -14,7 +14,7 @@
 #   3. Déchiffre AES-256 + décompresse + pg_restore
 #   4. Vérifie que `pg_restore --list` parse sans erreur (intégrité)
 #   5. Restore dans la DB cible (DATABASE_URL_TEST si fournie, sinon stdout/parse only)
-#   6. Vérifie row count tables critiques (best-effort, échec table = warn pas fail)
+#   6. Compte les lignes des tables critiques ; `articles` absente ou vide = échec
 #   7. Telegram notify succès/échec
 #
 # Variables requises :
@@ -25,6 +25,9 @@
 #   BACKUP_ENCRYPTION_PASSPHRASE  AES-256 passphrase (identique à celle qui a chiffré le dump)
 #   DATABASE_URL_TEST             (optionnel) Postgres jetable pour tester restore réel
 #                                 Si absent, on s'arrête après pg_restore --list (intégrité OK)
+#                                 Base avec l'extension pgvector exigée (image pgvector/pgvector) :
+#                                 `articles` porte une colonne `vector`.
+#   NOM_COPIE                     (optionnel) nom de la copie testée, ajouté aux messages Telegram
 #   TELEGRAM_BOT_TOKEN            (optionnel) bot pour alertes
 #   TELEGRAM_CHAT_ID              (optionnel) chat ID alertes
 #
@@ -43,7 +46,7 @@ require_var() {
 }
 
 notify_telegram() {
-  local msg="$1"
+  local msg="${NOM_COPIE:+${NOM_COPIE} · }$1"
   if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
     curl -fsSL -m 10 -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
@@ -159,7 +162,6 @@ declare -A counts
 TABLES=(
   "articles"
   "knowledge_entries"
-  "bookings"
   "author_profiles"
 )
 
@@ -178,6 +180,13 @@ done
 if [ "${TOTAL}" -lt 1 ]; then
   echo "❌ Total rows critiques = 0 (probable corruption ou DB vide)"
   notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC counts (total=${TOTAL}) — backup probable corrompu"
+  exit 1
+fi
+
+# Le total seul ne suffit pas : une autre table remplie masquait l'absence d'`articles`.
+if ! [[ "${counts[articles]}" =~ ^[0-9]+$ ]] || [ "${counts[articles]}" -lt 1 ]; then
+  echo "❌ Table articles absente ou vide après restauration (${counts[articles]})"
+  notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : table articles absente ou vide après restauration"
   exit 1
 fi
 

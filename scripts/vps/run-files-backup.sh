@@ -46,7 +46,7 @@ docker run --rm \
   "${EXTRA_MOUNTS[@]}" \
   postgres:16-alpine \
   bash -c '
-    set -e
+    set -eo pipefail
     apk add --no-cache aws-cli openssl curl bash >/dev/null
     mkdir -p /tmp/scripts
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -o /tmp/scripts/backup-lib.sh
@@ -56,7 +56,30 @@ docker run --rm \
     require_var BACKUP_ENCRYPTION_PASSPHRASE; require_var R2_ENDPOINT; require_var R2_BUCKET_NAME
     START=$(date +%s)
     NAME="axion-ia-files-${BACKUP_TYPE}-${DATE_TAG}-vps.tar.gz.enc"
-    tar -C /data --exclude=./image-bank/.import-tmp -cf - . | gzip -9 | encrypt_aes > /tmp/${NAME}
+    # tar rend 1 dès qu un fichier disparaît pendant la lecture (volumes en service) : l archive est
+    # alors complète pour tout le reste, on la garde. Toute autre erreur = échec, rien n est envoyé.
+    # Le journal ne dit que des nombres, jamais de nom de fichier.
+    set +e
+    tar -C /data --exclude=./image-bank/.import-tmp -cf - . 2>/tmp/tar.err | gzip -9 | encrypt_aes > /tmp/${NAME}
+    CODES=("${PIPESTATUS[@]}")
+    set -e
+    DISPARUS=$(grep -c ": No such file or directory$" /tmp/tar.err || true)
+    AUTRES=$(grep -vc -e ": No such file or directory$" -e "error exit delayed from previous errors$" /tmp/tar.err || true)
+    ARCHIVE_OK=1
+    if [ "${CODES[1]}" -ne 0 ] || [ "${CODES[2]}" -ne 0 ]; then ARCHIVE_OK=0; fi
+    if [ "${CODES[0]}" -ne 0 ]; then
+      if [ "$DISPARUS" -gt 0 ] && [ "$AUTRES" -eq 0 ] && grep -q "error exit delayed" /tmp/tar.err; then
+        echo "⚠️  $DISPARUS fichier(s) disparu(s) pendant l archivage : le reste est sauvegardé."
+      else
+        ARCHIVE_OK=0
+      fi
+    fi
+    if [ "$ARCHIVE_OK" -ne 1 ]; then
+      echo "❌ Archivage en échec (codes ${CODES[*]}, $AUTRES erreur(s) de lecture) : rien n est envoyé."
+      record_fail "files_archive"
+      report_backup_run "failed" "null" "$(( $(date +%s) - START ))" "r2" "" "files_archive"
+      exit 1
+    fi
     SIZE=$(stat -c%s /tmp/${NAME}); KEY="files/${BACKUP_TYPE}/${NAME}"
     upload_r2 /tmp/${NAME} "$R2_BUCKET_NAME" "$KEY"
     prune_r2 "$R2_BUCKET_NAME" "files/${BACKUP_TYPE}/" 14
