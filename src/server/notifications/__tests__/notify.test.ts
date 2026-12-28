@@ -168,6 +168,20 @@ describe("notify()", () => {
     expect(result.rateLimited).toBeUndefined();
   });
 
+  it("SECURITY_ALERT en gravité « warn » : le message Telegram part, avec le son", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true}', { status: 200 }));
+    const result = await notify({
+      category: "SECURITY_ALERT",
+      payload: { kind: "k", details: {} },
+      severity: "warn",
+      sync: true,
+      force: true,
+    });
+    expect(result.channels.telegram).toBe("sent");
+    const corps = JSON.parse(String((fetchMock.mock.calls[0]![1] as RequestInit).body));
+    expect(corps.disable_notification).not.toBe(true);
+  });
+
   it("rate-limit hit pour SECURITY_ALERT au-dessus du quota", async () => {
     // Simule rate-limit dépassé
     redisIncrMock.mockResolvedValueOnce(999);

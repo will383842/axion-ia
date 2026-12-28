@@ -49,8 +49,13 @@ const WORKER_SEULEMENT = [
   "GSC_BOITE_ZOHO_ACCOUNT_ID",
 ];
 // Lues par la console (visites venues des IA) et par le worker (sources du site).
-// SENTRY_READ_TOKEN : la console et la tâche `sources-site` du worker le lisent (`sources-site/sentry.ts`).
-const SITE_ET_WORKER = ["PLAUSIBLE_API_KEY", "PLAUSIBLE_SITE_ID", "SENTRY_READ_TOKEN"];
+// SENTRY_READ_TOKEN et SENTRY_ORG_SLUG : la console et la tâche `sources-site` du worker le lisent (`sources-site/sentry.ts`).
+const SITE_ET_WORKER = [
+  "PLAUSIBLE_API_KEY",
+  "PLAUSIBLE_SITE_ID",
+  "SENTRY_READ_TOKEN",
+  "SENTRY_ORG_SLUG",
+];
 const NOUVELLES_CLES = [...WORKER_SEULEMENT, ...SITE_ET_WORKER];
 
 function script(source: string, etape: string): string {

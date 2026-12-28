@@ -174,7 +174,7 @@ describe("« Démarrer maintenant »", () => {
     const form = formulaireDuBouton(arbre, /Démarrer maintenant/);
     const bouton = noeuds(form).find((n) => n.props["confirmMessage"] === CONFIRM);
     expect(bouton).toBeDefined();
-    h.launch.mockResolvedValue(undefined);
+    h.launch.mockResolvedValue({ ok: true });
     expect(await (form.props["action"] as Action)(new FormData())).toEqual({ ok: true });
     expect(h.launch).toHaveBeenCalledWith("camp-1", "scheduled");
     h.launch.mockRejectedValue(new Error("campaign_changed"));
@@ -187,7 +187,7 @@ describe("« Démarrer maintenant »", () => {
     const arbre = CoverageDetailV2({ campaign: campagne("scheduled"), adminPrefix: "console" });
     const form = formulaireDuBouton(arbre, /Démarrer maintenant/);
     expect(noeuds(form).some((n) => n.props["confirmMessage"] === CONFIRM)).toBe(true);
-    h.launch.mockResolvedValue(undefined);
+    h.launch.mockResolvedValue({ ok: true });
     expect(await (form.props["action"] as Action)(new FormData())).toEqual({ ok: true });
     expect(h.launch).toHaveBeenCalledWith("camp-1", "scheduled");
     h.launch.mockRejectedValue(new Error("campaign_changed"));

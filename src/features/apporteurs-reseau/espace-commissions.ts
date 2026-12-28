@@ -13,14 +13,19 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { lireAvenantsEnregistres } from "./avenant/depot";
+import { regleEcheance } from "./echeance-contrat-regles";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { lireRendezVousPris } from "./rendez-vous-pris";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
+import { echeancesContratParPiece } from "./echeance-contrat";
+import { departDeLaPiece, echeancesPrimes, type LigneAEcheance } from "./echeance-prime";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
   echeancesFigees,
@@ -44,6 +49,51 @@ import { lireEcheancesRecues, lireLignesAControler } from "./facture-recue-lectu
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
 export const NUMERO_PIECE_MAX = 40;
+
+/** La personne relève de la règle « au 10 du mois suivant » (contrat 2.13 ou avenant). */
+export async function contratAuDixDe(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<boolean> {
+  const [fiche, avenants] = await Promise.all([
+    prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { signatureApporteur: true },
+    }),
+    lireAvenantsEnregistres([apporteurId]),
+  ]);
+  // À la date du jour : le mois où l'avenant prend effet, un client payé reste à 30 jours.
+  const contrat = {
+    signature: fiche?.signatureApporteur ?? null,
+    avenants: avenants.get(apporteurId) ?? null,
+  };
+  return regleEcheance(contrat, maintenant) === "dix_du_mois_suivant";
+}
+
+/**
+ * Le paiement qui donne le MOIS de chaque pièce, comme la liste du mois. `departDeLaPiece` ne
+ * convient pas pour une prime : c'est sa date promise ramenée de 30 jours, pas un paiement.
+ */
+async function paiementsReels(
+  pieces: ReadonlyMap<
+    string,
+    readonly (LigneAEcheance & { autofactureEmiseAt: Date | null; majAt: Date })[]
+  >,
+  integraux: ReadonlyMap<string, Date | null>,
+  clients: ReadonlyMap<string, Date | null>,
+): Promise<Map<string, Date>> {
+  const out = new Map<string, Date>();
+  for (const [numero, lignes] of pieces) {
+    const emission = dateEmissionDeLaPiece([...lignes]);
+    const primes = await echeancesPrimes(lignes, emission);
+    const dates = primes.length
+      ? [clients.get(numero), ...primes.map((p) => p.seuilPayeLe ?? emission)]
+      : [integraux.get(numero)];
+    const t = dates.flatMap((d) => (d ? [d.getTime()] : []));
+    if (t.length) out.set(numero, new Date(Math.min(...t)));
+  }
+  return out;
+}
 
 export async function lireEspaceCommissions(
   dossier: { id: string; regimeTva: RegimeTva },
@@ -134,17 +184,46 @@ export async function lireEspaceCommissions(
 
   // Échéance de « Mes commissions » : 30 jours après le paiement INTÉGRAL du client (comme le PDF),
   // une lecture par autofacture, bornée par `BORNE_COMMISSIONS`.
-  const parAutofacture = new Map<string, string[]>();
+  const parAutofacture = new Map<string, typeof mesCommissions>();
   for (const c of mesCommissions)
     if (c.autofactureNumero)
       parAutofacture.set(c.autofactureNumero, [
         ...(parAutofacture.get(c.autofactureNumero) ?? []),
-        // Une prime de challenge n'a pas de facture client : rien à lire pour elle.
-        ...facturesClientDesLignes([c]),
+        c,
       ]);
   const paiementsIntegraux = new Map<string, Date | null>();
-  for (const [numero, factureIds] of parAutofacture)
-    paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
+  for (const [numero, lignes] of parAutofacture)
+    paiementsIntegraux.set(numero, (await departDeLaPiece(lignes)).depart);
+  // L'examen d'une commission suit le paiement de SON client, jamais la date d'une prime de la même pièce.
+  const paiementsClient = new Map<string, Date | null>();
+  for (const [numero, lignes] of parAutofacture)
+    if (lignes.some((l) => l.activite === "prime_challenge"))
+      paiementsClient.set(numero, await paiementIntegralLe(facturesClientDesLignes(lignes)));
+
+  const echeancesContrat = await echeancesContratParPiece(
+    [...parAutofacture].map(([numero, lignes]) => ({
+      numero,
+      apporteurId,
+      lignes,
+      emission: dateEmissionDeLaPiece(lignes),
+    })),
+  );
+
+  // Contrat 2.13 : sur une pièce qui porte aussi une prime, l'examen suit les seules commissions.
+  const avecPrime = [...parAutofacture].filter(([, ls]) => ls.some(estPrimeChallenge));
+  const sansPrime = await echeancesContratParPiece(
+    avecPrime.map(([numero, lignes]) => ({
+      numero,
+      apporteurId,
+      lignes: lignes.filter((l) => !estPrimeChallenge(l)),
+      emission: dateEmissionDeLaPiece(lignes),
+    })),
+  );
+  const avecPrimeNumeros = new Set(avecPrime.map(([numero]) => numero));
+  const echeancesVerification = new Map([
+    ...[...echeancesContrat].filter(([numero]) => !avecPrimeNumeros.has(numero)),
+    ...sansPrime,
+  ]);
 
   // Facture retardée par une information manquante : l'échéance inscrite sur la pièce prime.
   const figees = await echeancesFigees([...parAutofacture.keys()], apporteurId);
@@ -245,6 +324,14 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Versement mensuel : le contrat de la personne dit la phrase. Éteint : rien n'est lu.
+  const versementMensuel = versementMensuelActif()
+    ? {
+        auDix: await contratAuDixDe(apporteurId, maintenant),
+        paiements: await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient),
+      }
+    : undefined;
+
   const rendezVousPris = await lireRendezVousPris(
     new Map(reservations.map((r) => [r.presentationId, r])),
     mesPresentations.filter((x) => x.statut === "reservee").map((x) => x.id),
@@ -259,6 +346,7 @@ export async function lireEspaceCommissions(
 
   const vue = assemblerEspaceCommissions({
     rendezVousPris,
+    ...(versementMensuel ? { versementMensuel } : {}),
     facturesAControler,
     apporteurId,
     ...(lignes ? { lignes } : {}),
@@ -279,6 +367,9 @@ export async function lireEspaceCommissions(
     paiementsIntegraux,
     ...(figees.size > 0 ? { echeancesFigees: figees } : {}),
     recues,
+    paiementsClient,
+    echeancesContrat,
+    echeancesVerification,
     maintenant,
     presentations: mesPresentations,
     reservations,

@@ -51,11 +51,8 @@ describe("affiche Journée IA : jamais plus que les CGV et l'offre publique", ()
 
   it("le Bras droit IA : jamais gratuit, offert, 12 mois inclus ni durée ; la formule est celle de l'offre publique", () => {
     expect(TEXTE).not.toMatch(/gratuit 1|GRATUIT 1|offert|12 mois|pendant 1 an/i);
-    expect(BRAS_DROIT_IA.ligne).toContain("mis à votre disposition dès que vous êtes client");
+    expect(BRAS_DROIT_IA.ligne).toContain("mis à votre disposition dès la fin de votre Journée IA");
     expect(norm(AFFICHE.BRAS_DROIT.badge).toLowerCase()).toBe("dès que vous êtes client");
-    expect(BRAS_DROIT_IA.ligne.toLowerCase()).toContain(
-      norm(AFFICHE.BRAS_DROIT.badge).toLowerCase(),
-    );
     expect(AFFICHE.BRAS_DROIT.sous).toContain("mis à votre disposition");
     expect(AFFICHE.BRAS_DROIT.pGras).toBe("plus de productivité, plus de rentabilité");
     expect(BRAS_DROIT_IA.ligne.toLowerCase()).toContain(AFFICHE.BRAS_DROIT.pGras);

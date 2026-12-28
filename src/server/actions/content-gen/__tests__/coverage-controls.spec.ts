@@ -23,11 +23,20 @@ const headersMock = vi.fn();
 const queueAddMock = vi.fn();
 const queueRemoveRepeatableMock = vi.fn();
 const contentGenConfigUpsertMock = vi.fn(async (_a: unknown) => ({ key: "k" }));
+const contexteMock = vi.fn();
+const transactionMock = vi.fn();
+let verrou: Promise<void> = Promise.resolve();
+
+vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
+  lireContexteNouvelle: async () => contexteMock(),
+}));
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Verrou consultatif simulé : les transactions passent une à la fois.
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => transactionMock(fn),
     coverageCampaign: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       create: (args: any) => campaignCreateMock(args),
@@ -113,6 +122,29 @@ function getCreatedData(): Record<string, any> {
   return call[0].data;
 }
 
+const contexteLarge = () => ({
+  plafondGenerationJour: 1000,
+  dejaUtiliseJour: 0,
+  budgetJour: { valeur: 100_000, brideur: "test" },
+});
+
+async function transactionSimulee(fn: (tx: unknown) => Promise<unknown>): Promise<unknown> {
+  const precedent = verrou;
+  let liberer: () => void = () => undefined;
+  verrou = new Promise<void>((r) => {
+    liberer = r;
+  });
+  await precedent;
+  try {
+    return await fn({
+      $executeRaw: async () => 1,
+      coverageCampaign: { findUnique: (a: unknown) => campaignFindUniqueMock(a) },
+    });
+  } finally {
+    liberer();
+  }
+}
+
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 beforeEach(() => {
@@ -130,6 +162,9 @@ beforeEach(() => {
   campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: null });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
   campaignUpdateManyMock.mockResolvedValue({ count: 1 });
+  contexteMock.mockImplementation(contexteLarge);
+  verrou = Promise.resolve();
+  transactionMock.mockImplementation(transactionSimulee);
   headersMock.mockResolvedValue(new Headers());
   queueAddMock.mockResolvedValue({ id: "bull-job-1" });
   queueRemoveRepeatableMock.mockResolvedValue(undefined);
@@ -150,10 +185,10 @@ describe("createCampaign — cityProcessingMode", () => {
 });
 
 describe("createCampaign — startDate", () => {
-  it("status=scheduled si startDate futur fourni", async () => {
+  it("startDate futur : brouillon, date conservée (rien n'est programmé)", async () => {
     await createCampaign({ ...BASE_INPUT, startDate: FUTURE_DATE });
     const data = getCreatedData();
-    expect(data.status).toBe("scheduled");
+    expect(data.status).toBe("draft");
     expect(data.startDate).toBe(FUTURE_DATE);
   });
 
@@ -215,11 +250,12 @@ describe("createCampaign — defaults cohérents sans nouveaux champs", () => {
 
 describe("scheduleCampaign", () => {
   it("update status=scheduled + startDate", async () => {
-    await scheduleCampaign("campaign-1", FUTURE_DATE);
-    expect(campaignUpdateMock).toHaveBeenCalled();
+    campaignFindUniqueMock.mockResolvedValue({ status: "draft" });
+    expect(await scheduleCampaign("campaign-1", FUTURE_DATE)).toEqual({ ok: true });
+    expect(campaignUpdateManyMock).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const callArg: any = campaignUpdateMock.mock.calls[0]?.[0];
-    expect(callArg?.where?.id).toBe("campaign-1");
+    const callArg: any = campaignUpdateManyMock.mock.calls[0]?.[0];
+    expect(callArg?.where).toEqual({ id: "campaign-1", status: "draft" });
     expect(callArg?.data?.status).toBe("scheduled");
     expect(callArg?.data?.startDate).toBe(FUTURE_DATE);
   });
@@ -329,6 +365,12 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
   });
 
   it("deux envois depuis « brouillon » : le second est refusé, la campagne reste programmée", async () => {
+    // Lue deux fois : contrôle sous verrou, puis bascule.
+    campaignFindUniqueMock.mockResolvedValueOnce({
+      recurringSchedule: null,
+      status: "draft",
+      startDate: FUTURE_DATE,
+    });
     campaignFindUniqueMock.mockResolvedValueOnce({
       recurringSchedule: null,
       status: "draft",
@@ -336,6 +378,12 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
     });
     await launchCampaign("campaign-1", "draft");
     // Le premier envoi est passé : la base dit maintenant « programmée », l'écran périmé dit « brouillon ».
+    // Lue deux fois : contrôle sous verrou, puis bascule.
+    campaignFindUniqueMock.mockResolvedValueOnce({
+      recurringSchedule: null,
+      status: "scheduled",
+      startDate: FUTURE_DATE,
+    });
     campaignFindUniqueMock.mockResolvedValueOnce({
       recurringSchedule: null,
       status: "scheduled",
@@ -505,4 +553,129 @@ describe("pause / reprise : seulement depuis le bon statut, jamais d'exception",
     expect((await resumeCampaign("campaign-1")).ok).toBe(false);
     expect(contentGenConfigUpsertMock).not.toHaveBeenCalled();
   });
+});
+
+describe("contrôle de budget sur toutes les voies", () => {
+  const serre = () => ({
+    plafondGenerationJour: 1000,
+    dejaUtiliseJour: 0,
+    budgetJour: { valeur: 2, brideur: "test" },
+  });
+  const campagne = (status: string, o: Record<string, unknown> = {}) => ({
+    status,
+    dailyArticles: 3,
+    startDate: null,
+    startedAt: null,
+    pausedAt: null,
+    recurringSchedule: null,
+    archivedAt: null,
+    ...o,
+  });
+  const voies = [
+    ["launchCampaign", "draft", () => launchCampaign("campaign-1", "draft")],
+    ["resumeCampaign", "paused", () => resumeCampaign("campaign-1")],
+    ["scheduleCampaign", "draft", () => scheduleCampaign("campaign-1", FUTURE_DATE)],
+  ] as const;
+
+  it.each(voies)("budget dépassé : %s refuse, sans écriture ni journal", async (_n, st, agir) => {
+    const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+    contexteMock.mockImplementation(serre);
+    campaignFindUniqueMock.mockResolvedValue(campagne(st));
+    const r = await agir();
+    expect(r).toMatchObject({ ok: false });
+    expect(r.ok ? "" : r.message).toContain("Budget du jour");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(logActivity).not.toHaveBeenCalled();
+  });
+
+  it.each(voies)("campagne archivée : %s refuse", async (_n, st, agir) => {
+    campaignFindUniqueMock.mockResolvedValue(campagne(st, { archivedAt: new Date() }));
+    expect(await agir()).toEqual({
+      ok: false,
+      message: "Cette campagne est archivée : elle ne peut plus être lancée.",
+    });
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["cancelled", "completed", "running"])("scheduleCampaign sur %s : refus", async (st) => {
+    campaignFindUniqueMock.mockResolvedValue(campagne(st));
+    expect(await scheduleCampaign("campaign-1", FUTURE_DATE)).toEqual({
+      ok: false,
+      message: "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.",
+    });
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it("reprise au rythme réduit : même écriture, deux rythmes au journal, dit à l'écran", async () => {
+    const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+    contexteMock.mockImplementation(() => ({
+      ...serre(),
+      budgetJour: { valeur: 15, brideur: "t" },
+    }));
+    campaignFindUniqueMock.mockResolvedValue(campagne("paused", { dailyArticles: 10 }));
+    expect(await resumeCampaign("campaign-1")).toEqual({
+      ok: true,
+      message:
+        "Reprise à 5 articles par jour au lieu de 10, pour tenir dans le plafond et le budget.",
+    });
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(1);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect((campaignUpdateManyMock.mock.calls[0] as any[])[0].data.dailyArticles).toBe(5);
+    expect(logActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "content-gen.campaign.resume",
+        changes: expect.objectContaining({ rythmeDemande: 10, rythmeReel: 5 }),
+      }),
+    );
+  });
+
+  it("launchCampaign ne réduit jamais le rythme : il refuse", async () => {
+    contexteMock.mockImplementation(() => ({
+      ...serre(),
+      budgetJour: { valeur: 15, brideur: "t" },
+    }));
+    campaignFindUniqueMock.mockResolvedValue(campagne("draft", { dailyArticles: 10 }));
+    expect((await launchCampaign("campaign-1", "draft")).ok).toBe(false);
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it("deux lancements simultanés avec de la place pour un seul : un accepté, un refusé", async () => {
+    let engage = 0;
+    contexteMock.mockImplementation(() => ({
+      plafondGenerationJour: 3,
+      dejaUtiliseJour: engage,
+      budgetJour: { valeur: 100, brideur: "t" },
+    }));
+    campaignFindUniqueMock.mockResolvedValue(campagne("draft"));
+    campaignUpdateManyMock.mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      engage += 3;
+      return { count: 1 };
+    });
+    const r = await Promise.all([
+      launchCampaign("campaign-a", "draft"),
+      launchCampaign("campaign-b", "draft"),
+    ]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["lancement", "draft", "content-gen.campaign.launch", () => launchCampaign("c1", "draft")],
+    ["reprise", "paused", "content-gen.campaign.resume", () => resumeCampaign("c1")],
+  ])(
+    "%s : la transaction expire après la bascule = succès, journal écrit une fois",
+    async (_n, st, action, agir) => {
+      const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+      campaignFindUniqueMock.mockResolvedValue(campagne(st));
+      transactionMock.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => {
+        await transactionSimulee(fn);
+        throw new Error("Transaction already closed");
+      });
+      expect(await agir()).toMatchObject({ ok: true });
+      expect(logActivity).toHaveBeenCalledTimes(1);
+      expect(logActivity).toHaveBeenCalledWith(expect.objectContaining({ action }));
+    },
+  );
 });

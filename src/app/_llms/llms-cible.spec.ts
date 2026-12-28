@@ -83,6 +83,13 @@ import {
   auFormatNorme,
   propreLlms,
 } from "@/app/_llms/faits-communs";
+import { PAGES_POUR } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
+import {
+  PAGES_PUBLICS_ET_SECTEURS,
+  PAGES_REFERENCE_EN_BREF,
+  lignesEnBrefLlms,
+  pagesEnBrefServies,
+} from "@/app/_llms/pages-en-bref";
 import { deuxPremieresPhrases, phrasesDe } from "@/app/_llms/reference";
 import { routing } from "@/i18n/routing";
 
@@ -616,7 +623,10 @@ describe("8. Chaque lien mène à une page qui existe", () => {
   const routeFr = (chemin: string) =>
     chemin === "" ||
     motifs.some((m) => m.test(chemin)) ||
-    existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx"));
+    existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx")) ||
+    // Pages « L'IA pour… » : route dynamique `pour/[public]`, une page par entrée de `PAGES_POUR`.
+    (PAGES_POUR.some((p) => chemin === `/pour/${p.slug}`) &&
+      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx")));
 
   /** Les adresses hors `/fr` que les fichiers ont le droit de citer : liste fermée. */
   const HORS_FR = [
@@ -939,7 +949,10 @@ describe("11. R20 : format, liens et versions Markdown", () => {
             expect(existsSync(racine(`[locale]${fr}/route.ts`)), `flux absent : ${a}`).toBe(true);
             continue;
           }
-          const cle = cleDeRoute(fr);
+          // Pages « L'IA pour… » : route dynamique, hors de `routing.pathnames`.
+          const cle = PAGES_POUR.some((p) => fr === `/pour/${p.slug}`)
+            ? "/pour/[public]"
+            : cleDeRoute(fr);
           expect(cle, `aucune route française pour ${a}`).toBeDefined();
           // Hors `pages.xml` mais listées par un plan dédié (`glossaire.xml`, `sitemap-videos.xml`).
           if (cle !== "/glossaire" && cle !== "/videos") {
@@ -984,4 +997,31 @@ describe("11. R20 : format, liens et versions Markdown", () => {
     }
     expect(await lireLlms()).toContain("versions texte (Markdown)");
   }, 30_000);
+});
+
+describe("Pages 2027 en ligne : une ligne par page, texte du bloc « En bref »", () => {
+  const TOUTES = [...PAGES_PUBLICS_ET_SECTEURS, ...PAGES_REFERENCE_EN_BREF];
+  const simple = (t: string) => t.replace(/[\u00a0\u202f]/g, " ");
+
+  it("llms-full.txt : chaque page servie y figure une fois, avec le texte de la page, mot pour mot", async () => {
+    const corps = await lireFull();
+    const servies = pagesEnBrefServies(TOUTES);
+    // Aucune page écartée en silence : un « En bref » qui porte un mot hors canal rougit ici.
+    expect(servies.map((p) => p.chemin)).toEqual(TOUTES.map((p) => p.chemin));
+    for (const p of servies) {
+      expect(corps.split(`(${SITE}/fr${p.chemin}): ${simple(p.enBref)}`), p.chemin).toHaveLength(2);
+    }
+    for (const l of lignesEnBrefLlms(TOUTES, SITE)) expect(l).toMatch(LIEN_NORME);
+  }, 30_000);
+
+  it("llms.txt : seul l'index des secteurs, sous « Ressources de référence »", async () => {
+    const ressources = section(await lireLlms(), "Ressources de référence");
+    expect(ressources).toContain(`(${SITE}/fr/secteurs)`);
+    expect(ressources).not.toContain(`${SITE}/fr/pour/`);
+  }, 30_000);
+
+  it("le texte vient de la page : le module ne retape aucun « En bref »", () => {
+    const src = readFileSync(path.join(process.cwd(), "src/app/_llms/pages-en-bref.ts"), "utf8");
+    for (const p of TOUTES) expect(src, p.chemin).not.toContain(p.enBref.slice(0, 40));
+  });
 });
