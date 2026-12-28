@@ -167,7 +167,10 @@ export async function enregistrerAccordRecu(e: {
   challengeId: string;
   apporteurId: string;
   adminId: string;
-}): Promise<ResultatAcceptation> {
+}): Promise<
+  | { ok: true; ajoute: boolean }
+  | { ok: false; code: Extract<ResultatAcceptation, { ok: false }>["code"] }
+> {
   const c = await prisma.challengeApporteur.findUnique({
     where: { id: e.challengeId },
     select: {
@@ -180,7 +183,7 @@ export async function enregistrerAccordRecu(e: {
   });
   if (!c || !acceptationDemandee(c) || !c.reglementSha256)
     return { ok: false, code: "indisponible" };
-  if (await lireAcceptation(c, e.apporteurId)) return { ok: true };
+  if (await lireAcceptation(c, e.apporteurId)) return { ok: true, ajoute: false };
   try {
     await prisma.challengeAcceptation.create({
       data: {
@@ -195,8 +198,9 @@ export async function enregistrerAccordRecu(e: {
     });
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2002") throw err;
+    return { ok: true, ajoute: false };
   }
-  return { ok: true };
+  return { ok: true, ajoute: true };
 }
 
 /**

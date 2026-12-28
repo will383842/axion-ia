@@ -32,7 +32,6 @@ const FAMILLE_DE_FILE: Readonly<Record<CleFileATraiter, FamilleATraiter>> = {
 export { FAMILLES_A_TRAITER, type AjoutATraiter, type FamilleATraiter };
 
 const FAMILLE_SANS_LIGNE: Partial<Record<FamilleATraiter, string>> = {
-  Messages: "Les retours des apporteurs n'ont pas encore d'écran : rien n'est compté ici.",
   Challenges: "Les challenges sont éteints : rien n'est compté ici.",
 };
 
