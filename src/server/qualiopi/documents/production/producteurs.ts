@@ -92,7 +92,6 @@ import {
   inscriptionsActives,
 } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import {
-  MARQUE_KIT_SALARIES_DU_CLIENT,
   inscriptionsDuClient,
   prixDuClientCents,
   refusAucunSalarie,
@@ -100,6 +99,7 @@ import {
   type RefusInscriptions,
 } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { metadataPerimetre } from "@/server/qualiopi/financements/perimetre-entreprise";
 import { prixDeSiegeCents } from "@/server/qualiopi/financements/inter-entreprises";
 import {
   dureeReferenceHeures,
@@ -262,7 +262,7 @@ async function participantsConvention(
     readonly nbParticipantsPrevus: number;
     readonly montantHtCents: number;
     readonly enrollments: ReadonlyArray<
-      Parameters<typeof mentionsStagiairesDe>[0]["enrollments"][number] &
+      { readonly id: string } & Parameters<typeof mentionsStagiairesDe>[0]["enrollments"][number] &
         Parameters<typeof prixDuClientCents>[1][number] &
         Parameters<typeof refusEntrepriseManquante>[1][number]
     >;
@@ -273,6 +273,8 @@ async function participantsConvention(
       ok: true;
       prixHtCents: number;
       champs: ReturnType<typeof mentionsStagiairesDe> & { effectif: number };
+      /** Inter : l'entreprise et les inscriptions nommées, à figer sur la pièce. */
+      perimetre?: Record<string, unknown>;
     }
   | RefusInscriptions
 > {
@@ -300,6 +302,8 @@ async function participantsConvention(
       effectif: siens.length,
       ...mentionsStagiairesDe({ nbParticipantsPrevus: siens.length, enrollments: siens }),
     },
+    // L'identifiant d'ORIGINE du client, comme en colonne : la fusion se résout à la lecture.
+    ...(lue.clientId !== null ? { perimetre: metadataPerimetre(lue.clientId, siens) } : {}),
   };
 }
 
@@ -339,6 +343,15 @@ export interface OptionsProduction {
    * Ignorée par les autres producteurs.
    */
   versionTexte?: 1 | 2;
+}
+
+/** Les options de production, complétées du périmètre de la pièce (rien à ajouter en intra). */
+function avecPerimetre(
+  opts: OptionsProduction | undefined,
+  perimetre: Record<string, unknown> | undefined,
+): OptionsProduction | undefined {
+  if (perimetre === undefined) return opts;
+  return { ...opts, metadata: { ...(opts?.metadata ?? {}), ...perimetre } };
 }
 
 function optionsGenerate(opts?: OptionsProduction): {
@@ -472,6 +485,7 @@ export async function produireConvention(
       // Lot 1ter §6 — la convention doit NOMMER les stagiaires.
       enrollments: {
         select: {
+          id: true,
           statut: true,
           clientId: true,
           financementType: true,
@@ -543,8 +557,8 @@ export async function produireConvention(
 
   const doc = await generateDocument({
     type: "convention",
-    ...optionsGenerate(opts),
-    ...optionsCondition(condition, opts),
+    ...optionsGenerate(avecPerimetre(opts, participants.perimetre)),
+    ...optionsCondition(condition, avecPerimetre(opts, participants.perimetre)),
     buildElement: (numero) =>
       React.createElement(ConventionPdf, {
         data: {
@@ -616,6 +630,7 @@ export async function produireConventionTripartite(
       financementType: true,
       enrollments: {
         select: {
+          id: true,
           statut: true,
           clientId: true,
           financementType: true,
@@ -699,8 +714,8 @@ export async function produireConventionTripartite(
 
   const doc = await generateDocument({
     type: "convention_tripartite",
-    ...optionsGenerate(opts),
-    ...optionsCondition(condition, opts),
+    ...optionsGenerate(avecPerimetre(opts, participants.perimetre)),
+    ...optionsCondition(condition, avecPerimetre(opts, participants.perimetre)),
     buildElement: (numero) =>
       React.createElement(ConventionTripartitePdf, {
         data: {
@@ -1630,6 +1645,7 @@ export async function produireKitOpco(
       enrollments: {
         where: { ...inscriptionsActives() },
         select: {
+          id: true,
           statut: true,
           clientId: true,
           financementType: true,
@@ -1703,12 +1719,15 @@ export async function produireKitOpco(
   const doc = await generateDocument({
     type: "kit_opco",
     // Régénération motivée = RECTIFICATION, pas duplicata (cf. `rectificationMotif`).
-    ...optionsGenerate(opts),
-    // Marque lue avant tout renvoi : un kit inter qui ne la porte pas nomme peut-être les salariés
-    // d'une autre entreprise (`suivi-entreprise/envoi.ts`).
-    ...(session.interEntreprises
-      ? { metadata: { ...(opts?.metadata ?? {}), [MARQUE_KIT_SALARIES_DU_CLIENT]: true } }
-      : {}),
+    // Périmètre relu avant tout envoi et à chaque téléchargement (`perimetre-entreprise.ts`).
+    ...optionsGenerate(
+      avecPerimetre(
+        opts,
+        session.interEntreprises && lue.clientId !== null
+          ? metadataPerimetre(lue.clientId, inscrits)
+          : undefined,
+      ),
+    ),
     buildElement: (numero) =>
       React.createElement(KitOpcoPdf, {
         data: {

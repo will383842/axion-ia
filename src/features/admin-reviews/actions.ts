@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
 import { pingIndexNow } from "@/lib/indexnow";
-import { readCv, deleteCv } from "@/server/careers/cv-storage";
+import { lireCvVerifie, deleteCv } from "@/server/careers/cv-storage";
 import { storeReviewPhotoPublic, deleteReviewPhotoPublic } from "@/server/reviews/photo-storage";
 import { getServiceLine } from "@/lib/reviews/service-lines";
 import { estMotifRefus } from "@/lib/reviews/motifs-refus";
@@ -27,7 +27,12 @@ import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { auth } from "@/auth";
 import type { Prisma, CustomerReviewStatus } from "../../../prisma/generated/client";
 
-export type AdminReviewActionState = { ok: true } | { ok: false; error: string };
+/** `photoEcartee` : avis publié sans sa photo, refusée par l'antivirus. */
+export type AdminReviewActionState =
+  { ok: true; photoEcartee?: true } | { ok: false; error: string };
+
+const PHOTO_NON_CONTROLEE =
+  "La photo n'a pas pu être contrôlée : rien n'a été publié. Réessayez dans quelques minutes.";
 
 // Guard auth local (pas d'import cross-domaine) : rôles admin autorisés en écriture.
 interface AdminSession {
@@ -250,11 +255,23 @@ export async function publishReviewAction(
       current,
       new Date(),
     );
+    let photoEcartee = false;
     if (current.photoStoragePath && !current.photoUrl) {
       try {
-        const buf = await readCv(current.photoStoragePath);
-        extra.photoUrl = await storeReviewPhotoPublic(buf, current.id);
-        extra.photoAlt = `Photo de ${current.authorFirstName} ${current.authorLastInitial}`.trim();
+        const lecture = await lireCvVerifie(
+          current.photoStoragePath,
+          "photo d'avis client, à la publication",
+          { dossier: { type: "customer_review", id: current.id } },
+        );
+        // Sans verdict, rien n'est publié : l'avis partirait sans sa photo, sans que rien ne le dise.
+        if (lecture.etat === "muet") return { ok: false, error: PHOTO_NON_CONTROLEE };
+        if (lecture.etat === "ok") {
+          extra.photoUrl = await storeReviewPhotoPublic(lecture.octets, current.id);
+          extra.photoAlt =
+            `Photo de ${current.authorFirstName} ${current.authorLastInitial}`.trim();
+        } else {
+          photoEcartee = true;
+        }
       } catch (e) {
         Sentry.captureException(e, { tags: { action: "publishReviewAction:photo" } });
       }
@@ -262,7 +279,10 @@ export async function publishReviewAction(
 
     const updated = await setStatus(id, "published", session, extra);
     if (!updated) return { ok: false, error: "Transition impossible." };
-    await logActivity(session, "review.publish", id, { rating: updated.rating });
+    await logActivity(session, "review.publish", id, {
+      rating: updated.rating,
+      ...(photoEcartee ? { photo: "ecartee" } : {}),
+    });
     // M23 : e-mail à l'auteur, première publication seulement, derrière son interrupteur (éteint).
     await notifierPublicationAvis({
       avisId: id,
@@ -271,7 +291,7 @@ export async function publishReviewAction(
     });
     revalidateAndPing(publicPaths(updated), "review-publish");
     revalidatePath(adminPath("fr", "avis"));
-    return { ok: true };
+    return photoEcartee ? { ok: true, photoEcartee } : { ok: true };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "publishReviewAction" } });
     return { ok: false, error: "Erreur lors de la publication." };

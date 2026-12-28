@@ -27,6 +27,7 @@ import {
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
+import { accordAffiche } from "./accord-affiche";
 import { lireNiveauxMontres } from "./challenge-niveaux";
 import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
@@ -440,6 +441,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
             titre: c.titre,
             regle: regle.principale,
             rassurance: regle.rassurance,
+            ...(accordAffiche(c.reglement).acceptationRequise ? { accordDemande: true } : {}),
             gabaritRepli: "apporteur-lien-espace",
             ...(lien ? { lien } : {}),
             origine: "console",

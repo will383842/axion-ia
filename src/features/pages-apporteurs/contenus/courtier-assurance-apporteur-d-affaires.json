@@ -4,6 +4,7 @@
   "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
+  "accroche": "Vos clients professionnels vous parlent de leurs équipes débordées, et vos contrats habituels ne répondent pas à ce sujet.",
   "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
   "fil": "Courtier en assurance",
@@ -365,6 +366,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quoi ajouter à côté de vos mandats ?",
+    "accent": "mandats",
+    "espace": "Vérification faite de vos mandats, l'espace personnel garde à part les dirigeants présentés et les commissions de cette seconde activité.",
+    "pageWeb": "Une page web distincte à votre nom évite de mêler votre cabinet et les offres d'Axion-IA.com auprès des dirigeants.",
+    "carte": "Gardez cette carte à imprimer séparée de celle du cabinet : son QR ouvre votre page, sans confusion des rôles."
+  },
   "premierClient": {
     "intertitre": "Quel client professionnel rencontrer d'abord ?",
     "accent": "rencontrer d'abord",

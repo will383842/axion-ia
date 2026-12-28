@@ -2,9 +2,9 @@
  * Châssis e-mail 2027 (lot E0) : la mise en page de la refonte, à côté de l'ancienne.
  *
  * Il reçoit EXACTEMENT les propriétés de `EmailLayout` (`EmailLayoutProps`) : les 216 gabarits n'ont pas
- * à changer pour être rendus ici. Branché par un crochet de `_layout.tsx` (`chassisAlternatif`), seulement
- * quand l'interrupteur de la famille ou l'aperçu de la console l'allume (`choix.ts`) — éteint, ce fichier
- * n'est jamais exécuté.
+ * à changer pour être rendus ici. Branché par un crochet de `_layout.tsx` (`chassisAlternatif`),
+ * quand l'interrupteur de la famille ou l'aperçu de la console l'allume (`choix.ts`) : les huit familles
+ * sont en service depuis le 28/12/2026. Une famille remise à « ancienne » n'exécute plus ce fichier.
  *
  * Maquette `31-emails/maquettes/00-chassis.html`, charte § 13.2 : 600 px, tableaux `role="presentation"`,
  * styles en ligne, fond ivoire, carte blanche arrondie, titre Manrope 800, bouton brique 52 px (VML pour
@@ -23,6 +23,7 @@ import type { CSSProperties, ReactElement } from "react";
 import {
   BASE_URL,
   assertPreEnTeteDistinct,
+  extraireSalutation,
   MENTION_LIEN_PERSONNEL,
   REGIME_FAMILLE,
   lireReviewStats,
@@ -38,7 +39,7 @@ import type { ContexteHabillage, Habillage } from "./habillage";
 import type { FamilleEmail2027 } from "./interrupteur";
 import { COULEURS, LARGEUR, LOGO, POLICE_TEXTE, TAILLES } from "./jetons";
 import { Pied } from "./pied";
-import { decisionPied, piedNeutreRepris } from "./regles";
+import { decisionPied } from "./regles";
 import { TEXTES, type TextesChassis } from "./textes";
 import { avecUtm, APPEL_URL, LINKEDIN_SOCIETE, REVIEW_URL, SITE_URL_PARTAGE } from "./utm";
 
@@ -78,6 +79,7 @@ export function ChassisV2027(
     cta,
     ctaSecret,
     piedNeutre,
+    interne,
     eyebrow,
     trust,
     snowball,
@@ -110,6 +112,7 @@ export function ChassisV2027(
     familleAncienne: famille,
     reseauxAutorises: regime.reseauxSociaux === "complet",
     sansReseauxSociaux: sansReseauxSociaux === true,
+    interne: interne === true,
     unsubscribeHref,
     oppositionHref: donnees.oppositionHref,
   });
@@ -134,6 +137,8 @@ export function ChassisV2027(
       (famille === "B" || famille === "D");
   const signatureEquipe = !apporteur && signature === "equipe";
   const signatureCourte = apporteur || signature === "fondateur-court";
+  // Famille apporteur : la salutation est seule sur sa ligne, comme dans l'ancien châssis.
+  const corps = apporteur ? extraireSalutation(children) : null;
   const noteSousBouton =
     ctaNote ?? (apporteur && ctaSecret === true ? MENTION_LIEN_PERSONNEL : undefined);
   const lienEspace = donnees.lienEspace;
@@ -268,7 +273,12 @@ export function ChassisV2027(
                         ) : null}
                         {habillage.avantCorps?.(ctx)}
                         <span data-bloc="debut-corps" data-skip-in-text="true" />
-                        {children}
+                        {corps ? (
+                          <p data-ax="salutation" style={texte()}>
+                            {corps.salut}
+                          </p>
+                        ) : null}
+                        {corps ? corps.reste : children}
                         <span data-bloc="fin-corps" data-skip-in-text="true" />
                         {habillage.apresCorps?.(ctx)}
                         {cta ? (
@@ -362,7 +372,7 @@ export function ChassisV2027(
                             libelle={t.referralCta}
                           />
                         ) : null}
-                        {regime.soupapeReponse ? (
+                        {regime.soupapeReponse && interne !== true ? (
                           <p
                             className="ax-muted rule"
                             data-bloc="soupape"
@@ -396,7 +406,7 @@ export function ChassisV2027(
                           t={t}
                           decision={decision}
                           familleAncienne={famille}
-                          piedNeutre={piedNeutreRepris(contexte.nom, piedNeutre)}
+                          piedNeutre={piedNeutre === true}
                           footerComplet={regime.footerComplet}
                           espaceApporteur={donnees.espaceApporteur === true}
                           unsubscribeLabel={unsubscribeLabel}

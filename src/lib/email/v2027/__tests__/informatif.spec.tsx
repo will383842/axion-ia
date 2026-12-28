@@ -1,7 +1,6 @@
 /**
  * Famille « informatif » en 2027 (lot E8) : pastille, récapitulatif chiffré du rapport du simulateur, lien
- * d'opposition visible et LinkedIn seul, aucun NaN ni « undefined ». L'interrupteur reste « ancienne » : on rend
- * en aperçu. La charge du rapport est CONSTRUITE ICI (`payloads-exemple.ts` n'est pas modifié).
+ * d'opposition visible et LinkedIn seul, aucun NaN ni « undefined ». Rendu forcé par l'aperçu : ne dépend pas de l'interrupteur. La charge du rapport est CONSTRUITE ICI (`payloads-exemple.ts` n'est pas modifié).
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -92,9 +91,9 @@ beforeAll(async () => {
   });
 }, 120_000);
 
-describe("informatif : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.informatif).toBe("ancienne");
+describe("informatif : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.informatif).toBe("v2027");
   });
 });
 

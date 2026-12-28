@@ -89,10 +89,11 @@ describe("ConventionEnvoiEmail", () => {
   // ces valeurs dans `process.env.COMPANY_*`, dont le repli était la CHAÎNE VIDE
   // — un e-mail rendu sans ces variables (le worker est une app Coolify à part,
   // avec son propre environnement) partait sans adresse ni SIREN, en silence.
-  it("porte l'identité légale complète, complément d'adresse SIRENE inclus", async () => {
+  it("porte l'identité légale complète, sans le complément de domiciliation", async () => {
     const h = await html(PAYLOAD);
     expect(h).toContain("AXION IA SAS");
-    expect(h).toContain("ELITE BUREAUX - boîte 53");
+    expect(h).toContain("11 Avenue Paul Verlaine, 38100 Grenoble");
+    expect(h).not.toMatch(/bo[îi]te\s*53|ELITE BUREAUX/i);
     expect(h).toContain("108018631");
   });
 

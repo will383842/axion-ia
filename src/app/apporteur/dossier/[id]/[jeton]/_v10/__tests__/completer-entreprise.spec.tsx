@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
     statut: string;
     emisLe?: Date | null;
     acquitteLe: Date | null;
+    resultat?: string | null;
   }>,
   proposer: vi.fn(),
   emprunt: vi.fn(async () => null as string | null),
@@ -167,7 +168,15 @@ describe("les cinq états", () => {
       { presentationId: P, type: "ville", statut: "valide", emisLe: new Date(), acquitteLe: null },
     ];
     expect(await rendre()).toContain("pas encore transmis");
-    h.lignes = [{ presentationId: P, type: "ville", statut: "valide", acquitteLe: new Date() }];
+    h.lignes = [
+      {
+        presentationId: P,
+        type: "ville",
+        statut: "valide",
+        acquitteLe: new Date(),
+        resultat: "entreprise_rapprochee:1_rempli_0_proposee",
+      },
+    ];
     expect(await rendre()).toContain("validé et transmis");
   });
 });

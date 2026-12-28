@@ -12,6 +12,8 @@
 import { createServer, type Server } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/server/securite/alertes-fichiers", () => ({ signalerVerdict: vi.fn() }));
+
 let serveur: Server | null = null;
 
 afterEach(async () => {

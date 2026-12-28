@@ -758,3 +758,71 @@ describe("versement mensuel : la même date que le règlement généré", () => 
     },
   );
 });
+
+describe("ce que la carte doit pouvoir dire (recette 5-H1)", () => {
+  const prime = () => h.e.primes[0]!;
+  const commissionPrime = (o: Record<string, unknown>) => {
+    h.e.commissions.push({
+      id: "com-prime",
+      apporteurId: A1,
+      activite: "prime_challenge",
+      montantCents: 9_000,
+      statut: "due",
+      ...o,
+    });
+    Object.assign(prime(), {
+      statut: "validee",
+      palierRang: 1,
+      montantHtCents: 9_000,
+      commissionId: "com-prime",
+    });
+  };
+
+  it("sans rien de particulier : aucun champ neuf", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    const l = await ligne();
+    for (const champ of ["avenantRequis", "surSaFacture", "corrigee", "suspendue", "versement"])
+      expect(l).not.toHaveProperty(champ);
+  });
+
+  it("avenant refusé : dit ; contrat sans avenant : la facture de la personne", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    h.voie = "ferme";
+    expect((await ligne()).avenantRequis).toBe(true);
+    h.voie = "facture_apporteur";
+    const l = await ligne();
+    expect([l.avenantRequis, l.surSaFacture]).toEqual([undefined, true]);
+  });
+
+  it("montant corrigé, sous le premier niveau : dit, et la prime garde sa date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({});
+    prime()["montantCorrigeHtCents"] = 9_000;
+    const l = await ligne();
+    expect(l.corrigee).toBe(true);
+    expect(l.totalEnregistreHtCents).toBe(9_000);
+    expect(l.marches.every((m) => m.etat === "neutre")).toBe(true);
+    expect(l.versement).toEqual({ verseeLe: null, verseeAuPlusTard: "2027-04-26" });
+  });
+
+  it("corrigée puis virée : le jour du virement", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({ statut: "versee", verseeAt: new Date("2027-04-02T10:00:00Z") });
+    prime()["montantCorrigeHtCents"] = 9_000;
+    expect((await ligne(A1, "2027-04-03")).versement).toEqual({
+      verseeLe: "2027-04-02",
+      verseeAuPlusTard: null,
+    });
+  });
+
+  it("commission suspendue : dite, sans date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({ litigeDepuis: new Date("2027-02-22T10:00:00Z") });
+    expect((await ligne()).suspendue).toBe(true);
+  });
+});

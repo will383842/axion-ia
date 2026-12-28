@@ -1,0 +1,320 @@
+{
+  "club-d-affaires-apporteur-d-affaires": [
+    {
+      "question": "Une recommandation rémunérée est-elle compatible avec le règlement d'un club d'affaires ?",
+      "reponse": "Cela dépend de chaque club : certains encadrent les affaires rémunérées entre membres. Lisez le règlement du vôtre et, en cas de doute, interrogez son bureau avant de déclarer une entreprise.",
+      "droit": true
+    },
+    {
+      "question": "Faut-il dire aux autres membres que je touche une commission ?",
+      "reponse": "Nous vous le conseillons : un membre qui l'apprend après coup peut se sentir trompé. Dites simplement que vous êtes rémunéré si son entreprise devient cliente, et vérifiez ce que votre club impose.",
+      "droit": true
+    },
+    {
+      "question": "Comment devenir apporteur d'affaires quand on a un bon réseau ?",
+      "reponse": "Prenez rendez-vous, lisez le contrat, puis signez avec un SIREN actif. Commencez par les dirigeants avec qui vous avez réellement échangé et qui acceptent que vous transmettiez leurs coordonnées."
+    },
+    {
+      "question": "Combien de contacts faut-il pour commencer comme apporteur d'affaires ?",
+      "reponse": "Un seul suffit : le contrat ne fixe aucun volume. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente."
+    },
+    {
+      "question": "Peut-on recommander un prestataire IA dans un réseau d'entrepreneurs sans le représenter ?",
+      "reponse": "Oui : l'apporteur d'affaires d'Axion-IA.com n'a aucun mandat. Il signale une entreprise intéressée, puis Axion-IA.com propose, négocie et facture seule.",
+      "droit": true
+    }
+  ],
+  "combien-gagne-un-apporteur-d-affaires": [
+    {
+      "question": "Un apporteur d'affaires est-il payé au fixe ou au pourcentage ?",
+      "reponse": "Chez Axion-IA.com, les deux existent, à titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés. Il n'y a pas de salaire."
+    },
+    {
+      "question": "Quel pourcentage de commission touche un apporteur d'affaires chez Axion-IA.com ?",
+      "reponse": "Le pourcentage porte sur la mise en service : {{taux}} du montant hors taxes payé, à titre indicatif, selon le contrat. La Journée IA ouvre, elle, un forfait par journée payée."
+    },
+    {
+      "question": "Peut-on vivre de l'apport d'affaires ?",
+      "reponse": "Cela dépend des ventes réellement payées par les entreprises que vous présentez, et personne ne peut les prévoir. Commencez à côté de votre activité actuelle, puis jugez sur vos propres résultats."
+    },
+    {
+      "question": "Y a-t-il un plafond sur les commissions d'apporteur ?",
+      "reponse": "Le contrat ne plafonne pas le nombre d'entreprises que vous pouvez présenter. Chaque commission suit une vente payée par une entreprise qui vous est attribuée."
+    },
+    {
+      "question": "La commission d'un apporteur d'affaires est-elle imposable ?",
+      "reponse": "Oui, c'est un revenu professionnel à déclarer. Le traitement dépend de votre statut : consultez impots.gouv.fr ou un conseil avant de vous décider.",
+      "droit": true
+    }
+  ],
+  "comment-fonctionne-l-apport-d-affaires": [
+    {
+      "question": "Qu'est-ce qu'un apporteur d'affaires, en une phrase ?",
+      "reponse": "C'est un indépendant qui présente une entreprise intéressée à une société, contre une commission si une vente est payée. Il ne vend pas et ne négocie pas.",
+      "droit": true
+    },
+    {
+      "question": "Faut-il un contrat écrit pour être apporteur d'affaires ?",
+      "reponse": "Chez Axion-IA.com, oui : vous signez un contrat avant de déclarer votre première entreprise. Il fixe votre rôle, la commission, la réservation et la façon d'arrêter.",
+      "droit": true
+    },
+    {
+      "question": "Qui signe le devis avec l'entreprise que vous avez présentée ?",
+      "reponse": "L'entreprise traite directement avec Axion-IA.com, qui propose, négocie, facture et encaisse seule. Vous n'avez ni devis à rédiger ni argent à recevoir du client."
+    },
+    {
+      "question": "Comment prouver que c'est moi qui ai présenté l'entreprise ?",
+      "reponse": "Votre déclaration est horodatée par le serveur d'Axion-IA.com et cet horodatage fait foi, sauf preuve contraire. Déclarez donc l'entreprise dès que son représentant a donné son accord.",
+      "droit": true
+    },
+    {
+      "question": "Que se passe-t-il si l'entreprise présentée dit ne pas me connaître ?",
+      "reponse": "Déclarez seulement un représentant que vous avez rencontré ou joint. S'il indique n'avoir eu aucun échange avec vous, la réservation ou l'attribution s'éteint.",
+      "droit": true
+    }
+  ],
+  "commercial-independant-apporteur-d-affaires": [
+    {
+      "question": "Quelle différence entre un commercial indépendant et un apporteur d'affaires ?",
+      "reponse": "Le commercial indépendant peut vendre et négocier selon ses contrats. L'apporteur d'affaires d'Axion-IA.com présente seulement : il n'a aucun mandat et ne fixe aucun prix.",
+      "droit": true
+    },
+    {
+      "question": "Une clause de non-concurrence m'empêche-t-elle de recommander La Journée IA ?",
+      "reponse": "Cela dépend de son texte : secteur, produits, durée et territoire visés. Relisez chaque contrat signé et, en cas de doute, demandez l'avis d'un conseil avant de déclarer une entreprise.",
+      "droit": true
+    },
+    {
+      "question": "Quelles offres à la commission ajouter quand on est commercial freelance ?",
+      "reponse": "Choisissez des offres qui ne concurrencent pas vos mandats et que vous comprenez bien. La Journée IA se présente en quelques phrases, et Axion-IA.com conduit la vente."
+    },
+    {
+      "question": "Un VRP multicarte peut-il devenir apporteur d'affaires ?",
+      "reponse": "Le VRP est un salarié : ses contrats de travail peuvent limiter d'autres activités. Relisez-les, informez vos employeurs si nécessaire, et notez qu'un SIREN actif est demandé pour signer.",
+      "droit": true
+    }
+  ],
+  "consultant-apporteur-d-affaires": [
+    {
+      "question": "Un consultant doit-il informer son client de la commission qu'il touche ?",
+      "reponse": "La transparence est la règle prudente, et certaines missions ou professions l'exigent. Dites-le avant la présentation, idéalement par écrit, et vérifiez vos conditions de mission.",
+      "droit": true
+    },
+    {
+      "question": "Recommander un prestataire IA à son client crée-t-il un conflit d'intérêts ?",
+      "reponse": "Il peut en exister un quand vous conseillez ce client sur ce sujet. Annoncez votre rémunération, laissez-le comparer librement et abstenez-vous si votre mission vous l'interdit.",
+      "droit": true
+    },
+    {
+      "question": "Quel prestataire IA recommander à une PME quand on est consultant ?",
+      "reponse": "Comparez la méthode, le prix affiché et ce que l'entreprise garde ensuite. Axion-IA.com propose La Journée IA : un audit le matin, puis la formation des équipes."
+    },
+    {
+      "question": "Un consultant en portage salarial peut-il toucher une commission d'apport ?",
+      "reponse": "Le contrat d'Axion-IA.com demande un SIREN actif, ce que le portage ne donne pas à lui seul. Voyez avec votre société de portage si une activité indépendante à côté est permise.",
+      "droit": true
+    },
+    {
+      "question": "Comment facturer une commission d'apport quand on est consultant ?",
+      "reponse": "Axion-IA.com établit l'autofacture à votre nom, sous mandat, après le paiement complet du client. Vous fournissez votre SIREN, votre régime de TVA et vos coordonnées bancaires.",
+      "droit": true
+    }
+  ],
+  "la-journee-ia-ce-que-vous-recommandez": [
+    {
+      "question": "Combien coûte La Journée IA pour l'entreprise ?",
+      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon le contrat et les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi."
+    },
+    {
+      "question": "Comment présenter La Journée IA en une phrase à un dirigeant ?",
+      "reponse": "Dites par exemple : « Une équipe vient une journée voir comment vous travaillez, puis forme vos salariés à s'aider de l'IA. » Puis proposez d'envoyer la page de l'offre."
+    },
+    {
+      "question": "Que répondre à un dirigeant qui pense que l'IA n'est pas pour lui ?",
+      "reponse": "Ne cherchez pas à le convaincre : demandez quelle tâche lui prend le plus de temps. La Journée IA part de ce travail réel, sans connaissance technique demandée."
+    },
+    {
+      "question": "La Journée IA convient-elle à une entreprise de dix salariés ?",
+      "reponse": "Oui, quand plusieurs personnes refont chaque semaine les mêmes saisies, relances ou documents. La formation part des tâches de l'équipe, quel que soit son niveau."
+    },
+    {
+      "question": "Que garde l'entreprise après La Journée IA ?",
+      "reponse": "Elle repart avec un rapport, des règles d'usage écrites pendant la formation et une attestation nominative pour chaque participant. Vous n'avez rien à rédiger."
+    }
+  ],
+  "offre-apporteur-d-affaires-independant": [
+    {
+      "question": "Quelles entreprises recherchent des apporteurs d'affaires en France ?",
+      "reponse": "Des sociétés de services, de logiciels ou de formation, entre autres. Axion-IA.com en fait partie et présente son contrat avant toute signature."
+    },
+    {
+      "question": "Peut-on devenir apporteur d'affaires à Lyon, Marseille, Toulouse ou en zone rurale ?",
+      "reponse": "Oui, les conditions sont les mêmes partout en France métropolitaine, grande ville ou campagne. Le premier rendez-vous se tient en visio."
+    },
+    {
+      "question": "À quels signes juger un contrat proposé à un apporteur indépendant ?",
+      "reponse": "Elle ne vous fait rien payer pour entrer, écrit la commission et le moment où elle est due, et vous laisse lire le contrat avant de signer. Vérifiez aussi la société sur les registres publics."
+    },
+    {
+      "question": "Peut-on être apporteur d'affaires dans l'IA sans être technicien ?",
+      "reponse": "Oui : vous présentez une personne intéressée, et l'équipe d'Axion-IA.com répond aux questions sur l'IA. Il vous suffit d'expliquer simplement ce qu'est La Journée IA."
+    },
+    {
+      "question": "Faut-il payer une formation ou un kit avant de commencer ?",
+      "reponse": "Non, l'entrée se fait sans frais. Les supports de présentation vous sont remis, et vos dépenses courantes d'indépendant restent à votre charge."
+    }
+  ],
+  "prestataire-informatique-apporteur-d-affaires": [
+    {
+      "question": "Quel partenaire IA recommander à mes clients PME quand on est infogérant ?",
+      "reponse": "Cherchez un prestataire qui affiche son prix, laisse votre client libre et ne demande pas d'exclusivité. Axion-IA.com propose La Journée IA, suivie au besoin de travaux sur devis."
+    },
+    {
+      "question": "Existe-t-il un programme partenaire IA pour les ESN et les infogérants ?",
+      "reponse": "Chez Axion-IA.com, il s'agit d'un contrat d'apporteur d'affaires, pas d'un programme de revente. Une ESN peut le signer avec son SIREN et garder ses propres prestations."
+    },
+    {
+      "question": "Est-ce que je risque de perdre mon client en le présentant à Axion-IA.com ?",
+      "reponse": "Vous gardez vos contrats avec lui. Avant la présentation, convenez de ce que vous continuez à faire pour lui et lisez au contrat ce qui encadre les deux parties."
+    },
+    {
+      "question": "Comment gagner une commission sur l'IA sans vendre d'IA soi-même ?",
+      "reponse": "Présentez un client intéressé, puis laissez Axion-IA.com mener la vente. Une commission suit le paiement, à titre indicatif, selon le contrat."
+    },
+    {
+      "question": "Que deviennent les données de mon client pendant La Journée IA ?",
+      "reponse": "Rien ne part sans son accord. Pendant la formation, les règles d'usage sont écrites avec les équipes : ce que l'on confie à l'IA et ce que l'on ne lui confie jamais.",
+      "droit": true
+    }
+  ],
+  "questions-apporteur-d-affaires": [
+    {
+      "question": "Qu'est-ce qu'un apporteur d'affaires ?",
+      "reponse": "C'est une personne ou une société qui signale une entreprise intéressée par une offre, contre une commission quand la vente est payée. Il ne vend pas lui-même.",
+      "droit": true
+    },
+    {
+      "question": "L'apport d'affaires est-il légal en France ?",
+      "reponse": "Oui, c'est une activité admise, encadrée surtout par le contrat et par les règles de votre métier. Elle se déclare, et certaines professions réglementées la limitent.",
+      "droit": true
+    },
+    {
+      "question": "Quel statut faut-il pour être apporteur d'affaires ?",
+      "reponse": "Il n'existe pas de statut unique : micro-entreprise ou société peuvent convenir. Chez Axion-IA.com, un SIREN actif est demandé à la signature.",
+      "droit": true
+    },
+    {
+      "question": "Comment vérifier qu'une offre d'apport d'affaires mérite confiance ?",
+      "reponse": "Cherchez la société sur un registre public, lisez le contrat en entier et refusez tout droit d'entrée. La commission et son échéance doivent être écrites."
+    },
+    {
+      "question": "Combien de temps l'apport d'affaires prend-il par semaine ?",
+      "reponse": "Aucun temps n'est imposé : vous présentez quand l'occasion vient, à côté d'un autre métier si vos engagements le permettent. Le contrat ne fixe aucun volume."
+    }
+  ],
+  "qui-peut-devenir-apporteur-d-affaires": [
+    {
+      "question": "Un salarié peut-il être apporteur d'affaires en plus de son emploi ?",
+      "reponse": "Souvent oui, si son contrat de travail et son devoir de loyauté le permettent. Relisez vos clauses, évitez les clients de votre employeur et demandez conseil en cas de doute.",
+      "droit": true
+    },
+    {
+      "question": "Un auto-entrepreneur peut-il être apporteur d'affaires ?",
+      "reponse": "Oui, une micro-entreprise dispose d'un SIREN, demandé pour signer chez Axion-IA.com. Vérifiez que l'activité déclarée correspond bien à ce que vous ferez.",
+      "droit": true
+    },
+    {
+      "question": "Un particulier sans entreprise peut-il toucher une commission d'apport ?",
+      "reponse": "Pas chez Axion-IA.com : la signature demande un SIREN actif. Vous pouvez déjà vous informer en rendez-vous, puis déclarer une activité.",
+      "droit": true
+    },
+    {
+      "question": "Un étudiant peut-il devenir apporteur d'affaires ?",
+      "reponse": "Un étudiant majeur avec un SIREN actif peut signer, sous réserve de sa situation de bourse ou de séjour. Consultez les fiches officielles avant de vous lancer.",
+      "droit": true
+    },
+    {
+      "question": "Un expert-comptable peut-il recommander un prestataire et être rémunéré ?",
+      "reponse": "Les professions réglementées ont des règles propres, qui peuvent interdire ce type de commission. Interrogez votre ordre avant toute déclaration d'entreprise.",
+      "droit": true
+    }
+  ],
+  "retraite-apporteur-d-affaires": [
+    {
+      "question": "Le cumul emploi-retraite s'applique-t-il aux commissions d'apport d'affaires ?",
+      "reponse": "Une activité indépendante reprise à la retraite relève en général des règles de cumul, qui varient selon votre régime. Demandez une réponse écrite à votre caisse avant de signer.",
+      "droit": true
+    },
+    {
+      "question": "Un retraité doit-il créer une micro-entreprise pour toucher une commission ?",
+      "reponse": "Chez Axion-IA.com, il faut un SIREN actif : la micro-entreprise est une voie, une société en est une autre. Comparez-les sur les sites officiels.",
+      "droit": true
+    },
+    {
+      "question": "Quelle activité souple à la retraite quand on a un carnet d'adresses ?",
+      "reponse": "L'apport d'affaires se mène à votre rythme : vous présentez des dirigeants que vous connaissez, sans horaires fixés. Une activité déclarée reste nécessaire."
+    },
+    {
+      "question": "Un ancien dirigeant peut-il recommander ses anciens clients et fournisseurs ?",
+      "reponse": "Souvent oui, avec leur accord et si vos engagements passés ne s'y opposent pas. Relisez les clauses signées à votre départ ou lors de la cession.",
+      "droit": true
+    },
+    {
+      "question": "Les commissions comptent-elles dans les revenus à déclarer d'un retraité ?",
+      "reponse": "Oui, elles s'ajoutent à vos revenus et se déclarent, avec des cotisations selon votre statut. Pour le détail, consultez impots.gouv.fr et l'Urssaf.",
+      "droit": true
+    }
+  ],
+  "simulateur-commission-apporteur-d-affaires": [
+    {
+      "question": "Comment calculer une commission d'apporteur d'affaires en pourcentage ?",
+      "reponse": "Multipliez le montant hors taxes payé par le taux du contrat. Ici, {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
+      "droit": true
+    },
+    {
+      "question": "La commission se calcule-t-elle sur le hors taxes ou le TTC ?",
+      "reponse": "Sur le montant hors taxes. La TVA ne s'ajoute à la commission que si vous y êtes vous-même soumis.",
+      "droit": true
+    },
+    {
+      "question": "Quel exemple de calcul sur une mise en service donne le contrat ?",
+      "reponse": "Pour une mise en service de {{exempleBase}} HT, la commission est de {{exempleResultat}} HT, à titre indicatif, selon le contrat. C'est un exemple de calcul, pas une prévision."
+    },
+    {
+      "question": "Sur quelle somme le calcul de la commission est-il arrêté ?",
+      "reponse": "Sur le montant net hors taxes de la part ouvrant droit à commission, à la signature du devis. La commission n'est due qu'une fois ce montant payé par le client.",
+      "droit": true
+    },
+    {
+      "question": "Le simulateur tient-il compte des primes de challenge ?",
+      "reponse": "Non, il calcule la seule commission. Les challenges ont leur propre règlement, à lire dans votre espace personnel une fois le contrat signé."
+    }
+  ],
+  "siren-apporteur-d-affaires": [
+    {
+      "question": "Peut-on être apporteur d'affaires sans statut ?",
+      "reponse": "Pas chez Axion-IA.com, où la signature demande un SIREN actif. Une activité régulière se déclare : renseignez-vous sur la forme qui vous convient.",
+      "droit": true
+    },
+    {
+      "question": "Un particulier peut-il toucher une commission d'apport occasionnelle ?",
+      "reponse": "Des règles fiscales existent pour les revenus occasionnels, à voir sur impots.gouv.fr. Le contrat d'Axion-IA.com, lui, ne se signe qu'avec un SIREN actif.",
+      "droit": true
+    },
+    {
+      "question": "Quel code APE pour un apporteur d'affaires ?",
+      "reponse": "Le code est attribué par l'Insee selon l'activité principale déclarée. Axion-IA.com demande un SIREN actif, pas un code précis.",
+      "droit": true
+    },
+    {
+      "question": "Une SASU ou une EURL peut-elle signer le contrat d'apporteur d'affaires ?",
+      "reponse": "Oui, une société avec un SIREN actif peut signer par son représentant. Vérifiez que ses statuts couvrent cette activité.",
+      "droit": true
+    },
+    {
+      "question": "Comment obtenir un SIREN quand on débute ?",
+      "reponse": "Déclarez votre activité sur le guichet des formalités des entreprises, en ligne. Le numéro est attribué à l'immatriculation.",
+      "droit": true
+    }
+  ]
+}

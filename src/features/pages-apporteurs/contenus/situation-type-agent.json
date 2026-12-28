@@ -1,9 +1,10 @@
 {
   "slug": "situation-type-agent",
-  "titre": "Comment glisser une présentation dans sa tournée ?",
+  "titre": "Apporteur d'affaires : présenter entre deux visites",
   "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
   "h1": "Comment glisser une présentation dans sa tournée ?",
   "h1Accent": "tournée",
+  "accroche": "Votre tournée vous mène chez des responsables, mais ajouter une offre vous encombre : posez simplement une question.",
   "reponse": "L'agent indépendant pose une question au responsable visité, puis déclare l'entreprise si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
   "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
   "fil": "La présentation en tournée",
@@ -190,6 +191,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Qu'emporter dans la prochaine tournée ?",
+    "accent": "tournée",
+    "espace": "Entre deux adresses, ouvrez votre espace et inscrivez le responsable qui accepte d'être contacté au sujet de l'IA.",
+    "pageWeb": "Après votre passage, le chef d'atelier transmet votre page à sa direction, qui sait ainsi d'où vient l'idée.",
+    "carte": "La commande prise, laissez une carte à imprimer à côté de vos références habituelles, sans alourdir la visite."
+  },
   "premierClient": {
     "intertitre": "Que laisser à chaque étape de la tournée ?",
     "accent": "la tournée",

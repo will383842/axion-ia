@@ -34,7 +34,7 @@ export function ApercuEspace({ idLegende, compact = false }: ProprietesApercu) {
             <b>{MARQUE}</b>
             {MENU_ESPACE.map((m, i) => (
               <span key={m} className={i === 0 ? "aa-ap-ici" : undefined}>
-                {mot(compact, m)}
+                <span className="aa-ap-mot">{mot(compact, m)}</span>
               </span>
             ))}
           </div>

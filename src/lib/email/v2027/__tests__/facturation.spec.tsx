@@ -1,6 +1,6 @@
 /**
- * Famille « facturation » en 2027 (lot E4) : récapitulatif « tel qu'au document », note de sécurité, aucun lien
- * d'opposition, aucun réseau, aucun NaN ni « undefined ». L'interrupteur reste « ancienne » : on rend en aperçu.
+ * Famille « facturation » en 2027 (lot E4) : récapitulatif « tel qu'au document », note de sécurité, lien
+ * d'opposition hors famille A, aucun réseau, aucun NaN ni « undefined ». Rendu forcé par l'aperçu : ne dépend pas de l'interrupteur.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -36,9 +36,9 @@ const decoder = (s: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-describe("facturation : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.facturation).toBe("ancienne");
+describe("facturation : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.facturation).toBe("v2027");
   });
 });
 
@@ -59,12 +59,13 @@ describe("facturation : chaque message rendu en 2027", () => {
     }
   });
 
-  it("aucun lien d'opposition, aucun réseau, estampille « non »", () => {
+  it("aucun réseau ; lien d'opposition et estampille selon la famille d'envoi (jamais en A)", () => {
     for (const nom of NOMS) {
       const { html } = rendus.get(nom) ?? { html: "" };
       expect(html, nom).toContain('data-famille-2027="facturation"');
-      expect(html, nom).toContain('data-desabonnement="non"');
-      expect(html, nom).not.toContain("/api/unsubscribe");
+      const familleA = html.includes('data-famille="A"');
+      expect(html, nom).toContain(`data-desabonnement="${familleA ? "non" : "oui"}"`);
+      expect(html.includes("/api/unsubscribe"), nom).toBe(!familleA);
       expect(html, nom).not.toMatch(/linkedin\.com|facebook\.com|twitter\.com|x\.com/i);
     }
   });
@@ -88,10 +89,13 @@ describe("facturation : chaque message rendu en 2027", () => {
     }
   });
 
-  it("budget de liens de la maquette : 2 adresses distinctes au plus (plus d'opposition, plus de réseau)", () => {
+  it("budget de liens de la maquette : 2 adresses distinctes au plus, plus le lien d'opposition hors famille A", () => {
     for (const nom of NOMS) {
-      const n = new Set(adressesDuHtml(rendus.get(nom)?.html ?? "")).size;
-      expect(n, `${nom} : ${n} liens`).toBeLessThanOrEqual(2);
+      const html = rendus.get(nom)?.html ?? "";
+      const n = new Set(adressesDuHtml(html)).size;
+      expect(n, `${nom} : ${n} liens`).toBeLessThanOrEqual(
+        html.includes('data-famille="A"') ? 2 : 3,
+      );
     }
   });
 
@@ -232,5 +236,20 @@ describe("recapFacturation : valeurs telles qu'au document", () => {
     );
     expect(r?.titre).toBe("Your invoice");
     expect(r?.lignes.map((l) => l.valeur)).toEqual(["AXI-1", "2 940,00 € TTC"]);
+  });
+
+  it("pièce signée : ni note interne entre parenthèses, ni libellé par défaut, ni libellé français en anglais", () => {
+    const ligne = (libellePiece: string, locale: "fr" | "en" = "fr") =>
+      recapFacturation(
+        "piece-exemplaire-signe",
+        { numero: "AXI-DOC-1", libellePiece },
+        locale,
+      )?.lignes.map((l) => l.valeur);
+    expect(ligne("procuration spéciale (note interne)")).toEqual([
+      "AXI-DOC-1",
+      "procuration spéciale",
+    ]);
+    expect(ligne("la pièce")).toEqual(["AXI-DOC-1"]);
+    expect(ligne("convention de formation", "en")).toEqual(["AXI-DOC-1"]);
   });
 });

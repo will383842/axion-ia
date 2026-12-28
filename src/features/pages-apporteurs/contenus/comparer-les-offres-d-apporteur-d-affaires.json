@@ -1,9 +1,10 @@
 {
   "slug": "comparer-les-offres-d-apporteur-d-affaires",
-  "titre": "Comment comparer deux offres d'apporteur d'affaires ?",
+  "titre": "Comparer deux offres d'apporteur d'affaires",
   "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt.",
   "h1": "Comment comparer deux offres d'apporteur d'affaires ?",
   "h1Accent": "comparer",
+  "accroche": "Deux offres se ressemblent sur le papier et vous ne savez plus trancher : comparez les réponses écrites côte à côte.",
   "reponse": "Posez les mêmes dix questions aux deux sociétés et notez les réponses côte à côte. Voici la liste, avec ce que nous répondons par écrit.",
   "fil": "Comparer deux offres",
   "misAJour": "2026-12-27",
@@ -264,6 +265,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quels outils chaque société vous remet-elle ?",
+    "accent": "outils",
+    "espace": "Dans la comparaison, regardez l'espace proposé : déclaration des entreprises, fiches à remettre et suivi des commissions en un lieu.",
+    "pageWeb": "Demandez à l'autre société si elle prévoit une page web à votre nom, puis comparez ce qu'elle y affiche.",
+    "carte": "Vérifiez aussi qui fournit une carte à imprimer avec code QR, ou si les supports restent entièrement à votre charge."
+  },
   "premierClient": {
     "intertitre": "Comment tester une offre sur le terrain ?",
     "accent": "sur le terrain",

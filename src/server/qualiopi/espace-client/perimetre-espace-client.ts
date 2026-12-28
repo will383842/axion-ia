@@ -21,6 +21,7 @@
  */
 
 import type { TypePrestation } from "@/features/dossier-client/prestations";
+import { dayKeyInParis, fromParisLocalInput } from "@/lib/calendar-grid";
 import { HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { financementTypeEffectif } from "@/server/qualiopi/financements/inter-entreprises";
 
@@ -35,6 +36,8 @@ import type {
   NatureDocumentProjet,
   Prisma,
 } from "../../../../prisma/generated/client";
+
+import { INFORMATION_STAGIAIRES_DEPUIS } from "./information-stagiaires";
 
 export type TypeDocument = DocumentType;
 
@@ -51,6 +54,33 @@ export const TRACE_SURE_DEPUIS = new Date("2026-12-27T20:00:00Z");
  * elle sort plus tard.
  */
 export const DOCUMENTS_SURS_DEPUIS = new Date("2026-12-29T00:00:00Z");
+
+// ── 0. L'information des stagiaires ──────────────────────────────────────────
+
+/** Minuit à Paris, le jour de l'information. `null` : pas encore, ou date illisible. */
+function debutDeLInformation(): Date | null {
+  const depuis = INFORMATION_STAGIAIRES_DEPUIS;
+  if (depuis === null || Number.isNaN(depuis.getTime())) return null;
+  return fromParisLocalInput(`${dayKeyInParis(depuis)}T00:00`);
+}
+
+/** Le filtre à poser sur `dateDebut` d'une session. Sans information : aucune date ne convient. */
+function debutApresInformation(): { gte: Date } | { in: Date[] } {
+  const debut = debutDeLInformation();
+  return debut === null ? { in: [] } : { gte: debut };
+}
+
+/**
+ * LA règle des pièces au nom d'un stagiaire (ADR 0086, Q1) : seulement celles des sessions commencées depuis
+ * son information. Toute clause d'une pièce nominative la porte : la liste et le téléchargement ensemble.
+ */
+export const sessionsAuxNomsOuverts = () => ({ dateDebut: debutApresInformation() });
+
+/** Le même contrat, sur une session déjà lue (équivalence testée). */
+export function sessionAuxNomsOuverts(dateDebut: Date): boolean {
+  const debut = debutDeLInformation();
+  return debut !== null && dateDebut >= debut;
+}
 
 // ── 1. Les fiches ────────────────────────────────────────────────────────────
 
@@ -435,13 +465,15 @@ const aucunAutreEmployeur = (p: PerimetreClient) => ({
 /**
  * Les sessions dont une pièce peut nommer TOUS les inscrits sans nommer le salarié d'une autre entreprise :
  * jamais inter, d'après la même preuve que pour les certificats, et aucun inscrit d'un autre employeur.
- * Vaut pour les conventions, et pour la facture émise au niveau de la session. Jamais une séance d'essai.
+ * Vaut pour les conventions, et pour la facture émise au niveau de la session. Jamais une séance d'essai, ni
+ * une session d'avant l'information des stagiaires.
  */
 export function sessionsSansAutreEntreprise(
   perimetre: PerimetreClient,
 ): Prisma.TrainingSessionWhereInput {
   return {
     ...HORS_ESSAI,
+    ...sessionsAuxNomsOuverts(),
     interEntreprises: false,
     clientId: { in: idsDe(perimetre) },
     id: { notIn: [...perimetre.sessionsJadisInter] },
@@ -458,6 +490,7 @@ const NE_NOMMENT_PERSONNE: readonly TypeDocument[] = ["programme"];
  *   · Celle qui nomme les inscrits (les conventions) : seulement si la session est à l'entreprise et n'en a
  *     jamais mêlé une autre. Porter l'entreprise ne suffit pas : la convention d'une session inter la porte,
  *     et nomme aussi les salariés des autres. Sans session, rien ne le prouve : personne ne la voit.
+ *     Et seulement si la session a commencé depuis l'information des stagiaires.
  */
 export function documentsDeSessionVisiblesPar(
   perimetre: PerimetreClient,
@@ -486,6 +519,7 @@ export function documentsDeSessionVisiblesPar(
             interEntreprises: false,
             clientId,
             ...jamaisInter,
+            dateDebut: debutApresInformation(),
             enrollments: aucunAutreEmployeur(perimetre),
           },
           ...(depuis ? { createdAt: depuis } : {}),
@@ -498,7 +532,7 @@ export function documentsDeSessionVisiblesPar(
 /**
  * Pièces nominatives : par couple (session, stagiaire), unique en base. Les inscriptions sont
  * REVÉRIFIÉES ici, quelle que soit la requête qui les a lues. Le coaching passe par
- * `coachingSessionId` et n'est jamais servi.
+ * `coachingSessionId` et n'est jamais servi. Rien d'une session d'avant l'information des stagiaires.
  */
 export function documentsNominatifsVisiblesPar(
   perimetre: PerimetreClient,
@@ -521,6 +555,7 @@ export function documentsNominatifsVisiblesPar(
   return {
     type: { in: [...types] },
     coachingSessionId: null,
+    session: { dateDebut: debutApresInformation() },
     AND: [{ OR: couples }, { OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] }],
   };
 }

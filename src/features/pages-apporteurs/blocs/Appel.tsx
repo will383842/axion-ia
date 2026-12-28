@@ -1,4 +1,4 @@
-/** Le bouton de rendez-vous et l'encadré de fin. */
+/** Le bouton de rendez-vous, l'encadré de fin et la relance. */
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
 import { hrefAppel } from "../liens";
@@ -48,5 +48,14 @@ export function Appel({
         <Cachet />
       </div>
     </section>
+  );
+}
+
+/** Une bande fine, un bouton seul : sur les pages longues, avant les questions. */
+export function Relance({ depuis }: { depuis: string }) {
+  return (
+    <div className="aa-relance">
+      <Bouton depuis={`${depuis}-suite`} />
+    </div>
   );
 }

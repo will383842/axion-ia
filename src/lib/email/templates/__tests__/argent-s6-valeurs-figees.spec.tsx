@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 
 import { renderEmailTemplate } from "../index";
+import { horsOutlook } from "./hors-outlook";
 
 const CHARGE: Record<string, unknown> = {
   contactName: "Zoé Sentinelle",
@@ -77,7 +78,7 @@ async function figer(
   return {
     objet: r.subject,
     valeurs: texte.match(VALEURS),
-    liens: [...r.html.matchAll(/href="([^"]+)"/g)]
+    liens: [...horsOutlook(r.html).matchAll(/href="([^"]+)"/g)]
       .map((m) => m[1]!)
       .filter((h) => /example\.invalid|signer|facture\/|booking|suivi-opco|\/oui|\/pas/.test(h)),
   };

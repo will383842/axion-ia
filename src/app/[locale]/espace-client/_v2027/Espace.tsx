@@ -28,6 +28,7 @@ import {
 } from "@/server/espace-client/lecture/dates";
 import {
   documentsASigner,
+  documentsRemisAutrement,
   famillesVisibles,
   statutDePrestation,
   versDocumentClient,
@@ -149,7 +150,7 @@ function versDate(d: DateAVenir, prestations: readonly PrestationLue[]): Prochai
 }
 
 function prochaineEtape(
-  { pieces, tronque }: MesPieces,
+  { pieces, tronque, remisAutrement }: MesPieces,
   role: MembreConnecte["role"],
   premiereDate: ProchaineDate | undefined,
 ): ProchaineEtape | null {
@@ -167,8 +168,9 @@ function prochaineEtape(
   if (premiereDate) {
     return { etat: "a_venir", titre: premiereDate.date, texte: premiereDate.texte };
   }
-  // Une liste tronquée, ou un rôle qui ne voit aucune pièce à signer, ne prouve pas qu'il n'y a rien à signer.
-  if (tronque || !famillesVisibles(role).includes("conventions")) return null;
+  // Une liste tronquée, une convention remise hors de l'espace, ou un rôle qui ne voit aucune pièce à signer,
+  // ne prouve pas qu'il n'y a rien à signer.
+  if (tronque || remisAutrement || !famillesVisibles(role).includes("conventions")) return null;
   return { etat: "a_jour", titre: "Aucun document à signer" };
 }
 
@@ -230,7 +232,7 @@ export function DocumentsEspace2027({
   famille: FamilleVisible | null;
   echec: boolean;
 }) {
-  const { pieces, tronque } = mesPieces;
+  const { pieces, tronque, remisAutrement } = mesPieces;
   const montrees = famille === null ? pieces : pieces.filter((p) => p.famille === famille);
   return (
     <Documents
@@ -243,6 +245,7 @@ export function DocumentsEspace2027({
       }))}
       filtre={famille}
       tronque={tronque}
+      remisAutrement={remisAutrement}
       aucunDocument={pieces.length === 0}
       {...(echec ? { echecTelechargement: { reessayerHref: CHEMIN_DOCUMENTS } } : {})}
     />
@@ -318,6 +321,7 @@ export function PrestationEspace2027({
       documentsFinaux={finaux.map(enDocument)}
       documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
+      remisAutrement={documentsRemisAutrement(membre.role, [prestation])}
       restitutions={realisees.map((s) => ({
         cle: s.id,
         dates: plage(s.dateDebut, s.dateFin),

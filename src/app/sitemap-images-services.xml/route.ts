@@ -24,11 +24,7 @@
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
-import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
-import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
-import { estFichierFaitParIa } from "@/content/galerie/images-ia";
-import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
@@ -63,7 +59,7 @@ export const revalidate = 3600;
 // `nameFr` / `altFr` affirment la certification (« organisme de formation
 // certifié Qualiopi », et jusqu'à la formule officielle « la certification
 // qualité a été délivrée au titre de la catégorie […] »). Ces libellés sont
-// poussés à Google Images en `<image:title>` / `<image:caption>` — 23 lignes
+// étaient poussés à Google Images en `<image:title>` / `<image:caption>` (balises retirées le 28/12/2026) — 23 lignes
 // portant « Qualiopi » mesurées sur la prod le 2026-08-19 — alors que la
 // certification n'est PAS obtenue (6 non-conformités majeures au 2026-08-15).
 //
@@ -117,18 +113,8 @@ const PAGES_REDIRIGEES = new Set([
   "/interventions/dirigeants",
 ]);
 
-// GEO-037 (audit GEO/AEO 2026-08-14) — cette licence n'est déclarée QUE sur les
-// images dont Axion-IA détient les droits (`origin` absent ou `"own"` dans le
-// manifeste). Les photos tierces curées localement (`origin: "unsplash"`) sont
-// servies par notre domaine mais restent la propriété du photographe : leur
-// déclarer une licence CC BY 4.0 reviendrait à accorder à des tiers un droit de
-// réutilisation qu'on ne détient pas — et Google Images affiche le badge
-// « Licensable » sur la foi de cette déclaration. Pour elles, la balise porte la
-// licence Unsplash (IMAGES-125). Elle n'est OMISE que pour les portraits du
-// fondateur, tous droits réservés (mentions légales), et pour les images faites par
-// IA, qui n'annoncent aucune licence : l'image reste indexable.
-const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
-
+// Seule `<image:loc>` est émise : `image:title`, `image:caption` et `image:license` sont dépréciées par Google.
+// Titre, légende et droits de chaque image restent dans le JSON-LD `ImageObject` de sa page (GEO-037).
 export function GET(): Response {
   const urlBlocks: string[] = [];
   let totalImages = 0;
@@ -144,22 +130,8 @@ export function GET(): Response {
     const absPageUrl = `${SITE_URL}/fr${page.path === "/" ? "" : page.path}`;
     const imageBlocks = page.images.map((img) => {
       totalImages += 1;
-      // Photo Unsplash : sa licence d'origine. Portrait du fondateur ou image faite par IA :
-      // aucune balise. Autre image : CC BY 4.0.
-      const licence =
-        img.origin === "unsplash"
-          ? URL_LICENCE_UNSPLASH_SITE
-          : estFichierPhotoDuFondateur(img.src) || estFichierFaitParIa(img.src)
-            ? null
-            : LICENSE_URL;
-      const licenceLigne = licence
-        ? `
-      <image:license>${licence}</image:license>`
-        : "";
       return `    <image:image>
       <image:loc>${SITE_URL}${img.src}</image:loc>
-      <image:title>${escapeXml(img.nameFr)}</image:title>
-      <image:caption>${escapeXml(img.altFr)}</image:caption>${licenceLigne}
     </image:image>`;
     });
 
@@ -170,7 +142,6 @@ export function GET(): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- ${urlBlocks.length} pages de services — ${totalImages} images -->
-  <!-- Images Axion-IA : CC BY 4.0, portraits du fondateur et images faites par IA exceptés. Photos tierces : licence Unsplash (GEO-037) -->
 ${urlBlocks.join("\n")}
 </urlset>
 `;
