@@ -28,11 +28,14 @@ describe("règle CSS de la carte d'appel du pied", () => {
     expect(regles[0]!.selecteur.replace(/:is\([^)]*\)/g, "")).not.toContain(",");
   });
 
-  it("les six marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
+  it("les neuf marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
     const marqueurs = /:is\(([^)]*)\) a\[href\$="\/appel"\]\)/.exec(regles[0]!.selecteur)?.[1];
     expect(marqueurs?.split(",").map((m) => m.trim())).toEqual([
       ".nuit",
       ".p27-nuit",
+      ".sc-nuit",
+      ".gr-nuit",
+      ".pv-appel",
       ".fq-fin",
       ".cc-appel",
       ".cs-appel",
@@ -42,6 +45,14 @@ describe("règle CSS de la carte d'appel du pied", () => {
 });
 
 describe("encadré de fin marqué sur les pages 2027", () => {
+  it.each([
+    ["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`],
+    ["sc-nuit", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
+    ["pv-appel", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
+  ])("le marqueur `.%s` désigne un encadré final existant", (classe, fichier) => {
+    expect(lire(fichier)).toContain(`className="${classe}"`);
+  });
+
   it("les composants communs posent l'attribut sur demande seulement", () => {
     const section = lire("src/components/pages-2027/socle/Section.tsx");
     expect(section).toContain("appelFinal = false");

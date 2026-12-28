@@ -33,12 +33,6 @@
   max-width: 13ch;
 }
 /* Mot d'accent souligné à la main (trait safran, ondulé) */
-.p27 .dv-hero .p27-acc {
-  text-decoration: underline wavy var(--color-pep-safran);
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.14em;
-  text-decoration-skip-ink: none;
-}
 .p27 .dv-appui {
   order: 2;
   margin: 0;

@@ -21,6 +21,13 @@ const mockFormationFindMany = vi.fn();
 const mockCoachingFindMany = vi.fn();
 const mockAuditFindMany = vi.fn();
 
+const mockRechercheApporteurs = vi.fn(async (..._a: unknown[]) => ({
+  ids: [] as string[],
+  partielle: false,
+}));
+vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
+  rechercherApporteurs: (...a: unknown[]) => mockRechercheApporteurs(...a),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     client: { findMany: (...a: unknown[]) => mockClientFindMany(...a) },
@@ -31,6 +38,13 @@ vi.mock("@/lib/prisma", () => ({
     formation: { findMany: (...a: unknown[]) => mockFormationFindMany(...a) },
     coachingContract: { findMany: (...a: unknown[]) => mockCoachingFindMany(...a) },
     auditMission: { findMany: (...a: unknown[]) => mockAuditFindMany(...a) },
+    apporteurReseau: {
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        [
+          { id: "a1", prenom: "Hélène", nom: "Essai" },
+          { id: "a2", prenom: "Zoé", nom: "Second" },
+        ].filter((a) => where.id.in.includes(a.id)),
+    },
   },
 }));
 
@@ -133,6 +147,52 @@ describe("rechercheGlobaleAction — admin", () => {
 
     const where = mockClientFindMany.mock.calls[0]?.[0]?.where;
     expect(where.OR.some((c: Record<string, unknown>) => "siret" in c)).toBe(false);
+  });
+});
+
+describe("rechercheGlobaleAction — apporteurs", () => {
+  it("trouve un apporteur par son nom et mène à sa fiche", async () => {
+    mockRechercheApporteurs.mockResolvedValueOnce({ ids: ["a1"], partielle: false });
+    const r = await rechercheGlobaleAction("helene", "console");
+    const groupe = "data" in r ? r.data.find((g) => g.type === "apporteurs") : undefined;
+    expect(groupe?.items[0]).toMatchObject({
+      titre: "Hélène Essai",
+      href: "/fr/console/apporteurs/a1",
+    });
+  });
+});
+
+describe("rechercheGlobaleAction — apporteurs, ordre et attente", () => {
+  it("garde l'ordre de la recherche (noms d'abord)", async () => {
+    mockRechercheApporteurs.mockResolvedValueOnce({ ids: ["a2", "a1"], partielle: false });
+    const r = await rechercheGlobaleAction("zoe", "console");
+    const groupe = "data" in r ? r.data.find((g) => g.type === "apporteurs") : undefined;
+    expect(groupe?.items.map((i) => i.id)).toEqual(["a2", "a1"]);
+  });
+
+  it("en panne sur les apporteurs, les autres groupes restent", async () => {
+    mockRechercheApporteurs.mockRejectedValueOnce(new Error("panne"));
+    mockClientFindMany.mockResolvedValueOnce([
+      { id: "c1", numero: "CLI-1", raisonSociale: "Essai SARL", contactNom: null },
+    ]);
+    const r = await rechercheGlobaleAction("essai", "console");
+    expect("data" in r ? r.data.map((g) => g.type) : r).toEqual(["clients"]);
+  });
+
+  it("cherche les apporteurs en même temps que le reste", async () => {
+    let lancee = false;
+    mockRechercheApporteurs.mockImplementationOnce(async () => {
+      lancee = true;
+      return { ids: [], partielle: false };
+    });
+    let vueParLesClients = false;
+    mockClientFindMany.mockImplementationOnce(async () => {
+      await new Promise((ok) => setTimeout(ok, 0));
+      vueParLesClients = lancee;
+      return [];
+    });
+    await rechercheGlobaleAction("invest", "console");
+    expect(vueParLesClients).toBe(true);
   });
 });
 

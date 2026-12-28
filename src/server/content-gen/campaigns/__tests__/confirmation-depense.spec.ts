@@ -47,6 +47,18 @@ describe("empreinte des montants", () => {
     expect(avec("réserve jusqu'à 18 $ sur 10 $")).not.toBe(avec("réserve jusqu'à 27 $ sur 10 $"));
     expect(avec("réserve jusqu'à 18 $ sur 10 $").length).toBeLessThanOrEqual(200);
   });
+
+  it("chiffres de la réservation changés, à nature égale : redemandé", () => {
+    const reponse = { confirmee: true, montants: avec("réserve jusqu'à 18 $ sur 10 $") };
+    const maintenant = evaluerDepense({
+      estimeUsd: 15,
+      maxUsd: 30,
+      resteJourUsd: 10,
+      resteMoisUsd: 100,
+      alerteReservation: "réserve jusqu'à 27 $ sur 10 $",
+    });
+    expect(jugerConfirmation(maintenant, reponse)).toBe("changee");
+  });
 });
 
 describe("B1 : un reste qui bouge n'est pas un nouveau chiffre", () => {

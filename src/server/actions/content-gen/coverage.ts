@@ -23,7 +23,9 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
+import { retirerRegenerationQualite } from "@/server/content-gen/recovery/backlog-recovery";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -42,6 +44,7 @@ import {
   TERMINAL_CAMPAIGN_STATUSES,
   type CampaignListView,
 } from "./coverage-status-groups";
+import { lireAjout } from "@/server/content-gen/campaigns/ajout";
 import {
   avecVerrouLancement,
   basculerLancement,
@@ -728,6 +731,8 @@ export async function resumeCampaign(
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
   }
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
+  if (reprise?.statut === "running") await remettreEnFileReportes(id);
   // Trace de la pause (audit), au lieu d'un `pausedAt` effacé en silence.
   await noterReprise(id, reprise?.pausedAt ?? null, session.email);
   revalidatePath(adminBase());
@@ -919,36 +924,73 @@ export async function cancelCampaign(
 }
 
 /**
- * Incrémente le compteur cible d'une campagne (bouton "+50 slots" § 12.1).
- * La campagne doit être en `running` ou `paused`. Le orchestrateur picke
- * automatiquement les nouveaux slots au prochain tick.
+ * Ajoute des articles à une campagne en cours ou en pause (l'orchestrateur les prend au passage
+ * suivant). L'ajout augmente la dépense : il se confirme toujours, sur les montants montrés, comparés
+ * sous le verrou du lancement.
  */
-export async function incrementCampaignTarget(id: string, delta: number): Promise<void> {
+export async function incrementCampaignTarget(
+  id: string,
+  delta: number,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   DeltaSchema.parse(delta);
-  if (delta < 1 || delta > 1000) throw new Error("delta_range");
-  const campaign = await prisma.coverageCampaign.findUnique({
-    where: { id },
-    select: { status: true },
-  });
-  if (!campaign) throw new Error("campaign_not_found");
-  if (campaign.status !== "running" && campaign.status !== "paused") {
-    throw new Error("campaign_not_active");
+  let confirme: AvertissementDepense | null = null;
+  try {
+    const refus = await avecVerrouLancement(async (tx) => {
+      const plan = await lireAjout(tx, id, delta, new Date());
+      if (!plan.ok) return { message: plan.message };
+      const verdict = jugerConfirmation(plan.avertissement, confirmation);
+      if (verdict !== "ok") {
+        return {
+          message:
+            verdict === "manquante"
+              ? "Lisez les montants, cochez « Je confirme cette dépense », puis recommencez. Rien n'a été ajouté."
+              : `${messageConfirmation(verdict)} Rien n'a été ajouté.`,
+          confirmation: plan.avertissement,
+        };
+      }
+      confirme = plan.avertissement;
+      const r = await tx.coverageCampaign.updateMany({
+        where: {
+          id,
+          status: { in: ["running", "paused"] },
+          archivedAt: null,
+          totalTargetCount: plan.totalAvant,
+        },
+        data: { totalTargetCount: { increment: delta } },
+      });
+      if (r.count === 0) {
+        return {
+          message:
+            "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été ajouté.",
+        };
+      }
+      return null;
+    });
+    if (refus !== null) {
+      // La fiche se relit : les montants montrés redeviennent ceux du moment.
+      revalidatePath(`${adminBase()}/${id}`);
+      return { ok: false, ...refus };
+    }
+  } catch (e) {
+    // L'écriture est dans la transaction : si elle échoue, rien n'est ajouté.
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "incrementCampaignTarget" },
+    });
+    throw e;
   }
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { totalTargetCount: { increment: delta } },
-  });
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
     session,
     action: "content-gen.campaign.add-slots",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { delta },
+    changes: { delta, ...journalConfirmation(confirme) },
   });
+  return { ok: true };
 }
 
 /**
@@ -1167,6 +1209,56 @@ export async function extendCampaignDeadline(id: string, newEndDate: Date): Prom
 // son statut : réversible via unarchiveCampaign. La suppression, elle, est
 // définitive (une campagne supprimée ne peut plus être réactivée).
 
+/**
+ * Abandonne les articles encore en file d'une campagne qui n'écrira plus : sans cela ils
+ * dépenseraient plus tard pour elle. À l'archivage, seulement si elle est terminée (une campagne
+ * finie par sa date garde les articles en attente de budget) ; à la suppression, quel que soit son
+ * statut. Écriture gardée : un article parti en génération n'est pas écrasé.
+ */
+async function abandonnerReliquat(id: string, motif: "archivage" | "suppression"): Promise<number> {
+  if (motif === "archivage") {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!campagne || !TERMINAL_CAMPAIGN_STATUSES.includes(campagne.status)) return 0;
+  }
+  const enFile = await prisma.contentGenJob.findMany({
+    where: { campaignId: id, status: "queued" },
+    select: { id: true },
+    take: 5000,
+  });
+  if (enFile.length === 0) return 0;
+  const ids = enFile.map((j) => j.id);
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: { id: { in: ids }, status: "queued" },
+    data: {
+      status: "cancelled",
+      errorMessage: `Campagne ${id} : ${motif}`,
+      completedAt: new Date(),
+    },
+  });
+  if (count === 0) return 0;
+  await rendreFichesDesJobsAnnules(ids);
+  const queue = getContentGenQueue();
+  if (queue) {
+    const annules = await prisma.contentGenJob.findMany({
+      where: { id: { in: ids }, status: "cancelled" },
+      select: { id: true },
+    });
+    for (const job of annules) {
+      try {
+        const bullJob = await queue.getJob(`gen-${job.id}`);
+        if (bullJob && (await bullJob.getState()) !== "active") await bullJob.remove();
+        await retirerRegenerationQualite(queue, job.id);
+      } catch {
+        // Best-effort : le worker ignore l'entrée d'un job annulé.
+      }
+    }
+  }
+  return count;
+}
+
 /** Archive une campagne (la masque de la liste par défaut). Réversible. */
 export async function archiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
@@ -1198,6 +1290,8 @@ export async function archiveCampaign(id: string): Promise<void> {
     }
   }
   if (!archivee) throw new Error("campaign_changed");
+  // Terminée : plus aucune reprise possible, ses articles en file sont abandonnés.
+  const cancelledJobs = await abandonnerReliquat(id, "archivage");
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1205,6 +1299,7 @@ export async function archiveCampaign(id: string): Promise<void> {
     action: "content-gen.campaign.archive",
     targetType: "CoverageCampaign",
     targetId: id,
+    ...(cancelledJobs > 0 ? { changes: { cancelledJobs } } : {}),
   });
 }
 
@@ -1251,6 +1346,8 @@ export async function deleteCampaignPermanently(
     where: { id },
     select: { recurringSchedule: true },
   });
+  // Avant le détachement : ensuite plus rien ne relie ces jobs à la campagne.
+  await abandonnerReliquat(id, "suppression");
   const [detach] = await prisma.$transaction([
     prisma.contentGenJob.updateMany({ where: { campaignId: id }, data: { campaignId: null } }),
     prisma.coverageCampaign.delete({ where: { id } }),

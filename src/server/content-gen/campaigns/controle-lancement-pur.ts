@@ -92,6 +92,35 @@ export function refusSansProduction(
     : `La date de fin de cette campagne (${jour}) tombe avant son début : repoussez-la avant de la ${verbe}.`;
 }
 
+type ContexteDepense = Pick<
+  ContexteNouvelle,
+  | "plafondGenerationJour"
+  | "dejaUtiliseJour"
+  | "budgetJour"
+  | "coutMaxParContenuUsd"
+  | "depenseJourUsd"
+  | "resteJourClaudeUsd"
+  | "resteMoisUsd"
+>;
+
+/** Ce que la campagne peut encore dépenser, face aux budgets. `autres` = rythme des autres. */
+export function chiffresDepense(
+  c: CampagneAControler,
+  ctx: ContexteDepense,
+  autres: number,
+  rythme: number,
+): Parameters<typeof evaluerDepense>[0] {
+  const restant = articlesRestants(c);
+  return {
+    estimeUsd: restant === null ? null : coutAfficheUsd(restant),
+    maxUsd:
+      restant === null ? null : restant * (ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD),
+    resteJourUsd: resteJourUsd(ctx),
+    resteMoisUsd: ctx.resteMoisUsd ?? null,
+    alerteReservation: alerteBudget({ ...ctx, dejaUtiliseJour: autres }, rythme),
+  };
+}
+
 /**
  * `ctx` compte déjà les campagnes running et scheduled. `reduire` : le rythme est abaissé à ce que
  * le plafond commun laisse ; sans lui, on refuse sans jamais réduire. Le budget ne refuse ni ne
@@ -99,16 +128,7 @@ export function refusSansProduction(
  */
 export function controlerActivation(
   c: CampagneAControler,
-  ctx: Pick<
-    ContexteNouvelle,
-    | "plafondGenerationJour"
-    | "dejaUtiliseJour"
-    | "budgetJour"
-    | "coutMaxParContenuUsd"
-    | "depenseJourUsd"
-    | "resteJourClaudeUsd"
-    | "resteMoisUsd"
-  >,
+  ctx: ContexteDepense,
   options: { readonly reduire?: boolean } = {},
 ): Controle {
   const demande = c.dailyArticles >= 1 ? c.dailyArticles : 1;
@@ -137,14 +157,6 @@ export function controlerActivation(
     };
   }
 
-  const restant = articlesRestants(c);
-  const avertissement = evaluerDepense({
-    estimeUsd: restant === null ? null : coutAfficheUsd(restant),
-    maxUsd:
-      restant === null ? null : restant * (ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD),
-    resteJourUsd: resteJourUsd(ctx),
-    resteMoisUsd: ctx.resteMoisUsd ?? null,
-    alerteReservation: alerteBudget({ ...ctx, dejaUtiliseJour: autres }, rythme),
-  });
+  const avertissement = evaluerDepense(chiffresDepense(c, ctx, autres, rythme));
   return { ok: true, rythme, autres, avertissement };
 }
