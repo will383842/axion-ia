@@ -69,6 +69,9 @@ for (const largeur of [320, 360, 390, 412, 768, 1280, 1440] as const) {
           .evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
         for (const t of tailles) expect(t).toBe(18);
         // Les cases visibles de la barre, bouton « Plus » compris (ses liens sont mesurés plus bas, menu ouvert).
+        // « Plus » est un <summary> dans le HTML du serveur et devient un <button> à l'hydratation : on attend le
+        // bouton avant de compter, sinon le compte dépend de la vitesse de la machine.
+        await expect(barre.getByRole("button", { name: "Plus" })).toBeVisible({ timeout: 30_000 });
         const cibles = await barre
           .locator("a:visible, button:visible")
           .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));

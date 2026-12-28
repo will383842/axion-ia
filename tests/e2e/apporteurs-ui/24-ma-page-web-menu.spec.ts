@@ -56,22 +56,29 @@ for (const largeur of [360, 390] as const) {
     await expect(lien).toBeVisible();
     await expect(lien).toHaveAttribute("aria-current", "page");
     // Les éléments de l'en-tête ne se recouvrent pas et restent dans l'écran.
+    // La marque : un texte <p> dans l'ancien cadre, le logo officiel <img> dans le cadre V10.
+    const logo = 'img[alt="Axion-IA.com"]';
     const boites = await entete
-      .locator("p, a, button")
+      .locator(`p, a, button, ${logo}`)
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
     for (let i = 0; i < boites.length; i++) {
       expect(boites[i].right, "dans l'écran").toBeLessThanOrEqual(largeur + 0.5);
       for (let j = i + 1; j < boites.length; j++)
         expect(recouvre(boites[i], boites[j])).toBe(false);
     }
-    // Le logo tient sur une ligne.
-    const marque = await entete
-      .locator("p")
-      .first()
-      .evaluate(
-        (e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
-      );
-    expect(marque).toBeLessThanOrEqual(1.5);
+    // Le logo tient sur une ligne : le texte sur une hauteur de ligne, l'image entière et non déformée.
+    const marque = entete.locator(`p, ${logo}`).first();
+    await expect(marque).toBeVisible();
+    const lignes = await marque.evaluate((e) => {
+      const boite = e.getBoundingClientRect();
+      if (!(e instanceof HTMLImageElement))
+        return boite.height / parseFloat(getComputedStyle(e).lineHeight);
+      // Image non chargée ou écrasée : la garde rougit, comme un texte coupé en deux.
+      if (!e.complete || e.naturalWidth === 0) return Number.POSITIVE_INFINITY;
+      const deformation = boite.width / boite.height / (e.naturalWidth / e.naturalHeight);
+      return Math.abs(deformation - 1) <= 0.05 ? 1 : Number.POSITIVE_INFINITY;
+    });
+    expect(lignes).toBeLessThanOrEqual(1.5);
     // La barre du bas : quatre cases, libellés dans leur case, sans recouvrement.
     const barre = page.locator("nav.fixed");
     // Les cases VISIBLES : le cadre V10 range d'autres liens dans la feuille « Plus », fermée.
