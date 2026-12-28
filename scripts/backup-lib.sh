@@ -227,7 +227,13 @@ report_backup_run() {
 }
 
 # report_restore_drill <status> <rowsChecked|null> <durationSec|null> <source> <backupRef|""> [failReason|""]
+# Dans GitHub Actions, n'envoie que depuis `main` : un essai lancé sur une branche ne doit pas changer
+# l'état affiché par la console. Les tâches du serveur (hors Actions) ne sont pas concernées.
 report_restore_drill() {
+  if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
+    echo "::warning::Essai hors de main : résultat non envoyé à la console"
+    return 0
+  fi
   [ -z "${BACKUP_REPORT_URL:-}" ] && return 0
   [ -z "${BACKUP_INGEST_SECRET:-}" ] && return 0
   local status="$1" rows="${2:-null}" dur="${3:-null}" src="$4" ref="${5:-}" reason="${6:-}"
