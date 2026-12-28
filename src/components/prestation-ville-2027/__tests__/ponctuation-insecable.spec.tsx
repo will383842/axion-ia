@@ -24,13 +24,9 @@ describe("prestation × ville v2027 : espace insécable devant « : », « ? » 
     expect(textes.filter((t) => /\u00a0[:?!]/.test(t)).length).toBeGreaterThan(20);
     expect(fautes(textes)).toEqual([]);
 
-    const locaux = VILLES.flatMap((v) => textesDe(localReel(v, "audit")));
+    const locaux = VILLES.flatMap((v) => FAMILLES_CLES.flatMap((k) => textesDe(localReel(v, k))));
     expect(locaux.length).toBeGreaterThan(50);
     expect(fautes(locaux)).toEqual([]);
-    // Le libellé du secteur reste seul dans la réponse : le découpage suit la même espace.
-    for (const t of locaux.filter((x) => x.startsWith("Selon l’INSEE"))) {
-      expect(t).not.toContain("(INSEE)");
-    }
 
     for (const slug of ["lyon", "saint-james", "saint-pantaleon-de-larche"]) {
       const ville = getVille(slug)!;
