@@ -1,0 +1,173 @@
+{
+  "club-d-affaires-apporteur-d-affaires": [
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "rang": 3,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+        }
+      ]
+    }
+  ],
+  "combien-gagne-un-apporteur-d-affaires": [
+    {
+      "rang": 1,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.5"
+        }
+      ]
+    }
+  ],
+  "comment-fonctionne-l-apport-d-affaires": [
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "conclut, facture et encaisse seule"
+        }
+      ]
+    }
+  ],
+  "commercial-independant-apporteur-d-affaires": [
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune exclusivité n'est consentie"
+        }
+      ]
+    }
+  ],
+  "la-journee-ia-ce-que-vous-recommandez": [
+    {
+      "rang": 0,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "rang": 1,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    }
+  ],
+  "offre-apporteur-d-affaires-independant": [
+    {
+      "rang": 0,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.5"
+        }
+      ]
+    }
+  ],
+  "prestataire-informatique-apporteur-d-affaires": [
+    {
+      "rang": 1,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune exclusivité n'est consentie"
+        }
+      ]
+    },
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune exclusivité n'est consentie"
+        }
+      ]
+    }
+  ],
+  "questions-apporteur-d-affaires": [
+    {
+      "rang": 3,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "rang": 4,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+        }
+      ]
+    }
+  ],
+  "retraite-apporteur-d-affaires": [
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur exerce une activité indépendante."
+        }
+      ]
+    }
+  ],
+  "simulateur-commission-apporteur-d-affaires": [
+    {
+      "rang": 2,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "rang": 4,
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.6"
+        }
+      ]
+    }
+  ]
+}

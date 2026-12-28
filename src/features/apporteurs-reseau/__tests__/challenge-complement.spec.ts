@@ -415,6 +415,7 @@ describe("chaque versement a sa ligne", () => {
     expect(enAttente()).toHaveLength(1);
     expect(verse()).toBe(11_100);
     fd.set("versement", enAttente()[0]!["id"] as string);
+    fd.set("montant", String(enAttente()[0]!["montantHtCents"]));
     await validerPrimeAction(fd);
     expect(verse()).toBe(33_300);
   });

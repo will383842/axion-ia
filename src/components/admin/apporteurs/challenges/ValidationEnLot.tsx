@@ -3,6 +3,7 @@
 
 import { AdminSubmitButton } from "@/components/admin/ui/AdminSubmitButton";
 import { validerPrimesEnLotAction } from "@/features/apporteurs-reseau/actions-primes-lot";
+import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 
 import { FORMULAIRE_DU_LOT } from "./formulaire-du-lot";
 
@@ -35,7 +36,9 @@ export function RapportDuLot({
   refus,
   noms,
   messages,
+  partiel,
 }: {
+  partiel?: string | undefined;
   validees: string | undefined;
   refus: string | undefined;
   noms: ReadonlyMap<string, string>;
@@ -47,6 +50,12 @@ export function RapportDuLot({
     const nom = noms.get(id);
     if (nom === undefined) return [];
     return [{ id, nom, motif: Object.hasOwn(messages, code) ? messages[code]! : null }];
+  });
+  const partielles = (partiel ?? "").split(",").flatMap((t) => {
+    const [id = "", verse = "", attend = ""] = t.split(":");
+    const nom = noms.get(id);
+    if (nom === undefined || !/^\d{1,10}$/.test(verse) || !/^\d{1,10}$/.test(attend)) return [];
+    return [{ id, nom, verse: Number(verse), attend: Number(attend) }];
   });
   return (
     <div
@@ -63,6 +72,17 @@ export function RapportDuLot({
             l&apos;entreprise a fermé, aucune autofacture ne part : demandez sa facture à la
             personne.
           </p>
+        ) : null}
+        {partielles.length > 0 ? (
+          <ul className="list-disc pl-[var(--space-admin-5)]">
+            {partielles.map((p) => (
+              <li key={p.id}>
+                {p.nom} : {montantEnLettres(p.verse)} HT validés, {montantEnLettres(p.attend)} HT de
+                moins que la somme affichée. Si ce niveau est ensuite vérifié, un complément vous
+                sera proposé.
+              </li>
+            ))}
+          </ul>
         ) : null}
         {refusees.length > 0 ? (
           <ul className="list-disc pl-[var(--space-admin-5)]">

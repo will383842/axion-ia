@@ -4,6 +4,7 @@
   "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
   "h1": "VDI ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Vendre à des particuliers vous pèse : ici, vous cherchez un complément en signalant seulement une organisation.",
   "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
   "fil": "VDI ou apporteur",
   "misAJour": "2026-12-26",
@@ -264,6 +265,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Côté apporteur, quels supports au juste ?",
+    "accent": "supports",
+    "espace": "Sans stock ni bon de commande à gérer, sans réunion de vente à organiser chez des particuliers, l'espace personnel rassemble les structures signalées et vos commissions.",
+    "pageWeb": "Votre page web s'adresse aux responsables d'entreprises, d'associations et de collectivités, et non à une clientèle d'acheteurs venue passer commande pour elle-même.",
+    "carte": "Remise à un décideur, la carte à imprimer parle de transformation de son organisation, jamais d'un catalogue."
+  },
   "premierClient": {
     "intertitre": "Quelle première démarche côté entreprises ?",
     "accent": "côté entreprises",

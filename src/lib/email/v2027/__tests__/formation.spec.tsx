@@ -1,7 +1,7 @@
 /**
  * Famille « formation » en 2027 (lot E3) : bloc « Informations pratiques » tiré de la charge déjà formatée,
- * durée de validité lue dans sa constante, aucun NaN ni « undefined ». L'interrupteur reste « ancienne » : on
- * rend en aperçu.
+ * durée de validité lue dans sa constante, aucun NaN ni « undefined ». Rendu forcé par l'aperçu : ne dépend pas de
+ * l'interrupteur.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -44,9 +44,9 @@ const decoder = (s: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-describe("formation : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.formation).toBe("ancienne");
+describe("formation : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.formation).toBe("v2027");
   });
 });
 

@@ -21,6 +21,7 @@ import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminSubmitButton } from "@/components/admin/ui/AdminSubmitButton";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { FormulaireCarnets } from "@/components/admin/conformite-rgpd/FormulaireCarnets";
 import { FormulaireEcartAdresse } from "@/components/admin/conformite-rgpd/FormulaireEcartAdresse";
 import {
   CarteEcart,
@@ -50,6 +51,7 @@ import {
   transfereHorsUE,
 } from "@/features/conformite-rgpd/regles";
 import { registreARecuperer, stockageConfigure } from "@/features/conformite-rgpd/stockage";
+import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -446,6 +448,11 @@ export default async function ConformiteRgpdPage({ params, searchParams }: PageP
               Délai de réponse : un mois. Les demandes reçues par e-mail n&apos;apparaissent pas ici
               : pour en mettre une à l&apos;écart, utilisez le formulaire ci-dessous.
             </p>
+            {peutEngager(acces.role, "contresigner") ? (
+              <div className="mt-[var(--space-admin-5)]">
+                <FormulaireCarnets />
+              </div>
+            ) : null}
             {acces.role === "super_admin" ? (
               <div className="mt-[var(--space-admin-5)]">
                 <FormulaireEcartAdresse />

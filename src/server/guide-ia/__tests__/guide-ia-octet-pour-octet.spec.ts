@@ -3,6 +3,8 @@
 // PR-S2a — le guide IA est EN PRODUCTION (lien Facebook) : ce fichier FIGE, octet pour octet, ce qu'il
 // livre AUJOURD'HUI, avant que « livrer le bon guide » (PR-S2b) ne touche au code. Les références ont été
 // enregistrées sur `origin/main` SANS aucune modification de code ; S2b ne doit PAS les modifier.
+// 28/12/2026 : HTML et texte réenregistrés pour l'habillage 2027 (objets, liens d'action et corps inchangés,
+// vérifié par `mise-en-service.spec.tsx` et par comparaison des deux versions).
 //
 //   · l'e-mail « Votre guide » (sujet, HTML, texte) FR/EN pour chaque variante réellement envoyée ;
 //   · la charge passée à `enqueueEmail` par chacun des appelants à aimant `guide-ia` (aucune clé en trop) ;

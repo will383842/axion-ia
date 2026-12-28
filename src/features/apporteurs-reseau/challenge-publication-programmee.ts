@@ -17,7 +17,8 @@ import { publierChallenge } from "./challenge-donnees";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
-import { niveauDe, NIVEAUX_PUBLIABLES } from "./challenge-paliers";
+import { lirePaliers, niveauDe, niveauPubliable } from "./challenge-paliers";
+import { refusDePublier } from "./challenge-regles-propres";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import {
   accordDuReglement,
@@ -160,7 +161,7 @@ export async function programmerPublication(
   if (!c || c.statut !== "brouillon") return non(MESSAGES_ERREUR.pas_publiable);
   if (c.majAt.toISOString() !== d.version) return non(MESSAGES_ERREUR.modifie);
   // Ce que la publication refusera le jour dit se dit MAINTENANT : un accord ne se demande pas pour rien.
-  if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return non(MESSAGES_ERREUR.niveau_pas_pret);
+  if (!niveauPubliable(niveauDe(c))) return non(MESSAGES_ERREUR.niveau_pas_pret);
   const prix = lireConditionDePrix(c.reglement);
   if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
     return non(MESSAGES_ERREUR.prix_minimum_non_regle);
@@ -169,6 +170,8 @@ export async function programmerPublication(
   if (accordDemande === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
     return non(MESSAGES_ERREUR.accord_eteint);
   if (c.paiementJusquAu === null) return non(MESSAGES_ERREUR.sans_date_limite);
+  const propre = refusDePublier(c, (await lirePaliers([c])).get(c.id) ?? [], d.jour);
+  if (propre) return non(MESSAGES_ERREUR[propre]);
   if (d.jour > enJour(c.finLe)) return non(MESSAGES_ERREUR.termine);
   if (d.jour > enJour(c.debutLe) && !d.confirmeDejaCommence)
     return non(MESSAGES_ERREUR.deja_commence);

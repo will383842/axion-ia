@@ -71,13 +71,11 @@ describe("Sprint X.13 — render templates", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("footer social — selon la famille de l'e-mail", () => {
-  /**
-   * Les quatre liens attendus en famille B, tels que la table du §5.3 les
-   * arbitre — trois surfaces d'entreprise et le profil PERSONNEL LinkedIn.
-   */
+  // Sans barre finale : valeur de `COORDONNEES_PUBLIQUES.linkedinEntreprise`.
+  const LINKEDIN_SOCIETE = "https://www.linkedin.com/company/axion-ia-france";
+  /** Réseaux du pied d'avant 2027 : la page LinkedIn de la société et trois autres liens. */
   const LIENS_SOCIAUX = [
-    // Sans barre finale : valeur de `COORDONNEES_PUBLIQUES.linkedinEntreprise`.
-    "https://www.linkedin.com/company/axion-ia-france",
+    LINKEDIN_SOCIETE,
     "https://www.facebook.com/axioniacom",
     "https://x.com/AxionIAFrance",
     "https://www.linkedin.com/in/williamsjullin/",
@@ -102,15 +100,20 @@ describe("footer social — selon la famille de l'e-mail", () => {
    */
   const FACEBOOK_PERSONNEL = ["https://www.facebook.com/profile.php?id=61586489122989"];
 
-  it("famille B (force-majeure-notice) porte les 4 liens sociaux du footer", async () => {
+  // Mise en page 2027 (plan § 4.5) : LinkedIn de la société seul, et aucun réseau en facturation.
+  it("famille B, hors facturation (contact-confirmed) : la page LinkedIn de la société, ni Facebook ni X", async () => {
+    const r = await renderEmailTemplate("contact-confirmed", "fr", { contactName: "Camille" });
+    expect(r.html).toContain(LINKEDIN_SOCIETE);
+    expect(r.html).not.toMatch(/facebook\.com|https:\/\/x\.com/);
+  });
+
+  it("famille B, facturation (force-majeure-notice) : aucun réseau", async () => {
     const r = await renderEmailTemplate(
       "force-majeure-notice" as never,
       "fr",
       PAYLOADS["force-majeure-notice"]!,
     );
-    for (const lien of LIENS_SOCIAUX) {
-      expect(r.html, `famille B doit porter ${lien}`).toContain(lien);
-    }
+    for (const lien of LIENS_SOCIAUX) expect(r.html, lien).not.toContain(lien);
   });
 
   it("AUCUNE famille ne porte le profil Facebook personnel (§5.3)", async () => {

@@ -30,6 +30,9 @@
  *     boîte Zoho les réponses des CONTACTS du site à nos e-mails, rangées dans le fil de leur demande
  *     (`features/admin-submissions/reponses-entrantes-contact.ts`). ÉTEINT par défaut
  *     (`CONTACTS_REPONSES_RECUES_ENABLED`).
+ *   · `emails-non-ranges` (toutes les 15 minutes, :13/:28/:43/:58, 2026-12) — inscrit dans la console les
+ *     messages reçus qui ne sont rattachés à aucun dossier (`features/emails-non-ranges/releve.ts`).
+ *     N'envoie rien. ÉTEINT par défaut (`EMAILS_NON_RANGES_ENABLED`).
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
@@ -64,6 +67,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
   "contacts-reponses-entrantes": true,
+  "emails-non-ranges": true,
   "demandes-reprise": true,
   "demandes-pages": true,
   "contact-auto": true,
@@ -95,6 +99,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   if (est("contacts-reponses-entrantes")) {
     await passerContacts();
+    return;
+  }
+  if (est("emails-non-ranges")) {
+    await passerNonRanges();
     return;
   }
   if (est("sonde-livraison")) {
@@ -451,6 +459,24 @@ async function passerContacts(): Promise<void> {
         (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
     );
   }
+}
+
+/**
+ * E-mails « non rangés » (2026-12) : inscrit les messages reçus rattachés à aucun dossier. N'envoie rien.
+ * Éteint par `EMAILS_NON_RANGES_ENABLED`. En `essai`, chaque passage dit ses nombres ; en marche normale,
+ * seulement s'il s'est passé quelque chose. Des nombres seulement : ni adresse, ni objet, ni texte.
+ */
+async function passerNonRanges(): Promise<void> {
+  const { passerEmailsNonRanges } = await import("@/features/emails-non-ranges/releve");
+  const r = await passerEmailsNonRanges();
+  if (r.suspendu) return; // déjà dit par le passage lui-même
+  const dossiers = [r.reception, r.spam];
+  const retires = Object.values(r.retires ?? {}).reduce((s, n) => s + n, 0);
+  const aDire =
+    r.mode === "essai" ||
+    retires > 0 ||
+    dossiers.some((d) => d && (d.enregistres > 0 || d.illisibles > 0 || d.bloque));
+  if (aDire) console.warn(`[emails-non-ranges] ${JSON.stringify(r)}`);
 }
 
 /**

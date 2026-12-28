@@ -81,7 +81,9 @@ export function VueChallenge({
           ))}
         </div>
       ) : null}
-      {!enCours && !aVenir ? (
+      {affiche?.indisponible ? (
+        <p className="text-fg-soft mt-4 text-[16px]">{LIBELLES_AFFICHE.indisponible}</p>
+      ) : !enCours && !aVenir ? (
         <p className="text-fg-soft mt-4 text-[16px]">{LIBELLES_AFFICHE.aucun}</p>
       ) : null}
       {estConsole(ctx) ? (
