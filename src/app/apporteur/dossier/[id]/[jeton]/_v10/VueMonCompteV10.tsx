@@ -11,7 +11,11 @@ import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
-import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  dateFrancaise,
+  libelleMotif,
+  piecesRefuseesApresSignature,
+} from "@/features/apporteurs-reseau/signature-regles";
 
 import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
@@ -21,6 +25,7 @@ import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
+import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
 import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
@@ -65,7 +70,12 @@ export async function VueMonCompteV10({
     livretDisponible: (await lireLivret()) !== null,
     versionSignee: avenants.versionSignee,
   }).filter((d) => d.cle !== "contrat");
-  const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(statut, t));
+  // Les attestations, plus l'identité ou la RC pro refusée après la signature.
+  const piecesOffertes = [
+    ...PIECES_VIGILANCE,
+    ...(statut === "signe" ? piecesRefuseesApresSignature(pieces) : []),
+  ].filter((t) => depotAutorise(statut, t));
+  const ribRefuse = pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
   const lien = (href: string, texte: string, nouvelOnglet = false) =>
     enConsole ? (
       <LienInerte texte={texte} />
@@ -188,6 +198,14 @@ export async function VueMonCompteV10({
           </ul>
         ) : null}
       </CarteCompte>
+
+      {ribRefuse ? (
+        <p className="text-[18px]">
+          <a href="#compte" className={LIEN}>
+            {ACCUEIL.ribRefuse}
+          </a>
+        </p>
+      ) : null}
 
       <div id="compte" className="scroll-mt-20">
         {compte ? (

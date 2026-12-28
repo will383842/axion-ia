@@ -32,6 +32,8 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
+import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
+import { gelDe } from "@/features/apporteurs-reseau/virement-compte";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -215,6 +217,7 @@ export async function VueAccueilV10({
     encartAvenantAppel,
     vueEmail,
     afficheAllumee,
+    virementGele,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -254,7 +257,21 @@ export async function VueAccueilV10({
     enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
+    // Changement de compte en cours : ni montant ni date. Lecture en panne : « au plus tard le » reste vrai.
+    commissions
+      ? gelDe(dossier.id, maintenant).then(
+          (d) => d !== null,
+          (err: unknown) => {
+            signalerErreurReseau("accueil : lecture du changement de compte impossible", err);
+            return false;
+          },
+        )
+      : Promise.resolve(false),
   ]);
+
+  // Identité ou RC pro refusée après la signature : redéposée ici. Le RIB passe par « Mon compte bancaire ».
+  const refusees = piecesRefuseesApresSignature(dossier.pieces);
+  const ribRefuse = dossier.pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
@@ -266,6 +283,7 @@ export async function VueAccueilV10({
     });
   if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (refusees.length > 0) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
@@ -309,12 +327,15 @@ export async function VueAccueilV10({
             quand: quandVirement(prochain),
           };
 
+  // Gelé : seule la phrase d'attente, et seulement si un virement était prévu.
   const chiffre: ChiffreVersement | null =
-    chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
-      ? chiffreLu
-      : annonce.htCents === null
-        ? { genre: "verification", quand: annonce.quand }
-        : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
+    virementGele && (prochain !== null || annonce !== null)
+      ? { genre: "aucun", phrase: ACCUEIL.virementGele }
+      : chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
+        ? chiffreLu
+        : annonce.htCents === null
+          ? { genre: "verification", quand: annonce.quand }
+          : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -436,6 +457,52 @@ export async function VueAccueilV10({
                 ))}
               </ul>
             </Carte>
+          </section>
+        ) : null}
+
+        {refusees.length > 0 || ribRefuse ? (
+          <section
+            id="pieces-refusees"
+            aria-labelledby="titre-pieces-refusees"
+            className="mt-8 grid scroll-mt-20 gap-3"
+          >
+            <EnTeteSection id="titre-pieces-refusees" titre={ACCUEIL.piecesRefuseesTitre} />
+            {ribRefuse ? (
+              <p>
+                <a href="#compte" className={LIEN_LIGNE}>
+                  {ACCUEIL.ribRefuse}
+                </a>
+              </p>
+            ) : null}
+            <ul className="grid gap-3">
+              {refusees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                const piece = p
+                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
+                  : null;
+                const motifLibelle = p ? libelleMotif(p.motif) : null;
+                return contexte.mode === "console" ? (
+                  <PieceEtat
+                    key={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                ) : (
+                  <DepotPiece
+                    corps18
+                    key={t}
+                    id={contexte.id}
+                    jeton={contexte.jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={AIDE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                );
+              })}
+            </ul>
           </section>
         ) : null}
 

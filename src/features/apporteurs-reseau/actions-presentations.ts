@@ -30,6 +30,7 @@ import type { GabaritApporteur } from "./envois";
 import {
   apercuReponse,
   appliquerReponse,
+  renvoyerReponse,
   confirmerPresentation,
   creerPresentation,
   dementirPresentation,
@@ -50,7 +51,9 @@ import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatAction =
-  { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
+  | { etat: "initial" }
+  | { etat: "ok"; message: string; aRenvoyer?: true }
+  | { etat: "erreur"; message: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -227,12 +230,30 @@ export async function repondreAction(
   try {
     const r = await appliquerReponse(l.id, l.reponse, l);
     rafraichir();
-    return r.ok ? { etat: "ok", message: r.message } : { etat: "erreur", message: r.message };
+    if (!r.ok) return { etat: "erreur", message: r.message };
+    return { etat: "ok", message: r.message, ...(r.aRenvoyer ? { aRenvoyer: true } : {}) };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-presentation-repondre" },
     });
     return { etat: "erreur", message: "Réponse impossible. Réessayez." };
+  }
+}
+
+/** Renvoie l'e-mail d'une réponse enregistrée dont l'e-mail n'est pas parti (mêmes droits). */
+export async function renvoyerReponseAction(s: SaisieReponse): Promise<EtatAction> {
+  const refus = await sessionEcriture();
+  if (refus) return { etat: "erreur", message: refus };
+  const l = lireSaisie(s);
+  if (typeof l === "string") return { etat: "erreur", message: l };
+  try {
+    const r = await renvoyerReponse(l.id, l.reponse, l);
+    return r.ok ? { etat: "ok", message: r.message } : { etat: "erreur", message: r.message };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-renvoyer" },
+    });
+    return { etat: "erreur", message: "Renvoi impossible. Réessayez." };
   }
 }
 

@@ -797,7 +797,7 @@ export async function deposerPiece(
         where: { id: apporteurId },
         select: { statut: true, prenom: true, nom: true },
       });
-      if (a?.statut === "a_verifier") {
+      if (a?.statut === "a_verifier" || a?.statut === "signe") {
         // Ni nom ni prénom en clair dans le titre de l'alerte : prénom + initiale du nom.
         const prenom = decryptPii(a.prenom)?.trim() ?? "";
         const initiale = (decryptPii(a.nom)?.trim() ?? "").charAt(0).toUpperCase();
@@ -806,7 +806,7 @@ export async function deposerPiece(
           jobId: `apporteur-piece-redeposee-${pieceId}`,
           code: "apporteur_piece_redeposee",
           titre: `Pièce redéposée${nom ? ` : ${nom}` : ""}`,
-          message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche, puis contresigner si le dossier est complet.`,
+          message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche${a.statut === "a_verifier" ? ", puis contresigner si le dossier est complet" : ""}.`,
           cibleType: "ApporteurReseau",
           cibleId: apporteurId,
           chemin: `apporteurs/${apporteurId}`,
