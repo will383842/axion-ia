@@ -21,6 +21,7 @@ import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnContact";
 import { VueChallenge } from "../_vues/VueChallenge";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,9 @@ export default async function ChallengePage({
   // Éteint ou rien à accepter : liste vide, la page est inchangée. Une panne ne la casse jamais.
   const aAccepter = await reglementsAAccepter(dossier.id).catch(() => []);
 
+  // Éteint : `null`, la page est inchangée.
+  const presenter = await SectionPresenterUnContact({ id: dossier.id, base });
+
   return (
     <EspaceCadre
       actif="challenge"
@@ -86,6 +90,7 @@ export default async function ChallengePage({
         </section>
       ) : null}
       <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} affiche={affiche} />
+      {presenter}
     </EspaceCadre>
   );
 }

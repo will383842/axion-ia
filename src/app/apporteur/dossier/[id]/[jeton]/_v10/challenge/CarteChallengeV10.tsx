@@ -16,6 +16,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "../textes-v10/challenge";
+import { primeTient } from "./avancement";
 import type { ChallengeVu } from "./lecture";
 import { RelevePersonnel } from "./RelevePersonnel";
 
@@ -49,16 +50,33 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
     (ligne?.marches ?? []).filter((m) => m.etat !== "neutre").map((m) => [m.marche, m]),
   );
   const plusHaut = Math.max(0, ...atteintes.keys());
-  // Étapes passées : seuls les niveaux atteints sont montrés.
+  // Prime réglée par un lot (ou lecture en panne) : aucune date de virement n'est dite.
+  const sansDate = c.recompenses === null || c.recompenses.length > 0;
+  // Un lot n'est annoncé que si la prime se lit ET tient encore : commission annulée, compte en cours de
+  // vérification ou relevé illisible, rien n'est dit.
+  const lots = primeTient(ligne) ? (c.recompenses ?? []) : [];
+  const premiersPas = c.genre === "premiers_pas";
+  // Étapes passées, et toujours la Carte de l'année : seuls les niveaux atteints sont montrés, jamais le
+  // suivant. La règle reste dite en une phrase.
+  const etapesPassees = c.genre === "carte_annee" || ligne?.typeLigne === "etapes_passees";
   // Suspendu : la mention remplace les niveaux, qui promettraient encore un montant.
   const montres = vue.suspendu
     ? null
-    : ligne?.typeLigne === "etapes_passees"
+    : etapesPassees
       ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
       : paliers;
-  const phrases = phrasesDeLEncart(vue);
+  // « Premiers pas » : la période est celle de la personne, jamais celle du challenge entier.
+  const debutLe = (premiersPas ? ligne?.periode.debutLe : null) ?? vue.debutLe;
+  const finPrevue = (premiersPas ? ligne?.periode.finLe : null) ?? vue.finLe;
   // Arrêté : seules comptent les ventes jusqu'à l'arrêt, la période écrite s'y arrête aussi.
-  const finLe = c.arreteLe ?? vue.finLe;
+  const finLe = c.arreteLe && c.arreteLe < finPrevue ? c.arreteLe : finPrevue;
+  const phrases = phrasesDeLEncart(
+    premiersPas
+      ? { ...vue, debutLe, finLe, paiementJusquAu: null }
+      : c.genre === "carte_annee"
+        ? { ...vue, finLe }
+        : vue,
+  );
   const titre = `titre-challenge-${vue.id}`;
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   const moment = c.arreteLe
@@ -66,7 +84,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
     : vue.suspendu
       ? T.suspendu
       : c.moment === "fini"
-        ? T.fini(enJour(vue.finLe))
+        ? T.fini(enJour(finPrevue))
         : c.moment === "a_venir"
           ? T.aVenir
           : T.enCours;
@@ -89,9 +107,23 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
         </h3>
         {montres ? (
           <>
-            <p className="text-fg-soft mt-2 text-[18px]">
-              {T.periode(periodeEnLettres(vue.debutLe, finLe))}
-            </p>
+            {etapesPassees ? (
+              <p className="text-fg mt-2 text-[18px] leading-relaxed">
+                {premierDuMois(phrases.principale)}
+              </p>
+            ) : premiersPas && !ligne ? null : (
+              <p className="text-fg-soft mt-2 text-[18px]">
+                {premiersPas
+                  ? T.votrePeriode(periodeEnLettres(debutLe, finLe))
+                  : T.periode(periodeEnLettres(debutLe, finLe))}
+              </p>
+            )}
+            {/* Atteint à la contresignature : un fait, sans somme. */}
+            {premiersPas && ligne ? (
+              <p className="text-fg mt-3 text-[18px] font-bold" data-contrat-signe="">
+                ✓ {T.contratSigne}
+              </p>
+            ) : null}
             <ol className="mt-3 grid gap-2">
               {montres.map((p) => {
                 const atteinte = atteintes.get(p.marche) ?? null;
@@ -110,17 +142,26 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
                     {dit ? (
                       <span className="block font-bold">
                         ✓ {dit.titre}
-                        {dit.date ? <span className="block font-normal">{dit.date}</span> : null}
+                        {dit.date && !sansDate ? (
+                          <span className="block font-normal">{dit.date}</span>
+                        ) : null}
                       </span>
                     ) : null}
                   </li>
                 );
               })}
             </ol>
-            <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
-              {T.conditions(vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null)}
-              {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
-            </p>
+            {/* La phrase de la règle porte déjà ses conditions. */}
+            {etapesPassees ? null : (
+              <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+                {T.conditions(
+                  // « Premiers pas » : la date limite de paiement est propre à chacun, le règlement la dit.
+                  !premiersPas && vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
+                )}
+                {premiersPas ? ` ${T.limiteAuReglement}` : null}
+                {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
+              </p>
+            )}
           </>
         ) : (
           <p className="text-fg mt-2 text-[18px] leading-relaxed">
@@ -133,6 +174,15 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
         {ligne?.cumulMention && !vue.nonCumulAuReglement ? (
           <p className="text-fg-soft mt-2 text-[18px]">{T.cumul}</p>
         ) : null}
+        {lots.map((r, i) => (
+          <p key={i} data-recompense="" className="text-fg mt-3 text-[18px] font-bold">
+            {T.recompense(r.libelle)}
+            {r.remiseLe ? (
+              <span className="block font-normal">{T.remise(enJour(r.remiseLe))}</span>
+            ) : null}
+            <span className="block font-normal">{T.recompenseRegle}</span>
+          </p>
+        ))}
         {ligne && ligne.totalEnregistreHtCents !== null ? (
           <p className="text-fg mt-3 text-[18px] font-bold">
             {T.total(montantEnLettres(ligne.totalEnregistreHtCents))}
@@ -149,7 +199,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
           <RelevePersonnel
             lignes={ligne.releve.lignes}
             nombre={ligne.releve.nombre}
-            debutLe={vue.debutLe}
+            debutLe={debutLe}
             finLe={finLe}
           />
         ) : null}

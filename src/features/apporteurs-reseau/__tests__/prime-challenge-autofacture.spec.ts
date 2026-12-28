@@ -190,6 +190,22 @@ describe("la prime d'un challenge sur l'autofacture", () => {
     const passee = charges.find((c) => c.code === "apporteur_prime_echeance");
     expect(passee?.message?.includes("est passée") ?? false).toBe(alerte);
   });
+
+  it("date figée (facture retardée) : aucune alerte « à virer tout de suite »", async () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    try {
+      promesse.payeeLe = "2026-09-01";
+      etat.apporteurs["APP1"] = { regimeTva: "franchise_293b", numeroTva: null };
+      etat.lignes = [{ ...prime("p1", 50_000), autofactureAttenteMotif: "adresse" }];
+      expect(await facturerApporteur("APP1", MARDI)).toMatchObject({ ok: true });
+      // La date de la pièce est figée à partir de la régularisation, pas au jour d'émission.
+      expect(captures.donnees[0]!["dateEcheance"]).toBe("5 novembre 2026");
+      const codes = vi.mocked(enqueueEmail).mock.calls.map((c) => (c[3] as { code?: string }).code);
+      expect(codes).not.toContain("apporteur_prime_echeance");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("prime due sans mandat : aucune autofacture ne la prend", () => {

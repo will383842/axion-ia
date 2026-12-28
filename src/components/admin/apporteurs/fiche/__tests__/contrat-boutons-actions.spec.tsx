@@ -107,7 +107,21 @@ describe("ParrainEtNote", () => {
     render(<ParrainEtNote apporteurId={ID} parrainId={null} parrainsPossibles={[]} note={null} />);
     await u.type(screen.getByRole("textbox"), "Rappeler lundi");
     await u.click(screen.getByRole("button", { name: "Enregistrer la note" }));
-    expect(h.note).toHaveBeenCalledWith({ apporteurId: ID, note: "Rappeler lundi" });
+    expect(h.note).toHaveBeenCalledWith({
+      apporteurId: ID,
+      note: "Rappeler lundi",
+      noteLue: null,
+    });
+  });
+
+  it("deux enregistrements de suite : le second part de la note que l'on vient d'écrire (N5)", async () => {
+    const u = userEvent.setup();
+    render(<ParrainEtNote apporteurId={ID} parrainId={null} parrainsPossibles={[]} note={null} />);
+    await u.type(screen.getByRole("textbox"), "Un");
+    await u.click(screen.getByRole("button", { name: "Enregistrer la note" }));
+    await u.type(screen.getByRole("textbox"), " deux");
+    await u.click(screen.getByRole("button", { name: "Enregistrer la note" }));
+    expect(h.note).toHaveBeenLastCalledWith({ apporteurId: ID, note: "Un deux", noteLue: "Un" });
   });
 });
 

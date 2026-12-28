@@ -1,5 +1,6 @@
 // Une ligne de l'historique des photos (lot 6-C1). Composant serveur, zéro JavaScript : le retrait est un
 // formulaire natif dans un `<details>`, avec motif fermé et confirmation obligatoire.
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 
 import { AdminCard } from "@/components/admin/ui";
@@ -136,9 +137,7 @@ export function LignePhotoConsole({
                     L&apos;accord de la personne est gardé.
                   </span>
                 </label>
-                <button type="submit" className="admin-button-secondary">
-                  Retirer la photo
-                </button>
+                <BoutonEnvoi className="admin-button-secondary">Retirer la photo</BoutonEnvoi>
               </form>
             </details>
           ) : null}

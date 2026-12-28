@@ -68,7 +68,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
     d.findMany.mockResolvedValueOnce(vieux).mockResolvedValueOnce([]);
     d.findFirst.mockResolvedValue({ sentAt: new Date(T.getTime() - 60_000) });
 
-    return resumerEchecsRenvoyables(T).then((r) => {
+    return resumerEchecsRenvoyables("admin", T).then((r) => {
       expect(r.total).toBe(3);
       expect(
         r.panneEnCours,
@@ -84,7 +84,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
     d.findMany.mockResolvedValueOnce(serie).mockResolvedValueOnce(serie);
     d.findFirst.mockResolvedValue({ sentAt: new Date(T.getTime() - 44 * 3600_000) });
 
-    const r = await resumerEchecsRenvoyables(T);
+    const r = await resumerEchecsRenvoyables("admin", T);
 
     expect(r.panneEnCours).toBe(true);
     expect(r.total).toBe(3);
@@ -95,7 +95,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
     d.findMany.mockResolvedValue([]);
     d.findFirst.mockResolvedValue({ sentAt: succes });
 
-    await resumerEchecsRenvoyables(T);
+    await resumerEchecsRenvoyables("admin", T);
 
     // Deuxième lecture = la série. Son `where` doit porter la borne « postérieur
     // au dernier succès », pas la fenêtre de trente jours de l'écran.
@@ -108,7 +108,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
     d.findMany.mockResolvedValue([]);
     d.findFirst.mockResolvedValue(null);
 
-    const r = await resumerEchecsRenvoyables(T);
+    const r = await resumerEchecsRenvoyables("admin", T);
 
     expect(r.luA).toEqual(T);
   });
@@ -116,7 +116,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
   it("une base illisible n'affiche rien plutôt que de mentir", async () => {
     d.findMany.mockRejectedValue(new Error("connexion perdue"));
 
-    const r = await resumerEchecsRenvoyables(T);
+    const r = await resumerEchecsRenvoyables("admin", T);
 
     expect(r.total).toBe(0);
     expect(r.panneEnCours).toBe(false);
@@ -128,7 +128,7 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
     d.findFirst.mockResolvedValue(null);
     d.count.mockResolvedValue(4);
 
-    const r = await resumerEchecsRenvoyables(T);
+    const r = await resumerEchecsRenvoyables("admin", T);
 
     expect(r.sansJob).toBe(4);
     expect(r.total).toBe(0);
@@ -141,7 +141,7 @@ describe("le nombre annoncé ne compte que ce qui repart", () => {
     d.findMany.mockResolvedValue([]);
     d.findFirst.mockResolvedValue(null);
 
-    await resumerEchecsRenvoyables(T);
+    await resumerEchecsRenvoyables("admin", T);
 
     const where = (d.findMany.mock.calls[0]?.[0] as { where: { template?: unknown } }).where;
     expect(where.template).toEqual({

@@ -20,6 +20,7 @@ import {
 } from "./retrait";
 import { erreurNeutre } from "./nom-erreur-neutre";
 import { retirerPageEtCouperLesDemandes } from "./page-provisoire-retrait";
+import { requeteScellee } from "./message-scelle";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -103,7 +104,7 @@ function retourFiche(apporteurId: string, r: Issue): never {
   const id = UUID.test(apporteurId) ? apporteurId.toLowerCase() : "";
   const cle = r.ok ? "retrait" : "retraitErreur";
   redirect(
-    `${adminPath("fr", `apporteurs/${id}`)}?onglet=fin&${cle}=${encodeURIComponent(r.message)}#retour-retrait`,
+    `${adminPath("fr", `apporteurs/${id}`)}?onglet=fin&${requeteScellee(cle, r.message)}#retour-retrait`,
   );
 }
 

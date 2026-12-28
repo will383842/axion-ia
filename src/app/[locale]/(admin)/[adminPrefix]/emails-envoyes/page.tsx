@@ -110,7 +110,10 @@ export default async function EmailsEnvoyesPage({
   // Le résumé des échecs ne dépend d'AUCUN filtre de l'écran, et c'est
   // délibéré : un bandeau « 18 personnes attendent depuis 43 h » qui
   // disparaîtrait parce qu'on regarde les envois réussis serait pire qu'absent.
-  const [donnees, echecs] = await Promise.all([chargerEmails(filtres), resumerEchecsRenvoyables()]);
+  const [donnees, echecs] = await Promise.all([
+    chargerEmails(filtres, role),
+    resumerEchecsRenvoyables(role),
+  ]);
 
   // Deux lectures Redis bornees a 1,5 s, fail-soft : elles rendent `null`
   // plutot que de lever. Le bloc affiche alors « jamais », ce qui est le bon

@@ -803,7 +803,8 @@ export async function facturerApporteur(
   } catch (err) {
     signalerErreurReseau("autofacture : alerte interne", err);
   }
-  if (!compense) await signalerEcheancePrime({ apporteurId, nom, numero, primes, maintenant });
+  if (!compense)
+    await signalerEcheancePrime({ apporteurId, nom, numero, primes, echeanceFigee, maintenant });
   try {
     if (!compense && !versementMensuelActif())
       await annoncerAVirer({
@@ -824,10 +825,12 @@ async function signalerEcheancePrime(e: {
   nom: string;
   numero: string;
   primes: readonly EcheancePrime[];
+  echeanceFigee: Date | null;
   maintenant: Date;
 }): Promise<void> {
   try {
-    const passee = e.primes.find((p) => p.depassee);
+    // Date figée (facture retardée par l'apporteur) : elle fait foi, rien n'est à virer « tout de suite ».
+    const passee = e.echeanceFigee ? undefined : e.primes.find((p) => p.depassee);
     const illisible = e.primes.some((p) => !p.promise);
     if (!passee && !illisible) return;
     const jobId = `apporteur-prime-echeance-${e.numero}`;

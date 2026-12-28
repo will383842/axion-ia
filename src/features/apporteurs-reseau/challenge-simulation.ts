@@ -2,9 +2,10 @@
  * Challenges d'apporteurs — SIMULATION « qui toucherait quoi » (lot 5-C5). Lecture seule : rien n'est
  * écrit, aucune alerte, aucun e-mail.
  *
- * Aucun calcul de prime n'est refait ici : les Journées sont lues par `lireJournees`, comptées par
- * `compterParApporteur` et les niveaux lus par `palierDu`, comme au constat. Seule la mise en forme de
- * la période est reprise du constat ; un test compare les deux montants.
+ * Aucun calcul de prime n'est refait ici : les Journées sont lues par `lireJournees`, partagées entre
+ * challenges par `repartirEntreChallenges`, comptées par `compteDuChallenge` (décisions à la main,
+ * fenêtre de chacun, suspension, primes rétablies) et les niveaux lus par `palierDu` : les fonctions du
+ * constat. Des tests comparent les deux montants.
  *
  * `simulerChallenge` rend les lignes de TOUS les apporteurs : CONSOLE seulement, jamais importé par
  * `src/app/apporteur/**` (un test le garde). Aucun contrôle d'accès ici : la page ou l'action qui
@@ -14,20 +15,24 @@ import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
 import {
-  acquisesALaSuspension,
   avoirSurAutrePrestation,
-  compterParApporteur,
+  compteDuChallenge,
   lireJournees,
   niveauxPubliesIntacts,
   produitsDuConstat,
+  reglesDuConstat,
+  repartirEntreChallenges,
   sansFormationsNonConfirmees,
   type JourneeLue,
   type JourneeNonReconnue,
   type RecomptePrime,
 } from "./challenge-constat";
+import { creationCarteOuverte, estCarteDeLAnnee } from "./challenge-carte-annee";
 import { lirePaliers, niveauDe, palierDu, paliersCouverts, type Palier } from "./challenge-paliers";
 import {
   challengeConstatable,
+  dernierJourDeCreation,
+  derniereFenetre,
   estPrimeRetablie,
   fenetreDeCreation,
   finEffective,
@@ -38,6 +43,7 @@ import {
   reglementExclutVentesAxion,
   seuilAtteint,
   MOTIF_REFUS_RECOMPTE,
+  type Fenetre,
 } from "./challenge-regles";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
@@ -203,6 +209,47 @@ async function niveauxDeLaPublication(id: string, paliers: readonly Palier[]): P
   return !!f && niveauxPubliesIntacts(f, paliers);
 }
 
+/**
+ * Les ventes, les niveaux et le partage entre challenges, lus comme le constat les lit. Le challenge
+ * simulé y entre même en brouillon (projection).
+ */
+async function lireLeReseau(
+  c: ChallengeLu,
+  paliersDeC: readonly Palier[],
+  aujourdhui: string,
+): Promise<{
+  lues: JourneeLue[];
+  signatures: Map<string, string | null>;
+  prises: Map<string, Map<string, Map<string, number>>>;
+}> {
+  const publies: ChallengeLu[] = await prisma.challengeApporteur.findMany({
+    where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
+    select: SELECTION_CHALLENGE,
+  });
+  const autres = publies.filter(
+    (x) =>
+      x.id !== c.id &&
+      niveauDe(x) !== "cooptation" &&
+      challengeConstatable({
+        debutLe: jour(x.debutLe),
+        finLe: jour(x.finLe),
+        statut: x.statut,
+        archiveJour: x.archiveAt ? jourParisDe(x.archiveAt) : null,
+      }),
+  );
+  const tous = [c, ...autres];
+  const paliersDe = new Map<string, readonly Palier[] | null>([[c.id, paliersDeC]]);
+  for (const x of autres) paliersDe.set(x.id, await paliersDuChallenge(x));
+  const { lues } = await lireJournees(
+    tous.some((x) => reglementExclutLAutoAchat(x.reglement)),
+    tous.some((x) => produitsDuConstat(x, true)?.includes("formation")),
+  );
+  const marquees = await sansFormationsNonConfirmees(await marquerVentesAxion(lues));
+  const signatures = new Map<string, string | null>();
+  const prises = await repartirEntreChallenges(tous, marquees, signatures, aujourdhui, paliersDe);
+  return { lues: marquees, signatures, prises };
+}
+
 function etatDeCreation(c: ChallengeLu, aujourdhui: string): EtatCreation {
   const finLe = jour(c.finLe);
   const constatable = challengeConstatable({
@@ -214,7 +261,8 @@ function etatDeCreation(c: ChallengeLu, aujourdhui: string): EtatCreation {
   if (!constatable || c.publieAt === null) return "non_publie";
   if (c.paiementJusquAu === null) return "sans_date_limite";
   if (aujourdhui <= finLe) return "periode_en_cours";
-  return fenetreDeCreation({ finLe, paiementJusquAu: jour(c.paiementJusquAu) }, aujourdhui)
+  // Fenêtres individuelles : la création reste ouverte tant que la plus tardive l'est.
+  return fenetreDeCreation(derniereFenetre(reglesDuConstat(c, true)), aujourdhui)
     ? "ouverte"
     : "fermee";
 }
@@ -240,7 +288,8 @@ async function complementDu(
   brut: RecomptePrime,
   reglement: string,
 ): Promise<number> {
-  if (!prime.commissionId) return 0;
+  // Créée à la main ou montant corrigé : le constat ne crée aucun complément.
+  if (!prime.commissionId || prime.creeePar || prime.montantCorrigeHtCents != null) return 0;
   const commission = await prisma.commissionApporteur.findUnique({
     where: { id: prime.commissionId },
     select: { statut: true },
@@ -329,51 +378,92 @@ export async function simulerChallenge(
   if (!produitsDuConstat(c, true)) return { ok: false, code: "produits" };
   const periode = periodeDuChallenge(c, paliers[0]!.seuil);
   if (!periode) return { ok: false, code: "prix_minimum" };
-  let lues: JourneeLue[];
+  const aujourdhui = jourParisDe(maintenant);
+  let primes: PrimeEnBase[];
+  let compte: Awaited<ReturnType<typeof compteDuChallenge>>;
   try {
-    ({ lues } = await lireVentesDuChallenge(c));
-    // Suspendu : le même compte que le constat.
-    lues = acquisesALaSuspension(lues, c.suspenduLe);
+    const reseau = await lireLeReseau(c, paliers, aujourdhui);
+    primes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
+    compte = await compteDuChallenge(c, {
+      lues: reseau.lues,
+      paliersActifs: true,
+      seuil: periode.seuil,
+      prixMinimumCents: periode.prixMinimumCents,
+      illisible: false,
+      produits: periode.produits,
+      prises: reseau.prises.get(c.id) ?? new Map(),
+      signatures: reseau.signatures,
+      existantes: primes,
+    });
   } catch (err) {
     signalerErreurReseau("challenges : simulation d'un challenge", err);
     return { ok: false, code: "source" };
   }
-  const primes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
-  const comptes = [...compterParApporteur(ventesDesRetablies(lues, primes), periode)].filter(
-    ([, r]) => seuilAtteint(r.nbJournees, periode.seuil),
-  );
-  const essais = await idsDossiersEssai(comptes.map(([id]) => id));
-  const creation = etatDeCreation(c, jourParisDe(maintenant));
+  const comptes = [...compte.comptes].filter(([, r]) => seuilAtteint(r.nbJournees, periode.seuil));
+  const carte = estCarteDeLAnnee(c);
+  /** La fenêtre de création de CETTE personne est passée : le constat ne créerait plus rien. */
+  const creationPassee = (f: Fenetre | null): boolean =>
+    !f ||
+    c.paiementJusquAu === null ||
+    (carte
+      ? aujourdhui > f.debutLe && !creationCarteOuverte(f, aujourdhui)
+      : aujourdhui > dernierJourDeCreation(f));
+  const aLaMain = primes.filter((p) => p.creeePar);
+  const essais = await idsDossiersEssai([
+    ...new Set([...comptes.map(([id]) => id), ...aLaMain.map((p) => p.apporteurId)]),
+  ]);
+  const creation = etatDeCreation(c, aujourdhui);
   const occupes = await dejaPrimesSurLaPeriode(
     c,
     comptes.map(([id]) => id).filter((id) => !primes.some((p) => p.apporteurId === id)),
   );
   const lignes: LigneSimulation[] = [];
   let totalHtCents = 0;
+  // Créées à la main : le constat n'y touche pas. Leur ligne vient de la prime, même hors période ou sous le seuil.
+  for (const p of aLaMain) {
+    if (essais.has(p.apporteurId)) continue;
+    const montantHtCents = p.montantCorrigeHtCents ?? p.montantHtCents ?? c.primeHtCents;
+    const aValiderHtCents = p.statut === "a_valider" ? montantHtCents : 0;
+    totalHtCents += aValiderHtCents;
+    lignes.push({
+      apporteurId: p.apporteurId,
+      nbJournees: p.nbJournees,
+      palierRang: p.palierRang ?? 1,
+      montantHtCents,
+      atteintLe: jour(p.atteintLe),
+      primeStatut: p.statut,
+      aValiderHtCents,
+      autrePrimeSurLaPeriode: false,
+    });
+  }
   for (const [apporteurId, r] of comptes) {
+    if (aLaMain.some((p) => p.apporteurId === apporteurId)) continue;
     const du = essais.has(apporteurId) ? null : palierDu(paliers, r);
     if (!du) continue;
     const prime = primes.find((p) => p.apporteurId === apporteurId);
     const autrePrimeSurLaPeriode = !prime && occupes.has(apporteurId);
-    const sansCreation = creation === "fermee" || creation === "sans_date_limite";
+    const sansCreation = creationPassee(compte.fenetreDe(apporteurId));
+    // Corrigée à la main : le constat ne réécrit pas son montant.
+    const fige = prime?.montantCorrigeHtCents ?? null;
     let aValiderHtCents = 0;
     // « À reprendre » et compte remonté : le constat la remet « validée » et la complète au même passage.
     if (prime?.statut === "validee" || prime?.statut === "a_reprendre")
       aValiderHtCents = c.paiementJusquAu ? await complementDu(prime, paliers, r, c.reglement) : 0;
-    else if (prime?.statut === "a_valider") aValiderHtCents = du.palier.montantHtCents;
+    else if (prime?.statut === "a_valider") aValiderHtCents = fige ?? du.palier.montantHtCents;
     else if (
       !sansCreation &&
       !autrePrimeSurLaPeriode &&
       (!prime ||
         (prime.statut === "refusee" && prime.motif === MOTIF_REFUS_RECOMPTE && !prime.decideePar))
     )
-      aValiderHtCents = du.palier.montantHtCents;
+      // Rouverte par le constat : une correction à la main reste.
+      aValiderHtCents = fige ?? du.palier.montantHtCents;
     totalHtCents += aValiderHtCents;
     lignes.push({
       apporteurId,
       nbJournees: r.nbJournees,
       palierRang: du.palier.marche,
-      montantHtCents: du.palier.montantHtCents,
+      montantHtCents: fige ?? du.palier.montantHtCents,
       atteintLe: du.atteintLe,
       primeStatut: prime?.statut ?? null,
       aValiderHtCents,

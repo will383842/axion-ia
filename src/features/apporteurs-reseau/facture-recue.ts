@@ -19,7 +19,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
-import type { PreuvePayee } from "./date-promise-prime";
+import { lirePaliersDeLaVersion } from "./challenge-paliers";
+import { jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
 import { datePromise } from "./echeance-prime";
 import {
   CASES_CONTROLE,
@@ -32,7 +33,7 @@ import {
   type MotifRefusFacture,
   type SaisieFacture,
 } from "./facture-recue-regles";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, STATUTS_VERSEMENT_ENGAGE } from "./prime-challenge";
 import { figerPiece, regimeApplicableAu } from "./tva-pieces";
 
 export type ResultatFacture = { ok: true; id: string } | { ok: false; message: string };
@@ -76,10 +77,16 @@ export interface PrimeAttendue {
   statut: string;
   montantCents: number;
   challengeTitre: string;
+  /** La ligne paie un niveau atteint APRÈS le premier versement : la différence seule. */
+  complement: boolean;
   nbJournees: number;
   /** Jour où le niveau a été atteint. */
   atteintLe: string | null;
   datePromise: string | null;
+  /** Une date par niveau que la ligne paie (un niveau sauté a la sienne), la plus proche en premier. */
+  datesPromises: string[];
+  /** Non nul : la ligne est gelée (prime « à reprendre », contestation). */
+  litigeDepuis: Date | null;
   preuves: PreuvePayee[];
 }
 
@@ -102,53 +109,108 @@ export async function lirePrimesAttendues(
       statut: true,
       montantCents: true,
       factureId: true,
+      litigeDepuis: true,
       apporteur: { select: { prenom: true, nom: true } },
     },
     orderBy: { creeAt: "asc" },
   });
   if (lignes.length === 0) return [];
-  // La ligne d'une prime porte l'identifiant de la prime comme `factureId` (un complément : celui du versement).
+  // La ligne d'une prime porte l'identifiant de la prime comme `factureId` ; un complément, celui de son
+  // versement (ou un identifiant neuf après une réouverture : seul le versement le relie alors à sa prime).
+  const ids = lignes.map((l) => l.id);
+  const factureIds = lignes.map((l) => l.factureId);
+  const versements = await prisma.challengePrimeVersement.findMany({
+    where: { OR: [{ commissionId: { in: ids } }, { id: { in: factureIds } }] },
+  });
   const primes = await prisma.challengePrime.findMany({
     where: {
       OR: [
-        { commissionId: { in: lignes.map((l) => l.id) } },
-        { id: { in: lignes.map((l) => l.factureId) } },
+        { commissionId: { in: ids } },
+        { id: { in: [...factureIds, ...versements.map((v) => v.primeId)] } },
       ],
     },
+  });
+  const engages = await prisma.challengePrimeVersement.findMany({
+    where: {
+      primeId: { in: primes.map((p) => p.id) },
+      statut: { in: [...STATUTS_VERSEMENT_ENGAGE] },
+    },
+    select: { id: true, primeId: true, palierRang: true },
   });
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
     select: { id: true, titre: true, reglement: true, seuil: true },
   });
-  return lignes.map((l) => {
-    const prime = primes.find((p) => p.commissionId === l.id || p.id === l.factureId);
-    const c = prime ? challenges.find((x) => x.id === prime.challengeId) : undefined;
-    const preuves = (Array.isArray(prime?.preuves)
-      ? prime.preuves
-      : []) as unknown as PreuvePayee[];
-    return {
-      commissionId: l.id,
-      apporteurId: l.apporteurId,
-      personne: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
-        .filter(Boolean)
-        .join(" "),
-      statut: l.statut,
-      montantCents: l.montantCents ?? 0,
-      challengeTitre: c?.titre ?? "challenge",
-      nbJournees: prime?.nbJournees ?? 0,
-      atteintLe: prime ? jourParis(prime.atteintLe) : null,
-      preuves,
+  return Promise.all(
+    lignes.map(async (l) => {
+      const versement =
+        versements.find((v) => v.commissionId === l.id) ??
+        versements.find((v) => v.id === l.factureId);
+      const prime = primes.find(
+        (p) => p.commissionId === l.id || p.id === l.factureId || p.id === versement?.primeId,
+      );
+      const c = prime ? challenges.find((x) => x.id === prime.challengeId) : undefined;
+      const preuves = (Array.isArray(prime?.preuves)
+        ? prime.preuves
+        : []) as unknown as PreuvePayee[];
+      const complement = !!versement && !!prime && prime.commissionId !== l.id;
+      // Un complément a la date de SON niveau. Niveau illisible : seule une date écrite au règlement vaut.
+      let seuil = c?.seuil ?? 0;
+      let seuils = [seuil];
+      if (complement && c) {
+        const paliers = await lirePaliersDeLaVersion(
+          c.id,
+          versement.versionReglement ?? prime.versionReglement ?? 1,
+        );
+        seuil =
+          paliers?.find((p) => p.marche === versement.palierRang)?.seuil ??
+          Number.POSITIVE_INFINITY;
+        // Les niveaux sautés sont payés par cette ligne : chacun garde la date de SA Journée.
+        const dejaPaye = Math.max(
+          0,
+          ...engages
+            .filter((v) => v.primeId === prime.id && v.palierRang < versement.palierRang)
+            .map((v) => v.palierRang),
+        );
+        seuils = [
+          ...(paliers ?? [])
+            .filter((p) => p.marche > dejaPaye && p.seuil < seuil)
+            .map((p) => p.seuil),
+          seuil,
+        ];
+      }
       // Le même lecteur que l'échéance des autofactures (`echeance-prime.ts`).
-      datePromise: c
-        ? (datePromise(c.reglement, preuves, c.seuil)?.toISOString().slice(0, 10) ?? null)
-        : null,
-    };
-  });
+      const datesPromises = c
+        ? seuils
+            .flatMap((x) => datePromise(c.reglement, preuves, x)?.toISOString().slice(0, 10) ?? [])
+            .sort()
+        : [];
+      return {
+        commissionId: l.id,
+        apporteurId: l.apporteurId,
+        personne: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
+          .filter(Boolean)
+          .join(" "),
+        statut: l.statut,
+        montantCents: l.montantCents ?? 0,
+        litigeDepuis: l.litigeDepuis,
+        challengeTitre: c?.titre ?? "challenge",
+        complement,
+        nbJournees: prime?.nbJournees ?? 0,
+        atteintLe: prime
+          ? ((complement ? jourSeuilFacture(preuves, seuil) : null) ?? jourParis(prime.atteintLe))
+          : null,
+        preuves,
+        datePromise: datesPromises[0] ?? null,
+        datesPromises,
+      };
+    }),
+  );
 }
 
-/** La plus proche des dates promises ; une seule illisible n'efface pas les autres. */
-const datePromiseDe = (primes: readonly PrimeAttendue[]): string | null =>
-  primes.flatMap((p) => (p.datePromise ? [p.datePromise] : [])).sort()[0] ?? null;
+/** L'échéance d'une facture : la plus proche de celles de chaque date promise. Une date passée n'efface pas la suivante. */
+const echeanceDe = (recueLe: string, promises: readonly string[]): string =>
+  [null, ...promises].map((d) => echeanceFactureRecue(recueLe, d)).sort()[0]!;
 
 export async function enregistrerFacture(e: {
   apporteurId: string;
@@ -291,8 +353,8 @@ export async function declarerConforme(e: {
   if (facture.statut !== "a_controler") return echec(DEJA_DECIDEE);
   if (!facture.cleR2) return echec(SANS_FICHIER);
   const ids = [...facture.commissionIds].sort();
-  const promise = datePromiseDe(
-    await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids }),
+  const promises = (await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids })).flatMap(
+    (p) => p.datesPromises,
   );
   const annee = jourParis(maintenant).slice(0, 4);
   try {
@@ -377,7 +439,7 @@ export async function declarerConforme(e: {
           data: {
             statut: "conforme",
             reference,
-            echeanceLe: dateCivile(echeanceFactureRecue(jourCivil(facture.recueLe), promise)),
+            echeanceLe: dateCivile(echeanceDe(jourCivil(facture.recueLe), promises)),
             mentions: e.cases.filter((c) => c in CASES_CONTROLE),
             decideePar: e.adminId,
             decideeAt: maintenant,

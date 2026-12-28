@@ -10,6 +10,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+const alertes = vi.hoisted(() => [] as Array<{ code: string; cibleId: string }>);
+vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
+  alerteInterne: async (a: { code: string; cibleId: string }) => {
+    alertes.push(a);
+    return true;
+  },
+}));
 
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
@@ -182,6 +189,42 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
     expect(vue.pieces).toEqual([]);
   });
 
+  it("facture d'une AUTRE personne qui cite la ligne : elle ne compte pas", async () => {
+    const a = await personne();
+    const b = await personne();
+    const ligne = await prime(a, 12_700);
+    await prisma.apporteurFactureRecue.create({
+      data: {
+        apporteurId: b,
+        numeroFournisseur: "F-9",
+        numeroNorme: "F9",
+        dateFacture: new Date("2027-01-10"),
+        recueLe: new Date("2027-01-11"),
+        regimeTva: "franchise_293b",
+        totalHtCents: 12_700,
+        totalTvaCents: 0,
+        totalTtcCents: 12_700,
+        commissionIds: [ligne],
+        cleR2: `essai-autre-${b}`,
+        sha256: "0".repeat(64),
+        taille: 1,
+        saisiePar: "adm-1",
+      },
+    });
+    for (const html of await ecrans(a)) {
+      expect(html).toContain("Envoyez-nous votre facture");
+      expect(html).not.toContain("Nous avons reçu votre facture");
+    }
+  });
+
+  it("« Pourquoi ce montant ? » suit la ligne de la prime", async () => {
+    const p = await personne();
+    const id = await prime(p, 71_300);
+    const lignes = new Map();
+    const vue = await lire({ id: p, regimeTva: "franchise_293b" }, maintenant, lignes);
+    expect(lignes.get(vue.horsEntreprise[0])).toBe(id);
+  });
+
   it("pièces attendues : dit aussi ; facture reçue : on ne la redemande pas", async () => {
     const a = await personne();
     const ligne = await prime(a, 71_300, "en_attente_vigilance");
@@ -272,5 +315,34 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
       expect(h.indexOf("Prime validée")).toBeGreaterThan(0);
       expect(h.indexOf("Prime validée")).toBeLessThan(pli);
     }
+  });
+
+  it("prime gelée : ni « détail à envoyer » ni « toujours due » à l'équipe", async () => {
+    const { etapeFactureRecue } = await import("@/features/apporteurs-reseau/etape-facture-recue");
+    vi.stubEnv("APPORTEUR_PRIMES_SUR_FACTURE_ENABLED", "true");
+    const gelee = await prime(await personne(), 71_300, "due", {
+      litigeDepuis: new Date("2027-01-10"),
+      litigeMotif: "Essai",
+    });
+    const libre = await prime(await personne(), 82_900);
+    const codes = async (ligne: string, quand: string) => {
+      alertes.length = 0;
+      await etapeFactureRecue(new Date(quand));
+      return alertes.filter((a) => a.cibleId === ligne).map((a) => a.code);
+    };
+    // Avant la date promise (30 janvier), puis après.
+    const avant = "2027-01-18T10:00:00Z";
+    const apres = "2027-02-10T10:00:00Z";
+    expect(await codes(libre, avant)).toContain("prime_detail_a_envoyer");
+    expect(await codes(gelee, avant)).toEqual([]);
+    expect(await codes(libre, apres)).toContain("prime_due_sans_facture");
+    expect(await codes(gelee, apres)).toEqual([]);
+    // Gel levé : les alertes reviennent.
+    await prisma.commissionApporteur.update({
+      where: { id: gelee },
+      data: { litigeDepuis: null, litigeMotif: null },
+    });
+    expect(await codes(gelee, apres)).toContain("prime_due_sans_facture");
+    vi.unstubAllEnvs();
   });
 });

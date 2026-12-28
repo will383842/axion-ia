@@ -1,7 +1,7 @@
 "use client";
 // use-client: qualification (choix du palier) et versement confirmé, avec retour sans recharger.
 
-import { useActionState, useState } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
 
 import {
   marquerVerseAction,
@@ -25,6 +25,31 @@ function Retour({ etat }: { etat: EtatActionCommission }) {
     >
       {etat.message}
     </span>
+  );
+}
+
+const Annonce = createContext<(message: string | null) => void>(() => {});
+
+/**
+ * La réussite d'un virement se dit AU-DESSUS de la liste (recette console M3) : la ligne confirmée
+ * quitte la liste, et un message rangé dans son formulaire disparaîtrait avec elle.
+ */
+export function ZoneVirements({ children }: { children: React.ReactNode }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const zone = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    // La ligne confirmée peut être loin sous le message : on l'amène à l'écran.
+    if (message) zone.current?.scrollIntoView?.({ block: "center" });
+  }, [message]);
+  return (
+    <Annonce.Provider value={setMessage}>
+      {message ? (
+        <p ref={zone} role="status" className="admin-alert admin-alert-success">
+          {message}
+        </p>
+      ) : null}
+      {children}
+    </Annonce.Provider>
   );
 }
 
@@ -110,7 +135,15 @@ export function VerserForm({
   /** Versement du mois : la liste exacte des factures et des avoirs affichés (`numero` vide). */
   groupe?: { numeros: readonly string[]; avoirs: readonly string[] };
 }) {
-  const [etat, action, enCours] = useActionState(marquerVerseAction, INITIAL);
+  const annoncer = useContext(Annonce);
+  const [etat, action, enCours] = useActionState(
+    async (avant: EtatActionCommission, fd: FormData) => {
+      const r = await marquerVerseAction(avant, fd);
+      annoncer(r.etat === "ok" ? r.message : null);
+      return r;
+    },
+    INITIAL,
+  );
   const [fin4, setFin4] = useState("");
   const [compte, setCompte] = useState("");
   const [coche, setCoche] = useState(false);

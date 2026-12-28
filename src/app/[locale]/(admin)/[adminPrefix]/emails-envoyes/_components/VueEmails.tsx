@@ -146,7 +146,8 @@ function CarteEmail({
           </Link>
           {r.objet ? <span className="admin-meta-small">{r.template}</span> : null}
           <span className="admin-meta-small break-all">
-            {r.recipient} <AdresseEnErreur actif={adresseEnErreur} />
+            {r.protege ? "Destinataire réservé" : r.recipient}{" "}
+            <AdresseEnErreur actif={adresseEnErreur} />
           </span>
           {r.client ? (
             <span className="admin-meta-small">
