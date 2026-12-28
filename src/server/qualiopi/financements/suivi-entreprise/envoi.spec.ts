@@ -340,6 +340,7 @@ describe("ancien kit d'une session inter-entreprises", () => {
 
   it("dépôt déjà fait → l'équipe peut renvoyer, jamais l'automate", async () => {
     db.dossierFinancement.findUnique.mockResolvedValue(dossier({ depotFaitLe: NOW }));
+    db.documentGenere.findFirst.mockResolvedValue(piece("KIT-1", null));
     expect(
       await envoyerDossierEntreprise({ dossierId: "d1", mode: "auto", now: NOW }),
     ).toMatchObject({ ok: false, motif: "depot_fait" });
