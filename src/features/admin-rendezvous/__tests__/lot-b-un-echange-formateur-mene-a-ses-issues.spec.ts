@@ -94,7 +94,7 @@ describe("listRendezVousAFaireLePoint — l'échange formateur est reconnu", () 
         linkedJobApplicationId: CAND,
       },
     ]);
-    const [r] = await listRendezVousAFaireLePoint();
+    const [r] = await listRendezVousAFaireLePoint({ voitCandidats: true });
     expect(r).toMatchObject({ id: "evt_f", echangeFormateur: true, rattache: true });
   });
 });

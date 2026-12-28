@@ -5,7 +5,10 @@
 // Business, décisions de Will).
 
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
-import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import {
+  insecable,
+  KIT_RESEAUX as T,
+} from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 
 import { lienOnglet, type ContexteEspace } from "./contexte";
 import { EcranReseauKit } from "./EcranReseauKit";
@@ -25,8 +28,12 @@ export interface PropsVueKitReseaux {
   readonly raison?: keyof typeof T.pasDeKit | undefined;
   /** Le réseau demandé par l'adresse (`?reseau=`) : son détail s'ouvre déplié. */
   readonly reseauDemande?: string | undefined;
+  /** Nouvel espace : un guillemet ne reste jamais seul à la ligne ; l'espace actuel ne change pas. */
+  readonly v10?: boolean;
   /** Kit « sans page » : bandeau d'invitation ; `refus` = la personne a dit « Je ne souhaite pas de page » (lien discret). */
   readonly sansPage?: { readonly refus: boolean; readonly photo?: boolean } | undefined;
+  /** Nouvel espace : un titre pour les images, pour ne sauter aucun niveau (lecteur d'écran). */
+  readonly titreImages?: string | undefined;
 }
 
 export function VueKitReseaux({
@@ -35,7 +42,10 @@ export function VueKitReseaux({
   raison = "indisponible",
   reseauDemande,
   sansPage,
+  titreImages,
+  v10 = false,
 }: PropsVueKitReseaux): React.JSX.Element {
+  const afficher = v10 ? insecable : undefined;
   const reseaux = kit ? reseauxMontres(kit) : [];
   return (
     <>
@@ -69,7 +79,8 @@ export function VueKitReseaux({
         </p>
       ) : (
         <>
-          <VisuelsReseaux ctx={ctx} kit={kit} tous />
+          {titreImages ? <h2 className="sr-only">{titreImages}</h2> : null}
+          <VisuelsReseaux ctx={ctx} kit={kit} tous {...(afficher ? { afficher } : {})} />
 
           <h2 className="mt-10 font-serif text-[26px] leading-tight font-medium">
             {T.etapesEtTextes}
@@ -82,7 +93,7 @@ export function VueKitReseaux({
               data-detail-reseau={r.cle}
             >
               <summary className={RESUME}>{r.nom}</summary>
-              <EcranReseauKit ctx={ctx} reseau={r} kit={kit} />
+              <EcranReseauKit ctx={ctx} reseau={r} kit={kit} {...(afficher ? { afficher } : {})} />
             </details>
           ))}
 

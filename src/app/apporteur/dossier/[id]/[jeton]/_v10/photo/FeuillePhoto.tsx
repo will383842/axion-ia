@@ -26,7 +26,12 @@ export function FeuillePhoto({
       ouverture={aPhoto ? T.changer : T.choisir}
       piege={<PiegeFeuille />}
     >
-      <form action={changerPhotoAction} encType="multipart/form-data">
+      {/* La légende de l'aperçu « carte » passe à 18 px dans le nouvel espace seulement. */}
+      <form
+        action={changerPhotoAction}
+        encType="multipart/form-data"
+        className="[&_[data-legende-carte]]:text-[18px]"
+      >
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="jeton" value={jeton} />
         <p className="text-fg-soft text-[18px]">{T.conseil}</p>

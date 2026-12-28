@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   commander: vi.fn(async (): Promise<unknown> => ({ ok: true, id: "l" })),
   lots: [] as Record<string, unknown>[],
   statutPrime: "validee",
+  illisible: "",
+  saisiLe: null as Date | null,
 }));
 
 const P1 = "00000000-0000-4000-8000-000000000001";
@@ -49,7 +51,12 @@ vi.mock("@/features/apporteurs-reseau/challenge-recompenses", () => ({
 vi.mock("@/features/apporteurs-reseau/prime-challenge", () => ({
   dejaEngageCents: async () => 0,
 }));
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string) => {
+    if (v === h.illisible) throw new Error("illisible");
+    return v;
+  },
+}));
 vi.mock("@/lib/prisma", () => {
   const lit = (nom: string, rendu: () => unknown) => ({
     findMany: async () => {
@@ -79,7 +86,20 @@ vi.mock("@/lib/prisma", () => {
         { id: "b", prenom: "Bob", nom: "=Essai" },
       ]),
       challengeRemiseLot: lit("lots", () => h.lots),
-      activityLog: { ...lit("journal", () => []), create: h.journal },
+      activityLog: {
+        ...lit("journal", () =>
+          h.saisiLe
+            ? [
+                {
+                  targetId: "00000000-0000-4000-8000-00000000000a",
+                  action: "challenge_lot.commande",
+                  createdAt: h.saisiLe,
+                },
+              ]
+            : [],
+        ),
+        create: h.journal,
+      },
     },
   };
 });
@@ -125,6 +145,8 @@ beforeEach(() => {
   h.role = "super_admin";
   h.nature = true;
   h.statutPrime = "validee";
+  h.illisible = "";
+  h.saisiLe = null;
   h.lectures.length = 0;
   h.lots = [lot()];
   vi.clearAllMocks();
@@ -249,6 +271,27 @@ describe("gagnants et récompenses", () => {
     expect(csv).not.toContain("Inventée");
     expect(csv).toContain("123,00");
     expect(h.journal).toHaveBeenCalledOnce();
+  });
+
+  it("un nom illisible ne prive que sa ligne de nom", async () => {
+    h.illisible = "Zoé";
+    const { lignes } = await lireRecompenses(lireFiltres({}), { adresses: false });
+    expect(lignes.map((l) => l.nom)).toEqual(["Apporteur", "Bob =Essai"]);
+  });
+
+  it("historique : le jour est celui de Paris", async () => {
+    h.saisiLe = new Date("2027-03-06T23:30:00Z");
+    expect(await rendre()).toContain("Commandé : saisi le 07/03/2027");
+  });
+
+  it("après un geste, les filtres sont gardés ; une valeur forgée est ignorée", async () => {
+    expect(await rendre({ type: "coffret" })).toContain('name="filtres" value="type=coffret"');
+    const fd = new FormData();
+    fd.set("lotId", L1);
+    fd.set("filtres", "type=coffret&statut=<b>");
+    await expect(commanderLotAction(fd)).rejects.toThrow(/gagnants\?retour=commande&type=coffret$/);
+    h.commander.mockResolvedValueOnce({ ok: false, code: "valeur" });
+    await expect(commanderLotAction(fd)).rejects.toThrow(/\?erreur=valeur&type=coffret$/);
   });
 
   it("commande : saisie en euros, journal, retour ; chaque refus a son message", async () => {

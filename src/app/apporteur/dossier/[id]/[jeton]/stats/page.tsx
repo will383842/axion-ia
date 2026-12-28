@@ -27,11 +27,19 @@ import { VueStats } from "../_vues/VueStats";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Mes statistiques — Axion-IA.com",
-  robots: { index: false, follow: false, nocache: true },
-  referrer: "same-origin",
-};
+/** L'onglet du navigateur dit le même nom que l'écran : « Mon activité » dans le nouvel espace. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string; jeton: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  return {
+    title: `${espaceV10Pour(id) ? "Mon activité" : "Mes statistiques"} — Axion-IA.com`,
+    robots: { index: false, follow: false, nocache: true },
+    referrer: "same-origin",
+  };
+}
 
 export default async function StatsPage({
   params,

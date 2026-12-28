@@ -78,7 +78,7 @@ export function FeuilleContact({
         </details>
         <CaseObligatoire nom="certifie" valeur="oui" libelle={K.certifie} />
         {/* Collé en bas de la feuille : « Enregistrer » reste à portée du pouce, quelle que soit la longueur du formulaire. */}
-        <div className="bg-paper border-border sticky bottom-0 z-10 -mx-5 -mb-5 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="bg-paper border-border sticky bottom-[calc(-1.25rem-env(safe-area-inset-bottom))] z-10 -mx-5 -mb-5 border-t px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:bottom-[-1.25rem]">
           <BoutonEnvoi libelle={K.envoyer} enCours={T.commun.enCours} />
         </div>
       </form>

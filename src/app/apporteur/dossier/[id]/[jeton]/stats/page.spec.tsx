@@ -37,7 +37,7 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import type { StatsEspaceVue } from "@/features/apporteurs-reseau/stats-espace";
 
-import Page, { metadata } from "./page";
+import Page, { generateMetadata } from "./page";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const BASE = `/apporteur/dossier/${ID}/jeton-valide`;
@@ -98,8 +98,11 @@ beforeEach(() => {
 });
 
 describe("accès", () => {
-  it("noindex", () =>
-    expect(metadata.robots).toMatchObject({ index: false, follow: false, nocache: true }));
+  it("noindex", async () => {
+    const m = await generateMetadata({ params: Promise.resolve({ id: "x", jeton: "j" }) });
+    expect(m.robots).toMatchObject({ index: false, follow: false, nocache: true });
+    expect(m.title).toBe("Mes statistiques — Axion-IA.com");
+  });
 
   it.each([
     ["interrupteur éteint", () => (h.commissions = false)],

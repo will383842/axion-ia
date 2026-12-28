@@ -64,10 +64,10 @@ export function ficheServices(): FicheTextes {
       type: "mise-en-avant",
       grand: "Gratuit",
       sous: "visio ou téléphone",
-      titre: "Le ",
-      accent: "premier échange",
+      titre: "Un ",
+      accent: "échange",
       fin: " gratuit",
-      texte: "Un premier échange pour regarder votre situation, sans engagement.",
+      texte: "Avec une personne de l’équipe, pour regarder votre situation, sans engagement.",
     },
   };
 }

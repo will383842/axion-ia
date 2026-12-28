@@ -25,8 +25,8 @@ export function Groupe({
 }) {
   const id = `err-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <fieldset data-champ={id} className="m-0 grid min-w-0 gap-1 border-0 p-0">
-      <legend className="text-fg mb-1 p-0 text-[18px] font-extrabold">{legende}</legend>
+    <fieldset data-champ={id} className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
+      <legend className="text-fg mb-1 w-full p-0 text-[18px] font-extrabold">{legende}</legend>
       {children}
       <p id={id} hidden role="alert" className={MESSAGE}>
         {message}

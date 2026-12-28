@@ -127,6 +127,12 @@ export async function proposerComplement(entree: {
       if (!p || p.personne_nom === EFFACE) return INDISPONIBLE;
       // Verrou par apporteur : deux envois simultanés ne passent pas le plafond ensemble.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`complement:${apporteurId}`}))`;
+      // Double clic : la même valeur attend déjà, l'envoi a réussi.
+      const attente = await tx.presentationComplement.findFirst({
+        where: { presentationId, apporteurId, type: c.type, statut: "propose" },
+        select: { valeur: true },
+      });
+      if (attente && dechiffrer(attente.valeur) === c.valeur) return { ok: true } as const;
       const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000);
       const deja = await tx.presentationComplement.count({
         where: { apporteurId, proposeLe: { gte: depuis } },
@@ -147,7 +153,7 @@ export async function proposerComplement(entree: {
 
 export interface MonComplement {
   type: TypeComplement;
-  /** « transmis » attend l'envoi au fichier des entreprises, qui n'existe pas encore. */
+  /** « transmis » : le CRM a répondu l'avoir reçu ; un essai sans réponse ou refusé ne compte pas. */
   etat: "en_verification" | "valide_non_transmis" | "transmis" | "non_retenu";
 }
 
@@ -170,7 +176,7 @@ export async function lireMesComplements(
     const lignes = await prisma.presentationComplement.findMany({
       where: { apporteurId, presentationId: { in: ouvertes.map((p) => p.id) } },
       orderBy: [{ proposeLe: "desc" }, { id: "desc" }],
-      select: { presentationId: true, type: true, statut: true, emisLe: true },
+      select: { presentationId: true, type: true, statut: true, acquitteLe: true },
     });
     for (const l of lignes) {
       const liste = parPresentation.get(l.presentationId);
@@ -181,7 +187,7 @@ export async function lireMesComplements(
           ? "en_verification"
           : l.statut !== "valide"
             ? "non_retenu"
-            : l.emisLe
+            : l.acquitteLe
               ? "transmis"
               : "valide_non_transmis";
       liste.push({ type, etat });

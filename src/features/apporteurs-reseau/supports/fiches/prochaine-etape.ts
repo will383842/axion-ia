@@ -12,12 +12,12 @@ export function ficheProchaineEtape(): FicheTextes {
     titreDocument: "Merci pour notre échange · Axion-IA.com",
     carteStyle: "etapes",
     phraseQr:
-      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre premier échange gratuit.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez un appel gratuit.",
     hero: {
       avant: "Merci pour notre ",
       accent: "échange",
       apres: "",
-      chapo: "La suite, si vous le souhaitez : un premier échange gratuit.",
+      chapo: "La suite, si vous le souhaitez : un échange avec une personne de l’équipe.",
       pastilles: [],
       arche: "",
     },
@@ -28,7 +28,7 @@ export function ficheProchaineEtape(): FicheTextes {
       type: "mise-en-avant",
       grand: "Gratuit",
       sous: "gratuit",
-      titre: "Premier échange gratuit",
+      titre: "Un échange gratuit",
       accent: "",
       texte: "En visio ou au téléphone. Sans engagement.",
     },

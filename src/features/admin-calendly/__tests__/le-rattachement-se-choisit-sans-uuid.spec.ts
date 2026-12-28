@@ -51,6 +51,7 @@ describe("listerFichesRattachables", () => {
       .mockResolvedValueOnce([ligne("a", APPORTEUR), ligne("b", APPORTEUR)]);
 
     const fiches = await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: "lea@example.com",
       linkedSubmissionId: null,
       estEchangeApporteur: true,
@@ -78,6 +79,7 @@ describe("listerFichesRattachables", () => {
       ]);
 
     const fiches = await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: "x@example.com",
       linkedSubmissionId: null,
       estEchangeApporteur: false,
@@ -91,6 +93,7 @@ describe("listerFichesRattachables", () => {
     findUnique.mockResolvedValueOnce(ligne("ancienne", { unifiedType: "formation" }, "2025-01-01"));
 
     const fiches = await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: null,
       linkedSubmissionId: "ancienne",
       estEchangeApporteur: false,

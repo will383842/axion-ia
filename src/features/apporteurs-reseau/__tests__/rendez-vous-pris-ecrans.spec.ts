@@ -1,4 +1,6 @@
 // N8 : les DEUX écrans branchent « Rendez-vous pris », y compris le lendemain du terme.
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -129,4 +131,10 @@ describe("terme passé sans rendez-vous qui retienne", () => {
     const notee = new Map([[ID, { ...ligne, rendezVousPrisAt: LENDEMAIN }]]);
     expect((await lireRendezVousPris(notee, [ID])).size).toBe(0);
   });
+});
+
+it("la lecture de « Mes commissions » passe bien les rendez-vous pris à l'écran", () => {
+  // Le champ est facultatif : sans cette ligne, ni les types ni les autres essais ne le diraient.
+  const source = readFileSync("src/features/apporteurs-reseau/espace-commissions.ts", "utf8");
+  expect(source).toMatch(/assemblerEspaceCommissions\(\{\s+rendezVousPris,/);
 });

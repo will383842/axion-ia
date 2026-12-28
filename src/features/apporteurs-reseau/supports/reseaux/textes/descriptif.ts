@@ -19,7 +19,7 @@ export const PHRASE_ROLE =
 export const PHRASE_REALISE =
   "Axion-IA.com établit le devis et réalise la mission ; son équipe suit le dossier jusqu'à la fin.";
 export const PHRASE_STATUT_JE = "J'exerce sous mon propre statut professionnel.";
-export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte}`;
+export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte.charAt(0).toLowerCase()}${APPEL_DIAGNOSTIC.texte.slice(1)}`;
 
 /** Kit « sans page » : la mention de la personne, sans accord (aucune page, donc aucun « collaborateur / collaboratrice » choisi) : « Avec Axion-IA.com à Nantes ». */
 export const MENTION_SANS_PAGE = "Avec Axion-IA.com";
