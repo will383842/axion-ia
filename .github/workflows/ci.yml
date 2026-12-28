@@ -3285,6 +3285,11 @@ jobs:
           pnpm test:integration tests/integration/apporteurs/presentation-contact-postgres.spec.ts
           pnpm test:integration tests/integration/apporteurs/echeance-figee-postgres.spec.ts
 
+      # Deux lancements en même temps ne doivent faire partir qu’une seule campagne payante
+      # (PR #5492) : le verrou n’existe que sur un vrai Postgres.
+      - name: Campagnes — verrou de lancement (Postgres réel)
+        run: pnpm test:integration tests/integration/campagnes
+
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #
       # 🔴 Pourquoi ici, et pas dans un job à part : Gate D est le SEUL endroit

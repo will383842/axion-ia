@@ -32,6 +32,7 @@ import type {
   PrismaClient,
   StatutEtape,
 } from "../../../prisma/generated/client";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 
 /** Le verrou d'une prise (prolongé toutes les 60 s). */
 export const DUREE_VERROU_MS = 5 * 60_000;
@@ -285,6 +286,7 @@ export function depotEtapesPrisma(db: Client): DepotEtapes {
           await exigerAucunRetrait(tx, t);
           const suites = await fn(tx);
           for (const s of suites) await planifierDans(tx, t.rencontreId, s);
+          await controlerAvantDeValider(tx);
           return suites;
         },
         { timeout: 60_000 },
