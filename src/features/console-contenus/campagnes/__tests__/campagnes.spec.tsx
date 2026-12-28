@@ -30,6 +30,13 @@ const saisies = new Map<string, string>();
 vi.mock("@/lib/redis", () => ({
   redis: { set: async () => "OK", get: async (cle: string) => saisies.get(cle) ?? null },
 }));
+const temoins = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    set: (nom: string, valeur: string) => void temoins.set(nom, valeur),
+    get: (nom: string) => (temoins.has(nom) ? { value: temoins.get(nom) } : undefined),
+  }),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const lancement = vi.fn();
 const liste = vi.fn(() => ({ rows: [] as unknown[] }));
@@ -56,6 +63,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
 }));
 
 import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
+import { garderSaisieNavigateur } from "../garde-saisie";
 import type { StatsCampagne } from "../lire-stats";
 import { mettreEnPause, reprendre } from "../actions";
 import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
@@ -593,6 +601,40 @@ describe("page", () => {
     );
     expect(document.querySelector('input[name="saisie"]')).toBeTruthy();
     saisies.clear();
+  });
+
+  it.each([
+    ["1", "Redis"],
+    ["navigateur", "témoin, Redis en panne"],
+  ])("après un refus au lancement : les titres tapés reviennent (%s, %s)", async (garde) => {
+    role.mockReturnValue("admin");
+    const id = "cabc0000000000000000000001";
+    const tape = "Mon titre tapé avant le refus au lancement";
+    if (garde === "1") saisies.set(`f156:saisie:u1:${id}`, tape);
+    else await garderSaisieNavigateur("u1", id, tape);
+    lancement.mockResolvedValueOnce({
+      ok: false,
+      message: "Refus d'essai.",
+      titres: {
+        id,
+        titres: ["Le titre enregistré"],
+        problemes: [],
+        modifiable: true,
+        coutEstimeUsd: 2,
+      },
+    });
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({ lancer: id, saisie: garde }),
+      }),
+    );
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toHaveProperty(
+      "value",
+      tape,
+    );
+    saisies.clear();
+    temoins.clear();
   });
 
   it("rôle qui ne peut pas lire les campagnes : un message, pas une page d'erreur", async () => {

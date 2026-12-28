@@ -28,13 +28,17 @@ import {
 } from "@/server/content-gen/campaigns/lancement";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
-import { consommerJeton, MESSAGE_JETON_DEJA_PRIS, MESSAGE_PANNE_JETON } from "./garde-envoi";
-import { garderSaisie } from "./garde-saisie";
+import { consommerJeton, MESSAGE_JETON_DEJA_PRIS } from "./garde-envoi";
+import { garderSaisie, garderSaisieNavigateur } from "./garde-saisie";
 import { lireLancement } from "./lire-lancer";
 import { decouperTitres, empreinteTitres } from "./titres-pure";
 
 const CHIFFRES_CHANGES = "Les chiffres ont changé, vérifiez le récapitulatif.";
 const ENREGISTRER_DABORD = "Enregistrez d'abord vos titres : rien n'a été lancé.";
+const PANNE_LANCEMENT =
+  "Le lancement ne répond pas pour le moment : rien n'a été lancé. Réessayez dans quelques minutes.";
+const SAISIE_PERDUE =
+  "Vos titres tapés n'ont pas pu être gardés : la zone montre la liste enregistrée.";
 const ID = /^[A-Za-z0-9_-]{10,64}$/;
 const NOMBRE = /^\d{1,9}(\.\d{1,4})?$/;
 const OUI_NON = /^[01]$/;
@@ -146,7 +150,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
       confirme = r.avertissement;
       // Jeton consommé APRÈS les contrôles : un refus ne le brûle pas.
       const etat = await consommerJeton(texte("jeton"));
-      if (etat === "panne") return MESSAGE_PANNE_JETON;
+      if (etat === "panne") return PANNE_LANCEMENT;
       if (etat !== "ok") return MESSAGE_JETON_DEJA_PRIS;
       const options = r.rythmeReel < r.rythmeDemande ? { rythme: r.rythmeReel } : {};
       const commun = {
@@ -193,7 +197,13 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   }
 
   if (!bascule) {
-    const gardee = zone !== null && (await garderSaisie(admin.userId, id, zone));
+    let message = erreur ?? "L'action n'a pas abouti.";
+    let saisie: "1" | "navigateur" | undefined;
+    if (zone !== null) {
+      if (await garderSaisie(admin.userId, id, zone)) saisie = "1";
+      else if (await garderSaisieNavigateur(admin.userId, id, zone)) saisie = "navigateur";
+      else message = `${message.slice(0, 200)} ${SAISIE_PERDUE}`;
+    }
     revalidatePath(page);
     redirect(
       lienConsole(
@@ -201,8 +211,8 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         "campagnes",
         {
           lancer: id,
-          erreur: (erreur ?? "L'action n'a pas abouti.").slice(0, 300),
-          ...(gardee ? { saisie: "1" } : {}),
+          erreur: message.slice(0, 300),
+          ...(saisie ? { saisie } : {}),
         },
         "lancer",
       ),

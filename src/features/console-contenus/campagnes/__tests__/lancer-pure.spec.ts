@@ -147,6 +147,16 @@ describe("planifierLancement — campagne à titres", () => {
     expect(p.titres?.modifiable).toBe(false);
   });
 
+  it("titres très proches : la paire est transmise à l'écran, sans bloquer", () => {
+    const proches = [
+      "Facturer sans ressaisie au bureau : par où commencer ?",
+      "Facturer sans ressaisie au bureau : par où commencer !!",
+      "Facturer sans ressaisies au bureau : par où commencer ?",
+    ];
+    const p = planifierLancement(camp({ totalTargetCount: 3, titres: titres(proches) }), ctx());
+    expect(p.titres?.ressemblances?.map((r) => r.ligne)).toContain(3);
+  });
+
   it("sans clé : comportement inchangé", () => {
     const p = planifierLancement(camp({ titres: { etat: "absente" } }), ctx());
     expect(p.ok && p.recap.titresEmpreinte).toBeNull();

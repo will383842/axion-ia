@@ -322,6 +322,24 @@ describe("createCampaignFromWizard — liste de titres (Journée IA)", () => {
     await expect(createCampaignFromWizard(AVEC_TITRES)).rejects.toThrow("base");
   });
 
+  it("liste de titres avec « lancer » : refusée par la validation, rien n'est créé", async () => {
+    // Base simulée complète : seul le refus de la liste peut arrêter la demande.
+    transactionMock.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $executeRaw: async () => 1,
+        coverageCampaign: {
+          findFirst: async () => null,
+          create: (a: unknown) => campaignCreateMock(a),
+        },
+        contentGenConfig: { upsert: (a: unknown) => upsert(a) },
+      }),
+    );
+    await expect(createCampaignFromWizard({ ...AVEC_TITRES, action: "launch" })).rejects.toThrow(
+      /une liste de titres exige un brouillon/,
+    );
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["lancement direct", { action: "launch" }],
     ["total différent", { totalTargetCount: 3 }],
