@@ -80,7 +80,7 @@ export async function GET(
   const r = await telechargerDocument(
     prisma,
     { id: documentId, projetId, clientId, parAdminId: userId },
-    (octets) => analyserOctets(octets, DELAI_ANTIVIRUS_MS),
+    (octets) => analyserOctets(octets, DELAI_ANTIVIRUS_MS, "document de projet"),
   );
   switch (r.issue) {
     case "introuvable":

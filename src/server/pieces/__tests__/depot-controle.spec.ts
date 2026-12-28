@@ -39,7 +39,7 @@ describe("controlerPiece", () => {
       octets: PDF,
       nomFichier: "rib.pdf",
     });
-    expect(analyserOctets).toHaveBeenCalledWith(PDF, 60_000);
+    expect(analyserOctets).toHaveBeenCalledWith(PDF, 60_000, "pièce de dossier");
   });
   it("format refusé par l'extension ou les premiers octets", async () => {
     expect(await controlerPiece("a.exe", PDF, { alerterAntivirusIndisponible: alerter })).toEqual({
