@@ -171,6 +171,8 @@ export async function getSignedUrlR2(
      * ⚠️ ASCII uniquement — le nom part tel quel dans un en-tête HTTP.
      */
     fichier?: { nom: string; disposition: DispositionFichier };
+    /** `Cache-Control` de la réponse de R2 ; signé, pour la même raison que la disposition. */
+    cacheControl?: string;
   },
 ): Promise<string> {
   const client = getClient();
@@ -187,6 +189,7 @@ export async function getSignedUrlR2(
             ),
           }
         : {}),
+      ...(options?.cacheControl ? { ResponseCacheControl: options.cacheControl } : {}),
     }),
     { expiresIn: expiresInSeconds },
   );

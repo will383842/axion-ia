@@ -31,6 +31,7 @@ const fichiers = readdirSync(DOSSIER, { recursive: true, encoding: "utf8" }).fil
   (f) => /\.tsx?$/.test(f) && !f.includes("__tests__"),
 );
 
+const ESSAI = '"@/server/qualiopi/essai/perimetre"';
 const PERIMETRE = `"@/${DOSSIER_DANS_SRC}perimetre-espace-client"`;
 
 describe("gardes de l'espace client", () => {
@@ -63,6 +64,20 @@ describe("gardes de l'espace client", () => {
     ["w.session = { clientId };", "client de session seul"],
     ["const w = { session: { clientId, interEntreprises: undefined } };", "client de session seul"],
     ["const w = { session: filtreVenuDAilleurs };", "filtre de session illisible"],
+    // Le filtre d'essai n'est reconnu que sous son nom et depuis son module.
+    ["const w = { session: HORS_ESSAI };", "filtre de session illisible"],
+    [
+      `import { HORS_ESSAI } from "@/ailleurs"; const w = { session: HORS_ESSAI };`,
+      "filtre de session illisible",
+    ],
+    [
+      `import { AUTRE as HORS_ESSAI } from ${ESSAI}; const w = { session: HORS_ESSAI };`,
+      "filtre de session illisible",
+    ],
+    [
+      `import { HORS_ESSAI } from ${ESSAI}; const w = { session: { ...HORS_ESSAI, clientId } };`,
+      "client de session seul",
+    ],
     ["const w = { [cle]: { clientId } };", "clé calculée illisible"],
     ["const s = i.session; const c = s.clientId;", "client de session lu hors du périmètre"],
     ["const { session: s } = i; const c = s.clientId;", "client de session lu hors du périmètre"],
@@ -81,6 +96,11 @@ describe("gardes de l'espace client", () => {
   it("laisse passer la forme juste", () => {
     const juste = "const w = { session: { interEntreprises: false, clientId } };";
     expect(fautes("autre.ts", juste)).toEqual([]);
+  });
+
+  it("laisse passer le filtre d'essai du socle", () => {
+    const source = `import { HORS_ESSAI } from ${ESSAI}; const w = { session: HORS_ESSAI };`;
+    expect(fautes(MODULE_PERIMETRE, source)).toEqual([]);
   });
 
   it("aucun fichier de src ne contourne le module de périmètre", () => {

@@ -2,14 +2,22 @@
 import { CartePrestation } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { Etiquette, LienAction } from "./Elements";
+import { TitreDocument } from "./LigneDocument";
 import { Picto } from "./Pictos";
-import { LIBELLE_ROLE, type CadreEspace, type Lien, type PrestationResumee } from "./types";
+import {
+  LIBELLE_ROLE,
+  MAX_AFFICHES,
+  type CadreEspace,
+  type Lien,
+  type PrestationResumee,
+} from "./types";
 
 /** Au-delà, les autres sont derrière « Voir toutes les prestations ». */
 const MAX_OUVERTES = 4;
 
 export interface ProchaineEtape {
-  readonly etat: "a_faire" | "a_jour";
+  /** `a_venir` : une date connue, sans rien affirmer de ce qui reste à faire. */
+  readonly etat: "a_faire" | "a_jour" | "a_venir";
   readonly titre: string;
   readonly texte?: string;
   readonly action?: Lien;
@@ -17,14 +25,27 @@ export interface ProchaineEtape {
   readonly autres?: { readonly total: number; readonly href: string };
 }
 
+export interface ProchaineDate {
+  readonly cle: string;
+  /** « 18 janvier 2027 ». Jamais d'heure, de lieu ni de participant. */
+  readonly date: string;
+  readonly texte: string;
+}
+
 export interface AccueilProps {
   cadre: CadreEspace;
   prenom: string;
-  /** `null` : espace ouvert avant la première prestation. */
+  /** `null` : rien de sûr à annoncer (espace vide, ou aucune donnée qui le prouve). */
   prochaineEtape: ProchaineEtape | null;
+  /** Déjà triées et bornées par le serveur. Vide : la section n'existe pas. */
+  prochainesDates?: readonly ProchaineDate[];
   ouvertes: readonly PrestationResumee[];
   terminees: readonly PrestationResumee[];
   toutesHref: string;
+  /** Toutes les prestations ouvertes, sans la limite de l'accueil (`?toutes=1`). */
+  toutes?: boolean;
+  /** Plus de prestations que `MAX_AFFICHES` : le dire, et n'écrire aucun total. */
+  tronque?: boolean;
   /** Page publique des prestations, montrée quand l'espace est encore vide. */
   offresHref: string;
 }
@@ -40,13 +61,23 @@ function CarteEtape({ etape }: { etape: ProchaineEtape }) {
         <Etiquette ton="att" picto="clock">
           À faire
         </Etiquette>
+      ) : etape.etat === "a_venir" ? (
+        <Etiquette ton="neu" picto="cal">
+          À venir
+        </Etiquette>
       ) : (
         <Etiquette ton="ok" picto="ok">
           À jour
         </Etiquette>
       )}
-      <p className="tache">{etape.titre}</p>
-      {etape.texte ? <p className="m">{etape.texte}</p> : null}
+      <p className="tache">
+        <TitreDocument titre={etape.titre} />
+      </p>
+      {etape.texte ? (
+        <p className="m">
+          <TitreDocument titre={etape.texte} />
+        </p>
+      ) : null}
       {etape.action ? <LienAction lien={etape.action} /> : null}
       {etape.autres && etape.autres.total > 1 ? (
         <p className="micro">
@@ -56,6 +87,30 @@ function CarteEtape({ etape }: { etape: ProchaineEtape }) {
           </a>
         </p>
       ) : null}
+    </section>
+  );
+}
+
+function ProchainesDates({ dates }: { dates: readonly ProchaineDate[] }) {
+  if (dates.length === 0) return null;
+  return (
+    <section className="bloc" aria-labelledby="ec-dates">
+      <h2 id="ec-dates">Prochaines dates</h2>
+      <ul className="card docs-c">
+        {dates.map((d) => (
+          <li key={d.cle}>
+            <span className="pic sd">
+              <Picto nom="cal" />
+            </span>
+            <div className="grow">
+              <b>{d.date}</b>
+              <span className="sub">
+                <TitreDocument titre={d.texte} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -76,12 +131,16 @@ export function Accueil({
   cadre,
   prenom,
   prochaineEtape,
+  prochainesDates = [],
   ouvertes,
   terminees,
   toutesHref,
+  toutes = false,
+  tronque = false,
   offresHref,
 }: AccueilProps) {
   const vide = ouvertes.length === 0 && terminees.length === 0;
+  const total = (n: number) => (tronque ? "" : ` (${n})`);
   const ecrire: Lien = { libelle: "Nous écrire", href: cadre.liens.ecrire, picto: "mail" };
   return (
     <ChassisClient cadre={cadre} courant="accueil">
@@ -92,27 +151,33 @@ export function Accueil({
         <p className="ident">{`${cadre.entreprise} · ${LIBELLE_ROLE[cadre.role]}`}</p>
       </header>
       {vide ? (
-        <section className="etat neu vide-e" aria-labelledby="ec-vide">
-          <span className="ico">
-            <Picto nom="home" />
-          </span>
-          <h2 className="et-t" id="ec-vide">
-            Votre espace est prêt.
-          </h2>
-          <p className="et-l">Vos prestations apparaissent ici dès la signature de votre devis.</p>
-          <div className="et-a">
-            <LienAction lien={ecrire} />
-            <LienAction
-              lien={{ libelle: "Voir les prestations", href: offresHref }}
-              allure="texte"
-            />
-          </div>
-        </section>
+        <>
+          <section className="etat neu vide-e" aria-labelledby="ec-vide">
+            <span className="ico">
+              <Picto nom="home" />
+            </span>
+            <h2 className="et-t" id="ec-vide">
+              Votre espace est prêt.
+            </h2>
+            <p className="et-l">
+              Aucune prestation à afficher pour l’instant. Il en manque une&nbsp;? Écrivez-nous.
+            </p>
+            <div className="et-a">
+              <LienAction lien={ecrire} />
+              <LienAction
+                lien={{ libelle: "Voir les prestations", href: offresHref }}
+                allure="texte"
+              />
+            </div>
+          </section>
+          <ProchainesDates dates={prochainesDates} />
+        </>
       ) : (
         <div className="acc-g">
-          {prochaineEtape ? (
+          {prochaineEtape || prochainesDates.length > 0 ? (
             <div className="g-etape">
-              <CarteEtape etape={prochaineEtape} />
+              {prochaineEtape ? <CarteEtape etape={prochaineEtape} /> : null}
+              <ProchainesDates dates={prochainesDates} />
             </div>
           ) : null}
           <div className="zone-rdv g-rdv">
@@ -122,18 +187,23 @@ export function Accueil({
             <h2 className="hh" id="ec-prest">
               Mes prestations
             </h2>
-            {ouvertes.length > 0 ? <Liste prestations={ouvertes.slice(0, MAX_OUVERTES)} /> : null}
-            {ouvertes.length > MAX_OUVERTES ? (
+            {tronque ? (
+              <p className="nb">{`Les ${MAX_AFFICHES} prestations les plus récentes sont affichées.`}</p>
+            ) : null}
+            {ouvertes.length > 0 ? (
+              <Liste prestations={toutes ? ouvertes : ouvertes.slice(0, MAX_OUVERTES)} />
+            ) : null}
+            {!toutes && ouvertes.length > MAX_OUVERTES ? (
               <p className="plus">
                 <a className="lnk" href={toutesHref}>
-                  {`Voir toutes les prestations (${ouvertes.length})`}
+                  {`Voir toutes les prestations${total(ouvertes.length)}`}
                 </a>
               </p>
             ) : null}
             {terminees.length > 0 ? (
               <details className="term" open={ouvertes.length === 0}>
                 <summary>
-                  {`Prestations terminées (${terminees.length})`}
+                  {`Prestations terminées${total(terminees.length)}`}
                   <Picto nom="chev" />
                 </summary>
                 <Liste prestations={terminees} />

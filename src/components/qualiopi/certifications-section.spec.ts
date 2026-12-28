@@ -146,7 +146,9 @@ describe("buildQualiopiCertificationsSection", () => {
       expect(section?.body).not.toContain("(certificat n°");
       expect(section?.body).not.toMatch(/\(\s*\)/);
       // La phrase reste complète et se termine proprement.
-      expect(section?.body).toContain("Axion-IA est un organisme de formation certifié Qualiopi.");
+      expect(section?.body).toContain(
+        "Axion-IA.com est un organisme de formation certifié Qualiopi.",
+      );
     });
 
     it("date SANS organisme → « délivré le », pas une date sans verbe", async () => {

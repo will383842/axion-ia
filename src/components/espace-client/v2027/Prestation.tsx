@@ -5,6 +5,7 @@ import { EtiquetteStatut } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
+import { phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
 import { Restitution, type RestitutionFormation } from "./Restitution";
 import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
@@ -21,25 +22,32 @@ export interface PrestationProps {
   cadre: CadreEspace;
   type: TypePrestation;
   libelle: string;
+  /** Vide : rien n'est écrit. */
   numero: string;
   statut: StatutPrestation;
-  /** Ignorées pour un coaching : aucun avancement en V1 (Q13). */
+  /** Seulement ce qu'une donnée prouve. Ignorées pour un coaching : aucun avancement en V1 (Q13). */
   etapes: readonly EtapeFrise[];
-  tache?: { readonly titre: string; readonly texte?: string; readonly action: Lien };
+  tache?: { readonly titre: string; readonly texte?: string; readonly action?: Lien };
   ensuite?: readonly string[];
   documentsFinaux?: readonly DocumentClient[];
   restitution?: RestitutionFormation;
-  contact: { readonly nom: string; readonly initiales: string };
+  /** Aucune source vérifiée en V1 : absent, la page propose seulement « Nous écrire ». */
+  contact?: { readonly nom: string; readonly initiales: string };
   documents: readonly DocumentClient[];
+  /** Les plus anciens documents de cette prestation peuvent manquer. */
+  tronque?: boolean;
 }
+
+/** Au-delà, la frise reste à la verticale : elle ne tient plus sur une ligne. */
+const MAX_EN_LIGNE = 4;
 
 function Frise({ etapes }: { etapes: readonly EtapeFrise[] }) {
   return (
     <div className="card cadre">
-      <ol className="fr h" aria-label={`Les ${etapes.length} étapes`}>
+      <ol className={etapes.length <= MAX_EN_LIGNE ? "fr h" : "fr"} aria-label="Les étapes">
         {etapes.map((e, i) => (
           <li
-            key={e.nom}
+            key={i}
             className={e.etat === "faite" ? "f" : e.etat === "en_cours" ? "c" : "a"}
             {...(e.etat === "en_cours" ? { "aria-current": "step" as const } : {})}
           >
@@ -83,7 +91,7 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
       {documents.map((d) => (
         <li key={d.cle}>
           <span className="pic sd" aria-hidden="true">
-            <Picto nom="doc" />
+            <Picto nom={d.picto ?? "doc"} />
           </span>
           <div className="grow">
             <b>{d.remplaceePar ? <s>{d.titre}</s> : d.titre}</b>
@@ -94,7 +102,7 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <a
               className="dlc"
               href={d.hrefTelechargement}
-              aria-label={`Télécharger ${d.titreAvecArticle}, PDF`}
+              aria-label={`Télécharger ${d.titreAvecArticle}, ${d.format}`}
             >
               <Picto nom="dl" />
             </a>
@@ -118,9 +126,13 @@ export function Prestation({
   restitution,
   contact,
   documents,
+  tronque = false,
 }: PrestationProps) {
   const terminee = statut === "terminee";
   const ecrire = cadre.liens.ecrire;
+  const lienEcrire = (
+    <LienAction lien={{ libelle: "Nous écrire", href: ecrire, picto: "mail" }} allure="contour" />
+  );
   // La facturation ne voit ni présence ni satisfaction (matrice des rôles).
   const avecRestitution = type === "formation" && terminee && cadre.role !== "facturation";
   return (
@@ -129,7 +141,7 @@ export function Prestation({
         <a className="retour" href={cadre.liens.accueil}>
           <Picto nom="chev" /> Accueil
         </a>
-        <span className="type">{`N°\u00a0${numero}`}</span>
+        {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
         <h1>{libelle}</h1>
         <EtiquetteStatut statut={statut} />
       </header>
@@ -141,7 +153,7 @@ export function Prestation({
               <div className="card tache-c ouvert">
                 <p className="t2">{tache.titre}</p>
                 {tache.texte ? <p className="m">{tache.texte}</p> : null}
-                <LienAction lien={tache.action} />
+                {tache.action ? <LienAction lien={tache.action} /> : null}
               </div>
             </Bloc>
           ) : null}
@@ -175,34 +187,38 @@ export function Prestation({
           ) : null}
         </div>
         <div className="g-r">
-          <Bloc id="ec-contact" titre="Votre contact pour cette prestation">
-            <div className="card ctc">
-              <div className="row">
-                <span className="pic sd" aria-hidden="true">
-                  {contact.initiales}
-                </span>
-                <div className="grow">
-                  <p className="nom">{contact.nom}</p>
-                  <p className="fct">
-                    Spécialiste de l’équipe <span className="nw">Axion-IA.com</span>
-                  </p>
+          {contact ? (
+            <Bloc id="ec-contact" titre="Votre contact pour cette prestation">
+              <div className="card ctc">
+                <div className="row">
+                  <span className="pic sd" aria-hidden="true">
+                    {contact.initiales}
+                  </span>
+                  <div className="grow">
+                    <p className="nom">{contact.nom}</p>
+                    <p className="fct">
+                      Spécialiste de l’équipe <span className="nw">Axion-IA.com</span>
+                    </p>
+                  </div>
                 </div>
+                {terminee ? null : lienEcrire}
               </div>
-              {terminee ? null : (
-                <LienAction
-                  lien={{ libelle: "Nous écrire", href: ecrire, picto: "mail" }}
-                  allure="contour"
-                />
-              )}
-            </div>
-          </Bloc>
+            </Bloc>
+          ) : terminee ? null : (
+            <Bloc id="ec-contact" titre={"Une question sur cette prestation\u00a0?"}>
+              <div className="card ctc seul">{lienEcrire}</div>
+            </Bloc>
+          )}
           <Bloc id="ec-documents" titre="Documents de cette prestation">
             <div className="card">
               {documents.length > 0 ? (
                 <ListeCourte documents={documents} />
-              ) : (
-                <p className="m">Aucun document pour l’instant.</p>
+              ) : documentsFinaux.length > 0 ? null : (
+                <p className="m">{phraseVide("Aucun document", tronque)}</p>
               )}
+              {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
+                <p className="m">Des documents plus anciens peuvent manquer.</p>
+              ) : null}
               <p className="tous">
                 <a className="lnk" href={cadre.liens.documents}>
                   Voir tous les documents

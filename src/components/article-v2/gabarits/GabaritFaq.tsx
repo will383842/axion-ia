@@ -158,7 +158,7 @@ export function GabaritFaq(p: ArticleGabaritProps) {
           href={lienDiagnostic(`${p.gabarit}-milieu`) as never}
           data-cta="diagnostic"
         >
-          {t("encart.ou")} {a("diagnostic.long")} →
+          {a("diagnostic.long")} →
         </Link>
       </div>
     </aside>

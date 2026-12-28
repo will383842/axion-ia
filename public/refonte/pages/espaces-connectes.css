@@ -27,11 +27,16 @@
 /* Un seul lien d'évitement par page : celui de l'espace, qui passe aussi son en-tête (placé dans `#main`). */
 body:has(.esp .skip)>a[href="#main"]{display:none}
 .esp .sh{min-height:70vh;display:flex;flex-direction:column;background:var(--bg)}
-/* Espace ressources (et espace client, même repère) : un seul en-tête et un seul pied, ceux de l'espace, comme sur la
+/* Espace ressources : un seul en-tête et un seul pied, ceux de l'espace, comme sur la
    maquette ; de même pour la vérification d'attestation. Ceux du site ne sont pas affichés. */
 body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 body:has(.p27[data-page="verifier-attestation"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 .p27:is([data-page="espace-ressources"],[data-page="verifier-attestation"]) .esp .sh{min-height:100vh;min-height:100dvh}
+/* Espace client : comme le portail 2027 (`nav-2027.css`). En-tête, menu et pied du site, bandeau cookies, bulle et barres
+   d'appel n'y sont pas affichés ; aucun outil soumis au consentement ne s'y charge (`routes-privees.ts`). */
+body:has(.p27[data-page="espace-client"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim,[data-cookies-2027],[data-bulle-discussion],.barre-mobile){display:none !important}
+body:has(.p27[data-page="espace-client"]){padding-bottom:0 !important}
+html:has(.p27[data-page="espace-client"]){scroll-padding-bottom:5rem !important}
 .esp .hd{background:var(--paper);border-bottom:1px solid var(--sand-deep)}
 .esp .hd-in{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;min-height:64px}
 .esp .logo{display:flex;align-items:center;min-height:44px;line-height:0;border-radius:6px;flex:none}

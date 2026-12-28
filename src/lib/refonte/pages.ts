@@ -140,6 +140,9 @@ export const REFONTE = {
     //   presse-communique : allumée au lot 8 ; un communiqué retiré redirige vers la salle de presse, jamais de 404 (#4357).
     portail: "ancienne",
     "espace-ressources": "nouvelle",
+    // Espace client entreprise (ADR 0086 ; née en v2027, aucune ancienne version). Cette clé n'ouvre RIEN : seul le
+    // réglage `espace_client.actif`, éteint, fait répondre ses pages.
+    "espace-client": "nouvelle",
     "verifier-attestation": "nouvelle",
     "questionnaire-client": "nouvelle",
     desabonnement: "nouvelle",
