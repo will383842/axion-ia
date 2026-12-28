@@ -77,7 +77,6 @@ export const TEXTES_JOURNEE_IA = {
   supports: {
     titre: "À montrer",
     page: "Voir la page de la Journée IA",
-    affiche: "Ouvrir l’affiche de la Journée IA",
     tous: "Ma carte de visite et les fiches",
     kit: "Mon kit réseaux sociaux",
   },

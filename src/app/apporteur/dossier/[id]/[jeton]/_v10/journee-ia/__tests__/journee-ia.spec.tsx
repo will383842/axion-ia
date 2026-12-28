@@ -17,7 +17,7 @@ vi.mock("../../../lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: (id: string, jeton: string) => lire(id, jeton),
 }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
-  afficheJourneeIaActive: async () => false,
+  afficheJourneeIaActive: async () => true,
 }));
 const pageWeb = vi.fn(async (_d: { id: string }): Promise<{ slug: string | null }> => ({
   slug: null,
@@ -115,6 +115,13 @@ describe("onglet « La Journée IA »", () => {
     expect(await rendre("a-1", "jeton-a")).not.toContain(lien);
     vi.stubEnv("APPORTEUR_CARTE_VISITE_ENABLED", "true");
     expect(await rendre("a-1", "jeton-a")).toContain(lien);
+  });
+
+  it("aucune image ni affiche : rien à l'écran ne montre un montant", async () => {
+    vi.stubEnv("APPORTEUR_SUPPORTS_FICHES_ENABLED", "true");
+    const html = (await rendre("a-1", "jeton-a"))!;
+    expect(html).not.toMatch(/<img|affiche|\/pdf/i);
+    expect(html).toContain('href="/apporteur/dossier/a-1/jeton-a/supports"');
   });
 
   it("aucune condition de l'offre ni mot interdit à l'écran", async () => {

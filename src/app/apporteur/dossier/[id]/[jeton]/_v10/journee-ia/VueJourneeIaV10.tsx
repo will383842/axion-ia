@@ -8,8 +8,6 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
-import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
-import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { SITE_URL } from "@/lib/site-url";
@@ -66,18 +64,10 @@ export async function VueJourneeIaV10(
     dossier.prenom,
     slug === null ? T.message.pagePublique(page) : T.message.maPage(`${site}/equipe/${slug}`),
   );
-  const affiche = fiches && (await afficheJourneeIaActive());
-  // Jamais de vignette des fiches ici : elles montrent un prix, et cet écran n'en montre aucun.
+  // Cet écran ne montre aucun montant : ni vignette des fiches, ni affiche (elle reste dans « Mes supports »).
   const supports: Support[] = [
     { libelle: T.supports.page, icone: "globe", href: page, onglet: "noopener noreferrer" },
   ];
-  if (affiche)
-    supports.push({
-      libelle: T.supports.affiche,
-      icone: "imprimer",
-      href: `${base}/supports/fiche/${CLE_AFFICHE_JOURNEE_IA}/pdf`,
-      onglet: "noopener",
-    });
   if (fiches || carteVisiteActive())
     supports.push({ libelle: T.supports.tous, icone: "carte", href: `${base}/supports` });
   if (kitReseauxActif())
