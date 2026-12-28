@@ -40,6 +40,8 @@ const IMPORTS_EXTERIEURS: Readonly<Record<string, readonly string[]>> = {
     "@/features/dossier-client/prestations",
     // Le filtre « hors séances d'essai », dont le littéral n'a qu'une source.
     MODULE_ESSAI,
+    // Le jour de Paris, pour la borne de l'information des stagiaires : pur.
+    "@/lib/calendar-grid",
     "@/server/qualiopi/financements/inter-entreprises",
     "../../../../prisma/generated/client",
   ],

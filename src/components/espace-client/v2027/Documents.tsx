@@ -35,6 +35,10 @@ export const phraseVide = (aucun: string, tronque: boolean): string =>
 export const PHRASE_LIEN_ENVOYE =
   "Le lien vous a été envoyé par e-mail, à la personne désignée pour signer.";
 
+/** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
+export const PHRASE_REMIS_AUTREMENT =
+  "Certains documents de session, comme la convention ou les certificats, vous sont remis par votre interlocuteur habituel.";
+
 export interface DocumentASigner {
   readonly cle: string;
   readonly titre: string;
@@ -56,6 +60,8 @@ export interface DocumentsProps {
   filtre: FamilleDocument | null;
   /** Plus de documents que `MAX_AFFICHES` : le dire, et n'écrire aucun total. */
   tronque?: boolean;
+  /** Des documents de session ne sont pas dans l'espace : le dire. */
+  remisAutrement?: boolean;
   /** L'espace n'a encore aucun document, quel que soit le filtre. */
   aucunDocument?: boolean;
   /** Personne qui n'a plus accès. Montrée au Responsable seulement : lui seul voit qui a accès. */
@@ -121,6 +127,7 @@ export function Documents({
   familles,
   filtre,
   tronque = false,
+  remisAutrement = false,
   aucunDocument = false,
   contactParti,
   echecTelechargement,
@@ -183,6 +190,7 @@ export function Documents({
           <p className="et-l">
             Aucun document à afficher pour l’instant. Il en manque un&nbsp;? Écrivez-nous.
           </p>
+          {remisAutrement ? <p className="et-l">{PHRASE_REMIS_AUTREMENT}</p> : null}
           <div className="et-a">
             <LienAction
               lien={{ libelle: "Nous écrire", href: cadre.liens.ecrire, picto: "mail" }}
@@ -240,6 +248,7 @@ export function Documents({
                 ) : null}
               </div>
             )}
+            {remisAutrement ? <p className="ressources m">{PHRASE_REMIS_AUTREMENT}</p> : null}
             <p className="ressources m">
               Un document manque&nbsp;?{" "}
               <a className="lnk" href={cadre.liens.ecrire}>

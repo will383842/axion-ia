@@ -689,10 +689,9 @@ jobs:
     # Même créneau que le build : sauté quand `precheck` saute le créneau.
     needs: precheck
     if: needs.precheck.outputs.go == 'true'
-    # Calquée sur celle du `build` : un run dont le build est évincé n'occupe pas une machine pour rien.
-    concurrency:
-      group: typecheck-${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.relance != true) && '-manuel' || '' }}
-      cancel-in-progress: false
+    # PAS de `concurrency` ici (2026-12-28) : avec sa propre file, la fusion suivante annulait ce
+    # contrôle en attente alors que le `build` du même run tournait déjà. `deploy` était alors sauté
+    # et 16 min de build perdues (run 52287857406). Coût : ~5 min de machine si le build est évincé.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
