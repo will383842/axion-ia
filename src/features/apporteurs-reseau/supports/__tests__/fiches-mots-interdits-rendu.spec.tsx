@@ -36,6 +36,8 @@ const INTERDITS: [string, RegExp][] = [
   ["Grenoble", /grenoble/i],
   ["ancienneté « depuis 20xx »", /depuis 20\d{2}/i],
   ["Google Business", /google\s*(my\s*)?business/i],
+  ["Diagnostic IA", /diagnostic\s+ia\b/i],
+  ["durée du premier échange", /45\s*min/i],
 ];
 
 function texte(pdf: Buffer): string {

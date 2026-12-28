@@ -33,7 +33,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("rattrapage des présentations", () => {
   it("la fiche d'une présentation non reliée est reprise, par sa candidature ou son adresse", async () => {
-    await passerPresentations();
+    await passerPresentations(new Date("2027-03-10T06:00:00Z"));
     expect(h.liens).toHaveBeenCalledWith(
       expect.objectContaining({ where: { coupeLe: null, presentateurId: { not: null } } }),
     );
@@ -47,8 +47,12 @@ describe("rattrapage des présentations", () => {
           OR: [
             { submissionId: { in: ["s1"] } },
             { emailHash: { in: ["h1"] } },
-            // Déjà reliée et signée : le contrôle « soi-même » de la contresignature est repris.
-            { id: { in: ["f2"] }, statut: "signe" },
+            // Déjà reliée et contresignée depuis peu : le contrôle « soi-même » est repris.
+            {
+              id: { in: ["f2"] },
+              statut: "signe",
+              signeParSocieteAt: { gte: new Date("2027-03-03T06:00:00Z") },
+            },
           ],
         },
       }),

@@ -16,7 +16,7 @@ export function ChampPhoto({
   alt,
   preparation,
   tropLourde,
-  cadrageRequis = "Cadrez votre photo, puis cliquez sur Valider le cadrage",
+  cadrageRequis = "Cadrez votre photo, puis cliquez sur Valider ce cadrage",
   recadrageImpossible = "Cette photo ne peut pas être recadrée ici, essayez une autre photo",
 }: {
   choisir: string;

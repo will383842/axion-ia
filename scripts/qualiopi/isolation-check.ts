@@ -151,6 +151,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Créneaux des candidats hors de la page « Appels » : le test lit la vraie liste de l'assistant de
+  // devis (`listerSourcesPourQuiAction`) pour vérifier ce qu'un rédacteur y voit.
+  "src/app/[locale]/(admin)/[adminPrefix]/contacts/appels/__tests__/creneaux-des-candidats-autres-surfaces.spec.ts",
   // Espace client entreprise, lecture et pièces (ADR 0086, lot L7) : le périmètre, la matrice des rôles et
   // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
   // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.

@@ -145,10 +145,7 @@ export async function VuePourMesClientsV10({
 
       {montreFiches ? (
         <section id="fiches" aria-labelledby="titre-fiches" className="mt-10 scroll-mt-20">
-          <h2 id="titre-fiches" className="sr-only">
-            {T.fichesTitre}
-          </h2>
-          <EnTeteSection titre={T.fichesTitre} phrase={T.fichesPhrase} />
+          <EnTeteSection id="titre-fiches" titre={T.fichesTitre} phrase={T.fichesPhrase} />
           {!sansResultat && clientes.length === 0 ? (
             <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
           ) : null}
@@ -162,10 +159,7 @@ export async function VuePourMesClientsV10({
 
       {pourMoi.length > 0 ? (
         <section id="pour-moi" aria-labelledby="titre-pour-moi" className="mt-10 scroll-mt-20">
-          <h2 id="titre-pour-moi" className="sr-only">
-            {T.pourMoi.titre}
-          </h2>
-          <EnTeteSection titre={T.pourMoi.titre} phrase={T.pourMoi.phrase} />
+          <EnTeteSection id="titre-pour-moi" titre={T.pourMoi.titre} phrase={T.pourMoi.phrase} />
           <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
             {pourMoi.map((f) => (
               <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
@@ -181,10 +175,7 @@ export async function VuePourMesClientsV10({
           data-kit-visuels=""
           className="mt-10 scroll-mt-20"
         >
-          <h2 id="titre-kit" className="sr-only">
-            {KIT_RESEAUX.famille.titre}
-          </h2>
-          <EnTeteSection titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
+          <EnTeteSection id="titre-kit" titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
           {kit ? (
             <VisuelsReseaux ctx={ctx} kit={kit} />
           ) : (

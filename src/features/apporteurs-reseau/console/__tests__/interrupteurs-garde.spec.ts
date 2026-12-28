@@ -18,6 +18,7 @@ import {
 /** Variables lues par le code mais qui ne sont pas des interrupteurs oui/non. */
 const EXCEPTIONS: Readonly<Record<string, string>> = {
   APPORTEUR_VERIFIER_PLAFOND: "nombre de vérifications par jour, pas un interrupteur",
+  APPORTEUR_ANNUAIRE_PLAFOND: "nombre de demandes à l'annuaire par jour, pas un interrupteur",
   APPORTEUR_ESPACE_V10_PILOTES:
     "liste d'identifiants d'apporteurs ; l'écran n'en affiche que le nombre",
   APPORTEUR_PAIEMENT_TELEGRAM_ADMINS: "liste de comptes Telegram autorisés, pas un interrupteur",

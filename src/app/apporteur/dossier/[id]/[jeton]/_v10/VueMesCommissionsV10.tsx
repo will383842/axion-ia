@@ -11,7 +11,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 
 import { Coquille } from "../Coquille";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
-import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
+import { PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
@@ -229,7 +229,6 @@ export function VueMesCommissionsV10({
           </p>
         ))}
         {releves.length > 0 ? <p className="mt-2 text-[18px]">{A.relevesPhrase}</p> : null}
-        {resilie ? <LienGrille contexte={contexte} /> : null}
       </section>
     </>
   );
