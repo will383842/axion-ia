@@ -274,7 +274,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const peutPayer = peutEngager(acces.role, "facturer");
   const peutDeciderPrime = peutEngager(acces.role, "valider_prime");
-  const aAttribuer = await lireCommandesAAttribuer();
+  // Une lecture en panne est dite ; elle ne cache pas le reste de l'écran.
+  const aAttribuer = await lireCommandesAAttribuer().catch((err: unknown) => {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "commissions-a-attribuer" },
+    });
+    return null;
+  });
   const sp = await searchParams;
   // Recette 99, N2 : seul un message scellé par une action est affiché, jamais un texte d'adresse.
   const retour = messageScelle("retour", sp.retour, sp.sceau);
@@ -433,7 +439,15 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </div>
       )}
 
-      {aAttribuer.length > 0 ? (
+      {v10 && (aAttribuer === null || aAttribuer.length > 0) ? (
+        // L'ancre de la ligne « Commandes à attribuer » de « À traiter ».
+        <span id="a-attribuer" className="sr-only" />
+      ) : null}
+      {aAttribuer === null ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          Commandes à attribuer : lecture impossible.
+        </p>
+      ) : aAttribuer.length > 0 ? (
         // Contrat 2.6 (art. 3.1) : une commande sans attribution exacte n'est jamais perdue en
         // silence ; elle attend ce choix, sous 15 jours de l'encaissement.
         <AdminBloc teinte="terracotta" titre={`Commandes à attribuer (${aAttribuer.length})`}>
@@ -461,6 +475,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
+      {v10 && BlocFacturesRecues ? <span id="factures-recues" className="sr-only" /> : null}
       {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
 
       {mensuel ? (

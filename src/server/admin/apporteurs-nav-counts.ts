@@ -11,10 +11,7 @@
  */
 
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
-import { origineEnBaseGroupee } from "@/features/apporteurs-reseau/expiration-lien";
 import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
-import { lireAppelsListe } from "@/features/commercial-application/appels-relance-lecture";
-import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
@@ -43,7 +40,7 @@ export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
 export async function compterApporteursNav(
   maintenant: Date = new Date(),
   /** Mêmes droits que l'écran « À traiter » : la pastille compte les lignes que le rôle voit. */
-  options: { contrats?: boolean } = {},
+  options: { contrats?: boolean; origines?: boolean } = {},
 ): Promise<ApporteursNavCounts> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return APPORTEURS_NAV_VIDES;
   // Les pièces d'un apporteur RETIRÉ du réseau ne comptent pas dans la pastille (relecture de
@@ -65,38 +62,40 @@ export async function compterApporteursNav(
     virementsAFaire().catch(() => 0),
   ]);
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
-  const [aAppeler, aTraiter] = await Promise.all([
-    candidatsAAppeler(retires, maintenant).catch(() => 0),
-    Promise.all([compteursATraiter(maintenant), lireComplementATraiter("", maintenant, options)])
-      .then(([compteurs, { ajouts }]) => totalDeLEcran(compteurs, ajouts))
-      .catch(() => 0),
-  ]);
-  return { presentations, propositions, pieces, virements, aAppeler, aTraiter };
+  const lourds = await compteATraiterEnCache(maintenant, options);
+  return { presentations, propositions, pieces, virements, ...lourds };
 }
 
-/**
- * Les candidats dont le contrat est parti depuis 10 jours sans signature, ou dont le rappel prévu
- * est arrivé : la même sélection que l'alerte du passage quotidien (`etapeAAppeler`) et que
- * l'onglet « À appeler » de la liste, sans le plancher de retard (la liste montre aussi les
- * retards). Aucun nom, aucune note : un nombre. Lu seulement console V10 allumée.
- */
-async function candidatsAAppeler(retires: ReadonlySet<string>, maintenant: Date): Promise<number> {
-  const candidats = await prisma.apporteurReseau.findMany({
-    where: { statut: "dossier_en_cours", signeParApporteurAt: null, effaceLe: null },
-    select: { id: true, submissionId: true },
-  });
-  const actifs = candidats.filter((c) => !retires.has(c.id));
-  if (actifs.length === 0) return 0;
-  const appels = await lireAppelsListe(actifs.map((c) => c.id));
-  let n = 0;
-  const origines = await origineEnBaseGroupee(actifs, { partisSeulement: true });
-  for (const c of actifs) {
-    const origine = origines.get(c.id);
-    if (!origine) continue;
-    const etape = { type: "contrat-envoye", le: origine } as const;
-    if (estAAppeler(etape, appels.get(c.id) ?? AUCUN_APPEL, maintenant)) n += 1;
-  }
-  return n;
+/** Comme la file d'appels : les lectures lourdes ne sont pas refaites à chaque page de la console. */
+export const DUREE_CACHE_A_TRAITER_MS = 30_000;
+type ComptesLourds = { aAppeler: number; aTraiter: number };
+/** Une entrée par droits : un rôle ne reçoit jamais le total calculé pour un autre. */
+const cacheATraiter = new Map<string, { at: number; valeur: ComptesLourds }>();
+
+/** Vide le cache de la pastille (tests). */
+export function viderCachePastilleATraiter(): void {
+  cacheATraiter.clear();
+}
+
+async function compteATraiterEnCache(
+  maintenant: Date,
+  options: { contrats?: boolean; origines?: boolean },
+): Promise<ComptesLourds> {
+  const cle = `${options.contrats === true}|${options.origines === true}`;
+  const t = maintenant.getTime();
+  const garde = cacheATraiter.get(cle);
+  if (garde && Math.abs(t - garde.at) < DUREE_CACHE_A_TRAITER_MS) return garde.valeur;
+  const [compteurs, complement] = await Promise.all([
+    compteursATraiter(maintenant).catch(() => null),
+    lireComplementATraiter("", maintenant, options).catch(() => null),
+  ]);
+  // « Candidats à appeler » : lu une seule fois, dans les lignes de l'écran.
+  const candidats = complement?.ajouts.find((a) => a.cle === "candidats-a-appeler")?.nombre ?? null;
+  const total = compteurs && complement ? totalDeLEcran(compteurs, complement.ajouts) : null;
+  const valeur = { aAppeler: candidats ?? 0, aTraiter: total ?? 0 };
+  // Une panne n'est pas gardée : la page suivante relit.
+  if (candidats !== null && total !== null) cacheATraiter.set(cle, { at: t, valeur });
+  return valeur;
 }
 
 async function virementsAFaire(): Promise<number> {

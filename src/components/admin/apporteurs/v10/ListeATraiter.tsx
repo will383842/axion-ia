@@ -137,9 +137,14 @@ export function ListeATraiter({
                     <div className="flex items-center gap-4">
                       <span
                         className="text-2xl font-semibold tabular-nums"
-                        aria-label={l.nombre === null ? "indisponible" : `${l.nombre} à traiter`}
+                        aria-label={
+                          l.nombre === null
+                            ? "indisponible"
+                            : `${l.nombre}${l.ouPlus ? " ou plus" : ""} à traiter`
+                        }
                       >
                         {l.nombre ?? "—"}
+                        {l.ouPlus ? " ou plus" : null}
                       </span>
                       {l.href ? (
                         <Link

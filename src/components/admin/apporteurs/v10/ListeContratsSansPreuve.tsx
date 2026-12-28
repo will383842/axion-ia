@@ -6,17 +6,18 @@ import { AdminEmptyState, AdminPageHeader, AdminPageShell } from "@/components/a
 export function ListeContratsSansPreuve({
   base,
   lignes,
+  titre = "Contrats sans preuve",
+  description = "Contrats signés ou terminés dont la preuve manque dans le dossier. Les dossiers d'essai ne sont pas comptés.",
 }: {
+  titre?: string;
+  description?: string;
   /** `/fr/<adminPrefix>/apporteurs` */
   base: string;
   lignes: ReadonlyArray<{ id: string; nom: string; etat: string }>;
 }) {
   return (
     <AdminPageShell width="wide">
-      <AdminPageHeader
-        title="Contrats sans preuve"
-        description="Contrats signés ou terminés dont la preuve manque dans le dossier. Les dossiers d'essai ne sont pas comptés."
-      />
+      <AdminPageHeader title={titre} description={description} />
       <p>
         <Link href={base} className="inline-flex min-h-[44px] items-center underline">
           Voir tous les apporteurs
