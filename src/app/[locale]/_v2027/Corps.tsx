@@ -534,7 +534,7 @@ export async function CorpsAccueil2027() {
         <div className="in">
           <div className="tete">
             <h2 className="h2" id="t-apres">
-              Après le rapport{"\u202f"}: <em className="acc">seul</em> ou avec nous
+              Après La Journée IA{"\u202f"}: <em className="acc">seul</em> ou avec nous
             </h2>
           </div>
           <div className="parcours">
@@ -651,7 +651,7 @@ export async function CorpsAccueil2027() {
               </div>
               <div className="bch nous">
                 <span className="etq">Avec nous</span>
-                <p>sur devis, vous choisissez la suite</p>
+                <p>sur devis{"\u202f"}; chaque offre se prend aussi seule</p>
                 <ul className="prest pastilles">
                   <li>Audit IA approfondi</li>
                   <li>Formations IA</li>
