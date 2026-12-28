@@ -41,6 +41,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenJob: {
       findMany: () => contentGenJobFindManyMock(),
+      updateMany: async () => ({ count: 0 }),
     },
     activityLog: {
       create: (args: unknown) => activityLogCreateMock(args),

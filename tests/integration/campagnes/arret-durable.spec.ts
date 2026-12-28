@@ -2,7 +2,9 @@
  * UNE CAMPAGNE ARRÊTÉE NE REPART PAS, contre un VRAI Postgres migré et un VRAI Redis
  * (`pnpm test:integration tests/integration/campagnes`). En pause, archivée ou annulée : ni le
  * balayage des jobs figés, ni la reprise des échecs ne remettent ses articles dans la file, et le
- * worker n'écrit rien. La reprise d'une pause les fait repartir, une seule fois.
+ * worker n'écrit rien. La reprise d'une pause les fait repartir, une seule fois. Campagne annulée ou
+ * archivée : les gestes de la console sont refusés avant toute écriture, et un article déjà écrit
+ * revient à la relecture.
  *
  * Aucune clé, aucun appel payant. Sans `DATABASE_URL` ni `REDIS_URL`, ce fichier ÉCHOUE.
  */
@@ -14,11 +16,26 @@ import {
   DEFAULT_RECOVERY_SETTINGS,
   drainFailedJobs,
   sweepStuckJobs,
+  sweepStrandedQualityJobs,
 } from "@/server/content-gen/recovery/backlog-recovery";
+import { pauseCampaign } from "@/server/actions/content-gen/coverage";
+import { retryAllFailed, retryJob } from "@/server/actions/content-gen/jobs";
+import { requestEdits } from "@/server/actions/content-gen/review";
+import { MESSAGE_CAMPAGNE_FERMEE } from "@/server/content-gen/campaigns/campagne-arretee";
+import {
+  startQualityImproverWorker,
+  stopQualityImproverWorker,
+} from "@/server/queue/workers/content-quality-improver-worker";
 import { startContentGenWorker } from "@/server/queue/workers/content-gen-worker";
 
 // La session n'est pas jouée ici : `next-auth` ne se charge pas hors de Next.
 vi.mock("@/auth", () => ({ auth: async () => null }));
+vi.mock("@/server/actions/content-gen/_auth", () => {
+  const session = async () => ({ userId: "u", email: "a@example.test", role: "super_admin" });
+  return { requireAdmin: session, requireSuperAdmin: session };
+});
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn() }));
 
 const PREFIXE = "essai-arret-";
 const connection = { url: process.env["REDIS_URL"]! };
@@ -61,7 +78,13 @@ async function campagne(arret: Arret): Promise<string> {
 /** Job vieux de `ageHeures` (créé et modifié), donc « figé » pour le balayage. */
 async function job(
   campaignId: string | null,
-  extra: { status?: "queued" | "failed"; retryCount?: number; ageHeures?: number } = {},
+  extra: {
+    status?: "queued" | "failed" | "needs_review" | "quality_improving";
+    retryCount?: number;
+    ageHeures?: number;
+    message?: string;
+    sortie?: Record<string, unknown>;
+  } = {},
 ): Promise<string> {
   numero += 1;
   const date = new Date(Date.now() - (extra.ageHeures ?? 2) * 3_600_000);
@@ -75,6 +98,8 @@ async function job(
       status: extra.status ?? "queued",
       retryCount: extra.retryCount ?? 0,
       ...(extra.status === "failed" ? { errorMessage: "429 insufficient_quota" } : {}),
+      ...(extra.message ? { errorMessage: extra.message } : {}),
+      ...(extra.sortie ? { outputJsonRaw: extra.sortie as never } : {}),
       createdAt: date,
       updatedAt: date,
     },
@@ -222,5 +247,202 @@ describe("worker : dernière vérification avant tout appel payant", () => {
     const comptes = await queue.getJobCounts("waiting", "paused", "delayed", "prioritized");
     expect(Object.values(comptes).reduce((a, b) => a + b, 0)).toBe(1);
     expect(await ligne(id)).toMatchObject({ status: "queued", errorMessage: null });
+  });
+});
+
+/** Brouillon déjà payé : la génération a eu lieu, l'aval n'est pas terminé. */
+const BROUILLON = { generationTerminee: true, title: "Titre payé", bodyHtml: "<p>Texte payé</p>" };
+const FERMEES = ["archivee", "annulee"] as const;
+
+/** Un job dont le worker a fini : la tâche est attendue jusqu'au bout. */
+async function passerAuWorker(id: string): Promise<void> {
+  const events = new QueueEvents("content-gen", { connection });
+  await events.waitUntilReady();
+  const worker = startContentGenWorker();
+  if (worker.isPaused()) worker.resume();
+  const tache = await queue.add(
+    "generate",
+    {
+      contentGenJobId: id,
+      contentType: "blog_from_keywords",
+      targetSearchIntent: "informational",
+      inputPayload: {},
+    },
+    { jobId: `gen-${id}`, attempts: 1 },
+  );
+  await tache.waitUntilFinished(events, 30_000).catch(() => undefined);
+  await events.close();
+}
+
+describe("worker : campagne annulée ou archivée", () => {
+  it.each(FERMEES)(
+    "%s, article déjà écrit : revient à la relecture, texte gardé",
+    async (arret) => {
+      const id = await job(await campagne(arret), {
+        status: "quality_improving",
+        sortie: BROUILLON,
+      });
+      await prisma.reviewQueue.create({ data: { jobId: id, status: "needs_edits" } });
+
+      await passerAuWorker(id);
+
+      const l = await ligne(id);
+      expect(l.status).toBe("needs_review");
+      expect(l.errorMessage).toMatch(/^campagne_fermee/);
+      expect(l.outputJsonRaw).toMatchObject(BROUILLON);
+      expect((await prisma.reviewQueue.findUniqueOrThrow({ where: { jobId: id } })).status).toBe(
+        "pending",
+      );
+      expect(await prisma.costLedger.count({ where: { jobId: id } })).toBe(0);
+    },
+  );
+
+  it.each(FERMEES)("%s, rien d'écrit : clos en cancelled avec motif", async (arret) => {
+    const id = await job(await campagne(arret));
+
+    await passerAuWorker(id);
+
+    const l = await ligne(id);
+    expect(l).toMatchObject({ status: "cancelled", startedAt: null });
+    expect(l.errorMessage).toMatch(/^campagne_fermee/);
+  });
+
+  it.each(["terminee", null] as const)("campagne %s : le worker continue", async (arret) => {
+    const id = await job(arret ? await campagne(arret) : null);
+
+    await passerAuWorker(id);
+
+    // Pas de base de connaissances ici : le traitement s'arrête après la garde de campagne, sans
+    // appel payant. Le job n'est ni mis en attente ni clos pour sa campagne.
+    const l = await ligne(id);
+    expect(l.status).not.toBe("queued");
+    expect(l.errorMessage ?? "").not.toMatch(/campagne_/);
+    expect(await prisma.costLedger.count({ where: { jobId: id } })).toBe(0);
+  });
+});
+
+describe("console : campagne annulée ou archivée", () => {
+  it.each(FERMEES)("%s : la relance seule refuse sans effacer le brouillon", async (arret) => {
+    const id = await job(await campagne(arret), { status: "failed", sortie: BROUILLON });
+
+    expect(await retryJob(id)).toEqual({ ok: false, message: MESSAGE_CAMPAGNE_FERMEE });
+
+    expect(await ligne(id)).toMatchObject({
+      status: "failed",
+      retryCount: 0,
+      outputJsonRaw: BROUILLON,
+    });
+    expect(await enFile(id)).toBe(false);
+  });
+
+  it("la relance en lot ignore ces campagnes et dit combien", async () => {
+    const ferme = await job(await campagne("annulee"), { status: "failed", sortie: BROUILLON });
+    await job(await campagne("archivee"), { status: "failed" });
+    const libre = await job(null, { status: "failed" });
+
+    const r = await retryAllFailed();
+
+    expect(r).toMatchObject({ ok: true, count: 1 });
+    expect(r.message).toContain("2 échec(s) ignoré(s)");
+    expect(await ligne(ferme)).toMatchObject({ status: "failed", outputJsonRaw: BROUILLON });
+    expect(await enFile(libre)).toBe(true);
+  });
+
+  it.each(FERMEES)("%s : la demande de modifications ne change rien", async (arret) => {
+    const id = await job(await campagne(arret), { status: "needs_review", sortie: BROUILLON });
+    const fiche = await prisma.reviewQueue.create({ data: { jobId: id, status: "pending" } });
+
+    const r = await requestEdits(fiche.id, "Raccourcir nettement l'introduction.");
+
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain(MESSAGE_CAMPAGNE_FERMEE);
+    expect((await ligne(id)).status).toBe("needs_review");
+    expect((await prisma.reviewQueue.findUniqueOrThrow({ where: { id: fiche.id } })).status).toBe(
+      "pending",
+    );
+  });
+});
+
+describe("mise en pause puis reprise d'articles jamais exécutés", () => {
+  async function cycle(c: string, id: string): Promise<void> {
+    await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
+    await pauseCampaign(c);
+    await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
+    await prisma.contentGenJob.update({
+      where: { id },
+      data: { updatedAt: new Date(Date.now() - 2 * 3_600_000) },
+    });
+    expect(await sweepStuckJobs(queue, REGLAGES)).toMatchObject({ requeued: 1, closed: 0 });
+  }
+
+  it("trois cycles sans tourner : aucun essai compté, jamais clos", async () => {
+    const c = await campagne("active");
+    const id = await job(c);
+
+    for (let i = 0; i < 3; i++) await cycle(c, id);
+
+    expect(await ligne(id)).toMatchObject({ status: "queued", retryCount: 0, errorMessage: null });
+  });
+
+  it("déjà à 3 essais : pas clos à la reprise, et le report de plafond est gardé", async () => {
+    const c = await campagne("active");
+    const id = await job(c, { retryCount: 3, message: "report_plafond_jour: 1/7" });
+
+    await cycle(c, id);
+
+    expect(await ligne(id)).toMatchObject({
+      status: "queued",
+      retryCount: 3,
+      errorMessage: "report_plafond_jour: 1/7",
+    });
+  });
+});
+
+describe("juge qualité : campagne arrêtée", () => {
+  it.each(ARRETS)("%s : le balayage ne le réinjecte pas", async (arret) => {
+    const id = await job(await campagne(arret), {
+      status: "quality_improving",
+      sortie: BROUILLON,
+    });
+    const juge = new Queue("content-quality-improver", { connection });
+    await juge.obliterate({ force: true });
+
+    expect((await sweepStrandedQualityJobs(juge, REGLAGES)).requeued).toBe(0);
+
+    // Annulée ou archivée : rendu à la relecture. En pause : attend la reprise.
+    expect((await ligne(id)).status).toBe(arret === "pause" ? "quality_improving" : "needs_review");
+    await juge.close();
+  });
+
+  it.each(ARRETS)("%s : la tâche déjà en file n'appelle pas le juge", async (arret) => {
+    const id = await job(await campagne(arret), {
+      status: "quality_improving",
+      sortie: BROUILLON,
+    });
+    const juge = new Queue("content-quality-improver", { connection });
+    await juge.obliterate({ force: true });
+    const events = new QueueEvents("content-quality-improver", { connection });
+    await events.waitUntilReady();
+    startQualityImproverWorker();
+
+    const tache = await juge.add(
+      "improve",
+      { contentGenJobId: id, previousScore: 40 },
+      { jobId: `quality-${id}-a0`, attempts: 1 },
+    );
+    await tache.waitUntilFinished(events, 30_000);
+
+    expect((await ligne(id)).status).toBe("needs_review");
+    expect((await prisma.reviewQueue.findUniqueOrThrow({ where: { jobId: id } })).status).toBe(
+      "pending",
+    );
+    const journal = await prisma.generationLog.findMany({ where: { jobId: id } });
+    expect(journal.map((l) => l.message)).toContain(
+      "Campagne arrêtée : juge non appelé, article rendu à la relecture",
+    );
+    expect(await prisma.costLedger.count({ where: { jobId: id } })).toBe(0);
+    await events.close();
+    await stopQualityImproverWorker();
+    await juge.close();
   });
 });

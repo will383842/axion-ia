@@ -51,7 +51,13 @@ import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
 import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
-import { JOB_HORS_CAMPAGNE_ARRETEE, MOTIF_CAMPAGNE_ARRETEE } from "../campaigns/campagne-arretee";
+import {
+  JOB_DE_CAMPAGNE_FERMEE,
+  JOB_HORS_CAMPAGNE_ARRETEE,
+  MOTIF_CAMPAGNE_FERMEE,
+  porteMotifArret,
+  sansMotifArret,
+} from "../campaigns/campagne-arretee";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -301,6 +307,8 @@ export async function requeueContentGenJob(
      * encore ; sinon, elle refuse tout job devenu annulé, publié ou en relecture entre-temps.
      */
     readonly status?: string;
+    /** Message lu : un job mis en attente par l'arrêt de sa campagne ne compte pas d'essai. */
+    readonly errorMessage?: string | null;
   },
   /**
    * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
@@ -408,8 +416,8 @@ export async function requeueContentGenJob(
         },
         data: {
           status: "queued",
-          retryCount: { increment: 1 },
-          errorMessage: null,
+          ...(porteMotifArret(job.errorMessage) ? {} : { retryCount: { increment: 1 } }),
+          errorMessage: porteMotifArret(job.errorMessage) ? sansMotifArret(job.errorMessage) : null,
           startedAt: null,
           completedAt: null,
           ...(marquer ? { inputPayload: payloadRelance as never } : {}),
@@ -863,10 +871,10 @@ export async function sweepStuckJobs(
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre
     //    se re-remplir des mêmes cadavres au tick suivant.
-    //    Un job mis de côté par le worker (campagne arrêtée) n'a pas tourné : ses tentatives
-    //    passées ne le closent pas à la reprise.
+    //    Un job mis en attente par l'arrêt de sa campagne n'a pas tourné : ses tentatives passées
+    //    ne le closent pas à la reprise.
     const closure = resolveStuckClosure(
-      job.errorMessage === MOTIF_CAMPAGNE_ARRETEE ? { ...job, retryCount: 0 } : job,
+      porteMotifArret(job.errorMessage) ? { ...job, retryCount: 0 } : job,
       settings,
     );
     if (closure) {
@@ -942,8 +950,37 @@ export async function sweepStrandedQualityJobs(
 ): Promise<RecoveryOutcome> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
+  // Campagne fermée : l'article, déjà écrit, revient à la relecture (sans juge, sans dépense).
+  try {
+    await prisma.contentGenJob.updateMany({
+      where: {
+        status: "quality_improving",
+        updatedAt: { lt: threshold },
+        ...JOB_DE_CAMPAGNE_FERMEE,
+      },
+      data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE },
+    });
+    await prisma.reviewQueue.updateMany({
+      where: {
+        status: "needs_edits",
+        job: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+  } catch (err) {
+    console.warn(
+      "[backlog-recovery] retour à la relecture (campagne fermée) échoué:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+
+  // Campagne en pause : le job attend la reprise, le juge n'est pas rappelé.
   const stranded = await prisma.contentGenJob.findMany({
-    where: { status: "quality_improving", updatedAt: { lt: threshold } },
+    where: {
+      status: "quality_improving",
+      updatedAt: { lt: threshold },
+      ...JOB_HORS_CAMPAGNE_ARRETEE,
+    },
     orderBy: { updatedAt: "asc" },
     take: Math.max(1, settings.maxPerTick) * 4,
     select: { id: true, qualityScore: true, qualityImprovementAttempts: true },

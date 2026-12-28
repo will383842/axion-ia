@@ -38,8 +38,10 @@ import {
 } from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
 import {
+  avecMotifArret,
   campagneArretee,
-  MOTIF_CAMPAGNE_ARRETEE,
+  campagneFermee,
+  MOTIF_CAMPAGNE_FERMEE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
 import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
@@ -197,7 +199,11 @@ import {
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
-import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
+import {
+  estUnArticle,
+  sweepNeedsReviewSansFiche,
+} from "@/server/content-gen/recovery/backlog-recovery";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import {
@@ -911,21 +917,50 @@ async function processJobInterne(
     return;
   }
   // Campagne en pause, archivée ou annulée : statut relu AVANT tout appel payant (et à chaque
-  // nouvel essai ou report). Le job reste `queued`, sans essai compté ni échec ; le balayage le
-  // reprendra quand la campagne ne sera plus arrêtée. Un article déjà en cours d'écriture finit.
+  // nouvel essai ou report). Un article déjà en cours d'écriture finit.
+  //  - en pause : le job reste `queued`, sans essai compté ; le balayage le reprendra ;
+  //  - fermée (annulée ou archivée) : l'article déjà écrit revient à la relecture, sinon le job est
+  //    clos. Le texte en base n'est jamais effacé.
   if (dbJob.campaignId) {
     const campagne = await prisma.coverageCampaign.findUnique({
       where: { id: dbJob.campaignId },
       select: { status: true, archivedAt: true },
     });
     if (campagne && campagneArretee(campagne)) {
-      await prisma.contentGenJob.updateMany({
+      const fermee = campagneFermee(campagne);
+      const dejaEcrit = fermee && estUnArticle(dbJob.outputJsonRaw);
+      const { count } = await prisma.contentGenJob.updateMany({
         where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
-        data: { status: "queued", errorMessage: MOTIF_CAMPAGNE_ARRETEE, completedAt: null },
+        data: !fermee
+          ? {
+              status: "queued",
+              errorMessage: avecMotifArret(dbJob.errorMessage),
+              completedAt: null,
+            }
+          : {
+              status: dejaEcrit ? "needs_review" : "cancelled",
+              errorMessage: MOTIF_CAMPAGNE_FERMEE,
+              completedAt: new Date(),
+            },
       });
-      await logStep(contentGenJobId, "validation", "Campagne arrêtée : article mis en attente", {
-        issue: "campagne_arretee",
-      });
+      if (count === 0) return;
+      if (fermee) {
+        await rendreFicheSansEchec(contentGenJobId);
+        // Job clos sans article : le sujet réservé redevient libre.
+        if (!dejaEcrit) {
+          await libererIntentionsDeJobsEcartes([contentGenJobId]).catch(() => undefined);
+        }
+      }
+      await logStep(
+        contentGenJobId,
+        "validation",
+        !fermee
+          ? "Campagne en pause : article mis en attente"
+          : dejaEcrit
+            ? "Campagne annulée ou archivée : article déjà écrit, rendu à la relecture"
+            : "Campagne annulée ou archivée : génération close sans écriture",
+        { issue: fermee ? "campagne_fermee" : "campagne_arretee" },
+      );
       return;
     }
   }

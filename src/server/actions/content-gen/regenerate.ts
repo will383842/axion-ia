@@ -31,6 +31,7 @@ import {
   articleRegenerable,
   MESSAGE_REFUS_TYPE_NON_REGENERABLE,
 } from "@/server/content-gen/lib/article-regenerable";
+import { campagneFermee } from "@/server/content-gen/campaigns/campagne-arretee";
 import { requireAdmin } from "./_auth";
 import {
   buildRegenerationJobData,
@@ -122,6 +123,7 @@ async function enqueueRegeneration(
         templateId: true,
         serviceSector: true,
         campaignId: true,
+        campaign: { select: { status: true, archivedAt: true } },
         primaryProvider: true,
         fallbackProvider: true,
         targetAudienceSize: true,
@@ -131,7 +133,11 @@ async function enqueueRegeneration(
       },
     });
     if (found && REGENERABLE_CONTENT_TYPES.has(found.contentType)) {
-      sourceJob = found as RegenSourceJob;
+      // Campagne annulée ou archivée : l'article publié reste régénérable, hors de la campagne.
+      sourceJob = {
+        ...(found as RegenSourceJob),
+        ...(campagneFermee(found.campaign) ? { campaignId: null } : {}),
+      };
     }
   }
   if (!sourceJob) {

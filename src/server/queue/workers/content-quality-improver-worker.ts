@@ -28,6 +28,7 @@ import {
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
+import { campagneArretee } from "@/server/content-gen/campaigns/campagne-arretee";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { prisma } from "@/lib/prisma";
@@ -456,6 +457,26 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     IMPROVE_MIN:
       typeof jt.improveMin === "number" ? clampJudge(jt.improveMin) : JUDGE_THRESHOLDS.IMPROVE_MIN,
   };
+
+  // Campagne en pause, annulée ou archivée : le juge (payant) n'est pas appelé. L'article, déjà
+  // écrit, part en relecture humaine au lieu de rester bloqué dans la boucle.
+  if (dbJob.campaignId) {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id: dbJob.campaignId },
+      select: { status: true, archivedAt: true },
+    });
+    if (campagne && campagneArretee(campagne)) {
+      if (!(await ecrireBoucle({ status: "needs_review" }))) return;
+      await ensurePendingReviewRow(contentGenJobId, debutPasse);
+      await logStep(
+        contentGenJobId,
+        "quality_loop_pass",
+        "Campagne arrêtée : juge non appelé, article rendu à la relecture",
+        { issue: "campagne_arretee" },
+      ).catch(() => undefined);
+      return;
+    }
+  }
 
   const output = dbJob.outputJsonRaw as Record<string, unknown> | null;
   let judge: JudgeResult | null = null;

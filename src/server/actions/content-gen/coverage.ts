@@ -24,6 +24,10 @@ import type {
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
+import {
+  avecMotifArret,
+  MOTIF_CAMPAGNE_ARRETEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -634,9 +638,29 @@ async function purgerFileCampagne(
   let purgeBullJobs = 0;
   const queuedJobs = await prisma.contentGenJob.findMany({
     where: { campaignId: id, status: "queued" },
-    select: { id: true },
+    select: { id: true, errorMessage: true },
     take: 5000,
   });
+
+  // Motif posé sur les jobs en attente : ils n'ont pas tourné, la reprise ne comptera pas d'essai.
+  // Un report en cours (`report_…`) garde son préfixe.
+  const reportes = queuedJobs.filter((j) => j.errorMessage?.startsWith("report_"));
+  if (queuedJobs.length > reportes.length) {
+    const idsReportes = new Set(reportes.map((j) => j.id));
+    await prisma.contentGenJob.updateMany({
+      where: {
+        id: { in: queuedJobs.filter((j) => !idsReportes.has(j.id)).map((j) => j.id) },
+        status: "queued",
+      },
+      data: { errorMessage: MOTIF_CAMPAGNE_ARRETEE },
+    });
+  }
+  for (const j of reportes) {
+    await prisma.contentGenJob.updateMany({
+      where: { id: j.id, status: "queued" },
+      data: { errorMessage: avecMotifArret(j.errorMessage) },
+    });
+  }
 
   if (queuedJobs.length > 0) {
     const queue = getContentGenQueue();
