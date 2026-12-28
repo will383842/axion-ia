@@ -15,7 +15,7 @@ import { ligneParrainage } from "../formules";
 import { developper } from "../jetons";
 import { textesPropres, zones } from "../textes";
 import type { PageApporteur } from "../types";
-import { OPTIONS, RACINE, TEMOIN, rapport, temoin } from "./essais";
+import { OPTIONS, RACINE, rapport, temoin } from "./essais";
 
 const ACCROCHE =
   "Votre réseau de dirigeants vous écoute, mais il ne vous rapporte encore rien du tout.";
@@ -38,8 +38,6 @@ const erreurs = (casser: (p: PageApporteur) => void) =>
     casser(p);
   }).erreurs.join("\n");
 
-const sansPartCommune = (e: string[]) => e.filter((x) => !x.startsWith("avantages et formule"));
-
 const c = chiffresPages(true);
 const textes = (p: PageApporteur) =>
   zones(developper(p, c), c)
@@ -49,8 +47,9 @@ const textes = (p: PageApporteur) =>
 describe("ligne de parrainage", () => {
   it("chiffres lus dans les règles, retrouvés à l'article 4.6", () => {
     const ligne = ligneParrainage().replace(/\u00a0/g, " ");
-    expect(ligne).toContain(`${PARRAINAGE_BPS / 100} % de ses commissions`);
-    expect(ligne).toContain(`dans les ${PARRAINAGE_MOIS} mois`);
+    expect(ligne).toContain(`${PARRAINAGE_BPS / 100} % des commissions de votre filleul`);
+    expect(ligne).toContain("vous recevez");
+    expect(ligne).toContain(`sous ${PARRAINAGE_MOIS} mois`);
     const contrat = readFileSync(
       join(RACINE, "src/features/apporteurs-reseau/contrat-v2.ts"),
       "utf8",
@@ -69,8 +68,7 @@ describe("ligne de parrainage", () => {
     const z = zones(developper(p, c), c);
     const ou = z.filter((x) => x.textes.includes(ligneParrainage())).map((x) => x.nom);
     expect(ou).toEqual(["challenges"]);
-    // La part commune d'une page témoin migrée dépasse le quart : mesurée à part, pas jugée ici.
-    expect(sansPartCommune(rapport(envie).erreurs)).toEqual([]);
+    expect(rapport(envie).erreurs).toEqual([]);
   });
 
   it("le mot reste refusé dans un contenu", () => {
@@ -82,10 +80,7 @@ describe("ligne de parrainage", () => {
 });
 
 describe("accroche et vitrine", () => {
-  it("la nouvelle trame remplace les repères ; sans textes neufs, la trame en ligne est gardée", () => {
-    const sans = temoin();
-    expect(zones(developper(sans, c), c).map((z) => z.nom)).toContain("reperes");
-    expect(textes(sans)).not.toContain(SOUS_BOUTON);
+  it("la trame porte le haut, la vitrine et leurs textes communs", () => {
     const avec = temoin();
     envie(avec);
     const noms = zones(developper(avec, c), c).map((z) => z.nom);
@@ -115,10 +110,12 @@ describe("accroche et vitrine", () => {
     expect(erreurs(casser)).toMatch(attendu);
   });
 
-  it("absentes : admises tant que l'exigence est éteinte, refusées sur une page datée ensuite", () => {
-    const date = (p: PageApporteur) => (p.publieLe = "2026-12-26");
-    expect(rapport(date).erreurs).toEqual([]);
-    const e = rapport(date, TEMOIN, { envieExigee: true }).erreurs;
+  it("absentes : refusées sur une page datée", () => {
+    const e = rapport((p) => {
+      p.publieLe = "2026-12-26";
+      delete p.accroche;
+      delete p.vitrine;
+    }).erreurs;
     expect(e).toEqual(["accroche absente", "vitrine absente"]);
   });
 

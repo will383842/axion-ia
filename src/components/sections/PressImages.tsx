@@ -145,7 +145,7 @@ export function PressImages({ items, labels }: PressImagesProps) {
         <h3 className="text-fg-muted mb-5 text-xs font-semibold tracking-wider uppercase">
           {labels.paletteTitle}
         </h3>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
           {BRAND_PALETTE.map((c) => (
             <li
               key={c.hex}

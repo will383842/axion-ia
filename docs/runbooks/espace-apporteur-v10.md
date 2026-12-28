@@ -70,9 +70,8 @@ gh run list --workflow=deploy-coolify.yml --limit 3 --json status \
 
 **Le dossier d'essai** : un dossier de l'équipe, jamais celui d'un vrai apporteur, **contrat signé** et non restreint, dont la note interne commence par `ESSAI recette ` (avec l'espace). S'il n'existe pas, le faire créer par la session technique **avant** de demander le oui. Il en faut un second, hors de la liste, pour comparer.
 
-1. Demander l'accord. Essai : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
-   l'équipe, pendant deux jours ? » Volontaires : « Qui sont les 1 à 3 apporteurs volontaires, les
-   avez-vous prévenus, et peut-on allumer pour eux ? »
+1. Demander l'accord : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
+   l'équipe, pendant deux jours ? »
 2. Prendre l'identifiant du dossier : console, Apporteurs, ouvrir la fiche ; c'est la suite de
    caractères après `/apporteurs/` dans l'adresse. En minuscules, 20 au plus, séparés par des
    virgules, sans espace.
@@ -87,14 +86,21 @@ gh workflow run coolify-drapeau.yml --ref main \
 
 4. Vérifier (section « Vérifier »). Le nombre de pilotes lu doit être celui de la liste.
 
-L'essai d'équipe dure deux jours : parcourir en consultation (« Voir son espace »), puis en action
-(« Agir comme lui »), comparer les montants au centime avec la console, essayer le retour arrière
-en le chronométrant. Les volontaires : sept jours, un avis chacun, retour arrière refait une fois.
+L'essai d'équipe dure deux jours. Depuis la console, fiche du dossier d'essai : « Voir son
+espace », puis « Ouvrir son espace ». Comparer les montants au centime avec la console, puis essayer
+le retour arrière en le chronométrant.
+
+⚠️ Sur un dossier d'essai, **tout est actif dès l'ouverture** : il n'y a ni mode consultation, ni
+« Agir comme lui ». Une déclaration, un e-mail ou une signature y est réelle. N'utiliser que des
+adresses de l'équipe et ne déclarer aucune vraie entreprise.
+
+Sur un vrai dossier, l'espace s'ouvre en consultation ; le bouton du bandeau s'appelle « Agir à sa
+place ».
 
 ## Allumer pour tous
 
-Seulement après les volontaires, un matin de semaine, sans autre mise en ligne, les PDF remis
-relus. Demander l'accord : « Peut-on allumer le nouvel espace pour tous, tel matin ? »
+Seulement après les deux jours d'essai d'équipe et l'essai sur des dossiers inventés, un par sorte
+de contrat, un matin de semaine, sans autre mise en ligne, les PDF remis relus. Demander l'accord : « Peut-on allumer le nouvel espace pour tous, tel matin ? »
 
 ```bash
 gh workflow run coolify-drapeau.yml --ref main \
@@ -154,7 +160,7 @@ règlements acceptés. Le worker des e-mails, lui, ne revient jamais en arrière
 4. Depuis la console, fiche du dossier d'essai, « Voir son espace » puis « Ouvrir son espace »
    (administrateurs) : ouvrir l'accueil, les commissions et « Mes documents » (dans le nouvel
    espace : « Mon compte »). La photo : nouvelle page allumé ; éteint, elle
-   se trouve dans « Mes documents » et l'adresse de la nouvelle page (elle finit par `/photo`) répond « introuvable », c'est
+   se trouve dans « Mes documents » et l'adresse de la nouvelle page (elle finit par `/photo`) ramène à l'accueil du dossier, c'est
    normal. Allumé pour ce dossier : nouveau dessin. Éteint : ancien dessin. Un dossier d'essai hors
    liste garde l'ancien dessin tant que « pour tous » est éteint.
 5. Aucun document, montant ou avenant introuvable, aucune erreur nouvelle (relevé ci-dessous).
@@ -194,18 +200,29 @@ Deux étiquettes dans Sentry, sur les erreurs serveur de l'espace apporteur
 `espace` dit ce que l'interrupteur et la liste des pilotes donnent à cet apporteur. Quelques
 pages restent servies dans l'ancien écran même alors (espace restreint, contrat pas encore signé).
 
-Les erreurs survenues **dans le navigateur** ne portent pas ces étiquettes : les chercher à part.
+⚠️ **Limite.** Les erreurs survenues **dans le navigateur** n'arrivent pas dans Sentry depuis
+l'espace apporteur (la règle de sécurité de ses pages n'autorise que le site lui-même) : « zéro » ne
+prouve rien. Pendant l'essai d'équipe, garder la console du navigateur ouverte pendant les parcours,
+sur ordinateur au moins, et noter les erreurs dans le relevé.
 
 ### Relevé quotidien
 
-Tenu chaque jour pendant 7-C, 8-A et les sept jours après 9-A, et noté dans le dossier interne.
+Tenu chaque jour pendant les deux jours d'essai d'équipe et les sept jours après l'ouverture à tous, et
+noté dans le dossier interne.
 Dans Sentry, sur la production :
 
 1. Erreurs qui ont l'étiquette (`has:ecran`), groupées par `ecran`, sur les dernières 24 h.
 2. Le même comptage sur les mêmes 24 h de la semaine d'avant.
 3. Erreurs `ecran:autre` : les ouvrir une par une et dire de quel écran elles viennent.
-4. Erreurs du navigateur sur l'espace apporteur (recherche par adresse, sans étiquette).
+4. Erreurs de la console : elles n'ont pas l'étiquette `ecran`, les chercher par `transaction`
+   contenant `/apporteurs`.
 5. Documents, montants ou avenants signalés introuvables (suivi des erreurs et retours reçus).
+6. Ouvrir l'écran « Challenge » des dossiers d'essai et le comparer à la console. « Momentanément
+   indisponible » : la lecture est en panne. La liste « Vos challenges » de l'accueil du nouvel
+   espace, elle, disparaît sans rien envoyer à Sentry quand sa lecture échoue.
+
+Ne pas compter les erreurs qui portent `service: alerte-urgente` : c'est une alerte Telegram non
+partie, pas une panne d'écran.
 
 Modèle, à recopier (ne jamais y coller d'adresse ni d'identifiant) :
 
@@ -215,7 +232,8 @@ Relevé des erreurs, espace apporteur — AAAA-MM-JJ, fait à HH:MM
 |----------------|--------|------|----------------------------|----------------------------|
 |                |        |      |                            |                            |
 Erreurs « autre » examinées :
-Erreurs du navigateur :
+Erreurs de la console :
+Écran « Challenge » comparé à la console :
 Document, montant ou avenant introuvable : non / oui (lequel)
 Seuil atteint : non / oui -> éteint à HH:MM
 ```

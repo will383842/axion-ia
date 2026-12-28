@@ -157,6 +157,14 @@ const dejaDansLeCarnet = (err: unknown) => (err as { code?: unknown } | null)?.c
 /** Ses entreprises actives et leurs personnes, dans l'ordre d'ajout. Lève si la lecture échoue. */
 export async function lireCarnet(apporteurId: string): Promise<EntrepriseCarnet[]> {
   if (!carnetActif()) return [];
+  return lireCarnetEntier(apporteurId);
+}
+
+/**
+ * La même lecture sans l'interrupteur : la copie due à l'apporteur en fin de contrat (article 7.9.6)
+ * ne dépend pas d'un réglage. Seul appelant hors de ce fichier : `./console`.
+ */
+export async function lireCarnetEntier(apporteurId: string): Promise<EntrepriseCarnet[]> {
   const lignes = await prisma.apporteurListe.findMany({
     where: { apporteurId, retireeLe: null, effaceLe: null },
     orderBy: [{ creeLe: "asc" }, { id: "asc" }],

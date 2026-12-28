@@ -52,7 +52,6 @@ import {
   PORTRAIT,
   REGLES_LOGO,
   RESUME_REPLI,
-  SURTITRE_KIT,
   TEINTES,
   TEXTES,
   TITRE_CONTACT,
@@ -79,7 +78,6 @@ export async function CorpsKitMedia2027() {
         <div className="pr-hero">
           <div>
             <FilAriane items={[...FIL_KIT]} />
-            <p className="pr-surtitre">{SURTITRE_KIT}</p>
             <Titre niveau={1} id="hero-heading" large texte={H1_KIT} />
             <p className="pr-lead" data-en-bref>
               {EN_BREF_KIT}
@@ -130,7 +128,7 @@ export async function CorpsKitMedia2027() {
                   <b>{l.nom}</b>
                   <small>{l.detail}</small>
                 </span>
-                <a className="pr-dl" href={l.fichier} download>
+                <a className="pr-dl sec" href={l.fichier} download>
                   <Download aria-hidden="true" focusable="false" />
                   Télécharger
                 </a>
@@ -206,7 +204,7 @@ export async function CorpsKitMedia2027() {
             <p className="pr-nom">{FOUNDER.fullName}</p>
             <p className="pr-role">{PORTE_PAROLE.role}</p>
             <div className="pr-act">
-              <a className="p27-btn" href={PORTRAIT.fichier} download>
+              <a className="pr-btn2" href={PORTRAIT.fichier} download>
                 {PORTRAIT.bouton}
               </a>
             </div>

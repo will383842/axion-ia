@@ -2,10 +2,11 @@
   "avantages": [],
   "misAJour": "2026-12-27",
   "slug": "recommander-la-journee-ia-grossiste",
-  "titre": "Comment présenter La Journée IA à un grossiste ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un grossiste",
   "description": "Bons de commande recopiés, tarifs fournisseurs qui bougent, rayons vides : des exemples types pour parler de La Journée IA à un grossiste ou un négoce.",
   "h1": "Comment présenter La Journée IA à un grossiste ?",
   "h1Accent": "grossiste",
+  "accroche": "Commandes retapées, stocks découverts trop tard : votre contact grossiste le vit, et vous pouvez ouvrir une piste.",
   "reponse": "Partez de ce qui se passe entre le bon de commande, l'entrepôt et le tarif du fournisseur. Si le dirigeant veut y voir clair, présentez-le à Axion-IA.com, qui prend la suite.",
   "chapo": "Un négoce vend à d'autres entreprises, avec des comptes clients, des prix négociés et des stocks qui ne pardonnent pas l'erreur.",
   "fil": "Auprès d'un grossiste",
@@ -304,6 +305,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel accroc du négoce citer en premier ?",
+    "accent": "négoce",
+    "espace": "Tarifs, ruptures, remises : la discussion a mordu ? Inscrivez le grossiste dans votre espace avant d'oublier les détails.",
+    "pageWeb": "Au comptoir comme au bureau, le responsable retrouve sur votre page web le moyen de vous écrire.",
+    "carte": "Joignez à votre prochaine commande une carte à imprimer, et son code QR fera le lien avec vous."
+  },
   "challenges": {
     "intertitre": "Un challenge quand on connaît le négoce ?",
     "accent": "négoce",

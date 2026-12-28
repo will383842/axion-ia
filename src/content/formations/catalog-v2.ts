@@ -1331,7 +1331,7 @@ const IA_POUR_LES_RH: FormationV2 = {
   h1Fr: "Formation IA RH : moins de tâches répétitives",
   metaTitleFr: "Formation IA RH : moins de tâches répétitives · Axion-IA.com",
   metaDescriptionFr:
-    "Formation IA RH (1 jour) : offres d’emploi, tri des candidatures, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
+    "Formation IA RH (1 jour) : offres d’emploi, réponses aux candidats, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [
     "formation IA RH",
     "IA recrutement",

@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-association",
-  "titre": "Comment présenter La Journée IA à une association ?",
+  "titre": "Apporteur d'affaires : La Journée IA en association",
   "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
   "h1": "Comment présenter La Journée IA à une association ?",
   "h1Accent": "association",
+  "accroche": "Vous connaissez des responsables associatifs noyés sous les adhésions : présentez-leur La Journée IA, sans jouer au vendeur.",
   "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
   "fil": "Auprès d'une association",
   "misAJour": "2026-12-27",
@@ -289,6 +290,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Qui décide vraiment dans cette association ?",
+    "accent": "décide",
+    "espace": "Une fois le bon interlocuteur trouvé, déclarez l'association dans votre espace personnel avec la date de votre échange.",
+    "pageWeb": "Les autres membres du bureau peuvent consulter votre page web pour savoir qui propose la présentation.",
+    "carte": "En marge d'une assemblée, remettez une carte à imprimer : le code QR mène le président à vos coordonnées."
+  },
   "challenges": {
     "intertitre": "Un challenge quand on vit l'associatif ?",
     "accent": "associatif",

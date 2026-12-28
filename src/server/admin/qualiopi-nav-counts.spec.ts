@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   count: vi.fn(),
   findMany: vi.fn(),
+  nonLues: vi.fn(async (_o?: { sauf?: readonly string[] }) => 0),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -12,7 +13,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/server/email/outbox-service", () => ({ compterEnAttente: async () => 0 }));
-vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({ countNonLues: async () => 0 }));
+vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
+  countNonLues: (o?: { sauf?: readonly string[] }) => h.nonLues(o),
+}));
 vi.mock("@/server/qualiopi/documents/signature/pieces-en-attente", () => ({
   compterPiecesEnAttente: async () => 0,
 }));
@@ -31,6 +34,7 @@ describe("compteur « relances » du menu et délai demandé par le client", () 
     vi.setSystemTime(NOW);
     h.count.mockReset().mockResolvedValue(3);
     h.findMany.mockReset();
+    h.nonLues.mockClear();
   });
 
   it("passe au filtre la liste des devis en délai lue dans le journal", async () => {
@@ -53,5 +57,34 @@ describe("compteur « relances » du menu et délai demandé par le client", () 
     const r = await compterQualiopiNav();
     expect(h.count).toHaveBeenCalledWith({ where: relancesAtraiterWhere(NOW) });
     expect(r.relances).toBe(3);
+  });
+});
+
+describe("total de « À traiter » : une même chose n'est comptée qu'une fois", () => {
+  beforeEach(() => h.nonLues.mockClear());
+
+  it("les alertes de signature et d'e-mails à valider sortent du total, pas de la pastille Alertes", async () => {
+    h.count.mockResolvedValue(0);
+    h.findMany.mockResolvedValue([]);
+    h.nonLues.mockImplementation(async (o) => (o?.sauf ? 4 : 9));
+    const r = await compterQualiopiNav();
+    expect(r.alertes).toBe(9);
+    expect(r.total).toBe(4);
+    const sauf = h.nonLues.mock.calls.flatMap((c) => c[0]?.sauf ?? []);
+    expect([...sauf].sort()).toEqual([
+      "emails_en_attente_validation",
+      "signature_contreseing_du",
+      "signature_en_attente",
+    ]);
+  });
+
+  it("une source en panne : le total retombe sur le compte complet, jamais sur moins", async () => {
+    h.count.mockResolvedValue(0);
+    h.findMany.mockResolvedValue([]);
+    h.nonLues.mockImplementation(async (o) => {
+      if (o?.sauf) throw new Error("base");
+      return 9;
+    });
+    expect((await compterQualiopiNav()).total).toBe(9);
   });
 });

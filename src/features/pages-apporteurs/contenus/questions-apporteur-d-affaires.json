@@ -1,10 +1,11 @@
 {
   "slug": "questions-apporteur-d-affaires",
-  "titre": "Apporteur d'affaires : quelles questions avant de démarrer ?",
-  "description": "Argent, statut, déroulé, offre : le sommaire des questions à se poser avant de devenir apporteur d'affaires, avec la page qui répond à chacune.",
+  "titre": "Apporteur d'affaires : les questions avant de démarrer",
+  "description": "Argent, statut, déroulé, offre : les questions à se poser avant de devenir apporteur d'affaires chez Axion-IA.com, avec la page qui répond à chacune.",
   "h1": "Apporteur d'affaires : quelles questions se posent avant de démarrer ?",
   "h1Accent": "questions",
-  "reponse": "Elles se rangent en cinq familles : l'argent, le statut, le déroulé, ce que vous recommandez et votre propre cas. Choisissez la vôtre ci-dessous, chaque entrée ouvre la page qui la traite.",
+  "accroche": "Trop de questions sans réponse freinent le premier pas : elles sont ici rangées par familles, avant tout engagement.",
+  "reponse": "Avant de devenir apporteur d'affaires chez Axion-IA.com, les questions portent sur l'argent, le statut, le déroulé, l'offre et votre propre cas. Chaque entrée ci-dessous ouvre la page qui y répond.",
   "fil": "Toutes les questions",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
@@ -166,6 +167,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Vos questions, où trouvent-elles une réponse ?",
+    "accent": "réponse",
+    "espace": "Une fois vos doutes levés, l'espace personnel rassemble vos entreprises, vos supports et vos commissions au même endroit.",
+    "pageWeb": "Les dirigeants aussi ont des questions : votre page web leur indique comment vous les poser directement.",
+    "carte": "Pour passer de la lecture à l'action, une carte à imprimer porte votre nom et un code QR."
+  },
   "liens": [
     {
       "type": "page",
@@ -273,6 +281,27 @@
         {
           "type": "plan12A",
           "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Comment vérifier qu'une offre d'apport d'affaires mérite confiance ?",
+      "reponse": "Cherchez la société sur un registre public, lisez le contrat en entier et refusez tout droit d'entrée. La commission et son échéance doivent être écrites.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps l'apport d'affaires prend-il par semaine ?",
+      "reponse": "Aucun temps n'est imposé : vous présentez quand l'occasion vient, à côté d'un autre métier si vos engagements le permettent. Le contrat ne fixe aucun volume.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
         }
       ]
     }

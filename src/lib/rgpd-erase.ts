@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
 import {
   viderOriginesVentes,
   viderOriginesVentesClients,
@@ -4182,6 +4183,48 @@ async function copiesPortant(emailHash: string): Promise<string[]> {
   }
 }
 
+/** Les apporteurs qui gardent une copie transmise portant cette adresse. Lecture seule. */
+export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]> {
+  const ids = await copiesPortant(emailHash);
+  if (ids.length === 0) return [];
+  const lignes = await prisma.apporteurTransmission.findMany({
+    where: { id: { in: ids } },
+    select: { apporteurId: true },
+  });
+  return [...new Set(lignes.map((l) => l.apporteurId))];
+}
+
+/**
+ * Effacement par ADRESSE : la même personne peut être notée ailleurs avec son seul numéro. Une fois ses
+ * fiches vidées, plus rien ne relierait ce numéro à sa demande, et le contact partirait au CRM. Ces
+ * autres fiches sont donc DATÉES « bloquées » avant : rien n'y est effacé, rien n'en partira.
+ */
+async function bloquerAuMemeNumero(
+  fiches: readonly {
+    id: string;
+    nom: string | null;
+    prenom: string | null;
+    phoneHash: string | null;
+    effaceLe: Date | null;
+  }[],
+  bloqueLe: Date,
+): Promise<void> {
+  for (const f of fiches) {
+    if (!f.phoneHash || f.effaceLe) continue;
+    const autres = await prisma.apporteurListeInterlocuteur.findMany({
+      where: { phoneHash: f.phoneHash, id: { not: f.id }, bloqueLe: null, effaceLe: null },
+      select: { id: true, nom: true, prenom: true, modifieLe: true },
+    });
+    for (const a of autres.filter((x) => peutEtreLaMeme(f, x))) {
+      // `modifieLe` ne dit que les saisies de l'apporteur : le blocage ne le déplace pas.
+      await prisma.apporteurListeInterlocuteur.updateMany({
+        where: { id: a.id, bloqueLe: null, effaceLe: null },
+        data: { bloqueLe, modifieLe: a.modifieLe },
+      });
+    }
+  }
+}
+
 /**
  * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
@@ -4211,9 +4254,10 @@ export async function viderListeEtCarnet(
       "emailHash" in cible || "phoneHash" in cible
         ? await prisma.apporteurListeInterlocuteur.findMany({
             where: cible,
-            select: { id: true },
+            select: { id: true, nom: true, prenom: true, phoneHash: true, effaceLe: true },
           })
         : null;
+    if ("emailHash" in cible) await bloquerAuMemeNumero(fiches ?? [], effaceLe);
     // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
     const transmissions =
       "emailHash" in cible || "phoneHash" in cible

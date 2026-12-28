@@ -28,7 +28,7 @@ export function etiqueter2027(creneau: CreneauAffiche): CreneauAffiche {
     ...(creneau.etat === "clos"
       ? {
           precision: (
-            <p className="text-sm text-gray-600">
+            <p className="text-fg-soft text-sm">
               Cette demi-journée est terminée. Écrivez-nous pour la régulariser.
             </p>
           ),

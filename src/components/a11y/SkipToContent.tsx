@@ -9,7 +9,7 @@ export async function SkipToContent() {
   return (
     <a
       href="#main"
-      className="bg-fg text-bg focus-visible:ring-terracotta focus-visible:outline-terracotta sr-only z-50 rounded-sm text-sm font-medium focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:px-4 focus-visible:py-2.5 focus-visible:ring-2 focus-visible:ring-offset-2"
+      className="bg-fg text-bg focus-visible:ring-terracotta focus-visible:outline-terracotta sr-only z-50 rounded-sm text-[16px] font-medium focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:px-4 focus-visible:py-2.5 focus-visible:ring-2 focus-visible:ring-offset-2"
     >
       {t("skipToContent")}
     </a>
