@@ -68,7 +68,10 @@ describe("listRendezVousAVenir", () => {
   it("garde l'appel jusqu'à 30 minutes après sa fin, puis le retire", async () => {
     findMany.mockResolvedValue([ligne("evt_1", "2026-09-28T13:30:00Z", "2026-09-28T14:15:00Z")]);
 
-    const pendant = await listRendezVousAVenir({ maintenant: new Date("2026-09-28T14:40:00Z") });
+    const pendant = await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: new Date("2026-09-28T14:40:00Z"),
+    });
     expect(pendant).toHaveLength(1);
     expect(pendant[0]?.status).toBe("scheduled");
     // Après la fin, dans la grâce : les boutons du point restent ouverts
@@ -76,14 +79,20 @@ describe("listRendezVousAVenir", () => {
     expect(pendant[0]?.enCours).toBe(true);
     expect(pendant[0]?.etat).toBe("termine");
 
-    const apres = await listRendezVousAVenir({ maintenant: new Date("2026-09-28T14:46:00Z") });
+    const apres = await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: new Date("2026-09-28T14:46:00Z"),
+    });
     expect(apres).toHaveLength(0);
   });
 
   it("porte qui, l'entreprise, les autres invités et le bouton de visio", async () => {
     findMany.mockResolvedValue([ligne("evt_1", "2026-09-28T13:30:00Z", "2026-09-28T14:15:00Z")]);
 
-    const [r] = await listRendezVousAVenir({ maintenant: new Date("2026-09-27T10:00:00Z") });
+    const [r] = await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: new Date("2026-09-27T10:00:00Z"),
+    });
 
     expect(r?.contactName).toBe("Philippe Legrand");
     expect(r?.entreprise).toBe("TELEOS");
@@ -96,7 +105,10 @@ describe("listRendezVousAVenir", () => {
   it("ne demande à la base que les rendez-vous programmés", async () => {
     findMany.mockResolvedValue([]);
 
-    await listRendezVousAVenir({ maintenant: new Date("2026-09-27T10:00:00Z") });
+    await listRendezVousAVenir({
+      voitCandidats: true,
+      maintenant: new Date("2026-09-27T10:00:00Z"),
+    });
 
     const arg = findMany.mock.calls[0]?.[0] as { where: { status: string } };
     expect(arg.where.status).toBe("scheduled");

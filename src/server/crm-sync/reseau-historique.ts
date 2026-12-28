@@ -36,6 +36,7 @@ import {
   dateHistoriqueDepuis,
   isCrmSyncReseauHistoriqueEnabled,
 } from "./config";
+import { balayerComplementsReseau } from "./reseau-complement";
 import { eventIdDeterministe } from "./event-id";
 import { lireRetenues, type Reservation } from "./reseau-abstention";
 import { OppositionsIllisibles, lireEcartes } from "./reseau-apporteur";
@@ -364,7 +365,17 @@ interface Ligne {
   apporteur: { siren: string | null; statut: string; resilieAt: Date | null };
 }
 
+/**
+ * Appelé en dernier par le worker. Passe ensuite la main à l'envoi des compléments
+ * (`reseau-complement.ts`, éteint par défaut, ne lève jamais) : la file de tâches n'a rien à savoir.
+ */
 export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHistorique> {
+  const bilan = await balayerHistorique(maintenant);
+  await balayerComplementsReseau(maintenant);
+  return bilan;
+}
+
+async function balayerHistorique(maintenant: Date): Promise<BilanHistorique> {
   const bilan: BilanHistorique = { ecrites: 0, arret: null };
   // Drapeaux et date : AVANT toute lecture.
   if (!isCrmSyncReseauHistoriqueEnabled()) return bilan;

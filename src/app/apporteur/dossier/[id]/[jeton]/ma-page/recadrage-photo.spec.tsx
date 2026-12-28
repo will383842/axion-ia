@@ -221,7 +221,7 @@ describe("ChampPhoto", () => {
     await screen.findByTestId("cadre-photo");
     await waitFor(() =>
       expect(input.validationMessage).toBe(
-        "Cadrez votre photo, puis cliquez sur Valider le cadrage",
+        "Cadrez votre photo, puis cliquez sur Valider ce cadrage",
       ),
     );
     expect(input.checkValidity()).toBe(false);

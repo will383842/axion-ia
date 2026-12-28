@@ -103,11 +103,15 @@ export async function lireRecompenses(
     where: { id: { in: [...new Set(retenues.map((p) => p.apporteurId))] } },
     select: { id: true, prenom: true, nom: true },
   });
+  // Un nom illisible ne prive que sa ligne de nom, jamais la page de toutes les autres.
   const nomDe = new Map(
-    apporteurs.map((a) => [
-      a.id,
-      [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim(),
-    ]),
+    apporteurs.map((a) => {
+      try {
+        return [a.id, [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim()];
+      } catch {
+        return [a.id, ""];
+      }
+    }),
   );
   const lots = await prisma.challengeRemiseLot.findMany({
     where: { primeId: { in: retenues.map((p) => p.id) } },

@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe("getInboxActionCounts", () => {
   it("renvoie un compteur par canal", async () => {
-    expect(await getInboxActionCounts()).toEqual({
+    expect(await getInboxActionCounts(false)).toEqual({
       message: 2,
       appel: 3,
       candidature: 1,
@@ -58,7 +58,7 @@ describe("getInboxActionCounts", () => {
 
   // ── Alignement avec `queries.ts` — le cœur de ce fichier ────────────────
   it("Messages : miroir de `replyCount === 0 && status ∉ {processed, archived}`", async () => {
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     const where = (countMocks.submission.mock.calls[0]?.[0] as { where: Record<string, unknown> })
       .where;
     expect(where["replyCount"]).toBe(0);
@@ -71,7 +71,7 @@ describe("getInboxActionCounts", () => {
   });
 
   it("Appels : miroir de « programmé ET contact inconnu »", async () => {
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     const where = (
       countMocks.calendlyEvent.mock.calls[0]?.[0] as { where: Record<string, unknown> }
     ).where;
@@ -80,7 +80,7 @@ describe("getInboxActionCounts", () => {
   });
 
   it("Candidatures : miroir de `needsAttention`", async () => {
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     const where = (
       countMocks.jobApplication.mock.calls[0]?.[0] as { where: Record<string, unknown> }
     ).where;
@@ -88,7 +88,7 @@ describe("getInboxActionCounts", () => {
   });
 
   it('Podcast : miroir de `status === "new"`', async () => {
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     const where = (
       countMocks.podcastRequest.mock.calls[0]?.[0] as { where: Record<string, unknown> }
     ).where;
@@ -98,14 +98,14 @@ describe("getInboxActionCounts", () => {
   // ── Robustesse ───────────────────────────────────────────────────────────
   it("un canal en panne ne met pas la console par terre", async () => {
     countMocks.calendlyEvent.mockRejectedValueOnce(new Error("db down"));
-    const counts = await getInboxActionCounts();
+    const counts = await getInboxActionCounts(false);
     expect(counts.appel).toBe(0);
     // Les autres restent justes : pas de badge vaut mieux qu'une page blanche.
     expect(counts.message).toBe(2);
   });
 
   it("les 4 compteurs partent en parallèle, pas en cascade", async () => {
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     for (const m of Object.values(countMocks)) expect(m).toHaveBeenCalledOnce();
   });
 

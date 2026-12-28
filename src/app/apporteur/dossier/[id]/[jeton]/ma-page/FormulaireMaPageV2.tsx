@@ -480,7 +480,7 @@ export function FormulaireMaPageV2({
             />
           </ReprisePhotoEspace>
           <details className="bg-paper border-border mt-5 rounded-2xl border p-4">
-            <summary className="cursor-pointer text-[19px] font-bold">
+            <summary className="min-h-[48px] cursor-pointer py-2.5 text-[19px] font-bold">
               {T.photoOptimiserTitre}
             </summary>
             <p className="mt-2 text-[18px] leading-relaxed">{T.photoOptimiserTexte}</p>

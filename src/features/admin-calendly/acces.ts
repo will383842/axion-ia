@@ -127,6 +127,14 @@ export function peutLireAdressesInterdites(role: string | null | undefined): boo
 }
 
 /**
+ * Ce rôle voit les appels mais la rubrique « Apporteurs d'affaires » lui est fermée : les
+ * réservations liées à un candidat apporteur lui sont rendues neutres (`candidats.ts`).
+ */
+export function masqueLesCandidats(role: string | null | undefined): boolean {
+  return peutVoirLesAppels(role) && !peutOuvrirRubriqueApporteurs(role);
+}
+
+/**
  * Garde les pages du domaine « appels réservés ».
  *
  * 🔴 À APPELER EN PREMIÈRE INSTRUCTION, avant tout accès Prisma. Interroger la

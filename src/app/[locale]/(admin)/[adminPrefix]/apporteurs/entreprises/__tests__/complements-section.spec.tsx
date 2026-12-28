@@ -177,6 +177,23 @@ describe("console : compléments proposés", () => {
     expect(h.complements).not.toHaveBeenCalled();
   });
 
+  it("la phrase sur l'envoi au CRM ne change qu'avec l'envoi allumé", async () => {
+    expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
+    vi.stubEnv("APPORTEUR_COMPLETER_ENVOI_ENABLED", "true");
+    // Envoi allumé mais synchronisation éteinte : rien ne part, la phrase ne change pas.
+    for (const eteint of ["CRM_SYNC_ENABLED", "CRM_SYNC_RESEAU_ENABLED"]) {
+      vi.stubEnv("CRM_SYNC_ENABLED", "true");
+      vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+      vi.stubEnv(eteint, "");
+      expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
+    }
+    vi.stubEnv("CRM_SYNC_ENABLED", "true");
+    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+    const html = await rendre();
+    expect(html).not.toContain("encore rien au CRM");
+    expect(html).toContain("ensuite envoyé au CRM");
+  });
+
   it("éteint : rien, aucune lecture", async () => {
     vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "");
     expect(await rendre()).not.toContain("Compléments proposés");

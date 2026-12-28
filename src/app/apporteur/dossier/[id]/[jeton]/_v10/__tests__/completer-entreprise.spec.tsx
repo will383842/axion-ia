@@ -14,7 +14,8 @@ const h = vi.hoisted(() => ({
     presentationId: string;
     type: string;
     statut: string;
-    emisLe: Date | null;
+    emisLe?: Date | null;
+    acquitteLe: Date | null;
   }>,
   proposer: vi.fn(),
   emprunt: vi.fn(async () => null as string | null),
@@ -155,14 +156,19 @@ describe("les cinq états", () => {
   });
   it("envoyé : confirmation et proposition en vérification", async () => {
     h.cookie = retour("envoye", "Merci.");
-    h.lignes = [{ presentationId: P, type: "ville", statut: "propose", emisLe: null }];
+    h.lignes = [{ presentationId: P, type: "ville", statut: "propose", acquitteLe: null }];
     const html = await rendre();
     expect(html).toMatch(/role="status"[^>]*>Merci\./);
     expect(html).toContain("Ville : en cours de vérification");
   });
   it("fichier des entreprises pas encore atteint : validé, pas encore transmis", async () => {
-    h.lignes = [{ presentationId: P, type: "ville", statut: "valide", emisLe: null }];
+    // `emisLe` seul : un essai sans réponse, ou refusé par le CRM.
+    h.lignes = [
+      { presentationId: P, type: "ville", statut: "valide", emisLe: new Date(), acquitteLe: null },
+    ];
     expect(await rendre()).toContain("pas encore transmis");
+    h.lignes = [{ presentationId: P, type: "ville", statut: "valide", acquitteLe: new Date() }];
+    expect(await rendre()).toContain("validé et transmis");
   });
 });
 

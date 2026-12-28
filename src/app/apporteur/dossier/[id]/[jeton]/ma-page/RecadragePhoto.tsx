@@ -218,7 +218,9 @@ export function RecadragePhoto({
               }}
             />
           </div>
-          <p className="mt-1 text-[14px]">{textes.rond}</p>
+          <p className="mt-1 text-[14px]" data-legende-carte="">
+            {textes.rond}
+          </p>
         </div>
       </div>
       <p role="status" aria-live="polite" className="sr-only" data-testid="annonce-cadre">
