@@ -1,9 +1,10 @@
 {
   "slug": "prescripteur-definition",
-  "titre": "Prescripteur : définition, et comment le devenir ?",
+  "titre": "Prescripteur ou apporteur d'affaires : la définition",
   "description": "Ce que désigne le mot prescripteur dans le langage courant, ce qui change avec un contrat et une commission, et comment passer de l'un à l'autre.",
   "h1": "Prescripteur : définition, et comment le devenir ?",
   "h1Accent": "Prescripteur",
+  "accroche": "Votre avis pèse déjà sur des choix, sans que rien ne vous revienne : un contrat écrit change cela.",
   "reponse": "Un prescripteur est une personne dont l'avis pèse dans la décision de quelqu'un d'autre. Elle devient apporteur d'affaires le jour où un contrat écrit prévoit une commission pour sa présentation.",
   "chapo": "Le mot est large : on conseille souvent sans avoir rien signé. Voici la frontière.",
   "fil": "Prescripteur",
@@ -156,7 +157,7 @@
     },
     {
       "id": "clients",
-      "intertitre": "Et ces autres noms, que désignent-ils ?",
+      "intertitre": "Apporteur de clients, indicateur, ambassadeur : que désignent ces noms ?",
       "accent": "noms",
       "fond": "sable",
       "bloc": {
@@ -199,7 +200,7 @@
           },
           {
             "titre": "Indicateur d'affaires",
-            "texte": "On nomme une structure, puis on se retire. Certaines professions donnent à ce mot un sens plus précis : vérifiez les vôtres.",
+            "texte": "On nomme une structure, puis on se retire. Certaines professions donnent à ce mot un sens plus précis : vérifiez les règles de la vôtre.",
             "dessin": "accord"
           },
           {
@@ -246,6 +247,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Prêt à devenir un prescripteur reconnu ?",
+    "accent": "prescripteur reconnu",
+    "espace": "Dans votre espace personnel, chaque entreprise que vous recommandez est déclarée, au lieu de rester un simple conseil de couloir.",
+    "pageWeb": "Une page web à votre nom montre à vos contacts qui les conseille et comment vous écrire directement.",
+    "carte": "La carte à imprimer, avec son code QR, donne à votre recommandation un support que le dirigeant peut garder."
+  },
   "liens": [
     {
       "type": "page",
@@ -274,13 +282,13 @@
   "challenges": {
     "intertitre": "Un prescripteur peut-il décrocher des primes ?",
     "accent": "primes",
-    "texte": "Une fois votre contrat signé, vos recommandations peuvent compter dans un challenge au règlement daté : la prime s'ajoute à la commission sur des Journées IA facturées puis payées, et participer reste libre."
+    "texte": "Une fois votre contrat signé, vos recommandations peuvent compter dans un challenge au règlement daté : une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées, et participer reste libre."
   },
   "premierClient": {
     "intertitre": "Comment un prescripteur agit-il au quotidien ?",
     "accent": "au quotidien",
-    "connaissances": "Son avis compte auprès d'un dirigeant. Il recommande quand le besoin apparaît et remet un flyer pour appuyer son conseil.",
-    "visites": "Pour élargir son cercle, il visite des entreprises de son domaine. Son expertise ouvre la porte, le flyer laisse une trace."
+    "connaissances": "Votre avis compte auprès d'un dirigeant : recommandez la journée quand le besoin apparaît, puis remettez un flyer pour appuyer votre conseil.",
+    "visites": "Pour élargir votre cercle, visitez des entreprises de votre domaine. Votre expérience ouvre la porte, le flyer laisse une trace."
   },
   "questionsIntertitre": "Que demande-t-on sur le rôle de prescripteur ?",
   "questions": [

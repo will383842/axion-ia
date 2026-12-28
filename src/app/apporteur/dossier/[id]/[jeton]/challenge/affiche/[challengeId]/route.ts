@@ -16,6 +16,7 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +69,8 @@ export async function GET(
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8", ...ENTETES_PRIVES },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("challenge : affiche", err);
     return introuvable();
   }
 }

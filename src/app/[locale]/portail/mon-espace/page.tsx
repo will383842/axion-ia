@@ -28,6 +28,7 @@ import { SatisfactionPortailForm } from "@/components/portail/SatisfactionPortai
 import { SatisfactionV2PortailForm } from "@/components/portail/SatisfactionV2PortailForm";
 import { soumettreSatisfactionPortailAction } from "@/server/actions/qualiopi/portail";
 import { cataloguePortail } from "@/server/qualiopi/adaptation/automatique/catalogue-mesures";
+import { DELAI_REPONSE_JOURS_OUVRES } from "@/server/qualiopi/reclamations/echeances";
 
 import { LienDepotReclamation } from "@/components/qualiopi/LienDepotReclamation";
 import { pageNouvelle } from "@/lib/refonte/choix";
@@ -112,7 +113,8 @@ export default async function MonEspaceAccueilPage({ params }: PageProps) {
                   depuisEspaceDeTest={espace.formations.some((f) => f.estTestInterne === true)}
                   className="lnk"
                 >
-                  Une réclamation ? Déposez-la ici.
+                  Une réclamation ? Déposez-la ici : réponse écrite sous{" "}
+                  {DELAI_REPONSE_JOURS_OUVRES} jours ouvrés.
                 </LienDepotReclamation>
               }
             />

@@ -87,6 +87,7 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
         $executeRaw: async () => 1,
+        contentGenJob: { count: async () => 0 },
         coverageCampaign: { findUnique: (a: unknown) => campaignFindUniqueMock(a) },
       }),
     coverageCampaign: {

@@ -6,6 +6,9 @@
  * dans `[if !mso]`. Les commentaires passent par `dangerouslySetInnerHTML` (React n'en écrit pas) ;
  * les deux « !mso » sont emboîtés dans deux `<span>` frères, ce qui reste équilibré pour Outlook.
  *
+ * Adresse absente de la charge (envoi ancien ou incomplet) : le libellé reste, sans lien ni version Outlook,
+ * comme dans l'ancien châssis. Le rendu ne casse jamais : l'e-mail doit partir.
+ *
  * Le libellé et l'adresse viennent du gabarit, déjà échappés ici : on n'injecte jamais de HTML venu de la charge.
  */
 import type { ReactElement } from "react";
@@ -19,13 +22,20 @@ function echapper(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export function Bouton({ href, libelle }: { href: string; libelle: string }): ReactElement {
-  const vml =
-    `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" ` +
-    `href="${echapper(href)}" style="height:${HAUTEUR_BOUTON}px;v-text-anchor:middle;width:268px;" arcsize="50%" ` +
-    `strokecolor="${COULEURS.brique}" fillcolor="${COULEURS.brique}"><w:anchorlock/>` +
-    `<center style="color:${COULEURS.surBrique};font-family:Arial,sans-serif;font-size:${TAILLES.bouton}px;font-weight:bold;">` +
-    `${echapper(libelle)} →</center></v:roundrect><![endif]-->`;
+export function Bouton({
+  href,
+  libelle,
+}: {
+  href: string | undefined;
+  libelle: string;
+}): ReactElement {
+  const vml = !href
+    ? ""
+    : `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" ` +
+      `href="${echapper(href)}" style="height:${HAUTEUR_BOUTON}px;v-text-anchor:middle;width:268px;" arcsize="50%" ` +
+      `strokecolor="${COULEURS.brique}" fillcolor="${COULEURS.brique}"><w:anchorlock/>` +
+      `<center style="color:${COULEURS.surBrique};font-family:Arial,sans-serif;font-size:${TAILLES.bouton}px;font-weight:bold;">` +
+      `${echapper(libelle)} →</center></v:roundrect><![endif]-->`;
   return (
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
       <tbody>

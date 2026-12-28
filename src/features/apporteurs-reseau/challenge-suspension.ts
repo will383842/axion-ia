@@ -11,6 +11,8 @@ import { prisma } from "@/lib/prisma";
 
 import { etatVisibiliteChallenge, type EtatVisibilite } from "./challenge-etat";
 import type { StatutChallenge } from "./challenge-regles";
+import { reglesPropresDe } from "./challenge-regles-propres";
+import type { ReglesPropres } from "./challenge-reglement-genere";
 
 export const RAISON_MAX = 300;
 
@@ -63,6 +65,8 @@ export interface EtatConsoleChallenge {
   saison: string | null;
   couleurFamille: string | null;
   accrocheEmail: string | null;
+  /** Les règles d'un seul type (Premiers pas, Présenter un contact). */
+  propres?: ReglesPropres;
   /** Les niveaux de la version en cours. */
   paliers: Array<{
     seuilJournees: number;
@@ -92,6 +96,7 @@ export async function lireEtatConsoleChallenge(
     saison: c.saison ?? null,
     couleurFamille: c.couleurFamille ?? null,
     accrocheEmail: c.accrocheEmail ?? null,
+    propres: reglesPropresDe(c),
     paliers,
   };
 }

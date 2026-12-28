@@ -17,6 +17,7 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
+import { accordRecuAction } from "@/features/apporteurs-reseau/actions-accord-recu";
 import {
   confirmerReprisePrimeAction,
   corrigerMontantPrimeAction,
@@ -79,6 +80,7 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 };
 
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
+  accord_recu: "Accord reçu par e-mail enregistré.",
   validee:
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
@@ -113,6 +115,8 @@ const CONTRATS_ILLISIBLES =
   "Les avenants n'ont pas pu être lus. Rechargez la page dans un instant.";
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
+  accord_recu: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_recu_case: "Cochez « J'ai son e-mail d'accord » avant d'enregistrer.",
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un super administrateur peut valider ou refuser une prime.",
@@ -194,6 +198,14 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   correction_sans_constat:
     "La correction est retirée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   technique: "Validation impossible. Réessayez.",
+  montant_change:
+    "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
+  montant_plus_haut:
+    "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
+  paliers_eteints:
+    "Ce challenge a des niveaux et les niveaux sont éteints sur le serveur : rien n'est validé. Faites-les rallumer.",
+  encaissement:
+    "L'encaissement d'une vente qui fonde cette prime n'est pas enregistré, ou a été rejeté : la prime attend. Enregistrez l'encaissement, puis validez.",
   lot_eteint: "Les lots sont éteints : rien n'a été modifié.",
   lot_inconnu: "Lot introuvable : rien n'a été modifié.",
   lot_prime_non_validee: "La prime de ce lot n'est pas validée : rien n'a été modifié.",
@@ -212,6 +224,9 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   lot_vide: "Cochez au moins une prime.",
   lot_trop_grand: "Trop de primes cochées : 30 au plus en une fois.",
 };
+
+const centimes = (v: string | undefined): number | null =>
+  v && /^\d{1,10}$/.test(v) ? Number(v) : null;
 
 const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>
   code !== undefined && Object.hasOwn(table, code) ? (table[code] ?? null) : null;
@@ -358,6 +373,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           <form action={validerPrimeAction} className={formulaire}>
             <Caches l={l} challengeId={challengeId} />
             <input type="hidden" name="versement" value={l.complement.id} />
+            <input type="hidden" name="montant" value={l.complement.montantCents} />
             <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
               <input type="checkbox" name="origine" required />
               Origine de chaque Journée contrôlée à la main
@@ -662,6 +678,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")
             ? `Constat relancé : ${sp.n} prime(s) créée(s).`
             : texte(sp.retour, MESSAGES_RETOUR)}
+          {sp.retour === "validee" && centimes(sp.verse) !== null && centimes(sp.attend) !== null
+            ? ` Attention : ${montantEnLettres(centimes(sp.verse)!)} HT validés seulement, ${montantEnLettres(centimes(sp.attend)!)} HT de moins que la somme affichée. Si ce niveau est ensuite vérifié (rapport, délai), un complément vous sera proposé.`
+            : ""}
+          {sp.retour === "validee" && sp.plafond === "1"
+            ? " Le plafond annuel de cette personne est dépassé (voir les alertes). La prime n'est pas réduite."
+            : ""}
         </p>
       ) : null}
       {peutDecider && finPassee ? (
@@ -691,9 +713,36 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       <RapportDuLot
         validees={sp.lot}
         refus={sp.refus}
+        partiel={sp.partiel}
         noms={new Map(lignes.map((l) => [l.id, l.nom || "Apporteur"]))}
         messages={MESSAGES_ERREUR}
       />
+      {peutDecider && lignes.some((l) => l.sansAccord) ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-2)] font-semibold">Accords pas encore donnés</h2>
+          <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            À saisir seulement si la personne vous a écrit son accord : gardez son e-mail.
+          </p>
+          {lignes
+            .filter((l) => l.sansAccord)
+            .map((l) => (
+              <form
+                key={l.id}
+                action={accordRecuAction}
+                className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+              >
+                <input type="hidden" name="challengeId" value={id} />
+                <input type="hidden" name="apporteurId" value={l.apporteurId} />
+                <span>{l.nom || "Apporteur"}</span>
+                <label className="flex min-h-12 items-center gap-[var(--space-admin-2)]">
+                  <input type="checkbox" name="confirme" value="oui" required />
+                  J&apos;ai son e-mail d&apos;accord
+                </label>
+                <BoutonEnvoi className="admin-button-secondary">Accord reçu par e-mail</BoutonEnvoi>
+              </form>
+            ))}
+        </AdminCard>
+      ) : null}
       {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
       <AdminCard as="section">
         <AdminTable
@@ -707,7 +756,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                     header: "En lot",
                     cell: (l: LignePrime) =>
                       enLot.has(l.id) ? (
-                        <CaseDuLot id={l.id} nom={l.nom || "Apporteur"} nbJournees={l.nbJournees} />
+                        <CaseDuLot
+                          id={l.id}
+                          nom={l.nom || "Apporteur"}
+                          nbJournees={l.nbJournees}
+                          montantCents={l.montantCents}
+                        />
                       ) : null,
                   },
                   ...colonnes.slice(1),
@@ -733,6 +787,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                         <form action={validerPrimeAction}>
                           <input type="hidden" name="id" value={l.id} />
                           <input type="hidden" name="challengeId" value={id} />
+                          <input type="hidden" name="montant" value={l.montantCents ?? ""} />
                           <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
                             <input type="checkbox" name="origine" required />
                             Origine de chaque Journée contrôlée à la main, selon le règlement de ce

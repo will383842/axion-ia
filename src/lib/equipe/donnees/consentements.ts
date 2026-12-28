@@ -105,6 +105,17 @@ export const TEAM_CONSENT_VERSIONS = {
       texte:
         "J'accepte que ma photo soit affichée sur ma page publique. Sans cet accord, un avatar est affiché à la place. Je peux retirer cet accord à tout moment.",
     },
+    /**
+     * Écran « Ma photo » du nouvel espace : la phrase lue avant « Enregistrer » et près de « Revenir à ma
+     * photo précédente », mot pour mot. Seul ce circuit l'écrit ; `TEAM_CONSENT_VERSION_COURANTE` reste `v1`
+     * (questionnaire et console montrent le texte `v1`).
+     */
+    v2: {
+      version: "team-photo-v2",
+      formRef: "team-profile-photo",
+      texte:
+        "En enregistrant, vous acceptez que cette photo apparaisse sur votre page publique et dans vos images pour les réseaux. Vous pouvez la retirer à tout moment.",
+    },
   },
   linkedin: {
     v1: {

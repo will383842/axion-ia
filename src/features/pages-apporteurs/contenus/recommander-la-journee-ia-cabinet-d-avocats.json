@@ -1,10 +1,11 @@
 {
   "slug": "recommander-la-journee-ia-cabinet-d-avocats",
-  "titre": "Comment présenter La Journée IA à un cabinet d'avocats ?",
+  "titre": "Apporteur d'affaires : La Journée IA en cabinet d'avocats",
   "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
-  "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans lui confier aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
+  "accroche": "Vos contacts avocats perdent du temps à chercher des pièces, et vous ignoriez quoi leur proposer jusqu'ici.",
+  "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans transmettre le nom d'aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
   "fil": "Auprès d'un cabinet d'avocats",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -282,10 +283,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment aborder un cabinet, secret respecté ?",
+    "accent": "cabinet",
+    "espace": "Seul le cabinet, comme acheteur, figure dans votre espace personnel : aucun de ses clients n'y est inscrit.",
+    "pageWeb": "Un associé prudent vérifie avant de répondre ; votre page web lui montre qui lui présente Axion-IA.com.",
+    "carte": "Sobre et lisible, la carte à imprimer laisse à l'associé le choix de scanner le code quand il veut."
+  },
   "challenges": {
     "intertitre": "Des challenges ouverts aux proches des avocats ?",
     "accent": "avocats",
-    "texte": "Experts, anciens collaborateurs ou voisins de bureau : participer à un challenge reste libre. Il compte des Journées IA facturées puis payées, et sa prime s'ajoute à la commission, selon un règlement publié."
+    "texte": "Experts, anciens collaborateurs ou voisins de bureau : participer à un challenge reste libre. Il compte des Journées IA facturées puis payées, et une prime peut s'ajouter à la commission, selon un règlement publié."
   },
   "premierClient": {
     "intertitre": "Comment approcher un cabinet d'avocats ?",
@@ -297,7 +305,7 @@
   "questions": [
     {
       "question": "Peut-on être apporteur d'affaires auprès d'un cabinet d'avocats ?",
-      "reponse": "Oui, quand vous présentez le cabinet comme acheteur d'une journée d'IA. Aucun justiciable n'est adressé à personne, et l'associé reste libre de sa décision.",
+      "reponse": "Oui, quand vous présentez le cabinet comme acheteur d'une journée d'IA. Aucun client du cabinet n'est transmis, et l'associé reste libre de sa décision.",
       "sources": [
         {
           "type": "plan12A",
@@ -377,7 +385,7 @@
     },
     {
       "question": "Comment déclarer un cabinet d'avocats que l'on connaît ?",
-      "reponse": "Demandez d'abord l'accord de votre contact, puis inscrivez la structure dans votre espace personnel. La réservation dure soixante jours. Le cabinet est alors à votre nom.",
+      "reponse": "Demandez d'abord l'accord de votre contact, puis inscrivez la structure dans votre espace personnel. Le cabinet est alors réservé à votre nom pendant soixante jours.",
       "sources": [
         {
           "type": "plan12A",
@@ -394,7 +402,7 @@
       ]
     },
     {
-      "question": "Un ancien juriste peut-il recommander La Journée IA à des confrères avocats ?",
+      "question": "Un ancien juriste peut-il recommander La Journée IA à des avocats qu'il connaît ?",
       "reponse": "Oui, avec un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vérifiez seulement les engagements pris envers votre ancien employeur.",
       "sources": [
         {

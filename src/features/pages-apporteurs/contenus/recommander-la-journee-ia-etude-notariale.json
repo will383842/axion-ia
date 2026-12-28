@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-etude-notariale",
-  "titre": "Comment présenter La Journée IA à une étude notariale ?",
+  "titre": "Apporteur d'affaires : La Journée IA en étude notariale",
   "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
   "h1": "Comment présenter La Journée IA à une étude notariale ?",
   "h1Accent": "notariale",
+  "accroche": "Des actes à préparer, des pièces à relancer : vous voyez l'étude saturée, mais aucune offre simple à citer.",
   "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
   "fil": "Auprès d'une étude notariale",
   "misAJour": "2026-12-27",
@@ -275,6 +276,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment approcher une étude notariale ?",
+    "accent": "étude notariale",
+    "espace": "Votre espace personnel garde la seule trace utile de l'étude, sans aucun élément tiré d'un acte ou d'un dossier.",
+    "pageWeb": "Un notaire aime savoir à qui il parle : votre page web expose votre lien avec Axion-IA.com.",
+    "carte": "Remise après une signature, la carte à imprimer laisse le notaire revenir vers vous en toute liberté."
+  },
   "challenges": {
     "intertitre": "Un challenge pour les proches du notariat ?",
     "accent": "notariat",
@@ -321,7 +329,7 @@
     },
     {
       "question": "Un clerc de notaire peut-il recommander La Journée IA ?",
-      "reponse": "Un clerc présente une autre étude que la sienne, jamais son employeur. Il vérifie aussi son contrat de travail et les règles de sa profession.",
+      "reponse": "Oui, pour une autre étude que la sienne, jamais pour son employeur, si son contrat de travail et les règles de sa profession le permettent : il le vérifie avant de signer.",
       "sources": [
         {
           "type": "plan12A",

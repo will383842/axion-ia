@@ -12,7 +12,7 @@
 
 import { expect, test } from "@playwright/test";
 
-import { adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
+import { adresseSiegeSansComplement } from "@/lib/identite-legale-ssot";
 
 import { prisma } from "../fixtures/formateurs/base";
 import { eventUriDe, rendezVousFictif } from "../fixtures/formateurs/calendly-simule";
@@ -43,7 +43,7 @@ function lisible(html: string, texte: string): string {
   return brut
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/\s+/g, " ")
-    .split(adresseSiegeUneLigne())
+    .split(adresseSiegeSansComplement())
     .join(" ");
 }
 

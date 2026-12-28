@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-reseau-de-magasins",
-  "titre": "Comment présenter La Journée IA à un réseau de magasins ?",
+  "titre": "Apporteur d'affaires : La Journée IA et les magasins",
   "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau.",
   "h1": "Comment présenter La Journée IA à un réseau de magasins ?",
   "h1Accent": "magasins",
+  "accroche": "La même corvée dans chaque boutique, vous la voyez, mais vous ne savez pas comment la signaler utilement.",
   "reponse": "Partez d'une tâche qui se répète dans chaque point de vente, pas de la technique. Vous présentez la direction à Axion-IA.com, qui explique l'offre.",
   "fil": "Auprès d'un réseau de magasins",
   "misAJour": "2026-12-27",
@@ -232,6 +233,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si tout le réseau était concerné ?",
+    "accent": "réseau",
+    "espace": "Saisissez l'enseigne et la personne qui décide dans votre espace, plutôt que de démarcher chaque point de vente.",
+    "pageWeb": "La direction du réseau partage votre page web entre ses responsables, qui lisent tous la même présentation.",
+    "carte": "En passant en magasin, confiez une carte à imprimer destinée au siège, avec son code QR."
+  },
   "liens": [
     {
       "type": "cas",
@@ -306,7 +314,7 @@
     },
     {
       "question": "Que dire à la direction d'une enseigne sur l'IA en magasin ?",
-      "reponse": "Citez une tâche répétée dans chaque point de vente, comme diffuser une promotion ou comparer les marges, puis proposez de le présenter à Axion-IA.com.",
+      "reponse": "Citez une tâche répétée dans chaque point de vente, comme diffuser une promotion ou comparer les marges, puis proposez de la présenter à Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -316,7 +324,7 @@
     },
     {
       "question": "Combien rapporte la recommandation d'une chaîne de magasins à Axion-IA.com ?",
-      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut étendre à d'autres magasins.",
+      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut ajouter un magasin de même SIREN.",
       "sources": [
         {
           "type": "plan12A",

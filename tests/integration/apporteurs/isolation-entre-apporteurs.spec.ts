@@ -241,6 +241,8 @@ const INTERRUPTEURS = [
   "APPORTEUR_KIT_RESEAUX_ENABLED",
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+  // Niveaux allumés : éteints, un challenge à accord demandé est tu (affiche non servie).
+  "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
 ] as const;
 
 /** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
@@ -1995,6 +1997,17 @@ const ACTIONS: Action[] = [
     v10: true,
     famille: "signe",
     appel: (c) => gesteCarnet(c, "ajouterContactAction", { entreprise: "Atelier inventé" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "ajouterDepuisAnnuaireAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterDepuisAnnuaireAction", { entreprise: "Atelier annuaire" }),
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",

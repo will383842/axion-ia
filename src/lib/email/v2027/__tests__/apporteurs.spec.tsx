@@ -1,6 +1,6 @@
 /**
  * Famille « apporteurs » en 2027 (lot E5) : pastille de rubrique, « Ce qui se passe ensuite » sur deux messages
- * seulement, aucun mot ajouté ailleurs. L'interrupteur reste « ancienne » : on rend en aperçu.
+ * seulement, aucun mot ajouté ailleurs. Rendu forcé par l'aperçu : ne dépend pas de l'interrupteur.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { EmailJobName } from "@/server/queue/types";
@@ -55,9 +55,9 @@ beforeAll(async () => {
   for (const nom of NOMS) rendus.set(nom, await rendre(nom, { ...PAYLOAD_EXEMPLE }));
 }, 240_000);
 
-describe("apporteurs : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.apporteurs).toBe("ancienne");
+describe("apporteurs : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.apporteurs).toBe("v2027");
   });
 });
 

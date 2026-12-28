@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-agence-immobiliere",
-  "titre": "Présenter La Journée IA à une agence immobilière",
+  "titre": "Apporteur d'affaires : La Journée IA en agence immobilière",
   "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
   "h1": "Présenter La Journée IA à une agence immobilière",
   "h1Accent": "agence immobilière",
+  "accroche": "Un mandat qui expire sans rappel, vous l'avez entendu : présentez l'agence sans avoir à expliquer l'IA vous-même.",
   "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
   "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
   "fil": "Auprès d'une agence immobilière",
@@ -185,7 +186,7 @@
         "points": [
           "« Je connais une société qui vient une journée dans votre agence regarder ce que l'IA peut faire sur vos dossiers. Puis-je vous présenter ? »",
           "Ne dites rien sur le prix des mandats ni sur les honoraires de l'agence.",
-          "Laissez l'équipe parler du temps : ne chiffrez rien.",
+          "Laissez l'équipe évaluer le temps que prend chaque tâche : ne chiffrez rien.",
           "Si le dirigeant hésite, n'insistez pas."
         ]
       }
@@ -310,6 +311,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel tracas de l'agence évoquer d'abord ?",
+    "accent": "tracas",
+    "espace": "L'accord du directeur obtenu, inscrivez l'agence dans votre espace personnel et suivez-la parmi vos autres entreprises.",
+    "pageWeb": "Entre deux visites, le responsable de l'agence parcourt votre page web et voit comment vous joindre.",
+    "carte": "Votre carte à imprimer se pose sur le bureau d'accueil et mène, par son code QR, tout droit vers votre présentation."
+  },
   "liens": [
     {
       "type": "cas",
@@ -349,12 +357,12 @@
   "challenges": {
     "intertitre": "Un gestionnaire d'immeubles, une prime en vue ?",
     "accent": "prime",
-    "texte": "Quand une agence immobilière présentée par vous paie sa Journée IA, elle peut entrer dans un challenge en cours : la prime s'ajoute à la commission, selon les dates du règlement."
+    "texte": "Quand une agence immobilière présentée par vous paie sa Journée IA, elle peut entrer dans un challenge en cours : une prime peut s'ajouter à la commission, selon les dates du règlement."
   },
   "premierClient": {
     "intertitre": "Quelle agence de votre ville choisir ?",
     "accent": "votre ville",
-    "connaissances": "Celle qui a vendu ou loué votre logement garde un bon souvenir de vous. Demandez le directeur et donnez-lui le flyer.",
+    "connaissances": "Commencez par celle qui a vendu ou loué votre logement : on vous y connaît déjà. Demandez le directeur et donnez-lui le flyer.",
     "visites": "Les agences ont pignon sur rue. Passez à une heure calme, regardez les annonces en vitrine et parlez de leur rédaction, flyer à l'appui."
   },
   "questionsIntertitre": "Comment aborder une agence immobilière ?",

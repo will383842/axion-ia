@@ -42,7 +42,7 @@ export async function GET(
   if (!UUID.test(demandeId)) return refus(404, "RIB introuvable.");
   const rib = await lireRibDemande(demandeId.toLowerCase());
   if (!rib || !rib.apporteurId) return refus(404, "RIB introuvable.");
-  const verdict = await analyserOctets(rib.octets, 30_000);
+  const verdict = await analyserOctets(rib.octets, 30_000, "RIB, à l'ouverture");
   if (verdict.issue === "infecte")
     return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
   if (verdict.issue === "indisponible") {

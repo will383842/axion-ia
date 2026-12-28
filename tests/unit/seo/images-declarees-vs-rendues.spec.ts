@@ -106,13 +106,10 @@ describe("licence — on ne licencie que ce qui nous appartient (GEO-037)", () =
     ).toBeGreaterThan(5);
   });
 
-  it("le sitemap conditionne `<image:license>` à l'origine de l'image", () => {
-    expect(
-      /origin\s*===\s*"unsplash"/.test(SITEMAP),
-      "la licence CC BY 4.0 est de nouveau émise inconditionnellement : on " +
-        "accorde à des tiers un droit de réutilisation sur des photos dont on " +
-        "ne détient pas les droits.",
-    ).toBe(true);
+  it("le sitemap des services n'émet AUCUNE licence", () => {
+    // La licence de chaque image vit dans son JSON-LD (images-licence-unsplash.spec.ts).
+    expect(SITEMAP).toContain("<image:loc>");
+    expect(SITEMAP).not.toContain("image:license");
   });
 
   it("le sitemap blog n'émet AUCUNE licence", () => {

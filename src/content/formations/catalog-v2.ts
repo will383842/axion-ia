@@ -1331,7 +1331,7 @@ const IA_POUR_LES_RH: FormationV2 = {
   h1Fr: "Formation IA RH : moins de tâches répétitives",
   metaTitleFr: "Formation IA RH : moins de tâches répétitives · Axion-IA.com",
   metaDescriptionFr:
-    "Formation IA RH (1 jour) : offres d’emploi, tri des candidatures, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
+    "Formation IA RH (1 jour) : offres d’emploi, réponses aux candidats, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [
     "formation IA RH",
     "IA recrutement",
@@ -1596,7 +1596,7 @@ const IA_POUR_LES_RH: FormationV2 = {
     {
       question: "L'IA va-t-elle décider à la place des RH ?",
       reponse:
-        "Non, et c'est une règle posée dès le premier module : l'IA prépare (rédaction, tri préliminaire, synthèses), l'humain décide. Aucune décision de recrutement ou d'évaluation n'est déléguée à l'IA.",
+        "Non, et c'est une règle posée dès le premier module : l'IA prépare (rédaction, grille de lecture, synthèses sans classement ni score), l'humain décide. Aucune décision de recrutement ou d'évaluation n'est déléguée à l'IA.",
     },
     {
       question: "Comment sont protégées les données des candidats et des salariés ?",

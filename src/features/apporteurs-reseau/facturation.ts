@@ -101,6 +101,7 @@ import { lireEcheancesRecues } from "./facture-recue-lecture";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
 import {
   ACTIVITE_PRIME_CHALLENGE,
+  estPrimeChallenge,
   facturesClientDesLignes,
   STATUTS_VERSEMENT_ENGAGE,
 } from "./prime-challenge";
@@ -759,6 +760,7 @@ export async function facturerApporteur(
           ...(montrerSomme ? { sommeVirement: euros(aVirer) } : {}),
           regimeTva: pdf.regimeTva,
           ...(compense ? { compense: true } : {}),
+          ...(dues.every(estPrimeChallenge) ? { prime: true } : {}),
         },
         entityType: "ApporteurReseau",
         entityId: apporteurId,
@@ -2053,6 +2055,7 @@ export async function marquerVerse(
         id: true,
         presentationId: true,
         statut: true,
+        activite: true,
         montantCents: true,
         autofactureNumero: true,
         avoirNumero: true,
@@ -2332,6 +2335,9 @@ export async function marquerVerse(
         ...(recues.size ? { numerosAffiches: numeros.map((n) => recues.get(n)?.numero ?? n) } : {}),
         dateVirement: dateFr(maintenant),
         ...(compte.compte ? { compteFin: compte.compte.fin4 } : {}),
+        ...(aVerser.filter((c) => c.statut === "due").every(estPrimeChallenge)
+          ? { prime: true }
+          : {}),
       });
       // File en panne ou adresse bloquée : l'équipe est alertée (« à prévenir à la main »).
       await signalerSiNonParti(

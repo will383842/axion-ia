@@ -59,6 +59,7 @@ async function prevenir(
   apporteurId: string,
   commissionId: string,
   etat: "suspendue" | "levee",
+  prime = false,
 ): Promise<void> {
   try {
     const [{ decryptPii }, { envoyerEmailArgent }] = await Promise.all([
@@ -75,7 +76,11 @@ async function prevenir(
       {
         gabarit: "apporteur-commission-suspension",
         destinataire,
-        payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
+        payload: {
+          contactName: decryptPii(a!.prenom) ?? "",
+          etat,
+          ...(prime ? { prime: true } : {}),
+        },
         entityType: "ApporteurReseau",
         entityId: apporteurId,
         jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
@@ -162,7 +167,7 @@ export async function suspendreCommission(
     motif: m,
   });
   // (a) L'apporteur est PRÉVENU de la suspension (art. 4.2 bis) ; jamais bloquant.
-  if (ligne) await prevenir(ligne.apporteurId, id, "suspendue");
+  if (ligne) await prevenir(ligne.apporteurId, id, "suspendue", estPrimeChallenge(ligne));
   return { ok: true };
 }
 
@@ -441,7 +446,7 @@ export async function leverSuspension(
   }
   // L'e-mail de levée dit « la contestation du client est close » : faux après un rejet, qui n'a
   // d'ailleurs été annoncé à personne. L'espace, lui, est à jour.
-  if (!parRejet) await prevenir(avant.apporteurId, id, "levee");
+  if (!parRejet) await prevenir(avant.apporteurId, id, "levee", estPrimeChallenge(avant));
   await tracer("commission_apporteur.suspension_levee", id, acteurId, {
     suspendueDepuis: depuis.toISOString(),
     leveeLe: maintenant.toISOString(),

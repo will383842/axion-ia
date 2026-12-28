@@ -333,7 +333,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
               </span>
               {/* Badge certification RS/RNCP (T18) */}
               {f.certificationType != null && f.certificationType !== "aucune" && (
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-[12px] font-semibold text-blue-700">
+                <span className="border-border text-fg-muted rounded-full border px-3 py-1 text-[12px] font-semibold">
                   {f.certificationType === "rncp" ? "RNCP" : "RS"}
                   {f.codeRncp ? ` ${f.codeRncp}` : f.codeRs ? ` ${f.codeRs}` : ""}
                 </span>

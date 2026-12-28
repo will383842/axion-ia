@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   suite: false,
   role: "admin",
   complements: vi.fn(),
+  nonTransmis: vi.fn(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({
@@ -110,6 +111,7 @@ vi.mock("@/components/admin/apporteurs/entreprises/NouvellePresentationForm", ()
 vi.mock("@/features/apporteurs-reseau/completer/complements", () => ({
   LIMITE_COMPLEMENTS: 50,
   lireComplementsATraiter: h.complements,
+  lireComplementsNonTransmis: h.nonTransmis,
 }));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page";
@@ -140,6 +142,7 @@ beforeEach(() => {
     ],
     illisibles: [],
   });
+  h.nonTransmis.mockReset().mockResolvedValue([]);
   vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
 });
 
@@ -169,6 +172,27 @@ describe("console : compléments proposés", () => {
     expect(html).toContain("2 illisibles");
     expect(html.match(/>Valider</g)).toHaveLength(1);
     expect(html.match(/>Refuser</g)).toHaveLength(3);
+  });
+
+  it("validés non rangés dans le CRM : montrés avec leur motif", async () => {
+    expect(await rendre()).not.toContain("non rangés dans le CRM");
+    const commun = { entreprise: "Entreprise Test", siren: "123456789", abandon: false };
+    h.nonTransmis.mockResolvedValue([
+      { ...commun, id: "n1", type: "ville", valeur: "Voiron-témoin", motif: "etablissement" },
+      {
+        ...commun,
+        id: "n2",
+        type: "page_linkedin",
+        valeur: null,
+        motif: "entreprise_inconnue",
+        abandon: true,
+      },
+    ]);
+    const html = await rendre();
+    expect(html).toContain("non rangés dans le CRM (2)");
+    expect(html).toContain("Voiron-témoin");
+    expect(html).toContain("établissement non reconnu");
+    expect(html).toContain("trois essais, plus aucun envoi");
   });
 
   it.each(["editor", "reader", "viewer"])("rôle « %s » : rien, aucune lecture", async (role) => {

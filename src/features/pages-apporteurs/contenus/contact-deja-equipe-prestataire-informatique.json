@@ -1,9 +1,10 @@
 {
   "slug": "contact-deja-equipe-prestataire-informatique",
-  "titre": "Mon contact a déjà un prestataire informatique : que faire ?",
+  "titre": "Apporteur d'affaires : contact déjà équipé, que faire ?",
   "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
   "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
   "h1Accent": "prestataire",
+  "accroche": "Votre contact a son informaticien et vous hésitez à insister, alors que le travail de ses équipes reste à examiner.",
   "reponse": "Vous pouvez tout de même le présenter, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels, un sujet différent du dépannage informatique.",
   "fil": "Déjà un prestataire",
   "misAJour": "2026-12-27",
@@ -35,7 +36,7 @@
     },
     {
       "id": "perimetre",
-      "intertitre": "Que regarde La Journée IA, et pas un dépannage ?",
+      "intertitre": "Que regarde La Journée IA, au-delà d'un dépannage ?",
       "accent": "regarde",
       "fond": "ivoire",
       "bloc": {
@@ -104,7 +105,7 @@
             "origine": "piste"
           },
           {
-            "question": "Pour savoir ce que la journée touche ou non, posez la question à Axion-IA.com.",
+            "question": "Pour savoir ce que la journée couvre ou non, posez la question à Axion-IA.com.",
             "origine": "piste"
           }
         ]
@@ -255,6 +256,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment présenter malgré un prestataire en place ?",
+    "accent": "prestataire en place",
+    "espace": "Dans votre espace personnel, vous déclarez ce contact équipé, avec son accord, sans avoir à discuter de ses machines.",
+    "pageWeb": "Votre page web à votre nom lui montre qu'il s'agit du travail des équipes, et non d'un dépannage de plus.",
+    "carte": "Cette carte à imprimer se laisse sur son bureau, et son QR mène vers votre page quand le sujet revient."
+  },
   "premierClient": {
     "intertitre": "Que laisser à un dirigeant déjà équipé ?",
     "accent": "déjà équipé",
@@ -376,6 +384,6 @@
   "challenges": {
     "intertitre": "Un contact équipé compte-t-il pour un challenge ?",
     "accent": "challenge",
-    "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées comptent au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
+    "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées peuvent compter au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
   }
 }

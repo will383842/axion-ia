@@ -423,7 +423,8 @@ describe("accueil", () => {
 });
 
 describe("documents de session remis hors de l'espace", () => {
-  const PHRASE = "vous sont remis par votre interlocuteur habituel.";
+  const PHRASE =
+    "comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
   const session = (nomsOuverts: boolean) => [{ ...prestation().sessions[0]!, nomsOuverts }];
 
   it("la page des documents le dit, vide ou non, et seulement alors", async () => {
@@ -506,7 +507,9 @@ describe("documents", () => {
 
   it("à signer : « envoyé » seulement si un lien valide existe", async () => {
     mesPieces([aSigner(true)]);
-    expect(texte(await html(Documents as Page))).toContain("Le lien vous a été envoyé par e-mail");
+    expect(texte(await html(Documents as Page))).toContain(
+      "Le lien de signature a été envoyé par e-mail",
+    );
     mesPieces([aSigner(false)]);
     expect(texte(await html(Documents as Page))).not.toContain("envoyé");
   });
@@ -676,7 +679,8 @@ describe("compte", () => {
       expect(h).toContain('href="/fr/espace-client/demander-acces"');
       expect(t).toContain("Mon rôle");
       // « Qui peut faire quoi ? » le dit du Responsable, et de lui seul.
-      const droits = "Responsable : voit les prestations et tous les documents, invite et retire.";
+      const droits =
+        "Responsable : voit les prestations et tous les documents de l’espace, invite et retire.";
       expect(t.split(droits)).toHaveLength(2);
       expect(t.replace(droits, "")).not.toMatch(
         /Inviter|Les personnes de l’espace|Collègue|retire/i,

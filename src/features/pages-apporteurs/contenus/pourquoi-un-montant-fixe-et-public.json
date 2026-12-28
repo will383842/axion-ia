@@ -1,9 +1,10 @@
 {
   "slug": "pourquoi-un-montant-fixe-et-public",
-  "titre": "Pourquoi un montant fixe et public pour les apporteurs ?",
+  "titre": "Apporteur d'affaires : pourquoi un montant public ?",
   "description": "Pourquoi Axion-IA.com affiche la commission de La Journée IA avant tout échange, ce que ce chiffre public vaut face au contrat, et comment le vérifier.",
   "h1": "Pourquoi un montant fixe et public pour les apporteurs ?",
   "h1Accent": "public",
+  "accroche": "Des barèmes cachés ou négociés au cas par cas empêchent de savoir si l'effort en vaut la peine.",
   "reponse": "Parce qu'une personne qui hésite doit pouvoir juger l'offre avant de nous écrire. Le chiffre affiché reste indicatif : celui qui vous engage est écrit dans votre contrat, à lire avant de signer.",
   "fil": "Un montant public",
   "misAJour": "2026-12-27",
@@ -231,6 +232,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que voyez-vous une fois votre choix fait ?",
+    "accent": "choix fait",
+    "espace": "Après le montant lu publiquement, l'espace personnel vous laisse suivre les commissions liées à vos propres entreprises déclarées.",
+    "pageWeb": "Dirigeants et proches comprennent votre rôle en lisant la page web à votre nom, sans rien de dissimulé.",
+    "carte": "Votre démarche reste au grand jour avec une carte à imprimer, et un QR ouvert vers votre page."
+  },
   "premierClient": {
     "intertitre": "Comment présenter une offre aussi claire ?",
     "accent": "aussi claire",
@@ -362,6 +370,6 @@
   "challenges": {
     "intertitre": "Et les primes, sont-elles affichées ?",
     "accent": "primes",
-    "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et sa prime s'ajoute à la commission sur des Journées IA facturées puis payées."
+    "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées."
   }
 }

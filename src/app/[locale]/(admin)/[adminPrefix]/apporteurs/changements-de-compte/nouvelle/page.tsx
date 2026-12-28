@@ -1,6 +1,7 @@
 // Lot 9 : ouvrir une demande de changement de compte AU NOM d'un apporteur retiré ou résilié avec de
 // l'argent dû. Une personne saisit l'IBAN ; il n'est jamais rendu. Mêmes barrières que la demande de l'espace.
 
+import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -37,6 +38,7 @@ export default async function NouvelleDemandePage({
       />
     );
   const sp = await searchParams;
+  const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
   const apporteurId = sp.apporteur && UUID.test(sp.apporteur) ? sp.apporteur.toLowerCase() : "";
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;
 
@@ -44,7 +46,7 @@ export default async function NouvelleDemandePage({
     "use server";
     const r = await ouvrirDemandeConsoleAction(fd);
     if (r.ok) redirect(base);
-    redirect(`${base}/nouvelle?apporteur=${apporteurId}&erreur=${encodeURIComponent(r.message)}`);
+    redirect(`${base}/nouvelle?apporteur=${apporteurId}&${requeteScellee("erreur", r.message)}`);
   }
 
   return (
@@ -56,9 +58,9 @@ export default async function NouvelleDemandePage({
         title="Ouvrir une demande de changement de compte"
         description="Pour un apporteur retiré du réseau ou résilié à qui il reste de l'argent dû. L'apporteur reçoit l'e-mail de confirmation à l'adresse de sa fiche ; le super administrateur décide ensuite."
       />
-      {sp.erreur ? (
+      {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
-          {sp.erreur.slice(0, 200)}
+          {erreur.slice(0, 200)}
         </p>
       ) : null}
       <AdminCard as="section">

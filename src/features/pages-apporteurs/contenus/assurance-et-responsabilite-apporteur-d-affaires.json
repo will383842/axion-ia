@@ -1,9 +1,10 @@
 {
   "slug": "assurance-et-responsabilite-apporteur-d-affaires",
-  "titre": "Faut-il une assurance pour être apporteur d'affaires ?",
+  "titre": "Apporteur d'affaires : faut-il une assurance ?",
   "description": "Ce que dit notre contrat sur l'assurance de l'apporteur, ce dont vous répondez, et pourquoi interroger un assureur avant de commencer.",
   "h1": "Faut-il une assurance pour être apporteur d'affaires ?",
   "h1Accent": "assurance",
+  "accroche": "La peur d'un imprévu retient souvent avant de signer : connaître votre rôle exact vous permet d'avancer l'esprit clair.",
   "reponse": "Notre contrat n'en exige aucune et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites, tandis qu'Axion-IA.com conclut, facture et réalise seule la prestation.",
   "chapo": "Deux questions simples avant de commencer : faut-il s'assurer, et de quoi répondez-vous ? Les réponses tiennent dans quelques articles du contrat.",
   "fil": "Assurance et responsabilité",
@@ -154,7 +155,7 @@
     },
     {
       "id": "eviter",
-      "intertitre": "Que vaut-il mieux ne jamais promettre ?",
+      "intertitre": "Que vaut-il mieux ne jamais promettre ni affirmer ?",
       "accent": "promettre",
       "fond": "ivoire",
       "bloc": {
@@ -172,7 +173,7 @@
           "Un délai de démarrage ou de livraison.",
           "Un financement ou une prise en charge par un organisme.",
           "Une remise, même présentée comme probable.",
-          "Un titre de salarié, de mandataire ou de représentant."
+          "Que vous êtes salarié, mandataire ou représentant de la société."
         ]
       }
     },
@@ -223,6 +224,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Savez-vous ce que vous engagez vraiment ?",
+    "accent": "engagez",
+    "espace": "Contrat et documents se consultent depuis votre espace, pour relire ce qui relève de vous avant chaque nouvelle présentation.",
+    "pageWeb": "Présentez-vous avec justesse : votre page web vous montre comme apporteur indépendant, distinct de la société qui réalise la prestation.",
+    "carte": "Votre carte à imprimer annonce un rôle précis, celui de présenter, sans laisser croire que vous livrez la journée."
+  },
   "premierClient": {
     "intertitre": "Que dire et que remettre au premier client ?",
     "accent": "remettre",

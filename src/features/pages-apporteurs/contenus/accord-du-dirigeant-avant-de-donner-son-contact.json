@@ -2,10 +2,11 @@
   "avantages": [],
   "misAJour": "2026-12-27",
   "slug": "accord-du-dirigeant-avant-de-donner-son-contact",
-  "titre": "Faut-il l'accord du dirigeant pour donner son contact ?",
+  "titre": "Apporteur d'affaires : faut-il l'accord du dirigeant ?",
   "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, et où lire les règles.",
   "h1": "Faut-il l'accord du dirigeant pour donner son contact ?",
   "h1Accent": "accord",
+  "accroche": "Un nom donné trop vite peut gêner tout le monde : prévenir le dirigeant d'abord protège votre relation avec lui.",
   "reponse": "Prévenez-le avant, toujours : le contrat le demande et le formulaire vous le fait confirmer. Lui demander au même moment s'il est d'accord évite une mauvaise surprise à tout le monde.",
   "chapo": "Une coordonnée confiée de vive voix n'est pas un fichier. La personne doit savoir qu'elle circule, et vers qui.",
   "fil": "Accord du dirigeant",
@@ -37,7 +38,7 @@
         "paragraphes": [
           "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom.",
           "Prévenue, elle reconnaît l'expéditeur et lit d'un autre regard. Vous protégez la confiance qui vous a valu son numéro.",
-          "Selon l'article sept du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
+          "Selon l'article 7 du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
         ],
         "dessin": "message"
       }
@@ -121,7 +122,7 @@
           },
           {
             "titre": "Déclarer",
-            "texte": "Remplissez le formulaire depuis votre espace, une fois la case cochée en toute sincérité."
+            "texte": "Remplissez le formulaire depuis votre espace, puis cochez la case en toute sincérité."
           },
           {
             "titre": "Être informé",
@@ -224,6 +225,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment présenter un dirigeant sans le surprendre ?",
+    "accent": "surprendre",
+    "espace": "Depuis votre espace, le formulaire de déclaration vous demande de confirmer que la personne a bien été prévenue avant l'envoi.",
+    "pageWeb": "Une page à votre nom montre au dirigeant prévenu qui le recommande, avant qu'il réponde à notre premier message.",
+    "carte": "Remettre votre carte à imprimer au moment de demander son accord lui laisse un repère concret et votre nom."
+  },
   "premierClient": {
     "intertitre": "Comment obtenir un premier oui ?",
     "accent": "premier oui",

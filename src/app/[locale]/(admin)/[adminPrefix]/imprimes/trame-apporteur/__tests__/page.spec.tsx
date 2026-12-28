@@ -33,6 +33,11 @@ describe("page /imprimes/trame-apporteur", () => {
     await expect(Page(props)).rejects.toThrow("NOT_FOUND");
   });
 
+  it.each(["editor", "reader"])("répond 404 au rôle %s, même par l'adresse", async (role) => {
+    auth.mockResolvedValue({ user: { role } });
+    await expect(Page(props)).rejects.toThrow("NOT_FOUND");
+  });
+
   it("affiche la trame pour un admin, prénom échappé ou écarté", async () => {
     auth.mockResolvedValue({ user: { role: "admin" } });
     const mauvais = renderToStaticMarkup(await Page(props));

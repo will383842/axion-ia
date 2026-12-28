@@ -8,6 +8,7 @@
 "use server";
 
 import * as Sentry from "@sentry/nextjs";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
@@ -28,6 +29,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 import type { ReponseCarnet } from "../textes-v10/carnet";
+import { COOKIE_SAISIE_CARNET, COOKIE_SAISIE_SECONDES, scellerSaisie } from "./saisie-refusee";
 
 /** Une saisie trop longue est bornée ici, puis par le service. */
 const champ = (fd: FormData, nom: string, max = 700) => {
@@ -55,8 +57,8 @@ const personneSaisie = (fd: FormData) => ({
  */
 async function geste(
   fd: FormData,
-  agir: (apporteurId: string) => Promise<ReponseCarnet>,
-  { plafonne = true }: { plafonne?: boolean } = {},
+  agir: (apporteurId: string, jeton: string) => Promise<ReponseCarnet>,
+  { plafonne = true, ligne = champ(fd, "ligne", 50) }: { plafonne?: boolean; ligne?: string } = {},
 ): Promise<never> {
   const jeton = champ(fd, "jeton", 200);
   if (jeton === JETON_EMPRUNT) notFound();
@@ -76,7 +78,7 @@ async function geste(
           surPanne: "refuser",
         })
       ).allowed;
-    if (permis) reponse = await agir(dossier.id);
+    if (permis) reponse = await agir(dossier.id, jeton);
   } catch (e) {
     // Le nom de l'erreur seulement : ni saisie ni identifiant.
     const nom = e instanceof Error ? e.name : "inconnue";
@@ -84,14 +86,39 @@ async function geste(
       tags: { service: "apporteur-carnet" },
     });
   }
-  redirect(`/apporteur/dossier/${dossier.id}/${jeton}/entreprises?vue=carnet&carnet=${reponse}`);
+  // La ligne du geste : l'écran revient dessus, au lieu de remonter en haut d'une longue liste.
+  const retour = FORME_LIGNE.test(ligne) && reponse !== "retiree" ? ligne : null;
+  redirect(
+    `/apporteur/dossier/${dossier.id}/${jeton}/entreprises?vue=carnet&carnet=${reponse}` +
+      (retour ? `&ligne=${retour}#ligne-${retour}` : ""),
+  );
+}
+
+const FORME_LIGNE = /^[0-9a-f-]{36}$/i;
+
+/** Ajout refusé : la saisie est gardée, chiffrée, le temps de la remettre dans le formulaire. */
+async function garderLaSaisie(apporteurId: string, jeton: string, fd: FormData) {
+  (await cookies()).set(
+    COOKIE_SAISIE_CARNET,
+    scellerSaisie(apporteurId, { ...entrepriseSaisie(fd), ...personneSaisie(fd) }),
+    {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
+      path: `/apporteur/dossier/${apporteurId}/${jeton}/entreprises`,
+      maxAge: COOKIE_SAISIE_SECONDES,
+    },
+  );
 }
 
 /** L'entreprise, puis la personne si un de ses champs est rempli. Seul le nom est obligatoire. */
 export async function ajouterContactAction(fd: FormData): Promise<void> {
-  await geste(fd, async (apporteurId) => {
+  await geste(fd, async (apporteurId, jeton) => {
     const e = await ajouterEntreprise(apporteurId, entrepriseSaisie(fd));
-    if (!e.ok) return e.refus;
+    if (!e.ok) {
+      await garderLaSaisie(apporteurId, jeton, fd);
+      return e.refus;
+    }
     const personne = personneSaisie(fd);
     if (Object.values(personne).every((v) => v.trim() === "")) return "ajoutee";
     const p = await ajouterPersonne(apporteurId, e.id, personne);
@@ -139,6 +166,14 @@ export async function retirerEntrepriseAction(fd: FormData): Promise<void> {
   await geste(fd, async (apporteurId) =>
     (await retirerEntreprise(apporteurId, champ(fd, "ligne", 50))) ? "retiree" : "indisponible",
   );
+}
+
+/** « Ajouter à mon carnet » depuis « Trouver » : l'entreprise seule, sans personne. */
+export async function ajouterDepuisAnnuaireAction(fd: FormData): Promise<void> {
+  await geste(fd, async (apporteurId) => {
+    const r = await ajouterEntreprise(apporteurId, entrepriseSaisie(fd));
+    return r.ok ? "ajoutee" : r.refus;
+  });
 }
 
 /** « Transmettre n'est pas déclarer ». La case « J'ai informé cette personne » est exigée ici aussi. */

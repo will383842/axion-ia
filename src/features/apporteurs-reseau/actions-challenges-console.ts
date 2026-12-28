@@ -36,22 +36,33 @@ import {
   reprendreChallenge,
   suspendreChallenge,
   type ResultatSuspension,
+  lireEtatConsoleChallenge,
 } from "./challenge-suspension";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { periodesSeChevauchent, validerSaisie } from "./challenge-regles";
 import {
+  CLES_PROPRES,
   CLES_TEXTE,
-  genererReglement,
   validerDefinition,
-  validerReglementPaliers,
   type ChallengePaliersSaisi,
   type MarcheBrute,
   type TextesSaisis,
 } from "./challenge-reglement-genere";
+import {
+  colonnesPropres,
+  ecrireReglement,
+  erreursDesReglesPropres,
+  erreursDuReglement,
+  type RegleComplete,
+} from "./challenge-regles-propres";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { empreinteProgrammee } from "./challenge-publication-programmee";
+import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { regleProprePourChacun } from "./challenge-niveaux";
 import { niveauDe } from "./challenge-paliers";
+import { challengesCooptationActifs } from "./interrupteur-challenges-cooptation";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
@@ -166,7 +177,48 @@ export async function enregistrerBrouillonAction(
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez.", valeurs };
   }
   revalidatePath(liste());
-  redirect(`${liste()}/${cible}?retour=brouillon`);
+  const retour = id && (await programmationPerdue(id)) ? "programmation_a_refaire" : "brouillon";
+  redirect(`${liste()}/${cible}?retour=${retour}`);
+}
+
+/** Lecture de secours après un refus : en panne, on garde le refus. */
+async function estDejaPublie(id: string): Promise<boolean> {
+  try {
+    const c = await prisma.challengeApporteur.findUnique({
+      where: { id },
+      select: { statut: true },
+    });
+    return c?.statut === "publie";
+  } catch {
+    return false;
+  }
+}
+
+/** Une modification enregistrée d'un brouillon programmé : sa publication n'aura plus lieu. */
+async function programmationPerdue(id: string): Promise<boolean> {
+  if (!publicationProgrammeeActive()) return false;
+  try {
+    const c = await prisma.challengeApporteur.findUnique({
+      where: { id },
+    });
+    // Même question que le passage du jour dit : enregistré sans rien changer, elle a toujours lieu.
+    return (
+      c?.statut === "brouillon" &&
+      !!c.publicationProgrammeeLe &&
+      (await empreinteProgrammee(c)) !== c.programmeeEmpreinte
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Une règle propre à chacun ne s'annonce pas : l'écran ne propose rien, la case n'est pas exigée. */
+async function sansAnnonce(id: string): Promise<boolean> {
+  if (!challengesPaliersActifs()) return false;
+  const c = await prisma.challengeApporteur
+    .findUnique({ where: { id }, select: { niveau: true } })
+    .catch(() => null);
+  return c !== null && regleProprePourChacun(c);
 }
 
 /** Publication : trois cases obligatoires, vérifiées ICI (jamais seulement par le navigateur). */
@@ -183,7 +235,10 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
   // La décision d'annoncer n'est prise que si le rôle détient l'acte `decider_annonce` ; sinon la
   // case est ignorée et rien n'est annoncé.
   const annonceAutorisee =
-    challengesAnnonceActifs() && challengesEspaceActifs() && peutEngager(s.role, "decider_annonce");
+    challengesAnnonceActifs() &&
+    challengesEspaceActifs() &&
+    peutEngager(s.role, "decider_annonce") &&
+    !(await sansAnnonce(id));
   if (annonceAutorisee && texte(fd, "case5") !== "oui") return retourne("cases");
   // Le `redirect` lève une exception : il reste HORS du `try`, sinon le `catch` l'avalerait.
   let code: CodeErreur | null = null;
@@ -207,6 +262,12 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     });
     code = "publication";
   }
+  // Deux personnes, ou un double clic : le geste est fait, ne pas l'afficher comme raté.
+  if (
+    (code === "publication" || code === "pas_publiable" || code === "modifie") &&
+    (await estDejaPublie(id))
+  )
+    redirect(`${liste()}/${id}?retour=deja_publie`);
   if (code) return retourne(code);
   revalidatePath(liste());
   await rafraichirPagePubliqueChallenges();
@@ -266,7 +327,9 @@ export type EtatFormulairePaliers =
     };
 
 function lireSaisiePaliers(fd: FormData): { textes: TextesSaisis; marches: MarcheBrute[] } {
-  const textes = Object.fromEntries(CLES_TEXTE.map((k) => [k, texte(fd, k)])) as TextesSaisis;
+  const textes = Object.fromEntries(
+    [...CLES_TEXTE, ...CLES_PROPRES].map((k) => [k, texte(fd, k)]),
+  ) as TextesSaisis;
   const tous = (cle: string) => fd.getAll(cle).map((v) => (typeof v === "string" ? v : ""));
   const seuils = tous("marche_seuil").slice(0, 20);
   const montants = tous("marche_montant");
@@ -280,6 +343,24 @@ function lireSaisiePaliers(fd: FormData): { textes: TextesSaisis; marches: March
       type: types[i] ?? "",
       libelle: libelles[i] ?? "",
     })),
+  };
+}
+
+/** La saisie et les réglages copiés : ce que le règlement doit dire. */
+function regleSaisie(
+  v: ChallengePaliersSaisi,
+  prixNetMinimumCents: number | null,
+  carenceJours: number | null,
+): RegleComplete & Pick<ChallengePaliersSaisi, "marches"> {
+  return {
+    niveau: v.niveau,
+    debutLe: v.debutLe,
+    finLe: v.finLe,
+    paiementJusquAu: v.paiementJusquAu,
+    marches: v.marches,
+    prixNetMinimumCents,
+    carenceJours,
+    propres: v.propres,
   };
 }
 
@@ -336,7 +417,12 @@ export async function creerChallengePaliersAction(
   try {
     const reglages = await lireReglagesChallenges();
     const nombre = (v: number | string | null): number | null => (typeof v === "number" ? v : null);
-    const def = validerDefinition(textes, marches, nombre(reglages.marches_max.valeur) ?? 1);
+    const def = validerDefinition(
+      textes,
+      marches,
+      nombre(reglages.marches_max.valeur) ?? 1,
+      challengesCooptationActifs(),
+    );
     if (!def.ok) return reste(def.erreurs.join(" "));
     const v = def.valeur;
     const prixMinimum = nombre(reglages.prix_net_minimum_cents.valeur);
@@ -347,25 +433,17 @@ export async function creerChallengePaliersAction(
     // Sans prix minimum, le texte généré n'en parlerait pas et les Journées bradées compteraient.
     if (prixMinimum === null) return reste(PRIX_NON_REGLE);
 
+    const regle = regleSaisie(v, prixMinimum, carence);
     if (texte(fd, "geste") === "generer") {
-      textes.reglement = genererReglement({
-        debutLe: v.debutLe,
-        finLe: v.finLe,
-        paiementJusquAu: v.paiementJusquAu,
-        marches: v.marches,
-        prixNetMinimumCents: prixMinimum,
-        carenceJours: carence,
-      });
+      const manques = erreursDesReglesPropres(regle);
+      if (manques.length) return reste(manques.join(" "));
+      textes.reglement = ecrireReglement(regle);
       return reste(null);
     }
 
     if (texte(fd, "geste") !== "enregistrer") return reste("Geste inconnu.");
     const reglement = textes.reglement.trim();
-    const erreurs = validerReglementPaliers(v.titre, reglement, {
-      ...v,
-      prixNetMinimumCents: prixMinimum,
-      carenceJours: carence,
-    });
+    const erreurs = erreursDuReglement(v.titre, reglement, regle);
     if (erreurs.length) return reste(erreurs.join(" "));
     if (await chevaucheMemeNiveau(v))
       return reste("Un challenge publié de même type couvre déjà une partie de cette période.");
@@ -389,7 +467,7 @@ export async function creerChallengePaliersAction(
           creePar: s.adminId,
           niveau: v.niveau,
           version: 1,
-          typeLigne: "marches",
+          ...colonnesPropres(v.niveau, v.propres),
           produitsEligibles: ["journee-ia"],
           // Réglages COPIÉS : un changement global ne touchera plus ce challenge.
           prixNetMinimumCents: prixMinimum,
@@ -554,7 +632,12 @@ async function lireChangement(
   const { textes, marches } = lireSaisiePaliers(fd);
   const reglages = await lireReglagesChallenges();
   const nombre = (v: number | string | null): number | null => (typeof v === "number" ? v : null);
-  const def = validerDefinition(textes, marches, nombre(reglages.marches_max.valeur) ?? 1);
+  const def = validerDefinition(
+    textes,
+    marches,
+    nombre(reglages.marches_max.valeur) ?? 1,
+    challengesCooptationActifs(),
+  );
   if (!def.ok) return { ok: false, message: def.erreurs.join(" ") };
   const v = def.valeur;
   // Mêmes refus que la création : le calcul lit le réglage du SERVEUR.
@@ -563,11 +646,11 @@ async function lireChangement(
     return { ok: false, message: PRIX_CONSOLE_DIFFERENT };
   if (prixMinimum === null) return { ok: false, message: PRIX_NON_REGLE };
   const reglement = textes.reglement.trim();
-  const erreurs = validerReglementPaliers(v.titre, reglement, {
-    ...v,
-    prixNetMinimumCents: prixMinimum,
-    carenceJours: nombre(reglages.carence_jours.valeur),
-  });
+  const erreurs = erreursDuReglement(
+    v.titre,
+    reglement,
+    regleSaisie(v, prixMinimum, nombre(reglages.carence_jours.valeur)),
+  );
   if (erreurs.length) return { ok: false, message: erreurs.join(" ") };
   return {
     ok: true,
@@ -585,6 +668,7 @@ async function lireChangement(
         couleurFamille: v.couleurFamille,
         accrocheEmail: v.accrocheEmail,
       },
+      propres: v.propres,
     },
   };
 }
@@ -615,7 +699,8 @@ export async function modifierChallengePublieAction(
     }),
   );
   if (!r.ok) return erreurGeste(r.message);
-  redirect(`${liste()}/${r.cible}?retour=modifie`);
+  const retour = (await programmationPerdue(r.cible)) ? "programmation_a_refaire" : "modifie";
+  redirect(`${liste()}/${r.cible}?retour=${retour}`);
 }
 
 export async function depublierChallengeAction(
@@ -660,7 +745,13 @@ async function gesteSuspension(
     const s = await geste(g.id, g.adminId);
     return s.ok ? s : { ok: false, code: "echec", message: s.message };
   });
-  if (!r.ok) return erreurGeste(r.message);
+  if (!r.ok) {
+    // Une autre demande vient de faire le même geste : il est fait.
+    const etat = await lireEtatConsoleChallenge(g.id).catch(() => null);
+    if (etat && !!etat.suspendu === (action === "suspendu"))
+      redirect(`${liste()}/${g.id}?retour=deja_${action}`);
+    return erreurGeste(r.message);
+  }
   redirect(`${liste()}/${g.id}?retour=${action}`);
 }
 

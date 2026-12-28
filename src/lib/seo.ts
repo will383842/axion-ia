@@ -2694,7 +2694,7 @@ export function buildImageGraphJsonLd({
                 ? {}
                 : {
                     copyrightHolder: organisation,
-                    copyrightNotice: `© ${organizationName} 2026 — ${
+                    copyrightNotice: `© ${organizationName} ${img.datePublished?.slice(0, 4) ?? "2026"} — ${
                       !reservee
                         ? "CC BY 4.0"
                         : locale === "fr"

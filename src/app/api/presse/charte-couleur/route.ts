@@ -1,7 +1,7 @@
 /**
  * Charte couleur presse — GÉNÉRÉE depuis `BRAND_PALETTE`, jamais figée.
  *
- * POURQUOI cette route existe : la page presse affichait les sept couleurs de
+ * POURQUOI cette route existe : la page presse affichait les couleurs de
  * marque en pastilles, et `PressImages` prévoyait un bouton « télécharger la
  * charte » — qui ne pouvait JAMAIS apparaître, faute d'un asset de type
  * `color_charter`. Un journaliste voyait les couleurs à l'écran sans pouvoir
@@ -44,7 +44,7 @@ export function GET(): Response {
   );
 
   const body = [
-    "CHARTE COULEUR AXION-IA — usage libre pour publication (presse, articles)",
+    "CHARTE COULEUR Axion-IA.com — usage libre pour publication (presse, articles)",
     RULE,
     "",
     ...lignes,
@@ -55,8 +55,8 @@ export function GET(): Response {
     "CMJN n'est publiée ici — une conversion sans profil ICC dépend du papier et",
     "trompe plus qu'elle n'aide.",
     "",
-    "Ces codes sont les couleurs officielles de la marque Axion-IA. Attribution",
-    "souhaitée : « Axion-IA ».",
+    "Ces codes sont les couleurs officielles de la marque Axion-IA.com. Attribution",
+    "souhaitée : « Axion-IA.com ».",
     "",
     `Contact presse : ${PRESS_EMAIL}`,
     `Site : ${SITE_URL}`,

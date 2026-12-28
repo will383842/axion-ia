@@ -1,9 +1,10 @@
 {
   "slug": "dirigeant-pense-que-l-ia-n-est-pas-pour-lui",
-  "titre": "« L'IA, ce n'est pas pour nous » : que répondre ?",
+  "titre": "Apporteur d'affaires : « L'IA, pas pour nous »",
   "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter.",
   "h1": "« L'IA, ce n'est pas pour nous » : que répondre ?",
   "h1Accent": "nous",
+  "accroche": "Un refus net au premier mot d'IA coupe court, et vous craignez ensuite de passer pour un vendeur insistant.",
   "reponse": "Ne cherchez pas à le faire changer d'avis : citez une tâche courante de son métier et proposez un premier échange. S'il maintient son refus, laissez le sujet de côté.",
   "fil": "Pas pour nous",
   "misAJour": "2026-12-27",
@@ -32,7 +33,7 @@
         ],
         "paragraphes": [
           "Certains imaginent un logiciel réservé aux informaticiens. D'autres redoutent un projet qui mobiliserait l'équipe pendant des mois.",
-          "Budget, salariés ou données : demandez-lui ce qu'il a en tête. Les réponses reviennent à Axion-IA.com."
+          "Budget, salariés ou données : demandez-lui ce qu'il a en tête. C'est Axion-IA.com qui y répondra."
         ],
         "dessin": "conversation"
       },
@@ -119,7 +120,7 @@
     },
     {
       "id": "eviter",
-      "intertitre": "Quels réflexes laisser de côté face à un sceptique ?",
+      "intertitre": "Face à un sceptique, que faire et que laisser de côté ?",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -283,9 +284,16 @@
       "accent": "réticence"
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment laisser une trace sans insister ?",
+    "accent": "sans insister",
+    "espace": "S'il accepte finalement un échange, inscrivez son entreprise dans votre espace personnel, avec son accord clairement donné.",
+    "pageWeb": "Proposez-lui simplement de parcourir votre page web à tête reposée, sans argumenter ni relancer sur le moment.",
+    "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
+  },
   "premierClient": {
-    "intertitre": "Que laisser à un dirigeant sceptique ?",
-    "accent": "sceptique",
+    "intertitre": "Comment laisser une trace sans insister ?",
+    "accent": "sans insister",
     "connaissances": "Ne cherchez pas à le convaincre. Laissez le flyer et demandez-lui, la prochaine fois, quelle ligne a retenu son attention.",
     "visites": "Un premier refus en visite n'a rien de grave. Remerciez, laissez le document s'il l'accepte, et passez à l'entreprise suivante."
   },
@@ -340,7 +348,7 @@
     },
     {
       "question": "Puis-je promettre un gain de temps à un dirigeant réticent ?",
-      "reponse": "Laissez ce sujet à Axion-IA.com : vous décrivez ce que fait la journée, et la société parle résultats avec lui après le rendez-vous.",
+      "reponse": "Laissez ce sujet à Axion-IA.com : vous remettez nos documents, et la société en parle avec lui pendant le rendez-vous.",
       "sources": [
         {
           "type": "site",

@@ -115,6 +115,31 @@ describe("rendu", () => {
     expect(texteDe(pages()[1]![1])).toContain("Ne plus être sollicité");
   });
 
+  it("le bouton de désabonnement n'est dans aucune classe masquée au téléphone", () => {
+    const css = lire("public/refonte/pages/legal.css");
+    for (const [nom, html] of pages().slice(0, 2)) {
+      const avant = html.slice(0, html.indexOf('action="/api/unsubscribe"'));
+      const conteneur = avant.match(/<div class="([^"]+)"><form[^>]*$/)?.[1];
+      expect(conteneur, nom).toBe("l-gestes");
+    }
+    expect(css).toContain(".p27 .l-gestes { margin-top");
+    expect(css).not.toMatch(/\.l-gestes[^{]*\{[^}]*display:\s*none/);
+  });
+
+  it("après une réussite, la page ne réclame plus de lien de désabonnement", () => {
+    const rendu = (ok: boolean) =>
+      renderToStaticMarkup(
+        <Desabonnement2027
+          bandeau={{ ok, title: "Résultat", desc: "Texte." }}
+          hasToken={false}
+          status={ok ? "ok" : "fail"}
+          estOpposition={false}
+        />,
+      );
+    expect(rendu(true)).not.toContain("Cette page nécessite un lien");
+    expect(rendu(false)).toContain("Cette page nécessite un lien");
+  });
+
   it("l'export garde le composant existant", () => {
     expect(pages()[4]![1]).toContain('data-test="export-client"');
   });
