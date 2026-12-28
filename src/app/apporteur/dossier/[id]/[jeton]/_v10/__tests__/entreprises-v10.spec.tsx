@@ -209,6 +209,15 @@ describe("onglets", () => {
     expect(html).toContain(`href="${BASE}/demandes"`);
   });
 
+  it("« Trouver » mène à l'annuaire, réglage allumé seulement, jamais en vue administrateur", async () => {
+    const lien = `href="${BASE}/entreprises/trouver"`;
+    expect(await vue()).not.toContain(lien);
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    expect(await vue()).toContain(lien);
+    expect(texte(await vue(undefined, ctxConsole))).not.toContain("Trouver");
+    vi.unstubAllEnvs();
+  });
+
   it("« Vos déclarations » est l'onglet actif sur cette page", () => {
     const html = renderToStaticMarkup(
       <OngletsEntreprises contexte={ctxApporteur} actif="declarations" avecDemandes />,

@@ -22,7 +22,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
-import { cheminTrouver, type Recherche } from "./demande";
+import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { libelleEffectif } from "./effectif";
 import { OngletsAnnuaire } from "./OngletsAnnuaire";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
@@ -265,6 +265,7 @@ export async function VueTrouver({
   carnet?: Carnet;
 }): Promise<React.JSX.Element> {
   const chemin = cheminTrouver(dossier.id, jeton);
+  const ancre = ancreResultats(recherche?.page ?? 1);
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =
     fiche !== null
@@ -288,13 +289,13 @@ export async function VueTrouver({
           <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
         ) : (
           <a
-            href={`${chemin}#resultats`}
+            href={`${chemin}#${ancre}`}
             className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
           >
             {T.retour}
           </a>
         )}
-        <section id="resultats" aria-label={T.resultats} className="space-y-3">
+        <section id={ancre} aria-label={T.resultats} className="space-y-3">
           {corps}
         </section>
       </div>

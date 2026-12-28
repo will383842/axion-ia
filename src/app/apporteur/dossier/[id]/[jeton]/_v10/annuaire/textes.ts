@@ -5,8 +5,8 @@ export const TEXTES_TROUVER = {
   sousTitre: "Cherchez partout en France.",
   departement: "Département (facultatif)",
   touteLaFrance: "Toute la France",
-  texte: "Activité ou nom",
-  exemple: "Par exemple : menuiserie",
+  texte: "Nom de l'entreprise",
+  exemple: "Par exemple : Atelier",
   chercher: "Chercher",
   note: "Une recherche n'est pas une vérification.",
   depuisChezVous: "Toute la France, en commençant par votre département.",
@@ -32,8 +32,7 @@ export const TEXTES_TROUVER = {
     deja_a_vous: "Déjà à vous",
   },
   messages: {
-    critere_requis:
-      "Choisissez un département, ou écrivez au moins 3 lettres d'activité ou de nom.",
+    critere_requis: "Choisissez un département, ou écrivez au moins 3 lettres du nom.",
     demande_invalide: "Cette recherche n'a pas pu être faite. Vérifiez vos choix.",
     indisponible: "L'annuaire ne répond pas pour le moment. Réessayez plus tard.",
     plafond: "Réessayez demain.",

@@ -10,11 +10,13 @@ import {
   type DeclarationVue,
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { existeDemandeAppel, gardeAllumee } from "../demandes/garde-lecture";
 import { fenetreRappelAllumee } from "../demandes/lecture";
@@ -91,7 +93,15 @@ export async function VueEntreprisesV10({
       titre={T.titre}
     >
       <div className="mt-4 space-y-6">
-        <OngletsEntreprises contexte={contexte} actif="declarations" avecDemandes={avecDemandes} />
+        <OngletsEntreprises
+          contexte={contexte}
+          actif="declarations"
+          avecDemandes={avecDemandes}
+          // Les conditions de `accesAnnuaire` : un onglet qui mènerait à un 404 n'est pas rendu.
+          avecTrouver={
+            annuaireActif() && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe"
+          }
+        />
 
         {declarations.length === 0 ? (
           <EtatVide icone="entreprises" phrase={T.videPhrase} />

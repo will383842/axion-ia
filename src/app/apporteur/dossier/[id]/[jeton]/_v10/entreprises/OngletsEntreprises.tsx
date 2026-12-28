@@ -3,8 +3,8 @@ import { OngletsSoulignes, type OngletSouligne } from "../blocs/OngletsSoulignes
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 /**
- * Les onglets de « Mes entreprises » : « Vos déclarations » et « Demandes reçues » SEULEMENT.
- * Trouver, Ma liste et Mes échanges appartiennent à la phase CRM : ni rendus, ni grisés.
+ * Les onglets de « Mes entreprises » : « Vos déclarations », « Demandes reçues » et, annuaire allumé
+ * seulement (`avecTrouver`), « Trouver ». Ma liste et Mes échanges : ni rendus, ni grisés.
  * « Demandes reçues » n'existe que si la page des demandes a quelque chose à montrer (`avecDemandes`,
  * calculé par la vue). En vue
  * administrateur, cet onglet n'a pas de page : rendu sans lien. Serveur.
@@ -13,10 +13,13 @@ export function OngletsEntreprises({
   contexte,
   actif,
   avecDemandes,
+  avecTrouver = false,
 }: {
   contexte: ContexteEspace;
   actif: "declarations" | "demandes";
   avecDemandes: boolean;
+  /** Vrai seulement si l'écran « Trouver » répond à cet apporteur ; jamais en vue administrateur. */
+  avecTrouver?: boolean;
 }) {
   const onglets: OngletSouligne[] = [
     {
@@ -25,6 +28,11 @@ export function OngletsEntreprises({
       actif: actif === "declarations",
     },
   ];
+  if (avecTrouver && contexte.mode !== "console")
+    onglets.push({
+      href: lienOnglet(contexte, "/entreprises/trouver"),
+      libelle: T.ongletTrouver,
+    });
   if (avecDemandes)
     onglets.push({
       href: contexte.mode === "console" ? null : lienOnglet(contexte, "/demandes"),

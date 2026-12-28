@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   poses: [] as Array<{ nom: string; valeur: string; options: Record<string, unknown> }>,
   rechercher: vi.fn(),
   lireFiche: vi.fn(),
+  emprunt: vi.fn(async (): Promise<string | null> => null),
 }));
 
 const DOSSIERS = {
@@ -47,6 +48,9 @@ vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
 vi.mock("@/features/apporteurs-reseau/annuaire/lecture", () => ({
   rechercherEntreprises: h.rechercher,
   lireFicheEntreprise: h.lireFiche,
+}));
+vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
+  refusActeEnEmprunt: h.emprunt,
 }));
 vi.mock("../../../EspaceCadre", () => ({
   EspaceCadre: ({ titre, children }: { titre: string; children: React.ReactNode }) => (
@@ -97,6 +101,7 @@ const texteVisible = (html: string) =>
 beforeEach(() => {
   h.cookies.clear();
   h.poses.length = 0;
+  h.emprunt.mockReset().mockResolvedValue(null);
   h.rechercher.mockReset().mockResolvedValue({
     etat: "ok",
     entreprises: [
@@ -163,6 +168,40 @@ describe("écran", () => {
     expect(texte).not.toContain("Ajouter à mon carnet");
   });
 
+  it("le département et la page choisis partent dans la demande ; suivante et précédente aussi", async () => {
+    h.cookies.set(
+      COOKIE_RECHERCHE,
+      ecrireRecherche({ departement: "38", texte: "menui", page: 2 }),
+    );
+    const html = await page("a1", "jeton-a");
+    expect(h.rechercher).toHaveBeenCalledWith("a1", {
+      departementReference: "69",
+      departements: ["38"],
+      texte: "menui",
+      page: 2,
+    });
+    expect([...html.matchAll(/name="page" value="(\d+)"/g)].map((m) => m[1])).toEqual(["3", "1"]);
+  });
+
+  it("disponibilité inconnue : rien n'est affirmé ; connue : la fiche la dit", async () => {
+    h.rechercher.mockResolvedValue({
+      etat: "ok",
+      entreprises: [entreprise(1, null, "Atelier Exemple")],
+      suite: false,
+      tropLarge: false,
+    });
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
+    h.cookies.set(COOKIE_FICHE, "90000000100012");
+    expect(texteVisible(await page("a1", "jeton-a"))).not.toMatch(/disponible|à vous/i);
+    expect(texteVisible(await page("a1", "jeton-a", "fiche"))).toContain("Disponible");
+  });
+
+  it("le champ dit ce que l'annuaire cherche : un nom, jamais une activité", async () => {
+    const html = await page("a1", "jeton-a");
+    expect(html).toContain("Nom de l&#x27;entreprise");
+    expect(html).not.toMatch(/activité/i);
+  });
+
   it("aucun SIRET ni SIREN dans une adresse de page", async () => {
     h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 2 }));
     h.cookies.set(COOKIE_FICHE, "90000000100012");
@@ -215,7 +254,7 @@ describe("actions", () => {
       chercherEntreprisesAction(
         formulaire({ id: "a1", jeton: "jeton-a", departement: "38", texte: "900000001" }),
       ),
-    ).rejects.toThrow("> /apporteur/dossier/a1/jeton-a/entreprises/trouver#resultats");
+    ).rejects.toThrow(/^> \/apporteur\/dossier\/a1\/jeton-a\/entreprises\/trouver#resultats$/);
     expect(h.poses).toHaveLength(1);
     expect(h.poses[0]!.options).toMatchObject({
       httpOnly: true,
@@ -230,11 +269,25 @@ describe("actions", () => {
     });
   });
 
+  it("chaque page de résultats a son ancre : l'écran remonte au premier résultat", async () => {
+    const fd = formulaire({ id: "a1", jeton: "jeton-a", texte: "menui", page: "2" });
+    await expect(chercherEntreprisesAction(fd)).rejects.toThrow(/trouver#resultats-2$/);
+    expect(await page("a1", "jeton-a")).toContain('id="resultats-2"');
+  });
+
   it("la fiche : le SIRET en cookie, l'adresse ne le porte pas", async () => {
     await expect(
       voirFicheAction(formulaire({ id: "a1", jeton: "jeton-a", siret: "90000000100012" })),
-    ).rejects.toThrow("> /apporteur/dossier/a1/jeton-a/entreprises/trouver?vue=fiche");
+    ).rejects.toThrow(/^> \/apporteur\/dossier\/a1\/jeton-a\/entreprises\/trouver\?vue=fiche$/);
     expect(h.poses[0]).toMatchObject({ nom: COOKIE_FICHE, valeur: "90000000100012" });
+  });
+
+  it("en emprunt par l'équipe : aucun cookie, donc aucune lecture au compte de l'apporteur", async () => {
+    h.emprunt.mockResolvedValue("refus");
+    const fd = formulaire({ id: "a1", jeton: "jeton-a", texte: "menui", siret: "90000000100012" });
+    for (const action of [chercherEntreprisesAction, voirFicheAction])
+      await expect(action(fd)).rejects.toThrow(/entreprises\/trouver$/);
+    expect(h.poses).toEqual([]);
   });
 
   it("un cookie abîmé ne lit rien", () => {
