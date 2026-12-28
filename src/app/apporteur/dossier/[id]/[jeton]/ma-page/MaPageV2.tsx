@@ -2,6 +2,7 @@
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
@@ -162,10 +163,12 @@ export function MaPageV2({
           </a>
         </p>
         {/* AO-M09 : l'adresse publique seule, à copier ou à partager. */}
-        <div className="flex flex-wrap gap-3">
-          <BoutonCopier texte={enLigne.adresse} libelle={L.copier} copie={L.copiee} />
-          <PartagerAdresse adresse={enLigne.adresse} libelle={L.partager} copie={L.copiee} />
-        </div>
+        {espaceV10Pour(dossier.id) ? (
+          <div className="flex flex-wrap gap-3">
+            <BoutonCopier texte={enLigne.adresse} libelle={L.copier} copie={L.copiee} />
+            <PartagerAdresse adresse={enLigne.adresse} libelle={L.partager} copie={L.copiee} />
+          </div>
+        ) : null}
         {/* eslint-disable-next-line @next/next/no-img-element -- QR en data:, rien à optimiser */}
         <img src={enLigne.svg} alt={L.qrAlt} width="200" height="200" className="mt-4" />
         <div className="mt-2 flex flex-col">

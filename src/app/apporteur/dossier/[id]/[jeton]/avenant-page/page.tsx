@@ -21,6 +21,7 @@ import {
   type RefusAvenantPage,
 } from "@/features/apporteurs-reseau/avenant-page/regles";
 import { texteLisibleAvenantPage } from "@/features/apporteurs-reseau/avenant-page/texte";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import {
   dateFrancaise,
   dateHeureParis,
@@ -119,8 +120,12 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
           }
           succes
         />
-        <TexteAccepte titre={T.titre} texte={texteLisibleAvenantPage(ligne.texte)} />
-        <RetourEspace id={id} jeton={jeton} />
+        {espaceV10Pour(dossier.id) ? (
+          <>
+            <TexteAccepte titre={T.titre} texte={texteLisibleAvenantPage(ligne.texte)} />
+            <RetourEspace id={id} jeton={jeton} />
+          </>
+        ) : null}
       </Coquille>
     );
   }

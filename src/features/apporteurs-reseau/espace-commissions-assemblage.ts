@@ -441,6 +441,8 @@ export function assemblerEspaceCommissions(e: {
   presentations: readonly PresentationLue[];
   /** Présentations avec un rendez-vous pris et pas encore validé (affichage seulement). */
   rendezVousPris?: ReadonlySet<string>;
+  /** Nouvel espace : « Reçue, en vérification » tant que l'équipe n'a pas répondu. */
+  nouvelEspace?: boolean;
   reservations: readonly ReservationLue[];
   commissions: readonly CommissionLue[];
   tronque: boolean;
@@ -639,7 +641,11 @@ export function assemblerEspaceCommissions(e: {
     // Terme passé mais rendez-vous à trancher : l'échéance est suspendue, l'entreprise reste réservée.
     const suspendue = etat.etat === "expiree" && !!r;
     const pris = (etat.etat === "reservee" || suspendue) && (e.rendezVousPris?.has(p.id) ?? false);
-    const affiche = pris ? "reservee" : etatAvantReponse(etat.etat, p.contactEnvoyeAt, pris);
+    const affiche = pris
+      ? "reservee"
+      : e.nouvelEspace
+        ? etatAvantReponse(etat.etat, p.contactEnvoyeAt, pris)
+        : etat.etat;
     const jusquAu = pris && suspendue ? null : etat.jusquAu;
     entreprises.push({
       cle: `e${i}`,

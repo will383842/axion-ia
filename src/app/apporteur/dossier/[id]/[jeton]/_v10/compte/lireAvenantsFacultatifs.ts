@@ -1,10 +1,10 @@
 // Les avenants FACULTATIFS acceptés (table `team_page_avenants`), pour les retrouver dans « Mes
 // documents ». « Relire » ouvre leur page, qui montre le texte accepté.
 import { lireAvenantPage } from "@/features/apporteurs-reseau/avenant-page/depot";
-import { avenantAppelActif } from "@/features/apporteurs-reseau/avenant-page/proposition-appel";
 import { VERSION_AVENANT_PAGE } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { VERSION_AVENANT_APPEL } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
 
@@ -30,7 +30,9 @@ export async function lireAvenantsFacultatifs(
     try {
       const l = await lireAvenantPage(apporteurId, s.version);
       if (l?.statut !== "accepte" || !l.accepteAt) continue;
-      const ouverte = s.version === VERSION_AVENANT_PAGE || (await avenantAppelActif());
+      const ouverte =
+        s.version === VERSION_AVENANT_PAGE ||
+        (await interrupteurEquipeActif(CLES_EQUIPE.avenantAppel).catch(() => false)) === true;
       sorties.push({
         cle: s.version,
         titre: s.titre,

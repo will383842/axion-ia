@@ -3,11 +3,8 @@ import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-r
 import type { CommissionDeLaPresentation } from "@/features/apporteurs-reseau/prestation-presentation";
 
 import { BlocLienReservation } from "../../BlocLienReservation";
-import {
-  SEUIL_PASTILLE_ORANGE_JOURS,
-  TEXTES_DECLARATION,
-  texteEtatAvecReste,
-} from "../../textes-declaration";
+import { SEUIL_PASTILLE_ORANGE_JOURS, TEXTES_DECLARATION } from "../../textes-declaration";
+import { texteEtatAvecResteV10 } from "../textes-v10/etats";
 import { PastilleInitiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
@@ -68,7 +65,7 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
+  const phrase = texteEtatAvecResteV10(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&

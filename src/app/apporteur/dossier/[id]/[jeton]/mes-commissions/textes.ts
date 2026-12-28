@@ -35,7 +35,7 @@ export const TEXTES_COMMISSIONS = {
   releveRectificatif: (mois: string, k: number) => `Relevé rectificatif n° ${k} de ${mois}`,
   telechargerReleve: (n: string) => `Télécharger le relevé ${n}`,
   presentee: (d: string) => `Présentée le ${d}`,
-  validee: (d: string) => `Protection obtenue le ${d}`,
+  validee: (d: string) => `Validée le ${d}`,
   commission: (m: string) => `Commission : ${m} hors taxes`,
   prime: (m: string) => `Prime : ${m} hors taxes`,
   piecesAussi:

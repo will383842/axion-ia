@@ -63,7 +63,7 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
+import { texteEtatAvecResteV10 } from "./textes-v10/etats";
 import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
@@ -515,7 +515,7 @@ export async function VueAccueilV10({
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(
+              etat: texteEtatAvecResteV10(
                 d.etat,
                 d.jusquAu,
                 d.joursRestants,

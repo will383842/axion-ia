@@ -71,6 +71,7 @@ export const TEXTES_VERSEMENT_AU_DIX = {
 } as const;
 
 export const TEXTES_COMMISSIONS_V10 = {
+  protectionObtenue: (d: string) => `Protection obtenue le ${d}`,
   titre: "Mes commissions",
   sousTitre: "Ce que vous allez recevoir, et quand.",
   etiquetteOnglets: SOUS_ONGLETS.titre,

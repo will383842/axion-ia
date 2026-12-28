@@ -32,6 +32,7 @@ import {
   resumeDesChangementsAppel,
   texteLisibleAppel,
 } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import {
   dateFrancaise,
   dateHeureParis,
@@ -158,8 +159,12 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           }
           succes
         />
-        <TexteAccepte titre={T.texteTitre} texte={texteLisibleAppel(ligne.texte)} />
-        <RetourEspace id={id} jeton={jeton} />
+        {espaceV10Pour(dossier.id) ? (
+          <>
+            <TexteAccepte titre={T.texteTitre} texte={texteLisibleAppel(ligne.texte)} />
+            <RetourEspace id={id} jeton={jeton} />
+          </>
+        ) : null}
       </Coquille>
     );
   }
