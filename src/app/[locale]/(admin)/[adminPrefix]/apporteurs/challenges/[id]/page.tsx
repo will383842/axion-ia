@@ -172,56 +172,62 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .findMany({ where: { challengeId: c.id }, orderBy: { rang: "asc" } })
           .catch(() => [])
       : [];
-  const vue = vueDeChallenge(c);
+  const vue = { ...vueDeChallenge(c), ...(suspendu ? { suspendu: true as const } : {}) };
   // Aperçu « comme l'apporteur » (5-D11) : réglage des paliers allumé seulement. Panne : pas d'aperçu.
   const accueil =
     c.statut === "brouillon" && peutPublier && challengesPaliersActifs()
       ? await lireApercuAccueil(c).catch(() => null)
       : null;
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
-  const apercuAffiche = vue.aTaire ? null : (
-    <section aria-label="Aperçu de l'affiche">
-      <AfficheChallenge
-        modele={modeleAffiche(vue)}
-        liens={{ reglement: null, a4: null }}
-        idTitre="titre-apercu-affiche"
-      />
-      <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
-        <a
-          href={`${retour}/${c.id}/affiche/pdf`}
-          className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
-          target="_blank"
-          rel="noopener"
-        >
-          Ouvrir le PDF
-        </a>
-        <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
-          Télécharger
-        </a>
-        <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
-          Version page web (A4, secours)
-        </a>
-        {vue.niveaux ? (
-          <>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
-              className="underline"
-              target="_blank"
-              rel="noopener"
-            >
-              Fiche de challenge (A4)
-            </a>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
-              className="underline"
-            >
-              Fiche pour l&apos;imprimeur (fond perdu 3 mm)
-            </a>
-          </>
-        ) : null}
-      </p>
-    </section>
-  );
+  const apercuAffiche =
+    vue.aTaire || suspendu ? null : (
+      <section aria-label="Aperçu de l'affiche">
+        <AfficheChallenge
+          modele={modeleAffiche(vue)}
+          liens={{ reglement: null, a4: null }}
+          idTitre="titre-apercu-affiche"
+        />
+        <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
+          <a
+            href={`${retour}/${c.id}/affiche/pdf`}
+            className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
+            target="_blank"
+            rel="noopener"
+          >
+            Ouvrir le PDF
+          </a>
+          <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
+            Télécharger
+          </a>
+          <a
+            href={`${retour}/${c.id}/affiche`}
+            className="underline"
+            target="_blank"
+            rel="noopener"
+          >
+            Version page web (A4, secours)
+          </a>
+          {vue.niveaux ? (
+            <>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
+                className="underline"
+                target="_blank"
+                rel="noopener"
+              >
+                Fiche de challenge (A4)
+              </a>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
+                className="underline"
+              >
+                Fiche pour l&apos;imprimeur (fond perdu 3 mm)
+              </a>
+            </>
+          ) : null}
+        </p>
+      </section>
+    );
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

@@ -359,6 +359,8 @@ export async function lireReglementChallenge(
 export async function lireAfficheChallenge(
   id: string,
   aujourdhui: string,
+  /** « Vos challenges » : un challenge arrêté reste montré, avec sa mention. L'affiche, elle, n'existe plus. */
+  memeSuspendu = false,
 ): Promise<VueEncartChallenge | null> {
   const c = await prisma.challengeApporteur.findFirst({
     where: { id, statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
@@ -380,7 +382,7 @@ export async function lireAfficheChallenge(
       suspenduLe: true,
     },
   });
-  if (!c || !estLisible(c) || c.suspenduLe) return null;
+  if (!c || !estLisible(c) || (c.suspenduLe && !memeSuspendu)) return null;
   const debutLe = enJour(c.debutLe);
   if (
     debutLe > aujourdhui &&
