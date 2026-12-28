@@ -102,7 +102,8 @@ export async function BlocFacturesRecues({
               {ses.map((p) => (
                 <div key={p.commissionId} className="flex flex-col gap-[var(--space-admin-2)]">
                   <p className={PETIT}>
-                    « {p.challengeTitre} » : {euros(p.montantCents)} HT
+                    « {p.challengeTitre} »{p.complement ? " (complément)" : ""} :{" "}
+                    {euros(p.montantCents)} HT
                     {p.statut === "en_attente_vigilance" ? " · pièces de vigilance attendues" : ""}
                   </p>
                   {p.datePromise ? (
@@ -123,6 +124,7 @@ export async function BlocFacturesRecues({
                       texte={texteDetail({
                         prenom: p.personne.split(" ")[0] ?? "",
                         titre: p.challengeTitre,
+                        complement: p.complement,
                         montantHtCents: p.montantCents,
                         nbJournees: p.nbJournees,
                         joursFacture: p.preuves.flatMap((x) =>
@@ -151,7 +153,7 @@ export async function BlocFacturesRecues({
                 apporteurId={apporteurId}
                 primes={ses.map((p) => ({
                   commissionId: p.commissionId,
-                  libelle: `« ${p.challengeTitre} » : ${euros(p.montantCents)} HT`,
+                  libelle: `« ${p.challengeTitre} »${p.complement ? " (complément)" : ""} : ${euros(p.montantCents)} HT`,
                 }))}
               />
             </li>

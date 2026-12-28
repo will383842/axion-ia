@@ -19,7 +19,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
-import { datePromisePrime, type PreuvePayee } from "./date-promise-prime";
+import { lirePaliersDeLaVersion } from "./challenge-paliers";
+import { datePromisePrime, jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
 import {
   CASES_CONTROLE,
   controlerSaisie,
@@ -75,6 +76,8 @@ export interface PrimeAttendue {
   statut: string;
   montantCents: number;
   challengeTitre: string;
+  /** La ligne paie un niveau atteint APRÈS le premier versement : la différence seule. */
+  complement: boolean;
   nbJournees: number;
   /** Jour où le niveau a été atteint. */
   atteintLe: string | null;
@@ -106,12 +109,18 @@ export async function lirePrimesAttendues(
     orderBy: { creeAt: "asc" },
   });
   if (lignes.length === 0) return [];
-  // La ligne d'une prime porte l'identifiant de la prime comme `factureId` (un complément : celui du versement).
+  // La ligne d'une prime porte l'identifiant de la prime comme `factureId` ; un complément, celui de son
+  // versement (ou un identifiant neuf après une réouverture : seul le versement le relie alors à sa prime).
+  const ids = lignes.map((l) => l.id);
+  const factureIds = lignes.map((l) => l.factureId);
+  const versements = await prisma.challengePrimeVersement.findMany({
+    where: { OR: [{ commissionId: { in: ids } }, { id: { in: factureIds } }] },
+  });
   const primes = await prisma.challengePrime.findMany({
     where: {
       OR: [
-        { commissionId: { in: lignes.map((l) => l.id) } },
-        { id: { in: lignes.map((l) => l.factureId) } },
+        { commissionId: { in: ids } },
+        { id: { in: [...factureIds, ...versements.map((v) => v.primeId)] } },
       ],
     },
   });
@@ -119,27 +128,49 @@ export async function lirePrimesAttendues(
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
     select: { id: true, titre: true, reglement: true, seuil: true },
   });
-  return lignes.map((l) => {
-    const prime = primes.find((p) => p.commissionId === l.id || p.id === l.factureId);
-    const c = prime ? challenges.find((x) => x.id === prime.challengeId) : undefined;
-    const preuves = (Array.isArray(prime?.preuves)
-      ? prime.preuves
-      : []) as unknown as PreuvePayee[];
-    return {
-      commissionId: l.id,
-      apporteurId: l.apporteurId,
-      personne: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
-        .filter(Boolean)
-        .join(" "),
-      statut: l.statut,
-      montantCents: l.montantCents ?? 0,
-      challengeTitre: c?.titre ?? "challenge",
-      nbJournees: prime?.nbJournees ?? 0,
-      atteintLe: prime ? jourParis(prime.atteintLe) : null,
-      preuves,
-      datePromise: c ? datePromisePrime({ reglement: c.reglement, seuil: c.seuil, preuves }) : null,
-    };
-  });
+  return Promise.all(
+    lignes.map(async (l) => {
+      const versement =
+        versements.find((v) => v.commissionId === l.id) ??
+        versements.find((v) => v.id === l.factureId);
+      const prime = primes.find(
+        (p) => p.commissionId === l.id || p.id === l.factureId || p.id === versement?.primeId,
+      );
+      const c = prime ? challenges.find((x) => x.id === prime.challengeId) : undefined;
+      const preuves = (Array.isArray(prime?.preuves)
+        ? prime.preuves
+        : []) as unknown as PreuvePayee[];
+      const complement = !!versement && !!prime && prime.commissionId !== l.id;
+      // Un complément a la date de SON niveau. Niveau illisible : seule une date écrite au règlement vaut.
+      let seuil = c?.seuil ?? 0;
+      if (complement && c) {
+        const paliers = await lirePaliersDeLaVersion(
+          c.id,
+          versement.versionReglement ?? prime.versionReglement ?? 1,
+        );
+        seuil =
+          paliers?.find((p) => p.marche === versement.palierRang)?.seuil ??
+          Number.POSITIVE_INFINITY;
+      }
+      return {
+        commissionId: l.id,
+        apporteurId: l.apporteurId,
+        personne: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
+          .filter(Boolean)
+          .join(" "),
+        statut: l.statut,
+        montantCents: l.montantCents ?? 0,
+        challengeTitre: c?.titre ?? "challenge",
+        complement,
+        nbJournees: prime?.nbJournees ?? 0,
+        atteintLe: prime
+          ? ((complement ? jourSeuilFacture(preuves, seuil) : null) ?? jourParis(prime.atteintLe))
+          : null,
+        preuves,
+        datePromise: c ? datePromisePrime({ reglement: c.reglement, seuil, preuves }) : null,
+      };
+    }),
+  );
 }
 
 /** La plus proche des dates promises ; une seule illisible n'efface pas les autres. */

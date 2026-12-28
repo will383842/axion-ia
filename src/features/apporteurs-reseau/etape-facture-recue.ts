@@ -47,7 +47,7 @@ export async function etapeFactureRecue(maintenant: Date): Promise<void> {
     });
 
   for (const p of primes) {
-    const qui = `${prenomEtInitialeDepuisNomComplet(p.personne)}, « ${p.challengeTitre} » : `;
+    const qui = `${prenomEtInitialeDepuisNomComplet(p.personne)}, « ${p.challengeTitre} »${p.complement ? " (complément)" : ""} : `;
     const promise = p.datePromise;
     const manque = !avecFacture.has(p.commissionId);
     if (!promise) {

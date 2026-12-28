@@ -182,6 +182,42 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
     expect(vue.pieces).toEqual([]);
   });
 
+  it("facture d'une AUTRE personne qui cite la ligne : elle ne compte pas", async () => {
+    const a = await personne();
+    const b = await personne();
+    const ligne = await prime(a, 12_700);
+    await prisma.apporteurFactureRecue.create({
+      data: {
+        apporteurId: b,
+        numeroFournisseur: "F-9",
+        numeroNorme: "F9",
+        dateFacture: new Date("2027-01-10"),
+        recueLe: new Date("2027-01-11"),
+        regimeTva: "franchise_293b",
+        totalHtCents: 12_700,
+        totalTvaCents: 0,
+        totalTtcCents: 12_700,
+        commissionIds: [ligne],
+        cleR2: `essai-autre-${b}`,
+        sha256: "0".repeat(64),
+        taille: 1,
+        saisiePar: "adm-1",
+      },
+    });
+    for (const html of await ecrans(a)) {
+      expect(html).toContain("Envoyez-nous votre facture");
+      expect(html).not.toContain("Nous avons reçu votre facture");
+    }
+  });
+
+  it("« Pourquoi ce montant ? » suit la ligne de la prime", async () => {
+    const p = await personne();
+    const id = await prime(p, 71_300);
+    const lignes = new Map();
+    const vue = await lire({ id: p, regimeTva: "franchise_293b" }, maintenant, lignes);
+    expect(lignes.get(vue.horsEntreprise[0])).toBe(id);
+  });
+
   it("pièces attendues : dit aussi ; facture reçue : on ne la redemande pas", async () => {
     const a = await personne();
     const ligne = await prime(a, 71_300, "en_attente_vigilance");
