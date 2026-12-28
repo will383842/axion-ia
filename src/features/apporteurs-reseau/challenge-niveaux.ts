@@ -39,6 +39,27 @@ export const colonnesNiveaux = () =>
   challengesPaliersActifs() ? { version: true, niveau: true } : {};
 
 /**
+ * Réglage des niveaux ÉTEINT (retour arrière) : le genre et le nombre de niveaux se lisent quand même. Un
+ * challenge à plusieurs niveaux, ou à règle propre à chacun, serait annoncé avec une règle fausse : il est tu.
+ * Les autres se montrent comme avant.
+ */
+async function taireMemeEteint(id: string): Promise<"a_taire" | undefined> {
+  try {
+    const c = await prisma.challengeApporteur.findUnique({
+      where: { id },
+      select: { niveau: true },
+    });
+    if (c?.niveau && REGLE_PROPRE_A_CHACUN.includes(niveauDe(c))) return "a_taire";
+    return (await prisma.challengePalier.count({ where: { challengeId: id } })) > 1
+      ? "a_taire"
+      : undefined;
+  } catch {
+    // Illisible (base sans ces tables, panne) : comme avant ce correctif, sans rien casser.
+    return undefined;
+  }
+}
+
+/**
  * Au moins deux niveaux, du plus bas au plus haut ; `undefined` = un seul seuil (ou réglage éteint) ;
  * « a_taire » = ne rien montrer. Un challenge d'avant les niveaux, sans aucun palier, garde son seuil.
  */
@@ -47,7 +68,7 @@ export async function lireNiveauxMontres(
   /** L'appelant écrit la période de la personne : « Premiers pas » peut alors se montrer. */
   periodeDeChacun = false,
 ): Promise<readonly NiveauMontre[] | "a_taire" | undefined> {
-  if (!challengesPaliersActifs()) return undefined;
+  if (!challengesPaliersActifs()) return taireMemeEteint(c.id);
   const genre = niveauDe(c);
   if (regleProprePourChacun(c) && !(periodeDeChacun && genre === "demarrage")) return "a_taire";
   const version = c.version ?? null;

@@ -191,7 +191,19 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       orderBy: { debutLe: "desc" },
       select: selectEncart(),
     });
-    return c ? versEncart(c) : null;
+    const vue = c ? await versEncart(c) : null;
+    if (vue || !c) return vue;
+    // Le plus récent est tu (retour arrière) : un autre challenge en cours ne disparaît pas avec lui.
+    const suivantes = await prisma.challengeApporteur.findMany({
+      where,
+      orderBy: { debutLe: "desc" },
+      select: selectEncart(),
+    });
+    for (const autre of suivantes) {
+      const v = await versEncart(autre);
+      if (v) return v;
+    }
+    return null;
   }
   const lignes = await prisma.challengeApporteur.findMany({
     where,

@@ -20,6 +20,7 @@ import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
+import { TEXTES_CHALLENGE_V10 as C } from "../textes-v10/challenge";
 
 const LIEN_LIGNE =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -43,7 +44,9 @@ function Prime({ vue, contexte }: { vue: VueEncartChallenge; contexte: ContexteE
       <EnTeteSection titre={vue.titre} />
       <Carte className="mt-3">
         <p className="text-fg text-[18px] leading-relaxed">{p.principale}</p>
-        <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">{p.rassurance}</p>
+        <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+          {vue.acceptationRequise ? `${C.rassuranceAccord} ${C.accordDemande}` : p.rassurance}
+        </p>
         {href ? (
           <a href={href} className={`${LIEN_LIGNE} mt-2`}>
             {T.lireReglement} →
