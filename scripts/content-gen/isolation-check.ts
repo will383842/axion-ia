@@ -136,7 +136,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^vitest\.config\.ts$/,
   // Essai « une campagne arrêtée ne repart pas » contre un vrai Postgres et un vrai Redis
   // (rangé avec les essais des campagnes, pour être joué avec eux).
-  /^tests\/integration\/campagnes\/arret-durable\.spec\.ts$/,
+  /^tests\/integration\/campagnes-arret\/arret-durable\.spec\.ts$/,
   // RGPD / retention transverses (audit B5 commit `3b326a9`) — content-gen
   // est consommé en aval (purge + export DSAR + sous-processeurs IA). Sprint
   // S6.3 P1-4 (2026-05-15) : ces fichiers référencent explicitement les
