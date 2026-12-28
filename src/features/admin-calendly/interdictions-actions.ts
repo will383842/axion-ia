@@ -143,7 +143,8 @@ export async function interdireAdresseAction(
       action: "calendly.interdiction.creer",
       targetType: "interdiction_reservation",
       targetId: ligne.id,
-      changes: { motif: masquerAdressesDuMotif(m.data) },
+      // Le motif reste sur la ligne d'interdiction, jamais au journal.
+      changes: { motifSaisi: true },
       session: { userId: s.userId },
     });
     revalider();
@@ -196,7 +197,7 @@ export async function leverInterdictionAction(
       action: "calendly.interdiction.lever",
       targetType: "interdiction_reservation",
       targetId: id,
-      changes: { motifLevee: masquerAdressesDuMotif(m.data) },
+      changes: { motifLeveeSaisi: true },
       session: { userId: s.userId },
     });
     revalider();

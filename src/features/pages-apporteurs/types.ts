@@ -165,6 +165,8 @@ export const pageSchema = z
     description: texte,
     h1: texte,
     h1Accent: texte.optional(),
+    /** Accroche du haut de page (8 à 20 mots). Absente tant que le lot de textes n'est pas passé. */
+    accroche: z.string().optional(),
     /** Exactement deux phrases, sous le titre. */
     reponse: texte,
     chapo: texte.optional(),
@@ -193,6 +195,17 @@ export const pageSchema = z
     /** Le premier client : à qui remettre un flyer, parmi ses connaissances puis en visite. Propre à la page. */
     premierClient: z
       .object({ intertitre: texte, accent: texte.optional(), connaissances: texte, visites: texte })
+      .strict()
+      .optional(),
+    /** Les trois aperçus : titre et légendes propres à la page (16 à 30 mots). */
+    vitrine: z
+      .object({
+        intertitre: texte,
+        accent: texte.optional(),
+        espace: texte,
+        pageWeb: texte,
+        carte: texte,
+      })
       .strict()
       .optional(),
     questionsIntertitre: texte.optional(),
