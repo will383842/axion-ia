@@ -92,7 +92,9 @@ html,body{margin:0;padding:0;width:${LARGEUR_IMAGE}px;height:${HAUTEUR_IMAGE}px;
 .ig-titre em{font-family:"Fraunces 2027",serif;font-style:italic;font-weight:600;color:#b23f16}
 .ig-corps{flex:1;min-height:0;display:flex;gap:36px;margin-top:24px}
 .ig-dessin{width:600px;flex:none;background:#f0e9da;border-radius:28px;display:flex;align-items:center;
-  justify-content:center;overflow:hidden;position:relative}
+  justify-content:center;flex-direction:column;gap:16px;overflow:hidden;position:relative}
+.ig-mots{margin:0;padding:0 16px;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.ig-mots li{font-size:34px;line-height:1.2;font-weight:800;color:#14100e;background:#fff;border-radius:24px;padding:6px 18px;text-align:center}
 .ig-cadre{position:relative;flex:none}
 .ig-cadre>.ig-scene{position:absolute;left:0;top:0;transform-origin:0 0}
 .ig-points{flex:1;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:26px}
@@ -119,8 +121,8 @@ const SCENE_CSS = `
 .ig-scene .aa-sec-visuel{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
 .ig-scene .aa-vis,.ig-scene .aa-b1-enigme,.ig-scene .aa-b1-fiche,.ig-scene .aa-b1-iti,.ig-scene .aa-b1-duel,
 .ig-scene .aa-b1-mosaique{margin:0 auto!important}
-.ig-scene .aa-legende,.ig-scene .aa-b1-etiquettes{justify-content:center!important;gap:6px!important;margin:8px 0 0!important}
-.ig-scene .aa-legende li,.ig-scene .aa-b1-etiquettes li{padding:4px 10px!important}
+.ig-scene .aa-b1-etiquettes{justify-content:center!important;gap:6px!important;margin:8px 0 0!important}
+.ig-scene .aa-b1-etiquettes li{padding:4px 10px!important}
 .ig-scene .aa-b1-cote p{font-size:12px!important;hyphens:auto!important;overflow-wrap:anywhere!important}
 .ig-scene .aa-b1-cote{padding:14px 4px!important}
 .ig-scene .aa-b1-geante{width:56px!important;height:56px!important}
@@ -188,6 +190,14 @@ async function composer(onglet, base, slug, tous) {
 <ul class="ig-points">${points.map((p) => `<li>${p}</li>`).join("")}</ul></div>
 <div class="ig-pied"><img src="${logo}" alt=""></div></div>`;
       document.querySelector(".ig-scene").append(noeud);
+      // Les mots affichés sous un dessin vectoriel sont posés à part, à taille fixe : le dessin reste grand.
+      const listes = document.querySelectorAll(
+        ".ig-scene .aa-legende, .ig-scene .aa-b1-enigme > .aa-b1-etiquettes",
+      );
+      for (const liste of listes) {
+        liste.className = "ig-mots";
+        document.querySelector(".ig-dessin").append(liste);
+      }
       return [];
     },
     {
@@ -212,7 +222,9 @@ async function composer(onglet, base, slug, tous) {
     const boite = document.querySelector(".ig-dessin");
     const cadre = document.querySelector(".ig-cadre");
     const scene = document.querySelector(".ig-scene");
-    const utile = { l: boite.clientWidth - 40, h: boite.clientHeight - 40 };
+    const mots = boite.querySelector(".ig-mots");
+    const place = mots ? mots.offsetHeight + 16 : 0;
+    const utile = { l: boite.clientWidth - 40, h: boite.clientHeight - 40 - place };
     const dessin = scene.querySelector(".aa-sec-visuel");
     // La largeur de rendu qui donne le plus grand agrandissement (donc le plus gros texte) sans déformer.
     const textesDuDessin = () =>
@@ -254,7 +266,7 @@ async function composer(onglet, base, slug, tous) {
       scene.style.width = `${choix.largeur}px`;
       let change = false;
       for (const e of textesDuDessin()) {
-        const voulu = 37 / choix.echelle;
+        const voulu = 39 / choix.echelle;
         if (parseFloat(getComputedStyle(e).fontSize) < voulu - 0.3) {
           e.style.setProperty("font-size", `${voulu}px`, "important");
           e.style.setProperty("line-height", "1.2", "important");
@@ -302,6 +314,12 @@ async function composer(onglet, base, slug, tous) {
       if (li.scrollWidth > li.clientWidth + 1) soucis.push("point trop large");
 
     const b = boite.getBoundingClientRect();
+    for (const e of [cadre, mots].filter(Boolean)) {
+      const r = e.getBoundingClientRect();
+      if (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.width > b.width + 1)
+        soucis.push("dessin ou mots hors du cadre");
+    }
+    if (choix.largeur * choix.echelle < 280) soucis.push("dessin trop petit");
     const feuilles = [...scene.querySelectorAll("*")].filter((e) =>
       [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()),
     );
@@ -319,7 +337,7 @@ async function composer(onglet, base, slug, tous) {
       if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
         soucis.push(`texte du dessin qui déborde : ${nom}`);
       const corpsRendu = parseFloat(getComputedStyle(e).fontSize) * choix.echelle;
-      if (corpsRendu < 33)
+      if (corpsRendu < 33.9)
         soucis.push(`texte du dessin trop petit (${Math.round(corpsRendu)} px) : ${nom}`);
     }
     return soucis;
