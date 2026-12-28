@@ -11,6 +11,9 @@ import {
   type EspaceCommissionsVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import type { TypePiece } from "@/features/apporteurs-reseau/regles-dossier";
+import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
+
 import { LigneCommission } from "../commissions/LigneCommission";
 import {
   argentEnAttente,
@@ -19,6 +22,7 @@ import {
   sansDatesSiGel,
 } from "../commissions/prochain-versement";
 import { versementsParMois } from "../factures/versements-par-mois";
+import { VueFacturesV10 } from "../VueFacturesV10";
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
 
 const MOI = "a1";
@@ -52,7 +56,11 @@ const ligne = (n: string, sur: Partial<CommissionLue> = {}): CommissionLue => ({
   ...sur,
 });
 
-const vue = (commissions: CommissionLue[]): EspaceCommissionsVue =>
+/** `payes` : le jour de paiement d'une ligne, quand il n'est pas celui de décembre. */
+const vue = (
+  commissions: CommissionLue[],
+  payes: Record<string, Date> = {},
+): EspaceCommissionsVue =>
   assemblerEspaceCommissions({
     apporteurId: MOI,
     regimeTva: "franchise_293b",
@@ -71,26 +79,31 @@ const vue = (commissions: CommissionLue[]): EspaceCommissionsVue =>
     commissions,
     tronque: false,
     echeancesContrat: new Map(
-      commissions.map((c) => [c.autofactureNumero!, new Date("2027-01-10T10:00:00Z")]),
+      commissions.map((c) => [
+        c.autofactureNumero!,
+        payes[c.id] ? new Date("2027-02-10T10:00:00Z") : new Date("2027-01-10T10:00:00Z"),
+      ]),
     ),
     versementMensuel: {
       auDix: true,
-      paiements: new Map(commissions.map((c) => [c.autofactureNumero!, PAYE])),
+      paiements: new Map(commissions.map((c) => [c.autofactureNumero!, payes[c.id] ?? PAYE])),
     },
   });
 
-const rendre = (v: EspaceCommissionsVue) =>
-  texte(
-    renderToStaticMarkup(
-      <VueMesCommissionsV10
-        dossier={{ id: "d1", prenom: "Camille" }}
-        contexte={contexte}
-        vue={v}
-        releves={[]}
-        sousContrat={false}
-      />,
-    ),
+const rendreHtml = (
+  v: EspaceCommissionsVue,
+  pieces?: readonly { type: TypePiece; statut: "deposee" | "conforme" | "a_retransmettre" }[],
+) =>
+  renderToStaticMarkup(
+    <VueMesCommissionsV10
+      dossier={{ id: "d1", prenom: "Camille", ...(pieces ? { pieces } : {}) }}
+      contexte={contexte}
+      vue={v}
+      releves={[]}
+      sousContrat={false}
+    />,
   );
+const rendre = (...a: Parameters<typeof rendreHtml>) => texte(rendreHtml(...a));
 
 describe("versement mensuel allumé : deux factures du même mois, contrat au 10", () => {
   const deux = () => vue([ligne("0001"), ligne("0002")]);
@@ -105,23 +118,57 @@ describe("versement mensuel allumé : deux factures du même mois, contrat au 10
     expect(t).not.toContain("Virement à venir");
   });
 
+  it("deux mois différents : le grand montant est celui du premier mois seul", () => {
+    const v = vue([ligne("0001"), ligne("0002", { montantCents: 30_000 })], {
+      c0002: new Date("2027-01-04T10:00:00Z"),
+    });
+    expect(Object.fromEntries(v.virements.map((x) => [x.numero, x.duProchain ?? false]))).toEqual({
+      "AXI-APP-2026-0001": true,
+      "AXI-APP-2026-0002": false,
+    });
+    expect(prochainVersement(v, MAINTENANT)?.htCents).toBe(50_000);
+    const t = rendre(v);
+    expect(t).toMatch(/Prochain versement 500,00 €/);
+    // La seconde facture n'est pas « contenue » dans ce versement : elle vient après.
+    const [dedans, apres] = t.split("Les versements d'après");
+    expect(dedans).toContain("Facture n° AXI-APP-2026-0001");
+    expect(dedans!.split("Ce que contient ce versement")[1]).not.toContain("AXI-APP-2026-0002");
+    expect(apres).toContain("AXI-APP-2026-0002");
+  });
+
+  it("la date au 10 est sur la ligne elle-même, hors du tiroir et du résumé", () => {
+    const html = rendreHtml(vue([ligne("0001")]));
+    const aVenir = /<section[^>]*aria-labelledby="a-venir"[\s\S]*?<\/section>/.exec(html)![0];
+    expect(texte(aVenir.replace(/<details[\s\S]*?<\/details>/g, ""))).toContain("10 janvier 2027");
+  });
+
   it("la date au 10 s'écrit sur la ligne, même au-delà de 30 jours", () => {
     expect(rendre(deux())).toContain("10 janvier 2027");
   });
 
-  it("virements gelés : la phrase, plus aucune date ni virement, les commissions restent", () => {
-    const gelee = { ...deux(), virementsGeles: true as const };
+  it("virements gelés, confirmés : la phrase, plus aucune date ni virement, les commissions restent", () => {
+    const gelee = { ...deux(), virementsGeles: "confirmee" as const };
     expect(argentEnAttente(gelee)).toBe(true);
     expect(sansDatesSiGel(gelee).virements).toEqual([]);
     const t = rendre(gelee);
     expect(t).toContain("vos virements sont en attente de notre réponse");
+    expect(t).not.toContain("Confirmez votre nouveau compte");
     expect(t).not.toContain("10 janvier 2027");
     expect(t).not.toContain("Prochain versement");
     expect(t).toContain("Entreprise c0001");
   });
 
+  it("virements gelés, pas encore confirmés : c'est à la personne d'agir, jamais « notre réponse »", () => {
+    const t = rendre({ ...deux(), virementsGeles: "a_confirmer" as const });
+    expect(t).toContain("Confirmez votre nouveau compte bancaire");
+    expect(t).toContain("bouton de l'e-mail dans les 24 heures");
+    expect(t).not.toContain("en attente de notre réponse");
+    expect(t).not.toContain("10 janvier 2027");
+    expect(t).not.toContain("Prochain versement");
+  });
+
   it("virements gelés : l'explication d'une prime reste retrouvée par sa ligne", () => {
-    const gelee = { ...deux(), virementsGeles: true as const };
+    const gelee = { ...deux(), virementsGeles: "confirmee" as const };
     const lue = gelee.entreprises[0]!.commissions[0]!;
     const copie = sansDatesSiGel(gelee).entreprises[0]!.commissions[0]!;
     expect(copie).not.toBe(lue);
@@ -132,6 +179,116 @@ describe("versement mensuel allumé : deux factures du même mois, contrat au 10
     const v = vue([ligne("0001"), ligne("0009", { presentationApporteurId: AUTRE })]);
     expect(rendre(v)).not.toContain("Entreprise c0009");
     expect(v.entreprises).toHaveLength(1);
+  });
+});
+
+describe("pièces qui bloquent un versement", () => {
+  const bloquee = () =>
+    vue([
+      ligne("0001", {
+        statut: "en_attente_vigilance",
+        autofactureNumero: null,
+        autofactureEmiseAt: null,
+      }),
+    ]);
+  const depots = (html: string) => html.match(/href="\/x#depot"/g)?.length ?? 0;
+
+  it("rien déposé : les deux pièces, et le lien de dépôt dans l'encart ET sur la ligne", () => {
+    const html = rendreHtml(bloquee(), []);
+    expect(texte(html)).toContain(
+      "Des pièces manquent pour vous verser : votre attestation de vigilance et votre justificatif d'immatriculation.",
+    );
+    expect(depots(html)).toBe(2);
+    expect(depots(rendreHtml(bloquee()))).toBe(2);
+  });
+
+  it("une seule manque, ou est à renvoyer : elle seule est demandée", () => {
+    expect(rendre(bloquee(), [{ type: "vigilance", statut: "conforme" }])).toContain(
+      "Une pièce manque pour vous verser : votre justificatif d'immatriculation.",
+    );
+    expect(
+      rendre(bloquee(), [
+        { type: "vigilance", statut: "a_retransmettre" },
+        { type: "immatriculation", statut: "deposee" },
+      ]),
+    ).toContain("Une pièce manque pour vous verser : votre attestation de vigilance.");
+  });
+
+  it("tout est déposé : à nous de vérifier, plus rien n'est redemandé", () => {
+    const html = rendreHtml(bloquee(), [
+      { type: "vigilance", statut: "deposee" },
+      { type: "immatriculation", statut: "conforme" },
+    ]);
+    const t = texte(html);
+    expect(t).toContain("Nous avons reçu vos pièces. Nous les vérifions avant de vous verser.");
+    expect(t).not.toMatch(/pièces? manque|Nous attendons votre attestation/);
+    expect(depots(html)).toBe(0);
+  });
+
+  it("tout est conforme mais le versement attend (attestation trop ancienne) : on la redemande", () => {
+    const html = rendreHtml(bloquee(), [
+      { type: "vigilance", statut: "conforme" },
+      { type: "immatriculation", statut: "conforme" },
+    ]);
+    expect(texte(html)).toContain("Une pièce manque pour vous verser : votre attestation");
+    expect(depots(html)).toBe(2);
+  });
+});
+
+describe("carte d'un mois versé", () => {
+  const rendreFactures = (dates: string[], releves: ReleveDeLEspace[] = [], le = MAINTENANT) =>
+    texte(
+      renderToStaticMarkup(
+        <VueFacturesV10
+          dossier={{ id: "d1", prenom: "Camille" }}
+          contexte={contexte}
+          vue={vue(
+            dates.map((d, i) =>
+              ligne(`000${i + 1}`, { statut: "versee", verseeAt: new Date(`${d}T10:00:00Z`) }),
+            ),
+          )}
+          releves={releves}
+          montants={new Map()}
+          maintenant={le}
+        />,
+      ),
+    );
+
+  it("une, deux, trois dates : une phrase lisible", () => {
+    expect(rendreFactures(["2027-01-04"])).toContain("Versé le 4 janvier 2027 ");
+    expect(rendreFactures(["2027-01-04", "2027-01-05"])).toContain(
+      "Versé le 4 janvier 2027 et le 5 janvier 2027",
+    );
+    expect(rendreFactures(["2027-01-04", "2027-01-05", "2027-01-06"])).toContain(
+      "Versé le 4 janvier 2027, le 5 janvier 2027 et le 6 janvier 2027",
+    );
+  });
+
+  it("sans relevé : promis pour le mois en cours et le précédent, jamais au-delà", () => {
+    const promesse = "Le total figurera sur le relevé du mois.";
+    expect(rendreFactures(["2027-01-04"])).toContain(promesse);
+    expect(rendreFactures(["2026-12-28"])).toContain(promesse);
+    const vieux = rendreFactures(["2026-11-30"]);
+    expect(vieux).toContain("Versement de novembre 2026");
+    expect(vieux).not.toContain(promesse);
+  });
+
+  it("relevé rectifié : le plus haut rang fait foi, dans les deux ordres de lecture", () => {
+    const r = (rang: number, viresTtcCents: number): ReleveDeLEspace => ({
+      numero: `REL-2027-01-0001${rang ? `-R${rang}` : ""}`,
+      periode: "2027-01",
+      rang,
+      envoyeAt: null,
+      viresTtcCents,
+    });
+    for (const releves of [
+      [r(0, 11_100), r(1, 22_200)],
+      [r(1, 22_200), r(0, 11_100)],
+    ]) {
+      const t = rendreFactures(["2027-01-04"], releves);
+      expect(t).toContain("Total viré : 222,00 €");
+      expect(t).not.toContain("111,00 €");
+    }
   });
 });
 

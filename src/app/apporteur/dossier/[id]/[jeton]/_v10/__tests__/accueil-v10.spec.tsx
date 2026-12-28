@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   pageIllisible: false,
   virementsEnPanne: false,
   virementsCoupes: false,
+  /** Une vue entière, à la place de celle bâtie plus bas. */
+  vueArgent: null as Record<string, unknown> | null,
   htCents: 100000 as number | null,
   factureLe: new Date("2026-12-20T10:00:00Z"),
   prime: false,
@@ -141,6 +143,7 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
 vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
   lireEspaceCommissions: vi.fn(async () => {
     if (h.virementsEnPanne) throw new Error("panne fictive");
+    if (h.vueArgent) return h.vueArgent;
     return {
       entreprises: [],
       horsEntreprise: [],
@@ -235,6 +238,7 @@ import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-ent
 
 import Page from "../../page";
 import { VueAccueilV10 } from "../VueAccueilV10";
+import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
 
 const BASE = `/apporteur/dossier/${ID}/jeton-valide`;
 const params = Promise.resolve({ id: ID, jeton: "jeton-valide" });
@@ -265,6 +269,38 @@ const TROIS = [
   decl("c", "reservee", "Garage du Pont"),
   decl("d", "reservee", "Quatrième Entreprise"),
 ];
+
+/** Un règlement qui attend l'accord de la personne (lecture des challenges, simplifiée). */
+const REGLEMENT_A_ACCEPTER = {
+  vue: {
+    id: "ch-9",
+    titre: "Challenge essai",
+    produit: "journee-ia",
+    seuil: 1,
+    primeHtCents: 12300,
+    debutLe: "2027-01-01",
+    finLe: "2027-01-31",
+  },
+  moment: "en_cours",
+  arreteLe: null,
+  aujourdhui: "2027-01-05",
+  paliers: null,
+  acceptation: { demandee: false },
+  aAccepter: true,
+  avancement: null,
+  recompenses: [],
+  replie: false,
+};
+/** L'argent d'une personne dont une prime attend sa facture. */
+const vueAvecPrime = (sur: Record<string, unknown>) => ({
+  entreprises: [],
+  horsEntreprise: [
+    { cle: "h0", nature: "Prime exceptionnelle", prime: true, etat: "facture_a_envoyer", ...sur },
+  ],
+  virements: [],
+  pieces: [],
+  tronque: false,
+});
 
 const texte = (x: string) =>
   x
@@ -315,6 +351,7 @@ beforeEach(() => {
   h.pageIllisible = false;
   h.virementsEnPanne = false;
   h.virementsCoupes = false;
+  h.vueArgent = null;
   h.carte = null;
   h.affiche = true;
   h.appel = { attendUnGeste: false, rubrique: false };
@@ -406,10 +443,105 @@ describe("Accueil V10 : mêmes lignes « À faire maintenant » que l'ancien acc
     expect(l).toHaveLength(3);
     expect(l[0]).toContain("avenant");
   });
+  it("règlement et facture : dits en premier, et ne font disparaître aucun geste qui bloque", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    h.appel = { attendUnGeste: true, rubrique: true };
+    h.avenant = { statut: "propose" };
+    h.vigilance = true;
+    h.rappel = true;
+    h.dossier = { ...SIGNE, ibanSaisi: false };
+    vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER]);
+    h.vueArgent = vueAvecPrime({});
+    const l = lignesAFaire(await rendre());
+    expect(l.slice(1, 3)).toEqual([
+      `Un règlement de challenge attend votre accord @ ${BASE}/challenge`,
+      `Envoyez votre facture pour votre prime @ ${BASE}/mes-commissions`,
+    ]);
+    expect(l).toHaveLength(6);
+    expect(l[3]).toContain("avenant");
+    expect(l[4]).toContain("#depot");
+    expect(l[5]).toContain("#compte");
+  });
+  it("facture refusée : « Refaites », jamais « Envoyez »", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    h.vueArgent = vueAvecPrime({ factureRefusee: { motif: "tva" } });
+    expect(lignesAFaire(await rendre())).toEqual([
+      `Refaites votre facture pour votre prime @ ${BASE}/mes-commissions`,
+    ]);
+  });
+  it("règlement déjà accepté, facture déjà reçue : aucune ligne", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    vos.lire.mockResolvedValue([{ ...REGLEMENT_A_ACCEPTER, aAccepter: false }]);
+    h.vueArgent = vueAvecPrime({ etat: "facture_a_controler" });
+    expect(await rendre()).not.toContain("data-a-faire");
+  });
   it("rien à faire : pas de bloc", async () => {
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     expect(await rendre()).not.toContain("data-a-faire");
   });
+});
+
+describe("Accueil V10 : l'argent dit comme sur « Mes commissions »", () => {
+  const VUE = {
+    entreprises: [],
+    horsEntreprise: [],
+    pieces: [],
+    tronque: false,
+    versementMensuel: {
+      auDix: true,
+      resume: [],
+      prochain: { htCents: 123_400, quand: "Au plus tard le 10 janvier 2027." },
+    },
+    virements: [
+      {
+        numero: "AXI-APP-2026-0001",
+        factureLe: new Date("2026-12-20T10:00:00Z"),
+        echeanceLe: new Date("2027-01-10T10:00:00Z"),
+        regime: "franchise_293b",
+        duProchain: true,
+        montants: { htCents: 100_000, tvaCents: null, ttcCents: 100_000 },
+      },
+    ],
+  };
+  const mesCommissions = () =>
+    texte(
+      renderToStaticMarkup(
+        <VueMesCommissionsV10
+          dossier={{ id: ID, prenom: "Camille" }}
+          contexte={{ mode: "apporteur", id: ID, jeton: "jeton-valide", base: BASE }}
+          vue={h.vueArgent as never}
+          releves={[]}
+          sousContrat
+        />,
+      ),
+    );
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+
+  it("même montant et même date sur les deux écrans", async () => {
+    h.vueArgent = VUE;
+    for (const t of [texte(principal(await rendre())), mesCommissions()]) {
+      expect(t).toMatch(/Prochain versement 1\s234,00 €/);
+      expect(t).toContain("Au plus tard le 10 janvier 2027.");
+    }
+  });
+
+  it.each([
+    ["a_confirmer", "Confirmez votre nouveau compte bancaire", "en attente de notre réponse"],
+    ["confirmee", "en attente de notre réponse", "Confirmez votre nouveau compte bancaire"],
+  ])(
+    "gel « %s » : la même phrase sur les deux écrans, ni montant ni date",
+    async (gel, dit, tu) => {
+      h.vueArgent = { ...VUE, virementsGeles: gel };
+      for (const t of [texte(principal(await rendre())), mesCommissions()]) {
+        expect(t).toContain(dit);
+        expect(t).not.toContain(tu);
+        expect(t).not.toContain("Prochain versement");
+        expect(t).not.toMatch(/1\s234,00|10 janvier 2027/);
+      }
+    },
+  );
 });
 
 async function sansVirement(): Promise<void> {

@@ -11,6 +11,7 @@ import type {
   PieceVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
+import { moisDuPaiement, moisSuivant } from "@/features/apporteurs-reseau/versement-mensuel-regles";
 
 import { lienDocument, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
@@ -123,19 +124,30 @@ function CarteReleve({ contexte, r }: { contexte: ContexteEspace; r: ReleveDeLEs
   );
 }
 
-function CarteMoisVerse({ contexte, m }: { contexte: ContexteEspace; m: MoisVerse }) {
+function CarteMoisVerse({
+  contexte,
+  m,
+  moisEnCours,
+}: {
+  contexte: ContexteEspace;
+  m: MoisVerse;
+  /** « AAAA-MM », jour de Paris. */
+  moisEnCours: string;
+}) {
+  // Le relevé n'est promis que pour le mois en cours et le précédent : au-delà, il ne viendra peut-être pas.
+  const releveAttendu = m.mois === moisEnCours || moisSuivant(m.mois) === moisEnCours;
   return (
     <li data-versement={m.mois}>
       <Carte>
         <p className="text-[20px] font-extrabold">{V.versementDe(libelleMois(m.mois))}</p>
         {m.dates.length > 0 ? (
-          <p className="text-fg-soft text-[18px]">
-            {V.versesLe(m.dates.map(dateLongue).join(" et le "))}
+          <p className="text-fg-soft text-[18px]">{V.versesLe(m.dates.map(dateLongue))}</p>
+        ) : null}
+        {m.releve || releveAttendu ? (
+          <p className="text-fg mt-1 text-[22px] font-extrabold">
+            {m.releve ? V.totalVire(euros(m.releve.viresTtcCents ?? 0)) : V.totalSurLeReleve}
           </p>
         ) : null}
-        <p className="text-fg mt-1 text-[22px] font-extrabold">
-          {m.releve ? V.totalVire(euros(m.releve.viresTtcCents ?? 0)) : V.totalSurLeReleve}
-        </p>
         {m.factures.length > 0 ? (
           <>
             <p className="mt-2 text-[18px] font-bold">{V.facturesDedans}</p>
@@ -169,6 +181,7 @@ export function VueFacturesV10({
   vue,
   releves,
   montants,
+  maintenant = new Date(),
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
@@ -176,6 +189,7 @@ export function VueFacturesV10({
   releves: readonly ReleveDeLEspace[];
   /** Montants par numéro de pièce, lus dans les totaux figés. Absent d'un numéro : rien. */
   montants: MontantsPieces;
+  maintenant?: Date;
 }): React.JSX.Element {
   const { mois, autresReleves } = versementsParMois(vue, releves);
   const rien = vue.pieces.length === 0 && releves.length === 0 && mois.length === 0;
@@ -205,7 +219,12 @@ export function VueFacturesV10({
           <EnTeteSection titre={V.versementsTitre} />
           <ul className="mt-3 grid gap-3">
             {mois.map((m) => (
-              <CarteMoisVerse key={m.mois} contexte={contexte} m={m} />
+              <CarteMoisVerse
+                key={m.mois}
+                contexte={contexte}
+                m={m}
+                moisEnCours={moisDuPaiement(maintenant)}
+              />
             ))}
           </ul>
         </section>

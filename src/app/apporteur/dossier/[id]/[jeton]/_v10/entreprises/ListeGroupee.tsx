@@ -18,6 +18,7 @@ export function ListeGroupee({
   indisponibles,
   filtre,
   commissions,
+  enExamen,
   contratDepuis2_8,
   liens,
   prenomApporteur,
@@ -29,6 +30,8 @@ export function ListeGroupee({
   /** Un filtre actif n'affiche que son groupe ; « Pas disponible » n'est jamais un filtre. */
   filtre: FiltreEntreprises | null;
   commissions: Commissions;
+  /** Les ventes que l'équipe examine : leur commission due ne se dit pas acquise. */
+  enExamen: ReadonlySet<string>;
   contratDepuis2_8: boolean;
   /** Lien personnel de réservation par déclaration (id → adresse). */
   liens?: ReadonlyMap<string, string>;
@@ -72,7 +75,7 @@ export function ListeGroupee({
                 completer={completer?.(d.id)}
                 ouverte={d.id === ouverte}
                 {...(g.cle === "terminees" || g.cle === "protegees"
-                  ? { commissions: commissions.get(d.id) ?? [] }
+                  ? { commissions: commissions.get(d.id) ?? [], enExamen: enExamen.has(d.id) }
                   : {})}
               />
             ))}

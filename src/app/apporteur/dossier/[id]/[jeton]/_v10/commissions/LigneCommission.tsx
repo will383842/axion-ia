@@ -113,6 +113,7 @@ export function LigneCommission({
   entreprise,
   contexte,
   auDix = false,
+  piecesRecues = false,
   origine,
   prime,
 }: {
@@ -121,21 +122,26 @@ export function LigneCommission({
   contexte: ContexteEspace;
   /** Versement mensuel, contrat 2.13. */
   auDix?: boolean;
+  /** Les pièces du versement sont déposées, à nous de les vérifier : on ne les redemande pas. */
+  piecesRecues?: boolean;
   /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
   origine?: OrigineAffichee | undefined;
   /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
   prime?: PrimeExpliquee | null | undefined;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
-  const texteCommun = texteDeLaLigne(c, auDix);
-  if (!texteCommun) return null;
+  const phrase = texteDeLaLigne(c, auDix);
+  if (!phrase) return null;
+  const texteCommun = piecesRecues ? V.piecesEnVerification(phrase) : phrase;
   const texte = c.factureRefusee
     ? V.factureRefusee(c.factureRefusee.motif)
     : c.prime
       ? texteCommun
           .replace(/^Commission due/, "Prime due")
           .replace(/^Cette commission/, "Cette prime")
-      : texteCommun;
+      : piecesRecues && c.etat === "en_attente_pieces"
+        ? V.piecesRecues
+        : texteCommun;
   // « Journée IA », conférence, site web : le produit dit par la règle quand la ligne n'en porte pas.
   const nature = c.nature ?? c.pourquoi?.produit ?? null;
   const payeeLe = entreprise ? c.pourquoi?.paiementIntegralLe : null;
@@ -186,7 +192,9 @@ export function LigneCommission({
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
         {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
-        {c.piecesAttendues ? <p className="mt-1">{TEXTES_ANCIENS.piecesAussi}</p> : null}
+        {c.piecesAttendues ? (
+          <p className="mt-1">{piecesRecues ? V.piecesRecues : TEXTES_ANCIENS.piecesAussi}</p>
+        ) : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}
@@ -202,9 +210,9 @@ export function LigneCommission({
             </ul>
           </details>
         ) : null}
-        {attendPiece && contexte.mode === "apporteur" ? (
+        {attendPiece && !piecesRecues && contexte.mode === "apporteur" ? (
           <a href={`${lienOnglet(contexte, "")}#depot`} className={LIEN}>
-            {V.deposerAttestation} →
+            {V.deposerPieces} →
           </a>
         ) : null}
         {c.numeroFacture && !c.factureRecue && (c.etat === "facturee" || c.etat === "versee") ? (
@@ -217,7 +225,14 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} origine={origine} prime={prime} />
+      <TiroirPourquoi
+        c={c}
+        entreprise={entreprise}
+        auDix={auDix}
+        piecesRecues={piecesRecues}
+        origine={origine}
+        prime={prime}
+      />
     </li>
   );
 }

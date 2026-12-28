@@ -354,10 +354,11 @@ export async function lireEspaceCommissions(
     : new Map<string, string>();
 
   // Changement de compte en attente : les virements sont gelés. Lecture en panne : aucun virement annoncé.
-  let gel = false;
+  let gel: EspaceCommissionsVue["virementsGeles"];
   let gelIllisible = false;
   try {
-    gel = (await gelDe(apporteurId, maintenant)) !== null;
+    const demande = await gelDe(apporteurId, maintenant);
+    if (demande) gel = demande.statut === "a_confirmer" ? "a_confirmer" : "confirmee";
   } catch (err) {
     gelIllisible = true;
     signalerErreurReseau("espace commissions : lecture du gel impossible", err);
@@ -406,7 +407,7 @@ export async function lireEspaceCommissions(
   });
   // « Aucun virement » et « information indisponible » ne se disent pas pareil : une liste tronquée ou un examen
   // illisible vident les virements sans que rien ne soit su.
-  const lue = gel ? { ...vue, virementsGeles: true as const } : vue;
+  const lue = gel ? { ...vue, virementsGeles: gel } : vue;
   if (lectureExamenEnPanne || gelIllisible)
     return { ...lue, virements: [], virementsIndisponibles: true };
   return tronque ? { ...lue, virementsIndisponibles: true } : lue;

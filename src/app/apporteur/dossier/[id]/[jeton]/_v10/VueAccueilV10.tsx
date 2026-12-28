@@ -250,9 +250,10 @@ export async function VueAccueilV10({
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
   ]);
 
-  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
+  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil. Trois au plus,
+  // sauf les gestes qui bloquent un contrat ou un versement : aucun n'est jamais coupé.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
-  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite.
   if (demandesAppel?.attendUnGeste)
     lignes.push({
       texte: ACCUEIL.demandeAppel,
@@ -275,12 +276,13 @@ export async function VueAccueilV10({
   if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+  const gestes = lignes.length;
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
   // Fiches éteintes : l'accueil actuel écrit la phrase complète du préavis, plus bas.
   if (fin && fichesActives)
     lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
-  const aFaire = lignes.slice(0, 3);
+  const aFaire = lignes.slice(0, Math.max(3, gestes));
 
   // Le prochain versement : le MÊME calcul que « Mes commissions ». Lecture impossible ou liste
   // coupée : « information indisponible », jamais « aucun virement ».
@@ -291,7 +293,7 @@ export async function VueAccueilV10({
   const chiffre: ChiffreVersement | null = !commissions
     ? null
     : espaceCommissions?.virementsGeles && argentEnAttente(espaceCommissions)
-      ? { genre: "gele", phrase: V.gel }
+      ? { genre: "gele", phrase: V.gel[espaceCommissions.virementsGeles] }
       : prochain === null
         ? {
             genre: "aucun",

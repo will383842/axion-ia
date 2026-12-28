@@ -167,8 +167,8 @@ export interface EspaceCommissionsVue {
   virements: VirementAVenirVue[];
   /** Vrai : `virements` vide ne veut PAS dire « aucun virement » (liste tronquée, examen illisible). */
   virementsIndisponibles?: boolean;
-  /** Un changement de compte bancaire attend notre réponse : aucun virement ne part. */
-  virementsGeles?: true;
+  /** Changement de compte bancaire ouvert, aucun virement ne part : la personne doit le confirmer, ou nous répondre. */
+  virementsGeles?: "a_confirmer" | "confirmee";
   pieces: PieceVue[];
   tronque: boolean;
 }

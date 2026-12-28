@@ -128,6 +128,7 @@ export function TiroirPourquoi({
   c,
   entreprise,
   auDix = false,
+  piecesRecues = false,
   origine,
   prime,
 }: {
@@ -135,6 +136,7 @@ export function TiroirPourquoi({
   /** `null` : ligne hors entreprise (parrainage ou prime). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
   auDix?: boolean;
+  piecesRecues?: boolean;
   /** Origine de la vente (lot 5-E8). Absente : la phrase d'avant. */
   origine?: OrigineAffichee | undefined;
   /** Lot 5-E8 : absent (réglages éteints) = le tiroir d'avant ; `null` = prime sans détail lisible. */
@@ -153,7 +155,7 @@ export function TiroirPourquoi({
       c.verification?.phase === "en_cours");
   // Contrat au 10 du mois suivant : la date due dépasse souvent 30 jours, elle se dit.
   const echeance = auDix ? c.echeanceLe : dateAffichable(c.echeanceLe, c.factureLe);
-  const versement =
+  const versementDit =
     c.etat === "versee"
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
       : bloque
@@ -182,6 +184,9 @@ export function TiroirPourquoi({
                     montant: null,
                   }) ?? aVenir)
                 : aVenir;
+  const versement = piecesRecues
+    ? TEXTES_VERSEMENTS_V10.piecesEnVerification(versementDit)
+    : versementDit;
   const montant = euros(c.montantCents!);
   if (prime !== undefined && estPrime)
     return (

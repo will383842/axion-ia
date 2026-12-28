@@ -7,6 +7,7 @@
 
 import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
+import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
@@ -22,6 +23,7 @@ import {
   texteDeLaLigne,
   texteDeLEntreprise,
 } from "./commissions/LigneCommission";
+import { piecesADeposer } from "./commissions/pieces-attendues";
 import {
   argentEnAttente,
   commissionLue,
@@ -60,7 +62,12 @@ export function VueMesCommissionsV10({
   sousContrat,
   challenges = null,
 }: {
-  dossier: { id: string; prenom: string };
+  /** `pieces` : absent, les deux pièces du versement sont demandées. */
+  dossier: {
+    id: string;
+    prenom: string;
+    pieces?: readonly Pick<PieceVue, "type" | "statut">[];
+  };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;
   releves: readonly ReleveDeLEspace[];
@@ -71,7 +78,7 @@ export function VueMesCommissionsV10({
 }): React.JSX.Element {
   const maintenant = new Date();
   // Virements gelés : aucune date ni virement annoncé, les commissions restent affichées.
-  const gele = !!vueLue.virementsGeles && argentEnAttente(vueLue);
+  const gele = argentEnAttente(vueLue) ? vueLue.virementsGeles : undefined;
   const vue = sansDatesSiGel(vueLue);
   // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
   const nommerLaPart = challengesPaliersActifs();
@@ -103,6 +110,7 @@ export function VueMesCommissionsV10({
     ...vue.entreprises.flatMap((e) => e.commissions),
     ...vue.horsEntreprise,
   ].some((c) => c.piecesAttendues || c.etat === "en_attente_pieces");
+  const aDeposer = piecesADeposer(dossier.pieces);
   const rien = vueLue.virements.length === 0 && lignes.length === 0;
   const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
@@ -113,6 +121,7 @@ export function VueMesCommissionsV10({
           entreprise={l.entreprise}
           contexte={contexte}
           auDix={!!vue.versementMensuel?.auDix}
+          piecesRecues={aDeposer.length === 0}
           origine={challenges?.origines.get(commissionLue(l.c))}
           prime={challenges ? (challenges.primes.get(commissionLue(l.c)) ?? null) : undefined}
         />
@@ -157,17 +166,21 @@ export function VueMesCommissionsV10({
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
-      {gele ? <p className="mt-6 text-[18px] font-bold">{V.gel}</p> : null}
+      {gele ? <p className="mt-6 text-[18px] font-bold">{V.gel[gele]}</p> : null}
 
       {attendPiece && contexte.mode === "apporteur" ? (
         <div className="bg-terracotta-soft mt-6 rounded-2xl p-4">
-          <p className="text-[18px] font-bold">{V.attestationAttendue}</p>
-          <a
-            href={`${lienOnglet(contexte, "")}#depot`}
-            className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-          >
-            {V.deposerAttestation} →
-          </a>
+          <p className="text-[18px] font-bold">
+            {aDeposer.length > 0 ? V.piecesAttendues(aDeposer) : V.piecesRecues}
+          </p>
+          {aDeposer.length > 0 ? (
+            <a
+              href={`${lienOnglet(contexte, "")}#depot`}
+              className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            >
+              {V.deposerPieces} →
+            </a>
+          ) : null}
         </div>
       ) : null}
 
