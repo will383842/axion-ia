@@ -271,6 +271,20 @@ describe("scheduleCampaign", () => {
     expect(callArg?.data?.startDate).toBe(FUTURE_DATE);
   });
 
+  it("date de fin avant la date demandée : refusé, rien n'est programmé", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      status: "draft",
+      dailyArticles: 3,
+      totalTargetCount: 9,
+      generatedCount: 0,
+      durationMode: "fixed",
+      endDate: new Date(FUTURE_DATE.getTime() - 24 * 60 * 60 * 1000),
+    });
+    const r = await scheduleCampaign("campaign-1", FUTURE_DATE);
+    expect(r.ok ? "" : r.message).toContain("tombe avant son début");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
   it("throw si startDate dans le passé", async () => {
     await expect(scheduleCampaign("campaign-1", PAST_DATE)).rejects.toThrow(
       "start_date_must_be_future",
@@ -823,6 +837,7 @@ describe("campagne à titres : contrôle au lancement, à la reprise, et total f
     campaignFindUniqueMock.mockResolvedValue({ ...campagne, status: "running" });
     await expect(incrementCampaignTarget("campaign-1", 5)).rejects.toThrow("campaign_titres_fixes");
     expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 });
 

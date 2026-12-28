@@ -119,8 +119,23 @@ describe("reprise au rythme réduit, ancien écran", () => {
 describe("campagne à titres, ancien écran", () => {
   it("« Ajouter » refusé : le motif est écrit", async () => {
     ajouter.mockRejectedValue(new Error("campaign_titres_fixes"));
-    render(<CoverageDetailV2 campaign={campagne("running")} adminPrefix="a" />);
-    fireEvent.click(screen.getByRole("button", { name: "+ Ajouter des villes" }));
+    const ajout = {
+      ok: true as const,
+      nombre: 5,
+      totalAvant: 1,
+      depassement: false,
+      avertissement: {
+        montants: "m",
+        phrases: ["Montants"],
+        estimeUsd: 1,
+        maxUsd: 2,
+        resteJourUsd: null,
+        resteMoisUsd: null,
+      },
+    };
+    render(<CoverageDetailV2 campaign={campagne("running")} adminPrefix="a" ajout={ajout} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Je confirme cette dépense" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter 5 articles" }));
     await waitFor(() =>
       expect(
         screen.getByText("Le nombre d'articles de cette campagne suit sa liste de titres."),

@@ -267,7 +267,7 @@ describe("la page vidéo des apporteurs : contenu servi", () => {
     const h = await rendre();
     const avantFormulaire = h.slice(0, h.indexOf('id="candidater"'));
     expect(avantFormulaire).not.toContain("<img");
-    expect(h).not.toMatch(/href="\/fr\/(?!catalogue)[a-z-]+"/);
+    expect(h).not.toMatch(/href="\/fr\/(?!formations")[a-z-]+"/);
   });
 
   it("la FAQ ne publie pas de JSON-LD (page noindex)", async () => {

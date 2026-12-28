@@ -52,10 +52,22 @@ export const TEMPS_DU_CHALLENGE = [
 
 /** Les flyers montrés dans la section « premier client » (miniatures de l'espace apporteur). */
 export const FLYERS = [
-  { fichier: "services", titre: "Nos services" },
-  { fichier: "formation", titre: "Les formations IA" },
-  { fichier: "audit", titre: "L'audit IA" },
-  { fichier: "mise-en-place", titre: "La mise en place" },
+  {
+    fichier: "services",
+    alt: "Flyer « Tous nos services, en une page » : La Journée IA, audit, formation, mise en place et dirigeants",
+  },
+  {
+    fichier: "formation",
+    alt: "Flyer « Former vos équipes à l'IA » : trois niveaux, des durées, les métiers et les secteurs concernés",
+  },
+  {
+    fichier: "audit",
+    alt: "Flyer « L'audit IA de votre entreprise » : audit ciblé ou stratégique et le déroulé en trois temps",
+  },
+  {
+    fichier: "mise-en-place",
+    alt: "Flyer « Mettre l'IA au travail » : assistants, chatbot, CRM, documents, intégrations et formats de mission",
+  },
 ] as const;
 
 export const ETAPES_DU_FLYER = [

@@ -449,6 +449,8 @@ describe("page", () => {
     expect(screen.queryByText(/Publication automatique possible/)).toBeNull();
     expect(screen.getByRole("button", { name: "Lancer la campagne" })).toBeTruthy();
     // Champs de contrôle : rythme affiché et jeton à usage unique, dans chaque formulaire.
+    const maxima = [...document.querySelectorAll('input[name="maxAffiche"]')];
+    expect(maxima.map((i) => i.getAttribute("value"))).toEqual(["60", "60", "60"]);
     const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
     expect(rythmes.length).toBe(3);
     expect(rythmes[0]!.getAttribute("value")).toBe("1");
