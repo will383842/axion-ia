@@ -88,7 +88,8 @@ export interface PieceVue {
   readonly format: string;
   /**
    * Un fichier existe, et peut lui être donné. `false` : la ligne se montre sans bouton. C'est aussi le cas
-   * d'une facture de session dont le fichier nomme les salariés d'une autre entreprise.
+   * d'une facture de session dont le fichier nomme les salariés d'une autre entreprise, ou des stagiaires
+   * pas encore informés.
    */
   readonly servable: boolean;
   /** Statut du devis ou de la facture ; `null` pour un document. */
@@ -106,6 +107,11 @@ export interface MesPieces {
   /** La plus récente d'abord. */
   readonly pieces: readonly PieceVue[];
   readonly tronque: boolean;
+  /**
+   * Au moins une session dont les pièces au nom des stagiaires restent hors de l'espace : l'écran dit qui les
+   * remet, et n'affirme pas qu'il n'y a rien à signer.
+   */
+  readonly remisAutrement: boolean;
 }
 
 // ── Prestations ──────────────────────────────────────────────────────────────

@@ -218,6 +218,28 @@ Le calcul et la publication vivent dans `src/server/qualiopi/restitution-client/
 - **Condition de L11** : la fiche publique d'une formation et la synthèse annuelle publient aussi une moyenne. Si l'entreprise a tenu la seule session de la formation, 5 réponses publiques et 6 réponses restituées donneraient, par différence, la note de la sixième. La règle est écrite et testée : voir « Moyenne publique ». Elle s'allume avec `RESTITUTION_DEPUIS`.
 - La relecture juridique doit couvrir ces agrégats, gardés après l'effacement d'un stagiaire.
 
+## Pièces au nom des stagiaires (Q1) : fermées par défaut
+
+L'employeur ne voit une pièce au nom d'un stagiaire que si ce stagiaire a été informé avant.
+
+1. **Une constante**, `INFORMATION_STAGIAIRES_DEPUIS` (`src/server/qualiopi/espace-client/information-stagiaires.ts`), à `null`. Elle se pose au jour de mise en ligne des textes d'information, jamais avant. La garde de `RESTITUTION_DEPUIS` vaut pour elle : même ligne « Stagiaires informés le », ci-dessus.
+2. **Une règle**, `sessionsAuxNomsOuverts` (`perimetre-espace-client.ts`), portée par les clauses communes à la liste et au téléchargement. `null` : aucune session. Une date : les sessions qui commencent ce jour-là ou après, au jour de Paris. Une session plus ancienne ne montre jamais ces pièces.
+3. **Inventaire.** Tout type absent de ce tableau est tenu pour nominatif, et reste hors de la liste blanche.
+
+| Pièce                                                    | Nominative | Sans information des stagiaires         |
+| -------------------------------------------------------- | ---------- | --------------------------------------- |
+| Convention, convention tripartite                        | oui        | absente, 404                            |
+| Certificat de réalisation                                | oui        | absent, 404                             |
+| Fichier d'une facture de session ou de place, et avoir   | oui        | la ligne reste, sans fichier            |
+| Facture et avoir sans session ni place                   | non        | servis                                  |
+| Devis                                                    | non        | servi                                   |
+| Programme                                                | non        | servi                                   |
+| Compte rendu de projet (déclaré envoyé au client)        | non        | servi                                   |
+| Attestations, émargement, convocation, évaluations, etc. | oui        | jamais servis, même stagiaires informés |
+
+4. **À l'écran.** Une session fermée ne donne ni effectif, ni chiffre. « Aucun document à signer » ne s'écrit pas : une convention peut attendre hors de l'espace. Une phrase dit que ces documents sont remis par l'interlocuteur habituel.
+5. **Limite.** Devis, lignes de facture libre et compte rendu contiennent du texte écrit par l'équipe : le code ne peut pas y voir un nom. Ne pas y nommer de stagiaire.
+
 ## Moyenne publique
 
 Complète l'ADR 0087. Règle : `src/server/qualiopi/indicateurs/moyenne-publique.ts`, pure, seule définition, lue par la fiche d'une formation et par la synthèse annuelle. Lecture en base : `moyenne-publique-service.ts`. Tant que `RESTITUTION_DEPUIS` vaut `null`, aucune requête de plus et aucun chiffre changé.
