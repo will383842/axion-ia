@@ -175,9 +175,17 @@ describe("rendu du corps", () => {
   });
 
   it("la barre des trois pages de confiance : la page courante n'est pas un lien", () => {
-    const html = rendu();
+    // Le pictogramme décoratif précède le libellé : on l'écarte avant de lire.
+    const html = rendu().replace(/<svg[\s\S]*?<\/svg>/g, "");
     expect(html).toContain('aria-current="page">Transparence IA</span>');
     expect(html).not.toContain('href="/fr/transparence"');
+  });
+
+  it("maquette : carte « L'IA » à part, un seul appel en bas (bandeau de nuit), décors muets", () => {
+    const html = rendu();
+    expect(html.match(/mt-col mt-col--ia/g)).toHaveLength(1);
+    expect(html.match(/class="p27-nuit"/g)).toHaveLength(1);
+    for (const [svg] of html.matchAll(/<svg\b[^>]*>/g)) expect(svg).toContain('aria-hidden="true"');
   });
 
   it("la FAQ visible est exactement le FAQPage (4 questions, même texte)", () => {
