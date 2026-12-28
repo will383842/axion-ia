@@ -246,7 +246,8 @@ describe("échéance d'une facture reçue en retard", () => {
     expect(jour(e.virement.echeanceFigee)).toBe(dans30(e.emission));
     expect(jour(e.ligne.echeanceFigee)).toBe(dans30(e.emission));
     expect(jour(vus.pdf.at(-1))).toBe(dans30(e.emission));
-    expect(jour(vus.telegram.at(-1))).toBe(dans30(e.emission));
+    // Versement mensuel allumé : plus d'annonce par facture, la liste du mois a ses alertes.
+    expect(vus.telegram).toHaveLength(0);
     expect(vus.courriels.at(-1)).toContain(`"echeance":"${dateFr(e.piece.echeanceAt!)}"`);
     expect(JSON.stringify(e.espace)).toContain(e.piece.echeanceAt!.toISOString());
   });
@@ -275,11 +276,34 @@ describe("échéance d'une facture reçue en retard", () => {
   });
 
   it("une ligne jamais retardée de la même pièce garde sa date, si elle est plus proche", async () => {
+    // Date fixée : les deux paiements doivent tomber dans le même mois (une facture par mois payé).
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-28T10:00:00Z") });
+    try {
+      const a = await semerApporteur();
+      await semerPayee(a, { motif: MOTIF, payeeIlYA: 20 });
+      await semerPayee(a, { payeeIlYA: 10 });
+      const e = await emettre(a);
+      expect(jour(e.piece.echeanceAt)).toBe(dans30(ilYA(10)));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("contrat 2.13 : le 10 du mois qui suit la réception, pas 30 jours ni le paiement", async () => {
     const a = await semerApporteur();
-    await semerPayee(a, { motif: MOTIF, payeeIlYA: 40 });
-    await semerPayee(a, { payeeIlYA: 10 });
+    await prisma.apporteurReseau.update({
+      where: { id: a },
+      data: { signatureApporteur: { version: "2.13", nom: "Test" } },
+    });
+    await semerPayee(a, { motif: MOTIF, payeeIlYA: 70 });
     const e = await emettre(a);
-    expect(jour(e.piece.echeanceAt)).toBe(dans30(ilYA(10)));
+    const [an, mois] = jourParis(e.emission).split("-").map(Number);
+    const dix = new Date(Date.UTC(an!, mois!, 10, 12)).toISOString().slice(0, 10);
+    expect(jour(e.piece.echeanceAt)).toBe(dix);
+    expect(jour(e.virement.echeanceFigee)).toBe(dix);
+    expect(e.virement).not.toHaveProperty("echeanceDuContrat");
+    expect(jour(vus.pdf.at(-1))).toBe(dix);
+    expect(JSON.stringify(e.espace)).toContain(e.piece.echeanceAt!.toISOString());
   });
 
   it("colonne absente (worker en avance sur la migration) : on émet et on lit comme avant", async () => {
