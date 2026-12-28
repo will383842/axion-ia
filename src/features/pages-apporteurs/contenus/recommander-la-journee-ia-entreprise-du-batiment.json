@@ -112,7 +112,7 @@
       "accent": "électricien",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -130,10 +130,21 @@
             "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
           }
         ],
-        "paragraphes": [
-          "Les mêmes sujets reviennent, à leur échelle : les demandes faites sur place et jamais facturées, les achats au comptoir, les sommes retenues sur les marchés.",
-          "Côté codes d'activité : 43.22A pour l'installation d'eau et de gaz, 43.21A pour l'installation électrique. La construction relève du 41.20A pour les maisons individuelles et du 41.20B pour les autres bâtiments.",
-          "Pour la menuiserie, demandez-lui directement ce qu'il pose et fabrique."
+        "cartes": [
+          {
+            "titre": "Les mêmes sujets",
+            "texte": "Demandes faites sur place et jamais facturées, achats au comptoir, sommes retenues sur les marchés.",
+            "dessin": "route"
+          },
+          {
+            "titre": "Les codes d'activité",
+            "texte": "43.22A pour l'eau et le gaz, 43.21A pour l'électricité, 41.20A pour les maisons, 41.20B pour les autres bâtiments."
+          },
+          {
+            "titre": "La menuiserie",
+            "texte": "Demandez-lui directement ce qu'il pose et fabrique.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -160,18 +171,21 @@
           {
             "titre": "Une entreprise générale",
             "texte": "Des conducteurs de travaux, plusieurs sites ouverts et un bureau qui court après les pièces.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une société d'installation électrique",
             "texte": "Les compagnons notent les ajouts sur place, le bureau les retrouve trop tard.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un chauffagiste établi à son compte",
             "texte": "Il intervient la journée et rédige ses devis une fois rentré.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "telephone"
           }
         ]
       }
@@ -182,7 +196,7 @@
       "accent": "mot",
       "fond": "sable",
       "bloc": {
-        "type": "coches",
+        "type": "colonnes",
         "sources": [
           {
             "type": "site",
@@ -195,13 +209,24 @@
             "citation": "promesse sur les prix, les délais, les résultats"
           }
         ],
-        "points": [
-          "« Des personnes peuvent venir observer comment circulent vos informations, du chantier à la facture. »",
-          "« Vos chantiers seront rentables. »",
-          "« Plus besoin d'embaucher au bureau. »",
-          "« La journée coûte à peu près ceci. »"
-        ],
-        "croixDes": 1
+        "colonnes": [
+          {
+            "titre": "À dire",
+            "points": [
+              "« Des personnes peuvent venir observer comment circulent vos informations, du chantier à la facture. »",
+              "« Voulez-vous que je vous présente à Axion-IA.com ? »"
+            ]
+          },
+          {
+            "titre": "À laisser à Axion-IA.com",
+            "points": [
+              "La rentabilité d'un chantier.",
+              "Les embauches au bureau.",
+              "Le prix de la journée."
+            ],
+            "croix": true
+          }
+        ]
       }
     },
     {
@@ -229,7 +254,7 @@
         ],
         "paragraphes": [
           "Après son accord, vous déclarez l'entreprise. Axion-IA.com lui expose La Journée IA : audit le matin, équipes formées l'après-midi, dans ses locaux.",
-          "Vous ne visitez pas ses chantiers et vous ne chiffrez rien. Votre rôle s'arrête à la rencontre."
+          "Votre rôle s'arrête à la rencontre : visites de chantiers et chiffrage sont portés par Axion-IA.com."
         ]
       }
     },
@@ -256,6 +281,134 @@
         ],
         "forme": "courte"
       }
+    }
+  ],
+  "challenges": {
+    "intertitre": "Quel challenge quand on connaît les chantiers ?",
+    "accent": "chantiers",
+    "texte": "Négociants, architectes, anciens conducteurs de travaux : un challenge porte sur vos Journées IA facturées puis payées. Son règlement est dans l'espace apporteur, la prime s'ajoute à la commission, et chacun choisit de participer."
+  },
+  "premierClient": {
+    "intertitre": "Quelle entreprise du bâtiment visiter d'abord ?",
+    "accent": "visiter d'abord",
+    "connaissances": "Architecte, fournisseur, ancien client : quelqu'un près de vous travaille avec un dirigeant du bâtiment. Faites suivre le flyer avec une recommandation.",
+    "visites": "Ciblez les entreprises qui ont un bureau d'études ou un service administratif. Tôt le matin, le dirigeant est souvent là pour recevoir un flyer."
+  },
+  "questionsIntertitre": "Quels points éclaircir avec le bâtiment ?",
+  "questions": [
+    {
+      "question": "Comment devenir apporteur d'affaires dans le secteur du bâtiment avec l'IA ?",
+      "reponse": "Avec un SIREN actif et un contrat signé, vous présentez des entreprises du bâtiment que vous connaissez à Axion-IA.com, qui réalise la prestation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne-t-on en présentant une entreprise de maçonnerie à Axion-IA.com ?",
+      "reponse": "Vous touchez, à titre indicatif et selon le contrat, {{commission}} HT par Journée IA réglée, et {{taux}} des frais de mise en service réglés.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un dirigeant du bâtiment débordé par les attestations ?",
+      "reponse": "Demandez qui remarque qu'une pièce de sous-traitant a expiré. S'il se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le même camion est promis à deux chantiers"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "personne ne sait vraiment s'il a rapporté de l'argent"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Certaines sont périmées sans que personne ne l'ait vu."
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA s'adresse-t-elle aux artisans du bâtiment installés seuls ?",
+      "reponse": "Elle s'adresse aux entreprises de toutes tailles. Pour un artisan, parlez des demandes faites sur place et jamais facturées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Une entreprise de plomberie-chauffage de trente-cinq salariés travaille sur des immeubles neufs."
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Sur les chantiers, les compagnons posent des prises"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître les chantiers pour recommander La Journée IA ?",
+      "reponse": "Non, aucune technique n'est demandée. Vous présentez un dirigeant qui accepte d'être contacté ; la commission est due quand son entreprise a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        }
+      ]
+    },
+    {
+      "question": "Un négociant en matériaux peut-il présenter ses entreprises du bâtiment ?",
+      "reponse": "Oui, si chaque dirigeant donne son accord. Gardez la recommandation à part de vos conditions de vente et signalez ce lien à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Où déclarer une entreprise de travaux que l'on veut présenter ?",
+      "reponse": "Dans votre espace personnel, après l'accord du dirigeant. L'entreprise vous est réservée soixante jours, puis six mois si elle prend rendez-vous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -304,6 +457,6 @@
   "appel": {
     "intertitre": "Un constructeur de votre entourage croule-t-il sous les papiers ?",
     "accent": "papiers",
-    "texte": "Choisissez un créneau et dites-nous ce que fait son entreprise. La suite se décide ensemble."
+    "texte": "Prenez rendez-vous et dites-nous ce que fait son entreprise. La suite se décide ensemble."
   }
 }

@@ -4,7 +4,7 @@
   "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
   "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
   "h1Accent": "prestataire",
-  "reponse": "Vous pouvez tout de même le présenter. La Journée IA part des tâches des équipes et de leurs outils habituels, sans rien demander de changer chez le prestataire.",
+  "reponse": "Vous pouvez tout de même le présenter, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels, un sujet différent du dépannage informatique.",
   "fil": "Déjà un prestataire",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -27,9 +27,10 @@
           }
         ],
         "paragraphes": [
-          "Pour beaucoup de dirigeants, tout ce qui touche à un écran relève de la personne qui dépanne le réseau. L'IA se retrouve rangée dans la même case.",
-          "La confusion est compréhensible. Elle se lève en disant de quoi la journée s'occupe : le travail que font les équipes, poste par poste."
-        ]
+          "Pour beaucoup de dirigeants, tout ce qui touche à un écran relève de la personne qui dépanne le réseau.",
+          "La journée s'occupe d'autre chose : le travail que font les équipes, poste par poste."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -132,9 +133,10 @@
           }
         ],
         "paragraphes": [
-          "Laissez-le faire : c'est une prudence normale. Transmettez-lui la page de La Journée IA pour qu'il la partage telle quelle.",
-          "Ne cherchez pas à contrer une réserve technique. Les questions sur le contenu reviennent à Axion-IA.com, qui peut répondre aux deux."
-        ]
+          "Laissez-le faire : transmettez-lui la page de La Journée IA pour qu'il la partage telle quelle.",
+          "Les questions sur le contenu reviennent à Axion-IA.com, qui peut répondre aux deux."
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -188,9 +190,10 @@
           }
         ],
         "paragraphes": [
-          "C'est possible : un prestataire informatique peut être apporteur. Quand deux personnes déclarent le même établissement, la première déclaration enregistrée l'emporte.",
-          "Si la vôtre arrive après, vous en êtes informé, sans que le nom de l'autre vous soit communiqué. Rien ne vous est reproché."
-        ]
+          "Un prestataire informatique peut aussi être apporteur. Sur un même établissement, la première déclaration enregistrée l'emporte.",
+          "Déclarez tôt, avec l'accord de votre contact."
+        ],
+        "dessin": "relais"
       }
     },
     {
@@ -212,9 +215,10 @@
           }
         ],
         "paragraphes": [
-          "Axion-IA.com écarte alors la fiche et vous explique pourquoi. Un client facturé récemment, ou un prospect chiffré il y a peu, est dans ce cas.",
-          "Vous pouvez le découvrir sans gêne devant votre contact : un refus n'a aucune suite pour vous."
-        ]
+          "Si la société suit déjà cette entreprise, elle écarte la fiche et vous explique pourquoi.",
+          "Vous pouvez alors en présenter une autre, sans aucune conséquence pour vous."
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -238,42 +242,113 @@
           {
             "titre": "Une entreprise de travaux publics",
             "texte": "Un infogérant suit ses postes, mais les conducteurs de travaux ressaisissent encore leurs rapports de chantier.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un office public de l'habitat",
             "texte": "La direction informatique gère le parc ; les agents d'accueil répondent toute la journée aux mêmes demandes de locataires.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Que laisser à un dirigeant déjà équipé ?",
+    "accent": "déjà équipé",
+    "connaissances": "Le flyer de La Journée IA parle d'usages, pas de matériel. Votre contact garde son prestataire et découvre un autre sujet.",
+    "visites": "Dans une entreprise bien équipée, demandez qui utilise l'IA au quotidien. La réponse vous dira s'il faut laisser le flyer des formations."
+  },
   "questionsIntertitre": "Qu'est-ce qu'un dirigeant peut encore demander ?",
   "questions": [
     {
-      "question": "Faudra-t-il installer un nouveau matériel ?",
-      "reponse": "Ne répondez pas à sa place. Le matin, l'audit part de l'existant, et Axion-IA.com précise ce qu'il faut.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.9"
-        },
-        {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
-        }
-      ]
-    },
-    {
-      "question": "Mon contact peut-il refuser de partager certaines données ?",
-      "reponse": "La journée se prépare avec lui : rien n'est confié à l'IA sans son accord.",
+      "question": "Mon contact a un prestataire informatique : faudra-t-il installer un nouveau matériel ?",
+      "reponse": "La Journée IA part des outils habituels de l'entreprise. Axion-IA.com précise au dirigeant ce qui est utile après l'audit du matin.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
-          "citation": "Rien ne part sans votre accord"
+          "citation": "avec vos outils habituels"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        }
+      ]
+    },
+    {
+      "question": "Un prestataire informatique en place peut-il bloquer la venue d'Axion-IA.com ?",
+      "reponse": "La décision appartient au dirigeant. Proposez-lui de partager la page de La Journée IA avec son prestataire, puis de poser ses questions en rendez-vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter une entreprise déjà infogérée par une autre société ?",
+      "reponse": "Oui, avec l'accord de votre contact et si Axion-IA.com ne la suit pas déjà. Vous déclarez l'établissement, et la journée reste complémentaire de l'infogérance.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que répondre quand un dirigeant dit : « mon informaticien s'occupe de l'IA » ?",
+      "reponse": "Demandez qui forme les équipes à leurs tâches quotidiennes. La Journée IA travaille poste par poste, le matin en audit et l'après-midi en formation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître le contrat du prestataire informatique avant de présenter l'entreprise ?",
+      "reponse": "Non, vous n'avez qu'à obtenir l'accord du dirigeant pour transmettre ses coordonnées. Les questions techniques reviennent à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on à présenter une entreprise qui a déjà un informaticien ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
         }
       ]
     }
@@ -296,6 +371,11 @@
   "appel": {
     "intertitre": "Votre contact vous a-t-il opposé cette réponse ?",
     "accent": "réponse",
-    "texte": "Décrivez la situation lors d'un rendez-vous et voyez comment déclarer son entreprise."
+    "texte": "Prenez rendez-vous : décrivez la situation et voyez comment déclarer son entreprise."
+  },
+  "challenges": {
+    "intertitre": "Un contact équipé compte-t-il pour un challenge ?",
+    "accent": "challenge",
+    "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées comptent au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
   }
 }

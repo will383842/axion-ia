@@ -11,7 +11,10 @@ const PRENOMS =
 
 const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
   { nom: "garantie", motif: /\bgaranti/i },
-  { nom: "revenu par mois ou par an", motif: /\bpar (mois|an)\b|revenus? (mensuels?|annuels?)/i },
+  {
+    nom: "revenu par mois ou par an",
+    motif: /(?<!\bune fois )\bpar (mois|an)\b|revenus? (mensuels?|annuels?)/i,
+  },
   {
     nom: "vente promise",
     motif: /facile à vendre|se vend(ent)? tou[st]e?s? seules?|se vend tout seul|vente assurée/i,
@@ -33,6 +36,18 @@ const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
   { nom: "TPE", motif: /(?<!\p{L})TPE(?!\p{L})/iu },
   { nom: "parrainage", motif: /parrain/i },
   { nom: "montant de prime", motif: /(prime|challenge)s?[^.?]{0,60}?(\{\{|\d[\d\s]*€|€)/i },
+  // Contre-vendeur (Will, 27/12/2026) : ces règles restent dans le contrat, « à lire avant de signer ».
+  {
+    nom: "commission réduite ou annulée",
+    motif:
+      /(commissions?|forfait|prime)(?!\p{L})[^.?]{0,60}?(?<!\p{L})(rédui|annul|repri[st]|perdu|diminu|refus|proratis|baiss)|(?<!\p{L})(rédui|annul|diminu|baiss)[^.?]{0,30}(commission|forfait)/iu,
+  },
+  { nom: "avoir du client", motif: /(?<!\p{L})(un|d['’]|l['’])\s?avoir (total|partiel)/iu },
+  {
+    nom: "phrase contre-vendeuse",
+    motif:
+      /aucun (revenu|gain)|rien n['’]est dû|aucune rémunération|pas de (salaire )?fixe|ni fixe|aucun fixe|aucune prime|aucune commission|pas de commission/iu,
+  },
   { nom: "classement", motif: /classement/i },
   { nom: "témoignage", motif: /témoignage/i },
   { nom: "cas client", motif: /cas clients?/i },

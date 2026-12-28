@@ -35,7 +35,7 @@
         "points": [
           "La confiance tient à la clarté : la personne sait que vous serez rémunéré avant d'entendre le nom.",
           "Elle reste libre de refuser, et votre accompagnement ne dépend pas de sa réponse.",
-          "Vous parlez d'une journée que vous connaissez par ses pages publiques, sans ajouter d'éloge."
+          "Vous parlez d'une journée décrite sur des pages publiques, sans ajouter d'éloge."
         ]
       }
     },
@@ -59,9 +59,10 @@
           }
         ],
         "paragraphes": [
-          "Une formule simple suffit : « Si vous donnez suite et achetez, je touche une commission d'Axion-IA.com. » La personne juge ensuite en connaissance de cause.",
-          "Ne vous présentez pas comme membre de la société. Vous êtes apporteur d'affaires indépendant, et la personne accompagnée ne vous paie rien pour cette présentation."
-        ]
+          "Une formule simple suffit : « Si vous donnez suite et achetez, je touche une commission d'Axion-IA.com. » La personne juge en connaissance de cause.",
+          "Présentez-vous comme apporteur d'affaires indépendant. La personne accompagnée ne vous paie rien pour cette présentation."
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -123,9 +124,10 @@
           }
         ],
         "paragraphes": [
-          "Un dirigeant accompagné dit ce qu'il n'avoue pas en comité : des soirées passées à répondre, des décisions repoussées faute de chiffres. Vous entendez la charge avant l'organigramme.",
+          "Un dirigeant accompagné dit ce qu'il n'avoue pas en comité : des soirées passées à répondre, des décisions repoussées faute de chiffres.",
           "Ces confidences restent entre vous. Rien de vos séances ne remonte à la société."
-        ]
+        ],
+        "dessin": "siege"
       }
     },
     {
@@ -152,7 +154,7 @@
         ],
         "paragraphes": [
           "La Journée IA se déroule dans l'entreprise : audit le matin, formation des équipes l'après-midi.",
-          "Votre coaching n'est pas concerné : un accompagnement individuel acheté à Axion-IA.com n'ouvre aucune commission. Le vôtre reste facturé par vous, comme avant."
+          "Votre coaching reste votre métier, facturé par vous comme avant. L'apport d'affaires s'y ajoute, et Axion-IA.com réalise la journée."
         ]
       }
     },
@@ -176,8 +178,9 @@
           }
         ],
         "paragraphes": [
-          "Rien de plus. Aucun objectif ne vous lie, et vous n'avez personne à informer de ce refus. N'insistez pas : la relation que vous avez construite vaut davantage qu'une présentation."
-        ]
+          "Rien de particulier : aucun objectif ne vous lie. Respectez son choix, la relation que vous avez construite vaut davantage qu'une présentation."
+        ],
+        "dessin": "relais"
       }
     },
     {
@@ -201,17 +204,20 @@
           {
             "titre": "Un groupe de pharmacies",
             "texte": "Vous accompagnez son dirigeant, qui passe ses dimanches sur les plannings des officines.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une entreprise familiale de négoce de vin",
             "texte": "Vous suivez la relève, qui veut écrire les méthodes avant de reprendre la main.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une fondation qui gère plusieurs établissements",
             "texte": "Vous épaulez sa direction générale, prise entre les rapports et les conseils d'administration.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "table"
           }
         ]
       }
@@ -247,11 +253,17 @@
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Quel dirigeant est prêt à en parler ?",
+    "accent": "prêt",
+    "connaissances": "Celui qui vous dit manquer de recul sur l'IA. Hors de la séance, proposez-lui le flyer : il décide seul de la suite.",
+    "visites": "Conférences, réseaux, incubateurs : vous croisez des dirigeants que vous n'accompagnez pas. Un flyer leur laisse une trace concrète de l'échange."
+  },
   "questionsIntertitre": "Que se demande un coach avant de signer ?",
   "questions": [
     {
       "question": "La société dira-t-elle à la personne que ses coordonnées viennent de moi ?",
-      "reponse": "Oui. Le premier message qu'elle reçoit cite vos prénom et nom comme source de ses coordonnées.",
+      "reponse": "Oui, le premier message que la personne reçoit d'Axion-IA.com cite vos prénom et nom comme source de ses coordonnées : elle sait d'où vient la proposition.",
       "sources": [
         {
           "type": "site",
@@ -262,7 +274,7 @@
     },
     {
       "question": "Puis-je lui présenter les documents remis par la société ?",
-      "reponse": "Oui, tels qu'ils sont, sans les modifier.",
+      "reponse": "Oui, vous pouvez présenter les documents remis par la société à la personne accompagnée, à condition de les montrer tels qu'ils sont, sans les modifier.",
       "sources": [
         {
           "type": "site",
@@ -273,7 +285,7 @@
     },
     {
       "question": "Puis-je en parler à plusieurs dirigeants que j'accompagne ?",
-      "reponse": "Oui, autant que vous le souhaitez, un échange à la fois. Les messages en masse non sollicités restent interdits.",
+      "reponse": "Oui, autant de dirigeants accompagnés que vous le souhaitez, un échange à la fois et avec leur accord. Les messages en masse non sollicités restent interdits.",
       "sources": [
         {
           "type": "site",
@@ -284,6 +296,59 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "les envois de messages en masse ou automatisés non sollicités"
+        }
+      ]
+    },
+    {
+      "question": "Un coach de dirigeants peut-il être apporteur d'affaires en plus de ses séances ?",
+      "reponse": "Oui, le contrat ne demande aucune exclusivité et ne fixe aucun volume. Il faut un numéro SIREN actif pour signer, et vos accompagnements restent les vôtres.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche un coach si son client accompagné achète La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Comment un coach commence-t-il à recommander La Journée IA ?",
+      "reponse": "Commencez par un rendez-vous pour lire le contrat, signez avec votre SIREN, puis parlez de la journée à un dirigeant qui l'accepte.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
         }
       ]
     }
@@ -310,7 +375,12 @@
   "appel": {
     "intertitre": "La manière de le dire vous retient ?",
     "accent": "dire",
-    "texte": "Prenez rendez-vous pour relire ensemble votre façon de présenter la commission."
+    "texte": "Prenez rendez-vous pour relire ensemble votre façon d'annoncer la commission."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Les challenges ont-ils leur place en coaching ?",
+    "accent": "challenges",
+    "texte": "Un coach choisit ses moments : participer à un challenge reste libre et sans objectif. Selon son règlement, des Journées IA facturées puis payées peuvent ajouter une prime à votre commission, sans toucher à vos séances."
+  }
 }

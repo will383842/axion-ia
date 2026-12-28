@@ -33,7 +33,7 @@ describe("chiffres", () => {
       "À titre indicatif, selon le contrat : 500 € HT par Journée IA payée par le client, et 15 % du montant HT des frais de mise en service payés par le client.",
     );
     expect(conditions(c).join(" ")).toBe(
-      "La commission est due quand le client a payé toute sa facture. Si le client reçoit un avoir total, la commission est annulée ; un avoir partiel la réduit au prorata. Une remise au client réduit le forfait en proportion. Les montants sont hors taxes et avant vos cotisations. Il faut un SIREN actif pour signer.",
+      "La commission est due quand le client a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat, à lire avant de signer. Montants hors taxes, avant vos cotisations, pour une Journée IA vendue au prix public. Avec un SIREN actif, vous signez sans frais d'entrée ni exclusivité.",
     );
   });
 

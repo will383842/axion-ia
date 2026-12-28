@@ -129,8 +129,8 @@
           }
         ],
         "paragraphes": [
-          "Elle se tient dans l'entreprise, avec les personnes concernées. Le dirigeant y regarde ses propres tâches de bureau et d'atelier ; le programme et le tarif sont détaillés sur la page de l'offre.",
-          "Aucun gain ne s'annonce d'avance. Votre rôle est de dire qu'un échange vaut la peine, pas d'expliquer ce que l'équipe fera."
+          "La journée se tient dans l'atelier, avec les personnes concernées. Le dirigeant y regarde ses propres tâches de bureau et d'atelier.",
+          "Votre rôle : dire qu'un échange vaut la peine. Le programme, le tarif et la réalisation sont portés par Axion-IA.com."
         ]
       }
     },
@@ -140,7 +140,7 @@
       "accent": "chaudronnerie",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -148,9 +148,17 @@
             "citation": "atelier de chaudronnerie avec bureau attenant"
           }
         ],
-        "paragraphes": [
-          "La fiche sur les retards du premier client se passe dans une chaudronnerie de soixante salariés : le dirigeant et la personne qui tient l'administratif font les comptes en fin de mois.",
-          "Une métallerie de petite taille peut aussi écouter. Retenez ce qui l'occupe : le temps passé à préparer un chantier et ce qu'il rapporte."
+        "cartes": [
+          {
+            "titre": "La chaudronnerie",
+            "texte": "L'exemple type sur les retards de paiement se passe chez une chaudronnerie de soixante salariés, au moment des comptes de fin de mois.",
+            "dessin": "atelier"
+          },
+          {
+            "titre": "La métallerie",
+            "texte": "Chez un petit métallier, retenez ce qui l'occupe : préparer un chantier et savoir ce qu'il rapporte.",
+            "dessin": "route"
+          }
         ]
       }
     },
@@ -173,8 +181,8 @@
         ],
         "points": [
           "« Je connais une entreprise qui passe une journée chez vous pour regarder où l'IA peut servir. Voulez-vous que je vous présente ? »",
-          "Laissez les questions techniques à l'équipe, même si le dirigeant est curieux.",
-          "Ne promettez ni machine pilotée, ni rebuts en moins, ni délai.",
+          "Laissez les questions techniques à l'équipe d'Axion-IA.com, même si le dirigeant est curieux.",
+          "Parlez de ce que vous avez vu dans l'atelier, avec ses propres mots.",
           "Demandez son accord avant de transmettre ses coordonnées."
         ]
       }
@@ -202,18 +210,21 @@
           {
             "titre": "Un décolleteur qui sert plusieurs secteurs",
             "texte": "Plusieurs dizaines de salariés, un responsable de production et un carnet de commandes à tenir : le dirigeant cherche à lisser la charge.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une chaudronnerie d'une quarantaine de personnes",
             "texte": "Un donneur d'ordre pèse lourd dans les ventes et les règlements arrivent tard.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une métallerie artisanale",
             "texte": "Le gérant devise le soir et pose ses garde-corps le jour.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "conversation"
           }
         ]
       }
@@ -224,7 +235,7 @@
       "accent": "après",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -237,8 +248,17 @@
             "citation": "à la **réservation du premier rendez-vous**"
           }
         ],
-        "paragraphes": [
-          "Vous déclarez l'atelier par le formulaire. L'établissement vous est réservé 60 jours, puis attribué 6 mois si son dirigeant réserve un premier rendez-vous dans ce délai."
+        "cartes": [
+          {
+            "titre": "Vous déclarez",
+            "texte": "Le formulaire enregistre l'atelier, réservé à votre nom pendant 60 jours.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Il réserve",
+            "texte": "Un premier rendez-vous pris par le dirigeant dans ce délai vous l'attribue 6 mois.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -289,6 +309,106 @@
       }
     }
   ],
+  "challenges": {
+    "intertitre": "Des challenges pour qui connaît les ateliers ?",
+    "accent": "ateliers",
+    "texte": "Vous croisez des mécaniciens et des sous-traitants : un challenge peut porter sur vos Journées IA facturées puis payées. La prime s'ajoute à la commission ; son règlement est publié dans l'espace apporteur."
+  },
+  "premierClient": {
+    "intertitre": "Comment entrer dans un atelier d'usinage ?",
+    "accent": "entrer",
+    "connaissances": "Un fournisseur d'outils ou un ancien collègue de production connaît sûrement le dirigeant. Demandez à être présenté, flyer en poche.",
+    "visites": "Présentez-vous au bureau, pas au pied des machines. Parlez des devis et des dossiers de fabrication, puis laissez le flyer."
+  },
+  "questionsIntertitre": "Que veut savoir un atelier d'usinage ?",
+  "questions": [
+    {
+      "question": "Comment devenir apporteur d'affaires quand on connaît des ateliers d'usinage ?",
+      "reponse": "Il faut un SIREN actif et un contrat signé avec Axion-IA.com. Vous déclarez ensuite l'atelier dont le dirigeant accepte d'être contacté.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche-t-on quand un atelier d'usinage achète La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat, {{commission}} HT reviennent à l'apporteur pour chaque Journée IA que l'atelier a payée en entier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "À qui parler de l'IA dans un atelier de mécanique générale ?",
+      "reponse": "Au dirigeant, ou au responsable de production qui vous connaît. Demandez-lui ensuite qui décide d'une journée dans l'entreprise, sans contourner personne.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un chef d'atelier d'usinage qui n'a jamais utilisé l'IA ?",
+      "reponse": "Parlez d'une machine arrêtée ou d'un devis resté sans suite. La Journée IA part de ces tâches réelles, et Axion-IA.com explique le reste.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "La machine s'est encore arrêtée mardi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "la ligne « sous-traitance » grossit depuis trois exercices"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Il passe la semaine à appeler des clients au hasard"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA se déroule-t-elle dans les locaux d'un sous-traitant mécanique ?",
+      "reponse": "Oui. Elle a lieu chez le client, partout en France, avec un audit le matin puis la formation des équipes l'après-midi.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on présenter des ateliers d'usinage en plus de son activité de technicien ?",
+      "reponse": "Oui, sans exclusivité. Salarié, relisez votre contrat de travail, demandez l'accord nécessaire et ne présentez ni les clients ni les contacts de votre employeur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Pendant combien de temps un atelier d'usinage déclaré vous est-il réservé ?",
+      "reponse": "Soixante jours à partir de la déclaration. Dès que l'atelier réserve un rendez-vous dans ce délai, il vous est attribué six mois.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "6 mois à compter du jour de la réservation du rendez-vous"
+        }
+      ]
+    }
+  ],
   "liens": [
     {
       "type": "cas",
@@ -335,6 +455,6 @@
   "appel": {
     "intertitre": "Un atelier vous vient à l'esprit ?",
     "accent": "atelier",
-    "texte": "Venez en parler en rendez-vous, avec ce que vous avez vu dans ses locaux et le souci qui revient."
+    "texte": "Prenez rendez-vous et racontez-nous ce que vous avez vu dans ses locaux et le souci qui revient."
   }
 }

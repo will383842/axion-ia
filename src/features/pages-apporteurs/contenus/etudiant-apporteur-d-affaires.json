@@ -2,7 +2,7 @@
   "slug": "etudiant-apporteur-d-affaires",
   "misAJour": "2026-12-27",
   "titre": "Un étudiant peut-il être apporteur d'affaires ?",
-  "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de s'inscrire.",
+  "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de commencer.",
   "h1": "Un étudiant peut-il être apporteur d'affaires ?",
   "h1Accent": "étudiant",
   "reponse": "Oui si vous êtes majeur et que vous avez un numéro SIREN actif, demandé pour signer chez Axion-IA.com. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance si vous en avez un.",
@@ -17,7 +17,6 @@
     {
       "id": "depart",
       "intertitre": "Que vérifier avant de vous inscrire ?",
-      "accent": "vérifier",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -44,15 +43,15 @@
           "Votre bourse reste compatible : la question se pose à votre Crous.",
           "En alternance, votre contrat de travail a été relu."
         ]
-      }
+      },
+      "accent": "vérifier"
     },
     {
       "id": "regles",
       "intertitre": "Que disent les fiches officielles pour un étudiant ?",
-      "accent": "fiches officielles",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -64,19 +63,20 @@
             "citation": "ni à un statut ou à une réglementation professionnelle"
           }
         ],
-        "paragraphes": [
-          "La fiche officielle l'indique : un étudiant majeur peut créer une micro-entreprise. Elle précise aussi qu'un mineur non émancipé ne peut pas exercer d'activité commerciale. Cette page s'adresse donc aux étudiants majeurs.",
-          "Selon la même fiche, un titre de séjour portant la mention étudiant ne permet pas ce cumul. Dans ce cas, attendez d'avoir un titre qui autorise une activité professionnelle avant de vous inscrire.",
+        "points": [
+          "La fiche officielle l'indique : un étudiant majeur peut créer une micro-entreprise.",
+          "Elle précise aussi qu'un mineur non émancipé ne peut pas exercer d'activité commerciale.",
+          "Selon la même fiche, un titre de séjour portant la mention étudiant ne permet pas ce cumul.",
           "Pour la bourse sur critères sociaux, la fiche officielle admet en principe le cumul avec une activité, à condition de rester assidu aux cours et aux examens.",
-          "Elle exclut ce cumul dans certains cas, dont l'inscription à France Travail, l'apprentissage et le contrat de professionnalisation. Elle ne détaille pas la micro-entreprise : interrogez votre Crous.",
-          "Les fiches figurent plus bas. Information générale, pas un conseil : Axion-IA.com ne tranche pas votre situation."
+          "Elle exclut ce cumul dans certains cas, dont l'inscription à France Travail, l'apprentissage et le contrat de professionnalisation.",
+          "Elle ne détaille pas la micro-entreprise : interrogez votre Crous. Information générale, pas un conseil."
         ]
-      }
+      },
+      "accent": "fiches officielles"
     },
     {
       "id": "rencontres",
       "intertitre": "Où un étudiant rencontre-t-il des dirigeants ?",
-      "accent": "dirigeants",
       "fond": "ivoire",
       "bloc": {
         "type": "cartes",
@@ -99,27 +99,31 @@
         "cartes": [
           {
             "titre": "Le stage",
-            "texte": "Votre tuteur et les responsables croisés pendant la mission, une fois le stage terminé et avec leur accord."
+            "texte": "Votre tuteur et les responsables croisés, une fois le stage terminé et avec leur accord.",
+            "dessin": "conversation"
           },
           {
             "titre": "L'alternance",
-            "texte": "L'entreprise qui vous emploie ne peut pas être présentée : le contrat l'exclut. Pour ses clients, relisez votre contrat de travail."
+            "texte": "Votre employeur et ses clients sont hors jeu. Relisez aussi votre contrat de travail avant toute autre présentation.",
+            "dessin": "contrat"
           },
           {
             "titre": "La famille et les proches",
-            "texte": "Un parent, un voisin ou un ancien employeur d'été qui dirige une entreprise."
+            "texte": "Un parent, un voisin ou un ancien employeur d'été qui dirige une entreprise.",
+            "dessin": "table"
           },
           {
             "titre": "La vie associative",
-            "texte": "Une junior-entreprise, un club, un forum des métiers : des responsables d'entreprise y passent chaque année."
+            "texte": "Junior-entreprise, club, forum des métiers : des responsables y passent chaque année.",
+            "dessin": "reunion"
           }
         ]
-      }
+      },
+      "accent": "dirigeants"
     },
     {
       "id": "chemin",
       "intertitre": "Comment avancer pendant vos études ?",
-      "accent": "études",
       "fond": "peche",
       "bloc": {
         "type": "frise",
@@ -152,12 +156,12 @@
             "texte": "Un dirigeant que vous avez rencontré, et qui accepte d'être présenté."
           }
         ]
-      }
+      },
+      "accent": "études"
     },
     {
       "id": "offre",
       "intertitre": "Que dites-vous à un dirigeant ?",
-      "accent": "dirigeant",
       "fond": "ivoire",
       "bloc": {
         "type": "offre",
@@ -172,15 +176,15 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA a lieu dans les locaux de l'entreprise, avec son équipe. Vous n'avez rien à démontrer sur l'IA : vous signalez seulement son existence à un dirigeant que le sujet concerne.",
-          "Ensuite, Axion-IA.com prend le relais avec l'entreprise. Vos cours passent avant : personne ne vous demande de suivre le dossier."
+          "La Journée IA se résume en une phrase : « Une équipe vient former la vôtre à l'IA, chez vous. » Le dirigeant décide de la suite.",
+          "Ensuite Axion-IA.com prend le relais. Vos cours passent d'abord : personne ne vous demande de suivre le dossier."
         ]
-      }
+      },
+      "accent": "dirigeant"
     },
     {
       "id": "montant",
       "intertitre": "Que prévoit le contrat pour la commission ?",
-      "accent": "commission",
       "fond": "sable",
       "bloc": {
         "type": "formule",
@@ -195,12 +199,12 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "commission"
     },
     {
       "id": "sources",
       "intertitre": "Où lire les règles pour un étudiant ?",
-      "accent": "règles",
       "fond": "ivoire",
       "bloc": {
         "type": "sites-officiels",
@@ -227,12 +231,12 @@
             "texte": "Les cotisations et déclarations d'une activité indépendante."
           }
         ]
-      }
+      },
+      "accent": "règles"
     },
     {
       "id": "cas",
       "intertitre": "Quelles entreprises un étudiant peut-il présenter ?",
-      "accent": "entreprises",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -251,28 +255,43 @@
           {
             "titre": "Une société de logistique",
             "texte": "Dirigée par un proche de votre famille : bons de livraison et tournées s'y préparent à la main.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un bureau d'études",
             "texte": "Votre ancien lieu de stage : les réponses aux consultations y prennent des soirées entières.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "fiche"
           },
           {
             "titre": "Une association sportive",
             "texte": "Vous y êtes bénévole : inscriptions et convocations reposent sur une seule salariée.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "agenda"
           }
         ]
-      }
+      },
+      "accent": "entreprises"
     }
   ],
-  "questionsIntertitre": "Et pour l'impôt, la formation et vos parents ?",
+  "premierClient": {
+    "intertitre": "Où un étudiant croise-t-il des dirigeants ?",
+    "accent": "croise-t-il",
+    "connaissances": "Famille, anciens élèves, associations d'école, intervenants : parlez de votre activité autour de vous et montrez un flyer.",
+    "visites": "Entre deux cours, passez voir quelques entreprises près du campus. Un étudiant qui se présente bien et laisse un document clair marque les esprits."
+  },
+  "questionsIntertitre": "Étudiant : quelles questions avant de présenter un dirigeant ?",
   "questions": [
     {
-      "question": "Mes commissions vont-elles sur la déclaration de mes parents ?",
-      "reponse": "D'après la fiche officielle, un étudiant rattaché au foyer de ses parents voit ses revenus de micro-entrepreneur portés sur leur déclaration. Sinon, il fait la sienne. Information générale, pas un conseil.",
+      "question": "Peut-on être étudiant et apporteur d'affaires en même temps ?",
+      "reponse": "Oui si vous êtes majeur avec un SIREN actif. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance, le cas échéant.",
       "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
         {
           "type": "plan12A",
           "ref": "A.3"
@@ -280,19 +299,64 @@
       ]
     },
     {
-      "question": "Faut-il une formation commerciale ?",
-      "reponse": "Non. Vous ne vendez rien et vous n'expliquez pas l'offre en détail : vous signalez une entreprise dont vous avez rencontré un responsable.",
+      "question": "Comment un étudiant obtient-il le SIREN nécessaire pour signer ?",
+      "reponse": "Par une déclaration de micro-entreprise sur le guichet en ligne des formalités. Faites la demande assez tôt : le numéro doit être en service le jour de la signature.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "a effectivement rencontré ou joint un"
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },
     {
-      "question": "Puis-je présenter l'entreprise de mes parents ?",
-      "reponse": "Oui si elle ne porte pas votre numéro SIREN et si elle ne vous emploie pas. Précisez ce lien avant de la déclarer : le cacher fait perdre la commission, même après paiement.",
+      "question": "Combien un étudiant touche-t-il pour une Journée IA apportée ?",
+      "reponse": "{{formuleCourte}} Vous n'avancez rien : c'est le règlement du client qui déclenche la somme.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        }
+      ]
+    },
+    {
+      "question": "Les commissions d'un étudiant figurent-elles sur les impôts des parents ?",
+      "reponse": "D'après la fiche officielle, un étudiant rattaché au foyer de ses parents voit ses revenus de micro-entrepreneur portés sur leur déclaration.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il une formation commerciale pour un étudiant apporteur ?",
+      "reponse": "Non. Vous ne vendez rien et n'expliquez pas l'offre en détail : vous signalez une entreprise dont vous avez rencontré un responsable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "Un étudiant peut-il présenter l'entreprise de ses parents ?",
+      "reponse": "Oui si elle ne porte pas votre numéro SIREN et ne vous emploie pas. Signalez ce lien à la société avant de la déclarer.",
       "sources": [
         {
           "type": "site",
@@ -303,6 +367,17 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
           "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on arrêter l'apport d'affaires pendant les examens ?",
+      "reponse": "Oui : aucun objectif n'est assigné et une période sans activité n'est pas un manquement. Vous reprenez quand vos cours le permettent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
         }
       ]
     }
@@ -331,9 +406,9 @@
     }
   ],
   "appel": {
-    "intertitre": "Vous étudiez et vous connaissez un dirigeant ?",
+    "intertitre": "Vous étudiez et connaissez un dirigeant ?",
     "accent": "dirigeant",
-    "texte": "Un rendez-vous en ligne permet de lire le contrat avec nous, avant toute signature."
+    "texte": "Prenez un rendez-vous : nous lisons le contrat avec vous avant toute signature."
   },
   "avantages": [],
   "droit": [
@@ -373,5 +448,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un étudiant peut-il viser les challenges ?",
+    "accent": "challenges",
+    "texte": "Entre partiels et stages, vous participez à un challenge si vous le voulez : règlement et dates figurent dans l'espace apporteur. Une Journée IA amenée par vous, facturée puis réglée, peut y rapporter une prime."
+  }
 }

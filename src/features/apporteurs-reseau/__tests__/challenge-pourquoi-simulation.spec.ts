@@ -612,6 +612,7 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
     await constater();
     const ecartees = (await expliquer(A1)).comparaison!.ecartees;
     expect(ecartees.map((e) => [e.factureId, e.motif])).toEqual([[tard, "payee_trop_tard"]]);
+    expect(ecartees[0]!.etaitComptee).toBe(false);
     expect(JSON.stringify(ecartees)).not.toContain(loin);
   });
 
@@ -621,6 +622,55 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
     h.e.commissions.find((c) => c["factureId"] === f)!["statut"] = "retenue";
     const c = (await expliquer(A1)).comparaison!;
     expect(c.ecartees.map((e) => [e.factureId, e.motif])).toEqual([[f, "commission_annulee"]]);
+    // Comptée au constat, plus aujourd'hui : l'espace ne la range pas avec les jamais comptées.
+    expect(c.ecartees[0]!.etaitComptee).toBe(true);
+  });
+
+  it("commande en deux factures, annulée après le constat : même jour qu'à l'époque, vrai motif", async () => {
+    const acompte = commande(h.e, { apporteurId: A1, journees: 10 });
+    const f = h.e.factures.find((x) => x["id"] === acompte)!;
+    const solde = `${acompte.slice(0, -4)}5e85`;
+    h.e.factures.push({
+      ...f,
+      id: solde,
+      numero: "SOLDE",
+      emiseAt: new Date("2027-01-10T10:00:00Z"),
+    });
+    const c = h.e.commissions.find((x) => x["factureId"] === acompte)!;
+    c["factureId"] = solde;
+    h.e.paiements.set(solde, new Date("2027-01-12T10:00:00Z"));
+    await constater();
+    const comptee = (await expliquer(A1)).comptees[0]!;
+    expect(comptee.factureId).toBe(acompte);
+    c["statut"] = "annulee";
+    const x = (await expliquer(A1)).comparaison!;
+    expect(x.ecartees.map((e) => [e.jourFacture, e.motif, e.etaitComptee])).toEqual([
+      [comptee.jourFacture, "commission_annulee", true],
+    ]);
+    // La porte de l'espace garde cette marque : l'écran range la vente sous « plus maintenant ».
+    const p = primeDe(A1);
+    p["statut"] = "validee";
+    const r = await expliquerPrimePourApporteur(p["id"] as string, A1);
+    expect(r.ok && r.explication.comparaison?.ecartees.map((e) => e.etaitComptee)).toEqual([true]);
+  });
+
+  it("comptée au constat, écartée depuis par la lecture : dite « comptée à l'époque »", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
+    challenge()["reglement"] = "Une vente trouvée par Axion ne compte pas.";
+    await constater();
+    h.e.origines!.push({ factureId: f, origine: "trouvee_par_axion", poseePar: "adm" });
+    const x = (await expliquer(A1)).comparaison!;
+    expect(x.ecartees.map((e) => [e.motif, e.etaitComptee])).toEqual([["trouvee_par_axion", true]]);
+  });
+
+  it("la porte de l'espace se sert de la lecture des ventes qu'on lui donne", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    await constater();
+    const p = primeDe(A1);
+    p["statut"] = "validee";
+    const lire = vi.fn(async () => ({ lues: [], nonReconnues: [] }));
+    await expliquerPrimePourApporteur(p["id"] as string, A1, lire);
+    expect(lire).toHaveBeenCalledTimes(1);
   });
 
   it("prime de présentation : pas de compte en Journées", async () => {

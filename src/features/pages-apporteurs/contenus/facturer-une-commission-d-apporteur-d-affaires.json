@@ -2,7 +2,7 @@
   "slug": "facturer-une-commission-d-apporteur-d-affaires",
   "misAJour": "2026-12-27",
   "titre": "Comment facturer une commission d'apporteur d'affaires ?",
-  "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, avoir, TVA et cotisations, point par point.",
+  "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, virement, TVA et cotisations, point par point.",
   "h1": "Comment facturer une commission d'apporteur d'affaires ?",
   "h1Accent": "facturer",
   "reponse": "Chez Axion-IA.com, vous n'écrivez pas la facture : la société l'établit à votre nom, c'est une autofacture. Elle est préparée quand le client a payé toute sa facture.",
@@ -17,7 +17,6 @@
     {
       "id": "circuit",
       "intertitre": "Dans quel ordre tout se passe-t-il ?",
-      "accent": "ordre",
       "fond": "sable",
       "bloc": {
         "type": "frise",
@@ -59,12 +58,12 @@
             "texte": "Le client a tout payé : votre commission suit, dans le délai écrit dans votre contrat."
           }
         ]
-      }
+      },
+      "accent": "ordre"
     },
     {
       "id": "roles",
       "intertitre": "Qui fait quoi autour de la facture ?",
-      "accent": "fait",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -105,18 +104,18 @@
           {
             "titre": "Reste à vous",
             "points": [
-              "Vérifier le document : trente jours pour contester ses mentions, douze mois pour contester le calcul.",
+              "Vérifier le document : trente jours pour contester ses mentions, douze mois pour le calcul.",
               "Tenir à jour votre régime de taxe et vos coordonnées bancaires.",
               "Déclarer vos sommes et payer vos cotisations."
             ]
           }
         ]
-      }
+      },
+      "accent": "fait"
     },
     {
       "id": "autofacture",
       "intertitre": "Qu'est-ce qu'une autofacture ?",
-      "accent": "autofacture",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -138,15 +137,14 @@
         ],
         "paragraphes": [
           "C'est une facture émise par le client au nom de son prestataire, grâce à un mandat de facturation. Le document porte la mention d'autofacturation.",
-          "Une autofacture couvre un paiement complet. Si plusieurs commissions deviennent dues le même jour, un seul document les réunit. Le mandat peut être dénoncé avec un préavis de trente jours.",
-          "La fiche publique sur les mentions d'une facture figure plus bas. Information générale, pas un conseil."
+          "Un seul document réunit les commissions dues le même jour. La fiche publique figure plus bas. Information générale, pas un conseil."
         ]
-      }
+      },
+      "accent": "autofacture"
     },
     {
       "id": "exemple",
       "intertitre": "Quel montant peut figurer sur une facture ?",
-      "accent": "montant",
       "fond": "ivoire",
       "bloc": {
         "type": "exemple-contrat",
@@ -166,57 +164,15 @@
           "À titre indicatif, selon le contrat : {{exempleBase}} HT de mise en service payés en entier donnent {{exempleResultat}} HT sur votre document.",
           "Ce montant est brut et hors taxes : la société n'en retire ni vos impôts ni vos cotisations."
         ]
-      }
-    },
-    {
-      "id": "avoir",
-      "intertitre": "Que se passe-t-il en cas d'avoir ?",
-      "accent": "avoir",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**Lorsque le client est remboursé en totalité par un avoir, la commission correspondante est annulée"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "À défaut de commissions à venir permettant cette imputation dans un délai de douze mois"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "Aucun avoir",
-            "texte": "Le document reste tel quel et le virement suit dans le délai prévu."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Avoir total au client",
-            "texte": "Un avoir d'autofacture annule la somme, ou la reprend sur vos commissions suivantes si elle a déjà été payée. Si vos commissions des douze mois suivants ne suffisent pas, Axion-IA.com peut réclamer le reste par écrit."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Avoir partiel au client",
-            "texte": "La somme est recalculée sur le prix net, et l'écart fait l'objet d'une reprise."
-          }
-        ]
-      }
+      },
+      "accent": "montant"
     },
     {
       "id": "taxe",
       "intertitre": "Et la TVA, et les cotisations ?",
-      "accent": "cotisations",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -238,17 +194,29 @@
             "citation": "**6.3** L'Apporteur garantit l'exactitude"
           }
         ],
-        "paragraphes": [
-          "La facture suit le régime de taxe que vous avez déclaré. En franchise en base, elle porte la mention de non-application prévue par le code des impôts.",
-          "Ne choisissez pas un régime au hasard : une information inexacte peut vous coûter un rappel. Un comptable peut confirmer le vôtre.",
-          "Les cotisations et les impôts sur ces sommes sont à votre charge. Information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "Votre régime de taxe",
+            "texte": "La facture suit celui que vous déclarez. En franchise en base, elle porte la mention de non-application prévue par le code.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Un doute",
+            "texte": "Un comptable confirme votre régime : mieux vaut le vérifier avant la première facture.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Vos charges",
+            "texte": "Cotisations et impôts sur ces sommes sont à votre charge. Information générale, pas un conseil.",
+            "dessin": "fiche"
+          }
         ]
-      }
+      },
+      "accent": "cotisations"
     },
     {
       "id": "sources",
       "intertitre": "Où lire les règles de facturation ?",
-      "accent": "règles",
       "fond": "ivoire",
       "bloc": {
         "type": "sites-officiels",
@@ -275,12 +243,12 @@
             "texte": "Pour les déclarations et cotisations."
           }
         ]
-      }
+      },
+      "accent": "règles"
     },
     {
       "id": "cas-types",
       "intertitre": "Quel type de client donne lieu à ces documents ?",
-      "accent": "client",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -294,27 +262,32 @@
           {
             "titre": "Un négoce de boissons",
             "texte": "La commande payée par ce client déclenche un document à votre nom.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un établissement public de coopération culturelle",
             "texte": "Le même circuit s'applique quand le payeur est un organisme public.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           }
         ]
-      }
+      },
+      "accent": "client"
     }
   ],
-  "questionsIntertitre": "Que vérifie-t-on sur ses documents ?",
+  "premierClient": {
+    "intertitre": "Avant la première facture, quel premier client ?",
+    "accent": "premier client",
+    "connaissances": "Un dirigeant de votre connaissance qui lit le flyer et accepte d'être présenté. La facture viendra après le paiement de sa journée.",
+    "visites": "Tenez un tableau simple de vos visites : entreprise, date, flyer remis, réponse. Il vous servira aussi au moment de facturer."
+  },
+  "questionsIntertitre": "Autofacture et commission : que vérifient les apporteurs ?",
   "questions": [
     {
-      "question": "Où retrouver mes factures et mes documents ?",
-      "reponse": "Ils vous sont envoyés par courrier électronique, et votre espace personnel liste vos factures quand il est ouvert.",
+      "question": "Comment un apporteur d'affaires facture-t-il sa commission chez Axion-IA.com ?",
+      "reponse": "Il ne la facture pas lui-même : la société établit une autofacture à son nom quand le client a payé toute sa facture, puis vire la somme.",
       "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.7"
-        },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -323,23 +296,61 @@
       ]
     },
     {
-      "question": "Puis-je émettre moi-même la facture ?",
-      "reponse": "Non, tant que le mandat est en cours : la société l'établit à votre nom. Après la fin du mandat, vous facturez vous-même. Le paiement suit la réception d'une facture conforme, à l'échéance prévue au contrat.",
+      "question": "Où retrouver ses factures de commission d'apporteur ?",
+      "reponse": "Elles arrivent par courrier électronique, chacune avec son décompte. L'espace personnel liste aussi vos factures de commission lorsqu'il est ouvert.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "ne fait obstacle ni à l'acquisition ni au paiement des commissions"
+          "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
         },
+        {
+          "type": "plan12A",
+          "ref": "A.7"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur peut-il émettre lui-même sa facture de commission ?",
+      "reponse": "Pas tant que le mandat de facturation est en cours. Après sa fin, vous facturez vous-même, et le paiement suit la réception d'une facture conforme.",
+      "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "qu'il facture lui-même par une facture"
-        },
+        }
+      ]
+    },
+    {
+      "question": "Que contient le décompte joint à une autofacture ?",
+      "reponse": "Le prix facturé, le prix public, la commission calculée et la date du paiement du client, pour vérifier chaque ligne en un coup d'œil.",
+      "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "intervient dans les trente jours de la réception de la facture conforme"
+          "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il être assujetti à la TVA pour facturer une commission ?",
+      "reponse": "Non. En franchise en base, la facture porte la mention de non-application. Sinon la taxe s'ajoute à la commission, selon le régime déclaré.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "TVA non applicable, article 293 B du CGI"
+        }
+      ]
+    },
+    {
+      "question": "Comment contester le calcul d'une commission facturée ?",
+      "reponse": "Écrivez à la société : le contrat laisse trente jours pour les mentions du document et douze mois pour le calcul.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**6.3** L'Apporteur garantit l'exactitude"
         }
       ]
     }
@@ -365,7 +376,7 @@
   "appel": {
     "intertitre": "Une question sur le circuit des factures ?",
     "accent": "factures",
-    "texte": "Le rendez-vous sert aussi à relire ces articles du contrat avec vous."
+    "texte": "Prenez un rendez-vous pour relire ces articles du contrat avec nous."
   },
   "avantages": [],
   "droit": [
@@ -375,5 +386,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Les challenges passent-ils par la facture ?",
+    "accent": "challenges",
+    "texte": "La prime d'un challenge peut s'ajouter à la commission. Son règlement et ses dates, publiés dans votre espace, disent quelles Journées IA facturées puis payées comptent. Participer reste libre, sans objectif imposé."
+  }
 }

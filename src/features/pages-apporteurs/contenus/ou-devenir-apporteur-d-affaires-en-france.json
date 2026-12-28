@@ -33,9 +33,10 @@
           }
         ],
         "paragraphes": [
-          "Non. Vous pouvez vivre dans une grande agglomération comme dans un bourg : ce qui compte, c'est de connaître des responsables d'entreprise, d'association ou de collectivité.",
-          "Une structure située loin de chez vous peut aussi être présentée, dès lors que vous avez rencontré ou joint l'un de ses représentants."
-        ]
+          "Non. Grande agglomération ou bourg, ce qui compte est de connaître des responsables d'entreprise, d'association ou de collectivité.",
+          "Une structure loin de chez vous peut aussi être présentée, dès lors que vous avez rencontré ou joint l'un de ses représentants."
+        ],
+        "dessin": "route"
       }
     },
     {
@@ -61,7 +62,7 @@
           "Aucun secteur géographique ne vous est attribué, et personne n'en reçoit un.",
           "La protection porte sur l'établissement que vous déclarez, pas sur une ville ni un département.",
           "Le contrat est le même, que vous soyez au nord ou au sud.",
-          "Une autre personne peut présenter des entreprises près de chez vous."
+          "Vous gardez la liberté de présenter des entreprises près de chez vous comme ailleurs."
         ]
       }
     },
@@ -70,7 +71,7 @@
       "intertitre": "Qu'a chaque région de particulier ?",
       "accent": "région",
       "fond": "peche",
-      "chapo": "Voici les régions de métropole, chacune avec un trait de son économie.",
+      "chapo": "Voici les régions de métropole, avec un trait de leur économie pour repérer vos contacts.",
       "bloc": {
         "type": "cartes",
         "sources": [
@@ -235,8 +236,10 @@
           }
         ],
         "paragraphes": [
-          "Vous réservez un créneau en ligne pour parler de votre réseau de relations. Après signature, vous déclarez les entreprises depuis votre lien personnel, où que vous soyez."
-        ]
+          "Vous réservez un créneau en ligne pour parler de vos relations.",
+          "Après signature, vous déclarez les entreprises depuis votre lien personnel, où que vous soyez."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -256,17 +259,20 @@
           {
             "titre": "Un transporteur de la vallée du Rhône",
             "texte": "Vous habitez ailleurs, mais son directeur est un ancien collègue : la distance ne change rien.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un atelier de mécanique de précision",
             "texte": "Situé près de chez vous, il vous a parlé de ses plans à classer.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une fédération professionnelle",
             "texte": "Son secrétaire général, que vous avez rencontré grâce à une relation commune, couvre plusieurs départements.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -293,8 +299,100 @@
     }
   ],
   "appel": {
-    "intertitre": "Vos relations sont-elles loin de votre domicile ?",
-    "accent": "relations",
-    "texte": "Prenez un créneau et racontez-nous où elles se trouvent : nous verrons comment les déclarer."
-  }
+    "intertitre": "Où vivent les dirigeants que vous connaissez ?",
+    "accent": "dirigeants",
+    "texte": "Prenez rendez-vous et racontez-nous où se trouvent vos relations : nous verrons comment les déclarer."
+  },
+  "challenges": {
+    "intertitre": "Loin des grandes villes, quelle prime viser ?",
+    "accent": "prime",
+    "texte": "Où que vous habitiez, un challenge publié dans votre espace vaut pour les Journées IA facturées puis payées par vos entreprises : sa prime s'ajoute à la commission, et participer reste libre."
+  },
+  "premierClient": {
+    "intertitre": "Par où commencer dans votre région ?",
+    "accent": "votre région",
+    "connaissances": "Pensez aux dirigeants de votre commune, de votre club de sport, ou croisés dans d'anciens emplois. Remettez-leur un flyer en main propre.",
+    "visites": "Zones d'activités, pépinières, parcs industriels : chaque territoire a les siens. Avancez un secteur après l'autre, flyers en main."
+  },
+  "questionsIntertitre": "Quelles questions sur le lieu où exercer ?",
+  "questions": [
+    {
+      "question": "Peut-on devenir apporteur d'affaires quand on habite à la campagne ?",
+      "reponse": "Oui. Votre lieu de vie ne change rien : il faut connaître des responsables d'entreprise ou d'association et détenir un SIREN actif pour signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Existe-t-il des zones réservées à un apporteur d'affaires dans mon département ?",
+      "reponse": "Non. Aucun territoire n'est attribué à personne. La protection porte sur l'établissement que vous déclarez, pas sur une ville ou un département.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**, ni au profit de l'Apporteur sur un territoire, un secteur"
+        }
+      ]
+    },
+    {
+      "question": "Comment trouver des entreprises à présenter dans ma région ?",
+      "reponse": "Partez de vos relations : anciens collègues, clients, fournisseurs, membres d'un club local. Choisissez un responsable que vous avez rencontré et dont vous connaissez une tâche pénible.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter une entreprise située à l'autre bout de la France ?",
+      "reponse": "Oui, si vous avez rencontré ou joint l'un de ses représentants. La Journée IA se tient dans ses locaux, partout en France.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il se déplacer chez le client quand on vit loin de lui ?",
+      "reponse": "Non. Vous faites les présentations, puis l'équipe d'Axion-IA.com prend le relais et réalise La Journée IA dans les locaux du client.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je être apporteur d'affaires en plus de mon activité locale ?",
+      "reponse": "Oui. Le contrat ne demande aucune exclusivité : vous gardez votre activité et présentez des entreprises à votre rythme, avec un SIREN actif.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ]
 }

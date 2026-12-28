@@ -1,10 +1,10 @@
 {
   "slug": "vivre-de-l-apport-d-affaires",
   "titre": "Peut-on vivre de l'apport d'affaires ?",
-  "description": "Activité principale et commission sans fixe : ce qui fait le total, ce qui le limite et par quoi commencer avant de tout miser dessus.",
+  "description": "Faire de l'apport d'affaires une activité suivie : les étapes, les leviers entre vos mains, les montants à lire et la façon de démarrer.",
   "h1": "Peut-on vivre de l'apport d'affaires ?",
   "h1Accent": "vivre",
-  "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et personne ne peut le prévoir pour vous. Cette page montre ce qui limite ce total et comment le confronter à vos propres chiffres.",
+  "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et vos relations en sont le premier moteur. Cette page montre les étapes et comment comparer vos commissions possibles à vos dépenses.",
   "fil": "En vivre",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -38,27 +38,27 @@
         "etapes": [
           {
             "titre": "Un dirigeant dit oui",
-            "texte": "Il accepte que vous donniez ses coordonnées. Rien n'est gagné à ce stade : c'est une simple ouverture."
+            "texte": "Il accepte que vous donniez ses coordonnées : c'est la première ouverture."
           },
           {
             "titre": "Il prend rendez-vous",
-            "texte": "L'entreprise réserve elle-même son créneau. Beaucoup peut se jouer ici, et vous ne décidez pas à sa place."
+            "texte": "L'entreprise réserve elle-même son créneau, au moment qui lui convient."
           },
           {
             "titre": "L'entreprise commande",
-            "texte": "Elle signe un devis, ou elle renonce. Une présentation sans commande ne produit aucune somme."
+            "texte": "Elle signe un devis préparé par Axion-IA.com, qui réalise la prestation."
           },
           {
-            "titre": "Il paie toute la facture",
-            "texte": "Votre commission naît à ce moment. Entre la première étape et celle-ci, le délai varie d'un dossier à l'autre."
+            "titre": "L'entreprise paie sa facture",
+            "texte": "La commission est due quand le client a payé toute sa facture."
           }
         ]
       }
     },
     {
       "id": "leviers",
-      "intertitre": "Qu'est-ce qui dépend de vous, et qu'est-ce qui vous échappe ?",
-      "accent": "échappe",
+      "intertitre": "Qui fait quoi pour faire grandir vos commissions ?",
+      "accent": "commissions",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -88,13 +88,12 @@
             ]
           },
           {
-            "titre": "Hors de vos mains",
-            "croix": true,
+            "titre": "Porté par Axion-IA.com",
             "points": [
-              "La décision d'acheter",
-              "La date de la signature et celle du paiement",
-              "Le prix finalement facturé, remise comprise",
-              "Un avoir accordé après coup"
+              "Le rendez-vous et l'offre",
+              "Le devis et la facture",
+              "La réalisation de la prestation",
+              "Le suivi de votre commission dans l'espace"
             ]
           }
         ]
@@ -129,9 +128,10 @@
         ],
         "paragraphes": [
           "Pour une entreprise qui vous est attribuée, les commandes prévues à la grille et signées pendant cette période comptent, quel que soit leur nombre.",
-          "À l'inverse, rien ne vous en promet une seule. Aucun volume ne vous est demandé, et aucun résultat n'est annoncé d'avance.",
-          "La vraie borne se trouve ailleurs : le cercle des dirigeants qui vous font confiance se renouvelle lentement."
-        ]
+          "Aucun volume n'est exigé de vous.",
+          "La croissance vient surtout du cercle des dirigeants qui vous font confiance : cultivez-le."
+        ],
+        "dessin": "reunion"
       }
     },
     {
@@ -157,18 +157,17 @@
           }
         ],
         "points": [
-          "Écrivez ce que coûte votre vie courante, sans oublier les frais de votre activité : ils restent à votre charge.",
+          "Écrivez ce que coûte votre vie courante, y compris les frais de votre activité.",
           "Comptez les dirigeants que vous pourriez appeler dès maintenant, un par un, avec leur nom.",
-          "Retirez ceux pour qui le moment n'est manifestement pas venu.",
-          "Gardez en tête que les montants sont calculés avant vos cotisations et votre impôt.",
-          "Prévoyez une réserve : des semaines sans aucun encaissement sont possibles."
+          "Classez-les du plus au moins mûr pour le sujet.",
+          "Gardez en tête que les montants sont calculés avant cotisations et impôt."
         ]
       }
     },
     {
       "id": "urgence",
-      "intertitre": "Et si vous avez besoin d'argent tout de suite ?",
-      "accent": "tout de suite",
+      "intertitre": "Comment démarrer en parallèle d'une autre ressource ?",
+      "accent": "en parallèle",
       "fond": "peche",
       "bloc": {
         "type": "paragraphes",
@@ -189,9 +188,10 @@
           }
         ],
         "paragraphes": [
-          "Alors l'apport d'affaires n'est pas la bonne réponse. La commission n'est due qu'une fois la facture du client réglée en entier, et ce moment ne dépend pas de vous.",
-          "Entre une présentation et ce paiement, la durée n'est fixée par personne, et un acompte du client ne déclenche rien. Gardez une ressource déjà en place : l'apport reste un complément éventuel."
-        ]
+          "Lancez-vous à côté de ce qui vous fait vivre aujourd'hui : vous gardez votre rythme pendant que les premières commandes se construisent.",
+          "Le paiement de chaque commission suit le règlement de la facture par le client, dans le délai écrit dans votre contrat."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -270,12 +270,14 @@
           {
             "titre": "Un bureau d'études thermiques",
             "texte": "Des ingénieurs rédigent des rapports proches les uns des autres et un secrétariat suit les relances.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un office de tourisme",
             "texte": "Une petite équipe d'accueil répond aux mêmes demandes et prépare des programmes à chaque saison.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "route"
           }
         ]
       }
@@ -298,17 +300,23 @@
           }
         ],
         "paragraphes": [
-          "Commencez à côté de votre situation actuelle, avec quelques dirigeants. Vous verrez combien acceptent, combien commandent et combien de temps passe avant le paiement.",
+          "Avec quelques dirigeants, vous verrez combien acceptent, combien commandent et combien de temps passe avant le paiement.",
           "La Journée IA sert bien à cet essai : vous présentez la personne, et l'équipe explique la journée."
         ]
       }
     }
   ],
-  "questionsIntertitre": "Quelles questions se poser avant de tout arrêter pour cela ?",
+  "premierClient": {
+    "intertitre": "Comment bâtir une activité régulière ?",
+    "accent": "activité régulière",
+    "connaissances": "Commencez par vos relations et demandez-leur à qui parler ensuite. Laissez deux flyers à chacun : un à garder, un à transmettre.",
+    "visites": "Installez une habitude : quelques visites chaque semaine, un secteur à la fois. Notez chaque flyer remis pour savoir où revenir."
+  },
+  "questionsIntertitre": "Quelles questions se poser avant d'en faire son activité ?",
   "questions": [
     {
       "question": "Faut-il quitter son activité actuelle pour se lancer ?",
-      "reponse": "Non. Le contrat ne demande aucune exclusivité. Attendez d'avoir vu plusieurs commandes payées avant de modifier votre situation.",
+      "reponse": "Non. Vous restez libre d'exercer ailleurs. Attendez d'avoir vu plusieurs commandes payées en entier avant de modifier votre situation actuelle.",
       "sources": [
         {
           "type": "plan12A",
@@ -317,8 +325,33 @@
       ]
     },
     {
-      "question": "Une présentation restée sans suite donne-t-elle un dédommagement ?",
-      "reponse": "Non. Seule une commande payée en entier ouvre un droit. Le temps passé n'est pas indemnisé.",
+      "question": "Qui peut me dire ce qui restera après les prélèvements ?",
+      "reponse": "L'Urssaf pour les cotisations, et un expert-comptable pour votre situation propre : apportez-leur vos hypothèses de commandes, ils raisonneront sur le net.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    },
+    {
+      "question": "Combien d'entreprises faut-il présenter pour vivre de l'apport d'affaires ?",
+      "reponse": "Il n'existe pas de nombre fixé : le total dépend des commandes payées. Testez avec quelques dirigeants et mesurez avant d'élargir.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment augmenter ses commissions d'apporteur dans l'IA ?",
+      "reponse": "Entretenez vos relations et choisissez des dirigeants concernés ; les commandes signées pendant l'attribution comptent, quel que soit leur nombre.",
       "sources": [
         {
           "type": "plan12A",
@@ -327,12 +360,31 @@
       ]
     },
     {
-      "question": "Qui peut me dire ce qui restera après les prélèvements ?",
-      "reponse": "L'Urssaf pour les cotisations, et un expert-comptable pour votre situation propre. Cette page ne calcule rien de net.",
+      "question": "Peut-on vivre de l'apport d'affaires à côté d'un emploi salarié ?",
+      "reponse": "C'est possible à côté, si votre contrat de travail le permet et avec un SIREN actif. Savoir si cela suffit à vivre dépend des commandes payées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quel revenu espérer en recommandant La Journée IA à plusieurs dirigeants ?",
+      "reponse": "Votre total annuel dépend de vos dossiers : chaque journée réglée ouvre un forfait, chaque mise en service un pourcentage, selon le contrat.",
       "sources": [
         {
           "type": "plan12A",
-          "ref": "B.1"
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -363,7 +415,7 @@
   "appel": {
     "intertitre": "Vous voulez tester l'idée avant de vous engager ?",
     "accent": "tester",
-    "texte": "Un rendez-vous sert à poser vos chiffres et vos doutes. Le contrat se lit ensuite, avant toute signature."
+    "texte": "Prenez rendez-vous pour poser vos chiffres. Le contrat se lit ensuite, avant toute signature."
   },
   "avantages": ["liberte", "contrat-lisible"],
   "droit": [
@@ -373,5 +425,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Vivre de l'apport : et les challenges ?",
+    "accent": "challenges",
+    "texte": "Qui veut en faire une activité suivie peut aussi viser les challenges : règlement et dates dans l'espace, participation libre, et une prime qui s'ajoute à la commission sur les Journées IA payées."
+  }
 }

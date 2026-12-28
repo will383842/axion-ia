@@ -383,6 +383,63 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     }
   });
 
+  it("challenges : le même texte ne sert jamais à deux pages", () => {
+    const bloc = (intertitre: string, texte: string) => ({ intertitre, texte });
+    const commun = bloc(
+      "Quelle prime pour ce mois ?",
+      "Un challenge du moment ajoute une prime à votre commission, sur des Journées IA facturées puis payées, et la participation reste libre.",
+    );
+    const autre = bloc(
+      "Et les challenges, comment ça marche ?",
+      "Le règlement est publié dans votre espace. Chaque challenge récompense les présentations réussies par une prime prévue dans un avenant signé.",
+    );
+    const erreurs = (x: typeof commun, y: typeof commun) => {
+      const [un, deux] = [temoin(), temoin()];
+      un.challenges = x;
+      deux.challenges = y;
+      deux.slug = "simulateur-commission-apporteur-d-affaires";
+      const [r] = controler(
+        [
+          { slug: un.slug, brut: un },
+          { slug: deux.slug, brut: deux },
+        ],
+        OPTIONS,
+      );
+      return r!.erreurs.join("\n");
+    };
+    expect(erreurs(commun, commun)).toMatch(/challenges : texte trop proche/);
+    expect(erreurs(commun, autre)).not.toMatch(/challenges : .*trop proche/);
+  });
+
+  it("premier client : exigé sur chaque page, avec les flyers, sans téléphone, jamais recopié", () => {
+    const passer = (...pages: ReturnType<typeof temoin>[]) =>
+      controler(
+        pages.map((brut) => ({ slug: brut.slug, brut })),
+        OPTIONS,
+      )[0]!.erreurs.join("\n");
+    const sans = temoin();
+    delete sans.premierClient;
+    expect(passer(sans)).toMatch(/premierClient/);
+
+    const texte =
+      "Commencez par une personne de confiance et laissez-lui un document à lire quand elle veut.";
+    const muet = temoin();
+    muet.premierClient = { ...muet.premierClient!, connaissances: texte, visites: texte };
+    expect(passer(muet)).toMatch(/le texte parle des flyers/);
+
+    const appel = temoin();
+    appel.premierClient = {
+      ...appel.premierClient!,
+      visites:
+        "Passez un appel à chaque entreprise de votre rue, puis envoyez-lui le flyer de votre choix.",
+    };
+    expect(passer(appel)).toMatch(/on ne démarche pas par téléphone/);
+
+    const [un, deux] = [temoin(), temoin()];
+    deux.slug = "simulateur-commission-apporteur-d-affaires";
+    expect(passer(un, deux)).toMatch(/premierClient : .*proche/);
+  });
+
   it("sommaire et lien vers une page fermée : rien n'est rendu", async () => {
     const page = temoin();
     page.sections = [
