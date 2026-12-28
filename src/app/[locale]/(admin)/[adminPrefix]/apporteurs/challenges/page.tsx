@@ -19,6 +19,9 @@ import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupte
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
+import { prisma } from "@/lib/prisma";
 import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -47,6 +50,23 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   const peutEcrire = peutEngager(acces.role, "facturer");
   // La liste est ouverte plus largement que ces deux pages : ne pas montrer un lien qui refuse.
   const liensProgramme = challengesPaliersActifs() && peutOuvrirRubriqueApporteurs(acces.role);
+  const etatSeul =
+    !liensProgramme && challengesPrimesActifs() && peutOuvrirRubriqueApporteurs(acces.role);
+  // Combien de primes attendent, challenge par challenge : un nombre seul, jamais un nom.
+  const voitLesPrimes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
+  const enAttente = new Map(
+    voitLesPrimes
+      ? (
+          await prisma.challengePrime
+            .groupBy({
+              by: ["challengeId"],
+              where: { statut: "a_valider" },
+              _count: { _all: true },
+            })
+            .catch(() => [])
+        ).map((g) => [g.challengeId, g._count._all])
+      : [],
+  );
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
@@ -81,6 +101,13 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           aucun décompte, aucun objectif individuel.
         </p>
       </AdminCard>
+      {etatSeul ? (
+        <p className="text-[length:var(--text-admin-sm)]">
+          <Link href={`${base}/etat`} className="underline">
+            État du programme
+          </Link>
+        </p>
+      ) : null}
       {liensProgramme ? (
         <p className="flex flex-wrap gap-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]">
           <Link href={`${base}/etat`} className="underline">
@@ -142,6 +169,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
                   {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
+                  {enAttente.has(c.id) ? (
+                    <Link
+                      href={`${base}/${c.id}/primes`}
+                      className="inline-flex min-h-[44px] items-center underline"
+                    >
+                      {enAttente.get(c.id)} prime(s) à valider
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ul>

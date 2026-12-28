@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
   compter: vi.fn(async (..._a: unknown[]) => 7),
 }));
 
+vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
+  appliquerAmeliorationAction: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -104,8 +107,8 @@ describe("A5 : bloc « Annonce par e-mail » à la publication", () => {
     expect(screen.getByRole("link", { name: "Voir l'e-mail" }).getAttribute("href")).toBe(
       "/fr/admin/emails/gabarits/apporteur-challenge-annonce",
     );
-    const case5 = document.querySelector('input[name="case5"]') as HTMLInputElement;
-    expect(case5.required).toBe(true);
+    const case6 = document.querySelector('input[name="case6"]') as HTMLInputElement;
+    expect(case6.required).toBe(true);
     expect(
       screen.getByText(/partira aux apporteurs sous contrat le 20\/12\/2098, une seule fois/),
     ).toBeTruthy();
@@ -116,7 +119,7 @@ describe("A5 : bloc « Annonce par e-mail » à la publication", () => {
       delete process.env[cle];
       render(await Fiche({ params, searchParams: sp }));
       expect(screen.queryByText("Annonce par e-mail")).toBeNull();
-      expect(document.querySelector('input[name="case5"]')).toBeNull();
+      expect(document.querySelector('input[name="case6"]')).toBeNull();
       expect(screen.getByText("Aucun e-mail d'annonce ne partira pour ce challenge.")).toBeTruthy();
       expect(h.compter).not.toHaveBeenCalled();
     },
