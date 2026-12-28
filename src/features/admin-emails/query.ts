@@ -31,6 +31,11 @@ import {
   idsLiesAuClient,
   type ClientDuJournal,
 } from "./rattachement-client";
+import {
+  clauseSansProteges,
+  destinatairesFermes,
+  reconnaitreProtegees,
+} from "./destinataires-proteges";
 // ⚠️ Tout vient du module PUR. Importer `whereEchecsDeLaSerie` depuis
 // `@/server/email/health` tirait `@/server/notifications` → `next-auth` →
 // `next/server` dans les tests d'écran, dont la collecte échouait avant le
@@ -124,6 +129,8 @@ export type SessionFiltree = {
 export type LigneEmail = {
   /** Ligne « en attente » trop ancienne : « Reprendre l'envoi » est proposé. */
   reprenable?: boolean;
+  /** Masquée pour ce rôle : comptée, sans adresse, ni objet, ni motif, ni rattachement. */
+  protege?: boolean;
   /** Lien de signature refusé au rendu : aucun renvoi d'ici (le devis repart depuis sa fiche). */
   lienRefuse?: boolean;
   /** Issue inconnue : le message est peut-être arrivé, aucun renvoi d'ici. */
@@ -435,12 +442,20 @@ export function peutEtreReprise(
   return maintenant - l.dueAt.getTime() > DELAI_REPRISE_MS;
 }
 
+/** Un motif rendu par un relais peut recopier une adresse. */
+const sansAdresses = (motif: string | null): string | null =>
+  motif?.replace(/[^\s<>"']+@[^\s<>"']+/g, "(adresse masquée)") ?? null;
+
 export async function resumerEchecsRenvoyables(
+  role: string | null | undefined,
   maintenant: Date = new Date(),
 ): Promise<EchecsRenvoyables> {
+  const ferme = destinatairesFermes(role);
   const depuis = new Date(maintenant.getTime() - FENETRE_RENVOI_JOURS * 24 * 3600_000);
 
   const champs = {
+    entityType: true,
+    entityId: true,
     recipient: true,
     template: true,
     error: true,
@@ -461,7 +476,8 @@ export async function resumerEchecsRenvoyables(
           AND: [horsIssueDouteuse()],
         },
         orderBy: { failedAt: "desc" },
-        take: PLAFOND_RENVOI_LOT,
+        // Rôle fermé : on écarte en mémoire, puis on coupe au plafond.
+        take: ferme ? PLAFOND_RENVOI_LOT * 10 : PLAFOND_RENVOI_LOT,
         select: champs,
       }),
       prisma.emailLog.count({
@@ -490,7 +506,12 @@ export async function resumerEchecsRenvoyables(
     // Le STOCK : ce qu'il y a à rattraper. Aucune prétention de consécutivité,
     // d'où `resumerEchecs` et non `analyserSerie` — c'est précisément la faute
     // que la relecture a relevée.
-    const stock = resumerEchecs(lignes as LigneEchec[]);
+    let visibles = lignes;
+    if (ferme) {
+      const protegee = await reconnaitreProtegees(lignes);
+      visibles = lignes.filter((l) => !protegee(l)).slice(0, PLAFOND_RENVOI_LOT);
+    }
+    const stock = resumerEchecs(visibles as LigneEchec[]);
 
     // La SÉRIE : lue avec la borne de la sonde, donc réellement consécutive.
     // C'est elle, et elle seule, qui autorise le rouge.
@@ -512,10 +533,14 @@ export async function resumerEchecsRenvoyables(
       total: stock.total,
       destinatairesDistincts: stock.destinatairesDistincts,
       depuis: stock.depuis,
-      motif: dernierEstLienRefuse ? serie.motif : stock.motif,
+      motif: ferme
+        ? sansAdresses(dernierEstLienRefuse ? serie.motif : stock.motif)
+        : dernierEstLienRefuse
+          ? serie.motif
+          : stock.motif,
       sansJob,
       lienRefuse,
-      tronque: lignes.length === PLAFOND_RENVOI_LOT,
+      tronque: visibles.length === PLAFOND_RENVOI_LOT,
       panneEnCours,
       luA: maintenant,
     };
@@ -526,7 +551,29 @@ export async function resumerEchecsRenvoyables(
   }
 }
 
-export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementEmails> {
+/** La ligne d'un candidat ou d'un apporteur, telle qu'un rôle fermé la reçoit. */
+function masquerLigne(l: LigneEmail): LigneEmail {
+  return {
+    ...l,
+    protege: true,
+    recipient: "",
+    objet: null,
+    error: null,
+    bounceReason: null,
+    providerMessageId: null,
+    jobId: null,
+    entityType: null,
+    entityId: null,
+    client: null,
+    reprenable: false,
+  };
+}
+
+export async function chargerEmails(
+  filtres: FiltresEmails,
+  role: string | null | undefined,
+): Promise<ChargementEmails> {
+  const ferme = destinatairesFermes(role);
   const vide: ChargementEmails = {
     lignes: [],
     total: 0,
@@ -616,6 +663,14 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
     perimetre = { ...perimetre, ...clauseEmailsApporteur(filtres.apporteurId, membreId) };
   }
 
+  if (ferme && recherche) {
+    try {
+      perimetre = { ...perimetre, AND: await clauseSansProteges(perimetre) };
+    } catch {
+      return vide;
+    }
+  }
+
   const where = {
     ...perimetre,
     ...(filtres.statut ? { status: filtres.statut } : {}),
@@ -680,15 +735,20 @@ export async function chargerEmails(filtres: FiltresEmails): Promise<ChargementE
       parStatutBrut.find((r) => r.status === s)?._count._all ?? 0;
 
     const clients = await clientsDesLignes(lignes);
+    const protegee = ferme ? await reconnaitreProtegees(lignes) : null;
     return {
-      lignes: lignes.map(({ contenu, dueAt, ...l }) => ({
-        ...l,
-        reprenable: peutEtreReprise({ ...l, dueAt }),
-        lienRefuse: estLienRefuse(l.error),
-        issueDouteuse: estMotifIssueDouteuse(l.error),
-        objet: contenu?.subject ?? null,
-        client: clients.get(l.id) ?? null,
-      })),
+      lignes: lignes.map((brute) => {
+        const { contenu, dueAt, ...l } = brute;
+        const ligne: LigneEmail = {
+          ...l,
+          reprenable: peutEtreReprise({ ...l, dueAt }),
+          lienRefuse: estLienRefuse(l.error),
+          issueDouteuse: estMotifIssueDouteuse(l.error),
+          objet: contenu?.subject ?? null,
+          client: clients.get(l.id) ?? null,
+        };
+        return protegee?.(brute) ? masquerLigne(ligne) : ligne;
+      }),
       total,
       page: filtres.page,
       pages: Math.max(1, Math.ceil(total / PAR_PAGE)),

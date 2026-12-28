@@ -22,6 +22,8 @@ import { masquerSecretsEmail, masquerSecretsTexte } from "@/lib/email/masquer-se
 import { extrairePreEntete } from "@/lib/email/apercu-lecteur";
 import { enveloppeExpedition } from "@/lib/email/enveloppe";
 import { peutConsulter, peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
+import { estApporteur } from "@/lib/commercial-application/est-apporteur";
+import { destinatairesFermes, reconnaitreProtegees } from "./destinataires-proteges";
 
 export type SourceReponse = "demande" | "candidature";
 export type StatutReponse = "en_attente" | "envoye" | "rebond" | "indesirable" | "echec";
@@ -148,7 +150,8 @@ export async function listerReponsesManuelles(
     rechercheNonApplicable: false,
   };
 
-  const demandes = definition("demande")!.habilite(role);
+  const ferme = destinatairesFermes(role);
+  let demandes = definition("demande")!.habilite(role);
   const candidatures = definition("candidature")!.habilite(role);
   if ((!demandes && !candidatures) || estStub()) return vide;
 
@@ -158,6 +161,12 @@ export async function listerReponsesManuelles(
   if (texte !== "") {
     if (ADRESSE_COMPLETE.test(texte)) empreinte = hashEmailForLookup(texte);
     else rechercheNonApplicable = true;
+  }
+
+  // Rôle fermé : l'adresse d'un candidat ou d'un apporteur ne se cherche pas.
+  if (ferme && empreinte) {
+    const ligne = { recipient: texte };
+    if ((await reconnaitreProtegees([ligne]))(ligne)) demandes = false;
   }
 
   const valeurs = filtres.statut ? VALEURS_DE_BASE[filtres.statut] : undefined;
@@ -198,7 +207,11 @@ export async function listerReponsesManuelles(
           where: whereDemande as never,
           orderBy: ordre,
           take,
-          select: { ...SELECT_LISTE, submissionId: true },
+          select: {
+            ...SELECT_LISTE,
+            submissionId: true,
+            submission: { select: { details: true } },
+          },
         })
       : Promise.resolve([]),
     candidatures
@@ -215,13 +228,24 @@ export async function listerReponsesManuelles(
       : Promise.resolve(0),
   ]);
 
+  const aMasquer = new Set<string>();
+  if (ferme && lignesDemande.length > 0) {
+    const adressees = lignesDemande.map((l) => ({
+      id: l.id,
+      recipient: adresseClaire(l.toEmail),
+      candidat: estApporteur(l.submission?.details),
+    }));
+    const protegee = await reconnaitreProtegees(adressees);
+    for (const a of adressees) if (a.candidat || protegee(a)) aMasquer.add(a.id);
+  }
+
   const toutes: LigneReponse[] = [
     ...lignesDemande.map((l): LigneReponse => ({
       source: "demande",
       id: l.id,
       parentId: l.submissionId,
-      sujet: l.subject,
-      destinataire: adresseClaire(l.toEmail),
+      sujet: aMasquer.has(l.id) ? "Réponse réservée" : l.subject,
+      destinataire: aMasquer.has(l.id) ? "Destinataire réservé" : adresseClaire(l.toEmail),
       statut: statutDe(l.deliveryStatus),
       date: l.repliedAt,
       auteur: l.repliedByName,
@@ -341,10 +365,15 @@ export async function lireReponseManuelle(
         failedAt: true,
         errorMsg: true,
         internalNote: true,
-        submission: { select: { ficheClientId: true } },
+        submission: { select: { ficheClientId: true, details: true } },
       },
     });
     if (!l) return null;
+    if (destinatairesFermes(role)) {
+      const ligne = { recipient: adresseClaire(l.toEmail) };
+      if (estApporteur(l.submission?.details) || (await reconnaitreProtegees([ligne]))(ligne))
+        return null;
+    }
     return {
       source: "demande",
       parentId: l.submissionId,

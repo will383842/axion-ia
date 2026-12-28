@@ -205,7 +205,7 @@ export default async function FichePersonnePage({ params }: PageProps) {
         {fiche.traces.length === 0 ? (
           <AdminEmptyState
             title="Aucune trace pour cette empreinte"
-            description="Soit cette personne n'a jamais rien envoyé, soit ses lignes ont été effacées à sa demande — l'effacement remet l'empreinte à zéro, volontairement."
+            description="Soit cette personne n'a jamais rien envoyé, soit ses lignes ont été effacées à sa demande — l'effacement remet l'empreinte à zéro, volontairement — ou son dossier n'est pas ouvert à votre rôle."
           />
         ) : (
           <div className="overflow-x-auto">

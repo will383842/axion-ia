@@ -36,14 +36,17 @@ describe("chargerEmails — « Reprendre l'envoi »", () => {
   it("une ligne essayée est reprenable, une ligne jamais essayée ne l'est pas", async () => {
     d.findMany.mockResolvedValue([enAttente("essayee", 1), enAttente("neuve", 0)]);
 
-    const r = await chargerEmails({
-      jours: 30,
-      statut: null,
-      gabarit: null,
-      destinataire: null,
-      sessionId: null,
-      page: 1,
-    });
+    const r = await chargerEmails(
+      {
+        jours: 30,
+        statut: null,
+        gabarit: null,
+        destinataire: null,
+        sessionId: null,
+        page: 1,
+      },
+      "admin",
+    );
 
     expect(r.lignes.map((l) => [l.id, l.reprenable])).toEqual([
       ["essayee", true],
