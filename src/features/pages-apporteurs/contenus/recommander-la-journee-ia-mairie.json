@@ -205,7 +205,7 @@
         "cartes": [
           {
             "titre": "Les subventions",
-            "texte": "Les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
+            "texte": "Dans un exemple type, les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
             "dessin": "fiche"
           },
           {
@@ -316,7 +316,7 @@
   "challenges": {
     "intertitre": "Un challenge quand on connaît le secteur local ?",
     "accent": "local",
-    "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et la prime complète la commission, selon le règlement publié dans l'espace."
+    "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et une prime peut compléter la commission, selon le règlement publié dans l'espace."
   },
   "premierClient": {
     "intertitre": "À qui remettre un flyer en mairie ?",

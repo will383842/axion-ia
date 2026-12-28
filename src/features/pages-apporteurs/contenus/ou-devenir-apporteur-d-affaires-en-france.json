@@ -2,9 +2,9 @@
   "slug": "ou-devenir-apporteur-d-affaires-en-france",
   "titre": "Devenir apporteur d'affaires partout en France",
   "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com.",
-  "h1": "Où devenir apporteur d'affaires en France ? Les régions",
+  "h1": "Où devenir apporteur d'affaires en France, région par région ?",
   "h1Accent": "France",
-  "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs, sans appui sur place.",
+  "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs : ici, aucune zone n'est réservée.",
   "reponse": "Partout en France métropolitaine, aux mêmes conditions. Vous pouvez aussi présenter une entreprise d'une autre région que la vôtre.",
   "fil": "Où exercer",
   "misAJour": "2026-12-28",
@@ -265,7 +265,7 @@
           },
           {
             "titre": "Un atelier de mécanique de précision",
-            "texte": "Situé près de chez vous, il vous a parlé de ses plans à classer.",
+            "texte": "Il est situé près de chez vous, et son responsable vous a parlé de ses plans à classer.",
             "taille": "pme",
             "dessin": "atelier"
           },
@@ -314,7 +314,7 @@
   "challenges": {
     "intertitre": "Loin des grandes villes, quelle prime viser ?",
     "accent": "prime",
-    "texte": "Où que vous habitiez, un challenge publié dans votre espace vaut pour les Journées IA facturées puis payées par vos entreprises : sa prime s'ajoute à la commission, et participer reste libre."
+    "texte": "Où que vous habitiez, un challenge publié dans votre espace vaut pour les Journées IA facturées puis payées par vos entreprises : une prime peut s'ajouter à la commission, et participer reste libre."
   },
   "premierClient": {
     "intertitre": "Par où commencer dans votre région ?",

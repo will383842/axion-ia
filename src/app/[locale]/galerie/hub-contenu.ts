@@ -58,7 +58,7 @@ export const INTROS_SECTIONS_FR: Readonly<Record<string, string>> = {
   "devis-factures-relances": "Préparer un devis, remplir une facture, relancer un paiement.",
   "stocks-commandes": "Suivre les stocks et préparer les commandes fournisseurs.",
   "recrutement-arrivee-salarie":
-    "Classer des candidatures et préparer l'accueil d'un nouveau salarié.",
+    "Résumer des candidatures et préparer l'accueil d'un nouveau salarié.",
   "reunions-comptes-rendus": "Transcrire une réunion et préparer son compte rendu.",
   "veille-marches-publics": "Repérer les appels d'offres et suivre son secteur.",
   "clients-ventes-service-client":

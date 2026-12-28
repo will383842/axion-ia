@@ -7895,7 +7895,7 @@ export const REALISATIONS: ReadonlyArray<RealisationConcrete> = [
     section: "Croissance : recruter, s'agrandir, déménager, louer",
     vecu: "Le gérant d'un petit atelier embauche pour la première fois. Il ne sait pas quoi écrire dans l'annonce, quelles formalités remplir, ni comment accueillir la personne. Il passe ses soirées sur les candidatures et oublie une démarche d'arrivée.",
     miseEnPlace:
-      "Un parcours complet : une annonce rédigée à partir du besoin décrit, un tri des candidatures selon les critères du gérant, la liste des formalités d'embauche et un plan d'accueil des premières semaines.",
+      "Un parcours complet : une annonce rédigée à partir du besoin décrit, un résumé de chaque candidature pour que le gérant choisisse, la liste des formalités d'embauche et un plan d'accueil des premières semaines.",
     changement:
       "L'entreprise recrute avec plus de confiance et intègre son premier salarié dans de bonnes conditions, ce qui lui permet de prendre plus de commandes. Le dirigeant n'est plus le goulot d'étranglement de toute son activité.",
     resultats: ["Chiffre d'affaires", "Productivité"],
