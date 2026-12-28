@@ -39,7 +39,13 @@ import { apercu } from "./apercu-envoi";
 import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
 import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { libelleIssueEnvoi } from "./libelle-issue-envoi";
-import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
+import {
+  avecTexteLibre,
+  envoyer,
+  type EnvoiApporteur,
+  type GabaritApporteur,
+  type ResultatEnvoi,
+} from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
 import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
@@ -125,7 +131,9 @@ export async function jugerPiece(
   pieceId: string,
   verdict: "conforme" | "a_retransmettre",
   motif: string | null,
-): Promise<{ ok: true } | { ok: false; message: string }> {
+): Promise<
+  { ok: true; signe?: boolean; envoi?: ResultatEnvoi | undefined } | { ok: false; message: string }
+> {
   const p = await prisma.pieceApporteur.findUnique({
     where: { id: pieceId },
     select: { id: true, type: true, purgeeAt: true, apporteurId: true },
@@ -172,7 +180,20 @@ export async function jugerPiece(
     { timeout: 15_000 },
   );
   if (changeVersARetransmettre && motif) {
-    await prevenirPieceRefuseeApresSignature(p.apporteurId, p.id, p.type as TypePiece, motif);
+    const r = await prevenirPieceRefuseeApresSignature(
+      p.apporteurId,
+      p.id,
+      p.type as TypePiece,
+      motif,
+    );
+    if (r.signe) return { ok: true, signe: true, envoi: r.envoi };
+  } else if (verdict === "a_retransmettre" && p.apporteurId) {
+    // Déjà refusée : rien ne repart ; on dit seulement si le dossier est signé.
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: p.apporteurId },
+      select: { statut: true },
+    });
+    if (a?.statut === "signe") return { ok: true, signe: true };
   }
   return { ok: true };
 }
@@ -189,20 +210,22 @@ async function prevenirPieceRefuseeApresSignature(
   pieceId: string,
   type: TypePiece,
   motif: string,
-): Promise<void> {
-  if (!apporteurId) return;
+): Promise<{ signe: boolean; envoi?: ResultatEnvoi }> {
+  if (!apporteurId) return { signe: false };
+  let signe = false;
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { statut: true, versionLien: true, prenom: true, email: true },
     });
-    if (!a || a.statut !== "signe") return;
+    if (!a || a.statut !== "signe") return { signe: false };
+    signe = true;
     const email = decryptPii(a.email);
-    if (!email) return;
+    if (!email) return { signe, envoi: "indisponible" };
     const ligne = `${LIBELLE_PIECE[type]} : ${
       MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === motif)?.libelle ?? "à remplacer"
     }`;
-    await envoyer({
+    const envoi = await envoyer({
       gabarit: GABARIT_PIECES,
       destinataire: email,
       entityType: "ApporteurReseau",
@@ -216,11 +239,15 @@ async function prevenirPieceRefuseeApresSignature(
         dossierUrl: urlDossier(apporteurId, a.versionLien) ?? "",
         preview: "Une pièce de votre dossier est à remplacer : déposez la nouvelle version.",
         texteLibre:
-          "Nous avons examiné une pièce de votre dossier : elle ne peut pas être retenue en l'état. Voici ce qu'il faut remplacer.\n\nLe bouton ci-dessous ouvre votre espace : déposez simplement la nouvelle pièce, sans rien resigner.",
+          type === "rib"
+            ? "Nous avons examiné votre RIB : il ne peut pas être retenu en l'état.\n\nLe bouton ci-dessous ouvre votre espace : mettez à jour « Mon compte bancaire », sans rien resigner."
+            : "Nous avons examiné une pièce de votre dossier : elle ne peut pas être retenue en l'état. Voici ce qu'il faut remplacer.\n\nLe bouton ci-dessous ouvre votre espace : déposez simplement la nouvelle pièce, sans rien resigner.",
       },
     });
+    return { signe, envoi };
   } catch (err) {
     signalerErreurReseau("pièce refusée après la signature : e-mail non parti", err);
+    return { signe, envoi: "indisponible" };
   }
 }
 

@@ -392,9 +392,20 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
     expect(await commissions()).toEqual([11_100]);
   });
 
-  it("B2 : la prime garde le jour du dernier rapport, la date promise le suit", async () => {
-    reglement =
-      "Règlement d'essai. La prime attend 30 jours après la remise du rapport de chaque Journée nécessaire au niveau versé. Chaque niveau atteint est versé au plus tard le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.";
+  it.each([
+    [
+      "65 jours",
+      "Chaque niveau atteint est versé au plus tard le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.",
+      "2020-05-06",
+    ],
+    // Les règlements 2027 ne parlent pas de « jours après la remise du dernier rapport ».
+    [
+      "le 10",
+      "Chaque niveau a sa propre date : il est versé au plus tard le 10 du mois qui suit le paiement en entier de la Journée qui le fait atteindre ou, si elle est plus tardive, la fin de la vérification du dernier rapport nécessaire (30 jours après sa remise).",
+      null,
+    ],
+  ])("B2 : la prime garde le jour du dernier rapport (%s)", async (_, quand, promise) => {
+    reglement = `Règlement d'essai. La prime attend 30 jours après la remise du rapport de chaque Journée nécessaire au niveau versé. ${quand}`;
     // La période est la même pour chaque essai : un challenge neuf, avec ce règlement.
     await nouveauChallenge();
     const c = await commande(a1, 2);
@@ -416,8 +427,9 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
     expect(await actions.validerPrime(vue.id, true, "", null, 11_100)).toEqual({ ok: true });
     const lue = await primeDe(a1);
     const preuves = lue.preuves as unknown as Parameters<typeof promesse>[0]["preuves"];
+    expect(preuves.map((p) => p.rapportRemisLe)).toEqual(preuves.map(() => "2020-03-02"));
     // 2 mars 2020 + 65 jours.
-    expect(promesse({ reglement, seuil: 2, preuves })).toBe("2020-05-06");
+    if (promise) expect(promesse({ reglement, seuil: 2, preuves })).toBe(promise);
   });
 
   const encaisser = async (c: string, amountCents: number) =>

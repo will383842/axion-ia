@@ -191,7 +191,7 @@ describe("console : compléments proposés", () => {
     const html = await rendre();
     expect(html).toContain("non rangés dans le CRM (2)");
     expect(html).toContain("Voiron-témoin");
-    expect(html).toContain("établissement non reconnu");
+    expect(html).toContain("SIRET de l&#x27;établissement présenté invalide");
     expect(html).toContain("trois essais, plus aucun envoi");
   });
 

@@ -33,7 +33,8 @@ export const CRM_SYNC_ERROR_ROWS = 20;
 export interface CrmSyncErrorRow {
   id: string;
   eventType: string;
-  subjectRef: string;
+  /** `null` quand le rôle n'ouvre pas les données de la personne : non lu en base. */
+  subjectRef: string | null;
   universe: string;
   status: CrmSyncStatusName;
   attempts: number;
@@ -76,7 +77,9 @@ export interface CrmSyncHealth {
   errors: CrmSyncErrorRow[];
 }
 
-export async function getCrmSyncHealth(): Promise<CrmSyncHealth> {
+export async function getCrmSyncHealth(
+  options: { avecDonnees: boolean } = { avecDonnees: false },
+): Promise<CrmSyncHealth> {
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   const [grouped, failures24h, sent24h, lastSent, oldest, inboundTotal, inbound24h, lastInbound] =
@@ -124,7 +127,7 @@ export async function getCrmSyncHealth(): Promise<CrmSyncHealth> {
     select: {
       id: true,
       eventType: true,
-      subjectRef: true,
+      ...(options.avecDonnees ? { subjectRef: true } : {}),
       universe: true,
       status: true,
       attempts: true,
@@ -132,7 +135,7 @@ export async function getCrmSyncHealth(): Promise<CrmSyncHealth> {
       lastError: true,
       lastAttemptAt: true,
       createdAt: true,
-      payload: true,
+      ...(options.avecDonnees ? { payload: true } : {}),
     },
   });
 
@@ -162,6 +165,9 @@ export async function getCrmSyncHealth(): Promise<CrmSyncHealth> {
     errors: errors.map((row) => ({
       ...row,
       status: row.status as CrmSyncStatusName,
+      // Non sélectionnés quand le rôle n'ouvre pas les données de la personne.
+      subjectRef: (row as { subjectRef?: string }).subjectRef ?? null,
+      payload: (row as { payload?: unknown }).payload ?? null,
     })),
   };
 }

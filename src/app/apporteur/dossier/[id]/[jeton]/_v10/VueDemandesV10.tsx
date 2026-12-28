@@ -14,6 +14,8 @@ import {
 import { enteteAppel } from "../demandes/appel/appel-vue";
 import type { ResultatLu } from "../demandes/appel/lecture-resultat";
 import { BoutonRappel } from "../demandes/BoutonRappel";
+import { vueCarteGarde } from "../demandes/garde-vue";
+import { RefusGeste, RetourRappel } from "../demandes/RetourGeste";
 import { CarteAppelEspace } from "../demandes/CarteAppelEspace";
 import { CarteGarde } from "../demandes/CarteGarde";
 import { CaseRappelGarde } from "../demandes/CaseRappelGarde";
@@ -129,6 +131,9 @@ function CarteDemande({
             rappelSouhaite={d.rappelSouhaite}
             refusCode={refus && refus.demandeId === d.id ? refus.code : null}
           />
+          {vueCarteGarde(d.garde, d.creeAt, maintenant, true).boutons ? (
+            <RefusGeste lu={resultat} demandeId={d.id} />
+          ) : null}
         </Carte>
       </li>
     );
@@ -154,6 +159,9 @@ function CarteDemande({
           {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
         </p>
         <BlocRappel d={d} etat={etat} maintenant={maintenant} />
+        {aucunAppelNote ? (
+          <RefusGeste lu={resultat} demandeId={d.id} essaiNote={!!d.essaiAt} />
+        ) : null}
         {aucunAppelNote && contexte.mode === "apporteur" ? (
           <BoutonRappel
             corps18
@@ -322,6 +330,7 @@ export function VueDemandesV10({
         {demandes?.some((d) => d.garde) ? (
           <ListeAFaire demandes={demandes} maintenant={maintenant} />
         ) : null}
+        <RetourRappel lu={resultat} />
         {contexte.mode === "apporteur" && avecCaseRappel ? (
           <CaseRappelGarde id={dossier.id} jeton={contexte.jeton} coche={rappelCoche} />
         ) : null}
