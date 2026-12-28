@@ -12,6 +12,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { ProviderError } from "../providers/IProvider";
+import { PlafondMensuelError, coupeParPlafond } from "../providers/plafond-mensuel-error";
 import { sendTelegram } from "@/lib/telegram";
 import { safeTelegramContext } from "./pii-safe";
 import type { ProviderKey, Prisma } from "../../../../prisma/generated/client";
@@ -274,6 +275,31 @@ function estProductionReelle(): boolean {
   );
 }
 
+function erreurCoupeParPlafond(provider: ProviderKey): PlafondMensuelError {
+  return new PlafondMensuelError(
+    `Provider '${provider}' is disabled in ProviderConfig (monthly cost cap)`,
+    provider,
+  );
+}
+
+/**
+ * Pour un fournisseur désactivé : l'erreur de plafond mensuel si c'est CE plafond qui l'a coupé,
+ * sinon `null` (coupure manuelle). Fail-soft : illisible = `null`, le refus d'origine s'applique.
+ */
+export async function erreurSiCoupeParPlafond(
+  provider: ProviderKey,
+): Promise<PlafondMensuelError | null> {
+  try {
+    const ligne = await prisma.providerConfig.findUnique({
+      where: { provider },
+      select: { extraConfig: true },
+    });
+    return coupeParPlafond(ligne?.extraConfig) ? erreurCoupeParPlafond(provider) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Vérifie le cost cap mensuel AVANT un appel provider.
  * Throw `ProviderError("cost_cap_reached")` si dépassement.
@@ -293,7 +319,12 @@ export async function assertCostCapAvailable(
   try {
     const config = await prisma.providerConfig.findUnique({
       where: { provider },
-      select: { monthlyCapUsd: true, currentMonthSpentUsd: true, enabled: true },
+      select: {
+        monthlyCapUsd: true,
+        currentMonthSpentUsd: true,
+        enabled: true,
+        extraConfig: true,
+      },
     });
     if (!config) {
       // Provider pas seedé → skip (V0 transitoire avant pnpm content-gen:seed).
@@ -316,6 +347,7 @@ export async function assertCostCapAvailable(
       return;
     }
     if (!config.enabled) {
+      if (coupeParPlafond(config.extraConfig)) throw erreurCoupeParPlafond(provider);
       throw new ProviderError(
         `Provider '${provider}' is disabled in ProviderConfig`,
         "auth_failed",
@@ -423,11 +455,9 @@ export async function assertCostCapAvailable(
       // Telegram + éventuel kill-switch global si fallback chain épuisée.
       // Helper isolé fail-soft, ne bloque jamais le throw ci-dessous.
       await handleCostCapHit(provider, spent, cap);
-      throw new ProviderError(
+      throw new PlafondMensuelError(
         `Cost cap reached for ${provider}: $${spent.toFixed(4)}/$${cap.toFixed(2)} (+ $${estimatedCostUsd.toFixed(4)})`,
-        "cost_cap_reached",
         provider,
-        false,
       );
     }
   } catch (err) {
@@ -490,11 +520,9 @@ export async function reserveCostCap(
       select: { monthlyCapUsd: true, currentMonthSpentUsd: true },
     });
     if (!ligne) return 0; // `assertCostCapAvailable` a déjà tranché ce cas.
-    throw new ProviderError(
+    throw new PlafondMensuelError(
       `Cost cap reached for ${provider}: $${Number(ligne.currentMonthSpentUsd).toFixed(2)}/$${Number(ligne.monthlyCapUsd).toFixed(2)} (+ $${montant.toFixed(2)} réservés)`,
-      "cost_cap_reached",
       provider,
-      false,
     );
   } catch (err) {
     if (err instanceof ProviderError) throw err;

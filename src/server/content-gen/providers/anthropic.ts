@@ -30,7 +30,7 @@ import {
   MARQUE_JSON_TRONQUE,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
-import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { assertCostCapAvailable, erreurSiCoupeParPlafond, trackCost } from "../lib/cost-tracker";
 import { exigerReservationSiPlafonne } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 import { redis } from "@/lib/redis";
@@ -374,6 +374,8 @@ export const anthropicProvider: IProvider = {
       throw err;
     }
     if (!config.enabled) {
+      const plafond = await erreurSiCoupeParPlafond("anthropic");
+      if (plafond) throw plafond;
       await soldeZeroAvantAppel();
       throw new ProviderError(
         "Anthropic provider disabled in DB",
