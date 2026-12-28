@@ -204,16 +204,21 @@ describe("le lien", () => {
 });
 
 describe("inscriptions", () => {
-  it.each(NOMS)("%s : connu du worker, au catalogue sans émetteur, aperçu complet", async (nom) => {
-    expect(estGabaritConnu(nom)).toBe(true);
-    expect(EMAIL_TEMPLATE_NAMES).toContain(nom);
-    expect(CATALOGUE[nom].source).toBeNull();
-    expect(etatGabarit(nom, null)).toBe("en-sommeil");
-    const apercu = await renderEmailTemplate(nom, "fr", { ...PAYLOAD_EXEMPLE });
-    expect(apercu.html).toContain("/fr/espace-client/acces/jeton-de-demonstration");
-    expect(apercu.text).toContain("Société Exemple");
-    expect(apercu.famille).toBe("A");
-  });
+  it.each(NOMS)(
+    "%s : connu du worker, au catalogue avec son seul émetteur, aperçu complet",
+    async (nom) => {
+      expect(estGabaritConnu(nom)).toBe(true);
+      expect(EMAIL_TEMPLATE_NAMES).toContain(nom);
+      expect(CATALOGUE[nom].source).toBe("server/espace-client/acces/liens.ts");
+      // Déclaré d'avance : c'est `liens.ts` qui relit l'interrupteur et n'envoie rien tant qu'il est éteint.
+      expect(CATALOGUE[nom].quand).toContain("Aucun envoi tant que l'espace est éteint");
+      expect(etatGabarit(nom, null)).toBe("actif");
+      const apercu = await renderEmailTemplate(nom, "fr", { ...PAYLOAD_EXEMPLE });
+      expect(apercu.html).toContain("/fr/espace-client/acces/jeton-de-demonstration");
+      expect(apercu.text).toContain("Société Exemple");
+      expect(apercu.famille).toBe("A");
+    },
+  );
 
   it.each(NOMS)("%s : part seul (Q15), et aucune règle du menu ne peut le retenir", (nom) => {
     expect(EMAILS_AUTOMATIQUES_PAR_DEFAUT).toContain(nom);
