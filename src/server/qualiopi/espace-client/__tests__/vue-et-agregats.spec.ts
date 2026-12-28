@@ -24,8 +24,8 @@ import {
   type SessionJeu,
 } from "./jeu-d-essai.spec-util";
 
-const P_A = construirePerimetre(A, [], null)!;
-const P_B = construirePerimetre(B, [], null)!;
+const P_A = construirePerimetre(A, [], null, [])!;
+const P_B = construirePerimetre(B, [], null, [])!;
 
 describe("seuil d'agrégat", () => {
   it("4 valeurs : rien ; 5 : la moyenne", () => {
@@ -177,7 +177,7 @@ describe("vue prestation", () => {
     ["absorbée sans SIREN", FUSION_D, "projet-venu-de-d"],
     ["admise mais ancienne fiche de particulier", FUSION_F, "projet-venu-de-f"],
   ])("un projet venu d'une fiche %s n'est pas montré", (_cas, f, projetId) => {
-    const p = construirePerimetre(A, [f], null)!;
+    const p = construirePerimetre(A, [f], null, [])!;
     const sources = {
       ...VIDE,
       projets: [projet(projetId)],

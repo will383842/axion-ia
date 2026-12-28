@@ -1,6 +1,7 @@
 /**
- * Présence et satisfaction d'une formation réalisée (ADR 0086, Q2) : aucun chiffre sous 5 personnes. Le serveur masque
- * déjà ; ce composant le refait, pour qu'une erreur en amont ne montre jamais la réponse d'une personne.
+ * Présence et satisfaction d'une formation réalisée (ADR 0086, Q2). La présence est une PHRASE, sans taux. La
+ * satisfaction (lot L8) n'a aucun chiffre sous 5 personnes : le serveur masque déjà ; ce composant le refait, pour
+ * qu'une erreur en amont ne montre jamais la réponse d'une personne.
  * Ni le nombre de personnes mesurées, ni aucun nom ne sont affichés.
  */
 
@@ -21,14 +22,13 @@ export function valeurAffichable(mesure: Mesure | null): number | null {
 }
 
 export interface RestitutionFormation {
-  /** Taux moyen, en pourcentage. */
-  readonly presencePct: Mesure | null;
+  /** La phrase du serveur (« Formation réalisée »). Aucun taux en V1 : il ne vient qu'une fois figé (lot L8). */
+  readonly presence: string;
   /** Note moyenne sur 5, publiée une fois et figée. `undefined` : collecte encore ouverte. */
   readonly satisfactionSur5?: Mesure | null;
 }
 
-export function Restitution({ presencePct, satisfactionSur5 }: RestitutionFormation) {
-  const presence = valeurAffichable(presencePct);
+export function Restitution({ presence, satisfactionSur5 }: RestitutionFormation) {
   const satisfaction = valeurAffichable(satisfactionSur5 ?? null);
   return (
     <section className="bloc" aria-labelledby="ec-restitution">
@@ -37,16 +37,7 @@ export function Restitution({ presencePct, satisfactionSur5 }: RestitutionFormat
         <dl className="dl d2 rest">
           <div>
             <dt>Présence</dt>
-            <dd>
-              {presence === null ? (
-                "Formation réalisée"
-              ) : (
-                <>
-                  <span className="gros">{`${Math.round(presence)}\u00a0%`}</span>
-                  <span className="sub">en moyenne</span>
-                </>
-              )}
-            </dd>
+            <dd>{presence}</dd>
           </div>
           {satisfactionSur5 !== undefined ? (
             <div>

@@ -17,7 +17,6 @@
     {
       "id": "jour-un",
       "intertitre": "Que se passe-t-il le jour où vous déclarez ?",
-      "accent": "déclarez",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -34,15 +33,16 @@
           }
         ],
         "paragraphes": [
-          "La réservation commence quand le formulaire est enregistré, et la date de fin vous est indiquée à ce moment-là. Le jour de l'enregistrement compte pour le premier.",
-          "Pendant cette période, personne d'autre ne peut réserver l'établissement. Exemple du contrat : une déclaration du 10 janvier court jusqu'au 10 mars inclus."
-        ]
-      }
+          "La réservation commence à l'enregistrement du formulaire, et la date de fin vous est indiquée aussitôt.",
+          "Exemple du contrat : une déclaration du 10 janvier court jusqu'au 10 mars inclus."
+        ],
+        "dessin": "agenda"
+      },
+      "accent": "déclarez"
     },
     {
       "id": "bascule",
       "intertitre": "Qu'est-ce qui rend l'attribution définitive ?",
-      "accent": "définitive",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -59,18 +59,18 @@
           }
         ],
         "points": [
-          "Le dirigeant, ou un représentant de l'établissement, réserve le premier rendez-vous avec Axion-IA.com pendant la réservation.",
-          "La date de cette réservation compte, même si l'entretien a lieu plus tard, est reporté ou n'a pas lieu.",
-          "Un rendez-vous que vous réservez vous-même, ou faites réserver pour vous, ne compte pas. Si l'entretien a quand même lieu pendant la réservation, il compte à partir de ce jour.",
-          "Une commande signée pendant la réservation vaut aussi validation, même sans rendez-vous.",
-          "Vous n'avez pas à attendre que l'entreprise cite votre nom : la société rapproche elle-même les rendez-vous."
+          "Le dirigeant, ou un représentant, réserve le premier rendez-vous avec Axion-IA.com pendant la réservation.",
+          "La date de cette réservation compte, même si l'entretien a lieu plus tard.",
+          "Une commande signée pendant la réservation vaut aussi validation.",
+          "La société rapproche elle-même les rendez-vous : l'entreprise n'a pas à citer votre nom.",
+          "Le rendez-vous doit être réservé par l'entreprise, non par vous."
         ]
-      }
+      },
+      "accent": "définitive"
     },
     {
       "id": "duree",
       "intertitre": "Combien de temps dure ensuite l'attribution ?",
-      "accent": "l'attribution",
       "fond": "peche",
       "chapo": "L'exemple daté du contrat, pas à pas.",
       "bloc": {
@@ -110,15 +110,15 @@
             "texte": "Un échange a eu lieu le 1er septembre : l'attribution est prolongée jusqu'à cette date."
           }
         ]
-      }
+      },
+      "accent": "l'attribution"
     },
     {
       "id": "prolongation",
       "intertitre": "Peut-elle être prolongée ?",
-      "accent": "prolongée",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -126,16 +126,29 @@
             "citation": "prolongée de trois mois, une seule fois et sans démarche de l'Apporteur"
           }
         ],
-        "paragraphes": [
-          "Oui, de trois mois et une seule fois, sans rien demander. Il suffit qu'au terme un devis soit en cours, qu'un échange récent ait eu lieu ou qu'un financement par un tiers soit à l'étude.",
-          "La société apprécie ces conditions sur ses propres données et vous informe. La réservation provisoire des 60 premiers jours, elle, ne se prolonge jamais."
+        "cartes": [
+          {
+            "titre": "Trois mois de plus",
+            "texte": "Une seule fois, sans démarche de votre part : devis en cours, échange récent ou financement à l'étude au terme.",
+            "dessin": "relais"
+          },
+          {
+            "titre": "Qui décide",
+            "texte": "La société l'apprécie sur ses propres données et vous informe.",
+            "dessin": "ecran"
+          },
+          {
+            "titre": "Les 60 premiers jours",
+            "texte": "La réservation provisoire garde sa durée fixe : profitez-en pour favoriser le rendez-vous.",
+            "dessin": "route"
+          }
         ]
-      }
+      },
+      "accent": "prolongée"
     },
     {
       "id": "commandes",
       "intertitre": "Et si le client commande une deuxième fois ?",
-      "accent": "deuxième",
       "fond": "sable",
       "chapo": "La date de signature décide, pas la date du paiement.",
       "bloc": {
@@ -161,27 +174,27 @@
         "lignes": [
           [
             "Deux commandes signées pendant l'attribution",
-            "Les deux comptent, pour les prestations que la grille du contrat commissionne."
+            "Les deux comptent, pour les prestations de la grille du contrat."
           ],
           ["Signature avant la fin, paiement après", "La commande reste comptée."],
           [
             "Signature après la fin de l'attribution",
-            "Aucun droit, même si l'entreprise est devenue cliente grâce à vous."
+            "Seules les commandes signées pendant la période comptent : suivez vos dates dans l'espace."
           ],
           [
             "Journée IA, puis commande avec son prix déduit dans les 60 jours",
             "Votre commission sur la Journée IA reste entière."
           ]
         ]
-      }
+      },
+      "accent": "deuxième"
     },
     {
       "id": "sans-rdv",
       "intertitre": "Que se passe-t-il si aucun rendez-vous n'est réservé ?",
-      "accent": "aucun",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "frise",
         "sources": [
           {
             "type": "site",
@@ -195,20 +208,30 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-            "citation": "le nombre de jours restants de la réservation provisoire"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à aucun délai d'attente et à aucun rythme"
           }
         ],
-        "paragraphes": [
-          "La réservation s'arrête d'elle-même. Ce n'est ni une faute ni une sanction. Pendant les 30 jours suivants, personne d'autre ne peut déclarer l'entreprise et la société ne la démarche pas.",
-          "Dans l'exemple du 10 janvier, ces 30 jours courent jusqu'au 9 avril. Votre espace en ligne indique les jours restants, et un message d'information peut vous arriver près du terme."
+        "etapes": [
+          {
+            "titre": "La réservation s'arrête",
+            "texte": "Ce n'est ni une faute ni une sanction."
+          },
+          {
+            "titre": "Trente jours de calme",
+            "texte": "Personne d'autre ne peut déclarer l'entreprise et la société ne la démarche pas."
+          },
+          {
+            "titre": "Vous reprenez contact",
+            "texte": "Un nouveau contact avec le dirigeant, après le terme, vous permet de déclarer l'entreprise à nouveau, sans attendre la fin des trente jours."
+          }
         ]
-      }
+      },
+      "accent": "aucun"
     },
     {
       "id": "encore",
       "intertitre": "Pouvez-vous déclarer à nouveau la même entreprise ?",
-      "accent": "nouveau",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -225,15 +248,16 @@
           }
         ],
         "paragraphes": [
-          "Oui, après le terme, avec un nouveau contact avec l'un de ses représentants, postérieur à ce terme. Il n'y a ni plafond, ni compteur, ni délai d'attente.",
-          "Attention : un établissement devenu client ne peut plus être déclaré, et un autre apporteur placé en attente passe avant vous."
-        ]
-      }
+          "Oui, après le terme, avec un nouveau contact avec l'un de ses représentants. Aucun plafond ni compteur ne vous limite.",
+          "Un établissement devenu client ne se redéclare pas, et un apporteur placé en attente passe avant vous."
+        ],
+        "dessin": "accord"
+      },
+      "accent": "nouveau"
     },
     {
       "id": "situations",
       "intertitre": "Dans quelles situations les dates comptent-elles ?",
-      "accent": "dates",
       "fond": "sable",
       "bloc": {
         "type": "exemples",
@@ -253,43 +277,102 @@
           {
             "titre": "Un fabricant de composants électroniques",
             "texte": "Son directeur réserve un rendez-vous vers la troisième semaine : l'attribution part de ce jour, pas de votre déclaration.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une société de nettoyage industriel",
             "texte": "Personne ne réserve dans les 60 jours. Vous revoyez son dirigeant à l'automne, puis vous la déclarez de nouveau.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "conversation"
           },
           {
             "titre": "Une fédération professionnelle",
             "texte": "Un devis est encore à l'étude au terme des 6 mois : l'attribution continue trois mois de plus.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
-      }
+      },
+      "accent": "dates"
     }
   ],
-  "questionsIntertitre": "D'autres doutes sur les délais ?",
+  "premierClient": {
+    "intertitre": "Comment bien utiliser ces soixante jours ?",
+    "accent": "soixante jours",
+    "connaissances": "Déclarez quand le dirigeant a lu le flyer et donné son accord. Il choisit alors son rendez-vous pendant que le sujet est frais.",
+    "visites": "Après une visite, proposez au dirigeant intéressé de regarder tout de suite les créneaux. Une entreprise déclarée avance mieux avec une date."
+  },
+  "questionsIntertitre": "Réservation d'entreprise : quelles questions sur les délais ?",
   "questions": [
     {
-      "question": "Le rendez-vous doit-il avoir lieu avant la fin des 60 jours ?",
-      "reponse": "Non. Il suffit qu'il soit réservé pendant cette période. Sa tenue peut venir après, sans que l'attribution soit remise en cause.",
+      "question": "Combien de temps une entreprise déclarée reste-t-elle à un apporteur ?",
+      "reponse": "La réservation dure 60 jours à compter de l'enregistrement. Un rendez-vous réservé par l'entreprise pendant ce délai ouvre une attribution de 6 mois.",
       "sources": [
         {
           "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "pour une durée de **60 jours**"
+        },
+        {
+          "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-          "citation": "à la **réservation du premier rendez-vous**"
+          "citation": "6 mois à compter du jour de la réservation du rendez-vous"
         }
       ]
     },
     {
-      "question": "Quand apprenez-vous que l'attribution est définitive ?",
-      "reponse": "La société vous écrit par courriel dans les cinq jours ouvrés, avec la date de validation et le terme de l'attribution. Un retard de ce message ne vous retire rien.",
+      "question": "Le rendez-vous doit-il se tenir avant la fin des 60 jours ?",
+      "reponse": "Non, il suffit qu'il soit réservé pendant cette période. Il peut se tenir après, sans que l'attribution soit remise en cause.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "L'attribution devient **définitive** à la **réservation du premier rendez-vous**"
+        }
+      ]
+    },
+    {
+      "question": "Quand l'apporteur apprend-il que son attribution est validée ?",
+      "reponse": "La société écrit par courriel dans les cinq jours ouvrés, avec la date de validation et le terme. Un retard de ce message ne retire rien.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "dans les cinq jours ouvrés"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on prolonger la réservation de 60 jours d'une entreprise ?",
+      "reponse": "La réservation provisoire garde sa durée. C'est l'attribution de 6 mois qui peut gagner trois mois, une fois, si un devis ou un échange est en cours.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "prolongée de trois mois, une seule fois et sans démarche de l'Apporteur"
+        }
+      ]
+    },
+    {
+      "question": "Une commande signée après les 6 mois ouvre-t-elle une commission ?",
+      "reponse": "Non, sauf si l'attribution a été prolongée de trois mois : c'est la date de signature qui compte. Une commande signée pendant l'attribution reste comptée, même payée après.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "C'est la **date de signature de la commande** qui ouvre le droit"
+        }
+      ]
+    },
+    {
+      "question": "Que voir dans son espace pour suivre les jours restants ?",
+      "reponse": "L'espace en ligne indique le nombre de jours restants de la réservation provisoire, ce qui permet de recontacter le dirigeant à temps.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "le nombre de jours restants de la réservation provisoire"
         }
       ]
     }
@@ -311,6 +394,11 @@
   "appel": {
     "intertitre": "Une entreprise attend-elle votre déclaration ?",
     "accent": "déclaration",
-    "texte": "Prenez un rendez-vous : nous regardons ensemble à quel moment la déclarer et ce que vous verrez dans votre espace."
+    "texte": "Prenez un rendez-vous : nous regardons ensemble à quel moment la déclarer et ce que vous suivrez dans votre espace."
+  },
+  "challenges": {
+    "intertitre": "Les dates comptent-elles aux challenges ?",
+    "accent": "challenges",
+    "texte": "Elles aident à viser juste : le règlement et les dates du challenge sont publiés dans votre espace. Une Journée IA facturée puis payée pendant la période peut vous valoir une prime en plus de la commission."
   }
 }

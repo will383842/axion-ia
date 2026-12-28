@@ -3,6 +3,7 @@
  * planches dessinées, sans prénom, le dessin et le texte changeant de côté d'une planche à l'autre.
  */
 import { Bloc } from "../blocs/Bloc";
+import { Challenges } from "../blocs/Challenges";
 import { Hero } from "../blocs/Hero";
 import { IllustrationHero } from "../illustrations/catalogue";
 import { Scene } from "../illustrations/Scenes";
@@ -17,6 +18,7 @@ export default function Situation({ ctx, entree }: ProprietesGabarit) {
     <>
       <p className="aa-bandeau">{ETIQUETTE_SITUATION}</p>
       <Hero
+        c={ctx.c}
         page={page}
         entree={entree}
         visuel={
@@ -28,8 +30,13 @@ export default function Situation({ ctx, entree }: ProprietesGabarit) {
           />
         }
       />
-      {page.sections.map((s) => (
-        <SectionB2 key={s.id} section={s} forme={s.bloc.type}>
+      {page.sections.map((s, rang) => (
+        <SectionB2
+          key={s.id}
+          section={s}
+          suite={rang === 0 ? <Challenges page={page} /> : null}
+          forme={s.bloc.type}
+        >
           {s.bloc.type === "situations" ? (
             <ol className="aa-planches">
               {s.bloc.scenes.map((x, i) => (

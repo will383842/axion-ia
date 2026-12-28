@@ -65,9 +65,10 @@
           }
         ],
         "paragraphes": [
-          "Écoutez jusqu'au bout. Le dirigeant décrit son travail avec ses mots, et c'est cela qui lui donnera envie d'en parler à quelqu'un.",
+          "Écoutez jusqu'au bout. Le dirigeant décrit son travail avec ses mots, et cela lui donne envie d'en parler à quelqu'un.",
           "Ne proposez aucune solution. Dites que vous connaissez une équipe qui regarde les tâches sur place, et demandez s'il veut la rencontrer."
-        ]
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -105,11 +106,11 @@
     },
     {
       "id": "temps",
-      "intertitre": "Que répondre à « je n'ai pas le temps » ?",
-      "accent": "temps",
+      "intertitre": "Que répondre à ses objections ?",
+      "accent": "objections",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "plan12A",
@@ -119,25 +120,6 @@
             "type": "site",
             "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
             "citation": "audit le matin, équipes formées l’après-midi"
-          }
-        ],
-        "paragraphes": [
-          "Reconnaissez-le, c'est souvent vrai. La Journée IA se déroule dans ses locaux : audit le matin, équipes formées l'après-midi.",
-          "Ne discutez pas. Proposez de lui envoyer la page, qu'il lira quand il voudra, et revenez sur le sujet seulement s'il le rouvre."
-        ]
-      }
-    },
-    {
-      "id": "essai",
-      "intertitre": "Que répondre à « on a déjà essayé » ?",
-      "accent": "essayé",
-      "fond": "sable",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.9"
           },
           {
             "type": "site",
@@ -145,9 +127,23 @@
             "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "paragraphes": [
-          "Demandez ce qui a été essayé et ce qui a coincé. Vous n'avez ni à défendre l'IA ni à juger la tentative précédente.",
-          "Sa réponse peut nourrir un échange avec Axion-IA.com, qui saura dire ce qu'il en pense. S'il refuse, restez-en là."
+        "colonnes": [
+          {
+            "titre": "« Je n'ai pas le temps »",
+            "points": [
+              "Reconnaissez-le, c'est souvent vrai.",
+              "La journée se tient dans ses locaux, audit puis formation.",
+              "Envoyez la page : il la lira quand il voudra."
+            ]
+          },
+          {
+            "titre": "« On a déjà essayé »",
+            "points": [
+              "Demandez ce qui a coincé.",
+              "Ne jugez pas la tentative précédente.",
+              "Proposez-lui d'en parler avec Axion-IA.com."
+            ]
+          }
         ]
       }
     },
@@ -170,9 +166,10 @@
           }
         ],
         "paragraphes": [
-          "Dès qu'il se montre intéressé, par exemple en demandant la suite. C'est aussi le moment de déclarer son entreprise, avec son accord.",
-          "La réservation du rendez-vous doit venir de lui ou de son entreprise. Celle que vous feriez à sa place ne compte pas."
-        ]
+          "Dès qu'il demande la suite. C'est aussi le moment de déclarer son entreprise, avec son accord.",
+          "La réservation du rendez-vous doit venir de lui ou de son entreprise, pas de vous."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -196,12 +193,14 @@
           {
             "titre": "Dans un atelier",
             "texte": "Demandez comment circulent les fiches de fabrication et les comptes rendus de contrôle.",
-            "lien": "recommander-la-journee-ia-industriel"
+            "lien": "recommander-la-journee-ia-industriel",
+            "dessin": "atelier"
           },
           {
             "titre": "Dans le transport",
             "texte": "Demandez qui ressaisit les ordres de transport et qui répond aux clients sur les livraisons.",
-            "lien": "recommander-la-journee-ia-transporteur"
+            "lien": "recommander-la-journee-ia-transporteur",
+            "dessin": "quai"
           }
         ]
       }
@@ -227,46 +226,109 @@
           {
             "titre": "Une menuiserie industrielle",
             "texte": "« Vos chiffrages, qui les prépare ? » ouvre mieux que n'importe quel discours sur les logiciels.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une école de musique associative",
             "texte": "La présidente évoque les inscriptions et les relances de cotisations qui reviennent à chaque rentrée.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Une librairie de centre-ville",
             "texte": "La gérante parle des commandes à saisir après la fermeture.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "table"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Que se demande-t-on avant d'aborder le sujet ?",
+  "premierClient": {
+    "intertitre": "Quel support poser sur la table ?",
+    "accent": "sur la table",
+    "connaissances": "Le flyer vous évite les grands discours. Posez-le entre vous, laissez votre contact le parcourir et partez de ce qu'il remarque.",
+    "visites": "La même méthode sert avec un inconnu : quelques mots sur son métier, le document, puis une question ouverte sur ses journées."
+  },
+  "questionsIntertitre": "Comment aborder l'IA sans passer pour un vendeur ?",
   "questions": [
     {
-      "question": "Dois-je envoyer des articles sur l'IA à ce dirigeant ?",
-      "reponse": "Ce n'est pas nécessaire. Une question sur son travail intéresse davantage qu'une actualité technique.",
+      "question": "Comment parler d'intelligence artificielle à un chef d'entreprise qui n'y connaît rien ?",
+      "reponse": "Parlez de ses tâches, pas de technique : devis à refaire, saisies répétées, courrier du soir. Demandez ensuite s'il veut qu'une équipe les regarde chez lui.",
       "sources": [
         {
           "type": "plan12A",
-          "ref": "B.3"
+          "ref": "A.9"
         }
       ]
     },
     {
-      "question": "Et s'il me demande un exemple chez un confrère ?",
-      "reponse": "Renvoyez-le vers les cas concrets publiés par Axion-IA.com, sans les résumer à votre façon.",
+      "question": "Quelle première phrase dire à un dirigeant pour évoquer l'IA ?",
+      "reponse": "Posez une question sur son travail, par exemple : « Qu'est-ce qui vous prend le plus de temps en ce moment ? ». La réponse ouvre la conversation sans discours.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il être expert en IA pour en parler à un décideur ?",
+      "reponse": "Non. Vous n'avez ni démonstration à faire ni question technique à trancher : Axion-IA.com explique l'offre et répond au dirigeant.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.9"
         },
         {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un dirigeant qui a peur que l'IA supprime des emplois ?",
+      "reponse": "Ne débattez pas. Dites que la journée forme les équipes en poste, et laissez Axion-IA.com répondre sur ce sujet lors de son échange avec lui.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Quand proposer La Journée IA à un dirigeant de mon entourage ?",
+      "reponse": "Quand il décrit une tâche qui lui pèse ou qu'il demande la suite. Demandez alors son accord pour transmettre ses coordonnées à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je donner un exemple de gain à un dirigeant pour le convaincre ?",
+      "reponse": "Non, laissez les chiffres à l'équipe. Renvoyez-le vers les cas concrets publiés sur le site, qui sont des situations types, et laissez l'équipe lui répondre.",
+      "sources": [
+        {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "citation": "promesse sur les prix, les délais, les résultats"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on à parler d'IA à un dirigeant qu'on connaît ?",
+      "reponse": "{{commission}} HT par Journée IA payée par son entreprise, à titre indicatif, selon le contrat, et {{taux}} des frais de mise en service payés ensuite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -298,6 +360,11 @@
   "appel": {
     "intertitre": "Voulez-vous préparer votre première question ?",
     "accent": "question",
-    "texte": "Un rendez-vous permet de parler de la personne à laquelle vous pensez et de lire le contrat."
+    "texte": "Prenez rendez-vous : nous préparons ensemble votre question d'ouverture et nous vous montrons le contrat."
+  },
+  "challenges": {
+    "intertitre": "Une bonne conversation, puis une prime ?",
+    "accent": "prime",
+    "texte": "Si le dirigeant avec qui vous parlez d'IA commande et paie une Journée IA, elle peut entrer dans un challenge : la prime s'ajoute à votre commission, avec des dates et un règlement lisibles dans votre espace."
   }
 }

@@ -32,7 +32,7 @@ describe("coches et croix", () => {
             { titre: "Pas demandé", points: ["Un diplôme", "Une carte"], croix: true },
           ],
         }}
-        ctx={{ ouvertes: [] } as unknown as Contexte}
+        ctx={{ page: { slug: "essai", sections: [] }, ouvertes: [] } as unknown as Contexte}
       />,
     );
     expect(croix(html)).toBe(2);
@@ -62,6 +62,7 @@ describe("titres", () => {
 describe("extrait du contrat", () => {
   const ctx = {
     c: { exempleBase: "1 490 €", taux: "15 %", exempleResultat: "223,50 €" },
+    page: { slug: "essai", sections: [] },
     ouvertes: [],
   } as unknown as Contexte;
   const extrait = {

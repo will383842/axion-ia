@@ -248,12 +248,18 @@
 }
 .p27 .aa .aa-carte {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
   min-width: 0;
   padding: clamp(1.15rem, 0.9rem + 1vw, 2rem);
   border-radius: 24px;
   background: var(--color-paper);
+}
+/* Un mot très long se coupe avec un trait d'union au lieu de sortir de la carte. */
+.p27 .aa .aa-carte .aa-h3 {
+  hyphens: auto;
+  hyphenate-limit-chars: 14 5 5;
 }
 .p27 .aa .aa-etq,
 .p27 .aa .aa-pilule {
@@ -264,14 +270,6 @@
   color: var(--color-ink);
   font-size: var(--aa-t-etiquette);
   font-weight: 800;
-}
-.p27 .aa .aa-cas--due .aa-pilule {
-  background: var(--color-terracotta);
-  color: var(--color-paper);
-}
-.p27 .aa .aa-cas--annulee .aa-pilule {
-  background: var(--color-mocha);
-  color: var(--color-mocha-fg);
 }
 .p27 .aa .aa-notes,
 .p27 .aa .aa-texte {
@@ -398,28 +396,7 @@
 }
 
 /* Exclusions et coches */
-.p27 .aa .aa-exclus {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.p27 .aa .aa-exclus li {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  padding: 16px 20px;
-  border-radius: 24px;
-  background: var(--color-paper);
-  font-weight: 800;
-}
 /* Une croix devant le texte : un texte barré sur trois lignes ne se lit plus. */
-.p27 .aa .aa-exclus li::before {
-  content: "×";
-  content: "×" / "";
-  flex: none;
-  color: var(--color-terracotta);
-  font-weight: 800;
-}
 .p27 .aa .aa-coches {
   display: grid;
   gap: 14px;
@@ -579,16 +556,27 @@
   .p27 .aa .aa-g--4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .p27 .aa .aa-g--3:has(> :nth-child(4):last-child),
+  /* Cartes dessinées : deux par deux jusqu'à 1200 px, sinon un mot long ne tient pas. */
+  .p27 .aa .aa-g--4:has(> .aa-carte--dessin) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .p27 .aa .aa-b1-tuiles:has(> :nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  /* L'écart est dans l'étape : le trait qui la relie à la suivante ne sort plus de son cadre. */
   .p27 .aa .aa-frise {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
   }
   .p27 .aa .aa-frise li {
-    padding: 60px 0 0;
+    padding: 60px 24px 0 0;
+  }
+}
+@media (min-width: 1200px) {
+  .p27 .aa .aa-g--4:has(> .aa-carte--dessin),
+  .p27 .aa .aa-g--3:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 @media (max-width: 599px) {
@@ -639,5 +627,593 @@
     margin-bottom: 2px;
     color: var(--color-fg-muted);
     font-weight: 700;
+  }
+}
+
+/* Couleurs des dessins */
+.p27 .aa .aa-f-paper {
+  fill: var(--color-paper);
+}
+.p27 .aa .aa-f-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .aa .aa-f-sable {
+  fill: var(--color-sand);
+}
+.p27 .aa .aa-f-sable-fonce {
+  fill: var(--color-sand-deep);
+}
+.p27 .aa .aa-f-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .aa .aa-f-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-f-or {
+  fill: var(--color-pep-or-light);
+}
+.p27 .aa .aa-f-braise {
+  fill: var(--color-pep-braise);
+}
+.p27 .aa .aa-f-terracotta {
+  fill: var(--color-terracotta);
+}
+.p27 .aa .aa-f-brique {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-f-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .aa .aa-f-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .aa .aa-t-s-terracotta {
+  stroke: var(--color-terracotta);
+}
+.p27 .aa .aa-t-s-paper {
+  fill: none;
+  stroke: var(--color-paper);
+}
+.p27 .aa .aa-t-s-ivoire {
+  fill: none;
+  stroke: var(--color-bg);
+}
+.p27 .aa .aa-t-s-sable-fonce {
+  fill: none;
+  stroke: var(--color-sand-deep);
+}
+.p27 .aa .aa-t-s-mocha {
+  stroke: var(--color-mocha);
+}
+.p27 .aa .aa-vis svg,
+.p27 .aa .aa-scene-d {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .aa .aa-picto {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--color-terracotta);
+}
+
+/* Quatre repères en très grand sous le héros */
+.p27 .aa .aa-reperes {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  padding: 28px 0 22px;
+}
+.p27 .aa .aa-reperes-g {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .aa .aa-reperes-g b {
+  display: block;
+  font-size: var(--aa-t-h2);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.p27 .aa .aa-reperes-g span {
+  display: block;
+  margin-top: 6px;
+}
+.p27 .aa .aa-reperes-m {
+  margin: 16px 0 0;
+  font-size: var(--aa-t-petit);
+}
+
+/* Challenges et primes : la carte safran */
+.p27 .aa .aa-chal {
+  background: var(--color-mocha);
+  color: var(--color-paper);
+  overflow: hidden;
+}
+.p27 .aa .aa-chal h2,
+.p27 .aa .aa-chal h2 * {
+  color: var(--color-paper);
+}
+.p27 .aa .aa-chal h2 em {
+  color: var(--color-pep-safran);
+}
+.p27 .aa .aa-chal-g {
+  display: grid;
+  gap: 36px;
+  align-items: center;
+}
+.p27 .aa .aa-chal-t {
+  margin: 18px 0 0;
+  font-size: var(--aa-t-chapo);
+}
+.p27 .aa .aa-chal-carte {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 30px 26px;
+  list-style: none;
+  border-radius: 28px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(-2deg);
+}
+.p27 .aa .aa-chal-carte li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: var(--aa-t-h3);
+  line-height: 1.2;
+}
+.p27 .aa .aa-chal-p {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+.p27 .aa .aa-chal-ic {
+  width: 30px;
+  height: 30px;
+}
+
+/* Premier client : les flyers posés sur la table, puis deux pistes et trois gestes */
+.p27 .aa .aa-flyers-g {
+  display: grid;
+  gap: 28px;
+  margin-top: 30px;
+}
+.p27 .aa .aa-flyers-l {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.p27 .aa .aa-flyers-l img {
+  display: block;
+  /* 94 % : les coins du flyer incliné restent dans leur cadre. */
+  width: 94%;
+  height: auto;
+  margin: 0 auto 14px;
+  border-radius: 8px;
+  background: var(--color-paper);
+  box-shadow: 0 14px 30px -14px var(--color-mocha);
+  transform: rotate(-2deg);
+}
+.p27 .aa .aa-flyers-l li:nth-child(even) img {
+  transform: rotate(2deg);
+}
+.p27 .aa .aa-flyers-p {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+.p27 .aa .aa-flyers-p p {
+  margin: 8px 0 0;
+}
+.p27 .aa .aa-flyers-ic {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--color-terracotta);
+}
+.p27 .aa .aa-flyers-e {
+  display: grid;
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .aa .aa-flyers-e li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  line-height: 1.25;
+}
+.p27 .aa .aa-flyers-e .aa-flyers-ic {
+  color: var(--color-ink);
+}
+.p27 .aa .aa-flyers-n {
+  margin: 18px 0 0;
+  font-size: var(--aa-t-petit);
+}
+@media (min-width: 900px) {
+  .p27 .aa .aa-flyers-g {
+    gap: 40px;
+  }
+  .p27 .aa .aa-flyers-l {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 36px;
+  }
+  .p27 .aa .aa-flyers-p {
+    grid-template-columns: 1fr 1fr;
+  }
+  .p27 .aa .aa-flyers-e {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Un grand dessin à côté du texte */
+.p27 .aa .aa-duo {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+.p27 .aa .aa-duo-d {
+  border-radius: 28px;
+  overflow: hidden;
+}
+.p27 .aa .aa-duo-t {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .aa .aa-duo-t li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--color-paper);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-duo-t p {
+  margin: 0;
+}
+/* La suite du texte : un lien seul, sans carte autour */
+.p27 .aa .aa-duo-t .aa-duo-suite {
+  padding: 4px 20px;
+  background: none;
+}
+.p27 .aa .aa-duo-t.aa-officiels > .aa-carte {
+  display: block;
+}
+.p27 .aa .aa-duo-t.aa-officiels > .aa-carte > * + * {
+  margin-top: 10px;
+}
+.p27 .aa .aa-formule blockquote + * {
+  margin-top: 4px;
+}
+.p27 .aa .aa-duo-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+}
+
+/* Une carte ouverte par un dessin */
+.p27 .aa .aa-carte--dessin {
+  overflow: hidden;
+}
+.p27 .aa .aa-carte--dessin > .aa-scene-d {
+  margin-bottom: 18px;
+  border-radius: 16px;
+}
+
+/* Les deux montants de la formule */
+.p27 .aa .aa-tickets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.p27 .aa .aa-ticket {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 28px;
+  border-radius: 24px;
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+  transform: rotate(-3deg);
+}
+.p27 .aa .aa-ticket--taux {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  transform: rotate(3deg);
+}
+.p27 .aa .aa-ticket b,
+.p27 .aa .aa-plus {
+  font-size: var(--aa-t-h1);
+  line-height: 1;
+  white-space: nowrap;
+}
+.p27 .aa .aa-ticket-ic {
+  width: 34px;
+  height: 34px;
+}
+
+/* Le tableau montre aussi ce qu'il compte */
+.p27 .aa .aa-barre {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 8px;
+}
+
+@media (min-width: 900px) {
+  .p27 .aa .aa-reperes-g {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .p27 .aa .aa-chal-g,
+  .p27 .aa .aa-duo {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+  .p27 .aa .aa-chal-carte {
+    padding: 40px 38px;
+  }
+  .p27 .aa .aa-duo--inverse .aa-duo-d {
+    order: 2;
+  }
+}
+
+/* Le chemin relie les étapes, le dernier appel ferme la page en couleur */
+.p27 .aa .aa-frise li::before {
+  z-index: 1;
+  background: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-frise li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 44px;
+  bottom: -24px;
+  left: 20px;
+  border-left: 4px dotted var(--color-terracotta);
+}
+.p27 .aa .aa-frise li:last-child::before {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+@media (min-width: 1000px) {
+  .p27 .aa .aa-frise li:not(:last-child)::after {
+    top: 20px;
+    right: 0;
+    bottom: auto;
+    left: 44px;
+    border-top: 4px dotted var(--color-terracotta);
+    border-left: 0;
+  }
+}
+
+/* « Vous connaissez un dirigeant ? » : deux cartes, le montant en très grand */
+.p27 .aa .aa-pal-g {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .aa .aa-pal-g li {
+  display: grid;
+  gap: 20px;
+  align-content: space-between;
+  padding: 30px 26px;
+  border-radius: 28px;
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-pal-g li:last-child {
+  background: var(--color-mocha);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-g h3 {
+  margin: 0;
+  font-size: var(--aa-t-h3);
+  line-height: 1.2;
+}
+.p27 .aa .aa-pal-g li:last-child h3 {
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-d {
+  width: min(100%, 300px);
+  height: auto;
+}
+.p27 .aa .aa-pal-oui {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-pal-g li:last-child .aa-pal-oui {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-pal-non {
+  fill: currentcolor;
+  opacity: 0.16;
+}
+.p27 .aa .aa-pal-g p {
+  margin: 0;
+}
+.p27 .aa .aa-pal-g b {
+  display: block;
+  font-size: var(--aa-t-h1);
+  line-height: 1;
+  white-space: nowrap;
+}
+.p27 .aa .aa-pal-g span {
+  display: block;
+  margin-top: 10px;
+}
+.p27 .aa .aa-pal-plus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  margin: 22px 0 0;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-pal-plus b {
+  font-size: var(--aa-t-h2);
+  line-height: 1;
+  white-space: nowrap;
+}
+.p27 .aa .aa-pal-plus span {
+  flex: 1 1 260px;
+}
+@media (min-width: 760px) {
+  .p27 .aa .aa-pal-g {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Appel final : deux bandeaux inclinés et un cachet rond */
+.p27 .aa .aa-final {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(120px, 14vw, 190px);
+}
+.p27 .aa .aa-final::before,
+.p27 .aa .aa-final::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: clamp(30px, 4vw, 52px);
+}
+.p27 .aa .aa-final::before {
+  top: clamp(34px, 4vw, 56px);
+  background: var(--color-terracotta-deep);
+  transform: skewY(2deg);
+}
+.p27 .aa .aa-final::after {
+  top: clamp(30px, 3.6vw, 50px);
+  background: var(--color-pep-safran);
+  transform: skewY(-1.5deg);
+}
+.p27 .aa .aa-final .aa-btn {
+  margin-top: 26px;
+}
+.p27 .aa .aa-cachet {
+  width: clamp(150px, 20vw, 230px);
+  height: auto;
+  transform: rotate(-10deg);
+}
+.p27 .aa .aa-cachet circle {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-cachet .aa-cachet-r {
+  fill: none;
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+  stroke-dasharray: 2 13;
+  stroke-linecap: round;
+}
+.p27 .aa .aa-cachet-t {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La carte des challenges ressort parmi les avantages */
+.p27 .aa .aa-carte--phare {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-carte--phare .aa-duo-ic {
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+
+/* Liste de points en tuiles */
+.p27 .aa .aa-coches--tuiles {
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.p27 .aa .aa-coches--tuiles li {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: clamp(1.15rem, 0.9rem + 1vw, 2rem);
+  border-radius: 24px;
+  background: var(--color-paper);
+}
+.p27 .aa .aa-coches--tuiles .aa-ic {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-sec--mocha .aa-coches--tuiles li {
+  background: var(--color-mocha-soft);
+}
+
+/* Deux colonnes face à face : une claire et chaude, une sombre */
+.p27 .aa .aa-cotes > .aa-carte:first-child {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+.p27 .aa .aa-cotes > .aa-carte:last-child {
+  background: var(--color-mocha);
+  color: var(--color-paper);
+}
+.p27 .aa .aa-sec--mocha .aa-cotes > .aa-carte:last-child {
+  background: var(--color-mocha-soft);
+}
+.p27 .aa .aa-cotes > .aa-carte .aa-h3,
+.p27 .aa .aa-cotes > .aa-carte li,
+.p27 .aa .aa-cotes > .aa-carte .aa-coches .aa-ic {
+  color: inherit;
+}
+.p27 .aa .aa-cotes > .aa-carte:first-child > .aa-duo-ic {
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+.p27 .aa .aa-cotes > .aa-carte:last-child > .aa-duo-ic {
+  background: var(--color-pep-safran);
+  color: var(--color-mocha);
+}
+
+/* Les bulles blanches des dessins se détachent sur la carte */
+.p27 .aa .aa-carte--dessin > .aa-scene-d {
+  background: var(--color-sand);
+}
+
+/* À lire aussi : un dernier lien impair prend toute la largeur, jamais de trou */
+@media (min-width: 760px) {
+  .p27 .aa .aa-lire li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }

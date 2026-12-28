@@ -92,6 +92,11 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La Société remet à l'Apporteur des documents de présentation de ses prestations."
           }
         ],
         "entetes": ["La question", "Notre réponse", "L'autre offre"],
@@ -108,13 +113,13 @@
             "À remplir"
           ],
           [
-            "4. La somme peut-elle être reprise ?",
-            "Oui, si un avoir est émis au client : tout ou partie, selon son montant",
+            "4. Quels supports sont remis pour présenter ?",
+            "Des documents de présentation de nos prestations",
             "À remplir"
           ],
           [
             "5. Que faut-il payer pour entrer ?",
-            "Rien, mais vos dépenses restent les vôtres",
+            "Aucun frais d'entrée ; vos dépenses courantes restent les vôtres",
             "À remplir"
           ],
           [
@@ -144,6 +149,7 @@
       "fond": "peche",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "contrat",
         "sources": [
           {
             "type": "plan12A",
@@ -156,8 +162,8 @@
           }
         ],
         "paragraphes": [
-          "Commencez par la deuxième. Un montant élevé ne vaut rien si le fait qui le déclenche reste vague, ou dépend d'une décision que la société prend seule, sans écrit.",
-          "Enchaînez avec la quatrième : une somme reçue puis réclamée change le calcul. Demandez dans quels cas cela arrive et pendant combien de temps."
+          "Commencez par la deuxième : un montant élevé ne vaut rien si le fait qui le déclenche reste vague.",
+          "Enchaînez avec la sixième : une exclusivité change tout votre portefeuille."
         ]
       }
     },
@@ -196,7 +202,7 @@
             "titre": "Réponses à creuser",
             "points": [
               "On verra cela au cas par cas",
-              "Personne ne s'est jamais plaint",
+              "Aucun texte à relire avant de signer",
               "Le contrat arrive après votre premier apport"
             ],
             "croix": true
@@ -245,22 +251,30 @@
           {
             "titre": "Une agence de travail temporaire",
             "texte": "Des contrats à préparer chaque semaine et des candidatures à trier dans plusieurs agences.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une chambre de métiers",
             "texte": "Des conseillers qui répondent aux mêmes demandes et rédigent des dossiers d'aide.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "fiche"
           }
         ]
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Comment tester une offre sur le terrain ?",
+    "accent": "sur le terrain",
+    "connaissances": "Montrez le flyer à un dirigeant proche et écoutez sa première réaction. S'il comprend tout de suite, l'offre se présente facilement.",
+    "visites": "Faites le même essai dans quelques entreprises que vous ne connaissez pas. Leurs questions vous en apprendront plus que n'importe quel comparatif."
+  },
   "questionsIntertitre": "Comment garder et utiliser cette liste ?",
   "questions": [
     {
       "question": "Puis-je imprimer la grille pour un rendez-vous ?",
-      "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société et remplissez la dernière colonne pendant l'échange.",
+      "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société, puis remplissez la dernière colonne pendant chaque échange.",
       "sources": [
         {
           "type": "plan12A",
@@ -270,12 +284,65 @@
     },
     {
       "question": "Que faire quand les deux offres se valent ?",
-      "reponse": "Choisissez celle dont vous comprenez le mieux la prestation. Une offre claire se présente sans note, et rien chez nous n'interdit d'en suivre deux.",
+      "reponse": "Choisissez celle dont vous comprenez le mieux la prestation. Une offre claire s'explique en une phrase, sans notes.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Comment reconnaître une offre d'apporteur d'affaires sérieuse ?",
+      "reponse": "Elle vous remet un contrat écrit avant toute signature, dit quel fait rend la commission due et ne demande aucun frais d'entrée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on suivre deux offres d'apporteur d'affaires en même temps ?",
+      "reponse": "Chez Axion-IA.com, oui : aucune exclusivité n'est demandée. Vérifiez que l'autre société accepte aussi ce cumul dans son contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Quelle offre d'apporteur d'affaires dans l'IA permet de démarrer sans frais ?",
+      "reponse": "Celle d'Axion-IA.com ne demande aucun droit d'entrée ni contribution. Comparez ce point par écrit avec l'autre offre avant de choisir.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il comparer le montant de la commission avant tout le reste ?",
+      "reponse": "Non, comparez d'abord le fait qui la rend due. Ici, à titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
         }
       ]
     }
@@ -304,5 +371,10 @@
     "accent": "colonne",
     "texte": "Venez avec votre grille et l'autre offre en tête : nous répondons ligne par ligne."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Comment comparer les challenges de deux offres ?",
+    "accent": "challenges",
+    "texte": "Demandez à chaque société le règlement écrit de ses challenges. Chez nous, les dates sont dans l'espace apporteur ; selon ce règlement, des Journées IA facturées puis payées peuvent ajouter une prime à la commission."
+  }
 }

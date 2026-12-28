@@ -62,7 +62,7 @@ export function CartePrestation({ prestation: p }: { prestation: PrestationResum
           <h3>
             <a href={p.href}>{p.libelle}</a>
           </h3>
-          <p className="num">{`N°\u00a0${p.numero}`}</p>
+          {p.numero ? <p className="num ref">{`N°\u00a0${p.numero}`}</p> : null}
           <EtiquetteStatut statut={p.statut} />
           {etape ? (
             <p className="mf">

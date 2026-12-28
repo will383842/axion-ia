@@ -87,7 +87,8 @@ export function Chassis({
   // L'en-tête et le pied du site sont masqués sur ces pages (`espaces-connectes.css`, repère `data-page`) : le logo de
   // l'espace est alors le seul retour à l'accueil. Ailleurs (questionnaire à jeton), il reste une image.
   const seulEnTete =
-    (cle === "espace-ressources" || cle === "verifier-attestation") && !courrierSeulement;
+    (cle === "espace-ressources" || cle === "espace-client" || cle === "verifier-attestation") &&
+    !courrierSeulement;
   // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
   // châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes, sans répétition.
   const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus, FEUILLE_USAGE])];

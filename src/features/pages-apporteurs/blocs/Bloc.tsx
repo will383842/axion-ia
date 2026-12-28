@@ -1,14 +1,17 @@
 /** Rend n'importe quel bloc du catalogue (`types.ts`). Les gabarits ne font que mettre en page. */
-import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { PictoTrait, type NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
 import { avantagesVisibles } from "../avantages";
 import type { ChiffresPages } from "../chiffres";
 import { cheminPage } from "../liens";
+import { Scene } from "../illustrations/Scenes";
+import { SCENES, type NomScene } from "../illustrations/types";
 import type { Bloc as BlocPage, PageApporteur, Taille } from "../types";
 import { Coches } from "./Coches";
 import { Formule } from "./Formule";
 import type { Cible } from "./Liens";
+import { Paliers } from "./Paliers";
 import { Simulateur } from "./Simulateur";
 import { TableauCommission, TableauCriteres } from "./Tableau";
 
@@ -24,12 +27,6 @@ export const NOM_TAILLE: Readonly<Record<Taille, string>> = {
   pme: "PME",
   "association-collectivite": "Association ou collectivité",
 };
-
-const ETAT_CAS = {
-  due: "Commission due",
-  annulee: "Commission annulée",
-  reduite: "Commission réduite",
-} as const;
 
 function Paragraphes({
   textes,
@@ -48,6 +45,44 @@ function Paragraphes({
   );
 }
 
+/** Le dessin quand le contenu n'en choisit pas : il change d'une page et d'une section à l'autre. */
+function dessinDe(slug: string, rang: number): NomScene {
+  const depart = [...slug].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 9973, 7);
+  return SCENES[(depart + rang * 4) % SCENES.length]!;
+}
+
+const PICTOS_DUO = ["boussole", "cible", "oeil", "coche", "equipe"] as const;
+
+/** Des paragraphes à côté d'un grand dessin, chacun dans sa carte. */
+function Duo({
+  textes,
+  dessin,
+  rang,
+  children,
+}: {
+  textes: ReadonlyArray<string>;
+  dessin: NomScene;
+  rang: number;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={rang % 2 === 0 ? "aa-duo" : "aa-duo aa-duo--inverse"}>
+      <div className="aa-duo-d">
+        <Scene rang={rang} dessin={dessin} />
+      </div>
+      <ul className="aa-duo-t">
+        {textes.map((t, i) => (
+          <li key={t}>
+            <PictoTrait nom={PICTOS_DUO[(rang + i) % PICTOS_DUO.length]!} classe="aa-duo-ic" />
+            <p>{t}</p>
+          </li>
+        ))}
+        {children ? <li className="aa-duo-suite">{children}</li> : null}
+      </ul>
+    </div>
+  );
+}
+
 function Cartes({
   cartes,
   classe = "aa-g",
@@ -57,13 +92,23 @@ function Cartes({
     texte: string;
     etiquette?: string;
     href?: string | undefined;
+    dessin?: NomScene | undefined;
+    picto?: NomPictoTrait | undefined;
+    phare?: boolean;
   }>;
   classe?: string;
 }) {
   return (
     <ul className={classe}>
       {cartes.map((x) => (
-        <li key={x.titre} className="aa-carte">
+        <li
+          key={x.titre}
+          className={["aa-carte", x.dessin && "aa-carte--dessin", x.phare && "aa-carte--phare"]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {x.picto ? <PictoTrait nom={x.picto} classe="aa-duo-ic" /> : null}
+          {x.dessin ? <Scene rang={0} dessin={x.dessin} /> : null}
           {x.etiquette ? <p className="aa-etq">{x.etiquette}</p> : null}
           <h3 className="aa-h3">{x.href ? <a href={x.href}>{x.titre}</a> : x.titre}</h3>
           <p>{x.texte}</p>
@@ -73,10 +118,34 @@ function Cartes({
   );
 }
 
+/** Un pictogramme par avantage, le même sur toutes les pages. */
+const PICTOS_AVANTAGES: Readonly<Record<string, NomPictoTrait>> = {
+  "deux-commissions": "courbe",
+  challenges: "etincelle",
+  "espace-personnel": "livre",
+  "page-a-votre-nom": "stylo",
+  "outils-prets": "porteVoix",
+  liberte: "boussole",
+  "pas-de-frais": "coche",
+  "entreprise-reservee": "drapeau",
+  paiement: "calendrier",
+  "arret-libre": "boucle",
+  "pas-technicien": "cible",
+  "contrat-lisible": "oeil",
+};
+
+/** Cartes par rangée selon leur nombre : jamais une carte seule sur sa ligne quand on peut l'éviter. */
+const COLONNES: Readonly<Record<number, number>> = { 2: 2, 4: 4 };
+
 export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
   const { c, page, ouvertes } = ctx;
   const hrefOuverte = (slug?: string) =>
     slug && ouvertes.some((o) => o.slug === slug) ? cheminPage(slug) : undefined;
+  const rang = Math.max(
+    0,
+    page.sections.findIndex((s) => s.bloc === bloc),
+  );
+  const dessin = (i: number) => dessinDe(page.slug, rang + i);
   switch (bloc.type) {
     case "formule":
       return <Formule forme={bloc.forme} c={c} />;
@@ -84,6 +153,8 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return <TableauCommission legende={bloc.legende} notes={bloc.notes} c={c} />;
     case "simulateur":
       return <Simulateur etiquette={bloc.etiquette} notes={bloc.notes} c={c} />;
+    case "paliers":
+      return <Paliers paliers={bloc.paliers} c={c} />;
     case "exemple-contrat":
       return (
         <div className="aa-carte">
@@ -108,36 +179,14 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
           ))}
         </ol>
       );
-    case "cas-commission":
-      return (
-        <ul className="aa-g aa-g--3">
-          {bloc.cas.map((x) => (
-            <li key={x.titre} className={`aa-carte aa-cas--${x.etat}`}>
-              <p className="aa-pilule">{ETAT_CAS[x.etat]}</p>
-              <h3 className="aa-h3">{x.titre}</h3>
-              <p>{x.texte}</p>
-            </li>
-          ))}
-        </ul>
-      );
-    case "exclusions":
-      return (
-        <>
-          <ul className="aa-exclus">
-            {bloc.lignes.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
-          <Paragraphes textes={bloc.notes ?? []} />
-        </>
-      );
     case "paragraphes":
-      return <Paragraphes textes={bloc.paragraphes} classe="aa-texte" />;
+      return <Duo textes={bloc.paragraphes} dessin={bloc.dessin ?? dessin(0)} rang={rang} />;
     case "colonnes":
       return (
-        <div className="aa-g aa-g--2">
-          {bloc.colonnes.map((col) => (
+        <div className="aa-g aa-g--2 aa-cotes">
+          {bloc.colonnes.map((col, i) => (
             <div key={col.titre} className="aa-carte">
+              <PictoTrait nom={PICTOS_DUO[(rang + i) % PICTOS_DUO.length]!} classe="aa-duo-ic" />
               <h3 className="aa-h3">{col.titre}</h3>
               <Coches points={col.points} croixDes={col.croix ? 0 : undefined} />
             </div>
@@ -145,17 +194,29 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
         </div>
       );
     case "coches":
-      return <Coches points={bloc.points} croixDes={bloc.croixDes} />;
+      return (
+        <Coches
+          classe="aa-coches aa-coches--tuiles"
+          points={bloc.points}
+          croixDes={bloc.croixDes}
+        />
+      );
     case "cartes":
-      return <Cartes cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))} />;
+      return (
+        <Cartes
+          classe={`aa-g aa-g--${COLONNES[bloc.cartes.length] ?? 3}`}
+          cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))}
+        />
+      );
     case "tableau":
       return <TableauCriteres entetes={bloc.entetes} lignes={bloc.lignes} />;
     case "exemples":
       return (
         <Cartes
           classe={`aa-g aa-g--${bloc.exemples.length}`}
-          cartes={bloc.exemples.map((x) => ({
+          cartes={bloc.exemples.map((x, i) => ({
             ...x,
+            dessin: x.dessin ?? dessin(i),
             etiquette: `Exemple · ${NOM_TAILLE[x.taille]}`,
           }))}
         />
@@ -165,22 +226,25 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
         <>
           {bloc.intro ? <p className="aa-intro">{bloc.intro}</p> : null}
           <Cartes
-            cartes={avecEspacesInsecables(avantagesVisibles(page.avantages, c))}
+            cartes={avecEspacesInsecables(avantagesVisibles(page.avantages, c)).map((a) => ({
+              ...a,
+              picto: PICTOS_AVANTAGES[a.id],
+              phare: a.id === "challenges",
+            }))}
             classe="aa-g aa-g--3"
           />
         </>
       );
     case "offre":
       return (
-        <div className="aa-carte aa-offre">
-          <Paragraphes textes={bloc.paragraphes} classe="aa-texte" />
+        <Duo textes={bloc.paragraphes} dessin={dessin(0)} rang={rang}>
           {/* Lien HTML simple, voulu : `next/link` est un module client (aucun sur ces pages). */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="aa-lien" href="/fr/journee-ia">
             Voir la page de La Journée IA
             <PictoTrait nom="fleche" classe="aa-ic" />
           </a>
-        </div>
+        </Duo>
       );
     case "definition":
       return (
@@ -189,12 +253,29 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
           <dd>{bloc.definition}</dd>
         </dl>
       );
-    case "sites-officiels":
-      return (
+    case "sites-officiels": {
+      const cartes = (
         <Cartes
-          cartes={bloc.sites.map((s) => ({ titre: s.nom, texte: s.texte, href: s.adresse }))}
+          cartes={bloc.sites.map((s) => ({
+            titre: s.nom,
+            texte: s.texte,
+            href: s.adresse,
+            picto: "livre",
+          }))}
+          classe={bloc.sites.length > 2 ? "aa-g" : "aa-duo-t aa-officiels"}
         />
       );
+      if (bloc.sites.length > 2) return cartes;
+      // Une ou deux fiches laisseraient un grand vide : un dessin prend la place.
+      return (
+        <div className={rang % 2 === 0 ? "aa-duo" : "aa-duo aa-duo--inverse"}>
+          <div className="aa-duo-d">
+            <Scene rang={rang} dessin={dessin(0)} />
+          </div>
+          {cartes}
+        </div>
+      );
+    }
     case "cas-concrets":
       return (
         <>
@@ -209,7 +290,12 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
         </>
       );
     case "situations":
-      return <Cartes cartes={bloc.scenes} classe="aa-g aa-g--3" />;
+      return (
+        <Cartes
+          cartes={bloc.scenes.map((x, i) => ({ ...x, dessin: x.dessin ?? dessin(i) }))}
+          classe="aa-g aa-g--3"
+        />
+      );
     case "bulles":
       return (
         <ul className="aa-g aa-g--2">

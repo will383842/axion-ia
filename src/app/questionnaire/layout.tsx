@@ -14,6 +14,7 @@
 
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { AideMailto } from "@/components/aide-mailto/AideMailto";
 import "../globals.css";
 
 const manrope = localFont({
@@ -47,7 +48,10 @@ export const metadata: Metadata = {
 export default function QuestionnaireLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${fraunces.variable}`}>
-      <body className="bg-bg text-fg min-h-screen font-sans antialiased">{children}</body>
+      <body className="bg-bg text-fg min-h-screen font-sans antialiased">
+        {children}
+        <AideMailto />
+      </body>
     </html>
   );
 }

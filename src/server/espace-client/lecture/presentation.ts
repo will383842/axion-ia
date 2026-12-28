@@ -1,0 +1,110 @@
+/**
+ * Espace client (ADR 0086, lot L7) : des vues vers les props des écrans. PUR.
+ *
+ * N'affirme que ce qu'une donnée prouve : pas d'étape chiffrée, pas de lien « envoyé » sans lien valide.
+ */
+import type { DocumentClient } from "@/components/espace-client/v2027/types";
+import { lienTelechargement } from "@/lib/content-disposition";
+import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
+import { peutVoir, type FamillePiece } from "@/server/qualiopi/espace-client/pieces-visibles";
+
+import {
+  cheminPiece,
+  cheminPrestation,
+  type DocumentsASigner,
+  type FamilleDemandee,
+  type FamillesVisibles,
+  type FamilleVisible,
+  type PieceVue,
+  type StatutDePrestation,
+  type TypePiece,
+  type VersDocumentClient,
+  type VersPrestationResumee,
+} from "./types";
+
+// ── Familles ─────────────────────────────────────────────────────────────────
+
+const DROIT: Readonly<Record<FamilleVisible, FamillePiece>> = {
+  devis: "devis_factures",
+  factures: "devis_factures",
+  conventions: "conventions",
+  attestations: "certificats",
+};
+const ORDRE: readonly FamilleVisible[] = ["devis", "factures", "conventions", "attestations"];
+
+export const famillesVisibles: FamillesVisibles = (role: RoleEspaceClient) =>
+  ORDRE.filter((f) => peutVoir(role, DROIT[f]));
+
+export const familleDemandee: FamilleDemandee = (role, valeur) =>
+  famillesVisibles(role).find((f) => f === valeur) ?? null;
+
+// ── Prestations ──────────────────────────────────────────────────────────────
+
+export const documentsASigner: DocumentsASigner = (pieces) =>
+  pieces.filter((p) => p.signature?.etat === "a_signer");
+
+export const statutDePrestation: StatutDePrestation = (p, pieces) => {
+  if (documentsASigner(pieces).some((x) => x.prestation?.cle === p.cle)) return "a_faire";
+  return p.etape === "terminee" ? "terminee" : "en_cours";
+};
+
+export const versPrestationResumee: VersPrestationResumee = (p, pieces) => ({
+  cle: p.cle,
+  href: cheminPrestation(p.cle),
+  type: p.type,
+  libelle: p.libelle,
+  numero:
+    p.projet?.numero ??
+    [...p.devis, ...p.sessions, ...p.missions, ...p.contratsCoaching][0]?.numero ??
+    "",
+  statut: statutDePrestation(p, pieces),
+});
+
+// ── Documents ────────────────────────────────────────────────────────────────
+
+const TITRES: Readonly<Record<TypePiece, { readonly nu: string; readonly article: string }>> = {
+  devis: { nu: "Devis", article: "le devis" },
+  facture: { nu: "Facture", article: "la facture" },
+  avoir: { nu: "Avoir", article: "l’avoir" },
+  convention: { nu: "Convention de formation", article: "la convention de formation" },
+  convention_tripartite: { nu: "Convention tripartite", article: "la convention tripartite" },
+  programme: { nu: "Programme de formation", article: "le programme de formation" },
+  certificat_realisation: {
+    nu: "Certificat de réalisation",
+    article: "le certificat de réalisation",
+  },
+};
+
+const JOUR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
+
+const A_REGLER = ["emise", "partiellement_payee", "en_retard"];
+
+function etatDe(p: PieceVue): DocumentClient["etat"] {
+  if (p.signature?.etat === "a_signer") return "a_signer";
+  if (p.signature?.etat === "signee") return p.type === "devis" ? "signe" : "signee";
+  if (p.type !== "facture" || p.statut === null) return undefined;
+  if (p.statut === "payee") return "reglee";
+  return A_REGLER.includes(p.statut) ? "a_regler" : undefined;
+}
+
+export const versDocumentClient: VersDocumentClient = (p) => {
+  const { nu, article } = TITRES[p.type];
+  const annulee = p.type === "facture" && p.statut === "annulee" ? ", annulée" : "";
+  const numero = `N°\u00a0${p.numero}${annulee}`;
+  const etat = etatDe(p);
+  const href = cheminPiece(p);
+  return {
+    cle: `${p.genre}:${p.id}`,
+    famille: p.famille,
+    titre: `${nu} ${numero}`,
+    titreAvecArticle: `${article} ${numero}`,
+    date: JOUR.format(p.date),
+    ...(p.prestation ? { prestation: p.prestation.libelle } : {}),
+    ...(etat ? { etat } : {}),
+    ...(p.servable ? { hrefLecture: href, hrefTelechargement: lienTelechargement(href) } : {}),
+    // Le signataire n'est pas forcément la personne connectée.
+    ...(p.signature?.etat === "a_signer" && p.signature.lienEnvoye
+      ? { signature: "Le lien de signature a été envoyé par e-mail au signataire." }
+      : {}),
+  };
+};
