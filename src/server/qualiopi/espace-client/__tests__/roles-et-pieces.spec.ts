@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Stagiaires informés avant toutes les sessions du jeu : la borne a ses propres tests.
+vi.mock("../information-stagiaires", () => ({
+  INFORMATION_STAGIAIRES_DEPUIS: new Date("2026-01-01"),
+}));
 
 import { ROLES_ESPACE_CLIENT, roleEffectif, type MembreLu } from "../acces-membre";
 import { construirePerimetre } from "../perimetre-espace-client";
