@@ -51,7 +51,12 @@ describe("« Compléter » : liste fermée", () => {
     [
       "page_linkedin",
       "https://www.linkedin.com/company/l%27atelier",
+      "https://www.linkedin.com/company/l%27atelier",
+    ],
+    [
+      "page_linkedin",
       "https://www.linkedin.com/company/l'atelier",
+      "https://www.linkedin.com/company/l%27atelier",
     ],
     [
       "page_linkedin",
@@ -111,10 +116,22 @@ describe("« Compléter » : liste fermée", () => {
 
   it.each([
     "https://www.linkedin.com/company/l%27atelier",
-    `https://www.linkedin.com/company/${"é".repeat(60)}`,
+    `https://www.linkedin.com/company/${"é".repeat(19)}`,
     "https://www.linkedin.com/company/a%26b",
   ])("« %s » : la valeur rangée passe de nouveau les règles à la validation", (brut) => {
     const rangee = valeur("page_linkedin", brut)!;
     expect(valeur("page_linkedin", rangee)).toBe(rangee);
+  });
+
+  it("page LinkedIn : 150 signes au plus une fois encodée, refus clair", () => {
+    const debut = "https://www.linkedin.com/company/";
+    // 99 lettres : 132 signes, accepté ; la même longueur avec des accents, encodés sur 6 signes, refusé.
+    const juste = `${debut}${"a".repeat(99)}`;
+    expect(valeur("page_linkedin", juste)).toBe(juste);
+    for (const trop of [`${debut}${"é".repeat(20)}`, `${debut}${"a".repeat(94)}${"é".repeat(4)}`])
+      expect(normaliserComplement("page_linkedin", trop)).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("trop longue"),
+      });
   });
 });

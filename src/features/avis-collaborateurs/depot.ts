@@ -119,6 +119,7 @@ export async function deposerAvisCollaborateur(
 
   // 6. Photo facultative : stockée en privé, l'adresse publique naît à la validation.
   let photoStoragePath: string | null = null;
+  let avisId: string | null = null;
   const photo = formData.get("photo");
   if (photo instanceof File && photo.size > 0) {
     if (photo.size > PHOTO_MAX_BYTES)
@@ -126,7 +127,9 @@ export async function deposerAvisCollaborateur(
     const buf = Buffer.from(await photo.arrayBuffer());
     const erreur = validatePhoto(photo, buf);
     if (erreur) return refus("photo", erreur);
-    photoStoragePath = await storeCv(buf, photo.name);
+    photoStoragePath = await storeCv(buf, photo.name, "photo d'avis collaborateur", () =>
+      avisId ? { type: "collaborator_review", id: avisId } : null,
+    );
   }
 
   // 7. Écriture : invitation consommée + avis créé, dans une seule transaction.
@@ -185,6 +188,7 @@ export async function deposerAvisCollaborateur(
       return refus("erreur", "Une erreur est survenue. Réessayez.");
     }
     avisCree = true;
+    avisId = creee.id;
 
     // Alerte (M11) : prénom + initiale seulement, aucune donnée de contact.
     try {

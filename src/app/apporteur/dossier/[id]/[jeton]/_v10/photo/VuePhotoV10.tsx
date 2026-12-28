@@ -70,6 +70,7 @@ export function VuePhotoV10({
               <form action={revenirPhotoAction}>
                 <input type="hidden" name="id" value={dossier.id} />
                 <input type="hidden" name="jeton" value={jeton} />
+                <p className="text-fg-soft mb-2 text-[18px]">{T.mention}</p>
                 <button type="submit" className={BOUTON_SECOND}>
                   {T.revenir}
                 </button>

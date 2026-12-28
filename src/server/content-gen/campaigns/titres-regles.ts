@@ -1,6 +1,7 @@
 // Campagne « à titres » (Journée IA) : règles PURES, sans base ni Next.
 
 import { slugify } from "@/lib/slug";
+import { levenshteinSimilarity } from "@/server/content-gen/quality/similarite-titres";
 import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 
 export const TITRES_MAX = 50;
@@ -8,6 +9,9 @@ export const OFFRE_JOURNEE_IA = "Journée IA";
 
 export const MESSAGE_TITRES_INVALIDES =
   "Cette campagne n'a pas de liste de titres valide : ouvrez « Lancer » dans la console et corrigez les titres. Rien n'est lancé.";
+
+const MESSAGE_TITRES_INVALIDES_REPRISE =
+  "La liste de titres de cette campagne n'est pas valide et ne se modifie plus : créez une nouvelle campagne avec les titres restants. Rien n'est repris.";
 
 export interface ListeTitres {
   readonly offre: string | null;
@@ -67,13 +71,43 @@ export function problemesTitres(titres: ReadonlyArray<string>): ReadonlyArray<Pr
   return problemes;
 }
 
+/** Au-delà, le worker annule le second titre sans dépense (même seuil que `checkDedup`). */
+const SEUIL_RESSEMBLANCE = 0.85;
+
+/**
+ * Paires de titres très proches, mais pas identiques au sens de `problemesTitres` : signalées, sans
+ * bloquer. `ligne` est la seconde, `avec` la première.
+ */
+export function ressemblancesTitres(
+  titres: ReadonlyArray<string>,
+): ReadonlyArray<{ readonly ligne: number; readonly avec: number }> {
+  const paires: Array<{ ligne: number; avec: number }> = [];
+  // Au-delà de la limite de lancement, la liste est refusée : inutile de tout comparer.
+  const liste = titres.slice(0, TITRES_MAX);
+  const cles = liste.map((t) => slugify(t, { maxLen: 200 }));
+  for (let i = 1; i < liste.length; i++) {
+    const j = liste
+      .slice(0, i)
+      .findIndex(
+        (autre, k) =>
+          cles[k] !== cles[i] && levenshteinSimilarity(autre, liste[i]!) >= SEUIL_RESSEMBLANCE,
+      );
+    if (j >= 0) paires.push({ ligne: i + 1, avec: j + 1 });
+  }
+  return paires;
+}
+
 /**
  * Lancement et reprise : une campagne qui a une clé doit avoir une liste conforme, une durée fixe
  * et autant d'articles prévus que de titres. `null` = rien à refuser.
  */
 export function refusTitres(
   etat: EtatTitres,
-  c: { readonly durationMode: string; readonly totalTargetCount: number },
+  c: {
+    readonly durationMode: string;
+    readonly totalTargetCount: number;
+    readonly status?: string;
+  },
 ): string | null {
   if (etat.etat === "absente") return null;
   if (
@@ -82,7 +116,8 @@ export function refusTitres(
     c.durationMode !== "fixed" ||
     c.totalTargetCount !== etat.liste.titres.length
   ) {
-    return MESSAGE_TITRES_INVALIDES;
+    // En pause, les titres ne se modifient plus : le message dit quoi faire.
+    return c.status === "paused" ? MESSAGE_TITRES_INVALIDES_REPRISE : MESSAGE_TITRES_INVALIDES;
   }
   return null;
 }

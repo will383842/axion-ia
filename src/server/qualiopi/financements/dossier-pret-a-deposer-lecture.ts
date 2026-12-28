@@ -10,6 +10,7 @@
 import { prisma } from "@/lib/prisma";
 import { existsInR2, isR2Configured } from "@/lib/r2-storage";
 import { opcoDuClient } from "./opco-referentiel";
+import { motifsHorsPerimetre } from "./perimetre-entreprise-lecture";
 import { regimePaiementDeSession } from "./regime-paiement-session";
 import { etatFondsDuClient } from "./etat-fonds-opco-lecture";
 import { bandeauEtatFonds, type Bandeau } from "./etat-fonds-opco";
@@ -21,6 +22,7 @@ import {
   type DocumentLu,
   type EncartDepot,
   type EtatPiece,
+  type PieceEcartee,
 } from "./dossier-pret-a-deposer";
 
 export interface DossierPretADeposer {
@@ -42,6 +44,8 @@ const SELECT_DOC = {
   annuleeAt: true,
   statutSignature: true,
   exemplaireSigneKey: true,
+  clientId: true,
+  metadata: true,
 } as const;
 
 export async function chargerDossierPretADeposer(
@@ -54,6 +58,8 @@ export async function chargerDossierPretADeposer(
       numero: true,
       titreSession: true,
       dateDebut: true,
+      clientId: true,
+      interEntreprises: true,
       client: {
         select: {
           raisonSociale: true,
@@ -76,8 +82,15 @@ export async function chargerDossierPretADeposer(
 
   // OPCO typé (A1) d'abord ; à défaut, l'ancien texte libre s'il est un identifiant connu.
   const opco = opcoDuClient(s.client);
-  const documents: DocumentLu[] = [...s.documents];
-  if (s.devis?.documentGenere) documents.push(s.devis.documentGenere);
+  const lus = [...s.documents];
+  if (s.devis?.documentGenere) lus.push(s.devis.documentGenere);
+  // Seules les pièces de CETTE entreprise entrent au dossier.
+  const motifs = await motifsHorsPerimetre(s, lus);
+  const documents: DocumentLu[] = lus.filter((_, i) => motifs[i] === null);
+  const ecartees = lus.flatMap((document, i): PieceEcartee[] => {
+    const motif = motifs[i];
+    return motif ? [{ document, motif }] : [];
+  });
 
   const [regime, fonds, pieces] = await Promise.all([
     regimePaiementDeSession(sessionId),
@@ -85,7 +98,7 @@ export async function chargerDossierPretADeposer(
       ? etatFondsDuClient({ opco, idcc: s.client.idcc, effectif: s.client.effectif })
       : Promise.resolve(null),
     // L'exemplaire signé est constaté au stockage : sans R2, rien n'est constatable.
-    confirmerExemplairesSignes(etatPiecesDemande(documents), (cle) =>
+    confirmerExemplairesSignes(etatPiecesDemande(documents, ecartees), (cle) =>
       isR2Configured() ? existsInR2(cle) : Promise.resolve(false),
     ),
   ]);

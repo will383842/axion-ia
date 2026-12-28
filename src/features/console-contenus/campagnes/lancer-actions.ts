@@ -13,6 +13,13 @@ import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_a
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
+  journalConfirmation,
+  jugerConfirmation,
+  lireReponseConfirmation,
+  messageConfirmation,
+  type AvertissementDepense,
+} from "@/server/content-gen/campaigns/confirmation-depense";
+import {
   avecVerrouLancement,
   basculerLancement,
   basculerReprise,
@@ -79,9 +86,10 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   const departAffiche = texte("departAffiche");
   const debutAffiche = texte("debutAffiche");
   const pauseAffiche = texte("pauseAffiche");
+  const reponse = lireReponseConfirmation(formData);
   if (
     !ID.test(id) ||
-    (statut !== "draft" && statut !== "paused") ||
+    (statut !== "draft" && statut !== "paused" && statut !== "scheduled") ||
     !NOMBRE.test(rythmeAffiche) ||
     (restantAffiche !== "" && !NOMBRE.test(restantAffiche)) ||
     (maxAffiche !== "" && !NOMBRE.test(maxAffiche)) ||
@@ -100,6 +108,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   let bascule: Bascule | undefined;
   // Posé juste avant l'écriture : si elle lève, on relit l'état réel au lieu d'annoncer un échec.
   let tentee: Omit<Bascule, "statut" | "repetable"> | undefined;
+  let confirme: AvertissementDepense | null = null;
   try {
     erreur = await avecVerrouLancement(async (tx) => {
       const plan = await lireLancement(id, new Date(), tx);
@@ -120,6 +129,10 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
       ) {
         return CHIFFRES_CHANGES;
       }
+      // La case manque ou les montants ont changé : on redemande, rien n'est fait.
+      const verdict = jugerConfirmation(r.avertissement, reponse);
+      if (verdict !== "ok") return messageConfirmation(verdict);
+      confirme = r.avertissement;
       // Jeton consommé APRÈS les contrôles : un refus ne le brûle pas.
       const etat = await consommerJeton(texte("jeton"));
       if (etat === "panne") return MESSAGE_PANNE_JETON;
@@ -132,8 +145,8 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         debutJour: r.debutJour,
       };
       tentee = { ...commun, pausedAt: r.pauseDepuis ? new Date(r.pauseDepuis) : null };
-      if (r.statut === "draft") {
-        const b = await basculerLancement(id, "draft", options);
+      if (r.statut !== "paused") {
+        const b = await basculerLancement(id, r.statut, options);
         bascule = { ...commun, statut: b.statut, repetable: b.recurringSchedule, pausedAt: null };
       } else {
         const b = await basculerReprise(id, options);
@@ -154,7 +167,11 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
             where: { id },
             select: { status: true, recurringSchedule: true },
           });
-          if (reel && (reel.status === "running" || reel.status === "scheduled")) {
+          // Déjà programmée avant la demande : seul « en cours » prouve qu'elle a démarré.
+          if (
+            reel &&
+            (reel.status === "running" || (reel.status === "scheduled" && statut !== "scheduled"))
+          ) {
             bascule = { ...tentee, statut: reel.status, repetable: reel.recurringSchedule };
           }
         } catch {
@@ -188,6 +205,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
       statut: bascule.statut,
       rythmeDemande: bascule.rythmeDemande,
       rythmeReel: bascule.rythmeReel,
+      ...journalConfirmation(confirme),
     },
   });
   revalidatePath(page);
@@ -201,7 +219,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         : `« ${bascule.nom} » est lancée.`;
   if (bascule.rythmeReel < bascule.rythmeDemande) {
     const debut = reprise ? "Reprise" : "Rythme réduit";
-    fait += ` ${debut} à ${bascule.rythmeReel} articles par jour au lieu de ${bascule.rythmeDemande}, pour tenir dans le plafond et le budget.`;
+    fait += ` ${debut} à ${bascule.rythmeReel} articles par jour au lieu de ${bascule.rythmeDemande}, pour tenir dans le plafond commun.`;
   }
   redirect(lienConsole(prefixe, "campagnes", { fait: fait.slice(0, 300) }));
 }

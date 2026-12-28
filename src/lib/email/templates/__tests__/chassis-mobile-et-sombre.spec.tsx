@@ -3,12 +3,13 @@
 // Gardé : la balise viewport existe ; le mode sombre couvre le CORPS des
 // gabarits (descendants de la carte) et non seulement le châssis ; le bouton
 // reste blanc sur terracotta ; une règle de largeur resserre la carte et le
-// titre sous 600 px ; le gabarit qui tutoie n'est pas vouvoyé par son châssis.
+// titre sur un téléphone ; le gabarit qui tutoie n'est pas vouvoyé par son châssis.
 
 import { describe, it, expect } from "vitest";
 
 import { renderEmailTemplate } from "../index";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import { COULEURS, SOMBRE, TAILLES } from "@/lib/email/v2027/jetons";
 
 async function html(name: Parameters<typeof renderEmailTemplate>[0]): Promise<string> {
   return (await renderEmailTemplate(name, "fr", PAYLOAD_EXEMPLE)).html;
@@ -20,26 +21,30 @@ describe("châssis — mobile", () => {
     expect(h).toMatch(/<meta name="viewport" content="width=device-width, initial-scale=1"/);
   });
 
-  it("resserre la carte et le titre sous 600 px", async () => {
+  it("resserre la carte et le titre sur un téléphone", async () => {
     const h = await html("contact-confirmed");
-    expect(h).toMatch(/@media only screen and \(max-width: ?600px\)/);
-    expect(h).toMatch(/\.ax-card\s*\{[^}]*padding: 24px 18px !important/);
-    expect(h).toMatch(/\.ax-title\s*\{[^}]*font-size: 22px !important/);
-    expect(h).toMatch(/class="ax-heading ax-title"/);
+    expect(h).toMatch(/@media screen and \(max-width: ?420px\)/);
+    expect(h).toMatch(/\.ax-card\s*\{[^}]*padding: ?24px 16px !important/);
+    expect(h).toContain(`.ax-title { font-size:${TAILLES.titreMobile}px !important; }`);
+    expect(TAILLES.titreMobile).toBeLessThan(TAILLES.titre);
+    expect(h).toMatch(/<h1 class="ax-title"/);
   });
 });
 
 describe("châssis — mode sombre", () => {
   it("🔴 couvre le corps des gabarits par les descendants de la carte, pas seulement le châssis", async () => {
     const h = await html("contact-confirmed");
-    expect(h).toMatch(/\.ax-card p,[^{]*\{\s*color: #f6efe3 !important/);
-    expect(h).toMatch(/\.ax-card h1,[^{]*\{\s*color: #fdf7ec !important/);
-    expect(h).toMatch(/\.ax-card a\s*\{\s*color: #f0a070 !important/);
+    expect(h).toMatch(new RegExp(`\\.ax-card p,[^{]*\\{\\s*color: ?${SOMBRE.texte} !important`));
+    expect(h).toMatch(new RegExp(`\\.ax-card h1,[^{]*\\{\\s*color: ?${SOMBRE.texte} !important`));
+    expect(h).toMatch(new RegExp(`\\.ax-card a\\s*\\{\\s*color: ?${SOMBRE.lien} !important`));
   });
 
   it("le bouton garde son texte blanc — sa classe le remet à part", async () => {
     const h = await html("contact-confirmed");
-    expect(h).toMatch(/\.ax-card a\.ax-cta[^{]*\{\s*color: #ffffff !important/);
+    expect(COULEURS.surBrique.toLowerCase()).toMatch(/^#fff(fff)?$/);
+    expect(h).toMatch(
+      new RegExp(`\\.ax-card a\\.ax-cta[^{]*\\{\\s*color: ?${COULEURS.surBrique} !important`),
+    );
     expect(h).toMatch(/class="[^"]*ax-cta[^"]*"/);
   });
 

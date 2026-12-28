@@ -12,6 +12,7 @@ const tx = {
     journal.push(`sql:${s.join("?")}`);
     return 1;
   },
+  contentGenJob: { count: async () => 0 },
   coverageCampaign: {
     findUnique: (a: unknown) => {
       journal.push("lecture:tx");
@@ -66,6 +67,9 @@ const CAMPAGNE = {
   name: "c",
   contentTypeWeights: {},
   archivedAt: null,
+  totalTargetCount: 10,
+  generatedCount: 0,
+  durationMode: "fixed",
 };
 
 beforeEach(() => {
@@ -84,7 +88,7 @@ beforeEach(() => {
 describe("avecVerrouLancement + controlerSousVerrou", () => {
   it("verrou pris avant toute lecture ; campagne et contexte lus avec tx", async () => {
     const r = await avecVerrouLancement((t) => controlerSousVerrou(t, "c1", new Date()));
-    expect(r).toEqual({ ok: true, rythme: 3 });
+    expect(r).toEqual({ ok: true, rythme: 3, autres: 0, avertissement: null });
     expect(journal).toEqual([
       "sql:SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))",
       "lecture:tx",
@@ -201,5 +205,56 @@ describe("noterReprise", () => {
     ecrireConfig.mockReset();
     await noterReprise("c1", null, "a@exemple.test");
     expect(ecrireConfig).not.toHaveBeenCalled();
+  });
+});
+
+describe("M3 : une campagne qui ne produira rien n'est ni lancée ni reprise", () => {
+  const PASSE = new Date("2026-01-05T08:00:00.000Z");
+  const FUTUR = new Date(Date.now() + 30 * 86_400_000);
+  const controler = () =>
+    avecVerrouLancement((t) => controlerSousVerrou(t, "c1", new Date(), { reduire: true }));
+
+  it.each([
+    [
+      "date de fin passée",
+      { endDate: PASSE },
+      "est déjà passée : repoussez-la avant de la lancer.",
+    ],
+    [
+      "date de fin avant le début",
+      { startDate: new Date(Date.now() + 60 * 86_400_000), endDate: FUTUR },
+      "tombe avant son début : repoussez-la avant de la lancer.",
+    ],
+    [
+      "0 par jour, reprise",
+      { status: "paused", dailyArticles: 0 },
+      "réglée à 0 article par jour : fixez son rythme avant de la reprendre.",
+    ],
+    ["plus rien à écrire", { generatedCount: 10 }, "Cette campagne n'a plus d'article à écrire."],
+  ])("%s : refusée", async (_n, extra, message) => {
+    txFindUnique.mockResolvedValue({ ...CAMPAGNE, ...extra });
+    const r = await controler();
+    expect(r.ok).toBe(false);
+    expect(r.ok ? "" : r.message).toContain(message);
+  });
+
+  it("sans limite de volume et sans date de fin : lançable", async () => {
+    txFindUnique.mockResolvedValue({
+      ...CAMPAGNE,
+      durationMode: "unlimited",
+      generatedCount: 500,
+      endDate: null,
+    });
+    expect(await controler()).toMatchObject({ ok: true });
+  });
+
+  it("programmation : le départ pris en compte est la date demandée", async () => {
+    txFindUnique.mockResolvedValue({ ...CAMPAGNE, endDate: FUTUR });
+    const r = await avecVerrouLancement((t) =>
+      controlerSousVerrou(t, "c1", new Date(), {
+        depart: new Date(FUTUR.getTime() + 86_400_000),
+      }),
+    );
+    expect(r.ok ? "" : r.message).toContain("tombe avant son début");
   });
 });

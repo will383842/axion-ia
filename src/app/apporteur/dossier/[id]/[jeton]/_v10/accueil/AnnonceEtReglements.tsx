@@ -10,6 +10,7 @@ import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
+import { TEXTES_CHALLENGE_V10 as C } from "../textes-v10/challenge";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -42,7 +43,11 @@ export function AnnonceEtReglements({
           <EnTeteSection titre={T.aVenir(annonce.titre)} />
           <Carte className="mt-3">
             <p className="text-fg text-[18px] leading-relaxed">{p.principale}</p>
-            <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">{p.rassurance}</p>
+            <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+              {annonce.acceptationRequise
+                ? `${C.rassuranceAccord} ${C.accordDemande}`
+                : p.rassurance}
+            </p>
             <Lien
               href={lienDocument(contexte, `/challenge/reglement/${annonce.id}`)}
               texte={T.lireReglement}

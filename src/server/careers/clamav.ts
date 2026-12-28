@@ -23,9 +23,34 @@ export type VerdictAntivirus =
   | { readonly issue: "infecte"; readonly signature: string }
   | { readonly issue: "indisponible"; readonly raison: string };
 
+/** Dossier auquel un fichier est rattaché. Sert au journal seulement, jamais aux messages. */
+export interface DossierFichier {
+  readonly type: "JobApplication" | "Submission" | "customer_review" | "collaborator_review";
+  readonly id: string;
+}
+
+export interface SourceFichier {
+  readonly circuit: string;
+  /** Vrai : le fichier est gardé quel que soit le verdict (dépôt d'un CV ou d'une photo). */
+  readonly conserve?: true;
+  readonly dossier?: DossierFichier;
+}
+
 const HOTE = process.env.CLAMAV_HOST ?? "axion-clamav";
 const PORT = Number(process.env.CLAMAV_PORT ?? 3310);
 const DELAI_MS = 5 * 60 * 1000;
+
+/**
+ * Transmet le verdict au journal et aux messages internes, sans l'attendre : le
+ * signalement ne retarde ni ne change jamais un verdict. Import à la demande,
+ * pour que ce module reste léger dans un script.
+ */
+function signaler(verdict: VerdictAntivirus, origine: string | SourceFichier | null): void {
+  if (origine === null) return;
+  void import("@/server/securite/alertes-fichiers")
+    .then((m) => m.signalerVerdict(verdict, origine))
+    .catch(() => undefined);
+}
 
 /** Lit la réponse brute de clamd (pure, testée). */
 export function lireReponseClamd(brut: string): VerdictAntivirus {
@@ -40,10 +65,13 @@ export function lireReponseClamd(brut: string): VerdictAntivirus {
  * Même protocole `zINSTREAM`, sur des OCTETS en mémoire (ADR 0063, documents
  * du projet stockés en base : il n'y a pas de chemin à lire). Blocs de 1 Mo ;
  * mêmes trois issues ; `analyserFichier` est inchangé.
+ *
+ * `origine` à `null` : l'appelant transmet lui-même le verdict, pour pouvoir l'attendre.
  */
 export function analyserOctets(
   octets: Uint8Array,
   delaiMs: number = DELAI_MS,
+  origine: string | SourceFichier | null = "fichier reçu",
 ): Promise<VerdictAntivirus> {
   return new Promise((resolve) => {
     let fini = false;
@@ -52,6 +80,7 @@ export function analyserOctets(
       if (fini) return;
       fini = true;
       socket.destroy();
+      signaler(v, origine);
       resolve(v);
     };
     const socket = connect({ host: HOTE, port: PORT });
@@ -84,7 +113,11 @@ export function analyserOctets(
   });
 }
 
-export function analyserFichier(chemin: string): Promise<VerdictAntivirus> {
+/** Un fichier du disque : seules les vidéos de candidature passent par ici. */
+export function analyserFichier(
+  chemin: string,
+  origine: string = "vidéo de candidature",
+): Promise<VerdictAntivirus> {
   return new Promise((resolve) => {
     let fini = false;
     let reponse = "";
@@ -92,6 +125,7 @@ export function analyserFichier(chemin: string): Promise<VerdictAntivirus> {
       if (fini) return;
       fini = true;
       socket.destroy();
+      signaler(v, origine);
       resolve(v);
     };
     const socket = connect({ host: HOTE, port: PORT });
@@ -130,6 +164,7 @@ export function analyserFichier(chemin: string): Promise<VerdictAntivirus> {
 export function analyserFlux(
   flux: AsyncIterable<Uint8Array>,
   delaiMs: number = DELAI_MS,
+  origine: string = "fichier reçu",
 ): Promise<VerdictAntivirus> {
   return new Promise((resolve) => {
     let fini = false;
@@ -138,6 +173,7 @@ export function analyserFlux(
       if (fini) return;
       fini = true;
       socket.destroy();
+      signaler(v, origine);
       resolve(v);
     };
     const socket = connect({ host: HOTE, port: PORT });

@@ -931,6 +931,22 @@ async function compterEnfiles(campaignId: string, enqueued: number): Promise<voi
   });
 }
 
+/**
+ * Campagne à titres : valeur ABSOLUE, gardée sur le compteur lu. Deux passages simultanés visent
+ * les mêmes rangs ; un incrément relatif compterait double et des titres ne seraient jamais écrits.
+ */
+async function compterTitresEnfiles(
+  campaignId: string,
+  lu: number,
+  enqueued: number,
+): Promise<void> {
+  if (enqueued <= 0) return;
+  await prisma.coverageCampaign.updateMany({
+    where: { id: campaignId, generatedCount: lu },
+    data: { generatedCount: lu + enqueued },
+  });
+}
+
 async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void> {
   // Kill switch — lecture fail-SAFE (2026-08-15) : une erreur DB ne doit pas
   // « dé-geler » silencieusement un arrêt d'urgence en retombant sur le défaut
@@ -1328,7 +1344,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       if (n !== null) {
         totalEnqueued += n;
         globalRoom = Math.max(0, globalRoom - n);
-        await compterEnfiles(campaign.id, n);
+        await compterTitresEnfiles(campaign.id, campaign.generatedCount, n);
         continue;
       }
     }

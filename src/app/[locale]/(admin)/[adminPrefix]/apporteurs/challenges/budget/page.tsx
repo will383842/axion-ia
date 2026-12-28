@@ -38,7 +38,7 @@ interface PageProps {
 // Tables fermées : un lien forgé n'affiche jamais un texte libre.
 const RETOURS: Record<string, string> = {
   enregistre: "Enveloppe enregistrée.",
-  inchange: "Le montant est déjà celui-là : rien n'a été écrit.",
+  inchange: "Le montant est déjà enregistré : rien de plus à écrire.",
 };
 const ERREURS: Record<string, string> = {
   role: "Modifier une enveloppe est réservé au super administrateur.",

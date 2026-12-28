@@ -11,7 +11,7 @@ import {
   assainirChamps,
   choisirVilles,
   COUT_MAX_PAR_CONTENU_USD,
-  refusBudget,
+  alerteBudget,
   reservationJourUsd,
   rythmeSimultaneDuPlan,
   debutParDefaut,
@@ -371,10 +371,13 @@ describe("planifierNouvelle — plafonds, budget, relecture", () => {
       ctx({ budgetJour: { valeur: 6, brideur: "votre réglage de la console" } }),
     );
     if (!p.ok) throw new Error();
-    expect(p.recap.alertes.join(" ")).toContain("Budget du jour");
-    const sans = planifierNouvelle(entrees({ rythme: 3 }), ctx());
+    expect(p.recap.avertissement?.phrases.join(" ")).toContain("Budget du jour");
+    const sans = planifierNouvelle(
+      entrees({ rythme: 3 }),
+      ctx({ budgetJour: { valeur: 1000, brideur: "x" } }),
+    );
     if (!sans.ok) throw new Error();
-    expect(sans.recap.alertes.join(" ")).not.toContain("Budget du jour");
+    expect(sans.recap.avertissement).toBeNull();
   });
   it("mention de relecture conditionnelle", () => {
     const p = planifierNouvelle(entrees(), ctx({ relectureObligatoire: false }));
@@ -394,26 +397,17 @@ describe("lireEntrees — aucune famille", () => {
 
 describe("planifierNouvelle — budget en mode lancer", () => {
   const budget = (valeur: number) => ({ valeur, brideur: "votre réglage de la console" });
-  it("refuse de lancer si (déjà engagé + rythme) × 3 $ dépasse le budget du jour", () => {
+  it("au-dessus du budget : on n'interdit pas, on demande de confirmer", () => {
     const c = ctx({ budgetJour: budget(6), plafondGenerationJour: 5 });
     const p = planifierNouvelle(entrees({ rythme: 3 }), c, { lancer: true });
-    expect(p.ok).toBe(false);
-    if (!p.ok) expect(p.message).toContain("Budget du jour");
-    expect(planifierNouvelle(entrees({ rythme: 3 }), c).ok).toBe(true); // brouillon : alerte seulement
+    if (!p.ok) throw new Error(p.message);
+    expect(p.recap.avertissement?.phrases.join(" ")).toContain("Budget du jour");
+    expect(p.recap.avertissement?.resteJourUsd).toBe(6);
   });
   it("compte ce que les autres campagnes engagent déjà", () => {
     const c = ctx({ budgetJour: budget(6), dejaUtiliseJour: 2, plafondGenerationJour: 5 });
-    expect(planifierNouvelle(entrees({ rythme: 1 }), c, { lancer: true }).ok).toBe(false);
-    expect(refusBudget(c, 1)).toContain("Budget du jour");
-    expect(refusBudget({ ...c, dejaUtiliseJour: 1 }, 1)).toBeNull();
-  });
-  it("alerte (brouillon) : (déjà utilisé + rythme) × 3 $ contre le budget", () => {
-    const p = planifierNouvelle(
-      entrees({ rythme: 1 }),
-      ctx({ budgetJour: budget(6), dejaUtiliseJour: 2, plafondGenerationJour: 5 }),
-    );
-    if (!p.ok) throw new Error();
-    expect(p.recap.alertes.join(" ")).toContain("Budget du jour");
+    expect(alerteBudget(c, 1)).toContain("Budget du jour");
+    expect(alerteBudget({ ...c, dejaUtiliseJour: 1 }, 1)).toBeNull();
   });
   it("coût par contenu du contexte : maximum, réservation du jour et refus le suivent", () => {
     const c = ctx({ budgetJour: budget(6), coutMaxParContenuUsd: 8 });
@@ -422,8 +416,8 @@ describe("planifierNouvelle — budget en mode lancer", () => {
     expect(p.recap.coutMaxParContenuUsd).toBe(8);
     expect(p.recap.coutMaxUsd).toBe(16);
     expect(reservationJourUsd({ dejaUtiliseJour: 1, coutMaxParContenuUsd: 8 }, 1)).toBe(16);
-    expect(refusBudget({ ...c, dejaUtiliseJour: 0 }, 1)).toContain("Budget du jour");
-    expect(refusBudget({ budgetJour: budget(6), dejaUtiliseJour: 0 }, 1)).toBeNull();
+    expect(alerteBudget({ ...c, dejaUtiliseJour: 0 }, 1)).toContain("Budget du jour");
+    expect(alerteBudget({ budgetJour: budget(6), dejaUtiliseJour: 0 }, 1)).toBeNull();
   });
   it("le plafond par contenu est la constante de la chaîne", () => {
     expect(COUT_MAX_PAR_CONTENU_USD).toBe(RESERVATION_PAR_CONTENU_USD);
@@ -461,17 +455,17 @@ describe("estimatedCostUsd et URL de retour", () => {
 
 describe("F159 — budget : une formule pour le blocage et l'alerte", () => {
   const budget = (valeur: number | null) => ({ valeur, brideur: "votre réglage" });
-  it("budget = (déjà + rythme) × 3 $ pile : passe ; un cent de moins : refuse", () => {
-    expect(refusBudget({ dejaUtiliseJour: 2, budgetJour: budget(9) }, 1)).toBeNull();
-    expect(refusBudget({ dejaUtiliseJour: 2, budgetJour: budget(8.99) }, 1)).toContain(
+  it("budget = (déjà + rythme) × 3 $ pile : rien ; un cent de moins : alerte", () => {
+    expect(alerteBudget({ dejaUtiliseJour: 2, budgetJour: budget(9) }, 1)).toBeNull();
+    expect(alerteBudget({ dejaUtiliseJour: 2, budgetJour: budget(8.99) }, 1)).toContain(
       "Budget du jour",
     );
   });
-  it("budget absent, nul ou négatif : bloque, jamais « sans limite »", () => {
+  it("budget absent, nul ou négatif : signalé, jamais « sans limite »", () => {
     for (const v of [null, 0, -1, Number.NaN]) {
-      expect(refusBudget({ dejaUtiliseJour: 0, budgetJour: budget(v) }, 1)).toContain("non réglé");
+      expect(alerteBudget({ dejaUtiliseJour: 0, budgetJour: budget(v) }, 1)).toContain("non réglé");
     }
-    expect(refusBudget({ dejaUtiliseJour: 0, budgetJour: null }, 1)).toContain("non réglé");
+    expect(alerteBudget({ dejaUtiliseJour: 0, budgetJour: null }, 1)).toContain("non réglé");
   });
   it("Guides puis Villes à la suite (rythme 1) : rythme simultané 1, pas la somme", () => {
     const p = planifierNouvelle(
@@ -502,21 +496,19 @@ describe("F159 — budget : une formule pour le blocage et l'alerte", () => {
     expect(rythmeSimultaneDuPlan(camps)).toBe(5); // le 06 : 1 + 4 (la 1re est finie)
     expect(rythmeSimultaneDuPlan([])).toBe(0);
   });
-  it("lancer : refusé au-dessus du budget ; brouillon : plan accepté avec la MÊME phrase en alerte", () => {
+  it("au-dessus du budget : lancer et brouillon acceptés, même avertissement", () => {
     const c = ctx({ budgetJour: budget(5) });
     const e = entrees({ familles: ["guides", "villes"], region: "bretagne", rythme: 2 });
     const lancer = planifierNouvelle(e, c, { lancer: true }); // 2 × 3 = 6 $ > 5 $
-    expect(lancer).toMatchObject({ ok: false });
     const brouillon = planifierNouvelle(e, c);
-    if (!brouillon.ok) throw new Error();
-    if (!lancer.ok) expect(brouillon.recap.alertes.join(" ")).toContain(lancer.message);
+    if (!lancer.ok || !brouillon.ok) throw new Error();
+    expect(lancer.recap.avertissement).toEqual(brouillon.recap.avertissement);
+    expect(lancer.recap.avertissement?.phrases.join(" ")).toContain("Budget du jour");
   });
-  it("budget absent : lancer refusé, brouillon avec alerte", () => {
-    const c = ctx({ budgetJour: null });
-    expect(planifierNouvelle(entrees(), c, { lancer: true })).toMatchObject({ ok: false });
-    const b = planifierNouvelle(entrees(), c);
-    if (!b.ok) throw new Error();
-    expect(b.recap.alertes.join(" ")).toContain("non réglé");
+  it("budget absent : lancer accepté avec avertissement", () => {
+    const p = planifierNouvelle(entrees(), ctx({ budgetJour: null }), { lancer: true });
+    if (!p.ok) throw new Error();
+    expect(p.recap.avertissement?.phrases.join(" ")).toContain("non réglé");
   });
   it("plafond commun épuisé : lancer refusé, brouillon avec alerte", () => {
     const c = ctx({ dejaUtiliseJour: 3, plafondGenerationJour: 3 });

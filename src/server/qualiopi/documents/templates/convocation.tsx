@@ -31,6 +31,7 @@ import {
   DISTANCIEL_ORDINATEUR,
   DISTANCIEL_VISIO,
 } from "@/content/formations/materiel";
+import { ESPACE_CLIENT_CONVOCATION } from "@/content/information-espace-client";
 import { ENCART_VIOLENCES, TITRE_ENCART_VIOLENCES } from "@/content/prevention-violences";
 import { phraseEffectifEtModalite } from "@/server/qualiopi/convocation-v2/decision";
 
@@ -196,6 +197,8 @@ export function ConvocationPdf({
           {data.numeroOrdrePriseEnCharge ? (
             <LigneChamp label="N° prise en charge OPCO" value={data.numeroOrdrePriseEnCharge} />
           ) : null}
+          {/* RGPD, art. 13 et 14 : ce que l'employeur peut voir (`information-espace-client.ts`). */}
+          <NoteLegale>{ESPACE_CLIENT_CONVOCATION}</NoteLegale>
         </Carte>
 
         {/* Section 3a : Matériel à prévoir sur place — la fiche de la formation */}

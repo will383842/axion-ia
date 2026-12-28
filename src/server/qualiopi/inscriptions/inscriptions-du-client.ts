@@ -18,9 +18,6 @@ import {
 import { payeurDe } from "@/server/qualiopi/notifications/champs-convocation";
 import { estInscriptionActive } from "./inscriptions-actives";
 
-/** Clé de `DocumentGenere.metadata` : ce kit OPCO inter ne nomme que les salariés de son client. */
-export const MARQUE_KIT_SALARIES_DU_CLIENT = "salariesDuClientSeulement";
-
 export interface SessionEmployeurs {
   readonly interEntreprises: boolean;
   readonly clientId: string | null;

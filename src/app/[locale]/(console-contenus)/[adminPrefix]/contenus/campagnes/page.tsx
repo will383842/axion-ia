@@ -133,6 +133,7 @@ export default async function PageCampagnes({
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
+      {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
       {erreur && !lancement ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
@@ -164,7 +165,7 @@ export default async function PageCampagnes({
                 adminPrefix={adminPrefix}
                 entrees={nouvelle.entrees}
                 plan={nouvelle.plan}
-                ecriture={ecriture}
+                peutLancer={peutLancer}
               />
             ) : null}
           </>

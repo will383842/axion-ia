@@ -6,6 +6,7 @@ import { REGIONS } from "@/content/regions";
 import { VILLES_CORE } from "@/content/villes/core";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { lireBudgetRestant } from "@/server/content-gen/campaigns/lire-budget-restant";
 import {
   appliqueBudget,
   appliqueGeneration,
@@ -92,9 +93,13 @@ export async function lireContexteNouvelle(
     // Seule variable lue par `appliqueBudget` : jamais tout `process.env`.
     env: { CONTENT_GEN_PLAFOND_JOUR_USD: process.env["CONTENT_GEN_PLAFOND_JOUR_USD"] },
   };
+  const reste = await lireBudgetRestant(maintenant);
   return {
     maintenant,
     villes,
+    depenseJourUsd: reste.depenseJourUsd,
+    resteJourClaudeUsd: reste.resteJourClaudeUsd,
+    resteMoisUsd: reste.resteMoisUsd,
     plafondGenerationJour: appliqueGeneration(entrees).valeur ?? GENERATION_JOUR_DEFAUT,
     dejaUtiliseJour: engage._sum.dailyArticles ?? 0,
     // Réglage posé sur le worker seulement : lu dans son instantané. Inconnu = 3 $, la valeur par défaut.

@@ -27,7 +27,6 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 import { produireKitOpco } from "@/server/qualiopi/documents/production/producteurs";
-import { MARQUE_KIT_SALARIES_DU_CLIENT } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { assertDossierOuvertSiRegeneration } from "@/server/qualiopi/sessions/verrou-dossier-garde";
 import type {
   PayloadSuiviOpco,
@@ -35,10 +34,17 @@ import type {
 } from "@/lib/email/templates/opco-suivi-entreprise";
 import { chargerDossierPretADeposer } from "../dossier-pret-a-deposer-lecture";
 import { construireZipPretADeposer } from "../dossier-pret-a-deposer-zip";
+import { cleZipDossier, type SessionPerimetre } from "../perimetre-entreprise";
+import {
+  memeEntrepriseQueLaSession,
+  motifsHorsPerimetre,
+  piecesRemisables,
+  zipRemisable,
+} from "../perimetre-entreprise-lecture";
 import { emailsFinancementTiersActifs, REFUS_EN_SOMMEIL } from "../sommeil";
 import { suiviEntrepriseActif } from "./drapeau";
 import { nouveauJeton } from "./jeton";
-import { lireContexteSuivi, type ContexteSuivi } from "./lecture";
+import { lireContexteSuivi, sessionPerimetre, type ContexteSuivi } from "./lecture";
 import {
   DUREE_JETON_JOURS,
   eligibiliteEnvoi,
@@ -100,30 +106,16 @@ type KitPourEnvoi =
   /** `motif` : pour l'écran, peut nommer des personnes. `motifJournal` : jamais. */
   | { ok: false; motif: string; motifJournal: string };
 
+const REFUS_ENTREPRISE_DIFFERENTE =
+  "Le dossier de financement et la session ne désignent pas la même entreprise : rien n'est envoyé. " +
+  "Vérifiez le client de la session.";
+const REFUS_PIECES_HORS_PERIMETRE =
+  "Une pièce du dossier n'est pas propre à cette entreprise : rien n'est envoyé. Vérifiez " +
+  "l'entreprise de chaque inscrit, puis relancez.";
 const KIT_NON_EMIS = "Le kit OPCO n'a pas pu être émis.";
 
-/** Un kit inter sans la marque des producteurs peut nommer les salariés d'une autre entreprise. */
-function kitRemisable(interEntreprises: boolean, metadata: unknown): boolean {
-  if (!interEntreprises) return true;
-  return (
-    typeof metadata === "object" &&
-    metadata !== null &&
-    (metadata as Record<string, unknown>)[MARQUE_KIT_SALARIES_DU_CLIENT] === true
-  );
-}
-
-/** Suffixe des ZIP composés depuis que le kit inter est limité au client (cf. `zipRemisable`). */
-const SUFFIXE_ZIP = "-salaries-du-client.zip";
-
-/** Le ZIP déjà déposé peut-il être proposé de nouveau ? Même règle que `kitRemisable`. */
-function zipRemisable(c: ContexteSuivi): boolean {
-  const cle = c.brut.suiviEntreprise?.zipKey ?? null;
-  if (cle === null) return false;
-  return c.brut.trainingSession?.interEntreprises !== true || cle.endsWith(SUFFIXE_ZIP);
-}
-
 /** Kit OPCO à remettre : émis maintenant, ou le dernier en vigueur si le dossier est verrouillé. */
-async function kitPourEnvoi(sessionId: string, interEntreprises: boolean): Promise<KitPourEnvoi> {
+async function kitPourEnvoi(sessionId: string, session: SessionPerimetre): Promise<KitPourEnvoi> {
   const absent = { ok: false, motif: KIT_NON_EMIS, motifJournal: "kit OPCO absent" } as const;
   const verrou = await assertDossierOuvertSiRegeneration({ sessionId }, "kit_opco");
   if (verrou.ok) {
@@ -144,17 +136,17 @@ async function kitPourEnvoi(sessionId: string, interEntreprises: boolean): Promi
   const dernier = await prisma.documentGenere.findFirst({
     where: { sessionId, type: "kit_opco", annuleeAt: null },
     orderBy: { createdAt: "desc" },
-    select: { numero: true, createdAt: true, metadata: true },
+    select: { type: true, clientId: true, numero: true, createdAt: true, metadata: true },
   });
   if (!dernier) return absent;
-  if (!kitRemisable(interEntreprises, dernier.metadata)) {
+  const [ecart] = await motifsHorsPerimetre(session, [dernier]);
+  if (ecart) {
     return {
       ok: false,
       motif:
-        `Le kit OPCO ${dernier.numero} est ancien : il peut nommer les salariés d'une autre ` +
-        "entreprise de cette session. Rouvrez le dossier de la session, régénérez le kit, puis " +
-        "renvoyez le dossier.",
-      motifJournal: "kit OPCO inter-entreprises antérieur à la limitation aux salariés du client",
+        `Le kit OPCO ${dernier.numero} ne peut pas être remis à cette entreprise (${ecart}). ` +
+        "Rouvrez le dossier de la session, régénérez le kit, puis renvoyez le dossier.",
+      motifJournal: `kit OPCO hors périmètre : ${ecart}`,
     };
   }
   const { numero, createdAt } = dernier;
@@ -289,6 +281,13 @@ export async function envoyerDossierEntreprise(input: {
   const c = await lireContexteSuivi(input.dossierId);
   if (!c) return { ok: false, motif: "introuvable", message: "Dossier introuvable." };
 
+  // Les pièces sont celles du client de la SESSION, l'e-mail part au client du DOSSIER.
+  const session = sessionPerimetre(c.brut.trainingSession);
+  if (!session) return { ok: false, motif: "introuvable", message: "Session introuvable." };
+  if (!(await memeEntrepriseQueLaSession(c.brut.client?.id ?? null, session.clientId))) {
+    return { ok: false, motif: "perimetre", message: REFUS_ENTREPRISE_DIFFERENTE };
+  }
+
   const pret = await chargerDossierPretADeposer(c.sessionId);
   if (!pret) return { ok: false, motif: "introuvable", message: "Session introuvable." };
   const convention = pret.pieces.find((p) => p.cle === "convention");
@@ -307,15 +306,16 @@ export async function envoyerDossierEntreprise(input: {
     input.mode,
     now,
   );
-  if (!elig.ok) return elig;
+  if (!elig.ok) {
+    return elig.motif === "convention" && convention?.raisonEquipe
+      ? { ...elig, message: `Dossier incomplet. ${convention.raisonEquipe}.` }
+      : elig;
+  }
   if (!isR2Configured()) {
     return { ok: false, motif: "stockage", message: "Stockage indisponible : dossier non déposé." };
   }
 
-  const issueKit = await kitPourEnvoi(
-    c.sessionId,
-    c.brut.trainingSession?.interEntreprises === true,
-  );
+  const issueKit = await kitPourEnvoi(c.sessionId, session);
   if (!issueKit.ok) {
     if (input.mode === "manuel") return { ok: false, motif: "kit", message: issueKit.motif };
     // Passage automatique : ni le journal ni le résultat ne portent de nom de personne.
@@ -326,7 +326,11 @@ export async function envoyerDossierEntreprise(input: {
   // Relu APRÈS l'émission du kit : le ZIP et le kit disent la même chose.
   const dossierZip = (await chargerDossierPretADeposer(c.sessionId)) ?? pret;
   const zip = await construireZipPretADeposer({ kit, dossier: dossierZip });
-  const zipKey = `opco-suivi/${c.brut.id}/${now.getTime()}${SUFFIXE_ZIP}`;
+  // Même contrôle qu'au téléchargement : on n'envoie jamais un lien qui serait refusé.
+  if (!(await piecesRemisables(session, zip.joints))) {
+    return { ok: false, motif: "perimetre", message: REFUS_PIECES_HORS_PERIMETRE };
+  }
+  const zipKey = cleZipDossier(c.brut.id, now, zip.joints);
   await uploadToR2(zipKey, Buffer.from(zip.base64, "base64"), "application/zip");
 
   // Le suivi : créé au premier envoi (clé unique sur le dossier), le ZIP
@@ -418,11 +422,17 @@ export async function envoyerRelance(
   const question: QuestionMessage = relance.etape === "relance_depot" ? "depot" : "reponse";
   const dossierAProposer =
     relance.etape === "relance_depot" && c.brut.suiviEntreprise?.zipKey != null;
-  const avecDossier = dossierAProposer && zipRemisable(c);
+  const avecDossier =
+    dossierAProposer &&
+    (await zipRemisable({
+      zipKey: c.brut.suiviEntreprise?.zipKey ?? null,
+      clientDossierId: c.brut.client?.id ?? null,
+      session: sessionPerimetre(c.brut.trainingSession),
+    }));
   if (dossierAProposer && !avecDossier) {
     console.warn(
-      `[suivi-entreprise-opco] relance sans lien (${c.brut.id}) : dossier inter-entreprises ` +
-        "antérieur à la limitation aux salariés du client, à renvoyer depuis la console",
+      `[suivi-entreprise-opco] relance sans lien (${c.brut.id}) : le fichier déposé ` +
+        "n'est plus propre à l'entreprise, à renvoyer depuis la console",
     );
   }
   const pose = await poserEtEnfiler({

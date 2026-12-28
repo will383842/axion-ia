@@ -59,14 +59,14 @@ async function regler(key: (typeof CLES)[number], value: unknown): Promise<void>
   });
 }
 
-async function creer(): Promise<string> {
+async function creer(totalTargetCount = 9): Promise<string> {
   numero += 1;
   const c = await prisma.coverageCampaign.create({
     data: {
       name: `${PREFIXE}${numero}`,
       status: "draft",
       scope: "national",
-      totalTargetCount: 9,
+      totalTargetCount,
       typeDistribution: { blog_from_keywords: 100 },
       audienceMix: { "PME:entreprise_privee": 100 },
       dailyArticles: 3,
@@ -174,16 +174,20 @@ describe("lancements simultanés contre un vrai Postgres", () => {
     }
   });
 
-  it("(b) deux campagnes, BUDGET pour une seule : une seule part", async () => {
+  it("(b) deux campagnes, BUDGET pour une seule : la seconde redemande une confirmation", async () => {
     await regler("daily_generation_cap", { maxPerDay: dejaEngage + 100 });
     // 3 $ par contenu : (déjà engagé + 3) × 3 passe, + 3 de plus ne passe pas.
     await regler("generator_daily_budget_usd", (dejaEngage + 3) * 3 + 1);
     for (let i = 0; i < ESSAIS; i += 1) {
       await nettoyer();
-      const [a, b] = [await creer(), await creer()];
+      // 3 articles = 9 $ au maximum : seule, chaque campagne tient dans le budget.
+      const [a, b] = [await creer(3), await creer(3)];
       const [fa, fb] = [await formulaire(a), await formulaire(b)];
       const r = await Promise.all([envoyer(fa), envoyer(fb)]);
       expect(r.filter((u) => u.searchParams.has("fait"))).toHaveLength(1);
+      expect(r.map((u) => u.searchParams.get("erreur")).join(" ")).toContain(
+        "Je confirme cette dépense",
+      );
       expect(await enCours()).toHaveLength(1);
     }
   });
