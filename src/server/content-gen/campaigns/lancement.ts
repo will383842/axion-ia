@@ -12,6 +12,7 @@ import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { writeContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { controlerActivation, type Controle } from "./controle-lancement-pur";
+import { lireEtatTitres, poidsBlogFromTitreSeul, refusTitres } from "./titres-campagne";
 
 export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -45,6 +46,8 @@ export async function controlerSousVerrou(
       name: true,
       contentTypeWeights: true,
       archivedAt: true,
+      durationMode: true,
+      totalTargetCount: true,
     },
   });
   if (!campagne) return { ok: false, message: "Cette campagne n'existe plus." };
@@ -53,6 +56,11 @@ export async function controlerSousVerrou(
   }
   if (campagne.archivedAt) {
     return { ok: false, message: "Cette campagne est archivée : elle ne peut plus être lancée." };
+  }
+  // Liste de titres AVANT le budget (lancement, programmation et reprise).
+  if (poidsBlogFromTitreSeul(campagne)) {
+    const invalides = refusTitres(await lireEtatTitres(id, tx), campagne);
+    if (invalides !== null) return { ok: false, message: invalides };
   }
   return controlerActivation(campagne, await lireContexteNouvelle(maintenant, tx), options);
 }

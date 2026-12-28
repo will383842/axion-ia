@@ -7,6 +7,14 @@ import { mentionneJourneeIA } from "@/server/content-gen/quality/relecture-journ
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { ajouteJours, aujourdhuiParis } from "../dates-paris";
 import { COUT_MAX_PAR_CONTENU_USD, type ContexteNouvelle } from "./nouvelle-pure";
+import { empreinteTitres } from "./titres-pure";
+import {
+  OFFRE_JOURNEE_IA,
+  problemesTitres,
+  refusTitres,
+  type EtatTitres,
+  type ProblemeTitre,
+} from "@/server/content-gen/campaigns/titres-regles";
 
 /** Travaux qui doivent encore être écrits (et donc payés). */
 export const STATUTS_NON_ECRITS = [
@@ -31,6 +39,18 @@ export interface CampagneALancer {
   readonly startDate: Date | null;
   readonly startedAt: Date | null;
   readonly archivedAt: Date | null;
+  /** Liste de titres rangée à part ; absente = campagne ordinaire. */
+  readonly titres?: EtatTitres;
+}
+
+/** Ce que l'écran montre d'une campagne à titres, refusée ou non. */
+export interface VueTitres {
+  readonly id: string;
+  readonly titres: ReadonlyArray<string>;
+  readonly problemes: ReadonlyArray<ProblemeTitre>;
+  /** Seul un brouillon se modifie. */
+  readonly modifiable: boolean;
+  readonly coutEstimeUsd: number;
 }
 
 export interface RecapLancement {
@@ -51,19 +71,41 @@ export interface RecapLancement {
   readonly debutJour: string;
   readonly finEstimeeJour: string | null;
   readonly relectureObligatoire: boolean;
+  /** `null` = campagne sans liste de titres. */
+  readonly titresEmpreinte: string | null;
 }
 
-export type PlanLancement =
+export type PlanLancement = (
   | { readonly ok: true; readonly recap: RecapLancement }
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly message: string }
+) & { readonly titres?: VueTitres };
 
 const refus = (message: string): PlanLancement => ({ ok: false, message });
+
+function vueTitres(c: CampagneALancer): VueTitres | undefined {
+  const etat = c.titres;
+  if (!etat || etat.etat === "absente") return undefined;
+  const titres = etat.etat === "ok" ? etat.liste.titres : [];
+  return {
+    id: c.id,
+    titres,
+    problemes: problemesTitres(titres),
+    modifiable: c.status === "draft" && c.archivedAt === null,
+    coutEstimeUsd: coutAfficheUsd(titres.length),
+  };
+}
 
 export function planifierLancement(
   c: CampagneALancer | null,
   ctx: ContexteNouvelle,
 ): PlanLancement {
   if (!c) return refus("Cette campagne n'existe plus.");
+  const titres = vueTitres(c);
+  const plan = planifier(c, ctx);
+  return titres ? { ...plan, titres } : plan;
+}
+
+function planifier(c: CampagneALancer, ctx: ContexteNouvelle): PlanLancement {
   if ((c.status !== "draft" && c.status !== "paused") || c.archivedAt !== null) {
     return refus("Cette campagne n'est plus un brouillon : elle ne peut pas être lancée d'ici.");
   }
@@ -72,6 +114,10 @@ export function planifierLancement(
       ? null
       : Math.max(0, c.totalTargetCount - c.generatedCount) + c.nonEcrits;
   if (restant === 0) return refus("Cette campagne n'a plus d'article à écrire.");
+
+  const etat = c.titres ?? { etat: "absente" as const };
+  const invalides = refusTitres(etat, c);
+  if (invalides !== null) return refus(invalides);
 
   const controle = controlerActivation(c, ctx, { reduire: true });
   if (!controle.ok) return refus(controle.message);
@@ -102,7 +148,11 @@ export function planifierLancement(
       debutJour,
       finEstimeeJour:
         restant === null ? null : ajouteJours(debutJour, Math.ceil(restant / controle.rythme) - 1),
-      relectureObligatoire: ctx.relectureObligatoire || mentionneJourneeIA(c.name),
+      relectureObligatoire:
+        ctx.relectureObligatoire ||
+        mentionneJourneeIA(c.name) ||
+        (etat.etat === "ok" && etat.liste.offre === OFFRE_JOURNEE_IA),
+      titresEmpreinte: etat.etat === "ok" ? empreinteTitres(etat.liste.titres) : null,
     },
   };
 }

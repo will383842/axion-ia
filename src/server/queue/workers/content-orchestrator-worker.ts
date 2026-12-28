@@ -66,6 +66,10 @@ import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
 import { syncCampaignCounters } from "@/server/content-gen/campaigns/sync-counters";
 import {
+  lireEtatTitres,
+  poidsBlogFromTitreSeul,
+} from "@/server/content-gen/campaigns/titres-campagne";
+import {
   isContentTypeRegistered,
   isCampaignExcludedContentType,
   typesGenerablesParCampagne,
@@ -340,6 +344,8 @@ async function createJobForSlot(opts: {
   anchorDepartementCode?: string;
   anchorRegionSlug?: string;
   slotIndex: number;
+  /** Campagne à titres : le titre saisi devient le H1 et le mot-clé. */
+  titreImpose?: { titre: string; offre: string | null };
 }): Promise<boolean> {
   const {
     campaign,
@@ -353,6 +359,7 @@ async function createJobForSlot(opts: {
     anchorDepartementCode,
     anchorRegionSlug,
     slotIndex,
+    titreImpose,
   } = opts;
   const idempotencyKey = crypto
     .createHash("sha256")
@@ -395,6 +402,15 @@ async function createJobForSlot(opts: {
           // (campagne sans distribution) → le worker laisse alors l'intent natif du
           // mot-clé primer. Absent sinon = l'intent campagne reste souverain.
           ...(allowKeywordIntent ? { allowKeywordIntent: true } : {}),
+          // `offre` fait tenir la relecture humaine même si la campagne est renommée.
+          ...(titreImpose
+            ? {
+                title: titreImpose.titre,
+                primaryKeyword: titreImpose.titre,
+                allowKeywordIntent: false,
+                ...(titreImpose.offre ? { offre: titreImpose.offre } : {}),
+              }
+            : {}),
         },
         targetLocale: "fr",
         ...(anchorVilleSlug ? { anchorVilleSlug } : {}),
@@ -845,6 +861,76 @@ async function processParallelCampaign(
   return enqueued;
 }
 
+/**
+ * Campagne à titres : un travail par titre, dans l'ordre, sans ville. `null` = aucune clé de titres
+ * (campagne `blog_from_title` ordinaire : parcours habituel). Liste illisible ou absente alors que
+ * la clé existe : rien n'est enfilé (échec fermé), les autres campagnes continuent.
+ */
+async function traiterCampagneATitres(
+  campaign: {
+    id: string;
+    name: string;
+    serviceSector: ServiceSector | null;
+    audienceMix: unknown;
+    searchIntentMix: unknown;
+    generatedCount: number;
+  },
+  toEnqueue: number,
+  job: Job,
+): Promise<number | null> {
+  let titres: ReadonlyArray<string>;
+  let offre: string | null;
+  try {
+    const etat = await lireEtatTitres(campaign.id);
+    if (etat.etat === "absente") return null;
+    if (etat.etat !== "ok" || etat.liste.titres.length === 0) {
+      throw new Error("liste de titres illisible ou vide");
+    }
+    ({ titres, offre } = etat.liste);
+  } catch (err) {
+    console.warn(
+      `[orchestrator] campaign=${campaign.id} liste de titres inutilisable, rien n'est enfilé:`,
+      err instanceof Error ? err.message : err,
+    );
+    captureWorkerError("orchestrator", `${QUEUE_NAME}:titres`, job, err);
+    return 0;
+  }
+  const audienceMix = campaign.audienceMix as Record<string, number>;
+  const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
+  const max = Math.min(toEnqueue, titres.length - campaign.generatedCount);
+  let enqueued = 0;
+  for (let i = 0; i < max; i++) {
+    const slotIndex = campaign.generatedCount + i;
+    const searchIntent = intentMix
+      ? (sampleWeighted(sansIntentionLocale(intentMix), slotIndex, 73) ?? "informational")
+      : "informational";
+    const ok = await createJobForSlot({
+      campaign,
+      contentType: "blog_from_title" as ContentType,
+      serviceSector: campaign.serviceSector,
+      targetSecteur: null,
+      aud: sampleAudienceMix(audienceMix, slotIndex),
+      searchIntent: searchIntent as SearchIntent,
+      allowKeywordIntent: false,
+      slotIndex,
+      titreImpose: { titre: titres[slotIndex]!, offre },
+    });
+    // Arrêt à la première création ratée : sinon ce titre serait sauté.
+    if (!ok) break;
+    enqueued++;
+  }
+  return enqueued;
+}
+
+/** Avance `generatedCount` du nombre RÉELLEMENT enfilé ; aucune écriture pour zéro. */
+async function compterEnfiles(campaignId: string, enqueued: number): Promise<void> {
+  if (enqueued <= 0) return;
+  await prisma.coverageCampaign.update({
+    where: { id: campaignId },
+    data: { generatedCount: { increment: enqueued } },
+  });
+}
+
 async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void> {
   // Kill switch — lecture fail-SAFE (2026-08-15) : une erreur DB ne doit pas
   // « dé-geler » silencieusement un arrêt d'urgence en retombant sur le défaut
@@ -1237,6 +1323,16 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     }
     const toEnqueue = Math.min(perCampaignTick, remaining, globalRoom);
 
+    if (poidsBlogFromTitreSeul(campaign)) {
+      const n = await traiterCampagneATitres(campaign, toEnqueue, _job);
+      if (n !== null) {
+        totalEnqueued += n;
+        globalRoom = Math.max(0, globalRoom - n);
+        await compterEnfiles(campaign.id, n);
+        continue;
+      }
+    }
+
     // F120 — vivier de mots-clés vide : un job blog_article de CETTE campagne a déjà été annulé
     // pour « vivier épuisé » depuis le début du jour de Paris. Un nouveau serait annulé aussitôt
     // (et la base se remplirait de lignes inutiles) : on n'en enfile plus jusqu'à demain.
@@ -1306,12 +1402,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     // ville en cours retourne 0 ; l'ancien `toEnqueue` gonflait `generatedCount`
     // et marquait la campagne `completed` (remaining<=0) sans avoir atteint la
     // cible réelle. Skip l'update si rien n'a été produit (évite un write inutile).
-    if (enqueued > 0) {
-      await prisma.coverageCampaign.update({
-        where: { id: campaign.id },
-        data: { generatedCount: { increment: enqueued } },
-      });
-    }
+    await compterEnfiles(campaign.id, enqueued);
   }
 
   console.log(

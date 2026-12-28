@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { lienConsole } from "../liens";
 import { confirmerLancement } from "./lancer-actions";
 import type { PlanLancement } from "./lancer-pure";
+import { TitresCampagne } from "./Titres";
 
 const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -44,6 +45,7 @@ export function Lancer({
           <strong>Action non faite.</strong> {erreur}
         </p>
       ) : null}
+      {plan.titres ? <TitresCampagne vue={plan.titres} peutLancer={peutLancer} /> : null}
       {!plan.ok ? (
         <>
           <p role="alert" className="cc-camp-erreur">
@@ -126,6 +128,7 @@ function Detail({
             <input type="hidden" name="rythmeAffiche" value={r.rythmeReel} />
             <input type="hidden" name="restantAffiche" value={r.restant ?? ""} />
             <input type="hidden" name="maxAffiche" value={r.coutMaxUsd ?? ""} />
+            <input type="hidden" name="titresEmpreinte" value={r.titresEmpreinte ?? ""} />
             <input type="hidden" name="jeton" value={randomUUID()} />
             <SubmitButton
               className="cc-btn cc-btn-p"

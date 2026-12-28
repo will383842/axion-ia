@@ -94,7 +94,8 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         r.statut !== statut ||
         String(r.rythmeReel) !== rythmeAffiche ||
         String(r.restant ?? "") !== restantAffiche ||
-        String(r.coutMaxUsd ?? "") !== maxAffiche
+        String(r.coutMaxUsd ?? "") !== maxAffiche ||
+        (r.titresEmpreinte ?? "") !== texte("titresEmpreinte")
       ) {
         return CHIFFRES_CHANGES;
       }

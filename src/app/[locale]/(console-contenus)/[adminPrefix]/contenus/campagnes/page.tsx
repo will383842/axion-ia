@@ -7,6 +7,7 @@ import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Car
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
+import { TitresNouvelle } from "@/features/console-contenus/campagnes/Titres";
 import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
@@ -18,7 +19,9 @@ import {
   champsDepuisPaires,
   debutParDefaut,
   lireEntrees,
+  planifierJourneeIA,
   planifierNouvelle,
+  THEME_JOURNEE_IA,
 } from "@/features/console-contenus/campagnes/nouvelle-pure";
 import { aujourdhuiParis } from "@/features/console-contenus/dates-paris";
 import { lienConsole } from "@/features/console-contenus/liens";
@@ -69,6 +72,16 @@ async function preparerNouvelle(requete: Requete, maintenant: Date) {
   if (!envoye) return { valeurs, erreurs: [] as string[], entrees: null, plan: null };
   const lecture = lireEntrees(champs, maintenant);
   if (!lecture.ok) return { valeurs, erreurs: [...lecture.erreurs], entrees: null, plan: null };
+  // Journée IA : pas de récapitulatif chiffré ici, la liste de titres d'abord.
+  if (lecture.entrees.theme === THEME_JOURNEE_IA) {
+    const essai = planifierJourneeIA(lecture.entrees, []);
+    return {
+      valeurs,
+      erreurs: essai.ok ? [] : [essai.message],
+      entrees: essai.ok ? lecture.entrees : null,
+      plan: null,
+    };
+  }
   const plan = planifierNouvelle(lecture.entrees, await lireContexteNouvelle(maintenant));
   return { valeurs, erreurs: [] as string[], entrees: lecture.entrees, plan };
 }
@@ -143,6 +156,9 @@ export default async function PageCampagnes({
               erreurs={nouvelle.erreurs}
               aujourdhui={aujourdhuiParis(maintenant)}
             />
+            {nouvelle.entrees?.theme === THEME_JOURNEE_IA ? (
+              <TitresNouvelle entrees={nouvelle.entrees} peutLancer={peutLancer} />
+            ) : null}
             {nouvelle.entrees && nouvelle.plan ? (
               <Recap
                 adminPrefix={adminPrefix}

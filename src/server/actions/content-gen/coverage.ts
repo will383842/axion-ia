@@ -43,6 +43,7 @@ import {
   noterReprise,
   retirerAncienRepetable,
 } from "@/server/content-gen/campaigns/lancement";
+import { estCampagneATitres } from "@/server/content-gen/campaigns/titres-campagne";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // Schemas structurels — validations métier (somme=100, cron, types interdits)
@@ -879,11 +880,14 @@ export async function incrementCampaignTarget(id: string, delta: number): Promis
   if (delta < 1 || delta > 1000) throw new Error("delta_range");
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
-    select: { status: true },
+    select: { status: true, contentTypeWeights: true },
   });
   if (!campaign) throw new Error("campaign_not_found");
   if (campaign.status !== "running" && campaign.status !== "paused") {
     throw new Error("campaign_not_active");
+  }
+  if (await estCampagneATitres({ id, contentTypeWeights: campaign.contentTypeWeights })) {
+    throw new Error("campaign_titres_fixes");
   }
   await prisma.coverageCampaign.update({
     where: { id },

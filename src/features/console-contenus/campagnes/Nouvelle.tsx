@@ -25,7 +25,7 @@ export interface ValeursFormulaire {
   readonly debut: string;
 }
 
-const GROUPES = ["activite", "secteur", "public"] as const;
+const GROUPES = ["offre", "activite", "secteur", "public"] as const;
 
 export function Nouvelle({
   adminPrefix,
