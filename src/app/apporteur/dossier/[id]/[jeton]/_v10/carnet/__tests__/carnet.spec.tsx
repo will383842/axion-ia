@@ -13,6 +13,15 @@ const h = vi.hoisted(() => ({
   appels: [] as Array<[string, ...unknown[]]>,
   refusPersonne: null as null | string,
   suivis: new Map<string, unknown>(),
+  refusModif: null as null | string,
+  ouvert: true,
+  espaceOuvert: true,
+  debitPermis: true,
+}));
+vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
+  carnetOuvertPour: vi.fn(
+    async () => process.env["APPORTEUR_CARNET_ENABLED"] === "true" && h.ouvert,
+  ),
 }));
 
 vi.mock("@/features/apporteurs-reseau/carnet/service", async (original) => {
@@ -29,12 +38,16 @@ vi.mock("@/features/apporteurs-reseau/carnet/service", async (original) => {
       return h.carnets.get(id) ?? [];
     }),
     ajouterEntreprise: vi.fn(ecrit("entreprise")),
-    modifierEntreprise: vi.fn(ecrit("modifierEntreprise")),
+    modifierEntreprise: vi.fn(async (...x: unknown[]) =>
+      h.refusModif ? { ok: false, refus: h.refusModif } : ecrit("modifierEntreprise")(...x),
+    ),
     ajouterPersonne: vi.fn(async (...x: unknown[]) => {
       h.appels.push(["personne", ...x]);
       return h.refusPersonne ? { ok: false, refus: h.refusPersonne } : { ok: true, id: "p" };
     }),
-    modifierPersonne: vi.fn(ecrit("modifierPersonne")),
+    modifierPersonne: vi.fn(async (...x: unknown[]) =>
+      h.refusModif ? { ok: false, refus: h.refusModif } : ecrit("modifierPersonne")(...x),
+    ),
     effacerPersonne: vi.fn(efface("effacerPersonne")),
     retirerEntreprise: vi.fn(efface("retirer")),
     effacerCarnet: vi.fn(efface("toutEffacer")),
@@ -52,9 +65,11 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   ),
 }));
 vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () => ({
-  espaceV10Pour: () => true,
+  espaceV10Pour: () => h.espaceOuvert,
 }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })) }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: vi.fn(async () => ({ allowed: h.debitPermis })),
+}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -115,6 +130,10 @@ beforeEach(() => {
   h.appels = [];
   h.refusPersonne = null;
   h.suivis = new Map();
+  h.refusModif = null;
+  h.ouvert = true;
+  h.espaceOuvert = true;
+  h.debitPermis = true;
   h.dossier = { id: A, statut: "signe", restreint: false };
   h.carnets = new Map([
     [A, [fiche("A")]],
@@ -178,18 +197,18 @@ describe("écran", () => {
   });
 
   it("onglet : allumé et apporteur lui-même seulement", () => {
-    const onglets = (jeton: string) =>
+    const onglets = (jeton: string, avecCarnet = true) =>
       renderToStaticMarkup(
         <OngletsEntreprises
           contexte={{ mode: "apporteur", id: A, jeton, base: "/x" }}
           actif="declarations"
           avecDemandes={false}
+          avecCarnet={avecCarnet}
         />,
       );
     expect(onglets("j")).toContain("/x/entreprises?vue=carnet");
     expect(onglets(JETON_EMPRUNT)).not.toContain("carnet");
-    vi.stubEnv("APPORTEUR_CARNET_ENABLED", "");
-    expect(onglets("j")).not.toContain("carnet");
+    expect(onglets("j", false)).not.toContain("carnet");
   });
 });
 
@@ -201,6 +220,7 @@ describe("gestes", () => {
     modifierPersonneAction,
     effacerPersonneAction,
     retirerEntrepriseAction,
+    transmettreContactAction,
     effacerCarnetAction,
   ];
   const valeurs = {
@@ -215,7 +235,7 @@ describe("gestes", () => {
 
   it("écrivent pour l'apporteur DU LIEN et reviennent avec la réponse", async () => {
     for (const g of gestes) await expect(g(formulaire(valeurs))).rejects.toThrow("?vue=carnet&");
-    expect(h.appels.length).toBe(8);
+    expect(h.appels.length).toBe(9);
     expect(h.appels.every((x) => x[1] === A)).toBe(true);
   });
 
@@ -229,6 +249,50 @@ describe("gestes", () => {
   it("personne refusée : on dit que l'entreprise est ajoutée et pas la personne", async () => {
     h.refusPersonne = "email";
     await expect(ajouterContactAction(formulaire(valeurs))).rejects.toThrow("carnet=personneEmail");
+  });
+
+  it("fiche existante refusée : jamais le formulaire d'ajout rouvert", async () => {
+    const ouvert = (html: string) => /<details[^>]*\bopen=""/.test(html);
+    for (const [g, refus] of [
+      [modifierPersonneAction, "nom"],
+      [modifierPersonneAction, "email"],
+      [modifierPersonneAction, "telephone"],
+      [modifierEntrepriseAction, "nom"],
+      [modifierEntrepriseAction, "numero"],
+      [modifierEntrepriseAction, "deja"],
+    ] as const) {
+      h.refusModif = refus;
+      const url = await g(formulaire(valeurs)).then(
+        () => "",
+        (e: Error) => e.message,
+      );
+      const reponse = url.split("&carnet=")[1]!;
+      const html = await rendre(A, reponse);
+      expect(ouvert(html), `${refus} -> ${reponse}`).toBe(false);
+      expect(html).toContain("Rien n&#x27;est enregistré");
+    }
+    expect(ouvert(await rendre(A, "numero"))).toBe(true);
+  });
+
+  it("contrat en vigueur sans carnet : tous les gestes refusés", async () => {
+    h.ouvert = false;
+    for (const g of gestes) await expect(g(formulaire(valeurs))).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(h.appels).toEqual([]);
+  });
+
+  it("nouvel espace fermé pour lui : tous les gestes refusés", async () => {
+    h.espaceOuvert = false;
+    for (const g of gestes) await expect(g(formulaire(valeurs))).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(h.appels).toEqual([]);
+  });
+
+  it("plafond atteint : rien n'est écrit, mais « Tout effacer » passe", async () => {
+    h.debitPermis = false;
+    for (const g of gestes.filter((x) => x !== effacerCarnetAction))
+      await expect(g(formulaire(valeurs))).rejects.toThrow("carnet=indisponible");
+    expect(h.appels).toEqual([]);
+    await expect(effacerCarnetAction(formulaire(valeurs))).rejects.toThrow("carnet=toutEfface");
+    expect(h.appels).toEqual([["toutEffacer", A]]);
   });
 
   it("tout effacer sans la case : rien", async () => {

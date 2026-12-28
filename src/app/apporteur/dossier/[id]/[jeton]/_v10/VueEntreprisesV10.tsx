@@ -14,7 +14,7 @@ import {
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
-import { carnetActif } from "@/features/apporteurs-reseau/interrupteur-carnet";
+import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
@@ -66,11 +66,11 @@ export async function VueEntreprisesV10({
   /** `?carnet=` brut : la réponse d'un geste du carnet. */
   carnet?: string | undefined;
 }): Promise<React.JSX.Element> {
-  const montrerCarnet =
-    vue === "carnet" &&
-    carnetActif() &&
+  const avecCarnet =
     contexte.mode === "apporteur" &&
-    contexte.jeton !== JETON_EMPRUNT;
+    contexte.jeton !== JETON_EMPRUNT &&
+    (await carnetOuvertPour(dossier.id));
+  const montrerCarnet = vue === "carnet" && avecCarnet;
   const declarations = await lireDeclarationsDe(dossier.id);
   // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
   // fenêtre de rappel éteinte : la page l'ouvre aussi.
@@ -90,7 +90,12 @@ export async function VueEntreprisesV10({
         titre={TEXTES_CARNET.titre}
       >
         <div className="mt-4 space-y-6">
-          <OngletsEntreprises contexte={contexte} actif="carnet" avecDemandes={avecDemandes} />
+          <OngletsEntreprises
+            contexte={contexte}
+            actif="carnet"
+            avecDemandes={avecDemandes}
+            avecCarnet
+          />
           {await VueCarnet({
             id: dossier.id,
             jeton: contexte.jeton,
@@ -153,7 +158,12 @@ export async function VueEntreprisesV10({
       titre={T.titre}
     >
       <div className="mt-4 space-y-6">
-        <OngletsEntreprises contexte={contexte} actif="declarations" avecDemandes={avecDemandes} />
+        <OngletsEntreprises
+          contexte={contexte}
+          actif="declarations"
+          avecDemandes={avecDemandes}
+          avecCarnet={avecCarnet}
+        />
 
         {declarations.length === 0 ? (
           <EtatVide icone="entreprises" phrase={T.videPhrase} />

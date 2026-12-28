@@ -1700,9 +1700,14 @@ async function gesteCarnet(cible: Cible, action: string, champs: Record<string, 
     (fd: FormData) => Promise<void>
   >;
   process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+  // Le carnet exige un contrat en vigueur 2.13 : version posée le temps de l'appel.
+  const version = (v: string) =>
+    prisma.$executeRaw`UPDATE apporteurs_reseau SET signature_apporteur = jsonb_set(signature_apporteur::jsonb, '{version}', to_jsonb(${v}::text)) WHERE signature_apporteur IS NOT NULL`;
+  await version("2.13");
   try {
     return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, ...champs }));
   } finally {
+    await version("2.6");
     delete process.env["APPORTEUR_CARNET_ENABLED"];
   }
 }
