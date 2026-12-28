@@ -399,6 +399,35 @@ reprend tout seul (`P2021` / `P2022`).
 fiche, `Supprimer définitivement` l'emporte par cascade). À noter dans le registre des interrupteurs de Will
 (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `CONTACTS_REPONSES_RECUES_ENABLED`, worker, éteint.
 
+## `EMAILS_NON_RANGES_ENABLED` — e-mails reçus rattachés à aucun dossier (lot du 28/12/2026)
+
+Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`, scope RUN), **éteint par défaut**.
+
+| Valeur           | Effet du job `emails-non-ranges` (file `apporteur-crons`, minutes 13/28/43/58)                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| absent, ou autre | sort aussitôt, **sans appel Zoho ni lecture de base**                                                       |
+| `essai`          | lit la boîte et la base, journalise des nombres ; **n'écrit rien**, n'avance pas le curseur, ne retire rien |
+| `true`           | inscrit les messages dans `emails_non_ranges`, avance le curseur, retire les lignes rangées depuis          |
+
+**Ce qu'il fait.** Il inscrit chaque message de la réception dont l'identifiant n'est dans aucune table de
+réponses, même si l'expéditeur a une fiche, et, du dossier « Spam », les seules candidatures, réponses « Re : » et
+messages pour dpo ou handicap. Reprise depuis le 7 décembre 2026, 200 lectures d'en-têtes au plus par passage. Il
+**n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce jointe, et ne modifie rien dans Zoho.
+
+**Allumage**, dans cet ordre :
+
+1. Les trois PR du lot en ligne sur l'app **et** le worker ; `prisma migrate status` dit que
+   `20261228140000_emails_non_ranges` est passée ; la fiche du registre (`docs/rgpd/echanges-par-email-conservation.md`)
+   est importée ; `PII_ENCRYPTION_KEY` est posée sur le worker (sans elle, le relevé refuse de démarrer).
+2. `essai`, un passage au moins : lire la ligne `[emails-non-ranges]` du journal du worker et expliquer tout écart
+   avec le compte attendu. L'essai s'arrête au plafond de 200 lectures (`plafond: true`) et repart du même point à
+   chaque passage : son total est alors partiel.
+3. `true`. Après deux passages : contrôler une dizaine de lignes dans Zoho, aucun doublon, aucun nouvel envoi
+   attribuable au lot dans « E-mails envoyés ».
+
+**Retour arrière.** `false` : le relevé s'arrête au passage suivant le redémarrage du worker. Lignes et écran
+restent, rien n'est supprimé. Rallumé, il reprend à son curseur.
+
 ## `APPORTEURS_KBIS_AUTO` — demande de Kbis automatique + relance J+7 (chantier #39, PR 4)
 
 ⚠️ Contrairement aux interrupteurs ci-dessus, celui-ci se lit dans le **worker** (conteneur worker,

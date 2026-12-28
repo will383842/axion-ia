@@ -38,7 +38,8 @@ définitivement ». Le branchement de ce signalement sur une alerte mensuelle de
 ## E-mails reçus « non rangés » (`emails_non_ranges`, lot du 28/12/2026)
 
 Fiche à ajouter au registre en ligne **avant l'allumage du relevé** (PR 2). La table existe depuis la PR 1 ;
-aucun code n'y écrit encore.
+le relevé de la PR 2 y écrit, éteint par défaut (`EMAILS_NON_RANGES_ENABLED`). Son curseur et son compte rendu
+(table `settings`) ne contiennent que des dates, des nombres et des identifiants de messages.
 
 | Rubrique               | Contenu                                                                                                                                                                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
