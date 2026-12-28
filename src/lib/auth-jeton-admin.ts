@@ -38,7 +38,8 @@ const cache = new Map<string, CompteLu>();
 
 /** Oublie un compte : à appeler après un changement qui doit valoir tout de suite. */
 export function oublierCompteAdmin(id: string): void {
-  cache.delete(id);
+  const connu = cache.get(id);
+  if (connu) cache.set(id, { ...connu, lu: Number.NEGATIVE_INFINITY });
 }
 
 /** Vide le cache (tests). */
@@ -97,7 +98,7 @@ export async function rafraichirJetonAdmin<T extends Record<string, unknown>>(
   let compte = await lireCompte(id, maintenant);
   if (compte && compte.sessionVersion !== version) {
     // Le cache peut être en retard sur un jeton tout juste émis : relire.
-    cache.delete(id);
+    oublierCompteAdmin(id);
     compte = await lireCompte(id, maintenant);
   }
   if (!compte || compte.status !== "active") return null;
