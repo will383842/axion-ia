@@ -78,7 +78,9 @@ function Etoiles({
             aria-pressed={valeur === v}
             className={
               "h-8 w-8 rounded text-xl transition-colors " +
-              (valeur !== null && v <= valeur ? "text-ochre" : "text-border-field hover:text-ochre")
+              (valeur !== null && v <= valeur
+                ? "text-terracotta-deep"
+                : "text-border-field hover:text-terracotta-deep [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5]")
             }
           >
             <SigneNote valeur={v} />
@@ -150,7 +152,7 @@ export function SatisfactionV2PortailForm({
   }
 
   const champ =
-    "w-full rounded-md border border-border-field px-3 py-2 text-sm text-fg focus:border-terracotta focus:outline-none";
+    "w-full rounded-md border border-border-field px-3 py-2 text-sm text-fg focus:border-terracotta focus:ring-terracotta focus:ring-1 focus:outline-none";
   const aspects = questions.filter((q) => q.type === "note5");
 
   return (

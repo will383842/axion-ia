@@ -125,7 +125,7 @@ export function EnqueteEntrepriseForm({
           rows={4}
           maxLength={2000}
           placeholder="La formation a-t-elle produit les effets attendus dans votre activité ?"
-          className="border-border-field text-fg focus:border-terracotta rounded-lg border px-3 py-2 focus:outline-none"
+          className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
         />
       </label>
 
@@ -138,7 +138,7 @@ export function EnqueteEntrepriseForm({
             onChange={(e) => setRepondantNom(e.target.value)}
             maxLength={200}
             autoComplete="name"
-            className="border-border-field text-fg focus:border-terracotta rounded-lg border px-3 py-2 focus:outline-none"
+            className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -149,7 +149,7 @@ export function EnqueteEntrepriseForm({
             onChange={(e) => setRepondantFonction(e.target.value)}
             maxLength={150}
             autoComplete="organization-title"
-            className="border-border-field text-fg focus:border-terracotta rounded-lg border px-3 py-2 focus:outline-none"
+            className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
           />
         </label>
       </div>

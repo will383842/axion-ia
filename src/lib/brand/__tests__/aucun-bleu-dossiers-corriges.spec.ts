@@ -2,7 +2,7 @@
  * Les couleurs corrigées ne reviennent pas (charte Axion-IA.com § 4 et § 18 : aucun bleu, jetons de la charte).
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, posix } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const DOSSIERS = [
@@ -21,7 +21,7 @@ const EXCEPTION_REFONTE = "partenaires.css";
 
 function fichiers(dossier: string, extensions: RegExp): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
-    const chemin = join(dossier, e.name);
+    const chemin = posix.join(dossier, e.name);
     if (e.isDirectory()) return e.name === "__tests__" ? [] : fichiers(chemin, extensions);
     return extensions.test(e.name) && !/\.(spec|test)\./.test(e.name) ? [chemin] : [];
   });
@@ -74,7 +74,7 @@ describe("couleurs de la charte dans les dossiers corrigés", () => {
   });
 
   it("aucune couleur Tailwind hors charte", () => {
-    const corriges = sources.filter((f) => !EN_ATTENTE.has(f.split("/").pop()!));
+    const corriges = sources.filter((f) => !EN_ATTENTE.has(basename(f)));
     expect(trouves(corriges, HORS_CHARTE)).toEqual([]);
   });
 
