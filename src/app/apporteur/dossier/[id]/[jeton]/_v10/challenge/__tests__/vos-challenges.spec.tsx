@@ -422,7 +422,7 @@ describe("suspendu", () => {
     expect(t).toContain("comptent toujours pour la prime");
     expect(t).toContain("Prime en tout : 111 € HT");
     expect(t).not.toContain("À partir de");
-    expect(vi.mocked(lireAfficheChallenge)).toHaveBeenCalledWith("c-jan", "2027-01-22", true);
+    expect(vi.mocked(lireAfficheChallenge)).toHaveBeenCalledWith("c-jan", "2027-01-22", true, true);
   });
 });
 

@@ -95,7 +95,7 @@ export async function lireVosChallenges(
     });
     const lus = await Promise.all(
       lignes.map(async (l) => {
-        const vue = await lireAfficheChallenge(l.id, aujourdhui, true);
+        const vue = await lireAfficheChallenge(l.id, aujourdhui, true, true);
         return vue ? { ligne: l, vue } : null;
       }),
     );
@@ -146,6 +146,8 @@ export async function lireVosChallenges(
         const premiersPas = ligne.niveau === "demarrage";
         // Sans relevé, il n'est pas ouvert à cette personne (pas encore commencé, ou jamais) : rien.
         if (premiersPas && avancement === null) return [];
+        // Lecture en panne avant le premier jour : rien n'est annoncé.
+        if (premiersPas && vue.debutLe > aujourdhui) return [];
         // Sa période à elle, telle que le serveur l'a lue : elle seule dit « terminé ».
         const propre =
           premiersPas && avancement !== null && avancement !== "indisponible"

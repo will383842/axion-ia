@@ -150,6 +150,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
                   // « Premiers pas » : la date limite de paiement est propre à chacun, le règlement la dit.
                   !premiersPas && vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
                 )}
+                {premiersPas ? ` ${T.limiteAuReglement}` : null}
                 {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
               </p>
             )}

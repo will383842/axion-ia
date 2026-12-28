@@ -19,7 +19,13 @@ vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
   reglementsAAccepter: vi.fn(async () => []),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
-  lireAfficheChallenge: vi.fn(async (id: string) => h.lignes.find((l) => l.id === id)?.vue ?? null),
+  // Comme la vraie lecture : « Premiers pas » est tu, sauf pour qui écrit la période de la personne.
+  lireAfficheChallenge: vi.fn(
+    async (id: string, _jour: string, _suspendu?: boolean, deChacun?: boolean) => {
+      const l = h.lignes.find((x) => x.id === id);
+      return l && (l.niveau !== "demarrage" || deChacun) ? l.vue : null;
+    },
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-paliers", () => ({
   lirePaliers: vi.fn(
@@ -150,6 +156,7 @@ describe("Premiers pas", () => {
     );
     expect(t).not.toContain("31 décembre 2027");
     expect(t).not.toContain("15 février 2028");
+    expect(t).toContain("La date limite de paiement par le client est écrite au règlement.");
     expect(t).toContain("✓ Contrat signé");
     expect(rendu.match(/data-marche="neutre"/g)).toHaveLength(2);
     expect(t).not.toMatch(/Prime enregistrée|Prime en tout|!/);
@@ -172,6 +179,11 @@ describe("Premiers pas", () => {
     const t = texte(await rendre());
     expect(t).toContain("Mise à jour en cours");
     expect(t).not.toMatch(/Votre période|Contrat signé|facturées entre/);
+  });
+
+  it("source illisible avant le premier jour : rien n'est annoncé", async () => {
+    h.avancement.mockResolvedValue({ etat: "indisponible" });
+    expect(await lireVosChallenges(A, new Date("2027-02-25T10:00:00Z"))).toEqual([]);
   });
 
   it("premier jour : la carte est là, et sa règle n'est pas redite par « Prime du mois »", async () => {

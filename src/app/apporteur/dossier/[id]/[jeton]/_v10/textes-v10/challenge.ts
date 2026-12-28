@@ -21,6 +21,7 @@ export const TEXTES_CHALLENGE_V10 = {
     premierDuMois(
       `Seules comptent les Journées payées en entier par le client${paiementJusquAu ? `, au plus tard le ${paiementJusquAu}` : ""}. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.`,
     ),
+  limiteAuReglement: "La date limite de paiement par le client est écrite au règlement.",
   nonCumul: "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
   cumul:
     "Les primes de challenges différents se cumulent ; dans un même challenge, seul le niveau le plus haut est payé.",
