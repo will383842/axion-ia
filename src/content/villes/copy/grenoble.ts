@@ -1,54 +1,46 @@
-// Grenoble (38185) — contenu éditorial gold standard.
+// Grenoble (38185) — contenu éditorial de la ville.
 //
-// Sprint City Quality V3 ville #19 — copy créée 2026-05-20.
-//
-// Doctrine Paris respectée :
-//   - Aucun délai chiffré, aucun frais déplacement intégrés,
-//     aucun prix en dur, durée min 1 journée.
-//   - "frais de logement, repas et forfait trajet en sus" pour interventions.
-//   - Tailles INSEE : TPE / PME / ETI / Grande entreprise.
-//   - ~95 % Axion-IA-centric, ~5 % data INSEE bouclier anti-doorway HCU 2024.
-//   - PAS heroSchema, PAS unAUn (non demandés).
-//
-// Réalités Grenoble : CEA-Leti (Minatec), STMicroelectronics, Soitec,
-// Schneider Electric, Naver Labs Europe, Inria, UGA, Grenoble INP/Ensimag,
-// French Tech in the Alps, Minalogic, Tenerrdis, Inovallée.
+// Règles de rédaction (gardées par `__tests__/grenoble-textes-sans-promesse.spec.ts`) :
+//   - aucune promesse absolue ou invérifiable, aucun délai ni prix écrit en dur ;
+//   - les organismes et entreprises nommés décrivent le tissu local, jamais des clients ;
+//   - mots simples, public large : services, commerces, industrie, associations,
+//     collectivités, et pas seulement les métiers d'ingénierie.
 
 import type { VilleCopy } from "./types";
 
 export const GRENOBLE_COPY: VilleCopy = {
   pitchFr:
-    "Grenoble, capitale française de la micro-nanoélectronique et 'Silicon Valley européenne', regroupe 6 400 entreprises actives, le pôle R&D mondial Minatec (CEA-Leti, ESRF, ILL), les sites majeurs de STMicroelectronics, Soitec et Schneider Electric, ainsi que Naver Labs Europe et l'Ensimag. Axion-IA.com y accompagne les PME deep-tech et les spin-offs.",
+    "À Grenoble, la micro-électronique, la recherche publique et l'énergie côtoient des entreprises de services, des commerces, des ateliers industriels, des associations et des collectivités. CEA-Leti, Soitec, Schneider Electric ou l'Ensimag sont cités pour situer le territoire. Axion-IA.com propose à ces organisations grenobloises de transformer leur façon de travailler avec l'IA.",
   pitchEn:
-    "Grenoble, France's micro-nanoelectronics capital and 'European Silicon Valley', brings together 6,400 active businesses, the global R&D hub Minatec (CEA-Leti, ESRF, ILL), major sites of STMicroelectronics, Soitec and Schneider Electric, plus Naver Labs Europe and Ensimag. Axion-IA.com supports deep-tech SMEs, spin-offs and large industrial group AI leadership there.",
+    "In Grenoble, micro-electronics, public research and energy sit alongside service firms, shops, industrial workshops, associations and local authorities. CEA-Leti, Soitec, Schneider Electric and Ensimag are named to describe the area. Axion-IA.com offers these Grenoble organisations help to change the way they work with AI.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Grenoble : nous identifions les cas d'usage prioritaires pour vos équipes R&D, vos fonctions support et vos lignes de production, et nous chiffrons le ROI spécifique à votre secteur — micro-électronique, énergie, logiciel ou industrie alpine.",
-      en: "Operational AI audit in Grenoble: we identify priority use cases for your R&D teams, support functions and production lines, then quantify ROI specific to your sector — micro-electronics, energy, software or alpine industry.",
+      fr: "Audit IA à Grenoble : nous regardons avec vous les tâches de l'accueil, de la gestion, de la vente, des études ou de l'atelier, puis nous classons ce que l'IA peut prendre en charge, avec des estimations que vous pouvez vérifier.",
+      en: "AI audit in Grenoble: together we look at the work done at reception, in administration, sales, design offices or the workshop, then rank what AI could take on, with estimates you can check.",
     },
     interventions: {
-      fr: "Interventions IA à Grenoble : formats sur site d'une à plusieurs journées pour ingénieurs, chercheurs et équipes de direction. Vos collaborateurs repartent autonomes avec des outils IA installés et configurés.",
-      en: "AI sessions in Grenoble: on-site formats from one to several days for engineers, researchers and management teams. Your staff leave autonomous with AI tools installed and configured.",
+      fr: "Formations IA à Grenoble : dans vos locaux, à partir de vos propres dossiers, pour les équipes d'un commerce comme pour celles d'un bureau d'études ou d'une mairie. Chacun s'exerce sur son travail réel.",
+      en: "AI training in Grenoble: at your premises, using your own files, for the teams of a shop as much as those of a design office or a town hall. Everyone practises on their real work.",
     },
     implementation: {
-      fr: "Implémentation IA à Grenoble : déploiement de cas d'usage IA dans vos outils existants (PLM, ERP, outils R&D, SI métier) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance fournisseur.",
-      en: "AI implementation in Grenoble: deployment of AI use cases in your existing tools (PLM, ERP, R&D toolchains, business IT) with contractually-costed ROI. Your teams stay in control, no vendor dependency.",
+      fr: "Mise en place de l'IA à Grenoble : nous l'installons dans les logiciels que vous utilisez déjà, de la gestion des devis au suivi des dossiers, et nous montrons à vos équipes comment la contrôler.",
+      en: "AI set-up in Grenoble: we install it in the software you already use, from quoting to case tracking, and show your teams how to check its work.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Grenoble — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com dédié à votre cas, dans vos locaux de la Presqu'île scientifique, d'Inovallée ou du bassin grenoblois : ingénieur deeptech, chercheur, directeur R&D ou fondateur de spin-off qui veut progresser seul, sur ses propres données et contraintes.",
-      en: "Individual AI coaching in Grenoble — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Science Peninsula, Inovallée or Grenoble basin premises: deep-tech engineer, researcher, R&D director or spin-off founder who wants to progress alone, on their own data and constraints.",
+      fr: "Accompagnement IA individuel à Grenoble, sur devis après un échange : un spécialiste d'Axion-IA.com travaille avec vous seul, sur vos dossiers, que vous dirigiez un cabinet, un commerce, une association ou une équipe de recherche.",
+      en: "Individual AI coaching in Grenoble, on quote after a conversation: an Axion-IA.com specialist works with you alone, on your files, whether you run a practice, a shop, an association or a research team.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises grenobloises — site vitrine pour deeptech Minatec et spin-offs CEA-Leti, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Grenoble SMEs — showcase site for Minatec deeptech and CEA-Leti spin-offs, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
+      fr: "Sites web et applications en ligne avec IA pour les organisations grenobloises : vitrine d'un commerce, espace adhérents d'une association, portail technique d'un industriel ou tableau de bord relié à vos logiciels.",
+      en: "AI-enabled websites and online applications for Grenoble organisations: a shop's showcase site, an association's member area, a manufacturer's technical portal or a dashboard linked to your software.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Grenoble (38) dans vos locaux, couvrant la ville et le bassin grenoblois (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). Nous accompagnons les TPE tech et les spin-offs CEA/CNRS, les PME industrielles et de services et les PME deep-tech sur leurs chantiers IA opérationnels — diagnostic chiffré, démos sur vos vraies données, plan d'action béton. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Grenoble (38) et autour : Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée. Elle s'adresse aux TPE et PME de services, de commerce ou d'industrie, aux associations, aux collectivités et aux jeunes entreprises issues de la recherche. Le premier échange est gratuit, puis un devis écrit fixe le travail avant toute signature.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Grenoble (38) at your premises, covering the city and the Grenoble basin (Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée). We support deep-tech micro-businesses and CEA/CNRS spin-offs, industrial and services SMEs, and deep-tech SMEs on their operational AI initiatives — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an artificial intelligence company working in and around Grenoble (38): Meylan, Échirolles, Saint-Martin-d'Hères, Inovallée. It serves small and medium-sized service, retail and industrial businesses, associations, local authorities and young companies born of research. The first conversation is free, then a written quote sets out the work before you sign.",
 
   seoHook: "nano, hydrogène & sports nature",
 
@@ -67,50 +59,49 @@ export const GRENOBLE_COPY: VilleCopy = {
     "Grenoble city-centre station (direct TGV to Paris ~3h, Marseille, Lille). Lyon-Saint-Exupéry (LYS) ~100 km with direct shuttle, Grenoble-Isère airport (GNB) 40 km for regional connections. 5 TAG tram lines serving Meylan, Inovallée, the Science Peninsula and all campuses.",
 
   ecosystemFr:
-    "Grenoble est la capitale française des nanotechnologies et 'Silicon Valley européenne' : la Presqu'île scientifique (GIANT) regroupe CEA-Leti, ESRF, ILL, EMBL, CNRS et UGA sur quelques hectares. Minalogic (micro-nanoélectronique) et Tenerrdis (cleantech) ancrent deux filières d'excellence. La French Tech in the Alps (~450 membres) fédère start-ups, PME et grandes entreprises autour d'un tissu deep-tech unique en province.",
+    "La Presqu'île scientifique (GIANT) réunit notamment le CEA-Leti, l'ESRF, l'ILL, l'EMBL, le CNRS et l'université. Minalogic travaille sur le numérique et la micro-électronique, Tenerrdis sur l'énergie, et la French Tech in the Alps fédère de jeunes entreprises. Autour vivent des commerces, des cabinets, des ateliers, des associations et des communes. Ces noms décrivent le territoire : ils ne sont pas présentés comme des clients d'Axion-IA.com.",
   ecosystemEn:
-    "Grenoble is France's nanotechnology capital and 'European Silicon Valley': the GIANT Science Peninsula brings together CEA-Leti, ESRF, ILL, EMBL, CNRS and UGA on a few hectares. Minalogic (micro-nanoelectronics) and Tenerrdis (cleantech) anchor two world-class sectors. French Tech in the Alps (~450 members) federates start-ups, SMEs and large groups around a unique deep-tech fabric outside Paris.",
+    "The GIANT Science Peninsula brings together CEA-Leti, ESRF, ILL, EMBL, CNRS and the university, among others. Minalogic works on digital and micro-electronics, Tenerrdis on energy, and French Tech in the Alps brings young companies together. Around them are shops, practices, workshops, associations and town councils. These names describe the area: they are not presented as Axion-IA.com clients.",
 
   // === SERVICES LONG-FORM GRENOBLE ===
-  // Aucun prix en dur (vient de pricing.ts via le rendu page),
-  // aucun délai chiffré, aucune mention "frais inclus", aucune demi-journée.
+  // Aucun prix en dur, aucun délai chiffré, aucune mention "frais inclus".
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Grenoble cartographie précisément ce qui peut être automatisé dans vos processus — qu'il s'agisse de R&D documentaire chez une spin-off CEA-Leti, de planification de production chez un équipementier industriel ou de qualification de leads chez un éditeur logiciel d'Inovallée — et chiffre le retour sur investissement à 12-24 mois. L'audit est établi sur devis : il s'ajuste aux TPE deeptech, aux PME industrielles, aux associations et aux collectivités du bassin grenoblois.",
+        hero: "Avant d'investir, sachez ce que l'IA peut changer chez vous, à Grenoble. Sur devis, après un premier échange gratuit. Nous étudions vos tâches, qu'il s'agisse de dossiers clients dans un cabinet, de commandes dans un commerce, de planning dans un atelier ou de notes techniques dans un laboratoire.",
         whyHere: [
-          "Grenoble est le premier pôle deeptech de province en France : nos audits y adressent des cas d'usage uniques à forte densité R&D (automatisation de la veille brevets, traitement de rapports d'analyse, génération de documentation technique).",
-          "Tissu industriel dense : sous-traitants semi-conducteurs (bassin Crolles), fournisseurs Schneider Electric, startups Minalogic, PME électronique et mécatronique.",
-          "Nos consultants interviennent sur la Presqu'île scientifique, à Inovallée (Meylan/Montbonnot), dans les zones industrielles d'Échirolles et à l'Université Grenoble Alpes.",
-          "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction ou votre responsable R&D, plan d'attaque remis en main propre.",
-          "Tarifs publics affichés — aucun devis opaque : vous savez exactement ce que vous payez avant de signer, quelle que soit votre taille.",
-          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
+          "L'économie grenobloise mêle recherche, industrie, énergie et services : un audit doit partir de votre métier, pas d'un modèle tout fait.",
+          "Les gains visés sont concrets : de meilleures marges, des charges plus légères, plus de chiffre d'affaires et de temps disponible. Ce sont des buts à vérifier, pas des résultats acquis.",
+          "Un commerce du centre-ville, un sous-traitant de la vallée du Grésivaudan, une association ou un service municipal n'ont pas les mêmes priorités : nous les classons avec vous.",
+          "Les visites à Meylan, à Échirolles, sur la Presqu'île ou ailleurs dans l'agglomération sont prévues au devis, avec les réunions en visio.",
+          "Vous recevez un devis écrit avant de signer, et le délai de l'audit y est précisé.",
+          "Le plan d'action vous appartient : vous pouvez le réaliser en interne, avec nous ou avec un autre prestataire.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour signer le Confidentialité assurée, accéder aux documents clés (organigramme, processus, indicateurs) et délimiter le périmètre — R&D, production, fonctions support ou mix.",
+              "Un échange à distance pour comprendre votre organisation et délimiter l'étude. Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
-            step: "Kick-off sur site",
+            step: "Première visite",
             detail:
-              "Première venue dans vos locaux grenoblois pour observer les outils du quotidien, identifier les workflows candidats à l'IA et rencontrer les équipes opérationnelles.",
+              "Nous regardons comment le travail se fait réellement : les outils du quotidien, les saisies répétées, les documents qui circulent, les points qui bloquent.",
           },
           {
-            step: "Entretiens collaborateurs",
+            step: "Entretiens avec l'équipe",
             detail:
-              "Entretiens courts avec les profils clés (ingénieurs R&D, chefs de projet, fonctions support, direction) pour cartographier finement frictions, volumes et attentes.",
+              "De courts entretiens avec les personnes concernées, de l'accueil à la direction, pour mesurer les volumes et entendre leurs attentes.",
           },
           {
-            step: "Démos sur vos vraies données",
+            step: "Essais sur vos exemples",
             detail:
-              "Sur place à Grenoble : démos de Claude, Mistral, GPT-4 appliquées à vos PDFs techniques, vos rapports d'analyse, vos emails, vos données de production. Pas de slides théoriques.",
+              "Nous montrons ce que donne l'IA sur des documents de votre activité, choisis avec vous : courriers, devis, comptes rendus, fiches techniques.",
           },
           {
-            step: "Restitution + plan d'action",
+            step: "Restitution et plan d'action",
             detail:
-              "Atelier de restitution dans vos locaux. Livrable PDF chiffré ROI/complexité remis en main propre, roadmap actionnable de 6-18 mois avec priorisation par valeur et faisabilité.",
+              "Nous présentons à la direction les pistes classées selon leur intérêt et leur difficulté, avec un document écrit et un ordre de démarrage.",
           },
         ],
         pricing: [
@@ -118,91 +109,89 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "TPE (< 10 collab)",
             price: "Audit IA sur devis",
             detail:
-              "Adapté aux spin-offs, start-ups Minalogic et indépendants du bassin grenoblois jusqu'à une dizaine de collaborateurs.",
+              "Pour un commerce, un cabinet, un artisan, une petite association ou une jeune entreprise de l'agglomération grenobloise.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
             price: "Audit IA sur devis",
             detail:
-              "Idéal pour les PME industrielles, les éditeurs logiciels d'Inovallée, les cabinets d'ingénierie de quelques dizaines à 250 collaborateurs.",
+              "Pour une PME industrielle, une société de services, un éditeur de logiciels, une fédération ou une commune : le périmètre suit vos services.",
           },
           {
             sizeLabel: "ETI (250-4 999 collab)",
             price: "Audit Stratégique ETI",
-            detail:
-              "Pour les ETI deeptech (Soitec, Poma, Petzl et leurs écosystèmes fournisseurs) souhaitant cadrer une trajectoire IA pluriannuelle.",
+            detail: "Pour une organisation à plusieurs sites qui veut fixer une trajectoire.",
           },
           {
             sizeLabel: "Grande entreprise (5 000+ collab)",
             price: "Audit Stratégique ETI étendu",
-            detail:
-              "Pour les directions IA des grands groupes grenoblois (STMicroelectronics, Schneider Electric, Atos) souhaitant structurer une gouvernance IA centralisée.",
+            detail: "Pour un grand groupe qui veut des règles communes à plusieurs directions.",
           },
         ],
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Grenoble ?",
-            a: "Entre la documentation de recherche d'une spin-off et la planification de production d'un équipementier, le travail d'analyse n'a rien de comparable. La durée dépend donc de votre activité et du nombre de processus à étudier. Nous la fixons avec vous avant de commencer, dès le brief de cadrage initial.",
+            a: "Relire les dossiers d'un cabinet n'a rien à voir avec étudier la production d'un atelier. La durée dépend de votre activité et du nombre de tâches à regarder ; le délai est précisé au devis, avant que vous signiez.",
           },
           {
-            q: "Travaillez-vous avec les spin-offs et start-ups deeptech grenobloises ?",
-            a: "Oui. Nous accompagnons régulièrement les spin-offs issues du CEA-Leti, du CNRS et de l'UGA, les start-ups de la French Tech in the Alps et les jeunes pousses Minalogic. L'audit IA, établi sur devis après un premier échange gratuit, s'adapte à ces structures à fort potentiel.",
+            q: "Faut-il être une entreprise de haute technologie pour demander un audit ?",
+            a: "Non. À Grenoble, l'audit s'adresse aussi bien à un commerçant, à une société de services, à une association ou à une collectivité qu'à un industriel ou à une équipe de recherche.",
           },
           {
-            q: "Mes données techniques restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, zéro extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous si la souveraineté des données industrielles est requise.",
+            q: "Que deviennent nos données pendant l'audit ?",
+            a: "Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
-            a: "Toujours en présentiel à Grenoble dans vos locaux. Atelier de quelques heures avec votre comité de direction ou votre responsable R&D. Vous repartez avec le livrable PDF en main propre.",
+            a: "Nous reprenons les conclusions avec la direction, point par point, et vous remettons le document écrit. La réunion a lieu dans vos locaux ou en visio, selon ce que prévoit le devis.",
           },
           {
-            q: "Quelle différence avec les cabinets de conseil traditionnels ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée plutôt que de longues missions. Surtout : aucun lock-in — vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            q: "Sommes-nous obligés de continuer avec vous après l'audit ?",
+            a: "Non. L'audit se suffit à lui-même. Si vous voulez ensuite une formation ou une mise en place, chacune fait l'objet d'un devis séparé.",
           },
           {
-            q: "Faut-il être déjà mature sur l'IA pour vous solliciter ?",
-            a: "Non. Beaucoup de nos audits grenoblois sont commandés par des dirigeants ou directeurs techniques qui n'ont jamais lancé de chantier IA. C'est précisément l'objet de l'audit : vous permettre de ne pas vous engager dans la mauvaise direction.",
+            q: "Faut-il déjà utiliser l'IA pour vous solliciter ?",
+            a: "Non. L'audit sert justement à décider par où commencer, et à écarter les idées qui ne valent pas l'effort.",
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
+          "Vous lisez avant de signer un devis écrit qui précise le périmètre, le délai et le prix. Le premier échange est gratuit. Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Grenoble precisely maps what can be automated in your processes — whether documentary R&D at a CEA-Leti spin-off, production planning at an industrial equipment manufacturer or lead qualification at an Inovallée software editor — and quantifies the 12-24 month return on investment. The audit is drawn up on quote: it adjusts to deep-tech micro-businesses, industrial SMEs, associations and local authorities in the Grenoble basin.",
+        hero: "AI audit in Grenoble: find out what AI could change for you before you invest. We study your tasks, whether client files in a practice, orders in a shop, scheduling in a workshop or technical notes in a laboratory. The audit is priced on quote, after a free first conversation.",
         whyHere: [
-          "Grenoble is France's leading provincial deep-tech hub: our audits address unique high-R&D-density use cases (patent intelligence automation, analysis report processing, technical documentation generation).",
-          "Industrial fabric over-represented in our Grenoble cases: semiconductor sub-contractors (Crolles basin), Schneider Electric suppliers, Minalogic start-ups, electronics and mechatronics SMEs.",
-          "Our consultants work on the Science Peninsula, at Inovallée (Meylan/Montbonnot), in the Échirolles industrial zones and at Université Grenoble Alpes.",
-          "Read-outs always in person: ideation workshops at your offices, deliverable walk-through with your executive committee or R&D lead, action plan handed over face to face.",
-          "Public pricing displayed — no opaque quotes: you know exactly what you pay before signing, whatever your size.",
-          "Your action plan is executable with any vendor or in-house after our audit: no Axion-IA.com lock-in.",
+          "Grenoble's economy mixes research, industry, energy and services: an audit must start from your trade, not from a ready-made template.",
+          "The aims are concrete: better margins, lighter costs, more revenue and more free time. They are goals to check, not results already obtained.",
+          "A city-centre shop, a subcontractor in the Grésivaudan valley, an association or a council department have different priorities: we rank them with you.",
+          "Visits to Meylan, Échirolles, the Peninsula or elsewhere in the area are set out in the quote, along with video meetings.",
+          "You receive a written quote before signing, and it states how long the audit will take.",
+          "The action plan is yours: carry it out in-house, with us or with another provider.",
         ],
         methodology: [
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to sign the Confidentiality ensured, access key documents (org chart, processes, KPIs) and scope the perimeter — R&D, production, support functions or a mix.",
+              "A remote conversation to understand your organisation and set the scope. Before starting, we agree with you which data is used and where it is processed.",
           },
           {
-            step: "On-site kick-off",
+            step: "First visit",
             detail:
-              "First visit to your Grenoble offices to observe daily tools, identify AI candidate workflows and meet operational teams.",
+              "We look at how work is really done: daily tools, repeated data entry, circulating documents, sticking points.",
           },
           {
-            step: "Employee interviews",
+            step: "Team interviews",
             detail:
-              "Short interviews with key profiles (R&D engineers, project managers, support functions, leadership) to map frictions, volumes and expectations.",
+              "Short interviews with the people involved, from reception to management, to gauge volumes and hear expectations.",
           },
           {
-            step: "Demos on your real data",
+            step: "Trials on your examples",
             detail:
-              "On site in Grenoble: demos of Claude, Mistral, GPT-4 applied to your technical PDFs, analysis reports, emails, production data. No theoretical slides.",
+              "We show what AI does with documents from your activity, chosen with you: letters, quotes, minutes, technical sheets.",
           },
           {
-            step: "Read-out + action plan",
+            step: "Read-out and action plan",
             detail:
-              "Read-out workshop at your offices. Costed PDF deliverable handed over, actionable 6-18 month roadmap prioritised by value and feasibility.",
+              "We present management with options ranked by value and difficulty, in a written document with a starting order.",
           },
         ],
         pricing: [
@@ -210,141 +199,136 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Micro-business (< 10 staff)",
             price: "AI audit on quote",
             detail:
-              "Suited to spin-offs, Minalogic start-ups and independents in the Grenoble basin up to about ten staff.",
+              "For a shop, a practice, a tradesperson, a small association or a young company in the Grenoble area.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
             price: "AI audit on quote",
             detail:
-              "Ideal for industrial SMEs, Inovallée software editors, engineering firms from a few dozen to 250 staff.",
+              "For an industrial SME, a service company, a software publisher, a federation or a town: the scope follows your departments.",
           },
           {
             sizeLabel: "Mid-cap (250-4,999 staff)",
             price: "Mid-cap Strategic audit",
-            detail:
-              "For deep-tech mid-caps (Soitec, Poma, Petzl and their supplier ecosystems) framing a multi-year AI trajectory.",
+            detail: "For a multi-site organisation that wants to set a direction.",
           },
           {
             sizeLabel: "Large enterprise (5,000+ staff)",
             price: "Extended Mid-cap Strategic audit",
-            detail:
-              "For AI leadership at Grenoble large groups (STMicroelectronics, Schneider Electric, Atos) structuring centralised AI governance.",
+            detail: "For a large group that wants shared rules across several divisions.",
           },
         ],
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Grenoble?",
-            a: "Between a spin-off's research documentation and an equipment manufacturer's production planning, the analysis work is not comparable. The duration therefore depends on your activity and on the number of processes to study. We set it with you before starting, at the initial framing brief.",
+            a: "Reviewing a practice's files is nothing like studying a workshop's production. The duration depends on your activity and on the number of tasks to examine; the timeline is stated in the quote, before you sign.",
           },
           {
-            q: "Do you work with Grenoble deep-tech spin-offs and start-ups?",
-            a: "Yes. We regularly support spin-offs from CEA-Leti, CNRS and UGA, French Tech in the Alps start-ups and Minalogic ventures. The AI audit, quoted after a free first conversation, adapts to these high-potential structures and to the number of processes they want studied.",
+            q: "Do we need to be a high-tech company to ask for an audit?",
+            a: "No. In Grenoble, the audit is for a shopkeeper, a service company, an association or a local authority as much as for a manufacturer or a research team.",
           },
           {
-            q: "Does my technical data stay confidential during the audit?",
-            a: "Yes. Confidentiality ensured from kick-off, data processed exclusively on your infrastructure, no extraction to our servers. GDPR compliance, models tested locally or on dedicated infra at your premises if industrial data sovereignty is required.",
+            q: "What happens to our data during the audit?",
+            a: "Before starting, we agree with you which data is used and where it is processed.",
           },
           {
             q: "How does the final read-out work?",
-            a: "Always in person at your Grenoble offices. Workshop of a few hours with your executive committee or R&D lead. You leave with the PDF deliverable in hand.",
+            a: "We go through the findings with management, point by point, and hand you the written document. The meeting is held at your premises or by video, as set out in the quote.",
           },
           {
-            q: "Difference with traditional consulting firms?",
-            a: "Our consultants are former AI practitioners, not MBAs. Public pricing, no six-figure quote to negotiate. Condensed method rather than long missions. Above all: no lock-in — you leave with your plan, free to execute with whoever you want.",
+            q: "Do we have to carry on with you after the audit?",
+            a: "No. The audit stands on its own. If you then want training or set-up, each has a separate quote.",
           },
           {
-            q: "Do I need AI maturity to engage you?",
-            a: "No. Many of our Grenoble audits are ordered by technical directors or executives who have never launched an AI initiative. The audit exists precisely to avoid going in the wrong direction.",
+            q: "Do we need to use AI already?",
+            a: "No. The audit is there to decide where to begin, and to drop ideas that are not worth the effort.",
           },
         ],
         guarantees:
-          "Contractual commitment: deliverable handed over within the timeline agreed at signature. GDPR compliance, EU data hosting by default, DPO on request. No tech lock-in: your action plan is executable with any vendor or in-house.",
+          "Before signing you read a written quote stating the scope, timeline and price. The first conversation is free. Before starting, we agree with you which data is used and where it is processed.",
       },
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA.com à Grenoble se déclinent en formats sur site d'une à plusieurs journées, adaptés aux profils spécifiques du bassin grenoblois : ingénieurs R&D, équipes de production industrielle, cadres deep-tech et directions de PME. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés et configurés pour leur travail réel.",
+        hero: "À Grenoble, vos équipes apprennent l'IA sur leur propre travail. Programme et prix écrits au devis. Elles s'adressent aux équipes d'un commerce, d'un cabinet, d'un atelier, d'un bureau d'études, d'une association ou d'une collectivité. Le format y est précisé.",
         whyHere: [
-          "Grenoble présente un profil de participants unique en province : ingénieurs issus de l'Ensimag, de Phelma ou de Grenoble INP, chercheurs CEA-Leti et Inria, équipes produit de start-ups Minalogic. Nos sessions sont calibrées pour ce niveau technique élevé.",
-          "Couverture complète du bassin : Presqu'île scientifique, Inovallée à Meylan, campus UGA Saint-Martin-d'Hères, zones industrielles d'Échirolles et de Fontaine, Sassenage, Crolles.",
-          "Le format collectif (1 journée) est adapté aux structures de quelques personnes à une centaine de collaborateurs — PME deeptech et spin-offs.",
-          "Le format Conférence est adapté aux plénières d'entreprise dans les amphithéâtres du campus GIANT, les salles Minatec ou les espaces Alpexpo.",
-          "Le format Dirigeants permet un cadrage IA en huis-clos pour les comités de direction des PME grenobloises.",
-          "Vocabulaire systématiquement ajusté à votre secteur : semi-conducteurs, gestion de l'énergie, logiciel industriel, R&D matériaux, outdoor tech. Aucune session générique recyclée.",
+          "Les niveaux sont très variés dans l'agglomération, du salarié qui n'a jamais essayé l'IA à l'ingénieur qui s'en sert chaque jour : nous composons les groupes en conséquence.",
+          "Nous venons dans vos locaux, à Grenoble, Meylan, Saint-Martin-d'Hères, Échirolles, Fontaine, Sassenage ou Crolles.",
+          "La formation d'équipe convient à une structure de quelques personnes comme à un service entier d'une PME.",
+          "La conférence sert à donner à tout un personnel les mêmes repères, dans une salle que vous choisissez.",
+          "La séance réservée aux dirigeants permet de poser les questions de budget, d'organisation et de règles internes entre décideurs.",
+          "Les exemples suivent votre secteur : énergie, logiciel, matériel de montagne, commerce, santé, vie associative ou services publics.",
         ],
         methodology: [
           {
-            step: "Cadrage de la session",
+            step: "Préparer la séance",
             detail:
-              "Un échange à distance avec votre RH ou votre direction pour cibler le profil des participants (ingénieurs, cadres, fonctions support), votre secteur, les cas d'usage prioritaires.",
+              "Un échange à distance avec la direction ou les ressources humaines pour connaître les participants, leur métier et ce qu'ils voudraient ne plus faire à la main.",
           },
           {
-            step: "Préparation des démos",
+            step: "Choisir les exemples",
             detail:
-              "Nous récupérons quelques documents anonymisés représentatifs de votre activité (spécifications techniques, rapports d'analyse, emails, données de production) pour calibrer les démos sur VOS données.",
+              "Vous nous proposez des documents représentatifs, sans noms de personnes. Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
-            step: "Arrivée et installation",
+            step: "Vérifier la salle",
             detail:
-              "Nos consultants arrivent en avance dans vos locaux grenoblois pour vérifier matériel, projection, accès Wi-Fi. Zéro aléa technique le jour J.",
+              "Avant la date, nous passons en revue avec vous les postes, la projection, la connexion et les accès aux outils.",
           },
           {
-            step: "Session pédagogique",
+            step: "La séance",
             detail:
-              "Selon le format choisi, alternance de théorie courte et de démos longues sur VOS données, suivies d'ateliers pratiques. Pour les profils techniques, focus sur l'intégration aux workflows existants.",
+              "Des explications courtes, des démonstrations sur vos exemples, puis des exercices où chacun manipule et vérifie les réponses obtenues.",
           },
           {
-            step: "Outils installés et debrief",
+            step: "Faire le point",
             detail:
-              "Chaque participant repart avec les outils IA installés et configurés pour son cas d'usage personnel — utilisables le lendemain matin sans aide extérieure.",
+              "En fin de séance, chacun note les usages qu'il va essayer et les précautions à garder. La direction reçoit les questions restées ouvertes.",
           },
         ],
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
             price: "Formation collective",
-            detail:
-              "Idéal pour les spin-offs, start-ups Minalogic et cabinets d'ingénierie grenoblois jusqu'à une dizaine de collaborateurs.",
+            detail: "Toute l'équipe ensemble, sur les tâches qu'elle partage.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
             price: "Formation collective ou Équipes",
             detail:
-              "Formation collective pour le groupe entier ou Équipes pour focaliser sur un département (R&D, production, commercial, support).",
+              "Pour tout un effectif, ou pour un service précis : accueil, vente, comptabilité, études, production.",
           },
           {
             sizeLabel: "ETI (250-4 999 collab)",
             price: "Format Conférence ou Dirigeants",
-            detail:
-              "Plénière dans un amphithéâtre pour grande audience, ou huis-clos comité de direction selon votre objectif.",
+            detail: "Une conférence pour un large public, ou un temps réservé à la direction.",
           },
           {
             sizeLabel: "Grande entreprise (5 000+ collab)",
             price: "Format personnalisé multi-formats",
-            detail:
-              "Combinaisons sur-mesure pour les grands groupes grenoblois : roadshow multi-sites, séminaires CODIR + cascade équipes.",
+            detail: "Plusieurs formats combinés sur plusieurs sites, selon le devis.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA.com à Grenoble ?",
-            a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
+            q: "Combien de temps dure une formation Axion-IA.com à Grenoble ?",
+            a: "Cela dépend du format et du niveau de départ. La durée et le calendrier sont proposés après le premier échange, puis écrits au devis.",
           },
           {
-            q: "Vos sessions sont-elles adaptées à des profils très techniques ?",
-            a: "Oui. À Grenoble, une part importante de nos participants sont ingénieurs ou chercheurs. Nous adaptons le niveau de discours, les exemples et les démos à des profils Ensimag, Phelma, CEA-Leti ou Inria. Nous n'omettons pas la technique : nous l'utilisons comme levier d'adoption.",
+            q: "Vos formations conviennent-elles à des débutants comme à des profils techniques ?",
+            a: "Oui, à condition de ne pas les mélanger sans préparation. Nous demandons le niveau de chacun à l'avance et adaptons les exercices, voire composons deux groupes.",
           },
           {
-            q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
+            q: "Les outils utilisés restent-ils disponibles après la séance ?",
+            a: "Les comptes sont les vôtres. Certains outils sont gratuits, d'autres payants chez leur éditeur : nous vous le disons avant que vous choisissiez.",
           },
           {
-            q: "Pouvez-vous adapter le contenu à notre secteur industriel ?",
-            a: "Oui systématiquement. Le brief de cadrage permet d'ajuster vocabulaire, exemples, démos. Une session pour des ingénieurs semi-conducteurs est radicalement différente d'une session pour une équipe commerciale d'un éditeur logiciel.",
+            q: "Pouvez-vous adapter le contenu à notre secteur ?",
+            a: "Oui. Une équipe d'un magasin de sport, d'un bureau d'études en énergie ou d'un service municipal ne travaille pas sur les mêmes exemples.",
           },
           {
-            q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
-            a: "Nos interventions sont facturées en direct sur devis HT. Elles s'intègrent dans votre plan de développement des compétences — votre service RH ou comptable peut les traiter comme une prestation de conseil.",
+            q: "Vos formations sont-elles éligibles aux fonds de formation ?",
+            a: "Elles vous sont facturées directement, d'après le devis écrit que vous signez. Nous ne promettons aucune aide au financement : comptez sur le prix indiqué au devis.",
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
@@ -352,91 +336,88 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur grenoblois, aucune session générique recyclée.",
+          "La date, le programme et le prix figurent dans le devis écrit que vous validez. Le premier échange est gratuit. Les exemples sont préparés à partir de votre activité, avec les données que nous aurons convenues ensemble.",
       },
       en: {
-        hero: "Axion-IA.com's AI sessions in Grenoble come in on-site formats from one to several days, tailored to the Grenoble basin's specific profiles: R&D engineers, industrial production teams, deep-tech managers and SME leadership. Your staff don't leave with slides: they leave with AI tools installed and configured for their real work.",
+        hero: "AI training in Grenoble, learning on your own work. It is for the teams of a shop, a practice, a workshop, a design office, an association or a local authority. The format, programme and price are written in the quote.",
         whyHere: [
-          "Grenoble presents a unique provincial participant profile: engineers from Ensimag, Phelma or Grenoble INP, CEA-Leti and Inria researchers, Minalogic start-up product teams. Our sessions are calibrated for this high technical level.",
-          "Full basin coverage: Science Peninsula, Inovallée in Meylan, UGA campus Saint-Martin-d'Hères, Échirolles and Fontaine industrial zones, Sassenage, Crolles.",
-          "The one-day format suits structures from a few people to about a hundred staff — deep-tech SMEs and spin-offs.",
-          "The Talk format suits company plenaries in GIANT campus amphitheatres, Minatec rooms or Alpexpo spaces.",
-          "The Executives format enables in-camera AI framing for SME executive committees.",
-          "Vocabulary systematically adjusted to your sector: semiconductors, energy management, industrial software, materials R&D, outdoor tech. No recycled generic session.",
+          "Levels vary widely across the area, from staff who have never tried AI to engineers who use it daily: we make up the groups accordingly.",
+          "We come to your premises, in Grenoble, Meylan, Saint-Martin-d'Hères, Échirolles, Fontaine, Sassenage or Crolles.",
+          "Team training suits an organisation of a few people as well as a whole SME department.",
+          "The talk gives all staff the same bearings, in a room you choose.",
+          "The executive session lets decision-makers discuss budget, organisation and internal rules among themselves.",
+          "Examples follow your sector: energy, software, mountain equipment, retail, health, voluntary sector or public services.",
         ],
         methodology: [
           {
-            step: "Session framing",
+            step: "Preparing the session",
             detail:
-              "Remote exchange with your HR or leadership to target participant profile (engineers, managers, support functions), sector and priority use cases.",
+              "A remote conversation with management or HR to learn who attends, what they do and what they would like to stop doing by hand.",
           },
           {
-            step: "Demo preparation",
+            step: "Choosing examples",
             detail:
-              "We collect a few anonymized documents representative of your activity (technical specs, analysis reports, emails, production data) to calibrate demos on YOUR data.",
+              "You suggest representative documents, without people's names. Before starting, we agree with you which data is used and where it is processed.",
           },
           {
-            step: "Arrival and setup",
+            step: "Checking the room",
             detail:
-              "Our consultants arrive ahead of time at your Grenoble offices to check equipment, projection, Wi-Fi access. Zero technical hiccup on D-day.",
+              "Before the date, we go through computers, projection, connection and tool access with you.",
           },
           {
-            step: "Pedagogical session",
+            step: "The session",
             detail:
-              "Depending on the chosen format, alternation of short theory and longer demos on YOUR data, followed by practical workshops. For technical profiles, focus on integration with existing workflows.",
+              "Short explanations, demonstrations on your examples, then exercises where everyone tries the tools and checks the answers.",
           },
           {
-            step: "Tools installed and debrief",
+            step: "Wrap-up",
             detail:
-              "Each participant leaves with AI tools installed and configured for their personal use case — usable next morning without external help.",
+              "At the end, each person notes the uses they will try and the precautions to keep. Management receives the open questions.",
           },
         ],
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
             price: "Group format",
-            detail:
-              "Ideal for Grenoble spin-offs, Minalogic start-ups and engineering practices up to about ten staff.",
+            detail: "The whole team together, on the tasks it shares.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
             price: "Group or Teams format",
             detail:
-              "Group training for the whole group or Teams to focus on one department (R&D, production, sales, support).",
+              "For the whole workforce, or one department: reception, sales, accounts, design, production.",
           },
           {
             sizeLabel: "Mid-cap (250-4,999 staff)",
             price: "Talk or Executives format",
-            detail:
-              "Plenary in an amphitheatre for large audiences, or in-camera executive committee depending on your objective.",
+            detail: "A talk for a large audience, or time reserved for management.",
           },
           {
             sizeLabel: "Large enterprise (5,000+ staff)",
             price: "Custom multi-format program",
-            detail:
-              "Custom combinations for Grenoble large groups: multi-site roadshows, exec committee + cascade team seminars.",
+            detail: "Several formats combined across sites, as set out in the quote.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA.com session in Grenoble take?",
-            a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
+            q: "How long does an Axion-IA.com training session in Grenoble last?",
+            a: "It depends on the format and starting level. Duration and dates are proposed after the first conversation, then written in the quote.",
           },
           {
-            q: "Are your sessions suitable for very technical profiles?",
-            a: "Yes. In Grenoble, a significant share of our participants are engineers or researchers. We adapt the discourse level, examples and demos to Ensimag, Phelma, CEA-Leti or Inria profiles. We don't skip the technical layer — we use it as an adoption lever.",
+            q: "Does your training suit beginners as well as technical profiles?",
+            a: "Yes, provided they are not mixed without preparation. We ask each person's level in advance and adapt the exercises, or make two groups.",
           },
           {
-            q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma or Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
+            q: "Are the tools still available after the session?",
+            a: "The accounts are yours. Some tools are free, others paid to their publisher: we tell you before you choose.",
           },
           {
-            q: "Can you adapt content to our industrial sector?",
-            a: "Yes systematically. The framing brief lets us adjust vocabulary, examples, demos. A session for semiconductor engineers is radically different from one for a software editor's sales team.",
+            q: "Can you adapt the content to our sector?",
+            a: "Yes. A sports shop team, an energy design office and a council department do not work on the same examples.",
           },
           {
             q: "Are your sessions eligible for training funds?",
-            a: "Our sessions are invoiced directly on a fixed quote (excl. VAT). They can be included in your company's training plan — your HR or finance team can process them as a consulting service.",
+            a: "They are invoiced directly to you, according to the written quote you sign. We promise no funding support: plan on the price shown in the quote.",
           },
           {
             q: "What happens with a cancellation?",
@@ -444,398 +425,387 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Slot guaranteed upon booking confirmation. In case of our technical issue, session rebooked and compensation provided. Operational tools same evening. Vocabulary adjusted to your Grenoble sector, no recycled generic session.",
+          "Date, programme and price appear in the written quote you approve. The first conversation is free. Examples are prepared from your activity, with the data we have agreed together.",
       },
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA.com à Grenoble met vos cas d'usage en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire dans vos locaux grenoblois. Les cas typiques couvrent aussi bien l'automatisation documentaire R&D que l'intégration IA dans vos outils métier (PLM, ERP, outils de tests, CRM).",
+        hero: "À Grenoble, l'IA s'installe dans les outils que vous avez déjà. Sur devis, après un échange. Devis préparés, documents classés, demandes triées, informations retrouvées : nous installons, testons avec vous et montrons comment contrôler.",
         whyHere: [
-          "Grenoble concentre une densité rare d'implémentations IA industrielles : automatisation de la veille brevets, traitement de rapports ESRF/ILL, intégration IA dans les outils PLM des équipementiers, génération de documentation technique dans les PDFs.",
-          "Le kick-off se tient systématiquement en présentiel dans vos locaux grenoblois : alignement des équipes techniques et métier, accès aux données, validation des intégrations avec votre DSI.",
-          "Itérations à distance avec un point quotidien court en visio et une visite périodique sur site pour démos d'avancement avec votre comité de direction ou votre équipe R&D.",
-          "Recette finale toujours en présentiel à Grenoble : passation de pouvoir, formation des ambassadeurs IA internes sur leur poste, runbook remis en main propre.",
-          "Formation incluse pour vos collaborateurs clés : ils deviennent les référents IA internes, autonomes après la fin de mission.",
-          "Cas typiques grenoblois : spin-offs CEA-Leti (automatisation rapports d'analyse), PME électronique (lecture de plans et specs), PME énergie (agents support client, documentation réglementaire), éditeurs logiciels Inovallée (génération de code, tests automatisés).",
+          "Une PME d'électronique, une entreprise de dépannage, une librairie ou une intercommunalité n'automatisent pas les mêmes choses : nous partons de vos tâches répétées.",
+          "Le démarrage réunit la direction, les utilisateurs et la personne qui gère votre informatique, pour décider des accès et des connexions.",
+          "Entre les visites, nous avançons à distance et vous montrons régulièrement ce qui fonctionne et ce qui reste à corriger.",
+          "Avant la mise en service, vos équipes essaient l'installation sur des cas réels et disent ce qui ne convient pas.",
+          "Les personnes que vous désignez apprennent à s'en servir, à la surveiller et à signaler les erreurs.",
+          "Exemples possibles : préparation de réponses aux demandes courantes, lecture de bons de commande, comptes rendus de réunion, recherche dans vos procédures.",
         ],
         methodology: [
           {
-            step: "Cadrage technique",
+            step: "Cadrage",
             detail:
-              "Atelier sur site Grenoble : revue de l'architecture cible (PLM, ERP, outils R&D, cloud ou on-premise), validation des contraintes RGPD/sécurité industrielle, sélection finale des modèles IA, signature du SOW chiffré.",
+              "Nous décrivons avec vous la tâche visée, vos logiciels et les contrôles attendus. Nous convenons avant de commencer des données utilisées et de l'endroit où elles sont traitées. Le tout est repris dans le devis écrit.",
           },
           {
-            step: "Kick-off + sprint initial",
+            step: "Première version",
             detail:
-              "Plusieurs jours sur site Grenoble : installation des accès, déploiement de l'environnement de développement, première intégration end-to-end fonctionnelle (POC), validation visuelle avec votre équipe technique.",
+              "Nous ouvrons les accès nécessaires et construisons une première version simple, que votre équipe essaie et commente.",
           },
           {
-            step: "Itérations",
+            step: "Ajustements",
             detail:
-              "Travail à distance avec un point quotidien court : enrichissement progressif des cas, intégration aux outils existants, tests sur volumes réels, ajustements UX.",
+              "Nous corrigeons et complétons à partir de vos retours, en testant sur des volumes proches de ceux de votre activité.",
           },
           {
-            step: "Recette + formation",
+            step: "Mise en service et prise en main",
             detail:
-              "Sur site Grenoble : tests d'acceptation utilisateurs, formation des ambassadeurs IA internes, livraison du runbook documentation, plan de monitoring de quelques semaines.",
+              "Vous validez le fonctionnement, les utilisateurs sont formés et un mode d'emploi écrit vous est remis, avec ce qu'il faut surveiller.",
           },
         ],
         pricing: [
           {
             sizeLabel: "TPE (< 10 collab)",
             price: "Pilote IA",
-            detail:
-              "Implémentation d'un cas d'usage simple (traitement de rapports, qualification de leads, génération de documentation) pour spin-offs et start-ups grenobloises.",
+            detail: "Une seule tâche bien choisie, pour juger sur pièces avant d'aller plus loin.",
           },
           {
             sizeLabel: "PME (10-249 collab)",
             price: "Mission PME",
             detail:
-              "Déploiement de plusieurs cas d'usage, formation d'ambassadeurs internes, intégration PLM/ERP/outils R&D. Pour les PME deeptech et éditeurs logiciels de l'Inovallée.",
+              "Plusieurs tâches reliées à vos logiciels de gestion, avec des référents formés dans les services concernés.",
           },
           {
             sizeLabel: "ETI (250-4 999 collab)",
             price: "Mission ETI",
-            detail:
-              "Déploiement transverse, gouvernance IA, intégrations avancées (legacy ERP, datalake industriel), formation d'ambassadeurs cross-département.",
+            detail: "Un déploiement sur plusieurs services, avec des règles communes.",
           },
           {
             sizeLabel: "Grande entreprise (5 000+ collab)",
             price: "Grand programme multi-déploiement",
-            detail:
-              "Programmes annuels pour les grands groupes grenoblois : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
+            detail: "Des déploiements successifs, chacun cadré par son propre devis.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA.com à Grenoble ?",
-            a: "Cela dépend de l'ampleur. Un POC pour une start-up peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            q: "Combien de temps prend une mise en place de l'IA à Grenoble ?",
+            a: "Relier une boîte de messagerie à un modèle de réponse et connecter un logiciel de production ne demandent pas le même travail. Le délai est précisé au devis.",
           },
           {
-            q: "Le tarif est-il fixe ou au temps passé ?",
-            a: "Forfait fixe pour la grande majorité des missions grenobloises. SOW signé au début avec scope précis et livrables définis. Si le scope change en cours, avenant explicite + nouvelle estimation. Aucune dérive horaire cachée.",
+            q: "Comment le prix est-il fixé ?",
+            a: "Vous recevez un devis écrit qui décrit ce qui sera livré. Si vous demandez autre chose en cours de route, nous en parlons et l'écrivons avant de le faire.",
           },
           {
-            q: "Qui maintient la solution après la mission ?",
-            a: "Vos ambassadeurs IA internes, formés pendant la mission. Documentation runbook complète remise. Si une maintenance externalisée est souhaitée, contrat de support optionnel. Aucun lock-in : vous pouvez aussi externaliser ailleurs.",
+            q: "Qui s'occupe de la solution après la mission ?",
+            a: "Les personnes formées chez vous, avec le mode d'emploi remis. Un suivi par nos soins peut être proposé à part, sans obligation.",
           },
           {
-            q: "Mes données industrielles restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande. Sensibilité données industrielles traitée avec la même rigueur que dans les laboratoires CEA.",
+            q: "Où nos données sont-elles traitées ?",
+            a: "Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
-            q: "Quels modèles IA utilisez-vous ?",
-            a: "Mix selon le cas : open-source (Mistral, Llama) pour la souveraineté ou le coût ; propriétaires (GPT, Claude, Gemini) pour la qualité top ; parfois fine-tuning sur vos données si le volume le justifie. Choix justifié dans le SOW, jamais imposé.",
+            q: "Quels modèles d'IA utilisez-vous ?",
+            a: "Nous choisissons selon la tâche, le coût et vos contraintes, parmi des modèles du marché, ouverts ou proposés par des éditeurs. Le choix vous est expliqué et figure au devis.",
           },
           {
-            q: "Que se passe-t-il si l'IA produit des erreurs sur des données critiques ?",
-            a: "Tous nos déploiements incluent une couche de validation : seuils de confiance, double-check humain pour les cas sensibles (specs critiques, données de test, contrats), monitoring continu des métriques. Le ROI chiffré au SOW intègre la marge d'erreur réaliste. Pour les contextes R&D à haute exigence, nous dimensionnons les garde-fous en conséquence.",
+            q: "Et si l'IA se trompe ?",
+            a: "Elle peut se tromper. Nous prévoyons avec vous ce qui doit être relu par une personne avant d'être envoyé ou enregistré, surtout pour les montants, les contrats et les informations techniques.",
           },
         ],
         guarantees:
-          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs IA internes formés sont pleinement autonomes après le go-live.",
+          "Un devis écrit décrit avant signature ce qui sera livré, le délai et le prix. Le premier échange est gratuit. Les décisions sensibles restent entre les mains de vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com's AI implementation in Grenoble brings your use cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory kick-off at your Grenoble offices. Typical cases range from R&D documentary automation to AI integration in your business tools (PLM, ERP, test toolchains, CRM).",
+        hero: "AI set-up in Grenoble, inside the tools you already have. Quotes drafted, documents filed, requests sorted, information found: we install it, test it with you and show you how to check it. On quote, after a conversation.",
         whyHere: [
-          "Grenoble concentrates a rare density of industrial AI implementations: patent intelligence automation, ESRF/ILL report processing, AI integration in equipment manufacturer PLM tools, technical documentation generation from PDFs.",
-          "Kick-off always happens in person at your Grenoble offices: technical and business team alignment, data access, integration validation with your IT team.",
-          "Remote iterations with a short daily video call and periodic on-site visits for progress demos with your executive committee or R&D team.",
-          "Final acceptance always in person in Grenoble: handover, training of internal AI ambassadors on their workstations, runbook delivered in hand.",
-          "Training included for your identified key staff: they become internal AI leads, autonomous after mission end.",
-          "Typical Grenoble cases: CEA-Leti spin-offs (analysis report automation), electronics SMEs (plans and specs reading), energy SMEs (customer support agents, regulatory documentation), Inovallée software editors (code generation, automated testing).",
+          "An electronics SME, a repair firm, a bookshop or a group of councils do not automate the same things: we start from your repeated tasks.",
+          "The start brings together management, users and whoever looks after your IT, to decide on access and connections.",
+          "Between visits, we work remotely and regularly show you what works and what still needs fixing.",
+          "Before going into service, your teams try the set-up on real cases and say what does not suit them.",
+          "The people you name learn to use it, watch over it and report errors.",
+          "Possible examples: drafting replies to common requests, reading purchase orders, meeting minutes, searching your procedures.",
         ],
         methodology: [
           {
-            step: "Technical framing",
+            step: "Scoping",
             detail:
-              "On-site Grenoble workshop: target architecture review (PLM, ERP, R&D tools, cloud or on-premise), GDPR/industrial security constraints validation, AI model final selection, costed SOW signed.",
+              "We describe the target task, your software and the checks required. Before starting, we agree which data is used and where it is processed. All of this goes into the written quote.",
           },
           {
-            step: "Kick-off + initial sprint",
+            step: "First version",
             detail:
-              "Several days on site Grenoble: access install, dev environment deployment, first end-to-end functional integration (POC), visual validation with your technical team.",
+              "We open the access needed and make a first simple version that your team tries and comments on.",
           },
           {
-            step: "Iterations",
+            step: "Adjustments",
             detail:
-              "Remote work with a short daily: progressive case enrichment, integration with existing tools, real-volume testing, UX adjustments.",
+              "We correct and complete it from your feedback, testing on volumes close to those of your activity.",
           },
           {
-            step: "Acceptance + training",
+            step: "Go-live and handover",
             detail:
-              "On site Grenoble: user acceptance tests, training of internal AI ambassadors, runbook documentation delivery, multi-week monitoring plan.",
+              "You approve how it works, users are trained and you receive written instructions, including what to watch.",
           },
         ],
         pricing: [
           {
             sizeLabel: "Micro-business (< 10 staff)",
             price: "Pilote IA",
-            detail:
-              "Implementation of a simple use case (report processing, lead qualification, documentation generation) for Grenoble spin-offs and start-ups.",
+            detail: "One well-chosen task, so you can judge on evidence before going further.",
           },
           {
             sizeLabel: "SME (10-249 staff)",
             price: "SME mission",
             detail:
-              "Deployment of several use cases, training of internal ambassadors, PLM/ERP/R&D tool integration. For deep-tech SMEs and Inovallée software editors.",
+              "Several tasks linked to your management software, with trained leads in the departments concerned.",
           },
           {
             sizeLabel: "Mid-cap (250-4,999 staff)",
             price: "Mid-cap mission",
-            detail:
-              "Transverse deployment, AI governance, advanced integrations (legacy ERP, industrial datalake), training of cross-department ambassadors.",
+            detail: "A roll-out across several departments, with shared rules.",
           },
           {
             sizeLabel: "Large enterprise (5,000+ staff)",
             price: "Multi-deployment large program",
-            detail:
-              "Annual programs for Grenoble large groups: cascaded use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode.",
+            detail: "Successive roll-outs, each framed by its own quote.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA.com implementation in Grenoble take?",
-            a: "It depends on scope. A start-up POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            q: "How long does an AI set-up take in Grenoble?",
+            a: "Linking a mailbox to reply templates and connecting production software are not the same work. The timeline is stated in the quote.",
           },
           {
-            q: "Is the price fixed or time-based?",
-            a: "Fixed flat-rate for the vast majority of our Grenoble missions. SOW signed at the start with precise scope and defined deliverables. If scope changes mid-mission, explicit amendment + new estimate. No hidden hourly drift.",
+            q: "How is the price set?",
+            a: "You receive a written quote describing what will be delivered. If you ask for something else along the way, we discuss it and write it down before doing it.",
           },
           {
-            q: "Who maintains the solution after the mission?",
-            a: "Your internal AI ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
+            q: "Who looks after the solution after the mission?",
+            a: "The people trained in your organisation, with the written instructions. Follow-up by us can be offered separately, with no obligation.",
           },
           {
-            q: "Does my industrial data stay with me?",
-            a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, DPO on request. Industrial data sensitivity handled with the same rigour as in CEA laboratories.",
+            q: "Where is our data processed?",
+            a: "Before starting, we agree with you which data is used and where it is processed.",
           },
           {
             q: "Which AI models do you use?",
-            a: "Mix per case: open-source (Mistral, Llama) for sovereignty or cost; proprietary (GPT, Claude, Gemini) for top quality; sometimes fine-tuning on your data if volume justifies. Choice justified in SOW, never imposed.",
+            a: "We choose by task, cost and your constraints, among market models, open or offered by publishers. The choice is explained and written in the quote.",
           },
           {
-            q: "What happens if the AI produces errors on critical data?",
-            a: "All our deployments include a validation layer: confidence thresholds, human double-check for sensitive cases (critical specs, test data, contracts), continuous metrics monitoring. The costed ROI in SOW includes realistic margin of error. For high-requirement R&D contexts, we dimension guardrails accordingly.",
+            q: "What if the AI gets it wrong?",
+            a: "It can. We plan with you what a person must read before it is sent or recorded, especially amounts, contracts and technical information.",
           },
         ],
         guarantees:
-          "Fixed flat-rate on SOW: no hidden hourly drift. Delivery within the timeline agreed at signature, with contractual compensation in case of our delay. No tech lock-in: your models, your data, your runbook. Your trained internal AI ambassadors are fully autonomous after go-live.",
+          "A written quote describes, before you sign, what will be delivered, the timeline and the price. The first conversation is free. Sensitive decisions stay with your teams.",
       },
     },
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA.com à Grenoble s'adresse à l'ingénieur, chercheur, directeur R&D ou fondateur de spin-off qui veut progresser sur l'IA à son rythme, sur ses propres données techniques — sans session collective. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux de la Presqu'île scientifique, d'Inovallée, de Meylan ou du bassin grenoblois.",
+        hero: "À Grenoble, apprenez l'IA à votre rythme, sur vos propres dossiers. Sur devis, après un échange. Dirigeant de commerce, responsable d'association, élu, profession libérale, ingénieur ou chercheur : un spécialiste d'Axion-IA.com travaille avec vous seul.",
         whyHere: [
-          "Grenoble héberge une forte densité d'ingénieurs et chercheurs (CEA-Leti, Ensimag, Phelma, Inria) dont le niveau technique est trop élevé pour une session collective standardisée — le coaching individuel est calibré sur leur expertise.",
-          "Les spin-offs de la Presqu'île scientifique et de Minalogic traitent souvent des données industrielles propriétaires (spécifications semi-conducteurs, brevets, rapports ESRF) trop sensibles pour un cadre collectif.",
-          "Les directeurs R&D et DSI d'entreprises deeptech (Soitec, Poma, Petzl) bénéficient d'un accompagnement individuel centré sur leurs contraintes PLM/ERP et leur gouvernance IA en construction.",
-          "Aucun minimum de participants, aucune date imposée : le créneau s'adapte à votre emploi du temps chargé de chercheur ou d'entrepreneur deeptech grenoblois.",
-          "La French Tech in the Alps (~450 membres) compte de nombreux fondateurs en phase seed ou série A dont les besoins IA sont très spécifiques et ne correspondent pas à un programme de groupe.",
-          "À la fin de la session, vous avez des outils IA intégrés à vos workflows R&D réels — pas des démos déconnectées de votre contexte technique.",
+          "Certains préfèrent apprendre sans le regard d'une équipe : la séance suit vos questions et votre niveau, quel qu'il soit.",
+          "Vos sujets peuvent être réservés, comme un projet de recrutement, une stratégie commerciale ou des travaux de recherche : ils sont traités en tête à tête.",
+          "Un responsable qui doit fixer des règles d'usage pour son équipe peut les préparer avec nous avant d'en parler.",
+          "Le rendez-vous se fixe selon votre agenda, sans attendre qu'un groupe soit constitué.",
+          "Les fondateurs de jeunes entreprises, nombreux dans l'agglomération, ont souvent des besoins qui n'entrent pas dans un programme commun.",
+          "Vous repartez avec des usages essayés sur vos propres tâches et une liste de ceux à poursuivre.",
         ],
         methodology: [
           {
-            step: "Diagnostic individuel",
+            step: "Faire connaissance",
             detail:
-              "Entretien de cadrage dédié pour cerner votre profil technique, votre secteur (semi-conducteurs, énergie, logiciel, matériaux, outdoor), vos priorités et contraintes de confidentialité.",
+              "Un entretien pour comprendre votre métier, votre niveau, vos priorités et les sujets sensibles.",
           },
           {
-            step: "Préparation sur-mesure",
+            step: "Préparation",
             detail:
-              "Le consultant prépare un programme individuel : outils sélectionnés pour votre cas technique, démos construites sur vos données représentatives (rapports d'analyse, spécifications, code, emails).",
+              "Le spécialiste prépare des exercices à partir de vos exemples. Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
-            step: "Session intensive sur site",
+            step: "Séance en tête à tête",
             detail:
-              "Journée dans vos locaux grenoblois (Presqu'île, Inovallée, Meylan, Échirolles, Crolles) : théorie ciblée, démos live sur vos données réelles, manipulation directe. Rythme ajusté à votre niveau technique.",
+              "Dans vos locaux ou ailleurs dans l'agglomération, vous manipulez vous-même les outils, avec des explications au fil des besoins.",
           },
           {
-            step: "Cas pratiques sur vos documents et données réels",
+            step: "Travail sur vos documents",
             detail:
-              "Vous travaillez sur vos propres fichiers : rapports d'analyse, PDFs techniques, code existant, données de production. Aucun exercice déconnecté de votre réalité R&D grenoble.",
+              "Courriers, tableaux, présentations, notes techniques ou délibérations : nous reprenons ce qui vous occupe réellement.",
           },
           {
-            step: "Plan d'action personnel",
+            step: "Plan personnel",
             detail:
-              "En fin de session, remise d'un plan d'action individuel : outils à déployer dans vos workflows R&D, cas d'usage prioritaires, ressources pour continuer en autonomie.",
+              "Vous recevez une courte liste : quoi essayer d'abord, quoi vérifier à chaque fois et comment continuer seul.",
           },
         ],
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "À partir de {{price:intervention-dirigeants|flat}}",
+            price: "Sur devis",
             detail:
-              "Coaching individuel entrée pour spin-offs, start-ups Minalogic et indépendants du bassin grenoblois — une journée, un consultant dédié.",
+              "Pour un dirigeant, un artisan, un commerçant ou un indépendant de l'agglomération.",
           },
           {
             sizeLabel: "PME",
             price: "Sur devis",
             detail:
-              "Programme individuel sur-mesure pour ingénieur senior, responsable R&D ou directeur de PME deeptech ou d'éditeur logiciel d'Inovallée.",
+              "Pour un membre de la direction ou un responsable de service qui a ses propres sujets.",
           },
           {
             sizeLabel: "ETI",
             price: "Sur devis",
             detail:
-              "Coaching individuel pour directeurs R&D, DSI ou membres du comité de direction d'ETI deeptech grenobloises (Soitec, Poma, Petzl et leurs fournisseurs).",
+              "Pour un directeur ou un responsable qui prépare des choix pour plusieurs équipes.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Sur devis",
-            detail:
-              "Accompagnement individuel pour cadres dirigeants et experts de grands groupes grenoblois (STMicroelectronics, Schneider Electric, Atos) cherchant une montée en compétences IA confidentielle.",
+            detail: "Pour un cadre dirigeant ou un expert qui veut avancer à part.",
           },
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Grenoble ?",
-            a: "C'est une session IA sur-mesure dédiée à une seule personne dans vos locaux grenoblois. Un spécialiste de l’équipe Axion-IA.com vous accompagne sur vos propres cas techniques ou business — spin-off, PME deeptech, PME industrielle — pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
+            q: "Qu'est-ce que l'accompagnement IA individuel Axion-IA.com à Grenoble ?",
+            a: "Une ou plusieurs séances réservées à une seule personne, avec un spécialiste d'Axion-IA.com, sur ses propres tâches. Le contenu et le prix sont écrits au devis après un premier échange gratuit.",
           },
           {
-            q: "Pourquoi un format individuel pour un ingénieur ou chercheur grenoblois ?",
-            a: "Le niveau technique à Grenoble (Ensimag, CEA-Leti, Phelma, Inria) est trop élevé pour une session collective standardisée. Le coaching individuel s'adapte à votre expertise : modèles avancés, intégration PLM/ERP, fine-tuning, sécurité des données industrielles.",
+            q: "Est-ce réservé aux ingénieurs et aux chercheurs ?",
+            a: "Non. Un libraire, une directrice d'association, un élu ou un avocat y ont autant leur place qu'un responsable de recherche.",
           },
           {
-            q: "La session est-elle confidentielle ?",
-            a: "Totalement. Vos données techniques, brevets ou résultats de recherche ne quittent pas vos locaux. Confidentialité stricte dès le cadrage. Sensibilité données traitée avec la même rigueur que dans les laboratoires CEA.",
+            q: "Que deviennent les documents que je vous montre ?",
+            a: "Nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
           },
           {
-            q: "Faut-il déjà utiliser des outils IA pour bénéficier du coaching ?",
-            a: "Non. Le coaching s'adapte à votre niveau — du débutant au praticien avancé souhaitant aller plus loin. Le brief de cadrage initial permet d'ajuster le programme avant la session.",
+            q: "Faut-il déjà utiliser des outils d'IA ?",
+            a: "Non. La séance part de là où vous êtes, que vous découvriez ou que vous vouliez aller plus loin.",
           },
           {
-            q: "Peut-on organiser plusieurs coachings individuels pour une équipe R&D ?",
-            a: "Oui. Certaines PME et spin-offs grenobloises organisent plusieurs sessions individuelles pour leurs ingénieurs ou chercheurs clés plutôt qu'une session collective. Tarif dégressif selon le volume — à préciser en cadrage.",
+            q: "Peut-on prévoir plusieurs accompagnements individuels dans la même organisation ?",
+            a: "Oui, par exemple pour les membres d'une direction aux métiers différents. Chaque séance est préparée à part et le devis en précise le nombre.",
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données techniques et enjeux stratégiques ne quittent pas vos locaux grenoblois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
+          "La séance est préparée pour vous seul. Son contenu et son prix sont écrits au devis, après un premier échange gratuit. Les comptes utilisés sont les vôtres.",
       },
       en: {
-        hero: "Axion-IA.com's individual AI coaching in Grenoble is for the engineer, researcher, R&D director or spin-off founder who wants to progress on AI at their own pace, on their own technical data — without a group session. From {{price:intervention-dirigeants|compact}} excl. VAT, a specialist from the Axion-IA.com team is entirely dedicated to you at your Science Peninsula, Inovallée, Meylan or Grenoble basin premises.",
+        hero: "Individual AI coaching in Grenoble, at your own pace. Shop owner, association manager, elected official, professional, engineer or researcher: an Axion-IA.com specialist works with you alone, on your files. On quote, after a conversation.",
         whyHere: [
-          "Grenoble hosts a high density of engineers and researchers (CEA-Leti, Ensimag, Phelma, Inria) whose technical level is too high for a standardised group session — individual coaching is calibrated to their expertise.",
-          "Science Peninsula and Minalogic spin-offs often handle proprietary industrial data (semiconductor specifications, patents, ESRF reports) too sensitive for a group setting.",
-          "R&D directors and CIOs at deep-tech companies (Soitec, Poma, Petzl) benefit from individual coaching focused on their PLM/ERP constraints and their AI governance in progress.",
-          "No minimum participants, no imposed date: the slot adapts to your busy researcher or Grenoble deep-tech entrepreneur schedule.",
-          "French Tech in the Alps (~450 members) includes many seed or Series A founders whose AI needs are highly specific and don't fit a group programme.",
-          "At session end, you have AI tools integrated into your real R&D workflows — not demos disconnected from your technical context.",
+          "Some people prefer to learn without a team watching: the session follows your questions and your level, whatever it is.",
+          "Your subjects may be private, such as a hiring plan, a sales strategy or research work: they are handled one to one.",
+          "A manager who has to set usage rules for a team can prepare them with us before raising them.",
+          "The appointment follows your diary, without waiting for a group to form.",
+          "Founders of young companies, common in the area, often have needs that do not fit a shared programme.",
+          "You leave with uses tried on your own tasks and a list of those to pursue.",
         ],
         methodology: [
           {
-            step: "Individual diagnosis",
-            detail:
-              "Dedicated framing interview (30-45 min) to understand your technical profile, sector (semiconductors, energy, software, materials, outdoor), priorities and confidentiality constraints.",
+            step: "Getting to know you",
+            detail: "A conversation about your job, level, priorities and sensitive subjects.",
           },
           {
-            step: "Bespoke preparation",
+            step: "Preparation",
             detail:
-              "The consultant prepares an individual programme: tools selected for your technical case, demos built on your representative data (analysis reports, specifications, code, emails).",
+              "The specialist prepares exercises from your examples. Before starting, we agree with you which data is used and where it is processed.",
           },
           {
-            step: "Intensive on-site session",
+            step: "One-to-one session",
             detail:
-              "Full day at your Grenoble premises (Science Peninsula, Inovallée, Meylan, Échirolles, Crolles): targeted theory, live demos on your real data, direct tool use. Pace adjusted to your technical level.",
+              "At your premises or elsewhere in the area, you use the tools yourself, with explanations as needed.",
           },
           {
-            step: "Practical exercises on your real documents and data",
+            step: "Work on your documents",
             detail:
-              "You work on your own files: analysis reports, technical PDFs, existing code, production data. No exercises disconnected from your Grenoble R&D reality.",
+              "Letters, spreadsheets, presentations, technical notes or council papers: we take what really occupies you.",
           },
           {
-            step: "Personal action plan",
+            step: "Personal plan",
             detail:
-              "At session end, handover of an individual action plan: tools to deploy in your R&D workflows, priority use cases, resources to keep progressing autonomously.",
+              "You receive a short list: what to try first, what to check every time and how to carry on alone.",
           },
         ],
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "From {{price:intervention-dirigeants|compact}} excl. VAT",
+            price: "On request",
             detail:
-              "Entry individual coaching for Grenoble basin spin-offs, Minalogic start-ups and independents — one day, one dedicated consultant.",
+              "For an owner, tradesperson, shopkeeper or self-employed professional in the area.",
           },
           {
             sizeLabel: "SME",
             price: "On request",
-            detail:
-              "Bespoke individual programme for senior engineers, R&D managers or directors of deep-tech SMEs or Inovallée software editors.",
+            detail: "For a member of management or a department head with their own subjects.",
           },
           {
             sizeLabel: "Mid-cap",
             price: "On request",
-            detail:
-              "Individual coaching for R&D directors, CIOs or executive committee members of Grenoble deep-tech mid-caps (Soitec, Poma, Petzl and their suppliers).",
+            detail: "For a director or manager preparing choices for several teams.",
           },
           {
             sizeLabel: "Large enterprise",
             price: "On request",
-            detail:
-              "Individual coaching for senior managers and experts at Grenoble large groups (STMicroelectronics, Schneider Electric, Atos) seeking confidential AI skills development.",
+            detail: "For a senior executive or expert who wants to progress separately.",
           },
         ],
         faq: [
           {
             q: "What is Axion-IA.com's individual AI coaching in Grenoble?",
-            a: "It is a bespoke AI session dedicated to one person at your Grenoble premises. A specialist from the Axion-IA.com team accompanies you on your own technical or business cases — spin-off, deep-tech SME, industrial SME — for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
+            a: "One or more sessions reserved for a single person, with an Axion-IA.com specialist, on their own tasks. Content and price are written in the quote after a free first conversation.",
           },
           {
-            q: "Why an individual format for a Grenoble engineer or researcher?",
-            a: "The technical level in Grenoble (Ensimag, CEA-Leti, Phelma, Inria) is too high for a standardised group session. Individual coaching adapts to your expertise: advanced models, PLM/ERP integration, fine-tuning, industrial data security.",
+            q: "Is it only for engineers and researchers?",
+            a: "No. A bookseller, an association director, an elected official or a lawyer belong there as much as a research manager.",
           },
           {
-            q: "Is the session confidential?",
-            a: "Completely. Your technical data, patents or research results do not leave your premises. Strict confidentiality from framing. Data sensitivity handled with the same rigour as in CEA laboratories.",
+            q: "What happens to the documents I show you?",
+            a: "Before starting, we agree with you which data is used and where it is processed.",
           },
           {
-            q: "Do I need to already use AI tools to benefit from coaching?",
-            a: "No. Coaching adapts to your level — from beginner to advanced practitioner wishing to go further. The initial framing brief allows adjusting the programme before the session.",
+            q: "Do I need to use AI tools already?",
+            a: "No. The session starts where you are, whether you are discovering or want to go further.",
           },
           {
-            q: "Can we organise several individual coachings for an R&D team?",
-            a: "Yes. Some Grenoble SMEs and spin-offs organise several individual sessions for their key engineers or researchers rather than a group session. Volume discount possible — to be specified at framing.",
+            q: "Can several people in one organisation have individual coaching?",
+            a: "Yes, for instance members of a management team with different jobs. Each session is prepared separately and the quote states how many.",
           },
         ],
         guarantees:
-          "Strict confidentiality: your technical data and strategic challenges do not leave your Grenoble premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
+          "The session is prepared for you alone. Content and price are written in the quote, after a free first conversation. The accounts used are yours.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Grenoble des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Grenoble, itérations à distance.",
+        hero: "À Grenoble, nous créons ou améliorons des sites et applications avec IA. Sur devis écrit, après un échange. Assistant qui répond à partir de vos contenus, recherche dans un catalogue, formulaires qui préparent le travail.",
         whyHere: [
-          "Projets web & SaaS grenoblois : micro-nanoélectronique & deeptech (CEA-Leti, STMicroelectronics, Soitec, Minatec), cleantech (Tenerrdis), recherche IA (Naver Labs), scale-ups French Tech in the Alps.",
-          "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
-          "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Deeptech & hardware : portails techniques, RAG sur documentation, plateformes data — on parle le langage de la Presqu'île scientifique (GIANT), hébergement UE souverain, confidentialité.",
+          "Un commerce, un office de tourisme de vallée, un fabricant d'équipements de montagne ou une association sportive n'attendent pas la même chose de leur site.",
+          "Nous concevons aussi les pages, les parcours et la présentation, pas seulement la partie IA.",
+          "Un site existant peut souvent être complété sans être refait ; nous le vérifions avant de le proposer.",
+          "Pour un industriel ou une équipe de recherche, un portail peut aider à retrouver une notice ou une fiche dans une documentation fournie.",
         ],
         methodology: [
           {
-            step: "Cadrage à Grenoble",
+            step: "Cadrage",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Nous précisons vos objectifs, vos visiteurs, vos contenus et l'outil qui fait tourner le site. Vous recevez ensuite un devis écrit, délai précisé au devis.",
           },
           {
-            step: "Conception UX/UI",
+            step: "Maquettes",
             detail:
-              "Wireframes, design system et maquettes Figma à votre marque ; prototype testé avant tout développement.",
+              "Vous voyez les pages principales à vos couleurs et les essayez avant que la réalisation commence.",
           },
           {
-            step: "Développement par sprints",
+            step: "Réalisation par étapes",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : chatbot RAG, search, agents, e-commerce. Démos hebdomadaires.",
+              "Nous ajoutons les fonctions prévues une à une et vous les montrons au fur et à mesure.",
           },
           {
-            step: "Recette + mise en ligne",
+            step: "Contrôles et mise en ligne",
             detail:
-              "Tests d'acceptation, Web Vitals et SEO/AEO validés, mise en production sans downtime.",
+              "Nous vérifions le fonctionnement, la vitesse d'affichage, la lisibilité et le référencement, puis nous choisissons avec vous le moment de la mise en ligne.",
           },
           {
-            step: "Livraison + autonomie",
+            step: "Remise",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Nous vous remettons les accès, les contenus et un mode d'emploi. Le devis précise ce qui vous appartient.",
           },
         ],
         pricing: [
@@ -843,85 +813,81 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Brique IA greffée",
             detail:
-              "Ajout d'une brique IA (chatbot RAG, recherche sémantique) sur un site existant en quelques semaines, sans refonte.",
+              "Une fonction ajoutée à votre site actuel : réponses aux questions courantes ou recherche dans vos produits.",
           },
           {
             sizeLabel: "PME",
             price: "Site / application sur mesure",
             detail:
-              "Conception ou refonte d'un site ou d'une application avec UX/UI et IA intégrée, pour spin-offs deeptech, scale-ups et PME grenobloises.",
+              "Création ou refonte d'un site, d'un espace clients ou d'un espace adhérents, avec les fonctions d'IA utiles.",
           },
           {
             sizeLabel: "ETI",
             price: "Plateforme SaaS IA-native",
-            detail:
-              "Plateforme métier, deeptech ou portail technique sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
+            detail: "Une application en ligne propre à votre métier, reliée à vos logiciels.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
-            detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
+            detail: "Plusieurs applications livrées par lots, chacun avec son devis.",
           },
         ],
         faq: [
           {
-            q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Grenoble — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            q: "Faites-vous aussi la conception et le graphisme ?",
+            a: "Oui : arborescence, maquettes, textes d'aide et présentation, avec ou sans fonction d'IA.",
           },
           {
-            q: "Vous travaillez avec l'écosystème deeptech/hardware grenoblois ?",
-            a: "Oui : portails techniques, RAG sur documentation, plateformes data et agents pour spin-offs et PME issues du CEA-Leti, Minatec et de la French Tech in the Alps. On parle le langage de la Presqu'île scientifique. Hébergement UE souverain, confidentialité contractuelle.",
+            q: "Travaillez-vous pour des structures qui ne sont pas dans la technologie ?",
+            a: "Oui. Commerces, sociétés de services, associations et collectivités de l'agglomération grenobloise sont concernés au même titre que les industriels.",
           },
           {
-            q: "Peut-on augmenter un site existant sans le refondre ?",
-            a: "Oui, dans la grande majorité des cas. On greffe les briques IA via une API, un widget ou un plugin, sans toucher au design ni à la structure, dès lors que votre CMS expose une API ou un flux de données. Aucune refonte ni downtime.",
+            q: "Peut-on améliorer un site sans le refaire ?",
+            a: "Souvent, si l'outil actuel permet d'y relier une fonction. Nous le vérifions avant d'écrire le devis et nous vous disons si une refonte serait préférable.",
           },
           {
-            q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme technique étendue. Pas de régie, pas de dérive horaire cachée.",
+            q: "Le prix est-il connu à l'avance ?",
+            a: "Vous recevez un devis écrit avant de signer. Une demande ajoutée ensuite est chiffrée et acceptée par vous avant d'être réalisée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
-            a: "Toute stack moderne exposant une API : WordPress, Shopify, WooCommerce, PrestaShop, Magento, Next.js, Laravel, Django, Vue, React, Angular. On choisit la meilleure stack selon vos objectifs et on s'adapte à votre existant, jamais l'inverse.",
+            a: "Notamment les outils courants de sites et de boutiques en ligne, comme WordPress, Shopify ou PrestaShop, ou un développement sur mesure. Nous vérifions d'abord ce que permet votre installation.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région grenobloise ou repris en interne.",
+          "Le devis écrit précise, avant signature, les fonctions, le délai, le prix et ce qui vous appartient. Le premier échange est gratuit. Pour les données, nous convenons avec vous, avant de commencer, des données utilisées et de l'endroit où elles sont traitées.",
       },
       en: {
-        hero: "In Grenoble, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Grenoble kick-off, remote iterations.",
+        hero: "AI-enabled websites and web applications in Grenoble, new or improved. An assistant answering from your content, catalogue search, forms that prepare the work: on written quote, after a conversation.",
         whyHere: [
-          "Grenoble web & SaaS projects: micro-nanoelectronics & deeptech (CEA-Leti, STMicroelectronics, Soitec, Minatec), cleantech (Tenerrdis), AI research (Naver Labs), French Tech in the Alps scale-ups.",
-          "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
-          "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
-          "Deeptech & hardware: technical portals, RAG on documentation, data platforms — we speak the language of the scientific peninsula (GIANT), sovereign EU hosting, confidentiality.",
+          "A shop, a valley tourist office, a mountain equipment maker and a sports association do not expect the same things from their site.",
+          "We also design the pages, journeys and presentation, not only the AI part.",
+          "An existing site can often be extended without being remade; we check before proposing it.",
+          "For a manufacturer or research team, a portal can help find a manual or data sheet within extensive documentation.",
         ],
         methodology: [
           {
-            step: "Scoping in Grenoble",
+            step: "Scoping",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "We clarify your aims, visitors, content and the tool running the site. You then receive a written quote with the timeline.",
           },
           {
-            step: "UX/UI design",
-            detail:
-              "Wireframes, design system and Figma mockups in your brand; prototype tested before any development.",
+            step: "Mock-ups",
+            detail: "You see the main pages in your colours and try them before production starts.",
           },
           {
-            step: "Development in sprints",
-            detail:
-              "AI grafted onto the existing site or AI-native build: RAG chatbot, search, agents, e-commerce. Weekly demos.",
+            step: "Production in stages",
+            detail: "We add the planned functions one by one and show them to you as we go.",
           },
           {
-            step: "Acceptance + go-live",
+            step: "Checks and go-live",
             detail:
-              "Acceptance tests, Web Vitals and SEO/AEO validated, production release without downtime.",
+              "We check how it works, loading speed, readability and search visibility, then choose the go-live moment with you.",
           },
           {
-            step: "Delivery + autonomy",
+            step: "Handover",
             detail:
-              "Code, databases and models delivered into your infra (EU hosting possible). No imposed subscription: it's yours.",
+              "We hand over access, content and instructions. The quote states what belongs to you.",
           },
         ],
         pricing: [
@@ -929,51 +895,49 @@ export const GRENOBLE_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Grafted AI brick",
             detail:
-              "Adding an AI brick (RAG chatbot, semantic search) onto an existing site in a few weeks, no rebuild.",
+              "One function added to your current site: answers to common questions or product search.",
           },
           {
             sizeLabel: "SME",
             price: "Bespoke site / app",
             detail:
-              "Design or rebuild of a site or app with UX/UI and built-in AI, for deeptech spin-offs, scale-ups and Grenoble SMEs.",
+              "A new or remade site, client area or member area, with the useful AI functions.",
           },
           {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS platform",
-            detail:
-              "Bespoke business, deeptech or technical portal platform, AI built in, wired into your IS (PLM, ERP, datalake).",
+            detail: "An online application specific to your trade, linked to your software.",
           },
           {
             sizeLabel: "Large enterprise",
             price: "Product programme",
-            detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
+            detail: "Several applications delivered in batches, each with its own quote.",
           },
         ],
         faq: [
           {
-            q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Grenoble — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us.",
+            q: "Do you also handle design?",
+            a: "Yes: site structure, mock-ups, help texts and presentation, with or without an AI function.",
           },
           {
-            q: "Do you work with the Grenoble deeptech/hardware ecosystem?",
-            a: "Yes: technical portals, RAG on documentation, data platforms and agents for spin-offs and SMEs from CEA-Leti, Minatec and French Tech in the Alps. We speak the language of the scientific peninsula. Sovereign EU hosting, contractual confidentiality.",
+            q: "Do you work for organisations outside technology?",
+            a: "Yes. Shops, service companies, associations and local authorities in the Grenoble area are concerned as much as manufacturers.",
           },
           {
-            q: "Can you augment an existing site without rebuilding it?",
-            a: "Yes, in the vast majority of cases. We graft the AI bricks via an API, a widget or a plugin, without touching the design or structure, as long as your CMS exposes an API or data feed. No rebuild, no downtime.",
+            q: "Can a site be improved without remaking it?",
+            a: "Often, if the current tool allows a function to be connected. We check before writing the quote and tell you if a remake would be better.",
           },
           {
-            q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity — from 24-48 h for a simple project, more for an extended technical platform. No time-and-materials, no hidden hourly drift.",
+            q: "Is the price known in advance?",
+            a: "You receive a written quote before signing. Anything added later is priced and accepted by you before it is done.",
           },
           {
             q: "Which technologies do you work with?",
-            a: "Any modern stack exposing an API: WordPress, Shopify, WooCommerce, PrestaShop, Magento, Next.js, Laravel, Django, Vue, React, Angular. We pick the best stack for your goals and adapt to your existing setup, never the other way around.",
+            a: "Among others, common website and online shop tools such as WordPress, Shopify or PrestaShop, or bespoke development. We first check what your installation allows.",
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Grenoble-area provider or taken in-house.",
+          "The written quote states, before you sign, the functions, timeline, price and what belongs to you. The first conversation is free. Before starting, we agree with you which data is used and where it is processed.",
       },
     },
   },
@@ -981,27 +945,27 @@ export const GRENOBLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA à Grenoble avec Axion-IA.com ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Les tarifs sont publics et affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "L'audit IA approfondi est sur devis, après un échange. Le montant dépend du nombre de services et de tâches étudiés ; il est écrit au devis avant que vous signiez.",
     },
     {
-      q: "Axion-IA.com travaille-t-il avec les entreprises de Minalogic et de la French Tech in the Alps ?",
-      a: "Oui. Nous accompagnons régulièrement des membres de Minalogic, des start-ups de la French Tech in the Alps (~450 membres) et des spin-offs du campus GIANT (CEA-Leti, CNRS, Inria). Notre Audit sur place et nos formats collectifs (1 journée) sont calibrés pour les structures deeptech à fort potentiel.",
+      q: "Axion-IA.com s'adresse-t-elle seulement aux entreprises de technologie de Grenoble ?",
+      a: "Non. Les commerces, les sociétés de services, les industriels, les associations, les fédérations et les collectivités sont concernés, comme les jeunes entreprises issues de la recherche.",
     },
     {
-      q: "Pouvez-vous intervenir dans les entreprises de la Presqu'île scientifique ou d'Inovallée ?",
-      a: "Oui. Nos consultants se déplacent sur la Presqu'île scientifique (Minatec, GIANT), à Inovallée (Meylan/Montbonnot), dans les zones industrielles d'Échirolles, ainsi qu'à Crolles et dans tout le bassin grenoblois. Toutes nos restitutions clés se tiennent en présentiel dans vos locaux.",
+      q: "Pouvez-vous venir à Inovallée, sur la Presqu'île scientifique ou dans les communes voisines ?",
+      a: "Oui. Les visites à Grenoble, Meylan, Montbonnot, Échirolles ou Crolles sont prévues au devis, avec la part du travail menée en visio.",
     },
     {
-      q: "Avez-vous des références dans le secteur de la micro-électronique ou de l'énergie à Grenoble ?",
-      a: "Nous avons mené des missions dans les secteurs R&D embarquée, systèmes électroniques industriels et logiciels métier sur le bassin grenoblois.",
+      q: "Les noms cités sur cette page sont-ils vos clients ?",
+      a: "Non. Les entreprises et laboratoires nommés ici servent à décrire le territoire grenoblois. Demandez-nous, au premier échange, ce que nous pouvons vous montrer.",
     },
     {
-      q: "Quelle est la différence entre Axion-IA.com et les cabinets conseil traditionnels pour une PME grenobloise ?",
-      a: "Nos consultants sont d'anciens praticiens IA, pas des consultants généralistes. Tarifs publics affichés, aucun devis opaque à six chiffres. Méthode condensée avec démos sur vos vraies données dès la première rencontre. Aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+      q: "Qu'apporte Axion-IA.com à une PME grenobloise ?",
+      a: "Un travail tourné vers vos résultats : marges, charges, chiffre d'affaires, temps disponible et rentabilité. Ce sont les buts visés, que nous traduisons en tâches précises à tester chez vous.",
     },
     {
-      q: "Proposez-vous des interventions sur site à Grenoble ou uniquement à distance ?",
-      a: "Nos interventions à Grenoble sont par défaut en présentiel dans vos locaux. Certaines étapes d'implémentation (itérations techniques, points de suivi) se font à distance pour optimiser les coûts — mais le kick-off, les restitutions et les formations sont toujours sur site.",
+      q: "Les interventions se font-elles sur place ou en visio ?",
+      a: "Les formations se tiennent de préférence dans vos locaux. Une partie d'un audit ou d'une mise en place peut se mener en visio : le devis l'indique.",
     },
   ],
 };
