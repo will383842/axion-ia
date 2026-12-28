@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import type { Bloc as BlocPage, SectionPage } from "../types";
 import { Bloc, type Contexte } from "./Bloc";
+import { Challenges } from "./Challenges";
 import { Titre } from "./Titre";
 
 export interface Mise {
@@ -47,6 +48,7 @@ function Lexique({ definitions }: { definitions: ReadonlyArray<SectionDefinition
   );
 }
 
+/** Le bloc des challenges suit toujours la première section montrée. */
 export function SectionsB1({
   ctx,
   sections = ctx.page.sections,
@@ -57,12 +59,13 @@ export function SectionsB1({
   /** `null` : la section entière est absente (rien à montrer). */
   mise: (bloc: BlocPage, rang: number) => Mise | null;
 }) {
-  return groupes(sections).map((groupe) => {
+  const rendues = groupes(sections).flatMap((groupe) => {
     const s = groupe[0]!;
-    if (groupe.length > 1) return <Lexique key={s.id} definitions={groupe.filter(estDefinition)} />;
+    if (groupe.length > 1)
+      return [<Lexique key={s.id} definitions={groupe.filter(estDefinition)} />];
     const m = mise(s.bloc, sections.indexOf(s));
-    if (!m) return null;
-    return (
+    if (!m) return [];
+    return [
       <section
         key={s.id}
         id={s.id}
@@ -76,7 +79,12 @@ export function SectionsB1({
           </div>
           {m.contenu ?? <Bloc bloc={s.bloc} ctx={ctx} />}
         </div>
-      </section>
-    );
+      </section>,
+    ];
   });
+  return [
+    rendues[0],
+    <Challenges key="challenges-et-primes" page={ctx.page} />,
+    ...rendues.slice(1),
+  ];
 }

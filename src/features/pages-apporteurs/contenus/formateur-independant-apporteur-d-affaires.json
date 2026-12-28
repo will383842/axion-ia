@@ -2,7 +2,7 @@
   "slug": "formateur-independant-apporteur-d-affaires",
   "misAJour": "2026-12-27",
   "titre": "Formateur indépendant : recommander La Journée IA ?",
-  "description": "Formateur indépendant : orienter un client vers La Journée IA après une session, sans la présenter comme l'une de vos formations.",
+  "description": "Formateur indépendant : orienter un client vers La Journée IA après une session, garder vos stages et toucher une commission écrite au contrat.",
   "h1": "Formateur indépendant : recommander La Journée IA ?",
   "h1Accent": "recommander",
   "reponse": "Oui, un formateur indépendant peut orienter un client vers La Journée IA. Vous présentez l'entreprise, vous n'animez pas la journée et vous n'en parlez pas comme d'une de vos formations.",
@@ -17,7 +17,6 @@
     {
       "id": "moment",
       "intertitre": "Quand le sujet arrive-t-il dans vos sessions ?",
-      "accent": "sujet",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -37,15 +36,15 @@
           "À la pause, lorsqu'un responsable demande si l'IA ferait ce travail à la place d'un tableur.",
           "Au bilan de fin de stage, quand la direction cherche la suite à donner."
         ]
-      }
+      },
+      "accent": "sujet"
     },
     {
       "id": "salle",
       "intertitre": "Qu'entendez-vous que la direction n'entend pas ?",
-      "accent": "entendez",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -53,16 +52,24 @@
             "citation": "à l'exception des seules informations"
           }
         ],
-        "paragraphes": [
-          "Les stagiaires se confient à un intervenant qui repart le soir. Vous recueillez les irritants de plusieurs services à la fois, sans la retenue qu'impose une réunion avec la hiérarchie.",
-          "Les propos des stagiaires entendus en salle ne se rapportent pas. La déclaration se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date."
+        "cartes": [
+          {
+            "titre": "Plusieurs services à la fois",
+            "texte": "Les stagiaires se confient à un intervenant qui repart le soir : les irritants sortent sans retenue.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Ce qui reste en salle",
+            "texte": "Ne rapportez aucun propos. La déclaration se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date.",
+            "dessin": "fiche"
+          }
         ]
-      }
+      },
+      "accent": "entendez"
     },
     {
       "id": "dirigeant",
       "intertitre": "Comment en parler au dirigeant ?",
-      "accent": "dirigeant",
       "fond": "sable",
       "bloc": {
         "type": "frise",
@@ -96,12 +103,12 @@
             "texte": "Les questions sur le programme ou le calendrier vont à la société, pas à vous."
           }
         ]
-      }
+      },
+      "accent": "dirigeant"
     },
     {
       "id": "animer",
       "intertitre": "Pourquoi ne pas animer la journée vous-même ?",
-      "accent": "animer",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -121,15 +128,15 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA est menée par Axion-IA.com chez le client : un audit le matin, les équipes formées l'après-midi. Ce n'est pas un module que vous ajoutez à votre offre.",
-          "Gardez les deux offres bien distinctes. Votre programme reste le vôtre ; la journée est celle d'un autre, et le client doit le savoir."
+          "La Journée IA est menée par Axion-IA.com chez le client : audit le matin, équipes formées l'après-midi.",
+          "Vos stages restent les vôtres et se facturent comme avant. Une commission peut s'y ajouter, sans préparation supplémentaire."
         ]
-      }
+      },
+      "accent": "animer"
     },
     {
       "id": "argent",
       "intertitre": "Que prévoit le contrat pour une présentation réussie ?",
-      "accent": "contrat",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -154,36 +161,12 @@
           }
         ],
         "forme": "longue"
-      }
-    },
-    {
-      "id": "exclu",
-      "intertitre": "Qu'est-ce qui n'ouvre pas de commission ?",
-      "accent": "commission",
-      "fond": "ivoire",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "vendu à la séance ou à la journée, ne donne lieu à aucune commission"
-          }
-        ],
-        "paragraphes": [
-          "Une séance d'accompagnement individuel n'en ouvre pas, ni la maintenance, ni l'hébergement ou les licences.",
-          "Les autres cas sont écrits au contrat, lisible avant de signer. Vos propres stages, eux, restent facturés par vous, comme avant."
-        ]
-      }
+      },
+      "accent": "contrat"
     },
     {
       "id": "clients",
       "intertitre": "Chez quels clients une formation mène-t-elle à cette question ?",
-      "accent": "question",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -201,54 +184,127 @@
           {
             "titre": "Un réseau d'agences d'intérim",
             "texte": "Vous formez ses assistantes ; les contrats de mission se préparent à la main agence par agence.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Un centre hospitalier",
             "texte": "Vous formez le service administratif, qui rédige les mêmes courriers aux fournisseurs.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           }
         ]
-      }
+      },
+      "accent": "question"
     }
   ],
-  "questionsIntertitre": "Que se demande un formateur avant de signer ?",
+  "premierClient": {
+    "intertitre": "Que remettre à la fin d'une formation ?",
+    "accent": "la fin",
+    "connaissances": "Votre client a aimé votre session et demande une suite sur l'IA. Le flyer des formations lui montre ce qu'Axion-IA.com peut prendre en charge.",
+    "visites": "Présentez-vous aux entreprises voisines de vos lieux de formation. Vous savez parler à un groupe : parler à un dirigeant sera naturel."
+  },
+  "questionsIntertitre": "Formateur indépendant : que se demande-t-on avant de signer ?",
   "questions": [
     {
-      "question": "Puis-je proposer une formation sur l'IA à côté de la journée ?",
-      "reponse": "Rien ne vous l'interdit : le contrat n'impose aucune exclusivité, même sur une activité concurrente. Ne laissez simplement pas croire que la journée est la vôtre.",
+      "question": "Un formateur indépendant peut-il toucher une commission sur une formation à l'IA ?",
+      "reponse": "Oui, sur La Journée IA qu'Axion-IA.com réalise chez le client que vous avez présenté : la somme est due quand il a payé toute sa facture.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "y compris auprès d'entreprises concurrentes"
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "jamais comme salarié ou représentant de la Société"
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
         }
       ]
     },
     {
-      "question": "La personne que je déclare apprend-elle que l'information vient de moi ?",
-      "reponse": "Vos prénom et nom sont communiqués à la personne déclarée, comme source de ses coordonnées. Vous pouvez donc l'en prévenir vous-même avant.",
+      "question": "Puis-je proposer ma propre formation sur l'IA à côté ?",
+      "reponse": "Oui : aucune exclusivité, même sur une activité concurrente. Ne laissez simplement pas croire que La Journée IA est la vôtre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "y compris auprès d'entreprises concurrentes"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler de La Journée IA à la fin d'un stage ?",
+      "reponse": "Attendez le bilan, dites au dirigeant ce que vous avez constaté chez lui, puis demandez s'il accepte que vous transmettiez ses coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "La personne déclarée apprend-elle que ses coordonnées viennent du formateur ?",
+      "reponse": "Oui : vos prénom et nom lui sont indiqués comme source. Prévenez-la vous-même avant, la conversation n'en sera que plus simple.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "ses prénom et nom sont communiqués à la personne qu'il déclare"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
         }
       ]
     },
     {
-      "question": "Que se passe-t-il si je ne présente personne pendant des mois ?",
-      "reponse": "Rien. Aucun objectif, aucun volume minimum ne vous est assigné, et l'absence d'activité n'est pas un manquement.",
+      "question": "Puis-je présenter un organisme de formation qui me fait travailler ?",
+      "reponse": "Oui, s'il n'est pas votre employeur et si vous l'avez réellement rencontré. Signalez à la société toute relation d'affaires avec lui.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Un formateur doit-il présenter un nombre minimum d'entreprises ?",
+      "reponse": "Non : aucun objectif ni volume minimum ne vous est assigné. Une saison chargée en sessions n'a aucune conséquence sur vos déclarations.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un titre particulier pour recommander une journée de formation à l'IA ?",
+      "reponse": "Le contrat d'apporteur n'en demande aucun : un SIREN actif suffit pour signer, sous réserve des règles propres à votre métier.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         }
       ]
     }
@@ -277,9 +333,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Une session vient de vous donner une idée ?",
+    "intertitre": "Une session vous a donné une idée ?",
     "accent": "idée",
-    "texte": "Parlons-en en rendez-vous avant que vous en parliez au dirigeant."
+    "texte": "Prenez un rendez-vous et parlons-en avant que vous en parliez au dirigeant."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un formateur a-t-il ses chances aux challenges ?",
+    "accent": "challenges",
+    "texte": "Vos sessions vous font rencontrer des directions : suivez dans l'espace apporteur le règlement et les dates du challenge en cours. Toute Journée IA facturée puis payée peut y déclencher une prime, ajoutée à votre commission."
+  }
 }

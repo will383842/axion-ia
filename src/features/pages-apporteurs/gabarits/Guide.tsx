@@ -18,6 +18,7 @@ export default function Guide({ ctx, entree }: ProprietesGabarit) {
   return (
     <>
       <Hero
+        c={ctx.c}
         page={page}
         entree={entree}
         visuel={<Itineraire etapes={frise?.etapes ?? []} mots={page.illustration.mots ?? []} />}

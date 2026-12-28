@@ -6,7 +6,7 @@
   "h1Accent": "sérieuse",
   "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
   "fil": "Une offre sérieuse",
-  "misAJour": "2026-12-26",
+  "misAJour": "2026-12-27",
   "illustration": {
     "nom": "loupe",
     "mots": ["Frais", "Montant", "Paiement", "Contrat"],
@@ -31,9 +31,10 @@
           }
         ],
         "paragraphes": [
-          "Une annonce tient en quelques lignes, alors que vos droits se jouent dans le détail : à quel moment la somme est acquise, qui peut la reprendre, comment on se quitte.",
-          "Une proposition honnête répond à ces sujets par écrit. Une réponse floue, ou seulement orale, mérite que vous preniez du recul."
-        ]
+          "Une annonce tient en quelques lignes, alors que vos droits se jouent dans le détail : quand la somme est acquise, et comment on se quitte.",
+          "Une proposition solide répond par écrit. Vous pouvez alors comparer sereinement avant de signer."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -106,19 +107,23 @@
         "cartes": [
           {
             "titre": "Ce qu'on vous demande de payer",
-            "texte": "L'article 2.5 du contrat écarte tout droit d'entrée. Vos dépenses personnelles restent à votre charge."
+            "texte": "L'article 2.5 du contrat écarte tout droit d'entrée. Vos dépenses personnelles restent à votre charge.",
+            "dessin": "fiche"
           },
           {
             "titre": "La somme",
-            "texte": "L'annexe du contrat fixe les montants ; la page sur la commission explique les deux principaux."
+            "texte": "L'annexe du contrat fixe les montants ; la page sur la commission explique les deux principaux.",
+            "dessin": "ecran"
           },
           {
             "titre": "Le déclencheur",
-            "texte": "L'article 4.2 lie la commission à l'encaissement complet du prix par la société."
+            "texte": "L'article 4.2 lie la commission à l'encaissement complet du prix par la société.",
+            "dessin": "accord"
           },
           {
             "titre": "La lecture préalable",
-            "texte": "Si la démarche se poursuit après le premier échange, le contrat vous est donné à lire avant signature."
+            "texte": "Si la démarche se poursuit après le premier échange, le contrat vous est donné à lire avant signature.",
+            "dessin": "agenda"
           }
         ]
       }
@@ -158,7 +163,7 @@
       "intertitre": "Quelles protections pour sortir ou rester ?",
       "accent": "protections",
       "fond": "sable",
-      "chapo": "Un bon signe : vous savez dès le départ comment vous repartez.",
+      "chapo": "Vous savez dès le départ comment fonctionne la collaboration.",
       "bloc": {
         "type": "avantages",
         "sources": [
@@ -201,28 +206,74 @@
           {
             "titre": "Un grossiste en fournitures électriques",
             "texte": "Un catalogue épais et des commandes à saisir toute la journée.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un syndicat des eaux",
             "texte": "Des élus, des agents et des dossiers répartis entre plusieurs services.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un salon de toilettage",
             "texte": "Une petite structure de quartier avec ses relances à la main.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Que demander à n'importe quelle société avant de signer ?",
+  "premierClient": {
+    "intertitre": "Comment prouver votre sérieux au premier contact ?",
+    "accent": "votre sérieux",
+    "connaissances": "Donnez un document net, avec l'offre et le prix. Votre contact vérifie tout sur Axion-IA.com avant de vous répondre.",
+    "visites": "Une entreprise reçoit beaucoup de sollicitations. Venir en personne, avec un flyer soigné et sans insister, change tout de suite l'impression."
+  },
+  "questionsIntertitre": "Que demander à une offre d'apporteur avant de signer ?",
   "questions": [
     {
-      "question": "Que se passe-t-il si l'acheteur se rétracte après le paiement de ma commission ?",
-      "reponse": "Chez nous, un avoir total permet la reprise de la somme, et un avoir partiel la réduit d'autant. Posez la même question ailleurs.",
+      "question": "Comment savoir si une offre d'apporteur d'affaires est une arnaque ?",
+      "reponse": "Méfiez-vous d'une offre qui réclame un droit d'entrée, ne montre aucun contrat ou promet un revenu. Une offre sérieuse écrit la commission et le moment où elle est due.",
       "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer pour devenir apporteur d'affaires chez Axion-IA.com ?",
+      "reponse": "Non, il n'y a aucun droit d'entrée ni frais pour commencer. Vos dépenses personnelles restent à votre charge, et il faut un SIREN actif pour signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    },
+    {
+      "question": "Quelle somme est annoncée dans l'offre d'apporteur d'Axion-IA.com ?",
+      "reponse": "{{commission}} HT par Journée IA payée, et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat que vous lisez avant de signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
         {
           "type": "plan12A",
           "ref": "A.3"
@@ -230,8 +281,22 @@
       ]
     },
     {
-      "question": "Peut-on m'imposer un nombre de présentations à atteindre ?",
-      "reponse": "Le contrat d'Axion-IA.com ne fixe ni quota ni volume minimum. Vérifiez ce que prévoit chaque autre proposition reçue.",
+      "question": "Puis-je lire le contrat d'apporteur avant de m'engager ?",
+      "reponse": "Oui, le contrat vous est donné à lire avant toute signature. Comparez-le avec les pages publiques et posez vos questions au rendez-vous avant de décider.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Une offre d'apporteur sérieuse impose-t-elle un nombre de ventes ?",
+      "reponse": "Non chez Axion-IA.com : aucun objectif, aucun quota et aucun volume minimum ne vous est assigné. Une seule présentation dans l'année reste une présentation valable.",
       "sources": [
         {
           "type": "plan12A",
@@ -240,9 +305,23 @@
       ]
     },
     {
-      "question": "Combien de temps pour mettre fin à la collaboration ?",
-      "reponse": "Par courriel, sans avoir à donner de motif, avec un préavis de 30 jours, pour l'une comme pour l'autre partie.",
+      "question": "Comment quitter une collaboration d'apporteur d'affaires si elle ne me convient plus ?",
+      "reponse": "Par courriel, sans donner de motif, avec 30 jours de préavis. La même règle vaut pour les deux parties, et elle est écrite dans le contrat.",
       "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment démarrer après avoir jugé une offre d'apporteur sérieuse ?",
+      "reponse": "Prenez rendez-vous, posez vos quatre questions, lisez le contrat, signez-le avec un SIREN actif, puis déclarez une première entreprise dont vous avez rencontré un responsable.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
         {
           "type": "plan12A",
           "ref": "A.8"
@@ -277,7 +356,12 @@
   "appel": {
     "intertitre": "Voulez-vous passer notre proposition au crible ?",
     "accent": "crible",
-    "texte": "Venez au rendez-vous avec ces quatre points et posez chaque question qui vous gêne."
+    "texte": "Prenez rendez-vous avec vos quatre points : commission écrite, frais d'entrée, contrat, sortie."
   },
-  "avantages": ["contrat-lisible", "arret-libre", "liberte"]
+  "avantages": ["contrat-lisible", "arret-libre", "pas-de-frais"],
+  "challenges": {
+    "intertitre": "Des primes en plus, est-ce sérieux ?",
+    "accent": "primes",
+    "texte": "Ici chaque challenge a son règlement écrit et ses dates, publiés dans votre espace. La prime s'ajoute à la commission sur des Journées IA facturées puis payées, et vous participez seulement si vous le souhaitez."
+  }
 }

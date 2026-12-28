@@ -10,6 +10,8 @@ export function TableauCommission({
   notes: ReadonlyArray<string>;
   c: ChiffresPages;
 }) {
+  const lignes = lignesTableau(c);
+  const plus = Math.max(...lignes.map((l) => l.nombre));
   return (
     <>
       <table className="aa-table">
@@ -22,11 +24,26 @@ export function TableauCommission({
           </tr>
         </thead>
         <tbody>
-          {lignesTableau(c).map((l) => (
+          {lignes.map((l) => (
             <tr key={l.nombre}>
               <th scope="row">{l.nombre}</th>
               <td>{l.calcul}</td>
-              <td>{l.total}</td>
+              <td>
+                {l.total}
+                <svg
+                  className="aa-barre"
+                  viewBox="0 0 100 8"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    width={(100 * l.nombre) / plus}
+                    height="8"
+                    rx="2"
+                    className="aa-f-terracotta"
+                  />
+                </svg>
+              </td>
             </tr>
           ))}
         </tbody>

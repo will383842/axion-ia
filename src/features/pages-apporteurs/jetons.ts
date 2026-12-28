@@ -84,7 +84,8 @@ export function developper(page: PageApporteur, c: ChiffresPages): PageApporteur
   const sections = c.affiches
     ? page.sections
     : page.sections.filter(
-        (s) => !["tableau-commission", "simulateur", "exemple-contrat"].includes(s.bloc.type),
+        (s) =>
+          !["tableau-commission", "simulateur", "exemple-contrat", "paliers"].includes(s.bloc.type),
       );
   const r = parcourir({ ...page, sections }, c);
   if (r === RETIRE)
