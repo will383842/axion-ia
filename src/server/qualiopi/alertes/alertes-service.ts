@@ -20,9 +20,12 @@ import { ALERTE_CATALOGUE } from "./catalogue";
 import { fermerAvecMotif } from "./fermer-avec-motif";
 import { fermerDemandesDeContratServies } from "./fermeture-contrat-demande";
 import {
+  CLE_MOTIF,
   CODES_REGROUPES,
+  enObjet,
   MOTIF_CONDITION_DISPARUE,
   MOTIF_ESSAI,
+  MOTIF_PLUS_CONSTATE,
   MOTIF_REGROUPEE,
 } from "@/lib/alertes/motif-fermeture";
 import { CODES_FERMES_PAR_REPONSE_ECRITE } from "@/server/qualiopi/adaptation/automatique/alertes-adaptation";
@@ -266,11 +269,21 @@ export async function creerOuActualiser(rawInput: AlerteInput): Promise<AlerteSy
  */
 export async function resoudreAlertesParCode(codes: readonly string[]): Promise<number> {
   if (isStub() || codes.length === 0) return 0;
-  const { count } = await prisma.alerteSysteme.updateMany({
-    where: { code: { in: [...codes] }, resolue: false },
-    data: { resolue: true, resolueAt: new Date() },
+  const where = { code: { in: [...codes] }, resolue: false };
+  // Les alertes avec métadonnées d'abord, une par une, pour ne rien écraser.
+  const ouvertes = await prisma.alerteSysteme.findMany({
+    where,
+    select: { id: true, metadata: true },
   });
-  return count;
+  const avecMetadonnees = (ouvertes ?? []).filter(
+    (a) => Object.keys(enObjet(a.metadata)).length > 0,
+  );
+  const fermees = await fermerAvecMotif(avecMetadonnees, MOTIF_PLUS_CONSTATE);
+  const { count } = await prisma.alerteSysteme.updateMany({
+    where,
+    data: { resolue: true, resolueAt: new Date(), metadata: { [CLE_MOTIF]: MOTIF_PLUS_CONSTATE } },
+  });
+  return fermees + count;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -519,6 +532,13 @@ export async function lireDernierBalayage(): Promise<EtatDernierBalayage | null>
   }
 }
 
+/** Vrai si le message liste un code (`CODE « titre »`) absent de l'ancien. */
+function aUnElementNouveau(avant: string, apres: string): boolean {
+  const codes = (m: string) => Array.from(m.matchAll(/(\S+) «/g), (t) => t[1] ?? "");
+  const connus = new Set(codes(avant));
+  return codes(apres).some((c) => !connus.has(c));
+}
+
 /**
  * Types dont les alertes d'essai se ferment ici. Factures, réclamations et devis
  * n'y sont pas : l'évaluateur ne les signale plus, et la fermeture automatique suit.
@@ -708,9 +728,17 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
       if (ligne.titre === c.titre && ligne.message === c.message && ligne.niveau === c.niveau) {
         continue;
       }
+      // Alerte unique pour plusieurs éléments : un élément nouveau doit se voir, même si elle a été lue.
+      const nouveau =
+        CODES_REGROUPES.includes(c.code) && aUnElementNouveau(ligne.message, c.message);
       await prisma.alerteSysteme.update({
         where: { id: ligne.id },
-        data: { titre: c.titre, message: c.message, niveau: c.niveau },
+        data: {
+          titre: c.titre,
+          message: c.message,
+          niveau: c.niveau,
+          ...(nouveau ? { lu: false } : {}),
+        },
       });
       rafraichies++;
     }

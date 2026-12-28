@@ -1,6 +1,17 @@
 import { prisma } from "@/lib/prisma";
 import { CLE_MOTIF, enObjet } from "@/lib/alertes/motif-fermeture";
 
+/** `update` filtré sur `resolue: false` : déjà fermée ailleurs (P2025), on la laisse telle quelle. */
+export async function sauterSiAbsente(ecriture: PromiseLike<unknown>): Promise<boolean> {
+  try {
+    await ecriture;
+    return true;
+  } catch (e) {
+    if ((e as { code?: string } | null)?.code === "P2025") return false;
+    throw e;
+  }
+}
+
 /**
  * Ferme des alertes en écrivant pourquoi. Une seule commande pour celles sans métadonnées (le cas
  * courant) ; une par alerte pour les autres, dont les métadonnées sont conservées.
@@ -21,15 +32,17 @@ export async function fermerAvecMotif(
   }
   for (const a of alertes) {
     if (nues.includes(a)) continue;
-    await prisma.alerteSysteme.update({
-      where: { id: a.id },
-      data: {
-        resolue: true,
-        resolueAt,
-        metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: motif } as never,
-      },
-    });
-    fermees += 1;
+    const ecrite = await sauterSiAbsente(
+      prisma.alerteSysteme.update({
+        where: { id: a.id, resolue: false },
+        data: {
+          resolue: true,
+          resolueAt,
+          metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: motif } as never,
+        },
+      }),
+    );
+    if (ecrite) fermees += 1;
   }
   return fermees;
 }

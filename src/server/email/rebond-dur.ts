@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { CLE_MOTIF, enObjet, MOTIF_BLOCAGE_LEVE } from "@/lib/alertes/motif-fermeture";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
+import { sauterSiAbsente } from "@/server/qualiopi/alertes/fermer-avec-motif";
 import {
   BOUNCE_TYPE_LEVE,
   estAdresseDuDomaineDEnvoi,
@@ -175,14 +176,34 @@ async function fermerAlerteDeRebond(adresse: string, empreinte: string): Promise
     const maintenant = new Date();
     const quand = maintenant.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
     for (const a of ouvertes) {
+      // `resolue: false` : une fermeture à la main au même instant garde sa date et son motif.
+      await sauterSiAbsente(
+        prisma.alerteSysteme.update({
+          where: { id: a.id, resolue: false },
+          data: {
+            resolue: true,
+            resolueAt: maintenant,
+            message: `${a.message} Blocage levé le ${quand}.`,
+            metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: MOTIF_BLOCAGE_LEVE } as never,
+          },
+        }),
+      );
+    }
+    // Les alertes déjà résolues à la main sont datées aussi : sinon un nouveau rebond au même motif
+    // passerait pour « déjà traité ». Seul le texte change.
+    const resolues = await prisma.alerteSysteme.findMany({
+      where: {
+        code: "email_rebond_dur",
+        resolue: true,
+        cibleId: cibleIdAlerteDepuisEmpreinte(empreinte),
+        NOT: { message: { contains: "Blocage levé le" } },
+      },
+      select: { id: true, message: true },
+    });
+    for (const a of resolues) {
       await prisma.alerteSysteme.update({
         where: { id: a.id },
-        data: {
-          resolue: true,
-          resolueAt: maintenant,
-          message: `${a.message} Blocage levé le ${quand}.`,
-          metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: MOTIF_BLOCAGE_LEVE } as never,
-        },
+        data: { message: `${a.message} Blocage levé le ${quand}.` },
       });
     }
   } catch (e) {

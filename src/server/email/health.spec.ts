@@ -310,6 +310,24 @@ describe("verifierSanteEmails — l'alerte « rejetés sur 24 h » après sa pé
   });
 
   it.each([
+    ["résolue AVANT ce rebond : elle ne le suit pas", -3, false],
+    ["résolue APRÈS ce rebond : le cas a été traité", -1, true],
+  ])("alerte de rebond %s", async (_nom, heures, fermee) => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    poser("email_rebond_dur", cible);
+    Object.assign(alertes.get("email_rebond_dur")!, {
+      resolue: true,
+      resolueAt: new Date(T.getTime() + heures * 3600_000),
+    });
+    rebonds([
+      { recipient: ADRESSE, bounceType: "hard", bouncedAt: new Date(T.getTime() - 2 * 3600_000) },
+    ]);
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(fermee);
+  });
+
+  it.each([
     ["un rebond temporaire n'a pas d'alerte à lui", [{ recipient: ADRESSE, bounceType: "soft" }]],
     ["un rebond dur est sans alerte", [{ recipient: "b@exemple.fr", bounceType: "hard" }]],
   ])("reste ouverte : %s", async (_nom, lignes) => {

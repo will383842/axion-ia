@@ -33,7 +33,8 @@ vi.mock("@/features/apporteurs-reseau/expiration-lien", () => ({
 }));
 vi.mock("./evaluateur", () => ({ evaluerAlertesDetaille: h.evaluer }));
 
-import { countNonLues, synchroniserAlertes } from "./alertes-service";
+import { countNonLues, resoudreAlertesParCode, synchroniserAlertes } from "./alertes-service";
+import { fermerAvecMotif } from "./fermer-avec-motif";
 import { fermerDemandesDeContratServies } from "./fermeture-contrat-demande";
 import { motifFermeture } from "@/lib/alertes/motif-fermeture";
 import { retirerPiecesSansObjet } from "./pieces-sans-objet";
@@ -225,6 +226,12 @@ describe("signatures : pièces sans objet", () => {
     h.pieces.mockResolvedValue([signee({ createdAt: new Date(T0.getTime() - J) })]);
     expect(await retirerPiecesSansObjet([piece()])).toHaveLength(1);
   });
+  it("deux relevés de connexion, un seul signé : l'autre est gardé", async () => {
+    // Un relevé par import : la session seule ne dit pas lequel remplace lequel.
+    const releve = { type: "releve_connexion" as const, clientId: null };
+    h.pieces.mockResolvedValue([signee(releve)]);
+    expect(await retirerPiecesSansObjet([piece(releve)])).toHaveLength(1);
+  });
   it("lecture en panne : tout est gardé", async () => {
     h.pieces.mockRejectedValue(new Error("base"));
     expect(await retirerPiecesSansObjet([piece()])).toHaveLength(1);
@@ -237,6 +244,75 @@ describe("compteur des alertes non lues", () => {
     await countNonLues({ sauf: ["x"] });
     expect(h.count).toHaveBeenCalledWith({
       where: { lu: false, resolue: false, code: { notIn: ["x"] } },
+    });
+  });
+});
+
+describe("offres : la liste regroupée qui s'allonge repasse non lue", () => {
+  const message = (codes: string[]) => `Vérifier : ${codes.map((c) => `${c} « T »`).join(" ; ")}.`;
+  const passer = async (avant: string[], apres: string[]) => {
+    const base = { code: "offres_site_non_verifiees", niveau: "info" };
+    h.evaluer.mockResolvedValue({
+      candidates: [{ ...base, titre: `${apres.length} offres`, message: message(apres) }],
+      reglesEnEchec: [],
+      reglesTronquees: [],
+      codesTronques: [],
+    });
+    h.alertes.mockImplementation(async (a: { where: { code?: { in?: string[] } } }) =>
+      a.where.code?.in
+        ? [
+            {
+              ...base,
+              id: "g",
+              cibleId: null,
+              metadata: {},
+              titre: `${avant.length} offres`,
+              message: message(avant),
+            },
+          ]
+        : [],
+    );
+    await synchroniserAlertes();
+    return h.update.mock.calls[0]![0].data;
+  };
+
+  it("une offre de plus, ou une offre remplacée par une autre : non lue", async () => {
+    expect(await passer(["A"], ["A", "B"])).toMatchObject({ lu: false });
+    h.update.mockClear();
+    expect(await passer(["A"], ["B"])).toMatchObject({ lu: false });
+  });
+  it("une offre de moins : la lecture n'est pas touchée", async () => {
+    expect(await passer(["A", "B"], ["A"])).not.toHaveProperty("lu");
+  });
+});
+
+describe("fermeture concurrente d'une alerte à la main", () => {
+  it("ne réécrit ni la date ni le motif d'une alerte déjà fermée", async () => {
+    h.update.mockRejectedValueOnce(Object.assign(new Error("absente"), { code: "P2025" }));
+    const lignes = [
+      { id: "a", metadata: { x: 1 } },
+      { id: "b", metadata: { x: 2 } },
+    ];
+    expect(await fermerAvecMotif(lignes, "M")).toBe(1);
+    expect(h.update.mock.calls[0]![0].where).toEqual({ id: "a", resolue: false });
+  });
+  it("une autre panne remonte", async () => {
+    h.update.mockRejectedValueOnce(new Error("base"));
+    await expect(fermerAvecMotif([{ id: "a", metadata: { x: 1 } }], "M")).rejects.toThrow("base");
+  });
+});
+
+describe("fermeture par l'émetteur", () => {
+  it("écrit un motif sans écraser les métadonnées", async () => {
+    h.alertes.mockResolvedValue([{ id: "a", metadata: { chaine: 3 } }]);
+    h.updateMany.mockResolvedValue({ count: 1 });
+    expect(await resoudreAlertesParCode(["emails_echecs_consecutifs"])).toBe(2);
+    expect(h.update.mock.calls[0]![0].data.metadata).toMatchObject({
+      chaine: 3,
+      motifResolution: expect.stringMatching(/plus constaté/),
+    });
+    expect(h.updateMany.mock.calls[0]![0].data.metadata).toMatchObject({
+      motifResolution: expect.stringMatching(/plus constaté/),
     });
   });
 });

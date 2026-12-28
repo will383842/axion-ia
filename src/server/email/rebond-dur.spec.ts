@@ -178,6 +178,31 @@ describe("lever le blocage ferme l'alerte de rebond de cette adresse", () => {
     expect(alerteMaj).not.toHaveBeenCalled();
   });
 
+  it("date aussi les alertes déjà résolues de l'adresse, sans toucher leur fermeture", async () => {
+    updateMany.mockResolvedValue({ count: 1 });
+    findFirst.mockResolvedValue(null);
+    alertesLues.mockImplementation(async (a: { where: { resolue: boolean } }) =>
+      a.where.resolue ? [{ id: "vieille", message: "Refusé." }] : [],
+    );
+    await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" });
+    const { where, data } = alerteMaj.mock.calls[0]![0];
+    expect(where).toMatchObject({ id: "vieille" });
+    expect(Object.keys(data)).toEqual(["message"]);
+    expect(data.message).toMatch(/^Refusé\. Blocage levé le /);
+  });
+
+  it("alerte fermée à la main au même instant : la levée continue", async () => {
+    updateMany.mockResolvedValue({ count: 1 });
+    findFirst.mockResolvedValue(null);
+    alertesLues.mockImplementation(async (a: { where: { resolue: boolean } }) =>
+      a.where.resolue ? [{ id: "al", message: "Refusé." }] : [alerte],
+    );
+    alerteMaj.mockRejectedValueOnce(Object.assign(new Error("absente"), { code: "P2025" }));
+    await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" });
+    expect(alerteMaj.mock.calls[0]![0].where).toEqual({ id: "al", resolue: false });
+    expect(alerteMaj).toHaveBeenCalledTimes(2);
+  });
+
   it("alerte illisible : la levée réussit quand même", async () => {
     updateMany.mockResolvedValue({ count: 2 });
     findFirst.mockResolvedValue(null);

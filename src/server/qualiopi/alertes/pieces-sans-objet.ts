@@ -5,6 +5,7 @@
  * Plus STRICT que `retirerPiecesRemplacees` (liste « À traiter ») : cette alerte est le dernier filet.
  * La version signée doit viser la même partie et être au moins aussi récente ; une session peut porter
  * une convention par client, et une pièce refaite après signature attend vraiment.
+ * Un relevé de connexion n'est JAMAIS remplacé : il en naît un par import, avec la session seule.
  */
 import { prisma } from "@/lib/prisma";
 import { devisPorteClos } from "@/server/qualiopi/documents/signature/pieces-en-attente";
@@ -55,6 +56,7 @@ export async function retirerPiecesSansObjet<T extends PieceEnAttente>(pieces: T
     return vivantes.filter(
       (p) =>
         !p.sessionId ||
+        p.type === "releve_connexion" ||
         !signees.some((s) => cle(s) === cle(p) && s.createdAt.getTime() >= p.createdAt.getTime()),
     );
   } catch {

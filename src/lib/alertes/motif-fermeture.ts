@@ -9,6 +9,8 @@ export const MOTIF_CONDITION_DISPARUE =
   "Fermée automatiquement : la condition qui la déclenchait a disparu.";
 export const MOTIF_REGROUPEE =
   "Fermée automatiquement : regroupée dans une seule alerte sur le même sujet, ou point traité.";
+export const MOTIF_PLUS_CONSTATE =
+  "Fermée automatiquement : le problème signalé n'est plus constaté.";
 export const MOTIF_ESSAI = "Fermée automatiquement : elle visait un essai.";
 export const MOTIF_CONTRAT_PARTI =
   "Fermée automatiquement : la demande a eu sa suite (contrat envoyé, signé, ou dossier clos).";

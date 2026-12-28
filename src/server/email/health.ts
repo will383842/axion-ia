@@ -1311,7 +1311,8 @@ const PLAFOND_REBONDS_RELUS = 500;
 
 /**
  * Chaque rebond couvert par le résumé « rejetés sur 24 h » a-t-il son propre suivi ? Un rebond dur
- * porte une alerte par adresse (`email_rebond_dur`), qui reste ouverte ; un blocage levé a été traité.
+ * porte une alerte par adresse (`email_rebond_dur`), ouverte ou résolue depuis ce rebond ; un blocage
+ * levé a été traité.
  * Un rebond temporaire n'a pas d'alerte à lui : le résumé est alors le seul signal, il reste. Peut lever.
  */
 async function rebondsResumesTousSuivis(): Promise<boolean> {
@@ -1326,24 +1327,30 @@ async function rebondsResumesTousSuivis(): Promise<boolean> {
       status: EmailLogStatus.bounced,
       bouncedAt: { gte: new Date(debut - FENETRE_REBONDS_H * 3600_000) },
     },
-    select: { recipient: true, bounceType: true },
+    select: { recipient: true, bounceType: true, bouncedAt: true },
     take: PLAFOND_REBONDS_RELUS,
   });
   if (rebonds.length >= PLAFOND_REBONDS_RELUS) return false;
-  const cibles = new Set<string>();
+  /** Cible → date de son rebond dur le plus récent. */
+  const cibles = new Map<string, number>();
   for (const r of rebonds) {
     if (r.bounceType === BOUNCE_TYPE_LEVE) continue;
     const empreinte = r.bounceType === "hard" ? hashEmailForLookup(r.recipient) : null;
     if (empreinte === null) return false;
-    cibles.add(cibleIdAlerteDepuisEmpreinte(empreinte));
+    const cible = cibleIdAlerteDepuisEmpreinte(empreinte);
+    cibles.set(cible, Math.max(cibles.get(cible) ?? 0, r.bouncedAt?.getTime() ?? 0));
   }
   if (cibles.size === 0) return true;
   const suivies = await prisma.alerteSysteme.findMany({
-    where: { code: "email_rebond_dur", cibleId: { in: [...cibles] } },
-    select: { cibleId: true },
+    where: { code: "email_rebond_dur", cibleId: { in: [...cibles.keys()] } },
+    select: { cibleId: true, resolue: true, resolueAt: true },
   });
-  const connues = new Set(suivies.map((a) => a.cibleId));
-  return [...cibles].every((c) => connues.has(c));
+  // Une alerte résolue AVANT le rebond ne le suit pas : elle a traité un rebond précédent.
+  return [...cibles].every(([cible, rebonditLe]) =>
+    suivies.some(
+      (a) => a.cibleId === cible && (!a.resolue || (a.resolueAt?.getTime() ?? 0) >= rebonditLe),
+    ),
+  );
 }
 
 /**
