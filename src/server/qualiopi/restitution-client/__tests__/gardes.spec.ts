@@ -17,6 +17,7 @@ import {
   BORNES_SATISFACTION_DIXIEMES,
   SEUIL_AGREGAT,
 } from "@/server/qualiopi/espace-client/agregats";
+import { INFORMATION_STAGIAIRES_DEPUIS } from "@/server/qualiopi/espace-client/information-stagiaires";
 
 import { RESTITUTION_DEPUIS } from "../publier";
 
@@ -113,9 +114,10 @@ describe("les stagiaires sont informés d'abord", () => {
   const permise = (depuis: Date | null, informes: Date | null) =>
     depuis === null || (informes !== null && depuis >= informes);
 
-  it("la constante n'est pas antérieure à la date de l'ADR", () => {
+  it("aucune des deux constantes n'est antérieure à la date de l'ADR", () => {
     const informes = dateInscrite(lire("docs/adr/0086-espace-client-entreprise.md"));
     expect(permise(RESTITUTION_DEPUIS, informes)).toBe(true);
+    expect(permise(INFORMATION_STAGIAIRES_DEPUIS, informes)).toBe(true);
   });
 
   it("contre-témoins", () => {

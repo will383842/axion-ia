@@ -67,8 +67,10 @@ export interface EtatPiece {
   cle: ClePiece;
   libelle: string;
   presente: boolean;
-  /** Précision lisible : numéro de la pièce, ou pourquoi elle manque. */
+  /** Précision lisible : numéro de la pièce, ou pourquoi elle manque. Remise à l'entreprise. */
   detail: string;
+  /** Pour l'ÉQUIPE seulement (jamais dans le kit ni le ZIP) : pourquoi une pièce est écartée. */
+  raisonEquipe?: string;
   /**
    * La pièce ne vaut que signée : le dossier joint alors l'exemplaire SIGNÉ
    * (`document.exemplaireSigneKey`), jamais le PDF vierge.
@@ -79,6 +81,13 @@ export interface EtatPiece {
 }
 
 export const EXEMPLAIRE_SIGNE_INTROUVABLE = "exemplaire signé introuvable";
+export const PIECE_A_VERIFIER = "non jointe, en cours de vérification";
+
+/** Pièce du registre qui ne peut pas être remise à cette entreprise (`perimetre-entreprise.ts`). */
+export interface PieceEcartee {
+  readonly document: DocumentLu;
+  readonly motif: string;
+}
 
 /**
  * Pièces EN VIGUEUR des types admis, de la plus récente à la plus ancienne ;
@@ -106,14 +115,29 @@ function manquante(def: DefinitionPiece, detail: string): EtatPiece {
 
 /**
  * État réel des pièces de la demande. `documents` : pièces de la session ET le
- * devis rattaché (un devis est émis au client, pas à la session).
+ * devis rattaché (un devis est émis au client, pas à la session). `ecartees` : pièces hors du
+ * périmètre de l'entreprise ; elles ne sont jamais jointes, et expliquent à l'équipe un manque.
  */
-export function etatPiecesDemande(documents: readonly DocumentLu[]): EtatPiece[] {
+export function etatPiecesDemande(
+  documents: readonly DocumentLu[],
+  ecartees: readonly PieceEcartee[] = [],
+): EtatPiece[] {
   return PIECES_DEMANDE_OPCO.map((def) => {
     const candidats = vivantes(documents, def.types);
     const retenu = def.exigeSignature
       ? (candidats.find((d) => d.statutSignature === "signee") ?? null)
       : (candidats[0] ?? null);
+    const [ecartee] = vivantes(
+      ecartees.map((e) => e.document),
+      def.types,
+    );
+    if (!retenu && candidats.length === 0 && ecartee) {
+      const motif = ecartees.find((e) => e.document === ecartee)?.motif ?? "";
+      return {
+        ...manquante(def, PIECE_A_VERIFIER),
+        raisonEquipe: `${ecartee.numero} non jointe : ${motif}`,
+      };
+    }
     if (!retenu) {
       return manquante(
         def,

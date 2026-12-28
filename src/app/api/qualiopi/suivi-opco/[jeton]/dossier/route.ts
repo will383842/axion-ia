@@ -5,12 +5,14 @@
  * Le ZIP (kit OPCO + pièces) nomme les stagiaires : il ne part jamais en pièce
  * jointe. Le jeton de l'e-mail (valable 30 jours, même déjà utilisé pour
  * répondre — télécharger n'écrit rien) ouvre une URL R2 SIGNÉE de deux minutes,
- * par redirection. Jeton invalide → page neutre, 404.
+ * par redirection. Jeton invalide → page neutre, 404. Dossier qui ne remplit plus les conditions de
+ * l'envoi (`dossierTelechargeable`, relu à chaque demande) → message simple, 410 ; rien n'est supprimé.
  */
 
 import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 import {
   ENTETES_PAGE_SUIVI,
+  pageDossierIndisponible,
   pageNeutre,
 } from "@/server/qualiopi/financements/suivi-entreprise/page-publique";
 import { lireJeton } from "@/server/qualiopi/financements/suivi-entreprise/reponse";
@@ -28,6 +30,9 @@ export async function GET(
   const lu = await lireJeton(jeton, "telechargement");
   if (lu.etat !== "valide" || lu.zipKey === null || !isR2Configured()) {
     return new Response(pageNeutre(), { status: 404, headers: ENTETES_PAGE_SUIVI });
+  }
+  if (!lu.dossierTelechargeable) {
+    return new Response(pageDossierIndisponible(), { status: 410, headers: ENTETES_PAGE_SUIVI });
   }
   // Nom ASCII seulement : il part tel quel dans un en-tête HTTP.
   const nom = (lu.zipNom ?? "dossier-opco.zip").normalize("NFD").replace(/[^\x20-\x7e]/g, "");

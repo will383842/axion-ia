@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Stagiaires informés avant toutes les sessions du jeu : la borne a ses propres tests.
+vi.mock("../information-stagiaires", () => ({
+  INFORMATION_STAGIAIRES_DEPUIS: new Date("2026-01-01"),
+}));
 
 import * as perimetreModule from "../perimetre-espace-client";
 import {
