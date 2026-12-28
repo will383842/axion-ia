@@ -10,14 +10,25 @@ import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 
 import { auth } from "@/auth";
-import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
+import {
+  apporteursDontLeCarnetContient,
+  fichesDuNumero,
+} from "@/features/apporteurs-reseau/carnet/comptage";
 import { effacerDesCarnets } from "@/features/apporteurs-reseau/carnet/console";
 import { empreinteTelephone } from "@/features/apporteurs-reseau/ma-liste";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { peutEngager } from "@/server/auth/habilitations";
 
 export type EtatEffacementCarnets =
-  | { etape: "compte"; nombre: number; email: string; telephone: string }
+  | {
+      etape: "compte";
+      nombre: number;
+      /** Fiches au même numéro sous un autre nom : jamais effacées. */
+      autresNoms: number;
+      email: string;
+      telephone: string;
+      nom: string;
+    }
   | { etape: "efface"; nombre: number }
   | { etape: "refus"; erreur: string }
   | null;
@@ -25,6 +36,7 @@ export type EtatEffacementCarnets =
 const saisie = z.object({
   email: z.union([z.literal(""), z.string().trim().max(254).email()]),
   telephone: z.string().trim().max(40),
+  nom: z.string().trim().max(100),
 });
 
 export async function carnetsDUnePersonneAction(
@@ -39,22 +51,28 @@ export async function carnetsDUnePersonneAction(
   const lu = saisie.safeParse({
     email: fd.get("email") ?? "",
     telephone: fd.get("telephone") ?? "",
+    nom: fd.get("nom") ?? "",
   });
   if (!lu.success) return { etape: "refus", erreur: "Adresse ou numéro non reconnu." };
-  const { email, telephone } = lu.data;
+  const { email, telephone, nom } = lu.data;
   const phoneHash = telephone ? empreinteTelephone(telephone) : null;
   if (telephone && !phoneHash) return { etape: "refus", erreur: "Numéro non reconnu." };
   const emailHash = email ? hashEmailForLookup(email) : null;
   if (!emailHash && !phoneHash)
     return { etape: "refus", erreur: "Saisissez l'adresse e-mail ou le téléphone." };
 
+  if (phoneHash && !nom)
+    return { etape: "refus", erreur: "Avec un téléphone, saisissez aussi le nom de famille." };
+  const personne = { emailHash, phoneHash, nom };
+
   try {
     if (fd.get("effacer") !== "oui") {
-      const ids = await apporteursDontLeCarnetContient({ emailHash, phoneHash });
-      return { etape: "compte", nombre: ids.length, email, telephone };
+      const ids = await apporteursDontLeCarnetContient(personne);
+      const { autresNoms } = await fichesDuNumero(personne);
+      return { etape: "compte", nombre: ids.length, autresNoms, email, telephone, nom };
     }
     if (fd.get("confirme") !== "oui") return { etape: "refus", erreur: "Cochez la confirmation." };
-    return { etape: "efface", nombre: await effacerDesCarnets(user.id, { emailHash, phoneHash }) };
+    return { etape: "efface", nombre: await effacerDesCarnets(user.id, personne) };
   } catch (e) {
     const nom = e instanceof Error ? e.name : "inconnue";
     Sentry.captureException(new Error(`carnets : geste en échec (${nom})`), {

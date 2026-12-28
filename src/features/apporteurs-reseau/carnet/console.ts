@@ -15,12 +15,19 @@ import { prisma } from "@/lib/prisma";
 import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { journaliser } from "@/server/journal/journaliser";
 
-import { apporteursDontLeCarnetContient, type EmpreintesPersonne } from "./comptage";
+import {
+  apporteursDontLeCarnetContient,
+  fichesDuNumero,
+  type EmpreintesPersonne,
+} from "./comptage";
 import { construireCsvCarnet } from "./export-csv";
 import { lireCarnetEntier } from "./service";
 import { FIGEE } from "./transmission";
 
+/** Écrite APRÈS l'effacement : c'est elle que l'apporteur lit. */
 const EFFACE_SUR_DEMANDE = "apporteur.carnet.efface_sur_demande";
+/** Écrite AVANT : sans trace, rien n'est effacé. */
+const EFFACEMENT_DEMANDE = "apporteur.carnet.effacement_demande";
 
 /** Trace exigée AVANT le geste : sans trace, rien n'est fait. Jamais de saisie dans `changes`. */
 async function tracer(
@@ -47,11 +54,20 @@ export async function effacerDesCarnets(
   adminUserId: string,
   personne: EmpreintesPersonne,
 ): Promise<number> {
-  const apporteurs = await apporteursDontLeCarnetContient(personne);
-  for (const id of apporteurs) await tracer(adminUserId, id, EFFACE_SUR_DEMANDE);
-  if (personne.emailHash) await viderListeEtCarnet({ emailHash: personne.emailHash });
-  if (personne.phoneHash) await viderListeEtCarnet({ phoneHash: personne.phoneHash });
-  return apporteurs.length;
+  return prisma.$transaction(
+    async (tx) => {
+      // Un geste à la fois : le second, une fois le premier fini, ne trouve plus rien à annoncer.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('carnets:effacement-demande', 0))`;
+      const apporteurs = await apporteursDontLeCarnetContient(personne);
+      const { fiches } = await fichesDuNumero(personne);
+      for (const id of apporteurs) await tracer(adminUserId, id, EFFACEMENT_DEMANDE);
+      if (personne.emailHash) await viderListeEtCarnet({ emailHash: personne.emailHash });
+      for (const f of fiches) await viderListeEtCarnet(f);
+      for (const id of apporteurs) await tracer(adminUserId, id, EFFACE_SUR_DEMANDE);
+      return apporteurs.length;
+    },
+    { maxWait: 10_000, timeout: 60_000 },
+  );
 }
 
 /** Les effacements demandés par des personnes, pour en informer l'apporteur dans son espace. */
@@ -93,11 +109,19 @@ export async function etatDuCarnetPourLaConsole(apporteurId: string): Promise<Et
   const lignes = termine
     ? await prisma.apporteurListe.count({ where: { apporteurId, effaceLe: null } })
     : 0;
-  const echecs = await prisma.apporteurTransmission.findMany({
-    where: { apporteurId, etat: "a_envoyer", effaceLe: null, dernierCode: { startsWith: FIGEE } },
-    orderBy: { creeLe: "asc" },
-    select: { id: true, creeLe: true, dernierCode: true },
-  });
+  // Contrat terminé : plus aucun envoi ne part, il n'y a rien à relancer.
+  const echecs = termine
+    ? []
+    : await prisma.apporteurTransmission.findMany({
+        where: {
+          apporteurId,
+          etat: "a_envoyer",
+          effaceLe: null,
+          dernierCode: { startsWith: FIGEE },
+        },
+        orderBy: { creeLe: "asc" },
+        select: { id: true, creeLe: true, dernierCode: true },
+      });
   return {
     contratTermine: termine,
     aDesDonnees: lignes > 0,
@@ -138,6 +162,7 @@ export async function relancerEnvoiEnEchec(
   apporteurId: string,
   transmissionId: string,
 ): Promise<boolean> {
+  if (await contratTermine(apporteurId)) return false;
   const where = {
     id: transmissionId,
     apporteurId,

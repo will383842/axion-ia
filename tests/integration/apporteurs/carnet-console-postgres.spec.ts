@@ -5,7 +5,7 @@
  */
 // @vitest-environment node
 
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -23,7 +23,10 @@ vi.hoisted(() => {
 });
 vi.mock("server-only", () => ({}));
 
-import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
+import {
+  apporteursDontLeCarnetContient,
+  fichesDuNumero,
+} from "@/features/apporteurs-reseau/carnet/comptage";
 import {
   copieDuCarnet,
   datesDesEffacementsDemandes,
@@ -100,14 +103,16 @@ describe("« Effacer des carnets »", () => {
     const phoneHash = empreinteTelephone(TELEPHONE);
 
     expect(await apporteursDontLeCarnetContient({ emailHash })).toEqual([a]);
-    expect((await apporteursDontLeCarnetContient({ emailHash, phoneHash })).sort()).toEqual(
-      [a, b].sort(),
-    );
+    expect(
+      (await apporteursDontLeCarnetContient({ emailHash, phoneHash, nom: "visee" })).sort(),
+    ).toEqual([a, b].sort());
 
-    expect(await effacerDesCarnets(admin, { emailHash, phoneHash })).toBe(2);
+    expect(await effacerDesCarnets(admin, { emailHash, phoneHash, nom: "visee" })).toBe(2);
     expect(await noms(a)).toEqual(["Gardée"]);
     expect(await noms(b)).toEqual([]);
-    expect(await apporteursDontLeCarnetContient({ emailHash, phoneHash })).toEqual([]);
+    expect(await apporteursDontLeCarnetContient({ emailHash, phoneHash, nom: "visee" })).toEqual(
+      [],
+    );
     expect(await datesDesEffacementsDemandes(a)).toHaveLength(1);
     expect(await datesDesEffacementsDemandes(b)).toHaveLength(1);
 
@@ -118,6 +123,50 @@ describe("« Effacer des carnets »", () => {
   it("sans empreinte, rien n'est compté ni effacé", async () => {
     expect(await effacerDesCarnets(admin, {})).toBe(0);
     expect(await noms(a)).toEqual(["Gardée"]);
+  });
+});
+
+describe("« Effacer des carnets » : jamais une autre personne, jamais une fausse annonce", () => {
+  // Neufs à chaque passage : l'essai se rejoue sur la même base.
+  const NUMEROS = [1, 2, 3].map(() => `06${String(randomInt(1e8)).padStart(8, "0")}`);
+  const numero = (n: string) => ({ phoneHash: empreinteTelephone(n), nom: "Visée" });
+
+  it("numéro partagé : le collègue reste, et l'écran sait qu'il en reste un", async () => {
+    const c = await apporteur("Gamma");
+    await noter(c, { nom: "Visée", telephone: NUMEROS[0]! });
+    await noter(c, { nom: "Collègue", telephone: NUMEROS[0]! });
+    expect((await fichesDuNumero(numero(NUMEROS[0]!))).autresNoms).toBe(1);
+    expect(await effacerDesCarnets(admin, { ...numero(NUMEROS[0]!), nom: "" })).toBe(0);
+    expect(await effacerDesCarnets(admin, numero(NUMEROS[0]!))).toBe(1);
+    expect(await noms(c)).toEqual(["Collègue"]);
+  });
+
+  it("deux gestes en même temps : l'apporteur est informé une seule fois", async () => {
+    const c = await apporteur("Delta");
+    await noter(c, { nom: "Visée", telephone: NUMEROS[1]! });
+    const n = numero(NUMEROS[1]!);
+    const rendus = await Promise.all([effacerDesCarnets(admin, n), effacerDesCarnets(admin, n)]);
+    expect(rendus.sort()).toEqual([0, 1]);
+    expect(await datesDesEffacementsDemandes(c)).toHaveLength(1);
+  });
+
+  it("effacement en panne : rien n'est annoncé", async () => {
+    const c = await apporteur("Epsilon");
+    await noter(c, { nom: "Visée", telephone: NUMEROS[2]! });
+    await prisma.$executeRawUnsafe(
+      `CREATE OR REPLACE FUNCTION essai_panne() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'panne'; END $$`,
+    );
+    await prisma.$executeRawUnsafe(
+      `CREATE TRIGGER essai_panne BEFORE UPDATE ON apporteur_liste_interlocuteurs FOR EACH ROW EXECUTE FUNCTION essai_panne()`,
+    );
+    try {
+      await expect(effacerDesCarnets(admin, numero(NUMEROS[2]!))).rejects.toThrow();
+    } finally {
+      await prisma.$executeRawUnsafe(`DROP TRIGGER essai_panne ON apporteur_liste_interlocuteurs`);
+      await prisma.$executeRawUnsafe(`DROP FUNCTION essai_panne()`);
+    }
+    expect(await noms(c)).toEqual(["Visée"]);
+    expect(await datesDesEffacementsDemandes(c)).toEqual([]);
   });
 });
 

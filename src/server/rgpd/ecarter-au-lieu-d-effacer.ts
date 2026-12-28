@@ -311,7 +311,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
         ? ` Les carnets des apporteurs n'ont pas pu être vérifiés : voir ${geste}.`
         : carnets > 0
           ? ` La personne figure dans ${carnets} carnet(s) d'apporteur : voir ${geste}.`
-          : "";
+          : ` Aucun carnet d'apporteur ne porte cette adresse ; à vérifier aussi par téléphone : ${geste}.`;
     // 🔴 Ni l'adresse ni le motif libre : une alerte `critique` part par e-mail
     // (`alertes/envoi-groupe.ts`), et ce texte serait copié dans l'e-mail et la file d'envoi.
     // La personne se retrouve par la référence de la trace (`journalId`) et l'empreinte de
@@ -320,7 +320,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
       `Demande reçue le ${jourParis(quand)} par ${LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
       "Rien n'a été supprimé. À faire : décider ce qui doit être effacé (art. 17 RGPD) et " +
       `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.` +
-      `${dansLesCarnets}${pannes}`;
+      `${dansLesCarnets} Le CRM est à traiter à part.${pannes}`;
     const creee = await creerOuDedup({
       code: CODE_ALERTE_EFFACEMENT,
       niveau: "critique",
