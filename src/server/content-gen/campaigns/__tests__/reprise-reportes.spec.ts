@@ -13,12 +13,25 @@ const h = vi.hoisted(() => ({
   entrees: new Map<string, string>(),
   poses: [] as Array<{ jobId: string; delay: number }>,
   retires: [] as string[],
+  statut: "running",
+  archivee: null as Date | null,
+  addEchoue: "",
+  fileMuette: false,
+  lecture: undefined as unknown,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    contentGenJob: { findMany: async () => h.jobs },
-    coverageCampaign: { findUnique: async () => ({ dailyArticles: 50 }) },
+    contentGenJob: {
+      findMany: async (args: unknown) => {
+        h.lecture = args;
+        return h.jobs;
+      },
+    },
+    coverageCampaign: {
+      // Rythme propre de 1 : il ne doit pas freiner l'étalement.
+      findUnique: async () => ({ dailyArticles: 1, status: h.statut, archivedAt: h.archivee }),
+    },
   },
 }));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
@@ -31,21 +44,29 @@ vi.mock("@/server/content-gen/recovery/backlog-recovery", () => ({
   countConsumedToday: async () => ({ consumedToday: h.consommes }),
 }));
 vi.mock("@/server/content-gen/queue/reportes-budget", () => ({
-  lireReportesBudget: async () => ({ total: h.jobs.length + h.autres, parType: {} }),
+  // Comme la vraie lecture : seuls les articles d'avant aujourd'hui (Paris) comptent.
+  lireReportesBudget: async (debut: Date) => ({
+    total: (h.jobs ?? []).filter((j) => (j["createdAt"] as Date) < debut).length + h.autres,
+    parType: {},
+  }),
 }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
     getJob: async (cle: string) => {
+      if (h.fileMuette) return new Promise(() => undefined);
       const etat = h.entrees.get(cle);
       if (!etat) return undefined;
       return { getState: async () => etat, remove: async () => void h.retires.push(cle) };
     },
     add: async (_n: string, _d: unknown, o: { jobId: string; delay?: number }) => {
+      if (o.jobId === h.addEchoue) throw new Error("file");
       h.poses.push({ jobId: o.jobId, delay: o.delay ?? 0 });
+      h.entrees.set(o.jobId, "waiting");
     },
   })),
 }));
 
+import { etalementReveilMinutes } from "@/server/content-gen/queue/reports-et-reservation";
 import { remettreEnFileReportes } from "../reprise-reportes";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
@@ -70,6 +91,10 @@ beforeEach(() => {
   h.entrees.clear();
   h.poses.length = 0;
   h.retires.length = 0;
+  h.statut = "running";
+  h.archivee = null;
+  h.addEchoue = "";
+  h.fileMuette = false;
 });
 
 describe("remettreEnFileReportes", () => {
@@ -113,5 +138,75 @@ describe("remettreEnFileReportes", () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     h.jobs = null as never;
     await expect(remettreEnFileReportes("c1", MAINTENANT)).resolves.toBe(0);
+  });
+
+  it("ne lit que les articles reportés pour budget, en attente, de CETTE campagne", async () => {
+    await remettreEnFileReportes("c1", MAINTENANT);
+    expect((h.lecture as { where: unknown }).where).toEqual({
+      campaignId: "c1",
+      status: "queued",
+      errorMessage: { startsWith: "report_plafond_" },
+    });
+  });
+
+  it("article créé aujourd'hui : déjà compté, il ne prend pas une seconde place", async () => {
+    h.jobs = [{ ...article(1), createdAt: MAINTENANT }, article(2), article(3), article(4)];
+    h.consommes = 1;
+    await remettreEnFileReportes("c1", MAINTENANT);
+    expect(immediats()).toBe(3);
+  });
+
+  it("une erreur sur un article n'arrête pas les suivants", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    h.addEchoue = "gen-j1";
+    expect(await remettreEnFileReportes("c1", MAINTENANT)).toBe(6);
+  });
+
+  it.each([
+    ["veille ordinaire", "2026-12-28T10:00:00Z", "2026-12-29T06:00:00Z"],
+    ["passage à l'heure d'été", "2027-03-27T10:00:00Z", "2027-03-28T05:00:00Z"],
+    ["passage à l'heure d'hiver", "2027-10-30T10:00:00Z", "2027-10-31T06:00:00Z"],
+  ])("réveil à 7 h de Paris (%s)", async (_cas, maintenant, septHeures) => {
+    h.cap = 1;
+    h.jobs = [article(1), article(2)].map((j) => ({ ...j, createdAt: new Date("2026-12-01") }));
+    await remettreEnFileReportes("c1", new Date(maintenant));
+    const reveil = new Date(maintenant).getTime() + h.poses[1]!.delay;
+    const ecart = reveil - new Date(septHeures).getTime();
+    expect(ecart).toBeGreaterThanOrEqual(0);
+    // L'étalement du réveil ne dépasse pas deux heures.
+    expect(ecart).toBeLessThan(2 * 3_600_000);
+    expect(ecart).toBe(etalementReveilMinutes("j2") * 60_000);
+  });
+
+  it.each(["paused", "cancelled"])(
+    "campagne %s pendant la reprise : entrées retirées",
+    async (s) => {
+      h.statut = s;
+      await remettreEnFileReportes("c1", MAINTENANT);
+      expect(h.retires).toHaveLength(7);
+    },
+  );
+
+  it("campagne archivée pendant la reprise : entrées retirées", async () => {
+    h.statut = "completed";
+    h.archivee = MAINTENANT;
+    await remettreEnFileReportes("c1", MAINTENANT);
+    expect(h.retires).toHaveLength(7);
+  });
+
+  it.each(["running", "completed"])("campagne %s à la fin : entrées gardées", async (s) => {
+    h.statut = s;
+    await remettreEnFileReportes("c1", MAINTENANT);
+    expect(h.retires).toEqual([]);
+  });
+
+  it("file muette : l'écran n'attend pas plus de dix secondes", async () => {
+    vi.useFakeTimers();
+    h.fileMuette = true;
+    let rendu: number | undefined;
+    void remettreEnFileReportes("c1", MAINTENANT).then((n) => (rendu = n));
+    await vi.advanceTimersByTimeAsync(10_000);
+    vi.useRealTimers();
+    expect(rendu).toBe(0);
   });
 });

@@ -346,6 +346,10 @@ describe("confirmerLancement — succès", () => {
       }),
     );
     expect(remettre).toHaveBeenCalledWith(ID);
+    // Trace et journal d'abord : ils sont écrits même si la file tarde.
+    const apres = remettre.mock.invocationCallOrder[0]!;
+    expect(noter.mock.invocationCallOrder[0]).toBeLessThan(apres);
+    expect(journal.mock.invocationCallOrder[0]).toBeLessThan(apres);
   });
 
   it("deux envois simultanés : un seul lancement", async () => {
