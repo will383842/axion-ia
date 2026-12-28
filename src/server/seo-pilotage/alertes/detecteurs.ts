@@ -666,7 +666,7 @@ export function alertesHote(i: InstantaneHote | null, maintenant: Date): Alerte[
     ajouter(
       "hote-redirection",
       "Redirection d'hôte en plus d'un saut",
-      `Redirection(s) à corriger : ${fautives.join(", ")} (attendu : un seul 301).`,
+      `Redirection(s) à corriger : ${fautives.join(", ")} (attendu : un seul 301 ; http://www peut passer par https://www).`,
     );
   }
   if (i.propriete.etat === "ecart") {

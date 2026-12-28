@@ -369,12 +369,14 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           <dt className="font-medium">CV</dt>
           <dd>
             {a.hasCv ? (
-              <Link
+              // Pas de <Link> : le préchargement écrirait un faux accès au CV à chaque ouverture de la fiche.
+              <a
                 href={`/fr/${adminPrefix}/contacts/candidatures/${a.id}/cv`}
                 className="admin-link"
+                download
               >
                 Télécharger {a.cvOriginalName ?? ""}
-              </Link>
+              </a>
             ) : (
               <DeposerCv applicationId={a.id} />
             )}
