@@ -5,7 +5,7 @@ import { EtiquetteStatut } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
-import { phraseVide } from "./Documents";
+import { PHRASE_REMIS_AUTREMENT, phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
 import { Restitution, type RestitutionSession } from "./Restitution";
 import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
@@ -37,6 +37,8 @@ export interface PrestationProps {
   documents: readonly DocumentClient[];
   /** Les plus anciens documents de cette prestation peuvent manquer. */
   tronque?: boolean;
+  /** Des documents de ses sessions ne sont pas dans l'espace : le dire. */
+  remisAutrement?: boolean;
 }
 
 /** Au-delà, la frise reste à la verticale : elle ne tient plus sur une ligne. */
@@ -128,6 +130,7 @@ export function Prestation({
   contact,
   documents,
   tronque = false,
+  remisAutrement = false,
 }: PrestationProps) {
   const terminee = statut === "terminee";
   const ecrire = cadre.liens.ecrire;
@@ -222,6 +225,7 @@ export function Prestation({
               {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
                 <p className="m">Des documents plus anciens peuvent manquer.</p>
               ) : null}
+              {remisAutrement ? <p className="m">{PHRASE_REMIS_AUTREMENT}</p> : null}
               <p className="tous">
                 <a className="lnk" href={cadre.liens.documents}>
                   Voir tous les documents

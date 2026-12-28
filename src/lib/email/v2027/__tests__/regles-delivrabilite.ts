@@ -10,7 +10,6 @@
  * être soldée par un autre lot (EC pour « Diagnostic IA ») sans rougir ce cliquet.
  */
 import { corpsParagraphes, texteDe } from "../../templates/__tests__/regles-chassis";
-import { estMessageDeSecurite } from "../regles";
 import type { FamilleEmail2027 } from "../interrupteur";
 import { REGIME_FAMILLE } from "../../templates/_layout";
 
@@ -33,7 +32,7 @@ export const REGLES_V2027 = [
   "reseauHorsLinkedin",
   /** `<title>` différent de l'objet, ou `lang` absent. */
   "titreEtLangue",
-  /** Lien d'opposition présent là où il est interdit (sécurité, alertes, facturation) ou absent de l'informatif (hors famille A). */
+  /** Lien d'opposition présent là où il est interdit (famille A, alertes) ou absent ailleurs : la règle de l'ancien châssis. */
   "opposition",
   /** Plus d'adresses distinctes que le budget de la famille d'origine (`REGIME_FAMILLE`). */
   "budgetLiens",
@@ -156,13 +155,11 @@ export function mesurer(r: RenduMesure): Set<RegleV2027> {
     fautes.add("titreEtLangue");
   if (!/<html[^>]*\blang="(fr|en)"/.test(html)) fautes.add("titreEtLangue");
 
-  // Opposition : jamais en sécurité, en alertes ni en facturation (quelle que soit la famille ancienne) ; toujours en informatif (sauf famille A, jamais).
+  // Opposition : jamais en famille A de l'ancien référentiel ni en alertes ; partout ailleurs, toujours.
   const aOpposition = /\/api\/unsubscribe\b/.test(html);
   const familleAncienne = /data-famille="([ABCD])"/.exec(html)?.[1];
-  const interdite =
-    r.famille2027 === "alertes" || r.famille2027 === "facturation" || estMessageDeSecurite(r.nom);
-  const exigee = r.famille2027 === "informatif" && familleAncienne !== "A";
-  if ((interdite && aOpposition) || (exigee && !aOpposition)) fautes.add("opposition");
+  const exigee = r.famille2027 !== "alertes" && familleAncienne !== "A";
+  if (aOpposition !== exigee) fautes.add("opposition");
   if (/data-desabonnement="oui"/.test(html) !== aOpposition) fautes.add("opposition");
 
   if (

@@ -150,7 +150,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
       <summary
         className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
-            ? "text-mocha-fg-muted min-h-[44px] px-2 hover:bg-white/10"
+            ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10"
             : "text-fg-soft hover:bg-sand min-h-[48px] px-3"
         }`}
       >
@@ -211,7 +211,7 @@ function LienPanneau({
     </>
   );
   const base =
-    "relative flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
+    "relative flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (

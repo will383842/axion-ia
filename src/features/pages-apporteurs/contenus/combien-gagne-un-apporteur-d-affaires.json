@@ -1,9 +1,10 @@
 {
   "slug": "combien-gagne-un-apporteur-d-affaires",
-  "titre": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
+  "titre": "Combien gagne un apporteur d'affaires ? Le calcul",
   "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, des exemples, le moment où elle est due et les primes de challenge.",
   "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "gagne",
+  "accroche": "Difficile de se décider quand les règles restent floues : découvrez comment chaque vente payée ouvre une commission.",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
   "publieLe": "2026-12-27",
@@ -267,6 +268,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment vos commissions se calculent-elles vraiment ?",
+    "accent": "vraiment",
+    "espace": "La rubrique des commissions de votre espace présente la grille et l'état de vos présentations, sans promesse sur les ventes à venir.",
+    "pageWeb": "Pour qu'un dirigeant sache qui l'introduit, votre page web à votre nom accompagne la présentation qui précède toute commission.",
+    "carte": "Chaque commission part d'une rencontre : la carte à imprimer aide à la provoquer avec les responsables que vous connaissez."
+  },
   "premierClient": {
     "intertitre": "Comment déclencher votre première commission ?",
     "accent": "première commission",
@@ -337,6 +345,26 @@
         {
           "type": "plan12A",
           "ref": "A.7"
+        }
+      ]
+    },
+    {
+      "question": "Quel pourcentage de commission touche un apporteur d'affaires chez Axion-IA.com ?",
+      "reponse": "Le pourcentage porte sur la mise en service : {{taux}} du montant hors taxes payé, à titre indicatif, selon le contrat. La Journée IA ouvre, elle, un forfait par journée payée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on vivre de l'apport d'affaires ?",
+      "reponse": "Cela dépend des ventes réellement payées par les entreprises que vous présentez, et personne ne peut les prévoir. Commencez à côté de votre activité actuelle, puis jugez sur vos propres résultats.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.5"
         }
       ]
     }

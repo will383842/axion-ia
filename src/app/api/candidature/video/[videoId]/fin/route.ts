@@ -17,6 +17,14 @@ export async function POST(
   if (!a.ok) return a.reponse;
   const { videoId } = await params;
   const v = await videoDuCandidat(a.applicationId, videoId);
+  // Fin déjà traitée dont la réponse s'est perdue : la rejouer dit la même chose.
+  if (v?.statut === "analyse" || v?.statut === "disponible") return NextResponse.json({ ok: true });
+  if (v?.statut === "rejetee") {
+    return NextResponse.json(
+      { ok: false, error: v.motifRejet ?? "Cette vidéo a été refusée." },
+      { status: 422 },
+    );
+  }
   if (!v || v.statut !== "envoi") {
     return NextResponse.json(
       { ok: false, error: "Envoi introuvable ou terminé." },

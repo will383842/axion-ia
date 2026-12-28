@@ -1,10 +1,11 @@
 {
   "slug": "reconversion-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Reconversion : l'apport d'affaires, un bon début ?",
+  "titre": "Reconversion : devenir apporteur d'affaires",
   "description": "Vous changez de métier : comment l'apport d'affaires accompagne votre projet, ce que votre passé apporte, et les premiers pas avec Axion-IA.com.",
   "h1": "Reconversion : l'apport d'affaires, un bon début ?",
   "h1Accent": "Reconversion",
+  "accroche": "Changer de métier laisse souvent sans repère ni support : votre ancien réseau redevient un point de départ concret.",
   "reponse": "C'est un premier pas possible à côté d'un projet, sans frais d'entrée ni exclusivité. Votre ancien métier vous a donné des contacts : c'est par eux que vous commencez.",
   "chapo": "Un carnet d'adresses, du temps choisi et une offre simple à citer : voilà votre point de départ.",
   "fil": "Reconversion",
@@ -35,7 +36,7 @@
         "points": [
           "Des clients, fournisseurs ou confrères dont vous avez gardé la confiance.",
           "Un vocabulaire de terrain qui permet de comprendre une difficulté à demi-mot.",
-          "Une idée juste du temps perdu en ressaisies dans votre ancien secteur."
+          "Une idée juste du poids des ressaisies dans votre ancien secteur."
         ]
       }
     },
@@ -297,6 +298,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quels outils pour ce nouveau départ ?",
+    "accent": "départ",
+    "espace": "Retrouvez dans un même espace personnel les fiches à remettre et les entreprises issues de votre ancien métier.",
+    "pageWeb": "Pendant votre reconversion, une page à votre nom explique votre nouvelle activité aux anciens clients et confrères.",
+    "carte": "Reprenez contact avec une carte à imprimer : elle évite de raconter tout votre virage à chaque retrouvaille."
+  },
   "premierClient": {
     "intertitre": "Qui, de votre ancien métier, peut vous écouter ?",
     "accent": "ancien métier",

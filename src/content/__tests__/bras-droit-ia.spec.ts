@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BRAS_DROIT_IA,
@@ -25,12 +26,28 @@ describe("Bras droit IA : source unique", () => {
     }
   });
 
-  it("jamais gratuit, payant, offert ni sans frais ; mis à disposition dès que vous êtes client", () => {
+  it("jamais gratuit, payant, offert ni sans frais ; mis à disposition dès la fin de votre Journée IA", () => {
     const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
     for (const mot of ["gratuit", "payant", "offert", "sans frais"])
       expect(touche(`un accès ${mot}`)).toBe(true);
-    for (const t of [BRAS_DROIT_IA.ligne, BRAS_DROIT_IA.paragraphe, BRAS_DROIT_IA.faq.reponse])
-      expect(t).toContain("mis à votre disposition dès que vous êtes client");
+    for (const t of [BRAS_DROIT_IA.ligne, BRAS_DROIT_IA.paragraphe, BRAS_DROIT_IA.faq.reponse]) {
+      expect(t).toContain("mis à votre disposition dès la fin de votre Journée IA");
+      expect(t).not.toMatch(/dès que vous (?:êtes|devenez) client/i);
+    }
+  });
+
+  it("28/12 : les pages qui recopient la formule ne reviennent pas à « dès que vous êtes client »", () => {
+    for (const f of [
+      "src/app/[locale]/journee-ia/contenu.ts",
+      "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+      "src/app/[locale]/pour/[public]/_v2027/contenu-2027.ts",
+      "src/app/[locale]/pour/[public]/_v2027/CorpsPour.tsx",
+      "src/components/equipe/ServicesEtDirection.tsx",
+    ]) {
+      const texte = readFileSync(f, "utf8");
+      expect(texte, f).toMatch(/dès\s+la\s+fin\s+de\s+(?:votre|la)\s+Journée\s+IA/i);
+      expect(texte, f).not.toMatch(/dès\s+que\s+vous\s+(?:êtes|devenez)\s+clients?/i);
+    }
   });
 
   it("la réponse de la FAQ fait 40 à 81 mots (texte du plan mot pour mot : 81)", () => {

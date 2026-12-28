@@ -67,7 +67,7 @@ export async function POST(
         nom: nomPropre(req.headers.get("x-nom"), ext),
         octets,
       },
-      (o) => analyserOctets(o, 30_000),
+      (o) => analyserOctets(o, 30_000, "pièce du site d'audit"),
     );
     return new NextResponse(JSON.stringify({ id: r.id }), {
       status: 200,

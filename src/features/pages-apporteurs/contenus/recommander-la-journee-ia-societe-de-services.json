@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-societe-de-services",
-  "titre": "Comment présenter La Journée IA à une société de services ?",
+  "titre": "Apporteur d'affaires : La Journée IA et les services",
   "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas.",
   "h1": "Comment présenter La Journée IA à une société de services ?",
   "h1Accent": "services",
+  "accroche": "Les offres compliquées s'expliquent mal ; ici, une question sur les dossiers à rendre suffit pour ouvrir la discussion.",
   "reponse": "Parlez au dirigeant des heures passées hors des missions vendues : dossiers de réponse, questionnaires, contrats. S'il veut y regarder de près, déclarez son entreprise à Axion-IA.com, avec son accord.",
   "fil": "Auprès d'une société de services",
   "misAJour": "2026-12-27",
@@ -236,6 +237,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et après l'accord du dirigeant ?",
+    "accent": "accord",
+    "espace": "Dans votre espace personnel, inscrivez la société de services dont le dirigeant accepte de parler de ses appels d'offres.",
+    "pageWeb": "Une page à votre nom que le responsable qualité ou le dirigeant peut ouvrir avant de vous répondre par écrit.",
+    "carte": "Après un échange sur les questionnaires des grands comptes, laissez votre carte à imprimer pour qu'on vous retrouve."
+  },
   "liens": [
     {
       "type": "cas",

@@ -180,6 +180,7 @@ beforeEach(() => {
     ]),
     emailOutbox: table([]),
     emailZohoEnvoye: table([]),
+    emailNonRange: table([]),
     // `SELECT to_regclass(...)` : la table des envois Zoho existe.
     $queryRaw: (async () => [{ ok: true }]) as unknown as Table,
     enrollment: table([

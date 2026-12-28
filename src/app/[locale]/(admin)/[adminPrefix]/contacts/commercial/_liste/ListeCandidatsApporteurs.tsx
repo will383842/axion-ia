@@ -183,13 +183,14 @@ export async function ListeCandidatsApporteurs({
             <Link href={`${base}/nouveau`} className="admin-button">
               Ajouter
             </Link>
-            <Link
+            {/* Pas de <Link> : le préchargement lancerait l'export à chaque affichage. */}
+            <a
               href={`/api/admin/submissions/export?${csvParams.toString()}`}
               className="admin-button-ghost"
               download
             >
               Exporter
-            </Link>
+            </a>
           </>
         }
       />

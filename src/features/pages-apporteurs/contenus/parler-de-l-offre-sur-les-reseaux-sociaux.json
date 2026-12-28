@@ -1,9 +1,10 @@
 {
   "slug": "parler-de-l-offre-sur-les-reseaux-sociaux",
-  "titre": "Peut-on parler de l'offre sur les réseaux sociaux ?",
+  "titre": "Apporteur d'affaires : parler de l'offre en ligne",
   "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
+  "accroche": "Publier sans support donne l'impression de bricoler, avec la crainte d'écrire un mot que vous n'auriez pas dû.",
   "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
   "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
   "fil": "Publier sur les réseaux",
@@ -254,6 +255,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Vers quoi renvoyer depuis vos publications ?",
+    "accent": "publications",
+    "espace": "Quand un lecteur vous répond et souhaite avancer, déclarez son entreprise dans l'espace personnel avec son accord.",
+    "pageWeb": "Placez le lien de votre page web sous un message sobre, en vous annonçant comme apporteur indépendant.",
+    "carte": "Hors écran, prolongez vos publications avec une carte à imprimer dont le QR dirige vers la même page."
+  },
   "premierClient": {
     "intertitre": "Et hors des réseaux, comment faire ?",
     "accent": "hors des réseaux",

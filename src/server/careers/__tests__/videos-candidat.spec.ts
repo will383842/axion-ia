@@ -16,6 +16,14 @@ vi.mock("@/lib/prisma", () => {
       update: async (a: { where: { id: string }; data: Record<string, unknown> }) => {
         lignes.set(a.where.id, { ...(lignes.get(a.where.id) ?? {}), ...a.data });
       },
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const { id, ...attendu } = a.where as { id: string } & Record<string, unknown>;
+        const l = lignes.get(id);
+        if (l && Object.entries(attendu).some(([k, v]) => k in l && l[k] !== v))
+          return { count: 0 };
+        lignes.set(id, { ...(l ?? {}), ...a.data });
+        return { count: 1 };
+      },
       findUnique: async () => trouvee,
     },
     jobApplication: { update: async () => ({}) },
@@ -77,6 +85,23 @@ describe("dépôt par morceaux", () => {
     expect(readFileSync(`${cheminVideo(APP, VID)}.part`).equals(fichier)).toBe(true);
   });
 
+  it("🔴 un vieux premier morceau qui arrive EN RETARD n'efface ni le fichier ni l'avancement", async () => {
+    const taille = VIDEO_MORCEAU_OCTETS + 10;
+    const fichier = mp4(taille);
+    const m0 = fichier.subarray(0, VIDEO_MORCEAU_OCTETS);
+    const auDepart = { id: VID, applicationId: APP, taille, octetsRecus: 0 };
+    await ecrireMorceau(auDepart, 0, m0);
+    await ecrireMorceau(
+      { ...auDepart, octetsRecus: VIDEO_MORCEAU_OCTETS },
+      1,
+      fichier.subarray(VIDEO_MORCEAU_OCTETS),
+    );
+    // La première requête, lente, avait lu « 0 octet reçu » avant les deux autres.
+    expect((await ecrireMorceau(auDepart, 0, m0)).ok).toBe(true);
+    expect(lignes.get(VID)).toMatchObject({ octetsRecus: taille });
+    expect(readFileSync(`${cheminVideo(APP, VID)}.part`).equals(fichier)).toBe(true);
+  });
+
   it("refuse un morceau qui dépasse la taille annoncée", async () => {
     expect(
       await ecrireMorceau(
@@ -128,6 +153,16 @@ describe("fin d'envoi", () => {
     ).toEqual({ ok: false, raison: "format" });
     expect(lignes.get(VID)).toMatchObject({ statut: "rejetee", etatFerme: "rejetee" });
     expect(existsSync(`${cheminVideo(APP, VID)}.part`)).toBe(false);
+  });
+
+  it("🔴 redémarrage entre le renommage du fichier et l'écriture en base : la fin se rejoue", async () => {
+    analyser.mockResolvedValue({ issue: "indisponible", raison: "test" });
+    const v = { id: VID, applicationId: APP, taille: 100, octetsRecus: 100 };
+    await ecrireMorceau({ ...v, octetsRecus: 0 }, 0, mp4(100));
+    await finaliserVideo(v);
+    lignes.set(VID, { statut: "envoi" });
+    expect(await finaliserVideo(v)).toEqual({ ok: true });
+    expect(lignes.get(VID)).toMatchObject({ statut: "analyse" });
   });
 
   it("incomplet → refusé", async () => {

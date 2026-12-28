@@ -560,19 +560,19 @@ exec jq -r "$filtre" "$FIXTURES/$f"
   });
 });
 
-describe("typecheck · concurrence calquée sur celle du build", () => {
-  const bloc = (nom: string) =>
-    /\n {4}concurrency:\n {6}group: (.*)\n {6}cancel-in-progress: (.*)\n(?! {6}queue)/.exec(
-      job(nom),
+describe("typecheck · jamais évincé par la fusion suivante", () => {
+  it("aucune file sur le typecheck ; celle du build reste, sans annuler un build en cours", () => {
+    // Deux files séparées s'évinçaient l'une sans l'autre : typecheck annulé en attente, build
+    // terminé pour rien, `deploy` sauté (run 52287857406, 28/12/2026).
+    expect(job("typecheck")).toContain("runs-on:");
+    expect(job("typecheck")).not.toMatch(/^ {4}concurrency:/m);
+    expect(job("build")).toMatch(
+      /\n {4}concurrency:\n {6}group: build-.*\n {6}cancel-in-progress: false\n(?! {6}queue)/,
     );
+  });
 
-  it("même règle, groupe à part", () => {
-    const b = bloc("build");
-    const t = bloc("typecheck");
-    expect(b?.[2]).toBe("false");
-    expect(t?.[2]).toBe("false");
-    expect(t?.[1]).toBe(b?.[1]?.replace(/^build-/, "typecheck-"));
-    expect(t?.[1]).toMatch(/^typecheck-/);
+  it("`deploy` attend toujours le typecheck", () => {
+    expect(job("deploy")).toMatch(/^ {4}needs: \[build, typecheck\]$/m);
   });
 });
 

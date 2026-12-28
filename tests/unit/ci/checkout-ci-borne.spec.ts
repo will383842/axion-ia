@@ -42,6 +42,7 @@ describe.each([
   // `gate-a` : historique complet exigé (gitleaks compare `commit^..HEAD`).
   { nom: "gate-a", paires: 1, complet: true },
   { nom: "gate-b-build", paires: 1, complet: false },
+  { nom: "gate-b", paires: 1, complet: false },
   { nom: "gate-d-migration", paires: 1, complet: false },
 ])("récupération du code bornée, job $nom", ({ nom, paires, complet }) => {
   const liste = etapes(nom);
@@ -98,9 +99,9 @@ describe.each([
   });
 });
 
-describe("job gate-b : laissé tel quel tant que les bornes ne tiennent pas", () => {
-  it("ajouter 3 + 5 min dépasserait le délai du job ; sinon, il faut le borner", () => {
-    expect(pireSomme("gate-b") + 3 + 5).toBeGreaterThan(delaiDuJob("gate-b"));
+describe("job gate-b : place pour la mise en place, sans borne propre", () => {
+  it("la somme des bornes laisse au moins 5 min dans le délai du job", () => {
+    expect(pireSomme("gate-b") + 5).toBeLessThanOrEqual(delaiDuJob("gate-b"));
   });
 });
 

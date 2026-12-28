@@ -52,6 +52,14 @@ import { PRESS_RELEASES } from "@/content/press";
 import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { avisPubliesStrict } from "@/server/reviews/presence";
+import { lireInterrupteur } from "@/server/espace-client/interrupteur";
+import {
+  etatsDepuisLignes,
+  lireDrapeauEnvoi,
+  PREFIXE_CLES_FORMATEURS,
+} from "@/server/qualiopi/formateurs-independants/interrupteurs";
+import { LOT_PEDAGOGIE } from "@/server/qualiopi/pedagogie/interrupteur";
+import { cleInterrupteurQualiopi, etatDepuisValeur } from "@/server/qualiopi/socle/interrupteurs";
 import {
   isQualiopiCertificationObtenue,
   isQualiopiPublicDisclosureEnabled,
@@ -71,6 +79,8 @@ import {
   type RaisonHorsIndex,
 } from "./indexability";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
+import { REFONTE, type ChoixRefonte, type PageRefonte } from "@/lib/refonte/pages";
+import { SEUIL_INDEXATION, passagesVisibles } from "@/content/ils-parlent-de-nous";
 
 const LOCALE = "fr";
 
@@ -280,7 +290,8 @@ export async function enumGallery(): Promise<EnumeratedRoute[]> {
         source: "prisma:image_assets",
         sourceDbTable: "image_assets",
         sourceDbId: t.imageId,
-        // Recensée (une mise en index malgré le blocage doit se voir), jamais « à indexer ».
+        // Recensée (une mise en index malgré le blocage doit se voir), jamais « à indexer » ni inspectée
+        // (chaque lecture compterait un téléchargement, cf. `estTelechargement`).
         raisonHorsIndex: RAISONS_HORS_INDEX.robots,
       }),
     );
@@ -609,9 +620,86 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
   return appliquerInterrupteurs([...all, ...dedoublonnerParChemin(nouvelles)]);
 }
 
-/** Pages que le site éteint ou redirige par un interrupteur : mêmes fonctions que les pages elles-mêmes. */
+/**
+ * Pages nées avec la refonte : sans ancienne version, elles répondent 404 tant que leur clé n'est pas à
+ * « nouvelle ». Seule la CLÉ est écrite ici, jamais son état. Liste tenue à jour par
+ * `src/app/__tests__/site-explorer-pages-eteintes.spec.ts`. `/fr/pour/[public]` n'y est pas : ses adresses ne
+ * sont pas recensées une par une.
+ */
+export const CLE_PAGE_SANS_ANCIENNE_VERSION: Readonly<Record<string, PageRefonte>> = {
+  "/fr/ce-que-l-ia-fait": "cas-usage-hub",
+  "/fr/ce-que-l-ia-fait/tableaux-de-bord-sans-excel": "cas-usage",
+  "/fr/ce-que-l-ia-fait/trier-les-e-mails": "cas-usage",
+  "/fr/ce-que-l-ia-fait/veille-appels-d-offres": "cas-usage",
+  "/fr/ils-parlent-de-nous": "ils-parlent-de-nous",
+  "/fr/ils-parlent-de-nous/[slug]": "ils-parlent-de-nous",
+  "/fr/plan-du-site": "plan-du-site",
+  "/fr/presse/kit-media": "presse",
+  "/fr/retrouvez": "retrouvez",
+};
+
+const CLE_DOSSIER_EN_LIGNE = `${PREFIXE_CLES_FORMATEURS}dossier_en_ligne`;
+
+/** L'espace client a son propre lecteur (`lireInterrupteur`) : sa clé ne se cite pas hors de son module. */
+export const estEspaceClient = (pathPattern: string): boolean =>
+  /^\/fr\/espace-client(?:\/|$)/.test(pathPattern);
+
+/** Autres pages privées qu'un réglage de la console éteint : réglage éteint ou absent, elles répondent 404 exprès. */
+export const REGLAGES_PAGES_PRIVEES: ReadonlyArray<{
+  readonly cle: string;
+  readonly concerne: (pathPattern: string) => boolean;
+  readonly eteint: (valeur: unknown) => boolean;
+}> = [
+  {
+    cle: cleInterrupteurQualiopi(LOT_PEDAGOGIE),
+    concerne: (p) => p === "/fr/portail/mon-espace/supports",
+    eteint: (v) => etatDepuisValeur(v) === "eteint",
+  },
+  {
+    cle: CLE_DOSSIER_EN_LIGNE,
+    concerne: (p) => p === "/formateur/dossier/retrouver",
+    eteint: (v) =>
+      !lireDrapeauEnvoi(
+        etatsDepuisLignes([{ key: CLE_DOSSIER_EN_LIGNE, value: v }]),
+        "dossier_en_ligne",
+      ),
+  },
+];
+
+/** Adresses éteintes par ces réglages. Base en panne : aucune, une panne n'éteint pas une page. */
+async function pagesPriveesEteintes(routes: EnumeratedRoute[]): Promise<string[]> {
+  const chemins = [...new Set(routes.map((r) => r.pathPattern))];
+  const espace = chemins.filter(estEspaceClient);
+  // « illisible » n'est pas « éteint » : une panne ne ferme rien ici non plus.
+  const espaceEteint = espace.length > 0 && (await lireInterrupteur()) === "eteint" ? espace : [];
+  const reglages = REGLAGES_PAGES_PRIVEES.filter((g) => chemins.some(g.concerne));
+  if (reglages.length === 0) return espaceEteint;
+  try {
+    const lignes = await prisma.setting.findMany({
+      where: { key: { in: reglages.map((g) => g.cle) } },
+      select: { key: true, value: true },
+    });
+    const valeurs = new Map<string, unknown>(lignes.map((l) => [l.key, l.value]));
+    return [
+      ...espaceEteint,
+      ...reglages
+        .filter((g) => g.eteint(valeurs.get(g.cle)))
+        .flatMap((g) => chemins.filter(g.concerne)),
+    ];
+  } catch (e) {
+    console.warn("[route-enumerator] réglages illisibles :", (e as Error).message);
+    return espaceEteint;
+  }
+}
+
+/**
+ * Pages que le site éteint ou redirige par un interrupteur : mêmes fonctions que les pages elles-mêmes.
+ * `cles` et `passages` : ceux du site, remplacés seulement par les tests.
+ */
 export async function appliquerInterrupteurs(
   routes: EnumeratedRoute[],
+  cles: Readonly<Record<PageRefonte, ChoixRefonte>> = REFONTE.pages,
+  passages: number = passagesVisibles().length,
 ): Promise<EnumeratedRoute[]> {
   const { eteinte, fermee, redirigee } = RAISONS_HORS_INDEX;
   const raisons = new Map<string, RaisonHorsIndex>();
@@ -621,6 +709,12 @@ export async function appliquerInterrupteurs(
     raisons.set("/fr/certification-qualiopi", eteinte);
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES)
     raisons.set("/fr/catalogue", redirigee);
+  // « Ils parlent de nous » : même ouverte, 404 sans aucun passage, puis `noindex` sous le seuil.
+  if (passages === 0) raisons.set("/fr/ils-parlent-de-nous", eteinte);
+  else if (passages < SEUIL_INDEXATION) raisons.set("/fr/ils-parlent-de-nous", fermee);
+  for (const [chemin, cle] of Object.entries(CLE_PAGE_SANS_ANCIENNE_VERSION))
+    if (cles[cle] !== "nouvelle") raisons.set(chemin, eteinte);
+  for (const chemin of await pagesPriveesEteintes(routes)) raisons.set(chemin, eteinte);
   // Lecture stricte : une base en panne lève, elle ne fait pas croire que les avis sont masqués.
   const avis = await avisPubliesStrict().catch(() => null);
   if (avis === false) raisons.set("/fr/avis", fermee);

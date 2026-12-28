@@ -16,7 +16,9 @@ import { Check, FileUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
+import { AIDE_ANTI_SPAM_FR, NON_PARTIE_FR } from "@/components/forms/aide-anti-spam";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
+import { nouvelIdentifiantEnvoi } from "@/lib/forms/identifiant-envoi";
 
 // 18 px et des cibles de 48 px : pensé pour le téléphone d'abord.
 const FIELD =
@@ -28,8 +30,6 @@ const FIELDSET = "min-w-0 space-y-4";
 const FILE_TRIGGER =
   "border-terracotta/45 bg-terracotta-soft/40 text-terracotta-deep hover:bg-terracotta-soft hover:border-terracotta focus-within:ring-terracotta/30 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3.5 text-center text-base font-semibold shadow-sm transition-colors focus-within:ring-4";
 
-const CAPTCHA_AIDE =
-  "La vérification anti-spam (Cloudflare) n'a pas abouti. Si une case « Vérifiez que vous êtes humain » s'affiche au-dessus du bouton, cochez-la puis renvoyez. Sinon, écrivez-nous à contact@axion-ia.com.";
 const PAGE_EXPIREE =
   "Cette page a expiré à la suite d'une mise à jour du site. Rechargez-la, puis renvoyez votre candidature : votre saisie est gardée tant que vous ne rechargez pas.";
 
@@ -40,6 +40,8 @@ interface Props {
 }
 
 export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props) {
+  // Le même d'un essai à l'autre : un renvoi après une coupure ne compte pas double.
+  const envoiId = React.useRef<string | null>(null);
   const cvRef = React.useRef<HTMLInputElement>(null);
   const [cvName, setCvName] = React.useState("");
   const [consent, setConsent] = React.useState(false);
@@ -48,10 +50,10 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
   const {
-    token: turnstileToken,
     widget: turnstileWidget,
     reset: resetTurnstile,
     blocked: turnstileBlocked,
+    attendreJeton,
   } = useTurnstileToken("job-application");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -72,18 +74,27 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
       fd.set("offerId", offerId);
       fd.set("locale", "fr");
       fd.set("consent", "true");
+      fd.set("envoiId", (envoiId.current ??= nouvelIdentifiantEnvoi()));
       fd.set("landingPath", window.location.pathname);
       fd.set("consentVivier", consentVivier ? "true" : "false");
-      if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
+      // APRÈS la lecture des champs : désactivés pendant l'attente, ils
+      // n'entreraient plus dans le `FormData`.
+      const jeton = await attendreJeton();
+      if (jeton === null) {
+        setError(NON_PARTIE_FR + AIDE_ANTI_SPAM_FR);
+        return;
+      }
+      if (jeton) fd.set("cf-turnstile-response", jeton);
       const result = await submitJobApplicationAction({ ok: false, error: "" }, fd);
       if (!result.ok) {
-        const antiSpam = !turnstileToken || turnstileBlocked;
         resetTurnstile();
-        setError(antiSpam ? CAPTCHA_AIDE : result.error || "Envoi impossible pour l'instant.");
+        setError(result.error || "Envoi impossible pour l'instant.");
         return;
       }
       setDone(true);
     } catch (err) {
+      // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
+      resetTurnstile();
       setError(
         isStaleServerActionError(err)
           ? PAGE_EXPIREE
@@ -373,11 +384,13 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
 
       <div className="space-y-2">
         {turnstileWidget}
-        {turnstileBlocked ? <p className="text-sm text-amber-700">{CAPTCHA_AIDE}</p> : null}
+        {turnstileBlocked && !error ? (
+          <p className="text-ochre-deep text-sm">{AIDE_ANTI_SPAM_FR}</p>
+        ) : null}
       </div>
 
       {error ? (
-        <p role="alert" className="text-base text-red-600">
+        <p role="alert" className="text-error text-base">
           {error}
         </p>
       ) : null}

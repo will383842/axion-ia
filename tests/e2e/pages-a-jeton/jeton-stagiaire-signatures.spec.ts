@@ -81,10 +81,13 @@ test.describe("pages à jeton du portail", () => {
     const preparer = async (p: Page) => {
       await ouvrir(p, `emarger/${jeton}`);
       await expect(p.getByRole("status")).toHaveText("1 demi-journée à signer.");
-      const signer = p.getByRole("button", { name: "Signer", exact: true });
-      await attendreInteractif(signer);
-      await signer.click();
-      await p.getByRole("button", { name: "Je préfère signer sans tracer (clavier)" }).click();
+      // Une seule demi-journée à signer : elle est ouverte d'avance, sans bouton « Signer » à cliquer.
+      await expect(p.getByRole("button", { name: "Signer", exact: true })).toHaveCount(0);
+      const sansTracer = p.getByRole("button", {
+        name: "Je préfère signer sans tracer (clavier)",
+      });
+      await attendreInteractif(sansTracer);
+      await sansTracer.click();
       await p.getByRole("checkbox").check();
       await p.getByLabel("Saisissez vos prénom et nom").fill(`${i.prenom} ${i.nom}`);
       return p.getByRole("button", { name: "Valider ma signature" });
@@ -93,7 +96,7 @@ test.describe("pages à jeton du portail", () => {
     const validerEncore = await preparer(second);
 
     await valider.click();
-    await expect(page.getByText("Signé", { exact: true })).toBeVisible();
+    await expect(page.getByText("Signée", { exact: true })).toBeVisible();
     await validerEncore.click();
     await expect(second.getByText("Cette demi-journée a déjà été signée.")).toBeVisible();
 
@@ -118,7 +121,7 @@ test.describe("pages à jeton du portail", () => {
       [expire, "Ce lien a expiré"],
       [await jetonSignePerime("emargement"), "Ce lien a expiré"],
       [await lienEmargement(i.enrollmentId, { revoque: true }), "Ce lien a été désactivé"],
-      [altere(expire), "Lien invalide"],
+      [altere(expire), "Ce lien ne permet pas d’accéder à la feuille"],
     ] as const;
     for (const [jeton, titre] of cas) {
       await ouvrir(page, `emarger/${jeton}`);
@@ -218,7 +221,7 @@ test.describe("pages à jeton du portail", () => {
       }),
     ).toBe(1);
     await ouvrir(page, `enquete/${jeton}`);
-    await expect(page.getByRole("heading", { name: "Déjà renseignée — merci !" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Déjà renseignée, merci !" })).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(0);
   });
 
@@ -229,7 +232,7 @@ test.describe("pages à jeton du portail", () => {
     const stagiaire = await semis.questionnaire(i.enrollmentId, "satisfaction_chaud");
     for (const jeton of ["f".repeat(64), stagiaire.jeton]) {
       await ouvrir(page, `enquete/${jeton}`);
-      await expect(page.getByText("Ce lien n'est plus valide")).toBeVisible();
+      await expect(page.getByText("Ce lien n’est plus valide")).toBeVisible();
       await expect(page.getByRole("radio")).toHaveCount(0);
     }
   });

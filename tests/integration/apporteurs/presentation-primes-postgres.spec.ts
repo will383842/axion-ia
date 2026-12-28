@@ -193,6 +193,17 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         regimeTva: "assujetti",
       },
     });
+    // Une facture « payée » a son encaissement : sans lui, la prime attend comme la commission.
+    await prisma.payment.create({
+      data: {
+        factureFormationId: facture.id,
+        provider: "manual_check",
+        type: "balance",
+        status: "succeeded",
+        amountCents: 120_000,
+        paidAt: o.payee ?? new Date("2020-01-20T10:00:00Z"),
+      },
+    });
     const rapport = o.rapport === undefined ? "2020-01-22" : o.rapport;
     await prisma.garantieJourneeIa.create({
       data: {
@@ -267,6 +278,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
     await prisma.garantieJourneeIa.deleteMany({ where: { clientId: { in: clients } } });
+    await prisma.payment.deleteMany({ where: { factureFormation: { clientId: { in: clients } } } });
     await prisma.factureFormation.deleteMany({ where: { clientId: { in: clients } } });
     await prisma.devis.deleteMany({ where: { clientId: { in: clients } } });
     await prisma.client.deleteMany({ where: { id: { in: clients } } });

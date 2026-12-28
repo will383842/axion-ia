@@ -43,7 +43,7 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
-import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import {
   APPORTEURS_QUESTIONS_LLMS,
@@ -76,6 +76,11 @@ import {
 } from "@/app/_llms/collaborateurs";
 import { casPourLlms, sectionCasLlms } from "@/app/_llms/cas";
 import { sectionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
+import {
+  PAGES_PUBLICS_ET_SECTEURS,
+  PAGES_REFERENCE_EN_BREF,
+  lignesEnBrefLlms,
+} from "@/app/_llms/pages-en-bref";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -138,7 +143,7 @@ export async function GET() {
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
   // jetons `{{price:…}}`, résolus au rendu depuis `pricing.ts` (cf. `pricing-tokens.ts`).
-  const renderFr = (s: string) => collapsePriceProseDuplicates(resolvePriceTokens(s, "fr"));
+  const renderFr = (s: string) => resoudreJetonsPublics(s);
 
   // La FAQ partagée (`transversal.ts`) : ses RÉPONSES ne sont plus recopiées ici. Elles portent
   // des affirmations que le code ne prouve pas (chiffres de résultat, délais, frais), et les
@@ -204,6 +209,16 @@ export async function GET() {
     BRAS_DROIT_IA.paragraphe,
   ].join("\n");
 
+  // Pages 2027 en ligne : une ligne par page, texte du bloc « En bref » de la page.
+  const lignesEnBref = lignesEnBrefLlms(
+    [...PAGES_PUBLICS_ET_SECTEURS, ...PAGES_REFERENCE_EN_BREF],
+    SITE_URL,
+  );
+  const sectionEnBref =
+    lignesEnBref.length > 0
+      ? `## Publics, secteurs et pages de référence\n\n${lignesEnBref.join("\n")}\n\n`
+      : "";
+
   const body = `${enteteLlms(SITE_URL)}
 
 ${parOuCommencerLlms(SITE_URL)}
@@ -216,7 +231,7 @@ ${sectionQuestionsCompletesLlms(SITE_URL)}
 
 ${sectionGlossaireLlms(SITE_URL)}
 
-## FAQ
+${sectionEnBref}## FAQ
 
 Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
 

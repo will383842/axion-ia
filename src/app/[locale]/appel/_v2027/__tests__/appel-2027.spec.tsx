@@ -511,6 +511,8 @@ describe("gardes de source", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     expect(css).not.toMatch(/gradient\([^)]*\b(?:blue|bleu)\b/i);
     expect(css).not.toMatch(/menthe/i);
+    // Sans cette règle, la flèche « Changer de créneau » s'étire sur toute la largeur (174 px vus le 28/12).
+    expect(css).toContain(".p27 .rdm .retour svg{width:22px;height:22px}");
     for (const sel of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/^([^{}@\s][^{}]*)\{/gm)) {
       for (const s of sel[1]!.split(",")) expect(s.trim(), s).toMatch(/^\.p27\b/);
     }

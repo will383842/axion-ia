@@ -4,6 +4,14 @@
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
 
-export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceRegion> }) {
-  return <CarteFranceUnique usage="presence" presence={presence} />;
+export function CarteRegions({
+  presence,
+  hrefFiche,
+}: {
+  presence: ReadonlyArray<PresenceRegion>;
+  hrefFiche?: (slug: string) => string;
+}) {
+  return (
+    <CarteFranceUnique usage="presence" presence={presence} {...(hrefFiche ? { hrefFiche } : {})} />
+  );
 }

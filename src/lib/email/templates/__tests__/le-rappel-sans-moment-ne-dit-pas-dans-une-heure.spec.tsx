@@ -134,81 +134,82 @@ describe("rappel sans moment : seul ce qui est connu est dit", () => {
 const AVANT: Record<string, { objet: string; sha: string }> = {
   "fr|confirmation|defaut": {
     objet: "Confirmé : vendredi 25 septembre à 11:30",
-    sha: "69672311286f31efeefabe93473be5e22403cf6528a70870255909bb65f14d70",
+    sha: "7650c393ecef0e24d5111b4cfdc482cc790f47d58a26b3b17002b48538d3a2f6",
   },
   "fr|confirmation|diagnostic": {
     objet: "Votre échange : vendredi 25 septembre à 11:30",
-    sha: "971cd7e86a068746b42288970720763bfeb5d18bec62677bd42ce5334974ab65",
+    sha: "6f69c1f5e58bb6e19158aac1408f1c972db0a1fd3dfb5267147e08a73173f33d",
   },
   "fr|confirmation|echange_projet": {
     objet: "Échange projet : vendredi 25 septembre à…",
-    sha: "f8d2d93c70d7a229bcc9080008f5f7c45bf45ef307b611daa47101c90ed7d3e0",
+    sha: "2978be94f0a15a6f708d301b00d12b4da15f87cffada73af68b79ca66a7e3171",
   },
   "fr|j1|defaut": {
     objet: "Rappel : rendez-vous demain à 11:30",
-    sha: "7885031bcd1a294a161678a1d12b881b31e4e9fc3d7deb887da7bf9e28c325d1",
+    sha: "b4751d152f4a6acef9c9f6521fd03b41f4d929e7aed3396aa2ba70c2d8d1e5c3",
   },
   "fr|j1|diagnostic": {
     objet: "Rappel : votre échange demain à 11:30",
-    sha: "ec34cc94f51009b300c8ed199946a00835af3114edc2fdd13f4860bf39098a86",
+    sha: "98b96dfd1619c5ca5f5c8c1a9d00bbddad8971565ceb333f09564db3e820b85d",
   },
   "fr|j1|echange_projet": {
     objet: "Rappel : votre échange projet demain à 11:30",
-    sha: "945dc04794e1d42785441765dff55e57e5c06d00c58f082e6edb02df857c695f",
+    sha: "e94e0759964732ba66003ac41eb96a4f8850a1518188efa174f380cda25b1858",
   },
   "fr|h1|defaut": {
     objet: "Rendez-vous dans une heure, à 11:30",
-    sha: "1a067be1efba79a748b4daccb7bbaf4ce36f800f677210c1b5c67011cda0f31a",
+    sha: "b6fdf86a41e115c77865ef198881a3c4d2c845c0549fe4583c16328b756f0e44",
   },
   "fr|h1|diagnostic": {
     objet: "Votre échange dans une heure, à 11:30",
-    sha: "4bfb5747256247a801272beebc76c4c3ece5aa900750307e25b7a837def81ae7",
+    sha: "caa2bf1f703b075217d9173698cc8feed44027bda347b6b3822d1832d3f2b45d",
   },
   "fr|h1|echange_projet": {
     objet: "Votre échange projet dans une heure, à 11:30",
-    sha: "a0133d2e1b644eef8d27ee255fc3df0e3678af17d9beacd76841fefbe6b58a48",
+    sha: "92f601acbfc10fed43065e2a01f10d136d265031354a16e11931c622474b14b2",
   },
   "en|confirmation|defaut": {
     objet: "Confirmed: vendredi 25 septembre at 11:30",
-    sha: "1731cdb1f3365aa8952dcb47f632459c80b947625081944b76dcc008502cafe5",
+    sha: "4e229f4006f113f78fca73529d91acb45ae7c2d20a30defc83805bf2ceec606d",
   },
   "en|confirmation|diagnostic": {
     objet: "Confirmed: vendredi 25 septembre at 11:30",
-    sha: "1731cdb1f3365aa8952dcb47f632459c80b947625081944b76dcc008502cafe5",
+    sha: "4e229f4006f113f78fca73529d91acb45ae7c2d20a30defc83805bf2ceec606d",
   },
   "en|confirmation|echange_projet": {
     objet: "Confirmed: vendredi 25 septembre at 11:30",
-    sha: "1731cdb1f3365aa8952dcb47f632459c80b947625081944b76dcc008502cafe5",
+    sha: "4e229f4006f113f78fca73529d91acb45ae7c2d20a30defc83805bf2ceec606d",
   },
   "en|j1|defaut": {
     objet: "Reminder: meeting tomorrow at 11:30",
-    sha: "837b08ca5a7450394f463f5dce7cfbf1b1ec7b7382c4544e38eccdfe470a223b",
+    sha: "b40cc75c1cda9a56ca545629539e9c38b7cd98deca95bfd52a2691694e991e3d",
   },
   "en|j1|diagnostic": {
     objet: "Reminder: meeting tomorrow at 11:30",
-    sha: "837b08ca5a7450394f463f5dce7cfbf1b1ec7b7382c4544e38eccdfe470a223b",
+    sha: "b40cc75c1cda9a56ca545629539e9c38b7cd98deca95bfd52a2691694e991e3d",
   },
   "en|j1|echange_projet": {
     objet: "Reminder: meeting tomorrow at 11:30",
-    sha: "837b08ca5a7450394f463f5dce7cfbf1b1ec7b7382c4544e38eccdfe470a223b",
+    sha: "b40cc75c1cda9a56ca545629539e9c38b7cd98deca95bfd52a2691694e991e3d",
   },
   "en|h1|defaut": {
     objet: "Meeting in one hour, at 11:30",
-    sha: "637281cb7fbb92c7cd247270e2604a49f51640d109a74901c71ef0c4f767d64d",
+    sha: "e8be9744a6f1c2972665ad0b3cd5df4418a14f853a7a5ab91e5f5026793d34f2",
   },
   "en|h1|diagnostic": {
     objet: "Meeting in one hour, at 11:30",
-    sha: "637281cb7fbb92c7cd247270e2604a49f51640d109a74901c71ef0c4f767d64d",
+    sha: "e8be9744a6f1c2972665ad0b3cd5df4418a14f853a7a5ab91e5f5026793d34f2",
   },
   "en|h1|echange_projet": {
     objet: "Meeting in one hour, at 11:30",
-    sha: "637281cb7fbb92c7cd247270e2604a49f51640d109a74901c71ef0c4f767d64d",
+    sha: "e8be9744a6f1c2972665ad0b3cd5df4418a14f853a7a5ab91e5f5026793d34f2",
   },
 };
 
 // Lot EC : les 3 entrées fr|…|diagnostic ont été recalées (objet, surtitre ou titre sans « Diagnostic IA »).
 // Slogan unique (22/12/2026) : les 18 empreintes recalées ; seule la ligne du slogan change dans l'en-tête.
 // Recette du 26/12/2026 : les 18 empreintes recalées ; seuls les tirets longs du texte changent.
+// Adresse du 28/12/2026 : les 18 empreintes recalées ; seul le complément d'adresse du pied de page disparaît.
 describe("rappel avec moment : identique à origin/main", () => {
   const DETAIL = {
     prenom: "Camille",

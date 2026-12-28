@@ -17,6 +17,7 @@ import {
   projetsADocuments,
   SELECT_INSCRIPTION,
   SELECT_PROJET_A_DOCUMENTS,
+  sessionsAuxNomsOuverts,
   sessionsSansAutreEntreprise,
   type InscriptionLue,
   type PerimetreClient,
@@ -31,6 +32,7 @@ import type { PrestationVue } from "@/server/qualiopi/espace-client/vue-prestati
 
 import { Prisma, type DocumentType } from "../../../../prisma/generated/client";
 import { lirePerimetre } from "./perimetre";
+import { documentsRemisAutrement } from "./presentation";
 import { chargerPrestations, lireMesPrestations } from "./prestations";
 import {
   cleDepuisAdresse,
@@ -154,33 +156,54 @@ function sessionNommee(f: FactureLue): string | null {
 }
 
 /**
- * Le fichier de chaque facture DÉJÀ autorisée, s'il est du type annoncé et ne nomme le salarié d'aucune
- * autre entreprise. Sinon elle n'y est pas : la ligne reste, sans bouton.
+ * Le fichier d'une facture de session, ou d'une place, nomme des stagiaires. Toutes les sessions d'où peut
+ * venir un nom, celle de l'avoir et celle de sa facture d'origine ; `null` : aucune, il ne nomme personne.
+ */
+function sessionsDesNoms(f: FactureLue): readonly (string | null)[] | null {
+  const liees = [f, ...(f.avoirDe ? [f.avoirDe] : [])].filter(
+    (x) => x.sessionId !== null || x.enrollmentId !== null,
+  );
+  return liees.length === 0 ? null : liees.map((x) => x.sessionId);
+}
+
+/**
+ * Le fichier de chaque facture DÉJÀ autorisée, s'il est du type annoncé, ne nomme le salarié d'aucune autre
+ * entreprise, ni un stagiaire d'une session d'avant leur information. Sinon elle n'y est pas : la ligne et
+ * ses montants restent, sans bouton.
  */
 async function lireFichiersDeFactures(
   db: Lecteur,
   perimetre: PerimetreClient,
   factures: readonly FactureLue[],
 ): Promise<ReadonlyMap<string, Fichier>> {
-  const ids = [...new Set(factures.flatMap((f) => sessionNommee(f) ?? []))];
-  const [fichiers, sessions] = await Promise.all([
+  const ids = [
+    ...new Set(factures.flatMap((f) => (sessionsDesNoms(f) ?? []).filter((id) => id !== null))),
+  ];
+  const sessionsDe = (regle: Prisma.TrainingSessionWhereInput) =>
+    ids.length === 0
+      ? []
+      : db.trainingSession.findMany({
+          where: { AND: [regle, { id: { in: ids } }] },
+          select: { id: true },
+        });
+  const [fichiers, sansAutre, ouvertes] = await Promise.all([
     lireFichiersLies(
       db,
       factures.map((f) => f.documentId),
       ["facture", "avoir"],
     ),
-    ids.length === 0
-      ? []
-      : db.trainingSession.findMany({
-          where: { AND: [sessionsSansAutreEntreprise(perimetre), { id: { in: ids } }] },
-          select: { id: true },
-        }),
+    sessionsDe(sessionsSansAutreEntreprise(perimetre)),
+    sessionsDe(sessionsAuxNomsOuverts()),
   ]);
-  const propres = new Set(sessions.map((s) => s.id));
+  const propres = new Set(sansAutre.map((s) => s.id));
+  const auxNomsOuverts = new Set(ouvertes.map((s) => s.id));
   return new Map(
     factures.flatMap((f): [string, Fichier][] => {
       const d = fichiers.get(f.documentId ?? "");
       if (d?.type !== typeDeFacture(f)) return [];
+      // Une place sans session connue : rien ne prouve que le stagiaire a été informé.
+      const noms = sessionsDesNoms(f) ?? [];
+      if (!noms.every((id) => id !== null && auxNomsOuverts.has(id))) return [];
       const nommee = sessionNommee(f);
       return nommee === null || propres.has(nommee) ? [[f.id, d]] : [];
     }),
@@ -542,7 +565,7 @@ const lirePourRole = cache(async (clientId: string, role: RoleEspaceClient) => {
     const lien = liens.find((id) => id !== null && index.has(id));
     return { ...piece, prestation: index.get(lien ?? "") ?? null };
   });
-  return { pieces, tronque };
+  return { pieces, tronque, remisAutrement: documentsRemisAutrement(role, prestations) };
 });
 
 export const lireMesPieces: LireMesPieces = (membre) => lirePourRole(membre.clientId, membre.role);

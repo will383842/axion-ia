@@ -108,7 +108,7 @@ describe("v2027 reste importable dans le worker", () => {
       import("../interrupteur"),
       import("../familles/index"),
     ]);
-    expect(choix.chassisPour("contact-confirmed", { apercu: false })).toBe("ancienne");
+    expect(choix.chassisPour("contact-confirmed", { apercu: false })).toBe("v2027");
     expect(familles.famille2027("contact-confirmed")).toBe("transactionnel");
     expect(typeof brancher.chassisAlternatifPour).toBe("function");
     expect(Object.keys(registre.HABILLAGES).sort()).toEqual(

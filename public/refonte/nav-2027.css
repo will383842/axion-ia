@@ -1667,8 +1667,13 @@ body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-f
 }
 @media (min-width: 768px) {
   .pd-groupes {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 32px 32px;
+  }
+  .pd-col-pile {
+    display: grid;
+    gap: 32px;
+    align-content: start;
   }
   .pd-grp {
     background: none;
@@ -1686,13 +1691,7 @@ body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-f
     gap: 48px;
   }
   .pd-groupes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 48px;
-  }
-  .pd-col-pile {
-    display: grid;
-    gap: 32px;
-    align-content: start;
   }
 
   .pd-pied .pd-ident > a.pd-haut {
@@ -1729,6 +1728,9 @@ body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-f
 .pd-t3 {
   background: var(--color-pep-vert-light);
 }
+.pd-t4 {
+  background: var(--color-pep-or-soft);
+}
 .pd-forme {
   display: block;
   width: 14px;
@@ -1740,6 +1742,9 @@ body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-f
 }
 .pd-f1 {
   border-radius: 3px;
+}
+.pd-f4 {
+  border-radius: 14px 14px 0 0;
 }
 .pd-f2 {
   transform: rotate(45deg) scale(0.85);

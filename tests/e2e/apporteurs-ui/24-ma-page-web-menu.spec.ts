@@ -2,7 +2,7 @@
 // « Accueil ». Décision du fondateur du 10/12. Demande le serveur lancé avec APPORTEUR_SUPPORTS_FICHES_ENABLED=true
 // et E2E_SUPPORTS_FICHES=1 ; sinon la spec se saute. À 360 et 390 px : la barre du bas garde quatre cases, aucun
 // libellé ne déborde de sa case, aucune case ne chevauche l'autre, « Ma page web » se rejoint depuis l'en-tête, le
-// logo « Axion-IA.com » reste sur une ligne. À 1280 px : sixième entrée, texte ≥ 17 px. Captures 390 et 1280.
+// logo « Axion-IA.com » reste entier (ou sur une ligne). À 1280 px : sixième entrée, texte ≥ 17 px. Captures 390 et 1280.
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
@@ -57,21 +57,29 @@ for (const largeur of [360, 390] as const) {
     await expect(lien).toHaveAttribute("aria-current", "page");
     // Les éléments de l'en-tête ne se recouvrent pas et restent dans l'écran.
     const boites = await entete
-      .locator("p, a, button")
+      .locator(":scope > img, p, a, button")
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
     for (let i = 0; i < boites.length; i++) {
       expect(boites[i].right, "dans l'écran").toBeLessThanOrEqual(largeur + 0.5);
       for (let j = i + 1; j < boites.length; j++)
         expect(recouvre(boites[i], boites[j])).toBe(false);
     }
-    // Le logo tient sur une ligne.
-    const marque = await entete
-      .locator("p")
-      .first()
-      .evaluate(
-        (e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+    // La marque : le logo officiel entier (cadre V10, 1229 × 521), ou le texte sur une ligne (ancien cadre).
+    const logo = entete.getByRole("img", { name: "Axion-IA.com" });
+    if ((await logo.count()) > 0) {
+      const forme = await logo.evaluate(
+        (e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height,
       );
-    expect(marque).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(forme - 1229 / 521)).toBeLessThanOrEqual(0.05);
+    } else {
+      const lignes = await entete
+        .locator("p")
+        .first()
+        .evaluate(
+          (e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+        );
+      expect(lignes).toBeLessThanOrEqual(1.5);
+    }
     // La barre du bas : quatre cases, libellés dans leur case, sans recouvrement.
     const barre = page.locator("nav.fixed");
     // Les cases VISIBLES : le cadre V10 range d'autres liens dans la feuille « Plus », fermée.

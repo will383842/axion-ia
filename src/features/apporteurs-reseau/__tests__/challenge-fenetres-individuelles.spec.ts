@@ -185,7 +185,16 @@ describe("R52 : le constat, la validation et la reprise lisent la même fenêtre
     expect(h.e.primes[0]!["statut"]).toBe("a_valider");
   });
 
+  it("réglage éteint : un challenge à niveaux n'est pas constaté", async () => {
+    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    h.e.apporteurs = [fiche(A1, "2027-01-10")];
+    vente(A1, "2027-06-20");
+    expect(await constaterChallenges(new Date("2028-01-02T08:00:00Z"))).toBe(0);
+    expect(h.e.primes).toEqual([]);
+  });
+
   it("réglage éteint : la durée n'est pas lue, le constat attend la fin du challenge", async () => {
+    h.e.challenges = [challenge({ ...DEMARRAGE, niveau: null })];
     delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
     h.e.apporteurs = [fiche(A1, "2027-01-10")];
     vente(A1, "2027-06-20");
