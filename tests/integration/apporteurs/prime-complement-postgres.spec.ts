@@ -947,8 +947,10 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   });
 
   describe("factures attendues : chaque versement dit son challenge, son montant et sa date", () => {
+    // La dernière phrase est celle du règlement généré : sans elle, le lecteur retient la plus proche
+    // des deux lectures (ordre des paiements ou des factures).
     const REGLE =
-      "Chaque niveau est versé au plus tard 30 jours après le paiement en entier de la Journée qui le fait atteindre.";
+      "Chaque niveau est versé au plus tard 30 jours après le paiement en entier de la Journée qui le fait atteindre. Les Journées se comptent dans l’ordre où elles sont payées en entier.";
     const attendues = async () => {
       const { lirePrimesAttendues } = await import("@/features/apporteurs-reseau/facture-recue");
       return (await lirePrimesAttendues({ apporteurId: a1 }))
