@@ -35,7 +35,8 @@ export function controlerActivation(
   const autres = Math.max(0, ctx.dejaUtiliseJour - propre);
   const plafond = ctx.plafondGenerationJour;
   const reste = plafond - autres;
-  if (reste < 1) return { ok: false, message: messagePlafondEpuise(plafond, autres) };
+  const reprise = c.status === "paused";
+  if (reste < 1) return { ok: false, message: messagePlafondEpuise(plafond, autres, reprise) };
 
   const sansMoi = { ...ctx, dejaUtiliseJour: autres };
   let rythme = demande;
@@ -62,6 +63,6 @@ export function controlerActivation(
     };
   }
 
-  const refus = refusBudget(sansMoi, rythme);
+  const refus = refusBudget(sansMoi, rythme, reprise);
   return refus === null ? { ok: true, rythme } : { ok: false, message: refus };
 }

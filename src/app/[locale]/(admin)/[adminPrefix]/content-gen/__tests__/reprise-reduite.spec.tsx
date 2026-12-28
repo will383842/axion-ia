@@ -85,6 +85,17 @@ describe("reprise au rythme réduit, ancien écran", () => {
     expect(redirection).not.toHaveBeenCalled();
   });
 
+  it("filtre de statut « En pause » : le message passe aussi par l'adresse", async () => {
+    lister.mockResolvedValue({ rows: [campagne("paused")], total: 1, page: 1, pageSize: 25 });
+    render(await CoverageListV2({ adminPrefix: "a", searchParams: { status: "paused" } }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Reprendre cette campagne" })[0]!);
+    await waitFor(() =>
+      expect(redirection).toHaveBeenCalledWith(
+        "/fr/a/content-gen/coverage?status=paused&reprise=4-10",
+      ),
+    );
+  });
+
   it("onglet « En pause » : la ligne disparaît, le message passe par l'adresse", async () => {
     render(await liste("paused", "paused"));
     fireEvent.click(screen.getAllByRole("button", { name: "Reprendre cette campagne" })[0]!);

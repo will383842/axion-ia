@@ -23,6 +23,8 @@ export async function lireLancement(
       startDate: true,
       startedAt: true,
       archivedAt: true,
+      endDate: true,
+      pausedAt: true,
     },
   });
   // `generatedCount` compte les mises en file : les travaux pas encore écrits restent à payer.

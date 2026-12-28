@@ -97,6 +97,8 @@ import {
   pauseCampaign,
   launchCampaign,
   resumeCampaign,
+  archiveCampaign,
+  unarchiveCampaign,
 } from "../coverage";
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -729,5 +731,47 @@ describe("relectures du 28/12 : statut avant budget, archivée, file hors transa
     campaignFindUniqueMock.mockResolvedValue({ ...brouillon, recurringSchedule: "0 9 * * 1" });
     await launchCampaign("campaign-1", "draft");
     expect(ordre).toEqual(["transaction fermée", "file"]);
+  });
+});
+
+describe("archivage : une campagne archivée ne reste pas active", () => {
+  it("archiver : running et scheduled passent en pause dans la même écriture", async () => {
+    await archiveCampaign("campaign-1");
+    expect(campaignUpdateManyMock).toHaveBeenCalledWith({
+      where: { id: "campaign-1", status: { in: ["running", "scheduled"] } },
+      data: { archivedAt: expect.any(Date), status: "paused", pausedAt: expect.any(Date) },
+    });
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("archiver un brouillon ou une campagne terminée : statut inchangé", async () => {
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    await archiveCampaign("campaign-1");
+    expect(campaignUpdateMock).toHaveBeenCalledWith({
+      where: { id: "campaign-1" },
+      data: { archivedAt: expect.any(Date) },
+    });
+  });
+
+  it("désarchiver une ancienne campagne restée active : remise en pause", async () => {
+    await unarchiveCampaign("campaign-1");
+    expect(campaignUpdateManyMock).toHaveBeenCalledWith({
+      where: {
+        id: "campaign-1",
+        status: { in: ["running", "scheduled"] },
+        archivedAt: { not: null },
+      },
+      data: { archivedAt: null, status: "paused", pausedAt: expect.any(Date) },
+    });
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it("désarchiver les autres : statut inchangé", async () => {
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    await unarchiveCampaign("campaign-1");
+    expect(campaignUpdateMock).toHaveBeenCalledWith({
+      where: { id: "campaign-1" },
+      data: { archivedAt: null },
+    });
   });
 });

@@ -52,11 +52,8 @@ async function appliquer(
   if (prefixe === null) return;
   const page = lienConsole(prefixe, "campagnes");
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
-  }
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
+  if (!peutEcrire(session?.user?.role ?? null)) return;
   const id = formData.get("id");
   if (typeof id !== "string" || id === "") return;
   let erreur: string | undefined;
@@ -121,7 +118,7 @@ async function ecrireNouvelle(
   maintenant: Date,
   ecrites: string[],
   repetables: Array<readonly [string, string | null]>,
-  admin: AdminSession | null,
+  admin: AdminSession,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -184,7 +181,6 @@ async function ecrireNouvelle(
     try {
       // Déjà sous verrou et déjà contrôlé : le cœur, pas `launchCampaign` (qui reprendrait le
       // verrou). La garde de rôle de `launchCampaign` est faite par l'appelant (`admin`).
-      if (!admin) throw new Error("forbidden");
       const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
       repetables.push([id, bascule.recurringSchedule]);
@@ -242,11 +238,15 @@ async function etatReel(ids: ReadonlyArray<string>): Promise<string> {
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
+  // Droits AVANT toute lecture, pour les trois boutons (créer un brouillon exige déjà ce rôle).
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
+  if (!peutEcrire(session?.user?.role ?? null)) return;
+  let admin: AdminSession;
+  try {
+    admin = await requireAdmin();
+  } catch {
+    return;
   }
   const champs = champsDepuisPaires(formData.entries());
   const maintenant = new Date();
@@ -261,9 +261,6 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   const ecrites: string[] = [];
   const repetables: Array<readonly [string, string | null]> = [];
   try {
-    // Lancer est réservé aux administrateurs (plus étroit que `peutEcrire`) : vérifié avant toute
-    // écriture.
-    const admin = mode === "lancer" ? await requireAdmin() : null;
     const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
       lancer: mode === "lancer",
     });

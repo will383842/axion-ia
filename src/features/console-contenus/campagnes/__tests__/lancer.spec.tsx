@@ -25,6 +25,7 @@ const RECAP: RecapLancement = {
   debutJour: "2026-12-20",
   finEstimeeJour: "2026-12-21",
   relectureObligatoire: true,
+  pauseDepuis: "",
 };
 
 function rendre(plan: PlanLancement, peutLancer = true, erreur?: string) {
@@ -59,6 +60,12 @@ describe("bloc « Lancer »", () => {
     expect(champs.get("rythmeAffiche")).toBe("5");
     expect(champs.get("restantAffiche")).toBe("6");
     expect(champs.get("maxAffiche")).toBe("18");
+    expect(
+      ["coutAffiche", "relectureAffiche", "departAffiche", "debutAffiche", "pauseAffiche"].map(
+        (c) => champs.get(c),
+      ),
+    ).toEqual(["3", "1", "1", "2026-12-20", ""]);
+    expect(texte).toContain("Maximum possible, hors reprises d'articles en échec");
     expect(String(champs.get("jeton"))).toMatch(/^[0-9a-f-]{36}$/);
     expect(screen.getByRole("button", { name: "Confirmer et lancer" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Annuler" })).toBeTruthy();
@@ -81,6 +88,19 @@ describe("bloc « Lancer »", () => {
       "Lancement impossible. Budget du jour trop petit.",
     );
     expect(container.querySelector("form")).toBeNull();
+  });
+
+  it("refus d'une reprise : textes de reprise", () => {
+    const { container } = rendre({ ok: false, reprise: true, message: "Budget trop petit." });
+    expect(screen.getByRole("heading", { name: "Reprendre la campagne" })).toBeTruthy();
+    expect(container.textContent).toContain(
+      "Reprise impossible. Budget trop petit. Elle reste en pause.",
+    );
+  });
+
+  it("confirmation refusée et lancement impossible : un seul message", () => {
+    rendre({ ok: false, message: "Budget trop petit." }, true, "Budget trop petit.");
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
 
   it("rôle qui ne lance pas : aucun formulaire ; erreur d'action annoncée", () => {

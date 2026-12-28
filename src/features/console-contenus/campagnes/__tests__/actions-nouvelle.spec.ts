@@ -150,7 +150,7 @@ describe("nouvelle campagne : droits et valeurs forgées", () => {
   it("rôle lecteur refusé : rien n'est créé ni lancé", async () => {
     role.mockReturnValue("lecteur");
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(vers).toContain("?erreur=");
+    expect(vers).toBe("");
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
   });
@@ -619,8 +619,6 @@ describe("nouvelle campagne : contexte relu sous le verrou, état réel après e
 });
 
 describe("nouvelle campagne : verrou unique, journal, garde administrateur", () => {
-  const decode = (v: string): string => decodeURIComponent(v).replace(/\+/g, " ");
-
   it("le verrou n'est pris qu'une fois", async () => {
     await destination(lancerNouvelleCampagne(formulaire()));
     expect(transactions).toHaveBeenCalledTimes(1);
@@ -644,7 +642,8 @@ describe("nouvelle campagne : verrou unique, journal, garde administrateur", () 
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
-    expect(decode(vers)).toContain("Réservé aux administrateurs");
+    // Aucune redirection : elle révélerait le préfixe de la console.
+    expect(vers).toBe("");
   });
 
   it("transaction qui expire après le lancement : succès, journal une fois", async () => {
@@ -652,5 +651,19 @@ describe("nouvelle campagne : verrou unique, journal, garde administrateur", () 
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
     expect(vers).toContain("fait=");
     expect(journal).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("nouvelle campagne : requireAdmin avant toute lecture", () => {
+  it.each([
+    ["lancer", lancerNouvelleCampagne],
+    ["brouillon", brouillonNouvelleCampagne],
+    ["affiner", affinerNouvelleCampagne],
+  ])("%s : refusé sans lecture, sans redirection", async (_n, agir) => {
+    exigerAdmin.mockRejectedValue(new Error("forbidden"));
+    expect(await destination(agir(formulaire()))).toBe("");
+    expect(contexte).not.toHaveBeenCalled();
+    expect(transactions).not.toHaveBeenCalled();
+    expect(creer).not.toHaveBeenCalled();
   });
 });

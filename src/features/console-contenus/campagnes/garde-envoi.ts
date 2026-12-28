@@ -7,7 +7,7 @@ const DUREE_JETON_S = 600;
 
 export const MESSAGE_PANNE_JETON = "Service momentané indisponible, réessayez.";
 export const MESSAGE_JETON_DEJA_PRIS =
-  "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.";
+  "Ce récapitulatif a déjà été envoyé : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.";
 const FENETRE_DOUBLON_MS = 10 * 60_000;
 
 /**

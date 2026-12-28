@@ -501,19 +501,25 @@ export function rythmeSimultaneDuPlan(
 export function refusBudget(
   ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour" | "coutMaxParContenuUsd">,
   rythmeTotal: number,
+  reprise = false,
 ): string | null {
   const budget = ctx.budgetJour?.valeur;
   if (budget == null || !Number.isFinite(budget) || budget <= 0) {
-    return "Budget du jour non réglé : fixez-le dans les réglages avant de lancer. Vous pouvez garder la campagne en brouillon.";
+    return reprise
+      ? "Budget du jour non réglé : fixez-le dans les réglages avant de reprendre."
+      : "Budget du jour non réglé : fixez-le dans les réglages avant de lancer. Vous pouvez garder la campagne en brouillon.";
   }
   const reserve = reservationJourUsd(ctx, rythmeTotal);
   if (reserve <= budget) return null;
-  return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
+  return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme${reprise ? " avant de reprendre" : " ou gardez la campagne en brouillon"}.`;
 }
 
 /** Refus « plafond commun épuisé » : même phrase pour le formulaire court et le contrôle commun. */
-export function messagePlafondEpuise(plafond: number, deja: number): string {
-  return `Le plafond commun de ${plafond} par jour est déjà épuisé par les autres campagnes (${deja}) : lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.`;
+export function messagePlafondEpuise(plafond: number, deja: number, reprise = false): string {
+  const suite = reprise
+    ? "la reprendre le dépasserait. Libérez du rythme."
+    : "lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.";
+  return `Le plafond commun de ${plafond} par jour est déjà épuisé par les autres campagnes (${deja}) : ${suite}`;
 }
 
 const LONGUEUR_MAX_RETOUR = 60;

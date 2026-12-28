@@ -86,6 +86,11 @@ async function formulaire(id: string): Promise<FormData> {
   f.set("rythmeAffiche", String(r.rythmeReel));
   f.set("restantAffiche", String(r.restant ?? ""));
   f.set("maxAffiche", String(r.coutMaxUsd ?? ""));
+  f.set("coutAffiche", String(r.coutMaxParContenuUsd));
+  f.set("relectureAffiche", r.relectureObligatoire ? "1" : "0");
+  f.set("departAffiche", r.departImmediat ? "1" : "0");
+  f.set("debutAffiche", r.debutJour);
+  f.set("pauseAffiche", r.pauseDepuis);
   numero += 1;
   f.set("jeton", `jeton-essai-verrou-${numero}`);
   return f;

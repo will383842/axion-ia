@@ -31,15 +31,18 @@ export function Lancer({
   erreur?: string | undefined;
 }) {
   const annuler = lienConsole(adminPrefix, "campagnes");
-  const reprise = plan.ok && plan.recap.statut === "paused";
+  const reprise = plan.ok ? plan.recap.statut === "paused" : plan.reprise === true;
   return (
     <section className="cc-nv-recap" id="lancer" aria-labelledby="lancer-titre">
       <h2 id="lancer-titre" tabIndex={-1}>
         {plan.ok
           ? `${reprise ? "Reprendre" : "Lancer"} « ${plan.recap.nom} »`
-          : "Lancer une campagne"}
+          : reprise
+            ? "Reprendre la campagne"
+            : "Lancer une campagne"}
       </h2>
-      {erreur ? (
+      {/* Lancement impossible : le motif du plan suffit, on ne le dit pas deux fois. */}
+      {erreur && plan.ok ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
@@ -47,7 +50,9 @@ export function Lancer({
       {!plan.ok ? (
         <>
           <p role="alert" className="cc-camp-erreur">
-            <strong>Lancement impossible.</strong> {plan.message}
+            <strong>{reprise ? "Reprise impossible." : "Lancement impossible."}</strong>{" "}
+            {plan.message}
+            {reprise ? " Elle reste en pause." : ""}
           </p>
           <div className="cc-camp-actions">
             <a className="cc-btn cc-btn-s" href={annuler}>
@@ -89,7 +94,7 @@ function Detail({
           <dl className="cc-nv-couts">
             <dt>Coût estimé</dt>
             <dd>{usd(r.coutEstimeUsd!)}</dd>
-            <dt>Maximum possible</dt>
+            <dt>Maximum possible, hors reprises d&apos;articles en échec</dt>
             <dd>
               {usd(r.coutMaxUsd!)} ({r.restant} × {usd(r.coutMaxParContenuUsd)})
             </dd>
@@ -126,6 +131,15 @@ function Detail({
             <input type="hidden" name="rythmeAffiche" value={r.rythmeReel} />
             <input type="hidden" name="restantAffiche" value={r.restant ?? ""} />
             <input type="hidden" name="maxAffiche" value={r.coutMaxUsd ?? ""} />
+            <input type="hidden" name="coutAffiche" value={r.coutMaxParContenuUsd} />
+            <input
+              type="hidden"
+              name="relectureAffiche"
+              value={r.relectureObligatoire ? "1" : "0"}
+            />
+            <input type="hidden" name="departAffiche" value={r.departImmediat ? "1" : "0"} />
+            <input type="hidden" name="debutAffiche" value={r.debutJour} />
+            <input type="hidden" name="pauseAffiche" value={r.pauseDepuis} />
             <input type="hidden" name="jeton" value={randomUUID()} />
             <SubmitButton
               className="cc-btn cc-btn-p"

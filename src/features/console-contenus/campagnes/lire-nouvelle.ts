@@ -70,7 +70,8 @@ export async function lireContexteNouvelle(
     }),
     db.coverageCampaign.aggregate({
       _sum: { dailyArticles: true },
-      where: { status: { in: ["running", "scheduled"] } },
+      // Une campagne archivée n'écrit plus : elle n'occupe pas le plafond.
+      where: { status: { in: ["running", "scheduled"] }, archivedAt: null },
     }),
   ]);
   const articles = new Map<string, number>(
