@@ -44,12 +44,22 @@ export interface DonneesPublies {
   readonly indisponible: boolean;
   /** Filtre de famille actif et fenêtre de 1 000 articles pleine : la liste peut être incomplète. */
   readonly limite: boolean;
+  /** Filtre `?campagne=` : `null` sans filtre ; `nom: null` si la campagne n'existe pas. */
+  readonly campagne: { readonly id: string; readonly nom: string | null } | null;
 }
 
 /** `?filtre=` inconnu ou absent → « tout ». */
 export function lireFiltre(brut: string | string[] | undefined): FiltrePublies {
   const v = Array.isArray(brut) ? brut[0] : brut;
   return FILTRES_PUBLIES.find((f) => f === v) ?? "tout";
+}
+
+const ID_CAMPAGNE = /^[a-z0-9]{10,40}$/i;
+
+/** `?campagne=` : `undefined` sans filtre. Une valeur mal formée reste un filtre (voir `lirePublies`). */
+export function lireCampagne(brut: string | string[] | undefined): string | undefined {
+  const v = Array.isArray(brut) ? brut[0] : brut;
+  return v === undefined || v === "" ? undefined : v;
 }
 
 /** `?page=` invalide (absent, non entier, < 1) → 1. */
@@ -70,6 +80,7 @@ const INDISPONIBLE = (page: number): DonneesPublies => ({
   lignes: [],
   indisponible: true,
   limite: false,
+  campagne: null,
 });
 
 interface ArticleBrut {
@@ -127,8 +138,9 @@ export async function lirePublies(
   filtre: FiltrePublies,
   pageDemandee: number,
   maintenant: Date,
+  campagneId?: string,
 ): Promise<DonneesPublies> {
-  const where = { status: "published" as const, publishedAt: { not: null } };
+  const tous = { status: "published" as const, publishedAt: { not: null } };
   // « Dont N cette semaine » : articles publiés (statut `published`) depuis le lundi de Paris,
   // la même base que « Publiés cette semaine » de l'accueil.
   const lundi = debutSemaineLundi(aujourdhuiParis(maintenant));
@@ -136,6 +148,26 @@ export async function lirePublies(
   debutLarge.setUTCDate(debutLarge.getUTCDate() - 1);
 
   try {
+    let campagne: DonneesPublies["campagne"] = null;
+    let where: typeof tous & { generatedByJobId?: { in: string[] } } = tous;
+    if (campagneId !== undefined) {
+      const trouvee = ID_CAMPAGNE.test(campagneId)
+        ? await prisma.coverageCampaign.findUnique({
+            where: { id: campagneId },
+            select: { name: true },
+          })
+        : null;
+      campagne = { id: campagneId, nom: trouvee?.name ?? null };
+      // Campagne inconnue : liste vide, jamais tout le site.
+      if (!trouvee) return { ...INDISPONIBLE(1), indisponible: false, campagne };
+      // `generatedByJobId` est une colonne simple, sans relation : on passe par les travaux.
+      const jobs = await prisma.contentGenJob.findMany({
+        where: { campaignId: campagneId },
+        select: { id: true },
+      });
+      where = { ...tous, generatedByJobId: { in: jobs.map((j) => j.id) } };
+    }
+
     const [enLigne, somme, recents] = await Promise.all([
       prisma.article.count({ where }),
       prisma.article.aggregate({ where, _sum: { viewsCount: true } }),
@@ -170,6 +202,7 @@ export async function lirePublies(
         lignes: await enLignes(articles),
         indisponible: false,
         limite: false,
+        campagne,
       };
     }
 
@@ -192,6 +225,7 @@ export async function lirePublies(
       lignes: filtrees.slice((page - 1) * LIGNES_PAR_PAGE, page * LIGNES_PAR_PAGE),
       indisponible: false,
       limite: articles.length >= FENETRE_FILTRE,
+      campagne,
     };
   } catch (erreur) {
     console.error("[publies] lecture indisponible", erreur);
