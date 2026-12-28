@@ -51,6 +51,7 @@ import {
   type TextesSaisis,
 } from "./challenge-reglement-genere";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { empreinteProgrammee } from "./challenge-publication-programmee";
 import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { niveauDe } from "./challenge-paliers";
@@ -191,9 +192,13 @@ async function programmationPerdue(id: string): Promise<boolean> {
   try {
     const c = await prisma.challengeApporteur.findUnique({
       where: { id },
-      select: { statut: true, publicationProgrammeeLe: true },
     });
-    return c?.statut === "brouillon" && !!c.publicationProgrammeeLe;
+    // Même question que le passage du jour dit : enregistré sans rien changer, elle a toujours lieu.
+    return (
+      c?.statut === "brouillon" &&
+      !!c.publicationProgrammeeLe &&
+      (await empreinteProgrammee(c)) !== c.programmeeEmpreinte
+    );
   } catch {
     return false;
   }

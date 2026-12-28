@@ -55,11 +55,11 @@ export function jourSeuilFacture(preuves: readonly PreuvePayee[], seuil: number)
   return null;
 }
 
-/** Le dernier rapport NÉCESSAIRE au seuil : ceux des premières Journées datées, dans l'ordre des factures. */
+/** Le dernier rapport NÉCESSAIRE au seuil : ceux des Journées dont le rapport est remis le plus tôt. */
 function dernierRapportDesPreuves(preuves: readonly PreuvePayee[], seuil: number): string | null {
   const datees = preuves
     .filter((p): p is PreuvePayee & { rapportRemisLe: string } => !!p.rapportRemisLe)
-    .sort((a, b) => (a.jourFacture ?? "").localeCompare(b.jourFacture ?? ""));
+    .sort((a, b) => a.rapportRemisLe.localeCompare(b.rapportRemisLe));
   let n = 0;
   let dernier: string | null = null;
   for (const p of datees) {

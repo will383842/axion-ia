@@ -131,6 +131,13 @@ describe("valider plusieurs primes : l'écran", () => {
     expect(html).not.toMatch(/virement fait/i);
   });
 
+  it("la somme affichée part avec chaque formulaire « Valider » et avec la case du lot", async () => {
+    h.primes = [{ ...prime(1), montantHtCents: 45_600 }];
+    const html = await rendre();
+    expect(html).toContain('name="montant" value="45600"');
+    expect(html).toContain(`value="${P(1)}:10:45600"`);
+  });
+
   it.each([
     ["paliers éteints", () => (h.paliers = false)],
     ["rôle sans le droit de valider", () => (h.role = "admin")],

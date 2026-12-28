@@ -137,7 +137,7 @@ import {
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
-import { ventesNonEncaissees } from "./encaissement-des-primes";
+import { preuvesNonEncaissees } from "./encaissement-des-primes";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -642,6 +642,11 @@ export async function validerPrime(
       preuves: preuves,
       aujourdhui: jourDuClic,
     };
+    // La prime attend comme la commission de la même vente ; une vente en trop ne retient rien.
+    const nonEncaissees =
+      process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true"
+        ? await preuvesNonEncaissees(preuves)
+        : new Set<number>();
     let retenu = candidats.at(-1) ?? null;
     let controle: CodeErreurPrime | null;
     if (presentation) controle = presentation.lienClient ? "lien_client" : null;
@@ -651,7 +656,9 @@ export async function validerPrime(
         (code, i) =>
           contestees.has(factureCle(preuves[i]!))
             ? "litige"
-            : leveParUnePersonne(preuves[i]!, code),
+            : nonEncaissees.has(i)
+              ? "encaissement"
+              : leveParUnePersonne(preuves[i]!, code),
       );
       const pretes = journeesPretes(preuves, contrat, (_, i) => codes[i] === null);
       retenu = candidats.filter((c) => pretes >= c.palier.seuil).at(-1) ?? null;
@@ -705,10 +712,10 @@ export async function validerPrime(
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
-    // La prime attend comme la commission de la même vente.
     if (
-      process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true" &&
-      (await ventesNonEncaissees(preuves)).length > 0
+      !parNiveau &&
+      nonEncaissees.size > 0 &&
+      preuves.reduce((n, p, i) => (nonEncaissees.has(i) ? n : n + p.journees), 0) < seuil
     )
       return refuserAuControle("encaissement");
     // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.

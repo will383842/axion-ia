@@ -7,15 +7,16 @@
 import { prisma } from "@/lib/prisma";
 import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 
-export async function ventesNonEncaissees(
+/** Les rangs des preuves dont la commande n'est pas encaissée. */
+export async function preuvesNonEncaissees(
   preuves: ReadonlyArray<{ factureId?: string; factureCleId?: string }>,
-): Promise<string[]> {
+): Promise<Set<number>> {
   const ids = [
     ...new Set(
       preuves.flatMap((p) => [p.factureId, p.factureCleId]).filter((x): x is string => !!x),
     ),
   ];
-  if (ids.length === 0) return [];
+  if (ids.length === 0) return new Set();
   const cles = await prisma.factureFormation.findMany({
     where: { id: { in: ids } },
     select: { id: true, devisId: true },
@@ -30,7 +31,6 @@ export async function ventesNonEncaissees(
     select: {
       id: true,
       devisId: true,
-      numero: true,
       statut: true,
       montantHtCents: true,
       montantTtcCents: true,
@@ -42,8 +42,8 @@ export async function ventesNonEncaissees(
       payments: { select: { amountCents: true, status: true } },
     },
   });
-  const numeros: string[] = [];
-  const parCommande = new Map<string, { encaisseCents: number; numeros: string[] }>();
+  const fautives = new Set<string>();
+  const parCommande = new Map<string, number>();
   for (const f of factures) {
     const encaisseCents = f.payments
       .filter((p) => p.status === "succeeded")
@@ -52,13 +52,17 @@ export async function ventesNonEncaissees(
     const htNetCents = f.avoirs.reduce((s, a) => s + a.montantHtCents, f.montantHtCents);
     const couverte = htNetCents <= 0 || encaisseCents >= duNetCents;
     const cle = f.devisId ?? f.id;
-    const cur = parCommande.get(cle) ?? { encaisseCents: 0, numeros: [] };
-    cur.encaisseCents += encaisseCents;
-    cur.numeros.push(f.numero);
-    parCommande.set(cle, cur);
+    parCommande.set(cle, (parCommande.get(cle) ?? 0) + encaisseCents);
     if (!couverte && (f.statut === "payee" || f.payments.some((p) => p.status === "failed")))
-      numeros.push(f.numero);
+      fautives.add(cle);
   }
-  for (const c of parCommande.values()) if (c.encaisseCents <= 0) numeros.push(...c.numeros);
-  return [...new Set(numeros)].sort();
+  for (const [cle, encaisseCents] of parCommande) if (encaisseCents <= 0) fautives.add(cle);
+  const commandeDe = new Map(cles.map((f) => [f.id, f.devisId ?? f.id]));
+  return new Set(
+    preuves.flatMap((p, i) =>
+      [p.factureId, p.factureCleId].some((id) => id && fautives.has(commandeDe.get(id) ?? id))
+        ? [i]
+        : [],
+    ),
+  );
 }

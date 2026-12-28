@@ -419,4 +419,110 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
     // 2 mars 2020 + 65 jours.
     expect(promesse({ reglement, seuil: 2, preuves })).toBe("2020-05-06");
   });
+
+  const encaisser = async (c: string, amountCents: number) =>
+    prisma.payment.create({
+      data: {
+        factureFormationId: await factureDe(c),
+        provider: "manual_wire",
+        type: "balance",
+        status: "succeeded",
+        amountCents,
+        paidAt: new Date("2020-01-20T10:00:00Z"),
+      },
+    });
+
+  it("B3 : une vente en trop non encaissée ne retient ni le niveau gagné, ni son complément ensuite", async () => {
+    await encaisser(await commande(a1, 2), 240_000);
+    const attend = await commande(a1, 4);
+    await constater();
+    const vue = await primeDe(a1);
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
+    try {
+      expect(await actions.validerPrime(vue.id, true, "", null, 33_300)).toEqual({
+        ok: true,
+        verseCents: 11_100,
+        attendCents: 22_200,
+      });
+      await encaisser(attend, 480_000);
+      await constater();
+      const reste = await prisma.challengePrimeVersement.findFirstOrThrow({
+        where: { primeId: vue.id, statut: "a_valider" },
+      });
+      expect(await actions.validerPrime(vue.id, true, "", reste.id, 22_200)).toEqual({ ok: true });
+      expect((await commissions()).sort()).toEqual([11_100, 22_200]);
+    } finally {
+      vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "");
+    }
+  });
+
+  it("B2 : le rapport tardif d'une Journée dont le niveau n'a pas besoin ne repousse pas la date", () => {
+    const preuve = (jourFacture: string, rapportRemisLe: string) => ({
+      journees: 1,
+      jourFacture,
+      payeeIntegralementLe: "2020-01-20",
+      rapportRemisLe,
+    });
+    expect(
+      promesse({
+        reglement:
+          "Chaque niveau atteint est versé au plus tard le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.",
+        seuil: 2,
+        preuves: [
+          preuve("2020-01-05", "2020-03-20"),
+          preuve("2020-01-06", "2020-03-01"),
+          preuve("2020-01-07", "2020-03-02"),
+        ],
+      }),
+    ).toBe("2020-05-06");
+  });
+
+  it("C6 : un brouillon programmé réenregistré sans changement n'est pas annoncé comme perdu", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED", "true");
+    const programme = await import("@/features/apporteurs-reseau/challenge-publication-programmee");
+    const console_ = await import("@/features/apporteurs-reseau/actions-challenges-console");
+    const { creerBrouillon } = await import("@/features/apporteurs-reseau/challenge-donnees");
+    const { validerSaisie } = await import("@/features/apporteurs-reseau/challenge-regles");
+    const champs = {
+      titre: "Challenge programmé",
+      debutLe: "2031-03-01",
+      finLe: "2031-03-31",
+      paiementJusquAu: "2031-05-31",
+      produit: "journee-ia",
+      critere: "facturees_dans_la_periode",
+      seuil: "2",
+      primeHt: "111",
+      reglement: "Règlement d'essai.",
+    };
+    const saisie = validerSaisie(champs);
+    if (!saisie.ok) throw new Error(saisie.erreurs.join(" "));
+    const id = await creerBrouillon(saisie.valeur, ADMIN);
+    challenges.push(id);
+    const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } });
+    expect(
+      await programme.programmerPublication({
+        id,
+        jour: "2031-02-10",
+        auteur: ADMIN,
+        accord: "accord d'essai",
+        version: c.majAt.toISOString(),
+        empreinte: await programme.empreinteProgrammee(c),
+        aujourdhui: "2031-02-01",
+        confirmeDejaCommence: false,
+        confirmeAffiche: false,
+      }),
+    ).toEqual({ ok: true });
+    const enregistrer = async (plus: Record<string, string>) => {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries({ ...champs, ...plus, id })) fd.set(k, v);
+      return console_.enregistrerBrouillonAction({ etat: "initial" } as never, fd).then(
+        (r) => JSON.stringify(r),
+        (e: { digest?: string }) => e.digest ?? String(e),
+      );
+    };
+    expect(await enregistrer({})).toContain("retour=brouillon");
+    expect(await enregistrer({ titre: "Challenge changé" })).toContain(
+      "retour=programmation_a_refaire",
+    );
+  });
 });
