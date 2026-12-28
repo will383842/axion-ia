@@ -463,7 +463,10 @@ describe("Référentiel e-mail — mentions légales et expéditeur", () => {
       // environnement : une identité correcte sur le site ne prouvait rien sur
       // ce que recevaient les destinataires.
       expect(html, `${name} : raison sociale absente du pied`).toContain(EMAIL_LEGAL.legalName);
-      expect(html, `${name} : adresse du siège absente du pied`).toContain("ELITE BUREAUX");
+      expect(html, `${name} : adresse du siège absente du pied`).toContain(EMAIL_LEGAL.address);
+      expect(html, `${name} : complément de domiciliation affiché`).not.toMatch(
+        /bo[îi]te\s*53|ELITE BUREAUX/i,
+      );
       expect(html, `${name} : identifiant SIREN absent du pied`).toContain(EMAIL_LEGAL.siren);
     });
 
