@@ -27,7 +27,16 @@ const nombre = (n: number) => n.toLocaleString("fr-FR");
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
 const eurosHT = (cents: number) => montantSigne(cents, (abs) => `${euros(abs)} HT`);
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** « 2026-11 » → « Novembre », avec l'année quand la période en couvre plusieurs. */
+const nomDuMois = (cle: string, avecAnnee: boolean) => {
+  const [annee = 0, mois = 1] = cle.split("-").map(Number);
+  const nom = new Date(Date.UTC(annee, mois - 1, 15)).toLocaleDateString("fr-FR", {
+    month: "long",
+    ...(avecAnnee ? { year: "numeric" } : {}),
+    timeZone: PARIS,
+  });
+  return nom.charAt(0).toUpperCase() + nom.slice(1);
+};
 
 const LIEN =
   "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
@@ -67,7 +76,11 @@ function Cercles() {
 }
 
 const iconeDeType = (libelle: string): NomIcone =>
-  /journée/i.test(libelle) ? "journee" : /audit/i.test(libelle) ? "recherche" : "commissions";
+  /journée|formation/i.test(libelle)
+    ? "journee"
+    : /audit/i.test(libelle)
+      ? "recherche"
+      : "commissions";
 
 export function VueActiviteV10({
   dossier,
@@ -94,15 +107,15 @@ export function VueActiviteV10({
   const chemin: { cle: string; libelle: string; valeur: number; icone: NomIcone }[] = [
     { cle: "declarees", libelle: T.etapes.declarees, valeur: e.declarees, icone: "fiche" },
     { cle: "protegees", libelle: T.etapes.protegees, valeur: e.validees, icone: "cadenas" },
-    { cle: "reglees", libelle: T.etapes.reglees, valeur: e.reglees, icone: "compte" },
-    { cle: "versees", libelle: T.etapes.versees, valeur: e.versees, icone: "commissions" },
+    { cle: "reglees", libelle: T.etapes.reglees, valeur: e.reglees, icone: "carte" },
+    { cle: "versees", libelle: T.etapes.versees, valeur: e.versees, icone: "compte" },
   ];
   const maxChemin = Math.max(0, ...chemin.map((c) => c.valeur));
 
   const plusieursAnnees = vue.mois.length > 12;
   const mois = vue.mois.map((m) => ({
     cle: m.cle,
-    libelle: majuscule(plusieursAnnees ? `${m.libelle} ${m.cle.slice(0, 4)}` : m.libelle),
+    libelle: nomDuMois(m.cle, plusieursAnnees),
     cents: m.verseCents,
     texte: m.verseCents === 0 && !m.reprisesCents ? T.aucun : eurosHT(m.verseCents),
   }));
