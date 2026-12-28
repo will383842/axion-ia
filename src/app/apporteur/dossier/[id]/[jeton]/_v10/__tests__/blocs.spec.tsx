@@ -5,6 +5,7 @@ import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { EtatErreur } from "../blocs/EtatErreur";
+import { EtiquetteEtat } from "../blocs/EtiquetteEtat";
 import { EtatVide } from "../blocs/EtatVide";
 import { Feuille } from "../../_communs/Feuille";
 import { OngletsSoulignes } from "../blocs/OngletsSoulignes";
@@ -205,6 +206,25 @@ describe("blocs V10", () => {
     expect(h).toContain('stroke="currentColor"');
     expect(h).toContain('stroke-linecap="round"');
     for (const d of Object.values(ICONES)) expect(d).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it("EtiquetteEtat : une icône ET un mot, 18 px", () => {
+    for (const ton of ["fait", "attente", "action", "neutre"] as const) {
+      const h = html(<EtiquetteEtat ton={ton} mot="Versée" />);
+      expect(h).toContain("<svg");
+      expect(h).toContain("Versée");
+      expect(h).toContain("text-[18px]");
+    }
+  });
+
+  it("BoutonPrincipal safran : texte encre", () => {
+    const h = html(
+      <BoutonPrincipal href="/go" variante="safran">
+        Aller
+      </BoutonPrincipal>,
+    );
+    expect(h).toContain("bg-[var(--color-pep-safran)]");
+    expect(h).toContain("text-ink");
   });
 
   it("textes communs", () => {

@@ -69,7 +69,7 @@ const console_ = { contexte: { mode: "console" as const, id: ID, base: BASE_CONS
 /** Le HTML d'un bloc <nav> ou <aside> donné par son aria-label / sa balise. */
 const aside = (html: string) => /<aside[\s\S]*?<\/aside>/.exec(html)?.[0] ?? "";
 const barre = (html: string) =>
-  /<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha[\s\S]*?<\/nav>/.exec(html)?.[0] ??
+  /<nav aria-label="Navigation de l&#x27;espace" class="bg-paper[\s\S]*?<\/nav>/.exec(html)?.[0] ??
   "";
 
 beforeEach(() =>
@@ -321,7 +321,7 @@ describe("CadreV10 : contenu et accessibilité", () => {
   it("lien d'évitement, titre H1, contenu, corps 18 px", () => {
     const html = cadre();
     expect(html).toContain("Aller au contenu");
-    expect(html).toMatch(/<h1[^>]*>Titre<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*><em data-accent="">Titre<\/em><\/h1>/);
     expect(html).toContain("<p>Contenu</p>");
     expect(html).toContain("clamp(1.125rem,1.05rem+0.3vw,1.25rem)");
   });
@@ -359,5 +359,37 @@ describe("aiguillage de EspaceCadre", () => {
     expect(ancien()).toBe(cadre());
     process.env.APPORTEUR_ESPACE_V10_PILOTES = "autre";
     expect(ancien()).not.toContain("Mon travail");
+  });
+});
+
+describe("CadreV10 : la charte (lot DESIGN 1)", () => {
+  const h1 = (titre: string) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(cadre("accueil", { titre }))?.[1];
+
+  it("le logo officiel (fichier du site) : panneau et en-tête du téléphone", () => {
+    const html = cadre();
+    const logo = /<img src="\/images\/axion-ia-logo-vectoriel-couleur\.svg" alt="Axion-IA\.com"/g;
+    expect(html.match(logo)).toHaveLength(2);
+    expect(aside(html)).toMatch(logo);
+  });
+
+  it("le dernier mot du titre, et lui seul, est accentué ; la ponctuation reste dehors", () => {
+    expect(h1("Mes commissions")).toBe('Mes <em data-accent="">commissions</em>');
+    expect(h1("Une question ?")).toBe('Une <em data-accent="">question</em> ?');
+    expect(h1("…")).toBe("…");
+  });
+
+  it("« Déclarer une entreprise » : safran, texte encre, signe plus", () => {
+    const lienDeclarer = /<a href="[^"]*#declarer"[\s\S]*?<\/a>/.exec(aside(cadre()))?.[0] ?? "";
+    expect(lienDeclarer).toContain("bg-[var(--color-pep-safran)]");
+    expect(lienDeclarer).toContain("text-ink");
+    expect(lienDeclarer).toContain("M12 5v14M5 12h14");
+  });
+
+  it("chaque rubrique a sa tuile de couleur ; l'active, le dégradé brique et le repère safran", () => {
+    const colonne = aside(cadre("entreprises"));
+    const actif = /<a [^>]*aria-current="page"[^>]*>/.exec(colonne)?.[0] ?? "";
+    expect(actif).toContain("linear-gradient");
+    expect(actif).toContain("before:bg-[var(--color-pep-safran)]");
+    expect(colonne).toContain("text-[var(--color-pep-or-light)]");
   });
 });
