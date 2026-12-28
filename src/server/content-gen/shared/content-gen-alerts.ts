@@ -625,18 +625,23 @@ export async function alertPlan365Reportes(
 /**
  * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
  * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ * `resteEnAttente` (budget du jour ou du mois) : rien n'est arrêté, le job repartira seul.
  */
 export async function alertReportsMax(
   contentType: string,
   campaignId: string | null,
   motif: string,
   reports: number,
+  options: { readonly resteEnAttente?: boolean } = {},
 ): Promise<void> {
   try {
+    const constat = options.resteEnAttente
+      ? `*[⏸️ EN ATTENTE DE BUDGET]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et reste en attente.\n`
+      : `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n`;
     await sendTelegram({
       tag: "MONITORING",
       body:
-        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        constat +
         `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
         `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
     });

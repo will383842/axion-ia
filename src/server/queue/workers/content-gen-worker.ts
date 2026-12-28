@@ -487,6 +487,8 @@ export interface ContentGenJobPayload {
    * donc les jobs déjà en file restent valides, et un worker plus ancien ignore ce champ.
    */
   readonly reports?: number;
+  /** Reports pour plafond du jour ou du mois : comptés à part, sans limite. OPTIONNEL : absent = 0. */
+  readonly reportsBudget?: number;
 }
 
 /**
