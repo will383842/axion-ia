@@ -39,11 +39,12 @@
  *     d'être suivie, seule façon de distinguer les trois issues ci-dessus ;
  *   · le cookie de session est réellement enregistré par le navigateur ;
  *   · l'espace servi est celui de MARIE (« Bonjour Marie »), pas un écran de refus ;
- *   · la BASCULE de mise en page est mesurée dans les deux sens, sur le MÊME
- *     sélecteur et dans la MÊME exécution : la barre latérale existe à la largeur
- *     de bureau (1 280 px, `devices["Desktop Chrome"]`, playwright.config.ts:43)
- *     et DISPARAÎT à 360 px, où une barre d'onglets pleine largeur ancrée en bas
- *     prend le relais, avec quatre cibles tactiles d'au moins 44 px ;
+ *   · la BASCULE de mise en page est mesurée dans les deux sens, sur les MÊMES
+ *     sélecteurs et dans la MÊME exécution : la navigation haute (`.nav-d`) est
+ *     visible à la largeur de bureau (1 280 px, `devices["Desktop Chrome"]`,
+ *     playwright.config.ts) et DISPARAÎT à 360 px, où une barre d'onglets pleine
+ *     largeur ancrée en bas (`.tabs-m`) prend le relais, avec quatre cibles
+ *     tactiles d'au moins 44 px ;
  *   · l'onglet « Documents » mène à l'attestation `AXI-ATT-DEMO-001`, dont le
  *     lien « Vérifier » atteint une page qui la déclare AUTHENTIQUE ;
  *   · aucun des deux écrans ne déborde horizontalement ;
@@ -199,43 +200,23 @@ const PRENOM = STAGIAIRE.nom.split(" ")[0] ?? STAGIAIRE.nom;
 const NUMERO_ATTESTATION = "AXI-ATT-DEMO-001";
 
 /**
- * Le nom accessible des DEUX barres de navigation de l'espace.
+ * Le nom accessible des DEUX navigations de l'espace (apparence 2027,
+ * `ChassisStagiaire` de `portail/_v2027/pieces.tsx`) :
+ *   · `<nav class="nav-d">`, en haut, à l'ordinateur ;
+ *   · `<nav class="tabs-m">`, les onglets du bas, au téléphone.
  *
- * `EspaceShell.tsx` compose `` `Navigation — ${titreEspace}` `` et
- * `_coquille.tsx:85` passe `titreEspace="Mon espace"`. Le tiret est un CADRATIN
- * (U+2014) entouré d'espaces : un demi-cadratin U+2013 ou un tiret d'union ne
- * matcherait rien, et l'échec accuserait le produit. Même vigilance sur le « À »
- * U+00C0 d'`ONGLETS[0]` (`_coquille.tsx:41`).
- *
- * 🔴 TROIS éléments portent cette étiquette, pas un :
- *   · `<aside aria-label>` (EspaceShell.tsx:131-134) — `hidden … lg:flex` (:132) ;
- *   · le `<nav>` de la barre latérale (:154-157) — DANS cet aside ;
- *   · le `<nav>` de la barre d'onglets du bas (:285-288) — `lg:hidden` (:286).
- *
- * 🔑 On vise donc par RÔLE, jamais par `getByLabel`. Deux raisons, toutes deux
- * mesurées : (1) l'`<aside>` a le rôle `complementary` — il porte un nom
- * accessible, donc HTML-AAM le lui donne quel que soit son parent — et le rôle
- * l'écarte d'une recherche de `navigation` ; (2) le sélecteur de rôle de
- * Playwright ignore ce qui est masqué pour l'accessibilité (`queryRole` →
- * `isElementHiddenForAria`, playwright-core 1.62.1), donc à 360 px le `<nav>` de
- * la barre latérale, pris dans un ancêtre `display:none`, ne matche pas. Il en
- * reste EXACTEMENT un.
- *
- * `getByLabel` n'offre aucune de ces deux protections : il en aurait pris trois,
- * et le test serait tombé sur « strict mode violation » — un message qui n'aurait
- * rien dit du produit. C'est la cinquième fois que ce dépôt croise cette famille
- * (un `nav[aria-label]` posé sur un `aside`, un `[href$=""]` que la spec CSS
- * interdit de matcher, un `data-testid` absent, une union qui prenait le premier
- * du DOM).
+ * Les deux portent la MÊME étiquette et sont TOUJOURS dans le DOM : seule la
+ * feuille `espaces-connectes.css` masque l'une ou l'autre (`display:none`, bascule
+ * à 1 024 px). Le rôle de Playwright ignore ce qui est masqué, il en reste donc
+ * exactement une à chaque largeur. `getByLabel`, lui, en prendrait deux.
+ * Pour savoir LAQUELLE est affichée, on lit la classe.
  */
-const NAV_ESPACE = "Navigation — Mon espace";
+const NAV_ESPACE = "Mon espace";
 
 /**
- * Les quatre onglets du bas, DANS L'ORDRE de `construireNavigation`
- * (_coquille.tsx:35-67). C'est le `labelCourt` qui s'affiche en bas
- * (EspaceShell.tsx:321), pas le `label` de la barre latérale : « Formations »
- * et non « Mes formations ». Seule l'entrée « À faire » n'a pas de `labelCourt`
- * (:41) — c'est son `label` qui s'affiche.
+ * Les quatre onglets du bas, DANS L'ORDRE de la navigation 2027 (`_coquille.tsx`).
+ * C'est le libellé court (`court`) qui s'affiche en bas : « Formations » et non
+ * « Mes formations ». « Supports » n'est jamais un onglet (`onglet: false`).
  */
 const ONGLETS = ["À faire", "Formations", "Documents", "Compte"] as const;
 
@@ -244,11 +225,9 @@ const ONGLETS = ["À faire", "Formations", "Documents", "Compte"] as const;
  *
  * ⚠️ Ce n'est PAS le plancher WCAG 2.2 (SC 2.5.8 « Target Size (Minimum) » exige
  * 24 px). C'est la cible interne, alignée sur les 44 pt d'Apple HIG et les 48 dp
- * de Material : cette barre est manipulée au pouce, d'une main, debout. Mesure
- * attendue à ce jour d'environ 56 px (`py-2.5` = 20, icône `size-5` = 20,
- * `gap-1` = 4, libellé `text-xs leading-none` = 12 — le `<Link>` de la barre du
- * bas court de EspaceShell.tsx:293 à :322, `leading-none` étant en :321). La
- * marge est donc réelle : le seuil n'a pas été ajusté sur la valeur observée.
+ * de Material : cette barre est manipulée au pouce, d'une main, debout.
+ * L'apparence 2027 pose `min-height: 64px` sur `.tb` : la marge est réelle, le
+ * seuil n'a pas été ajusté sur la valeur observée.
  */
 const CIBLE_TACTILE_MIN_PX = 44;
 
@@ -841,13 +820,9 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
     // témoin négatif invalide. On observe donc le MÊME sélecteur passer de 1 à 0
     // dans la MÊME exécution, en ne changeant QUE la largeur de la fenêtre.
     //
-    // ⚠️ Pourquoi la largeur suffit : `hidden … lg:flex` et `lg:hidden` sont des
-    // requêtes de média CSS pures. ⚠️ `lg` vaut **992 px** dans ce projet
-    // (`--breakpoint-lg`, globals.css:254, bloc `@theme` :228-255), et NON les
-    // 1 024 px du défaut Tailwind : le raisonnement tient dans les deux cas
-    // (1 280 ≥ 992 et 360 < 992) mais la valeur écrite doit être la vraie.
-    // Redimensionner suffit à les
-    // réévaluer — aucun rechargement, donc aucune perte du cookie ni de l'état.
+    // ⚠️ Pourquoi la largeur suffit : la bascule de `espaces-connectes.css` est une
+    // requête de média CSS pure (`min-width: 1024px`). Redimensionner suffit à la
+    // réévaluer : aucun rechargement, donc aucune perte du cookie ni de l'état.
     //
     // ⚠️ CE QUE `setViewportSize` NE FAIT PAS : il ne change que la LARGEUR. Ni
     // `hasTouch`, ni `isMobile`, ni l'agent utilisateur ne bougent. Ce parcours
@@ -857,48 +832,52 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
     // redimensionnement.
     //
     // ⚠️ Pourquoi PAS un compte de `navigation` : les DEUX barres portent la même
-    // étiquette, et il en reste toujours exactement une de visible. Le compte de
-    // `navigation` vaut 1 des deux côtés — il ne distingue rien. C'est le
-    // `complementary` (l'`<aside>`, EspaceShell.tsx:131-134) qui bascule.
-    const barreLaterale = page.getByRole("complementary", { name: NAV_ESPACE });
+    // étiquette, et il en reste toujours exactement une de visible. Le compte vaut
+    // 1 des deux côtés, il ne distingue rien. C'est `.nav-d` / `.tabs-m` qui bascule.
+    const navigationHaute = page.locator(".nav-d");
+    const ongletsDuBas = page.locator(".tabs-m");
     await expect(
-      barreLaterale,
-      "à la largeur de bureau — la fenêtre n'a pas encore été rétrécie, elle vaut 1 280 px " +
-        "(projet `chromium`, préréglage Desktop Chrome, playwright.config.ts:43) — la barre " +
-        "latérale doit EXISTER : c'est le contre-témoin de l'assertion négative qui suit. " +
-        "Zéro ici signifie que la mesure n'aurait rien prouvé à 360 px non plus — la " +
-        "disparition serait celle d'un élément qui n'a jamais été là (EspaceShell.tsx:131-134).",
-    ).toHaveCount(1, { timeout: 30_000 });
+      navigationHaute,
+      "à la largeur de bureau (1 280 px, projet `chromium`) la navigation haute `.nav-d` doit " +
+        "être VISIBLE : c'est le contre-témoin de l'assertion négative qui suit. Sans elle, sa " +
+        "disparition à 360 px serait celle d'un élément qui n'a jamais été là.",
+    ).toBeVisible({ timeout: 30_000 });
     await expect(
-      barreLaterale.getByRole("navigation", { name: NAV_ESPACE }),
-      "la barre latérale de bureau ne contient pas la navigation nommée " +
-        `« ${NAV_ESPACE} » (EspaceShell.tsx:154-157) : l'étiquette est portée par le ` +
-        "`<nav>`, pas par l'`<aside>` — une version l'avait mise sur l'aside, et la barre " +
-        "latérale était alors une navigation ANONYME pour un lecteur d'écran.",
+      ongletsDuBas,
+      "les onglets du bas `.tabs-m` sont affichés à 1 280 px, en double de la navigation haute.",
+    ).toBeHidden({ timeout: 30_000 });
+    await expect(
+      page.getByRole("navigation", { name: NAV_ESPACE, exact: true }),
+      `à 1 280 px il doit rester EXACTEMENT une navigation nommée « ${NAV_ESPACE} » : sans ce nom, ` +
+        "la navigation haute est ANONYME pour un lecteur d'écran.",
     ).toHaveCount(1, { timeout: 30_000 });
 
     await page.setViewportSize(TELEPHONE);
 
     await expect(
-      barreLaterale,
-      "la barre latérale est encore exposée à 360 px : elle mange la largeur d'un téléphone " +
-        "alors qu'elle est censée être `hidden` sous `lg` (EspaceShell.tsx:132). Le compte " +
-        "était bien de 1 juste avant le redimensionnement : ce n'est donc pas un DOM vide " +
-        "qui rendrait cette assertion verte.",
-    ).toHaveCount(0, { timeout: 30_000 });
+      navigationHaute,
+      "la navigation haute est encore affichée à 360 px : elle mange la largeur d'un téléphone " +
+        "alors que `espaces-connectes.css` la masque sous 1 024 px. Elle était bien visible juste " +
+        "avant le redimensionnement : ce n'est donc pas un DOM vide qui rendrait ceci vert.",
+    ).toBeHidden({ timeout: 30_000 });
+    await expect(navigationHaute, "masquée, pas retirée du DOM").toHaveCount(1);
+    await expect(
+      ongletsDuBas,
+      "les onglets du bas `.tabs-m` ne prennent pas le relais à 360 px",
+    ).toBeVisible({ timeout: 30_000 });
 
-    const barreBasse = page.getByRole("navigation", { name: NAV_ESPACE });
+    const barreBasse = page.getByRole("navigation", { name: NAV_ESPACE, exact: true });
     await expect(
       barreBasse,
       `à 360 px il doit rester EXACTEMENT une navigation nommée « ${NAV_ESPACE} » : celle du ` +
-        "bas (EspaceShell.tsx:285-325). Zéro = le stagiaire n'a aucune navigation sur " +
-        "téléphone ; deux ou plus = la barre latérale est restée dans l'arbre " +
+        "bas (`.tabs-m`). Zéro = le stagiaire n'a aucune navigation sur " +
+        "téléphone ; deux ou plus = la navigation haute est restée dans l'arbre " +
         "d'accessibilité et les deux se disputent le pouce.",
     ).toHaveCount(1, { timeout: 30_000 });
 
-    // La barre du bas est `fixed inset-x-0 bottom-0` (EspaceShell.tsx:286) : elle
+    // La barre du bas est `position:sticky; bottom:0` (`.tabs-m`) : elle
     // doit occuper toute la largeur UTILE et être ancrée au bas de la fenêtre.
-    // C'est ce qui la distingue d'une barre latérale rétrécie — et c'est
+    // C'est ce qui la distingue d'une navigation haute rétrécie — et c'est
     // l'affordance que le pouce attend.
     //
     // ⚠️ On compare aux dimensions LUES dans la page, pas aux 360×740 déclarés :
@@ -920,23 +899,23 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
       Math.round(boiteBarre?.width ?? 0),
       `la barre d'onglets ne fait que ${Math.round(boiteBarre?.width ?? 0)} px de large pour ` +
         `${fenetre.largeur} px utiles : ce n'est pas la barre du bas pleine largeur mais un ` +
-        "résidu de la barre latérale, ou `inset-x-0` a été perdu (EspaceShell.tsx:286)",
+        "résidu de la navigation haute, ou sa grille pleine largeur a été perdue (`.tabs-m`)",
     ).toBeGreaterThanOrEqual(fenetre.largeur - 1);
     expect(
       Math.round((boiteBarre?.y ?? 0) + (boiteBarre?.height ?? 0)),
       "la barre d'onglets n'est pas ancrée au bas de la fenêtre : son bord inférieur tombe " +
         `à ${Math.round((boiteBarre?.y ?? 0) + (boiteBarre?.height ?? 0))} px pour ` +
         `${fenetre.hauteur} px de hauteur utile. Un stagiaire debout, une main sur la barre ` +
-        "du métro, ne va pas la chercher en haut de page (`bottom-0`, EspaceShell.tsx:286).",
+        "du métro, ne va pas la chercher en haut de page (`bottom:0`, `.tabs-m`).",
     ).toBeGreaterThanOrEqual(fenetre.hauteur - 2);
 
     const onglets = barreBasse.getByRole("link");
     await expect(
       onglets,
       "la barre d'onglets du bas doit porter les quatre destinations de " +
-        `\`construireNavigation\` (_coquille.tsx:35-67) : ${ONGLETS.join(", ")}. ` +
+        `la navigation 2027 (_coquille.tsx) : ${ONGLETS.join(", ")}. ` +
         "Au-delà de quatre, la barre devient illisible sur un téléphone — c'est le " +
-        "plafond que le composant s'impose (_coquille.tsx:29-34).",
+        "plafond de la grille à quatre colonnes (`.tabs-m`).",
     ).toHaveCount(ONGLETS.length, { timeout: 30_000 });
 
     for (let rang = 0; rang < ONGLETS.length; rang += 1) {

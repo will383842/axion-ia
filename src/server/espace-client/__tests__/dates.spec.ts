@@ -16,6 +16,7 @@ const execution = (id: string, debut: string, statut = "planifiee") => ({
 });
 const seance = (id: string, debut: string, statut?: string) => ({
   ...execution(id, debut, statut),
+  nomsOuverts: true,
   nbInscrits: 3,
   presence: null,
 });

@@ -21,6 +21,10 @@ vi.mock("next-auth", () => ({
   CredentialsSignin: class extends Error {},
 }));
 vi.mock("next-auth/providers/credentials", () => ({ default: () => ({}) }));
+// Stagiaires informés avant toutes ces sessions : sans cela, aucun chiffre ne se lit (`espace-client-lecture`).
+vi.mock("@/server/qualiopi/espace-client/information-stagiaires", () => ({
+  INFORMATION_STAGIAIRES_DEPUIS: new Date("2000-01-01"),
+}));
 vi.mock("@/server/espace-client/lecture/alerte-perimetre", () => ({
   signalerPerimetreRefuse: d.alerte,
 }));
