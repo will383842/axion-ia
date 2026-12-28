@@ -77,7 +77,7 @@ export function MissionMessageApresDelai({
         className="border-border efb-zone efb-champ mt-3 w-full rounded-md border p-2 text-sm"
       />
       {erreur !== null && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="text-error mt-2 text-sm">
           {erreur}
         </p>
       )}

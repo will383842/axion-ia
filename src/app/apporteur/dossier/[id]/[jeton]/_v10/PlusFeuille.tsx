@@ -89,7 +89,7 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
   const icone = (
     <>
       <span
-        className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta text-white" : ""}`}
+        className={`flex h-8 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta-soft text-terracotta-deep" : ""}`}
       >
         <Icone nom="plus" taille={24} />
       </span>

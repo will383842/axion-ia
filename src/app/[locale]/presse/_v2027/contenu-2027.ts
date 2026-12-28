@@ -243,7 +243,6 @@ export const FIL_KIT = [
 ] as const;
 
 export const H1_KIT = { avant: "Kit ", accent: "média", apres: " et contact presse." } as const;
-export const SURTITRE_KIT = "Logos · couleurs · portrait · textes";
 export const EN_BREF_KIT =
   "Le kit média d’Axion-IA.com réunit les logos en vectoriel, les couleurs de la marque, le portrait du fondateur et des textes prêts à copier. Contact presse en français et en anglais.";
 export const ACTIONS_HERO_KIT = { voir: "Voir le kit", contact: "Contacter la presse" } as const;

@@ -151,7 +151,19 @@ export async function JobsListV2({
     {
       key: "date",
       header: "Date",
-      cell: (r) => formatDateFr(r.createdAt),
+      // Un job créé il y a longtemps puis réessayé compte comme échec récent : on montre pourquoi.
+      cell: (r) => {
+        const cree = formatDateFr(r.createdAt);
+        const essai = r.dernierEssaiAt ? formatDateFr(r.dernierEssaiAt) : cree;
+        return essai === cree ? (
+          cree
+        ) : (
+          <>
+            {cree}
+            <span className="admin-meta-small block">Dernier essai : {essai}</span>
+          </>
+        );
+      },
     },
     // Audit UX 2026-08-01 (Défaut 1, P0) — sans titre, impossible de savoir ce
     // qu'on suit sans ouvrir chaque ligne. Le titre porte désormais le lien de

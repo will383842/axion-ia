@@ -102,7 +102,9 @@ describe("POST formulaire — le cookie fait office de corps", () => {
     const res = await POST(post("", { cookie: "op2.k1.abcdef" }));
     expect(enregistrerOpposition).toHaveBeenCalledWith("op2.k1.abcdef");
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${BASE}/fr/desabonnement?status=ok&already=0`);
+    expect(res.headers.get("location")).toBe(
+      `${BASE}/fr/desabonnement?status=ok&already=0&objet=opposition`,
+    );
     const cookie = res.headers.get("set-cookie") ?? "";
     expect(cookie).toContain(`${COOKIE}=;`);
     expect(cookie).toContain("Max-Age=0");
