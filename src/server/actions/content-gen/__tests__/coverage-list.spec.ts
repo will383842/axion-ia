@@ -43,6 +43,8 @@ vi.mock("@/lib/prisma", () => ({
       count: (args: unknown) => countMock(args),
       findMany: (args: unknown) => findManyMock(args),
       update: (args: unknown) => updateMock(args),
+      // Archivage : aucune campagne active à mettre en pause dans ces cas.
+      updateMany: async () => ({ count: 0 }),
       findUnique: (args: unknown) => findUniqueMock(args),
       delete: (args: unknown) => deleteMock(args),
     },
