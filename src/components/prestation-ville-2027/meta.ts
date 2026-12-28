@@ -1,7 +1,7 @@
 /**
  * Métadonnées d'une page prestation × ville v2027 : MÊMES URL, canonique et hreflang que l'ancienne page. Le statut
- * d'indexation vient de l'ancienne décision (contenu de la ville + porte de qualité, lue à l'exécution) ET exige en
- * plus un contenu local réel pour ce couple : sans lui, `noindex, follow`. Jamais plus ouvert qu'avant.
+ * d'indexation est EXACTEMENT l'ancienne décision (contenu de la ville + porte de qualité, lue à l'exécution) : le plan
+ * du site lit la même porte, donc une adresse annoncée au plan n'est jamais rendue en `noindex`.
  */
 import type { Metadata } from "next";
 
@@ -10,7 +10,6 @@ import { aVille } from "@/content/villes/journee-ia-locale";
 import { buildProductMetadata } from "@/lib/seo";
 
 import { FAMILLES, avecVille, type FamillePrestation } from "./contenu";
-import { aContenuLocal, localReel } from "./donnees";
 
 /** `ancien` = les métadonnées que l'ancienne page rend (robots = décision inchangée ; canonique et hreflang repris tels quels). */
 export async function metaPrestationVille(
@@ -28,9 +27,8 @@ export async function metaPrestationVille(
     description: `${avecVille(f.enBref, a)} Prix sur devis écrit, après un premier échange gratuit.`,
     alternates: { fr: chemin },
   });
-  const ancienIndexable =
+  const indexable =
     typeof ancien.robots === "object" && ancien.robots !== null && ancien.robots.index === true;
-  const indexable = ancienIndexable && aContenuLocal(localReel(ville, famille));
   return {
     ...meta,
     ...(ancien.alternates ? { alternates: ancien.alternates } : {}),

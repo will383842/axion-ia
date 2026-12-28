@@ -220,6 +220,10 @@ describe("interrupteur", () => {
       // Lot 6 :
       "interventions",
       "actualites",
+      // Dernier allumage : régions, villes et prestations par ville.
+      "region",
+      "ville",
+      "prestation-ville",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

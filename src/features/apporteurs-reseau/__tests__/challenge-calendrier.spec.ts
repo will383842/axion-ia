@@ -621,7 +621,14 @@ describe("publication programmée (R06)", () => {
     expect(alerte).not.toHaveBeenCalled();
   });
 
-  it.each(["annuel", "demarrage", "cooptation"])(
+  it("annuel, niveaux allumés : se programme", async () => {
+    allumer();
+    const c = await brouillon();
+    Object.assign(c, { niveau: "annuel" });
+    expect(await programmerPublication(await demande(c))).toMatchObject({ ok: true });
+  });
+
+  it.each(["demarrage", "cooptation"])(
     "🔴 %s : ne se programme pas, la publication le refuserait",
     async (niveau) => {
       allumer();
