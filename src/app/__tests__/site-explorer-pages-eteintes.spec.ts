@@ -12,8 +12,14 @@ vi.mock("@/server/reviews/presence", () => ({ avisPubliesStrict: async () => tru
 import { REFONTE, type ChoixRefonte, type PageRefonte } from "@/lib/refonte/pages";
 import { computeIndexability, RAISONS_HORS_INDEX } from "@/server/site-explorer/indexability";
 import {
+  NOINDEX_STATIC_PATHS,
+  PAGES_SANS_LANGUE_HORS_INDEX,
+} from "@/server/site-explorer/indexability";
+import { PAGES_404_SANS_JETON } from "@/server/site-explorer/raisons-hors-index";
+import {
   appliquerInterrupteurs,
   CLE_PAGE_SANS_ANCIENNE_VERSION,
+  REGLAGES_PAGES_PRIVEES,
 } from "@/server/site-explorer/route-enumerator";
 
 const RACINE = join(process.cwd(), "src", "app", "[locale]");
@@ -99,5 +105,29 @@ describe("pages éteintes par leur clé de refonte", () => {
       return [[`/fr/${chemin}`, valeur]];
     });
     expect(Object.fromEntries(reelles)).toEqual(CLE_PAGE_SANS_ANCIENNE_VERSION);
+  });
+});
+
+describe("pages privées qui répondent 404 exprès", () => {
+  it("chacune est nommée (jeton) ou suit un réglage ; aucune autre page privée n'a de 404 à elle", () => {
+    const privees = [
+      ...[...NOINDEX_STATIC_PATHS].map((p) => `/fr${p}`),
+      ...PAGES_SANS_LANGUE_HORS_INDEX,
+    ].filter(
+      (p) =>
+        computeIndexability({ pathRendered: p, pathPattern: p, section: null }).reason ===
+        RAISONS_HORS_INDEX.privee,
+    );
+    const expres = privees.filter((p) => {
+      const dossier = p.startsWith("/fr/") ? join(RACINE, p.slice(4)) : join(RACINE, "..", p);
+      const source = readFileSync(join(dossier, "page.tsx"), "utf8")
+        // Langue inconnue et base factice de construction : jamais le cas de l'explorateur.
+        .replace(/if \(!hasLocale\(.*\)\) notFound\(\);/g, "")
+        .replace(/if \(.*stub\.invalid.*\) notFound\(\);/g, "");
+      return /notFound\(\)|exigerEspaceOuvert\w*\(/.test(source);
+    });
+    const parReglage = privees.filter((p) => REGLAGES_PAGES_PRIVEES.some((g) => g.concerne(p)));
+    expect(parReglage.length).toBeGreaterThan(7);
+    expect(expres.sort()).toEqual([...PAGES_404_SANS_JETON, ...parReglage].sort());
   });
 });

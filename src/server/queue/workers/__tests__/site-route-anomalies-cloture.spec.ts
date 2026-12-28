@@ -45,6 +45,9 @@ function filtre(l: Ligne, where: Ligne): Trois {
       if (k === "OR") return ou(liste.map((w) => filtre(l, w)));
       if (k === "AND") return et(liste.map((w) => filtre(l, w)));
       if (k === "NOT") return non(ou(liste.map((w) => filtre(l, w))));
+      // Relation anomalie → route : le filtre porte sur la ligne liée.
+      if (k === "siteRoute")
+        return filtre(base.routes.find((r) => r["id"] === l["siteRouteId"]) ?? {}, f as Ligne);
       return champ(l[k], f);
     }),
   );
@@ -99,7 +102,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { RAISONS_HORS_INDEX } from "@/server/site-explorer/indexability";
+import { computeIndexability, RAISONS_HORS_INDEX } from "@/server/site-explorer/indexability";
 import { startSiteRouteAnomalyDetectorWorker } from "../site-route-anomaly-detector-worker";
 
 let n = 0;
@@ -187,13 +190,48 @@ describe("ce qui n'est plus signalé", () => {
     expect(ouvertes()).toEqual([]);
   });
 
-  it("404 : une page éteinte ou privée exprès ; une page hors index pour une autre raison reste signalée", async () => {
+  it("404 : une page éteinte exprès ; une page hors index pour une autre raison reste signalée", async () => {
     const hors = (noindexReason: string) =>
       page({ httpStatus: 404, status: "not_found", isIndexable: false, noindexReason });
     const technique = hors(RAISONS_HORS_INDEX.fermee);
-    base.routes = [hors(RAISONS_HORS_INDEX.eteinte), hors(RAISONS_HORS_INDEX.privee), technique];
+    const privee = hors(RAISONS_HORS_INDEX.privee);
+    base.routes = [hors(RAISONS_HORS_INDEX.eteinte), technique, privee];
     await passer();
-    expect(ouvertes()).toEqual([["404", technique["id"]]]);
+    expect(ouvertes()).toEqual([
+      ["404", technique["id"]],
+      ["404", privee["id"]],
+    ]);
+  });
+
+  it("404 : les formulaires et pages de connexion publics sont signalés, les liens à jeton nommés ne le sont pas", async () => {
+    const perdue = (chemin: string) => {
+      const { reason } = computeIndexability({
+        pathRendered: chemin,
+        pathPattern: chemin,
+        section: null,
+      });
+      expect(reason, chemin).toBe(RAISONS_HORS_INDEX.privee);
+      return page({
+        pathPattern: chemin,
+        pathRendered: chemin,
+        httpStatus: 404,
+        status: "not_found",
+        isIndexable: false,
+        noindexReason: reason,
+      });
+    };
+    const publiques = [
+      "/fr/reclamations/deposer",
+      "/fr/portail/demander-acces",
+      "/fr/espace-client/demander-acces",
+      "/fr/espace-formateur/connexion",
+      "/fr/espace-ressources/connexion",
+      "/apporteur/dossier/retrouver",
+    ].map(perdue);
+    const aJeton = ["/fr/appel/annuler", "/fr/appel/confirme", "/fr/appel/reporter"].map(perdue);
+    base.routes = [...publiques, ...aJeton];
+    await passer();
+    expect(ouvertes()).toEqual(publiques.map((r) => ["404", r["id"]]));
   });
 
   it("image de partage : les pages hors index", async () => {
@@ -234,6 +272,33 @@ describe("clôture en fin de passage", () => {
     expect(base.anomalies).toContain(corrigee);
     expect(corrigee["resolvedAt"]).toBeInstanceOf(Date);
     expect(deja["resolvedAt"]).toBe(HIER);
+  });
+
+  it("404 puis 503 (ou délai dépassé) : l'anomalie reste ouverte ; 404 puis 200 : elle est close", async () => {
+    const enPanne = page({ httpStatus: 503, status: "error" });
+    const expiree = page({ httpStatus: null, status: "error" });
+    const reparee = page();
+    base.routes = [enPanne, expiree, reparee];
+    base.anomalies = [enPanne, expiree, reparee].map((r) => anomalie("404", r["id"]));
+    await passer();
+    expect(ouvertes()).toEqual([
+      ["404", enPanne["id"]],
+      ["404", expiree["id"]],
+    ]);
+  });
+
+  it("page en erreur : ses anomalies de contenu restent ouvertes aussi, sauf si la route est retirée", async () => {
+    const enPanne = page({ httpStatus: 500, status: "error", wordCount: 10 });
+    const retiree = page({ httpStatus: 500, status: "error", removedAt: new Date() });
+    base.routes = [enPanne, retiree];
+    base.anomalies = [enPanne, retiree].flatMap((r) =>
+      ["thin_content", "og_image_absente"].map((t) => anomalie(t, r["id"])),
+    );
+    await passer();
+    expect(ouvertes()).toEqual([
+      ["thin_content", enPanne["id"]],
+      ["og_image_absente", enPanne["id"]],
+    ]);
   });
 
   it("règle au plafond : rien n'est clos pour elle ; un de moins, la clôture reprend", async () => {

@@ -24,7 +24,11 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_LARGEUR_MINIMALE_GRANDE_CARTE } from "@/lib/og-format";
 import type { SiteRouteAnomalyDetectorJobData } from "../types";
-import { FIN_TELECHARGEMENT, RAISONS_HORS_INDEX } from "@/server/site-explorer/raisons-hors-index";
+import {
+  FIN_TELECHARGEMENT,
+  PAGES_404_SANS_JETON,
+  RAISONS_HORS_INDEX,
+} from "@/server/site-explorer/raisons-hors-index";
 import {
   releverTitresDescriptions,
   titresDescriptionsActif,
@@ -78,13 +82,20 @@ const EN_LIGNE = {
 /** Image de partage : une page hors index n'est pas jugée. */
 const DANS_L_INDEX = { OR: [{ isIndexable: true }, { isIndexable: null }] };
 
-/** 404 : une page éteinte ou privée exprès répond 404 par choix. */
-const NI_ETEINTE_NI_PRIVEE = {
-  OR: [
-    { noindexReason: null },
-    { noindexReason: { notIn: [RAISONS_HORS_INDEX.eteinte, RAISONS_HORS_INDEX.privee] } },
-  ],
+/**
+ * 404 par choix : page éteinte, ou page nommée ouverte sans son jeton. Une page « privée » n'est PAS exclue pour
+ * autant : la raison couvre aussi des formulaires et des pages de connexion publics.
+ */
+const PAS_404_EXPRES = {
+  OR: [{ noindexReason: null }, { noindexReason: { not: RAISONS_HORS_INDEX.eteinte } }],
+  pathPattern: { notIn: [...PAGES_404_SANS_JETON] },
 };
+
+/**
+ * Route en ligne dont la dernière lecture a échoué (5xx, délai dépassé) : elle sort des règles sans être réparée,
+ * ses anomalies ne sont jamais closes. Une route retirée, elle, n'a plus d'anomalie à garder.
+ */
+const EN_ERREUR = { status: "error", removedAt: null } as const;
 
 const PLAFOND = 500;
 const PLAFOND_COURT = 100;
@@ -94,7 +105,7 @@ const PLAFOND_COURT = 100;
  *
  * `controler` rend `true` s'il a TOUT vu. Une règle arrêtée par son plafond rend `false` : ce qu'elle n'a pas lu
  * n'est pas corrigé pour autant, rien n'est clos. Une règle qui échoue ne clôt rien non plus, et n'empêche pas
- * les suivantes : son type est rendu dans `echecs`.
+ * les suivantes : son type est rendu dans `echecs`. Une page en erreur garde ses anomalies (`EN_ERREUR`).
  */
 async function jouerRegle(
   type: string,
@@ -108,7 +119,12 @@ async function jouerRegle(
       return 0;
     }
     const { count } = await prisma.siteRouteAnomaly.updateMany({
-      where: { type, resolvedAt: null, detectedAt: { lt: debut } },
+      where: {
+        type,
+        resolvedAt: null,
+        detectedAt: { lt: debut },
+        siteRoute: { NOT: EN_ERREUR },
+      },
       data: { resolvedAt: new Date() },
     });
     return count;
@@ -151,7 +167,7 @@ export async function detecterAnomalies(debut: Date = new Date()): Promise<void>
   // 1) 404 : pages avec httpStatus=404
   await regle("404", async () => {
     const notFoundRoutes = await prisma.siteRoute.findMany({
-      where: { ...EN_LIGNE, httpStatus: 404, ...NI_ETEINTE_NI_PRIVEE },
+      where: { ...EN_LIGNE, httpStatus: 404, ...PAS_404_EXPRES },
       select: { id: true, pathRendered: true, pathPattern: true },
     });
     for (const route of notFoundRoutes) {

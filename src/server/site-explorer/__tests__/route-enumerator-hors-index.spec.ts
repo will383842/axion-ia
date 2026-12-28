@@ -8,11 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const imagesFindMany = vi.fn();
 const presseFindMany = vi.fn();
 const avis = vi.fn();
+const reglages = vi.fn();
 vi.mock("@/server/reviews/presence", () => ({ avisPubliesStrict: () => avis() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAssetTranslation: { findMany: (a: unknown) => imagesFindMany(a) },
     pressReleaseTranslation: { findMany: (a: unknown) => presseFindMany(a) },
+    setting: { findMany: () => reglages() },
   },
 }));
 
@@ -155,6 +157,7 @@ describe("pages éteintes par un interrupteur", () => {
     verdict((await appliquerInterrupteurs([route(chemin, motif)]))[0]!);
   beforeEach(() => {
     avis.mockReset().mockResolvedValue(true);
+    reglages.mockReset().mockResolvedValue([]);
   });
 
   it("avis : masqués = fermée, affichés = à indexer, base en panne = on ne conclut rien", async () => {
@@ -177,6 +180,28 @@ describe("pages éteintes par un interrupteur", () => {
     vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "true");
     expect((await lire("/fr/videos")).indexable).toBe(true);
     expect((await lire("/fr/certification-qualiopi")).indexable).toBe(true);
+  });
+
+  it.each([
+    ["/fr/espace-client/demander-acces", "espace_client.actif", { etat: "ouvert" }],
+    ["/fr/espace-client", "espace_client.actif", { etat: "essai" }],
+    ["/fr/portail/mon-espace/supports", "qualiopi.pedagogie.actif", { etat: "actif" }],
+    ["/formateur/dossier/retrouver", "formateurs.dossier_en_ligne", { actif: true }],
+  ])(
+    "%s : éteinte réglage absent, privée réglage allumé, base en panne = on ne conclut rien",
+    async (chemin, key, value) => {
+      expect((await lire(chemin)).reason).toBe(RAISONS_HORS_INDEX.eteinte);
+      reglages.mockResolvedValue([{ key, value }]);
+      expect((await lire(chemin)).reason).toBe(RAISONS_HORS_INDEX.privee);
+      reglages.mockRejectedValue(new Error("panne"));
+      expect((await lire(chemin)).reason).toBe(RAISONS_HORS_INDEX.privee);
+    },
+  );
+
+  it("les autres pages privées ne dépendent d'aucun de ces réglages", async () => {
+    for (const p of ["/fr/portail/demander-acces", "/fr/espace-formateur/connexion"])
+      expect((await lire(p)).reason, p).toBe(RAISONS_HORS_INDEX.privee);
+    expect(reglages).not.toHaveBeenCalled();
   });
 
   it("anciens cas concrets éteints ; une autre page n'est pas touchée", async () => {

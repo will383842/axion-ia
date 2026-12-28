@@ -52,6 +52,14 @@ import { PRESS_RELEASES } from "@/content/press";
 import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { avisPubliesStrict } from "@/server/reviews/presence";
+import { CLE_ESPACE_CLIENT, etatDepuisReglage } from "@/server/espace-client/interrupteur";
+import {
+  etatsDepuisLignes,
+  lireDrapeauEnvoi,
+  PREFIXE_CLES_FORMATEURS,
+} from "@/server/qualiopi/formateurs-independants/interrupteurs";
+import { LOT_PEDAGOGIE } from "@/server/qualiopi/pedagogie/interrupteur";
+import { cleInterrupteurQualiopi, etatDepuisValeur } from "@/server/qualiopi/socle/interrupteurs";
 import {
   isQualiopiCertificationObtenue,
   isQualiopiPublicDisclosureEnabled,
@@ -630,6 +638,55 @@ export const CLE_PAGE_SANS_ANCIENNE_VERSION: Readonly<Record<string, PageRefonte
   "/fr/retrouvez": "retrouvez",
 };
 
+const CLE_DOSSIER_EN_LIGNE = `${PREFIXE_CLES_FORMATEURS}dossier_en_ligne`;
+
+/** Pages privées qu'un réglage de la console éteint : réglage éteint ou absent, elles répondent 404 exprès. */
+export const REGLAGES_PAGES_PRIVEES: ReadonlyArray<{
+  readonly cle: string;
+  readonly concerne: (pathPattern: string) => boolean;
+  readonly eteint: (valeur: unknown) => boolean;
+}> = [
+  {
+    cle: CLE_ESPACE_CLIENT,
+    concerne: (p) => /^\/fr\/espace-client(?:\/|$)/.test(p),
+    eteint: (v) => etatDepuisReglage(v) === "eteint",
+  },
+  {
+    cle: cleInterrupteurQualiopi(LOT_PEDAGOGIE),
+    concerne: (p) => p === "/fr/portail/mon-espace/supports",
+    eteint: (v) => etatDepuisValeur(v) === "eteint",
+  },
+  {
+    cle: CLE_DOSSIER_EN_LIGNE,
+    concerne: (p) => p === "/formateur/dossier/retrouver",
+    eteint: (v) =>
+      !lireDrapeauEnvoi(
+        etatsDepuisLignes([{ key: CLE_DOSSIER_EN_LIGNE, value: v }]),
+        "dossier_en_ligne",
+      ),
+  },
+];
+
+/** Adresses éteintes par ces réglages. Base en panne : aucune, une panne n'éteint pas une page. */
+async function pagesPriveesEteintes(routes: EnumeratedRoute[]): Promise<string[]> {
+  const chemins = [...new Set(routes.map((r) => r.pathPattern))];
+  const reglages = REGLAGES_PAGES_PRIVEES.filter((g) => chemins.some(g.concerne));
+  if (reglages.length === 0) return [];
+  try {
+    const lignes = await prisma.setting.findMany({
+      where: { key: { in: reglages.map((g) => g.cle) } },
+      select: { key: true, value: true },
+    });
+    const valeurs = new Map<string, unknown>(lignes.map((l) => [l.key, l.value]));
+    return reglages
+      .filter((g) => g.eteint(valeurs.get(g.cle)))
+      .flatMap((g) => chemins.filter(g.concerne));
+  } catch (e) {
+    console.warn("[route-enumerator] réglages illisibles :", (e as Error).message);
+    return [];
+  }
+}
+
 /**
  * Pages que le site éteint ou redirige par un interrupteur : mêmes fonctions que les pages elles-mêmes.
  * `cles` et `passages` : ceux du site, remplacés seulement par les tests.
@@ -652,6 +709,7 @@ export async function appliquerInterrupteurs(
   else if (passages < SEUIL_INDEXATION) raisons.set("/fr/ils-parlent-de-nous", fermee);
   for (const [chemin, cle] of Object.entries(CLE_PAGE_SANS_ANCIENNE_VERSION))
     if (cles[cle] !== "nouvelle") raisons.set(chemin, eteinte);
+  for (const chemin of await pagesPriveesEteintes(routes)) raisons.set(chemin, eteinte);
   // Lecture stricte : une base en panne lève, elle ne fait pas croire que les avis sont masqués.
   const avis = await avisPubliesStrict().catch(() => null);
   if (avis === false) raisons.set("/fr/avis", fermee);

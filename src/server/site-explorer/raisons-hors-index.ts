@@ -17,6 +17,18 @@ export const RAISONS_HORS_INDEX = {
 export type RaisonHorsIndex = (typeof RAISONS_HORS_INDEX)[keyof typeof RAISONS_HORS_INDEX];
 
 /**
+ * Pages privées qui répondent 404 EXPRÈS quand on les ouvre sans le jeton de leur lien : l'explorateur n'en a
+ * jamais. Toute autre page privée (formulaire, connexion) doit répondre : son 404 est une panne. Celles qu'un
+ * réglage éteint sont dites `eteinte` par `route-enumerator.ts`.
+ * Liste tenue à jour par `src/app/__tests__/site-explorer-pages-eteintes.spec.ts`.
+ */
+export const PAGES_404_SANS_JETON: ReadonlyArray<string> = [
+  "/fr/appel/annuler",
+  "/fr/appel/confirme",
+  "/fr/appel/reporter",
+];
+
+/**
  * Fin de l'adresse de téléchargement de la galerie. Elle remet un FICHIER et compte un téléchargement à chaque
  * lecture : recensée, mais jamais inspectée ni jugée comme une page.
  */
