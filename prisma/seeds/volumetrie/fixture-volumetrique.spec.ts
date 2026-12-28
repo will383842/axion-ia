@@ -13,7 +13,8 @@
 
 import { describe, expect, it } from "vitest";
 import { cibleAutorisee } from "./garde-cible";
-import { construireFixture, VOLUMES, PREFIXE_FIXTURE } from "./fixture-volumetrique";
+import type { PrismaClient } from "../../generated/client";
+import { construireFixture, ecrireFixture, VOLUMES, PREFIXE_FIXTURE } from "./fixture-volumetrique";
 
 const REFERENCE = new Date("2026-08-16T00:00:00.000Z");
 const f = construireFixture({ graine: 20260816, maintenant: REFERENCE });
@@ -226,5 +227,31 @@ describe("🔴 LA GARDE DE CIBLE — on la regarde refuser", () => {
     if (v.ok) return;
     expect(v.message).toContain("localhost");
     expect(v.message).toContain("préproduction");
+  });
+});
+
+describe("🔴 les statistiques de Postgres sont recalculées APRÈS le semis", () => {
+  it("un ANALYZE de toute la base, une fois, après la dernière écriture", async () => {
+    // Sans lui, le plan de la liste des sessions dépend de ce que l'autovacuum a vu
+    // des essais précédents : 7 ms ou 60 ms pour le même code (Gate D, 2026-12-28).
+    const journal: string[] = [];
+    const faux = new Proxy(
+      {},
+      {
+        get: (_, nom) =>
+          nom === "$executeRaw"
+            ? async (sql: TemplateStringsArray) => void journal.push(sql.join("?").trim())
+            : { createMany: async () => void journal.push(`ecrit:${String(nom)}`) },
+      },
+    ) as unknown as PrismaClient;
+
+    await ecrireFixture(
+      faux,
+      construireFixture({ graine: 1, maintenant: new Date("2026-08-16T00:00:00.000Z") }),
+    );
+
+    expect(journal.filter((l) => l.startsWith("ecrit:")).length).toBeGreaterThan(40);
+    expect(journal.filter((l) => !l.startsWith("ecrit:"))).toEqual(["ANALYZE"]);
+    expect(journal.at(-1)).toBe("ANALYZE");
   });
 });

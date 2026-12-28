@@ -2,6 +2,7 @@
 // ÉTEINT = l'ancien rendu, au caractère près (instantané pris sur `main` avant tout code).
 // ALLUMÉ = tuiles « À traiter », phrase des « Actifs », « Plus d'actions », tableau/cartes ;
 // mêmes comptes, mêmes liens, mêmes formulaires (mêmes action=).
+import { requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
@@ -129,7 +130,7 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
       ["Sous contrat", "3", "/fr/admin/apporteurs?onglet=actifs"],
       ["À vérifier", "2", "/fr/admin/apporteurs?onglet=a_verifier"],
       ["Dossier en cours", "3", "/fr/admin/apporteurs?onglet=en_cours"],
-      ["Commissions à verser", "123,45", "/fr/admin/apporteurs/commissions"],
+      ["À verser, dont en attente de pièces", "123,45", "/fr/admin/apporteurs/commissions"],
     ] as const) {
       const tuile = new RegExp(
         `<a[^>]*href="${href.replace("?", "\\?")}"[^>]*>(?:(?!</a>)[\\s\\S])*</a>`,
@@ -206,7 +207,11 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
 
   it("garde la recherche, la pagination, l'état vide et le message de retour", async () => {
     expect(await rendre({ q: "Nom" })).toContain('role="search"');
-    expect(await rendre({ retrait: "Dossier effacé" })).toContain("Dossier effacé");
+    expect(
+      await rendre(
+        Object.fromEntries(new URLSearchParams(requeteScellee("retrait", "Dossier effacé"))),
+      ),
+    ).toContain("Dossier effacé");
     expect(await rendre({ page: "2" })).toContain("Page 2 sur 2");
     h.lignes = [];
     expect(await rendre()).toContain("Aucun apporteur ici pour l&#x27;instant");

@@ -6,6 +6,7 @@
  * apporteurs : `peutEngager(role, "contresigner")`), jamais seulement sur la page.
  */
 
+import { requeteScellee } from "./message-scelle";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -66,5 +67,5 @@ export async function remplacerDocumentFormulaireAction(formData: FormData): Pro
   const retour = formData.get("retour");
   if (typeof retour !== "string" || !RETOUR_VALIDE.test(retour)) return;
   const r = await remplacerDocumentAnnexeAction(formData);
-  redirect(`${retour}?ok=${r.ok ? "1" : "0"}&m=${encodeURIComponent(r.message.slice(0, 300))}`);
+  redirect(`${retour}?${requeteScellee(r.ok ? "retour" : "erreur", r.message.slice(0, 300))}`);
 }

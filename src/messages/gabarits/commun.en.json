@@ -76,7 +76,7 @@
     "message": {
       "long": "Write a message",
       "court": "Message",
-      "sous": "Read by a senior consultant, never by a robot.",
+      "sous": "Read by a person, never by a robot.",
       "aria": "Write a message"
     },
     "rassurance": ["Immediate confirmation", "Cancel in one click", "Anywhere in France"],

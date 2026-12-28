@@ -236,14 +236,10 @@ export function DashboardV2({
       {/* 2 bis — Apporteurs en attente. Une TUILE, pas une alerte : au 19/09,
           15 personnes attendaient, la plus ancienne depuis 26 jours. Un seuil
           horaire aurait sonné en permanence dès le premier jour. */}
-      <ApporteursEnAttenteSection
-        adminPrefix={adminPrefix}
-        apporteurs={
-          peutOuvrirRubriqueApporteurs(role)
-            ? dashboard.apporteurs
-            : { ...dashboard.apporteurs, dossiersAVerifier: 0 }
-        }
-      />
+      {/* Lecteur et rédacteur : la liste leur est refusée, la section ne s'affiche pas. */}
+      {peutOuvrirRubriqueApporteurs(role) ? (
+        <ApporteursEnAttenteSection adminPrefix={adminPrefix} apporteurs={dashboard.apporteurs} />
+      ) : null}
 
       {/* 2 ter — Lettre et guide (lot L3). Une tuile, pas une alerte. */}
       <GuideLettreSection adminPrefix={adminPrefix} tuile={guideLettre} />
