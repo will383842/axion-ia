@@ -677,14 +677,31 @@ async function rechercherCandidatsApporteursActionInterne(
 async function enregistrerNoteActionInterne(input: {
   apporteurId: string;
   note: string;
+  /** La note telle que la page l'a lue : sert à ne jamais écraser celle d'un autre (N5). */
+  noteLue: string | null;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
-  await prisma.apporteurReseau.update({
-    where: { id: input.apporteurId },
-    data: { noteInterne: input.note.slice(0, 5000) || null },
+  const note = input.note.slice(0, 5000) || null;
+  // Une seule écriture conditionnelle : deux enregistrements en même temps n'en font passer qu'un.
+  const { count } = await prisma.apporteurReseau.updateMany({
+    where: {
+      id: input.apporteurId,
+      ...(input.noteLue
+        ? { noteInterne: input.noteLue }
+        : { OR: [{ noteInterne: null }, { noteInterne: "" }] }),
+    },
+    data: { noteInterne: note },
   });
+  if (count === 0) {
+    return {
+      ok: false,
+      message:
+        "Votre note n'est pas enregistrée : elle a été modifiée depuis l'ouverture de la page. " +
+        "Copiez votre texte, rechargez la page, puis complétez la note actuelle.",
+    };
+  }
   rafraichir(input.apporteurId);
   return { ok: true, message: "Note enregistrée." };
 }

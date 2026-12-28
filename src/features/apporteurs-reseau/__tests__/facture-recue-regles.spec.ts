@@ -127,6 +127,30 @@ describe("texte du détail", () => {
     expect(t).toContain("reste due");
   });
 
+  it("complément : dit que c'est la différence, sans passer pour la prime d'origine", () => {
+    const t = texteDetail({
+      prenom: "Alex",
+      titre: "Essai",
+      complement: true,
+      montantHtCents: 7_000,
+      nbJournees: 6,
+      joursFacture: [],
+      atteintLe: null,
+      datePromise: null,
+      regimeTva: "franchise_293b",
+      societe: {
+        raisonSociale: "Société",
+        adresse: "Adresse",
+        siren: "000",
+        email: "factures@exemple.invalid",
+        tvaIntracom: null,
+      },
+    });
+    expect(t).toMatch(/Complément de prime : 70\s€ hors taxes/);
+    expect(t).toContain("« Complément de prime du challenge Essai »");
+    expect(t).not.toContain("Vous avez obtenu la prime");
+  });
+
   it.each([
     ["2027-01-31", null, "2027-04-21"],
     ["2027-01-31", 15, "2027-04-21"],

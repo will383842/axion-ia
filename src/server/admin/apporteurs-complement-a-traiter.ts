@@ -8,6 +8,7 @@
 import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
+import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
 import { lireAnnulationsConsole } from "@/features/apporteurs-reseau/annulations-console";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { listerDemandesConsole } from "@/features/apporteurs-reseau/requetes-changements-iban";
@@ -147,16 +148,10 @@ export async function lireComplementATraiter(
       });
       return mesurer(l.map((x) => x.signeParApporteurAt));
     }),
-    // Contrats signés seulement : la liste ouverte. Les pièces d'un dossier à vérifier se jugent en
-    // le contresignant, et celles d'un contrat terminé ne se jugent plus.
     ou(async () => {
       const l = await prisma.pieceApporteur.findMany({
         where: {
-          type: { in: ["vigilance", "immatriculation"] },
-          statut: "deposee",
-          remplaceeAt: null,
-          purgeeAt: null,
-          apporteur: { effaceLe: null, statut: "signe" },
+          ...WHERE_PIECE_A_JUGER,
           ...(horsRetires ? { apporteurId: horsRetires } : {}),
         },
         select: { deposeeAt: true },

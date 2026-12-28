@@ -24,6 +24,10 @@ import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
 import { peutConsulter } from "@/server/auth/habilitations";
 import { refusCorpsEmail } from "@/server/email/droit-corps-email";
+import {
+  destinatairesFermes,
+  reconnaitreProtegees,
+} from "@/features/admin-emails/destinataires-proteges";
 import { CATALOGUE } from "@/server/email/apercu/catalogue";
 import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import type { EmailJobName } from "@/server/queue/types";
@@ -111,9 +115,12 @@ const envoye: SourceLecture = {
     // Le gabarit d'abord : un corps refusé n'est même pas lu.
     const ligne = await prisma.emailLog.findUnique({
       where: { id },
-      select: { template: true },
+      select: { template: true, recipient: true, entityType: true, entityId: true },
     });
     if (!ligne) return aucuneCopie;
+    if (destinatairesFermes(role) && (await reconnaitreProtegees([ligne]))(ligne)) {
+      return { ok: false, phrase: "Cet e-mail est réservé à un autre rôle.", statut: 403 };
+    }
     const refus = refusCorpsEmail(ligne.template, {}, role);
     if (refus !== null) return { ok: false, phrase: refus, statut: 403 };
     const copie = await prisma.emailLogContent.findUnique({

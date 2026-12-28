@@ -79,3 +79,16 @@ describe("rôle limité, challenges éteints", () => {
     expect(menu("reader").filter(dansLaRubrique)).toEqual([]);
   });
 });
+
+describe("trame d'échange : proposée seulement à qui sa page s'ouvre (recette 99, N6)", () => {
+  const trames = (trameOuverte: boolean) =>
+    buildAdminNav("p", {
+      apporteursV10: { pilotage: false, retours: false, challenges: false, trameOuverte },
+    }).filter((i) => i.label === "Trame d'échange");
+  it("secrétariat : aucune ligne, ni dans ⌘K ni ailleurs", () => {
+    expect(trames(false)).toEqual([]);
+  });
+  it("qui voit les appels : la ligne reste", () => {
+    expect(trames(true)).toHaveLength(1);
+  });
+});

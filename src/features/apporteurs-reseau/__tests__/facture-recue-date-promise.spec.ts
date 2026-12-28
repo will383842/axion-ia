@@ -32,6 +32,7 @@ vi.mock("@/lib/prisma", () => ({
         },
       ],
     },
+    challengePrimeVersement: { findMany: async () => [] },
     challengeApporteur: {
       findMany: async () => [{ id: "ch1", titre: "Essai", reglement: m.reglement, seuil: 2 }],
     },

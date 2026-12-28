@@ -89,7 +89,7 @@ export default async function ChezLesApporteursPage({
               </p>
             ) : null}
             <div
-              className="relative mt-[var(--space-admin-4)] overflow-x-auto"
+              className="admin-table-cartes relative mt-[var(--space-admin-4)] overflow-x-auto"
               tabIndex={0}
               role="region"
               aria-label="Apporteurs signés"
@@ -110,10 +110,18 @@ export default async function ChezLesApporteursPage({
                   {lecture.lignes.map((l) => (
                     <tr key={l.id}>
                       <th scope="row">{nomAffiche(l.prenom, l.nom, voitPii)}</th>
-                      <td>{lecture.absents.includes("qr") ? "—" : date(l.premierQrLe)}</td>
-                      <td>{lecture.absents.includes("qr") ? "—" : date(l.qrDesactiveLe)}</td>
-                      <td>{lecture.absents.includes("photo") ? "—" : LIBELLE_PHOTO[l.photo]}</td>
-                      <td>{lecture.absents.includes("visite") ? "—" : date(l.derniereVisite)}</td>
+                      <td data-libelle="Code du QR créé le">
+                        {lecture.absents.includes("qr") ? "—" : date(l.premierQrLe)}
+                      </td>
+                      <td data-libelle="QR désactivé le">
+                        {lecture.absents.includes("qr") ? "—" : date(l.qrDesactiveLe)}
+                      </td>
+                      <td data-libelle="Photo de profil">
+                        {lecture.absents.includes("photo") ? "—" : LIBELLE_PHOTO[l.photo]}
+                      </td>
+                      <td data-libelle="Dernière visite de l'espace">
+                        {lecture.absents.includes("visite") ? "—" : date(l.derniereVisite)}
+                      </td>
                       <td>
                         <Link
                           href={`/fr/${adminPrefix}/apporteurs/${l.id}/espace`}

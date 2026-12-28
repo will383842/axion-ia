@@ -133,6 +133,8 @@ const jourLisible = (j: string): string => j.split("-").reverse().join("/");
 export function texteDetail(e: {
   prenom: string;
   titre: string;
+  /** Un niveau plus haut atteint après un premier versement : le montant est la différence. */
+  complement?: boolean;
   montantHtCents: number;
   nbJournees: number;
   joursFacture: readonly string[];
@@ -164,7 +166,9 @@ export function texteDetail(e: {
   return [
     `Bonjour ${e.prenom},`,
     "",
-    `Vous avez obtenu la prime du challenge « ${e.titre} » : ${montant} hors taxes.`,
+    e.complement
+      ? `Vous avez atteint un niveau plus élevé du challenge « ${e.titre} ». Complément de prime : ${montant} hors taxes, en plus de ce qui vous a déjà été accordé.`
+      : `Vous avez obtenu la prime du challenge « ${e.titre} » : ${montant} hors taxes.`,
     "",
     `Le calcul : ${e.nbJournees} Journées IA apportées par vous comptent${periode}.`,
     "",
@@ -174,7 +178,7 @@ export function texteDetail(e: {
     "- vos nom, adresse et numéro SIREN ;",
     `- ${e.societe.raisonSociale}, ${e.societe.adresse}, SIREN ${e.societe.siren} ;`,
     "- un numéro qui suit vos autres factures, et la date ;",
-    `- « Prime du challenge ${e.titre} », quantité 1, ${montant} HT ;`,
+    `- « ${e.complement ? "Complément de prime" : "Prime"} du challenge ${e.titre} », quantité 1, ${montant} HT ;`,
     ...(e.atteintLe ? [`- date de la prestation : ${jourLisible(e.atteintLe)} ;`] : []),
     `- ${tva} ;`,
     "- « Paiement à 30 jours. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »",

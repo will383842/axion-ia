@@ -47,7 +47,7 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "../DecisionsCommission";
-import { QualifierForm, VerserForm } from "../FormulairesCommission";
+import { QualifierForm, VerserForm, ZoneVirements } from "../FormulairesCommission";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
@@ -288,5 +288,52 @@ describe("formulaires client de la page des commissions", () => {
       presentationId: "aucune",
       motif: "Aucune déclaration antérieure",
     });
+  });
+});
+
+describe("la réussite d'un virement se dit au-dessus de la liste (M3)", () => {
+  const formulaire = (
+    <VerserForm
+      apporteurId="a1"
+      numero="AXI-APP-1"
+      montant="500,00 €"
+      attenduCents={50_000}
+      echeance="20/12/2026"
+      siren="123456789"
+    />
+  );
+  function confirmer() {
+    fireEvent.change(screen.getByLabelText("Montant viré (€)"), { target: { value: "500" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    envoyer(screen.getByRole("button", { name: "Confirmer : virement fait" }));
+  }
+
+  it("le message reste quand la ligne part, et il est amené à l'écran", async () => {
+    const defiler = vi.fn();
+    Element.prototype.scrollIntoView = defiler;
+    m.verser.mockResolvedValueOnce({ etat: "ok", message: "Virement confirmé (AXI-APP-1)." });
+    const { rerender } = render(<ZoneVirements>{formulaire}</ZoneVirements>);
+    confirmer();
+    await waitFor(() => expect(defiler).toHaveBeenCalledWith({ block: "center" }));
+    rerender(<ZoneVirements>{null}</ZoneVirements>);
+    // D4 : le numéro et le montant ne sont pas répétés après le message.
+    expect(screen.getByRole("status").textContent).toBe("Virement confirmé (AXI-APP-1).");
+  });
+
+  it("un refus efface la réussite du virement précédent", async () => {
+    m.verser
+      .mockResolvedValueOnce({ etat: "ok", message: "Virement confirmé." })
+      .mockResolvedValueOnce({ etat: "erreur", message: "Refusé." });
+    const { rerender } = render(<ZoneVirements>{formulaire}</ZoneVirements>);
+    confirmer();
+    await screen.findAllByText("Virement confirmé.");
+    rerender(
+      <ZoneVirements>
+        <div key="suivant">{formulaire}</div>
+      </ZoneVirements>,
+    );
+    confirmer();
+    await screen.findByText("Refusé.");
+    expect(screen.queryByText("Virement confirmé.")).toBeNull();
   });
 });

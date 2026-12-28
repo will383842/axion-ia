@@ -107,6 +107,19 @@ describe("createClientAction — identité de salutation du contact", () => {
     });
   });
 
+  it("🔴 particulier créé : son nom n'entre pas au journal", async () => {
+    await createClientAction({ type: "particulier", raisonSociale: "Nomsecret Prénomsecret" });
+    expect(m.log).toHaveBeenCalled();
+    expect(JSON.stringify(m.log.mock.calls)).not.toMatch(/Nomsecret|Prénomsecret/);
+    expect(changes()).toMatchObject({ type: "particulier", nomDePersonneNonRecopie: true });
+    expect(changes()).not.toHaveProperty("raisonSociale");
+  });
+
+  it("entreprise créée : la raison sociale, publique, reste au journal", async () => {
+    await createClientAction({ raisonSociale: "Société Test" });
+    expect(changes()).toMatchObject({ type: "entreprise", raisonSociale: "Société Test" });
+  });
+
   it("sans ces champs, rien ne change (ni transmis, ni journalisé)", async () => {
     await createClientAction({ raisonSociale: "Société Test", contactNom: "Léa Dupont" });
     expect(personne()).toEqual({ nom: "Léa Dupont" });

@@ -40,6 +40,7 @@ import {
 } from "./resiliation";
 import { euros } from "./regles";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { requeteScellee } from "./message-scelle";
 
 export type EtatActionCommission =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -176,7 +177,7 @@ export async function ouvrirRibAVirerAction(fd: FormData): Promise<void> {
 function versFiche(apporteurId: string, cle: "retour" | "erreur", message: string): never {
   // `onglet=fin` : c'est l'onglet qui porte le message ; l'ancre le remonte à l'écran.
   redirect(
-    `${adminPath("fr", `apporteurs/${apporteurId}`)}?onglet=fin&${cle}=${encodeURIComponent(message)}#retour-fin-de-vie`,
+    `${adminPath("fr", `apporteurs/${apporteurId}`)}?onglet=fin&${requeteScellee(cle, message)}#retour-fin-de-vie`,
   );
 }
 
@@ -324,7 +325,7 @@ export async function classerActiviteAction(fd: FormData): Promise<void> {
 // Formulaires sans JavaScript client : retour à la page des commissions.
 
 function versCommissions(cle: "retour" | "erreur", message: string): never {
-  redirect(`${adminPath("fr", "apporteurs/commissions")}?${cle}=${encodeURIComponent(message)}`);
+  redirect(`${adminPath("fr", "apporteurs/commissions")}?${requeteScellee(cle, message)}`);
 }
 
 /** Suspendre et lever une prime restent ouverts au super administrateur : sa page n'a pas ces gestes. */

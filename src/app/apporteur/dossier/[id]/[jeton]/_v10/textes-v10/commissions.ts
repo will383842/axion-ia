@@ -177,6 +177,8 @@ export const TEXTES_COMMISSIONS_V10 = {
       apres_suspension: "facturée ou payée après la suspension du challenge",
       case_non_cochee: "à vérifier par Axion-IA.com",
       sans_devis: "à vérifier par Axion-IA.com",
+      ecartee_a_la_main: "écartée par décision manuelle d'Axion-IA.com",
+      hors_contrat: "commandée alors que votre contrat n'était pas en cours",
     } satisfies Record<MotifEcart, string>,
   },
   videTitre: "Aucune commission pour le moment",

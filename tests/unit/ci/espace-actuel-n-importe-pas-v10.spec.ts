@@ -36,9 +36,14 @@ const PERMIS = /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|journee-ia|photo|tex
  * avant publication. Ce n'est pas l'espace actuel : aucune page servie à un apporteur n'est concernée.
  */
 const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.tsx";
-const EXCEPTIONS = new Set(
-  ["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
-);
+/**
+ * Lot 5-F4 : la page « Challenge » porte « Présenter un contact ». La section ne se rend que pour une
+ * personne passée au nouvel espace (`espaceV10Pour`), réglage cooptation allumé ; sinon rien.
+ */
+const EXCEPTIONS = new Set([
+  ...["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
+  `${J}/challenge/page.tsx|challenge/SectionPresenterUnContact`,
+]);
 
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
 function ciblesV10(chemin: string, source: string): string[] {
