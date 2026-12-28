@@ -221,6 +221,8 @@ export interface SuiviInvitation {
    * lit « Échange réservé » (à venir) ou « Échange fait » (passé). Absent : inconnu.
    */
   readonly echangeLe?: Date | null;
+  /** Jour où le dernier échange NON annulé a été réservé (pas sa date de tenue). */
+  readonly reservationLe?: Date | null;
   /**
    * Dernière réponse HUMAINE reçue de la personne par e-mail après son
    * invitation (2026-09-27). Absente ou `null` : aucune.

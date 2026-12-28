@@ -89,7 +89,13 @@ export function piecesDeposables(
     return opt.kbisExige
       ? ["identite", "rib", "rc_pro", "immatriculation"]
       : ["identite", "rib", "rc_pro"];
-  if (etat === "signe") return ["vigilance", "immatriculation"];
+  // Dossier signé : les attestations, plus l'identité ou la RC pro quand la console les a refusées.
+  if (etat === "signe")
+    return [
+      "vigilance",
+      "immatriculation",
+      ...(["identite", "rc_pro"] as const).filter((t) => opt.demandees.includes(t)),
+    ];
   if (etat === "a_verifier")
     return TYPES_A_RENVOYER.filter(
       (t) => opt.demandees.includes(t) || (opt.kbisExige && t === "immatriculation"),
@@ -134,8 +140,18 @@ export function sansRibMauvaisNom<T extends { type: string; motif?: string | nul
 }
 
 /**
- * Les pièces que la console a demandées à un dossier lu par son lien : vide hors de l'état
- * « à vérifier ». Calculé côté serveur à chaque affichage et à chaque dépôt.
+ * Dossier signé : l'identité ou la RC pro refusée se redépose. Le RIB passe par « Mon compte
+ * bancaire », jamais par un dépôt.
+ */
+export function piecesRefuseesApresSignature(pieces: readonly PieceLue[]): TypePiece[] {
+  return (["identite", "rc_pro"] as const).filter((t) =>
+    (pieces ?? []).some((p) => p.type === t && p.statut === "a_retransmettre"),
+  );
+}
+
+/**
+ * Les pièces que la console a demandées à un dossier lu par son lien : vide hors des états
+ * « à vérifier » et « signé » (pièces refusées après signature). Calculé côté serveur à chaque affichage et à chaque dépôt.
  */
 export function piecesDemandees(d: {
   statut: StatutDossier;
@@ -143,6 +159,7 @@ export function piecesDemandees(d: {
   declarations?: Readonly<Record<string, string>> | undefined;
   registreIndisponible?: boolean | undefined;
 }): TypePiece[] {
+  if (d.statut === "signe") return piecesRefuseesApresSignature(d.pieces);
   if (d.statut !== "a_verifier") return [];
   // Comme `preparerDemandePieces` : un RIB « pas au bon nom » ne se redépose pas (le nom du
   // titulaire se corrige par « À compléter »).

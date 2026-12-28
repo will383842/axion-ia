@@ -341,3 +341,40 @@ describe("resetProviderSpend — P0-1 rate-limit strict 10/h + audit log", () =>
     expect(providerUpdateMock).not.toHaveBeenCalled();
   });
 });
+
+describe("updateProvider — marqueur de coupure automatique", () => {
+  const marque = { autre: 1, disabled_by_cost_cap: { at: "2026-12-01T00:00:00Z" } };
+  const saisir = (enabled: boolean) =>
+    updateProvider({ id: "prov-1", enabled, model: "gpt-4o", monthlyCapUsd: 100 });
+  const ecrit = () => providerUpdateMock.mock.calls[0]![0] as { data: Record<string, unknown> };
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    "bascule manuelle %s → %s : le marqueur est retiré (la décision est humaine)",
+    async (avant, apres) => {
+      providerFindUniqueMock.mockResolvedValueOnce({
+        enabled: avant,
+        model: "gpt-4o",
+        monthlyCapUsd: { toString: () => "100" },
+        rateLimitRpm: 60,
+        extraConfig: marque,
+      } as never);
+      await saisir(apres);
+      expect(ecrit().data["extraConfig"]).toEqual({ autre: 1 });
+    },
+  );
+
+  it("plafond changé sans bascule : le marqueur reste", async () => {
+    providerFindUniqueMock.mockResolvedValueOnce({
+      enabled: false,
+      model: "gpt-4o",
+      monthlyCapUsd: { toString: () => "100" },
+      rateLimitRpm: 60,
+      extraConfig: marque,
+    } as never);
+    await saisir(false);
+    expect(ecrit().data).not.toHaveProperty("extraConfig");
+  });
+});

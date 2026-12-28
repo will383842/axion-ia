@@ -182,6 +182,8 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
+import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
+import { PlafondMensuelError } from "@/server/content-gen/providers/plafond-mensuel-error";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -190,6 +192,7 @@ import {
   depsParDefaut as depsAlerteParDefaut,
   leverBlocageJour,
   signalerBlocageJour,
+  signalerBudget,
   signalerSeuilJour,
 } from "@/server/content-gen/alertes-budget";
 import {
@@ -497,6 +500,8 @@ export interface ContentGenJobPayload {
    * donc les jobs déjà en file restent valides, et un worker plus ancien ignore ce champ.
    */
   readonly reports?: number;
+  /** Reports pour plafond du jour ou du mois : comptés à part, sans limite. OPTIONNEL : absent = 0. */
+  readonly reportsBudget?: number;
 }
 
 /**
@@ -3914,15 +3919,17 @@ async function processJobInterne(
       await compterDepenseArret().catch(() => undefined);
       return;
     }
-    // R3 — plafond Claude du jour ou du mois atteint : JAMAIS un échec définitif. Le brouillon déjà
-    // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
-    // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.
-    if (
-      err instanceof Error &&
-      err.name === "BlogClaudeRefusError" &&
-      ((err as { code?: unknown }).code === "plafond_jour" ||
-        (err as { code?: unknown }).code === "plafond_mois")
-    ) {
+    // R3 — plafond du jour ou du mois atteint (Claude, réserve Qualiopi, plafond mensuel d'un
+    // fournisseur) : JAMAIS un échec définitif. Le brouillon déjà payé est sauvé, le job repasse
+    // `queued` et est reporté (sans limite, étalé, avec alerte) : ni l'argent dépensé n'est perdu,
+    // ni l'article ne reste en `needs_review` ou `failed` pour toujours.
+    const motifBudget = motifReportBudget(err);
+    if (motifBudget !== null) {
+      const message = err instanceof Error ? err.message : String(err);
+      // Refus Claude au mois : bannière de la console. Le plafond d'un fournisseur a déjà la sienne.
+      if (motifBudget === "plafond_mois" && !(err instanceof PlafondMensuelError)) {
+        await signalerBudget({ budget: "blog_mois", niveau: "bloque" }).catch(() => undefined);
+      }
       if (sortieEcrite !== undefined) {
         await sauvegarderBrouillon(
           prisma,
@@ -3933,8 +3940,8 @@ async function processJobInterne(
           { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
         );
       }
-      await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
-        issue: (err as { code?: string }).code ?? "plafond_claude",
+      await logStep(contentGenJobId, "validation", `${message} — report, brouillon conservé`, {
+        issue: motifBudget,
       }).catch(() => undefined);
       // Dépense de cette exécution comptée avant le report (une seule fois : drapeau interne).
       await compterDepenseArret().catch(() => undefined);
@@ -3942,7 +3949,7 @@ async function processJobInterne(
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
-        motif: String((err as { code?: unknown }).code),
+        motif: motifBudget,
         jeton,
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });

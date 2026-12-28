@@ -54,6 +54,7 @@ import {
   typeBloqueParVivierVide,
 } from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
+import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { alerterSujetsEnErreur } from "@/server/content-gen/plan-365/erreur-sujet";
 import { redis } from "@/lib/redis";
@@ -897,8 +898,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // `createdAt` exclut du second comptage les jobs déjà comptés au premier ;
   // `requeuedTodayWhere` en exclut les jobs seulement CLOS ce jour (fantôme du
   // 2026-09-02 : un job clos à la main comptait comme une relance).
-  const { requeuedToday: requeuedTodayAll, consumedToday } =
+  const { requeuedToday: requeuedTodayAll, consumedToday: consommes } =
     await countConsumedToday(startOfDayParisGlobal);
+  // Les articles d'avant aujourd'hui en attente de budget passent avant la production neuve.
+  const reportes = await lireReportesBudget(startOfDayParisGlobal);
+  const consumedToday = consommes + reportes.total;
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
   const capPerDay = plafondGenerationEffectif(
@@ -912,6 +916,14 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
+  // La reprise ignore la déduction des reportés : c'est elle qui remet en file ceux dont l'entrée
+  // est perdue.
+  const placeReprise = computeCampaignTickBudget({
+    dailyTarget: capPerDay,
+    createdToday: consommes,
+    msSinceStartOfDay: msDepuisMinuitParis,
+    antiBurstEnabled: true,
+  });
   // Plan 365 en publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO) : sa voie n'est pas
   // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
   // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
@@ -947,12 +959,19 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       capPerDay,
       shareOfDailyCap: recovery.shareOfDailyCap,
       requeuedToday: requeuedTodayAll,
-      globalRoom,
+      globalRoom: placeReprise,
     });
-    const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom);
+    // Quand la déduction remplit le plafond, le balayage garde au moins 1 place (même à plafond 1,
+    // où la part de reprise vaut 0), sans jamais dépasser le plafond réellement consommé.
+    const deductionPleine = reportes.total > 0 && consumedToday >= capPerDay;
+    const placeBalayage = deductionPleine
+      ? Math.max(recoveryRoom, Math.min(1, placeReprise))
+      : recoveryRoom;
+    const stuck = await sweepStuckJobs(genQueue, recovery, placeBalayage);
     recoveryRoom = Math.max(0, recoveryRoom - stuck.requeued);
     globalRoom = Math.max(0, globalRoom - stuck.requeued);
-    const drained = await drainFailedJobs(genQueue, recovery, recoveryRoom);
+    // Les échecs relancés sont des articles de plus : eux respectent la déduction des reportés.
+    const drained = await drainFailedJobs(genQueue, recovery, Math.min(recoveryRoom, globalRoom));
     globalRoom = Math.max(0, globalRoom - drained.requeued);
     // La réinjection en boucle qualité ne consomme PAS le budget : elle ne
     // génère aucun contenu neuf, elle reprend l'évaluation d'un contenu déjà
@@ -1091,9 +1110,10 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       where: { createdAt: { gte: startOfDayParis }, status: { not: "cancelled" } },
       _count: { _all: true },
     });
-    const createdTodayByType: Partial<Record<ContentType, number>> = {};
+    const createdTodayByType: Partial<Record<ContentType, number>> = { ...reportes.parType };
     for (const row of createdTodayRaw) {
-      createdTodayByType[row.contentType as ContentType] = row._count._all;
+      const type = row.contentType as ContentType;
+      createdTodayByType[type] = (createdTodayByType[type] ?? 0) + row._count._all;
     }
     perTypeDecisions = computeAntiBurstSchedule({
       targetByType: perTypeTargets,
