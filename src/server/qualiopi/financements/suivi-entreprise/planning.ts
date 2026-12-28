@@ -165,9 +165,12 @@ export function eligibiliteEnvoi(
   if (!d.contactEmail || !EMAIL_PLAUSIBLE.test(d.contactEmail.trim())) {
     return refus("contact", "Aucune adresse e-mail de contact sur la fiche de l'entreprise.");
   }
+  if (mode === "auto" && d.dejaEnvoye) {
+    return refus("deja_envoye", "Dossier déjà envoyé à l'entreprise.");
+  }
+  // Dans les deux modes : une fois le dépôt fait, le lien du dossier n'est plus servi.
+  if (d.depotFaitLe !== null) return refus("depot_fait", "Le dépôt est déjà saisi.");
   if (mode === "auto") {
-    if (d.dejaEnvoye) return refus("deja_envoye", "Dossier déjà envoyé à l'entreprise.");
-    if (d.depotFaitLe !== null) return refus("depot_fait", "Le dépôt est déjà saisi.");
     if (jourParis(now) >= jourParis(d.dateDebutSession)) {
       return refus("session_commencee", "La session a déjà commencé.");
     }

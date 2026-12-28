@@ -33,8 +33,10 @@ import {
   transitionnerDossier,
 } from "../dossier-financement";
 import { nomOpcoDuClient } from "../opco-referentiel";
+import { zipRemisable } from "../perimetre-entreprise-lecture";
 import { suiviEntrepriseActif } from "./drapeau";
 import { empreinteSiValide } from "./jeton";
+import { sessionPerimetre } from "./lecture";
 import {
   REPONSES_PAR_QUESTION,
   jourDeDate,
@@ -52,7 +54,10 @@ export interface JetonLu {
   question: QuestionMessage;
   intituleFormation: string;
   nomOpco: string;
-  /** Le dossier peut être téléchargé (ZIP au stockage, phase de dépôt). */
+  /**
+   * Le dossier peut être téléchargé MAINTENANT : ZIP au stockage, dépôt pas encore fait, contenu
+   * toujours propre à cette entreprise. Relu à chaque demande.
+   */
   dossierTelechargeable: boolean;
   zipKey: string | null;
   zipNom: string | null;
@@ -91,11 +96,12 @@ export async function lireJeton(
             select: {
               id: true,
               depotFaitLe: true,
-              client: { select: { opco: true, opcoIdentifie: true } },
+              client: { select: { id: true, opco: true, opcoIdentifie: true } },
               trainingSession: {
                 select: {
                   titreSession: true,
-                  client: { select: { opco: true, opcoIdentifie: true } },
+                  interEntreprises: true,
+                  client: { select: { id: true, opco: true, opcoIdentifie: true } },
                 },
               },
             },
@@ -107,6 +113,22 @@ export async function lireJeton(
   if (!m || m.jetonExpireLe.getTime() <= now.getTime()) return NEUTRE;
   if (usage === "reponse" && m.reponse !== null) return NEUTRE;
   const dossier = m.suivi.dossier;
+  let dossierTelechargeable = false;
+  if (m.suivi.zipKey !== null && dossier.depotFaitLe === null) {
+    try {
+      dossierTelechargeable = await zipRemisable({
+        zipKey: m.suivi.zipKey,
+        clientDossierId: dossier.client?.id ?? null,
+        session: sessionPerimetre(dossier.trainingSession),
+      });
+    } catch (err) {
+      // Contrôle impossible : pas de téléchargement, mais la réponse reste possible.
+      console.error(
+        "[suivi-entreprise-opco] périmètre du dossier illisible :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
   return {
     etat: "valide",
     messageId: m.id,
@@ -115,7 +137,7 @@ export async function lireJeton(
     question: m.question as QuestionMessage,
     intituleFormation: dossier.trainingSession?.titreSession ?? "",
     nomOpco: nomOpcoDuClient(dossier.client ?? dossier.trainingSession?.client ?? null),
-    dossierTelechargeable: m.suivi.zipKey !== null && dossier.depotFaitLe === null,
+    dossierTelechargeable,
     zipKey: m.suivi.zipKey,
     zipNom: m.suivi.zipNom,
   };

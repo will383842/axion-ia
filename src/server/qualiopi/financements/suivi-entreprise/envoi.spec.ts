@@ -11,7 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   dossierFinancement: { findUnique: vi.fn() },
-  documentGenere: { findUnique: vi.fn(), findFirst: vi.fn() },
+  documentGenere: { findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+  enrollment: { findMany: vi.fn() },
+  clientFusion: { findMany: vi.fn() },
   opcoSuiviEntreprise: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
   opcoSuiviMessage: { create: vi.fn(), delete: vi.fn() },
   activityLog: { create: vi.fn() },
@@ -55,6 +57,7 @@ vi.mock("@/lib/r2-storage", async (importOriginal) => ({
 
 import { envoyerDossierEntreprise, envoyerRelance } from "./envoi";
 import { contexteSuivi } from "./lecture";
+import { numerosDuZip } from "../perimetre-entreprise";
 
 const NOW = new Date("2026-10-06T06:30:00.000Z");
 const CLIENT = {
@@ -117,6 +120,9 @@ beforeEach(() => {
   db.opcoSuiviMessage.delete.mockResolvedValue({});
   db.opcoSuiviEntreprise.delete.mockResolvedValue({});
   db.activityLog.create.mockResolvedValue({});
+  db.documentGenere.findMany.mockResolvedValue([]);
+  db.enrollment.findMany.mockResolvedValue([]);
+  db.clientFusion.findMany.mockResolvedValue([]);
   m.verrou.mockResolvedValue({ ok: true, sessionId: "t1" });
   m.pret.mockResolvedValue(pret());
   m.kit.mockResolvedValue({ ok: true, documentId: "k1", numero: "KIT-1" });
@@ -247,35 +253,111 @@ describe("ancien kit d'une session inter-entreprises", () => {
   };
   const envoyer = () => envoyerDossierEntreprise({ dossierId: "d1", mode: "manuel", now: NOW });
 
+  const piece = (numero: string, inscriptions: string[] | null, type = "kit_opco") => ({
+    type,
+    numero,
+    createdAt: NOW,
+    clientId: type === "kit_opco" ? null : "c1",
+    metadata: inscriptions && { perimetreEntreprise: { clientId: "c1", inscriptions } },
+  });
+
   beforeEach(() => {
     m.verrou.mockResolvedValue({ ok: false, error: "Dossier clos" });
+    // e1 est salarié de l'entreprise, e2 d'une autre.
+    db.enrollment.findMany.mockResolvedValue([
+      { id: "e1", clientId: "c1" },
+      { id: "e2", clientId: "c2" },
+    ]);
+    db.documentGenere.findMany.mockResolvedValue([piece("KIT-1", ["e1"])]);
   });
 
   it("🔴 dossier clos, kit sans marque → refusé avec quoi faire, rien ne part", async () => {
     db.dossierFinancement.findUnique.mockResolvedValue(inter(true));
-    db.documentGenere.findFirst.mockResolvedValue({
-      numero: "K-0",
-      createdAt: NOW,
-      metadata: null,
-    });
+    db.documentGenere.findFirst.mockResolvedValue(piece("K-0", null));
     const r = await envoyer();
-    expect(!r.ok && r.message).toContain("Le kit OPCO K-0 est ancien");
+    expect(!r.ok && r.message).toContain("Le kit OPCO K-0 ne peut pas être remis");
     expect(m.upload).not.toHaveBeenCalled();
     expect(m.enqueue).not.toHaveBeenCalled();
   });
 
   it.each([
-    ["inter, kit marqué", true, { salariesDuClientSeulement: true }],
-    ["intra, kit sans marque", false, null],
-  ])("%s → envoyé", async (_nom, interEntreprises, metadata) => {
+    ["inter, kit des seuls salariés du client", true, ["e1"]],
+    ["intra, kit sans périmètre", false, null],
+  ])("%s → envoyé", async (_nom, interEntreprises, inscriptions) => {
     db.dossierFinancement.findUnique.mockResolvedValue(inter(interEntreprises));
-    db.documentGenere.findFirst.mockResolvedValue({ numero: "K-1", createdAt: NOW, metadata });
+    db.documentGenere.findFirst.mockResolvedValue(piece("K-1", inscriptions));
     expect((await envoyer()).ok).toBe(true);
+  });
+
+  it("🔴 kit qui nomme le salarié d'une autre entreprise → refusé", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(inter(true));
+    db.documentGenere.findFirst.mockResolvedValue(piece("K-2", ["e1", "e2"]));
+    expect(await envoyer()).toMatchObject({ ok: false, motif: "kit" });
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("🔴 une pièce jointe hors périmètre : ni dépôt au stockage, ni e-mail", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(inter(true));
+    db.documentGenere.findFirst.mockResolvedValue(piece("KIT-1", ["e1"]));
+    m.zip.mockResolvedValue({
+      base64: "UEsDBA==",
+      filename: "dossier.zip",
+      joints: ["KIT-1", "CONV-B"],
+      manquantes: [],
+    });
+    db.documentGenere.findMany.mockResolvedValue([
+      piece("KIT-1", ["e1"]),
+      piece("CONV-B", ["e2"], "convention"),
+    ]);
+    expect(await envoyer()).toMatchObject({ ok: false, motif: "perimetre" });
+    expect(m.upload).not.toHaveBeenCalled();
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("le fichier déposé porte les numéros de ses pièces, relus au téléchargement", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(inter(true));
+    db.documentGenere.findFirst.mockResolvedValue(piece("KIT-1", ["e1"]));
+    expect((await envoyer()).ok).toBe(true);
+    expect(numerosDuZip(m.upload.mock.calls[0]![0] as string)).toEqual(["KIT-1"]);
+  });
+
+  it("🔴 dossier et session à deux entreprises différentes → rien ne part", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(
+      dossier({ client: { ...CLIENT, id: "c9" } }),
+    );
+    expect(await envoyer()).toMatchObject({ ok: false, motif: "perimetre" });
+    expect(m.kit).not.toHaveBeenCalled();
+  });
+
+  it("🔴 convention écartée : l'équipe lit pourquoi le dossier est incomplet", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(inter(true));
+    const p = pret(false);
+    Object.assign(p.pieces[0]!, { raisonEquipe: "CONV-B non jointe : raison" });
+    m.pret.mockResolvedValue(p);
+    const r = await envoyer();
+    expect(!r.ok && r.message).toBe("Dossier incomplet. CONV-B non jointe : raison.");
+  });
+
+  it("🔴 dépôt déjà fait → pas de renvoi, son lien ne serait plus servi", async () => {
+    db.dossierFinancement.findUnique.mockResolvedValue(dossier({ depotFaitLe: NOW }));
+    expect(await envoyer()).toMatchObject({ ok: false, motif: "depot_fait" });
+    expect(m.enqueue).not.toHaveBeenCalled();
   });
 
   it.each([
     ["🔴 inter, ancien ZIP → sans lien", true, "opco-suivi/d1/1.zip", false],
-    ["inter, ZIP récent → avec lien", true, "opco-suivi/d1/1-salaries-du-client.zip", true],
+    [
+      "🔴 inter, ZIP sans la liste de ses pièces → sans lien",
+      true,
+      "opco-suivi/d1/1-salaries-du-client.zip",
+      false,
+    ],
+    [
+      "inter, ZIP propre à l'entreprise → avec lien",
+      true,
+      "opco-suivi/d1/1--KIT-1--perimetre-entreprise.zip",
+      true,
+    ],
     ["intra, ancien ZIP → avec lien", false, "opco-suivi/d1/1.zip", true],
   ])("relance de dépôt, %s", async (_nom, interEntreprises, zipKey, lien) => {
     const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);

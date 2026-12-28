@@ -83,6 +83,15 @@ export function pageNeutre(): string {
   );
 }
 
+/** Lien valable, mais dossier plus remis (dépôt déjà fait, ou fichier à refaire) : sans dire pourquoi. */
+export function pageDossierIndisponible(): string {
+  return page(
+    "Dossier indisponible",
+    "<h1>Ce dossier n'est plus disponible au téléchargement</h1>" +
+      `<p>Si vous en avez besoin, écrivez-nous et nous vous répondrons : <a href="mailto:${ADRESSE_CONTACT}">${ADRESSE_CONTACT}</a>.</p>`,
+  );
+}
+
 export const LIBELLE_REPONSE: Record<ReponseEntreprise, string> = {
   oui: "Oui, c'est déposé",
   pas_encore: "Pas encore",
