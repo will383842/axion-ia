@@ -135,13 +135,14 @@ export default async function PageCampagnes({
       <p className="cc-date">
         Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
       </p>
-      {fait ? (
+      {/* Le message est rendu dans la section visée par l'adresse, visible au téléphone. */}
+      {fait && !lancement ? (
         <p role="status" className="cc-camp-ok">
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
       {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
-      {erreur && !lancement ? (
+      {erreur && !lancement && !nouvelle ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
@@ -153,12 +154,19 @@ export default async function PageCampagnes({
           peutLancer={peutLancer}
           erreur={erreur}
           saisie={saisieLancer}
+          fait={fait}
         />
       ) : null}
       <div id="nouvelle">
         {nouvelle ? (
           <>
+            {erreur && !lancement ? (
+              <p role="alert" className="cc-camp-erreur">
+                <strong>Action non faite.</strong> {erreur}
+              </p>
+            ) : null}
             <Nouvelle
+              saisieGardee={saisieNouvelle !== undefined}
               adminPrefix={adminPrefix}
               valeurs={nouvelle.valeurs}
               regions={regionsAvecVilles()}

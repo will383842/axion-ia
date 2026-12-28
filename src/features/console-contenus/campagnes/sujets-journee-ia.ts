@@ -10,5 +10,5 @@ export const SUJETS_JOURNEE_IA: ReadonlyArray<string> = [
   "Journée IA : les questions à poser avant de réserver une date",
   "Journée IA : quels documents et exemples préparer à l'avance ?",
   "Journée IA dans vos locaux : comment organiser la journée ?",
-  "Journée IA : comment choisir les premiers usages à tester ?",
+  "Journée IA : quelles règles fixer pour les données de l'entreprise ?",
 ];

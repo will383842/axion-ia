@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import type { VueTitres } from "./lancer-pure";
+import { empreinteTitres } from "./titres-pure";
 import type { EntreesNouvelle } from "./nouvelle-pure";
 import { SUJETS_JOURNEE_IA } from "./sujets-journee-ia";
 import { creerBrouillonTitres, enregistrerTitres } from "./titres-actions";
@@ -47,6 +48,7 @@ export function TitresNouvelle({
   /** Titres tapés avant un refus. */
   saisie?: string | undefined;
 }) {
+  const proposes = SUJETS_JOURNEE_IA.slice(0, entrees.nombre);
   return (
     <section className="cc-nv-recap" aria-labelledby="titres-titre">
       <h2 id="titres-titre">Vos sujets</h2>
@@ -61,10 +63,13 @@ export function TitresNouvelle({
           <input type="hidden" name="rythme" value={entrees.rythme} />
           <input type="hidden" name="debut" value={entrees.debut} />
           <input type="hidden" name="jeton" value={randomUUID()} />
-          <Zone
-            id="titres-nouveaux"
-            defaut={saisie?.split("\n") ?? SUJETS_JOURNEE_IA.slice(0, entrees.nombre)}
-          />
+          <Zone id="titres-nouveaux" defaut={saisie?.split("\n") ?? proposes} />
+          {proposes.length < entrees.nombre ? (
+            <p className="cc-camp-note">
+              Vous avez demandé {entrees.nombre} articles et {proposes.length} sujets sont proposés
+              : ajoutez des lignes, sinon la campagne aura {proposes.length} articles.
+            </p>
+          ) : null}
           <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Enregistrement…">
             Enregistrer en brouillon
           </SubmitButton>
@@ -81,12 +86,16 @@ export function TitresCampagne({
   vue,
   peutLancer,
   saisie,
+  dansFormulaire = false,
 }: {
   vue: VueTitres;
   peutLancer: boolean;
   saisie?: string | undefined;
+  /** Le bloc est déjà dans le formulaire « Confirmer et lancer », qui porte `id` et l'empreinte. */
+  dansFormulaire?: boolean;
 }) {
   const n = vue.titres.length;
+  const zone = saisie?.split("\n") ?? vue.titres;
   return (
     <div className="cc-titres">
       <h3>Sujets des articles</h3>
@@ -125,13 +134,28 @@ export function TitresCampagne({
         Coût estimé : {usd(vue.coutEstimeUsd)} pour {n} article{n > 1 ? "s" : ""}.
       </p>
       {vue.modifiable && peutLancer ? (
-        <form action={enregistrerTitres} className="cc-nv-form">
-          <input type="hidden" name="id" value={vue.id} />
-          <Zone id="titres-campagne" defaut={saisie?.split("\n") ?? vue.titres} />
-          <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Enregistrement…">
-            Enregistrer les titres
-          </SubmitButton>
-        </form>
+        dansFormulaire ? (
+          <div className="cc-nv-form">
+            <Zone id="titres-campagne" defaut={zone} />
+            <SubmitButton
+              className="cc-btn cc-btn-s"
+              pendingLabel="Envoi…"
+              formAction={enregistrerTitres}
+              formNoValidate
+            >
+              Enregistrer les titres
+            </SubmitButton>
+          </div>
+        ) : (
+          <form action={enregistrerTitres} className="cc-nv-form">
+            <input type="hidden" name="id" value={vue.id} />
+            <input type="hidden" name="titresEmpreinte" value={empreinteTitres(vue.titres)} />
+            <Zone id="titres-campagne" defaut={zone} />
+            <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Enregistrement…">
+              Enregistrer les titres
+            </SubmitButton>
+          </form>
+        )
       ) : null}
     </div>
   );

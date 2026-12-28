@@ -146,3 +146,12 @@ describe("reprise et ressemblances", () => {
     expect(problemesTitres([paire[0]!, paire[3]!])).toEqual([]);
   });
 });
+
+describe("message de longueur montré à l'écran", () => {
+  it("vouvoie et ne parle pas technique", () => {
+    const [p] = problemesTitres(["Trop court"]);
+    expect(p!.message).toBe(
+      "Ce titre fait 10 caractères : il en faut de 45 à 70. Reformulez-le en une phrase entière.",
+    );
+  });
+});

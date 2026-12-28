@@ -31,7 +31,7 @@ import {
   planifierJourneeIA,
   type ChampsBruts,
 } from "./nouvelle-pure";
-import { decouperTitres, listeTropLongue } from "./titres-pure";
+import { decouperTitres, empreinteTitres, listeTropLongue } from "./titres-pure";
 
 const REFUS_ROLE = "Votre rôle ne permet pas cette action.";
 const AUCUN_TITRE = "Ajoutez au moins un titre.";
@@ -147,6 +147,7 @@ export async function enregistrerTitres(formData: FormData): Promise<void> {
   const trop = listeTropLongue(titres);
   if (trop !== null) refuser(trop);
 
+  const affichee = texte(formData, "titresEmpreinte");
   let erreur: string | null;
   try {
     erreur = await avecVerrouLancement(async (tx) => {
@@ -161,6 +162,10 @@ export async function enregistrerTitres(formData: FormData): Promise<void> {
       const etat = poidsBlogFromTitreSeul(c) ? await lireEtatTitres(id, tx) : null;
       if (!etat || etat.etat === "absente") {
         return "Cette campagne n'a pas de liste de titres : rien n'a été enregistré.";
+      }
+      // Une autre personne a enregistré entre-temps : sa liste n'est pas écrasée en silence.
+      if (affichee && etat.etat === "ok" && affichee !== empreinteTitres(etat.liste.titres)) {
+        return "La liste a été modifiée entre-temps : vérifiez-la avant d'enregistrer.";
       }
       // Total et liste dans la MÊME transaction : jamais l'un sans l'autre.
       const ecrit = await tx.coverageCampaign.updateMany({

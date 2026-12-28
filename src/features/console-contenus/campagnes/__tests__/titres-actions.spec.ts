@@ -214,6 +214,7 @@ describe("saisie conservée après un refus", () => {
     doublon.mockResolvedValue({ id: ID });
     const tapes = `${titre(7)}\n${titre(8)}`;
     const u = await envoyer(creerBrouillonTitres, creation({ titres: tapes }));
+    expect(creer).not.toHaveBeenCalled();
     expect(u.searchParams.get("saisie")).toBe("1");
     expect(erreur(u)).not.toContain("sujets proposés");
     expect(await lireSaisie("u1", "nouvelle")).toBe(tapes);
@@ -231,5 +232,14 @@ describe("saisie conservée après un refus", () => {
     const u = await envoyer(creerBrouillonTitres, creation({ titres: " " }));
     expect(u.searchParams.get("saisie")).toBeNull();
     expect(erreur(u)).toContain("sujets proposés");
+  });
+});
+
+describe("deux personnes sur le même brouillon", () => {
+  it("liste changée entre-temps : rien n'est écrasé", async () => {
+    const f = modification(titre(5));
+    f.set("titresEmpreinte", "0000000000000000");
+    expect(erreur(await envoyer(enregistrerTitres, f))).toContain("modifiée entre-temps");
+    expect(upsert).not.toHaveBeenCalled();
   });
 });

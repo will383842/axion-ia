@@ -807,7 +807,7 @@ describe("campagne à titres : contrôle au lancement, à la reprise, et total f
     configFindUniqueMock.mockResolvedValue(titres);
     campaignFindUniqueMock.mockResolvedValue({ ...campagne, status: "paused" });
     const r = await resumeCampaign("campaign-1");
-    expect(r.ok ? "" : r.message).toContain(message);
+    expect(r.ok ? "" : r.message).toContain("créez une nouvelle campagne");
     expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 

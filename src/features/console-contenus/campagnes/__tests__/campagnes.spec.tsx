@@ -9,6 +9,7 @@ const relecture = vi.fn(() => true);
 const revalidatePath = vi.fn();
 
 vi.mock("../campagnes.css", () => ({}));
+vi.mock("../titres.css", () => ({}));
 const rafraichirCompteurs = vi.fn();
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -545,6 +546,40 @@ describe("page", () => {
     );
     expect(screen.getByRole("alert").textContent).toContain("Choisissez un thème");
     expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+  });
+
+  it("Journée IA : la liste des sujets est montrée, l'erreur est dans la section visée", async () => {
+    role.mockReturnValue("admin");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "offre:journee-ia",
+          famille: "guides",
+          debut: "2026-12-28",
+          erreur: "Refus d'essai.",
+        }),
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Vos sujets" })).toBeTruthy();
+    expect(document.getElementById("nouvelle")!.textContent).toContain("Refus d'essai.");
+  });
+
+  it("?lancer= : « Fait » est dit dans la section visée", async () => {
+    role.mockReturnValue("admin");
+    lancement.mockResolvedValue({ ok: false, message: "Plafond épuisé." });
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          lancer: "cabc0000000000000000000001",
+          fait: "Titres enregistrés.",
+        }),
+      }),
+    );
+    expect(document.getElementById("lancer")!.textContent).toContain("Titres enregistrés.");
   });
 
   it("affiche le message d'erreur reçu et la note sur la pastille", async () => {
