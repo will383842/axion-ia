@@ -17,7 +17,7 @@ vi.mock("../../../lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: (id: string, jeton: string) => lire(id, jeton),
 }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
-  afficheJourneeIaActive: async () => false,
+  afficheJourneeIaActive: async () => true,
 }));
 const pageWeb = vi.fn(async (_d: { id: string }): Promise<{ slug: string | null }> => ({
   slug: null,
@@ -117,8 +117,27 @@ describe("onglet « La Journée IA »", () => {
     expect(await rendre("a-1", "jeton-a")).toContain(lien);
   });
 
+  it("aucune image ni affiche : rien à l'écran ne montre un montant", async () => {
+    vi.stubEnv("APPORTEUR_SUPPORTS_FICHES_ENABLED", "true");
+    const html = (await rendre("a-1", "jeton-a"))!;
+    expect(html).not.toMatch(/<img|affiche|\/pdf/i);
+    expect(html).toContain('href="/apporteur/dossier/a-1/jeton-a/supports"');
+  });
+
+  it("le nom de la marque ne se coupe pas hors du message", async () => {
+    const html = (await rendre("a-1", "jeton-a"))!.replace(
+      /<p data-message-journee-ia=""[^>]*>[^<]*<\/p>/,
+      "",
+    );
+    const noms = html.match(/Axion-IA\.com/g)!.length;
+    expect(noms).toBeGreaterThan(2);
+    expect(html.match(/<span class="whitespace-nowrap">Axion-IA\.com<\/span>/g)).toHaveLength(noms);
+  });
+
   it("aucune condition de l'offre ni mot interdit à l'écran", async () => {
-    const texte = (await rendre("a-1", "jeton-a"))!.replace(/<[^>]+>/g, " ");
+    const texte = (await rendre("a-1", "jeton-a"))!
+      .replace(/<span class="whitespace-nowrap">(Axion-IA\.com)<\/span>/g, "$1")
+      .replace(/<[^>]+>/g, " ");
     const sansRenvoi = texte
       .replace(TEXTES_JOURNEE_IA.presenter.renvoi, "")
       .replace(/https?:\/\/\S+/g, "");
