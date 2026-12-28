@@ -11,6 +11,7 @@ import { groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affi
 import { PREFIXE_PALIER_REPRISE } from "./releve-mensuel/calcul";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
+import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { estFactureRecue } from "./facture-recue-regles";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
 import {
@@ -72,7 +73,13 @@ export interface CommissionLue {
 }
 
 /** L'état montré à l'apporteur : celui de la ligne, plus le gel d'une prime par un recompte. */
-export type EtatAffiche = EtatPrincipal | "suspendue_recompte" | "suspendue_paiement";
+export type EtatAffiche =
+  | EtatPrincipal
+  | "suspendue_recompte"
+  | "suspendue_paiement"
+  /** Prime validée, payée sur la facture de la personne : elle reste à envoyer, ou à vérifier. */
+  | "facture_a_envoyer"
+  | "facture_a_controler";
 
 export interface CommissionVue {
   cle: string;
@@ -98,6 +105,8 @@ export interface CommissionVue {
   versementSansDate?: true;
   /** Vrai : prime, qui n'est ni une commission ni prévue par le contrat. */
   prime?: true;
+  /** Vrai : la prime attend aussi l'attestation de vigilance et le justificatif d'immatriculation. */
+  piecesAttendues?: true;
 }
 
 export interface EntrepriseVue {
@@ -182,6 +191,8 @@ const MONTRE_MONTANT: ReadonlySet<EtatAffiche> = new Set([
   "en_attente_fiche_solde_negatif",
   "due",
   "versee",
+  "facture_a_envoyer",
+  "facture_a_controler",
 ]);
 
 /** Dates de paiement intégral du client, par numéro d'autofacture (le délai de 30 jours en part). */
@@ -433,6 +444,8 @@ export function assemblerEspaceCommissions(e: {
   reservations: readonly ReservationLue[];
   commissions: readonly CommissionLue[];
   tronque: boolean;
+  /** Lignes de prime couvertes par une facture de la personne reçue et pas encore contrôlée. */
+  facturesAControler?: ReadonlySet<string>;
   /**
    * Présentations dont l'appel d'origine est en examen ou non retenu (`etatExamenPresentations`). Absent ou vide :
    * résultat strictement identique à avant. Jamais affiché : seul le virement à venir en tient compte.
@@ -489,7 +502,34 @@ export function assemblerEspaceCommissions(e: {
       continue;
     }
     if (c.activite === "prime_challenge") {
-      if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
+      // Validée sans mandat : aucune pièce à notre nom, la ligne attend la facture de la personne.
+      const surSaFacture =
+        c.autofactureNumero === null &&
+        c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR &&
+        c.montantCents !== null &&
+        (c.statut === "due" || c.statut === "en_attente_vigilance");
+      if (surSaFacture)
+        hors.push(
+          suivie(c, {
+            ...vueLigne(
+              c,
+              etat === "suspendue"
+                ? c.geleeParRecompte
+                  ? "suspendue_recompte"
+                  : c.rejetBancaire
+                    ? "suspendue_paiement"
+                    : etat
+                : e.facturesAControler?.has(c.id)
+                  ? "facture_a_controler"
+                  : "facture_a_envoyer",
+              `h${hors.length}`,
+            ),
+            nature: "Prime exceptionnelle",
+            prime: true,
+            ...(c.statut === "en_attente_vigilance" ? { piecesAttendues: true as const } : {}),
+          }),
+        );
+      else if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
         hors.push(
           suivie(c, {
             ...vueLigne(

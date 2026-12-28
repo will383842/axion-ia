@@ -54,6 +54,7 @@ function Ligne({ c }: { c: CommissionVue }) {
     verseeLe: c.verseeLe ? date(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
+    piecesAttendues: c.piecesAttendues,
   });
   if (!texte) return null;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
@@ -61,9 +62,14 @@ function Ligne({ c }: { c: CommissionVue }) {
     <li className="mt-2 text-[16px]">
       {c.nature ? <p className="text-fg-soft">{c.nature}</p> : null}
       {c.montantCents !== null && !reprise ? (
-        <p className="font-bold">{T.commission(euros(c.montantCents))}</p>
+        <p className="font-bold">
+          {c.prime && c.numeroFacture === null
+            ? T.prime(euros(c.montantCents))
+            : T.commission(euros(c.montantCents))}
+        </p>
       ) : null}
       <p>{texte}</p>
+      {c.piecesAttendues ? <p>{T.piecesAussi}</p> : null}
       {c.verification ? <p>{texteVerification(c.verification, date)}</p> : null}
     </li>
   );
