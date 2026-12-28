@@ -1383,6 +1383,7 @@ export async function eraseCoachingSignaturesForEmail(
   // Ici l'adresse était écrite telle que saisie sur la fiche. `contains` ne fait que présélectionner
   // (ILIKE : `_` et `%` y sont des jokers) ; l'égalité se décide dans le code, l'écriture par id.
   const cible = email.trim().toLowerCase();
+  if (cible === "") return { anonymises: 0 };
   const candidats = await prisma.coachingSeanceSignature.findMany({
     where: { signataireEmail: { contains: cible, mode: "insensitive" } },
     select: { id: true, signataireEmail: true },

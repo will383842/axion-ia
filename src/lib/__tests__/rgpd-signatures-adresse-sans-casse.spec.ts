@@ -128,4 +128,10 @@ describe("signatures de séance (adresse stockée telle que saisie)", () => {
     await expect(eraseCoachingSignaturesForEmail(visee)).resolves.toEqual({ anonymises: 1 });
     expect(adresses(base.seances).slice(1)).toEqual([voisine, null]);
   });
+
+  it.each(["", "   "])("adresse vide « %s » : aucune ligne touchée", async (saisie) => {
+    base.seances = [ligne("1", ""), ligne("2", "  "), ligne("3", null)];
+    await expect(eraseCoachingSignaturesForEmail(saisie)).resolves.toEqual({ anonymises: 0 });
+    expect(adresses(base.seances)).toEqual(["", "  ", null]);
+  });
 });
