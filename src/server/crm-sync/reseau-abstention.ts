@@ -43,6 +43,7 @@ import { alertCrmSync } from "./alerts";
 import { crmSyncSecret, crmSyncUrl, isCrmSyncReseauAbstentionEnabled } from "./config";
 import { signBody } from "./emit";
 import { lireBorne } from "./reseau-apporteur";
+import { balayerTransmissionsReseau } from "./reseau-transmission";
 
 export const CHEMIN_NE_PAS_DEMARCHER = "/api/internal/ne-pas-demarcher";
 export const TAILLE_LOT = 1000;
@@ -451,7 +452,17 @@ async function alerterCanal(detail: string): Promise<void> {
   await alertCrmSync({ kind: "reseau_canal", nature: "abstention_canal", detail });
 }
 
+/**
+ * Appelé par le worker. Passe ensuite la main à l'envoi des contacts transmis
+ * (`reseau-transmission.ts`, éteint par défaut, ne lève jamais) : la file de tâches n'a rien à savoir.
+ */
 export async function balayerAbstentionsReseau(maintenant: Date): Promise<BilanAbstentions> {
+  const bilan = await balayerAbstentions(maintenant);
+  await balayerTransmissionsReseau(maintenant);
+  return bilan;
+}
+
+async function balayerAbstentions(maintenant: Date): Promise<BilanAbstentions> {
   const bilan: BilanAbstentions = {
     envoyes: 0,
     acquittes: 0,

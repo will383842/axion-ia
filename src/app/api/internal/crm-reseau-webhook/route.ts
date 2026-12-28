@@ -21,7 +21,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 import { lireCorpsCrm } from "@/server/crm-sync/corps-plafonne";
 import { isCrmInboundReseauEnabled } from "@/server/crm-sync/config";
-import { verifyInboundRequest } from "@/server/crm-sync/inbound";
+import {
+  parseInboundPayload,
+  processInboundEvent,
+  verifyInboundRequest,
+} from "@/server/crm-sync/inbound";
 import { appliquerRetourReseau, lireChangementReseau } from "@/server/crm-sync/retour-reseau";
 
 export const runtime = "nodejs";
@@ -64,6 +68,18 @@ export async function POST(req: Request): Promise<NextResponse> {
     json = JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 422 });
+  }
+  // Accusé neutre d'un contact transmis : même adresse de retour, autre contrat.
+  const accuse = parseInboundPayload(json);
+  if (accuse?.event_type === "reseau_enrichissement_pris_en_compte") {
+    try {
+      const { outcome } = await processInboundEvent(accuse);
+      return NextResponse.json({ ok: true, outcome }, { status: 200 });
+    } catch (error) {
+      if (estTableAbsente(error)) return NextResponse.json({ error: "closed" }, { status: 503 });
+      console.error("[crm-sync][accuse-transmission] traitement échoué :", (error as Error).name);
+      return NextResponse.json({ error: "processing_failed" }, { status: 500 });
+    }
   }
   const msg = lireChangementReseau(json);
   if (msg === null) return NextResponse.json({ error: "contract_violation" }, { status: 422 });

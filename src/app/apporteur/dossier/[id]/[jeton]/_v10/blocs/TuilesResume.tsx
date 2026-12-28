@@ -10,12 +10,13 @@ export function TuilesResume({ tuiles }: { tuiles: TuileResume[] }) {
         <li key={t.href}>
           <a
             href={t.href}
-            className="bg-paper border-border hover:border-border-strong focus-visible:outline-terracotta flex min-h-[48px] items-center gap-4 rounded-2xl border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="bg-paper border-border hover:border-border-strong focus-visible:outline-terracotta flex h-full min-h-[48px] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
           >
             <span className="bg-terracotta-soft text-terracotta-deep flex size-12 shrink-0 items-center justify-center rounded-full">
               <Icone nom={t.icone} />
             </span>
-            <span className="min-w-0">
+            {/* Tuile étroite (vers 900 px) : le texte passe sous l'icône au lieu de déborder. */}
+            <span className="min-w-0 flex-1 basis-28">
               <span className="text-fg block text-[28px] leading-none font-extrabold">
                 {t.nombre}
               </span>

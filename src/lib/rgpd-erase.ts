@@ -3082,21 +3082,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce) ; exportée avec le dossier du réseau ; à l'effacement, la ligne reste et son motif (texte libre) est remplacé.",
   },
   {
-    modele: "ApporteurListe",
-    motif:
-      "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
-  },
-  {
-    modele: "ApporteurListeInterlocuteur",
-    motif:
-      "table sans écrivain : interlocuteurs du carnet ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
-  },
-  {
-    modele: "ApporteurTransmission",
-    motif:
-      "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
-  },
-  {
     // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
     // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
     // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
@@ -3963,6 +3948,129 @@ async function mettreALEcartLesComplements(
   }
 }
 
+/** Marqueur d'une copie de contact effacée : la colonne n'admet pas le vide. */
+const CHARGE_EFFACEE = "[effacé]";
+
+/** Les copies transmises dont l'adresse figée a cette empreinte, lues par lots. */
+async function copiesPortant(emailHash: string): Promise<string[]> {
+  const trouvees: string[] = [];
+  for (let apres: string | undefined; ;) {
+    const lot = await prisma.apporteurTransmission.findMany({
+      where: { effaceLe: null, NOT: { chargeChiffree: CHARGE_EFFACEE } },
+      orderBy: { id: "asc" },
+      take: 500,
+      ...(apres ? { cursor: { id: apres }, skip: 1 } : {}),
+      select: { id: true, chargeChiffree: true },
+    });
+    for (const t of lot) {
+      try {
+        const lu = JSON.parse(decryptPii(t.chargeChiffree)) as { personne?: { email?: unknown } };
+        const email = lu.personne?.email;
+        if (typeof email === "string" && hashEmailForLookup(email) === emailHash)
+          trouvees.push(t.id);
+      } catch {
+        // Copie illisible : rien à y reconnaître.
+      }
+    }
+    if (lot.length < 500) return trouvees;
+    apres = lot.at(-1)!.id;
+  }
+}
+
+/**
+ * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
+ * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
+ * s'appuie dessus, les garder ne servirait qu'à reconnaître la personne. La transmission passe à
+ * « retiree » : plus aucun envoi ne la prendra. Table pas encore migrée (fenêtre app/worker) : rien.
+ *
+ * Trois cibles : la personne notée (`emailHash`), tout le carnet d'un apporteur, ou, à SA demande
+ * (`features/apporteurs-reseau/carnet/service`), une fiche (`id`) ou une entreprise (`listeId`).
+ * La liste elle-même n'est vidée que pour le carnet entier.
+ */
+export async function viderListeEtCarnet(
+  cible:
+    | { apporteurId: string }
+    | { apporteurId: string; id: string }
+    | { apporteurId: string; listeId: string }
+    | { emailHash: string }
+    | { phoneHash: string },
+): Promise<void> {
+  const effaceLe = new Date();
+  const tolerer = (err: unknown) => {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  };
+  try {
+    // Les transmissions d'abord : pour une personne, elles se retrouvent par ses fiches de carnet, dont
+    // l'empreinte est vidée juste après.
+    const fiches =
+      "emailHash" in cible || "phoneHash" in cible
+        ? await prisma.apporteurListeInterlocuteur.findMany({
+            where: cible,
+            select: { id: true },
+          })
+        : null;
+    // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
+    const transmissions =
+      "emailHash" in cible || "phoneHash" in cible
+        ? { interlocuteurId: { in: (fiches ?? []).map((f) => f.id) } }
+        : "id" in cible
+          ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
+          : cible;
+    const viderCopies = (where: Prisma.ApporteurTransmissionWhereInput) =>
+      prisma.apporteurTransmission.updateMany({
+        where: { ...where, effaceLe: null },
+        data: {
+          chargeChiffree: CHARGE_EFFACEE,
+          empreinte: "0".repeat(64),
+          dernierCode: null,
+          etat: "retiree",
+          effaceLe,
+        },
+      });
+    await viderCopies(transmissions);
+    if ("emailHash" in cible)
+      // L'adresse a pu changer sur la fiche après l'envoi : la copie figée porte encore l'ancienne.
+      await viderCopies({ id: { in: await copiesPortant(cible.emailHash) } });
+    await prisma.apporteurListeInterlocuteur.updateMany({
+      where: { ...cible, effaceLe: null },
+      data: {
+        prenom: null,
+        nom: null,
+        fonction: null,
+        emailChiffre: null,
+        telephoneChiffre: null,
+        emailHash: null,
+        phoneHash: null,
+        effaceLe,
+      },
+    });
+    // Une seconde fois, fiches vidées : une copie figée pendant l'effacement est vidée aussi.
+    await viderCopies(transmissions);
+  } catch (err) {
+    tolerer(err);
+  }
+  if (!("apporteurId" in cible) || "id" in cible || "listeId" in cible) return;
+  try {
+    // Lignes retirées comprises : elles portent encore le nom et la ville.
+    await prisma.apporteurListe.updateMany({
+      where: { ...cible, effaceLe: null },
+      data: {
+        denomination: null,
+        siren: null,
+        siret: null,
+        codePostal: null,
+        ville: null,
+        siteWeb: null,
+        estMedia: false,
+        note: null,
+        effaceLe,
+      },
+    });
+  } catch (err) {
+    tolerer(err);
+  }
+}
+
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
@@ -4016,6 +4124,8 @@ export async function eraseReseauApporteurForEmail(
       data: donneesPresentation,
     });
   }
+  // La personne inscrite dans le carnet d'un apporteur, qu'elle soit apporteur elle-même ou non.
+  await viderListeEtCarnet({ emailHash: empreinte });
   // Une seconde fois, présentation désormais marquée : une proposition écrite entre-temps est vidée aussi.
   if (aAnonymiser.length > 0) {
     const ids = aAnonymiser.map((l) => l.id);
@@ -4068,6 +4178,8 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Sa liste et son carnet, dossier conservé ou non : aucune obligation légale ne les impose.
+  await viderListeEtCarnet({ apporteurId: a.id });
   // « Compléter » : l'auteur est détaché, le contenu (sur l'entreprise, sans personne) reste.
   await mettreALEcartLesComplements({ apporteurId: a.id }, { apporteurId: AUTEUR_DETACHE });
   // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande

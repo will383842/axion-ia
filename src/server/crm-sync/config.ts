@@ -13,6 +13,7 @@
  */
 
 import { envoiCompleterActif } from "@/features/apporteurs-reseau/interrupteur-completer";
+import { transmissionPossible } from "@/features/apporteurs-reseau/interrupteur-carnet";
 
 /** Le drapeau MAÎTRE. Tout passe par lui. */
 export function isCrmSyncEnabled(): boolean {
@@ -194,6 +195,23 @@ export function isCrmSyncReseauComplementsEnabled(): boolean {
 export function configReseauComplement(): ConfigReseau | null {
   const config = configReseau();
   return config && { ...config, url: config.url.replace(/[^/]+$/, "reseau-complement-entreprise") };
+}
+
+/**
+ * L'envoi des CONTACTS TRANSMIS par les apporteurs (`reseau-transmission.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE, à celui du réseau apporteurs et à `transmissionPossible` (réglage du
+ * carnet, réglage de transmission, réception des retours).
+ */
+export function isCrmSyncReseauTransmissionsEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && transmissionPossible();
+}
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauTransmission(): ConfigReseau | null {
+  const config = configReseau();
+  return (
+    config && { ...config, url: config.url.replace(/[^/]+$/, "reseau-enrichissement-contact") }
+  );
 }
 
 /** Type d'événement de l'historique d'attribution (file d'envoi `site-sync`). */

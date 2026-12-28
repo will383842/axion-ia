@@ -3,7 +3,7 @@
  * Elles viennent exclusivement de `ville.economicData` (chaque entrée porte une `source` publique vérifiable : INSEE,
  * compétitivité.gouv.fr, sites officiels). La copie longue écrite à la main (`ville.copy.services`) n'est PLUS lue :
  * elle cite des entreprises, des sites et des promesses sans source (« nous intervenons régulièrement… »).
- * Sans donnée sourcée : aucun texte local, la page garde ses textes de famille et reste en `noindex`.
+ * Sans donnée sourcée : aucun texte local, la page garde ses textes de famille.
  */
 import type { Ville } from "@/content/villes";
 import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
@@ -109,5 +109,5 @@ export function localReel(ville: Ville, _famille: FamillePrestation): LocalReel 
   return { raisons, faq };
 }
 
-/** Vrai si la page porte un contenu local réel et sourcé (condition nécessaire pour être indexable). */
+/** Vrai si la page porte un contenu local réel et sourcé (l'indexation, elle, suit la seule porte de qualité). */
 export const aContenuLocal = (l: LocalReel): boolean => l.raisons.length > 0 && l.faq.length > 0;
