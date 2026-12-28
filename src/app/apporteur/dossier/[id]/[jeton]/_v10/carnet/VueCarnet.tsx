@@ -208,17 +208,15 @@ export async function VueCarnet({
             <ul className="space-y-3">
               {carnet.map((e) => (
                 <li key={e.id} className="bg-paper border-border rounded-2xl border px-4 py-3">
-                  <h2 className="text-fg text-[19px] font-bold break-words">{e.entreprise}</h2>
-                  {e.ville ? <p className="text-fg-soft break-words">{e.ville}</p> : null}
+                  <h2 className="text-fg text-[19px] font-bold">{e.entreprise}</h2>
+                  {e.ville ? <p className="text-fg-soft">{e.ville}</p> : null}
 
                   {e.personnes.map((p) => {
                     const nomComplet = [p.prenom, p.nom].filter(Boolean).join(" ");
                     return (
                       <div key={p.id} className="border-border mt-3 border-t pt-3">
-                        <h3 className="font-bold break-words">{nomComplet}</h3>
-                        {p.fonction ? (
-                          <p className="text-fg-soft break-words">{p.fonction}</p>
-                        ) : null}
+                        <h3 className="font-bold">{nomComplet}</h3>
+                        {p.fonction ? <p className="text-fg-soft">{p.fonction}</p> : null}
                         {p.email ? (
                           <p>
                             <a href={`mailto:${p.email}`} className={`${LIEN} break-all`}>
