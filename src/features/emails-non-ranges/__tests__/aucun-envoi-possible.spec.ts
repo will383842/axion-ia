@@ -97,7 +97,11 @@ describe("graphe d'imports du relevé", () => {
   });
 
   it("n'écrit que dans `emails_non_ranges` et `settings`, et n'y supprime rien", () => {
-    const code = modules.map((f) => readFileSync(join(RACINE, f), "utf8")).join("\n");
+    // Le seul SQL écrit à la main permis : ce verrou, qui n'écrit rien.
+    const verrou = "tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('emails-non-ranges'))`";
+    const brut = modules.map((f) => readFileSync(join(RACINE, f), "utf8")).join("\n");
+    expect(brut.split(verrou)).toHaveLength(2);
+    const code = brut.replace(verrou, "");
     const ecrits = [
       ...code.matchAll(/\.(\w+)\s*\.\s*(create|createMany|update|updateMany|upsert)\(/g),
     ].map((x) => x[1]);

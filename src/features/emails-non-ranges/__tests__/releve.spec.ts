@@ -8,19 +8,22 @@ vi.mock("@/lib/prisma", () => ({
     {},
     {
       get: (_t, modele: string) =>
-        modele === "$transaction"
-          ? async (l: unknown[]) => Promise.all(l)
-          : new Proxy(
-              {},
-              {
-                get: (_u, methode: string) => async () => {
-                  h.appels.push(`${modele}.${methode}`);
-                  if (h.erreur) throw h.erreur;
-                  if (methode === "findMany") return [];
-                  return methode.startsWith("find") ? null : {};
+        modele === "$executeRaw"
+          ? async () => 0 // le verrou du passage
+          : modele === "$transaction"
+            ? async (f: (tx: unknown) => Promise<unknown>) =>
+                f((await import("@/lib/prisma")).prisma)
+            : new Proxy(
+                {},
+                {
+                  get: (_u, methode: string) => async () => {
+                    h.appels.push(`${modele}.${methode}`);
+                    if (h.erreur) throw h.erreur;
+                    if (methode === "findMany") return [];
+                    return methode.startsWith("find") ? null : {};
+                  },
                 },
-              },
-            ),
+              ),
     },
   ),
 }));

@@ -41,12 +41,13 @@ describe("catégories : première règle vraie", () => {
     [{ toAddress: "&quot;DPO&quot; &lt;dpo@axion-ia.com&gt;" }, null],
     [{ toAddress: "contact@axion-ia.com", ccAddress: "Handicap <handicap@axion-ia.com>" }, null],
     [{ toAddress: "handicap@axion-ia.fr" }, null],
+    [{ toAddress: "accessibilite@axion-ia.com" }, null],
     [{}, { "Delivered-To": "dpo@axion-ia.com" }],
   ])("dpo et handicap passent avant tout, sans objet ni extrait (%o)", (plus, entetes) => {
     const r = tri({ subject: "Ma candidature", ...plus }, entetes ?? {});
     expect(r).toMatchObject({ garde: { categorie: "dpo-handicap", objet: null, extrait: null } });
     expect((r as { garde: { destinataire: string } }).garde.destinataire).toMatch(
-      /^(dpo|handicap)@axion-ia\.(com|fr)$/,
+      /^(dpo|handicap|accessibilite)@axion-ia\.(com|fr)$/,
     );
   });
 
@@ -77,6 +78,54 @@ describe("exclusions", () => {
 
   it("une réponse automatique est un robot", () => {
     expect(tri({}, { "Auto-Submitted": "auto-replied" })).toEqual({ exclu: "robot" });
+  });
+
+  it.each([
+    "Absence à la formation de jeudi",
+    "Re: Absence de M. Martin",
+    "Absence de réponse à mon devis",
+    "Accusé de réception de votre convention signée",
+  ])("l'objet seul n'exclut pas : « %s »", (subject) => {
+    expect(tri({ subject })).toHaveProperty("garde");
+    expect(tri({ subject }, { "Auto-Submitted": "no" })).toHaveProperty("garde");
+    expect(tri({ subject }, { "Auto-Submitted": "auto-replied" })).toEqual({ exclu: "robot" });
+  });
+
+  it.each([
+    { "List-Unsubscribe": "<mailto:x@exemple-fictif.fr>" },
+    { "List-Id": "<liste.exemple-fictif.fr>" },
+    { Precedence: "bulk" },
+    { "Auto-Submitted": "auto-generated" },
+  ])("dpo, handicap et accessibilité ne sont jamais exclus par leurs en-têtes (%o)", (e) => {
+    for (const qui of ["dpo", "handicap", "accessibilite"]) {
+      expect(tri({ toAddress: `${qui}@axion-ia.com` }, e)).toMatchObject({
+        garde: { categorie: "dpo-handicap", objet: null, extrait: null },
+      });
+    }
+  });
+
+  it.each([
+    { "List-Id": "Contact <contact.axion-ia.com>" },
+    { "List-Id": "&lt;contact.axion-ia.fr&gt;" },
+    {
+      "List-Id": "<contact.axion-ia.com>",
+      Precedence: "list",
+      "List-Unsubscribe": "<mailto:contact+sortir@axion-ia.com>, <https://axion-ia.com/sortir>",
+    },
+  ])("les marques de liste de notre propre domaine sont ignorées (%o)", (e) => {
+    expect(tri({}, e)).toHaveProperty("garde");
+  });
+
+  it.each([
+    { "List-Id": "<contact.axion-ia.com.exemple-fictif.fr>" },
+    { "List-Id": "<liste.faux-axion-ia.com>" },
+    { "List-Id": "axion-ia.com <liste.exemple-fictif.fr>" },
+    {
+      "List-Id": "<contact.axion-ia.com>",
+      "List-Unsubscribe": "<https://exemple-fictif.fr/?a=@axion-ia.com>",
+    },
+  ])("une lettre d'un tiers reste une lettre (%o)", (e) => {
+    expect(tri({}, e)).toEqual({ exclu: "newsletter" });
   });
 
   it.each([
@@ -122,6 +171,21 @@ describe("codes et liens de connexion", () => {
     );
     expect(tri(plus, { "Auto-Submitted": "auto-generated" })).toEqual({ exclu: "code-connexion" });
   });
+});
+
+describe("caractères refusés par la base", () => {
+  it.each(["\u0000", "\ud800", "\udc00", "\u0001"])(
+    "retirés de l'adresse et du destinataire (%j)",
+    (c) => {
+      const r = tri({
+        fromAddress: `ali${c}ce@exemple-fictif.fr`,
+        toAddress: `con${c}tact@axion-ia.com`,
+      });
+      expect(r).toMatchObject({
+        garde: { adresse: "alice@exemple-fictif.fr", destinataire: "contact@axion-ia.com" },
+      });
+    },
+  );
 });
 
 describe("textes gardés", () => {

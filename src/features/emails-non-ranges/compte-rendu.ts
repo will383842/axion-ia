@@ -17,7 +17,7 @@ export type EtatDossier = {
   readonly complet: boolean;
   /** Le passage s'est arrêté à son plafond de lectures. */
   readonly plafond: boolean;
-  /** Il reste des messages et le curseur n'avance plus : à regarder. */
+  /** Le curseur n'avance plus, ou les en-têtes ne se lisent plus depuis au moins deux passages : à regarder. */
   readonly bloque: boolean;
   /** Messages que Zoho n'a pas laissé lire pendant ce passage (repris au suivant). */
   readonly illisibles: number;

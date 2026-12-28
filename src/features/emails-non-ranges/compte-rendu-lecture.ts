@@ -6,8 +6,11 @@ import { lireCompteRendu, type CompteRendu } from "./compte-rendu";
 /** Clé du compte rendu dans la table `settings`. */
 export const CLE_COMPTE_RENDU = "emails-non-ranges.compte-rendu";
 
-export async function chargerCompteRendu(): Promise<CompteRendu> {
-  const ligne = await prisma.setting.findUnique({
+/** `db` : la transaction qui va réécrire le compte rendu, le cas échéant. */
+export async function chargerCompteRendu(
+  db: Pick<typeof prisma, "setting"> = prisma,
+): Promise<CompteRendu> {
+  const ligne = await db.setting.findUnique({
     where: { key: CLE_COMPTE_RENDU },
     select: { value: true },
   });

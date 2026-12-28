@@ -47,12 +47,17 @@ const msg = (qui: string, p: Partial<Msg> = {}): Msg => ({
 
 function boite(reception: Msg[], spam: Msg[] = [], plafondListe = 2000) {
   const lus: string[] = [];
-  const lister = (l: Msg[]) => async (depuis: Date) => {
-    const f = l
-      .filter((m) => m.receivedAt >= depuis)
-      .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
-    return { messages: f.slice(0, plafondListe), complet: f.length <= plafondListe };
-  };
+  /** Relectures de 30 jours : la seule lecture demandée du plus récent au plus ancien. */
+  const relectures: Date[] = [];
+  const lister =
+    (l: Msg[]) => async (depuis: Date, options?: { readonly plusAnciensDabord?: boolean }) => {
+      const sens = options?.plusAnciensDabord ? 1 : -1;
+      if (sens === -1) relectures.push(depuis);
+      const f = l
+        .filter((m) => m.receivedAt >= depuis)
+        .sort((a, b) => sens * (a.receivedAt.getTime() - b.receivedAt.getTime()));
+      return { messages: f.slice(0, plafondListe), complet: f.length <= plafondListe };
+    };
   const client: ClientReleve = {
     listerMessagesRecus: lister(reception),
     listerMessagesIndesirables: lister(spam),
@@ -63,7 +68,7 @@ function boite(reception: Msg[], spam: Msg[] = [], plafondListe = 2000) {
       return e ?? {};
     },
   };
-  return { client, lus };
+  return { client, lus, relectures };
 }
 const passer = (client: ClientReleve, maintenant = T0, env: Record<string, string> = ENV) =>
   passerEmailsNonRanges({ client, maintenant, env });
@@ -111,7 +116,9 @@ beforeEach(async () => {
 afterAll(async () => {
   await nettoyer();
   await db.submission.deleteMany({ where: { id: { in: demandes } } });
-  await db.emailOpposition.deleteMany({ where: { emailHash: hash(adresse("ecartee")) } });
+  await db.emailOpposition.deleteMany({
+    where: { emailHash: { in: [hash(adresse("ecartee")), hash(adresse("pendant"))] } },
+  });
   await db.$disconnect();
 });
 
@@ -245,6 +252,128 @@ describe("enregistrement", () => {
     expect(cr.reception?.passeLe).toBe(plus(T0, 30).toISOString());
   });
 
+  it("mise à l'écart demandée pendant la lecture des en-têtes : rien n'est inscrit", async () => {
+    const m = msg("pendant");
+    const { client } = boite([m]);
+    const lireEntetes: ClientReleve["lireEntetes"] = async (d, id) => {
+      await db.emailOpposition.create({
+        data: { emailHash: hash(adresse("pendant")), effacementDemandeLe: T0 },
+      });
+      return client.lireEntetes(d, id);
+    };
+    expect((await passer({ ...client, lireEntetes })).reception).toMatchObject({
+      enregistres: 0,
+      exclus: { "mise-a-l-ecart": 1 },
+    });
+    expect(await lignes()).toEqual([]);
+  });
+
+  it.each([
+    ["adresse, NUL", { fromAddress: `${P}-nul\u0000@exemple-fictif.fr` }],
+    ["adresse, demi-caractère", { fromAddress: `${P}-demi\ud800@exemple-fictif.fr` }],
+    ["destinataire, NUL", { toAddress: "con\u0000tact@axion-ia.com" }],
+    ["objet, résumé et nom", { subject: "a\u0000\ud800", summary: "\u0000b", sender: "c\u0000" }],
+    ["Message-ID", { entetes: { "message-id": [`<\u0000${P}\ud800@x>`] } }],
+  ] as Array<[string, Partial<Msg>]>)(
+    "caractère invalide (%s) : ni le passage ni le curseur ne s'arrêtent",
+    async (_cas, p) => {
+      const { client } = boite(
+        [msg("invalide", p), msg("suivant")],
+        [msg("spam", { subject: "Ma candidature" })],
+      );
+      const r = await passer(client);
+      expect(r.suspendu).toBeUndefined();
+      expect(r).toMatchObject({
+        reception: { enregistres: 2, illisibles: 0 },
+        spam: { enregistres: 1 },
+      });
+      expect(await curseur()).toBe(plus(T0, -45).toISOString());
+    },
+  );
+
+  it("un échec d'écriture reste isolé au message, et il est compté", async () => {
+    // `folderId` trop long pour la colonne : la base refuse cette ligne, et elle seule.
+    const { client } = boite([msg("refuse", { folderId: "9".repeat(65) }), msg("suivant")]);
+    expect((await passer(client)).reception).toMatchObject({ enregistres: 1, illisibles: 1 });
+    expect((await chargerCompteRendu()).reception).toMatchObject({ illisibles: 1 });
+  });
+
+  it("même Message-ID, contenu et date différents : les deux messages sont gardés", async () => {
+    const entetes = { "message-id": [`<${P}-reutilise@exemple-fictif.fr>`] };
+    const { client } = boite([
+      msg("reutilise", { entetes, subject: "Premier" }),
+      msg("reutilise", {
+        entetes,
+        subject: "Second",
+        receivedAt: new Date("2026-12-21T10:00:00Z"),
+      }),
+    ]);
+    expect((await passer(client)).reception).toMatchObject({ enregistres: 2 });
+    expect(await lignes()).toHaveLength(2);
+  });
+
+  it("message déjà rangé puis déplacé (nouvel identifiant Zoho) : pas inscrit", async () => {
+    const id = `<${P}-deplace@exemple-fictif.fr>`;
+    const m = msg("deplace", { entetes: { "message-id": [id] } });
+    const homonyme = msg("deplace", {
+      entetes: { "message-id": [id] },
+      receivedAt: plus(m.receivedAt, 60),
+    });
+    await db.submissionInboundReply.create({
+      data: {
+        submissionId: await demande("deplace"),
+        zohoMessageId: `${P}-ancien-id`,
+        internetMessageId: id,
+        fromEmailHash: hash(m.fromAddress),
+        receivedAt: m.receivedAt,
+        subject: "x",
+      },
+    });
+    try {
+      const { client, lus } = boite([m, homonyme]);
+      expect((await passer(client)).reception).toMatchObject({ enregistres: 1, dejaRanges: 1 });
+      expect((await lignes()).map((l) => l.zohoMessageId)).toEqual([homonyme.messageId]);
+      await passer(client, plus(T0, 15));
+      expect(lus).toHaveLength(2);
+    } finally {
+      await db.submissionInboundReply.deleteMany({ where: { zohoMessageId: { startsWith: P } } });
+    }
+  });
+
+  it("deux passages simultanés : ni ligne en double, ni exclusion comptée deux fois", async () => {
+    const entetes = { "list-id": ["<x>"] };
+    const { client } = boite([
+      ...Array.from({ length: 5 }, (_, i) => msg(`simultane-${i}`, { entetes })),
+      msg("simultane-humain"),
+    ]);
+    for (let i = 0; i < 5; i++) {
+      await nettoyer();
+      let arrives = 0;
+      const ensemble: ClientReleve = {
+        ...client,
+        // Chacun a lu son curseur : les deux passages sont bien en cours en même temps.
+        listerMessagesRecus: async (...a) => {
+          arrives += 1;
+          while (arrives < 2) await new Promise((r) => setTimeout(r, 2));
+          return client.listerMessagesRecus(...a);
+        },
+      };
+      // Le second finit après que le premier a tout écrit : c'est là qu'il compterait deux fois.
+      const lent: ClientReleve = {
+        ...ensemble,
+        lireEntetes: async (...a) => {
+          await new Promise((r) => setTimeout(r, 25));
+          return client.lireEntetes(...a);
+        },
+      };
+      const [, second] = await Promise.all([passer(ensemble), passer(lent)]);
+      expect(second.reception).toMatchObject({ devance: true });
+      expect(await lignes()).toHaveLength(1);
+      const cr = await chargerCompteRendu();
+      expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({ newsletter: 5 });
+    }
+  });
+
   it("même Message-ID et même expéditeur sous un autre identifiant : pas de doublon", async () => {
     const entetes = { "message-id": [`<${P}@exemple-fictif.fr>`] };
     const { client } = boite([msg("double", { entetes }), msg("double", { entetes })]);
@@ -316,6 +445,20 @@ describe("reprise et curseur", () => {
     expect(await curseur()).toBe(ms[0]!.receivedAt.toISOString());
   });
 
+  it("panne durable des en-têtes : signalée comme bloquée tant qu'elle dure", async () => {
+    const ms = Array.from({ length: 60 }, (_, i) =>
+      msg(`durable-${i}`, { entetes: "panne", receivedAt: plus(T0, -3000 + i) }),
+    );
+    const { client } = boite(ms);
+    await passer(client);
+    for (let h = 1; h <= 48; h += 1) {
+      expect((await passer(client, plus(T0, 60 * h))).reception?.bloque).toBe(true);
+      expect((await chargerCompteRendu()).reception?.bloque).toBe(true);
+    }
+    const retablie = boite(ms.map(({ entetes: _e, ...m }) => m)).client;
+    expect((await passer(retablie, plus(T0, 60 * 49))).reception?.bloque).toBe(false);
+  });
+
   it("boîte injoignable : curseur et compte rendu intacts", async () => {
     const { client } = boite([]);
     await passer(client);
@@ -377,6 +520,127 @@ describe("dossier Spam", () => {
     await passer(boite([], [m]).client);
     await passer(boite([{ ...m, folderId: "10" }]).client, plus(T0, 15));
     expect(await lignes()).toMatchObject([{ dossier: "reception", zohoFolderId: "10" }]);
+  });
+});
+
+describe("relecture quotidienne de la réception (30 jours)", () => {
+  const JOUR = 24 * 60;
+  const sortiTard = (plusDe: Partial<Msg> = {}) =>
+    msg("sorti-tard", { subject: "Demande de devis", receivedAt: plus(T0, -JOUR), ...plusDe });
+
+  it("remis du Spam à la réception plusieurs jours après : retrouvé, une seule fois", async () => {
+    const m = sortiTard();
+    await passer(boite([], [m]).client);
+    await passer(boite([], []).client, plus(T0, JOUR));
+    const apres = boite([{ ...m, folderId: "10" }]);
+    await passer(apres.client, plus(T0, JOUR + 15));
+    expect(await lignes()).toEqual([]); // pas encore l'heure
+    expect(apres.relectures).toEqual([]);
+    await passer(apres.client, plus(T0, 2 * JOUR));
+    expect(await lignes()).toMatchObject([{ dossier: "reception", zohoFolderId: "10" }]);
+    await passer(apres.client, plus(T0, 3 * JOUR));
+    expect(await lignes()).toHaveLength(1);
+    expect(apres.relectures).toHaveLength(2);
+    expect(apres.lus).toHaveLength(1);
+  });
+
+  it.each(["même identifiant", "nouvel identifiant"])(
+    "candidature inscrite en Spam, sortie tard (%s) : passe en réception, sans seconde ligne",
+    async (cas) => {
+      const entetes = { "message-id": [`<${P}-tard@exemple-fictif.fr>`] };
+      const m = sortiTard({ subject: "Ma candidature", entetes });
+      await passer(boite([], [m]).client);
+      const deplace = cas === "même identifiant" ? m : { ...m, messageId: `${m.messageId}-b` };
+      await passer(boite([deplace]).client, plus(T0, JOUR));
+      expect(await lignes()).toMatchObject([
+        { dossier: "reception", zohoMessageId: deplace.messageId },
+      ]);
+    },
+  );
+
+  it("ce qui a déjà été examiné n'est ni relu ni recompté, même si sa fiche a disparu", async () => {
+    const receivedAt = plus(T0, -JOUR);
+    const range = msg("fiche-supprimee", { receivedAt });
+    await db.submissionInboundReply.create({
+      data: {
+        submissionId: await demande("fiche-supprimee"),
+        zohoMessageId: range.messageId,
+        fromEmailHash: hash(range.fromAddress),
+        receivedAt,
+        subject: "x",
+      },
+    });
+    const { client, lus, relectures } = boite([
+      range,
+      msg("lettre", { receivedAt, entetes: { "list-id": ["<x>"] } }),
+      msg("robot", { receivedAt, fromAddress: "noreply@exemple-fictif.fr" }),
+      msg("humain", { receivedAt }),
+    ]);
+    await passer(client);
+    await db.submissionInboundReply.deleteMany({ where: { zohoMessageId: range.messageId } });
+    for (let j = 1; j <= 3; j++) await passer(client, plus(T0, j * JOUR));
+    expect(relectures).toHaveLength(3);
+    expect(lus).toHaveLength(2);
+    expect(await lignes()).toHaveLength(1);
+    expect(exclusionsTrenteJours(await chargerCompteRendu(), "reception", T0)).toEqual({
+      newsletter: 1,
+      robot: 1,
+    });
+  });
+
+  it("coût borné : une liste par jour, 200 en-têtes par passage ; la suite au plus tôt une heure après", async () => {
+    await passer(boite([]).client);
+    const ms = Array.from({ length: 250 }, (_, i) =>
+      msg(`retour-${i}`, { receivedAt: plus(T0, -JOUR + i) }),
+    );
+    const { client, lus, relectures } = boite(ms);
+    const r = await passer(client, plus(T0, JOUR));
+    expect(r.reception).toMatchObject({ bloque: false, relecture: { terminee: false } });
+    expect(lus).toHaveLength(200);
+    await passer(client, plus(T0, JOUR + 15));
+    expect(relectures).toHaveLength(1);
+    await passer(client, plus(T0, JOUR + 60));
+    expect(await lignes()).toHaveLength(250);
+    expect(new Set(lus).size).toBe(lus.length);
+    for (let i = 5; i < 96; i++) await passer(client, plus(T0, JOUR + 15 * i));
+    expect(relectures).toHaveLength(2);
+  });
+
+  it("la liste de 30 jours illisible ne retient pas le passage ordinaire ; retentée ensuite", async () => {
+    const m = sortiTard();
+    await passer(boite([]).client);
+    const { client } = boite([m, msg("frais", { receivedAt: plus(T0, JOUR - 60) })]);
+    const panne: ClientReleve = {
+      ...client,
+      listerMessagesRecus: async (d, o) =>
+        o?.plusAnciensDabord ? client.listerMessagesRecus(d, o) : Promise.reject(new Error("x")),
+    };
+    const r = await passer(panne, plus(T0, JOUR));
+    expect(r.reception).toMatchObject({ enregistres: 1, relecture: { terminee: false } });
+    expect(await curseur()).toBe(plus(T0, JOUR - 45).toISOString());
+    await passer(client, plus(T0, JOUR + 60));
+    expect(await lignes()).toHaveLength(2);
+  });
+
+  it("un message retrouvé mais illisible ne retient pas le curseur ; inscrit sans texte après 24 h", async () => {
+    await passer(boite([]).client);
+    const { client } = boite([sortiTard({ entetes: "panne" })]);
+    for (let h = 0; h <= 25; h++) {
+      const t = plus(T0, JOUR + 60 * h);
+      await passer(client, t);
+      expect(await curseur()).toBe(plus(t, -45).toISOString());
+    }
+    expect(await lignes()).toMatchObject([{ objetChiffre: null, extraitChiffre: null }]);
+  });
+
+  it("essai : la relecture n'écrit rien", async () => {
+    await passer(boite([]).client);
+    const avant = await db.setting.findMany({ where: { key: { in: CLES } } });
+    const { client } = boite([sortiTard()]);
+    const r = await passer(client, plus(T0, JOUR), { EMAILS_NON_RANGES_ENABLED: "essai" });
+    expect(r.reception).toMatchObject({ enregistres: 1 });
+    expect(await lignes()).toEqual([]);
+    expect(await db.setting.findMany({ where: { key: { in: CLES } } })).toEqual(avant);
   });
 });
 

@@ -411,8 +411,28 @@ Lu par le **worker** seulement (cible `worker` dans `coolify-drapeau.yml`, scope
 
 **Ce qu'il fait.** Il inscrit chaque message de la réception dont l'identifiant n'est dans aucune table de
 réponses, même si l'expéditeur a une fiche, et, du dossier « Spam », les seules candidatures, réponses « Re : » et
-messages pour dpo ou handicap. Reprise depuis le 7 décembre 2026, 200 lectures d'en-têtes au plus par passage. Il
-**n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce jointe, et ne modifie rien dans Zoho.
+messages pour dpo, handicap ou accessibilite. Reprise depuis le 7 décembre 2026, 200 lectures d'en-têtes au plus par
+passage. Il **n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce jointe, et ne modifie rien dans Zoho.
+
+**Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours :
+
+- envoyés par notre domaine ;
+- robots : adresse de type `noreply` ou `mailer-daemon`, ou en-têtes de réponse automatique. L'**objet seul**
+  n'exclut jamais un message (« Absence à la formation de jeudi » reste visible) ;
+- lettres d'information (`List-Unsubscribe`, `List-Id`, `Precedence: bulk/list/junk`), sauf réponse « Re : » et
+  candidature. Les marques posées par une liste de notre propre domaine sont ignorées ;
+- codes et liens de connexion envoyés par un robot ;
+- adresses mises à l'écart ; expéditeur illisible ; autres messages du « Spam ».
+
+Un message pour dpo, handicap ou accessibilite n'est jamais exclu par ses en-têtes ; il l'est encore si son
+expéditeur est un robot (`noreply`…), de notre domaine, illisible ou mis à l'écart.
+
+**Relecture quotidienne.** Une fois par jour, la liste de la réception sur 30 jours (10 pages au plus) est comparée
+aux messages déjà vus : un message remis du « Spam » à la réception est ainsi retrouvé en un jour environ. Au-delà de
+30 jours, il ne l'est pas.
+
+**« Bloqué ».** Le compte rendu le dit quand le curseur n'avance plus, ou quand plus aucun en-tête ne se lit d'un
+passage à l'autre.
 
 **Allumage**, dans cet ordre :
 

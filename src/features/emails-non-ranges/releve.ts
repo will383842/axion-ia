@@ -14,8 +14,15 @@
 //      un message de moins de 45 minutes attend, pour laisser passer les autres relevés ;
 //   2. exclusions sans réseau, messages déjà rangés ou déjà inscrits, adresses mises à l'écart ;
 //   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture ;
-//   4. curseur, identifiants exclus du recouvrement (ni relus ni recomptés) et compte rendu, ensemble.
+//   4. curseur, identifiants déjà réglés (ni relus ni recomptés) et compte rendu, ensemble ; si un autre
+//      passage a écrit entre-temps, celui-ci n'écrit ni curseur ni nombres : les siens feraient double compte.
 // Puis le retrait automatique (`retrait.ts`).
+//
+// ── Relecture quotidienne de la réception ──────────────────────────────────
+//   Un message remis du Spam à la réception garde sa date d'arrivée : le curseur l'a dépassé. Une fois par
+//   jour, la liste des 30 derniers jours est comparée aux identifiants déjà vus en réception ; seuls les
+//   autres sont examinés, APRÈS les messages ordinaires et sur le même plafond d'en-têtes. Coût : 10 pages de
+//   liste au plus ; inachevée, elle est reprise au plus tôt une heure après. Elle ne retient pas le curseur.
 //
 // Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné.
 //
@@ -48,11 +55,17 @@ import {
   adresseDe,
   classer,
   exclusionSansReseau,
+  sansCaractereInvalide,
   type MessageGarde,
 } from "./classer";
-import { ajouterExclusions, jourDeParis, type NombresParRaison } from "./compte-rendu";
+import {
+  ajouterExclusions,
+  jourDeParis,
+  type EtatDossier,
+  type NombresParRaison,
+} from "./compte-rendu";
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
-import { identifiantsRanges } from "./rapprochement";
+import { estRangeAilleurs, identifiantsRanges } from "./rapprochement";
 import { retirerLignesRangees } from "./retrait";
 
 export const INTERRUPTEUR = "EMAILS_NON_RANGES_ENABLED";
@@ -82,6 +95,11 @@ const ECHECS_DUREE_MIN_MS = 24 * 60 * 60 * 1000;
 const ECHECS_DE_SUITE_MAX = 10;
 /** La file est partagée (un seul passage à la fois) : un Zoho très lent ne doit pas retenir les autres. */
 const DUREE_MAX_MS = 4 * 60 * 1000;
+const JOUR_MS = 24 * 60 * 60 * 1000;
+const FENETRE_RELECTURE_MS = 30 * JOUR_MS;
+const RELECTURE_REPRISE_MS = 60 * 60 * 1000;
+/** Garde-fou sur la taille du réglage : au-delà, les plus anciens identifiants sont oubliés. */
+const VUS_MAX = 10_000;
 
 /** Le client Zoho, réduit à ce que ce relevé a le droit d'appeler : ni contenu, ni dossier « Envoyés ». */
 export type ClientReleve = Pick<ClientZohoMail, "listerMessagesRecus" | "lireEntetes"> &
@@ -102,6 +120,14 @@ export interface BilanDossier {
   readonly complet: boolean;
   readonly plafond: boolean;
   readonly bloque: boolean;
+  /** Relecture quotidienne, si elle a eu lieu : messages jamais vus en réception. */
+  readonly relecture?: {
+    readonly retrouves: number;
+    readonly complet: boolean;
+    readonly terminee: boolean;
+  };
+  /** Un autre passage a écrit entre-temps : ni curseur ni nombres enregistrés par celui-ci. */
+  readonly devance?: true;
 }
 
 export interface BilanPassage {
@@ -122,28 +148,54 @@ function dire(quoi: string): void {
 // ── État d'un dossier ───────────────────────────────────────────────────────
 
 interface Etat {
+  /** La valeur telle que lue : l'écriture finale vérifie qu'elle n'a pas changé. */
+  readonly lu: string;
   readonly depuis: Date | null;
-  /** Identifiants examinés et non inscrits, encore dans le recouvrement : ni relus ni recomptés. */
+  /** Prochaine relecture de 30 jours, au plus tôt (réception seulement). */
+  readonly relectureApres: Date | null;
+  /**
+   * Identifiants déjà réglés (inscrits, rangés, exclus) : ni relus ni recomptés. Spam : ceux du recouvrement.
+   * Réception : ceux des 30 derniers jours, pour que la relecture ne voie que les messages arrivés d'ailleurs.
+   */
   readonly vus: ReadonlySet<string>;
   /** Échecs par message : nombre, et date du premier. */
   readonly echecs: Readonly<Record<string, { readonly n: number; readonly a: string }>>;
 }
 
-/** Une panne de base LÈVE (passage suspendu) : repartir du 7 décembre fausserait les comptes. */
-async function lireEtat(dossier: Dossier): Promise<Etat> {
-  const ligne = await prisma.setting.findUnique({
+async function lireValeur(
+  dossier: Dossier,
+  db: Pick<typeof prisma, "setting"> = prisma,
+): Promise<unknown> {
+  const ligne = await db.setting.findUnique({
     where: { key: CLES_ETAT[dossier] },
     select: { value: true },
   });
-  const v = (ligne?.value ?? {}) as { depuis?: unknown; vus?: unknown; echecs?: unknown };
-  const t = typeof v.depuis === "string" ? Date.parse(v.depuis) : NaN;
+  return ligne?.value ?? {};
+}
+
+function dateOuNull(v: unknown): Date | null {
+  const t = typeof v === "string" ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? new Date(t) : null;
+}
+
+/** Une panne de base LÈVE (passage suspendu) : repartir du 7 décembre fausserait les comptes. */
+async function lireEtat(dossier: Dossier): Promise<Etat> {
+  const valeur = await lireValeur(dossier);
+  const v = valeur as {
+    depuis?: unknown;
+    relectureApres?: unknown;
+    vus?: unknown;
+    echecs?: unknown;
+  };
   const echecs: Record<string, { n: number; a: string }> = {};
   for (const [id, e] of Object.entries((v.echecs ?? {}) as Record<string, unknown>)) {
     const { n, a } = (e ?? {}) as { n?: unknown; a?: unknown };
     if (typeof n === "number" && typeof a === "string") echecs[id] = { n, a };
   }
   return {
-    depuis: Number.isFinite(t) ? new Date(t) : null,
+    lu: JSON.stringify(valeur),
+    depuis: dateOuNull(v.depuis),
+    relectureApres: dateOuNull(v.relectureApres),
     vus: new Set(Array.isArray(v.vus) ? v.vus.filter((x) => typeof x === "string") : []),
     echecs,
   };
@@ -158,7 +210,7 @@ function chiffrer(clair: string | null): string | null {
   return chiffre;
 }
 
-type Issue = "enregistre" | "deja-connu" | "mise-a-l-ecart";
+type Issue = "enregistre" | "deja-connu" | "deja-range" | "mise-a-l-ecart";
 
 async function enregistrer(
   dossier: Dossier,
@@ -170,9 +222,10 @@ async function enregistrer(
   essai: boolean,
 ): Promise<Issue> {
   if (internetMessageId) {
-    // Le même message sous un autre identifiant Zoho : il a changé de dossier.
+    // Le même message sous un autre identifiant Zoho : il a changé de dossier. La date d'arrivée compte : un
+    // expéditeur peut réutiliser un `Message-ID` pour un autre message, qui doit rester visible.
     const jumeau = await prisma.emailNonRange.findFirst({
-      where: { internetMessageId, fromEmailHash },
+      where: { internetMessageId, fromEmailHash, recuLe: m.receivedAt },
       select: { id: true, dossier: true },
     });
     if (jumeau) {
@@ -180,6 +233,9 @@ async function enregistrer(
         await sortirDuSpam(jumeau.id, m);
       }
       return "deja-connu";
+    }
+    if (await estRangeAilleurs({ internetMessageId, fromEmailHash, receivedAt: m.receivedAt })) {
+      return "deja-range";
     }
   }
   // Relu juste avant d'écrire : une demande d'effacement a pu arriver pendant le passage.
@@ -227,14 +283,16 @@ async function sortirDuSpam(id: string, m: MessageZoho): Promise<void> {
   });
 }
 
-/** Le `Message-ID`, sans caractère de contrôle (la base les refuse), 500 caractères au plus. */
+/** Le `Message-ID`, sans caractère refusé par la base, 500 caractères au plus. */
 function messageIdInternet(entetes: Entetes): string | null {
   const brut = entetes["message-id"]?.[0] ?? "";
   return (
-    brut
-      .replace(/[\u0000-\u001f\u007f]/g, "")
-      .trim()
-      .slice(0, 500) || null
+    sansCaractereInvalide(
+      brut
+        .replace(/[\u0000-\u001f\u007f]/g, "")
+        .trim()
+        .slice(0, 500),
+    ) || null
   );
 }
 
@@ -263,6 +321,40 @@ const BILAN_VIDE: BilanDossier = {
   bloque: false,
 };
 
+interface Relecture {
+  /** Messages de la réception jamais vus, arrivés avant la fenêtre ordinaire ; du plus ancien au plus récent. */
+  readonly retrouves: readonly MessageZoho[];
+  /** Tous les identifiants de la liste ; `null` : liste non lue. */
+  readonly presents: ReadonlySet<string> | null;
+  readonly complet: boolean;
+}
+
+/** `null` : pas l'heure. Premier passage : la reprise couvre déjà tout, rien à relire. */
+async function relireReception(p: Passage, etat: Etat, depuis: Date): Promise<Relecture | null> {
+  if (!etat.depuis) return null;
+  if (etat.relectureApres && p.maintenant < etat.relectureApres) return null;
+  const debut = new Date(
+    Math.max(DEBUT_REPRISE.getTime(), p.maintenant.getTime() - FENETRE_RELECTURE_MS),
+  );
+  if (debut >= depuis) return { retrouves: [], presents: null, complet: true };
+  try {
+    // Du plus récent au plus ancien : cette lecture-là s'arrête à 10 pages (2 000 messages).
+    const { messages, complet } = await p.client.listerMessagesRecus(debut);
+    if (!complet)
+      dire("relecture de 30 jours : liste trop longue, les plus anciens ne sont pas relus.");
+    return {
+      retrouves: messages
+        .filter((m) => m.receivedAt < depuis && !etat.vus.has(m.messageId))
+        .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime()),
+      presents: new Set(messages.map((m) => m.messageId)),
+      complet,
+    };
+  } catch (e) {
+    dire(`relecture de 30 jours impossible (${nomErreurNeutre(e)}) : retentée plus tard.`);
+    return { retrouves: [], presents: null, complet: false };
+  }
+}
+
 async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossier> {
   const { client, maintenant, essai } = p;
   const etat = await lireEtat(dossier);
@@ -287,8 +379,13 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     .filter((m) => m.receivedAt <= limite)
     .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
 
+  const relecture = dossier === "reception" ? await relireReception(p, etat, depuis) : null;
+  const retrouves = relecture?.retrouves ?? [];
+  const idsRetrouves = new Set(retrouves.map((m) => m.messageId));
+
   // ── Ce que la base sait déjà, en une fois ─────────────────────────────────
-  const aRegarder = murs.flatMap((m) => {
+  const aExaminer = [...murs, ...retrouves];
+  const aRegarder = aExaminer.flatMap((m) => {
     if (exclusionSansReseau(m)) return [];
     const adresse = adresseDe(m)!;
     return [{ id: m.messageId, adresse, empreinte: hashEmailForLookup(adresse)! }];
@@ -321,6 +418,8 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   let dejaConnus = 0;
   let illisibles = 0;
   let echecsDeSuite = 0;
+  let entetesLus = 0;
+  let echecsRepetes = 0;
   let plafond = false;
   const lecturesAvant = p.lectures;
 
@@ -349,16 +448,21 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     );
     if (issue === "mise-a-l-ecart") return exclure(m, issue);
     delete echecs[m.messageId];
+    vus.add(m.messageId);
     if (issue === "deja-connu") {
-      vus.add(m.messageId); // sous un autre identifiant : ses en-têtes ne sont pas relus
       dejaConnus += 1;
+      return;
+    }
+    if (issue === "deja-range") {
+      dejaRanges += 1;
       return;
     }
     enregistres += 1;
     categories[tri.garde.categorie] = (categories[tri.garde.categorie] ?? 0) + 1;
   };
 
-  for (const m of murs) {
+  for (const m of aExaminer) {
+    const retrouve = idsRetrouves.has(m.messageId);
     const exclu = exclusionSansReseau(m);
     if (exclu) {
       exclure(m, exclu);
@@ -366,6 +470,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     }
     const empreinte = empreinteDe.get(m.messageId)!;
     if (ranges.has(m.messageId)) {
+      vus.add(m.messageId);
       dejaRanges += 1;
       continue;
     }
@@ -374,6 +479,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       if (!essai && dossier === "reception" && ligne.dossier === "spam") {
         await sortirDuSpam(ligne.id, m);
       }
+      vus.add(m.messageId);
       dejaConnus += 1;
       continue;
     }
@@ -386,17 +492,21 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       continue;
     }
     if (p.lectures >= LECTURES_ENTETES_MAX || Date.now() >= p.finMs) {
+      if (retrouve) break; // la relecture reprendra ; le relevé ordinaire, lui, est à jour
       plafond = true;
       enSuspens ??= m.receivedAt;
       break;
     }
     p.lectures += 1;
     try {
-      await inscrire(m, await client.lireEntetes(m.folderId, m.messageId), empreinte);
+      const entetes = await client.lireEntetes(m.folderId, m.messageId);
+      entetesLus += 1;
+      await inscrire(m, entetes, empreinte);
       echecsDeSuite = 0;
     } catch (e) {
       if (estTableOuColonneAbsente(e)) throw e;
       const avant = echecs[m.messageId];
+      if (avant) echecsRepetes += 1;
       const n = (avant?.n ?? 0) + 1;
       const a = avant?.a ?? maintenant.toISOString();
       echecs[m.messageId] = { n, a };
@@ -413,7 +523,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
         }
       }
       illisibles += 1;
-      enSuspens ??= m.receivedAt;
+      if (!retrouve) enSuspens ??= m.receivedAt;
       dire(`un message n'a pas pu être lu ou inscrit (${nomErreurNeutre(e)}) : il sera repris.`);
       if (++echecsDeSuite >= ECHECS_DE_SUITE_MAX) break;
     }
@@ -431,11 +541,17 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   const tourPasse = p.lectures > lecturesAvant;
   const ancien = etat.depuis?.getTime() ?? DEBUT_REPRISE.getTime();
   const curseur = new Date(Math.max(ancien, but));
+  const immobile = etat.depuis !== null && curseur.getTime() <= ancien;
+  // Panne durable : le curseur peut avancer un peu (messages inscrits sans texte après 24 h) alors qu'aucun
+  // en-tête ne se lit plus.
+  const entetesEnPanne = entetesLus === 0 && echecsRepetes > 0;
   const bloque =
-    ((plafond && tourPasse) || !liste.complet) &&
-    etat.depuis !== null &&
-    curseur.getTime() <= ancien;
-  if (bloque) dire(`dossier ${dossier} : le curseur n'avance plus, à regarder.`);
+    entetesEnPanne || (immobile && ((plafond && tourPasse) || !liste.complet || illisibles > 0));
+  if (bloque) dire(`dossier ${dossier} : le relevé n'avance plus, à regarder.`);
+  const terminee =
+    relecture !== null &&
+    (relecture.presents !== null || relecture.complet) &&
+    retrouves.every((m) => vus.has(m.messageId));
 
   const bilan: BilanDossier = {
     lus: liste.messages.length,
@@ -449,6 +565,9 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     complet: liste.complet,
     plafond,
     bloque,
+    ...(relecture
+      ? { relecture: { retrouves: retrouves.length, complet: relecture.complet, terminee } }
+      : {}),
   };
   if (essai) return bilan;
 
@@ -456,26 +575,41 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   const encoreLus = new Set(
     liste.messages.filter((m) => m.receivedAt.getTime() >= debutSuivant).map((m) => m.messageId),
   );
-  const compteRendu = {
-    ...ajouterExclusions(await chargerCompteRendu(), dossier, exclusParJour, maintenant),
-    [dossier]: {
-      passeLe: maintenant.toISOString(),
-      curseur: curseur.toISOString(),
-      complet: bilan.complet,
-      plafond,
-      bloque,
-      illisibles,
-      enAttente: bilan.enAttente,
-    },
+  const presents = relecture?.presents;
+  const aGarder = (id: string): boolean =>
+    encoreLus.has(id) || (dossier === "reception" && (!presents || presents.has(id)));
+  const prochaine = (): Date | null => {
+    if (dossier === "spam") return null;
+    if (!relecture) return etat.relectureApres ?? new Date(maintenant.getTime() + JOUR_MS);
+    return new Date(maintenant.getTime() + (terminee ? JOUR_MS : RELECTURE_REPRISE_MS));
   };
+  const etatDossier: EtatDossier = {
+    passeLe: maintenant.toISOString(),
+    curseur: curseur.toISOString(),
+    complet: bilan.complet,
+    plafond,
+    bloque,
+    illisibles,
+    enAttente: bilan.enAttente,
+  };
+  const oubliEchecs = maintenant.getTime() - FENETRE_RELECTURE_MS;
   const valeur = {
     depuis: curseur.toISOString(),
-    vus: [...vus].filter((id) => encoreLus.has(id)),
-    echecs: Object.fromEntries(Object.entries(echecs).filter(([id]) => encoreLus.has(id))),
+    relectureApres: prochaine()?.toISOString() ?? null,
+    vus: [...vus].filter(aGarder).slice(-VUS_MAX),
+    echecs: Object.fromEntries(
+      Object.entries(echecs).filter(([, { a }]) => Date.parse(a) >= oubliEchecs),
+    ),
   };
-  // Ensemble ou pas du tout : sinon un exclu serait compté deux fois.
-  await prisma.$transaction([
-    prisma.setting.upsert({
+  // Ensemble ou pas du tout, et un seul passage à la fois : sinon un exclu serait compté deux fois.
+  const ecrit = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('emails-non-ranges'))`;
+    if (JSON.stringify(await lireValeur(dossier, tx)) !== etat.lu) return false;
+    const compteRendu = {
+      ...ajouterExclusions(await chargerCompteRendu(tx), dossier, exclusParJour, maintenant),
+      [dossier]: etatDossier,
+    };
+    await tx.setting.upsert({
       where: { key: CLES_ETAT[dossier] },
       create: {
         key: CLES_ETAT[dossier],
@@ -483,8 +617,8 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
         description: `Relevé des e-mails non rangés (${dossier}) : début du prochain passage.`,
       },
       update: { value: valeur },
-    }),
-    prisma.setting.upsert({
+    });
+    await tx.setting.upsert({
       where: { key: CLES_ETAT.compteRendu },
       create: {
         key: CLES_ETAT.compteRendu,
@@ -492,9 +626,12 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
         description: "Relevé des e-mails non rangés : compte rendu affiché dans la console.",
       },
       update: { value: compteRendu },
-    }),
-  ]);
-  return bilan;
+    });
+    return true;
+  });
+  if (ecrit) return bilan;
+  dire(`dossier ${dossier} : un autre passage a écrit entre-temps, le sien fait foi.`);
+  return { ...bilan, devance: true };
 }
 
 // ── Le passage ──────────────────────────────────────────────────────────────

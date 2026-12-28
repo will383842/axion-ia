@@ -4,7 +4,7 @@
 // Une ligne rouverte ou remise à traiter par un humain porte un `rangeMotif` (`MOTIF_REPRISE`) : elle n'est
 // plus jamais reprise ici, quel que soit le motif.
 //
-// Boîtes dpo et handicap : une fiche créée ne dit pas que la demande est traitée (droit RGPD, handicap). Ces
+// Boîtes dpo, handicap et accessibilite : une fiche créée ne dit pas que la demande est traitée (droit RGPD, handicap). Ces
 // lignes ne sont retirées que si le message lui-même est rangé dans un dossier.
 
 import { empreintesConnues } from "@/features/admin-emails/zoho-envoyes/personnes-connues";
