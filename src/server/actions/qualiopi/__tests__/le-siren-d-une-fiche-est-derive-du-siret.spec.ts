@@ -35,6 +35,9 @@ vi.mock("@/lib/prisma", () => {
     // Porte unique de création (chantier visio, PR 3) : verrou consultatif,
     // personne de la fiche et son adresse, journal de « créer quand même ».
     $executeRaw: async () => 1,
+    // Espace client (ADR 0086) : fiche verrouillée quand un SIREN ou un SIRET s'écrit, aucun membre ici.
+    $queryRaw: async () => [],
+    espaceClientMembre: { findMany: async () => [] },
     clientContact: {
       findFirst: async () => null,
       create: async (a: {
@@ -59,6 +62,10 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+// Hors d'une requête, les en-têtes n'existent pas ; la trace d'un changement de SIREN les exige.
+vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({
+  contexteRequeteQualiopi: async () => ({ ipAddress: null, userAgent: null }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: () => mockRequireAdminWrite(),
   requireHabilitation: vi.fn().mockResolvedValue({ userId: "admin-uuid", role: "super_admin" }),

@@ -1,0 +1,355 @@
+/**
+ * Une pièce déjà émise ne change pas d'entreprise par un geste de console.
+ *
+ * Les factures de place et les pièces nominatives ne portent pas de `clientId` : elles suivent
+ * l'inscription. Changer l'employeur d'une inscription, ou repasser une session d'inter à intra,
+ * les ferait donc passer d'une entreprise à une autre. Dans l'autre sens, passer d'intra à inter une
+ * session déjà facturée globalement ferait payer ses places deux fois. Ces refus vivent ICI, et
+ * tout chemin qui écrit `Enrollment.clientId` ou `TrainingSession.interEntreprises` sur une ligne
+ * existante passe par eux (garde : `__tests__/reaffectation-un-seul-chemin.spec.ts`).
+ *
+ * Chaque fonction s'appelle DANS la transaction de l'écriture : elle pose d'abord le verrou de
+ * ligne, puis lit. Un refus est une phrase affichée telle quelle à l'écran ; `null` = permis.
+ *
+ * ⚠️ Futur espace client : une facture de place (`FactureFormation.enrollmentId`) ne se montre PAS à
+ * l'entreprise au seul motif que l'inscription est la sienne. Après un avoir d'annulation total,
+ * l'inscription a pu changer de main et garder les factures de l'ancienne entreprise. La visibilité
+ * devra comparer le SIREN de `destinataireSiret` à celui de l'entreprise connectée.
+ *
+ * ORDRE DES VERROUS, partout : la session d'abord, l'inscription ensuite. Le retour en intra tient
+ * la session puis prend les places ; une émission de facture qui prendrait la place puis (par la
+ * clé étrangère de la facture) la session s'interbloquerait avec lui.
+ *
+ * Module sans `"use server"` : ce n'est pas un point d'entrée HTTP.
+ */
+
+import { normalizeSiret } from "@/lib/siret";
+import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import { STATUTS_SORTIS } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import type {
+  DocumentType,
+  FactureFormationDestinataire,
+  Prisma,
+} from "../../../../prisma/generated/client";
+
+type Tx = Prisma.TransactionClient;
+
+/** Les pièces au nom du stagiaire qui disent ce qu'il a suivi. */
+const TYPES_NOMINATIFS = [
+  "attestation",
+  "attestation_partielle",
+  "certificat_realisation",
+] as const satisfies readonly DocumentType[];
+
+const REFUS_FACTURE =
+  "Une facture est déjà émise pour cette place. Annulez-la par un avoir total (hors geste commercial) avant de changer d'entreprise.";
+const REFUS_PIECE =
+  "Une attestation ou un certificat est déjà émis pour cette place. Annulez cette pièce avant de changer d'entreprise.";
+const REFUS_SANS_CLIENT =
+  "Cette session n'a pas d'entreprise cliente : elle doit rester en inter-entreprises.";
+
+/** Une facture globale s'émet en ce moment même (`retenirFacturationSession`). */
+export const REFUS_EMISSION_EN_COURS =
+  "Une facture est en cours d'émission pour cette session. Réessayez dans un instant.";
+
+/** Le SIREN d'un SIREN ou d'un SIRET ; `null` si la valeur n'en est pas un. */
+function sirenDe(numero: string | null | undefined): string | null {
+  const n = normalizeSiret(numero ?? "");
+  return /^\d{9}(\d{5})?$/.test(n) ? n.slice(0, 9) : null;
+}
+
+/** Une pièce compte si elle n'est ni annulée (filtre SQL) ni un spécimen. */
+function pieceValable(d: { metadata: unknown }): boolean {
+  // Filtré ici et pas en SQL : `NOT (metadata->'specimen' = true)` écarterait aussi les pièces
+  // sans la clé (NULL), c'est-à-dire presque toutes.
+  return (d.metadata as { specimen?: unknown } | null)?.specimen !== true;
+}
+
+/**
+ * Les factures VIVANTES parmi celles que `where` désigne : ni annulées, ni entièrement couvertes par
+ * des avoirs d'annulation (`factureVivante`, la définition partagée du dépôt). Un avoir de geste commercial
+ * (`gesteCommercial`) rend de l'argent sans annuler la vente : seul, il ne libère rien. Dès qu'un
+ * avoir d'annulation existe, il compte dans la somme : le plafond d'un avoir déduit les gestes déjà
+ * accordés, donc l'annulation du reste ne peut jamais atteindre seule le montant d'origine.
+ * Une seule réponse pour toutes les questions de ce module.
+ */
+async function facturesVivantes(
+  tx: Pick<Tx, "factureFormation">,
+  where: Prisma.FactureFormationWhereInput,
+): Promise<
+  Array<{ numero: string; destinataireSiret: string | null; enrollmentId: string | null }>
+> {
+  const factures = await tx.factureFormation.findMany({
+    where: { ...where, avoirDeId: null },
+    orderBy: { createdAt: "asc" },
+    select: {
+      numero: true,
+      enrollmentId: true,
+      statut: true,
+      montantHtCents: true,
+      destinataireSiret: true,
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+    },
+  });
+  return factures.filter((f) => {
+    const annulation = f.avoirs.some((a) => !a.gesteCommercial && a.statut !== "annulee");
+    return factureVivante(annulation ? f : { ...f, avoirs: [] });
+  });
+}
+
+/** Celles d'une place : peut-on changer son employeur, peut-on la refacturer. */
+export const facturesVivantesDeLaPlace = (tx: Pick<Tx, "factureFormation">, enrollmentId: string) =>
+  facturesVivantes(tx, { enrollmentId });
+
+/**
+ * La session et celles qu'elle remplace, de report en report, avec leurs devis. Un report déplace les
+ * inscriptions mais laisse la facture, et le lien au devis, sur la session d'origine.
+ */
+async function sessionsReportees(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ sessions: string[]; devis: string[] }> {
+  const sessions = new Set<string>();
+  const devis = new Set<string>();
+  let suivante: string | null = sessionId;
+  while (suivante !== null && !sessions.has(suivante)) {
+    sessions.add(suivante);
+    const s: { sessionReporteeId: string | null; devisId: string | null } | null =
+      await tx.trainingSession.findUnique({
+        where: { id: suivante },
+        select: { sessionReporteeId: true, devisId: true },
+      });
+    if (s?.devisId) devis.add(s.devisId);
+    suivante = s?.sessionReporteeId ?? null;
+  }
+  return { sessions: [...sessions], devis: [...devis] };
+}
+
+/** Une place, vue de celui qui la paie. */
+export interface PayeurPlace {
+  employeur: string | null;
+  destinataire: FactureFormationDestinataire;
+}
+
+/**
+ * Les numéros des factures GLOBALES vivantes d'une session (sans inscription), ou `null`. Elles
+ * couvrent toutes les places : en facturer une à part la ferait payer deux fois. Comptent aussi
+ * celles d'une session reportée vers celle-ci, et celles émises depuis le devis (acompte compris),
+ * qui ne portent pas de session.
+ *
+ * Un devis n'engage que SON client. `place` est absente pour la session entière ; pour une place, la
+ * facture du devis ne compte ni pour l'employé d'une autre entreprise, ni pour une personne sans
+ * employeur que France Travail ou elle-même paie. Sans employeur dans les autres cas, elle compte :
+ * c'est le client de la session qui paie.
+ */
+async function facturesGlobales(
+  tx: Tx,
+  sessionId: string,
+  place?: PayeurPlace,
+): Promise<string | null> {
+  const { sessions, devis: tous } = await sessionsReportees(tx, sessionId);
+  const employeur = place?.employeur ?? null;
+  const paieSeule =
+    place !== undefined &&
+    employeur === null &&
+    (place.destinataire === "france_travail" || place.destinataire === "stagiaire");
+  const devis = paieSeule ? [] : tous;
+  const vivantes = await facturesVivantes(tx, {
+    enrollmentId: null,
+    OR: [
+      { sessionId: { in: sessions } },
+      ...(devis.length > 0
+        ? [
+            {
+              sessionId: null,
+              devisId: { in: devis },
+              ...(employeur !== null ? { OR: [{ clientId: null }, { clientId: employeur }] } : {}),
+            },
+          ]
+        : []),
+    ],
+  });
+  return vivantes.length === 0 ? null : vivantes.map((f) => f.numero).join(", ");
+}
+
+/**
+ * Une session INTRA, déjà verrouillée, peut-elle passer en inter ? En inter, chaque place se
+ * facture à part.
+ */
+export async function refusPassageInter(tx: Tx, sessionId: string): Promise<string | null> {
+  const numeros = await facturesGlobales(tx, sessionId);
+  if (numeros === null) return null;
+  return (
+    `Cette session est déjà facturée globalement, ou par son devis (${numeros}). Annulez d'abord ` +
+    "cette facture par un avoir total (hors geste commercial), puis passez la session en inter-entreprises."
+  );
+}
+
+/**
+ * Peut-on facturer une place de cette session ? Le passage en inter est refusé plus haut, mais une
+ * facture globale peut aussi naître sur une session déjà inter, ou dater d'avant ce refus.
+ */
+export async function refusFactureGlobale(
+  tx: Tx,
+  sessionId: string,
+  place: PayeurPlace,
+): Promise<string | null> {
+  const numeros = await facturesGlobales(tx, sessionId, place);
+  if (numeros === null) return null;
+  return (
+    `Cette place est déjà couverte par une facture globale (${numeros}), de la session ou de son devis. ` +
+    "Pour facturer par participant, annulez d'abord cette facture par un avoir total (hors geste commercial)."
+  );
+}
+
+/**
+ * Verrouille l'inscription et rend son employeur ACTUEL ; `null` si elle n'existe pas. L'ajout
+ * d'une facture sur cette place (clé étrangère) attend la fin de la transaction, et inversement.
+ */
+export async function verrouillerInscription(
+  tx: Tx,
+  enrollmentId: string,
+): Promise<{ sessionId: string; traineeId: string; clientId: string | null } | null> {
+  await tx.$queryRaw`SELECT id FROM "enrollments" WHERE id = ${enrollmentId}::uuid FOR UPDATE`;
+  return tx.enrollment.findUnique({
+    where: { id: enrollmentId },
+    select: { sessionId: true, traineeId: true, clientId: true },
+  });
+}
+
+/**
+ * Peut-on donner l'employeur `nouveau` à cette inscription, déjà verrouillée ?
+ *
+ * Une attestation peut encore naître pendant la transaction (elle n'a pas de clé vers
+ * l'inscription) : sans conséquence, elle n'imprime pas l'employeur de la place et rien n'en est
+ * lu pour la produire. Le résultat est celui d'une attestation émise juste après le changement.
+ */
+export async function refusChangementEmployeur(
+  tx: Tx,
+  enrollmentId: string,
+  inscription: { sessionId: string; traineeId: string; clientId: string | null },
+  nouveau: string | null,
+): Promise<string | null> {
+  if (nouveau === inscription.clientId) return null;
+
+  const bloquantes = await facturesVivantesDeLaPlace(tx, enrollmentId);
+
+  if (inscription.clientId === null && nouveau !== null) {
+    // Renseigner l'employeur d'une place qui n'en avait pas ne retire rien à personne, si les
+    // factures déjà émises sont bien à son nom…
+    if (bloquantes.length > 0) {
+      const client = await tx.client.findUnique({
+        where: { id: nouveau },
+        select: { siren: true, siret: true },
+      });
+      const siren = sirenDe(client?.siren) ?? sirenDe(client?.siret);
+      const toutesASonNom =
+        siren !== null && bloquantes.every((f) => sirenDe(f.destinataireSiret) === siren);
+      if (!toutesASonNom) return REFUS_FACTURE;
+    }
+    // … et si les pièces du stagiaire n'étaient pas celles du client de la session : sans
+    // employeur sur la place, c'est à lui qu'elles se rattachent.
+    const session = await tx.trainingSession.findUnique({
+      where: { id: inscription.sessionId },
+      select: { clientId: true },
+    });
+    const clientSession = session?.clientId ?? null;
+    if (clientSession === null || clientSession === nouveau) return null;
+  } else if (bloquantes.length > 0) return REFUS_FACTURE;
+
+  const pieces = await tx.documentGenere.findMany({
+    where: {
+      sessionId: inscription.sessionId,
+      traineeId: inscription.traineeId,
+      type: { in: [...TYPES_NOMINATIFS] },
+      annuleeAt: null,
+    },
+    select: { metadata: true },
+  });
+  return pieces.some(pieceValable) ? REFUS_PIECE : null;
+}
+
+/** Verrouille la session et rend son état ACTUEL ; `null` si elle n'existe pas. */
+export async function verrouillerSession(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ interEntreprises: boolean; clientId: string | null } | null> {
+  await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${sessionId}::uuid FOR UPDATE`;
+  return tx.trainingSession.findUnique({
+    where: { id: sessionId },
+    select: { interEntreprises: true, clientId: true },
+  });
+}
+
+/**
+ * Retient la session pendant l'émission d'une facture de place ; `null` si elle n'existe pas. À
+ * appeler AVANT `verrouillerInscription`. `KEY SHARE` suffit : il exclut le `FOR UPDATE` de la
+ * bascule inter/intra, sans faire attendre les autres émissions de la même session.
+ */
+export async function retenirSession(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ interEntreprises: boolean } | null> {
+  await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${sessionId}::uuid FOR KEY SHARE`;
+  return tx.trainingSession.findUnique({
+    where: { id: sessionId },
+    select: { interEntreprises: true },
+  });
+}
+
+/**
+ * Une session INTER, déjà verrouillée, peut-elle repasser en intra ? En intra, tout le dossier est
+ * celui du client de la session : chaque place doit donc déjà être la sienne. Une place abandonnée
+ * ou exclue ne compte que si elle porte une pièce ou une facture vivante.
+ *
+ * Sans client de session, aucune place ne peut être « la sienne » : une seule place comptée suffit
+ * à refuser. Session vide : permis, pour décocher une case cochée par erreur.
+ */
+export async function refusRetourIntra(
+  tx: Tx,
+  sessionId: string,
+  clientId: string | null,
+): Promise<string | null> {
+  // Un changement d'employeur en cours sur une place se termine avant la lecture.
+  await tx.$queryRaw`SELECT id FROM "enrollments" WHERE session_id = ${sessionId}::uuid ORDER BY id FOR UPDATE`;
+  const ailleurs = await tx.enrollment.findMany({
+    where: {
+      sessionId,
+      ...(clientId === null ? {} : { OR: [{ clientId: null }, { clientId: { not: clientId } }] }),
+    },
+    select: { id: true, statut: true, traineeId: true },
+  });
+  const sortie = (e: { statut: string }) =>
+    (STATUTS_SORTIS as readonly string[]).includes(e.statut);
+  const sorties = ailleurs.filter(sortie);
+  const facturees = new Set(
+    sorties.length === 0
+      ? []
+      : (await facturesVivantes(tx, { enrollmentId: { in: sorties.map((e) => e.id) } })).map(
+          (f) => f.enrollmentId,
+        ),
+  );
+  const sortiesSansFacture = sorties.filter((e) => !facturees.has(e.id));
+  const avecPiece = new Set<string | null>();
+  if (sortiesSansFacture.length > 0) {
+    const pieces = await tx.documentGenere.findMany({
+      where: {
+        sessionId,
+        traineeId: { in: sortiesSansFacture.map((e) => e.traineeId) },
+        annuleeAt: null,
+      },
+      select: { traineeId: true, metadata: true },
+    });
+    for (const p of pieces.filter(pieceValable)) avecPiece.add(p.traineeId);
+  }
+  const n = ailleurs.filter(
+    (e) => !sortiesSansFacture.includes(e) || avecPiece.has(e.traineeId),
+  ).length;
+  if (n === 0) return null;
+  if (clientId === null) return REFUS_SANS_CLIENT;
+  return (
+    `${n} place${n > 1 ? "s" : ""} de cette session ${n > 1 ? "n'ont" : "n'a"} pas de payeur, ou ` +
+    `${n > 1 ? "ont" : "a"} une autre entreprise que celle de la session. Choisissez l'entreprise ` +
+    "de la session comme « Payeur » de chaque place, puis recommencez."
+  );
+}

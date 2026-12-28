@@ -139,7 +139,7 @@ env:
 # 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
 # rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses cinq morceaux
+# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses morceaux
 # quand A est rouge. Mesuré : ce choix retardait CHAQUE PR verte de 3,4 min (jusqu'à 6). Elle repart avec les
 # autres ; si A rougit, le `coupe-circuit` annule le run (20 à 30 min-machine perdues, sur les seules PR rouges).
 # ─────────────────────────────────────────────────────────────────────────────
@@ -333,7 +333,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -u
-          # Matrice de Gate B : COMPLÈTE par défaut (cinq tranches). Seul le mode « pages » la réduit.
+          # Matrice de Gate B : COMPLÈTE par défaut (six tranches). Seul le mode « pages » la réduit.
           MATRICE_COMPLETE=$(jq -c '.complet' scripts/ci/gate-b-matrice.json)
           TRANCHES_COMPLETES=$(jq -r '[.complet[].tranche] | map(tostring) | join(" ")' scripts/ci/gate-b-matrice.json)
           tout() {
@@ -560,9 +560,23 @@ jobs:
       # Sans full history, gitleaks fail avec "ambiguous argument" sur les
       # PRs dont le premier commit a un parent absent du shallow clone
       # (audit V1 image-bank 2026-05-16 PR #14).
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 4
+        continue-on-error: true
         with:
           fetch-depth: 0
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 6
+        with:
+          fetch-depth: 0
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       - uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -956,7 +970,7 @@ jobs:
   # exige son succès en mode pages.
   # ═══════════════════════════════════════════════════════════════════
   tests-cibles:
-    name: Tests unitaires ciblés (PR pages)
+    name: Tests unitaires ciblés (PR pages, part ${{ matrix.part }}/2)
     needs: portee
     if: >-
       github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
@@ -965,6 +979,11 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    strategy:
+      # Une part rouge n'annule pas les autres : tous les tests rouges sortent en une passe.
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1013,18 +1032,23 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/ci/tests-cibles-ombre.mjs lister
-      - name: Vitest sur la liste (ou la suite entière si le script répond « tout »)
+      # La liste (ciblée, ou la suite entière si le script répond « tout ») est partagée en 2 parts par durée.
+      # Chaque part publie sa liste et la liste entière : le verdict refait l'union.
+      - name: Vitest sur la part ${{ matrix.part }} de la liste
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -eu
-          decision=$(jq -r '.decision' ombre/liste.json)
-          if [ "${decision}" = "ciblés" ] && [ "$(jq '.liste | length' ombre/liste.json)" -gt 0 ]; then
-            jq -r '.liste[]' ombre/liste.json > /tmp/liste-tests.txt
-            echo "Tests ciblés : $(wc -l < /tmp/liste-tests.txt) fichiers"
-            LISTE_FICHIERS_DE_TEST=/tmp/liste-tests.txt pnpm exec vitest run --reporter=default
-          else
-            echo "Décision « ${decision} » : suite entière, sans couverture."
-            pnpm exec vitest run --reporter=default
-          fi
+          node scripts/ci/tests-cibles-parts.mjs decouper "${PART}" 2
+          LISTE_FICHIERS_DE_TEST="parts/partie-${PART}.txt" pnpm exec vitest run --reporter=default
+      # Étape suivante d'un run RÉUSSI seulement : une part rouge ou annulée ne laisse aucune preuve.
+      - name: Publier la preuve de la part
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-cibles-partie-${{ github.run_id }}-${{ matrix.part }}
+          path: parts/
+          overwrite: true
+          retention-days: 7
 
   gate-a-couverture:
     name: Gate A · couverture
@@ -1065,6 +1089,22 @@ jobs:
             exit 1
           fi
           echo "Pages seulement : tests ciblés verts, couverture globale non requise."
+      - name: Pages seulement — code de vérification des parts
+        if: needs.portee.outputs.pages_seulement == 'true'
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - name: Pages seulement — récupérer les preuves des parts
+        if: needs.portee.outputs.pages_seulement == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: tests-cibles-partie-${{ github.run_id }}-*
+          path: parts/
+          merge-multiple: true
+      - name: Pages seulement — union des parts = liste entière, sans doublon
+        if: needs.portee.outputs.pages_seulement == 'true'
+        run: node scripts/ci/tests-cibles-parts.mjs verifier 2
       - name: Les cinq morceaux ont réussi
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         env:
@@ -1315,7 +1355,19 @@ jobs:
       NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
       NEXT_PUBLIC_APP_ENV: "production"
     steps:
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 5
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       # ═══════════════════════════════════════════════════════════════════
       # 🔵 2026-10-17 (lot 8 CI, P6) — LA LIBÉRATION DU DISQUE SE FAIT PENDANT
       # L'INSTALLATION, PAS À LA PLACE D'ELLE.
@@ -1680,20 +1732,20 @@ jobs:
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
-        # 2026-12-27 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
-        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
-        #   2 : refonte/[a-g] (hors faq-aiact, glossaire, guide-ia), apporteurs-ui/27 et 31, puis parcours 19
-        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*,
-        #       visibilite*, puis parcours V10 (second serveur)
-        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/29-parcours-appel-gestes
+        # 2026-12-27 — SIX tranches (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…), dont apporteurs-ui/00 à 11, 13, 14 et 19
+        #   2 : refonte/ hors [a-g], apporteurs-ui/27 et 31, puis parcours 19
+        #   3 : flows/, equipe-*, qualiopi/ (hors public-routes), visibilite*, puis parcours V10 (second serveur)
+        #   4 : qualiopi/public-routes, apporteurs-ui/12, 15, 16, 17 (hors console), 18, score-ia-pme*, smoke, sprint-a-*
         #   5 : apporteurs-ui/17-console-*, 20 à 39 (hors 27, 31 et 29-gestes), refonte/faq-aiact, glossaire
         #       et guide-ia, visite-ui
+        #   6 : reste de refonte/[a-g], apporteurs-ui/29-parcours-appel-gestes
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/5` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les cinq tranches
-        # ci-dessus ; clé `pages` : tranches 2, 7 et 8, PR « pages seulement » seulement), lue et publiée par le
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le nombre `total` de la matrice.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les six tranches
+        # ci-dessus ; clé `pages` : tranches 2, 7, 8 et 9, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
     # 🔴 BASE DE DONNÉES E2E (2026-08-21) — LE HARNAIS DOIT AVOIR UNE BASE.
@@ -2596,7 +2648,7 @@ jobs:
       - name: Gate B non requise (portée de la PR)
         if: github.event_name == 'pull_request' && needs.portee.outputs.e2e == 'false'
         run: 'echo "Portée = pas d E2E requis (job portee), Gate B non requise."'
-      - name: Le build et les cinq tranches ont réussi
+      - name: Le build et les six tranches ont réussi
         if: github.event_name != 'pull_request' || needs.portee.outputs.e2e != 'false'
         env:
           RESULTAT_BUILD: ${{ needs.gate-b-build.result }}
@@ -2626,7 +2678,7 @@ jobs:
           TRANCHES: ${{ needs.portee.outputs.tranches }}
           PAGES: ${{ needs.portee.outputs.pages_seulement }}
         run: |
-          if [ "${PAGES}" = "true" ]; then attendu="2 7 8"; else attendu="1 2 3 4 5"; fi
+          if [ "${PAGES}" = "true" ]; then attendu="2 7 8 9"; else attendu="1 2 3 4 5 6"; fi
           if [ "${TRANCHES}" != "${attendu}" ]; then
             echo "::error::Tranches annoncées « ${TRANCHES} » ≠ attendues « ${attendu} »."
             exit 1
@@ -2889,7 +2941,19 @@ jobs:
       DATABASE_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
       DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
     steps:
-      - uses: actions/checkout@v6
+      # Checkout resté figé (run 52174495632) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 5
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       - uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -3197,6 +3261,8 @@ jobs:
         run: |
           pnpm test:integration tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
           pnpm test:integration tests/integration/apporteurs/verifier-disponibilite.spec.ts
+          pnpm test:integration tests/integration/apporteurs/completer-entreprise-postgres.spec.ts
+          pnpm test:integration tests/integration/apporteurs/presentation-contact-postgres.spec.ts
 
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #

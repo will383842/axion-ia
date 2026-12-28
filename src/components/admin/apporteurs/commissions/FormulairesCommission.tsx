@@ -108,6 +108,7 @@ export function VerserForm({
   attenduCents,
   echeance,
   echeanceDepassee = false,
+  origineEcheance = "30 jours après l'encaissement",
   siren,
   fin4Exigee = false,
   compteFin4 = null,
@@ -121,6 +122,8 @@ export function VerserForm({
   /** IMP-22 : date limite déjà formatée (30 jours après l'encaissement). */
   echeance: string;
   echeanceDepassee?: boolean;
+  /** D'où vient la date limite (une facture reçue part de sa réception). */
+  origineEcheance?: string;
   /** IMP-22 : SIREN de la fiche (null = aucun virement). */
   siren: string | null;
   /** Lot 7 : les quatre derniers caractères lus sur le RIB ouvert sont demandés (interrupteur allumé ou choix du compte). */
@@ -156,8 +159,8 @@ export function VerserForm({
       <input type="hidden" name="attenduCents" value={attenduCents} />
       <h4 className="font-medium">Virement fait ?</h4>
       <p className="text-[length:var(--text-admin-sm)]">
-        Montant dû : <strong>{montant}</strong> · à verser avant le {echeance} (30 jours après
-        l&apos;encaissement){echeanceDepassee ? " (dépassée)" : ""}
+        Montant dû : <strong>{montant}</strong> · à verser avant le {echeance} ({origineEcheance})
+        {echeanceDepassee ? " (dépassée)" : ""}
       </p>
       <p
         className="text-[length:var(--text-admin-sm)]"

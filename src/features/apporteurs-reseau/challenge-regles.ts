@@ -173,12 +173,22 @@ type RegleFigee = Pick<
   | "primeHtCents"
   | "reglement"
   | "affiche"
->;
+> & { produitsEligibles?: unknown };
+
+/**
+ * La liste des produits telle qu'elle entre dans l'empreinte : `null` sans liste ou avec la liste par
+ * défaut (les challenges déjà publiés ne changent pas) ; sinon la liste, sans tenir compte de l'ordre.
+ */
+function produitsDeLEmpreinte(liste: unknown): unknown {
+  if (liste === undefined || liste === null) return null;
+  if (!Array.isArray(liste)) return liste;
+  return liste.length === 1 && liste[0] === "journee-ia" ? null : [...liste].sort();
+}
 
 /**
  * Empreinte SHA-256 (hexadécimal) de la règle COMPLÈTE, posée à la publication : forme canonique
- * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime et
- * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
+ * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime, du
+ * règlement et, si elle n'est pas celle par défaut, de la liste des produits qui comptent. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
 export function empreinteChallenge(
   c: RegleFigee,
@@ -188,6 +198,7 @@ export function empreinteChallenge(
   // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
   // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
   const affiche = afficheCanonique(c.affiche);
+  const produits = produitsDeLEmpreinte(c.produitsEligibles);
   const canonique = JSON.stringify({
     titre: c.titre,
     debutLe: c.debutLe,
@@ -199,6 +210,7 @@ export function empreinteChallenge(
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
+    ...(produits !== null ? { produitsEligibles: produits } : {}),
     ...(paliers.length > 1
       ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
       : {}),
@@ -651,7 +663,8 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
-    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    // Ancrée au début de la phrase : sans cela, un long texte sans point bloque le serveur.
+    String.raw`(?<![^.])[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
     "g",
   );
   return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
@@ -759,4 +772,222 @@ export function produitsQuiComptent(c: {
   if (!Array.isArray(liste)) return null;
   const connus = PRODUITS_QUI_COMPTENT.filter((p) => liste.includes(p));
   return connus.length > 0 ? connus : null;
+}
+
+// ── Lot 5-B6 : les fenêtres propres à chaque apporteur ─────────────────────────────────────────
+
+/** Une période de comptage : jours civils de Paris « AAAA-MM-JJ », bornes incluses. */
+export interface Fenetre {
+  debutLe: string;
+  finLe: string;
+  paiementJusquAu: string | null;
+}
+
+/**
+ * Ce qu'un challenge dit des fenêtres individuelles. Deux formes, jamais mélangées :
+ * - avec une durée (démarrage) : chacun part de sa contresignature (au plus tôt `departAuPlusTotLe`) ;
+ *   `entrantsDepuis` et `entrantsJusquAu` bornent alors la DATE DE SIGNATURE ;
+ * - sans durée, avec les deux bornes (entrants d'un mois) : qui signe entre `entrantsDepuis` et la fin
+ *   du challenge garde ses Journées jusqu'à `entrantsJusquAu`. Personne d'autre ne change.
+ */
+export interface ReglesFenetre extends Fenetre {
+  dureeIndividuelleJours?: number | null;
+  departAuPlusTotLe?: string | null;
+  entrantsDepuis?: string | null;
+  entrantsJusquAu?: string | null;
+}
+
+export function aDesFenetresIndividuelles(c: ReglesFenetre): boolean {
+  return !!c.dureeIndividuelleJours || !!(c.entrantsDepuis && c.entrantsJusquAu);
+}
+
+const joursEntre = (de: string, a: string): number =>
+  Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+
+/** La date limite de paiement suit la fin : même écart que sur le challenge, jamais raccourcie. */
+function paiementPour(c: Fenetre, finLe: string): string | null {
+  if (c.paiementJusquAu === null) return null;
+  if (finLe > c.finLe) {
+    // Une fin repoussée : la date publiée reste si elle couvre déjà la nouvelle fin.
+    return finLe <= c.paiementJusquAu
+      ? c.paiementJusquAu
+      : plusJours(finLe, joursEntre(c.finLe, c.paiementJusquAu));
+  }
+  return finLe === c.finLe
+    ? c.paiementJusquAu
+    : plusJours(finLe, joursEntre(c.finLe, c.paiementJusquAu));
+}
+
+/**
+ * La fenêtre d'UN apporteur, contresigné le `signeLe` (jour de Paris, ou `null`). `null` : ce challenge
+ * ne lui est pas ouvert (démarrage sans contresignature, ou signature hors des bornes). Un challenge
+ * sans fenêtre individuelle rend sa période publiée, pour tout le monde.
+ */
+export function fenetreIndividuelle(c: ReglesFenetre, signeLe: string | null): Fenetre | null {
+  const publiee: Fenetre = {
+    debutLe: c.debutLe,
+    finLe: c.finLe,
+    paiementJusquAu: c.paiementJusquAu,
+  };
+  if (c.dureeIndividuelleJours) {
+    if (signeLe === null) return null;
+    if (c.entrantsDepuis && signeLe < c.entrantsDepuis) return null;
+    if (c.entrantsJusquAu && signeLe > c.entrantsJusquAu) return null;
+    const plusTot = c.departAuPlusTotLe ?? c.debutLe;
+    const depart = signeLe > plusTot ? signeLe : plusTot;
+    // Le jour du départ ne compte pas dans la durée : dernier jour compris = départ + durée.
+    const bout = plusJours(depart, c.dureeIndividuelleJours);
+    const finLe = bout < c.finLe ? bout : c.finLe;
+    if (depart > finLe) return null;
+    return { debutLe: depart, finLe, paiementJusquAu: paiementPour(c, finLe) };
+  }
+  if (!c.entrantsDepuis || !c.entrantsJusquAu) return publiee;
+  if (signeLe === null || signeLe < c.entrantsDepuis || signeLe > c.finLe) return publiee;
+  // Une amélioration seulement : le premier jour reste celui de tous, la fin ne recule jamais.
+  const finLe = c.entrantsJusquAu > c.finLe ? c.entrantsJusquAu : c.finLe;
+  return { debutLe: c.debutLe, finLe, paiementJusquAu: paiementPour(c, finLe) };
+}
+
+/** La fenêtre qui se termine le plus tard : elle dit quand plus personne ne peut entrer au compte. */
+export function derniereFenetre(c: ReglesFenetre): Fenetre {
+  if (c.dureeIndividuelleJours || !c.entrantsDepuis || !c.entrantsJusquAu)
+    return { debutLe: c.debutLe, finLe: c.finLe, paiementJusquAu: c.paiementJusquAu };
+  const finLe = c.entrantsJusquAu > c.finLe ? c.entrantsJusquAu : c.finLe;
+  return { debutLe: c.debutLe, finLe, paiementJusquAu: paiementPour(c, finLe) };
+}
+
+/**
+ * La fenêtre enregistrée sur la prime et celle calculée aujourd'hui : on garde les deux. Une fenêtre
+ * acquise ne rétrécit jamais, une amélioration s'ajoute.
+ */
+export function reunirFenetres(a: Fenetre | null, b: Fenetre | null): Fenetre | null {
+  if (!a || !b) return a ?? b;
+  const tard = (x: string | null, y: string | null) =>
+    x === null || y === null ? null : x > y ? x : y;
+  return {
+    debutLe: a.debutLe < b.debutLe ? a.debutLe : b.debutLe,
+    finLe: a.finLe > b.finLe ? a.finLe : b.finLe,
+    paiementJusquAu: tard(a.paiementJusquAu, b.paiementJusquAu),
+  };
+}
+
+/** Les colonnes d'un challenge (dates comprises) lues comme des jours civils. */
+export function reglesFenetreDe(c: {
+  debutLe: Date;
+  finLe: Date;
+  paiementJusquAu: Date | null;
+  dureeIndividuelleJours?: number | null;
+  departAuPlusTotLe?: Date | null;
+  entrantsDepuis?: Date | null;
+  entrantsJusquAu?: Date | null;
+}): ReglesFenetre {
+  const j = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
+  return {
+    debutLe: j(c.debutLe)!,
+    finLe: j(c.finLe)!,
+    paiementJusquAu: j(c.paiementJusquAu),
+    dureeIndividuelleJours: c.dureeIndividuelleJours ?? null,
+    departAuPlusTotLe: j(c.departAuPlusTotLe),
+    entrantsDepuis: j(c.entrantsDepuis),
+    entrantsJusquAu: j(c.entrantsJusquAu),
+  };
+}
+
+/** La fenêtre enregistrée sur une prime, ou `null` si elle suit celle du challenge. */
+export function fenetreDeLaPrime(p: {
+  fenetreDebutLe?: Date | null;
+  fenetreFinLe?: Date | null;
+  fenetrePaiementJusquAu?: Date | null;
+}): Fenetre | null {
+  if (!p.fenetreDebutLe || !p.fenetreFinLe) return null;
+  return {
+    debutLe: p.fenetreDebutLe.toISOString().slice(0, 10),
+    finLe: p.fenetreFinLe.toISOString().slice(0, 10),
+    paiementJusquAu: p.fenetrePaiementJusquAu?.toISOString().slice(0, 10) ?? null,
+  };
+}
+
+// ── Lot 5-D5 : une vente ne paie qu'UNE prime d'un même niveau (décembre OU janvier) ───────────
+
+/** Les niveaux qui se disputent les mêmes ventes : les entrants d'un mois valent un challenge mensuel. */
+export function familleDAttribution(niveau: string | null | undefined): string {
+  const n = niveau ?? "mensuel";
+  return n === "entrants_decembre" ? "mensuel" : n;
+}
+
+export interface Candidat {
+  /** Journées qu'il tient déjà (validées) : elles ne se redistribuent pas. */
+  acquis: number;
+  /** Total qu'il doit garder avant toute autre chose (niveau déjà validé). */
+  plancher?: number;
+  /** Montant dû pour `n` Journées en tout. */
+  gain: (n: number) => number;
+}
+
+export interface LotDeJournees {
+  cle: string;
+  journees: number;
+  /** Positions, dans la liste des candidats, de ceux qui peuvent compter ces Journées. */
+  pour: readonly number[];
+}
+
+/**
+ * Toutes les répartitions des Journées libres entre les challenges sont essayées ; la plus favorable à
+ * l'apporteur est retenue (somme des montants). À égalité, le premier candidat de la liste est servi.
+ * Rend, pour chaque lot, le nombre de Journées données à chaque candidat.
+ */
+export function repartirJournees(
+  candidats: readonly Candidat[],
+  lots: readonly LotDeJournees[],
+): Map<string, number[]> {
+  type Etat = { totaux: number[]; choix: Array<{ cle: string; numero: number }> };
+  let etats = new Map<string, Etat>([["", { totaux: candidats.map((c) => c.acquis), choix: [] }]]);
+  // Une Journée à la fois : des Journées d'une même commande peuvent aller à deux challenges.
+  for (const lot of lots) {
+    for (let i = 0; i < lot.journees && lot.pour.length > 0; i += 1) {
+      const suite = new Map<string, Etat>();
+      for (const e of etats.values())
+        for (const numero of [...lot.pour].sort((a, b) => a - b)) {
+          const totaux = e.totaux.map((t, j) => (j === numero ? t + 1 : t));
+          const cle = totaux.join(",");
+          if (!suite.has(cle))
+            suite.set(cle, { totaux, choix: [...e.choix, { cle: lot.cle, numero }] });
+        }
+      etats = suite;
+    }
+  }
+  // Bien au-dessus de toute somme de primes : un plancher tenu passe avant le montant.
+  const PLANCHER_TENU = 1e13;
+  const valeur = (e: Etat) =>
+    e.totaux.reduce((n, t, i) => {
+      const { plancher, gain } = candidats[i]!;
+      return n + gain(t) + (plancher && t >= plancher ? PLANCHER_TENU : 0);
+    }, 0);
+  const devant = (a: Etat, b: Etat) => {
+    for (const [i, t] of a.totaux.entries()) if (t !== b.totaux[i]) return t > b.totaux[i]!;
+    return false;
+  };
+  let meilleur: Etat | null = null;
+  for (const e of etats.values()) {
+    const ecart = meilleur === null ? 1 : valeur(e) - valeur(meilleur);
+    if (ecart > 0 || (ecart === 0 && devant(e, meilleur!))) meilleur = e;
+  }
+  const out = new Map<string, number[]>();
+  for (const { cle, numero } of meilleur?.choix ?? []) {
+    const l = out.get(cle) ?? candidats.map(() => 0);
+    l[numero]! += 1;
+    out.set(cle, l);
+  }
+  return out;
+}
+
+/** Les Journées écrites sur une prime : facture → nombre. */
+export function journeesDesPreuves(preuves: unknown): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const p of Array.isArray(preuves) ? preuves : []) {
+    const l = p as { factureId?: unknown; journees?: unknown };
+    if (typeof l.factureId === "string" && typeof l.journees === "number")
+      out.set(l.factureId, (out.get(l.factureId) ?? 0) + l.journees);
+  }
+  return out;
 }

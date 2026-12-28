@@ -1,6 +1,10 @@
 // Les deux montants des landings apporteurs, formatés. Jamais écrits en dur dans un texte :
 // ils viennent de pricing.ts (garde no-hardcoded-prices).
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
+import {
+  COMMISSION_FORMATION_PAR_JOURNEE_EUR,
+  JOURNEE_IA_TIER,
+  getCommissionById,
+} from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 
 export interface Chiffres {
@@ -28,6 +32,20 @@ export function chiffresApporteurs(): Chiffres {
     commission: euros(COMMISSION_FORMATION_PAR_JOURNEE_EUR),
     commissionPublique: COMMISSIONS_PUBLIQUES_AFFICHEES,
   };
+}
+
+/** Nombre de Journées IA payées de la seconde carte « Vous en connaissez dix ? ». */
+export const JOURNEES_CARTE_DIX = 10;
+
+/** Commission de N Journées IA payées, calculée puis formatée : jamais écrite dans un texte. */
+export function commissionPourJournees(nombre: number): string {
+  return euros(nombre * COMMISSION_FORMATION_PAR_JOURNEE_EUR);
+}
+
+/** Taux de commission des frais de mise en service, formaté ; `null` si `pricing.ts` n'en donne plus. */
+export function tauxMiseEnService(): string | null {
+  const { percent } = getCommissionById("com-integration");
+  return percent === undefined ? null : `${percent}${NBSP}%`;
 }
 
 export interface QuestionReponse {

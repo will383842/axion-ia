@@ -134,6 +134,7 @@ const VERBES: Readonly<Record<string, string>> = {
   revise: "révisé",
   statut: "changé de statut",
   transition: "changé d'étape",
+  siren_change: "changé de SIREN",
   save: "enregistré",
   saved: "enregistré",
   persisted: "enregistré",

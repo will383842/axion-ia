@@ -8,12 +8,14 @@ import type { ReactNode } from "react";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import {
   CHEMIN_JOURNEE_IA,
   REGLE_REMBOURSEMENT,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
-import { FORMULE_TARIF_OUTRE_MER } from "@/content/villes/journee-ia-locale";
+import { ancresJourneeIa, FORMULE_TARIF_OUTRE_MER } from "@/content/villes/journee-ia-locale";
+import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
 export const CLE_FEUILLE = "implantations";
 export const adresse = (href: string): string => `/fr${href === "/" ? "" : href}`;
@@ -59,6 +61,19 @@ export function LienFleche({ href, children }: { href: string; children: ReactNo
   );
 }
 
+/**
+ * Lien vers la page de la Journée IA, avec l'une des deux ancres propres à la page (`ancresJourneeIa`, comme l'ancienne
+ * page) : deux pages voisines ne portent pas le même texte de lien.
+ */
+export function LienJourneeIa({ slug, rang }: { slug: string; rang: 0 | 1 }) {
+  const ancre = ancresJourneeIa(slug)[rang];
+  return (
+    <LienFleche href={CHEMIN_JOURNEE_IA}>
+      {ancre.charAt(0).toUpperCase() + ancre.slice(1)}
+    </LienFleche>
+  );
+}
+
 /** Les moments de la journée : liste ordonnée, une carte par moment. */
 export function Moments({
   moments,
@@ -85,25 +100,29 @@ export function Moments({
 export function BandeauPrix({ outreMer }: { outreMer: boolean }) {
   return (
     <div className="im-prix">
-      <p className="im-prix-v">
-        {outreMer ? FORMULE_TARIF_OUTRE_MER : remplacerJetons("{{PRIX}}")}
-      </p>
-      <p className="im-prix-l">
-        {outreMer
-          ? "La Journée IA, dans vos locaux, partout en France."
-          : "La journée, dans vos locaux, partout en France."}
-      </p>
-      <h2 className="im-prix-h">
-        Au moins {REGLE_REMBOURSEMENT.seuilGainsEur.toLocaleString("fr-FR")} € HT de gains
-        identifiés par an
-      </h2>
-      <p>
-        Sinon, la journée est remboursée intégralement. {REGLE_REMBOURSEMENT.condition}{" "}
-        <Link href={adresse("/conditions-generales")} prefetch={false} className="im-lien">
-          CGV art. 47
-        </Link>
-        .
-      </p>
+      <div>
+        <p className="im-prix-v" {...(outreMer ? { "data-formule": "" } : {})}>
+          {outreMer ? FORMULE_TARIF_OUTRE_MER : remplacerJetons("{{PRIX}}")}
+        </p>
+        <p className="im-prix-l">
+          {outreMer
+            ? "La Journée IA, dans vos locaux, partout en France."
+            : "La journée, dans vos locaux, partout en France."}
+        </p>
+      </div>
+      <div>
+        <h2 className="im-prix-h">
+          Au moins {REGLE_REMBOURSEMENT.seuilGainsEur.toLocaleString("fr-FR")} € HT de gains{" "}
+          <em className="p27-acc">identifiés</em> par an
+        </h2>
+        <p>
+          Sinon, la journée est remboursée intégralement. {REGLE_REMBOURSEMENT.condition}{" "}
+          <Link href={adresse("/conditions-generales")} prefetch={false} className="im-lien">
+            CGV art. 47
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   );
 }
@@ -114,13 +133,13 @@ export function AppelFinal({
   depuis,
   titreId,
 }: {
-  titre: string;
+  titre: TexteAccent;
   depuis: string;
   titreId: string;
 }) {
   return (
     <div className="im-appel">
-      <Titre niveau={2} id={titreId} texte={titre} />
+      <Titre niveau={2} large id={titreId} texte={avecEspacesInsecables(titre)} />
       <p className="p27-micro">
         Un échange, en visio ou par téléphone, gratuit et sans engagement.
       </p>

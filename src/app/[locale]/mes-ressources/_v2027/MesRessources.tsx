@@ -19,9 +19,12 @@ export interface RessourceClient {
 export function MesRessources2027({
   ressources,
   personne,
+  quitter,
 }: {
   ressources: RessourceClient[];
   personne: string | null;
+  /** Action serveur existante qui ferme la session ayant ouvert cette page (celle de la console). */
+  quitter?: () => Promise<void>;
 }) {
   return (
     <Chassis
@@ -29,6 +32,16 @@ export function MesRessources2027({
       libelle="Espace ressources"
       courant="ressources"
       personne={personne}
+      deconnexion={
+        quitter ? (
+          <form action={quitter}>
+            <button type="submit" className="quit" aria-label="Quitter l’espace">
+              <Icone nom="out" />
+              <span>Quitter</span>
+            </button>
+          </form>
+        ) : null
+      }
       large={ressources.length > 0}
       pied="long"
       feuillesEnPlus={["ressources-attestation"]}

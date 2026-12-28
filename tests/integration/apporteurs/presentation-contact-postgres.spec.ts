@@ -170,4 +170,53 @@ describe.skipIf(!jetable)("présenter un contact sur Postgres réel", () => {
       }
     },
   );
+
+  it("deux fiches en même temps : la première reliée reste", async () => {
+    const p = await personne();
+    await envoyer(p.premiere, p.email, A.code);
+    const [une, deux] = [randomUUID(), randomUUID()];
+    apporteurs.push(une, deux);
+    // La première fiche est retrouvée par la candidature, la seconde par l'adresse.
+    for (const [id, email, submissionId] of [
+      [une, `${une}@exemple.invalid`, p.premiere],
+      [deux, p.email, null],
+    ] as const)
+      await prisma.apporteurReseau.create({
+        data: { id, prenom: "C", nom: "Exemple", email, emailHash: hash(email)!, submissionId },
+      });
+    const attendre = () => new Promise((r) => setTimeout(r, 300));
+    const faits: Promise<void>[] = [];
+    await prisma.$transaction(
+      async (tx) => {
+        // Ligne verrouillée : les deux lisent « personne de relié », puis attendent pour écrire, dans cet ordre.
+        await tx.$executeRaw`SELECT id FROM presentations_contact WHERE submission_id = ${p.premiere}::uuid FOR UPDATE`;
+        for (const id of [une, deux]) {
+          faits.push(lien.rattacherPresentation(id));
+          await attendre();
+        }
+      },
+      { timeout: 10_000 },
+    );
+    await Promise.all(faits);
+    expect(
+      await prisma.presentationContact.findUniqueOrThrow({ where: { submissionId: p.premiere } }),
+    ).toMatchObject({ presenteId: une });
+  });
+
+  it("présentateur relié à lui-même : la base accepte la coupure", async () => {
+    const email = `${randomUUID()}@exemple.invalid`;
+    const submissionId = await candidature(email, new Date("2027-03-02T10:00:00Z"));
+    const id = randomUUID();
+    apporteurs.push(id);
+    await prisma.apporteurReseau.create({
+      data: { id, prenom: "D", nom: "Exemple", email, emailHash: hash(email)! },
+    });
+    await prisma.presentationContact.create({
+      data: { presentateurId: id, submissionId, source: "console" },
+    });
+    await lien.rattacherPresentation(id);
+    const l = await prisma.presentationContact.findUniqueOrThrow({ where: { submissionId } });
+    expect(l).toMatchObject({ presenteId: null, coupeMotif: "auto-présentation" });
+    expect(l.coupeLe).toBeInstanceOf(Date);
+  });
 });

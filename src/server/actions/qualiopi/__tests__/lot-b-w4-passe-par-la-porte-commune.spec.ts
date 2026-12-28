@@ -121,6 +121,7 @@ const saisie = {
   formationIds: [FORMATION],
   orangeVerifie: false,
   motifOrange: null,
+  mentionVersionAffichee: "doc-v4",
 };
 
 beforeEach(() => {
@@ -152,6 +153,7 @@ describe("W-4 contresigne par la porte commune", () => {
     expect(h.contresigner).toHaveBeenCalledWith({
       documentGenereId: "doc-1",
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(h.verifie).not.toHaveBeenCalled();
     expect(h.activer).not.toHaveBeenCalled();

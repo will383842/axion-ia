@@ -72,6 +72,8 @@ export interface SignatureDocumentProps {
    */
   motifBlocage?: string | null | undefined;
   mentions: string[];
+  /** Version de `mentions`, transmise avec la signature : le serveur refuse une page périmée. */
+  mentionVersion: string;
   plafondProbant: string;
   /**
    * Où LIRE la pièce avant de la signer.
@@ -96,6 +98,7 @@ export interface SignatureDocumentProps {
     documentGenereId: string;
     methode: "trace" | "papier_scanne" | "confirmation_accessible";
     imageDataUrl?: string;
+    mentionVersionAffichee: string;
   }) => Promise<{ ok: true } | { ok: false; raison: string; message: string }>;
 }
 
@@ -110,6 +113,7 @@ export function SignatureDocument({
   motifBlocage,
   urlPiece,
   mentions,
+  mentionVersion,
   plafondProbant,
   libelleBouton,
   labelSignature,
@@ -170,6 +174,7 @@ export function SignatureDocument({
               ? "papier_scanne"
               : "confirmation_accessible",
         ...(imageAEnvoyer === null ? {} : { imageDataUrl: imageAEnvoyer }),
+        mentionVersionAffichee: mentionVersion,
       });
       if (!res.ok) {
         setErreur(res.message);

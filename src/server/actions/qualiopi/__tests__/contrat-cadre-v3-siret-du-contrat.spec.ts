@@ -160,7 +160,11 @@ const signer = () =>
     code: "123456",
   });
 const contresigner = () =>
-  contresignerPieceAction({ documentGenereId: DOC, methode: "confirmation_accessible" });
+  contresignerPieceAction({
+    documentGenereId: DOC,
+    methode: "confirmation_accessible",
+    mentionVersionAffichee: "doc-v4",
+  });
 
 beforeEach(() => {
   vi.clearAllMocks();

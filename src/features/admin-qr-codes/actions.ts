@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
+import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
 import { QR_CATEGORY_VALUES } from "./categories";
 import { type CodeErreurQr } from "./erreurs";
 
@@ -125,7 +126,9 @@ export async function deleteQrLinkAction(formData: FormData): Promise<void> {
 /** Désactive (ou réactive) le QR d'une carte de visite d'apporteur : le QR imprimé mène alors à l'accueil. */
 export async function basculerCarteApporteurAction(formData: FormData): Promise<void> {
   const ici = adminPath("fr", "qr-codes/cartes-apporteurs");
-  if (!(await peutEcrire())) retourErreur(ici, "droit");
+  // La carte d'un apporteur : plus étroit que les autres QR, administrateurs seulement.
+  const personne = (await auth())?.user as { role?: string } | undefined;
+  if (!peutAgirSurLesApporteurs(personne?.role)) retourErreur(ici, "droit");
   const codeLu = z
     .string()
     .regex(/^[0-9a-hjkmnp-tv-z]{10}$/)

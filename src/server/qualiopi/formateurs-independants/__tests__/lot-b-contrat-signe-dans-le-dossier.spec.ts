@@ -107,13 +107,20 @@ vi.mock("@/server/qualiopi/documents/signature/transmission-exemplaire", () => (
   archiverCopiePartielle: (...a: unknown[]) => h.archiver(...a),
   transmettreCopiePartielle: (...a: unknown[]) => h.copieRepli(...a),
 }));
+vi.mock("@/server/qualiopi/documents/organisme", () => ({
+  getOrganismeIdentite: async () => ({ raisonSociale: "Organisme Essai" }),
+}));
 vi.mock("../interrupteurs-lecture", () => ({ lireEtatsSignature: () => h.etatsSignature() }));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => h.envoyer(...a) }));
+
+import { mentionCompleteDocument } from "@/server/qualiopi/documents/signature/mentions-document";
 
 import { envoyerAccuseDossier } from "../accuse-dossier";
 import { etatsParDefaut } from "../interrupteurs";
 import {
   demanderCodeDuDossier,
+  etatContratDossier,
+  mentionContratDossier,
   MESSAGES_CONTRAT_DOSSIER,
   modeContratDossier,
   signerContratDuDossier,
@@ -300,7 +307,7 @@ describe("signerContratDuDossier", () => {
 
   it("objection à la signature : refus AVANT de consommer le code", async () => {
     h.objection.mockResolvedValue({ message: "Le registre public ne répond pas…" });
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r.ok).toBe(false);
     expect(h.verifierCode).not.toHaveBeenCalled();
     expect(h.signer).not.toHaveBeenCalled();
@@ -308,13 +315,13 @@ describe("signerContratDuDossier", () => {
 
   it("registre relu EN DIRECT à la signature, sur le SIRET porté par le contrat", async () => {
     // La fiche porte un autre SIRET : seul celui du contrat compte pour la relecture.
-    await signerContratDuDossier({ ...D, siret: "98765432100019" }, "123456", MAINTENANT);
+    await signerContratDuDossier({ ...D, siret: "98765432100019" }, "123456", MAINTENANT, "doc-v4");
     expect(h.lire.mock.calls[0]![0]).toBe(SIRET);
   });
 
   it("registre muet à la signature : refus, le code n'est pas consommé", async () => {
     h.lire.mockRejectedValue(new Error("timeout"));
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r).toEqual({ ok: false, message: MESSAGES_CONTRAT_DOSSIER.muet });
     expect(h.verifierCode).not.toHaveBeenCalled();
     expect(h.signer).not.toHaveBeenCalled();
@@ -322,7 +329,7 @@ describe("signerContratDuDossier", () => {
 
   it("entreprise inactive à la signature : refus, rien n'est signé", async () => {
     h.lire.mockResolvedValue({ ok: true, entreprise: { siret: SIRET, active: false } });
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r).toEqual({ ok: false, message: MESSAGES_CONTRAT_DOSSIER.inactive });
     expect(h.verifierCode).not.toHaveBeenCalled();
   });
@@ -330,9 +337,9 @@ describe("signerContratDuDossier", () => {
   it("le code saisi n'apparaît dans aucun appel à Sentry", async () => {
     const Sentry = await import("@sentry/nextjs");
     h.signer.mockResolvedValue({ ok: false, raison: "x" });
-    await signerContratDuDossier(D, "482917", MAINTENANT);
+    await signerContratDuDossier(D, "482917", MAINTENANT, "doc-v4");
     h.verifierCode.mockRejectedValue(new Error("panne"));
-    await signerContratDuDossier(D, "482917", MAINTENANT).catch(() => undefined);
+    await signerContratDuDossier(D, "482917", MAINTENANT, "doc-v4").catch(() => undefined);
     const tout = JSON.stringify([
       vi.mocked(Sentry.captureException).mock.calls,
       vi.mocked(Sentry.captureMessage).mock.calls,
@@ -342,26 +349,26 @@ describe("signerContratDuDossier", () => {
 
   it("code refusé : rien n'est signé", async () => {
     h.verifierCode.mockResolvedValue({ ok: false, message: "Ce code ne correspond pas." });
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r).toEqual({ ok: false, message: "Ce code ne correspond pas." });
     expect(h.signer).not.toHaveBeenCalled();
   });
 
   it("code refusé : aucun lien émis (aucune ligne de journal, aucun lien d'administrateur révoqué)", async () => {
     h.verifierCode.mockResolvedValue({ ok: false, message: "Ce code ne correspond pas." });
-    await signerContratDuDossier(D, "123456", MAINTENANT);
+    await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(h.emettre).not.toHaveBeenCalled();
   });
 
   it("signature échouée APRÈS la consommation du code : le message dit de redemander un code", async () => {
     h.signer.mockResolvedValue({ ok: false, raison: "deja_signe", message: "x" });
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r.ok).toBe(false);
     expect((r as { message: string }).message).toMatch(/nouveau code/);
   });
 
   it("signe par le moteur commun : lien émis par le système, code vérifié, consentement « code »", async () => {
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r).toEqual({ ok: true, documentId: DOC });
     // Le code d'abord : un code faux n'émet aucun lien (relecture du lot B).
     expect(h.ordre).toEqual(["registre", "objection", "verifierCode", "emettre", "signer"]);
@@ -385,6 +392,52 @@ describe("signerContratDuDossier", () => {
     });
   });
 
+  it.each([undefined, "", "doc-v3"])(
+    "mention affichée %j : refus, ni registre relu, ni code consommé, ni signature",
+    async (version) => {
+      const r = await signerContratDuDossier(D, "123456", MAINTENANT, version);
+      expect(r.ok).toBe(false);
+      expect(r.ok ? "" : r.message).toMatch(/Rechargez.*puis signez/);
+      expect(h.ordre).toEqual([]);
+    },
+  );
+
+  it("la mention à afficher est celle que l'on scelle : partie sous-traitante, avec code", async () => {
+    const mention = await mentionContratDossier(T);
+    expect(mention).toEqual({
+      version: "doc-v4",
+      textes: mentionCompleteDocument(
+        "sous_traitant",
+        {
+          pieceLibelle: "contrat de sous-traitance",
+          pieceNumero: "AXI-DOC-2026-1",
+          organisme: "Organisme Essai",
+        },
+        true,
+        true,
+      ),
+    });
+    expect(await etatContratDossier(T)).toMatchObject({ mode: "a_signer", signe: false, mention });
+    // La version rendue par l'écran est acceptée, et le moteur scelle le consentement « code ».
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, mention!.version);
+    expect(r.ok).toBe(true);
+    expect(h.signer.mock.calls[0]![0]).toMatchObject({
+      consentementVersion: "doc-consent-code-v1",
+      porteur: { partie: "sous_traitant" },
+    });
+    // Aucune version de mention imposée au moteur : il scelle sa version courante, comparée ici.
+    expect(h.signer.mock.calls[0]![0]).not.toHaveProperty("mentionVersion");
+  });
+
+  it("aucun contrat, ou contrat déjà signé : aucune mention", async () => {
+    h.p.documentGenere.findMany.mockResolvedValue([]);
+    expect(await mentionContratDossier(T)).toBeNull();
+    h.p.documentGenere.findMany.mockResolvedValue([
+      { id: DOC, metadata: metadataV3(), signatures: [{ partie: "sous_traitant" }] },
+    ]);
+    expect(await mentionContratDossier(T)).toBeNull();
+  });
+
   it("contrat déjà signé par le formateur : rien n'est re-signé (l'envoi du dossier peut reprendre)", async () => {
     h.p.documentGenere.findMany.mockResolvedValue([
       {
@@ -394,7 +447,7 @@ describe("signerContratDuDossier", () => {
         signatures: [{ partie: "sous_traitant" }],
       },
     ]);
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r).toEqual({ ok: true, documentId: DOC });
     expect(h.signer).not.toHaveBeenCalled();
     expect(h.verifierCode).not.toHaveBeenCalled();
@@ -402,7 +455,7 @@ describe("signerContratDuDossier", () => {
 
   it("aucun contrat à signer : refus, « recevez d'abord votre code »", async () => {
     h.p.documentGenere.findMany.mockResolvedValue([]);
-    const r = await signerContratDuDossier(D, "123456", MAINTENANT);
+    const r = await signerContratDuDossier(D, "123456", MAINTENANT, "doc-v4");
     expect(r.ok).toBe(false);
     expect(h.signer).not.toHaveBeenCalled();
   });

@@ -622,3 +622,132 @@ describe("liste coupée et carte du virement (relecture 3-E)", () => {
     expect(texte(carte)).not.toMatch(/30 jours|Au plus tard|encaissement/);
   });
 });
+
+describe("lot 5-E8 : origine et explication d'une prime", () => {
+  const jeu = {
+    ...VIDE,
+    horsEntreprise: [
+      {
+        cle: "h0",
+        nature: "Prime exceptionnelle",
+        prime: true,
+        montantCents: 11_100,
+        etat: "facturee",
+        numeroFacture: "P-1",
+        factureLe: new Date("2027-03-10T10:00:00Z"),
+        echeanceLe: null,
+        verseeLe: null,
+        numeroAvoir: null,
+      },
+    ],
+  } as unknown as EspaceCommissionsVue;
+  const rendu = (challenges?: Parameters<typeof VueMesCommissionsV10>[0]["challenges"]) =>
+    renderToStaticMarkup(
+      <VueMesCommissionsV10
+        dossier={DOSSIER}
+        contexte={APPORTEUR}
+        vue={jeu}
+        releves={[]}
+        sousContrat
+        {...(challenges === undefined ? {} : { challenges })}
+      />,
+    );
+
+  beforeEach(() => {
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+  });
+
+  it("éteint (aucune donnée) : la page d'avant, au caractère près", () => {
+    expect(rendu(null)).toBe(rendu());
+  });
+
+  it("explique la prime : niveau, Journées comptées et non comptées, jamais « Parrainage »", () => {
+    const t = texte(
+      rendu({
+        origines: new Map(),
+        primes: new Map([
+          [
+            jeu.horsEntreprise[0]!,
+            {
+              titre: "Challenge d'essai",
+              montantHtCents: 33_300,
+              niveau: { seuil: 2, montantHtCents: 33_300 },
+              journees: {
+                total: 2,
+                comptees: [{ jour: "2027-02-03", nombre: 2 }],
+                retirees: [{ jour: "2027-02-03", motif: "commission_annulee" as const }],
+                ajoutees: [{ jour: "2027-02-20", nombre: 1 }],
+                ecartees: [{ jour: "2027-02-05", motif: "prix_sous_minimum" as const }],
+              },
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(t).toContain("À partir de 2 Journées IA comptées");
+    expect(t).toContain("Facture du 3 février 2027 : 2 Journées IA");
+    expect(t).toContain("prix sous le minimum du règlement");
+    expect(t).toContain("Comptées alors, plus maintenant");
+    expect(t).toContain("Comptées depuis");
+    expect(t).toContain("111,00 € hors taxes, une partie de cette prime.");
+    expect(t).not.toContain("Parrainage");
+  });
+
+  it("prime sans détail lisible : « Prime de challenge », jamais « Parrainage »", () => {
+    const t = texte(rendu({ origines: new Map(), primes: new Map() }));
+    expect(t).toContain("Prime de challenge");
+    expect(t).not.toContain("Parrainage");
+  });
+
+  it.each(["suspendue", "suspendue_recompte"])("prime %s : aucun versement annoncé", (etat) => {
+    const vue = {
+      ...jeu,
+      horsEntreprise: [{ ...jeu.horsEntreprise[0]!, etat, numeroFacture: null, factureLe: null }],
+    } as unknown as EspaceCommissionsVue;
+    const t = texte(
+      renderToStaticMarkup(
+        <VueMesCommissionsV10
+          dossier={DOSSIER}
+          contexte={APPORTEUR}
+          vue={vue}
+          releves={[]}
+          sousContrat
+          challenges={{ primes: new Map(), origines: new Map() }}
+        />,
+      ),
+    );
+    expect(t).toContain("Aucune date de versement pour le moment.");
+    expect(t).not.toContain("À venir, ");
+  });
+
+  it("affiche l'étiquette d'origine, et le tiroir ne la contredit pas", () => {
+    const ligne = { ...jeu.horsEntreprise[0]!, nature: "Journée IA", numeroFacture: "J-1" };
+    delete ligne.prime;
+    const vue = {
+      ...VIDE,
+      entreprises: [
+        {
+          cle: "e0",
+          denomination: "Entreprise d'essai",
+          presenteeLe: new Date("2026-11-02T10:00:00Z"),
+          etat: "validee",
+          commissions: [ligne],
+        },
+      ],
+    } as unknown as EspaceCommissionsVue;
+    const t = texte(
+      renderToStaticMarkup(
+        <VueMesCommissionsV10
+          dossier={DOSSIER}
+          contexte={APPORTEUR}
+          vue={vue}
+          releves={[]}
+          sousContrat
+          challenges={{ primes: new Map(), origines: new Map([[ligne, "trouvee_par_axion"]]) }}
+        />,
+      ),
+    );
+    expect(t).toContain("elle ne compte pas pour les challenges 2027");
+    expect(t).toContain("Cette vente-ci a été trouvée par Axion-IA.com.");
+  });
+});

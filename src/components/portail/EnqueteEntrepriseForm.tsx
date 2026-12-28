@@ -8,8 +8,9 @@
  * le reste facultatif — deux minutes, c'est la promesse de l'email.
  */
 
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
+import { useErreurChamp } from "./useErreurChamp";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
   { valeur: 1, libelle: "1 : Très insatisfait" },
@@ -31,18 +32,17 @@ export function EnqueteEntrepriseForm({
   const [commentaire, setCommentaire] = useState("");
   const [repondantNom, setRepondantNom] = useState("");
   const [repondantFonction, setRepondantFonction] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (note === null) {
-      setErreur("Merci de choisir une note.");
+      signaler("Merci de choisir une note.", "note");
       return;
     }
-    setErreur(null);
-    startTransition(async () => {
+    signaler();
+    demarrer(async () => {
       const result = await soumettreEnqueteEntrepriseAction({
         token,
         noteGlobale: note,
@@ -51,7 +51,7 @@ export function EnqueteEntrepriseForm({
         ...(repondantFonction.trim() !== "" ? { repondantFonction: repondantFonction.trim() } : {}),
       });
       if ("error" in result) {
-        setErreur(result.error);
+        signaler(result.error);
         return;
       }
       setEnvoye(true);
@@ -71,9 +71,9 @@ export function EnqueteEntrepriseForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <fieldset>
+      <fieldset {...lier("note")}>
         <legend className="mb-2 text-sm font-medium text-gray-900">
-          Globalement, votre entreprise est… <span aria-hidden="true">*</span>
+          Globalement, votre entreprise est…&nbsp;<span aria-hidden="true">*</span>
         </legend>
         <div className={v2027 ? "note-r" : "flex flex-col gap-2"}>
           {NOTES.map((n) => (
@@ -154,11 +154,7 @@ export function EnqueteEntrepriseForm({
         </label>
       </div>
 
-      {erreur !== null && (
-        <p role="alert" className="text-sm text-red-700">
-          {erreur}
-        </p>
-      )}
+      {alerte("text-sm text-red-700")}
 
       <button
         type="submit"

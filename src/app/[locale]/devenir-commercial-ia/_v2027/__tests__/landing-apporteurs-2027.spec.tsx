@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 
@@ -15,7 +15,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
+import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, getCommissionById } from "@/content/pricing";
 import { PAGES_OUVERTES } from "@/features/pages-apporteurs/interrupteurs";
 import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 
@@ -79,7 +79,8 @@ describe("source du texte", () => {
 
   it("aucun montant tapé dans les sources du corps : tout vient de pricing.ts", () => {
     for (const f of SOURCES) {
-      expect(sansCommentaires(lire(f)), f).not.toMatch(
+      // « 500 fois » est un nombre de fois, pas un montant (phrase voulue par la direction).
+      expect(sansCommentaires(lire(f)).replace('"500 fois"', ""), f).not.toMatch(
         /\b(?:500|150|600|700|900|2[\s\u00a0\u202f]?000|1[\s\u00a0\u202f]?[46]90)\b/,
       );
     }
@@ -144,8 +145,15 @@ describe("l'argent", () => {
   });
 
   it("aucun montant en dehors de la commission de la Journée IA (audit, formation, mise en place restent masqués)", async () => {
-    const t = texteDe(await rendu());
-    expect(t).not.toMatch(/\b700\b|12 mois|\b250\b|30 ?%|15 ?%/);
+    const html = await rendu();
+    const t = texteDe(html);
+    expect(t).not.toMatch(/\b700\b|12 mois|\b250\b|30 ?%/);
+    // Seul pourcentage de la page : celui des frais de mise en service, dans sa carte.
+    expect(t.match(/\d+ ?%/g)).toEqual([`${getCommissionById("com-integration").percent} %`]);
+    // Seuls montants : la commission d'une Journée IA, et celle de dix.
+    const unite = COMMISSION_FORMATION_PAR_JOURNEE_EUR;
+    const permis = [unite, 10 * unite].map((n) => texteDe(`${n.toLocaleString("fr-FR")} €`));
+    for (const m of t.match(/\d[\d ]*€/g)!) expect(permis).toContain(m);
   });
 });
 
@@ -211,7 +219,10 @@ describe("rendu du corps", () => {
       }
       expect(lienResolu(sansLocale), h).toBe(true);
     }
-    expect(hrefs.filter((h) => h.includes("/guide/"))).toHaveLength(5);
+    // Cinq liens d'entrée, plus celui des trois profils (« qui peut devenir apporteur », cité deux fois).
+    const guides = hrefs.filter((h) => h.includes("/guide/"));
+    expect(guides).toHaveLength(6);
+    expect(new Set(guides).size).toBe(5);
     expect(hrefs).toContain("/fr/journee-ia");
     expect(hrefs).toContain("/apporteur/dossier/retrouver");
     expect(hrefs.filter((h) => /^https?:/.test(h))).toEqual([]);
@@ -256,6 +267,74 @@ describe("rendu du corps", () => {
       expect(blocs, t).toContain(`"@type":"${t}"`);
     }
     expect(blocs).not.toMatch(/"salary"|baseSalary|"@type":"Offer"|AggregateRating/);
+  });
+});
+
+describe("un dirigeant ou dix", () => {
+  afterEach(() => {
+    vi.doUnmock("@/content/recrutement/commission-publique");
+    vi.resetModules();
+  });
+  const analyser = (html: string) => new DOMParser().parseFromString(html, "text/html");
+  const net = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const montant = (n: number) => `${n.toLocaleString("fr-FR").replace(/\s/g, " ")} € HT`;
+
+  it("montants égaux à la source ; celui de dix vaut dix fois celui d'un", async () => {
+    const doc = analyser(await rendu());
+    const lu = (id: string) => net(doc.querySelector(`[data-carte="${id}"] .lap-ud-n`));
+    expect(lu("un")).toBe(montant(COMMISSION_FORMATION_PAR_JOURNEE_EUR));
+    expect(lu("dix")).toBe(montant(10 * COMMISSION_FORMATION_PAR_JOURNEE_EUR));
+    expect(lu("mise-en-service")).toBe(`${getCommissionById("com-integration").percent} %`);
+  });
+
+  it("condition de paiement et « à titre indicatif » DANS chaque carte", async () => {
+    const doc = analyser(await rendu());
+    const cartes = [...doc.querySelectorAll("#un-ou-dix [data-carte]")];
+    expect(cartes.map((c) => c.getAttribute("data-carte"))).toEqual([
+      "un",
+      "dix",
+      "mise-en-service",
+    ]);
+    for (const c of cartes) {
+      expect(net(c)).toContain("À titre indicatif, selon votre contrat");
+      expect(c.querySelector("svg")).not.toBeNull();
+    }
+    expect(net(cartes[0]!)).toContain("par Journée IA payée par le client");
+    expect(net(cartes[1]!)).toContain("pour dix Journées IA payées par les clients");
+    expect(net(cartes[2]!)).toContain("frais de mise en service, une fois payés par le client");
+    const section = net(doc.querySelector("#un-ou-dix"));
+    expect(section).toContain("Connaître un dirigeant ne suffit pas");
+    expect(section).toContain("Une fois par an ou 500 fois : c’est vous qui choisissez.");
+  });
+
+  it("ordre de la page : accroche, primes, trois profils illustrés, puis les étapes", async () => {
+    const doc = analyser(await rendu());
+    const ids = [...doc.querySelectorAll("section[id]")].map((s) => s.id);
+    expect(ids.slice(0, 4)).toEqual(["un-ou-dix", "primes", "profils", "comment"]);
+    const profils = [...doc.querySelectorAll("#profils li")];
+    expect(profils).toHaveLength(3);
+    for (const p of profils) expect(p.querySelector("svg")).not.toBeNull();
+    expect(doc.querySelector("#profils a")?.getAttribute("href")).toBe(
+      "/fr/devenir-commercial-ia/guide/qui-peut-devenir-apporteur-d-affaires",
+    );
+  });
+
+  it("interrupteur éteint : aucun euro, aucun pourcentage, une phrase de repli par carte", async () => {
+    vi.resetModules();
+    vi.doMock("@/content/recrutement/commission-publique", async (original) => ({
+      ...(await original<object>()),
+      COMMISSIONS_PUBLIQUES_AFFICHEES: false,
+    }));
+    const html = await rendu();
+    expect(texteDe(html)).not.toMatch(/\d\s*(?:€|euros?|%)/i);
+    const section = analyser(html).querySelector("#un-ou-dix")!;
+    expect(section.outerHTML).not.toMatch(/€|%/);
+    const cartes = [...section.querySelectorAll("[data-carte]")];
+    expect(cartes).toHaveLength(2);
+    for (const c of cartes) {
+      expect(net(c)).toMatch(/Journées? IA payées? par/);
+      expect(net(c)).toContain("Montant détaillé dans votre contrat");
+    }
   });
 });
 

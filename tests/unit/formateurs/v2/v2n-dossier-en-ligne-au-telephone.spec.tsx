@@ -50,6 +50,13 @@ import {
 import { TEXTES } from "@/app/formateur/dossier/[id]/[jeton]/textes";
 import { TEXTES_CONTRAT } from "@/app/formateur/dossier/[id]/[jeton]/textes-contrat";
 
+// Textes et version fictifs : ils prouvent que l'écran montre ce que le serveur donne et renvoie
+// la version affichée. L'égalité avec le texte scellé est prouvée côté service
+// (`lot-b-contrat-signe-dans-le-dossier.spec.ts`).
+const MENTION = {
+  version: "version-affichee",
+  textes: ["Attestation du prestataire.", "Valeur de la signature.", "Consentement avec code."],
+};
 const IBAN = "FR7630006000011234567890189";
 const SIRET = "73282932000074";
 
@@ -260,12 +267,18 @@ describe("V2-N · dossier en ligne au téléphone — étape 4 « Votre contrat 
     mode: "a_signer" as const,
     signe: false,
     pdfUrl: null,
+    mention: null,
     textes: TEXTES_CONTRAT,
   };
 
   it("le code reçu par e-mail se tape au clavier numérique, et un code faux garde les cases cochées", async () => {
     const u = userEvent.setup();
-    h.code.mockResolvedValue({ ok: true, adresse: "i***@example.test", pdfUrl: null });
+    h.code.mockResolvedValue({
+      ok: true,
+      adresse: "i***@example.test",
+      pdfUrl: null,
+      mention: MENTION,
+    });
     h.signer.mockResolvedValue({ ok: false, message: "Ce code n'est pas le bon." });
     render(<DossierFormateur dossier={dossier()} etapeInitiale={4} contrat={contrat} />);
     const [certifie, accepte] = screen.getAllByRole("checkbox");
@@ -285,9 +298,39 @@ describe("V2-N · dossier en ligne au téléphone — étape 4 « Votre contrat 
     );
   });
 
+  it("la mention scellée s'affiche en entier avant le bouton, et sa version part avec la signature", async () => {
+    const u = userEvent.setup();
+    h.code.mockResolvedValue({
+      ok: true,
+      adresse: "i***@example.test",
+      pdfUrl: null,
+      mention: MENTION,
+    });
+    h.signer.mockResolvedValue({ ok: false, message: "Rechargez." });
+    render(<DossierFormateur dossier={dossier()} etapeInitiale={4} contrat={contrat} />);
+    // Aucun contrat encore créé : rien à lire, et rien à signer.
+    expect(screen.queryByTestId("mention-avant-signature")).toBeNull();
+    for (const c of screen.getAllByRole("checkbox")) await u.click(c);
+    await u.click(screen.getByRole("button", { name: TEXTES_CONTRAT.recevoirCode }));
+    const bloc = await screen.findByTestId("mention-avant-signature");
+    expect([...bloc.querySelectorAll("p")].map((p) => p.textContent)).toEqual(MENTION.textes);
+    const signer = screen.getByRole("button", { name: TEXTES_CONTRAT.signer });
+    expect(bloc.compareDocumentPosition(signer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await u.type(screen.getByRole("textbox", { name: TEXTES_CONTRAT.codeSignature }), "123456");
+    await u.click(signer);
+    await screen.findByRole("alert");
+    const fd = h.signer.mock.calls.at(-1)![0] as FormData;
+    expect(fd.get("mentionVersionAffichee")).toBe("version-affichee");
+  });
+
   it("l'adresse où part le code est dite à l'écran (le candidat sait où chercher)", async () => {
     const u = userEvent.setup();
-    h.code.mockResolvedValue({ ok: true, adresse: "i***@example.test", pdfUrl: null });
+    h.code.mockResolvedValue({
+      ok: true,
+      adresse: "i***@example.test",
+      pdfUrl: null,
+      mention: MENTION,
+    });
     render(<DossierFormateur dossier={dossier()} etapeInitiale={4} contrat={contrat} />);
     await u.click(screen.getByRole("button", { name: TEXTES_CONTRAT.recevoirCode }));
     expect(await screen.findByRole("status")).toHaveTextContent("i***@example.test");

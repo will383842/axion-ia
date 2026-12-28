@@ -175,7 +175,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   // Lien « Recevoir le guide » (`?j=<jeton signé>`) et téléchargement du guide (`?t=<jeton>`) :
   // le jeton vit dans la QUERY, sous n'importe quel chemin (y compris les 307 / redirections).
   // Même règle pour `?r=`, `?s=`, `?m=`, `?apercu=`, `?token=`, `?jeton=` et `?email=`.
-  /((?:^|[?&])(?:j|t|r|s|m|token|jeton|apercu|email)=)[^&#\s"']+/g,
+  // `?presente-par=` porte le code personnel d'un apporteur, qui ouvre aussi la page de sa carte.
+  /((?:^|[?&])(?:j|t|r|s|m|token|jeton|apercu|email|presente-par)=)[^&#\s"']+/g,
 ];
 
 /** Remplace le segment secret de ces routes par `[TOKEN]`, en gardant la route lisible. */

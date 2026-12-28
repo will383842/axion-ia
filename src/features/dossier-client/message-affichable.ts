@@ -5,7 +5,7 @@
  * L'URL part dans l'historique du navigateur, les journaux d'accès et Sentry :
  * seuls les messages MÉTIER — écrits pour Will, sans donnée technique — y
  * vont. Toute autre erreur (Prisma, réseau, bogue) devient un texte générique,
- * et son détail va au journal serveur. Test
+ * et le journal du serveur n'en garde que le nom. Test
  * `__tests__/une-erreur-prisma-ne-sort-pas-dans-l-url.spec.ts`.
  *
  * Une erreur métier nouvelle s'ajoute à `ERREURS_METIER` ; un message écrit
@@ -59,6 +59,10 @@ export function messageAffichable(e: unknown): string {
   if (e instanceof Error && e.message !== "" && ERREURS_METIER.some((C) => e instanceof C)) {
     return e.message;
   }
-  console.error("[dossier-client] action en échec :", e);
+  // Le NOM seul : le message d'une erreur Prisma recopie les valeurs écrites, donc des adresses e-mail.
+  console.error(
+    "[dossier-client] action en échec :",
+    e instanceof Error ? e.name : "erreur inconnue",
+  );
   return MESSAGE_ERREUR_GENERIQUE;
 }

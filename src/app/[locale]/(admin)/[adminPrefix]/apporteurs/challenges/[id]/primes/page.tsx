@@ -77,6 +77,8 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
+  reprise_facture:
+    "Reprise confirmée, facture retirée. Rien n'a été envoyé à la personne : prévenez-la et demandez-lui un avoir. Si la facture couvrait une autre prime, demandez-lui aussi une nouvelle facture.",
   gardee: "Prime gardée : la commission reprend son cours.",
   corrigee: "Montant corrigé. L'ancien montant reste dans l'historique.",
   corrigee_plafond:
@@ -93,6 +95,7 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
   ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
+  lot: "Lot mis à jour.",
   fraude:
     "Prime reprise pour fraude : elle sera déduite. L'apporteur n'est PAS prévenu par l'outil : écrivez-lui.",
 };
@@ -171,6 +174,19 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   correction_sans_constat:
     "La correction est retirée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   technique: "Validation impossible. Réessayez.",
+  lot_eteint: "Les lots sont éteints : rien n'a été modifié.",
+  lot_inconnu: "Lot introuvable : rien n'a été modifié.",
+  lot_prime_non_validee: "La prime de ce lot n'est pas validée : rien n'a été modifié.",
+  lot_complement: "Cette prime porte un complément : aucun lot n'est possible.",
+  lot_commission:
+    "L'état de la commission ne permet pas ce geste sur le lot : rien n'a été modifié.",
+  lot_lot_inconnu: "Ce lot n'est plus proposé pour ce niveau : rien n'a été modifié.",
+  lot_valeur: "Le montant saisi doit être égal à la valeur du lot : rien n'a été modifié.",
+  lot_deja_choisi: "Un lot est déjà choisi pour cette prime.",
+  lot_statut: "Ce lot a changé d'état : rechargez la page.",
+  lot_commande_a_annuler:
+    "Lot commandé : annulez la commande chez le fournisseur et cochez la case avant de refuser.",
+  lot_saisie: "Saisie incomplète ou date impossible : rien n'a été modifié.",
 };
 
 const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>

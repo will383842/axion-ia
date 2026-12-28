@@ -16,7 +16,7 @@ import { reglementDitNonCumul } from "./challenge-encart";
 import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./challenge-etat";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
-import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
+import { lirePaliers, niveauDe, NIVEAUX_PUBLIABLES, type Palier } from "./challenge-paliers";
 import { accordAffiche } from "./accord-affiche";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
@@ -642,6 +642,7 @@ async function publierDans(
   if (!c || c.statut !== "brouillon") return refus("pas_publiable");
   // Ce que l'administrateur a relu doit être ce qui est figé.
   if (version !== null && c.majAt.toISOString() !== version) return refus("modifie");
+  if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return refus("niveau_pas_pret");
   // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
   if (c.paiementJusquAu === null) return refus("sans_date_limite");
   // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
@@ -732,6 +733,7 @@ async function publierDans(
           primeHtCents: c.primeHtCents,
           reglement: c.reglement,
           affiche: cartes.valeur,
+          produitsEligibles: c.produitsEligibles,
         },
         paliers,
       ),

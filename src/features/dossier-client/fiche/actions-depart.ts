@@ -13,6 +13,7 @@ import { adminPath } from "@/lib/admin-path";
 import { exigerAccesEchanges } from "@/features/dossier-client/acces";
 import { messageAffichable } from "@/features/dossier-client/message-affichable";
 import { avecMessageDeRetour } from "@/features/dossier-client/message-de-retour";
+import { retirerMembresEspaceClient } from "../couper-acces-espace-client";
 import { annulerDepart, noterDepart } from "./depart-personne";
 
 const uuid = z.string().uuid();
@@ -48,12 +49,18 @@ async function agir(
 
 export async function noterDepartFormAction(fd: FormData): Promise<void> {
   await agir(fd, async ({ contactId, clientId, acteur }) => {
-    const { issue, contactFacturation } = await noterDepart(prisma, {
-      contactId,
-      clientId,
-      partiLe: champ(fd, "partiLe"),
-      maintenant: new Date(),
-      acteur,
+    // Le départ et la fermeture de l'espace client (ADR 0086), dans UNE transaction : l'un ne va pas sans
+    // l'autre. « Annuler le départ » ne rend pas l'accès. L'accès d'abord : fiche et membres se
+    // verrouillent avant la personne, comme dans la fusion.
+    const { issue, contactFacturation } = await prisma.$transaction(async (tx) => {
+      await retirerMembresEspaceClient(tx, { clientId, contactId }, "contact_parti", acteur.userId);
+      return noterDepart(tx, {
+        contactId,
+        clientId,
+        partiLe: champ(fd, "partiLe"),
+        maintenant: new Date(),
+        acteur,
+      });
     });
     if (issue === "deja") return "Départ déjà noté.";
     return contactFacturation

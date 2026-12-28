@@ -13,7 +13,10 @@ vi.mock("@/server/email/marquer-reponse-envoyee", () => ({
   marquerReponseEnvoyeeALaMain: (...a: unknown[]) => aide(...a),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { submissionReply: { findUnique: (...a: unknown[]) => find(...a) } },
+  prisma: {
+    submission: { findMany: async () => [] },
+    submissionReply: { findUnique: (...a: unknown[]) => find(...a) },
+  },
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
