@@ -629,6 +629,43 @@ describe("siret : celui de l'établissement présenté", () => {
     expect(corps(0)["complements"]).toEqual([{ type: "code_postal", valeur: "69000" }]);
   });
 
+  it("La Poste : un SIRET à la règle de contrôle particulière part", async () => {
+    cas(1, { presentation: { siren: "356000000" } });
+    etablir(1, "35600000000001");
+    await passage();
+    expect(corps(0)["siret"]).toBe("35600000000001");
+  });
+
+  it("valeur plus récente d'un établissement invalide : ne retient pas celle au siren seul", async () => {
+    cas(1, { presentation: { siren: "100000002" } });
+    cas(2, { complement: { decideLe: new Date(T0.getTime() + MINUTE) } });
+    etablir(2, "illisible");
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corps(0)["complement_ref"]).toBe(`site:complement:${id(1)}`);
+  });
+
+  it("siren seul et siret : la valeur la plus récente arrive en dernier", async () => {
+    cas(2, { presentation: { siren: "100000001" } });
+    cas(1, {
+      complement: { decideLe: new Date(T0.getTime() + MINUTE), valeur: "chiffre:69000" },
+    });
+    etablir(1, UN_ETAB);
+    await passage(2 * MINUTE);
+    expect([0, 1].map((i) => corps(i)["siret"])).toEqual([undefined, UN_ETAB]);
+  });
+
+  it("établissement changé entre deux essais : rien ne repart sous la même clé", async () => {
+    cas(1);
+    etablir(1, UN_ETAB);
+    fetchMock.mockImplementationOnce(async () => statut(503));
+    await passage();
+    h.etat.etablissements[0]!["siret"] = AUTRE_ETAB;
+    await passage(10 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ligne()).toMatchObject({ dernierCode: "corps_change" });
+  });
+
   it("page LinkedIn de deux établissements : la plus récente seulement", async () => {
     cas(1, { complement: LINKEDIN });
     cas(2, {

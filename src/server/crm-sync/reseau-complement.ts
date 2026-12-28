@@ -447,10 +447,14 @@ async function preparer(
   const sirens = [...new Set(retenues.map((l) => ouvertes.get(l.presentationId)!.siren))];
   const gagnantes = await plusRecentes(sirens);
   const prets: Pret[] = [];
-  // Les jamais essayées d'abord, puis le dernier essai le plus ancien.
+  // `gagnantes` va de la décision la plus récente à la plus ancienne.
+  const rang = new Map([...gagnantes].map((id, i) => [id, i]));
+  // Les jamais essayées d'abord, puis le dernier essai le plus ancien. À égalité, la décision la plus
+  // ancienne : siren seul et siret peuvent viser la même fiche, la valeur la plus récente y arrive après.
   retenues.sort(
     (a, b) =>
       (a.dernierEssaiLe?.getTime() ?? -1) - (b.dernierEssaiLe?.getTime() ?? -1) ||
+      (rang.get(b.id) ?? 0) - (rang.get(a.id) ?? 0) ||
       a.id.localeCompare(b.id),
   );
   for (const ligne of retenues) {

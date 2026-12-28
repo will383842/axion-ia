@@ -2002,6 +2002,18 @@ const ACTIONS: Action[] = [
     ecrit: true,
   },
   {
+    nom: "ajouterDepuisAnnuaireAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "ajouterDepuisAnnuaireAction", { entreprise: "Atelier de l'annuaire" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
+      ),
+    ecrit: true,
+  },
+  {
     nom: "modifierEntrepriseAction",
     v10: true,
     famille: "signe",

@@ -5,7 +5,7 @@
  * écrit dans une ville ou une adresse ne se détecte pas : la validation en console reste le dernier filtre.
  */
 
-import { luhnValid } from "@/lib/siret";
+import { checkSiretFormat } from "@/lib/siret";
 
 export const TYPES_COMPLEMENT = [
   "telephone",
@@ -40,7 +40,7 @@ export function siretDuComplement(
   siren: string,
 ): string | null | undefined {
   if (type === "page_linkedin" || siretPresente === undefined) return undefined;
-  const valide = /^\d{14}$/.test(siretPresente) && luhnValid(siretPresente);
+  const valide = /^\d{14}$/.test(siretPresente) && checkSiretFormat(siretPresente).ok;
   return valide && siretPresente.startsWith(siren) ? siretPresente : null;
 }
 
