@@ -117,7 +117,7 @@ export const PILIERS = [
     icone: "j-briques",
     gros: "Le Bras droit IA",
     court: "votre assistant intelligent",
-    long: " : mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
+    long: " : mis à votre disposition dès la fin de votre Journée IA, pour vous faire gagner des heures chaque semaine",
     conditions: false,
   },
   {
@@ -372,7 +372,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Qu’est-ce que le Bras droit IA${Q}`,
-    r: "Le Bras droit IA, c’est votre assistant intelligent : mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine. Objectif : plus de productivité, plus de rentabilité. C’est une base mise à la disposition de tous les clients, à laquelle de nouveaux outils s’ajoutent au fil du temps.",
+    r: "Le Bras droit IA, c’est votre assistant intelligent : mis à votre disposition dès la fin de votre Journée IA, pour vous faire gagner des heures chaque semaine. Objectif : plus de productivité, plus de rentabilité. C’est une base mise à la disposition de tous les clients, à laquelle de nouveaux outils s’ajoutent au fil du temps.",
   },
   {
     q: `Combien de personnes la Journée IA peut-elle former${Q}`,

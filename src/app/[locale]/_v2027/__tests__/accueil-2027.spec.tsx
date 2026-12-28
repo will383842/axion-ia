@@ -159,7 +159,7 @@ describe("accueil v2027 : valeurs interdites", () => {
     const t = texteVisible(html.slice(bloc, suivante)).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
     expect(t).toContain(
-      "Mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
+      "Mis à votre disposition dès la fin de votre Journée IA, pour vous faire gagner des heures chaque semaine",
     );
     expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     const { INTERDITS_BRAS_DROIT_IA } = await import("@/content/bras-droit-ia");

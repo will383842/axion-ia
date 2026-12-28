@@ -17,12 +17,14 @@
  * Interrupteur `formateurs.suivi_qualite` éteint : aucune candidate.
  *
  * 🔑 CHAQUE ALERTE EST TRACÉE AU JOURNAL : à sa première apparition (aucune alerte ouverte
- * de même code et même cible), une ligne `qualiopi.formateur.suivi_qualite_alerte`.
+ * de même code et même cible), une ligne `qualiopi.formateur.suivi_qualite_alerte`. Une
+ * session d'essai est écartée avant : ni alerte, ni ligne.
  */
 
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { journaliser } from "@/server/journal/journaliser";
+import { ciblesDEssai, viseUnEssai } from "@/server/qualiopi/essai/cibles-essai";
 
 import { jourParis } from "../formateurs-independants/argent/dates";
 import {
@@ -229,7 +231,12 @@ export async function candidatesSuiviQualite(now: Date): Promise<AlerteCandidate
 
 /** La règle branchée dans l'évaluateur : candidates, et trace au journal des nouvelles. */
 export async function regleSuiviQualiteFormateurs(now: Date): Promise<AlerteCandidate[]> {
-  const candidates = await candidatesSuiviQualite(now);
+  const toutes = await candidatesSuiviQualite(now);
+  // 🔴 AVANT la trace : l'alerte d'un essai n'est jamais ouverte, elle paraîtrait donc
+  // « nouvelle » à chaque synchronisation et ajouterait une ligne à chaque passage.
+  // Drapeau illisible : la candidate reste (`ciblesDEssai` ne lève jamais).
+  const essais = await ciblesDEssai(toutes);
+  const candidates = toutes.filter((c) => !viseUnEssai(c, essais));
   if (candidates.length === 0) return candidates;
   try {
     const ouvertes = await prisma.alerteSysteme.findMany({

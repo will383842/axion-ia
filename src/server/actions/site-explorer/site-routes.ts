@@ -9,6 +9,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { siteRouteInspectorQueue, siteRouteDiscoveryQueue } from "@/server/queue/queues";
+import { estTelechargement } from "@/server/site-explorer/raisons-hors-index";
 import { requireAdminWrite, requireAdminRead } from "./_guards";
 import type {
   SiteRouteType,
@@ -353,9 +354,12 @@ export async function triggerInspection(
   // Vérifie que la route est bien publique (pas admin)
   const route = await prisma.siteRoute.findUnique({
     where: { id: siteRouteId, visibility: "public" },
-    select: { id: true },
+    select: { id: true, pathPattern: true },
   });
   if (!route) return { success: false, error: "Route non trouvée ou non publique" };
+  if (estTelechargement(route.pathPattern)) {
+    return { success: false, error: "Fichier à télécharger : cette adresse n'est pas inspectée" };
+  }
 
   if (!siteRouteInspectorQueue) {
     return { success: false, error: "Queue BullMQ non disponible" };

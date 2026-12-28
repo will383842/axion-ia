@@ -11,6 +11,7 @@
  * peut indexer un article en DB qui était en FS, sans casser le routing.
  */
 
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { villeDeLArticle } from "./ville-de-article";
 import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
@@ -286,16 +287,18 @@ export async function loadBlogArticleForView(
         })
         .catch(() => null),
     ]);
+    // Sans document interne ni code de prix brut, quel que soit le champ affiché.
+    const textePublic = (t: string) => resoudreJetonsPublics(sansDocumentsInternes(t), locale);
     return {
       slug: dbArticle.slug,
       title: dbArticle.title,
       metaTitle: dbArticle.metaTitle,
       // Sorties publiques : aucune mention d'un document interne (description, chapô, corps, TL;DR).
       metaDescription: dbArticle.metaDescription
-        ? sansDocumentsInternes(dbArticle.metaDescription)
+        ? textePublic(dbArticle.metaDescription)
         : dbArticle.metaDescription,
-      excerpt: sansDocumentsInternes(dbArticle.excerpt ?? ""),
-      body: sansDocumentsInternes(dbArticle.body ?? dbArticle.bodyText ?? ""),
+      excerpt: textePublic(dbArticle.excerpt ?? ""),
+      body: textePublic(dbArticle.body ?? dbArticle.bodyText ?? ""),
       publishedAt: isoDate(dbArticle.publishedAt),
       updatedAt: dbArticle.updatedAt ? isoDate(dbArticle.updatedAt) : null,
       readingTime: estimateReadingTimeFromBody(dbArticle.body ?? dbArticle.bodyText ?? ""),
@@ -332,7 +335,7 @@ export async function loadBlogArticleForView(
       featuredImageWidth: imageAsset?.width ?? null,
       featuredImageHeight: imageAsset?.height ?? null,
       // VIS-03 — Snippet 0 généré (fallback excerpt côté page si null).
-      directAnswer: dbArticle.directAnswer ? sansDocumentsInternes(dbArticle.directAnswer) : null,
+      directAnswer: dbArticle.directAnswer ? textePublic(dbArticle.directAnswer) : null,
       // CGU Unsplash §6 — attribution photographe. Priorité au crédit porté par
       // l'Article (hero Unsplash hotlinkée, Option A 2026-06-16) ; fallback sur
       // l'ImageAsset (hero image-bank de source Unsplash). null sinon.
@@ -348,13 +351,13 @@ export async function loadBlogArticleForView(
         lastVerifiedAt: c.externalReference.lastVerifiedAt ?? null,
       })),
       faqItems: parseFaqItems(catTags?.faqJson),
-      keyTakeaway: catTags?.keyTakeaway ? sansDocumentsInternes(catTags.keyTakeaway) : null,
+      keyTakeaway: catTags?.keyTakeaway ? textePublic(catTags.keyTakeaway) : null,
       expertQuote:
         catTags?.expertQuoteName && catTags?.expertQuoteText
           ? {
               name: catTags.expertQuoteName,
               title: catTags.expertQuoteTitle ?? null,
-              text: sansDocumentsInternes(catTags.expertQuoteText),
+              text: textePublic(catTags.expertQuoteText),
             }
           : null,
       fsPost: null,

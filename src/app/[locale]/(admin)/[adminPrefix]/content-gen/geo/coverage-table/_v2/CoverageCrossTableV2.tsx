@@ -102,12 +102,14 @@ export async function CoverageCrossTableV2({
               if (filterVille) csvParams.set("ville", filterVille);
               const csvQs = csvParams.toString();
               return (
-                <Link
+                // Pas de <Link> : le préchargement lancerait l'export à chaque affichage.
+                <a
                   href={`${base}/geo/coverage-table/export.csv${csvQs ? `?${csvQs}` : ""}`}
                   className="admin-button-ghost"
+                  download
                 >
                   ↓ Exporter CSV
-                </Link>
+                </a>
               );
             })()}
             <Link href={`${base}/geo`} className="admin-button-ghost">

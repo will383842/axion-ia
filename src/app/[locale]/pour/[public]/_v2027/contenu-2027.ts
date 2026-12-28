@@ -77,7 +77,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       accent: "clients",
       apres: "",
     },
-    bref: "Axion-IA.com aide les TPE à confier à l’IA les tâches qui grignotent les soirées : devis, saisie des dépenses, réponses aux avis, suivi des factures impayées. Vous gagnez du temps pour vos clients, et rien ne part sans votre accord.",
+    bref: "Axion-IA.com aide les TPE à confier à l’IA les tâches qui grignotent les soirées : devis, saisie des dépenses, réponses aux avis, pointage des factures impayées. Vous gagnez du temps pour vos clients, et rien ne part sans votre accord.",
     illAlt:
       "Illustration : un gérant au téléphone dans sa boutique-atelier, une facture validée et un courrier qui part tout seul",
     audience: {
@@ -208,7 +208,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       },
       {
         q: "Faut-il s’y connaître en informatique ?",
-        r: "Non. La formation part de vos dossiers et se fait avec des mots simples. Chacun repart avec des usages qu’il sait refaire seul, sur son téléphone ou son ordinateur. Pour la suite, le Bras droit IA est mis à votre disposition dès que vous êtes client.",
+        r: "Non. La formation part de vos dossiers et se fait avec des mots simples. Chacun repart avec des usages qu’il sait refaire seul, sur son téléphone ou son ordinateur. Pour la suite, le Bras droit IA est mis à votre disposition dès la fin de votre Journée IA.",
       },
       {
         q: "Mes données clients restent-elles protégées ?",

@@ -18,21 +18,9 @@ import { isVilleIndexable } from "@/content/villes/core";
 import { getIndexableRegions } from "@/content/regions";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { isGlossaryTermIndexable, GLOSSARY_MIN_INDEX_WORDS } from "@/content/glossary-extension";
+import { RAISONS_HORS_INDEX, type RaisonHorsIndex } from "./raisons-hors-index";
 
-/**
- * Raisons STRUCTURÉES d'une page hors index exprès (colonne `noindexReason`). L'inventaire SEO y lit ce que
- * la page doit répondre : changer un texte ici le change partout, il n'est recopié nulle part.
- */
-export const RAISONS_HORS_INDEX = {
-  fermee: "Page hors index (technique / tunnel)",
-  privee: "Page privée ou à jeton : noindex, connexion ou 404",
-  redirigee: "Page redirigée exprès",
-  canoniqueAilleurs: "Adresse de référence ailleurs (canonique)",
-  ficheNoindex: "Fiche de galerie en noindex (texte court, ville non indexée ou image masquée)",
-  eteinte: "Page éteinte exprès (404)",
-  robots: "Fermée aux robots par robots.txt",
-} as const;
-export type RaisonHorsIndex = (typeof RAISONS_HORS_INDEX)[keyof typeof RAISONS_HORS_INDEX];
+export { RAISONS_HORS_INDEX, type RaisonHorsIndex };
 
 /** Tier d'indexation d'un article (miroir de l'enum Prisma `IndexationTier`). */
 export type ArticleIndexationTier =
