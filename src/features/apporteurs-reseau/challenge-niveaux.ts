@@ -40,9 +40,13 @@ export const colonnesNiveaux = () =>
  */
 export async function lireNiveauxMontres(
   c: ChallengeAMontrer,
+  /** L'appelant écrit la période de la personne : « Premiers pas » peut alors se montrer. */
+  periodeDeChacun = false,
 ): Promise<readonly NiveauMontre[] | "a_taire" | undefined> {
   if (!challengesPaliersActifs()) return undefined;
-  if (REGLE_PROPRE_A_CHACUN.includes(niveauDe(c))) return "a_taire";
+  const genre = niveauDe(c);
+  if (REGLE_PROPRE_A_CHACUN.includes(genre) && !(periodeDeChacun && genre === "demarrage"))
+    return "a_taire";
   const version = c.version ?? null;
   const niveau = c.niveau ?? null;
   const lus = await lirePaliers([

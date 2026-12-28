@@ -34,7 +34,7 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
-  requireAdminWrite: async () => ({ userId: "u1" }),
+  requireAdminWrite: async () => ({ userId: "u1", role: "admin" }),
   logQualiopiActivity: async () => {},
 }));
 vi.mock("@/server/email/suppression", () => ({
@@ -167,13 +167,13 @@ describe("le lot et le compte du bouton", () => {
   });
 
   it("le compte du bouton écarte les mêmes", async () => {
-    await resumerEchecsRenvoyables();
+    await resumerEchecsRenvoyables("admin");
     verifie((d.findMany.mock.calls[0]![0] as { where: unknown }).where);
   });
 
   it("le titre « jamais arrivés » ne compte ni douteux ni lien refusé, compté à part", async () => {
     d.count.mockResolvedValueOnce(2).mockResolvedValueOnce(3);
-    const r = await resumerEchecsRenvoyables();
+    const r = await resumerEchecsRenvoyables("admin");
     verifie((d.count.mock.calls[0]![0] as { where: unknown }).where);
     expect(r.sansJob).toBe(2);
     expect(r.lienRefuse).toBe(3);
@@ -197,7 +197,7 @@ describe("le lot et le compte du bouton", () => {
     d.findMany
       .mockResolvedValueOnce([ancien])
       .mockResolvedValueOnce([ancien, echec(20, "451 x"), echec(5, MOTIF_LIEN_REFUSE_AU_RENDU)]);
-    const r = await resumerEchecsRenvoyables();
+    const r = await resumerEchecsRenvoyables("admin");
     expect(r.panneEnCours).toBe(true);
     expect(MOTIF_LIEN_REFUSE_AU_RENDU.startsWith(r.motif!)).toBe(true);
   });

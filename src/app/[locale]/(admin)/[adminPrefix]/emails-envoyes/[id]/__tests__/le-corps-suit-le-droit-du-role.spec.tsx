@@ -23,6 +23,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailLog: { findUnique: (...a: unknown[]) => d.ligne(...a) },
     emailLogContent: { findUnique: (...a: unknown[]) => d.copie(...a) },
+    // Aucune adresse connue d'apporteur ni de candidat : seul le gabarit dit « apporteur ».
+    apporteurReseau: { findMany: async () => [] },
+    apporteurChangementEmail: { findMany: async () => [] },
+    submission: { findMany: async () => [] },
   },
 }));
 vi.mock("@/features/admin-emails/detail", async (orig) => ({
@@ -76,7 +80,7 @@ beforeEach(() => {
 });
 
 function poser(gabarit: string): void {
-  d.ligne.mockResolvedValue({ template: gabarit });
+  d.ligne.mockResolvedValue({ template: gabarit, recipient: "destinataire@example.invalid" });
   d.charger.mockResolvedValue({
     id: ID,
     template: gabarit,
@@ -117,9 +121,12 @@ describe.each(table)("$gabarit, rôle $role", ({ gabarit, role, lit }) => {
         searchParams: Promise.resolve({}),
       })) as ReactElement,
     );
-    expect(html).toContain(OBJET);
+    // Un e-mail d'apporteur, pour un rôle sans la rubrique : ni objet, ni adresse, ni corps.
+    const masque = gabarit.startsWith("apporteur-") && ["editor", "reader"].includes(role);
+    expect(html.includes(OBJET)).toBe(!masque);
+    expect(html.includes("destinataire@example.invalid")).toBe(!masque);
     expect(html.includes(CORPS)).toBe(lit);
-    expect(html.includes("réservé à la direction")).toBe(!lit);
+    expect(html.includes("réservé à la direction")).toBe(!lit && !masque);
   });
 
   it("lecture plein écran", async () => {

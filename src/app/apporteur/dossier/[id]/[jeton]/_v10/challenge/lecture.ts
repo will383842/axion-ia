@@ -20,14 +20,18 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { prisma } from "@/lib/prisma";
 
-import { lireAvancements, type AvancementChallenge } from "./avancement";
+import { lireAvancements, primeTient, type AvancementChallenge } from "./avancement";
+import { lireRecompenses, type RecompenseVue } from "./recompenses";
 
 /** Jours après la fin pendant lesquels un challenge reste montré (affichage seul, aucun droit). */
 const JOURS_APRES_LA_FIN = 120;
 /** Au-delà, seul un challenge où une prime attend encore est montré. */
 const JOURS_DE_RECHERCHE = 400;
-/** Les autres genres (cooptation, démarrage, entrants) ont leurs propres lots et leurs propres textes. */
-const NIVEAUX_MONTRES = ["mensuel", "temps_fort", "annuel"];
+/**
+ * Les autres genres (cooptation, entrants) ont leurs propres lots et leurs propres textes. « Premiers pas »
+ * (`demarrage`, lot 5-E7) n'a de carte que pour qui il a commencé : la période est celle de la personne.
+ */
+const NIVEAUX_MONTRES = ["mensuel", "temps_fort", "annuel", "demarrage"];
 const PRIME_EN_ATTENTE: ReadonlySet<string> = new Set([
   "enregistree",
   "validee",
@@ -37,6 +41,8 @@ const PRIME_EN_ATTENTE: ReadonlySet<string> = new Set([
 const JOURS_AVANT_LE_DEBUT = 45;
 
 export interface ChallengeVu {
+  /** Ce qui change à l'écran (lot 5-E7) ; absent : la carte ordinaire d'un challenge. */
+  genre?: "premiers_pas" | "carte_annee";
   vue: VueEncartChallenge;
   moment: "en_cours" | "a_venir" | "fini";
   arreteLe: string | null;
@@ -49,6 +55,8 @@ export interface ChallengeVu {
   aAccepter: boolean;
   /** Nul : aucun relevé pour ce challenge. */
   avancement: AvancementChallenge | null;
+  /** Lots de CET apporteur (lot 5-G2) ; vide si éteint ; nul : illisible. */
+  recompenses: readonly RecompenseVue[] | null;
   /** Challenge fini sans rien qui attende : la carte est repliée. */
   replie: boolean;
 }
@@ -90,7 +98,7 @@ export async function lireVosChallenges(
     });
     const lus = await Promise.all(
       lignes.map(async (l) => {
-        const vue = await lireAfficheChallenge(l.id, aujourdhui, true);
+        const vue = await lireAfficheChallenge(l.id, aujourdhui, true, true);
         return vue ? { ligne: l, vue } : null;
       }),
     );
@@ -121,7 +129,7 @@ export async function lireVosChallenges(
       );
     if (visibles.length === 0) return [];
     const ids = visibles.map((x) => x.ligne.id);
-    const [paliers, avancements, acceptations] = await Promise.all([
+    const [paliers, avancements, acceptations, recompenses] = await Promise.all([
       lirePaliers(visibles.map((x) => x.ligne)).catch(() => null),
       lireAvancements(apporteurId, ids, maintenant).catch(
         () => new Map<string, AvancementChallenge>(ids.map((id) => [id, "indisponible"])),
@@ -132,29 +140,50 @@ export async function lireVosChallenges(
           etatAcceptation(id, apporteurId).catch((): EtatAcceptation => ({ demandee: false })),
         ),
       ),
+      lireRecompenses(apporteurId, ids),
     ]);
     return visibles
       .flatMap(({ ligne, vue }, i): ChallengeVu[] => {
         const archiveLe =
           ligne.statut === "archive" && ligne.archiveAt ? jourParisDe(ligne.archiveAt) : null;
+        const avancement = avancements.get(ligne.id) ?? null;
+        const premiersPas = ligne.niveau === "demarrage";
+        // Sans relevé, il n'est pas ouvert à cette personne (pas encore commencé, ou jamais) : rien.
+        if (premiersPas && avancement === null) return [];
+        // Lecture en panne avant le premier jour : rien n'est annoncé.
+        if (premiersPas && vue.debutLe > aujourdhui) return [];
+        // Sa période à elle, telle que le serveur l'a lue : elle seule dit « terminé ».
+        const propre =
+          premiersPas && avancement !== null && avancement !== "indisponible"
+            ? avancement.periode
+            : null;
+        const finLe = propre?.finLe ?? vue.finLe;
         // Archivé APRÈS sa fin : simple rangement, jamais « arrêté ».
-        const arreteLe = archiveLe !== null && archiveLe <= vue.finLe ? archiveLe : null;
+        const arreteLe = archiveLe !== null && archiveLe <= finLe ? archiveLe : null;
         const moment =
-          arreteLe !== null || vue.finLe < aujourdhui
+          arreteLe !== null || finLe < aujourdhui
             ? "fini"
-            : vue.debutLe > aujourdhui
+            : (propre?.debutLe ?? vue.debutLe) > aujourdhui
               ? "a_venir"
               : "en_cours";
-        const avancement = avancements.get(ligne.id) ?? null;
         const aAccepter = attendus.has(ligne.id);
         const primeAttend =
           avancement !== null &&
           avancement !== "indisponible" &&
           avancement.prime !== null &&
           PRIME_EN_ATTENTE.has(avancement.prime.etat);
-        if (vue.finLe < limite && !primeAttend && !aAccepter) return [];
+        const lots = recompenses === null ? null : (recompenses.get(ligne.id) ?? []);
+        // Un lot pas encore remis attend encore, même une fois le fournisseur réglé.
+        const lotAttend =
+          primeTient(avancement) && (lots?.some((l) => l.remiseLe === null) ?? false);
+        if (finLe < limite && !primeAttend && !lotAttend && !aAccepter) return [];
         return [
           {
+            ...(premiersPas
+              ? { genre: "premiers_pas" as const }
+              : ligne.niveau === "annuel"
+                ? { genre: "carte_annee" as const }
+                : {}),
             vue,
             arreteLe,
             aujourdhui,
@@ -163,8 +192,13 @@ export async function lireVosChallenges(
             acceptation: acceptations[i] ?? { demandee: false },
             aAccepter,
             avancement,
+            recompenses: lots,
             replie:
-              moment === "fini" && !primeAttend && !aAccepter && avancement !== "indisponible",
+              moment === "fini" &&
+              !primeAttend &&
+              !lotAttend &&
+              !aAccepter &&
+              avancement !== "indisponible",
           },
         ];
       })

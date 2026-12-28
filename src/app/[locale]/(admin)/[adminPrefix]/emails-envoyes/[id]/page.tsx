@@ -30,6 +30,10 @@ import {
   reconstituerInvitation,
   type ApercuReconstitue,
 } from "@/features/admin-emails/reconstitution-invitation";
+import {
+  destinatairesFermes,
+  reconnaitreProtegees,
+} from "@/features/admin-emails/destinataires-proteges";
 import { adressesEnRebondDur } from "@/server/email/rebond-dur";
 import { refusCorpsEmail } from "@/server/email/droit-corps-email";
 import { VueDetailEmail } from "../_components/VueDetailEmail";
@@ -67,6 +71,32 @@ export default async function EmailEnvoyeDetailPage({
 
   const email = await chargerDetailEmail(id);
   if (!email) notFound();
+
+  // Candidat ou apporteur, rôle sans la rubrique : la ligne reste, sans adresse, objet ni corps.
+  if (destinatairesFermes(acces.role) && (await reconnaitreProtegees([email]))(email)) {
+    return (
+      <AdminPageShell width="wide">
+        <VueDetailEmail
+          email={{
+            ...email,
+            recipient: "destinataire réservé",
+            error: null,
+            bounceReason: null,
+            providerMessageId: null,
+            entityType: null,
+            entityId: null,
+            copie: null,
+          }}
+          vue={vue}
+          raison={null}
+          apercu={null}
+          refusCorps="Le contenu et le destinataire de cet e-mail sont réservés à un autre rôle."
+          base={base}
+          adminPrefix={adminPrefix}
+        />
+      </AdminPageShell>
+    );
+  }
 
   // Même règle que l'aperçu avant envoi : la ligne reste lisible, pas forcément le corps.
   const refusCorps = refusCorpsEmail(email.template, {}, acces.role);

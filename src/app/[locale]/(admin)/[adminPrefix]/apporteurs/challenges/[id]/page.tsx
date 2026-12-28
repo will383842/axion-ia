@@ -1,6 +1,7 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
 // (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -389,9 +390,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                   <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
                 )}
                 <div>
-                  <button type="submit" className="admin-button">
-                    Publier le challenge
-                  </button>
+                  <BoutonEnvoi className="admin-button">Publier le challenge</BoutonEnvoi>
                 </div>
               </form>
             </AdminCard>
@@ -482,9 +481,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
+              <BoutonEnvoi className="admin-button">
                 Ajouter les cartes à l&apos;affiche
-              </button>
+              </BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
@@ -513,9 +512,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
-                Annoncer ce challenge
-              </button>
+              <BoutonEnvoi className="admin-button">Annoncer ce challenge</BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
@@ -540,12 +537,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button
-                type="submit"
+              <BoutonEnvoi
                 className={etat ? "admin-button-danger min-h-[44px]" : "admin-button-danger"}
               >
                 Archiver le challenge
-              </button>
+              </BoutonEnvoi>
             </div>
           </form>
         </AdminCard>

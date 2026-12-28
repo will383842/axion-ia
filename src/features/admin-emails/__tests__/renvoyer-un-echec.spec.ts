@@ -42,7 +42,7 @@ const LIGNE = { id: ID, status: "failed", jobId: "job-42", template: "x", recipi
 
 beforeEach(() => {
   vi.clearAllMocks();
-  d.requireAdminWrite.mockResolvedValue({ userId: "u1" });
+  d.requireAdminWrite.mockResolvedValue({ userId: "u1", role: "admin" });
   d.findUnique.mockResolvedValue(LIGNE);
   d.updateMany.mockResolvedValue({ count: 1 });
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -165,7 +165,7 @@ describe("renvoyerEmailAction", () => {
     d.getJob.mockResolvedValue({ getState: async () => "failed", retry: async () => {} });
     await renvoyerEmailAction({ id: ID });
     expect(d.logActivity).toHaveBeenCalledWith({
-      session: { userId: "u1" },
+      session: { userId: "u1", role: "admin" },
       action: "emails.renvoi_motif_precedent",
       targetType: "qualiopi.email_log",
       targetId: ID,

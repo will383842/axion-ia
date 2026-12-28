@@ -283,15 +283,18 @@ describe("chargerEmails avec un filtre client", () => {
     prismaMock.rencontre.findMany.mockResolvedValue([]);
     prismaMock.client.findUnique.mockResolvedValue(CLIENT);
     const { chargerEmails } = await import("../query");
-    const r = await chargerEmails({
-      jours: 0,
-      statut: null,
-      gabarit: null,
-      destinataire: null,
-      sessionId: null,
-      clientId: U(9),
-      page: 1,
-    });
+    const r = await chargerEmails(
+      {
+        jours: 0,
+        statut: null,
+        gabarit: null,
+        destinataire: null,
+        sessionId: null,
+        clientId: U(9),
+        page: 1,
+      },
+      "admin",
+    );
     expect(journal.emailLog.findMany.mock.calls[0]![0].where.entityId).toEqual({ in: [] });
     expect(r.client?.numero).toBe("AXI-CLI-005");
   });
@@ -306,15 +309,18 @@ describe("chargerEmails avec un filtre client", () => {
     prismaMock.rencontre.findMany.mockResolvedValue([{ id: U(1), questionnaireAvantAudit: null }]);
     prismaMock.client.findUnique.mockResolvedValue(CLIENT);
     const { chargerEmails } = await import("../query");
-    await chargerEmails({
-      jours: 0,
-      statut: null,
-      gabarit: null,
-      destinataire: null,
-      sessionId: U(8),
-      clientId: U(9),
-      page: 1,
-    });
+    await chargerEmails(
+      {
+        jours: 0,
+        statut: null,
+        gabarit: null,
+        destinataire: null,
+        sessionId: U(8),
+        clientId: U(9),
+        page: 1,
+      },
+      "admin",
+    );
     // La session introuvable donne [] : l'intersection avec [U(1)] reste vide.
     expect(journal.emailLog.findMany.mock.calls[0]![0].where.entityId).toEqual({ in: [] });
   });

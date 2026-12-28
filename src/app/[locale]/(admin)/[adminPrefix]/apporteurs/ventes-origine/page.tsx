@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { listerJourneesEcarteesAction } from "@/features/apporteurs-reseau/actions-origine-console";
+import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
@@ -136,17 +137,14 @@ interface PageProps {
 
 export default async function OrigineDesVentesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`);
+  const motifRefus = "L'origine des ventes est réservée au super administrateur.";
+  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`, () => motifRefus);
   const retourHref = `/fr/${adminPrefix}`;
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={retourHref} />;
-  if (!peutEngager(acces.role, "valider_prime"))
-    return (
-      <AccesRefuse
-        motif="L'origine des ventes est réservée au super administrateur."
-        retourHref={retourHref}
-      />
-    );
+  // Le réglage d'abord : éteint, la page n'existe pour personne.
   if (!challengesConsoleActifs() || !challengesPaliersActifs()) notFound();
+  if (!peutEngager(acces.role, "valider_prime"))
+    return <AccesRefuse motif={motifRefus} retourHref={retourHref} />;
 
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/ventes-origine`;
@@ -158,11 +156,14 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   const pages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
   const lien = (n: number) => `${base}?vue=${toutes ? "toutes" : "verifier"}&page=${n}`;
-  const challenges = await prisma.challengeApporteur.findMany({
-    where: { statut: { in: ["publie", "archive"] } },
-    select: { id: true, titre: true },
-    orderBy: { debutLe: "desc" },
-  });
+  // Ni un brouillon mis à l'écart, ni un challenge archivé avant son début : rien n'y a compté.
+  const challenges = (
+    await prisma.challengeApporteur.findMany({
+      where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
+      select: { id: true, titre: true, debutLe: true, archiveAt: true },
+      orderBy: { debutLe: "desc" },
+    })
+  ).filter((c) => !c.archiveAt || jourParis(c.archiveAt) >= c.debutLe.toISOString().slice(0, 10));
   const choisi = sp.challenge && UUID.test(sp.challenge) ? sp.challenge : null;
 
   // Un challenge choisi : sa réponse vient avant les ventes, pas après 25 cartes.
