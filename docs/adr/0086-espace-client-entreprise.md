@@ -215,8 +215,38 @@ Le calcul et la publication vivent dans `src/server/qualiopi/restitution-client/
 - Quatre collègues qui s'entendent peuvent encadrer la note du cinquième. Une moyenne de 4,8 sur 5 réponses implique que chacun a mis au moins 4. C'est la limite d'un seuil de 5 (ADR 0044) ; l'arrondi et les bornes la réduisent.
 - En intra, Responsable et Formation-RH voient déjà les heures de chacun sur les certificats : la présence moyenne ne leur apprend rien. Pour le Lecteur, elle reste une moyenne.
 - Une valeur fausse publiée ne se corrige pas. Une réponse tardive, un dossier rouvert, un effacement ou un employeur corrigé ensuite ne changent rien : la différence dirait la valeur d'une personne. Une fusion défaite ensuite non plus : la ligne garde les personnes des deux fiches, de même SIREN. Seul recours : masquer, par une PR.
-- **Condition de L11** : la fiche publique d'une formation publie aussi une moyenne. Le seuil de 5 et les paliers de 5 ne suffisent pas : si l'entreprise a tenu la seule session de la formation, 5 réponses publiques et 6 réponses restituées donnent, par différence, la note de la sixième. Avant que `RESTITUTION_DEPUIS` soit renseignée, la moyenne publique ne doit inclure une session restituable qu'en entier, avec au moins 5 autres réponses venues d'autres entreprises. Même vérification pour les indicateurs annuels publics. Un test doit tenir cette règle.
+- **Condition de L11** : la fiche publique d'une formation et la synthèse annuelle publient aussi une moyenne. Si l'entreprise a tenu la seule session de la formation, 5 réponses publiques et 6 réponses restituées donneraient, par différence, la note de la sixième. La règle est écrite et testée : voir « Moyenne publique ». Elle s'allume avec `RESTITUTION_DEPUIS`.
 - La relecture juridique doit couvrir ces agrégats, gardés après l'effacement d'un stagiaire.
+
+## Moyenne publique
+
+Complète l'ADR 0087. Règle : `src/server/qualiopi/indicateurs/moyenne-publique.ts`, pure, seule définition, lue par la fiche d'une formation et par la synthèse annuelle. Lecture en base : `moyenne-publique-service.ts`. Tant que `RESTITUTION_DEPUIS` vaut `null`, aucune requête de plus et aucun chiffre changé.
+
+**Règle.** Une session restituable n'entre dans une moyenne publique qu'**en entier**, et seulement si cette moyenne porte, pour chaque entreprise à qui la session est restituée, sur au moins 5 (`SEUIL_AGREGAT`) réponses **publiées** venues d'autres entreprises.
+
+1. **Session restituable** : commencée depuis `RESTITUTION_DEPUIS`, réalisée, hors essai, avec au moins une entreprise rattachée (client de la session intra, ou employeur d'un inscrit). Les autres sessions gardent les groupes de 5 de l'ADR 0087. Une session récente n'est « autre » que si **tous** ses employeurs sont connus et qu'aucun n'est une entreprise : tant qu'il en manque un (inscrit sans fiche client, sauf en intra dont le client est connu et qui n'a jamais été inter), elle attend. Sinon elle compterait d'abord, sortirait à la saisie de l'employeur, puis reviendrait : 10 réponses, 5, puis 11, et l'écart dirait une note. Conséquence assumée : une session inter de particuliers sans fiche client reste hors moyenne.
+2. **En entier** : toutes les réponses notées reçues jusqu'à la publication de la restitution (`publie_le`), ou aucune. Avant la publication, la session attend ; une réponse plus tardive n'est jamais comptée. Sinon, chaque réponse tardive se lirait en comparant deux états de la moyenne. Une session entière n'est pas coupée en groupes de 5 : le nombre affiché n'est donc plus toujours un multiple de 5.
+3. **Autres entreprises** : par fiche principale, fusions vivantes comprises, même de SIREN différents. L'employeur est celui de l'inscription ; à défaut, l'entreprise de la session intra, sauf si elle a été inter. Un employeur inconnu ou un particulier ne compte pas.
+4. **Deux états successifs** : les sessions entrent par **lots** formés dans l'ordre des publications, formation par formation. Un lot se ferme quand il a au moins 5 réponses et que, pour chacune de ses entreprises, il est exactement ce qui lui est déjà restitué, ou contient 5 réponses d'autres entreprises. L'arrivée d'un lot n'apprend donc la note de personne.
+5. **Synthèse annuelle** : les mêmes lots, dont toutes les sessions sont dans l'année ; les 5 autres réponses se comptent dans l'année.
+
+**Cas limites.** 4 autres réponses : exclue ; 5 : incluse ; 5 dont 3 d'une fiche fusionnée avec l'entreprise : exclue. Plus rien à publier : aucune note, jamais 0. Une réponse non restituée (abandon, saisie par l'organisme) reste dans la session entière : le lot attend alors 5 réponses d'autres entreprises. Une session jamais publiée (dossier non clos, périmètre refusé) n'entre jamais. Une chaîne de fusions illisible retient sa session et les suivantes de la formation. Une fiche lectrice supprimée, ou passée en « particulier », ne bloque rien : elle a pu lire, elle reste donc une lectrice, avec les mêmes exigences que les autres (lot déjà connu d'elle, ou 5 réponses d'autres entreprises). Ses propres réponses ne comptent alors plus comme « autres » pour personne. Une fiche passée par une fusion, même défaite, ne se supprime pas (clé `Restrict`) : la lectrice d'après fusion ne se perd pas. Table absente : les sessions restituables attendent. Toute autre panne : aucune note sur la fiche, erreur sur la synthèse, jamais une moyenne sans la règle.
+
+**Ce qui n'est pas couvert.**
+
+- L'assiduité, la complétion et la réussite publiques, que l'ADR 0087 laisse aussi de côté, ainsi que les avis publiés avec l'accord de leur auteur. La présence est pourtant restituée elle aussi : à trancher avant L11.
+- Ce qui change **après** la publication : note supprimée, employeur corrigé, fusion faite ou défaite, type de fiche changé. Les lots se recalculent, et l'écart peut porter sur moins de 5 réponses : voir « Condition avant ouverture ».
+- L'allumage. Une date déjà passée retirerait d'un coup des réponses publiées : poser `RESTITUTION_DEPUIS` **dans le futur**.
+- Deux fiches d'une même entreprise jamais fusionnées comptent pour deux entreprises, même à SIREN égal.
+- L'entente entre entreprises : deux clientes qui comparent leurs restitutions isolent le reste.
+- Le texte public de la méthode dit « groupes complets de 5 réponses » : à compléter en L11.
+
+## Condition avant ouverture
+
+`RESTITUTION_DEPUIS` ne doit **pas** être renseigné tant que ces deux points ne sont pas réglés.
+
+1. **Figer les rattachements et la composition des lots à la publication.** Ils sont aujourd'hui recalculés à chaque lecture. Un employeur corrigé, une fusion ou une défusion de fiches, ou un changement de type après la publication peut refermer un lot autrement et isoler une note. Exemple : la session 1, inter, a 5 réponses d'une entreprise E, 4 d'une entreprise F et 1 sans employeur ; elle attend, car E n'y trouve que 4 réponses d'autres entreprises. La session 2, intra, a 1 réponse d'une autre entreprise : elle ferme le lot, et la moyenne porte sur 11 réponses. L'employeur manquant est ensuite saisi (F, par exemple) : la session 1 ferme son lot seule, la session 2 en sort, et la moyenne passe de 11 à 10 réponses. L'écart est la note de la session 2. Ce gel n'est pas écrit.
+2. **Trancher la présence et l'assiduité publiques.** Ce mécanisme ne couvre que la satisfaction. L'assiduité publiée se recoupe avec la présence restituée à une entreprise.
 
 ## À faire aux lots suivants
 

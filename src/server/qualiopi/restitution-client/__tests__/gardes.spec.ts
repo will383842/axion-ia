@@ -4,7 +4,8 @@
  *   1. un seul écrivain, `publier.ts`, et un seul appelant, la tâche de nuit ; aucune page, aucune action ;
  *   2. personne ne corrige ni ne supprime une ligne ;
  *   3. la date d'information n'est jamais antérieure à celle inscrite dans l'ADR, et la tâche ne la contourne pas ;
- *   4. les bornes du code sont celles de la base.
+ *   4. les lignes de TOUTES les entreprises ne sont lues que par la moyenne publique, jamais par un écran ;
+ *   5. les bornes du code sont celles de la base.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -37,6 +38,13 @@ const ECRIT =
   /espaceClientRestitutions?\s*\.\s*(?:create|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_restitutions/i;
 const REECRIT =
   /espaceClientRestitutions?\s*\.\s*(?:update|delete|upsert)|(?:update|delete\s+from|truncate(?:\s+table)?|alter\s+table)\s+(?:"?public"?\.)?"?espace_client_restitutions/i;
+const MOYENNE = "src/server/qualiopi/indicateurs/moyenne-publique-service.ts";
+/** Le chemin du module, pas le nom seul : `partners-sync/grille/export.ts` a une fonction homonyme. */
+const CHEMIN_LECTURE =
+  /["'](?:@\/server\/espace-client\/lecture|\.\.?(?:\/[\w.-]+)*)\/restitutions(?:\.[jt]s)?["']/;
+const REEXPORTE = new RegExp(`export\\s*\\*[^;]*from\\s*${CHEMIN_LECTURE.source}`);
+const litToutesLesEntreprises = (texte: string) =>
+  REEXPORTE.test(texte) || (CHEMIN_LECTURE.test(texte) && /\blirePublications\b/.test(texte));
 const IMPORTE = /restitution-client\/publier|publierRestitutions/;
 
 const sources = ["src", "scripts", "prisma/seeds", "prisma/scripts"].flatMap((racine) =>
@@ -76,6 +84,23 @@ describe("un seul écrivain, un seul appelant", () => {
     [NOMME, "const { espaceClientRestitution: t } = prisma;"],
     [IMPORTE, 'await import("@/server/qualiopi/restitution-client/publier")'],
   ])("contre-témoin %s : %s", (motif, exemple) => expect(motif.test(exemple)).toBe(true));
+});
+
+describe("les lignes de toutes les entreprises d'une session", () => {
+  it("ne sont lues que par la moyenne publique", () => {
+    expect(sources.filter((f) => litToutesLesEntreprises(code(f)))).toEqual([MOYENNE]);
+  });
+
+  it.each([
+    [true, 'import { lirePublications } from "@/server/espace-client/lecture/restitutions";'],
+    [true, 'import {\n  lireRestitutions,\n  lirePublications as p,\n} from "./restitutions";'],
+    [true, 'const { lirePublications } = await import("../lecture/restitutions");'],
+    [true, 'export * from "./restitutions";'],
+    [false, 'import { lireRestitutions } from "./restitutions";'],
+    [false, 'import { lirePublications } from "@/server/partners-sync/grille/export";'],
+  ])("contre-témoin %s : %s", (attendu, exemple) =>
+    expect(litToutesLesEntreprises(exemple)).toBe(attendu),
+  );
 });
 
 describe("les stagiaires sont informés d'abord", () => {
