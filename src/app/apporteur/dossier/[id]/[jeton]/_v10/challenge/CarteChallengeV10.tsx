@@ -50,8 +50,10 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
   );
   const plusHaut = Math.max(0, ...atteintes.keys());
   // Étapes passées : seuls les niveaux atteints sont montrés.
-  const montres =
-    ligne?.typeLigne === "etapes_passees"
+  // Suspendu : la mention remplace les niveaux, qui promettraient encore un montant.
+  const montres = vue.suspendu
+    ? null
+    : ligne?.typeLigne === "etapes_passees"
       ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
       : paliers;
   const phrases = phrasesDeLEncart(vue);
@@ -61,11 +63,13 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   const moment = c.arreteLe
     ? T.arrete(enJour(c.arreteLe))
-    : c.moment === "fini"
-      ? T.fini(enJour(vue.finLe))
-      : c.moment === "a_venir"
-        ? T.aVenir
-        : T.enCours;
+    : vue.suspendu
+      ? T.suspendu
+      : c.moment === "fini"
+        ? T.fini(enJour(vue.finLe))
+        : c.moment === "a_venir"
+          ? T.aVenir
+          : T.enCours;
   const lien = (texte: string) =>
     href ? (
       <a href={href} className={LIEN}>

@@ -39,6 +39,7 @@ describe("constat : lecture des challenges", () => {
         "reglement",
         "seuil",
         "statut",
+        "suspenduLe",
       ].sort(),
     );
     expect(cles.some((k) => /annonce|affiche/i.test(k))).toBe(false);

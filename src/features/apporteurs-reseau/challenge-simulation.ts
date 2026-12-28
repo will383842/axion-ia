@@ -14,6 +14,7 @@ import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
 import {
+  acquisesALaSuspension,
   avoirSurAutrePrestation,
   compterParApporteur,
   lireJournees,
@@ -74,6 +75,11 @@ export const SELECTION_CHALLENGE = {
   prixNetMinimumCents: true,
   produit: true,
   produitsEligibles: true,
+  suspenduLe: true,
+  dureeIndividuelleJours: true,
+  departAuPlusTotLe: true,
+  entrantsDepuis: true,
+  entrantsJusquAu: true,
 } as const;
 
 export interface ChallengeLu {
@@ -94,6 +100,11 @@ export interface ChallengeLu {
   prixNetMinimumCents: number | null;
   produit: string;
   produitsEligibles: unknown;
+  suspenduLe: Date | null;
+  dureeIndividuelleJours?: number | null;
+  departAuPlusTotLe?: Date | null;
+  entrantsDepuis?: Date | null;
+  entrantsJusquAu?: Date | null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -321,6 +332,8 @@ export async function simulerChallenge(
   let lues: JourneeLue[];
   try {
     ({ lues } = await lireVentesDuChallenge(c));
+    // Suspendu : le même compte que le constat.
+    lues = acquisesALaSuspension(lues, c.suspenduLe);
   } catch (err) {
     signalerErreurReseau("challenges : simulation d'un challenge", err);
     return { ok: false, code: "source" };
