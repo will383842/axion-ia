@@ -40,6 +40,19 @@ export function jourSeuilPaye(preuves: readonly PreuvePayee[], seuil: number): s
   return null;
 }
 
+/** Le jour de facture de la Journée qui fait atteindre le seuil, dans l'ordre des factures. */
+export function jourSeuilFacture(preuves: readonly PreuvePayee[], seuil: number): string | null {
+  const facturees = preuves
+    .filter((p): p is PreuvePayee & { jourFacture: string } => !!p.jourFacture)
+    .sort((a, b) => a.jourFacture.localeCompare(b.jourFacture));
+  let n = 0;
+  for (const p of facturees) {
+    n += p.journees;
+    if (n >= seuil) return p.jourFacture.slice(0, 10);
+  }
+  return null;
+}
+
 /**
  * Deux rédactions reconnues :
  *  - « N jours après le paiement intégral (ou en entier) de la … Journée » : jour du seuil payé + N ;
