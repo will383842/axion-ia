@@ -425,22 +425,17 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Utilisez-vous Zapier, Make ou des plateformes no-code\u00a0?",
     reponse: [
-      "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production (Node.js, Python, TypeScript, infrastructures cloud-native) directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l’accès à vos données.",
-      "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et traçabilité des actions, versioning git, tests automatisés.",
-      "Make, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu’une bascule vers du custom reste faisable. C’est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
+      "Non, pas par défaut. Axion-IA.com écrit un code sur mesure, installé directement dans vos systèmes, et non sur une plateforme extérieure qui héberge l’accès à vos données.",
+      "Les raisons sont simples : vos données restent chez vous, comme le demande le RGPD ; le code et la documentation vous appartiennent, vous n’êtes donc lié à aucun éditeur ; et chaque action laisse une trace, avec des essais avant la mise en service.",
+      "Make, Zapier, n8n, Bubble ou Airtable restent possibles si vous le demandez, surtout quand vos équipes les utilisent déjà et veulent les garder. Nous y ajoutons alors l’IA avec des garde-fous, une gestion des erreurs et des limites surveillées, et nous écrivons comment tout fonctionne, pour que vous puissiez passer plus tard à un code sur mesure.",
     ],
     points: [
-      "Par défaut : du code custom livré dans vos systèmes, pas dans une plateforme louée",
-      "Vous possédez le code, les workflows et la documentation",
-      "Appels API directs, sans saut d’entrée-sortie entre chaque étape",
-      "Traçabilité, versioning git, tests automatisés",
-      "n8n, Make, Zapier, Bubble, Airtable : uniquement sur demande explicite",
+      "Par défaut : un code sur mesure dans vos systèmes, pas sur une plateforme louée",
+      "Le code et la documentation vous appartiennent",
+      "Chaque action laisse une trace, avec des essais avant la mise en service",
+      "n8n, Make, Zapier, Bubble, Airtable : seulement si vous le demandez",
     ],
     chiffres: [
-      {
-        valeur: "10×",
-        legende: "de performances en plus",
-      },
       {
         valeur: "5",
         legende: "plateformes no-code couvertes",
