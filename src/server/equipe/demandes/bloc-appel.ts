@@ -12,6 +12,9 @@ export interface LigneJournal {
   nature: string;
   moyen: string;
   suite: string | null;
+  /** Date « Rappeler le » et raison de « Rien » : reprises par le formulaire de correction. */
+  suiteAt: Date | null;
+  motifSansSuite: string | null;
   faitAt: Date;
   controle: string;
   controleAt: Date | null;
@@ -59,6 +62,8 @@ export async function lireBlocAppel(
       nature: true,
       moyen: true,
       suite: true,
+      suiteAt: true,
+      motifSansSuite: true,
       faitAt: true,
       controle: true,
       controleAt: true,
@@ -73,6 +78,8 @@ export async function lireBlocAppel(
     nature: l.nature,
     moyen: l.moyen,
     suite: l.suite,
+    suiteAt: l.suiteAt,
+    motifSansSuite: l.motifSansSuite,
     faitAt: l.faitAt,
     controle: l.controle,
     controleAt: l.controleAt,
