@@ -19,6 +19,7 @@ import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat
 import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
+import { VueKitReseauxV10 } from "../../_v10/supports/VueKitReseauxV10";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import { casReserveSupports } from "../../_vues/cas-reserve-supports";
@@ -58,6 +59,14 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const pageFaite = await lirePageEnLigne(dossier);
   const demande = (await searchParams).reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
+  const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+  const raison = personne
+    ? undefined
+    : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible");
+  const sansPage =
+    etat.etat === "sans-page"
+      ? { refus: etat.refusPage, photo: etat.personne.jetonPhoto !== null }
+      : undefined;
   return (
     <EspaceCadre
       actif="supports"
@@ -68,21 +77,24 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       titre={KIT_RESEAUX.titre}
     >
       {pageFaite ? null : <BandeauPageWeb base={base} />}
-      <VueKitReseaux
-        ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
-        kit={kit}
-        titreImages={espaceV10Pour(dossier.id) ? KIT_RESEAUX.imagesTitre : undefined}
-        raison={
-          personne ? undefined : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible")
-        }
-        sansPage={
-          etat.etat === "sans-page"
-            ? { refus: etat.refusPage, photo: etat.personne.jetonPhoto !== null }
-            : undefined
-        }
-        reseauDemande={reseau}
-        v10={espaceV10Pour(dossier.id)}
-      />
+      {espaceV10Pour(dossier.id) ? (
+        <VueKitReseauxV10
+          ctx={ctx}
+          kit={kit}
+          raison={raison}
+          sansPage={sansPage}
+          reseauDemande={reseau}
+        />
+      ) : (
+        <VueKitReseaux
+          ctx={ctx}
+          kit={kit}
+          raison={raison}
+          sansPage={sansPage}
+          reseauDemande={reseau}
+          v10={espaceV10Pour(dossier.id)}
+        />
+      )}
     </EspaceCadre>
   );
 }

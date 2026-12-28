@@ -13,7 +13,7 @@ import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux"
 
 import { lienDocument, lienOnglet, estConsole, type ContexteEspace } from "../_vues/contexte";
 import { VisuelsReseaux } from "../_vues/VisuelsReseaux";
-import { Carte } from "./blocs/Carte";
+import { Bloc } from "./blocs/Bloc";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { Icone } from "./icones";
 import { BienImprimer } from "./supports/BienImprimer";
@@ -37,8 +37,9 @@ export interface PropsVuePourMesClientsV10 {
   readonly afficheJourneeIa?: boolean;
 }
 
-const LIEN_ANCRE =
-  "bg-sand text-fg inline-flex min-h-[48px] items-center rounded-full px-5 text-[18px] font-bold";
+const PILULE = "sb-onglet text-[18px] font-bold";
+const TUILE_LIEN =
+  "bg-paper border-border text-fg inline-flex min-h-[56px] items-center gap-3 rounded-full border px-5 text-[18px] font-bold";
 
 export async function VuePourMesClientsV10({
   ctx,
@@ -68,40 +69,13 @@ export async function VuePourMesClientsV10({
   const lienOutils = lienDocument(ctx, "/outils");
   const montreKit = kitReseaux && recherche === "";
 
-  return (
-    <>
-      <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
+  // Sans recherche : quatre onglets, sans JavaScript (l'onglet ouvert est celui de l'ancre, voir la feuille de style).
+  const onglets = recherche === "";
+  const vuePourMoi = pourMoi.length > 0;
 
-      <nav aria-label={T.titre} className="mt-4 flex flex-wrap gap-2">
-        {montreFiches ? (
-          <a href="#fiches" className={LIEN_ANCRE}>
-            {T.ancres.fiches}
-          </a>
-        ) : null}
-        {pourMoi.length > 0 ? (
-          <a href="#pour-moi" className={LIEN_ANCRE}>
-            {T.ancres.pourMoi}
-          </a>
-        ) : null}
-        {montreKit ? (
-          <a href="#kit-reseaux" className={LIEN_ANCRE}>
-            {T.ancres.reseaux}
-          </a>
-        ) : null}
-        {carte ? (
-          <a href="#ma-carte" className={LIEN_ANCRE}>
-            {T.ancres.carte}
-          </a>
-        ) : null}
-        <a href="#bien-imprimer" className={LIEN_ANCRE}>
-          {T.ancres.imprimer}
-        </a>
-        {lienOutils ? (
-          <a href={lienOutils} data-lien-outils="" className={LIEN_ANCRE}>
-            {T.ancres.outils}
-          </a>
-        ) : null}
-      </nav>
+  return (
+    <div data-supports-v10="" data-onglets={onglets ? "" : undefined}>
+      <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
 
       {estConsole(ctx) ? null : (
         <form method="get" className="mt-4 flex gap-2" role="search">
@@ -116,19 +90,40 @@ export async function VuePourMesClientsV10({
             defaultValue={recherche}
             placeholder={T.recherche.exemple}
             autoComplete="off"
-            className="border-border bg-paper min-h-[56px] min-w-0 flex-1 rounded-xl border px-4 text-[18px]"
+            className="border-border bg-paper min-h-[56px] min-w-0 flex-1 rounded-full border px-5 text-[18px]"
           />
           <button
             type="submit"
-            className="bg-terracotta min-h-[56px] rounded-xl px-6 text-[18px] font-bold text-white"
+            className="bg-terracotta min-h-[56px] rounded-full px-6 text-[18px] font-bold text-white"
           >
             {T.recherche.bouton}
           </button>
         </form>
       )}
 
+      <nav aria-label={T.titre} className="sb-onglets mt-4">
+        {montreFiches ? (
+          <a href="#fiches" className={PILULE}>
+            {T.ancres.fiches}
+          </a>
+        ) : null}
+        {carte ? (
+          <a href="#ma-carte" className={PILULE}>
+            {T.ancres.carte}
+          </a>
+        ) : null}
+        {vuePourMoi ? (
+          <a href="#pour-moi" className={PILULE}>
+            {T.ancres.pourMoi}
+          </a>
+        ) : null}
+        <a href="#bien-imprimer" className={PILULE}>
+          {T.ancres.imprimer}
+        </a>
+      </nav>
+
       {sansResultat ? (
-        <Carte className="mt-6">
+        <Bloc fond="peche" className="mt-6">
           <div data-aucun-resultat="">
             <p className="text-[18px] leading-relaxed">{T.vide(recherche)}</p>
             <a
@@ -138,63 +133,98 @@ export async function VuePourMesClientsV10({
               {T.voirToutes}
             </a>
           </div>
-        </Carte>
+        </Bloc>
       ) : null}
 
-      {vedette ? <CarteFicheVedette fiche={vedette} ctx={ctx} /> : null}
+      <div data-onglet="fiches">
+        {vedette ? <CarteFicheVedette fiche={vedette} ctx={ctx} /> : null}
 
-      {montreFiches ? (
-        <section id="fiches" aria-labelledby="titre-fiches" className="mt-10 scroll-mt-20">
-          <EnTeteSection id="titre-fiches" titre={T.fichesTitre} phrase={T.fichesPhrase} />
-          {!sansResultat && clientes.length === 0 ? (
-            <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
-          ) : null}
-          <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
-            {autres.map((f) => (
-              <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        {montreFiches ? (
+          <section id="fiches" aria-labelledby="titre-fiches" className="sb-ancre mt-8">
+            <EnTeteSection id="titre-fiches" titre={T.fichesTitre} phrase={T.fichesPhrase} />
+            {!sansResultat && clientes.length === 0 ? (
+              <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
+            ) : null}
+            <ul className="sb-mur mt-4">
+              {autres.map((f, i) => (
+                <CarteSupport key={f.cle} fiche={f} ctx={ctx} prioritaire={i === 0 && !vedette} />
+              ))}
+              {carte && recherche === "" ? (
+                <li className="flex min-w-0 flex-col justify-end gap-2">
+                  <a
+                    href="#ma-carte"
+                    className="sb-vignette-carte"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                  >
+                    <Icone nom="fiche" taille={48} />
+                  </a>
+                  <h3 className="text-fg text-[20px] leading-snug font-extrabold">
+                    {T.carte.titre}
+                  </h3>
+                  <a href="#ma-carte" className={`${TUILE_LIEN} self-start`}>
+                    {T.voirCarte}
+                  </a>
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        ) : null}
 
-      {pourMoi.length > 0 ? (
-        <section id="pour-moi" aria-labelledby="titre-pour-moi" className="mt-10 scroll-mt-20">
-          <EnTeteSection id="titre-pour-moi" titre={T.pourMoi.titre} phrase={T.pourMoi.phrase} />
-          <ul className="mt-4 grid gap-4 min-[900px]:grid-cols-2">
-            {pourMoi.map((f) => (
-              <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {montreKit ? (
-        <section
-          id="kit-reseaux"
-          aria-labelledby="titre-kit"
-          data-kit-visuels=""
-          className="mt-10 scroll-mt-20"
-        >
-          <EnTeteSection id="titre-kit" titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
-          {kit ? (
-            <VisuelsReseaux ctx={ctx} kit={kit} />
-          ) : (
-            <p className="mt-4 text-[18px] leading-relaxed" data-pas-de-kit={kitRaison}>
-              {KIT_RESEAUX.pasDeKit[kitRaison]}
-            </p>
-          )}
-          <a
-            href={lienOnglet(ctx, "/supports/kit-reseaux")}
-            className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4"
+        {montreKit ? (
+          <section
+            id="kit-reseaux"
+            aria-labelledby="titre-kit"
+            data-kit-visuels=""
+            className="sb-ancre mt-10"
           >
-            <Icone nom="reseaux" taille={20} />
-            {KIT_RESEAUX.famille.ouvrir}
-          </a>
-        </section>
+            <EnTeteSection id="titre-kit" titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
+            {kit ? (
+              <VisuelsReseaux ctx={ctx} kit={kit} />
+            ) : (
+              <p className="mt-4 text-[18px] leading-relaxed" data-pas-de-kit={kitRaison}>
+                {KIT_RESEAUX.pasDeKit[kitRaison]}
+              </p>
+            )}
+            <a href={lienOnglet(ctx, "/supports/kit-reseaux")} className={`${TUILE_LIEN} mt-3`}>
+              <Icone nom="reseaux" taille={20} />
+              {KIT_RESEAUX.famille.ouvrir}
+            </a>
+          </section>
+        ) : null}
+
+        {lienOutils ? (
+          <p className="mt-6">
+            <a href={lienOutils} data-lien-outils="" className={TUILE_LIEN}>
+              {T.ancres.outils}
+            </a>
+          </p>
+        ) : null}
+      </div>
+
+      {vuePourMoi ? (
+        <div data-onglet="moi">
+          <section id="pour-moi" aria-labelledby="titre-pour-moi" className="sb-ancre mt-8">
+            <Bloc fond="sable">
+              <EnTeteSection
+                id="titre-pour-moi"
+                titre={T.pourMoi.titre}
+                phrase={T.pourMoi.phrase}
+              />
+              <ul className="sb-mur">
+                {pourMoi.map((f) => (
+                  <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
+                ))}
+              </ul>
+            </Bloc>
+          </section>
+        </div>
       ) : null}
 
-      {sectionCarte}
-      <BienImprimer afficheJourneeIa={afficheJourneeIa} />
-    </>
+      {sectionCarte ? <div data-onglet="carte">{sectionCarte}</div> : null}
+      <div data-onglet="imprimer">
+        <BienImprimer ctx={ctx} fiches={toutes} afficheJourneeIa={afficheJourneeIa} />
+      </div>
+    </div>
   );
 }

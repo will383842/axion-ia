@@ -95,16 +95,16 @@ describe("E-08 : les fiches", () => {
     expect(texte(await rendre())).not.toContain("La fiche La Journée IA");
   });
 
-  it("chaque fiche a un aperçu SVG déclaré width/height, jamais plus large que la carte", async () => {
+  it("chaque fiche montre sa vraie vignette, width/height déclarés, jamais plus large que la carte", async () => {
     const html = await rendre();
-    const apercus = [...html.matchAll(/<svg[^>]*data-apercu-fiche[^>]*>/g)].map((m) => m[0]);
-    expect(apercus.length).toBeGreaterThan(1);
-    for (const a of apercus) {
-      expect(a).toMatch(/width="\d+"/);
-      expect(a).toMatch(/height="\d+"/);
-      expect(a).toContain("max-w-full");
+    const vignettes = [...html.matchAll(/<img[^>]*data-miniature[^>]*>/g)].map((m) => m[0]);
+    expect(vignettes.length).toBeGreaterThan(1);
+    for (const v of vignettes) {
+      expect(v).toMatch(/src="\/images\/apporteurs\/supports\/miniatures\/[a-z-]+\.webp"/);
+      expect(v).toMatch(/width="\d+"/);
+      expect(v).toMatch(/height="\d+"/);
+      expect(v).toContain("max-w-full");
     }
-    expect(html).not.toMatch(/<img[^>]*data-apercu-fiche/);
   });
 
   it("une famille = un jeton --color-pep-*, aucune couleur en dur", async () => {
@@ -207,8 +207,8 @@ describe("E-10 : la carte de visite", () => {
       );
   });
 
-  it("aucune photo : la seule image est le QR code en `data:`", async () => {
-    const html = await rendre();
+  it("aucune photo sur la carte : la seule image est le QR code en `data:`", async () => {
+    const html = /<section id="ma-carte"[\s\S]*<\/figure>/.exec(await rendre())![0];
     const images = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
     expect(images.length).toBeGreaterThan(0);
     // Le QR en `data:` ; le logo de la marque (fichier SVG du site, ajouté par main) n'est pas une photo.
@@ -256,6 +256,26 @@ describe("vue administrateur : lecture seule", () => {
     expect(html).not.toMatch(/\/supports\/fiche\/[^"]+\/pdf/);
     expect(html).not.toContain("jeton");
     expect(html).toContain("data-lien-inerte");
+  });
+});
+
+describe("onglets sans JavaScript", () => {
+  it("quatre onglets vers les ancres ; chaque ancre est dans son panneau", async () => {
+    const html = await rendre();
+    const nav = /<nav [\s\S]*?<\/nav>/.exec(html)![0];
+    expect([...nav.matchAll(/href="(#[^"]+)"/g)].map((m) => m[1])).toEqual([
+      "#fiches",
+      "#ma-carte",
+      "#pour-moi",
+      "#bien-imprimer",
+    ]);
+    for (const p of ["fiches", "carte", "moi", "imprimer"])
+      expect(html).toContain(`data-onglet="${p}"`);
+    expect(html).toContain("data-onglets");
+    expect(html).toContain('action="#ma-carte"');
+  });
+  it("pendant une recherche : pas d'onglets, tout est montré", async () => {
+    expect(await rendre({ q: "virement" })).not.toContain("data-onglets");
   });
 });
 
