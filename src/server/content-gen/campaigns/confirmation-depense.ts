@@ -9,7 +9,11 @@ export interface AvertissementDepense {
   /** `null` = non connu. */
   readonly resteJourUsd: number | null;
   readonly resteMoisUsd: number | null;
-  /** Empreinte des montants montrés : renvoyée par l'écran, comparée à celle du moment. */
+  /**
+   * Empreinte de ce qui est montré : renvoyée par l'écran, comparée à celle du moment. Format
+   * `estimé|maximum|natures|chiffres de la réservation`. Les restes du jour et du mois n'y sont
+   * pas : ils bougent à chaque appel payant. Seule la NATURE des avertissements compte.
+   */
   readonly montants: string;
   /** Phrases à afficher telles quelles. */
   readonly phrases: ReadonlyArray<string>;
@@ -35,6 +39,29 @@ const usd = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).rep
 
 const montant = (v: number | null): string => (v === null ? "?" : v.toFixed(2));
 
+/** Lit une empreinte ; `null` si elle n'a pas la forme attendue. */
+function lireEmpreinte(e: string) {
+  const [estime, max, natures, reservation, ...reste] = e.split("|");
+  if (reservation === undefined || reste.length > 0) return null;
+  return { estime, max, natures: (natures ?? "").split(",").filter(Boolean), reservation };
+}
+
+/**
+ * Vrai si l'écran montrait déjà tout ce qu'il faudrait confirmer maintenant. Un avertissement qui
+ * disparaît ne fait rien redemander ; un nouveau, oui.
+ */
+function dejaMontre(montres: string, actuels: string): boolean {
+  const vu = lireEmpreinte(montres);
+  const la = lireEmpreinte(actuels);
+  if (!vu || !la) return false;
+  return (
+    vu.estime === la.estime &&
+    vu.max === la.max &&
+    la.natures.every((n) => vu.natures.includes(n)) &&
+    (la.reservation === "" || vu.reservation === la.reservation)
+  );
+}
+
 export function evaluerDepense(d: {
   readonly estimeUsd: number | null;
   readonly maxUsd: number | null;
@@ -44,21 +71,26 @@ export function evaluerDepense(d: {
   readonly alerteReservation: string | null;
 }): AvertissementDepense | null {
   const { estimeUsd, maxUsd, resteJourUsd, resteMoisUsd, alerteReservation } = d;
-  const depasse =
-    alerteReservation !== null ||
-    maxUsd === null ||
-    resteJourUsd === null ||
-    maxUsd > resteJourUsd ||
-    (resteMoisUsd !== null && maxUsd > resteMoisUsd);
-  if (!depasse) return null;
+  const natures = [
+    alerteReservation === null ? null : "reservation",
+    maxUsd === null ? "sans-limite" : null,
+    resteJourUsd === null ? "jour-inconnu" : null,
+    maxUsd !== null && resteJourUsd !== null && maxUsd > resteJourUsd ? "depasse-jour" : null,
+    maxUsd !== null && resteMoisUsd !== null && maxUsd > resteMoisUsd ? "depasse-mois" : null,
+  ].filter((n) => n !== null);
+  if (natures.length === 0) return null;
+  // Affiché « non connu » sans être à lui seul un motif de confirmation.
+  if (resteMoisUsd === null) natures.push("mois-inconnu");
   return {
     estimeUsd,
     maxUsd,
     resteJourUsd,
     resteMoisUsd,
     montants: [
-      ...[estimeUsd, maxUsd, resteJourUsd, resteMoisUsd].map(montant),
-      // Les chiffres de l'alerte de réservation sont eux aussi montrés à l'écran.
+      montant(estimeUsd),
+      montant(maxUsd),
+      natures.join(","),
+      // Les chiffres de l'alerte de réservation (rythmes et réglages) ne changent que par paliers.
       (alerteReservation?.match(/\d+(?:,\d+)?/g) ?? []).join("_"),
     ]
       .join("|")
@@ -89,8 +121,8 @@ export function jugerConfirmation(
   reponse: ReponseConfirmation | undefined,
 ): VerdictConfirmation {
   const montres = reponse?.montants ?? "";
-  if (montres !== "" && montres !== avertissement?.montants) return "changee";
   if (avertissement === null) return "ok";
+  if (montres !== "" && !dejaMontre(montres, avertissement.montants)) return "changee";
   return reponse?.confirmee === true && montres !== "" ? "ok" : "manquante";
 }
 
