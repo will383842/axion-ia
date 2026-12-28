@@ -1,9 +1,10 @@
 {
   "slug": "message-pour-presenter-un-dirigeant",
-  "titre": "Quel message envoyer pour présenter un dirigeant ?",
+  "titre": "Apporteur d'affaires : quel message au dirigeant ?",
   "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
   "h1": "Quel message envoyer pour présenter un dirigeant ?",
   "h1Accent": "message",
+  "accroche": "Vous ouvrez la messagerie, cherchez vos mots, craignez de paraître intéressé, puis le message ne part jamais.",
   "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
   "fil": "Le message au dirigeant",
   "misAJour": "2026-12-27",
@@ -92,7 +93,7 @@
             "origine": "piste"
           },
           {
-            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez du temps perdu en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
+            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez des heures passées en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
             "origine": "piste"
           },
           {
@@ -232,6 +233,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que joindre à votre premier message ?",
+    "accent": "message",
+    "espace": "Dès sa réponse positive, reportez le nom et l'entreprise dans votre espace personnel avant que le fil ne se perde.",
+    "pageWeb": "Ajoutez au message l'adresse de votre page web : vos quelques lignes restent courtes et le reste s'y lit.",
+    "carte": "Et si vous le voyez en personne, la carte à imprimer remplace le texte grâce au QR vers votre page."
+  },
   "liens": [
     {
       "type": "page",

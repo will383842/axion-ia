@@ -159,13 +159,19 @@ function entreeAffichable(entry: RegistryEntry): boolean {
  */
 /** Phrase entière qui promet des tarifs publics / « sans devis opaque ». */
 const PROMESSE = String.raw`(?:tarifs?|prix)\s+(?:sont\s+)?(?:publics?|affichés|transparents)|tarif public|grille tarifaire|sans devis (?:opaque|caché)|pas de devis opaque|devis opaque`;
+/** Balise de bloc : une phrase ne la franchit jamais (sinon liste ou paragraphe coupé en deux). */
+const BLOC = String.raw`<\/?(?:p|li|ul|ol|h[1-6]|div|section|article|aside|blockquote|table|thead|tbody|tr|t[dh])(?=[\s>])[^>]*>`;
+/** Un caractère de la phrase, une balise en ligne entière, ou un point au milieu d'un mot. */
+const DANS_PHRASE = String.raw`(?:(?!${BLOC})<[^>]*>|[^.!?<]|\.(?=[\p{L}\p{N}]))`;
 const PHRASE_TARIFS_PUBLICS = new RegExp(
-  String.raw`(?<=^|[.!?]\s)[^.!?]*(?:${PROMESSE})[^.!?]*[.!?]?(?=\s|$)`,
+  String.raw`(?<=^|[.!?]\s|${BLOC}\s*)(?!\s)${DANS_PHRASE}*(?:${PROMESSE})${DANS_PHRASE}*(?:[.!?]+(?=\s|$|<)|$|(?=${BLOC}))`,
   "giu",
 );
+/** Paragraphe ou puce vidé par le retrait de sa seule phrase. */
+const BLOC_VIDE = /<(p|li|h[1-6])(?:\s[^>]*)?>\s*<\/\1>\s*/gi;
 /** Incise « , tarifs publics… » restée dans une phrase conservée. */
 const INCISE_TARIFS_PUBLICS = new RegExp(
-  String.raw`\s*[,—–:]\s*[^,.;:!?—–]*(?:${PROMESSE})[^,.;!?—–]*`,
+  String.raw`\s*[,—–:]\s*[^,.;:!?—–<>]*(?:${PROMESSE})[^,.;!?—–<>]*(?:<a\s[^>]*>[^<]*<\/a>[^,.;!?—–<>]*)?`,
   "giu",
 );
 
@@ -186,7 +192,7 @@ export function recollerSurDevis(text: string, locale: Locale = "fr"): string {
     let y = x.replace(INCISE_TARIFS_PUBLICS, "").replace(PHRASE_TARIFS_PUBLICS, "");
     // Phrase unique : on ne vide pas le champ, on retire seulement l'adjectif.
     if (y.trim() === "") y = x.replace(/\b(tarifs?)\s+publics?\b/gi, "$1");
-    return y === x ? x : y.replace(/ {2,}/g, " ").trim();
+    return y === x ? x : y.replace(BLOC_VIDE, "").replace(/ {2,}/g, " ").trim();
   };
   // 0. Une devise écrite à la main après un mode `num` (« {{num}} € HT ») tombe avec lui.
   let t = text
@@ -197,6 +203,8 @@ export function recollerSurDevis(text: string, locale: Locale = "fr"): string {
   t = t
     .replace(new RegExp(`comprise?s?\\s+entre\\s+${M}\\s+et\\s+${M}`, "gi"), M)
     .replace(new RegExp(`entre\\s+${M}\\s+et\\s+${M}`, "gi"), M)
+    // Un seul jeton `range` derrière « compris entre » : il n'y a pas de seconde borne.
+    .replace(new RegExp(`comprise?s?\\s+entre\\s+${M}`, "gi"), M)
     .replace(new RegExp(`(?:de|De)\\s+${M}\\s+(?:à|a)\\s+${M}`, "g"), M)
     .replace(new RegExp(`${M}\\s*(?:€\\s*)?(?:→|-|–|à)\\s*${M}`, "g"), M);
   // 2. Verbes qui portent le prix : « démarre à X » → « est sur devis ».
@@ -356,6 +364,11 @@ export interface OptionsResolutionPrix {
    * et un éventuel usage INTERNE (jamais une surface publique).
    */
   masquer?: boolean;
+  /**
+   * `true` : texte venu de la base et rendu au public. Un code abîmé ou d'une offre retirée
+   * devient « sur devis » au lieu de rester brut (voir `resoudreJetonsPublics`).
+   */
+  public?: boolean;
 }
 
 /**
@@ -386,6 +399,31 @@ export function resolvePriceTokens(
     return renderEntry(entry, mode, locale, masquer);
   });
   return recollerSurDevis(retirerHtRepete(resolu), locale);
+}
+
+/** Jeton de prix abîmé ou non : espaces ou balises (lien automatique) glissés dans l'identifiant. */
+const JETON_PRIX_LARGE = /\{\{\s*price\s*:([^{}]*)\}\}/g;
+
+/**
+ * Rendu PUBLIC d'un texte déjà en base : aucun code `{{price:…}}` ne doit atteindre un lecteur.
+ *
+ * `resolvePriceTokens` laisse en l'état ce qu'il ne reconnaît pas (le garde-fou CI le voit) ; or
+ * huit pages publiées montraient le code brut le 28/12/2026 : un lien posé DANS le jeton
+ * (`{{price:<a …>intervention</a>-dirigeants|flat}}`) ou un identifiant qui n'existe plus
+ * (`un-a-un`). Ici, le jeton abîmé est réparé puis résolu ; s'il reste inconnu, il devient
+ * « sur devis », jamais un montant inventé.
+ */
+export function resoudreJetonsPublics(text: string, locale: Locale = "fr"): string {
+  if (typeof text !== "string" || !text.includes("{{")) return text;
+  const M = MARQUEUR_SUR_DEVIS;
+  const repare = text.replace(JETON_PRIX_LARGE, (_jeton, contenu: string) => {
+    const [id = "", mode] = contenu.replace(/<[^>]*>|\s+/g, "").split("|");
+    if (!PRICE_TOKEN_REGISTRY.has(id)) return M;
+    return mode && VALID_MODES.has(mode as PriceTokenMode)
+      ? `{{price:${id}|${mode}}}`
+      : `{{price:${id}}}`;
+  });
+  return collapsePriceProseDuplicates(recollerSurDevis(resolvePriceTokens(repare, locale), locale));
 }
 
 /** Nom d'affichage SSOT d'une entrée registre selon la locale. */
@@ -428,7 +466,10 @@ export function resolvePriceTokensDeep<T>(
 ): T {
   if (typeof value === "string") {
     // Résout d'abord les tokens prix, puis les tokens label (SSOT noms).
-    return resolveLabelTokens(resolvePriceTokens(value, locale, opts), locale) as unknown as T;
+    const prix = opts.public
+      ? resoudreJetonsPublics(value, locale)
+      : resolvePriceTokens(value, locale, opts);
+    return resolveLabelTokens(prix, locale) as unknown as T;
   }
   if (Array.isArray(value)) {
     return value.map((item) => resolvePriceTokensDeep(item, locale, opts)) as unknown as T;

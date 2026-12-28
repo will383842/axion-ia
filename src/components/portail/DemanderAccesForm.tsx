@@ -35,14 +35,14 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
       <div
         role="status"
         {...(v2027 ? { ref: prendreLeFocus, tabIndex: -1 } : {})}
-        className="rounded-lg border border-emerald-200 bg-emerald-50 px-6 py-6 text-center"
+        className="border-success bg-sage-soft rounded-lg border px-6 py-6 text-center"
       >
-        <p className="text-sm font-semibold text-emerald-800">Demande enregistrée</p>
-        <p className="mt-2 text-sm text-emerald-700">
+        <p className="text-fg text-sm font-semibold">Demande enregistrée</p>
+        <p className="text-fg-soft mt-2 text-sm">
           Si un espace est associé à cette adresse, un e-mail contenant votre lien d&apos;accès
           vient d&apos;être envoyé. Pensez à vérifier vos indésirables.
         </p>
-        <p className="mt-2 text-sm text-emerald-700">
+        <p className="text-fg-soft mt-2 text-sm">
           Rien reçu après quelques minutes ? Réessayez dans un quart d&apos;heure.
         </p>
         {v2027 ? (
@@ -64,7 +64,7 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
-        <label htmlFor="portail-email" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="portail-email" className="text-fg-soft mb-1 block text-sm font-medium">
           Votre adresse e-mail
         </label>
         <input
@@ -76,13 +76,13 @@ export function DemanderAccesForm({ v2027 = false }: { v2027?: boolean } = {}) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="prenom.nom@exemple.fr"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
+          className="border-border-field focus:border-terracotta focus:ring-terracotta w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-1"
         />
       </div>
       <button
         type="submit"
         disabled={state === "loading"}
-        className="w-full rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-60"
+        className="bg-terracotta hover:bg-terracotta-deep w-full rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-60"
       >
         {state === "loading" ? "Envoi…" : "Recevoir mon lien d'accès"}
       </button>

@@ -270,9 +270,23 @@ describe("import (R03)", () => {
         paiementJusquAu: "2028-06-13",
       },
     );
-    f.reglement =
-      reglementDe("2027-03-01", "2028-04-29", "2028-06-13") +
-      "\nPendant vos 90 premiers jours. Contrat signé par les deux parties au plus tard le 31 décembre 2027. Départ, ou du 1er mars 2027 si votre contrat est plus ancien.";
+    f.reglement = genererReglement({
+      debutLe: "2027-03-01",
+      finLe: "2028-04-29",
+      paiementJusquAu: "2028-06-13",
+      marches: PALIERS.map((p) => ({
+        ...p,
+        typeRecompense: "argent" as const,
+        libelleRecompense: null,
+      })),
+      prixNetMinimumCents: PRIX,
+      carenceJours: 30,
+      deChacun: {
+        dureeJours: 90,
+        departLe: "2027-03-01",
+        derniereSignatureLe: "2027-12-31",
+      },
+    });
     expect(etats(await simulerImportCalendrier(fichier(f)))).toEqual({ D: "a_creer" });
     f.champs_import["dureeIndividuelleJours"] = 120;
     expect(etats(await simulerImportCalendrier(fichier(f)))).toEqual({ D: "refuse" });
@@ -628,16 +642,19 @@ describe("publication programmée (R06)", () => {
     expect(await programmerPublication(await demande(c))).toMatchObject({ ok: true });
   });
 
-  it.each(["demarrage", "cooptation"])(
-    "🔴 %s : ne se programme pas, la publication le refuserait",
-    async (niveau) => {
+  it.each([
+    ["demarrage", "ne dit pas la même chose"],
+    ["cooptation", "ne peut pas encore"],
+  ])(
+    "🔴 %s, règles de ce type absentes ou réglage éteint : ne se programme pas",
+    async (niveau, motif) => {
       allumer();
       const c = await brouillon();
       Object.assign(c, { niveau });
       const r = await programmerPublication(await demande(c));
       expect(r).toMatchObject({
         ok: false,
-        message: expect.stringContaining("ne peut pas encore"),
+        message: expect.stringContaining(motif),
       });
       expect(c["publicationProgrammeeLe"]).toBeNull();
     },

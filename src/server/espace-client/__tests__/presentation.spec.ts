@@ -168,7 +168,13 @@ describe("prestation", () => {
 
   it.each(["annulee", "reportee"])("que du %s : montrée seulement avec un devis vivant", (etat) => {
     const annulee = { ...objet, statut: etat };
-    const session = (statut: string) => ({ ...objet, statut, nbInscrits: 1, presence: null });
+    const session = (statut: string) => ({
+      ...objet,
+      statut,
+      nomsOuverts: true,
+      nbInscrits: 1,
+      presence: null,
+    });
     const devis = (statut: string) => ({ id: ID, numero: "D-1", statut });
     expect(estMontree(prestation({ sessions: [session(etat)] }))).toBe(false);
     expect(estMontree(prestation({ missions: [annulee] }))).toBe(false);

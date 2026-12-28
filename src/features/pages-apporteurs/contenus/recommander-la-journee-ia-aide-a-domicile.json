@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-aide-a-domicile",
-  "titre": "Présenter La Journée IA à un service d'aide à domicile",
+  "titre": "Apporteur d'affaires : La Journée IA et l'aide à domicile",
   "description": "Plannings, absences, heures non faites : parlez du bureau à un service d'aide à domicile, jamais des personnes accompagnées.",
   "h1": "Présenter La Journée IA à un service d'aide à domicile",
   "h1Accent": "domicile",
+  "accroche": "Les plannings qui sautent, vos contacts en parlent, mais aucune offre claire ne vous vient : proposez La Journée IA.",
   "reponse": "Parlez des plannings qui sautent et des heures prévues qui ne se font pas. L'accompagnement des personnes reste hors de la conversation, et il vaut mieux le dire d'entrée.",
   "fil": "Auprès d'une aide à domicile",
   "misAJour": "2026-12-27",
@@ -266,6 +267,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment parler planning sans toucher aux soins ?",
+    "accent": "planning",
+    "espace": "La structure d'aide intéressée se déclare depuis votre espace, sans aucune information sur les personnes qu'elle accompagne.",
+    "pageWeb": "La direction découvre sur votre page web qui vous êtes, bien avant d'accepter qu'Axion-IA.com la rappelle.",
+    "carte": "Laissez au responsable du planning une carte à imprimer qu'il pourra transmettre à la personne qui décide."
+  },
   "liens": [
     {
       "type": "cas",

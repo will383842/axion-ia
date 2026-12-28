@@ -1,9 +1,10 @@
 {
   "slug": "qui-peut-devenir-apporteur-d-affaires",
-  "titre": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
-  "description": "Commerçant, chef d'entreprise, société en B2B, consultant, retraité : qui peut devenir apporteur d'affaires, et ce que vous y gagnez.",
+  "titre": "Qui peut devenir apporteur d'affaires ? Tous les profils",
+  "description": "Commerçant, dirigeant, société en B2B, consultant, retraité : avec un SIREN actif, partout en France. Ce que vous y gagnez et comment prendre rendez-vous.",
   "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "Qui",
+  "accroche": "Vous connaissez des dirigeants, mais ce carnet d'adresses ne vous rapporte rien : un cadre écrit peut le mettre à profit.",
   "reponse": "Commerçant, chef d'entreprise, société en B2B, consultant ou retraité : avec un SIREN actif, présentez les dirigeants qui acceptent d'être contactés. Une fois par an ou 500 fois, le rythme vous appartient.",
   "fil": "Qui peut le devenir",
   "publieLe": "2026-12-27",
@@ -240,6 +241,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si votre profil convenait déjà ?",
+    "accent": "profil",
+    "espace": "Commerçant, consultant ou retraité, vous retrouvez dans le même espace personnel les entreprises que vous avez présentées.",
+    "pageWeb": "Quel que soit votre parcours, une page web à votre nom vous présente aux dirigeants qui acceptent d'être contactés.",
+    "carte": "Votre réseau se croise partout : gardez sur vous une carte à imprimer qui renvoie vers votre présentation."
+  },
   "liens": [
     {
       "type": "page",

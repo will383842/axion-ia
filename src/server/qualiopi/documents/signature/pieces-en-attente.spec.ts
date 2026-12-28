@@ -284,3 +284,51 @@ describe("pièces de devis — « À traiter »", () => {
     expect(findManyMock.mock.calls[0]?.[0]?.select?.devisPortes).toBeDefined();
   });
 });
+
+describe("🔴 une pièce d'essai n'attend personne, une pièce réelle reste due", () => {
+  const piece = (id: string, patch: Record<string, unknown>) => ({
+    id,
+    numero: `AXI-DOC-2026-${id}`,
+    type: "convention",
+    sessionId: null,
+    statutSignature: "en_attente",
+    updatedAt: new Date("2026-08-01"),
+    trainerId: null,
+    session: null,
+    signatures: [],
+    ...patch,
+  });
+  const session = (estTestInterne: boolean) => ({ titreSession: "S", numero: "N", estTestInterne });
+
+  async function lireLesDeux(pieces: unknown[]) {
+    brancher(pieces, []);
+    const liste = await listerPiecesEnAttente();
+    brancher(pieces, []);
+    return { ids: liste.map((p) => p.id), compte: await compterPiecesEnAttente() };
+  }
+
+  it("même défaut sur les deux sessions : seule la réelle est listée et comptée", async () => {
+    const r = await lireLesDeux([
+      piece("001", { sessionId: "s-reelle", session: session(false) }),
+      piece("002", { sessionId: "s-essai", session: session(true) }),
+    ]);
+    expect(r).toEqual({ ids: ["001"], compte: 1 });
+  });
+
+  it("sans session : gardée, sauf si son numéro est un numéro d'essai", async () => {
+    const r = await lireLesDeux([
+      piece("003", { type: "lettre_mission" }),
+      piece("004", { type: "lettre_mission", numero: "AXI-DOC-ESSAI-2026-0A1B2C" }),
+    ]);
+    expect(r).toEqual({ ids: ["003"], compte: 1 });
+  });
+
+  it("le drapeau de la session est bien demandé à la base", async () => {
+    brancher([], []);
+    await listerPiecesEnAttente();
+    const arg = findManyMock.mock.calls[0]![0] as {
+      select: { session: { select: Record<string, boolean> } };
+    };
+    expect(arg.select.session.select["estTestInterne"]).toBe(true);
+  });
+});

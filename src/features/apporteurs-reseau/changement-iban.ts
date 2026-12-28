@@ -267,6 +267,10 @@ export async function demanderChangementIban(
   }
   const ancien = lireIbanClair(fiche.iban);
   const ancienEmpreinte = ancien ? empreinteIban(ancien) : null;
+  // Depuis l'espace, sans aucun compte enregistré : dire quoi faire.
+  if (origine === "espace" && !fiche.iban) {
+    return refus("Écrivez-nous pour enregistrer votre premier compte.");
+  }
   if (!ancien || !ancienEmpreinte)
     return refus("Cette demande n'est pas possible pour ce dossier.");
 

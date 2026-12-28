@@ -103,9 +103,10 @@ describe("tests du test : les détecteurs rougissent pour de bon", () => {
     subject: "Objet",
     text: "Titre\n\nCorps",
     html:
-      '<html lang="fr"><head><title>Objet</title></head><body data-famille="B" data-desabonnement="non">' +
+      '<html lang="fr"><head><title>Objet</title></head><body data-famille="B" data-desabonnement="oui">' +
       '<img src="https://axion-ia.com/email/axion-ia-logo-pill.png" alt="Axion-IA.com" width="180" height="76"/>' +
-      '<h1>Titre</h1><span data-bloc="debut-corps"></span><p>Corps</p><span data-bloc="fin-corps"></span></body></html>',
+      '<h1>Titre</h1><span data-bloc="debut-corps"></span><p>Corps</p><span data-bloc="fin-corps"></span>' +
+      '<a href="https://axion-ia.com/api/unsubscribe?token=x">x</a></body></html>',
   };
   it("un rendu sain ne viole rien", () => {
     expect([...mesurer(sain)]).toEqual([]);
@@ -130,24 +131,23 @@ describe("tests du test : les détecteurs rougissent pour de bon", () => {
       expect(f.has(r), r).toBe(true);
     }
   });
-  it("détecte un lien d'opposition en alertes, en facturation ou en sécurité, et son absence en informatif", () => {
-    const avec = sain.html
-      .replace("</body>", '<a href="https://axion-ia.com/api/unsubscribe?token=x">x</a></body>')
-      .replace('data-desabonnement="non"', 'data-desabonnement="oui"');
-    expect(mesurer({ ...sain, famille2027: "alertes", html: avec }).has("opposition")).toBe(true);
-    expect(mesurer({ ...sain, nom: "ressources-magic-link", html: avec }).has("opposition")).toBe(
-      true,
-    );
-    // Facturation : aucun lien d'opposition, y compris sur un envoi de famille B (décidé, lot E4).
-    expect(mesurer({ ...sain, famille2027: "facturation", html: avec }).has("opposition")).toBe(
-      true,
-    );
+  it("lien d'opposition : fautif en alertes et en famille A, exigé partout ailleurs (facturation comprise)", () => {
+    const sans = sain.html
+      .replace('<a href="https://axion-ia.com/api/unsubscribe?token=x">x</a>', "")
+      .replace('data-desabonnement="oui"', 'data-desabonnement="non"');
+    const fautif = (r: Partial<RenduMesure>) => mesurer({ ...sain, ...r }).has("opposition");
+    expect(fautif({ famille2027: "alertes" })).toBe(true);
+    expect(fautif({ famille2027: "alertes", html: sans })).toBe(false);
+    const familleA = (html: string) => html.replace('data-famille="B"', 'data-famille="A"');
+    expect(fautif({ nom: "ressources-magic-link", html: familleA(sain.html) })).toBe(true);
+    expect(fautif({ nom: "ressources-magic-link", html: familleA(sans) })).toBe(false);
+    for (const famille2027 of ["facturation", "informatif"] as const) {
+      expect(fautif({ famille2027 }), famille2027).toBe(false);
+      expect(fautif({ famille2027, html: sans }), famille2027).toBe(true);
+    }
     // L'estampille `data-desabonnement` doit aussi dire la vérité.
-    const menteur = avec.replace('data-desabonnement="oui"', 'data-desabonnement="non"');
-    expect(mesurer({ ...sain, famille2027: "facturation", html: menteur }).has("opposition")).toBe(
-      true,
-    );
-    expect(mesurer({ ...sain, famille2027: "informatif" }).has("opposition")).toBe(true);
+    const menteur = sain.html.replace('data-desabonnement="oui"', 'data-desabonnement="non"');
+    expect(fautif({ famille2027: "facturation", html: menteur })).toBe(true);
   });
   it("détecte un objet trop long, un « Diagnostic IA », un texte brut qui commence par le logo", () => {
     const f = mesurer({

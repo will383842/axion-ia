@@ -58,6 +58,7 @@ export interface SessionJeu {
   clientId: string | null;
   financementType: InscriptionLue["financementType"];
   createdAt: Date;
+  dateDebut: Date;
   estTestInterne: boolean;
 }
 
@@ -72,6 +73,7 @@ const session = (
   clientId,
   financementType: null,
   createdAt,
+  dateDebut: createdAt,
   estTestInterne: false,
 });
 

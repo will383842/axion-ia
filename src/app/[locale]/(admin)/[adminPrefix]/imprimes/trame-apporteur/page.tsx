@@ -15,6 +15,7 @@ import {
   TrameEchangeApporteur,
 } from "@/features/admin-imprimes/TrameEchangeApporteur";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,8 @@ export default async function TrameApporteurPage({ params, searchParams }: PageP
   const { adminPrefix } = await params;
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  if (!peutVoirLesAppels(session.user.role)) notFound();
+  const role = session.user.role;
+  if (!peutVoirLesAppels(role) || !peutOuvrirRubriqueApporteurs(role)) notFound();
 
   const sp = await searchParams;
   const brut = Array.isArray(sp.prenom) ? sp.prenom[0] : sp.prenom;

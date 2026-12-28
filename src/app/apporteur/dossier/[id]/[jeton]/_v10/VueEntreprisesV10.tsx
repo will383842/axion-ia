@@ -22,7 +22,9 @@ import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
+import type { DepuisCarnet } from "../DeclarationEntreprise";
 import { EtatVide } from "./blocs/EtatVide";
+import { lireDepuisCarnet } from "./carnet/depuis-carnet";
 import { VueCarnet } from "./carnet/VueCarnet";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
@@ -44,11 +46,16 @@ export async function VueEntreprisesV10({
   verification,
   vue,
   carnet,
+  ligne,
+  declarer,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** Le formulaire de déclaration (composant client existant), construit par la page. Ignoré en console. */
-  declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
+  declaration?: (
+    lignes: ReturnType<typeof lignesComment>,
+    depuisCarnet?: DepuisCarnet,
+  ) => React.ReactNode;
   /** `?etat=` brut : « suivre », « protegees », « terminees » ; toute autre valeur ne filtre rien. */
   etat?: string | undefined;
   /** Lien personnel de réservation par déclaration, calculé par la page (interrupteur allumé seulement). */
@@ -61,6 +68,10 @@ export async function VueEntreprisesV10({
   vue?: string | undefined;
   /** `?carnet=` brut : la réponse d'un geste du carnet. */
   carnet?: string | undefined;
+  /** `?ligne=` brut : l'entreprise du carnet sur laquelle le geste a porté. */
+  ligne?: string | undefined;
+  /** `?declarer=` brut : la ligne du carnet qui pré-remplit la feuille de déclaration. */
+  declarer?: string | undefined;
 }): Promise<React.JSX.Element> {
   const onglets = await lireOnglets(dossier, contexte);
   const montrerCarnet = vue === "carnet" && onglets.avecCarnet;
@@ -82,6 +93,7 @@ export async function VueEntreprisesV10({
             jeton: contexte.jeton,
             base: contexte.base,
             reponse: carnet,
+            ligne,
           })}
         </div>
       </EspaceCadre>
@@ -102,6 +114,10 @@ export async function VueEntreprisesV10({
     RESERVATION_PROVISOIRE_JOURS,
     reservation2_11,
   );
+  const depuisCarnet =
+    contexte.mode === "apporteur"
+      ? await lireDepuisCarnet(dossier.id, contexte.jeton, declarer)
+      : null;
   // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
   // qu'on vient de lire), et seulement si le groupe est affiché.
   const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
@@ -176,7 +192,11 @@ export async function VueEntreprisesV10({
 
         <FeuilleDeclaration
           contexte={contexte}
-          formulaire={declaration && contexte.mode === "apporteur" ? declaration(lignes) : null}
+          formulaire={
+            declaration && contexte.mode === "apporteur"
+              ? declaration(lignes, depuisCarnet ?? undefined)
+              : null
+          }
         />
 
         {declarations.length === 0 ? null : affichees.length === 0 ? (

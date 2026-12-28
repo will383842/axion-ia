@@ -3,7 +3,7 @@
 // avant ce lot, pour trois formes de charge et deux langues). Champ présent : les textes de la fiche.
 import { createHash } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderEmailTemplate } from "../index";
 
@@ -38,37 +38,37 @@ const CAS: Record<string, Record<string, unknown>> = {
   },
 };
 
-/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel` ; « equipe-fr » recalé (fiche 14 : bouton sans durée ; slogan du 22/12/2026 dans l'en-tête). « simple-fr », « simple-en », « equipe-en » et « garde-en » recalés par la fiche L1 (accusés par type). Recette du 26/12/2026 : empreintes HTML et texte recalées, seuls les tirets longs du texte changent. */
+/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel` ; « equipe-fr » recalé (fiche 14 : bouton sans durée ; slogan du 22/12/2026 dans l'en-tête). « simple-fr », « simple-en », « equipe-en » et « garde-en » recalés par la fiche L1 (accusés par type). Recette du 26/12/2026 : empreintes HTML et texte recalées, seuls les tirets longs du texte changent. Mise en service de l'habillage 2027 (28/12/2026) : empreintes HTML et texte recalées, objets inchangés, adresse du pied sans complément ; l'horloge est figée, le pied imprime l'année. */
 const AVANT: Record<string, readonly [string, string, string]> = {
   "simple-fr": [
     "645354686566da8a9df2e84351aee30e54d24f8ce888e809b2a2892296a3e2fa",
-    "b335a25a00a82ce976a7466a8628a10dd2b272e4ddde977344b4aadb59ea9d6d",
-    "d1be98d80c28c7a644cf145cbbc11beaaac6e250ef25a87f569bf92ffebb7598",
+    "98f1fefc6d85ea5fae04c303ebe4a39cd5e90ea466b75ba4e8537d5d6e4765ed",
+    "f266580f02eea6f3082ddcbd84b2e6b0ac8e58626bdbc125da21cf9c1f0e56a1",
   ],
   "simple-en": [
     "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
-    "9840e846b7d5d8d6349973a6acfe5cd7ac84ab6f0e7a1d1db7545fef4a285eee",
-    "4dccb5c587340585f5ebea2b698d78814a20b157182e4b0f67717f4a4012334b",
+    "c32a58081a1daade9c5aa93dd050481814a866a003216e21224ff1197ac72ce1",
+    "5ac127e3e5a006edbb50d495eb12401208c4d3c1c0d46a0db9999f5df9b0e877",
   ],
   "equipe-fr": [
     "98c7fb9474f1142cc755a6d8d99d6c00ae984ff2dc2519e7d971c09340b7d32c",
-    "be72596b329d3e74393cb1428a1c1b16f1bd43aee418bb51db1af9a4a3d3f4a7",
-    "bd42fb58d4e52b78c273fb7bc0bb1e259dfcb5d169723bef739313a0b98c82d1",
+    "403e5438451a0564132853101733f22e43e0aa9fc986126ef1138f44904f6e20",
+    "aec97f80963c66b6a81795a134c1b124609532e3dc464ee910e302893439651d",
   ],
   "equipe-en": [
     "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
-    "6a204fc22cf232acf7f1b91bd65d1ff7b6f5e5f02f06162982812bec1721ae47",
-    "db61adb61f2a3c06b3354c4c1521b98b2500e7a253ddfb46d97bf20fca74075a",
+    "498b9b0ebc386602328ce6964447f6be9d5378de1a849f9ea358c2f19a68e06a",
+    "cdb17e0d6dbcc34d17959737e6722b8ebe3ae9b6a532557468804aeafb04b7c4",
   ],
   "garde-fr": [
     "286694f9ed8dbb819e49008f2f37910ffb5399c1e69432997a6c275859895b32",
-    "70e205a0a9ff8d6fa673d7fe140ea05c1feeb7c110fad350e1bc83733f463347",
-    "77cbb03705f5ff8d32734f4221448976829a721f770bb738bd774ffe1c6c70fd",
+    "571f59dcfedb0df961c1598f9bebfaae57e9b4efad0304b774bf4e2f38c7b376",
+    "0133f5c2277e8c9fbedb0b4ab6520244ba21890922292790dead5ad8cab44c4b",
   ],
   "garde-en": [
     "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
-    "6a204fc22cf232acf7f1b91bd65d1ff7b6f5e5f02f06162982812bec1721ae47",
-    "db61adb61f2a3c06b3354c4c1521b98b2500e7a253ddfb46d97bf20fca74075a",
+    "498b9b0ebc386602328ce6964447f6be9d5378de1a849f9ea358c2f19a68e06a",
+    "cdb17e0d6dbcc34d17959737e6722b8ebe3ae9b6a532557468804aeafb04b7c4",
   ],
 };
 
@@ -77,6 +77,14 @@ const rendre = (p: Record<string, unknown>, loc: "fr" | "en" = "fr") =>
   renderEmailTemplate("contact-confirmed" as never, loc, p);
 
 describe("C1 : champ `appel` absent = rendu d'avant, à l'octet", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-28T10:00:00.000Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   for (const [nom, base] of Object.entries(CAS)) {
     for (const loc of ["fr", "en"] as const) {
       it(`${nom} / ${loc} : sans champ, avec \`appel: undefined\`, avec un champ illisible`, async () => {

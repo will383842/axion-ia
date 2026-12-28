@@ -43,7 +43,7 @@
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { BlocKitApporteur } from "./_kit-apporteur";
-import { IDENTITE_LEGALE, adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
+import { IDENTITE_LEGALE, adresseSiegeSansComplement } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/site-url";
 import { lienDeReservationDuSite } from "@/lib/calendly/lien-du-site";
 import type { Locale } from "../../../../prisma/generated/client";
@@ -354,7 +354,7 @@ export function ApporteurInvitationAppelEmail({
           {p.spontanee === true ? t.provenanceSpontanee : t.provenanceOffre(offre)}
         </Text>
         <Text style={emailStyles.paragraphStyle}>
-          {t.info(IDENTITE_LEGALE.legalName, adresseSiegeUneLigne())}
+          {t.info(IDENTITE_LEGALE.legalName, adresseSiegeSansComplement())}
           <a href={lienPolitique} style={{ color: emailStyles.COLORS.terracotta }}>
             {t.infoLien}
           </a>
@@ -391,7 +391,7 @@ export function ApporteurInvitationAppelEmail({
               demandé, elle doit savoir qui lui écrit avant qu'on lui propose
               quoi que ce soit. */}
           <Text style={emailStyles.paragraphStyle}>
-            {t.info(IDENTITE_LEGALE.legalName, adresseSiegeUneLigne())}
+            {t.info(IDENTITE_LEGALE.legalName, adresseSiegeSansComplement())}
             <a href={lienPolitique} style={{ color: emailStyles.COLORS.terracotta }}>
               {t.infoLien}
             </a>

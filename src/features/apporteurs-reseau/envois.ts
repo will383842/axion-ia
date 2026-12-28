@@ -407,6 +407,8 @@ export async function envoyerConfirmationVirement(e: {
   dateVirement: string;
   /** Lot 7 : les 4 derniers caractères du compte payé (facultatif : un ancien worker l'ignore). */
   compteFin?: string;
+  /** Vrai : le virement ne porte que des primes. */
+  prime?: boolean;
 }): Promise<ResultatEnvoi> {
   const affiches = e.numerosAffiches ?? e.numeros;
   const numeros =
@@ -427,6 +429,7 @@ export async function envoyerConfirmationVirement(e: {
       ...(numeros ? { numeros } : {}),
       dateVirement: e.dateVirement,
       ...(e.compteFin ? { compteFin: e.compteFin } : {}),
+      ...(e.prime ? { prime: true } : {}),
     },
   });
 }

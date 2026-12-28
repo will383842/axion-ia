@@ -41,7 +41,11 @@ vi.mock("node:fs/promises", async (orig) => {
   return { ...s, default: s };
 });
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
-import { changerPhotoApporteur, retirerPhotoParLaPersonne } from "../circuit";
+import {
+  changerPhotoApporteur,
+  retirerPhotoParLaPersonne,
+  revenirPhotoPrecedente,
+} from "../circuit";
 import { DOSSIER, allumer, dossiersTemporaires, fiche, imageNette, vider, IMG_OK } from "./faux";
 import { fichiersPublicsPresents, jetonCourant, verifierInvariant } from "./harnais";
 
@@ -60,6 +64,8 @@ beforeEach(() => {
 const deposer = async () =>
   changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
 const retirer = () => retirerPhotoParLaPersonne({ dossier: DOSSIER });
+/** Le dépôt inscrit déjà un « optin » : ces essais ne jugent que le retrait. */
+const optouts = () => m.faux.etat.consentements.filter((c) => c["action"] === "optout");
 
 /** Une écriture d'un autre auteur passe pendant l'attente du verrou. */
 function bougerAuVerrou(sur: Record<string, unknown>) {
@@ -82,7 +88,7 @@ describe("fiche modifiée au même moment", () => {
     await deposer();
     vi.spyOn(m.faux.prisma.teamMember, "updateMany").mockResolvedValueOnce({ count: 0 });
     expect((await retirer()).etat).toBe("verification_indisponible");
-    expect(m.faux.etat.consentements).toHaveLength(0);
+    expect(optouts()).toHaveLength(0);
   });
 
   it("effacement demandé entre-temps : rien n'est touché", async () => {
@@ -99,7 +105,7 @@ describe("registre de preuve", () => {
     await deposer();
     const version = m.faux.etat.members[0]!["photoConsentVersion"];
     await Promise.all([retirer(), retirer()]);
-    expect(m.faux.etat.consentements).toEqual([
+    expect(optouts()).toEqual([
       expect.objectContaining({
         personKey: "e".repeat(64),
         formRef: "team-profile-photo",
@@ -115,7 +121,7 @@ describe("registre de preuve", () => {
     await deposer();
     m.faux.etat.members[0]!["photoConsentAt"] = null;
     await retirer();
-    expect(m.faux.etat.consentements).toHaveLength(0);
+    expect(optouts()).toHaveLength(0);
   });
 });
 
@@ -164,5 +170,30 @@ describe("pages rafraîchies", () => {
       expect.arrayContaining(["/api/og/equipe/eloise", "/sitemaps/images-equipe.xml"]),
     );
     expect(chemins.length).toBeLessThanOrEqual(30);
+  });
+});
+
+describe("registre de preuve de l'accord photo", () => {
+  const registre = () => m.faux.etat.consentements.map((c) => [c["action"], c["consentVersion"]]);
+
+  it("dépôt, retrait, retour : optin, optout, optin", async () => {
+    await deposer();
+    await retirer();
+    await revenirPhotoPrecedente({ dossier: DOSSIER });
+    expect(registre()).toEqual([
+      ["optin", "team-photo-v2"],
+      ["optout", "team-photo-v2"],
+      ["optin", "team-photo-v2"],
+    ]);
+    for (const c of m.faux.etat.consentements) {
+      expect(c["personKey"]).toBe("e".repeat(64));
+      expect(c["formRef"]).toBe("team-profile-photo");
+    }
+  });
+
+  it("accord déjà en place : changer de photo n'en ajoute pas", async () => {
+    await deposer();
+    await deposer();
+    expect(registre()).toEqual([["optin", "team-photo-v2"]]);
   });
 });

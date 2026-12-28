@@ -2,10 +2,11 @@
   "slug": "commercial-independant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
-  "titre": "Commercial indépendant : aussi apporteur d'affaires ?",
-  "description": "Freelance commercial ou business developer : ajouter l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
+  "titre": "Commercial indépendant : devenir apporteur d'affaires IA",
+  "description": "Freelance commercial ou business developer, partout en France : ajoutez l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
   "h1": "Commercial indépendant : aussi apporteur d'affaires ?",
   "h1Accent": "aussi",
+  "accroche": "Vos tournées vous mènent chez des décideurs, mais certaines demandes restent sans suite faute d'offre adaptée à proposer.",
   "reponse": "Oui, un commercial indépendant peut ajouter cette activité à ses missions, sous réserve des clauses qu'il a déjà signées. Il signale une entreprise, sans vendre ni négocier pour Axion-IA.com.",
   "chapo": "Votre statut est prêt et vos tournées existent : la différence tient à ce que vous n'avez pas à faire.",
   "fil": "Commercial indépendant",
@@ -264,6 +265,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que proposer quand vos cartes ne suffisent plus ?",
+    "accent": "vos cartes",
+    "espace": "Avant de reprendre la route, enregistrez le compte dans votre espace, à côté de vos autres mandats sans les mêler.",
+    "pageWeb": "Un responsable pressé consultera votre page web plus tard, pendant que vous poursuivez votre tournée chez le client suivant.",
+    "carte": "Ajoutez la carte à imprimer à votre mallette pour les visites où la question de l'IA arrive sur la table."
+  },
   "premierClient": {
     "intertitre": "Quel client de votre portefeuille choisir ?",
     "accent": "portefeuille",
@@ -355,6 +363,17 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "Quelles offres à la commission ajouter quand on est commercial freelance ?",
+      "reponse": "Choisissez des offres qui ne concurrencent pas vos mandats et que vous comprenez bien. La Journée IA se présente en quelques phrases, et Axion-IA.com conduit la vente.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune exclusivité n'est consentie"
         }
       ]
     }

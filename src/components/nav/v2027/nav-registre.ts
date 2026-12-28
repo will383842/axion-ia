@@ -37,7 +37,8 @@ export type IconeNav =
   | "abc";
 
 /** Famille de couleur d'un groupe : même repère dans le menu téléphone et dans le pied. */
-export type FamilleNav = "prestations" | "ressources" | "tarifs" | "apropos" | "rejoindre";
+export type FamilleNav =
+  "prestations" | "ressources" | "tarifs" | "apropos" | "rejoindre" | "publics";
 
 export interface LienNav {
   id: string;
@@ -383,6 +384,26 @@ export const NOUS_REJOINDRE: readonly LienNav[] = [
   },
 ];
 
+/** « Pour qui » : une page par public, servie en français seulement (groupe absent en anglais). */
+export const POUR_QUI: readonly LienNav[] = [
+  { id: "pour-tpe", href: "/pour/tpe", fr: "TPE", en: "Very small businesses" },
+  { id: "pour-pme", href: "/pour/pme", fr: "PME", en: "SMEs" },
+  { id: "pour-associations", href: "/pour/associations", fr: "Associations", en: "Nonprofits" },
+  {
+    id: "pour-administrations",
+    href: "/pour/administrations",
+    fr: "Administrations",
+    en: "Public bodies",
+  },
+  {
+    id: "pour-federations",
+    href: "/pour/federations",
+    fr: "Fédérations et chambres",
+    en: "Federations and chambers",
+    long: true,
+  },
+].map((l) => ({ ...l, frSeulement: true }));
+
 export const GROUPES_PIED: readonly GroupePied[] = [
   {
     id: "prestations",
@@ -406,6 +427,7 @@ export const GROUPES_PIED: readonly GroupePied[] = [
     famille: "rejoindre",
     liens: NOUS_REJOINDRE,
   },
+  { id: "publics", fr: "Pour qui", en: "Who we help", famille: "publics", liens: POUR_QUI },
 ];
 
 export const LEGAL: readonly LienNav[] = [

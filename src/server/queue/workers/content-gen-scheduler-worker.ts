@@ -25,6 +25,8 @@ async function processJob(): Promise<void> {
     where: {
       status: "scheduled",
       startDate: { lte: now },
+      // Une campagne archivée ne démarre pas : elle dépenserait sans être visible.
+      archivedAt: null,
     },
     select: { id: true, name: true },
   });
@@ -38,7 +40,7 @@ async function processJob(): Promise<void> {
     // Écriture conditionnelle : une campagne annulée ou lancée à la main entre la lecture
     // et l'écriture n'est plus « scheduled », donc rien n'est modifié (count 0).
     const { count } = await prisma.coverageCampaign.updateMany({
-      where: { id: campaign.id, status: "scheduled", startDate: { lte: now } },
+      where: { id: campaign.id, status: "scheduled", startDate: { lte: now }, archivedAt: null },
       data: { status: "running", startedAt: now },
     });
     if (count === 0) continue;

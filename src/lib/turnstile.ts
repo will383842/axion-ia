@@ -16,6 +16,16 @@ const DEV_KEYS = new Set([
   "3x0000000000000000000000000000000AA", // forces interactive
 ]);
 
+/**
+ * Écrit POURQUOI une vérification est refusée. Jamais le jeton, l'IP ni la clé :
+ * seuls passent des mots en minuscules et tirets, la forme des codes documentés
+ * par Cloudflare (`timeout-or-duplicate`, `invalid-input-response`…).
+ */
+function journaliserRefus(codes: readonly unknown[]): void {
+  const surs = codes.filter((c) => typeof c === "string" && /^[a-z0-9-]{1,60}$/.test(c));
+  console.warn(`[turnstile] vérification refusée : ${surs.join(", ") || "sans-code"}`);
+}
+
 export async function verifyTurnstile(
   token: string | undefined | null,
   remoteIp?: string,
@@ -38,7 +48,10 @@ export async function verifyTurnstile(
   // nul (la dev key ne peut pas être utilisée en prod — clé publique connue).
   if (DEV_KEYS.has(secret)) return true;
 
-  if (!token) return false;
+  if (!token) {
+    journaliserRefus(["jeton-absent"]);
+    return false;
+  }
 
   try {
     const ctrl = new AbortController();
@@ -52,10 +65,18 @@ export async function verifyTurnstile(
       signal: ctrl.signal,
     });
     clearTimeout(timeout);
-    if (!res.ok) return false;
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
+    if (!res.ok) {
+      journaliserRefus([`http-${res.status}`]);
+      return false;
+    }
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: unknown };
+    if (data.success === true) return true;
+    const codes = data["error-codes"];
+    journaliserRefus(Array.isArray(codes) ? codes : []);
+    return false;
   } catch {
+    // Délai dépassé ou réseau coupé. Le message d'origine n'est pas recopié.
+    journaliserRefus(["cloudflare-injoignable"]);
     return false;
   }
 }

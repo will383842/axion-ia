@@ -37,6 +37,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
+import { NOM_ESPACE_CLIENT_INVITATION, NOM_ESPACE_CLIENT_LIEN } from "./espace-client-noms";
 import { DORMANTS, gabaritEteintParInterrupteur } from "@/server/email/apercu/catalogue";
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
@@ -85,6 +86,12 @@ function fichiersDeProduction(): string[] {
   return trouves;
 }
 
+/** Gabarits que leur émetteur nomme par une constante du dossier des gabarits, jamais en toutes lettres. */
+const PAR_CONSTANTE: Readonly<Record<string, string>> = {
+  [NOM_ESPACE_CLIENT_INVITATION]: "NOM_ESPACE_CLIENT_INVITATION",
+  [NOM_ESPACE_CLIENT_LIEN]: "NOM_ESPACE_CLIENT_LIEN",
+};
+
 describe("registre des gabarits — aucun orphelin", () => {
   const fichiers = fichiersDeProduction();
   const sources = fichiers.map((f) => readFileSync(f, "utf8"));
@@ -100,7 +107,10 @@ describe("registre des gabarits — aucun orphelin", () => {
   it(`${"🔴"} chaque gabarit est cité par du code de production`, () => {
     const dormants = new Set<string>(DORMANTS);
     const orphelins = EMAIL_TEMPLATE_NAMES.filter((n) => !dormants.has(n)).filter(
-      (nom) => !sources.some((source) => source.includes(nom)),
+      (nom) =>
+        !sources.some(
+          (s) => s.includes(nom) || (nom in PAR_CONSTANTE && s.includes(PAR_CONSTANTE[nom]!)),
+        ),
     );
 
     expect(

@@ -21,3 +21,25 @@ export function trackEvent(
     plausible(name, options);
   }
 }
+
+/**
+ * Le même événement, sans la requête de l'adresse. Plausible lit `location.href`
+ * pendant l'appel : la requête est retirée le temps de celui-ci, puis remise.
+ *
+ * La méthode NATIVE est appelée : Next remplace `history.replaceState` par la
+ * sienne, qui préviendrait le routeur pour rien.
+ */
+export function trackEventSansRequete(name: string, props: Record<string, string>): void {
+  if (typeof window === "undefined") return;
+  const { pathname, href } = window.location;
+  const poser = (url: string) =>
+    History.prototype.replaceState.call(window.history, window.history.state, "", url);
+  try {
+    poser(pathname);
+    trackEvent(name, { props });
+  } catch {
+    // Une mesure ne gêne jamais un dépôt.
+  } finally {
+    poser(href);
+  }
+}

@@ -9,6 +9,8 @@
  * stockage. Les deux sont ici des pièges qui lèvent : un seul appel ferait rougir.
  */
 
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { piege } = vi.hoisted(() => ({
@@ -156,6 +158,13 @@ describe("sans variables d'environnement, rien ne s'active", () => {
 });
 
 describe("le compartiment des sauvegardes est refusé", () => {
+  it("la seconde copie de la base est dans la liste, sous le nom que le script utilise", () => {
+    const script = readFileSync("scripts/backup-postgres-r2.sh", "utf8");
+    const nom = /^BUCKET_VERROUILLE="([^"]+)"$/m.exec(script)![1]!;
+    expect(COMPARTIMENTS_INTERDITS).toContain(nom);
+    expect(partagesActifs({ ...COMPLET, R2_PARTAGES_BUCKET_NAME: nom })).toBe(false);
+  });
+
   it("par son nom connu", () => {
     for (const b of COMPARTIMENTS_INTERDITS) {
       expect(partagesActifs({ ...COMPLET, R2_PARTAGES_BUCKET_NAME: b }), b).toBe(false);

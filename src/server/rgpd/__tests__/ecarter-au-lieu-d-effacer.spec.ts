@@ -27,6 +27,7 @@ const alerteTrouvee = vi.fn();
 const alerteMiseAJour = vi.fn();
 const coupure = vi.fn(async () => {});
 const espaceClient = vi.fn();
+const nonRanges = vi.fn();
 
 const interdit = (...a: unknown[]): never => {
   suppressions(...a);
@@ -76,6 +77,7 @@ vi.mock("@/server/guides-reseau/mise-a-l-ecart", () => ({
 }));
 vi.mock("@/lib/rgpd-erase", () => ({
   ecarterRapportsAvantAuditPourEmail: (...a: unknown[]) => rapports(...a),
+  ecarterEmailsNonRangesPour: (...a: unknown[]) => nonRanges(...a),
 }));
 vi.mock("@/lib/rgpd-presentation-coupure", () => ({
   couperPresentationsPourEmail: (...a: unknown[]) => coupure(...(a as [])),
@@ -119,6 +121,7 @@ beforeEach(() => {
     alerteMiseAJour,
     coupure,
     espaceClient,
+    nonRanges,
   ]) {
     f.mockReset();
   }
@@ -131,6 +134,7 @@ beforeEach(() => {
   rapports.mockResolvedValue({ ecartes: 0, annules: 0 });
   coupure.mockResolvedValue(undefined);
   espaceClient.mockResolvedValue(0);
+  nonRanges.mockResolvedValue({ ecartes: 0 });
   crm.mockResolvedValue({ status: "deferred", detail: "fermé" });
   alerte.mockResolvedValue({ id: "al-1" });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -233,6 +237,26 @@ describe("Écarter au lieu d'effacer (décision du 11/11/2026)", () => {
     );
   });
 
+  it("e-mails non rangés : mis à l'écart si l'adresse est prouvée, jamais sur la parole d'un tiers", async () => {
+    await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "message-prive" });
+    expect(nonRanges).not.toHaveBeenCalled();
+    nonRanges.mockResolvedValue({ ecartes: 3 });
+    const r = await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "libre-service" });
+    expect(nonRanges).toHaveBeenCalledWith(ADRESSE, expect.any(Date));
+    expect(r.emailsNonRangesEcartes).toBe(3);
+    expect(JSON.stringify(journal.mock.calls.at(-1))).toContain('"emailsNonRangesEcartes":3');
+  });
+
+  it("🔴 e-mails non rangés en panne : l'étape est nommée, la preuve et l'alerte partent", async () => {
+    nonRanges.mockRejectedValue(new Error("base"));
+    const r = await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "console" });
+    expect(r.etapesEnEchec).toEqual(["emails-non-ranges"]);
+    expect(journal).toHaveBeenCalled();
+    expect(String((alerte.mock.calls[0]?.[0] as { message: string }).message)).toContain(
+      "à reprendre à la main : emails-non-ranges",
+    );
+  });
+
   it("console (après vérification) : lettre et rapports avant audit sont mis à l'écart", async () => {
     await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "console" });
     expect(abonnes).toHaveBeenCalledTimes(1);
@@ -261,7 +285,7 @@ describe("Écarter au lieu d'effacer (décision du 11/11/2026)", () => {
         .split(",")
         .map((n) => n.trim())
         .filter(Boolean),
-    ).toEqual(["ecarterRapportsAvantAuditPourEmail"]);
+    ).toEqual(["ecarterEmailsNonRangesPour", "ecarterRapportsAvantAuditPourEmail"]);
     for (const f of ["src/server/rgpd/ecarter-au-lieu-d-effacer.ts", ...imports]) {
       const code = lire(f)
         .replace(/\/\*[\s\S]*?\*\//g, "")

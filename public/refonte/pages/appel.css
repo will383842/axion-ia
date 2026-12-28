@@ -140,6 +140,7 @@
 .p27 .rdm.fond2{background:radial-gradient(70% 220px at 90% 0,var(--color-rdv-halo) 0,color-mix(in srgb,var(--color-rdv-halo) 0%,transparent) 100%),linear-gradient(180deg,var(--soft) 0,var(--bg) 360px);border-top:0}
 .p27 .rdm.fond2::before{content:"";display:block;height:6px;background:var(--terra)}
 .p27 .rdm .retour{display:inline-flex;align-items:center;gap:6px;min-height:48px;font-weight:800}
+.p27 .rdm .retour svg{width:22px;height:22px}
 .p27 .rdm .etape2{width:min(100% - 2*var(--hg),1120px);margin-inline:auto;padding:18px 0 64px}
 .p27 .rdm .mise{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:6px}
 @media(min-width:900px){.p27 .rdm .etape2{padding:26px 0 88px}
