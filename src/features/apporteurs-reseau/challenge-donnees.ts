@@ -627,7 +627,8 @@ async function paliersAPublier(
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
   });
   const unique = [{ marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents }];
-  if (!challengesPaliersActifs() && nb > 1) return "paliers_eteints";
+  // La Carte (`annuel`) promet un versement par niveau : le constat ne le fait que réglage allumé.
+  if (!challengesPaliersActifs() && (nb > 1 || c.niveau === "annuel")) return "paliers_eteints";
   // D'avant les paliers : le constat lui posera un palier égal à sa règle.
   if (nb === 0 && c.version === null && c.niveau === null) return unique;
   return (await lirePaliers([c], tx)).get(c.id) ?? "paliers_non_lus";
