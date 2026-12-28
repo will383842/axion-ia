@@ -2,11 +2,11 @@
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
-import { TEXTES_ETAT_PAGE_WEB } from "../_v10/accueil/etat-page-web";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
+import { PAGE_ATTEND_PHOTO } from "../_communs/textes-page-web";
 import { LienAvenantPage } from "../_communs/LienAvenantPage";
 import { EspaceCadre } from "../EspaceCadre";
 
@@ -398,9 +398,7 @@ export function MaPageV2({
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
           {/* Sans motif ni photo, rien n'est « à refaire » : la page attend une première photo. */}
           {!vue.motifPhoto && !vue.aUnePhoto ? (
-            <p className="text-[18px] leading-relaxed font-bold">
-              {TEXTES_ETAT_PAGE_WEB.phrases.photo_a_refaire}
-            </p>
+            <p className="text-[18px] leading-relaxed font-bold">{PAGE_ATTEND_PHOTO}</p>
           ) : (
             <>
               <p className="text-[18px] leading-relaxed font-bold">{T1.etats.photo_a_refaire}</p>
