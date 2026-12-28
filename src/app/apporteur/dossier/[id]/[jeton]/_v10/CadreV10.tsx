@@ -41,14 +41,14 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
 const ICONE: Record<Onglet, NomIcone> = {
   accueil: "accueil",
   entreprises: "entreprises",
-  mapage: "moi",
-  commissions: "commissions",
+  mapage: "globe",
+  commissions: "compte",
   stats: "activite",
   challenge: "coche",
-  documents: "compte",
-  supports: "fiche",
+  documents: "moi",
+  supports: "imprimer",
   factures: "fiche",
-  aide: "aide",
+  aide: "bouee",
 };
 
 const SUFFIXES: Record<Onglet, string> = {
@@ -70,7 +70,7 @@ const OMBRE_PANNEAU =
 const DEGRADE_PANNEAU =
   "bg-[linear-gradient(165deg,var(--color-mocha-soft),var(--color-mocha)_52%,var(--color-ink))]";
 const DEGRADE_BRIQUE =
-  "bg-[linear-gradient(135deg,var(--color-terracotta),var(--color-terracotta)_55%,var(--color-terracotta-deep))]";
+  "bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)]";
 /** Le fond de la tuile et la couleur de l'icône, par rubrique (barre latérale). */
 const TUILE: Partial<Record<Onglet | "journee", string>> = {
   accueil:
@@ -78,16 +78,16 @@ const TUILE: Partial<Record<Onglet | "journee", string>> = {
   entreprises:
     "bg-[color-mix(in_srgb,var(--color-pep-safran)_20%,transparent)] text-[var(--color-pep-safran)]",
   commissions:
-    "bg-[color-mix(in_srgb,var(--color-pep-or-light)_18%,transparent)] text-[var(--color-pep-or-light)]",
+    "bg-[color-mix(in_srgb,var(--color-pep-jaune-clair)_18%,transparent)] text-[var(--color-pep-jaune-clair)]",
   journee:
     "bg-[color-mix(in_srgb,var(--color-pep-safran)_20%,transparent)] text-[var(--color-pep-safran)]",
   mapage:
-    "bg-[color-mix(in_srgb,var(--color-pep-vert-light)_20%,transparent)] text-[var(--color-pep-vert-light)]",
+    "bg-[color-mix(in_srgb,var(--color-terracotta-on-mocha)_22%,transparent)] text-terracotta-on-mocha",
   supports: "bg-white/10 text-mocha-fg",
   documents: "bg-white/10 text-mocha-fg",
   aide: "bg-[color-mix(in_srgb,var(--color-terracotta-on-mocha)_22%,transparent)] text-terracotta-on-mocha",
 };
-/** La marque : le fichier officiel, jamais redessiné, posé sur une pastille claire. */
+/** La marque : le fichier officiel, jamais redessiné, seul : sa pilule blanche le protège sur mocha (charte § 3). */
 const LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
 
 function Logo({ className }: { className: string }) {
@@ -106,7 +106,9 @@ function TitreAccentue({ titre }: { titre: React.ReactNode }) {
   return (
     <>
       {avant}
-      <em data-accent="">{mot}</em>
+      <em data-accent="" className="text-terracotta font-serif font-normal italic">
+        {mot}
+      </em>
       {apres}
     </>
   );
@@ -121,7 +123,7 @@ const TEXTE_BARRE = "font-sans text-[1.125rem] font-semibold tracking-normal whi
  * Sous 240 px (zoom de 200 % sur un téléphone de 390 px), « Commissions » à 18 px (~118 px) ne tient plus
  * dans une case, même à deux colonnes : la barre passe en une colonne, icône à gauche du libellé.
  */
-const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 max-[239px]:min-h-[48px] max-[239px]:flex-row max-[239px]:justify-start max-[239px]:gap-3 max-[239px]:px-3 ${TEXTE_BARRE}`;
+const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 max-[239px]:min-h-[48px] max-[239px]:flex-row max-[239px]:justify-start max-[239px]:gap-2 max-[239px]:px-1 ${TEXTE_BARRE}`;
 
 function libelle(o: Onglet, court: boolean): string {
   if (o === "documents") return T.mesDocuments;
@@ -146,15 +148,23 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   return (
     <details className="group">
       <summary
-        className={`flex min-h-[48px] cursor-pointer list-none items-center gap-3 rounded-xl px-3 text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
-          surMocha ? "text-mocha-fg-muted hover:bg-white/10" : "text-fg-soft hover:bg-sand"
+        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
+          surMocha
+            ? "text-mocha-fg-muted min-h-[44px] px-2 hover:bg-white/10"
+            : "text-fg-soft hover:bg-sand min-h-[48px] px-3"
         }`}
       >
-        <Icone nom="deconnexion" taille={22} />
+        {surMocha ? (
+          <span className="text-mocha-fg-muted grid size-9 shrink-0 place-items-center rounded-lg bg-white/10">
+            <Icone nom="deconnexion" taille={22} />
+          </span>
+        ) : (
+          <Icone nom="deconnexion" taille={22} />
+        )}
         {T.deconnexion}
       </summary>
       <div
-        className={`mt-2 rounded-xl p-4 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
+        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
       >
         <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
         <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
@@ -165,7 +175,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3"
           >
             {T.deconnexionConfirmer}
           </button>
@@ -193,7 +203,7 @@ function LienPanneau({
   const contenu = (
     <>
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-xl ${actif ? "bg-white/20 text-white" : tuile}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-lg ${actif ? "bg-white/20 text-white" : tuile}`}
       >
         <Icone nom={icone ?? ICONE[o]} taille={22} />
       </span>
@@ -201,7 +211,7 @@ function LienPanneau({
     </>
   );
   const base =
-    "relative flex min-h-[48px] items-center gap-3 rounded-2xl px-2 text-[18px] font-semibold";
+    "relative flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -296,7 +306,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       "commissions",
       "commissions",
       T.barre.commissions,
-      "commissions",
+      ICONE.commissions,
       actifMenu === "commissions",
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
@@ -307,8 +317,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const dansPlus: Onglet[] = sansAide ? [...horsBarre, "aide"] : horsBarre;
   const plusActif = surJourneeIa || (actifMenu !== null && dansPlus.includes(actifMenu));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
-  const ressources: Onglet[] = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
-  if (sansAide) ressources.push("aide");
+  const ressources: Onglet[] = visibles.filter(
+    (o) => !TRAVAIL.includes(o) && o !== "documents" && o !== "aide",
+  );
+  const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
   const sousOnglets: OngletSouligne[] = [];
@@ -326,12 +338,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   }
 
   const depuis = moisAnnee(signeLe);
-  const colonne = enConsole ? "min-h-[640px]" : "sticky top-4 h-[calc(100dvh-2rem)]";
+  const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
-      <div className="mt-3">
+      <div className="mt-2">
         <p className="text-mocha-fg-muted px-2 text-[18px] font-bold">{titreGroupe}</p>
-        <ul className="mt-1 flex flex-col gap-1">
+        <ul className="flex flex-col">
           {liste.map((o) => (
             <Fragment key={o}>
               <li>
@@ -391,7 +403,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   return (
     <div
       data-cadre-v10=""
-      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[304px_minmax(0,1fr)] min-[1280px]:grid-cols-[320px_minmax(0,1fr)]`}
+      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[304px_minmax(0,1fr)] min-[1280px]:grid-cols-[312px_minmax(0,1fr)]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
         {T.aller}
@@ -400,16 +412,14 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       {/* Ordinateur : le panneau mocha flottant. */}
       <aside className="hidden p-3 min-[900px]:block">
         <div
-          className={`bg-mocha text-mocha-fg ${DEGRADE_PANNEAU} flex flex-col overflow-y-auto rounded-3xl p-3.5 ${OMBRE_PANNEAU} ${colonne}`}
+          className={`bg-mocha text-mocha-fg ${DEGRADE_PANNEAU} flex scroll-pb-[160px] [scrollbar-width:thin] flex-col overflow-y-auto rounded-3xl px-3.5 pt-3.5 ${OMBRE_PANNEAU} ${colonne}`}
         >
-          <div className="bg-bg flex min-h-[56px] shrink-0 items-center justify-center rounded-2xl px-4 py-1.5">
-            <Logo className="h-11 w-auto" />
-          </div>
-          <div className="mt-3 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-3 text-center">
+          <Logo className="mx-auto h-auto w-[108px] shrink-0" />
+          <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center">
             <span className="rounded-full shadow-[0_0_0_3px_var(--color-pep-safran),0_10px_18px_-6px_var(--color-ink)]">
-              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-20 text-[28px]" />
+              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-16 text-[26px]" />
             </span>
-            <p className="mt-2 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
+            <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
             {depuis ? <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p> : null}
           </div>
           {!enConsole && visibles.includes("entreprises") && lien("entreprises") !== null ? (
@@ -426,10 +436,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             {groupe(T.groupeTravail, travail)}
             {groupe(T.groupeRessources, ressources)}
           </nav>
-          <div className="mt-auto flex flex-col gap-1 pt-3">
+          {/* Toujours visible, même sur un écran bas : le reste du menu défile derrière. */}
+          <div className="bg-ink sticky bottom-0 z-10 -mx-3.5 mt-auto flex shrink-0 flex-col rounded-t-2xl px-3.5 py-2">
             {aMonCompte ? (
               <LienPanneau o="documents" actif={allume("documents")} href={lien("documents")} />
             ) : null}
+            {aAide ? <LienPanneau o="aide" actif={allume("aide")} href={lien("aide")} /> : null}
             {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha />}
           </div>
         </div>
@@ -457,8 +469,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <a
               href={lien("aide") ?? undefined}
               aria-current={actif === "aide" ? "page" : undefined}
-              className="text-terracotta-deep flex min-h-[48px] items-center px-[12px] text-[18px] font-bold max-[399px]:px-[8px]"
+              className="text-terracotta-deep flex min-h-[48px] items-center gap-[6px] px-[12px] text-[18px] font-bold max-[399px]:px-[8px] max-[239px]:px-[4px]"
             >
+              <Icone nom="bouee" taille={22} className="max-[239px]:hidden" />
               {T.aide}
             </a>
           ) : null}
@@ -485,13 +498,13 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
+        <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
           <TitreAccentue titre={titre} />
         </h1>
         {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
-            <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} passeALaLigne />
+            <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
           </div>
         ) : null}
         {children}

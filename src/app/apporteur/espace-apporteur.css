@@ -109,11 +109,11 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] h1 em[data-accent] {
   font-family: "Fraunces accent", var(--font-serif);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-variation-settings:
     "opsz" 144,
     "SOFT" 100;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--color-terracotta);
 }
 /* Les cartes de papier des vues : ombre en couches. */
@@ -123,13 +123,12 @@ header.h-14[class*="bg-mocha"] > :last-child {
     0 12px 24px -10px color-mix(in srgb, var(--color-mocha) 16%, transparent),
     0 28px 48px -26px color-mix(in srgb, var(--color-mocha) 22%, transparent);
 }
-/* Les boutons pleins brique des vues : en dégradé. */
-[data-cadre-v10] main :is(a, button).bg-terracotta {
+/* Les boutons pleins brique des vues : en dégradé. Désactivés ou survolés, ils gardent le fond uni de leurs classes. */
+[data-cadre-v10] main :is(a, button).bg-terracotta:not(:disabled, :hover) {
   background-image: linear-gradient(
     135deg,
-    var(--color-terracotta),
-    var(--color-terracotta) 55%,
-    var(--color-terracotta-deep)
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%
   );
   box-shadow: 0 8px 18px -8px var(--color-terracotta);
 }

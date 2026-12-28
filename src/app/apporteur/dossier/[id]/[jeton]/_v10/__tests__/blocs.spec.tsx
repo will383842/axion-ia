@@ -37,7 +37,7 @@ describe("blocs V10", () => {
     expect(h).toContain('href="?x=1"');
   });
 
-  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, défilement", () => {
+  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, aucun onglet caché", () => {
     const h = html(
       <OngletsSoulignes
         etiquette="Sections"
@@ -51,7 +51,8 @@ describe("blocs V10", () => {
     expect(h).toContain('aria-label="Sections"');
     expect(h.match(/aria-current="page"/g)).toHaveLength(1);
     expect(h).toContain("min-h-[48px]");
-    expect(h).toContain("overflow-x-auto");
+    expect(h).toContain("flex flex-wrap");
+    expect(h).not.toMatch(/overflow-x-auto|flex-nowrap/);
     expect(h).toContain("whitespace-nowrap");
   });
 
@@ -172,7 +173,7 @@ describe("blocs V10", () => {
     expect(html(<PastilleInitiales nom="  " />)).toContain(">?<");
   });
 
-  it("icônes : les 24 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
+  it("icônes : les 26 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
     const attendues = [
       "accueil",
       "entreprises",
@@ -180,6 +181,8 @@ describe("blocs V10", () => {
       "clients",
       "moi",
       "compte",
+      "globe",
+      "bouee",
       "aide",
       "deconnexion",
       "declarer",
