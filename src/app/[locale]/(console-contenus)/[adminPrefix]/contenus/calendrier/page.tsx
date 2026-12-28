@@ -1,7 +1,7 @@
 // Calendrier du mois (lot L3) : Server Component, mois choisi par `?mois=AAAA-MM`.
 // Une panne de lecture remonte à `error.tsx` : jamais « Rien de prévu » à sa place.
 import { auth } from "@/auth";
-import { voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import {
   aujourdhuiParis,
   bornesMois,
@@ -30,7 +30,7 @@ export default async function PageCalendrier({
   const [annee, numero] = mois.split("-").map(Number) as [number, number];
   const { debut, fin } = bornesMois(annee, numero);
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  const ecriture = voitLesCampagnes(session?.user?.role);
+  const ecriture = peutLancerCampagne(session?.user?.role);
   const [jours, campagnes]: [ReadonlyArray<JourCalendrier>, DonneesCampagnesMois] =
     await Promise.all([lireCalendrier(debut, fin), lireCampagnesDuMois(debut, fin, maintenant)]);
   return (

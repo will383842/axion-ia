@@ -40,7 +40,7 @@ import PageAssistant from "@/app/[locale]/(admin)/[adminPrefix]/content-gen/camp
 import PageCouverture from "@/app/[locale]/(admin)/[adminPrefix]/content-gen/coverage/page";
 import PageCalendrier from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/calendrier/page";
 import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
-import { voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 
 const SANS_DROIT = ["reader", "secretaire", "responsable_qualite"];
 const AVEC_DROIT = ["super_admin", "admin", "editor"];
@@ -75,7 +75,7 @@ it("la condition d'affichage est le droit réel des actions (requireAdmin)", asy
       () => true,
       () => false,
     );
-    expect(voitLesCampagnes(role), role).toBe(permis);
+    expect(peutLancerCampagne(role), role).toBe(permis);
   }
 });
 

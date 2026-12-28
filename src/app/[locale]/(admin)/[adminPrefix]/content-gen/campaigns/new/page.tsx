@@ -17,7 +17,8 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
-import { SansAccesCampagnes, voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { prisma } from "@/lib/prisma";
 
 import { CampaignWizardV2 } from "./_v2/CampaignWizardV2";
@@ -55,7 +56,7 @@ export default async function CampaignNewPage({ params, searchParams }: PageProp
   const { preset, ville } = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  if (!voitLesCampagnes(session.user.role)) {
+  if (!peutLancerCampagne(session.user.role)) {
     return (
       <AdminPageShell>
         <AdminPageHeader title="Nouvelle campagne" />

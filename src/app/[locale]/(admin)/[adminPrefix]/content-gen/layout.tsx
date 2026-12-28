@@ -13,7 +13,7 @@ import {
 } from "@/server/content-gen/alertes-budget-lecture";
 import Link from "next/link";
 import { auth } from "@/auth";
-import { voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { prisma } from "@/lib/prisma";
@@ -110,7 +110,7 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
             </span>
           )}
         </nav>
-        {voitLesCampagnes(session?.user?.role) ? (
+        {peutLancerCampagne(session?.user?.role) ? (
           <Link href={`${base}/campaigns/new`} className="admin-button-cta admin-button-xs">
             + Nouvelle campagne
           </Link>

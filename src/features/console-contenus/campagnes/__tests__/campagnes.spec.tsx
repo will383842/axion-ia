@@ -21,14 +21,18 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT:${url}`);
   },
 }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: role() } }) }));
 vi.mock("next/cache", () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
   unstable_cache: (f: unknown) => f,
 }));
-vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+const saisies = new Map<string, string>();
+vi.mock("@/lib/redis", () => ({
+  redis: { set: async () => "OK", get: async (cle: string) => saisies.get(cle) ?? null },
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const lancement = vi.fn();
+const liste = vi.fn(() => ({ rows: [] as unknown[] }));
 vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
@@ -48,7 +52,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   launchCampaign: async () => undefined,
   pauseCampaign: (...a: unknown[]) => pause(...a),
   resumeCampaign: (...a: unknown[]) => reprise(...a),
-  listCampaigns: async () => ({ rows: [] }),
+  listCampaigns: async () => liste(),
 }));
 
 import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
@@ -563,6 +567,47 @@ describe("page", () => {
     );
     expect(screen.getByRole("heading", { name: "Vos sujets" })).toBeTruthy();
     expect(document.getElementById("nouvelle")!.textContent).toContain("Refus d'essai.");
+  });
+
+  it("après un refus : la page rend les titres tapés, et le formulaire les fait suivre", async () => {
+    role.mockReturnValue("admin");
+    saisies.set("f156:saisie:u1:nouvelle", "Mon titre tapé avant le refus");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "offre:journee-ia",
+          famille: "guides",
+          debut: "2026-12-28",
+          saisie: "1",
+        }),
+      }),
+    );
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toHaveProperty(
+      "value",
+      "Mon titre tapé avant le refus",
+    );
+    expect(document.querySelector('input[name="saisie"]')).toBeTruthy();
+    saisies.clear();
+  });
+
+  it("rôle qui ne peut pas lire les campagnes : un message, pas une page d'erreur", async () => {
+    role.mockReturnValue("reader");
+    liste.mockClear();
+    render(await PageCampagnes({ params }));
+    expect(screen.getByText("Votre accès ne permet pas de voir les campagnes.")).toBeTruthy();
+    expect(liste).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "+ Nouvelle campagne" })).toBeNull();
+  });
+
+  it("toute autre panne de lecture remonte", async () => {
+    role.mockReturnValue("admin");
+    liste.mockImplementationOnce(() => {
+      throw new Error("base coupée");
+    });
+    await expect(PageCampagnes({ params })).rejects.toThrow("base coupée");
   });
 
   it("?lancer= : « Fait » est dit dans la section visée", async () => {

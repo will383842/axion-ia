@@ -666,7 +666,7 @@
 }
 @media (max-width: 900px) {
   .cc-app {
-    /* `minmax(0, …)` : un contenu large (mois, tableau) défile dans son cadre, pas la page. */
+    /* `1fr` seul prend la largeur du plus large contenu : la page défilait au téléphone. */
     grid-template-columns: minmax(0, 1fr);
   }
   .cc-app .cc-side {
