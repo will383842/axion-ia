@@ -36,6 +36,10 @@ vi.mock("@/features/apporteurs-reseau/challenge-pourquoi", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengePrime: {
+      findFirst: vi.fn(async ({ where }) => {
+        primes.ou.push(where);
+        return { challengeId: "c1", montantHtCents: 8_800 };
+      }),
       findMany: vi.fn(async ({ where }) => {
         primes.ou.push(where);
         return primes.lignes;
@@ -299,6 +303,23 @@ describe("explication d'une prime", () => {
   it("refus de la porte (prime pas montrée, autre apporteur) : rien", async () => {
     primes.reponse = { ok: false, code: "inconnue" };
     expect(await primeDe()).toBeUndefined();
+  });
+
+  it("personne présentée : le challenge et la règle, pour CET apporteur seulement", async () => {
+    primes.reponse = { ok: false, code: "presentation" };
+    primes.challenge = { titre: "Présenter un contact" } as never;
+    expect(await primeDe()).toEqual({
+      titre: "Présenter un contact",
+      montantHtCents: 8_800,
+      presentation: true,
+      niveau: null,
+      journees: null,
+    });
+    expect(primes.ou).toContainEqual({
+      id: "p1",
+      apporteurId: "a1",
+      statut: { in: ["validee", "a_reprendre"] },
+    });
   });
 
   it("règlement qui exclut tout décompte : ni Journées ni seuil", async () => {

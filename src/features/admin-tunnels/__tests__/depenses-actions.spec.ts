@@ -105,6 +105,12 @@ describe("ajouterDepenseAction", () => {
     expect(creer).not.toHaveBeenCalled();
   });
 
+  it("le rédacteur, à qui la rubrique est fermée, ne saisit pas", async () => {
+    session = { user: { email: "r@axion-ia.com", role: "editor" } };
+    expect(await vers(ajouterDepenseAction(form(VALIDE)))).toContain("?erreur=");
+    expect(creer).not.toHaveBeenCalled();
+  });
+
   it("une panne d'écriture est dite, pas avalée", async () => {
     creer.mockRejectedValueOnce(new Error("base indisponible"));
     expect(await vers(ajouterDepenseAction(form(VALIDE)))).toContain("?erreur=");

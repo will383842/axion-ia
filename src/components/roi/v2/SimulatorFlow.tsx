@@ -362,7 +362,7 @@ export function SimulatorFlow({
         </div>
       ) : null}
 
-      <p className="mt-8 text-[12.5px] leading-relaxed text-[var(--sim-fg-muted)]">
+      <p className="mt-8 text-[16px] leading-relaxed text-[var(--sim-fg-muted)]">
         {stepIndex === 0
           ? "Une dizaine de questions, environ trois minutes. Aucune inscription, et rien n'est transmis : tout se calcule dans votre navigateur."
           : "Aucune inscription, aucune donnée transmise pendant le questionnaire : tout se calcule dans votre navigateur."}

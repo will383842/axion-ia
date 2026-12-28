@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { lienCible } from "@/server/qualiopi/alertes/lien-cible";
+import { motifFermeture } from "@/lib/alertes/motif-fermeture";
 import { segmentsAvecTelephone } from "@/server/qualiopi/alertes/telephone-message";
 import { libellesDesCibles, texteCible } from "@/server/qualiopi/alertes/libelle-cible";
 
@@ -24,6 +25,7 @@ import {
   countAlertesActives,
   countNonLues,
   listAlertes,
+  listAlertesResolues,
 } from "@/server/qualiopi/alertes/alertes-service";
 import { AlerteActions } from "@/components/admin/qualiopi/AlerteActions";
 import { AlertesLiveBadge } from "@/components/admin/qualiopi/AlertesLiveBadge";
@@ -136,9 +138,53 @@ function GroupeHeader({
 // Page
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Les dernières alertes fermées, avec leur motif. Lecture seule. */
+async function AlertesFermees({ retour }: { retour: string }): Promise<React.ReactElement> {
+  const fermees = await listAlertesResolues(PLAFOND_ALERTES);
+  return (
+    <AdminPageShell width="wide">
+      <AdminPageHeader
+        title="Alertes fermées"
+        description={`Les ${PLAFOND_ALERTES} dernières alertes fermées, avec le motif de leur fermeture.`}
+      />
+      <p className="mb-[var(--space-admin-5)] text-[length:var(--text-admin-sm)]">
+        <Link href={retour} className="underline">
+          Revenir aux alertes actives
+        </Link>
+      </p>
+      {fermees.length === 0 ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-soft)]">
+          Aucune alerte fermée.
+        </p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-[var(--space-admin-3)] p-0">
+          {fermees.map((a) => (
+            <li
+              key={a.id}
+              className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-4)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-soft)]"
+            >
+              <p className="m-0 font-semibold text-[color:var(--color-admin-fg)]">{a.titre}</p>
+              <p className="m-0 mt-[var(--space-admin-1)]">{a.message}</p>
+              <p className="m-0 mt-[var(--space-admin-2)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                Fermée le{" "}
+                {a.resolueAt?.toLocaleString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
+                . {motifFermeture(a)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AdminPageShell>
+  );
+}
+
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams: Promise<{ niveau?: string }>;
+  searchParams: Promise<{ niveau?: string; vue?: string }>;
 }
 
 export default async function QualiopiAlertesPage({ params, searchParams }: PageProps) {
@@ -156,6 +202,8 @@ export default async function QualiopiAlertesPage({ params, searchParams }: Page
     constante. `lienCible` le reçoit et ne compose rien sans lui.
   */
   const baseAdmin = `/${locale}/${adminPrefix}`;
+
+  if (sp.vue === "fermees") return <AlertesFermees retour={self} />;
 
   /*
     🔴 L'ÉTAT DU MOTEUR LUI-MÊME, ET POURQUOI IL DOIT ÊTRE SUR CET ÉCRAN.
@@ -333,6 +381,12 @@ export default async function QualiopiAlertesPage({ params, searchParams }: Page
             </Link>
           );
         })}
+        <Link
+          href={`${self}?vue=fermees`}
+          className="rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] px-[var(--space-admin-4)] py-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)] hover:text-[color:var(--color-admin-fg)]"
+        >
+          Alertes fermées
+        </Link>
       </nav>
 
       {/* Une troncature muette se lit comme une liste complète : on dit le

@@ -19,10 +19,10 @@
  */
 
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Inbox, Megaphone, PhoneCall, Users } from "lucide-react";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardePage } from "@/server/auth/garde-page";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
@@ -128,8 +128,8 @@ function Tableau({
 
 export default async function AnnoncesStatsPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
 
   // Les deux agrégats sont INDÉPENDANTS (deux tables, deux questions) : lancés
   // en parallèle, l'écran coûte le plus lent des deux, pas leur somme.
