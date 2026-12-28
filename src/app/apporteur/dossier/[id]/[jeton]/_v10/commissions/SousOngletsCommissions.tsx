@@ -35,7 +35,7 @@ export function SousOngletsCommissions({
   ];
   return (
     <div className="mt-4">
-      <OngletsSoulignes etiquette={T.etiquetteOnglets} onglets={onglets} passeALaLigne />
+      <OngletsSoulignes etiquette={T.etiquetteOnglets} onglets={onglets} />
     </div>
   );
 }
