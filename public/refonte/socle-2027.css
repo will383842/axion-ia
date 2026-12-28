@@ -622,3 +622,97 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Bouton principal de la maquette (`.btn-p`), une seule définition (REFONTE-386). Il n'habille QUE les pages qui
+   le portaient dans leur feuille : accueil, guide IA et famille audit (par `data-page`), secteurs, simulateur et blog
+   (par leur conteneur `.sc-pg`, `.roi27`, `.bgp`). Les autres pages qui posent `.btn-p` ne sont pas touchées ; une
+   page de plus s'ajoute ici. `:where` garde la spécificité d'origine. Placé après `.p27-btn` pour l'emporter quand
+   un lien porte les deux classes. La disposition (largeur, `.nuit`) reste dans chaque feuille. */
+.p27:where([data-page="accueil"]) .btn-p,
+.p27:where([data-page="guide-ia"]) .btn-p,
+.p27:where([data-page^="audit"]) .btn-p,
+.p27:where([data-page="prix-audit-ia"]) .btn-p,
+.p27 .sc-pg .btn-p,
+.p27 .roi27 .btn-p,
+.p27 .bgp .btn-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1.0625rem/1 var(--font-sans);
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+  transition:
+    background 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+.p27:where([data-page="accueil"]) .btn-p svg,
+.p27:where([data-page="guide-ia"]) .btn-p svg,
+.p27:where([data-page^="audit"]) .btn-p svg,
+.p27:where([data-page="prix-audit-ia"]) .btn-p svg,
+.p27 .sc-pg .btn-p svg,
+.p27 .roi27 .btn-p svg,
+.p27 .bgp .btn-p svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.18s var(--ease);
+}
+.p27:where([data-page="accueil"]) .btn-p:hover,
+.p27:where([data-page="guide-ia"]) .btn-p:hover,
+.p27:where([data-page^="audit"]) .btn-p:hover,
+.p27:where([data-page="prix-audit-ia"]) .btn-p:hover,
+.p27 .sc-pg .btn-p:hover,
+.p27 .roi27 .btn-p:hover,
+.p27 .bgp .btn-p:hover {
+  background: var(--color-terracotta-deep);
+}
+.p27:where([data-page="accueil"]) .btn-p:hover svg,
+.p27:where([data-page="guide-ia"]) .btn-p:hover svg,
+.p27:where([data-page^="audit"]) .btn-p:hover svg,
+.p27:where([data-page="prix-audit-ia"]) .btn-p:hover svg,
+.p27 .sc-pg .btn-p:hover svg,
+.p27 .roi27 .btn-p:hover svg,
+.p27 .bgp .btn-p:hover svg {
+  transform: translateX(4px);
+}
+/* Variante claire, sur fond sombre (le blog n'en a pas). */
+.p27:where([data-page="accueil"]) .btn-p.clair,
+.p27:where([data-page="guide-ia"]) .btn-p.clair,
+.p27:where([data-page^="audit"]) .btn-p.clair,
+.p27:where([data-page="prix-audit-ia"]) .btn-p.clair,
+.p27 .sc-pg .btn-p.clair,
+.p27 .roi27 .btn-p.clair {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+.p27:where([data-page="accueil"]) .btn-p.clair:hover,
+.p27:where([data-page="guide-ia"]) .btn-p.clair:hover,
+.p27:where([data-page^="audit"]) .btn-p.clair:hover,
+.p27:where([data-page="prix-audit-ia"]) .btn-p.clair:hover,
+.p27 .sc-pg .btn-p.clair:hover,
+.p27 .roi27 .btn-p.clair:hover {
+  background: var(--color-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .p27:where([data-page="accueil"]) .btn-p,
+  .p27:where([data-page="guide-ia"]) .btn-p,
+  .p27:where([data-page^="audit"]) .btn-p,
+  .p27:where([data-page="prix-audit-ia"]) .btn-p,
+  .p27 .sc-pg .btn-p,
+  .p27 .roi27 .btn-p,
+  .p27 .bgp .btn-p,
+  .p27:where([data-page="accueil"]) .btn-p svg,
+  .p27:where([data-page="guide-ia"]) .btn-p svg,
+  .p27:where([data-page^="audit"]) .btn-p svg,
+  .p27:where([data-page="prix-audit-ia"]) .btn-p svg,
+  .p27 .sc-pg .btn-p svg,
+  .p27 .roi27 .btn-p svg,
+  .p27 .bgp .btn-p svg {
+    transition: none;
+  }
+}
