@@ -856,7 +856,7 @@ export function CampaignWizardV2({
                   </label>
                   <WeightEditor
                     ariaLabel="Pondération par taille d'entreprise"
-                    options={WIZARD_COMPANY_SIZES}
+                    options={WIZARD_COMPANY_SIZES.filter((o) => o.value !== "ETI")}
                     value={state.audienceSizeWeights}
                     onChange={(next) => update("audienceSizeWeights", next)}
                     inactiveHint="Inactif → audience par défaut."

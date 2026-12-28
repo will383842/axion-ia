@@ -8,6 +8,7 @@ const MESSAGE = "Reprise à 4 articles par jour au lieu de 10, pour tenir dans l
 const reprendre = vi.fn();
 const lister = vi.fn();
 const redirection = vi.fn();
+const ajouter = vi.fn();
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => redirection(url),
@@ -18,7 +19,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   pauseCampaign: vi.fn(),
   launchCampaign: vi.fn(),
   cancelCampaign: vi.fn(),
-  incrementCampaignTarget: vi.fn(),
+  incrementCampaignTarget: (...a: unknown[]) => ajouter(...a),
   archiveCampaign: vi.fn(),
   unarchiveCampaign: vi.fn(),
   deleteCampaignPermanently: vi.fn(),
@@ -112,5 +113,33 @@ describe("reprise au rythme réduit, ancien écran", () => {
       }),
     );
     expect(screen.getAllByRole("status").map((e) => e.textContent)).toContain(MESSAGE);
+  });
+});
+
+describe("campagne à titres, ancien écran", () => {
+  it("« Ajouter » refusé : le motif est écrit", async () => {
+    ajouter.mockRejectedValue(new Error("campaign_titres_fixes"));
+    const ajout = {
+      ok: true as const,
+      nombre: 5,
+      totalAvant: 1,
+      depassement: false,
+      avertissement: {
+        montants: "m",
+        phrases: ["Montants"],
+        estimeUsd: 1,
+        maxUsd: 2,
+        resteJourUsd: null,
+        resteMoisUsd: null,
+      },
+    };
+    render(<CoverageDetailV2 campaign={campagne("running")} adminPrefix="a" ajout={ajout} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Je confirme cette dépense" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter 5 articles" }));
+    await waitFor(() =>
+      expect(
+        screen.getByText("Le nombre d'articles de cette campagne suit sa liste de titres."),
+      ).toBeTruthy(),
+    );
   });
 });

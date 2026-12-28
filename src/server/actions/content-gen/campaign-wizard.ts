@@ -25,6 +25,10 @@ import {
   chiffresDepense,
   controlerActivation,
 } from "@/server/content-gen/campaigns/controle-lancement-pur";
+import {
+  ecrireTitres,
+  poidsBlogFromTitreSeul,
+} from "@/server/content-gen/campaigns/titres-campagne";
 import { avecVerrouLancement } from "@/server/content-gen/campaigns/lancement";
 import {
   evaluerDepense,
@@ -154,6 +158,15 @@ const WizardInputSchema = z
     // Axe 8 — durée fixe ou illimitée.
     durationMode: z.enum(["fixed", "unlimited"]).default("fixed"),
     action: z.enum(["draft", "launch"]),
+    // Campagne à titres : rangée avec la campagne, en BROUILLON seulement (le lancement passe par
+    // l'écran « Lancer », qui contrôle la liste).
+    listeTitres: z
+      .object({
+        offre: z.string().max(60).nullable(),
+        titres: z.array(z.string().min(1).max(200)).min(1).max(200),
+      })
+      .strict()
+      .optional(),
     // Case « Je confirme cette dépense » et montants montrés (lancement seulement).
     confirmationDepense: z
       .object({ confirmee: z.boolean(), montants: z.string().max(200) })
@@ -167,6 +180,20 @@ const WizardInputSchema = z
         code: z.ZodIssueCode.custom,
         path: ["customVilleSlugs"],
         message: "custom_subset requiert au moins 1 ville sélectionnée",
+      });
+    }
+    if (
+      input.listeTitres &&
+      (input.action !== "draft" ||
+        input.durationMode !== "fixed" ||
+        !poidsBlogFromTitreSeul(input) ||
+        input.totalTargetCount !== input.listeTitres.titres.length)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["listeTitres"],
+        message:
+          "une liste de titres exige un brouillon blog_from_title, à durée fixe, d'autant d'articles que de titres",
       });
     }
     if (input.mixMode === "percentage") {
@@ -270,6 +297,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         audienceMixKeys: input.audienceMix ? Object.keys(input.audienceMix).length : 0,
         villeSurroundingMode: input.villeSurroundingMode,
         durationMode: input.durationMode,
+        ...(input.listeTitres ? { nbTitres: input.listeTitres.titres.length } : {}),
         status,
         ...journalConfirmation(confirme),
       },
@@ -292,7 +320,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         : { default: 100 };
     const typeDistribution = input.contentTypeWeights as Record<string, number>;
 
-    const campaign = await prisma.coverageCampaign.create({
+    const creation = {
       data: {
         name: input.name,
         status: statutCree,
@@ -330,7 +358,17 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         ...(statutCree === "running" ? { startedAt: maintenant } : {}),
       },
       select: { id: true, status: true },
-    });
+    } as const;
+    // Campagne et liste de titres ensemble ou pas du tout : sans sa clé, une campagne à titres se
+    // lancerait comme une `blog_from_title` ordinaire (dépense sur des sujets non choisis).
+    const liste = input.listeTitres;
+    const campaign = liste
+      ? await prisma.$transaction(async (tx) => {
+          const c = await tx.coverageCampaign.create(creation);
+          await ecrireTitres(tx, c.id, liste, session.userId);
+          return c;
+        })
+      : await prisma.coverageCampaign.create(creation);
 
     creee = campaign;
 
