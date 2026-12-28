@@ -10,6 +10,11 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+const vus = vi.hoisted(() => ({
+  pdf: [] as (Date | null)[],
+  courriels: [] as string[],
+  telegram: [] as Date[],
+}));
 const env = vi.hoisted(() => {
   const brut = process.env["DATABASE_URL"];
   if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
@@ -39,7 +44,10 @@ vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/envois", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  envoyer: async () => "envoye",
+  envoyer: async (...a: unknown[]) => {
+    vus.courriels.push(JSON.stringify(a));
+    return "envoye";
+  },
 }));
 // Le rendu du PDF et son dépôt (identité de l'organisme, polices, R2) ne sont pas l'objet : le PDF imprime
 // le total reçu, en franchise de TVA. Tout le reste de `commissions.ts` est réel.
@@ -54,7 +62,9 @@ vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => {
       numero: string;
       commissionIds: string[];
       tentative?: string;
+      echeanceFigee?: Date | null;
     }) => {
+      vus.pdf.push(e.echeanceFigee ?? null);
       const [ap, lignes] = await Promise.all([
         base.apporteurReseau.findUniqueOrThrow({
           where: { id: e.apporteurId },
@@ -87,7 +97,9 @@ vi.mock("@/features/apporteurs-reseau/commissions", async (importOriginal) => {
   };
 });
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/annonce", () => ({
-  annoncerAVirer: async () => undefined,
+  annoncerAVirer: async (e: { echeance: Date }) => {
+    vus.telegram.push(e.echeance);
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/annuaire", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -100,6 +112,7 @@ import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma } from "../../../src/lib/prisma";
 import {
+  dateFr,
   echeancePaiement,
   jourParis,
 } from "../../../src/features/apporteurs-reseau/autofacture-donnees";
@@ -115,6 +128,8 @@ const SIREN = "987654324";
 const IBAN = "FR7630006000011234567890189";
 const PREFIXE = "Echeance-figee-";
 const apporteurs: string[] = [];
+const clients: string[] = [];
+const numeros: string[] = [];
 const MOTIF = "adresse";
 const ilYA = (jours: number) => new Date(Date.now() - jours * 86_400_000);
 const jour = (d: Date | null | undefined) => (d ? jourParis(d) : null);
@@ -172,6 +187,8 @@ async function semerPayee(
     },
     select: { id: true },
   });
+  clients.push(client.id);
+  numeros.push(`DA-${court}`, `EF-FAC-${court}`);
   await prisma.commissionApporteur.create({
     data: {
       apporteurId,
@@ -203,6 +220,20 @@ async function emettre(a: string) {
 beforeEach(() => vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true"));
 afterAll(async () => {
   vi.unstubAllEnvs();
+  // Hors transaction : le contenu d'un e-mail part en cascade avec son journal.
+  await prisma.emailLog.deleteMany({ where: { entityId: { in: apporteurs } } });
+  // Pièces, primes et numéros ne se suppriment pas (déclencheurs) : levés pour ce seul ménage d'essai.
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+    await tx.pieceAutofactureApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await tx.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await tx.factureFormation.deleteMany({ where: { clientId: { in: clients } } });
+    await tx.client.deleteMany({ where: { id: { in: clients } } });
+    for (const id of apporteurs)
+      await tx.$executeRaw`DELETE FROM "apporteur_numeros_reserves" WHERE "apporteur_id" = ${id}::uuid`;
+    for (const n of numeros) await tx.$executeRaw`DELETE FROM "numeros_emis" WHERE "numero" = ${n}`;
+    await tx.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
+  });
   await prisma.$disconnect();
 });
 
@@ -214,6 +245,9 @@ describe("échéance d'une facture reçue en retard", () => {
     expect(jour(e.piece.echeanceAt)).toBe(dans30(e.emission));
     expect(jour(e.virement.echeanceFigee)).toBe(dans30(e.emission));
     expect(jour(e.ligne.echeanceFigee)).toBe(dans30(e.emission));
+    expect(jour(vus.pdf.at(-1))).toBe(dans30(e.emission));
+    expect(jour(vus.telegram.at(-1))).toBe(dans30(e.emission));
+    expect(vus.courriels.at(-1)).toContain(`"echeance":"${dateFr(e.piece.echeanceAt!)}"`);
     expect(JSON.stringify(e.espace)).toContain(e.piece.echeanceAt!.toISOString());
   });
 

@@ -318,7 +318,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
-    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
+    effet:
+      "Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission. Le versement unique par mois n'est pas encore branché.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

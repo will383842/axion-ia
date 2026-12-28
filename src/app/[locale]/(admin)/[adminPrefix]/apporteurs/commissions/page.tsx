@@ -461,7 +461,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   }
                   {...(v.numeroPersonne
                     ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
-                    : {})}
+                    : v.echeanceFigee
+                      ? { origineEcheance: "date écrite sur la facture" }
+                      : {})}
                   siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
                   compteFin4={e?.compteFin4 ?? null}
