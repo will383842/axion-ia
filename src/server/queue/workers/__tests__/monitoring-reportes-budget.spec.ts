@@ -31,9 +31,14 @@ vi.mock("@/lib/prisma", () => {
           if (nom === "contentGenConfig" && methode === "upsert") return h.upsert(a as never);
           if (nom === "coverageCampaign" && methode === "count") return 1;
           if (nom === "contentGenJob" && methode === "findMany") {
-            const where = (a as { where?: { errorMessage?: unknown } }).where;
-            return where?.errorMessage
-              ? Array.from({ length: h.reportes }, () => ({ contentType: "blog_article" }))
+            // La lecture des reportés est la seule à combiner deux cas par `OR`.
+            const where = (a as { where?: { OR?: unknown } }).where;
+            return where?.OR
+              ? Array.from({ length: h.reportes }, (_, i) => ({
+                  id: `r${i}`,
+                  contentType: "blog_article",
+                  startedAt: null,
+                }))
               : [];
           }
           return reponses[methode] ?? null;

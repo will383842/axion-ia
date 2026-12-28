@@ -235,6 +235,15 @@ beforeEach(() => {
   alertCampaignDoneMock.mockResolvedValue(undefined);
 });
 
+/** Lignes rendues par la lecture des reportés pour budget, aucun encore commencé. */
+function reportesEnAttente(n: number) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `r${i}`,
+    contentType: "landing_ville",
+    startedAt: null,
+  }));
+}
+
 function getProcessor() {
   startOrchestratorWorker();
   return capturedProcessor.fn!;
@@ -359,9 +368,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "policies") return { publicationSansRelectureAutorisee: true };
       return {};
     });
-    contentGenJobFindManyMock.mockResolvedValue(
-      Array.from({ length: 10 }, () => ({ contentType: "landing_ville" })),
-    );
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(10));
 
     await getProcessor()(MOCK_JOB);
 
@@ -378,23 +385,21 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
       return {};
     });
-    contentGenJobFindManyMock.mockResolvedValue(
-      Array.from({ length: 20 }, () => ({ contentType: "landing_ville" })),
-    );
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(20));
 
     await getProcessor()(MOCK_JOB);
 
-    expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBeGreaterThan(0);
+    expect(sweepStuckJobsMock.mock.calls[0]?.[3]).toMatchObject({ place: 15 });
   });
 
   it.each([
-    // plafond, reportés, place du balayage, place des échecs relancés
-    [1, 1, 1, 0],
-    [15, 15, 7, 0],
-    [15, 12, 7, 3],
+    // plafond, reportés, balayage des autres figés, place gardée aux reportés, échecs relancés
+    [1, 1, 0, 1, 0],
+    [15, 15, 0, 15, 0],
+    [15, 12, 3, 15, 3],
   ])(
-    "plafond %i et %i reportés : balayage %i, échecs relancés %i",
-    async (cap, reportes, balayage, echecs) => {
+    "plafond %i et %i reportés : autres figés %i, gardés %i, échecs relancés %i",
+    async (cap, reportes, balayage, gardes, echecs) => {
       const jour = await import("@/server/content-gen/plan-365/jour");
       vi.mocked(jour.msDepuisDebutJourParis).mockReturnValueOnce(24 * 3_600_000);
       campaignFindManyMock.mockResolvedValue([]);
@@ -404,13 +409,12 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
         if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
         return {};
       });
-      contentGenJobFindManyMock.mockResolvedValue(
-        Array.from({ length: reportes }, () => ({ contentType: "landing_ville" })),
-      );
+      contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(reportes));
 
       await getProcessor()(MOCK_JOB);
 
       expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBe(balayage);
+      expect(sweepStuckJobsMock.mock.calls[0]?.[3]).toMatchObject({ place: gardes });
       expect(drainFailedJobsMock.mock.calls[0]?.[2]).toBe(echecs);
     },
   );
@@ -425,10 +429,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     contentGenJobGroupByMock.mockResolvedValue([
       { contentType: "landing_ville", _count: { _all: 1 } },
     ]);
-    contentGenJobFindManyMock.mockResolvedValue([
-      { contentType: "landing_ville" },
-      { contentType: "landing_ville" },
-    ]);
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(2));
 
     await getProcessor()(MOCK_JOB);
 

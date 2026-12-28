@@ -12,43 +12,32 @@ const DEBUT = new Date("2026-12-27T23:00:00Z");
 beforeEach(() => vi.clearAllMocks());
 
 describe("reportés pour budget : déduits du volume du jour", () => {
-  it("lit les jobs créés avant aujourd'hui, encore en attente pour budget", async () => {
+  it("sépare les reportés en attente de ceux déjà commencés aujourd'hui", async () => {
     findMany.mockResolvedValue([
-      { contentType: "blog_article" },
-      { contentType: "blog_article" },
-      { contentType: "qa_derived" },
+      { id: "a", contentType: "blog_article", startedAt: null },
+      {
+        id: "b",
+        contentType: "blog_article",
+        startedAt: new Date(DEBUT.getTime() + 3_600_000),
+      },
+      { id: "c", contentType: "qa_derived", startedAt: new Date(DEBUT.getTime() - 3_600_000) },
     ]);
     expect(await lireReportesBudget(DEBUT)).toEqual({
       total: 3,
       parType: { blog_article: 2, qa_derived: 1 },
-    });
-    expect(findMany.mock.calls[0]![0].where).toEqual({
-      createdAt: { lt: DEBUT },
-      errorMessage: { startsWith: "report_plafond_" },
-      status: { not: "cancelled" },
-      AND: [
-        // En attente, ou écrit aujourd'hui : la place reste prise après le réveil.
-        { OR: [{ status: "queued" }, { startedAt: { gte: DEBUT } }] },
-        // Une campagne en pause, annulée ou archivée ne retient la place de personne.
-        {
-          OR: [
-            { campaignId: null },
-            {
-              campaign: {
-                status: { in: ["running", "scheduled", "completed"] },
-                archivedAt: null,
-              },
-            },
-          ],
-        },
-      ],
-      // Déjà compté parmi les relances du jour : pas deux fois.
-      NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
+      ecrits: 1,
+      enAttente: new Set(["a", "c"]),
     });
   });
 
   it("10 reportés et plafond 15 : 5 créations au plus", async () => {
-    findMany.mockResolvedValue(Array.from({ length: 10 }, () => ({ contentType: "blog_article" })));
+    findMany.mockResolvedValue(
+      Array.from({ length: 10 }, (_, i) => ({
+        id: `j${i}`,
+        contentType: "blog_article",
+        startedAt: null,
+      })),
+    );
     const { total } = await lireReportesBudget(DEBUT);
     const place = computeCampaignTickBudget({
       dailyTarget: 15,
@@ -62,6 +51,11 @@ describe("reportés pour budget : déduits du volume du jour", () => {
   it("lecture en échec : rien n'est déduit, le tick continue", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     findMany.mockRejectedValue(new Error("base"));
-    expect(await lireReportesBudget(DEBUT)).toEqual({ total: 0, parType: {} });
+    expect(await lireReportesBudget(DEBUT)).toEqual({
+      total: 0,
+      parType: {},
+      ecrits: 0,
+      enAttente: new Set(),
+    });
   });
 });

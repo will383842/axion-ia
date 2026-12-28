@@ -916,14 +916,6 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     antiBurstEnabled: true,
   });
   let globalRoom = allowedNow;
-  // La reprise ignore la déduction des reportés : c'est elle qui remet en file ceux dont l'entrée
-  // est perdue.
-  const placeReprise = computeCampaignTickBudget({
-    dailyTarget: capPerDay,
-    createdToday: consommes,
-    msSinceStartOfDay: msDepuisMinuitParis,
-    antiBurstEnabled: true,
-  });
   // Plan 365 en publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO) : sa voie n'est pas
   // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
   // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
@@ -959,17 +951,22 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       capPerDay,
       shareOfDailyCap: recovery.shareOfDailyCap,
       requeuedToday: requeuedTodayAll,
-      globalRoom: placeReprise,
+      globalRoom,
     });
-    // Quand la déduction remplit le plafond, le balayage garde au moins 1 place (même à plafond 1,
-    // où la part de reprise vaut 0), sans jamais dépasser le plafond réellement consommé.
-    const deductionPleine = reportes.total > 0 && consumedToday >= capPerDay;
-    const placeBalayage = deductionPleine
-      ? Math.max(recoveryRoom, Math.min(1, placeReprise))
-      : recoveryRoom;
-    const stuck = await sweepStuckJobs(genQueue, recovery, placeBalayage);
+    // Les reportés en attente ont déjà leur place : ceux dont l'entrée est perdue reviennent en
+    // file sur ce qui reste du plafond après les articles consommés et ceux déjà commencés. Tout
+    // autre article figé est un article de plus : il respecte la déduction.
+    const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom, {
+      ids: reportes.enAttente,
+      place: computeCampaignTickBudget({
+        dailyTarget: capPerDay,
+        createdToday: consommes + reportes.ecrits,
+        msSinceStartOfDay: msDepuisMinuitParis,
+        antiBurstEnabled: true,
+      }),
+    });
     recoveryRoom = Math.max(0, recoveryRoom - stuck.requeued);
-    globalRoom = Math.max(0, globalRoom - stuck.requeued);
+    globalRoom = Math.max(0, globalRoom - (stuck.requeued - (stuck.requeuedGardes ?? 0)));
     // Les échecs relancés sont des articles de plus : eux respectent la déduction des reportés.
     const drained = await drainFailedJobs(genQueue, recovery, Math.min(recoveryRoom, globalRoom));
     globalRoom = Math.max(0, globalRoom - drained.requeued);
