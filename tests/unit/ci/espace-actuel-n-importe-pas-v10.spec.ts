@@ -24,6 +24,9 @@ const AIGUILLAGE = new Set([
     // Lot 10-F3 : page neuve, 404 tant que l'annuaire est éteint.
     "entreprises/trouver",
     "factures",
+    // Lot 2-H5d : « Ma page web » au style B, sous `espaceV10Pour`.
+    "ma-page",
+    "ma-page/retirer",
     "mes-commissions",
     "photo",
     "photo/recentes",
@@ -34,7 +37,7 @@ const AIGUILLAGE = new Set([
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
 const PERMIS =
-  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|journee-ia|photo|textes-v10)\/[\w-]+)$/;
+  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|journee-ia|ma-page|photo|textes-v10)\/[\w-]+)$/;
 
 /**
  * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
@@ -87,8 +90,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+  it("la liste compte 18 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(18);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

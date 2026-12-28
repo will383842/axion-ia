@@ -577,8 +577,9 @@ header.h-14[class*="bg-mocha"] > :last-child {
 }
 
 /* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
-[data-cadre-v10]
-  .sb-plancher
-  :is(.text-base, [class~="text-[14px]"], [class~="text-[16px]"], [class~="text-[17px]"]) {
+[data-cadre-v10] .sb-plancher .text-base,
+[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
   font-size: 1.125rem;
 }
