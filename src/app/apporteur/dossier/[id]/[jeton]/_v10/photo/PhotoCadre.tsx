@@ -17,7 +17,7 @@ export function PhotoCadre({
 }) {
   return (
     <span className={`relative inline-flex shrink-0 ${className}`}>
-      <PastilleInitiales nom={nom} className="size-full" />
+      <PastilleInitiales nom={nom} brique className="size-full" />
       {dossier ? (
         // Image de fond, pas <img> : une vignette absente n'affiche RIEN, jamais le pictogramme d'image cassée.
         <span

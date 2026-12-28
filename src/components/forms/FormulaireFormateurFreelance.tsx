@@ -393,12 +393,12 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
       <div className="space-y-2">
         {turnstileWidget}
         {turnstileBlocked && !error ? (
-          <p className="text-sm text-amber-700">{AIDE_ANTI_SPAM_FR}</p>
+          <p className="text-ochre-deep text-sm">{AIDE_ANTI_SPAM_FR}</p>
         ) : null}
       </div>
 
       {error ? (
-        <p role="alert" className="text-base text-red-600">
+        <p role="alert" className="text-error text-base">
           {error}
         </p>
       ) : null}

@@ -171,6 +171,11 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
                 <Link className="lien-fl" href="/fr/secteurs" prefetch={false}>
                   Voir les {SECTEURS_2027.length} secteurs <Fleche />
                 </Link>
+                {s.slug === "collectivites_public" ? (
+                  <Link className="lien-fl" href="/fr/pour/administrations" prefetch={false}>
+                    L’IA pour les administrations <Fleche />
+                  </Link>
+                ) : null}
               </p>
               <Prod />
             </div>

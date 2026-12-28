@@ -615,7 +615,8 @@ function apporteursEnSeptEntrees(
   if (o.rubriqueOuverte === false) {
     const ouvertes = nouveau.filter((i) => i.href === H.pilotage || i.href === H.challenges);
     // Un autre groupe peut pointer vers la rubrique : ces lignes sortent aussi.
-    const dehors = (i: AdminNavItem) => !i.href.startsWith(H.apporteurs);
+    const dehors = (i: AdminNavItem) =>
+      !i.href.startsWith(H.apporteurs) && i.href !== `${base}/tunnels/apporteurs`;
     return [
       ...sans.slice(0, premier).filter(dehors),
       ...ouvertes,

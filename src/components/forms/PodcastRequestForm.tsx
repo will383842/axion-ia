@@ -216,7 +216,7 @@ export function PodcastRequestForm() {
       {turnstileWidget}
 
       {error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-error text-sm">
           {error}
         </p>
       ) : null}

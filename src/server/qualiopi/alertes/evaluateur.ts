@@ -111,6 +111,7 @@ import { resolveInterventionSlugForFormation } from "@/server/qualiopi/vente/kit
 // SSOT du prédicat « pièce en attente de signature ». À n'appeler, jamais à
 // recopier — la recopie est ce qui a produit la divergence du constat `D3-4-06`.
 import { enAttente } from "@/server/qualiopi/documents/signature/pieces-en-attente";
+import { retirerPiecesSansObjet } from "./pieces-sans-objet";
 // 🔑 I17-01 — le MÊME prédicat que le repli des documents, jamais une recopie.
 import {
   defautLieuDocument,
@@ -2740,11 +2741,19 @@ async function regleSignatureEnAttente(now: Date): Promise<AlerteCandidate[]> {
       statutSignature: true,
       updatedAt: true,
       session: { select: { numero: true, dateDebut: true } },
+      createdAt: true,
+      sessionId: true,
+      clientId: true,
+      traineeId: true,
+      trainerId: true,
+      sousTraitantId: true,
+      signatures: { where: { revokedAt: null }, select: { partie: true } },
+      devisPortes: { select: { statut: true } },
     },
   });
 
   const candidates: AlerteCandidate[] = [];
-  for (const p of pieces) {
+  for (const p of await retirerPiecesSansObjet(pieces)) {
     const partielle = p.statutSignature === "partielle";
     const verdict = verdictSignature({
       modifieeLe: p.updatedAt,
@@ -3380,22 +3389,32 @@ async function regleOffresNonVerifiees(now: Date): Promise<AlerteCandidate[]> {
       actif: true,
       OR: [{ derniereVerifCoherenceAt: null }, { derniereVerifCoherenceAt: { lt: seuil } }],
     },
-    select: { id: true, code: true, titreFr: true, derniereVerifCoherenceAt: true },
+    select: { code: true, titreFr: true, derniereVerifCoherenceAt: true },
   });
-  return offres.map((o) => {
-    const detail =
+  if (offres.length === 0) return [];
+  // UNE alerte pour toutes : le geste est le même, sur le même écran. Sans cible, elle se met à jour
+  // d'elle-même et se ferme quand la dernière offre est vérifiée.
+  // Triées : le texte ne change que si la liste change.
+  const detail = [...offres]
+    .sort((a, b) => a.code.localeCompare(b.code))
+    .map((o) =>
       o.derniereVerifCoherenceAt === null
-        ? "jamais vérifiée depuis sa création"
-        : `vérifiée pour la dernière fois le ${o.derniereVerifCoherenceAt.toLocaleDateString("fr-FR")}`;
-    return {
+        ? `${o.code} « ${o.titreFr} » (jamais vérifiée)`
+        : `${o.code} « ${o.titreFr} » (vérifiée pour la dernière fois le ${o.derniereVerifCoherenceAt.toLocaleDateString("fr-FR")})`,
+    )
+    .join(" ; ");
+  const n = offres.length;
+  return [
+    {
       code: "offres_site_non_verifiees",
-      niveau: "info" as AlerteNiveau,
-      titre: "Offre non vérifiée depuis plus de 30 jours",
-      message: `L'offre ${o.code} — « ${o.titreFr} » est ${detail}. Vérifier que titre, durée, promesse et tarif correspondent toujours à la page du site (bouton « Vérifier la cohérence » sur /qualiopi/offres).`,
-      cibleType: "OffreSite",
-      cibleId: o.id,
-    };
-  });
+      niveau: "info",
+      titre:
+        n === 1
+          ? "1 offre non vérifiée depuis plus de 30 jours"
+          : `${n} offres non vérifiées depuis plus de 30 jours`,
+      message: `Vérifier que titre, durée, promesse et tarif correspondent toujours à la page du site (bouton « Vérifier la cohérence » sur /qualiopi/offres) : ${detail}.`,
+    },
+  ];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

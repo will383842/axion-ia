@@ -294,7 +294,7 @@ export function JobApplicationForm({
               className={FIELD}
               placeholder={isFr ? "Monteur vidéo, formateur…" : "Video editor, trainer…"}
             />
-            <p className="text-fg-muted mt-1.5 text-xs">
+            <p className="text-fg-muted mt-1.5 text-[16px]">
               {isFr
                 ? "Aucune offre ouverte ne correspond ? Dites-nous ce que vous cherchez, on garde votre dossier."
                 : "No open role matches? Tell us what you're looking for, we keep your file."}
@@ -673,7 +673,7 @@ export function JobApplicationForm({
                 onChange={(ev) => setCvName(ev.target.files?.[0]?.name ?? "")}
               />
               {cvName ? (
-                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-xs">
+                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-[16px]">
                   <Check
                     aria-hidden="true"
                     className="text-sage h-3.5 w-3.5 shrink-0"
@@ -733,13 +733,13 @@ export function JobApplicationForm({
                 disabled={submitting}
                 onChange={(ev) => setPhotoName(ev.target.files?.[0]?.name ?? "")}
               />
-              <p className="text-fg-muted mt-2 text-xs">
+              <p className="text-fg-muted mt-2 text-[16px]">
                 {isFr
                   ? "Totalement facultative : ne pas en mettre ne vous pénalise pas."
                   : "Entirely optional: leaving it out won't penalise you."}
               </p>
               {photoName ? (
-                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-xs">
+                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-[16px]">
                   <Check
                     aria-hidden="true"
                     className="text-sage h-3.5 w-3.5 shrink-0"
@@ -838,7 +838,7 @@ export function JobApplicationForm({
             (`CANDIDATURES_MOIS`) et de la notice — les trois bougent ensemble.
             Ce n'est PAS un texte de case : la version `careers-v2-2026-08-13`
             n'est pas touchée. */}
-        <p className="text-fg-muted mt-3 text-xs">
+        <p className="text-fg-muted mt-3 text-[16px]">
           Votre candidature, votre CV et votre photo sont conservés 2 ans après notre dernier
           échange, puis effacés. Vous pouvez en demander l&apos;effacement plus tôt à
           contact@axion-ia.com.
