@@ -1,0 +1,1142 @@
+{
+  "a-quelle-entreprise-proposer-la-journee-ia": {
+    "titre": "Apporteur d'affaires : quelle entreprise viser ?",
+    "accent": "entreprise",
+    "points": [
+      "Des tâches qui reviennent chaque semaine",
+      "Plusieurs personnes occupées",
+      "Le secteur d'activité vient après"
+    ],
+    "alt": "Un repère posé sur l'un de trois immeubles d'entreprises : la structure où des tâches répétées occupent plusieurs personnes.",
+    "legende": "Avant de choisir un nom, écoutez où l'on ressaisit, relance ou classe : ce signe en dit plus qu'un secteur d'activité ou qu'un effectif."
+  },
+  "accord-du-dirigeant-avant-de-donner-son-contact": {
+    "titre": "Donner le contact d'un dirigeant : avec quel accord ?",
+    "accent": "accord",
+    "points": [
+      "Prévenir avant de transmettre",
+      "Une case à cocher dans le formulaire",
+      "Elle peut refuser la prospection"
+    ],
+    "alt": "Une personne, une flèche puis un immeuble à étages : le dirigeant est prévenu avant que ses coordonnées soient transmises.",
+    "legende": "Prévenir le dirigeant, puis lui demander s'il accepte : ces deux gestes protègent la confiance qui vous a valu son numéro professionnel."
+  },
+  "agence-web-freelance-apporteur-d-affaires": {
+    "titre": "Agence web : orienter un client qui parle d'IA",
+    "accent": "client",
+    "points": [
+      "Un SIREN actif suffit pour signer",
+      "Rien à ajouter à votre catalogue",
+      "Ni prix à négocier ni compte rendu"
+    ],
+    "alt": "Une route en lacets relie trois immeubles, une personne au départ : l'agence web qui présente un client sans vendre la prestation.",
+    "legende": "Créateur de sites ou indépendant du numérique, vous pouvez répondre à une question sur l'IA en présentant ce client, sans la développer."
+  },
+  "agent-commercial-ou-apporteur-d-affaires": {
+    "titre": "Différence entre agent commercial et apporteur",
+    "accent": "agent",
+    "points": [
+      "L'agent commercial négocie la vente",
+      "L'apporteur signale sans représenter",
+      "Vos mandats restent à relire"
+    ],
+    "alt": "Deux panneaux face à face, Mandat marqué d'une boussole et Signalement d'une cible : les deux rôles mis côte à côte.",
+    "legende": "Cumuler les deux rôles reste envisageable, à condition de vérifier d'abord les clauses d'exclusivité ou de non-concurrence de vos mandats."
+  },
+  "ancien-banquier-apporteur-d-affaires": {
+    "titre": "Ancien banquier : apporteur d'affaires, et après ?",
+    "accent": "banquier",
+    "points": [
+      "Des dirigeants déjà rencontrés",
+      "Les dossiers de la banque restent là-bas",
+      "Aucun conseil financier à donner"
+    ],
+    "alt": "Dans une salle de réunion, des personnes devant une baie vitrée et des dossiers posés sur la table : un carnet de dirigeants.",
+    "legende": "Après un centre d'affaires ou une agence bancaire, votre connaissance des entreprises peut resservir, sans rien emporter des dossiers clients."
+  },
+  "apport-d-affaires-complement-de-revenu": {
+    "titre": "Complément de revenu par l'apport d'affaires",
+    "accent": "revenu",
+    "points": [
+      "Sans objectif ni volume minimum",
+      "Vos horaires restent libres",
+      "Arrêt possible avec 30 jours de préavis"
+    ],
+    "alt": "Parcours en deux étapes numérotées, À côté puis Vente par vente, jusqu'au drapeau : une activité ajoutée à la vôtre.",
+    "legende": "Présenter un dirigeant tient entre deux dossiers : la déclaration se remplit en quelques minutes et l'équipe mène ensuite les rendez-vous."
+  },
+  "apporteur-d-affaires-definition": {
+    "titre": "Apporteur d'affaires : définition simple du rôle",
+    "accent": "définition",
+    "points": [
+      "Signaler un acheteur possible",
+      "Ni négocier ni signer à la place",
+      "Commission quand la facture est payée"
+    ],
+    "alt": "Fiche de dictionnaire au terme Apporteur d'affaires, avec les étiquettes Signaler et Laisser conclure : le rôle en deux gestes.",
+    "legende": "Ouvrir une porte sans conclure à la place de la société : voilà ce qui distingue ce rôle d'un salarié des ventes ou d'un mandataire."
+  },
+  "apporteur-d-affaires-sans-demarchage": {
+    "titre": "Être apporteur d'affaires sans démarcher",
+    "accent": "démarcher",
+    "points": [
+      "Partir de personnes qui vous connaissent",
+      "Ni quota ni liste d'appels",
+      "Un refus n'entraîne aucune pénalité"
+    ],
+    "alt": "Un carnet de contacts ouvert, avec son marque-page : les dirigeants déjà rencontrés, à la place d'une liste d'inconnus.",
+    "legende": "Un ancien client, un fournisseur ou un voisin d'atelier : une vraie rencontre suffit pour proposer les présentations, à votre rythme."
+  },
+  "apporteur-d-affaires-sans-exclusivite": {
+    "titre": "Contrat d'apporteur sans exclusivité : que permet-il ?",
+    "accent": "exclusivité",
+    "points": [
+      "Aucune exclusivité consentie",
+      "Autres activités et clients conservés",
+      "La confidentialité reste due"
+    ],
+    "alt": "Un poteau aux panneaux pointés dans plusieurs directions : chacune de vos activités garde sa place à côté des autres.",
+    "legende": "Aucun territoire n'est réservé, ni à vous ni à un autre : la priorité porte sur chaque établissement déclaré, pour une durée limitée."
+  },
+  "apporteur-d-affaires-sans-experience": {
+    "titre": "Débuter apporteur d'affaires sans expérience",
+    "accent": "expérience",
+    "points": ["Aucun diplôme demandé", "Aucune vente à mener", "Un SIREN actif pour signer"],
+    "alt": "Des marches qui montent, une personne près de la première et une flèche vers le haut : le premier pas d'un débutant.",
+    "legende": "Sans avoir jamais vendu, on peut commencer : il faut un dirigeant réellement rencontré, son accord et un statut d'entreprise en règle."
+  },
+  "assistante-independante-apporteur-d-affaires": {
+    "titre": "Office manager ou assistante : apporter des affaires",
+    "accent": "assistante",
+    "points": [
+      "Les tâches répétées vues de près",
+      "Accord du dirigeant avant tout",
+      "Vos missions continuent"
+    ],
+    "alt": "Une personne au centre, reliée en pointillés à trois immeubles : les clients dont une assistante indépendante suit les tâches.",
+    "legende": "Secrétariat externalisé ou office manager en mission : ce qui déborde chaque semaine chez un client peut ouvrir une conversation utile."
+  },
+  "assurance-et-responsabilite-apporteur-d-affaires": {
+    "titre": "Assurance d'un apporteur d'affaires : obligatoire ?",
+    "accent": "Assurance",
+    "points": [
+      "Notre contrat n'en exige aucune",
+      "Vous répondez de vos affirmations",
+      "Interroger un assureur par écrit"
+    ],
+    "alt": "Une balance à deux plateaux en équilibre : ce qui relève de l'apporteur d'un côté, ce qui relève de la société de l'autre.",
+    "legende": "Votre autre métier peut imposer ses propres règles d'assurance : décrivez l'apport d'affaires à votre assureur avant de vous lancer."
+  },
+  "ce-que-nous-fournissons-aux-apporteurs": {
+    "titre": "Espace apporteur d'affaires : outils et documents",
+    "accent": "documents",
+    "points": [
+      "Un espace personnel en ligne",
+      "Documents de présentation remis",
+      "Nom et logo utilisables gratuitement"
+    ],
+    "alt": "Parcours numéroté en trois étapes, Accès, Déclaration puis Suivi, jusqu'au drapeau : les moyens remis à un apporteur.",
+    "legende": "De la déclaration au suivi des commissions, les outils proposés restent d'usage libre : vous prenez ceux qui servent à votre démarche."
+  },
+  "chef-d-entreprise-apporteur-d-affaires": {
+    "titre": "Chef d'entreprise : devenir apporteur d'affaires ?",
+    "accent": "entreprise",
+    "points": [
+      "Votre société signe avec son SIREN actif",
+      "Présenter d'autres entreprises que la vôtre",
+      "Signaler tout lien d'affaires"
+    ],
+    "alt": "Une salle de réunion avec trois dirigeants et leurs dossiers devant une baie sur la ville : des pairs qui écoutent un chef d'entreprise.",
+    "legende": "Fournisseurs, confrères, anciens associés : la société d'un dirigeant peut signer le contrat d'apporteur et présenter les entreprises de ses pairs."
+  },
+  "client-rembourse-commission-apporteur-d-affaires": {
+    "titre": "Apporteur d'affaires : quand la commission est-elle due ?",
+    "accent": "due",
+    "points": [
+      "Due quand toute la facture est payée",
+      "Un devis accepté ne suffit pas",
+      "La facture est établie à votre nom"
+    ],
+    "alt": "Une fiche avec une silhouette à côté d'une pile de pièces : la personne recommandée, puis la commission qui suit le paiement du client.",
+    "legende": "Pour l'apporteur, le repère est l'encaissement complet, acompte et solde compris : la signature du devis fixe seulement la base du calcul."
+  },
+  "club-d-affaires-apporteur-d-affaires": {
+    "titre": "Club d'affaires : devenir apporteur d'affaires ?",
+    "accent": "Club",
+    "points": [
+      "Lire d'abord le règlement du groupe",
+      "Demander son accord au dirigeant",
+      "La première fiche enregistrée l'emporte"
+    ],
+    "alt": "Une personne reliée en étoile à trois immeubles d'entreprises : le carnet d'adresses d'un membre de club d'affaires.",
+    "legende": "Membre d'un réseau d'entrepreneurs, vous pouvez recommander La Journée IA à un dirigeant réellement rencontré, en disant que vous serez rémunéré."
+  },
+  "coach-de-dirigeants-apporteur-d-affaires": {
+    "titre": "Coach de dirigeants : devenir apporteur d'affaires ?",
+    "accent": "Coach",
+    "points": [
+      "Annoncer la commission avant le nom",
+      "En parler hors de la séance",
+      "La personne accompagnée reste libre"
+    ],
+    "alt": "Au centre, une personne liée par des pointillés à trois entreprises : les dirigeants qu'un coach connaît et accompagne.",
+    "legende": "La transparence préserve la confiance : dites que vous touchez une commission, puis laissez le dirigeant accompagné décider sans attente de votre part."
+  },
+  "code-ape-apporteur-d-affaires": {
+    "titre": "Code APE d'un apporteur d'affaires : lequel ?",
+    "accent": "APE",
+    "points": [
+      "Il décrit l'activité principale",
+      "Aucun code précis n'est demandé",
+      "Un SIREN actif est exigé pour signer"
+    ],
+    "alt": "Une carte d'activité avec une silhouette, des lignes de texte et une coche : la fiche administrative d'une entreprise et son code.",
+    "legende": "Inutile de chercher un numéro à recopier : décrivez votre activité réelle, l'Insee attribue le code, et le contrat regarde votre SIREN."
+  },
+  "combien-gagne-un-apporteur-d-affaires": {
+    "titre": "Combien gagne un apporteur d'affaires ?",
+    "accent": "gagne",
+    "points": [
+      "Un forfait par Journée IA payée",
+      "Une part des mises en service payées",
+      "La somme suit le paiement du client"
+    ],
+    "alt": "Un reçu dessiné à deux lignes, Journée IA payée et mise en service payée, posé sur un rond avec une pièce à côté.",
+    "legende": "Vos gains dépendent des ventes que les entreprises présentées paient réellement : deux calculs distincts, écrits au contrat et jamais mélangés."
+  },
+  "comment-fonctionne-l-apport-d-affaires": {
+    "titre": "Comment devenir apporteur d'affaires : les 4 étapes",
+    "accent": "étapes",
+    "points": [
+      "Déclarer avec l'accord de la personne",
+      "L'entreprise est réservée 60 jours",
+      "Axion-IA.com mène le rendez-vous"
+    ],
+    "alt": "Un itinéraire en quatre stations numérotées, de la déclaration au règlement, avec le rendez-vous et la signature, jusqu'au drapeau.",
+    "legende": "De la fiche au virement : vous présentez l'entreprise, Axion-IA.com se charge du devis et de la facture, et son paiement complet ouvre la commission."
+  },
+  "commercial-independant-apporteur-d-affaires": {
+    "titre": "Commercial indépendant : aussi apporteur d'affaires ?",
+    "accent": "aussi",
+    "points": [
+      "Vérifier les clauses de vos mandats",
+      "Ni devis à faire ni mandat à signer",
+      "Déclarer un compte entre deux visites"
+    ],
+    "alt": "Une personne entourée de trois immeubles reliés à elle : les comptes qu'un commercial indépendant visite pendant sa tournée.",
+    "legende": "Quand un compte de votre portefeuille évoque des tâches qui débordent, demandez son accord et déclarez-le, sans argumenter ni chiffrer."
+  },
+  "commercial-salarie-ou-apporteur-d-affaires": {
+    "titre": "Commercial salarié ou apporteur d'affaires : que choisir ?",
+    "accent": "choisir",
+    "points": [
+      "Salaire d'un côté, commission de l'autre",
+      "Aucun quota pour l'apporteur",
+      "Relire d'abord son contrat de travail"
+    ],
+    "alt": "Deux cartes face à face, boussole pour le poste salarié et cible pour l'activité indépendante, séparées par une boucle.",
+    "legende": "Avant de trancher, mettez en regard le lien, les objectifs, les frais et la paie : garder son poste en parallèle dépend de votre contrat de travail."
+  },
+  "commission-fixe-ou-pourcentage-apporteur-d-affaires": {
+    "titre": "Commission fixe ou pourcentage : quelle différence ?",
+    "accent": "pourcentage",
+    "points": [
+      "Forfait pour La Journée IA",
+      "Pourcentage pour la mise en service",
+      "Deux calculs qui restent séparés"
+    ],
+    "alt": "Une balance à deux plateaux, une pièce d'un côté, un disque découpé de l'autre : le montant connu face à la part du prix.",
+    "legende": "Un forfait se connaît avant la vente, un pourcentage grandit avec elle : chez Axion-IA.com, chacun porte sur une prestation différente."
+  },
+  "commission-pour-recommander-une-journee-d-ia": {
+    "titre": "Recommander une journée d'IA contre une commission",
+    "accent": "Recommander",
+    "points": [
+      "Cette activité : l'apport d'affaires",
+      "Un contrat signé avec un SIREN actif",
+      "Aucune compétence technique demandée"
+    ],
+    "alt": "Le portrait d'une personne sur une fiche, près de quatre pièces empilées : un nom recommandé et le contrat qui permet d'être payé.",
+    "legende": "Un conseil donné autour d'un café devient une recommandation enregistrée dès que le contrat est signé et que la personne a donné son accord."
+  },
+  "comparer-les-offres-d-apporteur-d-affaires": {
+    "titre": "Comparer deux offres d'apporteur d'affaires",
+    "accent": "Comparer",
+    "points": [
+      "Les dix mêmes questions aux deux sociétés",
+      "Une preuve écrite pour chaque réponse",
+      "Décider à froid, sans pression"
+    ],
+    "alt": "Un chemin en deux stations numérotées, dix questions puis nos réponses, qui mène à un drapeau : une comparaison menée pas à pas.",
+    "legende": "Placez les réponses côte à côte et commencez par le fait qui rend la somme due, puis vérifiez l'exclusivité avant de regarder le montant."
+  },
+  "consultant-apporteur-d-affaires": {
+    "titre": "Consultant : devenir apporteur d'affaires en IA ?",
+    "accent": "Consultant",
+    "points": [
+      "Dire au client que vous êtes rémunéré",
+      "Aucune somme reçue de votre client",
+      "Vérifier vos clauses de mission"
+    ],
+    "alt": "Trois bâtiments d'entreprises disposés autour d'une personne : les clients qu'un consultant suit et peut orienter.",
+    "legende": "Si la question de l'IA surgit pendant une mission, désignez qui peut intervenir, sans découper La Journée IA dans votre propre proposition."
+  },
+  "contact-deja-equipe-prestataire-informatique": {
+    "titre": "Contact déjà équipé d'un informaticien : que faire ?",
+    "accent": "équipé",
+    "points": [
+      "La journée part des tâches des équipes",
+      "Les outils habituels restent en place",
+      "La première déclaration enregistrée prime"
+    ],
+    "alt": "Un écran avec un graphique et une pastille en forme de plus : un outil en place, auquel s'ajoute le travail des équipes.",
+    "legende": "Votre contact peut garder son informaticien : avec son accord, présentez son entreprise pour un sujet distinct, le travail poste par poste."
+  },
+  "contrat-apporteur-d-affaires-clause-par-clause": {
+    "titre": "Contrat d'apporteur d'affaires : les clauses à lire",
+    "accent": "clauses",
+    "points": [
+      "La commission et le moment où elle est due",
+      "L'entreprise réservée à votre nom",
+      "La durée, le préavis et la fin"
+    ],
+    "alt": "Parcours numéroté en trois stations, lire, vérifier puis signer, jusqu'au drapeau : la lecture d'un contrat d'apporteur.",
+    "legende": "Avant de signer, commencez par l'argent, passez à la réservation, puis à la fin du contrat : cet ordre éclaire ce que chaque article change."
+  },
+  "courtier-assurance-apporteur-d-affaires": {
+    "titre": "Courtier en assurance et apporteur d'affaires",
+    "accent": "assurance",
+    "points": [
+      "Relire vos mandats et conventions",
+      "Un SIREN actif pour signer",
+      "Aucune exclusivité demandée"
+    ],
+    "alt": "Une route en lacets relie des immeubles d'entreprises, avec une personne au départ : le courtier qui vérifie avant de présenter.",
+    "legende": "Agent ou courtier en assurance, faites confirmer par votre profession et vos compagnies qu'une seconde activité est admise, puis signez."
+  },
+  "courtier-energie-telecoms-apporteur-d-affaires": {
+    "titre": "Courtier en énergie ou télécoms : apporteur d'affaires ?",
+    "accent": "énergie",
+    "points": [
+      "Des dirigeants que vous voyez déjà",
+      "Vos fournisseurs restent les vôtres",
+      "Ni comparatif ni remise à annoncer"
+    ],
+    "alt": "Une route passe d'une entreprise à l'autre, une personne en chemin : les visites d'un courtier en énergie ou en télécoms.",
+    "legende": "Après le sujet de la facture ou du renouvellement, une remarque sur des saisies en double permet de demander l'accord pour présenter l'entreprise."
+  },
+  "creer-une-micro-entreprise-apporteur-d-affaires": {
+    "titre": "Créer une micro-entreprise d'apporteur d'affaires",
+    "accent": "micro-entreprise",
+    "points": [
+      "Déclaration en ligne au guichet public",
+      "SIREN actif demandé pour signer",
+      "Aucun droit d'entrée chez Axion-IA.com"
+    ],
+    "alt": "Trois stations numérotées, préparer, déclarer et recevoir le numéro, mènent à un drapeau : la création avant de signer.",
+    "legende": "Pièce d'identité, adresse et description de l'activité : de quoi ouvrir votre dossier en ligne, puis obtenir le numéro demandé à la signature."
+  },
+  "demandeur-d-emploi-apporteur-d-affaires": {
+    "titre": "Demandeur d'emploi : devenir apporteur d'affaires",
+    "accent": "emploi",
+    "points": [
+      "Parler d'abord à votre conseiller",
+      "Créer une structure au SIREN actif",
+      "Démarrer sans frais d'entrée"
+    ],
+    "alt": "Une salle de réunion avec des dirigeants derrière la table et leurs dossiers : des contacts à présenter en cherchant un emploi.",
+    "legende": "Inscrit à France Travail, vous pouvez présenter des dirigeants rencontrés par le passé, après avoir interrogé votre conseiller sur le cumul."
+  },
+  "deux-apporteurs-presentent-la-meme-entreprise": {
+    "titre": "Deux apporteurs d'affaires, un même contact : qui gagne ?",
+    "accent": "contact",
+    "points": [
+      "La première déclaration l'emporte",
+      "Deux déclarations au plus en attente",
+      "L'autre apporteur n'est pas nommé"
+    ],
+    "alt": "Un poteau à plusieurs panneaux de direction illustre le départage entre le premier enregistré et la file d'attente.",
+    "legende": "Quand deux personnes connaissent le même dirigeant, l'heure d'enregistrement du formulaire décide, quel que soit le nom qu'il cite ensuite."
+  },
+  "devenir-apporteur-d-affaires-dans-l-ia": {
+    "titre": "Devenir apporteur d'affaires dans l'IA",
+    "accent": "IA",
+    "points": [
+      "Aucun diplôme technique demandé",
+      "Vous présentez, l'équipe fait le devis",
+      "Entreprise réservée 60 jours"
+    ],
+    "alt": "Itinéraire en quatre étapes, repérer, déclarer, rencontrer et être payé, qui conduit au drapeau : le chemin d'un apporteur.",
+    "legende": "Sans être technicien, vous pouvez faire se croiser un responsable aux tâches qui débordent et une équipe qui vient former sur place."
+  },
+  "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
+    "titre": "Dirigeant réticent à l'IA : que lui répondre ?",
+    "accent": "réticent",
+    "points": [
+      "Citer une tâche courante de son métier",
+      "Ne promettre aucun résultat",
+      "Après deux refus, s'arrêter là"
+    ],
+    "alt": "Une mosaïque de tuiles rondes et carrées, avec les repères son métier et un exemple, pour répondre à un dirigeant sceptique.",
+    "legende": "Face à « ce n'est pas pour nous », parlez de devis, de plannings ou de comptes rendus, proposez un premier échange et respectez sa réponse."
+  },
+  "duree-de-reservation-d-une-entreprise-presentee": {
+    "titre": "Apporteur d'affaires : durée de réservation d'un client",
+    "accent": "réservation",
+    "points": [
+      "60 jours dès votre déclaration",
+      "6 mois après le rendez-vous réservé",
+      "Prolongation possible de trois mois"
+    ],
+    "alt": "Des marches montent l'une après l'autre, une silhouette sur la première : de la déclaration à l'attribution d'une entreprise.",
+    "legende": "Le calendrier d'une entreprise présentée : réservation à l'enregistrement, attribution quand elle prend rendez-vous, puis suivi des dates."
+  },
+  "entreprises-qui-recherchent-des-apporteurs-d-affaires": {
+    "titre": "Quelles entreprises recherchent des apporteurs d'affaires ?",
+    "accent": "recherchent",
+    "points": [
+      "Ce qu'elle vend est dit clairement",
+      "Le fait qui déclenche le paiement",
+      "Le contrat se montre avant de signer"
+    ],
+    "alt": "Trois immeubles de hauteurs différentes, avec les repères offre, public, contrat et contact : quatre points à regarder dans une annonce.",
+    "legende": "Sites d'entreprises, annonces pour indépendants, réseaux et relations : où lire les offres, et comment reconnaître une recherche sérieuse."
+  },
+  "etudiant-apporteur-d-affaires": {
+    "titre": "Étudiant : peut-on être apporteur d'affaires ?",
+    "accent": "Étudiant",
+    "points": [
+      "Être majeur, avec un SIREN actif",
+      "Vérifier bourse et titre de séjour",
+      "Relire son contrat d'alternance"
+    ],
+    "alt": "Un chemin sinueux relie plusieurs bâtiments, une personne au départ : l'étudiant qui met ses études d'abord, puis son SIREN.",
+    "legende": "Stage, job d'été, forum d'école ou famille : autant de rencontres avec des dirigeants, à présenter après les vérifications sur votre situation."
+  },
+  "facturer-une-commission-d-apporteur-d-affaires": {
+    "titre": "Facturer une commission d'apporteur d'affaires",
+    "accent": "Facturer",
+    "points": [
+      "La société établit l'autofacture",
+      "Elle suit le paiement complet du client",
+      "Un décompte détaillé l'accompagne"
+    ],
+    "alt": "Parcours en trois étapes numérotées, client payé, autofacture puis virement, jusqu'au drapeau d'arrivée de la commission.",
+    "legende": "Chez Axion-IA.com, la personne qui apporte l'affaire n'écrit pas sa facture : elle la reçoit toute prête et vérifie ses mentions et son calcul."
+  },
+  "fonctionnaire-apporteur-d-affaires": {
+    "titre": "Fonctionnaire apporteur d'affaires : est-ce permis ?",
+    "accent": "Fonctionnaire",
+    "points": [
+      "Interroger son administration par écrit",
+      "Attendre la réponse avant de commencer",
+      "Son employeur ne peut pas être présenté"
+    ],
+    "alt": "Une route mène d'un bâtiment à l'autre, une personne en bas : d'abord l'administration, puis l'accord, enfin le SIREN.",
+    "legende": "Les règles de cumul des agents publics passent avant tout : une demande écrite et précise, puis le contrat seulement si la réponse le permet."
+  },
+  "formateur-independant-apporteur-d-affaires": {
+    "titre": "Formateur indépendant : apporteur d'affaires pour l'IA",
+    "accent": "Formateur",
+    "points": [
+      "Présenter l'entreprise après la session",
+      "Vous n'animez pas la journée",
+      "Vos stages restent les vôtres"
+    ],
+    "alt": "Autour d'une table, des interlocuteurs et leurs dossiers, une personne au premier plan : le formateur après la session.",
+    "legende": "Quand une direction cherche la suite à donner à votre stage, proposez, avec son accord, de transmettre ses coordonnées pour La Journée IA."
+  },
+  "glossaire-apporteur-d-affaires": {
+    "titre": "Glossaire de l'apporteur d'affaires : les définitions",
+    "accent": "Glossaire",
+    "points": [
+      "Commission, autofacture, franchise de TVA",
+      "Réservation, attribution, SIRET",
+      "Mandataire, prescripteur, VDI"
+    ],
+    "alt": "Une fiche de dictionnaire ouverte sur le mot Commission, avec trois repères : argent, contrat et structure, pour débuter.",
+    "legende": "Les termes d'un contrat d'apport d'affaires expliqués en quelques lignes, pour lire sans se perdre et ne pas confondre les noms voisins."
+  },
+  "impot-sur-les-commissions-d-apporteur-d-affaires": {
+    "titre": "Impôt sur une commission d'apporteur d'affaires",
+    "accent": "Impôt",
+    "points": [
+      "Commission payée brute et hors taxes",
+      "Cotisations à votre charge",
+      "Un récapitulatif à votre disposition"
+    ],
+    "alt": "Un carnet ouvert sur deux pages de lignes, avec les repères paiement reçu, déclaration et impôt d'un apporteur d'affaires.",
+    "legende": "Après l'encaissement vient la déclaration : micro-entreprise, société ou retraite, voyez vers qui vous tourner et quels justificatifs garder."
+  },
+  "la-journee-ia-ce-que-vous-recommandez": {
+    "titre": "La Journée IA à recommander : que contient-elle ?",
+    "accent": "recommander",
+    "points": [
+      "Audit le matin, formation l'après-midi",
+      "Dans les locaux, partout en France",
+      "Un prix public, affiché pour le client"
+    ],
+    "alt": "Itinéraire en trois stations, une journée, sur place, pour toute la structure, terminé par un drapeau : l'offre à recommander.",
+    "legende": "De quoi résumer l'offre à un décideur : une équipe observe les tâches, forme les salariés à l'IA et répond elle-même sur le tarif."
+  },
+  "mandataire-immobilier-apporteur-d-affaires": {
+    "titre": "Mandataire immobilier : apporteur d'affaires en plus ?",
+    "accent": "immobilier",
+    "points": [
+      "Des dirigeants croisés pour leurs locaux",
+      "À part de vos mandats de vente",
+      "Relire son contrat de réseau"
+    ],
+    "alt": "Au centre, une personne et son carnet, reliée à des immeubles d'entreprises : les contacts d'un mandataire immobilier.",
+    "legende": "Locaux à louer, entrepôt trop petit, programme à monter : ces rendez-vous permettent de demander à un dirigeant s'il veut être présenté."
+  },
+  "message-pour-presenter-un-dirigeant": {
+    "titre": "Message pour présenter un dirigeant : des modèles",
+    "accent": "Message",
+    "points": [
+      "Pourquoi vous pensez à cette personne",
+      "Une phrase sur La Journée IA",
+      "Demander son accord clairement"
+    ],
+    "alt": "Deux bulles de conversation qui se répondent : votre message d'un côté, l'accord du dirigeant de l'autre.",
+    "legende": "Ancien client, connaissance de club ou voisin de zone : trois formulations courtes à reprendre avec vos mots avant de transmettre un nom."
+  },
+  "offre-apporteur-d-affaires-independant": {
+    "titre": "Offre d'apporteur d'affaires indépendant en France",
+    "accent": "indépendant",
+    "points": [
+      "Aucun objectif ni cadence imposés",
+      "Commission après règlement du client",
+      "Un premier échange en visio, sans CV"
+    ],
+    "alt": "Parcours en quatre stations, carnet, présentation, rendez-vous et commission, achevé par un drapeau : la mission proposée.",
+    "legende": "Vous choisissez dans vos connaissances qui présenter, depuis n'importe quelle région ; devis, facturation et animation reviennent à l'équipe."
+  },
+  "offre-apporteur-d-affaires-serieuse": {
+    "titre": "Offre d'apporteur d'affaires : est-elle sérieuse ?",
+    "accent": "sérieuse",
+    "points": [
+      "Rien à payer pour entrer",
+      "Un montant écrit et un contrat lisible",
+      "Un paiement lié à une vente encaissée"
+    ],
+    "alt": "Une loupe posée sur un document coché, avec les repères frais, montant, paiement et contrat, pour examiner une annonce.",
+    "legende": "Quatre questions à poser à toute annonce, avant de s'engager, pour distinguer une proposition écrite d'une simple promesse."
+  },
+  "ou-devenir-apporteur-d-affaires-en-france": {
+    "titre": "Devenir apporteur d'affaires partout en France",
+    "accent": "France",
+    "points": [
+      "Mêmes conditions dans chaque région",
+      "Aucune zone réservée à personne",
+      "Présenter aussi loin de chez vous"
+    ],
+    "alt": "Un repère posé sur un immeuble parmi d'autres, avec les mots métropole, vos relations et aucune zone réservée.",
+    "legende": "Bourg ou grande ville, ce sont les responsables que vous connaissez qui comptent, et La Journée IA se tient ensuite dans leurs locaux."
+  },
+  "parler-d-ia-a-un-dirigeant-que-vous-connaissez": {
+    "titre": "Comment parler d'IA à un dirigeant que vous connaissez",
+    "accent": "parler",
+    "points": [
+      "Partir d'une tâche qui lui pèse",
+      "Une seule question pour ouvrir",
+      "Éviter la technique et les chiffres"
+    ],
+    "alt": "Deux bulles de dialogue face à face, avec les repères une tâche et une question, pour ouvrir le sujet entre connaissances.",
+    "legende": "Demandez à un proche qui dirige ce qui lui prend ses soirées, écoutez jusqu'au bout, puis proposez qu'une équipe vienne regarder sur place."
+  },
+  "parler-de-l-offre-sur-les-reseaux-sociaux": {
+    "titre": "Parler de l'offre sur les réseaux sociaux : les règles",
+    "accent": "réseaux",
+    "points": [
+      "Se dire apporteur indépendant",
+      "Ni prix, ni remise, ni résultat",
+      "Pas d'envois en masse"
+    ],
+    "alt": "Un panneau d'affichage sur deux poteaux, avec les repères ce qui se publie et ce qui reste hors ligne.",
+    "legende": "Apporteur d'affaires, vous publiez sans accord préalable, à condition de dire votre rémunération et de laisser le tarif à la page de l'offre."
+  },
+  "pourquoi-un-montant-fixe-et-public": {
+    "titre": "Commission d'apporteur d'affaires : un montant public",
+    "accent": "public",
+    "points": [
+      "Lisible avant tout premier échange",
+      "Indicatif : votre contrat engage",
+      "La règle affichée pour la mise en service"
+    ],
+    "alt": "Un panneau lisible par tous, coche à l'appui, avec les repères affiché ici et écrit au contrat : la commission annoncée.",
+    "legende": "Un chiffre connu d'avance aide à décider s'il faut prendre rendez-vous, puis se compare ligne à ligne avec l'annexe de votre contrat."
+  },
+  "prescripteur-definition": {
+    "titre": "Prescripteur : définition et différence avec l'apporteur",
+    "accent": "Prescripteur",
+    "points": [
+      "Son avis pèse sur le choix d'un autre",
+      "Un contrat écrit prévoit la commission",
+      "Un SIREN actif est demandé pour signer"
+    ],
+    "alt": "Fiche de dictionnaire au mot Prescripteur, avec deux étiquettes : un avis écouté et un contrat en plus.",
+    "legende": "Entre conseiller un confrère et devenir apporteur d'affaires, la frontière tient à un écrit qui prévoit une commission pour la présentation."
+  },
+  "presenter-un-dirigeant-sans-rien-vendre": {
+    "titre": "Présenter un dirigeant sans vendre : qui fait quoi ?",
+    "accent": "dirigeant",
+    "points": [
+      "Vous déclarez l'entreprise avec son accord",
+      "Axion-IA.com explique l'offre et le prix",
+      "Ni remise ni délai à promettre"
+    ],
+    "alt": "Porte ouverte sur une personne, avec les étiquettes « Vous présentez » et « Nous expliquons » pour les rôles de chacun.",
+    "legende": "Une présentation s'arrête à l'accord du dirigeant et à sa fiche : le tarif, le devis et la facture restent du côté d'Axion-IA.com."
+  },
+  "presenter-un-proche-ou-sa-propre-entreprise": {
+    "titre": "Apporteur d'affaires : présenter un proche ou sa société ?",
+    "accent": "proche",
+    "points": [
+      "Parent ou ami : possible, lien à signaler",
+      "Votre propre SIREN : hors commission",
+      "Votre employeur : à ne pas déclarer"
+    ],
+    "alt": "Deux cartes penchées côte à côte, pour distinguer ce qui se déclare de ce qui est écarté quand on présente un proche.",
+    "legende": "Parent, ami ou client de votre métier peuvent être déclarés en disant le lien, à la différence de votre société et de celle qui vous emploie."
+  },
+  "prestataire-informatique-apporteur-d-affaires": {
+    "titre": "Prestataire informatique apporteur d'affaires en IA",
+    "accent": "informatique",
+    "points": [
+      "Recommandez la journée à votre client",
+      "Vos contrats d'infogérance restent à vous",
+      "Aucune exclusivité demandée"
+    ],
+    "alt": "Une personne au centre, reliée à trois bâtiments d'entreprises : parc informatique, logiciel de gestion et question sur l'IA.",
+    "legende": "Infogérants, revendeurs et éditeurs peuvent présenter un client curieux d'IA à Axion-IA.com et poursuivre leurs propres prestations auprès de lui."
+  },
+  "primes-et-challenges-apporteur-d-affaires": {
+    "titre": "Primes et challenges d'apporteur d'affaires",
+    "accent": "challenges",
+    "points": [
+      "Participation libre, sans objectif",
+      "Journées IA facturées puis payées",
+      "Règlement à lire dans l'espace apporteur"
+    ],
+    "alt": "Parcours numéroté en quatre étapes jusqu'à un drapeau : le règlement, la période, la facture et le paiement d'un challenge.",
+    "legende": "Chaque challenge a ses dates et son règlement, et la prime qu'il peut ajouter reste distincte de la commission prévue au contrat."
+  },
+  "questions-apporteur-d-affaires": {
+    "titre": "Questions à se poser avant d'être apporteur d'affaires",
+    "accent": "Questions",
+    "points": [
+      "L'argent, le statut et le déroulé",
+      "La Journée IA et votre propre cas",
+      "Le texte du contrat fait foi"
+    ],
+    "alt": "Mosaïque de cinq tuiles à pictogrammes : l'argent, le statut, le déroulé, La Journée IA et votre cas.",
+    "legende": "Cinq familles de sujets à passer en revue avant de s'engager, de la signature avec un SIREN actif jusqu'au paiement de la commission."
+  },
+  "qui-peut-devenir-apporteur-d-affaires": {
+    "titre": "Qui peut devenir apporteur d'affaires ?",
+    "accent": "Qui",
+    "points": [
+      "Un SIREN actif, partout en France",
+      "Ni diplôme ni expérience commerciale",
+      "Une entreprise présentée suffit"
+    ],
+    "alt": "Mosaïque de cinq tuiles de profils : commerçant, chef d'entreprise, société en B2B, consultant et retraité.",
+    "legende": "Du comptoir d'un commerce au réseau d'un retraité, plusieurs parcours mènent à ce contrat dès lors que l'on connaît des dirigeants."
+  },
+  "recommander-la-journee-ia-agence-de-communication": {
+    "titre": "La Journée IA pour une agence de communication",
+    "accent": "agence",
+    "points": [
+      "Heures non facturées et retouches",
+      "Plan de charge et suivi des demandes",
+      "L'audit, puis la formation des équipes"
+    ],
+    "alt": "Studio de création avec trois projets affichés au mur et une équipe autour d'une table : brief, maquette, facture.",
+    "legende": "Pour approcher un directeur d'agence ou de studio, partez des demandes ajoutées en cours de route qui échappent ensuite à la facturation."
+  },
+  "recommander-la-journee-ia-agence-immobiliere": {
+    "titre": "La Journée IA pour une agence immobilière",
+    "accent": "immobilière",
+    "points": [
+      "Mandats à relancer avant expiration",
+      "Loyers, états des lieux, demandes",
+      "Syndic : assemblées et appels de fonds"
+    ],
+    "alt": "Un siège relié à trois vitrines à auvent rayé, avec les mots vente, location et copropriété sous le dessin.",
+    "legende": "Vente, gestion locative ou syndic : chaque métier de l'enseigne offre un tracas de bureau pour ouvrir la conversation avec son dirigeant."
+  },
+  "recommander-la-journee-ia-aide-a-domicile": {
+    "titre": "La Journée IA pour un service d'aide à domicile",
+    "accent": "domicile",
+    "points": [
+      "Absences du matin à couvrir",
+      "Heures prévues restées non faites",
+      "Rien sur les personnes accompagnées"
+    ],
+    "alt": "Une agence et une route qui dessert trois maisons visitées tour à tour, avec les mots planning, tournée et absences.",
+    "legende": "Avec la direction d'une structure de services à la personne, la conversation porte sur l'organisation du bureau et sur les plannings."
+  },
+  "recommander-la-journee-ia-association": {
+    "titre": "La Journée IA pour une association employeuse",
+    "accent": "association",
+    "points": [
+      "Adhésions, plannings et assemblée",
+      "Trouver qui décide d'un achat",
+      "Pas l'association qui vous emploie"
+    ],
+    "alt": "Bâtiment en coupe avec trois bureaux occupés et un accueil, sur les thèmes bureau, bénévoles et assemblée d'une association.",
+    "legende": "Présidence, trésorier ou direction salariée : repérer la bonne personne précède toute présentation d'une structure associative."
+  },
+  "recommander-la-journee-ia-atelier-d-usinage": {
+    "titre": "La Journée IA pour un atelier d'usinage",
+    "accent": "usinage",
+    "points": [
+      "Machines arrêtées et semaines creuses",
+      "Devis sans réponse à relancer",
+      "Aucune technique à expliquer"
+    ],
+    "alt": "Atelier à toit en dents de scie avec trois postes de travail, sur les thèmes arrêts, petites séries et charge.",
+    "legende": "Décolletage, chaudronnerie ou métallerie : un souci entendu chez le dirigeant suffit à lui proposer un échange avec Axion-IA.com."
+  },
+  "recommander-la-journee-ia-cabinet-d-avocats": {
+    "titre": "La Journée IA pour un cabinet d'avocats",
+    "accent": "avocats",
+    "points": [
+      "Heures oubliées et pièces attendues",
+      "Aucun client du cabinet transmis",
+      "Secret des dossiers : voir Axion-IA.com"
+    ],
+    "alt": "Cabinet en coupe avec quatre bureaux à l'étage et un accueil : dossiers, délais, honoraires et pièces à suivre.",
+    "legende": "C'est la structure d'exercice que l'on présente, comme acheteuse, en parlant à un associé du temps qui n'arrive jamais sur la facture."
+  },
+  "recommander-la-journee-ia-cabinet-dentaire": {
+    "titre": "La Journée IA pour un cabinet dentaire",
+    "accent": "dentaire",
+    "points": [
+      "Agenda troué et fauteuils libres",
+      "Commandes urgentes et stocks",
+      "Ni soin ni dossier de patient"
+    ],
+    "alt": "Cabinet vu en coupe, trois postes à l'étage et des personnes à l'accueil, pour l'agenda, les rappels et les stocks.",
+    "legende": "Au praticien ou au responsable d'un centre dentaire, parlez uniquement d'accueil, de planning et d'achats avant de proposer un contact."
+  },
+  "recommander-la-journee-ia-cooperative-agricole": {
+    "titre": "La Journée IA pour une coopérative agricole",
+    "accent": "coopérative",
+    "points": [
+      "Apports, ristournes et assemblée",
+      "Entrer par la direction",
+      "Aides et statuts restent hors sujet"
+    ],
+    "alt": "Chai avec trois cuves et rangs de vigne au premier plan, avec les mots silo, adhérents et assemblée d'une coopérative.",
+    "legende": "Les échanges avec les coopérateurs donnent un premier sujet à aborder avec la direction, qui sait à quel moment consulter son conseil."
+  },
+  "recommander-la-journee-ia-entreprise-de-nettoyage": {
+    "titre": "La Journée IA pour une entreprise de nettoyage",
+    "accent": "nettoyage",
+    "points": [
+      "Factures bloquées ou rejetées",
+      "Absences et renforts à organiser",
+      "Marchés à reconduire à temps"
+    ],
+    "alt": "Trois immeubles de bureaux et, devant eux, trois agents avec leur chariot : sites, agents et factures à suivre.",
+    "legende": "Gérant, chef d'exploitation ou directeur d'agence : le bureau d'une société de propreté a ses points de blocage, à évoquer sans le juger."
+  },
+  "recommander-la-journee-ia-entreprise-du-batiment": {
+    "titre": "La Journée IA pour une entreprise du bâtiment",
+    "accent": "bâtiment",
+    "points": [
+      "Plannings et pièces des sous-traitants",
+      "Travaux en plus jamais facturés",
+      "Visites et chiffrage : Axion-IA.com"
+    ],
+    "alt": "Immeuble en construction avec une grue, une équipe à chaque étage et un bungalow : chantier, planning, facture.",
+    "legende": "Entreprise générale, électricien ou chauffagiste : la discussion part des papiers qui s'accumulent au bureau pendant que les travaux avancent."
+  },
+  "recommander-la-journee-ia-etude-notariale": {
+    "titre": "La Journée IA pour une étude notariale",
+    "accent": "notariale",
+    "points": [
+      "Pièces attendues avant la signature",
+      "Formalités à suivre et à relancer",
+      "Aucun acte ni nom de client"
+    ],
+    "alt": "Étude en coupe avec trois bureaux occupés au-dessus de l'accueil, sous les mots pièces, formalités et étude.",
+    "legende": "Clerc, notaire ou responsable administratif peut entendre parler d'organisation, tant que le contenu des dossiers reste à l'intérieur de l'office."
+  },
+  "recommander-la-journee-ia-federation": {
+    "titre": "La Journée IA pour une fédération et ses permanents",
+    "accent": "fédération",
+    "points": [
+      "Cotisations et réponses aux membres",
+      "Formations et renouvellements",
+      "Secrétaire, trésorier ou bureau élu"
+    ],
+    "alt": "Siège en coupe avec trois bureaux et un accueil, pour les adhérents, les cotisations et les services d'une fédération.",
+    "legende": "Fédération professionnelle, union de commerçants ou ligue sportive : le secrétariat donne la matière d'une première discussion avec qui décide."
+  },
+  "recommander-la-journee-ia-grossiste": {
+    "titre": "La Journée IA pour un grossiste ou un négoce",
+    "accent": "grossiste",
+    "points": [
+      "Bons de commande retapés à la main",
+      "Tarifs fournisseurs à répercuter",
+      "Ruptures découvertes trop tard"
+    ],
+    "alt": "Entrepôt à trois quais avec deux camions et un bâtiment de bureaux : commande, entrepôt et tarif d'un grossiste.",
+    "legende": "Du comptoir au dépôt, une ligne mal saisie ou un prix resté ancien fournit un exemple concret à soumettre au gérant du négoce."
+  },
+  "recommander-la-journee-ia-hotelier": {
+    "titre": "La Journée IA pour un hôtelier",
+    "accent": "hôtelier",
+    "points": [
+      "Tarifs selon les dates et groupes",
+      "Chambres à tenir prêtes",
+      "Accueil et arrivées à la réception"
+    ],
+    "alt": "Façade d'accueil à colonnes avec trois guichets et des clients reçus : réservation, chambres et accueil.",
+    "legende": "Hôtel familial, camping ou résidence de tourisme : choisissez un moment calme pour évoquer ce qui se bouscule entre départs et arrivées."
+  },
+  "recommander-la-journee-ia-industriel": {
+    "titre": "La Journée IA pour une PME industrielle",
+    "accent": "industrielle",
+    "points": [
+      "Devis chiffré au jugé",
+      "Défaut ou réclamation qui revient",
+      "Matières à acheter à la bonne date"
+    ],
+    "alt": "Usine à sheds avec trois postes et leurs opérateurs, à côté d'un bâtiment de bureaux : devis, qualité et stock.",
+    "legende": "Plasturgie, mobilier ou chaudronnerie : un accroc entendu à l'usine permet de proposer au dirigeant un échange, sans chiffrer d'économie."
+  },
+  "recommander-la-journee-ia-mairie": {
+    "titre": "La Journée IA en mairie : à qui la présenter ?",
+    "accent": "mairie",
+    "points": [
+      "Demandes d'habitants, actes, séances",
+      "Direction, secrétariat ou technique",
+      "La mairie mène son propre achat"
+    ],
+    "alt": "Bâtiment public à fronton avec trois guichets et des habitants reçus, sous les mots accueil, conseil et courrier.",
+    "legende": "Communes et communautés de communes suivent leurs propres règles d'achat : l'apporteur désigne le bon service et ne monte aucun dossier."
+  },
+  "recommander-la-journee-ia-organisme-de-formation": {
+    "titre": "La Journée IA pour un organisme de formation",
+    "accent": "formation",
+    "points": [
+      "Preuves de session à rassembler",
+      "Formateur à remplacer au planning",
+      "L'organisation du centre, pas ses cours"
+    ],
+    "alt": "Centre vu en coupe avec trois bureaux et des visiteurs à l'accueil, pour les sessions, les dossiers et les formateurs.",
+    "legende": "CFA, école de conduite ou petit organisme de langues : la direction peut écouter une idée qui touche à la gestion, pas à ce qu'elle enseigne."
+  },
+  "recommander-la-journee-ia-reseau-de-magasins": {
+    "titre": "La Journée IA pour un réseau de magasins",
+    "accent": "magasins",
+    "points": [
+      "Promotions à diffuser partout",
+      "Marges à comparer entre boutiques",
+      "Présenter la direction du réseau"
+    ],
+    "alt": "Un siège relié à trois boutiques avec une personne dans chaque vitrine : rayon, caisse et siège d'un réseau.",
+    "legende": "Enseigne régionale ou chaîne de bricolage : une corvée répétée d'une adresse à l'autre justifie de chercher qui fixe les règles communes."
+  },
+  "recommander-la-journee-ia-restaurateur": {
+    "titre": "La Journée IA pour un restaurateur ou un traiteur",
+    "accent": "restaurateur",
+    "points": [
+      "Coût et marge de chaque plat",
+      "Achats et horaires des équipes",
+      "En parler hors du coup de feu"
+    ],
+    "alt": "Trois devantures à auvent rayé reliées à un siège, avec les mots carte, cuisine et salle pour un restaurateur.",
+    "legende": "Groupe de brasseries, traiteur ou bistrot de quartier : les calculs entre fourneaux et bureau donnent le point de départ de l'échange."
+  },
+  "recommander-la-journee-ia-societe-de-services": {
+    "titre": "Recommander La Journée IA à une société de services",
+    "accent": "services",
+    "points": [
+      "Appels d'offres et questionnaires",
+      "Contrats à préparer pour chaque client",
+      "Vous déclarez l'entreprise avec son accord"
+    ],
+    "alt": "Dessin de bureaux sur deux niveaux, avec accueil et visiteurs : dossier, planning et devis d'une société de services.",
+    "legende": "Chez un prestataire, les dossiers à rendre s'ajoutent aux missions vendues : voilà un bon point de départ pour parler de La Journée IA au dirigeant."
+  },
+  "recommander-la-journee-ia-transporteur": {
+    "titre": "Transporteur : recommander La Journée IA",
+    "accent": "Transporteur",
+    "points": [
+      "Partir de l'attente à quai",
+      "Interroger l'exploitant sur ses coûts",
+      "Axion-IA.com détaille et chiffre"
+    ],
+    "alt": "Dessin d'une plateforme de transport avec quais et camions, pour présenter La Journée IA autour de la tournée et de la facture.",
+    "legende": "Ligne qui perd au retour, heures d'attente, colis manquant : trois entrées concrètes pour présenter un transporteur à Axion-IA.com, avec son accord."
+  },
+  "recommander-la-journee-ia-vente-en-ligne": {
+    "titre": "Vente en ligne : présenter La Journée IA",
+    "accent": "ligne",
+    "points": [
+      "Saisies, colis et retours après commande",
+      "Journée dans ses locaux ou son entrepôt",
+      "Aucune démonstration à préparer"
+    ],
+    "alt": "Dessin d'un entrepôt à quais avec camions de livraison : commande, colis et retour chez un vendeur en ligne.",
+    "legende": "Pour aborder une boutique en ligne, demandez ce qui se passe après le clic de l'acheteur, puis proposez au dirigeant d'être contacté par Axion-IA.com."
+  },
+  "recommander-la-journee-ia-viticulteur": {
+    "titre": "Viticulteur : comment présenter La Journée IA",
+    "accent": "Viticulteur",
+    "points": [
+      "Choisir une période calme au domaine",
+      "Parler du travail de bureau",
+      "Demander son accord avant de déclarer"
+    ],
+    "alt": "Dessin d'un domaine viticole avec rangs de vigne, chai et cuves : commandes, récolte et parcelles à suivre.",
+    "legende": "Relance des cavistes, équipe de vendange, coût d'une parcelle : des sujets de bureau qui ouvrent la discussion sur l'IA avec un vigneron, hors récolte."
+  },
+  "reconversion-apporteur-d-affaires": {
+    "titre": "Reconversion : devenir apporteur d'affaires",
+    "accent": "Reconversion",
+    "points": [
+      "Partir des contacts de l'ancien métier",
+      "Sans frais d'entrée ni exclusivité",
+      "SIREN actif demandé pour signer"
+    ],
+    "alt": "Dessin de dirigeants réunis autour d'une table avec leurs dossiers : changer de métier en s'appuyant sur son passé.",
+    "legende": "Quand on change de voie, les confrères et clients d'hier donnent un premier terrain concret, à côté d'une formation ou d'une recherche."
+  },
+  "recruteur-consultant-rh-apporteur-d-affaires": {
+    "titre": "Consultant RH et recruteur : apporteur d'affaires",
+    "accent": "apporteur",
+    "points": [
+      "Terminer la mission avant d'en parler",
+      "Candidats et dossiers restent à l'écart",
+      "Honoraires et commission distincts"
+    ],
+    "alt": "Dessin d'un chemin bordé d'entreprises : d'un poste à pourvoir à une personne à citer, pour un recruteur ou consultant RH.",
+    "legende": "Un poste resté vide conduit souvent à parler d'organisation : le recruteur peut alors proposer au dirigeant un contact, à part de son mandat."
+  },
+  "retraite-apporteur-d-affaires": {
+    "titre": "Retraité : devenir apporteur d'affaires",
+    "accent": "Retraité",
+    "points": [
+      "Interroger sa caisse avant de signer",
+      "Activité déclarée et SIREN actif",
+      "Un carnet d'adresses qui peut servir"
+    ],
+    "alt": "Dessin d'une personne au centre de son carnet d'adresses, reliée à trois entreprises : anciens clients, confrères et élus.",
+    "legende": "À la retraite, les relations bâties au fil d'une carrière peuvent ouvrir des conversations, sous réserve de vérifier les règles de cumul de sa pension."
+  },
+  "revendeur-ia-ou-apporteur-d-affaires": {
+    "titre": "Revendeur IA ou apporteur d'affaires ?",
+    "accent": "Revendeur",
+    "points": [
+      "Le revendeur vend et facture à son nom",
+      "L'apporteur signale une organisation",
+      "Axion-IA.com signe, facture et réalise"
+    ],
+    "alt": "Dessin de deux cartes côte à côte, Revendre et Présenter, qui opposent le métier de revendeur IA à celui d'apporteur.",
+    "legende": "La différence se joue sur le prix, la facture et le service après la vente : l'un les porte, l'autre ouvre la porte puis touche une commission."
+  },
+  "salarie-apporteur-d-affaires": {
+    "titre": "Salarié : peut-on être apporteur d'affaires ?",
+    "accent": "Salarié",
+    "points": [
+      "Relire d'abord son contrat de travail",
+      "Employeur et ses clients exclus",
+      "Agir sur son temps et avec son matériel"
+    ],
+    "alt": "Dessin d'un carnet d'adresses entouré d'entreprises : pour un salarié, le contrat de travail d'abord, puis le SIREN.",
+    "legende": "Cumuler un emploi et une activité d'apporteur demande de vérifier ses clauses et sa loyauté envers l'employeur avant le moindre contact."
+  },
+  "secteurs-apporteur-d-affaires": {
+    "titre": "Apporteur d'affaires : quel secteur choisir ?",
+    "accent": "secteur",
+    "points": [
+      "Partir du milieu que vous connaissez",
+      "Penser à un dirigeant précis",
+      "Aucun objectif, plusieurs milieux permis"
+    ],
+    "alt": "Mosaïque de tuiles illustrées : produire, transporter, rendre service, accueillir et administrer, les secteurs à explorer.",
+    "legende": "Industrie, vigne, cabinets ou mairies : le bon secteur est celui dont vous comprenez les journées et où quelqu'un répondrait à votre message."
+  },
+  "simulateur-commission-apporteur-d-affaires": {
+    "titre": "Simulateur de commission d'apporteur d'affaires",
+    "accent": "Simulateur",
+    "points": [
+      "Choisir un nombre de Journées IA payées",
+      "Résultat hors taxes, avant cotisations",
+      "Un exemple de calcul, pas une prévision"
+    ],
+    "alt": "Reçu dessiné avec la commission d'une Journée IA réglée et le taux appliqué aux frais de mise en service réglés.",
+    "legende": "Testez vos propres hypothèses pour lire la règle du contrat, sans confondre le calcul obtenu avec une somme acquise ou un revenu attendu."
+  },
+  "siren-apporteur-d-affaires": {
+    "titre": "Faut-il un SIREN pour être apporteur d'affaires ?",
+    "accent": "SIREN",
+    "points": [
+      "SIREN actif demandé à la signature",
+      "Premier rendez-vous possible sans numéro",
+      "Le SIRET désigne un établissement"
+    ],
+    "alt": "Dessin d'une carte d'activité cochée : un numéro SIREN actif avant de signer le contrat d'apporteur d'affaires.",
+    "legende": "Sans immatriculation, on peut déjà se renseigner et lister ses contacts ; le numéro devient nécessaire au moment de signer avec Axion-IA.com."
+  },
+  "situation-type-agent": {
+    "titre": "Présenter une entreprise pendant sa tournée",
+    "accent": "tournée",
+    "points": [
+      "La commande habituelle passe d'abord",
+      "Une question posée en partant",
+      "La fiche remplie avant de repartir"
+    ],
+    "alt": "Dessin d'un chemin à quatre étapes, d'un siège d'entreprise à des rencontres à deux : la tournée d'un agent indépendant.",
+    "legende": "Cet exemple type montre comment un besoin entendu chez un acheteur se transmet à Axion-IA.com sans détourner la visite de sa gamme habituelle."
+  },
+  "situation-type-club": {
+    "titre": "Club d'affaires : proposer La Journée IA",
+    "accent": "Club",
+    "points": [
+      "Un aparté plutôt qu'une offre au groupe",
+      "Dire qu'on peut y gagner quelque chose",
+      "Vérifier le règlement du club"
+    ],
+    "alt": "Dessin d'un parcours à quatre étapes reliant des entreprises et des membres : de la réunion du mois à la recommandation.",
+    "legende": "Scénario imaginé : après un tour de table sur l'IA, un membre propose à un autre, en tête-à-tête, d'être contacté par Axion-IA.com."
+  },
+  "situation-type-commercial": {
+    "titre": "Commercial : présenter un client à Axion-IA.com",
+    "accent": "client",
+    "points": [
+      "Demander l'accord du dirigeant",
+      "Noter le SIRET et la personne vue",
+      "Aucun devis à chiffrer soi-même"
+    ],
+    "alt": "Dessin d'un chemin en quatre étapes : visite de suivi, besoin entendu et fiche remplie par un commercial indépendant.",
+    "legende": "Exemple imaginé d'une remarque sur des données recopiées, qui devient une présentation d'entreprise puis passe le relais à Axion-IA.com."
+  },
+  "situation-type-consultant": {
+    "titre": "Consultante : son client lui parle d'IA",
+    "accent": "Consultante",
+    "points": [
+      "Dire que ce n'est pas son domaine",
+      "Prévenir qu'une commission est possible",
+      "La mission continue comme prévu"
+    ],
+    "alt": "Dessin d'un parcours à quatre haltes : comité de direction, question sur l'IA et relais à l'équipe pour une consultante.",
+    "legende": "Quand une question sur l'IA sort du cadre d'une mission, cet exemple type montre comment orienter le dirigeant en toute transparence."
+  },
+  "situation-type-retraite": {
+    "titre": "Retraité : présenter un ancien confrère dirigeant",
+    "accent": "confrère",
+    "points": [
+      "Écouter ce qui occupe l'entreprise",
+      "Attendre l'accord avant de déclarer",
+      "Aucune relance imposée ensuite"
+    ],
+    "alt": "Dessin d'un chemin à quatre étapes : un déjeuner d'anciens, une inquiétude confiée, puis l'accord d'un dirigeant.",
+    "legende": "Un itinéraire imaginé où un retraité reprend des nouvelles, propose un contact puis remplit la fiche chez lui, à son rythme."
+  },
+  "situation-type-vdi": {
+    "titre": "VDI : comment présenter une entreprise",
+    "accent": "entreprise",
+    "points": [
+      "Séparer la vente et le sujet de l'IA",
+      "Obtenir le feu vert du décideur",
+      "Un seul formulaire à remplir"
+    ],
+    "alt": "Dessin d'un trajet à quatre étapes : réunion à domicile, confidence d'une invitée et formulaire rempli par un VDI.",
+    "legende": "Scénario type où une invitée qui dirige parle de ses comptes rendus : le vendeur à domicile y revient plus tard, loin de ses catalogues."
+  },
+  "situations-types-apporteur-d-affaires": {
+    "titre": "Apporteur d'affaires : exemples de situations",
+    "accent": "exemples",
+    "points": [
+      "Six scénarios écrits comme des exemples",
+      "Commercial, VDI, retraité, consultant",
+      "Écouter, proposer, puis laisser expliquer"
+    ],
+    "alt": "Trois tuiles illustrées, Rencontre, Présentation et Suite, qui résument les situations types d'un apporteur d'affaires.",
+    "legende": "Six récits imaginés partent de relations différentes pour aider à voir quels gestes ressembleraient à vos propres journées."
+  },
+  "teleprospecteur-apporteur-d-affaires": {
+    "titre": "Téléprospecteur : devenir apporteur d'affaires",
+    "accent": "Téléprospecteur",
+    "points": [
+      "Aucune campagne d'appels demandée",
+      "Jamais les fichiers de l'employeur",
+      "Des contacts personnels et d'accord"
+    ],
+    "alt": "Dessin d'une personne au milieu de son carnet, reliée à des entreprises : pas de liste à appeler, des contacts choisis.",
+    "legende": "Le savoir-faire d'une conversation avec un dirigeant sert ici autrement, avec quelques relations réelles au lieu d'un fichier et d'un script."
+  },
+  "temps-partage-apporteur-d-affaires": {
+    "titre": "DAF ou DRH à temps partagé : apporteur d'affaires",
+    "accent": "partagé",
+    "points": [
+      "Signaler le lien d'affaires",
+      "Comptes du client gardés confidentiels",
+      "L'employeur reste hors des présentations"
+    ],
+    "alt": "Dessin d'une réunion de direction autour d'une table avec dossiers : mission et recommandation restent deux rôles distincts.",
+    "legende": "En indépendant, un directeur à temps partagé peut proposer La Journée IA à une direction qu'il accompagne, hors des livrables de sa mission."
+  },
+  "travailler-a-la-commission-sans-fixe": {
+    "titre": "Travailler à la commission sans fixe",
+    "accent": "commission",
+    "points": [
+      "Ni horaires ni objectif imposé",
+      "Commission due après facture payée",
+      "Vos autres activités restent libres"
+    ],
+    "alt": "Trajet dessiné en quatre étapes numérotées jusqu'à un drapeau : présenter, attendre, facture payée, commission.",
+    "legende": "Entre la déclaration d'une entreprise et le paiement, il se passe du temps : une page pour organiser ses journées quand le revenu dépend des factures payées."
+  },
+  "trouver-des-entreprises-a-presenter": {
+    "titre": "Comment trouver des entreprises à présenter",
+    "accent": "entreprises",
+    "points": [
+      "Écrire les noms de ses relations",
+      "Écarter les contacts de l'employeur",
+      "Déclarer au fur et à mesure"
+    ],
+    "alt": "Trajet dessiné en deux étapes jusqu'à un drapeau : dresser sa liste, puis avancer un nom après l'autre.",
+    "legende": "Une méthode papier et crayon pour passer d'une feuille blanche à une première liste courte de dirigeants que vous avez réellement rencontrés."
+  },
+  "vdi-ou-apporteur-d-affaires": {
+    "titre": "VDI ou apporteur d'affaires : la différence",
+    "accent": "différence",
+    "points": [
+      "Le VDI vend à des consommateurs",
+      "L'apporteur signale une organisation",
+      "Ni stock ni vente côté apporteur"
+    ],
+    "alt": "Face-à-face dessiné entre vente à domicile et apport d'affaires, avec une boussole d'un côté et une cible de l'autre.",
+    "legende": "Interlocuteur, signature, stock, immatriculation : les critères à comparer avant d'ajouter l'apport d'affaires à une activité de vente directe."
+  },
+  "vivre-de-l-apport-d-affaires": {
+    "titre": "Peut-on vivre de l'apport d'affaires ?",
+    "accent": "vivre",
+    "points": [
+      "Compter chaque étape avant le paiement",
+      "Comparer commissions et dépenses",
+      "Essayer avant de changer d'activité"
+    ],
+    "alt": "Itinéraire numéroté avec drapeau d'arrivée : vos dépenses, vos contacts, les décisions des entreprises et les paiements.",
+    "legende": "La réponse dépend des commandes réellement payées : mieux vaut tester avec quelques dirigeants avant de compter sur cette activité."
+  },
+  "vrp-ou-apporteur-d-affaires": {
+    "titre": "VRP ou apporteur d'affaires : quelle différence ?",
+    "accent": "VRP",
+    "points": [
+      "Le VRP est salarié et vend",
+      "L'apporteur est un indépendant",
+      "Ni secteur réservé ni exclusivité"
+    ],
+    "alt": "Deux cadres face à face, salarié et indépendant, marqués d'une boussole et d'une cible, pour comparer VRP et apporteur.",
+    "legende": "L'un défend une offre au nom de son employeur, l'autre présente une entreprise et laisse Axion-IA.com discuter du prix et du contenu."
+  }
+}
