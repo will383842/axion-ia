@@ -105,20 +105,25 @@ html,body{margin:0;padding:0;width:${LARGEUR_IMAGE}px;height:${HAUTEUR_IMAGE}px;
 `;
 
 /**
- * Le dessin seul : largeur de rendu et retouches propres à la mise en image. Les listes de mots sous les dessins SVG
- * reprennent les points : elles sont retirées. Les dessins faits de texte (HTML) sont agrandis pour rester lisibles.
+ * Le dessin seul : largeur de rendu et retouches propres à la mise en image. Les mots affichés sous un dessin restent
+ * (le texte alternatif les décrit) ; tout texte du dessin est agrandi pour rester lisible.
  */
 const SCENE_CSS = `
 .p27,.ig .p27{--font-serif:"Fraunces 2027",serif;--font-sans:"Manrope 2027",sans-serif;background:none!important}
 .ig-scene .aa,.ig-scene .aa-sec-visuel,.ig-scene .aa-tete-v{background:none!important}
 .ig-scene .aa-b1-terme{overflow-wrap:normal}
+.ig-scene .aa-vis{padding:12px!important;min-height:0!important;width:100%!important;max-width:none!important}
 .ig-scene .aa-vis:has(.aa-recu){padding:14px!important;min-height:0!important}
 .ig-scene .aa-recu{padding:16px 18px!important;gap:4px!important;width:100%!important;max-width:none!important;margin:0!important}
 .ig-scene .aa-recu-n{padding-bottom:6px!important}
 .ig-scene .aa-sec-visuel{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
 .ig-scene .aa-vis,.ig-scene .aa-b1-enigme,.ig-scene .aa-b1-fiche,.ig-scene .aa-b1-iti,.ig-scene .aa-b1-duel,
 .ig-scene .aa-b1-mosaique{margin:0 auto!important}
-.ig-scene .aa-legende,.ig-scene .aa-b1-etiquettes:not(.ig-scene .aa-b1-fiche .aa-b1-etiquettes){display:none!important}
+.ig-scene .aa-legende,.ig-scene .aa-b1-etiquettes{justify-content:center!important;gap:6px!important;margin:8px 0 0!important}
+.ig-scene .aa-legende li,.ig-scene .aa-b1-etiquettes li{padding:4px 10px!important}
+.ig-scene .aa-b1-cote p{font-size:12px!important;hyphens:auto!important;overflow-wrap:anywhere!important}
+.ig-scene .aa-b1-cote{padding:14px 4px!important}
+.ig-scene .aa-b1-geante{width:56px!important;height:56px!important}
 .ig-scene .aa-vis svg{width:100%!important;max-width:none!important;height:auto!important}
 .ig-scene .aa-b1-dessin{display:block;width:100%!important;max-width:none!important;height:auto!important;margin:0!important}
 `;
@@ -157,7 +162,12 @@ async function composer(onglet, base, slug, tous) {
   const soucis = await onglet.evaluate(
     ({ html, titre, points, logo }) => {
       const source = new DOMParser().parseFromString(html, "text/html");
-      for (const s of source.querySelectorAll("style")) document.head.append(s.cloneNode(true));
+      // Les `@font-face` des feuilles pointent vers des adresses du site : les polices du dépôt sont déjà en place.
+      for (const s of source.querySelectorAll("style")) {
+        const copie = s.cloneNode(true);
+        copie.textContent = copie.textContent.replace(/@font-face\s*\{[^}]*\}/g, "");
+        document.head.append(copie);
+      }
       for (const s of document.head.querySelectorAll("style[data-gabarit-image]"))
         document.head.append(s);
       const visuel = source.querySelector(".aa-sec-visuel");
@@ -188,7 +198,14 @@ async function composer(onglet, base, slug, tous) {
     },
   );
   if (soucis.length) return soucis;
-  await onglet.evaluate(() => document.fonts.ready);
+  const absentes = await onglet.evaluate(async () => {
+    await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
+    await document.fonts.ready;
+    return [...document.fonts]
+      .filter((f) => f.status !== "loaded")
+      .map((f) => `${f.family} ${f.weight}`);
+  });
+  if (absentes.length) return [`police non chargée : ${absentes.join(", ")}`];
   return onglet.evaluate(async () => {
     await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
     const soucis = [];
@@ -205,19 +222,32 @@ async function composer(onglet, base, slug, tous) {
           e.getBoundingClientRect().width > 0 &&
           [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()),
       );
-    const ajuster = () => {
+    const chercher = (strict) => {
       let choix = null;
-      for (let largeur = 260; largeur <= 520; largeur += 20) {
+      for (let largeur = 260; largeur <= 640; largeur += 20) {
         scene.style.width = `${largeur}px`;
         scene.style.transform = "none";
         const h = dessin.getBoundingClientRect().height;
-        if (h < 40 || scene.scrollWidth > largeur + 1) continue;
+        const deborde = () => {
+          const c = dessin.getBoundingClientRect();
+          return (
+            scene.scrollWidth > largeur + 1 ||
+            textesDuDessin().some(
+              (e) =>
+                (e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1) ||
+                e.getBoundingClientRect().right > c.right + 1,
+            )
+          );
+        };
+        if (h < 40 || (strict && deborde())) continue;
         const echelle = Math.min(utile.l / largeur, utile.h / h);
         const note = echelle * echelle * Math.sqrt(largeur * h);
         if (!choix || note > choix.note) choix = { largeur, h, echelle, note };
       }
       return choix;
     };
+    // Un mot très long peut dépasser à toutes les largeurs : la réduction plus bas le rattrape.
+    const ajuster = () => chercher(true) ?? chercher(false);
     let choix = ajuster();
     // Les textes d'un dessin sont relevés à 34 px dans l'image (lisibles à 360 px de large).
     for (let tour = 0; choix && tour < 7; tour += 1) {
