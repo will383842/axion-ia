@@ -203,6 +203,8 @@ export function DeclarationEntreprise({
     const s = siret.replace(/\s+/g, "");
     if (!/^\d{14}$/.test(s)) return;
     const r = await rechercherEntrepriseDeclarationAction(id, jeton, s);
+    // Le SIRET a changé pendant la recherche : la réponse n'est plus la sienne.
+    if (lire("siret")?.value.replace(/\s+/g, "") !== s) return;
     if (!r.ok) {
       setRegistreMuet(true);
       return;
@@ -212,10 +214,12 @@ export function DeclarationEntreprise({
     if (r.adresse) {
       const a = r.adresse;
       setRegistreMuet(false);
+      // La ville reprise du carnet, restée telle quelle, n'est pas une saisie (EN-B6).
+      const ville = lire("adresseVille")?.value;
       if (
         !lire("adresseRue")?.value &&
         !lire("adresseCodePostal")?.value &&
-        !lire("adresseVille")?.value
+        (!ville || ville === depuisCarnet?.ville)
       ) {
         ecrire("adresseRue", a.rue);
         ecrire("adresseCodePostal", a.codePostal);
@@ -225,6 +229,15 @@ export function DeclarationEntreprise({
       }
     } else setRegistreMuet(true);
   }
+
+  // Un SIRET prérempli n'attend pas que l'on quitte le champ : la recherche part à l'ouverture.
+  useEffect(() => {
+    const siret = prerempli?.siret ?? depuisCarnet?.siret;
+    if (!siret) return;
+    const t = setTimeout(() => void completerNom(siret).catch(() => setRegistreMuet(true)), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
+  }, []);
 
   function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
