@@ -314,7 +314,7 @@
     },
     {
       "question": "Que dire à la direction d'une enseigne sur l'IA en magasin ?",
-      "reponse": "Citez une tâche répétée dans chaque point de vente, comme diffuser une promotion ou comparer les marges, puis proposez de le présenter à Axion-IA.com.",
+      "reponse": "Citez une tâche répétée dans chaque point de vente, comme diffuser une promotion ou comparer les marges, puis proposez de la présenter à Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -324,7 +324,7 @@
     },
     {
       "question": "Combien rapporte la recommandation d'une chaîne de magasins à Axion-IA.com ?",
-      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut étendre à d'autres magasins.",
+      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut étendre l'attribution aux autres magasins.",
       "sources": [
         {
           "type": "plan12A",

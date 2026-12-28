@@ -186,7 +186,7 @@
         "points": [
           "« Je connais une société qui vient une journée dans votre agence regarder ce que l'IA peut faire sur vos dossiers. Puis-je vous présenter ? »",
           "Ne dites rien sur le prix des mandats ni sur les honoraires de l'agence.",
-          "Laissez l'équipe parler du temps : ne chiffrez rien.",
+          "Laissez l'équipe évaluer le temps que prend chaque tâche : ne chiffrez rien.",
           "Si le dirigeant hésite, n'insistez pas."
         ]
       }
@@ -362,7 +362,7 @@
   "premierClient": {
     "intertitre": "Quelle agence de votre ville choisir ?",
     "accent": "votre ville",
-    "connaissances": "Celle qui a vendu ou loué votre logement garde un bon souvenir de vous. Demandez le directeur et donnez-lui le flyer.",
+    "connaissances": "Commencez par celle qui a vendu ou loué votre logement : on vous y connaît déjà. Demandez le directeur et donnez-lui le flyer.",
     "visites": "Les agences ont pignon sur rue. Passez à une heure calme, regardez les annonces en vitrine et parlez de leur rédaction, flyer à l'appui."
   },
   "questionsIntertitre": "Comment aborder une agence immobilière ?",

@@ -35,7 +35,7 @@
         ],
         "cartes": [
           {
-            "titre": "La première heure enregistrée",
+            "titre": "La déclaration la plus ancienne",
             "texte": "Le formulaire enregistré le premier décide, quel que soit le nom cité ensuite par le dirigeant.",
             "dessin": "accord"
           },
@@ -179,7 +179,7 @@
             "Cliente facturée au cours des vingt-quatre derniers mois",
             "Non déclarable, motif indiqué."
           ],
-          ["Devis de la société de moins de six mois", "Non déclarable."],
+          ["Devis d'Axion-IA.com de moins de six mois", "Non déclarable."],
           ["Devis signé mais pas entièrement facturé ni annulé", "Non déclarable."],
           ["Établissement administrativement cessé", "Non déclarable."],
           ["Votre propre entreprise ou celle de votre employeur", "Non déclarable."]
@@ -208,7 +208,7 @@
         "points": [
           "Chaque société du groupe a son propre SIREN : attribuer une filiale laisse libres la mère et les sœurs.",
           "Vous déclarez un établissement précis, repéré par son numéro à quatorze chiffres.",
-          "Un lien de contrôle déjà présent peut rattacher une commande : vous pouvez le demander en le justifiant."
+          "Une commande d'une autre société du groupe peut vous être rattachée si un lien de contrôle existait à la déclaration : demandez-le en le justifiant."
         ]
       },
       "accent": "groupe"
@@ -227,7 +227,7 @@
           }
         ],
         "paragraphes": [
-          "Elle suit la même règle d'heure et les mêmes durées que vous. Avec tous ses salariés, elle compte pour un seul occupant."
+          "Elle suit la même règle d'heure et les mêmes durées que vous. Elle et tous ses salariés comptent pour un seul occupant."
         ],
         "dessin": "siege"
       },
@@ -253,7 +253,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un négociant en fournitures de bureau",
+            "titre": "Un négociant en emballages",
             "texte": "Son dirigeant fréquente le même cercle que vous et un autre membre. Le premier formulaire enregistré décide.",
             "taille": "pme",
             "dessin": "reunion"
@@ -265,7 +265,7 @@
             "dessin": "relais"
           },
           {
-            "titre": "Une association d'insertion",
+            "titre": "Une maison de quartier associative",
             "texte": "Un devis lui a été remis le mois dernier : elle n'est pas déclarable, et vous passez à un autre contact.",
             "taille": "association-collectivite",
             "dessin": "table"
@@ -323,7 +323,7 @@
       ]
     },
     {
-      "question": "Le dirigeant peut-il choisir quel apporteur le représente ?",
+      "question": "Le dirigeant peut-il choisir l'apporteur qui sera retenu ?",
       "reponse": "Son choix ne change pas l'ordre : la première déclaration enregistrée prime, quel que soit l'apporteur que l'entreprise cite au rendez-vous.",
       "sources": [
         {
@@ -351,7 +351,7 @@
     },
     {
       "question": "Que faire si un membre de mon club présente le même contact ?",
-      "reponse": "Déclarez dès votre échange, sans négocier avec ce membre : l'enregistrement départage seul. Vous pouvez aussi vous accorder à l'avance sur vos contacts respectifs.",
+      "reponse": "Déclarez dès votre échange : l'enregistrement départage seul. Vous pouvez aussi vous accorder à l'avance avec ce membre sur vos contacts respectifs.",
       "sources": [
         {
           "type": "site",

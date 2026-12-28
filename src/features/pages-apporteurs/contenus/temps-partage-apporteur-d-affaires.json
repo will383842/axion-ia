@@ -272,7 +272,7 @@
   "vitrine": {
     "intertitre": "Quels appuis hors de vos livrables ?",
     "accent": "livrables",
-    "espace": "Saisir le SIRET dans votre espace prend place à côté de votre mission, sans rien dévoiler des comptes.",
+    "espace": "Dans votre espace, vous saisissez le SIRET à part de votre mission, sans rien dévoiler des comptes du client.",
     "pageWeb": "La direction distingue votre fonction de votre recommandation grâce à une page établie à votre propre nom.",
     "carte": "Pour les entreprises suivies en indépendant, une carte à imprimer annonce ce second rôle sans ambiguïté."
   },

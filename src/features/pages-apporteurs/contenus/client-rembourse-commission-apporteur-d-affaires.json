@@ -4,7 +4,7 @@
   "description": "Quand la commission d'un apporteur est-elle due chez Axion-IA.com : au paiement complet de la facture par le client, avec un décompte écrit.",
   "h1": "Apporteur d'affaires : quand la commission est-elle due ?",
   "h1Accent": "due",
-  "accroche": "Ne pas savoir quand la somme est due crée de l'incertitude : le paiement complet du client la déclenche.",
+  "accroche": "Travailler sans savoir quand on sera payé use vite la motivation : ici, le paiement complet du client déclenche la commission.",
   "reponse": "La commission est due quand le client a payé toute sa facture. La société établit alors la facture à votre nom, et toutes les conditions sont écrites dans votre contrat.",
   "fil": "Quand la commission est due",
   "misAJour": "2026-12-27",
@@ -31,7 +31,7 @@
         ],
         "paragraphes": [
           "La commission est due quand le client a payé toute sa facture. Elle suit le prix finalement payé.",
-          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, dit comment elle suit."
+          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, explique comment la commission est alors calculée."
         ]
       }
     },
@@ -195,7 +195,7 @@
   "challenges": {
     "intertitre": "Et les primes des challenges, quand arrivent-elles ?",
     "accent": "primes",
-    "texte": "Un challenge a son règlement et ses dates, publiés dans l'espace apporteur. Il porte sur des Journées IA facturées puis payées par le client ; la prime s'ajoute à la commission, selon le règlement. Vous y participez librement."
+    "texte": "Le règlement de chaque challenge dit quand sa prime est payée ; il figure, avec ses dates, dans l'espace apporteur. La prime porte sur des Journées IA facturées puis payées et s'ajoute à la commission. Vous participez librement."
   },
   "premierClient": {
     "intertitre": "Quelle entreprise présenter en premier ?",

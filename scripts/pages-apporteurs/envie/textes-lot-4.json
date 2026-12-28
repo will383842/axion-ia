@@ -1,6 +1,6 @@
 {
   "recommander-la-journee-ia-societe-de-services": {
-    "accroche": "Les offres compliquées s'expliquent mal ; ici, une question sur les dossiers à rendre suffit pour ouvrir la discussion.",
+    "accroche": "Vous voyez des prestataires crouler sous les dossiers à rendre : une seule question sur ce travail suffit pour ouvrir la discussion.",
     "vitrine": {
       "intertitre": "Et après l'accord du dirigeant ?",
       "accent": "accord",
@@ -204,13 +204,13 @@
     "vitrine": {
       "intertitre": "Quels appuis hors de vos livrables ?",
       "accent": "livrables",
-      "espace": "Saisir le SIRET dans votre espace prend place à côté de votre mission, sans rien dévoiler des comptes.",
+      "espace": "Dans votre espace, vous saisissez le SIRET à part de votre mission, sans rien dévoiler des comptes du client.",
       "pageWeb": "La direction distingue votre fonction de votre recommandation grâce à une page établie à votre propre nom.",
       "carte": "Pour les entreprises suivies en indépendant, une carte à imprimer annonce ce second rôle sans ambiguïté."
     }
   },
   "travailler-a-la-commission-sans-fixe": {
-    "accroche": "Des rentrées irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
+    "accroche": "Des rentrées d'argent irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
     "vitrine": {
       "intertitre": "Comment suivre vos présentations en attente ?",
       "accent": "attente",
@@ -224,7 +224,7 @@
     "vitrine": {
       "intertitre": "Votre liste prête, avec quoi avancer ?",
       "accent": "liste",
-      "espace": "Chaque nom vérifié et d'accord rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
+      "espace": "Chaque contact vérifié, une fois son accord donné, rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
       "pageWeb": "Aux personnes de votre premier cercle, envoyez votre page : elle présente votre démarche avant toute rencontre.",
       "carte": "Pour les cercles à ouvrir plus tard, une carte à imprimer facilite la reprise d'un contact ancien."
     }

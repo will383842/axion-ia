@@ -157,7 +157,7 @@
     },
     {
       "id": "clients",
-      "intertitre": "Et ces autres noms, que désignent-ils ?",
+      "intertitre": "Apporteur de clients, indicateur, ambassadeur : que désignent ces noms ?",
       "accent": "noms",
       "fond": "sable",
       "bloc": {
@@ -200,7 +200,7 @@
           },
           {
             "titre": "Indicateur d'affaires",
-            "texte": "On nomme une structure, puis on se retire. Certaines professions donnent à ce mot un sens plus précis : vérifiez les vôtres.",
+            "texte": "On nomme une structure, puis on se retire. Certaines professions donnent à ce mot un sens plus précis : vérifiez les règles de la vôtre.",
             "dessin": "accord"
           },
           {
@@ -287,8 +287,8 @@
   "premierClient": {
     "intertitre": "Comment un prescripteur agit-il au quotidien ?",
     "accent": "au quotidien",
-    "connaissances": "Son avis compte auprès d'un dirigeant. Il recommande quand le besoin apparaît et remet un flyer pour appuyer son conseil.",
-    "visites": "Pour élargir son cercle, il visite des entreprises de son domaine. Son expertise ouvre la porte, le flyer laisse une trace."
+    "connaissances": "Votre avis compte auprès d'un dirigeant : recommandez la journée quand le besoin apparaît, puis remettez un flyer pour appuyer votre conseil.",
+    "visites": "Pour élargir votre cercle, visitez des entreprises de votre domaine. Votre expérience ouvre la porte, le flyer laisse une trace."
   },
   "questionsIntertitre": "Que demande-t-on sur le rôle de prescripteur ?",
   "questions": [

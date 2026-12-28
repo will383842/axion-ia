@@ -152,7 +152,7 @@
         "cartes": [
           {
             "titre": "La chaudronnerie",
-            "texte": "L'exemple type sur les retards de paiement se passe chez une chaudronnerie de soixante salariés, au moment des comptes de fin de mois.",
+            "texte": "L'exemple type sur les retards de paiement se passe dans une chaudronnerie de soixante salariés, au moment des comptes de fin de mois.",
             "dessin": "atelier"
           },
           {
@@ -314,8 +314,8 @@
     "intertitre": "Quel souci d'atelier ouvre la porte ?",
     "accent": "atelier",
     "espace": "Déclarez l'atelier depuis votre espace dès que son dirigeant accepte d'être appelé, sans rien chiffrer vous-même.",
-    "pageWeb": "Ce responsable n'a pas à vous croire sur parole : votre page web précise votre rôle auprès d'Axion-IA.com.",
-    "carte": "Glissée près du pied à coulisse, la carte à imprimer attend un moment calme pour le renvoyer vers vous."
+    "pageWeb": "Le dirigeant n'a pas à vous croire sur parole : votre page web précise votre rôle auprès d'Axion-IA.com.",
+    "carte": "Posée près du pied à coulisse, la carte à imprimer attend un moment calme pour ramener le dirigeant vers vous."
   },
   "challenges": {
     "intertitre": "Des challenges pour qui connaît les ateliers ?",

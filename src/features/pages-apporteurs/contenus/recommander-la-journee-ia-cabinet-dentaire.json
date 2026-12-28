@@ -375,7 +375,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'un cabinet dentaire ?",
-      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. Dès que le praticien réserve un rendez-vous, comptez six mois.",
+      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. S'il réserve un rendez-vous pendant ce délai, il vous est attribué six mois.",
       "sources": [
         {
           "type": "plan12A",

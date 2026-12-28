@@ -248,7 +248,7 @@
     },
     {
       "question": "Où trouver mon code APE quand j'ai déjà un numéro SIREN ?",
-      "reponse": "Sur votre avis de situation au répertoire, qui l'affiche à côté du numéro. Vérifiez la version la plus récente, notamment avec la nomenclature de 2027.",
+      "reponse": "Sur votre avis de situation au répertoire, qui l'affiche à côté du numéro. Vérifiez la version la plus récente, notamment avec le passage à la NAF 2025.",
       "sources": [
         {
           "type": "plan12A",

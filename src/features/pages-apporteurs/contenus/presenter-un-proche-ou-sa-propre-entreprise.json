@@ -199,7 +199,7 @@
           },
           {
             "titre": "Une société de services que vous gérez vous-même",
-            "texte": "Elle commande alors comme n'importe quel client si elle porte votre numéro SIREN. Avec un autre numéro, posez-nous la question avant.",
+            "texte": "Si elle porte votre numéro SIREN, elle commande comme n'importe quel client, hors commission. Avec un autre numéro, posez-nous la question avant.",
             "taille": "petite",
             "dessin": "ecran"
           }
@@ -237,7 +237,7 @@
     "intertitre": "Qui pouvez-vous déclarer sans vous tromper ?",
     "accent": "déclarer",
     "espace": "L'espace personnel sert à déclarer l'entreprise d'un ami ou d'un parent, en signalant le lien dès le départ.",
-    "pageWeb": "Même vos proches voient sur votre page web à quel titre vous les mettez en relation avec Axion-IA.com.",
+    "pageWeb": "Même vos proches lisent sur votre page web à quel titre vous leur présentez Axion-IA.com, sans rien découvrir après coup.",
     "carte": "Entre amis comme avec un client, votre carte à imprimer annonce clairement que vous collaborez avec Axion-IA.com."
   },
   "premierClient": {

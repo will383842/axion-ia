@@ -143,7 +143,7 @@
           },
           {
             "titre": "La menuiserie",
-            "texte": "Demandez-lui directement ce qu'il pose et fabrique.",
+            "texte": "Demandez au menuisier ce qu'il pose et fabrique.",
             "dessin": "conversation"
           }
         ]
@@ -261,7 +261,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Si elle commande, que gagnez-vous sans suivre le moindre chantier ?",
+      "intertitre": "Si l'entreprise commande, que gagnez-vous sans suivre le moindre chantier ?",
       "accent": "chantier",
       "fond": "mocha",
       "bloc": {
