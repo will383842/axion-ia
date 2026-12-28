@@ -10,13 +10,17 @@ import { Feuille } from "./Feuille";
 import { Picto } from "./Pictos";
 import { LIBELLE_ROLE, MAX_AFFICHES, ROLES, type CadreEspace, type RoleEspace } from "./types";
 
-/** Ce que chaque rôle voit en V1 (`pieces-visibles.ts`) et peut faire. */
+/**
+ * Ce que chaque rôle voit en V1 (`pieces-visibles.ts`) et peut faire. « De l’espace » : certaines pièces de session
+ * sont remises autrement (`PHRASE_REMIS_AUTREMENT`), un rôle ne les promet donc pas toutes.
+ */
 const DROITS: Readonly<Record<RoleEspace, string>> = {
-  responsable: "voit les prestations et tous les documents, invite et retire.",
-  facturation: "voit les prestations, les devis, les factures et les conventions.",
+  responsable: "voit les prestations et tous les documents de l’espace, invite et retire.",
+  facturation:
+    "voit les prestations et, parmi les documents de l’espace, les devis, les factures et les conventions.",
   formation_rh:
-    "voit les prestations, les conventions, les certificats de réalisation et les comptes rendus.",
-  lecteur: "voit les prestations et les comptes rendus.",
+    "voit les prestations et, parmi les documents de l’espace, les conventions, les certificats de réalisation et les comptes rendus.",
+  lecteur: "voit les prestations et, parmi les documents de l’espace, les comptes rendus.",
 };
 
 export interface PersonneEspace {
