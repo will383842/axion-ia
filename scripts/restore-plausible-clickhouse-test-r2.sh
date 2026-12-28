@@ -6,7 +6,9 @@
 # une ligne « ; ») et `ch_<table>.native.b64` (données au format Native, en base64).
 #
 # ⚠️ La sauvegarde tolère l'échec d'un SELECT (`|| true`) : une table vide dans la copie ne se distingue
-# pas d'une table non lue. D'où l'exigence d'au moins un événement ET une session.
+# pas d'une table non lue, et un export interrompu garde une partie des lignes. D'où trois contrôles : au
+# moins un événement ET une session, les derniers à moins de 72 h de la copie, et le nombre de tables vides
+# affiché. Une coupure qui n'emporterait que des lignes anciennes resterait invisible.
 #
 # Variables : R2_*, BACKUP_ENCRYPTION_PASSPHRASE. Demande docker et jq.
 set -euo pipefail
@@ -23,6 +25,7 @@ for v in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET_NAME \
 IMAGE="${DRILL_CH_IMAGE:-mirror.gcr.io/clickhouse/clickhouse-server:24.3-alpine}"
 BASE=plausible_events_db
 CONTENEUR="drill-clickhouse-$$"
+ECART_MAX_HEURES=72
 
 preparer_travail
 trap 'docker rm -f "${CONTENEUR}" >/dev/null 2>&1 || true; rm -rf "${WORK}"' EXIT
@@ -64,7 +67,7 @@ ch --query "CREATE DATABASE IF NOT EXISTS ${BASE}" ||
 creer() {
   local reste=() suivant=() i
   for i in "${!TABLES[@]}"; do
-    if head -1 "${WORK}/ordres/${i}.sql" | grep -qE "^CREATE ($1) "; then reste+=("$i"); fi
+    if grep -qE "^CREATE ($1) " < <(head -1 "${WORK}/ordres/${i}.sql"); then reste+=("$i"); fi
   done
   while [ "${#reste[@]}" -gt 0 ]; do
     suivant=()
@@ -80,7 +83,7 @@ creer "TABLE|DICTIONARY"
 # Les données ne vont que dans les vraies tables : un dictionnaire se remplit tout seul.
 CHARGEES=0
 for i in "${!TABLES[@]}"; do
-  head -1 "${WORK}/ordres/${i}.sql" | grep -q '^CREATE TABLE ' || continue
+  grep -q '^CREATE TABLE ' < <(head -1 "${WORK}/ordres/${i}.sql") || continue
   t="${TABLES[$i]}"
   [ -s "${WORK}/copie/ch_${t}.native.b64" ] || continue
   base64 -d "${WORK}/copie/ch_${t}.native.b64" |
@@ -93,12 +96,22 @@ creer "VIEW|MATERIALIZED VIEW"
 echo "   ${CHARGEES} table(s) rechargée(s)"
 
 echo "── 4/4 · contenu"
+VIDES="$(ch --query "SELECT count() FROM system.tables WHERE database = '${BASE}' AND total_rows = 0" || true)"
+echo "   ${VIDES:-?} table(s) vide(s)"
 TOTAL=0
-for t in events_v2 sessions_v2; do
+# <table>:<colonne de date>
+for paire in events_v2:timestamp sessions_v2:start; do
+  t="${paire%%:*}"
   n="$(ch --query "SELECT count() FROM ${BASE}.${t}" || true)"
   [[ "${n}" =~ ^[0-9]+$ ]] || echec table_absente "Table attendue absente ou illisible"
   echo "   ${t} : ${n}"
   [ "${n}" -ge 1 ] || echec copie_vide "Base restaurée mais vide : aucun événement ou aucune session"
+  dernier="$(ch --query "SELECT toUnixTimestamp(max(${paire##*:})) FROM ${BASE}.${t}" || true)"
+  [[ "${dernier}" =~ ^[0-9]+$ ]] || echec table_absente "Date de la dernière ligne illisible"
+  ecart=$(((DERNIERE_EPOCH - dernier) / 3600))
+  echo "   ${t} : dernière ligne ${ecart} h avant la copie"
+  [ "${ecart}" -lt "${ECART_MAX_HEURES}" ] ||
+    echec donnees_anciennes "Dernière ligne à plus de ${ECART_MAX_HEURES} h de la copie : export sans doute incomplet"
   TOTAL=$((TOTAL + n))
 done
 reussite "${TOTAL}" "Plausible ClickHouse se restaure : ${TOTAL} lignes d'événements et de sessions"

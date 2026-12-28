@@ -16,6 +16,13 @@ import tarfile
 # Montés sans condition par run-files-backup.sh ; les autres sont sautés quand l'app ne les a pas.
 OBLIGATOIRES = ("cv", "console-docs", "reviews-media", "image-bank")
 CONNUS = OBLIGATOIRES + ("editorial-media", "guides-reseau")
+# Vides, ils font échouer le test : un volume renommé est recréé vide, et la sauvegarde l'archive.
+#   cv           CV et photos des candidatures, photos de l'équipe et des avis déposés
+#   console-docs pièces de la société, documents de console, communiqués de presse
+#   image-bank   toutes les images de la galerie publique, importées à chaque mise en ligne
+# Les autres peuvent l'être : photos d'avis publiés (facultatives), console éditoriale, et guides
+# (rangés ailleurs quand `GUIDES_RESEAU_STOCKAGE` ne vaut pas « volume »).
+ATTENDUS_REMPLIS = ("cv", "console-docs", "image-bank")
 PAR_STOCKAGE = 5
 TAILLE_MAX = 20 * 1024 * 1024
 FIN_DE_TAR = 1024  # deux blocs de zéros
@@ -89,12 +96,16 @@ def juger(dossier, comptes, octets, gardes):
     for r in CONNUS:
         if r in comptes:
             print(f"   {r} : {comptes[r]} fichier(s), {octets[r] // 1048576} Mo")
-            if not comptes[r]:
-                print("::warning::un stockage sauvegardé ne contient aucun fichier")
+            if not octets[r] and r not in ATTENDUS_REMPLIS:
+                print(f"::warning::stockage facultatif vide : {r}")
     if any(r not in comptes for r in OBLIGATOIRES):
         return "stockage_absent"
     if not sum(comptes.values()):
         return "copie_vide"
+    vides = [r for r in ATTENDUS_REMPLIS if not octets[r]]
+    if vides:
+        print(f"   attendu mais vide : {', '.join(vides)}")
+        return "stockage_vide"
     extraits = zeros = juges = bons = 0
     for racine, places in gardes.items():
         for place, (ext, taille) in places.items():

@@ -27,6 +27,7 @@ const RACINE = process.cwd();
 const LIB = path.join(RACINE, "scripts/backup-lib.sh");
 const DELAI = 60_000;
 const MARQUE = "NOM-SECRET";
+const ENTRE_PARENTHESES = "NomDeFamille";
 
 let bac: string;
 let env: NodeJS.ProcessEnv;
@@ -38,6 +39,9 @@ racine = os.environ["FAUX_R2"]
 open(os.path.join(racine, "journal"), "a").write(" ".join(a) + "\\n")
 if a[0] == "--endpoint-url": a = a[2:]
 def erreur(code):
+    # Un nom de pièce peut porter des parenthèses : elles ne doivent pas passer pour un code.
+    sys.stderr.write("download failed: s3://b/Contrat (${ENTRE_PARENTHESES}).pdf ")
+    if code == "coupure": sys.stderr.write("Connection was closed\\n"); sys.exit(1)
     sys.stderr.write("An error occurred (%s) when calling X on ${MARQUE}\\n" % code); sys.exit(254)
 if os.environ.get("FAUX_R2_ERREUR"): erreur(os.environ["FAUX_R2_ERREUR"])
 def opt(n): return a[a.index(n) + 1]
@@ -48,7 +52,10 @@ if a[:2] == ["s3api", "list-objects-v2"]:
             p = os.path.join(d, f); k = os.path.relpath(p, base)
             if not k.startswith(opt("--prefix")): continue
             t = datetime.datetime.fromtimestamp(os.path.getmtime(p), datetime.timezone.utc)
-            out.append([k, os.path.getsize(p), '"%s"' % hashlib.md5(open(p, "rb").read()).hexdigest(), t.strftime("%Y-%m-%dT%H:%M:%S+00:00")])
+            etag = hashlib.md5(open(p, "rb").read()).hexdigest()
+            parties = os.environ.get("FAUX_ETAG_PARTIES")
+            if parties and parties in k and opt("--bucket") == "verrou": etag += "-2"
+            out.append([k, os.path.getsize(p), '"%s"' % etag, t.strftime("%Y-%m-%dT%H:%M:%S+00:00")])
     print(json.dumps(out or None)); sys.exit(0)
 if a[:2] == ["s3", "cp"]:
     pos = [x for x in a[2:] if not x.startswith("--")]
@@ -101,6 +108,7 @@ function lancer(script: string, plus: NodeJS.ProcessEnv = {}) {
   const sortie = `${r.stdout}${r.stderr}`;
   // Journaux publics : aucun nom de fichier, aucune phrase secrète, dans aucun scénario.
   expect(sortie).not.toContain(MARQUE);
+  expect(sortie).not.toContain(ENTRE_PARENTHESES);
   expect(sortie).not.toContain("phrase-de-test");
   const f = path.join(bac, "resultat");
   return { code: r.status, sortie, resultat: existsSync(f) ? readFileSync(f, "utf8") : "" };
@@ -127,6 +135,9 @@ beforeEach(() => {
     FAIL_COUNT_DIR: bac,
     TELEGRAM_BOT_TOKEN: "",
     BACKUP_INGEST_SECRET: "",
+    // Posés ici : en CI, ces tests tournent eux-mêmes sur une branche.
+    GITHUB_ACTIONS: "true",
+    GITHUB_REF: "refs/heads/main",
   };
   executable("aws", FAUX_AWS);
 });
@@ -143,7 +154,12 @@ function casCommuns(script: string, cle: (h?: number) => string, fabriquer: () =
     const r = lancer(script, { FAUX_R2_ERREUR: "AccessDenied" });
     expect(r.code).toBe(1);
     expect(r.resultat).toContain("motif=r2_illisible");
-    expect(r.sortie).toContain("AccessDenied");
+    expect(r.sortie).toContain("(AccessDenied)");
+  });
+  it("coupure sans code d'erreur : échec, et aucun morceau de nom dans le journal", () => {
+    const r = lancer(script, { FAUX_R2_ERREUR: "coupure" });
+    expect(r.code).toBe(1);
+    expect(r.resultat).toContain("motif=r2_illisible");
   });
   it("copie de zéro octet : échec « copie_vide »", () => {
     objet("copies", cle(), "");
@@ -234,6 +250,39 @@ describe("fichiers déposés", { timeout: DELAI }, () => {
     expect(r.resultat).toContain("motif=copie_vide");
   });
 
+  // Un volume renommé est recréé vide par Docker : le dossier est là, les fichiers non.
+  it.each(["cv", "console-docs", "image-bank"])(
+    "%s présent mais vide : échec « stockage_vide »",
+    (stockage) => {
+      remplir();
+      rmSync(path.join(bac, "data", stockage), { recursive: true });
+      mkdirSync(path.join(bac, "data", stockage));
+      archive(cle(), `tar -C "${bac}/data" -cf - .`);
+      const r = lancer(SCRIPT);
+      expect(r.code).toBe(1);
+      expect(r.resultat).toContain("motif=stockage_vide");
+      expect(r.sortie).toContain(`attendu mais vide : ${stockage}`);
+    },
+  );
+
+  it("stockage attendu qui ne contient que des fichiers de zéro octet : échec", () => {
+    remplir();
+    depot(`console-docs/${MARQUE}.docx`, "");
+    archive(cle(), `tar -C "${bac}/data" -cf - .`);
+    expect(lancer(SCRIPT).resultat).toContain("motif=stockage_vide");
+  });
+
+  it("stockages facultatifs vides : avertissement, pas d'échec", () => {
+    remplir();
+    rmSync(path.join(bac, "data/reviews-media"), { recursive: true });
+    for (const d of ["reviews-media", "editorial-media", "guides-reseau"])
+      mkdirSync(path.join(bac, "data", d));
+    archive(cle(), `tar -C "${bac}/data" -cf - .`);
+    const r = lancer(SCRIPT);
+    expect(r.code).toBe(0);
+    expect(r.sortie.match(/::warning::/g)).toHaveLength(3);
+  });
+
   it("un stockage attendu manque : échec « stockage_absent »", () => {
     remplir();
     rmSync(path.join(bac, "data/cv"), { recursive: true });
@@ -288,6 +337,44 @@ describe("pièces légales", { timeout: DELAI }, () => {
     const md5 = bash(`printf '%s' '%PDF nouveau' | md5sum | cut -c1-32`).toString().trim();
     objet("verrou", `files_documents/documents/${MARQUE}.pdf.__e${md5}`, "%PDF nouveau");
     expect(lancer(SCRIPT).code).toBe(0);
+  });
+
+  /** 400 pièces saines : une seule fautive a 5 % de chances d'être tirée au sort. */
+  const beaucoup = () => {
+    for (let i = 0; i < 400; i++) paire(`documents/${MARQUE}-${i}.pdf`, `%PDF ${i}`);
+  };
+
+  it("pièce régénérée jamais recopiée : échec même hors des vingt tirées", () => {
+    beaucoup();
+    objet("copies", `documents/${MARQUE}-7.pdf`, "%PDF regenere");
+    for (let i = 0; i < 3; i++) {
+      const r = lancer(SCRIPT);
+      expect(r.code).toBe(1);
+      expect(r.resultat).toContain("motif=copie_differente");
+    }
+  });
+
+  it("empreinte R2 différente mais contenu identique (copie en plusieurs parties) : succès", () => {
+    beaucoup();
+    const r = lancer(SCRIPT, { FAUX_ETAG_PARTIES: `${MARQUE}-7.pdf` });
+    expect(r.code).toBe(0);
+    // La pièce douteuse est comparée EN PLUS des vingt.
+    expect(r.resultat).toContain("lignes=21");
+    expect(r.sortie).toContain("1 à vérifier");
+  });
+
+  it("limite de temps atteinte avant la fin des vérifications : jamais vert", () => {
+    beaucoup();
+    const r = lancer(SCRIPT, { FAUX_ETAG_PARTIES: MARQUE, DRILL_COMPARAISON_MAX_S: "1" });
+    expect(r.code).toBe(1);
+    expect(r.resultat).toContain("motif=verification_incomplete");
+  });
+
+  it("aucune pièce dans `documents` : échec « source_vide », même avec un émargement", () => {
+    paire(`emargement/${MARQUE}.png`, "png");
+    const r = lancer(SCRIPT);
+    expect(r.code).toBe(1);
+    expect(r.resultat).toContain("motif=source_vide");
   });
 
   it("copie manquante : échec « copie_absente », même hors des vingt tirées", () => {
@@ -406,7 +493,10 @@ describe("Plausible ClickHouse", { timeout: DELAI }, () => {
       `#!/bin/bash
 echo "$*" >> "$FAUX_R2/docker"
 case "$*" in
+  *system.tables*) echo "\${FAUX_CH_VIDES-1}" ;;
   *"SELECT count()"*) echo "\${FAUX_CH_LIGNES-9}" ;;
+  *"max(timestamp)"*) echo $((\$(date +%s) - \${FAUX_CH_EVENEMENT-3} * 3600)) ;;
+  *"max(start)"*) echo $((\$(date +%s) - \${FAUX_CH_SESSION-3} * 3600)) ;;
   *INSERT*) cat >/dev/null; if [ -n "$FAUX_CH_ERREUR" ]; then echo "${MARQUE}" >&2; exit 1; fi ;;
   *--multiquery*) cat >/dev/null ;;
 esac
@@ -432,6 +522,22 @@ esac
     const r = lancer(SCRIPT, { FAUX_CH_LIGNES: "0" });
     expect(r.code).toBe(1);
     expect(r.resultat).toContain("motif=copie_vide");
+  });
+  // La copie a 2 h : un export interrompu garde ses vieilles lignes et perd les récentes.
+  it.each([
+    ["événement", { FAUX_CH_EVENEMENT: "80" }],
+    ["session", { FAUX_CH_SESSION: "80" }],
+  ])("dernier %s à plus de 72 h de la copie : échec « donnees_anciennes »", (_, plus) => {
+    fabriquer();
+    const r = lancer(SCRIPT, plus);
+    expect(r.code).toBe(1);
+    expect(r.resultat).toContain("motif=donnees_anciennes");
+  });
+  it("l'écart se compte depuis la COPIE, pas depuis maintenant ; les tables vides sont comptées", () => {
+    fabriquer();
+    const r = lancer(SCRIPT, { FAUX_CH_EVENEMENT: "73" });
+    expect(r.code).toBe(0);
+    expect(r.sortie).toContain("1 table(s) vide(s)");
   });
   it("données refusées par ClickHouse : échec, sans recopier son message", () => {
     fabriquer();
@@ -501,6 +607,33 @@ describe("compte rendu vers la console", { timeout: DELAI }, () => {
     expect(r.code).toBe(124);
     expect(r.envoi).toContain("delai_depasse");
   });
+  it.each(["refs/heads/feat/essai", "refs/tags/main", "refs/pull/1/merge", ""])(
+    "lancé depuis « %s » : rien n'est envoyé à la console, et un avertissement le dit",
+    (ref) => {
+      for (const commande of ["true", "exit 1"]) {
+        const r = rendre(commande, { GITHUB_REF: ref });
+        expect(r.envoi).toBe("");
+        expect(r.sortie).toContain("::warning::");
+      }
+    },
+  );
+  it.each(["postgres", "secrets", "docuseal"])(
+    "%s (compte rendu sans enveloppe) : envoyé depuis main ou le serveur, jamais depuis une branche",
+    (composant) => {
+      executable("curl", `#!/bin/bash\nprintf '%s\\n' "$*" >> "$FAUX_R2/curl"\n`);
+      const envoyer = (contexte: string) => {
+        rmSync(path.join(bac, "r2/curl"), { force: true });
+        bash(
+          `export COMPONENT=${composant} BACKUP_REPORT_URL=https://site.invalid BACKUP_INGEST_SECRET=cle ${contexte}
+           source "${LIB}"; report_restore_drill passed null 1 r2 latest-daily`,
+        );
+        return existsSync(path.join(bac, "r2/curl"));
+      };
+      expect(envoyer("")).toBe(true);
+      expect(envoyer("GITHUB_REF=refs/heads/feat/essai")).toBe(false);
+      expect(envoyer("GITHUB_ACTIONS= GITHUB_REF=")).toBe(true);
+    },
+  );
   it("compte rendu refusé par le site : un avertissement le dit", () => {
     expect(rendre("true", { FAUX_CURL: "22" }).sortie).toContain("::warning::");
     expect(rendre("true", { BACKUP_INGEST_SECRET: "" }).sortie).toContain("::warning::");
@@ -554,6 +687,10 @@ describe("workflow restore-drill-monthly.yml", () => {
       expect(types).toContain(`"${composant}"`);
     },
   );
+
+  it("aucun job n'envoie son compte rendu sans passer par la fonction gardée", () => {
+    expect(wf.replace(/^\s*#.*$/gm, "")).not.toContain("backups/drills");
+  });
 
   it("aucun test en échec n'est toléré", () => {
     expect(wf).not.toContain("continue-on-error");

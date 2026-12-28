@@ -5,7 +5,8 @@
 #
 # La console lit la table `restore_drills`. Le runner n'a aucun accès à la base : il envoie un compte
 # rendu signé (HMAC, `BACKUP_INGEST_SECRET`) à `POST /api/internal/backups/drills`, par
-# `report_restore_drill` de `backup-lib.sh`, comme les tests Postgres, Secrets et DocuSeal.
+# `report_restore_drill` de `backup-lib.sh`, comme les tests Postgres, Secrets et DocuSeal. Cette fonction
+# n'envoie rien quand le run ne vient pas de `main`.
 set -euo pipefail
 
 export COMPONENT="$1" COMPONENT_LABEL="$2"

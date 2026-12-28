@@ -14,6 +14,8 @@ DRILL_AGE_MAX_HEURES="${DRILL_AGE_MAX_HEURES:-72}"
 # Repris par le traitement des erreurs ; posé ici pour que `set -u` ne se déclenche pas avant.
 DERNIERE_CLE=""
 DERNIERE_TAILLE=0
+# shellcheck disable=SC2034 # lue par le test ClickHouse
+DERNIERE_EPOCH=0
 
 _drill_resultat() {
   [ -n "${DRILL_RESULTAT:-}" ] && printf '%s\n' "$1" >>"${DRILL_RESULTAT}"
@@ -51,7 +53,8 @@ r2_lire() {
   local rc=0 code
   s3 "$@" 2>"${WORK}/r2.err" || rc=$?
   if [ "${rc}" -ne 0 ]; then
-    code="$(grep -oE '\([A-Za-z0-9]+\)' "${WORK}/r2.err" | head -1 || true)"
+    # Seulement le code d'aws : le reste du message peut citer un nom de fichier, même entre parenthèses.
+    code="$(sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK}/r2.err" | tail -1)"
     echo "   lecture R2 en échec, code ${rc} ${code}" >&2
   fi
   return "${rc}"
@@ -63,7 +66,7 @@ r2_inventaire() {
     --query 'Contents[].[Key,Size,ETag,LastModified]' --output json | jq -c '. // []'
 }
 
-# derniere_copie <préfixe/> <motif du nom> : pose DERNIERE_CLE et DERNIERE_TAILLE.
+# derniere_copie <préfixe/> <motif du nom> : pose DERNIERE_CLE, DERNIERE_TAILLE et DERNIERE_EPOCH.
 derniere_copie() {
   local date_nom epoch age
   r2_inventaire "${R2_BUCKET_NAME}" "$1" >"${WORK}/inventaire.json" ||
@@ -77,6 +80,8 @@ derniere_copie() {
 
   date_nom="$(printf '%s' "${DERNIERE_CLE##*/}" | grep -oE '[0-9]{8}-[0-9]{6}' | head -1)"
   epoch="$(date -u -d "${date_nom:0:8} ${date_nom:9:2}:${date_nom:11:2}:${date_nom:13:2}" +%s)"
+  # shellcheck disable=SC2034 # lue par le test ClickHouse
+  DERNIERE_EPOCH="${epoch}"
   age=$((($(date +%s) - epoch) / 3600))
   echo "   dernière copie : $((DERNIERE_TAILLE / 1024 / 1024)) Mo, ${age} h"
   [ "${age}" -le "${DRILL_AGE_MAX_HEURES}" ] ||
