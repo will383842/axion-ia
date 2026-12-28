@@ -71,7 +71,7 @@ beforeEach(() => {
 
 describe("🔴 le périmètre du filtre s'applique À TOUTES les lectures", () => {
   it("le destinataire restreint la liste ET les compteurs", async () => {
-    await chargerEmails({ ...BASE, destinataire: "simone.blanc.26@exemple.fr" });
+    await chargerEmails({ ...BASE, destinataire: "simone.blanc.26@exemple.fr" }, "admin");
 
     const tous = wheres();
     expect(tous.length).toBeGreaterThan(3); // liste + total + 2 groupBy + rebonds durs
@@ -85,7 +85,7 @@ describe("🔴 le périmètre du filtre s'applique À TOUTES les lectures", () =
   });
 
   it("la session restreint la liste ET les compteurs", async () => {
-    await chargerEmails({ ...BASE, sessionId: "sess-1" });
+    await chargerEmails({ ...BASE, sessionId: "sess-1" }, "admin");
 
     for (const w of wheres()) {
       expect(w["entityId"], "une lecture ignore le filtre de session").toHaveProperty("in");
@@ -98,7 +98,7 @@ describe("🔴 contre-témoins — ne pas trop restreindre", () => {
     // Sinon filtrer sur « Envoyé » afficherait toujours « 0 échec » : le défaut
     // symétrique, déjà documenté dans le module. Au moins une lecture (celle des
     // compteurs) doit ignorer le statut.
-    await chargerEmails({ ...BASE, statut: "sent" });
+    await chargerEmails({ ...BASE, statut: "sent" }, "admin");
 
     const sansStatut = wheres().filter((w) => w["status"] === undefined);
     expect(
@@ -111,7 +111,7 @@ describe("🔴 contre-témoins — ne pas trop restreindre", () => {
   it("la liste des GABARITS ignore le gabarit choisi", async () => {
     // Sinon cliquer une puce ferait disparaître toutes les autres, et l'écran
     // deviendrait un cul-de-sac dont on ne sort qu'en éditant l'URL.
-    await chargerEmails({ ...BASE, gabarit: "qualiopi-convocation" });
+    await chargerEmails({ ...BASE, gabarit: "qualiopi-convocation" }, "admin");
 
     const sansGabarit = wheres().filter((w) => w["template"] === undefined);
     expect(sansGabarit.length).toBeGreaterThan(0);
@@ -123,7 +123,7 @@ describe("🔴 contre-témoins — ne pas trop restreindre", () => {
     // filtre porte alors sur une liste VIDE.
     sessionFindUnique.mockResolvedValue(null);
 
-    await chargerEmails({ ...BASE, sessionId: "inconnue" });
+    await chargerEmails({ ...BASE, sessionId: "inconnue" }, "admin");
 
     for (const w of wheres()) {
       expect(w["entityId"]).toEqual({ in: [] });
