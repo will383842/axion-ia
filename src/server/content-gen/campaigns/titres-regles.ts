@@ -2,7 +2,7 @@
 
 import { slugify } from "@/lib/slug";
 import { levenshteinSimilarity } from "@/server/content-gen/quality/similarite-titres";
-import { refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
+import { LONGUEUR_TITRE, refuserH1Impose } from "@/server/content-gen/shared/titre-longueurs";
 
 export const TITRES_MAX = 50;
 export const OFFRE_JOURNEE_IA = "Journée IA";
@@ -59,7 +59,12 @@ export function problemesTitres(titres: ReadonlyArray<string>): ReadonlyArray<Pr
   const vus = new Map<string, number>();
   titres.forEach((titre, i) => {
     const ligne = i + 1;
-    const longueur = refuserH1Impose("blog_from_title", titre);
+    // Message propre à l'écran : celui de la règle commune tutoie et parle technique.
+    const { min, max } = LONGUEUR_TITRE.h1;
+    const longueur =
+      refuserH1Impose("blog_from_title", titre) === null
+        ? null
+        : `Ce titre fait ${titre.trim().length} caractères : il en faut de ${min} à ${max}. Reformulez-le en une phrase entière.`;
     if (titre.trim() === "") problemes.push({ ligne, titre, message: "Ce titre est vide." });
     else if (longueur !== null) problemes.push({ ligne, titre, message: longueur });
     const cle = slugify(titre, { maxLen: 200 });

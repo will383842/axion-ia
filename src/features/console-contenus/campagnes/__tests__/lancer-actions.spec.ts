@@ -81,6 +81,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
 import { aujourdhuiParis } from "../../dates-paris";
 import { confirmerLancement } from "../lancer-actions";
 import { lireLancement } from "../lire-lancer";
+import { empreinteTitres } from "../titres-pure";
 
 const ID = "cabc0000000000000000000001";
 const DRAFT = {
@@ -475,6 +476,31 @@ describe("campagne à titres au-dessus du budget : avertissement, case, lancemen
   it("avec la case : lancée", async () => {
     const { champs } = await preparer();
     await envoyer(formulaire({ ...champs, confirmeDepense: "oui" }));
+    expect(ecrire).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("titres tapés mais non enregistrés", () => {
+  const titres = ["Comment préparer une journée IA dans votre entreprise ?"];
+  const champs = () => {
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, totalTargetCount: 1, contentTypeWeights: { blog_from_title: 100 } };
+    return {
+      restantAffiche: "1",
+      maxAffiche: "3",
+      titresEmpreinte: empreinteTitres(titres),
+    };
+  };
+
+  it("zone différente de la liste enregistrée : rien n'est lancé", async () => {
+    const zone = "Un tout autre sujet, tapé mais jamais enregistré ici";
+    const u = await envoyer(formulaire({ ...champs(), titres: zone }));
+    expect(erreur(u)).toBe("Enregistrez d'abord vos titres : rien n'a été lancé.");
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("zone identique : lancée", async () => {
+    await envoyer(formulaire({ ...champs(), titres: `${titres[0]}\r\n` }));
     expect(ecrire).toHaveBeenCalledTimes(1);
   });
 });

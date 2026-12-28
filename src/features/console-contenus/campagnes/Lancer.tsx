@@ -25,16 +25,24 @@ export function Lancer({
   plan,
   peutLancer,
   erreur,
+  saisie,
+  fait,
 }: {
   adminPrefix: string;
   plan: PlanLancement;
   /** Lancer est réservé aux administrateurs et aux éditeurs. */
   peutLancer: boolean;
   erreur?: string | undefined;
+  /** Titres tapés avant un refus. */
+  saisie?: string | undefined;
+  fait?: string | undefined;
 }) {
   const annuler = lienConsole(adminPrefix, "campagnes");
   const reprise = plan.ok ? plan.recap.statut === "paused" : plan.reprise === true;
   const verbe = reprise ? "Reprendre" : "Lancer";
+  // Titres modifiables et lancement : UN SEUL formulaire, pour que la confirmation voie la zone et
+  // refuse des titres non enregistrés.
+  const unSeul = plan.ok && peutLancer && plan.titres?.modifiable === true;
   return (
     <section className="cc-nv-recap" id="lancer" aria-labelledby="lancer-titre">
       <h2 id="lancer-titre" tabIndex={-1}>
@@ -50,22 +58,38 @@ export function Lancer({
           <strong>Action non faite.</strong> {erreur}
         </p>
       ) : null}
-      {plan.titres ? <TitresCampagne vue={plan.titres} peutLancer={peutLancer} /> : null}
-      {!plan.ok ? (
-        <>
-          <p role="alert" className="cc-camp-erreur">
-            <strong>{reprise ? "Reprise impossible." : "Lancement impossible."}</strong>{" "}
-            {plan.message}
-            {reprise ? " Elle reste en pause." : ""}
-          </p>
-          <div className="cc-camp-actions">
-            <a className="cc-btn cc-btn-s" href={annuler}>
-              Annuler
-            </a>
-          </div>
-        </>
+      {fait ? (
+        <p role="status" className="cc-camp-ok">
+          <strong>Fait.</strong> {fait}
+        </p>
+      ) : null}
+      {unSeul && plan.ok && plan.titres ? (
+        <form action={confirmerLancement}>
+          <TitresCampagne vue={plan.titres} peutLancer saisie={saisie} dansFormulaire />
+          <Detail recap={plan.recap} annuler={annuler} peutLancer dansFormulaire />
+        </form>
       ) : (
-        <Detail recap={plan.recap} annuler={annuler} peutLancer={peutLancer} />
+        <>
+          {plan.titres ? (
+            <TitresCampagne vue={plan.titres} peutLancer={peutLancer} saisie={saisie} />
+          ) : null}
+          {!plan.ok ? (
+            <>
+              <p role="alert" className="cc-camp-erreur">
+                <strong>{reprise ? "Reprise impossible." : "Lancement impossible."}</strong>{" "}
+                {plan.message}
+                {reprise ? " Elle reste en pause." : ""}
+              </p>
+              <div className="cc-camp-actions">
+                <a className="cc-btn cc-btn-s" href={annuler}>
+                  Annuler
+                </a>
+              </div>
+            </>
+          ) : (
+            <Detail recap={plan.recap} annuler={annuler} peutLancer={peutLancer} />
+          )}
+        </>
       )}
     </section>
   );
@@ -75,12 +99,34 @@ function Detail({
   recap: r,
   annuler,
   peutLancer,
+  dansFormulaire = false,
 }: {
   recap: Extract<PlanLancement, { ok: true }>["recap"];
   annuler: string;
   peutLancer: boolean;
+  dansFormulaire?: boolean;
 }) {
   const reprise = r.statut === "paused";
+  const champs = (
+    <>
+      <input type="hidden" name="id" value={r.id} />
+      <input type="hidden" name="statut" value={r.statut} />
+      <input type="hidden" name="rythmeAffiche" value={r.rythmeReel} />
+      <input type="hidden" name="restantAffiche" value={r.restant ?? ""} />
+      <input type="hidden" name="maxAffiche" value={r.coutMaxUsd ?? ""} />
+      <input type="hidden" name="coutAffiche" value={r.coutMaxParContenuUsd} />
+      <input type="hidden" name="relectureAffiche" value={r.relectureObligatoire ? "1" : "0"} />
+      <input type="hidden" name="departAffiche" value={r.departImmediat ? "1" : "0"} />
+      <input type="hidden" name="debutAffiche" value={r.debutJour} />
+      <input type="hidden" name="pauseAffiche" value={r.pauseDepuis} />
+      <input type="hidden" name="titresEmpreinte" value={r.titresEmpreinte ?? ""} />
+      <input type="hidden" name="jeton" value={randomUUID()} />
+      <ConfirmationDepense avertissement={r.avertissement} />
+      <SubmitButton className="cc-btn cc-btn-p" pendingLabel={reprise ? "Reprise…" : "Lancement…"}>
+        {reprise ? "Confirmer et reprendre" : "Confirmer et lancer"}
+      </SubmitButton>
+    </>
+  );
   return (
     <>
       {r.restant === null ? (
@@ -129,31 +175,11 @@ function Detail({
       )}
       <div className="cc-camp-actions">
         {peutLancer ? (
-          <form action={confirmerLancement}>
-            <input type="hidden" name="id" value={r.id} />
-            <input type="hidden" name="statut" value={r.statut} />
-            <input type="hidden" name="rythmeAffiche" value={r.rythmeReel} />
-            <input type="hidden" name="restantAffiche" value={r.restant ?? ""} />
-            <input type="hidden" name="maxAffiche" value={r.coutMaxUsd ?? ""} />
-            <input type="hidden" name="coutAffiche" value={r.coutMaxParContenuUsd} />
-            <input
-              type="hidden"
-              name="relectureAffiche"
-              value={r.relectureObligatoire ? "1" : "0"}
-            />
-            <input type="hidden" name="departAffiche" value={r.departImmediat ? "1" : "0"} />
-            <input type="hidden" name="debutAffiche" value={r.debutJour} />
-            <input type="hidden" name="pauseAffiche" value={r.pauseDepuis} />
-            <input type="hidden" name="titresEmpreinte" value={r.titresEmpreinte ?? ""} />
-            <input type="hidden" name="jeton" value={randomUUID()} />
-            <ConfirmationDepense avertissement={r.avertissement} />
-            <SubmitButton
-              className="cc-btn cc-btn-p"
-              pendingLabel={reprise ? "Reprise…" : "Lancement…"}
-            >
-              {reprise ? "Confirmer et reprendre" : "Confirmer et lancer"}
-            </SubmitButton>
-          </form>
+          dansFormulaire ? (
+            champs
+          ) : (
+            <form action={confirmerLancement}>{champs}</form>
+          )
         ) : (
           <p className="cc-camp-note">Votre rôle permet de lire, pas de lancer une campagne.</p>
         )}

@@ -33,6 +33,7 @@ export function Nouvelle({
   regions,
   erreurs,
   aujourdhui,
+  saisieGardee = false,
 }: {
   adminPrefix: string;
   valeurs: ValeursFormulaire;
@@ -40,6 +41,8 @@ export function Nouvelle({
   erreurs: ReadonlyArray<string>;
   /** Jour de Paris « AAAA-MM-JJ » (bornes du champ de date). */
   aujourdhui: string;
+  /** Des titres tapés sont gardés : ils suivent le nouvel envoi du formulaire. */
+  saisieGardee?: boolean;
 }) {
   const guides = valeurs.familles.length === 0 || valeurs.familles.includes("guides");
   const villes = valeurs.familles.includes("villes");
@@ -63,6 +66,7 @@ export function Nouvelle({
       >
         <input type="hidden" name="nouvelle" value="1" />
         <input type="hidden" name="recap" value="1" />
+        {saisieGardee ? <input type="hidden" name="saisie" value="1" /> : null}
 
         <div className="cc-nv-champ">
           <label htmlFor="nv-theme">Thème (obligatoire)</label>

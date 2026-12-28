@@ -20,6 +20,7 @@ import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { REFONTE } from "@/lib/refonte/pages";
 
 import { PAGES_POUR } from "../contenu-2027";
+import { EXEMPLES } from "../exemples-2027";
 import { SLUGS_POUR } from "../../cles";
 import { clePour } from "../../cles";
 import { CorpsPour2027 } from "../CorpsPour";
@@ -192,7 +193,10 @@ describe("pages Pour v2027", () => {
         }
         expect(lienResolu(h.replace(/^\/fr/, "") || "/"), `${p.slug} → ${h}`).toBe(true);
       }
-      expect(html, p.slug).not.toContain("/ce-que-l-ia-fait/");
+      // « Voir l'exemple » : un bouton par tâche qui a un exemple publié, aucun pour les autres
+      expect([...html.matchAll(/Voir l’exemple/g)].length, p.slug).toBe(
+        p.taches.filter((t) => t.fiche in EXEMPLES).length,
+      );
       // les six autres publics, chacun une fois
       for (const x of PAGES_POUR.filter((y) => y.slug !== p.slug))
         expect(html, p.slug).toContain(`href="/fr/pour/${x.slug}"`);

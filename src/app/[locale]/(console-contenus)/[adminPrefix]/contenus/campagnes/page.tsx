@@ -8,6 +8,7 @@ import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/ca
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
 import { TitresNouvelle } from "@/features/console-contenus/campagnes/Titres";
+import { lireSaisie } from "@/features/console-contenus/campagnes/garde-saisie";
 import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
@@ -104,7 +105,9 @@ export default async function PageCampagnes({
   const demande = premier(requete["lancer"]);
   const aLancer = demande && /^[A-Za-z0-9_-]{10,64}$/.test(demande) ? demande : null;
   const maintenant = new Date();
-  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const session = (await auth()) as {
+    user?: { id?: string; role?: string | null } | null;
+  } | null;
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
   const stats = await lireStats(campagnes);
@@ -112,6 +115,10 @@ export default async function PageCampagnes({
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
   const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
+  // Après un refus : les titres tapés reviennent dans leur zone.
+  const auteur = premier(requete["saisie"]) === "1" ? session?.user?.id : undefined;
+  const saisieLancer = auteur && aLancer ? await lireSaisie(auteur, aLancer) : undefined;
+  const saisieNouvelle = auteur && ouvert ? await lireSaisie(auteur, "nouvelle") : undefined;
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
@@ -128,13 +135,14 @@ export default async function PageCampagnes({
       <p className="cc-date">
         Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
       </p>
-      {fait ? (
+      {/* Le message est rendu dans la section visée par l'adresse, visible au téléphone. */}
+      {fait && !lancement ? (
         <p role="status" className="cc-camp-ok">
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
       {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
-      {erreur && !lancement ? (
+      {erreur && !lancement && !nouvelle ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
@@ -145,12 +153,20 @@ export default async function PageCampagnes({
           plan={lancement}
           peutLancer={peutLancer}
           erreur={erreur}
+          saisie={saisieLancer}
+          fait={fait}
         />
       ) : null}
       <div id="nouvelle">
         {nouvelle ? (
           <>
+            {erreur && !lancement ? (
+              <p role="alert" className="cc-camp-erreur">
+                <strong>Action non faite.</strong> {erreur}
+              </p>
+            ) : null}
             <Nouvelle
+              saisieGardee={saisieNouvelle !== undefined}
               adminPrefix={adminPrefix}
               valeurs={nouvelle.valeurs}
               regions={regionsAvecVilles()}
@@ -158,7 +174,11 @@ export default async function PageCampagnes({
               aujourdhui={aujourdhuiParis(maintenant)}
             />
             {nouvelle.entrees?.theme === THEME_JOURNEE_IA ? (
-              <TitresNouvelle entrees={nouvelle.entrees} peutLancer={peutLancer} />
+              <TitresNouvelle
+                entrees={nouvelle.entrees}
+                peutLancer={peutLancer}
+                saisie={saisieNouvelle}
+              />
             ) : null}
             {nouvelle.entrees && nouvelle.plan ? (
               <Recap

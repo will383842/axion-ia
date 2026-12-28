@@ -9,7 +9,7 @@ vi.mock("../titres-actions", () => ({
 }));
 
 import { Lancer } from "../Lancer";
-import { TitresNouvelle } from "../Titres";
+import { TitresCampagne, TitresNouvelle } from "../Titres";
 import type { PlanLancement, RecapLancement } from "../lancer-pure";
 
 afterEach(cleanup);
@@ -163,6 +163,46 @@ describe("campagne à titres", () => {
     );
   });
 
+  it("après un refus : la zone reprend les titres tapés, pas la liste enregistrée", () => {
+    render(<TitresCampagne vue={vue} peutLancer saisie={"Mon titre tapé\nUn autre"} />);
+    const zone = screen.getByLabelText<HTMLTextAreaElement>(
+      "Sujets des articles, un titre par ligne",
+    );
+    expect(zone.value).toBe("Mon titre tapé\nUn autre");
+  });
+
+  it("brouillon à titres : un seul formulaire, la zone part avec « Confirmer et lancer »", () => {
+    const plan = ok({ titresEmpreinte: "0123456789abcdef" });
+    const { container } = rendre({ ...plan, titres: { ...vue, problemes: [] } });
+    expect(container.querySelectorAll("form")).toHaveLength(1);
+    const lancer = screen.getByRole<HTMLButtonElement>("button", { name: "Confirmer et lancer" });
+    expect(new FormData(lancer.form!).has("titres")).toBe(true);
+    const garder = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Enregistrer les titres",
+    });
+    expect(garder.form).toBe(lancer.form);
+    expect(garder.formNoValidate).toBe(true);
+  });
+
+  it("rôle en lecture : ni zone ni bouton d'enregistrement", () => {
+    rendre({ ...ok(), titres: { ...vue, problemes: [] } }, false);
+    render(
+      <TitresNouvelle
+        entrees={{
+          theme: "offre:journee-ia",
+          familles: ["guides" as const],
+          region: null,
+          nombre: 20,
+          rythme: 1 as const,
+          debut: "2027-01-04",
+        }}
+        peutLancer={false}
+      />,
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enregistrer/ })).toBeNull();
+  });
+
   it("nouvelle campagne : sujets préremplis, dix au plus, bouton brouillon", () => {
     const entrees = {
       theme: "offre:journee-ia",
@@ -177,6 +217,7 @@ describe("campagne à titres", () => {
       "Sujets des articles, un titre par ligne",
     );
     expect(zone.value.split("\n")).toHaveLength(10);
+    expect(document.body.textContent).toContain("sinon la campagne aura 10 articles.");
     expect(screen.getByRole("button", { name: "Enregistrer en brouillon" })).toBeTruthy();
   });
 });

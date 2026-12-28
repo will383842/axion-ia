@@ -29,9 +29,12 @@ import {
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
 import { consommerJeton, MESSAGE_JETON_DEJA_PRIS, MESSAGE_PANNE_JETON } from "./garde-envoi";
+import { garderSaisie } from "./garde-saisie";
 import { lireLancement } from "./lire-lancer";
+import { decouperTitres, empreinteTitres } from "./titres-pure";
 
 const CHIFFRES_CHANGES = "Les chiffres ont changé, vérifiez le récapitulatif.";
+const ENREGISTRER_DABORD = "Enregistrez d'abord vos titres : rien n'a été lancé.";
 const ID = /^[A-Za-z0-9_-]{10,64}$/;
 const NOMBRE = /^\d{1,9}(\.\d{1,4})?$/;
 const OUI_NON = /^[01]$/;
@@ -104,6 +107,10 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
     );
   }
 
+  // Présente seulement pour un brouillon à titres : ce qui est tapé dans la zone.
+  const zoneSaisie = formData.get("titres");
+  const zone = typeof zoneSaisie === "string" ? zoneSaisie : null;
+
   let erreur: string | null = null;
   let bascule: Bascule | undefined;
   // Posé juste avant l'écriture : si elle lève, on relit l'état réel au lieu d'annoncer un échec.
@@ -128,6 +135,10 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         (r.titresEmpreinte ?? "") !== texte("titresEmpreinte")
       ) {
         return CHIFFRES_CHANGES;
+      }
+      // Zone de titres modifiée mais non enregistrée : la liste enregistrée ne part pas.
+      if (zone !== null && empreinteTitres(decouperTitres(zone)) !== (r.titresEmpreinte ?? "")) {
+        return ENREGISTRER_DABORD;
       }
       // La case manque ou les montants ont changé : on redemande, rien n'est fait.
       const verdict = jugerConfirmation(r.avertissement, reponse);
@@ -182,12 +193,17 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   }
 
   if (!bascule) {
+    const gardee = zone !== null && (await garderSaisie(admin.userId, id, zone));
     revalidatePath(page);
     redirect(
       lienConsole(
         prefixe,
         "campagnes",
-        { lancer: id, erreur: (erreur ?? "L'action n'a pas abouti.").slice(0, 300) },
+        {
+          lancer: id,
+          erreur: (erreur ?? "L'action n'a pas abouti.").slice(0, 300),
+          ...(gardee ? { saisie: "1" } : {}),
+        },
         "lancer",
       ),
     );
