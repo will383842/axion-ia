@@ -26,6 +26,11 @@ export async function lireComplementsAValider(
     select: { id: true },
   });
   const restent = new Set(validees.map((p) => p.id));
-  // `delete` rend vrai une seule fois par prime : la plus ancienne ligne l'emporte.
-  return versements.filter((v) => restent.delete(v.primeId)).map((v) => ({ creeAt: v.creeAt }));
+  // Une ligne par prime : la plus ancienne l'emporte.
+  const vues = new Set<string>();
+  return versements.flatMap((v) => {
+    if (!restent.has(v.primeId) || vues.has(v.primeId)) return [];
+    vues.add(v.primeId);
+    return [{ creeAt: v.creeAt }];
+  });
 }

@@ -92,13 +92,16 @@ export async function lireAdressesContestees(): Promise<Array<Date | null>> {
     }),
   ]);
   const restent = new Set(presents.map((p) => p.id));
+  const vues = new Set<string>();
   return contestees
     .filter((c) => {
       const oppose = c.opposeeAt?.getTime() ?? Number.NEGATIVE_INFINITY;
       const levee = corrections.some(
         (k) => k.apporteurId === c.apporteurId && (k.confirmeeAt?.getTime() ?? 0) >= oppose,
       );
-      return !levee && restent.delete(c.apporteurId);
+      if (levee || !restent.has(c.apporteurId) || vues.has(c.apporteurId)) return false;
+      vues.add(c.apporteurId);
+      return true;
     })
     .map((c) => c.opposeeAt);
 }
