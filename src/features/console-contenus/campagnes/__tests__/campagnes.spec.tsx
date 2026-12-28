@@ -21,12 +21,15 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT:${url}`);
   },
 }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: role() } }) }));
 vi.mock("next/cache", () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
   unstable_cache: (f: unknown) => f,
 }));
-vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+const saisies = new Map<string, string>();
+vi.mock("@/lib/redis", () => ({
+  redis: { set: async () => "OK", get: async (cle: string) => saisies.get(cle) ?? null },
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const lancement = vi.fn();
 vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
@@ -565,6 +568,30 @@ describe("page", () => {
     );
     expect(screen.getByRole("heading", { name: "Vos sujets" })).toBeTruthy();
     expect(document.getElementById("nouvelle")!.textContent).toContain("Refus d'essai.");
+  });
+
+  it("après un refus : la page rend les titres tapés, et le formulaire les fait suivre", async () => {
+    role.mockReturnValue("admin");
+    saisies.set("f156:saisie:u1:nouvelle", "Mon titre tapé avant le refus");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "offre:journee-ia",
+          famille: "guides",
+          debut: "2026-12-28",
+          saisie: "1",
+        }),
+      }),
+    );
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toHaveProperty(
+      "value",
+      "Mon titre tapé avant le refus",
+    );
+    expect(document.querySelector('input[name="saisie"]')).toBeTruthy();
+    saisies.clear();
   });
 
   it("?lancer= : « Fait » est dit dans la section visée", async () => {

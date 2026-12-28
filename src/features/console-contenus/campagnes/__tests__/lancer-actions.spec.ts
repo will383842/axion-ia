@@ -496,6 +496,9 @@ describe("titres tapés mais non enregistrés", () => {
     const zone = "Un tout autre sujet, tapé mais jamais enregistré ici";
     const u = await envoyer(formulaire({ ...champs(), titres: zone }));
     expect(erreur(u)).toBe("Enregistrez d'abord vos titres : rien n'a été lancé.");
+    // La zone tapée est gardée et l'adresse le signale.
+    expect(u.searchParams.get("saisie")).toBe("1");
+    expect(redisSet).toHaveBeenCalledWith(`f156:saisie:u1:${ID}`, zone, "EX", 600);
     expect(ecrire).not.toHaveBeenCalled();
   });
 
