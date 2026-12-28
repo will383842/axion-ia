@@ -694,9 +694,10 @@ describe("relectures du 28/12 : statut avant budget, archivée, file hors transa
     archivedAt: null,
   };
 
-  it("launchCampaign sur une campagne déjà en cours, plafond épuisé : « la campagne a changé »", async () => {
+  it("launchCampaign sur une campagne annulée entre-temps, plafond épuisé : « la campagne a changé »", async () => {
     contexteMock.mockImplementation(plein);
-    campaignFindUniqueMock.mockResolvedValue({ ...brouillon, status: "running" });
+    // Annulée : son rythme ne se retranche pas, le plafond est bien épuisé pour elle.
+    campaignFindUniqueMock.mockResolvedValue({ ...brouillon, status: "cancelled" });
     await expect(launchCampaign("campaign-1", "draft")).rejects.toThrow("campaign_changed");
   });
 
