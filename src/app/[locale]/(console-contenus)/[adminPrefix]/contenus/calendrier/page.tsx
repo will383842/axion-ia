@@ -7,6 +7,11 @@ import {
 } from "@/features/console-contenus/contrat";
 import { Cadre, lireCalendrier } from "@/features/console-contenus/contrat-serveur";
 import { Mois, moisDemande } from "@/features/console-contenus/calendrier/Mois";
+import { CampagnesDuMois } from "@/features/console-contenus/calendrier/CampagnesDuMois";
+import {
+  lireCampagnesDuMois,
+  type DonneesCampagnesMois,
+} from "@/features/console-contenus/calendrier/lire-campagnes-mois";
 
 export default async function PageCalendrier({
   params,
@@ -17,14 +22,17 @@ export default async function PageCalendrier({
 }) {
   const [{ adminPrefix }, { mois: moisBrut }] = await Promise.all([params, searchParams]);
   // Un seul instant par requête.
-  const aujourdhui = aujourdhuiParis(new Date());
+  const maintenant = new Date();
+  const aujourdhui = aujourdhuiParis(maintenant);
   const mois = moisDemande(moisBrut, aujourdhui);
   const [annee, numero] = mois.split("-").map(Number) as [number, number];
   const { debut, fin } = bornesMois(annee, numero);
-  const jours: ReadonlyArray<JourCalendrier> = await lireCalendrier(debut, fin);
+  const [jours, campagnes]: [ReadonlyArray<JourCalendrier>, DonneesCampagnesMois] =
+    await Promise.all([lireCalendrier(debut, fin), lireCampagnesDuMois(debut, fin, maintenant)]);
   return (
     <Cadre adminPrefix={adminPrefix} actif="calendrier">
       <Mois adminPrefix={adminPrefix} mois={mois} aujourdhui={aujourdhui} jours={jours} />
+      <CampagnesDuMois adminPrefix={adminPrefix} donnees={campagnes} />
     </Cadre>
   );
 }

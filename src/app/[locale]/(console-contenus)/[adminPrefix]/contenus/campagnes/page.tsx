@@ -1,4 +1,4 @@
-// Campagnes (lot L4 de F156) : trois groupes de cartes. Le cadre (menu + garde) vient du layout.
+// Campagnes (lot L4 de F156) : quatre groupes de cartes. Le cadre (menu + garde) vient du layout.
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
@@ -6,6 +6,7 @@ import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
+import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
   lireContexteNouvelle,
   regionsAvecVilles,
@@ -31,6 +32,16 @@ async function lireCampagnes(): Promise<Campagne[]> {
     listCampaigns({ view: "terminated", pageSize: 200 }),
   ]);
   return [...actives.rows, ...finies.rows];
+}
+
+/** En panne, les cartes restent affichées et le disent. */
+async function lireStats(campagnes: ReadonlyArray<Campagne>) {
+  try {
+    return await lireStatsCampagnes(campagnes.map((c) => c.id));
+  } catch (erreur) {
+    console.error("[campagnes] chiffres indisponibles", erreur);
+    return null;
+  }
 }
 
 type Requete = Record<string, string | string[] | undefined>;
@@ -78,6 +89,7 @@ export default async function PageCampagnes({
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
+  const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
@@ -131,6 +143,7 @@ export default async function PageCampagnes({
         adminPrefix={adminPrefix}
         ecriture={ecriture}
         maintenant={maintenant}
+        stats={stats}
       />
     </Cadre>
   );

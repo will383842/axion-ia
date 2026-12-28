@@ -238,12 +238,14 @@ describe("prestation × ville v2027 : indexation", () => {
     }
   });
 
-  it("ancien index mais aucun contenu local réel => noindex", async () => {
-    const sansCopie = triees.find((v) => !v.economicData)!;
-    const m = await metaPrestationVille(sansCopie, "audit", {
-      robots: { index: true, follow: true },
-    });
-    expect(m.robots).toEqual({ index: false, follow: true });
+  it("ancien index => index, même sans fait local sourcé (la porte de qualité décide seule, comme le plan)", async () => {
+    const sansFait = triees.find((v) => !v.economicData)!;
+    for (const famille of FAMILLES_CLES) {
+      const m = await metaPrestationVille(sansFait, famille, {
+        robots: { index: true, follow: true },
+      });
+      expect(m.robots).toEqual({ index: true, follow: true });
+    }
   });
 
   it("titre unique par couple ville × famille, canonique vers elle-même", async () => {
@@ -264,8 +266,8 @@ describe("prestation × ville v2027 : indexation", () => {
 describe("prestation × ville v2027 : garde des sources", () => {
   const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 
-  it("interrupteur éteint : la clé « prestation-ville » vaut « ancienne »", () => {
-    expect(REFONTE.pages["prestation-ville"]).toBe("ancienne");
+  it("interrupteur allumé : la clé « prestation-ville » vaut « nouvelle »", () => {
+    expect(REFONTE.pages["prestation-ville"]).toBe("nouvelle");
   });
 
   it("aucun import statique du nouveau corps dans le gabarit existant (chargé à la demande)", () => {
