@@ -30,6 +30,10 @@ const REGLE_PROPRE_A_CHACUN: readonly NiveauChallenge[] = [
   "entrants_decembre",
 ];
 
+/** Vrai : ni affiche, ni page publique, ni e-mail d'annonce, la phrase commune serait fausse. */
+export const regleProprePourChacun = (c: { niveau?: string | null }): boolean =>
+  REGLE_PROPRE_A_CHACUN.includes(niveauDe(c));
+
 /** Colonnes en plus à lire, réglage allumé seulement. */
 export const colonnesNiveaux = () =>
   challengesPaliersActifs() ? { version: true, niveau: true } : {};
@@ -45,8 +49,7 @@ export async function lireNiveauxMontres(
 ): Promise<readonly NiveauMontre[] | "a_taire" | undefined> {
   if (!challengesPaliersActifs()) return undefined;
   const genre = niveauDe(c);
-  if (REGLE_PROPRE_A_CHACUN.includes(genre) && !(periodeDeChacun && genre === "demarrage"))
-    return "a_taire";
+  if (regleProprePourChacun(c) && !(periodeDeChacun && genre === "demarrage")) return "a_taire";
   const version = c.version ?? null;
   const niveau = c.niveau ?? null;
   const lus = await lirePaliers([

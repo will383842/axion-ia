@@ -34,6 +34,7 @@ import {
   montantEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { phraseDeMarche } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { regleProprePourChacun } from "@/features/apporteurs-reseau/challenge-niveaux";
 import { lirePaliers } from "@/features/apporteurs-reseau/challenge-paliers";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
@@ -112,7 +113,6 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
-  const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
   const maintenant = new Date();
   const aAnnoncer = {
     id: c.id,
@@ -128,6 +128,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   // Réglage des niveaux éteint : aucune lecture de plus, l'écran reste celui d'avant.
   const etat = challengesPaliersActifs() ? await lireEtatConsoleChallenge(c.id, maintenant) : null;
   const suspendu = etat?.suspendu ?? null;
+  // Une règle propre à chacun (Premiers pas, Présenter un contact) ne s'annonce pas par e-mail.
+  const propre = etat !== null && regleProprePourChacun(etat);
+  const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs() && !propre;
   // Déjà vu et pas fini : il ne se retire pas, il se suspend.
   const retraitRefuse = etat?.etat === "annonce" && aujourdhui <= c.finLe;
   const peutDeciderAnnonce =
@@ -321,7 +324,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </p>
               ) : null}
               {apercuAffiche}
-              <EncartApercu vue={vue} accueil={accueil} />
+              <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} />
               <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
                 {c.reglement}
               </pre>
@@ -454,7 +457,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           {c.statut !== "brouillon" ? (
             <>
               {apercuAffiche}
-              <EncartApercu vue={vue} />
+              <EncartApercu vue={vue} regleDeChacun={propre} />
             </>
           ) : null}
         </AdminCard>

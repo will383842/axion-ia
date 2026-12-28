@@ -62,6 +62,12 @@ export const MESSAGES_ERREUR = {
     "Les niveaux de ce challenge ne se lisent pas (absents, en double, non croissants, ou premier niveau différent du seuil et de la prime). Corrigez-les avant de publier.",
   niveau_pas_pret:
     "Ce type de challenge ne peut pas encore être publié : l'outil ne sait pas encore le compter comme son règlement le promet.",
+  regle_propre_differente:
+    "Le règlement ne dit pas la même chose que les réglages de ce challenge (durée, dates, nombre de mois ou de personnes). Générez-le de nouveau, relisez-le, puis enregistrez.",
+  presentation_trop_tot:
+    "Ce règlement compte les contrats signés à partir du jour de la publication : publiez-le le premier jour du challenge, ou après.",
+  annonce_regle_propre:
+    "Ce type de challenge ne s'annonce pas par e-mail : sa règle est propre à chacun.",
   accord_non_lu:
     "Le règlement parle de son acceptation d'une façon que l'outil ne sait pas lire. Écrivez : « Vous acceptez ce règlement dans votre espace avant le versement d'une prime », sans « sans inscription », ou retirez la phrase.",
   accord_eteint:
