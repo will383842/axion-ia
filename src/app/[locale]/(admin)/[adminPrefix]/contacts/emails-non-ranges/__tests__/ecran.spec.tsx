@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   traiter: vi.fn(),
   rouvrir: vi.fn(),
   remettre: vi.fn(),
+  rafraichir: vi.fn(),
 }));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => m.acces,
@@ -19,7 +20,7 @@ vi.mock("@/features/emails-non-ranges/actions", () => ({
   rouvrirAction: m.rouvrir,
   remettreATraiterAction: m.remettre,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: m.rafraichir }) }));
 
 import { compteRenduVide, jourDeParis } from "@/features/emails-non-ranges/compte-rendu";
 import Page from "../page";
@@ -208,6 +209,7 @@ describe("gestes", () => {
     await waitFor(() => expect(document.activeElement?.contains(statut)).toBe(true));
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
     expect(document.activeElement?.className).toContain("sticky");
+    expect(m.rafraichir).toHaveBeenCalledTimes(1);
     focus.mockRestore();
   });
   it("« Traité » par sélection", async () => {
@@ -234,11 +236,14 @@ describe("gestes", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Rien n'a été modifié.");
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: /Objet 1/ }).checked).toBe(true);
   });
-  it("une coupure du réseau se dit aussi", async () => {
+  it("une coupure du réseau se dit, sans rafraîchir : le navigateur quitterait la console", async () => {
     m.traiter.mockRejectedValue(new Error("réseau"));
     await afficher();
-    fireEvent.click(screen.getByRole("button", { name: "Traité : Objet 1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Objet 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Marquer comme traités" }));
     expect((await screen.findByRole("alert")).textContent).toContain("n'a pas répondu");
+    expect(m.rafraichir).not.toHaveBeenCalled();
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: /Objet 1/ }).checked).toBe(true);
   });
   it("Traités : « Rouvrir », sans case à cocher", async () => {
     m.rouvrir.mockResolvedValue({ ok: true, nombre: 1, message: "Message rouvert." });

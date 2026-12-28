@@ -48,10 +48,13 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
       try {
         r = await geste();
       } catch {
-        r = {
+        // Sans `router.refresh()` : réseau coupé, il échouerait aussi, et le navigateur remplacerait la console
+        // par sa propre page d'erreur, sans ce message.
+        setResultat({
           ok: false,
           erreur: "La console n'a pas répondu. Actualisez la page pour voir où en est le message.",
-        };
+        });
+        return;
       }
       setResultat(r);
       if (r.ok) setCoches(new Set());
