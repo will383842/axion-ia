@@ -45,12 +45,22 @@ describe("règle CSS de la carte d'appel du pied", () => {
 });
 
 describe("encadré de fin marqué sur les pages 2027", () => {
+  it.each([["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`]])(
+    "le marqueur `.%s` désigne un encadré final existant",
+    (classe, fichier) => {
+      expect(lire(fichier)).toContain(`className="${classe}"`);
+    },
+  );
+
+  // Le bandeau de nuit commun porte le marqueur `.p27-nuit` (liste ci-dessus) : il doit contenir le bouton d'appel.
   it.each([
-    ["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`],
-    ["sc-nuit", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
-    ["pv-appel", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
-  ])("le marqueur `.%s` désigne un encadré final existant", (classe, fichier) => {
-    expect(lire(fichier)).toContain(`className="${classe}"`);
+    ["public", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
+    ["prestation par ville", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
+  ])("%s : le bandeau de nuit commun ferme la page, avec le bouton d'appel", (_page, fichier) => {
+    const source = lire(fichier);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
   });
 
   it("les composants communs posent l'attribut sur demande seulement", () => {

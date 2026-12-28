@@ -81,17 +81,31 @@ function marque(texte: string): ReactNode {
   );
 }
 
+/** Un mot : « aujourd'hui » (apostrophe droite ou courbe) n'en fait qu'un, comme un mot à trait d'union. */
+const MOT = String.raw`(?:[Aa]ujourd['’]hui|[A-Za-zÀ-ÿŒœ]+(?:-[A-Za-zÀ-ÿŒœ]+)*)`;
+const DERNIER_MOT = new RegExp(String.raw`^([\s\S]*?)(${MOT})([\s\u00a0\u202f]*[?!.:…]?)$`);
+const MOT_AVANT = new RegExp(String.raw`^([\s\S]*?)(${MOT})([\s\u00a0\u202f]+)$`);
+
 /**
  * Intertitre venu des données du cas, sans mot d'accent : son dernier mot passe en italique (charte § 7, un seul mot).
- * La phrase ne change pas. « IA » n'est jamais l'accent (un moyen).
+ * « pas » ne porte jamais l'accent seul : le mot qui le précède vient avec lui. La phrase ne change pas. « IA » n'est
+ * jamais l'accent (un moyen), et l'accent ne couvre jamais tout le titre.
  */
 export function motAccent(texte: TexteAccent): TexteAccent {
   if (typeof texte !== "string") return texte;
-  const m = /^([\s\S]*?)([A-Za-zÀ-ÿŒœ]+(?:-[A-Za-zÀ-ÿŒœ]+)*)([\s\u00a0\u202f]*[?!.:…]?)$/.exec(
-    texte,
-  );
-  if (!m || m[2] === "IA") return texte;
-  return { avant: m[1]!, accent: m[2]!, apres: m[3]! };
+  const m = DERNIER_MOT.exec(texte);
+  if (!m) return texte;
+  let avant = m[1]!;
+  let accent = m[2]!;
+  const apres = m[3]!;
+  if (accent.toLowerCase() === "pas") {
+    const p = MOT_AVANT.exec(avant);
+    if (!p) return texte;
+    avant = p[1]!;
+    accent = `${p[2]!}${p[3]!}${accent}`;
+  }
+  if (!avant.trim() || /\bIA\b/.test(accent)) return texte;
+  return { avant, accent, apres };
 }
 
 /**
