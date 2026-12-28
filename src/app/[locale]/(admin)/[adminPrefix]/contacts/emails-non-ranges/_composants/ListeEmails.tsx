@@ -132,7 +132,7 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
               </p>
               {l.extrait !== null ? <p className="break-words">{`« ${l.extrait} »`}</p> : null}
               {l.texteNonGarde ? (
-                <p>Par prudence, le texte n&apos;est pas affiché ici. Lisez-le dans Zoho.</p>
+                <p>Le texte n&apos;est pas affiché ici. Lisez-le dans Zoho.</p>
               ) : null}
               {l.traiteLe !== null ? <p>{`Traité le ${l.traiteLe}`}</p> : null}
               {l.rangement !== null && onglet === "ranges" ? (

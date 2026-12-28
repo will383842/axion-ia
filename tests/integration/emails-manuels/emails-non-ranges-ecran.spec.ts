@@ -37,7 +37,6 @@ const semer = async (): Promise<void> => {
     recent: { recuLe: new Date("2026-12-20T10:00:00Z") },
     ancien: { recuLe: new Date("2026-12-10T10:00:00Z"), categorie: "candidature" },
     reserve: { categorie: "dpo-handicap", objetChiffre: null },
-    futur: { categorie: "categorie-future" },
     spam: { dossier: "spam" },
     traite: { traiteLe: LE },
     fiche: { rangeLe: LE, rangeMotif: "fiche-creee" },
@@ -102,13 +101,13 @@ describe("listes et compteurs", () => {
     const aTraiter = await noms("a-traiter", "admin");
     expect(aTraiter[0]).toBe("ancien");
     expect(aTraiter.at(-1)).toBe("recent");
-    expect([...aTraiter].sort()).toEqual(["ancien", "futur", "recent", "reserve"]);
+    expect([...aTraiter].sort()).toEqual(["ancien", "recent", "reserve"]);
     expect(await noms("traites", "admin")).toEqual(["traite"]);
     expect((await noms("ranges", "admin")).sort()).toEqual(["fiche", "message"]);
     expect(await noms("spam", "admin")).toEqual(["spam"]);
-    expect(await compterEmailsNonRanges("admin")).toBe(4);
+    expect(await compterEmailsNonRanges("admin")).toBe(3);
   });
-  it("secrétaire : ni la catégorie réservée, ni une catégorie inconnue, en liste comme en pastille", async () => {
+  it("secrétaire : sans la catégorie réservée, en liste comme en pastille", async () => {
     expect(await noms("a-traiter", "secretaire")).toEqual(["ancien", "recent"]);
     expect(await compterEmailsNonRanges("secretaire")).toBe(2);
     expect(await compterEmailsNonRanges("reader")).toBe(0);

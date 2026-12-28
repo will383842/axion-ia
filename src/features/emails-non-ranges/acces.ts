@@ -7,8 +7,11 @@
  */
 import type { Prisma } from "../../../prisma/generated/client";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
+import { CATEGORIES_NON_RANGES } from "./valeurs";
 
-export const CATEGORIE_RESERVEE = "dpo-handicap";
+export type CategorieEmail = (typeof CATEGORIES_NON_RANGES)[number];
+
+export const CATEGORIE_RESERVEE = "dpo-handicap" satisfies CategorieEmail;
 
 /** Dans l'ordre du filtre. */
 export const CATEGORIES = {
@@ -20,9 +23,7 @@ export const CATEGORIES = {
     filtre: "Données personnelles et handicap",
   },
   autre: { une: "Autre", filtre: "Autres" },
-} as const;
-
-export type CategorieEmail = keyof typeof CATEGORIES;
+} as const satisfies Record<CategorieEmail, { une: string; filtre: string }>;
 
 type Role = string | null | undefined;
 

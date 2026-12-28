@@ -109,17 +109,20 @@ describe("liste", () => {
       ligne({ objetChiffre: "abime", nomChiffre: "abime" }),
       ligne({ objetChiffre: null, extraitChiffre: null }),
       ligne({ objetChiffre: "[clé absente]" }),
+      ligne({ objetChiffre: null }),
     ]);
     const r = await lireEmailsNonRanges(demande, "admin");
     if (r.etat !== "ok") throw new Error("attendu : ok");
     expect(r.lignes.map((l) => l.objet)).toEqual([
       "Objet illisible",
-      "Objet non gardé",
+      "Objet non affiché",
       "Objet illisible",
+      "Sans objet",
     ]);
     expect(r.lignes[0]!.nom).toBeNull();
     expect(r.lignes[1]!.texteNonGarde).toBe(true);
     expect(r.lignes[0]!.texteNonGarde).toBe(false);
+    expect(r.lignes[3]!.texteNonGarde).toBe(false);
   });
   it("un compte rendu en panne ne prive pas de la liste", async () => {
     m.setting.mockRejectedValue(new Error("panne"));

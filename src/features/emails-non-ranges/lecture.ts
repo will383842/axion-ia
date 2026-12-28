@@ -31,7 +31,7 @@ export interface LigneEmail {
   readonly nom: string | null;
   readonly objet: string;
   readonly extrait: string | null;
-  /** Ni objet ni extrait en base : retirés exprès au relevé. */
+  /** Ni objet ni extrait en base : retirés exprès au relevé, ou message sans texte. */
   readonly texteNonGarde: boolean;
   readonly categorie: string;
   readonly dejaConnu: boolean;
@@ -156,15 +156,17 @@ export async function lireEmailsNonRanges(
       })),
       lignes: lignes.map((l) => {
         const objet = lire(l.objetChiffre);
+        const texteNonGarde = l.objetChiffre === null && l.extraitChiffre === null;
+        const sansObjet = texteNonGarde ? "Objet non affiché" : "Sans objet";
         return {
           id: l.id,
           spam: l.dossier === "spam",
           recuLe: quand(l.recuLe),
           adresse: lire(l.adresseChiffree) ?? "Adresse illisible",
           nom: lire(l.nomChiffre) || null,
-          objet: objet === undefined ? "Objet illisible" : objet || "Objet non gardé",
+          objet: objet === undefined ? "Objet illisible" : objet || sansObjet,
           extrait: lire(l.extraitChiffre) || null,
-          texteNonGarde: l.objetChiffre === null && l.extraitChiffre === null,
+          texteNonGarde,
           categorie: (CATEGORIES[l.categorie as CategorieEmail] ?? CATEGORIES.autre).une,
           dejaConnu: l.situation === "connu",
           pieceJointe: l.aPieceJointe,
