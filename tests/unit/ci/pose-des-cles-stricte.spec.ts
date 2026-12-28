@@ -470,7 +470,7 @@ describe("aucun indice sur la valeur, et une simulation qui dit vrai", () => {
 });
 
 describe("clés du site ET du worker (relecture 522)", () => {
-  it.each(["CLOUDFLARE_ZONE_ID", "SENTRY_READ_TOKEN"])(
+  it.each(["CLOUDFLARE_ZONE_ID", "SENTRY_READ_TOKEN", "SENTRY_ORG_SLUG"])(
     "🔴 %s : créée sur le worker si elle y manque, mise à jour sinon",
     (cle) => {
       const neuve = jouer(cle, "OUI", { [cle]: VALEUR });

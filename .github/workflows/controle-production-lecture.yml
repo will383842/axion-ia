@@ -1,0 +1,59 @@
+name: Contrôle de la production (lecture seule, manuel)
+
+# Sept lignes dans le journal, aucune autre valeur :
+#   · l'antivirus répond-il depuis le site, et depuis le worker (oui / non) ;
+#   · CANDIDATS_REPONSES_RECUES_ENABLED dans le worker (allumé / éteint) ;
+#   · Traefik : version, dossier dynamique surveillé (oui / non), noms des points d'entrée ;
+#   · date de la dernière écriture du journal du miroir des documents.
+# « illisible » = pas de réponse ; le run finit alors en rouge. Un « non » ou un « éteint » laisse le run vert.
+# Rien n'est écrit sur le serveur : le script y est lu sur l'entrée standard, jamais copié.
+#
+# Secrets : HETZNER_SSH_KEY, HETZNER_HOST (à défaut, variable de dépôt VPS_HOST), COOLIFY_APP_UUID,
+# COOLIFY_WORKER_APP_UUID.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-production-lecture
+  cancel-in-progress: false
+
+jobs:
+  lire:
+    name: Lire l'état
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Préparer SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST || vars.VPS_HOST }}
+        run: bash scripts/ci/preparer-ssh-serveur.sh
+
+      - name: Contrôler (lecture seule)
+        env:
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          for nom in COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
+            [[ "${!nom:-}" =~ ^[a-z0-9]+$ ]] || { echo "::error::secret $nom absent ou inattendu"; exit 1; }
+          done
+          status=0
+          # shellcheck disable=SC2029 # les deux identifiants, contrôlés ci-dessus, se développent ici
+          cat scripts/vps/traefik-lecture.sh scripts/vps/controle-production-lecture.sh |
+            ssh serveur "bash -s -- '$COOLIFY_APP_UUID' '$COOLIFY_WORKER_APP_UUID'" | tee rapport.txt || status=$?
+          cat rapport.txt >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] || { echo "::error::au moins une réponse est illisible, ou le serveur n'a pas répondu."; exit 1; }
+
+      - name: Retirer la clé SSH
+        if: always()
+        run: rm -f ~/.ssh/id_rsa
