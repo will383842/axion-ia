@@ -9,6 +9,7 @@ import {
   euros,
   texteEtat,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
 import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 
@@ -124,12 +125,14 @@ export function aUnTiroir(c: CommissionVue): boolean {
 export function TiroirPourquoi({
   c,
   entreprise,
+  auDix = false,
   origine,
   prime,
 }: {
   c: CommissionVue;
   /** `null` : ligne hors entreprise (parrainage ou prime). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
+  auDix?: boolean;
   /** Origine de la vente (lot 5-E8). Absente : la phrase d'avant. */
   origine?: OrigineAffichee | undefined;
   /** Lot 5-E8 : absent (réglages éteints) = le tiroir d'avant ; `null` = prime sans détail lisible. */
@@ -137,6 +140,7 @@ export function TiroirPourquoi({
 }) {
   if (!aUnTiroir(c)) return null;
   const estPrime = c.prime === true;
+  const aVenir = auDix ? D.versementAVenir : T.versementAVenir;
   const parrainage = !estPrime && entreprise === null;
   const source = c.pourquoi;
   const nature = c.nature ?? source?.produit ?? null;
@@ -171,8 +175,8 @@ export function TiroirPourquoi({
                   verseeLe: null,
                   avoir: c.numeroAvoir,
                   montant: null,
-                }) ?? T.versementAVenir)
-              : T.versementAVenir;
+                }) ?? aVenir)
+              : aVenir;
   const montant = euros(c.montantCents!);
   if (prime !== undefined && estPrime)
     return (

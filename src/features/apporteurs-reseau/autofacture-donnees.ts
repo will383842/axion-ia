@@ -12,6 +12,8 @@ import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { designationPrime, estPrimeChallenge } from "./prime-challenge";
 import { LIBELLE_PRODUIT } from "./challenge-regles";
 import { sirenValide } from "./regles-dossier";
+import type { RegleEcheance } from "./echeance-contrat-regles";
+import { dateLimite, moisDuPaiement } from "./versement-mensuel-regles";
 import type { AutofactureData } from "@/server/qualiopi/documents/templates/autofacture-honoraires";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
@@ -181,11 +183,14 @@ export function designationCommission(c: CommissionPourAutofacture): string {
  * Ligne d'un AVOIR d'autofacture : la commission reprise, en montant POSITIF (c'est le titre
  * « Avoir » qui en fait un crédit) ; le renvoi à l'autofacture rectifiée est porté par l'en-tête.
  */
-export function lignesAvoir(reprises: readonly CommissionPourAutofacture[]): LigneHonoraires[] {
+export function lignesAvoir(
+  reprises: readonly CommissionPourAutofacture[],
+  designation = "Reprise d'une commission d'apport déjà versée (art. 4.5)",
+): LigneHonoraires[] {
   return reprises
     .filter((c) => c.montantCents !== null && c.montantCents !== 0)
     .map((c) => ({
-      designation: "Reprise d'une commission d'apport déjà versée (art. 4.5)",
+      designation,
       montantHtCents: Math.abs(c.montantCents ?? 0),
     }));
 }
@@ -445,13 +450,21 @@ export function jourParis(d: Date): string {
  * l'autofacture (qui peut attendre une donnée de l'apporteur). Sans date de paiement connue, ou si
  * elle est postérieure à l'émission, on garde l'émission (jamais plus tard que l'ancien calcul).
  */
-export function echeancePaiement(emission: Date, paiementIntegral?: Date | null): Date {
+export function echeancePaiement(
+  emission: Date,
+  paiementIntegral?: Date | null,
+  regle: RegleEcheance = "trente_jours",
+): Date {
   const depart =
     paiementIntegral && paiementIntegral.getTime() < emission.getTime()
       ? paiementIntegral
       : emission;
   const [a, m, j] = jourParis(depart).split("-").map(Number);
-  return new Date(Date.UTC(a!, m! - 1, j! + ECHEANCE_JOURS, 12));
+  const trente = new Date(Date.UTC(a!, m! - 1, j! + ECHEANCE_JOURS, 12));
+  if (regle === "trente_jours") return trente;
+  // Contrat 2.13 : le 10 du mois qui suit. Paiement inconnu : la plus proche des deux dates.
+  const dix = new Date(`${dateLimite(moisDuPaiement(depart)).jour}T12:00:00Z`);
+  return paiementIntegral || dix.getTime() < trente.getTime() ? dix : trente;
 }
 
 /** Jour OUVRÉ de Paris : ni samedi, ni dimanche, ni férié. Partagé avec le relevé mensuel. */
@@ -570,6 +583,8 @@ function datesDePrestation(
 export function construireDonneesAutofacture(e: {
   /** Paiement intégral du client : le délai de 30 jours court de là (règle du 25/11). */
   paiementIntegral?: Date | null;
+  /** Échéance fixée par le contrat (2.13) : elle remplace le calcul à 30 jours. */
+  echeanceContrat?: Date | null;
   /** Échéance à inscrire telle quelle (facture retardée par une information manquante). */
   echeanceFigee?: Date | null;
   numero: string;
@@ -581,7 +596,13 @@ export function construireDonneesAutofacture(e: {
   organisme: OrganismeIdentite;
   totalAttenduCents: number;
   /** AVOIR : les `commissions` sont les reprises, `totalAttenduCents` leur total POSITIF. */
-  avoir?: { factureInitiale: string; dateFactureInitiale: string | null; imputation: string };
+  avoir?: {
+    factureInitiale: string;
+    dateFactureInitiale: string | null;
+    imputation: string;
+    /** Libellé de la ligne quand l'avoir ne reprend pas une somme déjà versée. */
+    designation?: string;
+  };
 }): { ok: true; data: AutofactureData } | { ok: false; motif: string } {
   const regime = regimeHonorairesApporteur(e.apporteur.regimeTva);
   if (!regime) return { ok: false, motif: "régime de TVA de l'apporteur non renseigné" };
@@ -591,7 +612,7 @@ export function construireDonneesAutofacture(e: {
     return { ok: false, motif: "identité de facturation de l'apporteur incomplète" };
   const prestation = e.avoir ? null : datesDePrestation(e.commissions);
   const lignes = e.avoir
-    ? lignesAvoir(e.commissions)
+    ? lignesAvoir(e.commissions, e.avoir.designation)
     : lignesAutofacture(e.commissions).map((l, i) => {
         const suffixe = prestation?.suffixes.get(commissionsLignes(e.commissions)[i]!.id);
         return suffixe ? { ...l, designation: `${l.designation}${suffixe}` } : l;
@@ -610,7 +631,11 @@ export function construireDonneesAutofacture(e: {
       // L'autofacture est datée du jour d'établissement ; la date de prestation est celle de
       // l'encaissement INTÉGRAL du client (art. 4.7) quand elle est connue, sinon l'encaissement retenu.
       datePrestation: prestation?.libelle ?? dateFr(dateEncaissementRetenue(e.dateEmission)),
-      dateEcheance: dateFr(e.echeanceFigee ?? echeancePaiement(e.dateEmission, e.paiementIntegral)),
+      dateEcheance: dateFr(
+        e.echeanceFigee ??
+          e.echeanceContrat ??
+          echeancePaiement(e.dateEmission, e.paiementIntegral),
+      ),
       contestationAvant: dateFr(limite),
       periodeLabel: e.periodeLibelle,
       sousTraitant: {

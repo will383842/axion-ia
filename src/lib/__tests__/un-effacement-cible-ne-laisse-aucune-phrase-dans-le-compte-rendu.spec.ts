@@ -29,6 +29,8 @@ type Ligne = Record<string, unknown>;
 const etat = vi.hoisted(() => ({
   appels: [] as Array<{ table: string; op: string; args: unknown }>,
   tables: {} as Record<string, Array<Record<string, unknown>>>,
+  /** Empreintes reçues par la mise à l'écart des e-mails non rangés. */
+  nonRanges: [] as string[][],
 }));
 
 // La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
@@ -96,6 +98,13 @@ vi.mock("@/lib/prisma", () => {
     contactGuideReseau: { updateMany: async () => ({ count: 0 }) },
     // Envois Zoho écrits à la main : neutralisés par empreintes (sans effet sur ce scénario).
     emailZohoEnvoye: modele("emailZohoEnvoye"),
+    // E-mails reçus « non rangés » : mis à l'écart hors dossier (non enregistré ici, comme le guide).
+    emailNonRange: {
+      updateMany: async (args: { where: { fromEmailHash: { in: string[] } } }) => {
+        etat.nonRanges.push(args.where.fromEmailHash.in);
+        return { count: 0 };
+      },
+    },
     // `SELECT to_regclass(...)` : la table des envois Zoho existe.
     $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: modele("clientContactAdresse"),
@@ -473,5 +482,24 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
     await effacerCibleParAdresses(["inconnue@exemple.fr"]);
     expect(zoho().length).toBeGreaterThan(0);
     expect(hashes(zoho()[0]!)).toEqual(["h:inconnue@exemple.fr"]);
+  });
+});
+
+describe("🔴 les e-mails reçus « non rangés » (mise à l'écart, jamais suppression)", () => {
+  beforeEach(() => {
+    etat.nonRanges = [];
+  });
+
+  it("l'adresse demandée d'abord, puis TOUTES les adresses de la personne", async () => {
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    expect(etat.nonRanges[0]).toEqual(["h:alice@exemple.fr"]);
+    expect(etat.nonRanges.at(-1)).toEqual(
+      expect.arrayContaining(["h:alice@exemple.fr", "h:alice.perso@exemple.fr"]),
+    );
+  });
+
+  it("une adresse sans fiche ni participation est mise à l'écart quand même", async () => {
+    await effacerCibleParAdresses(["inconnue@exemple.fr"]);
+    expect(etat.nonRanges).toEqual([["h:inconnue@exemple.fr"]]);
   });
 });

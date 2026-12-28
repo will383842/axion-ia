@@ -31,6 +31,7 @@ const p = vi.hoisted(() => ({
     paiementJusquAu: new Date("2026-11-30T00:00:00Z"),
     seuil: 10,
     primeHtCents: 200_000,
+    reglement: "Règlement d'essai.",
     statut: "publie",
   } as Record<string, unknown>,
 }));

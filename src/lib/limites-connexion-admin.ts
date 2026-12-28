@@ -76,5 +76,11 @@ export const cleConfirmation2FA = (adminUserId: string): string => `auth:2fa-set
 
 export const cleConnexionIp = (ip: string): string => `auth:login:ip:${ip}`;
 
-/** `auth:login:email:<email>` */
-export const cleConnexionCompte = (email: string): string => `auth:login:email:${email}`;
+/**
+ * Compteur d'une tentative sur un compte. SEUL endroit où la clé se choisit, pour l'action comme
+ * pour `authorize()` :
+ * · appareil connu (`lib/appareil-connu.ts`) : `auth:login:appareil:<id>`, son propre compteur ;
+ * · sinon : `auth:login:email:<email>`, adresse en minuscules (la base ignore la casse).
+ */
+export const cleConnexionCompte = (email: string, appareil: string | null = null): string =>
+  appareil ? `auth:login:appareil:${appareil}` : `auth:login:email:${email.toLowerCase()}`;

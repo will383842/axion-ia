@@ -27,6 +27,13 @@ import {
   cleConnexionIp,
 } from "./lib/limites-connexion-admin";
 import { champOptionnel, signInSchema } from "./lib/schemas/auth";
+import { idAppareilConnu } from "./lib/appareil-connu";
+import {
+  codeEchecMotDePasse,
+  signalerConnexion,
+  signalerEchec,
+  type CodeEchec,
+} from "./server/securite/journal-connexion";
 import { rafraichirJetonAdmin } from "./lib/auth-jeton-admin";
 import type { AdminRole } from "../prisma/generated/client";
 
@@ -47,12 +54,6 @@ declare module "next-auth" {
 // allow first-login bootstrap. To re-enforce, restore in the requires2FA
 // expression below: `|| _ROLES_REQUIRING_2FA.has(user.role)`.
 const _ROLES_REQUIRING_2FA: ReadonlySet<AdminRole> = new Set(["super_admin", "admin"]);
-
-async function journaliserEchec2FA(adminUserId: string, ip: string, reason: string) {
-  await prisma.activityLog.create({
-    data: { adminUserId, action: "auth.login.failed", ipAddress: ip, changes: { reason } },
-  });
-}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -122,6 +123,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         //    champ du corps est écrit par celui qui attaque.
         const ip = requete?.headers ? ipDepuisEntetes(requete.headers) : "unknown";
 
+        /** Refus journalisé après la réponse. */
+        const refuser = (code: CodeEchec, adminUserId: string | null = null): null => {
+          signalerEchec({ code, ip, email, adminUserId });
+          return null;
+        };
+
         // 2. Rate limit composite IP + email. Plafonds : SSOT
         //    `lib/limites-connexion-admin.ts` (plus de littéral recopié ici).
         //
@@ -132,9 +139,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         //    consulter — sinon une connexion réussie coûterait deux hits, ce
         //    qu'elle faisait jusqu'au 2026-09-06.
         const rlIp = await checkRateLimit(cleConnexionIp(ip), LIMITE_CONNEXION_IP);
-        if (!rlIp.allowed) return null;
-        const rlEmail = await checkRateLimit(cleConnexionCompte(email), LIMITE_CONNEXION_COMPTE);
-        if (!rlEmail.allowed) return null;
+        if (!rlIp.allowed) return rlIp.panne ? null : refuser("refus_ip");
+        const appareil = idAppareilConnu(requete?.headers?.get("cookie"), email, Date.now());
+        const rlEmail = await checkRateLimit(
+          cleConnexionCompte(email, appareil),
+          LIMITE_CONNEXION_COMPTE,
+        );
+        if (!rlEmail.allowed) return rlEmail.panne ? null : refuser("refus_compte");
 
         // 3. Lookup user
         const user = await prisma.adminUser.findUnique({ where: { email } });
@@ -146,22 +157,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user || user.status !== "active" || !passwordOk) {
           // Sprint 15 fix Fork 2 W3-2 : log meme si user inexistant (sinon
           // oracle email persistant via presence/absence d'activity_log entry).
-          await prisma.activityLog.create({
-            data: {
-              adminUserId: user?.id ?? null,
-              action: "auth.login.failed",
-              ipAddress: ip,
-              changes: {
-                reason: !user
-                  ? "unknown_email"
-                  : user.status !== "active"
-                    ? "account_inactive"
-                    : "invalid_password",
-                email,
-              },
-            },
-          });
-          return null;
+          return refuser(codeEchecMotDePasse(user), user?.id ?? null);
         }
 
         // 5. Verify 2FA if enabled (bootstrap window: super_admin/admin can
@@ -181,30 +177,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (requires2FA) {
           if (!user.twoFactorSecret) {
             // 2FA enabled but no secret — corrupted state, refuse.
-            return null;
+            return refuser("missing_2fa_secret", user.id);
           }
-          if (!totp && !codeSecours) return null;
+          if (!totp && !codeSecours) return refuser("missing_2fa", user.id);
           if (codeSecours) {
             // Code de secours : usage unique, consommé dans la transaction qui
             // écrit la connexion. Table absente ou base en erreur : refus.
             const consomme = await connecterParCodeSecours(prisma, user.id, codeSecours, ip);
-            if (!consomme) {
-              await journaliserEchec2FA(user.id, ip, "invalid_backup_code");
-              return null;
-            }
+            if (!consomme) return refuser("invalid_backup_code", user.id);
             viaCodeSecours = true;
           } else if (totp) {
             const verification = verifierCode2FAStocke(user.id, totp, user.twoFactorSecret);
-            if (!verification.valide) {
-              await journaliserEchec2FA(user.id, ip, "invalid_2fa");
-              return null;
-            }
+            if (!verification.valide) return refuser("invalid_2fa", user.id);
             // Anti-rejeu : le même code TOTP ne sert qu'une fois (120 s couvrent
             // sa fenêtre de tolérance). Redis muet : refus, comme le compteur.
-            if (!(await reserverCodeTotp(user.id, totp))) {
-              await journaliserEchec2FA(user.id, ip, "replayed_2fa");
-              return null;
-            }
+            if (!(await reserverCodeTotp(user.id, totp))) return refuser("replayed_2fa", user.id);
             secret2FAChiffre = verification.aReecrire;
           }
         }
@@ -220,13 +207,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             },
           });
         }
-        await prisma.activityLog.create({
-          data: {
-            adminUserId: user.id,
-            action: "auth.login.success",
-            ipAddress: ip,
-            ...(viaCodeSecours ? { changes: { via: "backup_code" } } : {}),
-          },
+        signalerConnexion({
+          adminUserId: user.id,
+          email: user.email,
+          ip,
+          appareilConnu: appareil !== null,
+          viaCodeSecours,
         });
 
         return {

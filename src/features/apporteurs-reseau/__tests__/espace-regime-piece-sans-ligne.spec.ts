@@ -33,10 +33,16 @@ vi.mock("../paiement-integral", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
     presentationEntreprise: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => h.commissions },
     pieceAutofactureApporteur: { findFirst: async () => null, findMany: async () => [] },
-    apporteurReseau: { findUnique: async () => ({ regimeTva: "assujetti", numeroTva: null }) },
+    apporteurReseau: {
+      findUnique: async () => ({ regimeTva: "assujetti", numeroTva: null }),
+      findMany: async () => [],
+    },
+    apporteurAvenant: { findMany: async () => [] },
     apporteurRegimeTvaChangement: {
       findFirst: async ({ where }: { where: { effetAu: { lte: Date } } }) => {
         h.lectures.push("findFirst");

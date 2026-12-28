@@ -311,7 +311,7 @@ function CorpsPage({ p }: { p: PagePour }) {
                 <li>4&nbsp;h de formation l’après-midi, jusqu’à 15 personnes</li>
                 <li className="pc-seul">Une attestation pour chaque participant</li>
                 <li>Le rapport et le plan sur 90 jours</li>
-                <li className="pc-seul">Le Bras droit IA, dès que vous êtes client</li>
+                <li className="pc-seul">Le Bras droit IA, dès la fin de votre Journée IA</li>
               </ul>
             </div>
             <div className="reg">
