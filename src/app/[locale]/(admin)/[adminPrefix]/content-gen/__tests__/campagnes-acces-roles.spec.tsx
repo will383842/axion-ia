@@ -5,12 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => vi.fn());
 const listCampaigns = vi.hoisted(() => vi.fn());
+const getCampaign = vi.hoisted(() => vi.fn());
 const lireCampagnesDuMois = vi.hoisted(() => vi.fn());
 
 vi.mock("@/auth", () => ({ auth }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("@/server/actions/content-gen/coverage", () => ({ listCampaigns }));
+vi.mock("@/server/actions/content-gen/coverage", () => ({ listCampaigns, getCampaign }));
+vi.mock(
+  "@/app/[locale]/(admin)/[adminPrefix]/content-gen/coverage/[id]/_v2/CoverageDetailV2",
+  () => ({ CoverageDetailV2: () => <p>fiche de la campagne</p> }),
+);
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   lireCalendrier: vi.fn().mockResolvedValue([]),
@@ -38,6 +43,7 @@ vi.mock(
 import { requireAdmin } from "@/server/actions/content-gen/_auth";
 import PageAssistant from "@/app/[locale]/(admin)/[adminPrefix]/content-gen/campaigns/new/page";
 import PageCouverture from "@/app/[locale]/(admin)/[adminPrefix]/content-gen/coverage/page";
+import PageFiche from "@/app/[locale]/(admin)/[adminPrefix]/content-gen/coverage/[id]/page";
 import PageCalendrier from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/calendrier/page";
 import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
 import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
@@ -48,12 +54,17 @@ const MESSAGE = "Votre accès ne permet pas de voir les campagnes.";
 const params = Promise.resolve({ locale: "fr", adminPrefix: "pfx" });
 
 const session = (role: string) => ({ user: { id: "u1", email: "a@b.test", role } });
+const fiche = Promise.resolve({ locale: "fr", adminPrefix: "pfx", id: "c1" });
 
 beforeEach(() => {
   listCampaigns.mockImplementation(async () => {
     const role = ((await auth()) as ReturnType<typeof session>).user.role;
     if (!AVEC_DROIT.includes(role)) throw new Error("forbidden");
     return { rows: [] };
+  });
+  getCampaign.mockImplementation(async () => {
+    await requireAdmin();
+    return { id: "c1" };
   });
   lireCampagnesDuMois.mockResolvedValue({
     aujourdhui: "2026-12-20",
@@ -98,6 +109,13 @@ describe.each(SANS_DROIT)("rôle %s", (role) => {
     expect(screen.queryByText("assistant ouvert")).toBeNull();
   });
 
+  it("fiche d'une campagne : message, sans lecture", async () => {
+    render(await PageFiche({ params: fiche }));
+    expect(screen.getByText(MESSAGE)).toBeTruthy();
+    expect(screen.queryByText("fiche de la campagne")).toBeNull();
+    expect(getCampaign).not.toHaveBeenCalled();
+  });
+
   it("Calendrier : pas de « Lancer »", async () => {
     render(await PageCalendrier({ params, searchParams: Promise.resolve({}) }));
     expect(screen.queryByRole("link", { name: /^Lancer/ })).toBeNull();
@@ -106,6 +124,12 @@ describe.each(SANS_DROIT)("rôle %s", (role) => {
 
 describe.each(AVEC_DROIT)("rôle %s", (role) => {
   beforeEach(() => auth.mockResolvedValue(session(role)));
+
+  it("garde la fiche d'une campagne", async () => {
+    render(await PageFiche({ params: fiche }));
+    expect(screen.getByText("fiche de la campagne")).toBeTruthy();
+    expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
 
   it("garde la liste, l'assistant et « Lancer »", async () => {
     render(await PageCouverture({ params, searchParams: Promise.resolve({}) }));
