@@ -208,7 +208,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       },
       {
         q: "Faut-il s’y connaître en informatique ?",
-        r: "Non. La formation part de vos dossiers et se fait avec des mots simples. Chacun repart avec des usages qu’il sait refaire seul, sur son téléphone ou son ordinateur. Pour la suite, le Bras droit IA est mis à votre disposition dès que vous êtes client.",
+        r: "Non. La formation part de vos dossiers et se fait avec des mots simples. Chacun repart avec des usages qu’il sait refaire seul, sur son téléphone ou son ordinateur. Pour la suite, le Bras droit IA est mis à votre disposition dès la fin de votre Journée IA.",
       },
       {
         q: "Mes données clients restent-elles protégées ?",

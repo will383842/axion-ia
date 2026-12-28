@@ -25,12 +25,14 @@ describe("Bras droit IA : source unique", () => {
     }
   });
 
-  it("jamais gratuit, payant, offert ni sans frais ; mis à disposition dès que vous êtes client", () => {
+  it("jamais gratuit, payant, offert ni sans frais ; mis à disposition dès la fin de votre Journée IA", () => {
     const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
     for (const mot of ["gratuit", "payant", "offert", "sans frais"])
       expect(touche(`un accès ${mot}`)).toBe(true);
-    for (const t of [BRAS_DROIT_IA.ligne, BRAS_DROIT_IA.paragraphe, BRAS_DROIT_IA.faq.reponse])
-      expect(t).toContain("mis à votre disposition dès que vous êtes client");
+    for (const t of [BRAS_DROIT_IA.ligne, BRAS_DROIT_IA.paragraphe, BRAS_DROIT_IA.faq.reponse]) {
+      expect(t).toContain("mis à votre disposition dès la fin de votre Journée IA");
+      expect(t).not.toMatch(/dès que vous (?:êtes|devenez) client/i);
+    }
   });
 
   it("la réponse de la FAQ fait 40 à 81 mots (texte du plan mot pour mot : 81)", () => {
