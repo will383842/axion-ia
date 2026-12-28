@@ -1,5 +1,4 @@
 // Garde-fous contre le double envoi d'une demande de campagne (jeton à usage unique, doublon récent).
-import "server-only";
 import type { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 
