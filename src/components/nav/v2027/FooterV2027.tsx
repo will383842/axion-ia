@@ -45,7 +45,7 @@ const SRC_LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
  * dépôt des plans). Liens, libellés et ordre : le registre unique `nav-registre.ts`.
  *
  * - Fond mocha. Carte d'appel en dégradé (« Quelle tâche pourrait se faire sans vous ? »), identité (logo, signature,
- *   régions, e-mail, centre d'aide, réseaux, « Haut de la page »), quatre groupes à tuile de couleur, ligne légale.
+ *   régions, e-mail, centre d'aide, réseaux, « Haut de la page »), cinq groupes à tuile de couleur (quatre en anglais), ligne légale.
  * - UN SEUL « Cookies » : un lien `/cookies` dont le clic rouvre le panneau de choix (`BoutonCookies`).
  * - Mentions : déclaration d'activité AVEC sa phrase obligatoire (art. L.6352-12 C. trav., constantes de
  *   `legal-mentions.ts`), « Prix hors taxes. Prestations réservées aux professionnels. », © et raison sociale.
@@ -209,7 +209,11 @@ export async function FooterV2027() {
         </div>
 
         <nav aria-label={isFr ? "Liens du pied de page" : "Footer links"} className="pd-groupes">
-          <Groupe g={groupes[0]!} isFr={isFr} index={0} />
+          <div className="pd-col-pile">
+            <Groupe g={groupes[0]!} isFr={isFr} index={0} />
+            {/* « Pour qui » : pages en français seulement, donc aucun groupe vide en anglais. */}
+            {groupes[4]!.liens.length > 0 && <Groupe g={groupes[4]!} isFr={isFr} index={4} />}
+          </div>
           <Groupe g={groupes[1]!} isFr={isFr} index={1} />
           <div className="pd-col-pile">
             <Groupe g={groupes[2]!} isFr={isFr} index={2} />
@@ -262,7 +266,7 @@ export async function FooterV2027() {
   );
 }
 
-const FORMES = ["f0", "f1", "f2", "f3"] as const;
+const FORMES = ["f0", "f1", "f2", "f3", "f4"] as const;
 
 function Groupe({ g, isFr, index }: { g: GroupePied; isFr: boolean; index: number }) {
   const titreId = useId();

@@ -1,9 +1,10 @@
 {
   "slug": "presenter-un-proche-ou-sa-propre-entreprise",
-  "titre": "Peut-on présenter un proche ou sa propre entreprise ?",
+  "titre": "Apporteur d'affaires : présenter un proche ?",
   "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer.",
   "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
   "h1Accent": "proche",
+  "accroche": "Vous hésitez à présenter un proche par crainte de mal faire : des règles claires disent quoi signaler.",
   "reponse": "Oui, vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. Votre société et celle de votre employeur restent des clients ordinaires, hors commission.",
   "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Voici comment traiter chacun.",
   "fil": "Proche ou propre entreprise",
@@ -232,6 +233,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Qui pouvez-vous déclarer sans vous tromper ?",
+    "accent": "déclarer",
+    "espace": "L'espace personnel sert à déclarer l'entreprise d'un ami ou d'un parent, en signalant le lien dès le départ.",
+    "pageWeb": "Même vos proches voient sur votre page web à quel titre vous les mettez en relation avec Axion-IA.com.",
+    "carte": "Entre amis comme avec un client, votre carte à imprimer annonce clairement que vous collaborez avec Axion-IA.com."
+  },
   "premierClient": {
     "intertitre": "Votre premier client est-il un proche ?",
     "accent": "un proche",

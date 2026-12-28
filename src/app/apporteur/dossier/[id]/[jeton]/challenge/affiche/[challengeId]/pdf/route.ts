@@ -16,6 +16,7 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,7 +67,8 @@ export async function GET(
     const vue = await lireAfficheChallenge(challengeId, jourParis(new Date()));
     if (!vue) return introuvable();
     return (await pdfDemande(modeleAffiche(vue), vue.debutLe, requete.url)) ?? introuvable();
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("challenge : affiche en PDF", err);
     return introuvable();
   }
 }
