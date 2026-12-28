@@ -193,6 +193,16 @@ describe("demande", () => {
     expect(m.prisma.apporteurChangementIbanRib.create).toHaveBeenCalledTimes(1);
   });
 
+  it("aucun compte enregistré : le refus dit quoi faire, rien n'est écrit", async () => {
+    m.prisma.apporteurReseau.findUnique.mockResolvedValue(ficheSignee({ iban: null }));
+    const r = await demander();
+    expect(r).toMatchObject({
+      ok: false,
+      message: "Écrivez-nous pour enregistrer votre premier compte.",
+    });
+    expect(m.prisma.apporteurChangementIban.create).not.toHaveBeenCalled();
+  });
+
   it("le nouvel IBAN est écrit chiffré (enc:v2, donnée liée à la demande), jamais en clair", async () => {
     await demander();
     const data = m.prisma.apporteurChangementIban.create.mock.calls[0]![0].data;

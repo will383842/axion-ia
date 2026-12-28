@@ -17,6 +17,7 @@ const LIGNES = [
   { id: "5", changes: { email: "zoe@example.com", telephone: "0600000000", ref: "0600000000" } },
   { id: "6", changes: { [NOM]: 2, total: 3, ok: true, le: "2026-12-01T10:00:00.000Z" } },
   { id: "7", changes: null },
+  { id: "8", changes: { assignedTo: "zoe" } },
 ];
 
 const ecriture = vi.fn();

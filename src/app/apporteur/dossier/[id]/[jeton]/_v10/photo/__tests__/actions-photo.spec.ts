@@ -84,10 +84,14 @@ describe("accès refusé", () => {
   });
 
   it("dossier non signé ou restreint : refus", async () => {
-    m.dossier.mockResolvedValueOnce({ ...DOSSIER, statut: "en_cours" });
-    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toContain("retrouver");
-    m.dossier.mockResolvedValueOnce({ ...DOSSIER, restreint: true });
-    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toContain("retrouver");
+    for (const action of [changerPhotoAction, revenirPhotoAction, retirerPhotoAction]) {
+      for (const ferme of [{ statut: "en_cours" }, { restreint: true }]) {
+        m.dossier.mockResolvedValueOnce({ ...DOSSIER, ...ferme });
+        expect(await va(action(fd(ID_A, "jeton-a", { photo: photo() })))).toContain("retrouver");
+      }
+    }
+    expect(m.changer).not.toHaveBeenCalled();
+    expect(m.revenir).not.toHaveBeenCalled();
     expect(m.retirer).not.toHaveBeenCalled();
   });
 
