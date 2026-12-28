@@ -31,7 +31,7 @@ export function EspaceClientSelecteur({ etat, action, desactive }: Props) {
         etat: "ouvert",
         titre: "Confirmer l'ouverture de l'espace client",
         question:
-          "Les personnes invitées chez de vrais clients pourront entrer tout de suite et voir les documents de leur entreprise. Ouvrir l'espace client ?",
+          "Les personnes invitées chez de vrais clients pourront entrer tout de suite et voir les documents de leur entreprise. Relecture juridique faite, stagiaires informés, stockage privé vérifié : ouvrir l'espace client ?",
         oui: "Oui, ouvrir l'espace client",
       }}
       envoyer={(cible, confirmerOuverture) => action({ etat: cible, confirmerOuverture })}

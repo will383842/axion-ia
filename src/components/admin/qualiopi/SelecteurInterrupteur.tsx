@@ -33,6 +33,15 @@ export function SelecteurInterrupteur<E extends string>({
   const [retour, setRetour] = useState<RetourInterrupteur<E> | null>(null);
   const [enCours, demarrer] = useTransition();
 
+  // La page peut se rafraîchir avec un autre état (autre administrateur, lecture rétablie) : on suit.
+  const [recu, setRecu] = useState<E>(etat);
+  if (etat !== recu) {
+    setRecu(etat);
+    setCourant(etat);
+    setChoix(etat);
+    setAConfirmer(false);
+  }
+
   function envoyer(cible: E, confirme: boolean) {
     demarrer(async () => {
       const r = await basculer(cible, confirme);

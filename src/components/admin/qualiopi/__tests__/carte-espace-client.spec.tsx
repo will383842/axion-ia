@@ -30,6 +30,15 @@ describe("ce que dit la carte", () => {
     expect(texte).toContain("seulement les fiches de test internes");
     expect(texte).toContain("les personnes invitées depuis la fiche d'un client peuvent entrer");
     expect(texte).toContain("Ouvrir n'invite personne tout seul.");
+    // Ce qu'il faut avoir vérifié avant d'ouvrir (ADR 0086), et ce qu'« Éteint » ne fait pas.
+    for (const condition of [
+      "relecture juridique",
+      "stagiaires concernés sont informés",
+      "stockage privé",
+      "une à trois entreprises",
+      "sans retirer les accès",
+    ])
+      expect(texte).toContain(condition);
     expect([...liste().options].map((o) => o.value)).toEqual(["eteint", "essai", "ouvert"]);
     // Ni la clé du réglage, ni ses valeurs, ni un mot de développeur.
     expect(texte).not.toMatch(/espace_client|eteint|interrupteur|serveur|base de données|ADR/i);
@@ -54,7 +63,9 @@ describe("changer l'état", () => {
     const { action } = carte("eteint");
     await userEvent.selectOptions(liste(), "ouvert");
     await appliquer();
-    expect(screen.getByRole("alertdialog").textContent).toContain("pourront entrer tout de suite");
+    const question = screen.getByRole("alertdialog").textContent;
+    expect(question).toContain("pourront entrer tout de suite");
+    expect(question).toContain("stagiaires informés");
     await userEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(action).not.toHaveBeenCalled();
     expect(liste().value).toBe("eteint");
@@ -68,6 +79,17 @@ describe("changer l'état", () => {
 
   it("éteindre : un seul clic", async () => {
     const { action } = carte("ouvert");
+    await userEvent.selectOptions(liste(), "eteint");
+    await appliquer();
+    expect(action.mock.calls).toEqual([[{ etat: "eteint", confirmerOuverture: false }]]);
+  });
+
+  it("la page se rafraîchit avec un autre état : la liste suit, on peut éteindre tout de suite", async () => {
+    const action = vi.fn(async () => ({ ok: true as const, etat: "eteint" as const, message: "" }));
+    const props = { action, desactive: false };
+    const vue = render(<CarteEspaceClient etat="eteint" {...props} />);
+    vue.rerender(<CarteEspaceClient etat="ouvert" {...props} />);
+    expect(liste().value).toBe("ouvert");
     await userEvent.selectOptions(liste(), "eteint");
     await appliquer();
     expect(action.mock.calls).toEqual([[{ etat: "eteint", confirmerOuverture: false }]]);

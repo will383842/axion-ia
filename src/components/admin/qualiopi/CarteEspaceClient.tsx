@@ -37,8 +37,18 @@ export function CarteEspaceClient({ etat, action, desactive }: Props) {
             </li>
           </ul>
           <p className="admin-meta-small mt-[var(--space-admin-2)]">
-            Revenir à « Éteint » ferme l&apos;entrée tout de suite. Chaque changement est inscrit au
-            journal d&apos;activité.
+            <strong>Avant d&apos;ouvrir</strong>, vérifiez que :
+          </p>
+          <ul className="admin-meta-small list-disc pl-5">
+            <li>les textes ont eu leur relecture juridique ;</li>
+            <li>les stagiaires concernés sont informés ;</li>
+            <li>les pièces sont gardées dans un stockage privé ;</li>
+            <li>une à trois entreprises seulement seront invitées pour commencer.</li>
+          </ul>
+          <p className="admin-meta-small mt-[var(--space-admin-2)]">
+            Revenir à « Éteint » ferme l&apos;entrée tout de suite, sans retirer les accès : ils
+            remarchent si vous rouvrez. Pour les retirer, utilisez « Couper tous les accès » sur la
+            fiche du client. Chaque changement est inscrit au journal d&apos;activité.
           </p>
           {etat === "illisible" ? (
             <p role="alert" className="admin-meta-small">
