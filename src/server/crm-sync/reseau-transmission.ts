@@ -2,7 +2,8 @@
  * Envoi au CRM des CONTACTS TRANSMIS par les apporteurs (lot 10-E2). ÉTEINT par défaut.
  *
  * Une ligne de `apporteur_transmissions` = une copie figée = un envoi. Le corps repart à l'octet près
- * avec la même `Idempotency-Key` ; horodatage et signature sont neufs à chaque essai. Au CRM, le
+ * avec la même `Idempotency-Key` ; horodatage et signature sont neufs à chaque essai. Un apporteur
+ * inconnu ou inactif au CRM n'est pas un refus : réessai espacé, puis équipe prévenue. Au CRM, le
  * contact attend la validation d'une personne (page « À valider ») : aucune fiche n'est créée ici ni là.
  *
  * Ne part rien si un réglage est éteint ou si les retours du CRM ne peuvent pas être reçus. Juste
@@ -16,12 +17,14 @@
  */
 
 import {
+  APPORTEUR_ABSENT,
   corpsDe,
   FIGEE,
   marquerEnvoyee,
   noterEssai,
   reserverEnvoi,
   RETENUE,
+  SATURE,
   transmissionsAEnvoyer,
   type TransmissionAEnvoyer,
 } from "@/features/apporteurs-reseau/carnet/transmission";
@@ -42,6 +45,13 @@ export const BUDGET_TRANSMISSIONS_MS = 60_000;
 /** Seuls 200 que le CRM rend pour cette route. */
 const REPONSES = ["queued", "noop_idempotent", "opposee"];
 const REFUS_DEFINITIFS = [409, 413, 422];
+/** 422 qui ne disent rien du contact : l'apporteur manque au CRM, ou n'y est pas actif. */
+const MOTIFS_APPORTEUR: Readonly<Record<string, string>> = {
+  apporteur_inconnu: `${APPORTEUR_ABSENT}inconnu`,
+  apporteur_inactif: `${APPORTEUR_ABSENT}inactif`,
+};
+/** Au-delà, sans succès, l'équipe est prévenue à chaque essai (une alerte par jour au plus). */
+export const DELAI_SIGNALEMENT_MS = 3 * 24 * 60 * 60 * 1000;
 const STATUTS_CONNUS = [400, 401, 403, 404, 429, 500, 502, 503, 504];
 
 export interface BilanTransmissions {
@@ -58,6 +68,7 @@ type Issue =
   | { genre: "recu"; status: string }
   | { genre: "fige"; code: string }
   | { genre: "plafond" }
+  | { genre: "apporteur_absent"; code: string }
   | { genre: "canal"; code: string };
 
 async function envoyer(config: ConfigReseau, id: string, corps: string): Promise<Issue> {
@@ -80,7 +91,7 @@ async function envoyer(config: ConfigReseau, id: string, corps: string): Promise
       body: corps,
     });
     let lu: { status?: unknown; erreur?: unknown } = {};
-    if (reponse.status === 200 || reponse.status === 429) {
+    if ([200, 422, 429].includes(reponse.status)) {
       try {
         lu = (JSON.parse((await lireBorne(reponse)) ?? "") as typeof lu | null) ?? {};
       } catch {
@@ -94,6 +105,9 @@ async function envoyer(config: ConfigReseau, id: string, corps: string): Promise
     }
     // `plafond` : celui de CET apporteur. Un 429 sans motif vise tout le canal.
     if (reponse.status === 429 && lu.erreur === "plafond") return { genre: "plafond" };
+    const motif = reponse.status === 422 ? String(lu.erreur) : "";
+    if (Object.hasOwn(MOTIFS_APPORTEUR, motif))
+      return { genre: "apporteur_absent", code: MOTIFS_APPORTEUR[motif]! };
     if (REFUS_DEFINITIFS.includes(reponse.status))
       return { genre: "fige", code: String(reponse.status) };
     const code = STATUTS_CONNUS.includes(reponse.status) ? String(reponse.status) : "http_autre";
@@ -120,13 +134,15 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
   const lignes: TransmissionAEnvoyer[] = await transmissionsAEnvoyer(maintenant);
   if (lignes.length === 0) return;
   const ecartes = await lireEcartes([...new Set(lignes.map((l) => l.apporteurId))]);
-  const auPlafond = new Set<string>();
+  // Au plafond, ou absents du CRM : leurs autres lignes attendent un passage suivant.
+  const enAttente = new Set<string>();
+  let signales = 0;
   const debut = Date.now();
   for (const ligne of lignes) {
     if (bilan.envoyes >= PLAFOND_TRANSMISSIONS) break;
     // Pas d'envoi qui pourrait dépasser le budget : le reste part au passage suivant.
     if (Date.now() - debut + DELAI_TRANSMISSION_MS > BUDGET_TRANSMISSIONS_MS) break;
-    if (ecartes.has(ligne.apporteurId) || auPlafond.has(ligne.apporteurId)) continue;
+    if (ecartes.has(ligne.apporteurId) || enAttente.has(ligne.apporteurId)) continue;
     const corps = corpsDe(ligne);
     if (!corps) {
       bilan.refus += 1;
@@ -151,12 +167,25 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
       bilan.refus += 1;
     } else if (issue.genre === "plafond") {
       await noterEssai(ligne.id, "429");
-      auPlafond.add(ligne.apporteurId);
-    } else {
+      enAttente.add(ligne.apporteurId);
+    } else if (issue.genre === "apporteur_absent") {
       await noterEssai(ligne.id, issue.code);
+      enAttente.add(ligne.apporteurId);
+      if (maintenant.getTime() - ligne.creeLe.getTime() >= DELAI_SIGNALEMENT_MS) signales += 1;
+    } else {
+      // Un 429 ici est sans motif : noté à part du plafond, qui attend bien plus.
+      await noterEssai(ligne.id, issue.code === "429" ? SATURE : issue.code);
       bilan.arret = issue.code;
-      return;
+      break;
     }
+  }
+  if (signales > 0) {
+    await alertCrmSync({
+      kind: "reseau_refus",
+      nature: "transmission_apporteur_absent",
+      count: signales,
+      detail: `contacts transmis en attente depuis plus de 3 jours (apporteur inconnu ou inactif au CRM) : ${signales}`,
+    });
   }
 }
 

@@ -202,10 +202,24 @@ export interface TransmissionAEnvoyer {
   readonly interlocuteurId: string | null;
   readonly chargeChiffree: string;
   readonly essais: number;
+  readonly creeLe: Date;
 }
 
 /** Attente après un plafond du CRM. */
 export const ATTENTE_PLAFOND_MS = 60 * 60 * 1000;
+/** `dernier_code` d'un 429 sans motif : le canal est saturé, pour un instant. */
+export const SATURE = "429_canal";
+export const ATTENTE_SATURE_MS = 60 * 1000;
+/** Préfixe des `dernier_code` « apporteur inconnu ou inactif au CRM » : jamais définitifs. */
+export const APPORTEUR_ABSENT = "422_";
+
+/** Temps à laisser passer après le dernier essai. Apporteur absent : 15 min, doublées à chaque essai, 24 h au plus. */
+function attenteApres(code: string | null, essais: number): number {
+  if (code === "429") return ATTENTE_PLAFOND_MS;
+  if (code === SATURE) return ATTENTE_SATURE_MS;
+  if (!code?.startsWith(APPORTEUR_ABSENT)) return 0;
+  return Math.min(15 * 60 * 1000 * 2 ** Math.max(0, essais - 1), 24 * 60 * 60 * 1000);
+}
 /** Préfixe d'un `dernier_code` définitif : la ligne ne repart plus. */
 export const FIGEE = "fige_";
 /** `dernier_code` d'une ligne close sans envoi : la personne s'est opposée avant. */
@@ -230,6 +244,7 @@ export async function transmissionsAEnvoyer(maintenant: Date): Promise<Transmiss
       interlocuteurId: true,
       chargeChiffree: true,
       essais: true,
+      creeLe: true,
       dernierCode: true,
       dernierEssaiLe: true,
     },
@@ -252,10 +267,8 @@ export async function transmissionsAEnvoyer(maintenant: Date): Promise<Transmiss
   return lignes.filter(
     (l) =>
       horsEssai.has(l.apporteurId) &&
-      !(
-        l.dernierCode === "429" &&
-        maintenant.getTime() - (l.dernierEssaiLe?.getTime() ?? 0) < ATTENTE_PLAFOND_MS
-      ),
+      maintenant.getTime() - (l.dernierEssaiLe?.getTime() ?? 0) >=
+        attenteApres(l.dernierCode, l.essais),
   );
 }
 
