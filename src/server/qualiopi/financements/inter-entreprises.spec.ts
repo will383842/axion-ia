@@ -38,6 +38,12 @@ describe("resolveEnrollmentFinancement", () => {
     expect(r.montantHtCents).toBe(100000);
   });
 
+  it("🔴 inter : une inscription sans employeur n'est pas rattachée au client de la session", () => {
+    const r = resolveEnrollmentFinancement(enr(), { ...SESSION_FALLBACK, interEntreprises: true });
+    expect(r.clientId).toBeNull();
+    expect(r.montantHtCents).toBe(100000);
+  });
+
   it("l'override de l'inscription prime (financeur + payeur + prix de siège)", () => {
     const r = resolveEnrollmentFinancement(
       enr({ financementType: "opco", clientId: "emp-A", montantHtCents: 80000 }),

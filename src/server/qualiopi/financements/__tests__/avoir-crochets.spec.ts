@@ -72,9 +72,11 @@ vi.mock("@/server/partners-sync/producteurs/facturation", () => ({
   emettreFaitPaiement: vi.fn(async () => null),
 }));
 
+const recalcul = vi.fn(async (_factureId: string) => true);
 const pontDossier = vi.fn(async (_dossierId: string) => undefined);
 vi.mock("@/server/qualiopi/financements/dossier-financement", () => ({
   marquerPaiementRecuSiSoldee: (id: string) => pontDossier(id),
+  reventilerApresAvoir: (id: string) => recalcul(id),
 }));
 const transmissionOpco = vi.fn();
 vi.mock("../transmission-remboursement-opco", () => ({
@@ -251,6 +253,43 @@ describe("genererAvoirFacture avec crochets", () => {
       ),
     ).rejects.toThrow("dup");
     expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("genererAvoirFacture : les parts du dossier de financement", () => {
+  const total = { factureId: "fac-1", motif: "m" };
+
+  it("recalculées APRÈS la validation de l'avoir, sur la facture d'origine", async () => {
+    recalcul.mockImplementationOnce(async () => {
+      h.ordre.push("recalcul");
+      return true;
+    });
+    expect((await genererAvoirFacture(total)).partsAJour).toBe(true);
+    expect(recalcul.mock.calls).toEqual([["fac-1"]]);
+    expect(h.ordre).toEqual(["ligne", "create", "recalcul"]);
+  });
+
+  it("geste commercial : jamais, même du montant total", async () => {
+    const r = await genererAvoirFacture({ ...total, gesteCommercial: true });
+    expect(r.partsAJour).toBe(true);
+    expect(recalcul).not.toHaveBeenCalled();
+  });
+
+  it("recalcul en échec : l'avoir est rendu avec son numéro, et l'échec avec lui", async () => {
+    recalcul.mockResolvedValueOnce(false);
+    expect(await genererAvoirFacture(total)).toMatchObject({
+      numero: "AXI-AVO-2026-001",
+      partsAJour: false,
+    });
+    expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("transaction de l'appelant : rien avant sa validation, il lance le recalcul lui-même", async () => {
+    const r = await genererAvoirFacture(total, { tx: h.tx as never });
+    expect(recalcul).not.toHaveBeenCalled();
+    recalcul.mockResolvedValueOnce(false);
+    expect(await r.recalculerParts?.()).toBe(false);
+    expect(recalcul.mock.calls).toEqual([["fac-1"]]);
   });
 });
 

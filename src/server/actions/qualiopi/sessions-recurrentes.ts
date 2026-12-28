@@ -58,6 +58,11 @@ import {
   type SessionFormateurRoleValue,
 } from "@/server/qualiopi/trainers/session-formateurs";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
+import { reserverFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  verrouillerSession,
+} from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -98,6 +103,9 @@ const createRecurringSessionsSchema = z.object({
   // ignoré — pire qu'absent.
   ...lieuInputSchema.shape,
 });
+
+/** Relu sous verrou, l'état ne permet plus le report. Le message est affiché tel quel. */
+class ReportRefuse extends Error {}
 
 const reportSessionSchema = z.object({
   sessionId: z.string().uuid(),
@@ -489,7 +497,6 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       tarifHtCents: number | null;
     }>;
     formation: { dureeHeures: number };
-    enrollments: Array<{ id: string; traineeId: string; statut: string }>;
   } | null;
 
   try {
@@ -560,9 +567,6 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
         // L5 — durée du catalogue, pour proposer les journées de la session
         // reportée (sinon aucun jour → aucun lien d'émargement émissible).
         formation: { select: { dureeHeures: true } },
-        enrollments: {
-          select: { id: true, traineeId: true, statut: true },
-        },
       },
     });
   } catch {
@@ -715,9 +719,38 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
 
   let nouvelleSessionId: string;
   let nouvelleSessionNumero: string;
+  let places: Array<{ id: string }> = [];
 
   try {
     const result = await prisma.$transaction(async (tx) => {
+      // Aucune facture ne s'émet pendant le report, et inversement : le verrou de l'émission, qui
+      // n'attend jamais, puis celui de la session, puis les places. Même ordre que l'émission d'une
+      // place, donc aucun interblocage. La session copiée plus bas a été lue avant : on la relit.
+      if (!(await reserverFacturationSession(tx, ancienne!.id))) {
+        throw new ReportRefuse(REFUS_EMISSION_EN_COURS);
+      }
+      const actuelle = await verrouillerSession(tx, ancienne!.id);
+      if (
+        actuelle === null ||
+        actuelle.statut !== ancienne!.statut ||
+        actuelle.montantHtCents !== ancienne!.montantHtCents ||
+        actuelle.interEntreprises !== ancienne!.interEntreprises ||
+        actuelle.clientId !== ancienne!.clientId
+      ) {
+        throw new ReportRefuse(
+          "Cette session vient de changer. Rechargez la page, puis recommencez le report.",
+        );
+      }
+
+      // Les places se lisent ICI, pas avec la session plus haut : une inscription ajoutée entre-temps
+      // resterait sur la session reportée, où elle ne se facture plus. Le verrou de la session fait
+      // attendre toute nouvelle inscription, qui la trouvera reportée.
+      places = await tx.enrollment.findMany({
+        where: { sessionId: ancienne!.id },
+        select: { id: true },
+        orderBy: { id: "asc" },
+      });
+
       // 1. Créer la session de remplacement
       const nouvelle = await tx.trainingSession.create({
         data: {
@@ -845,7 +878,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       // nouvelle session (cas rare : inscription manuelle préalable), on LAISSE
       // l'inscription source sur la session reportée (L12 : elle peut porter une
       // preuve, non supprimable). Sinon on la transfère.
-      for (const enrollment of ancienne!.enrollments) {
+      for (const enrollment of places) {
         try {
           await tx.enrollment.update({
             where: { id: enrollment.id },
@@ -921,6 +954,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
     nouvelleSessionId = result.id;
     nouvelleSessionNumero = result.numero;
   } catch (err) {
+    if (err instanceof ReportRefuse) return { error: err.message };
     const code = (err as { code?: string })?.code;
     if (code === "P2002") {
       return { error: "Conflit de numéro détecté, veuillez réessayer" };
@@ -935,7 +969,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
   // `planifiee`). On révoque : le stagiaire recevra un nouveau lien pour les
   // nouvelles dates. Hors transaction (échec non bloquant), avec trace.
   try {
-    for (const e of ancienne.enrollments) {
+    for (const e of places) {
       await revoquerTokensInscription({
         enrollmentId: e.id,
         motif: `Session reportée (${ancienne.numero})`,
@@ -995,7 +1029,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
       nouvelleDateDebut: v.nouvelleDateDebut,
       nouvelleDateFin: v.nouvelleDateFin,
       motif: v.motif,
-      enrollmentsMigres: ancienne.enrollments.length,
+      enrollmentsMigres: places.length,
       // Tracé explicitement : un formateur ÉCARTÉ par la garde d'habilitation
       // est une décision de la machine sur un acte engageant. Elle doit être
       // lisible au journal, sinon l'admin découvre la session sans formateur

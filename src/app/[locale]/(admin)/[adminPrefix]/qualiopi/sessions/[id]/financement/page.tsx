@@ -27,6 +27,7 @@ import { regimePaiementDeSession } from "@/server/qualiopi/financements/regime-p
 import { destinataireFactureParDefaut } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { chargerDossierPretADeposer } from "@/server/qualiopi/financements/dossier-pret-a-deposer-lecture";
 import { DepotOpcoPanel } from "@/components/admin/qualiopi/DepotOpcoPanel";
+import { NotesDossierFinancement } from "@/components/admin/qualiopi/NotesDossierFinancement";
 import { lireContexteSuivi } from "@/server/qualiopi/financements/suivi-entreprise/lecture";
 import { friseSuivi } from "@/server/qualiopi/financements/suivi-entreprise/frise";
 import { BandeauEtatFonds } from "@/components/admin/qualiopi/BandeauEtatFonds";
@@ -105,6 +106,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
       numero: true,
       titreSession: true,
       statut: true,
+      interEntreprises: true,
       modalite: true,
       dateDebut: true,
       dateFin: true,
@@ -189,7 +191,12 @@ export default async function FinancementSessionPage({ params }: PageProps) {
         regimePaiement.dossierId
           ? prisma.dossierFinancement.findUnique({
               where: { id: regimePaiement.dossierId },
-              select: { depotFaitLe: true, numeroDossierExterne: true, accordEcritLe: true },
+              select: {
+                depotFaitLe: true,
+                numeroDossierExterne: true,
+                accordEcritLe: true,
+                notes: true,
+              },
             })
           : Promise.resolve(null),
         estimationOpcoDeSession(trainingSession.id),
@@ -445,6 +452,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
         <section className="mb-[var(--space-admin-8)]">
           <h2 className={sectionHeadCls}>Dépôt de la demande de prise en charge</h2>
           <BandeauEtatFonds bandeau={pretADeposer.bandeau} />
+          <NotesDossierFinancement notes={dossierDepot?.notes} />
           <DepotOpcoPanel
             sessionId={id}
             dossierId={regimePaiement.dossierId}
@@ -497,7 +505,11 @@ export default async function FinancementSessionPage({ params }: PageProps) {
             Résolvez les alertes bloquantes ci-dessus avant de générer une facture.
           </p>
         ) : (
-          <GenererFactureButton sessionId={id} defaultDestinataire={defaultDestinataire} />
+          <GenererFactureButton
+            sessionId={id}
+            defaultDestinataire={defaultDestinataire}
+            interEntreprises={trainingSession.interEntreprises}
+          />
         )}
       </section>
 

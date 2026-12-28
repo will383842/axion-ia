@@ -44,6 +44,7 @@ import {
   resoudreFacturesGarantie,
 } from "@/server/garanties-journee-ia/lecture";
 import { genererAvoirFacture } from "@/server/qualiopi/financements/facture-libre";
+import { AVERTISSEMENT_PARTS_NON_RECALCULEES } from "@/server/qualiopi/financements/dossier-financement";
 
 const SOUS_CHEMIN = "garanties-journee-ia";
 const uuid = z.string().uuid();
@@ -334,6 +335,7 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
       );
     const note = motif ? ` — ${motif}` : "";
     const pdfs: Array<() => Promise<string | null>> = [];
+    const recalculs: Array<() => Promise<boolean>> = [];
     let erreur: string | null = null;
     try {
       await prisma.$transaction(
@@ -399,6 +401,7 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
               { tx },
             );
             if (r.produirePdf) pdfs.push(r.produirePdf);
+            if (r.recalculerParts) recalculs.push(r.recalculerParts);
             emis.push({
               factureId: part.id,
               factureNumero: part.numero,
@@ -472,6 +475,10 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
           ? e.message
           : "Émission de l'avoir impossible : réessayer ou voir le journal.";
     }
+    // Parts du dossier de financement, APRÈS validation : un échec ne défait aucun avoir, il se dit.
+    let partsAJour = true;
+    if (!erreur)
+      for (const recalculer of recalculs) partsAJour = (await recalculer()) && partsAJour;
     // PDF des avoirs APRÈS validation (fail-soft : l'avoir reste émis sans PDF).
     if (!erreur) await Promise.allSettled(pdfs.map((p) => p()));
     // Double clic simultané : le premier a réussi, le second échoue sur verrou. On relit.
@@ -497,6 +504,11 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
     // Hors du try : `refuser` lève NEXT_REDIRECT, qu'un catch avalerait.
     if (erreur) refuser(fiche(id), erreur);
     revalidatePath(liste());
+    if (!partsAJour)
+      refuser(
+        fiche(id),
+        `Décision enregistrée et avoir émis. ${AVERTISSEMENT_PARTS_NON_RECALCULEES}`,
+      );
     redirect(`${fiche(id)}?ok=decision`);
   }
 
