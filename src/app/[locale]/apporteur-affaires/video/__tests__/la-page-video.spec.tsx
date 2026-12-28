@@ -220,7 +220,7 @@ describe("la page vidéo des apporteurs : contenu servi", () => {
     const t = texte(await rendre());
     expect(t).toContain("Votre commission");
     expect(t).toContain(
-      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %, réduite au prorata en cas de remise.",
+      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
     );
     expect(t).not.toMatch(/gain garanti/i);
     expect(t).not.toMatch(/revenu complémentaire|sans effort/i);

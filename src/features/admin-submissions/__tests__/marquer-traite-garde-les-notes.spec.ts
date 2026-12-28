@@ -87,6 +87,15 @@ describe("updateSubmissionAction — un champ absent n'écrit rien", () => {
     expect(data).toEqual({ internalNotes: "Rappeler jeudi", assignedTo: "Will" });
   });
 
+  it("la note n'est jamais recopiée au journal : il dit seulement qu'elle a changé", async () => {
+    await updateSubmissionAction(
+      { ok: true },
+      formulaire({ id: ID, internalNotes: "voir Zoé Inventée, zoe@example.com" }),
+    );
+    const { changes } = (activityLogCreate.mock.calls[0]?.[0] as AppelJournal).data;
+    expect(changes).toEqual({ internalNotesModifiees: true });
+  });
+
   it("🔴 « archived » est refusé : archiver passe par la transition, qui arrête les relances", async () => {
     const r = await updateSubmissionAction(
       { ok: true },
