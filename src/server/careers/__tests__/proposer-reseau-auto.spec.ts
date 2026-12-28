@@ -24,6 +24,7 @@ vi.mock("@/features/admin-job-applications/journal", () => ({
   consignerEvenement: (...a: unknown[]) => journal(...a),
 }));
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import {
   DEBUT_PROPOSITION_RESEAU,
   envoyerProposition,
@@ -91,6 +92,8 @@ describe("candidatures spontanées commerciales", () => {
     expect((where.submittedAt as { lte: Date }).lte).toEqual(new Date("2026-10-02T09:45:00Z"));
     expect(where.id).toEqual({ notIn: ["deja-tunnel"] });
     expect(JSON.stringify(where.OR)).toContain("commercial");
+    // Anti-spam non vérifié : pas d'envoi automatique avant un geste de l'équipe.
+    expect(where.AND).toEqual([envoiAutomatiquePermis()]);
   });
 
   it("invite chaque spontanée commerciale — jamais de « poste pourvu » ici", async () => {

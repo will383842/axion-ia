@@ -48,8 +48,8 @@ export const DOCUMENT_APPORTEUR_CHEMIN = "imprimes/devenir-apporteur-d-affaires-
  */
 export const DOCUMENT_APPORTEUR_DIFFUSE: boolean = false;
 
-/** Page publique du catalogue : feuilleter ou télécharger (`/[locale]/catalogue`). */
-const CATALOGUE_SEGMENT = "catalogue";
+/** Adresse finale du catalogue : `/[locale]/catalogue` redirige vers les formations (aucun prix public). */
+const CATALOGUE_SEGMENT = "formations";
 
 export interface LiensKitApporteur {
   /** `null` tant que le document n'est pas diffusé (`DOCUMENT_APPORTEUR_DIFFUSE`). */

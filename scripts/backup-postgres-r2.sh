@@ -46,7 +46,9 @@ set -euo pipefail
 # Sourcée en tête → les helpers locaux définis plus bas restent prioritaires.
 COMPONENT="postgres"
 COMPONENT_LABEL="POSTGRES-R2"
-FAIL_COUNT_FILE="/var/log/backup-fails-r2-count.log"   # préserve le chemin historique
+# Chemin reçu du lanceur (dossier de l'hôte) : écrit en dur ici, le compteur mourait avec le conteneur
+# et l'alerte, qui attendait deux échecs de suite, ne partait jamais.
+FAIL_COUNT_FILE="${FAIL_COUNT_FILE:-/var/log/backup-fails-r2-count.log}"
 # shellcheck source=scripts/backup-lib.sh
 source "$(dirname "$0")/backup-lib.sh" 2>/dev/null || true
 
@@ -62,7 +64,23 @@ esac
 DATE_TAG="$(date -u +%Y%m%d-%H%M%S)"
 HOSTNAME_TAG="$(hostname -s 2>/dev/null || echo unknown)"
 WORK_DIR="$(mktemp -d -t axion-ia-backup-XXXXXX)"
-trap 'rm -rf "$WORK_DIR"' EXIT
+trap a_la_sortie EXIT
+
+# Autonome (n'appelle que des fonctions anciennes de la bibliothèque) : les deux fichiers sont
+# téléchargés séparément et peuvent être de versions différentes juste après une fusion.
+ETAPE="preparation"
+RAISON_ECHEC=""
+a_la_sortie() {
+  local code=$?
+  trap - EXIT
+  rm -rf "${WORK_DIR}"
+  if [ "${code}" -ne 0 ] && [ -z "${RESTORE_KEY:-}" ]; then
+    [ -n "${RAISON_ECHEC}" ] || record_fail "${ETAPE}"
+    report_backup_run "failed" "null" "null" "r2" "" "${RAISON_ECHEC}" 2>/dev/null || true
+    healthcheck_ping "/fail" 2>/dev/null || true
+    echo "❌ Backup ${BACKUP_TYPE} en échec (${RAISON_ECHEC})"
+  fi
+}
 
 BACKUP_NAME="axion-ia-pg-${BACKUP_TYPE}-${DATE_TAG}-${HOSTNAME_TAG}.dump.gz.enc"
 LOCAL_PATH="${WORK_DIR}/${BACKUP_NAME}"
@@ -94,9 +112,14 @@ record_fail() {
   mkdir -p "$(dirname "${FAIL_COUNT_FILE}")" 2>/dev/null || true
   local count=$(cat "${FAIL_COUNT_FILE}" 2>/dev/null || echo 0)
   count=$((count + 1))
-  echo "${count}" > "${FAIL_COUNT_FILE}"
+  echo "${count}" > "${FAIL_COUNT_FILE}" || true
+  # Lus par `report_backup_run` et `a_la_sortie`.
+  CONSECUTIVE_FAILURES="${count}"
+  RAISON_ECHEC="${reason}"
   if [ "${count}" -ge 2 ]; then
     notify_telegram "🔴🔴 [BACKUP-R2] CASCADING FAIL — ${count} backups R2 consécutifs échoués (raison : ${reason})"
+  else
+    notify_telegram "🔴 [BACKUP-R2] Backup ${BACKUP_TYPE} en échec (raison : ${reason})"
   fi
 }
 
@@ -110,14 +133,14 @@ record_success() {
   fi
 }
 
+# Sans mise en forme : un « _ » isolé dans une raison ferait refuser le message entier par Telegram.
 notify_telegram() {
   local msg="$1"
   if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
     curl -fsSL -m 10 -X POST \
       "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
       -d "chat_id=${TELEGRAM_CHAT_ID}" \
-      -d "text=${msg}" \
-      -d "parse_mode=Markdown" >/dev/null 2>&1 || true
+      -d "text=${msg}" >/dev/null 2>&1 || true
   fi
 }
 
@@ -200,6 +223,7 @@ PG_URL_CLEAN="${PG_URL%%\?*}"
 
 echo "→ Backup ${BACKUP_TYPE} : ${BACKUP_NAME}"
 echo "→ pg_dump → gzip → encrypt"
+ETAPE="export"
 pg_dump --format=custom --no-owner --no-acl "${PG_URL_CLEAN}" \
   | gzip --best \
   | openssl enc -aes-256-cbc -salt -pbkdf2 \
@@ -211,13 +235,20 @@ SIZE_BYTES=$(stat -c%s "${LOCAL_PATH}" 2>/dev/null || echo null)
 echo "→ Taille chiffrée : ${SIZE_HUMAN}"
 
 echo "→ Upload R2 : ${REMOTE_KEY}"
+ETAPE="envoi"
 s3 s3 cp "${LOCAL_PATH}" "s3://${R2_BUCKET_NAME}/${REMOTE_KEY}" \
   --metadata "type=${BACKUP_TYPE},date=${DATE_TAG},host=${HOSTNAME_TAG}"
 
 # ─── Rétention ───────────────────────────────────────────────────────────────
 
 echo "→ Pruning (rétention ${RETENTION_COUNT} ${BACKUP_TYPE})"
-ALL=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/postgres/${BACKUP_TYPE}/" | awk '{print $4}' | sort -r)
+ETAPE="rotation"
+# La copie est déjà envoyée : une rotation impossible se signale, elle n'annule rien.
+STATUT="success" RAISON="" SIGNE="✅" RESERVE=""
+if ! ALL=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/postgres/${BACKUP_TYPE}/" | awk '{print $4}' | sort -r); then
+  ALL=""
+  STATUT="warning" RAISON="rotation_non_faite" SIGNE="⚠️" RESERVE=" (anciennes copies non supprimées)"
+fi
 COUNT=0
 while IFS= read -r KEY; do
   [ -z "${KEY}" ] && continue
@@ -229,10 +260,10 @@ while IFS= read -r KEY; do
 done <<< "${ALL}"
 
 record_success
-report_backup_run "success" "${SIZE_BYTES}" "null" "r2" "${REMOTE_KEY}" 2>/dev/null || true
+report_backup_run "${STATUT}" "${SIZE_BYTES}" "null" "r2" "${REMOTE_KEY}" "${RAISON}" 2>/dev/null || true
 healthcheck_ping 2>/dev/null || true
-echo "✅ Backup OK : ${REMOTE_KEY} (${SIZE_HUMAN})"
-notify_telegram "✅ Backup ${BACKUP_TYPE} OK · ${SIZE_HUMAN} · ${BACKUP_NAME}"
+echo "${SIGNE} Backup OK : ${REMOTE_KEY} (${SIZE_HUMAN})${RESERVE}"
+notify_telegram "${SIGNE} Backup ${BACKUP_TYPE} OK · ${SIZE_HUMAN} · ${BACKUP_NAME}${RESERVE}"
 
 # ─── Seconde copie (daily) ───────────────────────────────────────────────────
 # En tout dernier : la première copie, sa rotation et son compte rendu sont déjà faits. Un échec

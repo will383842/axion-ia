@@ -21,6 +21,7 @@ interface Cand {
   trainerId: string | null;
   offer: null;
   answers?: unknown;
+  events?: Array<{ authorId: string | null }>;
 }
 const base = {
   candidatures: [] as Cand[],
@@ -145,5 +146,15 @@ describe("V1-A-2 — le motif qui retient l'invitation", () => {
     const c = invitee(2);
     base.candidatures = [c];
     expect(await motifAttenteInvitation(c.id)).toBeNull();
+  });
+});
+
+describe("anti-spam non vérifié — la fiche part de la date du dépôt", () => {
+  it("🔴 déposée il y a vingt jours : le délai de 72 h est passé", async () => {
+    const c = cand({ events: [{ authorId: null }] } as Partial<Cand>);
+    base.candidatures = [c];
+    expect(await resumeInvitationDeLaFiche(c.id, M, async () => "ferme")).toContain(
+      "est passé : écrivez à la personne",
+    );
   });
 });

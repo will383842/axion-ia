@@ -33,9 +33,8 @@ backup horaire). Réduit à **1 seul message par jour** :
 - Les 4 wrappers « inline » (`pg-hourly`, `files`, `secrets`, `docuseal`) ont leur ligne
   de succès `notify_telegram "OK…"` commentée (`#DIGEST-SILENCED`). Ils **gardent** les
   variables `TELEGRAM_*` → les **alertes d'échec** (`record_fail` 🔴) restent en temps réel.
-- `run-plausible-backup.sh` notifie via un sous-script tiré de GitHub (non éditable sur le
-  VPS) → ses 2 lignes `-e TELEGRAM_*` ont été retirées (silence total ; son état est couvert
-  par le digest + le dashboard + Healthchecks).
+- `run-plausible-backup.sh` transmet de nouveau `TELEGRAM_*`, avec `TELEGRAM_SUCCES=non` :
+  les échecs préviennent, une réussite reste silencieuse.
 - `run-r2-backup.sh` les transmet de nouveau depuis le 2026-12-28, pour que la seconde copie
   quotidienne puisse prévenir. `backup-postgres-r2.sh` envoie aussi un message à chaque
   sauvegarde réussie (quotidienne, hebdomadaire, mensuelle). Variables absentes : silence.
@@ -43,6 +42,23 @@ backup horaire). Réduit à **1 seul message par jour** :
 
 > ⚠️ **Piège prefixes R2 Plausible** : la sauvegarde atterrit dans `plausible/pg/daily/`
 > **et** `plausible/ch/daily/`, jamais `plausible/daily/`. Le digest vérifie les deux.
+
+## Un échec se voit toujours (2026-12-28)
+
+- **Arrêt inattendu** : chaque script pose `trap signaler_sortie EXIT` (`backup-lib.sh`). Une commande
+  ratée laisse un compte rendu « échec » dans la console et un message 🔴, avec l'étape en cause.
+- **Préparation du conteneur ratée** (paquets, téléchargement) : `demarrage_rate` envoie un message
+  avec `wget`, déjà présent dans l'image. Pas de compte rendu console à ce stade.
+- **Copie horaire** : la console n'a pas de type « horaire ». L'échec part sous le type quotidien, avec
+  la raison « copie horaire, … » ; une réussite n'est envoyée qu'au retour à la normale.
+- **Plausible** : base et visites sont rapportées séparément. Après un échec, jamais de « 🟢 OK ».
+- **Miroir Storage Box** : une liste vide ou illisible compte comme un échec, un message part, et
+  `verifier-miroir-storagebox.sh` lit le résultat du dernier passage, pas seulement sa date.
+
+Limite : conteneur de l'application absent ou réseau coupé, rien ne peut partir du serveur. Restent
+le bilan de 06 h 30 (s'il arrive) et la surveillance depuis GitHub.
+
+Verrouillé par `tests/unit/ci/sauvegardes-echecs-visibles.spec.ts`.
 
 ## Ce qui a changé le 2026-09-03 (reprise à froid)
 
@@ -92,6 +108,9 @@ ssh axion-prod 'chmod +x /opt/axion-ia/run-*.sh'
 
 À recopier après la fusion du lot « seconde copie de la base » (2026-12-28) :
 `run-r2-backup.sh`, `run-pg-hourly-backup.sh` et `run-files-backup.sh`.
+
+À recopier après la fusion du lot « échecs visibles » (2026-12-28) : les neuf `run-*.sh` de
+sauvegarde, de bilan et de miroir, et `verifier-miroir-storagebox.sh`.
 
 Restauration / drill : voir `docs/runbooks/` (R33 disaster recovery) et
 `_AUDIT/RUNBOOK-PG-RESTORE-DRILL-2026-05-16.md`.

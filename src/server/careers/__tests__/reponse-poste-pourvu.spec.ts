@@ -36,6 +36,7 @@ vi.mock("@/server/careers/proposer-reseau-auto", () => ({
   envoyerProposition: (...a: unknown[]) => inviter(...a),
 }));
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import {
   AGE_MIN_JOURS,
   AUTEUR,
@@ -84,6 +85,8 @@ describe("posteCourt — l'intitulé qu'on écrit dans une phrase", () => {
 describe("critereEligible — ce qui protège un dossier", () => {
   it("seulement « nouvelle », sans aucune réponse, sans opposition, déposée depuis 7 jours", () => {
     const w = critereEligible(MAINTENANT);
+    // Anti-spam non vérifié : pas d'envoi automatique avant un geste de l'équipe.
+    expect(w.AND).toContainEqual(envoiAutomatiquePermis());
     expect(w.status).toBe("new");
     expect(w.replies).toEqual({ none: {} });
     expect(w.vivierOpposedAt).toBeNull();

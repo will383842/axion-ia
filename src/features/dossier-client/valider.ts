@@ -41,6 +41,7 @@ import type {
 import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { exigerValidationPossible } from "@/server/visio/gestes-compte-rendu";
 import { TYPES_VALIDES_UN_PAR_UN } from "@/server/visio/types-de-faits";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import { dansLaTransaction, type BaseTransactionnelle, type Tx } from "./base";
 import { compteRenduEnregistre } from "./compte-rendu-en-preparation";
 import { creerProjet } from "./creer-projet";
@@ -319,6 +320,7 @@ async function validerDansUneTransaction(
       maintenant,
     });
 
+    await controlerAvantDeValider(tx);
     return { clientId, projetId, compteRenduId, faitsValides };
   });
 }

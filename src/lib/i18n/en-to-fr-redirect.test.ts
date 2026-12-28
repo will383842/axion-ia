@@ -139,13 +139,13 @@ describe("mapEnToFr", () => {
     });
   });
 
-  describe("case-studies — éteints, un seul saut vers /fr/methodologie", () => {
+  describe("case-studies — un seul saut vers la liste /fr/cas-concrets", () => {
     it.each([
       "/en/case-studies",
       "/en/case-studies/juridique",
       "/en/case-studies/industry/juridique",
-    ])("%s → /fr/methodologie", (chemin) => {
-      expect(mapEnToFr(chemin)).toBe("/fr/methodologie");
+    ])("%s → /fr/cas-concrets", (chemin) => {
+      expect(mapEnToFr(chemin)).toBe("/fr/cas-concrets");
     });
   });
 
