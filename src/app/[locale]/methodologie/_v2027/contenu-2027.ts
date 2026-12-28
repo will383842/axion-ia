@@ -97,7 +97,7 @@ export const CALCUL = {
     "Appels d’offres",
     "Factures fournisseurs",
     "Planning des équipes",
-    "Tri des candidatures",
+    "Réponses aux candidats",
     "Réponses aux e-mails",
   ],
 } as const;
