@@ -9,6 +9,7 @@ import {
   peutVoirCategorieReservee,
   peutVoirEmailsNonRanges,
 } from "../acces";
+import { categoriser } from "../classer";
 import { conditionOnglet, lireOnglet, ongletOuvert } from "../onglets";
 
 const OUVERTS = ["super_admin", "admin", "responsable_qualite", "secretaire"];
@@ -26,6 +27,25 @@ describe("droits", () => {
       expect(peutVoirCategorieReservee(r), String(r)).toBe(false);
     }
   });
+
+  it.each(["dpo", "handicap", "accessibilite"])(
+    "un message à %s@ : visible de super_admin et admin seulement",
+    (boite) => {
+      const { categorie } = categoriser(
+        {
+          fromAddress: "alice@exemple-fictif.fr",
+          subject: "Bonjour",
+          summary: "Un message simple.",
+          toAddress: `${boite}@axion-ia.com`,
+        },
+        null,
+      );
+      for (const r of ["super_admin", "admin"]) expect(categoriesVisibles(r)).toContain(categorie);
+      for (const r of ["responsable_qualite", "secretaire", ...FERMES]) {
+        expect(categoriesVisibles(r), String(r)).not.toContain(categorie);
+      }
+    },
+  );
 
   it("filtre : une catégorie réservée ou inconnue dans l'adresse est ignorée", () => {
     expect(categoriesVisibles("secretaire")).not.toContain("dpo-handicap");

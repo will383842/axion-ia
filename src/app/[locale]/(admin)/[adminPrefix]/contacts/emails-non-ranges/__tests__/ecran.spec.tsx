@@ -81,6 +81,20 @@ describe("accès et états", () => {
     await afficher();
     expect(screen.getByText("Pas encore disponible")).toBeTruthy();
   });
+  it.each(["admin", "secretaire"])(
+    "relevé jamais allumé (%s) : écran vide, sans alerte ni geste",
+    async (role) => {
+      m.acces = { autorise: true, role, peutEcrire: true };
+      const parOnglet = { "a-traiter": 0, traites: 0, ranges: 0, spam: 0 };
+      m.lire.mockResolvedValue(donnees({ lignes: [], total: 0, parOnglet, parCategorie: [] }));
+      const { container } = await afficher();
+      expect(screen.getByText("Aucun message à traiter.")).toBeTruthy();
+      expect(screen.getByText(/Aucun passage pour l'instant/)).toBeTruthy();
+      expect(container.querySelector(".admin-alert")).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByRole("checkbox")).toBeNull();
+    },
+  );
   it("aucun passage ; compte rendu illisible", async () => {
     const vue = await afficher();
     expect(screen.getByText(/Aucun passage pour l'instant/)).toBeTruthy();
@@ -124,10 +138,12 @@ describe("accès et états", () => {
   });
   it("les boîtes réservées ne sont citées qu'aux administrateurs", async () => {
     const vue = await afficher();
-    expect(vue.container.textContent).toMatch(/dpo@/);
+    for (const boite of ["dpo@", "handicap@", "accessibilite@"]) {
+      expect(vue.container.textContent, boite).toContain(boite);
+    }
     vue.unmount();
     m.acces = { autorise: true, role: "secretaire", peutEcrire: true };
-    expect((await afficher()).container.textContent).not.toMatch(/dpo|handicap/i);
+    expect((await afficher()).container.textContent).not.toMatch(/dpo|handicap|accessibilit/i);
   });
 });
 

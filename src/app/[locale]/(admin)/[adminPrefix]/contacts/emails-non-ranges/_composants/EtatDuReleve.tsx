@@ -94,8 +94,8 @@ export function EtatDuReleve({
       ) : null}
       {boitesReservees ? (
         <p>
-          Seule la boîte principale est lue. Si les adresses dpo@ et handicap@ ont leur propre
-          boîte, leurs messages n&apos;apparaissent pas ici.
+          Seule la boîte principale est lue. Si les adresses dpo@, handicap@ et accessibilite@ ont
+          leur propre boîte, leurs messages n&apos;apparaissent pas ici.
         </p>
       ) : null}
     </section>
