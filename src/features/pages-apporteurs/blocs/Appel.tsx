@@ -4,7 +4,7 @@ import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { hrefAppel } from "../liens";
 import { Titre } from "./Titre";
 
-export const LIBELLE_BOUTON = "Je veux devenir apporteur d'affaires";
+export const LIBELLE_BOUTON = "Prendre mon rendez-vous";
 
 export function Bouton({ depuis, clair = false }: { depuis: string; clair?: boolean }) {
   return (
