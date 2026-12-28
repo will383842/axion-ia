@@ -100,7 +100,7 @@ function archive(cle: string, commande: string) {
   bash(`source "${LIB}"; { ${commande}; } | gzip | encrypt_aes > "${f}"`);
 }
 
-function lancer(script: string, plus: NodeJS.ProcessEnv = {}) {
+function lancer(script: string, plus: Partial<NodeJS.ProcessEnv> = {}) {
   const r = spawnSync("bash", [path.join(RACINE, "scripts", script)], {
     env: { ...env, ...plus },
     encoding: "utf8",
@@ -559,7 +559,7 @@ esac
 });
 
 describe("compte rendu vers la console", { timeout: DELAI }, () => {
-  const rendre = (commande: string, plus: NodeJS.ProcessEnv = {}, limite = "20") => {
+  const rendre = (commande: string, plus: Partial<NodeJS.ProcessEnv> = {}, limite = "20") => {
     executable(
       "curl",
       `#!/bin/bash\nprintf '%s\\n' "$*" >> "$FAUX_R2/curl"\nexit "\${FAUX_CURL:-0}"\n`,
