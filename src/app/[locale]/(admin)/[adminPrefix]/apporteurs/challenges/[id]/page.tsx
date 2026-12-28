@@ -9,6 +9,7 @@ import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApe
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { acceptationDemandee } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { ajouterCartesAfficheAction } from "@/features/apporteurs-reseau/actions-cartes-affiche-console";
 import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
@@ -30,6 +31,7 @@ import {
   montantEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { phraseDeMarche } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { lirePaliers } from "@/features/apporteurs-reseau/challenge-paliers";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
@@ -49,6 +51,43 @@ const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 interface PageProps {
   params: Promise<{ adminPrefix: string; id: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
+}
+
+/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
+async function lireApercuAccueil(c: {
+  id: string;
+  seuil: number;
+  primeHtCents: number;
+  reglement: string;
+}) {
+  const l = await prisma.challengeApporteur.findUnique({
+    where: { id: c.id },
+    select: {
+      version: true,
+      niveau: true,
+      acceptationRequise: true,
+      typeLigne: true,
+      cumulMention: true,
+    },
+  });
+  if (!l) return null;
+  const paliers = await lirePaliers([
+    {
+      id: c.id,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+      version: l.version,
+      niveau: l.niveau,
+    },
+  ]);
+  return {
+    paliers: paliers.get(c.id) ?? null,
+    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
+    reglement: c.reglement,
+    niveau: l.niveau,
+    typeLigne: l.typeLigne,
+    cumulMention: l.cumulMention === true,
+  };
 }
 
 export default async function ChallengePage({ params, searchParams }: PageProps) {
@@ -126,6 +165,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .catch(() => [])
       : [];
   const vue = vueDeChallenge(c);
+  // Aperçu « comme l'apporteur » (5-D11) : réglage des paliers allumé seulement. Panne : pas d'aperçu.
+  const accueil =
+    c.statut === "brouillon" && peutPublier && challengesPaliersActifs()
+      ? await lireApercuAccueil(c).catch(() => null)
+      : null;
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
   const apercuAffiche = vue.aTaire ? null : (
     <section aria-label="Aperçu de l'affiche">
@@ -258,7 +302,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </p>
               ) : null}
               {apercuAffiche}
-              <EncartApercu vue={vue} />
+              <EncartApercu vue={vue} accueil={accueil} />
               <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
                 {c.reglement}
               </pre>

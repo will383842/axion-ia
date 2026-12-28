@@ -33,6 +33,7 @@ import {
   assemblerEspaceCommissions,
   BORNE_COMMISSIONS,
   BORNE_PRESENTATIONS,
+  type CommissionVue,
   type EspaceCommissionsVue,
   type RegimeTva,
 } from "./espace-commissions-assemblage";
@@ -45,6 +46,8 @@ export const NUMERO_PIECE_MAX = 40;
 export async function lireEspaceCommissions(
   dossier: { id: string; regimeTva: RegimeTva },
   maintenant: Date = new Date(),
+  /** Lot 5-E8 : remplie par l'assemblage (identifiant de commission par ligne affichée). */
+  lignes?: Map<CommissionVue, string>,
 ): Promise<EspaceCommissionsVue> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) {
     return {
@@ -245,6 +248,7 @@ export async function lireEspaceCommissions(
   const vue = assemblerEspaceCommissions({
     rendezVousPris,
     apporteurId,
+    ...(lignes ? { lignes } : {}),
     presentationsSuspendues,
     // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).
     ...(examen

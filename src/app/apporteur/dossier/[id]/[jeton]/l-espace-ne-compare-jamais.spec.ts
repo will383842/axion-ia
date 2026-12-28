@@ -200,6 +200,7 @@ describe("la garde rougit vraiment", () => {
       "mes-commissions/textes.ts",
       "demandes/textes-demandes.ts",
       "_v10/textes-v10/activite.ts",
+      "_v10/textes-v10/challenge.ts",
     ]) {
       const sansCommentaires = source(chemin).replace(/^\s*\/\/.*$/gm, "");
       expect(sansCommentaires, chemin).not.toMatch(

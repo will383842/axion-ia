@@ -216,6 +216,25 @@ describe("règlement : le challenge demandé, pas « le plus récent »", () => 
       "Challenge arrêté le 15/12/2026",
     );
   });
+  it("rangé après la fin, niveaux allumés : « Période terminée le … », jamais « arrêté »", async () => {
+    h.reglement = { ...h.reglement, finLe: "2026-11-30", arreteLe: "2027-01-20" };
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    const t = texte(renderToStaticMarkup(await Page(params())));
+    expect(t).toContain("Période terminée le 30/11/2026");
+    expect(t).not.toContain("arrêté");
+    vi.unstubAllEnvs();
+    expect(texte(renderToStaticMarkup(await Page(params())))).toContain(
+      "Challenge arrêté le 20/01/2027",
+    );
+  });
+  it("arrêté avant la fin, niveaux allumés : la mention reste", async () => {
+    h.reglement = { ...h.reglement, finLe: "2026-11-30", arreteLe: "2026-11-15" };
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    expect(texte(renderToStaticMarkup(await Page(params())))).toContain(
+      "Challenge arrêté le 15/11/2026",
+    );
+    vi.unstubAllEnvs();
+  });
   it("un challenge en cours n'affiche aucune mention d'arrêt", async () => {
     h.reglement = { ...h.reglement, arreteLe: null };
     expect(texte(renderToStaticMarkup(await Page(params())))).not.toContain("arrêté");
