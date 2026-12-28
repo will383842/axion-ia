@@ -41,7 +41,10 @@ const EXCEPTIONS_PUBLIQUES: Record<string, string> = {
   "src/app/[locale]/espace-client/acces/valider/route.ts": "locale « fr » seule, refuserSiFerme",
   "src/app/[locale]/espace-client/demander-acces/envoi/route.ts":
     "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/pieces/[genre]/[id]/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis session et périmètre relus en base",
   "src/app/[locale]/espace-client/quitter/route.ts": "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/quitter/partout/route.ts": "locale « fr » seule, refuserSiFerme",
   "src/app/[locale]/espace-ressources/telecharger/[versionId]/route.ts":
     "session destinataire (signature + base) puis périmètre",
   "src/app/[locale]/galerie/[slug]/telecharger/route.ts":

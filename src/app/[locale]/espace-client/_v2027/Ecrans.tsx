@@ -157,39 +157,3 @@ export function DemanderAcces2027({
     </ChassisJeton>
   );
 }
-
-/** Accueil provisoire : prestations et documents arrivent au lot L7. */
-export function Accueil2027({
-  personne,
-  entreprise,
-  role,
-  sortie,
-}: {
-  personne: string;
-  entreprise: string;
-  role: string;
-  sortie: (bouton: ReactNode) => ReactNode;
-}) {
-  return (
-    <ChassisJeton etiquette="client" scene="compte">
-      <Etat
-        ton="ok"
-        icone="ok"
-        titre={`Bonjour ${personne}`}
-        phrase={
-          <>
-            Voici l’espace client de <strong>{entreprise}</strong>. Votre rôle : {role}.
-          </>
-        }
-      >
-        {sortie(
-          <button className="btn s" type="submit">
-            <Ico n="out" />
-            Me déconnecter
-          </button>,
-        )}
-        <LienEcrire principal={false} />
-      </Etat>
-    </ChassisJeton>
-  );
-}

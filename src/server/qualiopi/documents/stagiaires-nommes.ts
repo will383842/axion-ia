@@ -70,6 +70,33 @@ function formater(s: StagiaireNommable): string {
   return fonction ? `${base} (${fonction})` : base;
 }
 
+/** Comparable malgré la casse, les accents et les espaces. */
+const plat = (s: string): string =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toUpperCase();
+
+/**
+ * Cette convention émise nomme-t-elle cette personne ? Lu dans les données figées à l'émission
+ * (`metadata.renderData.data.stagiairesNommes`) ; `null` si la pièce ne les porte pas.
+ *
+ * La fonction entre parenthèses est ignorée : elle a pu changer depuis. Un homonyme compte comme nommé.
+ * Limite : un NOM corrigé depuis l'émission n'est plus reconnu.
+ */
+export function conventionNomme(
+  metadata: unknown,
+  personne: Pick<StagiaireNommable, "nom" | "prenom">,
+): boolean | null {
+  const nommes = (
+    metadata as { renderData?: { data?: { stagiairesNommes?: unknown } | null } | null } | null
+  )?.renderData?.data?.stagiairesNommes;
+  if (!Array.isArray(nommes)) return null;
+  const qui = plat(formater({ ...personne, statut: "" }));
+  return nommes.some((n) => {
+    if (typeof n !== "string") return false;
+    const lu = plat(n);
+    return lu === qui || lu.startsWith(`${qui} (`);
+  });
+}
+
 /**
  * La mention des stagiaires d'une convention.
  *

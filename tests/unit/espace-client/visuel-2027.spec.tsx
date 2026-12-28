@@ -16,7 +16,12 @@ import {
   SEUIL_AFFICHAGE,
   valeurAffichable,
 } from "@/components/espace-client/v2027/Restitution";
-import { LIBELLE_ROLE, ROLES, type RoleEspace } from "@/components/espace-client/v2027/types";
+import {
+  LIBELLE_ROLE,
+  MAX_AFFICHES,
+  ROLES,
+  type RoleEspace,
+} from "@/components/espace-client/v2027/types";
 
 import { doublons, feuillesDe } from "../refonte/outils/eteint-allume";
 import { cadre, ETATS, formationTerminee } from "./jeu-visuel";
@@ -62,8 +67,14 @@ describe("chaque état", () => {
   );
 
   it.each(Object.keys(ETATS))("%s : aucun mot, signe ni avancement interdit", (cle) => {
+    // « N° » n'est jamais écrit sans son numéro.
     const texte = lu(etat(cle));
-    expect(texte).not.toMatch(/garanti|offert|certifi|qualiopi|diagnostic ia|abonnement/i);
+    expect(texte).not.toMatch(/N°\u00a0\s/);
+    // Une seule exception, exacte : le « certificat de réalisation » est un type de pièce servi.
+    expect(texte.replace(/certificats? de réalisation/gi, "")).not.toMatch(
+      /garanti|offert|certifi|qualiopi|diagnostic ia|abonnement|jours ouvrés|bras droit/i,
+    );
+    expect(texte).not.toMatch(/attestation/i);
     expect(texte).not.toMatch(/[\u2014\uFE0F\p{Emoji_Presentation}]/u);
     // Hors V1 : signer, prendre rendez-vous ou envoyer une liste depuis l'espace.
     expect(texte).not.toMatch(/Lire et signer|Demander un rendez-vous|Confirmer la liste|Collègue/);
@@ -92,7 +103,7 @@ describe("seuil de 5 personnes", () => {
     lu(
       formationTerminee({
         restitution: {
-          presencePct: { effectif, valeur: 73 },
+          presence: "Formation réalisée",
           satisfactionSur5: { effectif, valeur: 2.75 },
         },
         ...plus,
@@ -103,12 +114,13 @@ describe("seuil de 5 personnes", () => {
     const texte = avec(n);
     expect(texte).toContain("Formation réalisée");
     expect(texte).toContain(PHRASE_MASQUEE);
-    expect(texte).not.toMatch(/73|2,8|2\.75|%|sur 5/);
+    expect(texte).not.toMatch(/2,8|2\.75|%|sur 5/);
   });
 
-  it("à partir de 5 : les deux moyennes, jamais l'effectif", () => {
+  it("à partir de 5 : la satisfaction, jamais l'effectif ; la présence reste une phrase, sans taux", () => {
     const texte = avec(5);
-    expect(texte).toContain("73\u00a0%");
+    expect(texte).toContain("Formation réalisée");
+    expect(texte).not.toContain("%");
     expect(texte).toContain("2,8");
     expect(texte).not.toContain(PHRASE_MASQUEE);
     expect(avec(17)).not.toMatch(/\b17\b/);
@@ -121,7 +133,8 @@ describe("seuil de 5 personnes", () => {
     const dansLaMesure = lu(
       formationTerminee({
         restitution: {
-          presencePct: { effectif: 4, valeur: 73, participants },
+          presence: "Formation réalisée",
+          tauxPct: 73,
           satisfactionSur5: null,
           participants,
         },
@@ -132,7 +145,7 @@ describe("seuil de 5 personnes", () => {
 
   it("une mesure absente est masquée, une collecte ouverte n'est pas annoncée", () => {
     expect(valeurAffichable(null)).toBeNull();
-    const texte = lu(formationTerminee({ restitution: { presencePct: null } }));
+    const texte = lu(formationTerminee({ restitution: { presence: "Formation réalisée" } }));
     expect(texte).toContain("Formation réalisée");
     expect(texte).not.toContain("Satisfaction");
   });
@@ -184,7 +197,7 @@ describe("ce que chaque rôle voit", () => {
       );
       const texte = lu(<Documents {...aSigner.props} cadre={cadre(role)} />);
       expect(texte).not.toMatch(/Signataire|Renvoyer le lien/);
-      expect(texte).toContain("envoyé par e-mail au signataire désigné");
+      expect(texte).toContain("Le lien vous a été envoyé par e-mail");
     },
   );
 });
@@ -244,6 +257,64 @@ describe("feuilles et documents", () => {
     expect(html).toContain("Voir toutes les prestations (5)");
     expect(html.match(/<article/g)).toHaveLength(5); // 4 ouvertes + 1 terminée
   });
+
+  it("toutes les prestations : les cinq, sans le lien", () => {
+    const html = corps(etat("accueil-toutes"));
+    expect(html.match(/<article/g)).toHaveLength(5);
+    expect(html).not.toContain("Voir toutes les prestations");
+    expect(html).toContain("À venir");
+  });
+
+  it("listes tronquées : la phrase, et jamais un total", () => {
+    const accueil = lu(etat("accueil-tronque"));
+    expect(accueil).toContain("Les 200 prestations les plus récentes sont affichées.");
+    expect(accueil).not.toMatch(/\(\d+\)/);
+    const documents = lu(etat("documents-tronque"));
+    expect(documents).toContain("Les 200 plus récents sont affichés.");
+    expect(documents).not.toMatch(/\d+ documents(?! les plus)/);
+    expect(lu(etat("documents-tronque-filtre-vide"))).toContain(
+      "Aucune facture parmi les 200 documents les plus récents.",
+    );
+    expect(lu(etat("prestation-v1"))).toContain("Aucun document parmi les 200");
+  });
+
+  it("un numéro de pièce ne se coupe pas à un tiret", () => {
+    expect(lire("public/refonte/pages/espace-client.css")).toContain(
+      ".esp .ref{white-space:nowrap}",
+    );
+  });
+
+  it("le lien de signature n'est dit envoyé que s'il l'est", () => {
+    expect(lu(etat("documents-a-signer"))).toContain("Le lien vous a été envoyé par e-mail");
+    const sans = lu(etat("documents-sans-lien"));
+    expect(sans).not.toContain("envoyé");
+    expect(sans).toContain("Pour recevoir le lien de signature");
+  });
+
+  it("un rôle sans document : c'est dit, sans filtre ni « aucun document »", () => {
+    const texte = lu(etat("documents-lecteur"));
+    expect(texte).toContain("Votre rôle ne donne pas accès aux documents.");
+    expect(texte).not.toMatch(/Aucun document|Tous/);
+  });
+
+  it("sans contact connu, sans étape prouvée : ni nom, ni frise, mais « Nous écrire »", () => {
+    const html = corps(etat("prestation-v1"));
+    expect(html).not.toMatch(/Votre contact|aria-label="Les étapes"/);
+    expect(html).toContain("Une question sur cette prestation");
+  });
+
+  it("compte : la même phrase pour tous, et une personne sans lien quand rien ne se gère", () => {
+    for (const role of ROLES) {
+      const compte = etat("compte-retirer") as ReactElement<Parameters<typeof Compte>[0]>;
+      expect(lu(<Compte {...compte.props} cadre={cadre(role)} />)).toMatch(
+        /Vous suivez une autre entreprise\u00a0\?\s+Demandez un lien\./,
+      );
+    }
+    expect(lu(etat("compte-v1"))).not.toMatch(/Les personnes de l’espace|Inviter/);
+    const seule = corps(etat("compte-lecture-seule"));
+    expect(seule).toContain('<div class="pers">');
+    expect(seule).not.toContain(", gérer");
+  });
 });
 
 describe("code et feuille de style", () => {
@@ -256,12 +327,45 @@ describe("code et feuille de style", () => {
     }
   });
 
-  it("aucune page du site n'importe ces composants (rien n'est visible)", () => {
+  it("seul l'habillage de l'espace client importe ces composants, jamais une page ni un autre espace", () => {
     const pages = readdirSync(resolve(RACINE, "src/app"), { recursive: true, encoding: "utf8" });
     const fautives = pages
       .filter((f) => /\.tsx?$/.test(f))
       .filter((f) => lire(`src/app/${f}`).includes("components/espace-client/"));
-    expect(fautives).toEqual([]);
+    expect(fautives.map((f) => f.split("\\").join("/"))).toEqual([
+      "[locale]/espace-client/_v2027/Espace.tsx",
+    ]);
+  });
+
+  it("la limite d'affichage est celle du serveur", () => {
+    expect(lire("src/server/espace-client/lecture/types.ts")).toContain(
+      `export const MAX_AFFICHES = ${MAX_AFFICHES};`,
+    );
+  });
+
+  it("un seul en-tête et un seul pied : ceux du site sont masqués, comme sur le portail 2027", () => {
+    const css = lire("public/refonte/pages/espaces-connectes.css");
+    const regle =
+      /body:has\(\.p27\[data-page="espace-client"\]\) :is\(([^{]*)\)\{display:none !important\}/.exec(
+        css,
+      )?.[1] ?? "";
+    for (const s of [
+      '[data-chrome="entete-public"]',
+      '[data-chrome="pied-public"]',
+      ".nv-drawer",
+      ".nv-scrim",
+      "[data-cookies-2027]",
+      "[data-bulle-discussion]",
+      ".barre-mobile",
+    ]) {
+      expect(regle.split(","), s).toContain(s);
+    }
+    for (const [cle, vue] of Object.entries(ETATS)) {
+      const html = corps(vue);
+      expect(html, cle).toContain('data-page="espace-client"');
+      expect(html.match(/class="logo-img"/g), cle).toHaveLength(1);
+      expect(html.match(/<footer\b/g), cle).toHaveLength(1);
+    }
   });
 
   it("rôles, seuil et phrase : les mêmes que la règle du serveur", () => {

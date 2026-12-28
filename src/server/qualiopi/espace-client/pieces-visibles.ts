@@ -20,34 +20,34 @@ import {
 } from "./perimetre-espace-client";
 
 export type FamillePiece =
-  "devis_factures" | "conventions" | "attestations_nominatives" | "documents_projet" | "agregats";
+  "devis_factures" | "conventions" | "certificats" | "documents_projet" | "agregats";
 
 const DROITS: Readonly<Record<RoleEspaceClient, Readonly<Record<FamillePiece, boolean>>>> = {
   responsable: {
     devis_factures: true,
     conventions: true,
-    attestations_nominatives: true,
+    certificats: true,
     documents_projet: true,
     agregats: true,
   },
   facturation: {
     devis_factures: true,
     conventions: true,
-    attestations_nominatives: false,
+    certificats: false,
     documents_projet: false,
     agregats: false,
   },
   formation_rh: {
     devis_factures: false,
     conventions: true,
-    attestations_nominatives: true,
+    certificats: true,
     documents_projet: true,
     agregats: true,
   },
   lecteur: {
     devis_factures: false,
     conventions: false,
-    attestations_nominatives: false,
+    certificats: false,
     documents_projet: true,
     agregats: true,
   },
@@ -58,23 +58,22 @@ export const peutVoir = (role: RoleEspaceClient, famille: FamillePiece): boolean
 
 /**
  * Convocations, émargements, positionnements, évaluations et contrats n'y sont pas, à dessein.
- * `facture`, `avoir` et `devis` non plus : ils se lisent par leur propre table.
+ * `attestation` et `attestation_partielle` non plus : elles impriment la réussite, le score et les
+ * réserves du salarié. `facture`, `avoir` et `devis` se lisent par leur propre table.
  */
 const FAMILLE_PAR_TYPE = {
   convention: "conventions",
   convention_tripartite: "conventions",
   // Annexe de la convention : non nominative.
   programme: "conventions",
-  attestation: "attestations_nominatives",
-  attestation_partielle: "attestations_nominatives",
-  certificat_realisation: "attestations_nominatives",
+  certificat_realisation: "certificats",
 } as const satisfies Partial<Record<TypeDocument, FamillePiece>>;
 
 type TypeVisible = keyof typeof FAMILLE_PAR_TYPE;
 
 export function typesDocumentVisibles(
   role: RoleEspaceClient,
-  famille: "conventions" | "attestations_nominatives",
+  famille: "conventions" | "certificats",
 ): TypeVisible[] {
   if (!peutVoir(role, famille)) return [];
   return (Object.keys(FAMILLE_PAR_TYPE) as TypeVisible[]).filter(
@@ -82,22 +81,27 @@ export function typesDocumentVisibles(
   );
 }
 
-/** Les clauses de TOUTES les pièces pour un rôle. Famille interdite = clause qui ne rend rien. */
+/**
+ * Les clauses de TOUTES les pièces pour un rôle. Famille interdite = clause qui ne rend rien.
+ *
+ * Elles disent À QUI est la pièce, pas si elle est encore bonne : `espace-client/lecture/pieces.ts` y
+ * ajoute « ni annulée, ni remplacée, ni spécimen ». Lui seul appelle cette fonction (garde).
+ */
 export function clausesPiecesPour(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
   inscriptions: readonly InscriptionLue[],
 ) {
   const conventions = typesDocumentVisibles(role, "conventions");
-  const attestations = typesDocumentVisibles(role, "attestations_nominatives");
+  const certificats = typesDocumentVisibles(role, "certificats");
   return {
     devis: peutVoir(role, "devis_factures") ? devisVisiblesPar(perimetre) : AUCUNE_LIGNE,
     factures: peutVoir(role, "devis_factures") ? facturesVisiblesPar(perimetre) : AUCUNE_LIGNE,
     conventions:
       conventions.length > 0 ? documentsDeSessionVisiblesPar(perimetre, conventions) : AUCUNE_LIGNE,
-    attestations:
-      attestations.length > 0
-        ? documentsNominatifsVisiblesPar(perimetre, attestations, inscriptions)
+    certificats:
+      certificats.length > 0
+        ? documentsNominatifsVisiblesPar(perimetre, certificats, inscriptions)
         : AUCUNE_LIGNE,
     documentsProjet: peutVoir(role, "documents_projet")
       ? documentsProjetVisiblesPar(perimetre)

@@ -7,10 +7,12 @@ import { prisma } from "@/lib/prisma";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
-import { accesOuvert, nomAffiche, SELECT_MEMBRE } from "./membre";
+import { accesOuvert, nomAffiche, SELECT_MEMBRE, verrouillerMembre, type Tx } from "./membre";
 import { aFormeDeJeton, sessionVivante } from "./regles";
 
 export interface MembreConnecte {
+  /** La session d'accès, à relire avant un geste qui ne doit pas survivre à sa fermeture. */
+  readonly sessionId: string;
   readonly membreId: string;
   readonly clientId: string;
   readonly role: RoleEspaceClient;
@@ -52,6 +54,7 @@ export async function lireSession(jeton: unknown): Promise<MembreConnecte | null
     }
   }
   return {
+    sessionId: s.id,
     membreId: s.membre.id,
     clientId: s.membre.clientId,
     role,
@@ -60,11 +63,50 @@ export async function lireSession(jeton: unknown): Promise<MembreConnecte | null
   };
 }
 
+/** Cette session est-elle ENCORE ouverte ? À lire dans la transaction de l'acte qu'elle autorise. */
+export async function sessionToujoursOuverte(
+  tx: Pick<Tx, "espaceClientSession">,
+  { sessionId, membreId }: Pick<MembreConnecte, "sessionId" | "membreId">,
+): Promise<boolean> {
+  const s = await tx.espaceClientSession.findFirst({
+    where: { id: sessionId, membreId },
+    select: { creeLe: true, expiresAt: true, revokedAt: true, lastUsedAt: true },
+  });
+  return s !== null && sessionVivante(s, new Date());
+}
+
 /** Déconnexion : cette session seulement. Un jeton inconnu ne fait rien. */
 export async function fermerSession(jeton: unknown): Promise<void> {
   if (!aFormeDeJeton(jeton)) return;
   await prisma.espaceClientSession.updateMany({
     where: { tokenHash: hacherToken(jeton), revokedAt: null },
     data: { revokedAt: new Date() },
+  });
+}
+
+/**
+ * « Quitter partout, pour cette entreprise » : toutes les sessions du SEUL membre dont ce jeton ouvre la
+ * session. Ni ses collègues, ni l'accès de la même personne dans une autre entreprise. Une session déjà
+ * révoquée ne ferme rien : un clic arrivé en retard ne coupe pas une entrée faite depuis.
+ *
+ * Ne dépend pas du journal des accès, qui n'a pas d'action pour une sortie (ADR 0086, L7) : la date de
+ * révocation est la trace, et un journal en panne n'empêche jamais de fermer.
+ */
+export async function fermerSessionsDuMembre(jeton: unknown): Promise<void> {
+  if (!aFormeDeJeton(jeton)) return;
+  const cetteSession = { tokenHash: hacherToken(jeton), revokedAt: null };
+  const vise = await prisma.espaceClientSession.findFirst({
+    where: cetteSession,
+    select: { membreId: true, membre: { select: { clientId: true } } },
+  });
+  if (!vise) return;
+  await prisma.$transaction(async (tx) => {
+    // Les verrous d'abord : une entrée en cours est attendue, donc fermée elle aussi.
+    await verrouillerMembre(tx, vise.membre.clientId, vise.membreId);
+    if ((await tx.espaceClientSession.count({ where: cetteSession })) === 0) return;
+    await tx.espaceClientSession.updateMany({
+      where: { membreId: vise.membreId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
   });
 }

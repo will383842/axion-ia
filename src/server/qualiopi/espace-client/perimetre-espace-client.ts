@@ -67,6 +67,13 @@ export interface PerimetreClient {
   readonly fiches: readonly FicheDuPerimetre[];
   /** Projets venus d'une fiche absorbée refusée, ou admise mais bornée par une date de passage. */
   readonly projetsExclus: readonly string[];
+  /** Neuf chiffres, ou `null` : une facture de place ne se reconnaît alors pas. */
+  readonly siren: string | null;
+  /**
+   * Sessions intra qui ont été inter, ou qui en reportent une. Ce qui n'y porte pas d'employeur peut être
+   * à une autre entreprise : invisible.
+   */
+  readonly sessionsJadisInter: readonly string[];
 }
 
 const versFiche = (f: FicheLue): FicheDuPerimetre => ({
@@ -92,11 +99,14 @@ const versFiche = (f: FicheLue): FicheDuPerimetre => ({
  * @param fusions toutes les fusions de la CHAÎNE (fiches absorbées par une fiche absorbée comprises).
  * @param fusionOuJeSuisAbsorbee la fusion VIVANTE qui absorbe `fiche`, `null` si la base n'en a
  *   aucune. Non `null` = aucun périmètre.
+ * @param sessionsJadisInter sans valeur par défaut, pour la même raison : les oublier montrerait des
+ *   salariés d'une autre entreprise.
  */
 export function construirePerimetre(
   fiche: FicheLue,
   fusions: readonly FusionLue[],
   fusionOuJeSuisAbsorbee: FusionLue | null,
+  sessionsJadisInter: readonly string[],
 ): PerimetreClient | null {
   if (!fiche.id || fiche.type !== "entreprise") return null;
   if (fusionOuJeSuisAbsorbee !== null) return null;
@@ -126,7 +136,12 @@ export function construirePerimetre(
   };
   parcourir(fiche.id, true);
 
-  return { fiches, projetsExclus: [...projetsExclus] } as unknown as PerimetreClient;
+  return {
+    fiches,
+    projetsExclus: [...projetsExclus],
+    siren: fiche.siren !== null && /^\d{9}$/.test(fiche.siren) ? fiche.siren : null,
+    sessionsJadisInter: [...sessionsJadisInter],
+  } as unknown as PerimetreClient;
 }
 
 /** La pièce porte-t-elle une fiche du périmètre, et date-t-elle d'après la borne de cette fiche ? */
@@ -176,15 +191,6 @@ const FINANCEMENTS_VISIBLES_EN_INTRA = clesVraies<FinancementType>({
   cpf: false,
 });
 
-/** Financements où l'entreprise est financeur : exigés, et renseignés, pour les pièces en inter. */
-const FINANCEMENTS_DE_L_ENTREPRISE = clesVraies<FinancementType>({
-  direct: true,
-  opco: true,
-  mixte: true,
-  france_travail: false,
-  cpf: false,
-});
-
 /** Tout ce que le périmètre lit d'une inscription, et rien de plus. */
 export const SELECT_INSCRIPTION = {
   id: true,
@@ -204,7 +210,8 @@ export type InscriptionLue = Prisma.EnrollmentGetPayload<{ select: typeof SELECT
  * LA clause unique : les inscriptions que l'entreprise peut voir.
  *
  *   · session INTRA de l'entreprise, inscription non rattachée à une autre, financement effectif
- *     différent de `cpf`, aucune facture adressée au stagiaire ;
+ *     différent de `cpf`, aucune facture adressée au stagiaire. Sans employeur, elle reste visible
+ *     (c'est le cas courant), sauf si la session a été inter ;
  *   · session INTER : seulement les inscriptions dont l'employeur est l'entreprise.
  */
 export function inscriptionsVisiblesPar(perimetre: PerimetreClient): Prisma.EnrollmentWhereInput {
@@ -215,7 +222,12 @@ export function inscriptionsVisiblesPar(perimetre: PerimetreClient): Prisma.Enro
         session: { interEntreprises: false, clientId },
         facturesFormation: { none: { destinataire: "stagiaire" } },
         AND: [
-          { OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] },
+          {
+            OR: [
+              { clientId: null, sessionId: { notIn: [...perimetre.sessionsJadisInter] } },
+              { clientId: { in: idsDe(perimetre) } },
+            ],
+          },
           {
             OR: [
               { financementType: { in: FINANCEMENTS_VISIBLES_EN_INTRA } },
@@ -246,12 +258,6 @@ const financementVisibleEnIntra = (i: InscriptionLue): boolean => {
   return effectif === null || FINANCEMENTS_VISIBLES_EN_INTRA.includes(effectif);
 };
 
-/** Inter : non renseigné = on ne sait pas qui finance, donc non. */
-const financeeParLEntreprise = (i: InscriptionLue): boolean => {
-  const effectif = financementDe(i);
-  return effectif !== null && FINANCEMENTS_DE_L_ENTREPRISE.includes(effectif);
-};
-
 const factureeAuStagiaire = (i: InscriptionLue): boolean =>
   i.facturesFormation.some((f) => f.destinataire === "stagiaire");
 
@@ -262,21 +268,24 @@ export function inscriptionEstVisible(perimetre: PerimetreClient, i: Inscription
   }
   return (
     appartientAuPerimetre(perimetre, i.session.clientId, i.createdAt) &&
-    (i.clientId === null || idsDe(perimetre).includes(i.clientId)) &&
+    (i.clientId === null
+      ? !perimetre.sessionsJadisInter.includes(i.sessionId)
+      : idsDe(perimetre).includes(i.clientId)) &&
     financementVisibleEnIntra(i) &&
     !factureeAuStagiaire(i)
   );
 }
 
 /**
- * Réserve de l'ADR 0044 : les attestations nominatives ne sont montrées qu'à l'entreprise
- * commanditaire (session intra) ou financeur (inter, financement renseigné). Un stagiaire effacé
- * n'a plus de pièce ici.
+ * Le certificat de réalisation ne sort qu'en session INTRA de l'entreprise commanditaire : en inter, il
+ * porte l'entreprise de la session. Un stagiaire effacé n'a plus de pièce ici.
  */
-export function attestationEstVisible(perimetre: PerimetreClient, i: InscriptionLue): boolean {
-  if (!inscriptionEstVisible(perimetre, i) || i.trainee.deletedAt !== null) return false;
-  if (!i.session.interEntreprises) return true;
-  return financeeParLEntreprise(i) && !factureeAuStagiaire(i);
+export function certificatEstVisible(perimetre: PerimetreClient, i: InscriptionLue): boolean {
+  return (
+    !i.session.interEntreprises &&
+    i.trainee.deletedAt === null &&
+    inscriptionEstVisible(perimetre, i)
+  );
 }
 
 // ── 3. Les objets ────────────────────────────────────────────────────────────
@@ -338,6 +347,18 @@ export function devisEstVisible(
   );
 }
 
+/** Vide si la fiche n'a pas de SIREN : la clause ne montre alors rien. */
+const adresseeAuSiren = (p: PerimetreClient) =>
+  p.siren === null ? [] : [{ destinataireSiret: { startsWith: p.siren } }];
+
+/** Un SIREN ne dit pas de quelle fiche du périmètre vient la facture : la borne la plus tardive vaut. */
+function bornePlusTardive(perimetre: PerimetreClient): { gte: Date } | undefined {
+  const bornes = perimetre.fiches.flatMap((f) => (f.emisDepuis === null ? [] : [f.emisDepuis]));
+  return bornes.length === 0
+    ? undefined
+    : { gte: new Date(Math.max(...bornes.map((d) => d.getTime()))) };
+}
+
 /** Factures d'origine (jamais un avoir) adressées à l'entreprise. */
 function facturesDOrigine(perimetre: PerimetreClient): Prisma.FactureFormationWhereInput {
   const emise = (depuis: { gte: Date } | undefined) => (depuis ? { emiseAt: depuis } : {});
@@ -350,15 +371,27 @@ function facturesDOrigine(perimetre: PerimetreClient): Prisma.FactureFormationWh
         clientId,
         ...emise(depuis),
       })),
-      // Facture historique d'une session intra : le client n'y est que par la session.
+      // Facture historique d'une session intra : le client n'y est que par la session. Une facture de
+      // place dont l'inscription a été supprimée a la même forme : le SIREN écrit dessus l'écarte.
       ...parFiche<Prisma.FactureFormationWhereInput>(perimetre, (clientId, depuis) => ({
         clientId: null,
         enrollmentId: null,
-        session: { interEntreprises: false, clientId },
+        session: {
+          interEntreprises: false,
+          clientId,
+          id: { notIn: [...perimetre.sessionsJadisInter] },
+        },
+        OR: [{ destinataireSiret: null }, ...adresseeAuSiren(perimetre)],
         ...emise(depuis),
       })),
-      // Facture d'une place : elle ne porte pas de client, l'inscription décide.
-      { clientId: null, enrollment: inscriptionsVisiblesPar(perimetre) },
+      // Facture d'une place : elle ne porte pas de client. Seul le SIREN à qui elle est adressée décide,
+      // jamais l'inscription : elle a pu changer d'employeur depuis.
+      ...adresseeAuSiren(perimetre).map((siren) => ({
+        clientId: null,
+        enrollmentId: { not: null },
+        ...siren,
+        ...emise(bornePlusTardive(perimetre)),
+      })),
     ],
   };
 }
@@ -372,21 +405,69 @@ export function facturesVisiblesPar(perimetre: PerimetreClient): Prisma.FactureF
   return { OR: [origine, { statut: { in: STATUTS_FACTURE_VISIBLES }, avoirDe: origine }] };
 }
 
-/** Pièces de session non nominatives : intra de l'entreprise, ou pièce portant l'entreprise. */
+/** Aucun inscrit rattaché à un autre employeur. Un employeur non renseigné n'en est pas un (NULL). */
+const aucunAutreEmployeur = (p: PerimetreClient) => ({
+  none: { clientId: { notIn: idsDe(p) } },
+});
+
+/**
+ * Les sessions dont une pièce peut nommer TOUS les inscrits sans nommer le salarié d'une autre entreprise :
+ * jamais inter, d'après la même preuve que pour les certificats, et aucun inscrit d'un autre employeur.
+ * Vaut pour les conventions, et pour la facture émise au niveau de la session.
+ */
+export function sessionsSansAutreEntreprise(
+  perimetre: PerimetreClient,
+): Prisma.TrainingSessionWhereInput {
+  return {
+    interEntreprises: false,
+    clientId: { in: idsDe(perimetre) },
+    id: { notIn: [...perimetre.sessionsJadisInter] },
+    enrollments: aucunAutreEmployeur(perimetre),
+  };
+}
+
+/** Liste POSITIVE : tout autre type de pièce de session est tenu pour nommer les inscrits. */
+const NE_NOMMENT_PERSONNE: readonly TypeDocument[] = ["programme"];
+
+/**
+ * Pièces de session.
+ *   · Celle qui ne nomme personne : intra de l'entreprise, ou pièce portant l'entreprise.
+ *   · Celle qui nomme les inscrits (les conventions) : seulement si la session est à l'entreprise et n'en a
+ *     jamais mêlé une autre. Porter l'entreprise ne suffit pas : la convention d'une session inter la porte,
+ *     et nomme aussi les salariés des autres. Sans session, rien ne le prouve : personne ne la voit.
+ */
 export function documentsDeSessionVisiblesPar(
   perimetre: PerimetreClient,
   types: readonly TypeDocument[],
 ): Prisma.DocumentGenereWhereInput {
+  const jamaisInter = { id: { notIn: [...perimetre.sessionsJadisInter] } };
   return {
-    type: { in: [...types] },
     traineeId: null,
     OR: [
-      ...clientEtDate(perimetre),
-      ...parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
-        clientId: null,
-        session: { interEntreprises: false, clientId },
-        ...(depuis ? { createdAt: depuis } : {}),
-      })),
+      {
+        type: { in: types.filter((t) => NE_NOMMENT_PERSONNE.includes(t)) },
+        OR: [
+          ...clientEtDate(perimetre),
+          ...parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
+            clientId: null,
+            session: { interEntreprises: false, clientId, ...jamaisInter },
+            ...(depuis ? { createdAt: depuis } : {}),
+          })),
+        ],
+      },
+      {
+        type: { in: types.filter((t) => !NE_NOMMENT_PERSONNE.includes(t)) },
+        AND: [{ OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] }],
+        OR: parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
+          session: {
+            interEntreprises: false,
+            clientId,
+            ...jamaisInter,
+            enrollments: aucunAutreEmployeur(perimetre),
+          },
+          ...(depuis ? { createdAt: depuis } : {}),
+        })),
+      },
     ],
   };
 }
@@ -401,10 +482,19 @@ export function documentsNominatifsVisiblesPar(
   types: readonly TypeDocument[],
   inscriptions: readonly InscriptionLue[],
 ): Prisma.DocumentGenereWhereInput {
-  const couples = inscriptions
-    .filter((i) => attestationEstVisible(perimetre, i))
-    .map((i) => ({ sessionId: i.sessionId, traineeId: i.traineeId }));
-  if (couples.length === 0) return AUCUNE_LIGNE;
+  // Une clause par session, pas une par stagiaire : leur nombre n'est pas borné.
+  const parSession = new Map<string, string[]>();
+  for (const i of inscriptions) {
+    if (!certificatEstVisible(perimetre, i)) continue;
+    const stagiaires = parSession.get(i.sessionId);
+    if (stagiaires) stagiaires.push(i.traineeId);
+    else parSession.set(i.sessionId, [i.traineeId]);
+  }
+  if (parSession.size === 0) return AUCUNE_LIGNE;
+  const couples = [...parSession].map(([sessionId, stagiaires]) => ({
+    sessionId,
+    traineeId: { in: stagiaires },
+  }));
   return {
     type: { in: [...types] },
     coachingSessionId: null,

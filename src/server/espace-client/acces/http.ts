@@ -2,7 +2,7 @@
  * Espace client : ce que partagent ses gestionnaires de route (ADR 0086, lot L4) : 404 tant que l'espace
  * est fermé, origine des formulaires, cookies, limites de débit.
  *
- * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `un-seul-chemin.spec.ts`).
+ * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `gardes-de-source.spec.ts`).
  */
 import { NextResponse } from "next/server";
 
@@ -10,7 +10,7 @@ import { ipDepuisEntetes } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitResult } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site-url";
 
-import { lireEtatEspaceClient } from "../interrupteur";
+import { lireInterrupteur } from "../interrupteur";
 import {
   CHEMIN_ACCES,
   CHEMIN_ESPACE_CLIENT,
@@ -29,10 +29,18 @@ function introuvable(): NextResponse {
   });
 }
 
-/** Avant tout le reste : un 404 neutre si l'espace est fermé, ou hors du français. Sinon `null`. */
-export async function refuserSiFerme(locale: string): Promise<NextResponse | null> {
+/**
+ * Avant tout le reste : un 404 neutre si l'espace est fermé, ou hors du français. Sinon `null`.
+ * `surPanne` : la réponse si l'interrupteur est illisible. Sans elle, le même 404 : rien n'est révélé.
+ */
+export async function refuserSiFerme(
+  locale: string,
+  surPanne: NextResponse | null = null,
+): Promise<NextResponse | null> {
   if (locale !== "fr") return introuvable();
-  return (await lireEtatEspaceClient()) === "eteint" ? introuvable() : null;
+  const etat = await lireInterrupteur();
+  if (etat === "illisible") return surPanne ?? introuvable();
+  return etat === "eteint" ? introuvable() : null;
 }
 
 /** 303 : après un POST, le navigateur repart en GET. L'adresse ne porte jamais de jeton. */

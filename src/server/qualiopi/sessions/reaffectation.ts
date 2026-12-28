@@ -18,12 +18,14 @@
  *
  * ORDRE DES VERROUS, partout : la session d'abord, l'inscription ensuite. Le retour en intra tient
  * la session puis prend les places ; une émission de facture qui prendrait la place puis (par la
- * clé étrangère de la facture) la session s'interbloquerait avec lui.
+ * clé étrangère de la facture) la session s'interbloquerait avec lui. Le changement d'employeur suit
+ * le même ordre : `retenirSessionDeLaPlace`, puis `verrouillerInscription`.
  *
  * Module sans `"use server"` : ce n'est pas un point d'entrée HTTP.
  */
 
 import { normalizeSiret } from "@/lib/siret";
+import { conventionNomme } from "@/server/qualiopi/documents/stagiaires-nommes";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
 import { STATUTS_SORTIS } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import type {
@@ -45,6 +47,18 @@ const REFUS_FACTURE =
   "Une facture est déjà émise pour cette place. Annulez-la par un avoir total (hors geste commercial) avant de changer d'entreprise.";
 const REFUS_PIECE =
   "Une attestation ou un certificat est déjà émis pour cette place. Annulez cette pièce avant de changer d'entreprise.";
+const CONVENTIONS = [
+  "convention",
+  "convention_tripartite",
+] as const satisfies readonly DocumentType[];
+
+const REFUS_CONVENTION =
+  "Une convention est déjà émise pour cette session, et elle nomme ce participant. Annulez cette convention avant de changer d'entreprise.";
+const REFUS_EMPLOYEUR_INTRA =
+  "Cette session est en intra-entreprise : un participant ne peut pas y avoir un autre employeur que l'entreprise de la session. Choisissez l'entreprise de la session, laissez le payeur vide, ou passez la session en inter-entreprises.";
+/** La place a quitté la session retenue avant d'être verrouillée. */
+export const REFUS_SESSION_CHANGEE =
+  "Cette place vient de changer de session. Rechargez la page, puis recommencez.";
 const REFUS_SANS_CLIENT =
   "Cette session n'a pas d'entreprise cliente : elle doit rester en inter-entreprises.";
 
@@ -62,7 +76,61 @@ function sirenDe(numero: string | null | undefined): string | null {
 function pieceValable(d: { metadata: unknown }): boolean {
   // Filtré ici et pas en SQL : `NOT (metadata->'specimen' = true)` écarterait aussi les pièces
   // sans la clé (NULL), c'est-à-dire presque toutes.
-  return (d.metadata as { specimen?: unknown } | null)?.specimen !== true;
+  const m = d.metadata as {
+    specimen?: unknown;
+    renderData?: { data?: { estSpecimen?: unknown } | null } | null;
+  } | null;
+  return m?.specimen !== true && m?.renderData?.data?.estSpecimen !== true;
+}
+
+const FUSIONS_MAX = 10;
+
+/** La fiche qui reste, au bout des fusions vivantes. */
+async function ficheRestante(tx: Tx, clientId: string): Promise<string> {
+  let id = clientId;
+  for (let tour = 0; tour < FUSIONS_MAX; tour++) {
+    const fusion = await tx.clientFusion.findFirst({
+      where: { absorbeId: id, defaiteLe: null },
+      select: { absorbantId: true },
+    });
+    if (fusion === null) break;
+    id = fusion.absorbantId;
+  }
+  return id;
+}
+
+async function memeEntreprise(tx: Tx, a: string, b: string): Promise<boolean> {
+  return a === b || (await ficheRestante(tx, a)) === (await ficheRestante(tx, b));
+}
+
+/**
+ * Une convention vivante de la session nomme-t-elle ce participant ? La liste imprimée fait foi. À défaut
+ * (pièce ancienne, sans données de rendu), une convention créée après l'inscription est tenue pour le nommer.
+ */
+async function nommeParUneConvention(
+  tx: Tx,
+  enrollmentId: string,
+  sessionId: string,
+): Promise<boolean> {
+  const conventions = await tx.documentGenere.findMany({
+    where: {
+      sessionId,
+      type: { in: [...CONVENTIONS] },
+      annuleeAt: null,
+      remplaceeParNumero: null,
+    },
+    select: { metadata: true, createdAt: true },
+  });
+  const valables = conventions.filter(pieceValable);
+  if (valables.length === 0) return false;
+  const place = await tx.enrollment.findUnique({
+    where: { id: enrollmentId },
+    select: { createdAt: true, trainee: { select: { nom: true, prenom: true } } },
+  });
+  if (place === null) return false;
+  return valables.some(
+    (c) => conventionNomme(c.metadata, place.trainee) ?? c.createdAt >= place.createdAt,
+  );
 }
 
 /**
@@ -203,6 +271,24 @@ export async function refusFactureGlobale(
 }
 
 /**
+ * Retient la session d'une place avant de changer son employeur ; `null` si la place n'existe pas. À
+ * appeler AVANT `verrouillerInscription`, puis comparer les deux `sessionId` : la place a pu changer de
+ * session entre-temps. `SHARE` : ni le type inter/intra ni l'entreprise de la session ne bougent plus.
+ */
+export async function retenirSessionDeLaPlace(
+  tx: Tx,
+  enrollmentId: string,
+): Promise<{ sessionId: string } | null> {
+  const place = await tx.enrollment.findUnique({
+    where: { id: enrollmentId },
+    select: { sessionId: true },
+  });
+  if (place === null) return null;
+  await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${place.sessionId}::uuid FOR SHARE`;
+  return place;
+}
+
+/**
  * Verrouille l'inscription et rend son employeur ACTUEL ; `null` si elle n'existe pas. L'ajout
  * d'une facture sur cette place (clé étrangère) attend la fin de la transaction, et inversement.
  */
@@ -218,7 +304,14 @@ export async function verrouillerInscription(
 }
 
 /**
- * Peut-on donner l'employeur `nouveau` à cette inscription, déjà verrouillée ?
+ * Peut-on donner l'employeur `nouveau` à cette inscription ? Sa session est déjà retenue
+ * (`retenirSessionDeLaPlace`), puis elle-même verrouillée. Reprendre la même valeur est toujours permis :
+ * une donnée ancienne incohérente ne bloque pas les autres champs.
+ *
+ *   · Session INTRA : l'entreprise de la session, ou aucun. Un autre employeur cacherait à cette entreprise
+ *     ses propres conventions dans l'espace client, ou lui montrerait le salarié d'une autre (ADR 0086).
+ *   · Facture vivante, attestation, certificat : l'employeur est figé. En INTER, une convention qui NOMME
+ *     ce participant le fige aussi ; en intra, elle est déjà celle de l'entreprise de la session.
  *
  * Une attestation peut encore naître pendant la transaction (elle n'a pas de clé vers
  * l'inscription) : sans conséquence, elle n'imprime pas l'employeur de la place et rien n'en est
@@ -231,6 +324,18 @@ export async function refusChangementEmployeur(
   nouveau: string | null,
 ): Promise<string | null> {
   if (nouveau === inscription.clientId) return null;
+
+  const session = await tx.trainingSession.findUnique({
+    where: { id: inscription.sessionId },
+    select: { interEntreprises: true, clientId: true },
+  });
+  const clientSession = session?.clientId ?? null;
+  const deLaSession =
+    nouveau !== null &&
+    (clientSession === null || (await memeEntreprise(tx, nouveau, clientSession)));
+  if (session?.interEntreprises === false && nouveau !== null && !deLaSession) {
+    return REFUS_EMPLOYEUR_INTRA;
+  }
 
   const bloquantes = await facturesVivantesDeLaPlace(tx, enrollmentId);
 
@@ -249,12 +354,7 @@ export async function refusChangementEmployeur(
     }
     // … et si les pièces du stagiaire n'étaient pas celles du client de la session : sans
     // employeur sur la place, c'est à lui qu'elles se rattachent.
-    const session = await tx.trainingSession.findUnique({
-      where: { id: inscription.sessionId },
-      select: { clientId: true },
-    });
-    const clientSession = session?.clientId ?? null;
-    if (clientSession === null || clientSession === nouveau) return null;
+    if (deLaSession) return null;
   } else if (bloquantes.length > 0) return REFUS_FACTURE;
 
   const pieces = await tx.documentGenere.findMany({
@@ -266,7 +366,13 @@ export async function refusChangementEmployeur(
     },
     select: { metadata: true },
   });
-  return pieces.some(pieceValable) ? REFUS_PIECE : null;
+  if (pieces.some(pieceValable)) return REFUS_PIECE;
+  // En intra, la convention est celle de l'entreprise de la session : lui rendre la place, ou vider
+  // l'employeur, ne la retire à personne (tout autre employeur est déjà refusé plus haut).
+  if (session?.interEntreprises === false && clientSession !== null) return null;
+  return (await nommeParUneConvention(tx, enrollmentId, inscription.sessionId))
+    ? REFUS_CONVENTION
+    : null;
 }
 
 /** Verrouille la session et rend son état ACTUEL ; `null` si elle n'existe pas. */
@@ -312,13 +418,23 @@ export async function refusRetourIntra(
 ): Promise<string | null> {
   // Un changement d'employeur en cours sur une place se termine avant la lecture.
   await tx.$queryRaw`SELECT id FROM "enrollments" WHERE session_id = ${sessionId}::uuid ORDER BY id FOR UPDATE`;
-  const ailleurs = await tx.enrollment.findMany({
+  const autres = await tx.enrollment.findMany({
     where: {
       sessionId,
       ...(clientId === null ? {} : { OR: [{ clientId: null }, { clientId: { not: clientId } }] }),
     },
-    select: { id: true, statut: true, traineeId: true },
+    select: { id: true, statut: true, traineeId: true, clientId: true },
   });
+  // Deux fiches fusionnées sont la même entreprise.
+  const memes = new Set<string>();
+  if (clientId !== null) {
+    for (const employeur of new Set(autres.map((e) => e.clientId))) {
+      if (employeur !== null && (await memeEntreprise(tx, employeur, clientId))) {
+        memes.add(employeur);
+      }
+    }
+  }
+  const ailleurs = autres.filter((e) => e.clientId === null || !memes.has(e.clientId));
   const sortie = (e: { statut: string }) =>
     (STATUTS_SORTIS as readonly string[]).includes(e.statut);
   const sorties = ailleurs.filter(sortie);

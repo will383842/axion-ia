@@ -210,4 +210,13 @@ describe("un seul chemin réaffecte une place ou une session", () => {
     expect(code).toMatch(/await refusRetourIntra\(/);
     expect(code).toMatch(/await refusPassageInter\(/);
   });
+
+  it("la session est retenue avant chaque verrou de place, sinon interblocage avec le retour en intra", () => {
+    const code = readFileSync(join(RACINE, SEUL), "utf8").replace(/\/\/.*$/gm, "");
+    const rang = (motif: string) => code.indexOf(`await ${motif}(`);
+    expect(rang("retenirSessionDeLaPlace")).toBeGreaterThan(0);
+    expect(rang("verrouillerInscription")).toBeGreaterThan(rang("retenirSessionDeLaPlace"));
+    expect(code.match(/await verrouillerInscription\(/g)).toHaveLength(1);
+    expect(rang("refusRetourIntra")).toBeGreaterThan(rang("verrouillerSession"));
+  });
 });
