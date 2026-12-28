@@ -5,6 +5,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  CATEGORIE_SANS_TEXTE,
+  CATEGORIES_NON_RANGES,
+  DOSSIERS_NON_RANGES,
+  SITUATIONS_NON_RANGES,
+} from "@/features/emails-non-ranges/valeurs";
 import { COLONNES_CHIFFREES } from "@/lib/pii-colonnes-chiffrees";
 
 const MIGRATIONS = join(process.cwd(), "prisma", "migrations");
@@ -50,6 +56,29 @@ describe("migration emails_non_ranges : additive", () => {
     for (const c of ["adresse_chiffree", "nom_chiffre", "objet_chiffre", "extrait_chiffre"]) {
       expect(sql, c).toMatch(new RegExp(`CHECK \\("${c}" LIKE 'enc:v%'\\)`));
     }
+  });
+
+  it.each([
+    ["dossier", DOSSIERS_NON_RANGES],
+    ["categorie", CATEGORIES_NON_RANGES],
+    ["situation", SITUATIONS_NON_RANGES],
+  ] as const)(
+    "%s : le CHECK porte exactement les valeurs du fichier partagé",
+    (colonne, valeurs) => {
+      const sql = lire("migration.sql");
+      const liste = new RegExp(`CHECK \\("${colonne}" IN\\s+\\(([^)]*)\\)\\)`).exec(sql)?.[1] ?? "";
+      expect([...liste.matchAll(/'([^']*)'/g)].map((m) => m[1])).toEqual([...valeurs]);
+      // Chaque valeur tient dans la colonne.
+      const taille = Number(new RegExp(`"${colonne}"\\s+VARCHAR\\((\\d+)\\)`).exec(sql)?.[1]);
+      expect(Math.max(...valeurs.map((v) => v.length))).toBeLessThanOrEqual(taille);
+    },
+  );
+
+  it("la catégorie des boîtes dpo et handicap n'admet ni objet ni extrait", () => {
+    expect(CATEGORIES_NON_RANGES).toContain(CATEGORIE_SANS_TEXTE);
+    expect(lire("migration.sql").replace(/\s+/g, " ")).toContain(
+      `CHECK ("categorie" <> '${CATEGORIE_SANS_TEXTE}' OR ("objet_chiffre" IS NULL AND "extrait_chiffre" IS NULL))`,
+    );
   });
 
   it("le retour arrière refuse une table qui contient une ligne, et compte avant de retirer", () => {

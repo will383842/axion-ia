@@ -103,7 +103,7 @@ const AVERTISSEMENT_ILLISIBLE =
 
 const AVERTISSEMENT_NON_RANGE_ILLISIBLE =
   "emailsNonRanges : le texte d'un ou plusieurs messages est illisible au moment de l'export ; " +
-  "cette rubrique est incomplète. Demandez une vérification manuelle (adresse : `notice.contactDpo`).";
+  "cette rubrique est incomplète. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
 
 function lireTexte(chiffre: string | null): { texte: string | null; illisible: boolean } {
   if (chiffre == null || chiffre === "") return { texte: null, illisible: false };

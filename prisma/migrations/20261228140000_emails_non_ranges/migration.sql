@@ -4,6 +4,8 @@
 --
 -- Aucune clé étrangère : un message n'est rattaché à aucune fiche. Le corps n'est jamais gardé.
 -- Les quatre colonnes de texte sont chiffrées par l'application ; la base refuse une valeur en clair.
+-- Valeurs de `dossier`, `categorie` et `situation` : `src/features/emails-non-ranges/valeurs.ts` (comparées
+-- par un test). `dpo-handicap` n'admet ni objet ni extrait, même chiffrés.
 --
 -- Échec (P3009) : `prisma migrate resolve --rolled-back 20261228140000_emails_non_ranges`, puis
 -- `prisma migrate deploy`. Retour arrière : `rollback.sql` (refuse si la table contient une ligne).
@@ -36,7 +38,13 @@ CREATE TABLE "emails_non_ranges" (
     CONSTRAINT "emails_non_ranges_adresse_check" CHECK ("adresse_chiffree" LIKE 'enc:v%'),
     CONSTRAINT "emails_non_ranges_nom_check" CHECK ("nom_chiffre" LIKE 'enc:v%'),
     CONSTRAINT "emails_non_ranges_objet_check" CHECK ("objet_chiffre" LIKE 'enc:v%'),
-    CONSTRAINT "emails_non_ranges_extrait_check" CHECK ("extrait_chiffre" LIKE 'enc:v%')
+    CONSTRAINT "emails_non_ranges_extrait_check" CHECK ("extrait_chiffre" LIKE 'enc:v%'),
+    CONSTRAINT "emails_non_ranges_dossier_check" CHECK ("dossier" IN ('reception', 'spam')),
+    CONSTRAINT "emails_non_ranges_categorie_check" CHECK ("categorie" IN
+        ('dpo-handicap', 'candidature', 'partenaire-presse', 'client-prospect', 'autre')),
+    CONSTRAINT "emails_non_ranges_situation_check" CHECK ("situation" IN ('inconnu', 'connu')),
+    CONSTRAINT "emails_non_ranges_sans_texte_check" CHECK ("categorie" <> 'dpo-handicap'
+        OR ("objet_chiffre" IS NULL AND "extrait_chiffre" IS NULL))
 );
 
 CREATE UNIQUE INDEX "emails_non_ranges_zoho_message_id_key"

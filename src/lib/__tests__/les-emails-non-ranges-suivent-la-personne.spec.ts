@@ -152,6 +152,9 @@ describe("export art. 15", () => {
     expect(abime.emails[0]!.objet).toBeNull();
     expect(abime.emails[1]!.objet).toBe("Demande de devis");
     expect(abime.avertissements).toHaveLength(1);
+    // La vraie adresse de contact, jamais le nom technique d'un champ de l'export.
+    expect(abime.avertissements[0]).toContain("contact@axion-ia.com");
+    expect(abime.avertissements[0]).not.toMatch(/notice\.|contactDpo/);
 
     const lignesLues = [lue()];
     delete process.env["PII_ENCRYPTION_KEY"];

@@ -13,7 +13,17 @@ vi.hoisted(() => {
 import { PrismaClient } from "../../../prisma/generated/client";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { exporterEmailsNonRanges } from "../../../src/lib/rgpd-echanges";
-import { ecarterEmailsNonRangesPour, effacerCibleParAdresses } from "../../../src/lib/rgpd-erase";
+import {
+  ecarterEmailsNonRangesPour,
+  effacerCibleParAdresses,
+  rejouerEffacements,
+} from "../../../src/lib/rgpd-erase";
+import { chiffrerTexteOuNull } from "../../../src/features/emails-non-ranges/chiffrer-texte";
+import {
+  CATEGORIES_NON_RANGES,
+  DOSSIERS_NON_RANGES,
+  SITUATIONS_NON_RANGES,
+} from "../../../src/features/emails-non-ranges/valeurs";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 
 const db = new PrismaClient();
@@ -49,6 +59,8 @@ afterAll(async () => {
   await db.empreinteInterdite.deleteMany({
     where: { cibleId: { in: [hash(adresse("alice")), hash(adresse("bruno"))] } },
   });
+  await db.empreinteInterdite.deleteMany({ where: { cibleId: PREFIXE } });
+  await db.emailOpposition.deleteMany({ where: { source: PREFIXE } });
   await db.$disconnect();
 });
 
@@ -75,6 +87,102 @@ describe("table emails_non_ranges", () => {
     await expect(
       db.emailNonRange.create({ data: donnees(a, { fromEmailHash: a }) }),
     ).rejects.toThrow(/emails_non_ranges_hash_check/);
+  });
+});
+
+describe("valeurs permises", () => {
+  it.each([
+    ["dossier", DOSSIERS_NON_RANGES],
+    ["categorie", CATEGORIES_NON_RANGES],
+    ["situation", SITUATIONS_NON_RANGES],
+  ] as const)(
+    "%s : chaque valeur du fichier partagé entre, une autre est refusée",
+    async (c, valeurs) => {
+      const a = adresse(`valeurs-${c}`);
+      for (const v of valeurs) {
+        await db.emailNonRange.create({
+          data: donnees(a, { objetChiffre: null, [c]: v }),
+        });
+      }
+      await expect(
+        db.emailNonRange.create({ data: donnees(a, { objetChiffre: null, [c]: "inconnue" }) }),
+      ).rejects.toThrow(new RegExp(`emails_non_ranges_${c}_check`));
+      expect(await lignes(a)).toHaveLength(valeurs.length);
+    },
+  );
+
+  it.each(["objetChiffre", "extraitChiffre"])(
+    "dpo-handicap : %s refusé, même chiffré ; à la création comme à la mise à jour",
+    async (champ) => {
+      const a = adresse(`sans-texte-${champ}`);
+      const sansTexte = { categorie: "dpo-handicap", objetChiffre: null };
+      const texte = { [champ]: encryptPii("Texte fictif") };
+      await expect(
+        db.emailNonRange.create({ data: donnees(a, { ...sansTexte, ...texte }) }),
+      ).rejects.toThrow(/emails_non_ranges_sans_texte_check/);
+      const l = await db.emailNonRange.create({ data: donnees(a, sansTexte) });
+      await expect(db.emailNonRange.update({ where: { id: l.id }, data: texte })).rejects.toThrow(
+        /emails_non_ranges_sans_texte_check/,
+      );
+    },
+  );
+
+  it("objet et nom vides : la fonction du relevé rend NULL, la ligne entre", async () => {
+    const a = adresse("vide");
+    await db.emailNonRange.create({
+      data: donnees(a, {
+        nomChiffre: chiffrerTexteOuNull(""),
+        objetChiffre: chiffrerTexteOuNull("  "),
+      }),
+    });
+    expect((await lignes(a))[0]).toMatchObject({ nomChiffre: null, objetChiffre: null });
+  });
+});
+
+describe("rejeu après restauration, personnes sans fiche", () => {
+  it("la marque et la trace non levée écartent ; opposition simple, trace levée et tiers : non", async () => {
+    const quand = new Date("2026-12-10T00:00:00Z");
+    const qui = ["marquee", "tracee", "opposee", "levee", "tierce"].map(adresse);
+    const [marquee, tracee, opposee, levee, tierce] = qui as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    await db.emailOpposition.createMany({
+      data: [
+        { emailHash: hash(marquee), source: PREFIXE, effacementDemandeLe: quand },
+        { emailHash: hash(opposee), source: PREFIXE },
+      ],
+    });
+    const trace = { nature: "effacement", origine: "test", cibleId: PREFIXE };
+    await db.empreinteInterdite.createMany({
+      data: [
+        { ...trace, empreinte: hash(tracee) },
+        { ...trace, empreinte: hash(levee), leveeLe: quand },
+      ],
+    });
+    // Autres fichiers de test : ce qu'ils ont laissé à rejouer ne doit pas fausser le compte.
+    await rejouerEffacements({ appliquer: true });
+    for (const a of qui) await db.emailNonRange.create({ data: donnees(a) });
+    const total = await db.emailNonRange.count();
+
+    expect(await rejouerEffacements()).toMatchObject({
+      reappliquees: 2,
+      emailsNonRangesAEcarter: 2,
+    });
+    await rejouerEffacements({ appliquer: true });
+    const ecarte = async (a: string): Promise<boolean> => (await lignes(a))[0]!.ecarteLe !== null;
+    expect([
+      await ecarte(marquee),
+      await ecarte(tracee),
+      await ecarte(opposee),
+      await ecarte(levee),
+      await ecarte(tierce),
+    ]).toEqual([true, true, false, false, false]);
+    expect(await db.emailNonRange.count()).toBe(total);
+    expect((await rejouerEffacements()).reappliquees).toBe(0);
   });
 });
 

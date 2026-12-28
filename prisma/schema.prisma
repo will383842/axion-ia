@@ -710,6 +710,8 @@ model EmailZohoEnvoye {
 /// 2026-12-28), même si l'expéditeur a une fiche. Le corps n'est JAMAIS lu ni gardé. Les colonnes
 /// `…Chiffre(e)` passent par `encryptPii` ; la base refuse une valeur en clair (CHECK). Aucune ligne n'est
 /// supprimée : un effacement pose `ecarteLe`. PR 1 : aucun code n'y écrit encore.
+/// Valeurs de `dossier`, `categorie` et `situation` : `src/features/emails-non-ranges/valeurs.ts`, tenues par
+/// des CHECK dans la migration (Prisma ne les exprime pas).
 /// rgpd: dossier-client
 model EmailNonRange {
   id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -725,9 +727,10 @@ model EmailNonRange {
   fromEmailHash     String    @map("from_email_hash") @db.VarChar(64)
   adresseChiffree   String    @map("adresse_chiffree") @db.Text
   nomChiffre        String?   @map("nom_chiffre") @db.Text
-  /// Vide pour les boîtes dpo et handicap (possible donnée de santé) et pour un code de connexion.
+  /// NULL pour un objet vide, un code de connexion, et la catégorie `dpo-handicap` (possible donnée de
+  /// santé ; la base le refuse). Écrire par `chiffrerTexteOuNull` : une chaîne vide est refusée.
   objetChiffre      String?   @map("objet_chiffre") @db.Text
-  /// 300 caractères au plus avant chiffrement ; vide dans les mêmes cas que l'objet.
+  /// 300 caractères au plus avant chiffrement ; NULL dans les mêmes cas que l'objet.
   extraitChiffre    String?   @map("extrait_chiffre") @db.Text
   /// `dpo-handicap`, `candidature`, `partenaire-presse`, `client-prospect` ou `autre`.
   categorie         String    @db.VarChar(40)
