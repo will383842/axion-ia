@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { alerterAntivirusIndisponible } from "./donnees";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import {
   declarerConforme,
   enregistrerFacture,
@@ -138,7 +139,8 @@ export async function declarerConformeAction(
       saisieEtControleParLaMemePersonne: r.memePersonne === true,
     });
     rafraichir();
-    return { etat: "ok", message: "Facture conforme : elle est dans « Virements à faire »." };
+    const liste = versementMensuelActif() ? "le versement du mois" : "« Virements à faire »";
+    return { etat: "ok", message: `Facture conforme : elle est dans ${liste}.` };
   } catch (err) {
     return technique(err, "apporteurs-facture-recue-conforme");
   }

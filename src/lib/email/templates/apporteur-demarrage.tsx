@@ -125,6 +125,8 @@ interface Payload {
   /** Commission facturée : montant formaté, numéro d'autofacture, échéance de paiement (J+30). */
   montant?: string;
   echeance?: string;
+  /** Vrai : la pièce, le virement ou la suspension ne porte que des primes. Un ancien worker l'ignore. */
+  prime?: boolean;
   /** Commission facturée avec reprise : lignes « avoir imputé » et somme réellement virée. */
   avoirs?: string[];
   sommeVirement?: string;
@@ -424,6 +426,30 @@ export const COPY_DEMARRAGE = {
     net: "Net : 0,00 €, rien à virer. Le solde des reprises qui n'ont pas encore été imputées s'imputera sur vos prochaines commissions.",
     facture: (n: string) =>
       `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
+  },
+  // Les mêmes e-mails quand ils ne portent QUE des primes de challenge : le mot « prime » y est dit.
+  relevePrime: {
+    title: "Votre prime est facturée",
+    texte: (montant: string) =>
+      `Votre prime de ${montant || "la somme indiquée en pièce jointe"} hors taxes est facturée en votre nom et pour votre compte : la facture est jointe à ce message.`,
+    compense: (montant: string) =>
+      `Votre prime de ${montant || "la somme indiquée en pièce jointe"} hors taxes est facturée en votre nom et pour votre compte : la facture est jointe à ce message. Les reprises en cours sur votre compte (article 4.5) s'imputent sur cette prime par compensation (article 12.4 de votre contrat) : l'avoir correspondant est joint.`,
+  },
+  virementPrime: {
+    title: "Votre prime est virée",
+    preview: "Le virement de votre prime vient de partir.",
+    texte: (montant: string, numeros: string, date: string, compteFin = "") =>
+      `Le virement de votre prime${montant ? ` (${montant})` : ""}${numeros ? ` correspondant à votre facture ${numeros}` : ""} est parti${date ? ` le ${date}` : ""}${/^[A-Z0-9]{4}$/.test(compteFin) ? ` sur votre compte qui se termine par ${compteFin}` : ""}.`,
+  },
+  suspensionPrime: {
+    subjectSuspendue: "Une de vos primes est suspendue",
+    subjectLevee: "Votre prime reprend son cours",
+    titleSuspendue: "Prime suspendue",
+    titleLevee: "Prime libérée",
+    suspendue:
+      "Une prestation comptée pour votre prime de challenge est contestée par écrit par le client. La prime correspondante est suspendue pendant cette contestation : elle n'est ni facturée ni versée.",
+    suspendueSuite: "Nous vous écrirons dès l'issue de la contestation.",
+    levee: "La contestation du client est close : votre prime reprend son cours.",
   },
   manquement: {
     // Contrat 2.3, art. 4.5 bis : notification avec les faits, contestation écrite, réponse
@@ -1219,11 +1245,17 @@ export function ApporteurCommandeSigneeEmail({ locale, payload }: Props) {
 export const apporteurReleveSubject = (
   _locale: Locale,
   _payload?: Record<string, unknown>,
-): string => COPY_DEMARRAGE.releve.subject;
+): string =>
+  (_payload as Payload | undefined)?.prime === true
+    ? COPY_DEMARRAGE.relevePrime.title
+    : COPY_DEMARRAGE.releve.subject;
 
 export function ApporteurReleveEmail({ locale, payload }: Props) {
   const p = payload as Payload;
-  const t = COPY_DEMARRAGE.releve;
+  const t =
+    p.prime === true
+      ? { ...COPY_DEMARRAGE.releve, ...COPY_DEMARRAGE.relevePrime }
+      : COPY_DEMARRAGE.releve;
   return (
     <EmailLayout
       famille="B"
@@ -1342,14 +1374,19 @@ export function ApporteurNonCommissionneEmail({ locale, payload }: Props) {
 export const apporteurCommissionSuspensionSubject = (
   _locale: Locale,
   payload?: Record<string, unknown>,
-): string =>
-  (payload as Payload | undefined)?.etat === "levee"
-    ? COPY_DEMARRAGE.commissionSuspension.subjectLevee
-    : COPY_DEMARRAGE.commissionSuspension.subjectSuspendue;
+): string => {
+  const p = payload as Payload | undefined;
+  const t =
+    p?.prime === true ? COPY_DEMARRAGE.suspensionPrime : COPY_DEMARRAGE.commissionSuspension;
+  return p?.etat === "levee" ? t.subjectLevee : t.subjectSuspendue;
+};
 
 export function ApporteurCommissionSuspensionEmail({ locale, payload }: Props) {
   const p = payload as Payload;
-  const t = COPY_DEMARRAGE.commissionSuspension;
+  const t =
+    p.prime === true
+      ? { ...COPY_DEMARRAGE.commissionSuspension, ...COPY_DEMARRAGE.suspensionPrime }
+      : COPY_DEMARRAGE.commissionSuspension;
   const levee = p.etat === "levee";
   return (
     <EmailLayout
@@ -1490,11 +1527,17 @@ export function ApporteurDossierRecuEmail({ locale, payload }: Props) {
 export const apporteurVirementFaitSubject = (
   _locale: Locale,
   _payload?: Record<string, unknown>,
-): string => COPY_DEMARRAGE.virementFait.subject;
+): string =>
+  (_payload as Payload | undefined)?.prime === true
+    ? COPY_DEMARRAGE.virementPrime.title
+    : COPY_DEMARRAGE.virementFait.subject;
 
 export function ApporteurVirementFaitEmail({ locale, payload }: Props) {
   const p = payload as Payload;
-  const t = COPY_DEMARRAGE.virementFait;
+  const t =
+    p.prime === true
+      ? { ...COPY_DEMARRAGE.virementFait, ...COPY_DEMARRAGE.virementPrime }
+      : COPY_DEMARRAGE.virementFait;
   return (
     <EmailLayout
       famille="B"

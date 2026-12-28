@@ -102,7 +102,7 @@ export function DeclarationBesoinAdaptationForm({
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="text-primary focus-visible:ring-primary mt-3 rounded-sm text-sm underline hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="text-terracotta-deep focus-visible:ring-terracotta mt-3 rounded-sm text-sm underline hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           Signaler un besoin d&apos;aménagement
         </button>
@@ -169,7 +169,7 @@ export function DeclarationBesoinAdaptationForm({
               rows={4}
               maxLength={2000}
               required
-              className="border-border bg-paper text-fg placeholder:text-fg-muted focus-visible:border-border-strong focus-visible:ring-primary w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border bg-paper text-fg placeholder:text-fg-muted focus-visible:border-border-strong focus-visible:ring-terracotta w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
               placeholder="Ex. : une pause plus longue, une place près de la porte, un support agrandi, un accès sans marche..."
             />
             {/* `text-fg-muted` et non un gris clair : cette ligne porte la
@@ -187,7 +187,7 @@ export function DeclarationBesoinAdaptationForm({
             <button
               type="submit"
               disabled={isPending || !besoin.trim() || nature === null}
-              className="bg-primary text-primary-fg hover:bg-primary-hover focus-visible:ring-primary rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+              className="bg-terracotta text-paper hover:bg-terracotta-deep focus-visible:ring-terracotta rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
               {isPending ? "Envoi..." : "Transmettre"}
             </button>
@@ -195,7 +195,7 @@ export function DeclarationBesoinAdaptationForm({
               type="button"
               onClick={() => setShowForm(false)}
               disabled={isPending}
-              className="border-border text-fg-soft hover:bg-sand focus-visible:ring-primary rounded-md border px-4 py-2 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="border-border text-fg-soft hover:bg-sand focus-visible:ring-terracotta rounded-md border px-4 py-2 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Annuler
             </button>

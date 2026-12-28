@@ -105,12 +105,12 @@ export default function DeclarationStructureePortail(props: {
 
   return (
     <div className="mt-3 space-y-4">
-      <p className="text-xs text-gray-600">
+      <p className="text-fg-soft text-xs">
         Ces précisions sont transmises au seul référent handicap. N&apos;indiquez aucun diagnostic
         ni information médicale : le type de besoin et les aménagements souhaités suffisent.
       </p>
 
-      <label className="flex items-start gap-2 rounded-md bg-gray-50 p-3 text-sm text-gray-900">
+      <label className="bg-sand text-fg flex items-start gap-2 rounded-md p-3 text-sm">
         <input
           type="checkbox"
           className="mt-1"
@@ -126,17 +126,17 @@ export default function DeclarationStructureePortail(props: {
       </label>
 
       {!props.consentement && (
-        <p className="text-sm text-gray-600">
+        <p className="text-fg-soft text-sm">
           Pour choisir un type de besoin et confirmer les aménagements, cochez d&apos;abord
           l&apos;accord ci-dessus.
         </p>
       )}
 
       <fieldset disabled={props.disabled || !props.consentement} {...props.lier?.("types")}>
-        <legend className="text-sm font-medium text-gray-900">Type de besoin</legend>
+        <legend className="text-fg text-sm font-medium">Type de besoin</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {catalogue.types.map((t) => (
-            <label key={t.code} className="flex items-center gap-2 text-sm text-gray-900">
+            <label key={t.code} className="text-fg flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={types.includes(t.code)}
@@ -150,13 +150,13 @@ export default function DeclarationStructureePortail(props: {
 
       {props.consentement && disponibles.length > 0 && (
         <fieldset disabled={props.disabled} {...props.lier?.("mesures")}>
-          <legend className="text-sm font-medium text-gray-900">
+          <legend className="text-fg text-sm font-medium">
             Aménagements proposés : décochez ceux qui ne vous servent pas
           </legend>
           <ul className="mt-2 space-y-2">
             {disponibles.map((m) => (
               <li key={m.code}>
-                <label className="flex items-start gap-2 text-sm text-gray-900">
+                <label className="text-fg flex items-start gap-2 text-sm">
                   <input
                     type="checkbox"
                     className="mt-1"
@@ -172,7 +172,7 @@ export default function DeclarationStructureePortail(props: {
                   <span>
                     {m.libelle}
                     {m.complexe && (
-                      <span className="block text-xs text-gray-600">
+                      <span className="text-fg-soft block text-xs">
                         Le référent handicap vous répondra par écrit avant la formation.
                       </span>
                     )}
@@ -198,8 +198,8 @@ export default function DeclarationStructureePortail(props: {
       )}
 
       <fieldset disabled={props.disabled} className="space-y-2" {...props.lier?.("choix")}>
-        <legend className="text-sm font-medium text-gray-900">Votre choix</legend>
-        <label className="flex items-center gap-2 text-sm text-gray-900">
+        <legend className="text-fg text-sm font-medium">Votre choix</legend>
+        <label className="text-fg flex items-center gap-2 text-sm">
           <input
             type="radio"
             name="pos-choix-adaptation"
@@ -209,7 +209,7 @@ export default function DeclarationStructureePortail(props: {
           />
           Je confirme ces aménagements
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-900">
+        <label className="text-fg flex items-center gap-2 text-sm">
           <input
             type="radio"
             name="pos-choix-adaptation"

@@ -30,8 +30,11 @@ function menu(role: string) {
   });
 }
 
+/** « Tunnel apporteurs » est rangé dans « Tunnels », mais suit la règle de la rubrique. */
 const dansLaRubrique = (i: { href: string; group: string }) =>
-  i.group === "apporteurs" || i.href.startsWith(`${BASE}/apporteurs`);
+  i.group === "apporteurs" ||
+  i.href.startsWith(`${BASE}/apporteurs`) ||
+  i.href === `${BASE}/tunnels/apporteurs`;
 
 describe.each(ROLES_ADMIN)("menu des apporteurs, rôle %s", (role) => {
   it("tout allumé : rien vers une page refusée", () => {

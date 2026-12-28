@@ -21,6 +21,10 @@ import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { journaliser } from "@/server/journal/journaliser";
 
+import { empreinteTelephone } from "../ma-liste";
+
+import { peutEtreLaMeme } from "./meme-personne";
+
 /** Plafond du balayage des fiches quand l'adresse ne se retrouve pas par la transmission désignée. */
 export const MAX_SCAN_FICHES = 20_000;
 
@@ -151,6 +155,50 @@ async function autresFichesDeLaPersonne(p: PersonneTransmise): Promise<FicheLiee
   return fiches
     .filter((f) => cleNom(f.nom) === nom && cleNom(f.prenom) === prenom)
     .map(({ id, apporteurId }) => ({ id, apporteurId }));
+}
+
+/**
+ * Juste AVANT un envoi : la personne de la copie figée s'est-elle opposée, ou a-t-elle demandé
+ * l'effacement ? Fiche bloquée, ou adresse au registre d'opposition (une demande d'effacement y est
+ * inscrite) : oui. Une lecture en échec lève : rien ne part.
+ * - `certaine` : par l'adresse de la copie ;
+ * - `rapprochee` : par sa fiche d'aujourd'hui, ou par son numéro chez tous les apporteurs
+ *   (`peutEtreLaMeme`). Rien ne part, mais la copie se garde : elle peut parler de quelqu'un d'autre.
+ */
+export async function personneRetenue(
+  corps: string,
+  interlocuteurId: string | null,
+): Promise<"certaine" | "rapprochee" | null> {
+  const { personne } = JSON.parse(corps) as {
+    personne?: { nom?: unknown; prenom?: unknown; email?: unknown; telephone?: unknown };
+  };
+  const texte = (v: unknown) => (typeof v === "string" ? v : "");
+  const emailHash = hashEmailForLookup(texte(personne?.email));
+  const phoneHash = empreinteTelephone(texte(personne?.telephone));
+  const figee = { nom: texte(personne?.nom), prenom: texte(personne?.prenom) };
+  const ou = [
+    ...(emailHash ? [{ emailHash }] : []),
+    ...(phoneHash ? [{ phoneHash }] : []),
+    ...(interlocuteurId ? [{ id: interlocuteurId }] : []),
+  ];
+  if (ou.length === 0) return null;
+  const fiches = await prisma.apporteurListeInterlocuteur.findMany({
+    where: { OR: ou, effaceLe: null },
+    select: { nom: true, prenom: true, emailHash: true, bloqueLe: true },
+  });
+  const parAdresse = fiches.filter((f) => emailHash !== null && f.emailHash === emailHash);
+  const proches = fiches.filter((f) => !parAdresse.includes(f) && peutEtreLaMeme(figee, f));
+  if (parAdresse.some((f) => f.bloqueLe)) return "certaine";
+  const empreintes = [emailHash, ...proches.map((f) => f.emailHash)].filter((h) => h !== null);
+  const oppositions =
+    empreintes.length === 0
+      ? []
+      : await prisma.emailOpposition.findMany({
+          where: { emailHash: { in: empreintes } },
+          select: { emailHash: true },
+        });
+  if (oppositions.some((o) => o.emailHash === emailHash)) return "certaine";
+  return oppositions.length > 0 || proches.some((f) => f.bloqueLe) ? "rapprochee" : null;
 }
 
 /** Trace exigée AVANT le geste : des identifiants, jamais une saisie. */
