@@ -95,6 +95,19 @@ describe("DepotOpcoPanel — geste suivant", () => {
     expect(a.accord).toHaveBeenCalledWith({ dossierId: DOSSIER, accordEcritLe: "2026-10-02" });
   });
 
+  it("parts non recalculées : l'accord est enregistré, l'avertissement s'affiche", async () => {
+    a.accord.mockResolvedValue({
+      data: { dossierId: DOSSIER, avertissement: "Parts à vérifier." },
+    });
+    render(<DepotOpcoPanel {...props()} />);
+    fireEvent.change(screen.getByLabelText("Accord écrit le"), {
+      target: { value: "2026-10-02" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer l'accord" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Parts à vérifier.");
+    expect(screen.getByText("Accord enregistré.")).toBeTruthy();
+  });
+
   it("accord déjà daté : la date est pré-remplie", () => {
     render(<DepotOpcoPanel {...props({ accordEcritLe: "2026-09-30" })} />);
     expect((screen.getByLabelText("Accord écrit le") as HTMLInputElement).value).toBe("2026-09-30");

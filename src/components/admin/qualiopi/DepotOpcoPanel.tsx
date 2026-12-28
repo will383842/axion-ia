@@ -93,6 +93,8 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  // L'accord est enregistré, mais les parts du dossier n'ont pas suivi.
+  const [avertissement, setAvertissement] = useState<string | null>(null);
   const [depot, setDepot] = useState(props.depotFaitLe ?? "");
   const [numero, setNumero] = useState(props.numeroDossierExterne ?? "");
   const [accord, setAccord] = useState(props.accordEcritLe ?? "");
@@ -104,6 +106,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   function telecharger(): void {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
     startTransition(async () => {
       const res = await genererDossierPretADeposerAction({ sessionId: props.sessionId });
       if ("error" in res) {
@@ -123,6 +126,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   function envoyerEntreprise(): void {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
     if (props.dossierId === null) return;
     const dossierId = props.dossierId;
     startTransition(async () => {
@@ -143,6 +147,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   function arreterRelances(): void {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
     if (props.dossierId === null) return;
     const dossierId = props.dossierId;
     startTransition(async () => {
@@ -173,6 +178,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   function enregistrer(): void {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
     if (props.dossierId === null) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(depot)) {
       setError("Saisissez la date du dépôt.");
@@ -197,6 +203,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
   function enregistrerAccord(): void {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
     if (props.dossierId === null) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(accord)) {
       setError("Saisissez la date écrite sur l'accord.");
@@ -210,6 +217,7 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
         return;
       }
       setSuccess("Accord enregistré.");
+      setAvertissement(res.data.avertissement ?? null);
       router.refresh();
     });
   }
@@ -434,6 +442,14 @@ export function DepotOpcoPanel(props: DepotOpcoPanelProps): React.ReactElement {
           className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-success)]"
         >
           {success}
+        </p>
+      )}
+      {avertissement && (
+        <p
+          role="alert"
+          className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-warning-fg)]"
+        >
+          {avertissement}
         </p>
       )}
     </div>

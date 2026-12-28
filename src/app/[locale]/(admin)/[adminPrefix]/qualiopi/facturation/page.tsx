@@ -35,6 +35,7 @@ import {
 import { DossiersFinancementPanel } from "@/components/admin/qualiopi/DossiersFinancementPanel";
 import { EncaisserRapideButton } from "@/components/admin/qualiopi/EncaisserRapideButton";
 import type { DossierItem } from "@/components/admin/qualiopi/DossiersFinancementPanel";
+import { partDossier, SELECT_PART_DOSSIER } from "@/server/qualiopi/financements/parts-dossier";
 import { listClients } from "@/server/qualiopi/crm/clients";
 import {
   STATUTS_FACTURE_OUVERTE,
@@ -299,7 +300,8 @@ export default async function FacturationHubPage({
         montantAccordeCents: true,
         subrogation: true,
         client: { select: { raisonSociale: true } },
-        payeurs: { select: { id: true } },
+        notes: true,
+        payeurs: { select: SELECT_PART_DOSSIER, orderBy: { montantAttenduCents: "desc" } },
       },
     }),
     listClients(),
@@ -373,6 +375,8 @@ export default async function FacturationHubPage({
     montantAccordeCents: d.montantAccordeCents,
     subrogation: d.subrogation,
     nbPayeurs: d.payeurs.length,
+    notes: d.notes,
+    parts: d.payeurs.map(partDossier),
     depotFaitLe: d.depotFaitLe ? d.depotFaitLe.toISOString().slice(0, 10) : null,
     accordEcritLe: d.accordEcritLe ? d.accordEcritLe.toISOString().slice(0, 10) : null,
   }));

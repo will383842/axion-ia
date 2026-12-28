@@ -275,7 +275,7 @@ async function handleProductionAuJalon(): Promise<void> {
             // motif est journalisé, le passage suivant retentera.
             enEchec++;
             console.error(
-              `[documents-auto] production: ${production.type} refusée sur ${session.numero} — ${resultat.motif}`,
+              `[documents-auto] production: ${production.type} refusée sur ${session.numero} — ${resultat.motifJournal ?? resultat.motif}`,
             );
           }
         } catch (err) {

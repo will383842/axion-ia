@@ -51,6 +51,7 @@
 
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 import type { TypePayeur } from "./dossier-payeurs";
+import { htFactureNetCents, type FactureVivanteInput } from "./facture-vivante";
 
 /** Une créance du dossier, vue par ce module. */
 export interface CreanceFacturable {
@@ -60,6 +61,79 @@ export interface CreanceFacturable {
   montantAttenduCents: number;
   /** Facture DÉJÀ émise sur cette créance — `null` tant qu'elle ne l'est pas. */
   factureFormationId: string | null;
+  /** Factures non rattachées à la session qui couvrent cette créance (`imputerFacturesAvantReport`). */
+  dejaCouverte?: { numeros: string[]; depuisDevis: boolean };
+}
+
+/** Une facture vivante d'avant le report de la session, ou de son devis (`facturesAvantReport`). */
+export interface FactureAvantReport {
+  id: string;
+  numero: string;
+  /** `null` : émise depuis le devis, donc au nom de l'entreprise. */
+  sessionId: string | null;
+  montantHtCents: number;
+  avoirs?: NonNullable<FactureVivanteInput["avoirs"]>;
+  destinataireNom: string;
+  /** Créances de l'ANCIEN dossier que cette facture porte. */
+  dossierPayeurs: ReadonlyArray<{ payeurType: TypePayeur; payeurNom: string }>;
+}
+
+/**
+ * Un report laisse l'ancien dossier, ses créances et leurs factures sur l'ancienne session ; la session
+ * de remplacement ouvre un dossier neuf, aux créances « non facturées ». On reconnaît ici, dans le
+ * nouveau dossier, celles que ces factures couvrent déjà : même type de payeur, et même nom s'il y en a
+ * plusieurs. Les AUTRES créances restent facturables.
+ *
+ * `imputees` : les factures ainsi reconnues. Toute autre facture d'avant le report couvre la prestation
+ * entière : facture globale, facture de place, part d'un payeur absent du nouveau dossier, ou factures
+ * qui, ensemble et nettes de leurs avoirs, dépassent la part qu'elles couvrent.
+ */
+export function imputerFacturesAvantReport(
+  creances: ReadonlyArray<CreanceFacturable>,
+  factures: ReadonlyArray<FactureAvantReport>,
+): { creances: CreanceFacturable[]; imputees: Set<string> } {
+  const resultat = creances.map((c) => ({ ...c }));
+  const imputees = new Set<string>();
+  const rapprochees = factures.flatMap((f) => {
+    const parts =
+      f.sessionId === null
+        ? [{ payeurType: "entreprise" as const, payeurNom: f.destinataireNom }]
+        : f.dossierPayeurs;
+    const trouvees = parts.map((p) => {
+      const memeType = resultat.filter((c) => c.payeurType === p.payeurType);
+      return memeType.length === 1
+        ? memeType[0]
+        : memeType.find((c) => c.payeurNom === p.payeurNom);
+    });
+    const couvertes = new Set(trouvees.filter((c) => c !== undefined));
+    return couvertes.size === 0 || trouvees.includes(undefined) ? [] : [{ f, couvertes }];
+  });
+  for (const { f, couvertes } of rapprochees) {
+    const factureHtCents = rapprochees
+      .filter((r) => [...r.couvertes].some((c) => couvertes.has(c)))
+      .reduce((somme, r) => somme + htFactureNetCents(r.f), 0);
+    const attenduHtCents = [...couvertes].reduce((somme, c) => somme + c.montantAttenduCents, 0);
+    if (factureHtCents > attenduHtCents) continue;
+    imputees.add(f.id);
+    for (const c of couvertes) {
+      if (c.factureFormationId !== null && !c.dejaCouverte) continue;
+      c.factureFormationId ??= f.id;
+      c.dejaCouverte = {
+        numeros: [...(c.dejaCouverte?.numeros ?? []), f.numero],
+        depuisDevis: f.sessionId === null && c.dejaCouverte?.depuisDevis !== false,
+      };
+    }
+  }
+  return { creances: resultat, imputees };
+}
+
+/** Refus quand la prestation est facturée depuis le devis : le solde s'y facture aussi. */
+export function messageFactureDuDevis(numeros: ReadonlyArray<string>): string {
+  return (
+    `Cette prestation est déjà facturée, en tout ou en partie, depuis son devis : ${numeros.join(", ")}. ` +
+    "S'il reste un solde, facturez-le depuis le devis. Pour facturer depuis la session, annulez " +
+    "d'abord ce qui est facturé sur le devis par un avoir total (hors geste commercial)."
+  );
 }
 
 /**
@@ -129,11 +203,18 @@ export function choisirCreancePourFacture(
     // Même famille de garde que l'anti-double-émission par inscription en
     // inter-entreprises : chaque facture consomme un NUMÉRO LÉGAL, et facturer
     // deux fois la même créance réclame deux fois la même somme.
+    const couvertes = correspondantes.flatMap((c) => c.dejaCouverte ?? []);
+    const numeros = couvertes.flatMap((c) => c.numeros);
     return {
       ok: false,
       raison: "deja_facturee",
       message:
-        "Cette créance est déjà facturée. Annulez la facture existante avant d'en émettre une nouvelle.",
+        couvertes.length === 0
+          ? "Cette créance est déjà facturée. Annulez la facture existante avant d'en émettre une nouvelle."
+          : couvertes.every((c) => c.depuisDevis)
+            ? messageFactureDuDevis(numeros)
+            : `Cette créance est déjà facturée (${numeros.join(", ")}), avant le report de la session. ` +
+              "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
     };
   }
 

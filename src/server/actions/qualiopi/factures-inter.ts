@@ -43,6 +43,8 @@ import {
   destinataireFacture,
   checkFactureParInscription,
 } from "@/server/qualiopi/financements/inter-entreprises";
+import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { refusEntrepriseManquante } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
 import { NOM_ENTREPRISE_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
 import {
@@ -52,8 +54,10 @@ import {
 import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
   REFUS_EMISSION_EN_COURS,
+  SELECT_REMPLACANTE,
   facturesVivantesDeLaPlace,
   refusFactureGlobale,
+  refusSessionReportee,
   retenirSession,
   verrouillerInscription,
 } from "@/server/qualiopi/sessions/reaffectation";
@@ -96,6 +100,7 @@ export async function genererFactureParInscriptionAction(
     select: {
       id: true,
       estTestInterne: true,
+      statut: true,
       financementType: true,
       clientId: true,
       numeroDossierOpco: true,
@@ -117,6 +122,8 @@ export async function genererFactureParInscriptionAction(
       session: {
         select: {
           id: true,
+          statut: true,
+          sessionRemplacement: SELECT_REMPLACANTE,
           estTestInterne: true,
           interEntreprises: true,
           financementType: true,
@@ -149,10 +156,39 @@ export async function genererFactureParInscriptionAction(
     };
   }
 
+  const reportee = refusSessionReportee(enrollment.session);
+  if (reportee !== null) return { error: reportee };
+
+  // Sans employeur, la facture serait adressée au client de la SESSION, donc à une autre entreprise.
+  // CPF et France Travail n'en ont pas besoin. Un particulier qui paie lui-même (constat #5, plus
+  // bas) porte sa propre fiche client : seule l'ABSENCE de fiche est refusée, jamais une fiche sans
+  // raison sociale.
+  const refusEmployeur = refusEntrepriseManquante(enrollment.session, [enrollment], {
+    memeSortis: true,
+  });
+  if (refusEmployeur !== null) {
+    return {
+      error: `${refusEmployeur.motif} Si la personne paie elle-même, choisissez sa propre fiche client comme payeur.`,
+    };
+  }
+
+  // Le n° de dossier et l'OPCO de la session sont ceux de SON client : ils ne valent que pour lui
+  // (fiches fusionnées comprises), jamais pour un salarié d'une autre entreprise.
+  const fiches = await avecFichesSurvivantes({
+    interEntreprises: true,
+    clientId: enrollment.session.clientId,
+    enrollments: [{ clientId: enrollment.clientId }],
+  });
+  if (!fiches.ok) return { error: fiches.motif };
+  const payeurEstLeClient =
+    fiches.session.clientId !== null &&
+    fiches.session.enrollments[0]?.clientId === fiches.session.clientId;
+
   const resolved = resolveEnrollmentFinancement(enrollment, {
+    interEntreprises: true,
     financementType: enrollment.session.financementType,
     clientId: enrollment.session.clientId,
-    numeroDossierOpco: enrollment.session.numeroDossierOpco,
+    numeroDossierOpco: payeurEstLeClient ? enrollment.session.numeroDossierOpco : null,
     edofVerifieAt: enrollment.session.edofVerifieAt,
     ftDispositif: enrollment.session.ftDispositif,
     montantHtCents: enrollment.session.montantHtCents,
@@ -176,7 +212,8 @@ export async function genererFactureParInscriptionAction(
   const destinataire = destinataireFacture(resolved.financementType, {
     opcoSubrogation: enrollment.session.opcoSubrogation,
   });
-  const payeur = enrollment.client ?? enrollment.session.client;
+  // Jamais de repli sur le client de la session : c'est une autre entreprise.
+  const payeur = enrollment.client;
   const traineeNom = `${enrollment.trainee.prenom} ${enrollment.trainee.nom}`;
 
   let destinataireNom = "À compléter";
@@ -185,9 +222,18 @@ export async function genererFactureParInscriptionAction(
   if (destinataire === "opco") {
     // Libellé, pas slug : c'est le nom du destinataire imprimé sur la facture.
     // Cette branche est déjà gardée par `destinataire === "opco"` juste au-dessus.
-    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord.
-    const porteurOpco =
-      [payeur, enrollment.session.client].find((c) => referenceOpcoDuClient(c) !== null) ?? null;
+    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord. Le client de la
+    // session ne sert de repli que s'il est l'employeur ; sinon, l'OPCO d'un autre serait facturé.
+    const porteurOpco = [payeur, payeurEstLeClient ? enrollment.session.client : null].find(
+      (c) => referenceOpcoDuClient(c) !== null,
+    );
+    if (!porteurOpco) {
+      return {
+        error:
+          `Facture impossible : l'OPCO de ${payeur?.raisonSociale ?? "l'entreprise"} n'est pas ` +
+          "renseigné. Indiquez-le sur sa fiche client, puis recommencez.",
+      };
+    }
     destinataireNom = nomOpcoDuClient(porteurOpco);
   } else if (destinataire === "stagiaire") {
     destinataireNom = traineeNom;
@@ -287,6 +333,8 @@ export async function genererFactureParInscriptionAction(
               "Cette session vient de repasser en intra-entreprise : utilisez la facturation au niveau session.",
             );
           }
+          const reporteeDepuis = refusSessionReportee(sessionActuelle);
+          if (reporteeDepuis !== null) throw new EmissionRefusee(reporteeDepuis);
           if (actuelle.clientId !== enrollment.clientId) {
             throw new EmissionRefusee(
               "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
