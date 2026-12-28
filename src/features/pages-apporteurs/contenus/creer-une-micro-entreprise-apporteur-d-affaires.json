@@ -1,10 +1,11 @@
 {
   "slug": "creer-une-micro-entreprise-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Créer une micro-entreprise pour l'apport d'affaires ?",
+  "titre": "Apporteur d'affaires : créer sa micro-entreprise",
   "description": "Les étapes pour obtenir un numéro SIREN avant de signer avec Axion-IA.com : guichet public, ce qu'il faut préparer et liens officiels.",
   "h1": "Créer une micro-entreprise pour l'apport d'affaires ?",
   "h1Accent": "micro-entreprise",
+  "accroche": "La paperasse du démarrage freine souvent, surtout quand on ignore encore ce que l'on aura entre les mains ensuite.",
   "reponse": "La déclaration se fait en ligne, sur le guichet public des formalités des entreprises. Le numéro SIREN arrive ensuite, et c'est lui qui est demandé pour signer chez Axion-IA.com.",
   "chapo": "Cette page suit le chemin de la création. Elle ne dit pas quelle forme choisir pour vous.",
   "fil": "Créer sa micro-entreprise",
@@ -267,6 +268,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que trouverez-vous après votre numéro SIREN ?",
+    "accent": "SIREN",
+    "espace": "Une fois immatriculé et le contrat signé, l'espace personnel vous attend pour déclarer votre première entreprise, sans logiciel de suivi à choisir ni tableau à bâtir.",
+    "pageWeb": "Aucun site à monter soi-même quand on débute à son compte : hébergée chez Axion-IA.com, votre page web porte déjà votre nom devant les dirigeants.",
+    "carte": "Votre nouvelle activité prend forme avec une carte à imprimer, que vous remettrez aux premiers dirigeants rencontrés."
+  },
   "premierClient": {
     "intertitre": "Micro-entreprise créée : qui voir en premier ?",
     "accent": "qui voir",
