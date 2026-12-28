@@ -18,7 +18,7 @@ import { uploadToR2 } from "@/lib/r2-storage";
 // Plomberie PDF (charte, polices, nettoyage d'espaces) empruntée à `registre-pdf` : polices
 // enregistrées à son import ; aucun import direct du domaine Qualiopi (garde d'isolation).
 import { styles as base, txt, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
-import { DELAI_CONTESTATION_APPORTEUR_JOURS } from "../autofacture-donnees";
+import { DELAI_CONTESTATION_APPORTEUR_JOURS, libelleMois } from "../autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
 import { sha256Hex } from "./empreinte";
 import type { ContenuReleveV1, LigneReleve, PieceReleve, VirementReleve } from "./types";
@@ -281,6 +281,23 @@ export function ReleveMensuelPdf({
             </Section>
           </View>
         )}
+
+        {c.aVerser ? (
+          <Section titre={`À verser début ${libelleMois(c.aVerser.moisVersement)}`}>
+            <Rangee
+              libelle="Somme à virer (TVA comprise le cas échéant)"
+              valeur={eur(c.aVerser.totalTtcCents)}
+              fort
+            />
+            {c.aVerser.repriseEnAttenteCents ? (
+              <Text style={styles.ligne}>
+                {txt(
+                  `Reprise en attente : ${eur(c.aVerser.repriseEnAttenteCents)} HT, pas encore déduite de cette somme.`,
+                )}
+              </Text>
+            ) : null}
+          </Section>
+        ) : null}
 
         {(c.report.facturesNonVirees.length > 0 ||
           c.report.enAttenteAutofacture.length > 0 ||

@@ -123,6 +123,7 @@ const VARIABLES = [
   "SEO_EQUIPE_PLAFOND_SEMAINE_USD",
   "SEO_EQUIPE_PLAFOND_MENSUEL_USD",
   "SENTRY_READ_TOKEN",
+  "SENTRY_ORG_SLUG",
 ];
 // Site seulement : jamais transmises au worker (aucun code du worker ne les lit).
 const VARIABLES_SITE_SEULEMENT = [

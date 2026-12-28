@@ -26,6 +26,7 @@ import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import {
   dateLongue,
   TEXTES_ANCIENS as A,
+  TEXTES_VERSEMENT_AU_DIX as D,
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_PART_PARRAINAGE_V10 as P,
 } from "./textes-v10/commissions";
@@ -92,6 +93,7 @@ export function VueMesCommissionsV10({
           c={l.c}
           entreprise={l.entreprise}
           contexte={contexte}
+          auDix={!!vue.versementMensuel?.auDix}
           origine={challenges?.origines.get(l.c)}
           prime={challenges ? (challenges.primes.get(l.c) ?? null) : undefined}
         />
@@ -138,6 +140,11 @@ export function VueMesCommissionsV10({
 
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
+          {vue.versementMensuel?.resume.map((l) => (
+            <p key={l} className="text-[18px] font-bold">
+              {l}
+            </p>
+          ))}
           {virements.map((v, i) => (
             <ChiffreProchainVersement
               key={v.numero}
@@ -223,7 +230,7 @@ export function VueMesCommissionsV10({
         >
           {T.commentTitre}
         </h2>
-        {A.comment.map((l) => (
+        {(vue.versementMensuel?.auDix ? D.comment : A.comment).map((l) => (
           <p key={l} className="mt-2 text-[18px]">
             {l}
           </p>

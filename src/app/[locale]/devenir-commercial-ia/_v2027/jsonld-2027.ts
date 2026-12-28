@@ -12,12 +12,20 @@ import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { buildApporteurJobPostingJsonLd } from "@/lib/seo/job-posting-apporteur";
 
 import { ANNEXES } from "./annexes-2027";
-import { CHEMIN, DATE_MAJ_ISO, DESCRIPTION_META, FAQ, TITRE_META } from "./contenu-2027";
+import {
+  CHEMIN,
+  DATE_MAJ_ISO,
+  DESCRIPTION_META,
+  FAQ,
+  FAQ_FACEBOOK,
+  TITRE_META,
+  type QuestionApporteur,
+} from "./contenu-2027";
 
-/** Les questions affichées par le corps commun : le même texte que la liste visible. */
-const faqVisible = () =>
+/** Les questions affichées par la page : le même texte que la liste visible. */
+const faqVisible = (questions: ReadonlyArray<QuestionApporteur>) =>
   faqApporteurs(
-    FAQ.map((f) => ({ question: f.q, reponse: f.r })),
+    questions.map((f) => ({ question: f.q, reponse: f.r })),
     DATE_MAJ_ISO,
   );
 
@@ -31,7 +39,7 @@ export function jsonLdLandingApporteurs2027() {
     ariane: true,
     dateModified: DATE_MAJ_ISO,
   });
-  return [webPage, faqVisible(), buildApporteurJobPostingJsonLd("fr")] as const;
+  return [webPage, faqVisible(FAQ), buildApporteurJobPostingJsonLd("fr")] as const;
 }
 
 export function jsonLdAnnexeFacebook2027() {
@@ -53,6 +61,6 @@ export function jsonLdAnnexeFacebook2027() {
         { name: "Apporteurs d’affaires", href: chemin },
       ],
     }),
-    faqVisible(),
+    faqVisible(FAQ_FACEBOOK),
   ] as const;
 }

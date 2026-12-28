@@ -24,6 +24,10 @@ vi.mock("../examen-commission", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurReseau: { findMany: async () => [] },
+    apporteurAvenant: { findMany: async () => [] },
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
     presentationEntreprise: {
       findMany: async ({ where }: { where: { apporteurId: string } }) =>
         where.apporteurId === MOI

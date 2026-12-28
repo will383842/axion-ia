@@ -10,6 +10,10 @@ const redisSet = vi.fn();
 const dejaCree = vi.fn();
 const contexte = vi.fn();
 const prefixe = vi.fn((): string | null => "pfx-essai");
+const exigerAdmin = vi.fn();
+const journal = vi.fn();
+const transactions = vi.fn();
+let expiration = false;
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
 vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => prefixe() }));
@@ -28,6 +32,7 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
       $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+        transactions();
         const precedent = verrou;
         let liberer: () => void = () => undefined;
         verrou = new Promise<void>((r) => {
@@ -35,10 +40,12 @@ vi.mock("@/lib/prisma", () => {
         });
         await precedent;
         try {
-          return await fn({
+          const sortie = await fn({
             $executeRaw: async () => 1,
             coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
           });
+          if (expiration) throw new Error("Transaction already closed");
+          return sortie;
         } finally {
           liberer();
         }
@@ -65,9 +72,20 @@ vi.mock("@/server/actions/content-gen/campaign-wizard", () => ({
   createCampaignFromWizard: (...a: unknown[]) => creer(...a),
 }));
 vi.mock("@/server/actions/content-gen/coverage", () => ({
-  launchCampaign: (...a: unknown[]) => lancer(...a),
   pauseCampaign: (...a: unknown[]) => pause(...a),
   resumeCampaign: vi.fn(),
+}));
+
+vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
+  ...((await reel()) as object),
+  basculerLancement: async (...a: unknown[]) => {
+    await lancer(...a);
+    return { statut: "running", recurringSchedule: null };
+  },
+}));
+vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => exigerAdmin() }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({
+  logActivity: (...a: unknown[]) => journal(...a),
 }));
 
 import {
@@ -120,6 +138,10 @@ beforeEach(() => {
   revalidatePath.mockReset();
   rafraichirCompteurs.mockReset();
   prefixe.mockReset().mockReturnValue("pfx-essai");
+  exigerAdmin.mockReset().mockResolvedValue({ userId: "u1", email: "a@x.test", role: "admin" });
+  journal.mockReset();
+  transactions.mockReset();
+  expiration = false;
   let n = 0;
   creer.mockImplementation(async () => ({ ok: true, campaignId: `c${++n}`, status: "draft" }));
 });
@@ -593,5 +615,42 @@ describe("nouvelle campagne : contexte relu sous le verrou, état réel après e
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
     expect(decode(vers)).toContain("Aucune campagne lancée");
     expect(decode(vers)).toContain("brouillons sont dans Campagnes");
+  });
+});
+
+describe("nouvelle campagne : verrou unique, journal, garde administrateur", () => {
+  const decode = (v: string): string => decodeURIComponent(v).replace(/\+/g, " ");
+
+  it("le verrou n'est pris qu'une fois", async () => {
+    await destination(lancerNouvelleCampagne(formulaire()));
+    expect(transactions).toHaveBeenCalledTimes(1);
+  });
+
+  it("le journal de lancement est écrit", async () => {
+    await destination(lancerNouvelleCampagne(formulaire()));
+    expect(journal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "content-gen.campaign.launch",
+        targetType: "CoverageCampaign",
+        targetId: "c1",
+        changes: { recurringSchedule: null, statut: "running" },
+      }),
+    );
+  });
+
+  it("rôle refusé par requireAdmin : rien n'est lancé", async () => {
+    exigerAdmin.mockRejectedValue(new Error("forbidden"));
+    role.mockReturnValue("secretaire");
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(creer).not.toHaveBeenCalled();
+    expect(lancer).not.toHaveBeenCalled();
+    expect(decode(vers)).toContain("Réservé aux administrateurs");
+  });
+
+  it("transaction qui expire après le lancement : succès, journal une fois", async () => {
+    expiration = true;
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(vers).toContain("fait=");
+    expect(journal).toHaveBeenCalledTimes(1);
   });
 });

@@ -130,6 +130,21 @@ export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
   return retenu;
 }
 
+/** Les avenants enregistrés dont la version cible atteint `min`, du premier pris d'effet au dernier. */
+export function avenantsDeVersion(
+  avenants: unknown,
+  min: string,
+): Array<{ avenant: unknown; effet: Date }> {
+  return avenantsEnregistres(avenants).filter((x) =>
+    versionAtteint(versionCibleUnAvenant(x.avenant), min),
+  );
+}
+
+/** Une version de contrat lue atteint-elle `min` ? Illisible : non. */
+export function versionContratAtteint(version: unknown, min: string): boolean {
+  return versionAtteint(version, min);
+}
+
 const VERSIONS_SANS_EFFET_SUR_LA_BASCULE: readonly unknown[] = ["2.12", "2.13"];
 
 /**
