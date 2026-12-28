@@ -1,7 +1,7 @@
 /**
  * Interrupteur `espace_client.actif` (ADR 0086) : `eteint` | `essai` | `ouvert`, dans `settings` sous la
- * forme `{"etat": …}`. Lu À CHAQUE REQUÊTE, côté serveur. Clé absente, valeur inconnue ou base
- * illisible = éteint. `essai` ne vaut que pour les fiches de test interne.
+ * forme `{"etat": …}`. Lu À CHAQUE REQUÊTE, côté serveur. Clé absente ou valeur inconnue = éteint. Base
+ * illisible = fermé aussi ; seul `lireInterrupteur` le distingue, pour dire l'échec au lieu d'un 404. `essai` ne vaut que pour les fiches de test interne.
  *
  * Rien ici ne l'allume : la bascule viendra avec la console, sur décision du dirigeant.
  */
@@ -24,10 +24,15 @@ export function ouvertPour(etat: EtatEspaceClient, ficheDeTest: boolean): boolea
   return etat === "ouvert" || (etat === "essai" && ficheDeTest);
 }
 
-/** Dans une transaction, passer SON client : une seconde connexion prise en route épuiserait la réserve. */
-export async function lireEtatEspaceClient(
-  db: { setting: Pick<typeof prisma.setting, "findUnique"> } = prisma,
-): Promise<EtatEspaceClient> {
+type Lecteur = { setting: Pick<typeof prisma.setting, "findUnique"> };
+
+/**
+ * L'état, ou `illisible`, qui n'ouvre JAMAIS rien. Ne lève pas. Dans une transaction, passer SON client :
+ * une seconde connexion prise en route épuiserait la réserve.
+ */
+export async function lireInterrupteur(
+  db: Lecteur = prisma,
+): Promise<EtatEspaceClient | "illisible"> {
   try {
     const ligne = await db.setting.findUnique({
       where: { key: CLE_ESPACE_CLIENT },
@@ -35,6 +40,12 @@ export async function lireEtatEspaceClient(
     });
     return etatDepuisReglage(ligne?.value);
   } catch {
-    return "eteint";
+    return "illisible";
   }
+}
+
+/** Pour qui n'a pas à distinguer la panne : illisible vaut éteint. */
+export async function lireEtatEspaceClient(db: Lecteur = prisma): Promise<EtatEspaceClient> {
+  const lu = await lireInterrupteur(db);
+  return lu === "illisible" ? "eteint" : lu;
 }

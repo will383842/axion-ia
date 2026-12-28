@@ -25,6 +25,9 @@ export const ROLES: readonly RoleEspace[] = [
 
 export type PageEspace = "accueil" | "documents" | "compte";
 
+/** Nombre de lignes lues au plus. Même valeur que `MAX_AFFICHES` du serveur : un test compare les deux. */
+export const MAX_AFFICHES = 200;
+
 export interface CadreEspace {
   /** Nom affiché de la personne connectée. */
   readonly personne: string;
@@ -61,6 +64,7 @@ export interface PrestationResumee {
   readonly type: TypePrestation;
   /** Nom de l'offre, jamais le titre interne du projet (Q4). */
   readonly libelle: string;
+  /** Vide quand le rôle ne voit pas la pièce qui porte ce numéro : rien n'est alors écrit. */
   readonly numero: string;
   readonly statut: StatutPrestation;
   /** Absent pour un coaching : aucun avancement en V1 (Q13), même si une étape est fournie. */

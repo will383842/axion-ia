@@ -9,7 +9,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: { setting: { findUnique: d.lire } } }))
 
 import { lienEspaceClientValide } from "@/lib/email/lien-espace-client";
 import { SITE_URL } from "@/lib/site-url";
-import { vientDuSite } from "../acces/http";
+import { refuserSiFerme, vientDuSite, versPage } from "../acces/http";
 import {
   aFormeDeJeton,
   estBoitePartagee,
@@ -18,7 +18,12 @@ import {
   plafondLiensParHeure,
   sessionVivante,
 } from "../acces/regles";
-import { etatDepuisReglage, lireEtatEspaceClient, ouvertPour } from "../interrupteur";
+import {
+  etatDepuisReglage,
+  lireEtatEspaceClient,
+  lireInterrupteur,
+  ouvertPour,
+} from "../interrupteur";
 import {
   CHEMIN_ACCES,
   CHEMIN_ACCES_INVALIDE,
@@ -26,6 +31,7 @@ import {
   CHEMIN_DEMANDER_ENVOI,
   CHEMIN_ENTRER,
   CHEMIN_QUITTER,
+  CHEMIN_QUITTER_PARTOUT,
   CHEMIN_VALIDER,
   COOKIE_PRE_ENTREE,
   COOKIE_SESSION,
@@ -95,6 +101,18 @@ describe("interrupteur : fermé par défaut", () => {
     (v) => expect(etatDepuisReglage(v)).toBe("eteint"),
   );
 
+  it("illisible se distingue d'éteint, et n'ouvre rien : 404, ou la réponse prévue", async () => {
+    d.lire.mockRejectedValue(new Error("panne"));
+    expect(await lireInterrupteur()).toBe("illisible");
+    expect((await refuserSiFerme("fr"))?.status).toBe(404);
+    const prevue = versPage("/fr/espace-client/documents?echec=1");
+    expect(await refuserSiFerme("fr", prevue)).toBe(prevue);
+    expect((await refuserSiFerme("en", prevue))?.status).toBe(404);
+    d.lire.mockReset().mockResolvedValue(null);
+    expect((await refuserSiFerme("fr", prevue))?.status).toBe(404);
+    d.lire.mockReset();
+  });
+
   it("base illisible : éteint", async () => {
     d.lire.mockRejectedValueOnce(new Error("panne"));
     expect(await lireEtatEspaceClient()).toBe("eteint");
@@ -126,6 +144,7 @@ describe("chemins", () => {
       "/fr/espace-client",
       "/fr/espace-client/",
       "/fr/espace-client/documents",
+      CHEMIN_QUITTER_PARTOUT,
       "/fr/espace-client/acces-invalide/x",
       "/fr/espace-client/demander-acces/x",
       "/fr/espace-client/accessoires",

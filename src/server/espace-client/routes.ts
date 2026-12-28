@@ -17,7 +17,10 @@ export const CHEMIN_VALIDER = `${CHEMIN_ACCES}/valider`;
 export const CHEMIN_ACCES_INVALIDE = `${CHEMIN_ESPACE_CLIENT}/acces-invalide`;
 export const CHEMIN_DEMANDER = `${CHEMIN_ESPACE_CLIENT}/demander-acces`;
 export const CHEMIN_DEMANDER_ENVOI = `${CHEMIN_DEMANDER}/envoi`;
+/** POST : quitter cet appareil. */
 export const CHEMIN_QUITTER = `${CHEMIN_ESPACE_CLIENT}/quitter`;
+/** POST : quitter tous les appareils, pour cette entreprise seulement. */
+export const CHEMIN_QUITTER_PARTOUT = `${CHEMIN_QUITTER}/partout`;
 
 /** Dix minutes entre le clic sur le lien et le bouton « Entrer ». Valeur : le jeton du lien. */
 export const COOKIE_PRE_ENTREE = "__Secure-espace_client_entree";

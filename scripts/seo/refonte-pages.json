@@ -310,6 +310,9 @@
     "espace-ressources": {
       "exclu": "espace connecté, noindex voulu"
     },
+    "espace-client": {
+      "exclu": "espace connecté, noindex voulu"
+    },
     "verifier-attestation": {
       "exclu": "page à jeton ou personnelle, noindex voulu"
     },

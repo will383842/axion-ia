@@ -42,12 +42,28 @@ export function EtiquetteDocument({ document: d }: { document: DocumentClient })
 /** Accordé avec « pièce » : juste pour un devis comme pour une facture. */
 export function MentionRemplacement({ document: d }: { document: DocumentClient }) {
   if (!d.remplaceePar) return null;
-  return <span className="sub">{`Remplacée par N°\u00a0${d.remplaceePar}`}</span>;
+  return <span className="sub ref">{`Remplacée par N°\u00a0${d.remplaceePar}`}</span>;
+}
+
+/** Au téléphone, « N° FAC-2026-001 » passe à la ligne en entier, jamais coupé à un tiret. */
+export function TitreDocument({ titre }: { titre: string }) {
+  const debut = titre.search(/N°\u00a0\S/);
+  if (debut < 0) return titre;
+  const fin = titre.indexOf(" ", debut);
+  const reste = fin < 0 ? titre.length : fin;
+  return (
+    <span>
+      {titre.slice(0, debut)}
+      <span className="ref">{titre.slice(debut, reste)}</span>
+      {titre.slice(reste)}
+    </span>
+  );
 }
 
 export function LigneDocument({ document: d }: { document: DocumentClient }) {
   const contexte = [d.prestation, d.date].filter(Boolean).join(" · ");
-  const titre = d.remplaceePar ? <s>{d.titre}</s> : d.titre;
+  const intitule = <TitreDocument titre={d.titre} />;
+  const titre = d.remplaceePar ? <s>{intitule}</s> : intitule;
   return (
     <li className="doc">
       <span className="pic sd">

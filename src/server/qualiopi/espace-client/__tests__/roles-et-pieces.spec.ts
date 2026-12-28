@@ -17,14 +17,14 @@ import {
   INSCRIPTIONS,
 } from "./jeu-d-essai.spec-util";
 
-const P_A = construirePerimetre(A, [], null)!;
+const P_A = construirePerimetre(A, [], null, [])!;
 
 describe("matrice des rôles", () => {
   const MATRICE: Record<FamillePiece, [boolean, boolean, boolean, boolean]> = {
     //                        Responsable, Facturation, Formation-RH, Lecteur
     devis_factures: [true, true, false, false],
     conventions: [true, true, true, false],
-    attestations_nominatives: [true, false, true, false],
+    certificats: [true, false, true, false],
     documents_projet: [true, false, true, true],
     agregats: [true, false, true, true],
   };
@@ -51,36 +51,49 @@ describe("matrice des rôles", () => {
       devis: lire(DEVIS, c.devis).length > 0,
       factures: lire(FACTURES, c.factures).length > 0,
       conventions: lire(DOCUMENTS, c.conventions).length > 0,
-      attestations: lire(DOCUMENTS, c.attestations).length > 0,
+      certificats: lire(DOCUMENTS, c.certificats).length > 0,
       documentsProjet: lire(DOCUMENTS_PROJET, c.documentsProjet).length > 0,
     };
     expect(vues).toEqual({
       devis: peutVoir(role, "devis_factures"),
       factures: peutVoir(role, "devis_factures"),
       conventions: peutVoir(role, "conventions"),
-      attestations: peutVoir(role, "attestations_nominatives"),
+      certificats: peutVoir(role, "certificats"),
       documentsProjet: peutVoir(role, "documents_projet"),
     });
   });
 
-  it("le Lecteur ne voit ni facture, ni devis, ni attestation", () => {
+  it("le Lecteur ne voit ni facture, ni devis, ni certificat", () => {
     const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS);
     expect(lire(FACTURES, c.factures)).toEqual([]);
     expect(lire(DEVIS, c.devis)).toEqual([]);
-    expect(lire(DOCUMENTS, c.attestations)).toEqual([]);
+    expect(lire(DOCUMENTS, c.certificats)).toEqual([]);
   });
 
   it("hors liste blanche, aucun type ne sort, même pour le Responsable", () => {
     const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS);
-    const vus = [...lire(DOCUMENTS, c.conventions), ...lire(DOCUMENTS, c.attestations)];
+    const vus = [...lire(DOCUMENTS, c.conventions), ...lire(DOCUMENTS, c.certificats)];
     const types = new Set(DOCUMENTS.filter((d) => vus.includes(d.id)).map((d) => d.type));
-    expect([...types].sort()).toEqual([
-      "attestation",
-      "certificat_realisation",
-      "convention",
-      "programme",
-    ]);
+    expect([...types].sort()).toEqual(["certificat_realisation", "convention", "programme"]);
   });
+});
+
+describe("aucune attestation en V1", () => {
+  it.each(ROLES_ESPACE_CLIENT)(
+    "%s : ni complète, ni partielle, alors que le jeu en contient",
+    (role) => {
+      const partielles = DOCUMENTS.filter((x) => x.type === "attestation").map((x) => ({
+        ...x,
+        id: `partielle-${x.id}`,
+        type: "attestation_partielle",
+      }));
+      const tous = [...DOCUMENTS, ...partielles];
+      const c = clausesPiecesPour(P_A, role, INSCRIPTIONS);
+      const vus = [...lire(tous, c.conventions), ...lire(tous, c.certificats)];
+      expect(partielles.length).toBeGreaterThan(5);
+      expect(vus.filter((id) => id.includes("attestation"))).toEqual([]);
+    },
+  );
 });
 
 describe("ce qui ferme un accès", () => {

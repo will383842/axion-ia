@@ -19,9 +19,11 @@ import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-g
 import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
   REFUS_EMISSION_EN_COURS,
+  REFUS_SESSION_CHANGEE,
   refusChangementEmployeur,
   refusPassageInter,
   refusRetourIntra,
+  retenirSessionDeLaPlace,
   verrouillerInscription,
   verrouillerSession,
 } from "@/server/qualiopi/sessions/reaffectation";
@@ -124,8 +126,11 @@ export async function setEnrollmentFinancementAction(
 
   try {
     const refus = await prisma.$transaction(async (tx) => {
+      // La session AVANT la place, comme le retour en intra : sinon les deux s'interbloquent.
+      const retenue = await retenirSessionDeLaPlace(tx, v.enrollmentId);
       const actuelle = await verrouillerInscription(tx, v.enrollmentId);
-      if (actuelle === null) return "Inscription introuvable";
+      if (retenue === null || actuelle === null) return "Inscription introuvable";
+      if (actuelle.sessionId !== retenue.sessionId) return REFUS_SESSION_CHANGEE;
       const change = data.clientId !== undefined && data.clientId !== actuelle.clientId;
       if (data.clientId !== undefined) {
         const motif = await refusChangementEmployeur(tx, v.enrollmentId, actuelle, data.clientId);
