@@ -306,21 +306,6 @@
   font-weight: 400;
   color: var(--color-fg-muted);
 }
-.p27 .mt-coche {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-.p27 .mt-coche-fond {
-  fill: var(--color-terracotta);
-}
-.p27 .mt-coche-trait {
-  fill: none;
-  stroke: var(--color-paper);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .p27 .mt-duo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -499,12 +484,6 @@
 
 /* ═════ Méthodologie et Transparence : dessin de la maquette (28/12/2026). Tout ce qui suit est borné à ces deux
    pages : la charte éditoriale et les corrections, qui lisent la même feuille, gardent leur rendu. ═════ */
-.p27:is([data-page="methodologie"], [data-page="transparence"]) {
-  /* Même largeur utile et même respiration que l'accueil et la maquette. */
-  --container: calc(1240px + 2 * var(--gutter));
-  --sec-v: clamp(2.5rem, 6vw, 6.5rem);
-}
-
 /* Héros : dégradé vers le pêche, barre orange. */
 .p27:is([data-page="methodologie"], [data-page="transparence"]) .mt-hero {
   position: relative;
@@ -614,6 +593,16 @@
   .p27:is([data-page="methodologie"], [data-page="transparence"]) .mt-vis,
   .p27:is([data-page="methodologie"], [data-page="transparence"]) .mt-etiq {
     margin-top: 136px;
+  }
+}
+
+/* « Transparence » est plus long que « 4 temps » : rond plus grand, 8 px au moins entre le mot et le bord. */
+@media (min-width: 480px) {
+  .p27:is([data-page="transparence"]) .mt-cachet {
+    --cd: 144px;
+  }
+  .p27:is([data-page="transparence"]) .mt-etiq {
+    margin-top: 152px;
   }
 }
 
@@ -847,10 +836,10 @@
 .p27:is([data-page="methodologie"], [data-page="transparence"]) .mt-col.mt-col--ia li .mt-pic {
   color: var(--color-pep-safran);
 }
+/* Droits : titre, liste, puis boutons et liens (ordre de lecture) ; deux colonnes sur ordinateur par la grille. */
 .p27 .mt-dr {
   display: grid;
-  gap: var(--s-4);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
 }
 .p27:is([data-page="methodologie"], [data-page="transparence"]) .mt-droits li {
   border: 1.5px solid var(--color-terracotta);
@@ -917,7 +906,22 @@
   }
   .p27 .mt-dr {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: var(--s-8);
+    grid-template-areas:
+      "titre droits"
+      "actions droits";
+    column-gap: var(--s-8);
+  }
+  .p27 .mt-dr-titre {
+    grid-area: titre;
+    align-self: end;
+  }
+  .p27 .mt-dr-droits {
+    grid-area: droits;
+    align-self: center;
+  }
+  .p27 .mt-dr-actions {
+    grid-area: actions;
+    align-self: start;
   }
 }
 @media (min-width: 768px) {

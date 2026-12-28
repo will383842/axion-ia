@@ -131,13 +131,23 @@ export function CorpsTransparence2027() {
       {/* 3. Vos données et vos droits */}
       <Section fond="sable" id="donnees" etiquette="t-don">
         <div className="mt-dr">
-          <div>
+          <div className="mt-dr-titre">
             <Titre
               niveau={2}
               id="t-don"
               large
               texte={{ avant: "Vos données et ", accent: "vos droits" }}
             />
+          </div>
+          <div className="mt-dr-droits">
+            <p className="mt-sous">{DONNEES.sous}</p>
+            <ul className="mt-droits" aria-label="Vos droits">
+              {DONNEES.droits.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-dr-actions">
             <div className="mt-actions">
               <Link className="p27-btn" href={DONNEES.bouton.href} prefetch={false}>
                 {DONNEES.bouton.libelle}
@@ -150,14 +160,6 @@ export function CorpsTransparence2027() {
                 </Link>
               ))}
             </p>
-          </div>
-          <div>
-            <p className="mt-sous">{DONNEES.sous}</p>
-            <ul className="mt-droits" aria-label="Vos droits">
-              {DONNEES.droits.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
           </div>
         </div>
       </Section>

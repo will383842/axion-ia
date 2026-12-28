@@ -44,6 +44,29 @@ describe("règle CSS de la carte d'appel du pied", () => {
   });
 });
 
+describe("pages qui finissent par « Nous écrire » (aide, légales, Presse)", () => {
+  const regle = [...css.matchAll(/([^{}]*\.ai-nuit[^{}]*)\{([^{}]*)\}/g)];
+
+  it("une règle à part : trois marqueurs, chacun avec son lien de contact, la carte seule masquée", () => {
+    expect(regle).toHaveLength(1);
+    expect(regle[0]![1]!.replace(/\s+/g, " ").trim()).toBe(
+      'body:has(main :is(.ai-nuit a[href$="/contact"], .l-final a[href$="/contact"], .pr-final a[href^="mailto:"])) .pd-pied .pd-appel',
+    );
+    expect(regle[0]![2]!.trim()).toBe("display: none;");
+  });
+
+  it.each([
+    ["ai-nuit", `${PAGES}/centre-aide/_v2027/CorpsAide.tsx`, 'href="/fr/contact"'],
+    ["l-final", `${PAGES}/mentions-legales/_v2027/CorpsLegal.tsx`, 'href="/fr/contact"'],
+    ["pr-final", `${PAGES}/presse/_v2027/Corps.tsx`, "href={mailto("],
+  ])("`.%s` contient le lien de contact visé", (classe, fichier, lien) => {
+    const source = lire(fichier);
+    const debut = source.indexOf(`className="${classe}"`);
+    expect(debut).toBeGreaterThan(-1);
+    expect(source.slice(debut, debut + 900)).toContain(lien);
+  });
+});
+
 describe("encadré de fin marqué sur les pages 2027", () => {
   it.each([
     ["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`],
