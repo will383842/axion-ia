@@ -482,7 +482,8 @@ describe("deux entreprises, une session inter commune", () => {
       const lues = await lireMesPrestations(m);
       const vues = lues!.prestations.flatMap((p) => p.sessions);
       expect(vues.map((s) => s.nbInscrits)).toEqual([1, 1]);
-      expect(vues.map((s) => s.presence?.tauxPct ?? null)).toEqual([null, null]);
+      expect(vues.map((s) => s.presence?.taux ?? null)).toEqual([null, null]);
+      expect(vues.map((s) => s.satisfaction)).toEqual([undefined, undefined]);
       expect(vues.some((s) => s.presence?.phrase === "Formation réalisée")).toBe(true);
     }
   });

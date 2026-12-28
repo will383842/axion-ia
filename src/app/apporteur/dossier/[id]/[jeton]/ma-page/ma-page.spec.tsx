@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   useRouter: () => ({ refresh: () => undefined }),
   usePathname: () => "/",
+  redirect: (adresse: string) => {
+    throw Object.assign(new Error("redirection"), { adresse });
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => "invalide"),
@@ -88,10 +91,11 @@ describe("Ma page web", () => {
     expect(html).toContain("pas disponible");
     expect(html).not.toContain("Envoyer ma page web pour relecture");
   });
-  it.each([
-    ["mode restreint", { restreint: true }],
-    ["dossier non signé", { statut: "dossier_en_cours" }],
-  ])("%s : écran neutre", async (_n, over) => {
+  it("dossier non signé : retour à l'accueil, pas « Lien invalide »", async () => {
+    h.dossier = dossier({ statut: "dossier_en_cours" });
+    await expect(rendre()).rejects.toMatchObject({ adresse: `/apporteur/dossier/${ID}/jeton` });
+  });
+  it.each([["mode restreint", { restreint: true }]])("%s : écran neutre", async (_n, over) => {
     h.dossier = dossier(over);
     const html = await rendre();
     expect(html).not.toContain("Ma page web");

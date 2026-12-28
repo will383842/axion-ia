@@ -101,6 +101,13 @@ describe("devis signé et solde annulé par avoir", () => {
     expect(await signalements()).toEqual(NON_FACTURE);
   });
 
+  it("avoir partiel sur un solde non encaissé : 500,00 restent à facturer, l'équipe juge", async () => {
+    devisFindMany.mockResolvedValue(devis(ACOMPTE, facture(70_000, "emise", [avoir(-50_000)])));
+    const s = await signalements();
+    expect(s).toEqual(NON_FACTURE);
+    expect(s.some(signalementDejaConnue)).toBe(false);
+  });
+
   it("solde refait après l'avoir : de nouveau entièrement facturé", async () => {
     devisFindMany.mockResolvedValue(
       devis(ACOMPTE, facture(70_000, "emise", [avoir(-70_000)]), facture(70_000, "emise")),
@@ -109,7 +116,11 @@ describe("devis signé et solde annulé par avoir", () => {
   });
 
   it.each([
-    ["avoir partiel (il reste 200,00 à payer)", facture(70_000, "emise", [avoir(-50_000)])],
+    ["solde payé, avoir partiel de remboursement", facture(70_000, "payee", [avoir(-50_000)])],
+    [
+      "solde en partie encaissé, avoir partiel",
+      facture(70_000, "partiellement_payee", [avoir(-50_000)], ["succeeded"]),
+    ],
     ["avoir en brouillon", facture(70_000, "emise", [avoir(-70_000, { statut: "brouillon" })])],
     ["avoir annulé", facture(70_000, "emise", [avoir(-70_000, { statut: "annulee" })])],
     ["geste commercial", facture(70_000, "emise", [avoir(-70_000, { gesteCommercial: true })])],

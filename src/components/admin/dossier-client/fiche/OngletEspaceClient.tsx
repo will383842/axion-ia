@@ -537,6 +537,14 @@ function Journal({ lignes }: { lignes: readonly LigneDuJournal[] | null }): Reac
       <h2 id="espace-client-journal" className={titreCls}>
         Journal des accès
       </h2>
+      {(lignes ?? [])
+        .filter((l) => l.aSignaler)
+        .map((l) => (
+          <p key={l.id} className={`${texteCls} break-words`}>
+            <span className="font-medium">Responsable retiré par un autre membre</span> :{" "}
+            {l.personne}, par {l.auteur}, le {formatDateFrShort(l.le)}.
+          </p>
+        ))}
       {lignes === null ? (
         <p role="status" className={texteCls}>
           Lecture impossible pour le moment. Rechargez la page.

@@ -27,6 +27,7 @@ import {
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { ContratLisible } from "../ContratLisible";
+import { RetourEspace } from "../RetourEspace";
 import { TEXTES } from "../textes";
 import {
   resumeCeQuiChange,
@@ -119,6 +120,7 @@ export default async function AvenantPage({ params }: PageProps) {
           titre={AVENANT.aucune}
           ligne={AVENANT.aucuneLigne}
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }

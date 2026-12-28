@@ -26,7 +26,7 @@ import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { getAgendaFenetre } from "@/features/admin-agenda/queries";
 import { auth } from "@/auth";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { masqueLesCandidats, peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { AgendaTimeline } from "@/components/admin/agenda/AgendaTimeline";
 import { PoserIndisponibiliteForm } from "@/components/admin/agenda/PoserIndisponibiliteForm";
 import { RendezVousForm } from "@/components/admin/agenda/RendezVousForm";
@@ -148,8 +148,14 @@ export default async function AgendaPage({
   // savoir « occupé de 14 h à 14 h 45 » n'expose personne — mais les
   // coordonnées ne sont ni lues ni rendues sans habilitation.
   const session = await auth();
-  const peutVoirAppels = peutVoirLesAppels((session?.user as { role?: string } | undefined)?.role);
-  const { items: bruts, diagnostics } = await getAgendaFenetre(debut, fin, peutVoirAppels);
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const peutVoirAppels = peutVoirLesAppels(role);
+  const { items: bruts, diagnostics } = await getAgendaFenetre(
+    debut,
+    fin,
+    peutVoirAppels,
+    !masqueLesCandidats(role),
+  );
   // Un filtre de type ne retient que des réservations ; « Autre » compris (L5b).
   const items = bruts.filter((i) => passeLesFiltresAgenda(i, filtres));
 

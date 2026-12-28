@@ -10,6 +10,10 @@ import { typeEffectif } from "@/server/calendly/type-effectif";
 import type { TypeRendezVous } from "@/server/calendly/type-rendez-vous";
 import { estEchangeFormateur } from "@/server/calendly/echange-formateur";
 import { passeLeFiltre } from "./type-rdv";
+import {
+  LIBELLE_CRENEAU_MASQUE,
+  reservationsDeCandidats,
+} from "@/features/admin-calendly/candidats";
 import { entrepriseEtBesoin, reponsesFormulaire } from "./a-venir";
 import { finEffective, momentVisio } from "./visio";
 import { joursDeRetard } from "./point";
@@ -38,6 +42,8 @@ export interface RdvAFaireLePoint {
   echangeFormateur: boolean;
   /** Rattaché à une candidature (exigé par l'issue formateur). */
   rattache: boolean;
+  /** Ligne neutre : créneau d'un candidat apporteur, pour un rôle sans la rubrique. */
+  masque?: boolean;
 }
 
 /**
@@ -53,7 +59,7 @@ export interface RdvAFaireLePoint {
  * « Passés », marqué « Sans point ».
  */
 export async function listRendezVousAFaireLePoint(
-  options: { public?: PublicRdv; maintenant?: Date } = {},
+  options: { public?: PublicRdv; maintenant?: Date; voitCandidats?: boolean } = {},
 ): Promise<RdvAFaireLePoint[]> {
   const maintenant = options.maintenant ?? new Date();
   const lignes = await prisma.calendlyEvent.findMany({
@@ -77,8 +83,12 @@ export async function listRendezVousAFaireLePoint(
       rawPayload: true,
       typeRendezVous: true,
       linkedJobApplicationId: true,
+      // Jamais affiché : dit si la réservation est celle d'un candidat apporteur.
+      linkedSubmissionId: true,
     },
   });
+  const masques =
+    options.voitCandidats === true ? new Set<string>() : await reservationsDeCandidats(lignes);
 
   const liste = lignes.flatMap((e): RdvAFaireLePoint[] => {
     if (!e.startTime) return [];
@@ -86,6 +96,25 @@ export async function listRendezVousAFaireLePoint(
     if (momentVisio(e.startTime, e.endTime, maintenant) !== "terminee") return [];
     const typeRendezVous = typeEffectif(e);
     if (!passeLeFiltre(typeRendezVous, options.public)) return [];
+    if (masques.has(e.id)) {
+      return [
+        {
+          id: e.id,
+          titre: LIBELLE_CRENEAU_MASQUE,
+          debut: e.startTime,
+          fin: e.endTime,
+          dayKey: dayKeyInParis(e.startTime),
+          contactName: null,
+          contactEmail: null,
+          entreprise: null,
+          typeRendezVous,
+          retardJours: null,
+          echangeFormateur: false,
+          rattache: false,
+          masque: true,
+        },
+      ];
+    }
     return [
       {
         id: e.id,

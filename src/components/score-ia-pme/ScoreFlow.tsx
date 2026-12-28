@@ -11,7 +11,7 @@ import * as React from "react";
 import { Link } from "@/i18n/navigation";
 import { calculerScore, POIDS, type CritereId } from "@/lib/score-ia-pme/formule";
 import { pourcentageInferieur, type SegmentComparaison } from "@/lib/score-ia-pme/comparaison";
-import { SECTEUR_AUTRE } from "@/lib/score-ia-pme/libelles";
+import { SECTEUR_AUTRE } from "@/lib/score-ia-pme/constantes";
 import { pistesPour } from "@/content/score-ia-pme/pistes";
 import {
   BOUTON_COMMENCER,

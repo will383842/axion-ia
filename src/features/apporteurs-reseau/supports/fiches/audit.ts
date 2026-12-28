@@ -60,12 +60,12 @@ export const DONNEES_AUDIT: DonneesAudit = {
   ],
   etapesTitre: { avant: "Comment ", accent: "ça se passe" },
   etapes: [
-    "Vous décrivez votre contexte lors d’un premier échange gratuit.",
+    "Vous décrivez votre contexte lors d’un échange gratuit avec une personne de l’équipe.",
     "Nous calibrons le niveau adapté à votre périmètre.",
     "Nous menons l’audit, puis nous vous restituons le rapport.",
   ],
   bande: [
-    { grand: "Gratuit", libelle: "Le premier échange, sans engagement" },
+    { grand: "Gratuit", libelle: "L’échange avec l’équipe, sans engagement" },
     { grand: "Rapport", libelle: "Plan d’action chiffré et restitution orale" },
     { grand: "Sur devis", libelle: "Aucun montant affiché" },
   ],

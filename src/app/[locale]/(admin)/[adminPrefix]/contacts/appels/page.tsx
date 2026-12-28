@@ -87,7 +87,11 @@ import {
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
+import {
+  gardeLectureAppels,
+  masqueLesCandidats,
+  peutInterdireReservation,
+} from "@/features/admin-calendly/acces";
 import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
 import { lireInterdictionsActivesListe } from "@/features/commercial-application/interdits-liste";
 import { ManualCalendlyEventButton } from "@/components/admin/contacts/ManualCalendlyEventButton";
@@ -199,7 +203,7 @@ function InterdictionRdv({
   r: UnifiedRdv;
   interdiction: InterdictionLigne | undefined;
 }) {
-  if (r.source !== "calendly" || !interdiction) return null;
+  if (r.source !== "calendly" || r.masque || !interdiction) return null;
   const interditId = interdiction.actives.get(r.key) ?? null;
   const bouton = interdiction.peutInterdire && r.contactEmail;
   if (!interditId && !bouton) return null;
@@ -226,7 +230,7 @@ async function interditsDe(
   try {
     const actives = await lireInterdictionsActivesListe(
       rows
-        .filter((r) => r.source === "calendly")
+        .filter((r) => r.source === "calendly" && !r.masque)
         .map((r) => ({ id: r.key, email: r.contactEmail })),
     );
     return { peutInterdire, actives };
@@ -256,6 +260,18 @@ function LigneRdv({
   interdiction?: InterdictionLigne | undefined;
 }) {
   const quand = r.timeConfirmed && r.startTime ? timeInParis(r.startTime) : "heure ?";
+  // Créneau d'un candidat : ni lien, ni pastille, ni action.
+  if (r.masque) {
+    return (
+      <li className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-3">
+        <span className="font-semibold">{quand}</span> — {r.title}
+        <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+          {" "}
+          · {libelleStatut(r, undefined)}
+        </span>
+      </li>
+    );
+  }
   return (
     <li className="flex flex-wrap items-stretch gap-2">
       <Link
@@ -320,7 +336,7 @@ function libelleStatut(r: UnifiedRdv, point: PointLu | undefined): string {
 async function pointsDe(rows: readonly UnifiedRdv[]): Promise<Map<string, PointLu>> {
   try {
     return await lirePointsDesRendezVous(
-      rows.filter((r) => r.source === "calendly").map((r) => r.sourceRecordId),
+      rows.filter((r) => r.source === "calendly" && !r.masque).map((r) => r.sourceRecordId),
     );
   } catch {
     return new Map();
@@ -346,6 +362,7 @@ export default async function AppelsPage({
   }
 
   const peutInterdire = peutInterdireReservation(acces.role);
+  const voitCandidats = !masqueLesCandidats(acces.role);
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/contacts/appels`;
   // « Jour » par défaut (2026-09-19) : les deux autres vues se demandent.
@@ -512,7 +529,7 @@ export default async function AppelsPage({
     const year = sp["year"] ? parseInt(sp["year"], 10) : now.getFullYear();
     const month = sp["month"] ? parseInt(sp["month"], 10) : now.getMonth() + 1;
     const selectedDate = sp["date"] ?? null;
-    const moisTous = await getRdvMonth(year, month);
+    const moisTous = await getRdvMonth(year, month, { voitCandidats });
     const compte = compterParType([...moisTous.values()].flat());
     const byDay = new Map(
       [...moisTous.entries()]
@@ -610,7 +627,8 @@ export default async function AppelsPage({
     const aujourdhui = dayKeyInParis(new Date());
     const jour = lireJour(sp["date"]) ?? aujourdhui;
     const [anneeJour = 1970, moisJour = 1] = jour.split("-").map(Number);
-    const rdvTousDuJour = (await getRdvMonth(anneeJour, moisJour)).get(jour) ?? [];
+    const rdvTousDuJour =
+      (await getRdvMonth(anneeJour, moisJour, { voitCandidats })).get(jour) ?? [];
     const compte = compterParType(rdvTousDuJour);
     const rdvJour = filtrerParPublic(rdvTousDuJour, publicRdv);
     const pointsJour = await pointsDe(rdvJour);
@@ -680,15 +698,18 @@ export default async function AppelsPage({
 
   // ── Vue liste ─────────────────────────────────────────────────────────────
   const page = sp["page"] ? parseInt(sp["page"], 10) : 1;
-  const { rows, total, parType } = await listRendezVous({
-    page,
-    pageSize: PAGE_SIZE,
-    ...(publicRdv ? { public: publicRdv } : {}),
-    ...(sp["status"] ? { status: sp["status"] as NonNullable<RdvFilters["status"]> } : {}),
-    ...(sp["q"] ? { q: sp["q"] } : {}),
-    ...(sp["from"] ? { from: sp["from"] } : {}),
-    ...(sp["to"] ? { to: sp["to"] } : {}),
-  });
+  const { rows, total, parType } = await listRendezVous(
+    {
+      page,
+      pageSize: PAGE_SIZE,
+      ...(publicRdv ? { public: publicRdv } : {}),
+      ...(sp["status"] ? { status: sp["status"] as NonNullable<RdvFilters["status"]> } : {}),
+      ...(sp["q"] ? { q: sp["q"] } : {}),
+      ...(sp["from"] ? { from: sp["from"] } : {}),
+      ...(sp["to"] ? { to: sp["to"] } : {}),
+    },
+    { voitCandidats },
+  );
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const points = await pointsDe(rows);
   const interdictionListe = await interditsDe(rows, peutInterdire);
@@ -711,13 +732,16 @@ export default async function AppelsPage({
     {
       key: "type",
       header: "Type",
-      cell: (r) => <PastilleTypeRdv type={r.typeRendezVous} besoin={r.besoinChoisi} />,
+      cell: (r) =>
+        r.masque ? null : <PastilleTypeRdv type={r.typeRendezVous} besoin={r.besoinChoisi} />,
     },
     {
       key: "contact",
       header: "Contact",
       cell: (r) =>
-        r.contactName || r.contactEmail ? (
+        r.masque ? (
+          <span>{r.title}</span>
+        ) : r.contactName || r.contactEmail ? (
           <span className="block">
             <span className="block">{r.contactName ?? "—"}</span>
             {r.contactEmail ? (
@@ -761,16 +785,17 @@ export default async function AppelsPage({
     {
       key: "trame",
       header: "Trame",
-      cell: (r) => (
-        // Au-dessus du lien étiré de la ligne, comme la visio.
-        <span className="relative z-[2] inline-flex">
-          <BoutonTrameEchange
-            eventTypeName={r.title}
-            typeRendezVous={r.typeRendezVous}
-            contactName={r.contactName}
-          />
-        </span>
-      ),
+      cell: (r) =>
+        r.masque ? null : (
+          // Au-dessus du lien étiré de la ligne, comme la visio.
+          <span className="relative z-[2] inline-flex">
+            <BoutonTrameEchange
+              eventTypeName={r.title}
+              typeRendezVous={r.typeRendezVous}
+              contactName={r.contactName}
+            />
+          </span>
+        ),
     },
     {
       key: "interdiction",

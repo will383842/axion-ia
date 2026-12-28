@@ -25,6 +25,13 @@ vi.mock("../etablissement-presentation", async (orig) => {
 });
 // Étape « avoirs-clients » (art. 4.5) : testée à part (avoir-client.spec.ts).
 vi.mock("../avoir-client", () => ({ reprendreApresAvoirsClients: vi.fn(async () => ({})) }));
+// Étapes dont seul l'ordre d'appel est vérifié ici.
+const etapes = vi.hoisted(() => ({
+  presentations: vi.fn(async () => {}),
+  primes: vi.fn(async (_m: Date) => ({})),
+}));
+vi.mock("../etape-presentations", () => ({ passerPresentations: etapes.presentations }));
+vi.mock("../constat-primes-etape", () => ({ etapeConstatPrimes: etapes.primes }));
 const rafraichir = vi.hoisted(() => vi.fn(async (_m: Date) => {}));
 vi.mock("../challenge-public-rafraichir", () => ({ rafraichirAuChangementDeJour: rafraichir }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -77,6 +84,16 @@ describe("passage HORAIRE : seulement « commissions » et « autofacturation »
     expect(d.facturer).toHaveBeenCalled();
     expect(d.groupBy).toHaveBeenCalled(); // vigilance
     expect(d.apporteurs).toHaveBeenCalled(); // rappels du dossier
+  });
+
+  it("le passage quotidien reprend les présentations AVANT le constat des primes", async () => {
+    etapes.presentations.mockClear();
+    etapes.primes.mockClear();
+    await passerReseauApporteurs(new Date("2026-10-06T07:00:00Z"));
+    expect(etapes.presentations).toHaveBeenCalledTimes(1);
+    expect(etapes.presentations.mock.invocationCallOrder[0]!).toBeLessThan(
+      etapes.primes.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("une autofacturation en échec est comptée sans empêcher le passage de finir", async () => {

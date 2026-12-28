@@ -10,7 +10,13 @@ import { prisma } from "@/lib/prisma";
 import { challengesCooptationActifs } from "./interrupteur-challenges-cooptation";
 import { rattacherPresentation } from "./presentation-lien";
 
-export async function passerPresentations(): Promise<void> {
+/**
+ * Au-delà, un lien déjà relié n'est plus recontrôlé : une coordonnée devenue commune des mois après la
+ * signature (SIREN, IBAN, téléphone) couperait le lien, et la prime avec lui, sans que personne le sache.
+ */
+const JOURS_DE_REPRISE = 7;
+
+export async function passerPresentations(maintenant = new Date()): Promise<void> {
   if (!challengesCooptationActifs()) return;
   const liens = await prisma.presentationContact.findMany({
     where: { coupeLe: null, presentateurId: { not: null } },
@@ -25,16 +31,19 @@ export async function passerPresentations(): Promise<void> {
     select: { contactEmailHash: true },
   });
   const empreintes = candidatures.flatMap((c) => (c.contactEmailHash ? [c.contactEmailHash] : []));
+  const depuis = new Date(maintenant.getTime() - JOURS_DE_REPRISE * 24 * 60 * 60 * 1000);
   const fiches = await prisma.apporteurReseau.findMany({
     where: {
       effaceLe: null,
       OR: [
         { submissionId: { in: enAttente } },
         { emailHash: { in: empreintes } },
-        // Déjà reliée et signée : le contrôle « soi-même » de la contresignature est repris.
-        { id: { in: reliees }, statut: "signe" },
+        // Déjà reliée et contresignée depuis peu : le contrôle « soi-même » de la contresignature est repris.
+        { id: { in: reliees }, statut: "signe", signeParSocieteAt: { gte: depuis } },
       ],
     },
+    // La plus ancienne d'abord : c'est elle qui est reliée quand deux fiches répondent.
+    orderBy: { creeAt: "asc" },
     select: { id: true },
   });
   for (const { id } of fiches) await rattacherPresentation(id);

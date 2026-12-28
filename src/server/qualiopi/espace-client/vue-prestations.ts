@@ -19,7 +19,13 @@ import {
 } from "@/features/dossier-client/prestations";
 
 import type { RoleEspaceClient } from "./acces-membre";
-import { restituerPresence, type PresenceRestituee } from "./agregats";
+import {
+  restituerPresence,
+  restituerSatisfaction,
+  type LigneFigee,
+  type MesureFigee,
+  type PresenceRestituee,
+} from "./agregats";
 import {
   appartientAuPerimetre,
   devisEstVisible,
@@ -86,7 +92,9 @@ export interface SessionLue extends Execution {
   readonly clientId: string | null;
   readonly interEntreprises: boolean;
   readonly projetId: string | null;
-  readonly inscriptions: readonly (InscriptionLue & { readonly tauxPresencePct: number | null })[];
+  readonly inscriptions: readonly InscriptionLue[];
+  /** Les lignes figées de cette session. Vide : rien de publié, ou un rôle qui n'y a pas droit. */
+  readonly restitutions: readonly LigneFigee[];
 }
 
 export interface MissionLue extends Execution {
@@ -117,6 +125,8 @@ export interface SessionVue extends ExecutionVue {
   /** Les inscrits de l'entreprise seulement. */
   readonly nbInscrits: number;
   readonly presence: PresenceRestituee | null;
+  /** Sur 5. Absente : rien de publié. `null` : publiée, mais masquée sous 5 personnes. */
+  readonly satisfaction?: MesureFigee | null | undefined;
 }
 
 export interface PrestationVue {
@@ -187,6 +197,21 @@ const derniereActivite = (g: Groupe): number =>
     ...[...g.devis, ...g.coaching].map((x) => x.createdAt.getTime()),
   );
 
+/**
+ * La ligne à montrer. Deux lignes pour une session (fiches fusionnées depuis) : aucune, car les additionner ou
+ * en choisir une dirait quelque chose de l'autre. Une ligne publiée avant que la fiche soit cette entreprise
+ * n'est pas à elle.
+ */
+function ligneMontree(
+  perimetre: PerimetreClient,
+  lignes: readonly LigneFigee[],
+): LigneFigee | null {
+  const siennes = lignes.filter((l) => perimetre.fiches.some((f) => f.clientId === l.clientId));
+  const [ligne] = siennes;
+  if (ligne === undefined || siennes.length > 1) return null;
+  return appartientAuPerimetre(perimetre, ligne.clientId, ligne.publieLe) ? ligne : null;
+}
+
 /** Les prestations de l'entreprise, la plus récente d'abord. */
 export function assemblerPrestations(
   perimetre: PerimetreClient,
@@ -249,16 +274,16 @@ export function assemblerPrestations(
         devis: peutVoir(role, "devis_factures")
           ? g.devis.map((d) => ({ id: d.id, numero: d.numero, statut: d.statut }))
           : [],
-        sessions: g.sessions.map((s) => ({
-          ...executionVue(s),
-          nbInscrits: s.inscriptions.length,
-          presence: peutVoir(role, "agregats")
-            ? restituerPresence(
-                s.statut,
-                s.inscriptions.map((i) => i.tauxPresencePct),
-              )
-            : null,
-        })),
+        sessions: g.sessions.map((s) => {
+          const vue = { ...executionVue(s), nbInscrits: s.inscriptions.length };
+          if (!peutVoir(role, "agregats")) return { ...vue, presence: null };
+          const ligne = ligneMontree(perimetre, s.restitutions);
+          return {
+            ...vue,
+            presence: restituerPresence(s.statut, ligne),
+            satisfaction: restituerSatisfaction(s.statut, ligne),
+          };
+        }),
         missions: g.missions.map(executionVue),
         contratsCoaching: g.coaching.map((c) => ({ id: c.id, numero: c.numero })),
       };

@@ -6,6 +6,7 @@
 // Aucun nom de famille n'est affiché ni envoyé.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -88,6 +89,9 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   const { id, jeton } = await params;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
+  // Lien valable mais rien à faire ici (dossier pas encore signé) : l'accueil, pas « Lien invalide ».
+  if (dossier && !dossier.restreint && !["signe", "neutre"].includes(etatDeLaPage(dossier.statut)))
+    redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>

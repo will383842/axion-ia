@@ -22,6 +22,7 @@ import { nomOpcoDuClient, referenceOpcoDuClient } from "./opco-referentiel";
 import { montantPrisEnChargeCents } from "./prise-en-charge-montant";
 import { sessionExigeUnDossier } from "./dossier-auto";
 import { planAccordEcrit } from "./accord-ecrit";
+import { euroDepuisCentimes } from "./condition-suspensive";
 import { employeursConcernes, exigerIdccConfirme } from "./blocage-idcc";
 import {
   construireLignesPayeurs,
@@ -29,7 +30,12 @@ import {
   plafonnerParts,
   type ContexteSessionPayeurs,
 } from "./dossier-payeurs";
-import { factureVivante, htFactureNetCents } from "./facture-vivante";
+import {
+  factureEteinteParAvoir,
+  factureVivante,
+  htEngageCents,
+  htFactureNetCents,
+} from "./facture-vivante";
 import { attendreFacturationSession } from "./verrou-facture-session";
 import type { DossierFinancementStatut, Prisma } from "../../../../prisma/generated/client";
 
@@ -88,7 +94,19 @@ type SessionPourPayeurs = Prisma.TrainingSessionGetPayload<{
 export const SELECT_FACTURE_ENGAGEANTE = {
   statut: true,
   montantHtCents: true,
-  avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+  montantTvaCents: true,
+  montantTtcCents: true,
+  avoirs: {
+    select: {
+      statut: true,
+      montantHtCents: true,
+      montantTvaCents: true,
+      montantTtcCents: true,
+      gesteCommercial: true,
+      createdAt: true,
+    },
+  },
+  payments: { select: { status: true, amountCents: true } },
 } satisfies Prisma.FactureFormationSelect;
 
 type FactureEngageante = Prisma.FactureFormationGetPayload<{
@@ -100,13 +118,16 @@ export function estEngagee(creance: { factureFormation?: FactureEngageante | nul
   return !creance.factureFormation || factureVivante(creance.factureFormation);
 }
 
-/** Montant qu'une créance facturée engage encore : un avoir partiel libère ce qu'il rend. */
+/**
+ * Montant qu'une créance facturée engage encore : un avoir partiel libère ce qu'il annule, sauf la
+ * part déjà encaissée, qu'il rembourse.
+ */
 export function montantEngageCents(creance: {
   montantAttenduCents: number;
   factureFormation?: FactureEngageante | null;
 }): number {
   return creance.factureFormation
-    ? htFactureNetCents(creance.factureFormation)
+    ? htEngageCents(creance.factureFormation)
     : creance.montantAttenduCents;
 }
 
@@ -200,12 +221,19 @@ export async function transitionnerDossier(input: {
   }
   const dossier = await prisma.dossierFinancement.findUniqueOrThrow({
     where: { id: input.dossierId },
-    select: { statut: true },
+    select: {
+      statut: true,
+      montantDemandeCents: true,
+      trainingSession: { select: SELECT_SESSION_PAYEURS },
+    },
   });
   if (!isTransitionDossierValide(dossier.statut, input.vers)) {
     throw new Error(
       `Transition invalide : ${dossier.statut} → ${input.vers} (autorisées : ${DOSSIER_TRANSITIONS[dossier.statut].join(", ") || "aucune"}).`,
     );
+  }
+  if (input.vers === "accord_recu" && input.montantAccordeCents !== undefined) {
+    refuserAccordTropEleve(dossier, input.montantAccordeCents);
   }
 
   const tsField = STATUT_TIMESTAMP[input.vers];
@@ -347,6 +375,80 @@ export async function enregistrerAccordEcrit(input: {
     throw new Error("Modification concurrente détectée — recharger le dossier.");
   }
   return { trainingSessionId: dossier.trainingSessionId, transitions: [], partsAJour: true };
+}
+
+/** Statuts où le financeur a accordé : le montant peut manquer, et se saisir après coup. */
+export const STATUTS_ACCORD_ACTE = [
+  "accord_recu",
+  "facture",
+  "paiement_recu",
+] as const satisfies ReadonlyArray<DossierFinancementStatut>;
+
+/** Prix HT de la session : la somme des places en inter-entreprises. `null` = prix non renseigné. */
+function prixSessionCents(session: SessionPourPayeurs): number | null {
+  const prix = session.interEntreprises
+    ? construireLignesPayeurs(session.enrollments, contexteDepuisSession(session), {
+        plafondFinanceurCents: null,
+      }).reduce((total, l) => total + l.montantAttenduCents, 0)
+    : session.montantHtCents;
+  return prix > 0 ? prix : null;
+}
+
+/** Un zéro de trop donnerait toute la formation au financeur : même refus aux deux saisies. */
+function refuserAccordTropEleve(
+  dossier: { montantDemandeCents?: number | null; trainingSession?: SessionPourPayeurs | null },
+  montantAccordeCents: number,
+): void {
+  const demande = dossier.montantDemandeCents ?? null;
+  const maximum =
+    demande ?? (dossier.trainingSession ? prixSessionCents(dossier.trainingSession) : null);
+  if (maximum === null || montantAccordeCents <= maximum) return;
+  const quoi = demande !== null ? "montant demandé" : "prix de la session";
+  throw new Error(
+    `Le montant accordé ne peut pas dépasser le ${quoi} (${euroDepuisCentimes(maximum)} HT).`,
+  );
+}
+
+/**
+ * Complète un accord enregistré sans son montant (réponse par le lien de suivi, ou date de l'accord
+ * saisie seule), puis recalcule les parts. Le statut ne bouge pas. On complète, on n'écrase jamais :
+ * deux saisies simultanées, une seule réussit. `partsAJour` : même sens que `transitionnerDossier`.
+ *
+ * Le même montant, saisi de nouveau, n'écrit rien et relance le recalcul des parts : c'est la reprise
+ * après un recalcul en échec. Un montant au-dessus du montant demandé (à défaut, du prix de la
+ * session) est refusé : un zéro de trop donnerait toute la formation au financeur.
+ */
+export async function enregistrerMontantAccorde(input: {
+  dossierId: string;
+  montantAccordeCents: number;
+}): Promise<{ partsAJour: boolean }> {
+  const dossier = await prisma.dossierFinancement.findUniqueOrThrow({
+    where: { id: input.dossierId },
+    select: {
+      statut: true,
+      montantAccordeCents: true,
+      montantDemandeCents: true,
+      trainingSession: { select: SELECT_SESSION_PAYEURS },
+    },
+  });
+  if (!STATUTS_ACCORD_ACTE.some((s) => s === dossier.statut)) {
+    throw new Error("Le montant accordé ne se saisit que sur un dossier dont l'accord est reçu.");
+  }
+  if (dossier.montantAccordeCents === input.montantAccordeCents) {
+    return { partsAJour: await reventilerPayeurs(input.dossierId, "selon_decision") };
+  }
+  if (dossier.montantAccordeCents !== null) {
+    throw new Error("Le montant accordé est déjà enregistré sur ce dossier.");
+  }
+  refuserAccordTropEleve(dossier, input.montantAccordeCents);
+  const { count } = await prisma.dossierFinancement.updateMany({
+    where: { id: input.dossierId, statut: dossier.statut, montantAccordeCents: null },
+    data: { montantAccordeCents: input.montantAccordeCents },
+  });
+  if (count === 0) {
+    throw new Error("Le dossier vient de changer : rechargez la page.");
+  }
+  return { partsAJour: await reventilerPayeurs(input.dossierId, "selon_decision") };
 }
 
 /**
@@ -494,10 +596,12 @@ async function ecrireVentilation(
 }
 
 /**
- * Un avoir vient d'annuler cette facture en entier : la part qu'elle engageait redevient libre, et se
- * partage selon la décision déjà rendue par le financeur (refus : tout à l'entreprise ; accord : le
- * montant accordé, puis le reste). Dossier sans décision, facture encore vivante ou sans créance :
- * rien à faire. `false` = le recalcul a échoué, à dire à l'écran.
+ * Un avoir vient d'annuler cette facture, en tout ou en partie : ce qu'elle n'engage plus redevient
+ * libre, et se partage selon la décision déjà rendue par le financeur (refus : tout à l'entreprise ;
+ * accord : le montant accordé, puis le reste). Annulée en partie, elle garde sa ligne et son lien, et
+ * engage son montant net, plus ce que l'avoir rembourse : une somme déjà encaissée puis rendue ne se
+ * refacture à personne. Dossier sans décision, geste commercial ou facture sans créance : rien à
+ * faire. `false` = le recalcul a échoué, à dire à l'écran.
  *
  * À appeler APRÈS la validation de l'avoir, dans aucune transaction : un échec ne doit défaire ni
  * l'avoir ni son numéro. Une décision enregistrée au même moment se recalcule sous le même verrou :
@@ -509,7 +613,10 @@ export async function reventilerApresAvoir(factureId: string): Promise<boolean> 
       where: { id: factureId },
       select: { ...SELECT_FACTURE_ENGAGEANTE, dossierPayeurs: { select: { dossierId: true } } },
     });
-    if (!facture || factureVivante(facture)) return true;
+    if (!facture) return true;
+    const rienDeLibere =
+      factureVivante(facture) && htEngageCents(facture) >= facture.montantHtCents;
+    if (rienDeLibere) return true;
     let toutes = true;
     for (const id of new Set(facture.dossierPayeurs.map((c) => c.dossierId))) {
       if (!(await reventilerPayeurs(id, "selon_decision"))) toutes = false;
@@ -631,7 +738,10 @@ export async function alignerDossiersSurSubrogation(
 
 /**
  * Pont encaissement → dossier : si TOUTES les factures (non annulées, hors
- * avoirs) d'un dossier `facture` sont payées, il passe à `paiement_recu`.
+ * avoirs) d'un dossier `facture` sont payées, il passe à `paiement_recu`. Une
+ * facture éteinte par avoir n'attend plus d'argent : elle ne retient pas le
+ * dossier, mais il faut au moins une facture payée qui ne soit pas annulée en
+ * entier par ses avoirs (un geste commercial n'annule rien).
  * Best-effort : ne throw jamais (l'encaissement reste valide même si le
  * dossier ne bouge pas).
  */
@@ -641,25 +751,57 @@ export async function marquerPaiementRecuSiSoldee(dossierId: string): Promise<vo
       where: { id: dossierId },
       select: {
         statut: true,
+        montantAccordeCents: true,
         factures: {
           where: { statut: { not: "annulee" }, avoirDeId: null },
-          select: { statut: true },
+          select: {
+            statut: true,
+            montantHtCents: true,
+            montantTvaCents: true,
+            montantTtcCents: true,
+            avoirs: {
+              select: {
+                statut: true,
+                montantHtCents: true,
+                montantTvaCents: true,
+                montantTtcCents: true,
+                gesteCommercial: true,
+              },
+            },
+          },
         },
-        payeurs: { select: { factureFormationId: true, montantAttenduCents: true } },
+        payeurs: {
+          select: {
+            factureFormationId: true,
+            montantAttenduCents: true,
+            factureFormation: { select: SELECT_FACTURE_ENGAGEANTE },
+          },
+        },
       },
     });
     if (!dossier || dossier.statut !== "facture") return;
-    if (dossier.factures.length === 0) return;
-    const toutesPayees = dossier.factures.every((f) => f.statut === "payee");
-    if (!toutesPayees) return;
+    if (!dossier.factures.some((f) => f.statut === "payee" && htFactureNetCents(f) > 0)) return;
+    const plusRienAttendu = dossier.factures.every(
+      (f) => f.statut === "payee" || factureEteinteParAvoir(f),
+    );
+    if (!plusRienAttendu) return;
     // 🔴 Lot A8c — une créance non nulle encore NON FACTURÉE (le reste à charge
     // d'une subrogation partielle) retient le dossier : sinon la facture de
     // l'OPCO payée suffisait à annoncer soldée une affaire dont une part
-    // n'était même pas réclamée.
+    // n'était même pas réclamée. Une créance dont la facture a été annulée par
+    // avoir est dans le même cas : elle reste à refacturer.
     const resteAFacturer = (dossier.payeurs ?? []).some(
-      (p) => p.factureFormationId === null && p.montantAttenduCents > 0,
+      (p) => p.montantAttenduCents > 0 && (p.factureFormationId === null || !estEngagee(p)),
     );
     if (resteAFacturer) return;
+    // Accord sans montant : ce qu'un avoir partiel a libéré n'a pas encore été partagé, aucune
+    // créance ne le porte. Le dossier attend le montant accordé.
+    const resteAPartager =
+      dossier.montantAccordeCents === null &&
+      (dossier.payeurs ?? []).some(
+        (p) => p.factureFormation && montantEngageCents(p) < p.factureFormation.montantHtCents,
+      );
+    if (resteAPartager) return;
     await prisma.dossierFinancement.updateMany({
       where: { id: dossierId, statut: "facture" },
       data: { statut: "paiement_recu", paiementRecuAt: new Date() },

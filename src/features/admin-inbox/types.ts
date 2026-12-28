@@ -28,6 +28,8 @@ export interface InboxItem {
    */
   nature?: string;
   contactName: string | null;
+  /** Ligne neutre : la personne est cachée à ce lecteur. */
+  masque?: boolean | undefined;
   contactEmail: string | null;
   /** Société / offre visée / lieu de tournage selon le canal. Peut être vide. */
   context: string | null;

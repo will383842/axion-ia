@@ -19,6 +19,7 @@ import {
 import { BoutonAction } from "@/components/espace-client/v2027/Elements";
 import { EcranChargement, EcranErreur } from "@/components/espace-client/v2027/Etats";
 import { Prestation, type PrestationProps } from "@/components/espace-client/v2027/Prestation";
+import type { RestitutionSession } from "@/components/espace-client/v2027/Restitution";
 import type {
   CadreEspace,
   DocumentClient,
@@ -226,6 +227,15 @@ const prestationFormation: PrestationProps = {
 };
 const { tache: _tache, ...sansTache } = prestationFormation;
 
+export const sessionRealisee = (p: Partial<RestitutionSession> = {}): RestitutionSession => ({
+  cle: "s1",
+  dates: DATES,
+  presence: "Formation réalisée",
+  tauxPresence: { effectif: 7, valeur: 87 },
+  satisfactionSur5: { effectif: 7, valeur: 4.3 },
+  ...p,
+});
+
 export const formationTerminee = (p: Partial<PrestationProps> = {}): ReactElement => (
   <Prestation
     {...sansTache}
@@ -237,10 +247,7 @@ export const formationTerminee = (p: Partial<PrestationProps> = {}): ReactElemen
       { nom: "Certificats de réalisation", etat: "faite", texte: "Remis le 20 janvier 2027" },
     ]}
     documentsFinaux={[attestations, facture]}
-    restitution={{
-      presence: "Formation réalisée",
-      satisfactionSur5: { effectif: 7, valeur: 4.57 },
-    }}
+    restitutions={[sessionRealisee()]}
     {...p}
   />
 );
@@ -333,9 +340,11 @@ const compteV1 = (role: RoleEspace): ReactElement => (
 );
 const feuilleInviter = (erreurEmail?: string): FeuilleCompte => ({
   genre: "inviter",
-  contenu: (
+  formulaire: (
     <>
-      <ChampsInvitation {...(erreurEmail ? { erreurEmail } : {})} />
+      <ChampsInvitation
+        {...(erreurEmail ? { erreur: { champ: "email" as const, texte: erreurEmail } } : {})}
+      />
       <div className="fin">
         <BoutonAction large>Envoyer l’invitation</BoutonAction>
       </div>
@@ -410,10 +419,23 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
   ),
   "prestation-formation-terminee": formationTerminee(),
   "prestation-formation-sous-seuil": formationTerminee({
-    restitution: {
-      presence: "Formation réalisée",
-      satisfactionSur5: { effectif: 4, valeur: 2.75 },
-    },
+    restitutions: [
+      sessionRealisee({
+        tauxPresence: { effectif: 4, valeur: 62 },
+        satisfactionSur5: { effectif: 4, valeur: 2.75 },
+      }),
+    ],
+  }),
+  "prestation-formation-deux-sessions": formationTerminee({
+    restitutions: [
+      sessionRealisee({ tauxPresence: { effectif: 9, valeur: 95 } }),
+      sessionRealisee({
+        cle: "s2",
+        dates: "Du 8 au 9 février 2027",
+        tauxPresence: null,
+        satisfactionSur5: null,
+      }),
+    ],
   }),
   "prestation-compte-rendu": <Prestation {...prestationFormation} documents={[compteRendu]} />,
   "prestation-comptes-rendus-finaux": formationTerminee({
@@ -604,7 +626,23 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
   }),
   "compte-contact-parti": compte({
     personnes: [vous, invite],
-    confirmation: { genre: "retrait", nom: "Prénom2 N." },
+    confirmation: { genre: "retrait" },
+  }),
+  "compte-a-renvoyer": compte({
+    personnes: [vous, { ...invite, aRenvoyer: true }],
+    avis: { ton: "err", titre: "L’invitation n’a pas pu partir.", ecrire: true },
+  }),
+  "compte-revue": compte({ actionRevue: <BoutonAction>La liste est à jour</BoutonAction> }),
+  "compte-partir": compte({
+    feuille: {
+      genre: "retirer",
+      personne: vous,
+      actionRetirer: (
+        <BoutonAction allure="contour" large>
+          Quitter cet espace
+        </BoutonAction>
+      ),
+    },
   }),
   "compte-dernier": compte({ feuille: { genre: "dernier_responsable" } }),
 };

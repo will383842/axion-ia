@@ -8,6 +8,7 @@ import { HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { prisma } from "@/lib/prisma";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import { lireContexteRestitutions } from "./moyenne-publique-service";
 import {
   aDesResultatsSurSaFichePublique,
   construireResultatsPublics,
@@ -73,6 +74,7 @@ export async function getResultatsPublicsFormation(
       sessions,
       inscriptions,
       reponses: questionnaires,
+      restitutions: await lireContexteRestitutions(questionnaires),
       seuilPresencePct: Number(seuilPresencePct),
       calculeLe: maintenant,
     });

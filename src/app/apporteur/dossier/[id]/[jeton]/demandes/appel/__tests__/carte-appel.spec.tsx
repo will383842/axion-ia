@@ -374,7 +374,7 @@ describe("carte appel : bandeau de résultat", () => {
       "Vos deux essais sont notés. Axion-IA.com appelle le client après 15 h.",
     );
     expect(rendu(CAS_APPEL.pris, r({ refus: "saisie" }))).toContain(
-      "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
+      "Une réponse manque, ou la date choisie n'est pas possible (avant la prise de la demande, ou dans le futur). Vérifiez, puis envoyez.",
     );
     expect(rendu(CAS_APPEL.pris, r({ refus: "emprunt" }))).toContain(
       "Vous ne pouvez pas faire cela ici.",

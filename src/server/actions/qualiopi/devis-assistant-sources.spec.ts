@@ -12,6 +12,7 @@ vi.mock("@/server/qualiopi/crm/entrees", () => ({
 }));
 vi.mock("@/features/admin-calendly/acces", () => ({
   peutVoirLesAppels: () => true,
+  masqueLesCandidats: () => false,
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: (...a: unknown[]) => requireAdminWrite(...a),

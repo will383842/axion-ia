@@ -78,19 +78,28 @@ import {
   genererFactureDepuisDevisAction,
 } from "@/server/actions/qualiopi/facturation-hub";
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
+import { enregistrerPaiementFacture } from "@/server/qualiopi/financements/facture-libre";
 import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
 import { enrollTraineeAction } from "@/server/actions/qualiopi/enrollments";
 import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
 import {
   alignerDossiersSurSubrogation,
+  enregistrerMontantAccorde,
   transitionnerDossier,
 } from "@/server/qualiopi/financements/dossier-financement";
 
 const SIREN_A = "732829320";
 const SIREN_B = "552100554";
 const marque = `REAFF-${randomUUID().slice(0, 8)}`;
-const ids = { offre: "", formation: "", a: "", b: "", sessions: [] as string[] };
+const ids = {
+  offre: "",
+  formation: "",
+  a: "",
+  b: "",
+  sessions: [] as string[],
+  particuliers: [] as string[],
+};
 const stagiaires: string[] = [];
 let compteur = 0;
 const suivant = () => `${marque}-${++compteur}`;
@@ -284,6 +293,7 @@ beforeEach(() => {
 
 afterAll(async () => {
   const desSessions = { sessionId: { in: ids.sessions } };
+  await prisma.payment.deleteMany({ where: { factureFormation: { is: desSessions } } });
   await prisma.factureFormation.deleteMany({ where: { ...desSessions, avoirDeId: { not: null } } });
   // Un avoir émis par la console ne porte pas la session de sa facture.
   await prisma.factureFormation.deleteMany({ where: { avoirDe: { is: desSessions } } });
@@ -293,13 +303,13 @@ afterAll(async () => {
   await prisma.dossierFinancement.deleteMany({
     where: { trainingSessionId: { in: ids.sessions } },
   });
-  await prisma.factureFormation.deleteMany({
-    where: { devis: { numero: { startsWith: marque } } },
-  });
+  const desDevis = { devis: { numero: { startsWith: marque } } };
+  await prisma.factureFormation.deleteMany({ where: { avoirDe: { is: desDevis } } });
+  await prisma.factureFormation.deleteMany({ where: desDevis });
   await prisma.trainingSession.deleteMany({ where: { formationId: ids.formation } });
   await prisma.devis.deleteMany({ where: { numero: { startsWith: marque } } });
   await prisma.trainee.deleteMany({ where: { id: { in: stagiaires } } });
-  await prisma.client.deleteMany({ where: { id: { in: [ids.a, ids.b] } } });
+  await prisma.client.deleteMany({ where: { id: { in: [ids.a, ids.b, ...ids.particuliers] } } });
   await prisma.formation.deleteMany({ where: { id: ids.formation } });
   await prisma.offreSite.deleteMany({ where: { id: ids.offre } });
   await prisma.activityLog.deleteMany({ where: { adminUserId: h.userId } });
@@ -1338,6 +1348,20 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         expect(r).toEqual({ data: { avoirId: expect.any(String), numero: expect.any(String) } });
       };
 
+      const statutDe = async (id: string) =>
+        (await prisma.dossierFinancement.findUniqueOrThrow({ where: { id } })).statut;
+      const payer = async (id: string, htCents: number) =>
+        enregistrerPaiementFacture({
+          factureId: id,
+          // TTC net de l'avoir : la facture porte sa propre TVA.
+          montantCents: await prisma.factureFormation
+            .findUniqueOrThrow({ where: { id } })
+            .then((f) => Math.round((f.montantTtcCents! * htCents) / f.montantHtCents)),
+          paidAt: new Date("2027-03-15"),
+          mode: "manual_wire",
+          recordedByAdminId: h.userId,
+        });
+
       it("refus, puis avoir total : 1 000 € à l'entreprise, qui se facturent", async () => {
         const { e, dossierId, factureId } = await factureAvantDecision([]);
         await decider(dossierId, null);
@@ -1394,6 +1418,160 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
           data: { avertissement: expect.stringContaining("n'ont pas pu être recalculées") },
         });
         expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+      });
+
+      it("accord à 600 €, puis avoir PARTIEL de 400 € et paiement : 400 € restent à facturer", async () => {
+        const { e, dossierId, factureId } = await factureAvantDecision([]);
+        await transitionnerDossier({ dossierId, vers: "accord_recu" });
+        await transitionnerDossier({ dossierId, vers: "facture" });
+        await enregistrerMontantAccorde({ dossierId, montantAccordeCents: 60_000 });
+        const statut = () => statutDe(dossierId);
+        // Encaissé d'abord : c'est l'avoir qui solde la facture et prévient le dossier.
+        await payer(factureId, 60_000);
+        await avoir(factureId, { montantPartielHtCents: 40_000 });
+        const attendu = [
+          ["opco_subroge", 100_000, factureId],
+          ["entreprise", 40_000, null],
+        ];
+        expect(await parts(dossierId)).toEqual(attendu);
+        expect(await statut()).toBe("facture");
+        // Rejoué : rien ne change.
+        expect(await enregistrerMontantAccorde({ dossierId, montantAccordeCents: 60_000 })).toEqual(
+          {
+            partsAJour: true,
+          },
+        );
+        expect(await parts(dossierId)).toEqual(attendu);
+        const reste = await facturerA(e.sessionId, "entreprise");
+        if (!("data" in reste)) throw new Error(reste.error);
+        expect(reste).toMatchObject({ data: { totalHtCents: 40_000 } });
+        await payer(reste.data.factureId, 40_000);
+        expect(await statut()).toBe("paiement_recu");
+      });
+
+      it.each(["paiement puis avoir", "avoir puis paiement"])(
+        "accord sans montant, 600 € payés et avoir de 400 € (%s) : reste « facture », puis 600 / 400",
+        async (ordre) => {
+          const { dossierId, factureId } = await factureAvantDecision([]);
+          await transitionnerDossier({ dossierId, vers: "accord_recu" });
+          await transitionnerDossier({ dossierId, vers: "facture" });
+          const gestes = [
+            () => payer(factureId, 60_000),
+            // Sans montant accordé, l'avoir rend un avertissement : les parts attendent.
+            () =>
+              genererAvoirAction({
+                factureId,
+                motif: "Annulation d'essai",
+                montantPartielHtCents: 40_000,
+              }),
+          ];
+          if (ordre === "avoir puis paiement") gestes.reverse();
+          for (const geste of gestes) await geste();
+          expect(await statutDe(dossierId)).toBe("facture");
+          expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+          await enregistrerMontantAccorde({ dossierId, montantAccordeCents: 60_000 });
+          expect(await parts(dossierId)).toEqual([
+            ["opco_subroge", 100_000, factureId],
+            ["entreprise", 40_000, null],
+          ]);
+        },
+      );
+
+      it("part entièrement payée, puis remboursement de 100 € : rien à refacturer", async () => {
+        const { dossierId, factureId } = await factureAvantDecision([]);
+        await decider(dossierId, 100_000);
+        await payer(factureId, 100_000);
+        await avoir(factureId, { montantPartielHtCents: 10_000 });
+        expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+      });
+
+      it("accord au-dessus du prix de la session : refusé, le dossier ne bouge pas", async () => {
+        const { dossierId } = await factureAvantDecision([]);
+        await expect(decider(dossierId, 1_000_000)).rejects.toThrow(/ne peut pas dépasser/);
+        expect(await statutDe(dossierId)).toBe("envoye");
+      });
+
+      describe("accord enregistré sans montant, puis montant saisi : 600 €", () => {
+        const saisir = (dossierId: string, montantAccordeCents = 60_000) =>
+          enregistrerMontantAccorde({ dossierId, montantAccordeCents });
+        const PARTAGE = [
+          ["opco_subroge", 60_000, null],
+          ["entreprise", 40_000, null],
+        ];
+
+        it("rien de facturé : 600 € à l'OPCO, 400 € à l'entreprise", async () => {
+          const { dossierId } = await factureAvantDecision(TOTAL);
+          await transitionnerDossier({ dossierId, vers: "accord_recu" });
+          expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, null]]);
+          expect(await saisir(dossierId)).toEqual({ partsAJour: true });
+          expect(await parts(dossierId)).toEqual(PARTAGE);
+          await expect(saisir(dossierId, 70_000)).rejects.toThrow(/déjà enregistré/);
+        });
+
+        it("1 000 € déjà facturés à l'OPCO : part inchangée, l'avoir total la libère", async () => {
+          const { dossierId, factureId } = await factureAvantDecision([]);
+          await transitionnerDossier({ dossierId, vers: "accord_recu" });
+          await transitionnerDossier({ dossierId, vers: "facture" });
+          expect(await saisir(dossierId)).toEqual({ partsAJour: true });
+          expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+          await avoir(factureId);
+          expect(await parts(dossierId)).toEqual(PARTAGE);
+        });
+
+        it("COURSE : deux saisies simultanées, une seule réussit, les parts suivent la sienne", async () => {
+          for (let i = 0; i < 6; i++) {
+            const { dossierId } = await factureAvantDecision(TOTAL);
+            await transitionnerDossier({ dossierId, vers: "accord_recu" });
+            const montants = [60_000, 70_000];
+            const r = await Promise.allSettled(montants.map((m) => saisir(dossierId, m)));
+            expect(r.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+            const gagnant = montants[r.findIndex((x) => x.status === "fulfilled")]!;
+            expect(await parts(dossierId)).toEqual([
+              ["opco_subroge", gagnant, null],
+              ["entreprise", 100_000 - gagnant, null],
+            ]);
+          }
+        });
+      });
+
+      it("part entreprise annulée puis refacturée et payée : le dossier passe à « paiement reçu »", async () => {
+        const e = await place(false);
+        await enSubrogation(e.sessionId);
+        await suivreLaSession(e.id);
+        const { id } = await prisma.dossierFinancement.findFirstOrThrow({
+          where: { trainingSessionId: e.sessionId },
+        });
+        await prisma.dossierFinancement.update({
+          where: { id },
+          data: { statut: "facture", montantAccordeCents: 60_000 },
+        });
+        const facturer = async (qui: "opco" | "entreprise") => {
+          const r = await facturerA(e.sessionId, qui);
+          if (!("data" in r)) throw new Error(r.error);
+          return r.data.factureId;
+        };
+        const payer = async (factureId: string) => {
+          const f = await prisma.factureFormation.findUniqueOrThrow({ where: { id: factureId } });
+          await enregistrerPaiementFacture({
+            factureId,
+            montantCents: f.montantTtcCents!,
+            paidAt: new Date("2027-03-15"),
+            mode: "manual_wire",
+            recordedByAdminId: h.userId,
+          });
+        };
+        const statut = async () =>
+          (await prisma.dossierFinancement.findUniqueOrThrow({ where: { id } })).statut;
+
+        await payer(await facturer("opco"));
+        const deuxieme = await facturer("entreprise");
+        await avoir(deuxieme);
+        // La part de 400 € est à refacturer : le dossier n'est pas soldé.
+        expect(await statut()).toBe("facture");
+        const troisieme = await facturer("entreprise");
+        expect(await statut()).toBe("facture");
+        await payer(troisieme);
+        expect(await statut()).toBe("paiement_recu");
       });
 
       it("geste commercial total, ou aucune décision : rien ne bouge", async () => {
@@ -1726,6 +1904,81 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       await facture(e, { avoirDeId: opco.data.factureId, ht: -20_000 });
       expect(await acompteDevis(devis.id, 61)).toHaveProperty("error");
       expect(await acompteDevis(devis.id, 60)).toHaveProperty("data");
+    });
+
+    it("acompte de 300 € réduit de 100 €, part OPCO de 600 € : solde de 200 €, puis plus rien", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await enSubrogation(e.sessionId);
+      expect(await facturerA(e.sessionId, "opco")).toHaveProperty("data");
+      const acompte = await acompteDevis(devis.id, 30);
+      if (!("data" in acompte)) throw new Error(acompte.error);
+      const avoir = await genererAvoirAction({
+        factureId: acompte.data.factureId,
+        motif: "Réduction d'essai",
+        montantPartielHtCents: 10_000,
+      });
+      expect(avoir).toHaveProperty("data");
+      const solde = await facturerDevis(devis.id);
+      if (!("data" in solde)) throw new Error(solde.error);
+      expect(
+        await prisma.factureFormation.findUniqueOrThrow({ where: { id: solde.data.factureId } }),
+      ).toMatchObject({ montantHtCents: 20_000, montantTvaCents: 4_000, montantTtcCents: 24_000 });
+      expect(await facturerDevis(devis.id)).toHaveProperty("error");
+    });
+
+    it("COURSE : avoir partiel et solde simultanés : jamais plus que le devis", async () => {
+      for (let i = 0; i < 6; i++) {
+        const e = await place(false);
+        const devis = await devisDe(e.sessionId, ids.a);
+        const acompte = await acompteDevis(devis.id, 30);
+        if (!("data" in acompte)) throw new Error(acompte.error);
+        const [avoir, solde] = await Promise.all([
+          genererAvoirAction({
+            factureId: acompte.data.factureId,
+            motif: "Réduction d'essai",
+            montantPartielHtCents: 10_000,
+          }),
+          facturerDevis(devis.id),
+        ]);
+        expect(avoir).toHaveProperty("data");
+        if ("error" in solde) {
+          expect(solde.error).toMatch(/rechargez la page/);
+          continue;
+        }
+        const emise = await prisma.factureFormation.findUniqueOrThrow({
+          where: { id: solde.data.factureId },
+        });
+        // 700 € : calculé avant l'avoir ; 800 € : après. Net facturé : 900 € ou 1 000 €.
+        expect([70_000, 80_000]).toContain(emise.montantHtCents);
+      }
+    });
+
+    it("particulier, 200 € déjà facturés depuis la session : 30 % refusé sans numéro consommé", async () => {
+      const particulier = await prisma.client.create({
+        data: { numero: suivant(), raisonSociale: "Alex Essai", type: "particulier" },
+        select: { id: true },
+      });
+      ids.particuliers.push(particulier.id);
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, particulier.id);
+      await prisma.devis.update({
+        where: { id: devis.id },
+        data: { acceptedAt: new Date("2020-01-01") },
+      });
+      await prisma.factureFormation.create({
+        data: { ...donneesFacture(e, { globale: true, ht: 20_000 }), destinataire: "stagiaire" },
+      });
+      const premier = await acompteDevis(devis.id, 1);
+      if (!("data" in premier)) throw new Error(premier.error);
+      expect(await acompteDevis(devis.id, 30)).toEqual({
+        error: expect.stringContaining("L6353-6"),
+      });
+      expect(await facturesDuDevis(devis.id)).toBe(1);
+      const suivante = await acompteDevis(devis.id, 9);
+      if (!("data" in suivante)) throw new Error(suivante.error);
+      const rang = (numero: string) => Number(numero.split("-").at(-1));
+      expect(rang(suivante.data.numero)).toBe(rang(premier.data.numero) + 1);
     });
 
     it("devis de deux sessions : l'une facturée à part, l'autre se facture encore", async () => {

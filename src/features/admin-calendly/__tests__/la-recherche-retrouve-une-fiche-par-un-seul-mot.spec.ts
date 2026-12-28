@@ -56,7 +56,7 @@ describe("rechercherFichesRattachables", () => {
       ligne(i + 1, `Candidat ${i}`, `c${i}@exemple.fr`),
     );
     findMany.mockResolvedValue([...autres, ligne(99, "Babak Krafft", "babak.k@indeedemail.com")]);
-    const r = await rechercherFichesRattachables("krafft", true);
+    const r = await rechercherFichesRattachables("krafft", true, true);
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ groupe: "recherche", intitule: "Résultats de la recherche" });
     expect(r[0]!.libelle).toContain("babak.k@indeedemail.com");
@@ -74,6 +74,6 @@ describe("rechercherFichesRattachables", () => {
     findMany.mockResolvedValue([
       { ...ligne(1, "Krafft SARL", "x@y.fr"), details: { unifiedType: "audit" } },
     ]);
-    expect(await rechercherFichesRattachables("krafft", true)).toEqual([]);
+    expect(await rechercherFichesRattachables("krafft", true, true)).toEqual([]);
   });
 });

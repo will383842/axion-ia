@@ -263,7 +263,10 @@ describe("rendezvous.list — masquage W-6 et plafond de la source", () => {
     const sortie = await rendezVousList.handler({ limite: 1 }, ctx());
     expect(sortie.meta.sourceIncomplete).toBe(true);
     expect(sortie.meta.hasMore).toBe(true);
-    expect(listRendezVousMock).toHaveBeenCalledWith({ page: 1, pageSize: 1 });
+    expect(listRendezVousMock).toHaveBeenCalledWith(
+      { page: 1, pageSize: 1 },
+      { voitCandidats: true },
+    );
   });
 });
 
