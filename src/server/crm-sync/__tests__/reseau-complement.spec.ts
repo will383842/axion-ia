@@ -75,6 +75,15 @@ const h = vi.hoisted(() => {
     },
     presentationEntreprise: lecture(() => etat.presentations),
     presentationEtablissement: lecture(() => etat.etablissements),
+    apporteurReseau: {
+      // Contresigné avant toute émission : la fiche est « connue active » (ADR 0051 § m).
+      findMany: vi.fn(async (a: { where: { id: { in: string[] } } }) =>
+        a.where.id.in.map((id) => ({
+          id,
+          signeParSocieteAt: new Date("2026-01-01T00:00:00.000Z"),
+        })),
+      ),
+    },
     crmReseauSynchro: lecture(() => etat.photos),
     emailOpposition: lecture(() => etat.oppositions),
   };
@@ -157,7 +166,7 @@ function cas(
     },
     ...x.presentation,
   });
-  h.etat.photos.push({ apporteurId: appId(n), acquitteLe: T0, refuseLe: null });
+  h.etat.photos.push({ apporteurId: appId(n), emisLe: T0, acquitteLe: T0, refuseLe: null });
 }
 
 const json = (status: number, corps: unknown) => new Response(JSON.stringify(corps), { status });

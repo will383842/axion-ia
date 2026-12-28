@@ -44,6 +44,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
+import { apporteursConnusActifs } from "./apporteurs-actifs-connus";
 import { alertCrmSync } from "./alerts";
 import {
   configReseauComplement,
@@ -176,9 +177,10 @@ async function photosConnues(ids: string[]): Promise<Map<string, Date>> {
       acquitteLe: { not: null },
       OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
     },
-    select: { apporteurId: true, acquitteLe: true },
+    select: { apporteurId: true, acquitteLe: true, emisLe: true },
   });
-  return new Map(photos.map((p) => [p.apporteurId, p.acquitteLe!]));
+  const actifs = await apporteursConnusActifs(photos);
+  return new Map(actifs.map((p) => [p.apporteurId, p.acquitteLe!]));
 }
 
 const suite500 = (code: string | null): number => Number(/^500:(\d+)$/.exec(code ?? "")?.[1] ?? 0);
