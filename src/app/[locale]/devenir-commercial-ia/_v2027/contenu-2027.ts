@@ -282,7 +282,7 @@ export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Puis-je garder mon métier actuel ?",
-    r: "Oui. Vous avancez à votre rythme, sans horaires imposés. Si vous êtes salarié, vérifiez d’abord ce que votre contrat de travail prévoit pour une seconde activité.",
+    r: "Oui. Vous intervenez comme indépendant (micro-entreprise ou société), à votre rythme et sans horaires imposés. Si vous êtes salarié, vérifiez d’abord ce que votre contrat de travail prévoit pour une seconde activité.",
   },
 ];
 
