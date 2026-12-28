@@ -383,7 +383,7 @@ const LECTURE_DU_RETOUR_RESEAU =
 
 /**
  * NEUVIÈME EXCEPTION : l'envoi des compléments validés en console (« Compléter », éteint par
- * défaut). Il n'envoie qu'une information sur l'ENTREPRISE (type fermé) et son SIREN ou SIRET. UN
+ * défaut). Il n'envoie qu'une information sur l'ENTREPRISE (type fermé) et son SIREN. UN
  * fichier, six lectures sous leur forme ENTIÈRE, une fois chacune : la personne présentée ne sert
  * que de filtre d'effacement, jamais lue. Ni nom, ni coordonnée de personne, ni besoin, ni note.
  */
@@ -393,8 +393,12 @@ const LECTURES_DES_COMPLEMENTS = [
     where: {
       statut: "valide",
       valeur: { not: null },
-      acquitteLe: null,
       refuseLe: null,
+      OR: [
+        { acquitteLe: null },
+        { resultat: { startsWith: "corps:" } },
+        { resultat: { in: A_REESSAYER } },
+      ],
       ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
     },
     select: SELECTION,
@@ -449,7 +453,6 @@ const LECTURES_DES_COMPLEMENTS = [
   `.presentationComplement.findFirst({
     where: {
       statut: "valide",
-      acquitteLe: null,
       dernierCode: "401",
       dernierEssaiLe: { gt: new Date(maintenant.getTime() - ATTENTE_LONGUE_MS) },
     },
@@ -463,6 +466,7 @@ const COLONNES_DES_COMPLEMENTS = `const SELECTION = {
   type: true,
   valeur: true,
   emisLe: true,
+  acquitteLe: true,
   dernierEssaiLe: true,
   dernierCode: true,
   resultat: true,
