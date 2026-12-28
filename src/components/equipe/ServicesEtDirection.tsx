@@ -31,7 +31,7 @@ const ATTESTATION_JOURNEE = "Une attestation de formation nominative par personn
  * de la Journée IA (lien du bloc).
  */
 const LIGNE_BRAS_DROIT =
-  "Le Bras droit IA, votre assistant intelligent, est à votre disposition dès que vous êtes client.";
+  "Le Bras droit IA, votre assistant intelligent, est à votre disposition dès la fin de votre Journée IA.";
 
 /**
  * Cartes de service, dans l'ordre d'affichage : intégrer, transformer, coacher, et la formation en

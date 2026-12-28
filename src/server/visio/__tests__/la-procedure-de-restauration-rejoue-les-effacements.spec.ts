@@ -75,4 +75,29 @@ describe("la procédure de restauration rejoue les effacements", () => {
     expect(r33).toMatch(/SELECT count\(\*\) FROM effacements_journal/);
     expect(r33).toContain("N_ancien");
   });
+
+  it("🔴 les demandes sans fiche : `email_oppositions` et `empreintes_interdites` sont sauvées, puis réinjectées AVANT le rejeu", () => {
+    const r33 = lire("docs/runbooks/R33-disaster-recovery-cold-start.md");
+    const rejeu = r33.indexOf("tsx scripts/rgpd-rejouer-effacements.ts");
+    expect(rejeu).toBeGreaterThan(0);
+    for (const table of ["email_oppositions", "empreintes_interdites"]) {
+      expect(r33).toMatch(
+        new RegExp(`pg_dump --data-only --inserts --on-conflict-do-nothing -t ${table} `),
+      );
+      const retour = r33.indexOf(`ON_ERROR_STOP=1 -f /root/${table}.sql`);
+      expect(retour, table).toBeGreaterThan(0);
+      expect(retour, table).toBeLessThan(rejeu);
+    }
+    // ON CONFLICT DO NOTHING garde la ligne du dump : la marque posée APRÈS lui se remet à part.
+    const marques = r33.indexOf("ON_ERROR_STOP=1 -f /root/email_oppositions_marques.sql");
+    expect(marques).toBeGreaterThan(r33.indexOf("ON_ERROR_STOP=1 -f /root/email_oppositions.sql"));
+    expect(marques).toBeLessThan(rejeu);
+  });
+
+  it("🔴 le script affiche les empreintes lues : un 0 sans demande lue est signalé", () => {
+    const script = lire("scripts/rgpd-rejouer-effacements.ts");
+    expect(script).toContain("r.empreintesEffacementLues");
+    expect(script).toContain("r.emailsNonRangesAEcarter");
+    expect(script).toMatch(/r\.empreintesEffacementLues === 0/);
+  });
 });

@@ -76,6 +76,11 @@ import {
 } from "@/app/_llms/collaborateurs";
 import { casPourLlms, sectionCasLlms } from "@/app/_llms/cas";
 import { sectionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
+import {
+  PAGES_PUBLICS_ET_SECTEURS,
+  PAGES_REFERENCE_EN_BREF,
+  lignesEnBrefLlms,
+} from "@/app/_llms/pages-en-bref";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -204,6 +209,16 @@ export async function GET() {
     BRAS_DROIT_IA.paragraphe,
   ].join("\n");
 
+  // Pages 2027 en ligne : une ligne par page, texte du bloc « En bref » de la page.
+  const lignesEnBref = lignesEnBrefLlms(
+    [...PAGES_PUBLICS_ET_SECTEURS, ...PAGES_REFERENCE_EN_BREF],
+    SITE_URL,
+  );
+  const sectionEnBref =
+    lignesEnBref.length > 0
+      ? `## Publics, secteurs et pages de référence\n\n${lignesEnBref.join("\n")}\n\n`
+      : "";
+
   const body = `${enteteLlms(SITE_URL)}
 
 ${parOuCommencerLlms(SITE_URL)}
@@ -216,7 +231,7 @@ ${sectionQuestionsCompletesLlms(SITE_URL)}
 
 ${sectionGlossaireLlms(SITE_URL)}
 
-## FAQ
+${sectionEnBref}## FAQ
 
 Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
 

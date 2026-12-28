@@ -174,7 +174,35 @@ il vit dans la **même base** : le dump restauré ne contient que le journal d'a
    N_ancien**. Moins : la réinjection n'a pas tout passé — **ne pas continuer**, la cause est dans
    la sortie de `psql`. Sans cette comparaison, un journal non réinjecté donne un « Cibles
    revenues = 0 » à l'étape 5 qui est un FAUX vert.
-3. Rejouer, dans le conteneur worker :
+3. **Demandes d'effacement et empreintes** (`email_oppositions` et `empreintes_interdites`), même
+   principe que le journal, et **avant le rejeu**, qui les lit pour remettre à l'écart les e-mails
+   reçus « non rangés ». Sans elles, « Écrire un e-mail » pourrait aussi écrire de nouveau à une
+   personne effacée après le dump.
+
+   AVANT de restaurer, sauver les deux tables, puis les marques posées sur les oppositions
+   (`ON CONFLICT DO NOTHING` garde la ligne du dump : une marque posée après lui serait perdue) :
+
+```bash
+pg_dump --data-only --inserts --on-conflict-do-nothing -t email_oppositions "$DATABASE_URL" > /root/email_oppositions.sql
+pg_dump --data-only --inserts --on-conflict-do-nothing -t empreintes_interdites "$DATABASE_URL" > /root/empreintes_interdites.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT format('UPDATE email_oppositions SET effacement_demande_le = COALESCE(effacement_demande_le, %L), crm_interdit_le = COALESCE(crm_interdit_le, %L) WHERE email_hash = %L;', effacement_demande_le, crm_interdit_le, email_hash) FROM email_oppositions WHERE effacement_demande_le IS NOT NULL OR crm_interdit_le IS NOT NULL" > /root/email_oppositions_marques.sql
+# Les quatre nombres à noter :
+psql "$DATABASE_URL" -Atc "SELECT (SELECT count(*) FROM email_oppositions), (SELECT count(*) FROM email_oppositions WHERE effacement_demande_le IS NOT NULL), (SELECT count(*) FROM empreintes_interdites), (SELECT count(*) FROM empreintes_interdites WHERE nature = 'effacement' AND levee_le IS NULL)"
+```
+
+APRÈS la restauration, dans cet ordre :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /root/email_oppositions.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /root/email_oppositions_marques.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /root/empreintes_interdites.sql
+```
+
+Relancer la requête des quatre nombres : chacun doit valoir **au moins** celui noté. Moins : **ne pas
+continuer**. Une trace levée ou reposée après le dump garde l'état du dump : si le quatrième nombre
+diffère, reprendre ces traces une à une.
+
+4. Rejouer, dans le conteneur worker :
 
 ```bash
 # s'il n'est pas dans l'image : docker cp scripts/rgpd-rejouer-effacements.ts <worker>:/app/scripts/
@@ -182,19 +210,17 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
 docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.ts --appliquer # ré-efface
 ```
 
-4. **Empreintes des personnes effacées** (`empreintes_interdites`), même principe que le journal :
-   AVANT de restaurer,
-   `pg_dump --data-only --inserts --on-conflict-do-nothing -t empreintes_interdites "$DATABASE_URL" > /root/empreintes_interdites.sql`
-   et noter `psql "$DATABASE_URL" -Atc "SELECT count(*) FROM empreintes_interdites"` ; APRÈS,
-   `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /root/empreintes_interdites.sql` puis comparer : le
-   nombre doit valoir **au moins** celui noté. Sans elles, « Écrire un e-mail » pourrait écrire de
-   nouveau à une personne effacée après le dump.
-5. Relancer **à blanc** : « Cibles revenues » doit valoir **0**. Le script est idempotent et
-   n'affiche que des nombres. Il compte : faits, citations, segments, comptes rendus (supprimés
+5. Relancer **à blanc** : « Cibles revenues » doit valoir **0**, et « Empreintes d'effacement lues » ne
+   doit pas valoir 0 si une demande d'effacement a déjà été reçue (sinon le 3 n'a pas été fait). Le
+   script est idempotent et n'affiche que des nombres. Il compte : faits, citations, segments, comptes rendus (supprimés
    de nouveau si l'effacement d'origine était une suppression, vidés sinon), personnes, leurs
    participations, les questions qu'on leur a adressées, leurs e-mails de suivi, leurs rôles
    dans les projets, les envois Zoho écrits à la main restant à neutraliser (`emails_zoho_envoyes`,
-   par l'empreinte des adresses de la personne effacée), et les données du pilote.
+   par l'empreinte des adresses de la personne effacée), les e-mails reçus « non rangés » à remettre à
+   l'écart (`emails_non_ranges`, comptés aussi à part), et les données du pilote. Ces e-mails se
+   retrouvent, **avec ou sans fiche personne**, par trois sources : les adresses des personnes effacées du
+   journal, la marque « effacement demandé » de `email_oppositions`, et les empreintes de nature
+   `effacement` non levées. Une opposition simple n'écarte rien ; aucune ligne n'est supprimée.
 6. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
    échéances de conservation sur les dates restaurées et ré-efface ce qui était échu, y compris
    les questions et e-mails de suivi des dossiers échus, que le journal ne liste pas ligne à ligne.
@@ -208,15 +234,21 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
   sa seule empreinte d'adresse) n'est pas journalisée comme personne : son **nom affiché** dans la
   participation revient. Ses paroles et ses faits, journalisés, repartent. À refaire à la main
   depuis la demande d'effacement reçue ;
+- les **autres mises à l'écart** faites par une demande d'effacement ne passent pas par le journal et ne
+  sont pas rejouées : abonnement à la lettre, contacts de la page guide, rapports avant audit, accès à
+  l'espace client, lien « présenté par ». Pour chaque demande reçue après le dump, refaire le geste
+  Conformité RGPD › « Mettre une adresse à l'écart », sans risque s'il est répété ;
+- si `email_oppositions` et `empreintes_interdites` n'ont pas pu être sauvées (3), les e-mails « non
+  rangés » des personnes sans fiche dont la demande est postérieure au dump reviennent dans la liste : le
+  même geste les remet à l'écart ;
 - une **purge du pilote** qui n'avait trouvé ni rencontre, ni projet, ni personne n'a laissé
   aucune ligne au journal : les faits et questionnaires de la fiche de test ne sont pas rejoués.
   Ce sont des données de test : relancer la purge du pilote suffit ;
 - les **envois Zoho écrits à la main** (`emails_zoho_envoyes`) sont neutralisés (objet et extrait
-  vidés, jamais supprimés), mais cette neutralisation **n'est pas encore journalisée** dans
-  `effacements_journal` : la valeur d'énumération `CibleEffacement` qu'il faudrait y écrire arrive
-  avec une PR de migration séparée. D'ici là, le rejeu ne retrouve ces lignes que par les adresses
-  des personnes effacées du journal encore présentes en base (comptées à l'étape 5) ; pour une
-  personne dont l'adresse a déjà été retirée, refaire l'effacement à la main depuis la demande reçue.
+  vidés, jamais supprimés) et journalisés dans `effacements_journal` : le rejeu les retrouve par leur
+  identifiant, et par les adresses des personnes effacées du journal encore présentes en base. Une ligne
+  neutralisée avant l'existence de cette journalisation, pour une personne sans fiche, n'est retrouvée
+  par aucune des deux voies : refaire l'effacement à la main depuis la demande reçue.
 
 ### Étape 4 — Données annexes (chacune : télécharger → déchiffrer AES → restaurer dans le volume)
 
