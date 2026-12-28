@@ -129,6 +129,7 @@ import {
 } from "./examen-commission";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
+import { passerAlertesVersement } from "./versement-alertes";
 import { controlerRegistreApporteurs } from "./controle-registre";
 import { entrepriseApporteurBloquee } from "./registre-apporteur-actif";
 import { completerRegistresManquants } from "./registre-presentation";
@@ -524,7 +525,8 @@ type NomEtape =
   | "annonce-challenge"
   | "codes-carte"
   | "demandes-compte-expirees"
-  | "enveloppes";
+  | "enveloppes"
+  | "versement-mensuel";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -772,6 +774,8 @@ async function passer(
     ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
     // Changement de compte bancaire : la demande restée sans confirmation plus de 24 h est annoncée à l'apporteur, une fois.
     ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
+    // Versement mensuel (réglage éteint : ne lit rien) : après l'autofacturation, la liste est à jour.
+    ["versement-mensuel", async () => void (await passerAlertesVersement(maintenant))],
     // Alertes de budget, EN DERNIER (après les constats et l'autofacturation). N'écrit que sa trace.
     ["enveloppes", () => etapeEnveloppes(maintenant)],
   ];

@@ -142,6 +142,7 @@ export const prisma = {
   apporteurIbanHistorique: { findMany: async () => [] },
   apporteurVirementCompte: { count: async () => 0, create: async () => ({}) },
   apporteurReseauSiret: { findUnique: async () => null },
+  apporteurAvenant: { findMany: async () => [] },
   apporteurReseau: {
     findUnique: async (a: { where: { id: string } }) => ficheDe(a.where.id),
     findMany: async (a: { where: { id: { in: string[] } } }) =>

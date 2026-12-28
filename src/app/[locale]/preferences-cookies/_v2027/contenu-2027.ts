@@ -36,7 +36,7 @@ export const TUILES: ReadonlyArray<Tuile> = [
   {
     titre: "Cookies nécessaires",
     texte:
-      "Seuls des cookies fonctionnels strictement nécessaires (langue, session admin) sont déposés.",
+      "Seuls des cookies fonctionnels strictement nécessaires (langue, session admin, appareil reconnu de la console admin pendant 180 jours) sont déposés.",
     ton: "vert",
     picto: "bouclier",
   },

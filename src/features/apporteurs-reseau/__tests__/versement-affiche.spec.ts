@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+import { palierEchu } from "../versement-alertes";
+import { groupesDeVersement, quandVerse } from "../versement-affiche";
+
+const le = (j: string) => new Date(`${j}T10:00:00Z`);
+const somme = (paye: string, echeance: string, auDix: boolean) => ({
+  paiement: le(paye),
+  echeance: le(echeance),
+  auDix,
+});
+
+describe("quand l'apporteur lit que c'est versé", () => {
+  it.each([
+    ["mois en cours", somme("2027-02-03", "2027-03-10", true), "2027-02-05", "début mars"],
+    [
+      "contrat au 10",
+      somme("2027-01-20", "2027-02-10", true),
+      "2027-02-02",
+      "au plus tard le 10 février",
+    ],
+    ["contrat à 30 jours", somme("2027-01-20", "2027-02-19", false), "2027-02-02", "début février"],
+    ["après le 10", somme("2027-01-20", "2027-02-10", true), "2027-02-11", "à venir"],
+    ["mois plus ancien", somme("2027-01-20", "2027-02-19", false), "2027-04-02", "à venir"],
+    [
+      "prime due avant le versement",
+      somme("2027-01-01", "2027-01-31", false),
+      "2027-01-05",
+      "au plus tard le 31 janvier 2027",
+    ],
+    [
+      "2.13, prime due avant le 10",
+      somme("2027-01-04", "2027-02-03", true),
+      "2027-02-02",
+      "au plus tard le 3 février 2027",
+    ],
+    [
+      "facturée après le 10",
+      somme("2026-12-28", "2027-01-27", false),
+      "2027-01-13",
+      "au plus tard le 27 janvier 2027",
+    ],
+    ["date de prime passée", somme("2027-01-01", "2027-01-31", false), "2027-02-02", "à venir"],
+  ])("%s", (_nom, s, jour, attendu) => {
+    expect(quandVerse(s, le(jour)).court).toBe(attendu);
+  });
+
+  it("un groupe par mois ; un montant en vérification n'est jamais additionné", () => {
+    const g = groupesDeVersement(
+      [
+        { ...somme("2027-02-02", "2027-03-10", true), htCents: 300 },
+        { ...somme("2027-01-10", "2027-02-10", true), htCents: 100 },
+        { ...somme("2027-01-12", "2027-02-10", true), htCents: null },
+      ],
+      le("2027-02-03"),
+    );
+    expect(g.map((x) => [x.mois, x.htCents])).toEqual([
+      ["2027-01", null],
+      ["2027-02", 300],
+    ]);
+  });
+});
+
+describe("à mois égal", () => {
+  it("la somme due le plus tôt vient en premier, même facturée après", () => {
+    const g = groupesDeVersement(
+      [
+        { ...somme("2027-01-20", "2027-02-19", false), htCents: 400 },
+        { ...somme("2027-01-01", "2027-01-31", false), htCents: 1000 },
+      ],
+      le("2027-01-23"),
+    );
+    expect(g.map((x) => [x.htCents, x.court])).toEqual([
+      [1000, "au plus tard le 31 janvier 2027"],
+      [400, "début février"],
+    ]);
+  });
+});
+
+describe("palier d'alerte du versement de mars 2027", () => {
+  it.each([
+    ["2027-03-31", null],
+    ["2027-04-01", "pret"],
+    ["2027-04-07", "pret"],
+    ["2027-04-08", "reste"],
+    ["2027-04-09", "dernier"],
+    ["2027-04-10", "dernier"],
+    ["2027-04-11", null],
+  ])("%s → %s", (jour, attendu) => {
+    expect(palierEchu("2027-03", le(jour))).toBe(attendu);
+  });
+});

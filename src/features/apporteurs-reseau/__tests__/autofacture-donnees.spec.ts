@@ -134,6 +134,19 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
     expect(r.ok && r.data.dateEcheance).toContain("4 novembre 2026");
     expect(r.ok && r.data.dateEcheance !== r.data.dateEmission).toBe(true);
   });
+  it("la date figée passe avant celle du contrat, qui passe avant les 30 jours", () => {
+    const echeanceContrat = new Date("2026-11-10T12:00:00Z");
+    const echeanceFigee = new Date("2026-12-10T12:00:00Z");
+    const deux = construireDonneesAutofacture({
+      ...base,
+      apporteur,
+      echeanceContrat,
+      echeanceFigee,
+    });
+    expect(deux.ok && deux.data.dateEcheance).toContain("10 décembre 2026");
+    const contrat = construireDonneesAutofacture({ ...base, apporteur, echeanceContrat });
+    expect(contrat.ok && contrat.data.dateEcheance).toContain("10 novembre 2026");
+  });
   it("une reprise est une ligne négative qui vient en déduction du total", () => {
     const avecReprise = [
       ...commissions.slice(0, 2),

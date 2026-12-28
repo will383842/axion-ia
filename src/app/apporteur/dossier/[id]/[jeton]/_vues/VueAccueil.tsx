@@ -247,6 +247,7 @@ function AccueilSimple({
   rubriqueDemandes,
   commissions,
   prochainVirement,
+  annonce = null,
   virementIndisponible,
   declarations,
   pourDemarrer,
@@ -267,6 +268,8 @@ function AccueilSimple({
     echeanceLe: Date;
     montants: { htCents: number } | null;
   } | null;
+  /** Versement mensuel allumé seulement. */
+  annonce?: { htCents: number | null; quand: string } | null;
   /** La lecture des virements a échoué ou est incomplète : ne rien affirmer. */
   virementIndisponible: boolean;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
@@ -294,16 +297,21 @@ function AccueilSimple({
   const aCommander = carteVisiteActive() || aDesFiches;
   const virementTexte = !commissions
     ? null
-    : prochainVirement
-      ? prochainVirement.montants === null
-        ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
-        : ACCUEIL.virement(
-            euros(prochainVirement.montants.htCents),
-            jourParis(prochainVirement.echeanceLe),
-          )
-      : virementIndisponible
-        ? ACCUEIL.virementIndisponible
-        : ACCUEIL.aucunVirement;
+    : annonce
+      ? ACCUEIL.virementAnnonce(
+          annonce.htCents === null ? null : euros(annonce.htCents),
+          annonce.quand,
+        )
+      : prochainVirement
+        ? prochainVirement.montants === null
+          ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
+          : ACCUEIL.virement(
+              euros(prochainVirement.montants.htCents),
+              jourParis(prochainVirement.echeanceLe),
+            )
+        : virementIndisponible
+          ? ACCUEIL.virementIndisponible
+          : ACCUEIL.aucunVirement;
   const dernieres = declarations.slice(0, 3);
 
   return (
@@ -623,6 +631,7 @@ export async function VueAccueil({
         )
       : [];
     const prochainVirement = virements[0] ?? null;
+    const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
     const virementIndisponible =
       commissions && (espaceCommissions === null || !!espaceCommissions.virementsIndisponibles);
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
@@ -663,6 +672,7 @@ export async function VueAccueil({
             rubriqueDemandes={!!accueilAppel?.rubrique}
             commissions={commissions}
             prochainVirement={prochainVirement}
+            annonce={annonce}
             virementIndisponible={virementIndisponible}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
@@ -890,12 +900,13 @@ export async function VueAccueil({
               {prochainVirement ? (
                 <>
                   <p>
-                    {prochainVirement.montants === null
+                    {(annonce ? annonce.htCents : (prochainVirement.montants?.htCents ?? null)) ===
+                    null
                       ? "En vérification"
-                      : `${euros(prochainVirement.montants.htCents)} HT`}
+                      : `${euros(annonce ? annonce.htCents! : prochainVirement.montants!.htCents)} HT`}
                   </p>
                   <p className="text-[14px] font-semibold">
-                    {jourParis(prochainVirement.echeanceLe)}
+                    {annonce ? annonce.quand : jourParis(prochainVirement.echeanceLe)}
                   </p>
                 </>
               ) : virementIndisponible ? (

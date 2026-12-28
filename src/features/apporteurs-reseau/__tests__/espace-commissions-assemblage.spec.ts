@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   assemblerEspaceCommissions,
@@ -374,5 +374,38 @@ describe("virement à venir : une prime est signalée", () => {
   it("prime : marquée ; commission : non", () => {
     expect(piece("prime_challenge").prime).toBe(true);
     expect(piece("implementation").prime).toBeUndefined();
+  });
+});
+
+describe("virement à venir avec l'avoir d'une ligne suspendue (versement mensuel)", () => {
+  const e = new Date("2026-11-18T09:00:00Z");
+  const facturee = (o: Partial<CommissionLue>) =>
+    lig({
+      autofactureNumero: "AXI-APP-2026-0014",
+      autofactureAttenteMotif: null,
+      autofactureEmiseAt: e,
+      ...o,
+    });
+  const lignes = () => [
+    facturee({ id: "a", montantCents: 50_000 }),
+    facturee({ id: "b", montantCents: 20_000, litigeDepuis: e }),
+    facturee({
+      id: "c",
+      montantCents: -5_000,
+      statut: "reprise",
+      palier: "reprise-de:b",
+      avoirNumero: "AXI-APP-2026-0015",
+    }),
+  ];
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("allumé : l'avoir attend avec sa ligne", () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    expect(vue(lignes()).virements[0]!.montants!.htCents).toBe(50_000);
+  });
+  it("éteint : comme avant", () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "false");
+    expect(vue(lignes()).virements[0]!.montants!.htCents).toBe(45_000);
   });
 });

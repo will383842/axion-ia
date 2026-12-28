@@ -134,6 +134,19 @@ export function dansLaPlage(ip: string, cidr: string): boolean {
   return a.valeur >> decalage === r.valeur >> decalage;
 }
 
+/**
+ * Réseau d'une adresse, pour un message ou un rapprochement : `/24` en IPv4, `/64` en IPv6.
+ * `null` si l'adresse est illisible.
+ */
+export function reseauDe(ip: string): string | null {
+  const nue = ip.trim().replace(/^::ffff:(?=\d+\.)/i, "");
+  const a = versEntier(nue);
+  if (!a) return null;
+  if (a.bits === 32) return `${nue.split(".").slice(0, 3).map(Number).join(".")}.0/24`;
+  const groupes = [112n, 96n, 80n, 64n].map((d) => ((a.valeur >> d) & 0xffffn).toString(16));
+  return `${groupes.join(":")}::/64`;
+}
+
 export function estUnRelaisCloudflare(ip: string | null): boolean {
   return !!ip && CLOUDFLARE_RANGES.some((plage) => dansLaPlage(ip, plage));
 }
