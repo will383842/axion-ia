@@ -28,11 +28,14 @@ describe("règle CSS de la carte d'appel du pied", () => {
     expect(regles[0]!.selecteur.replace(/:is\([^)]*\)/g, "")).not.toContain(",");
   });
 
-  it("les six marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
+  it("les neuf marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
     const marqueurs = /:is\(([^)]*)\) a\[href\$="\/appel"\]\)/.exec(regles[0]!.selecteur)?.[1];
     expect(marqueurs?.split(",").map((m) => m.trim())).toEqual([
       ".nuit",
       ".p27-nuit",
+      ".sc-nuit",
+      ".gr-nuit",
+      ".pv-appel",
       ".fq-fin",
       ".cc-appel",
       ".cs-appel",
@@ -70,12 +73,12 @@ describe("encadré de fin marqué sur les pages 2027", () => {
   });
 
   it("sites web : le bandeau de fin, jamais le héros", () => {
-    const marquees = balises(
-      lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`),
-      "section",
-    ).filter((s) => s.includes("data-appel-final"));
-    expect(marquees).toHaveLength(1);
-    expect(marquees[0]).toContain("sw-fin");
+    // Le bandeau de nuit commun (`.p27-nuit`, dans la liste ci-dessus) porte le bouton d'appel : pas d'attribut.
+    const source = lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
+    expect(source).not.toContain("data-appel-final");
   });
 
   it("automatisations (/implementation) : l'appel final porte déjà la classe `nuit`", () => {
