@@ -5,6 +5,8 @@
  * date l'accusé ; `crm-sync/inbound` l'appelle sans toucher les tables, et rien ne repart au CRM.
  * Lot 10-E2 : au geste de l'apporteur, une copie d'UN contact est figée ; `crm-sync/reseau-transmission`
  * envoie cette copie seule, par `carnet/transmission`. Le reste du carnet ne part jamais.
+ * Gestes de la console (`carnet/console`, `carnet/comptage`) : effacer à la demande d'une personne (la
+ * console ne reçoit qu'un nombre), copie ou effacement après la fin du contrat, relancer un envoi.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -31,7 +33,16 @@ const TABLES =
   /\.apporteur(Liste|ListeInterlocuteur|Transmission)\b|\b(FROM|JOIN|INTO|UPDATE)\s+"?apporteur_(liste|transmissions)/i;
 /** Qui importe la liste, le carnet ou l'effacement ciblé. */
 const IMPORTS =
-  /["'/]carnet\/(service|export-csv|transmission)["']|\/ma-liste["']|\bviderListeEtCarnet\b/;
+  /["'/]carnet\/(service|export-csv|transmission|console|comptage)["']|\/ma-liste["']|\bviderListeEtCarnet\b/;
+
+/** Les seuls fichiers de la console qui mènent au carnet, liste fermée. */
+const CONSOLE_PERMISE = [
+  "src/features/conformite-rgpd/actions-carnets.ts",
+  "src/features/apporteurs-reseau/actions-carnet-console.ts",
+  "src/components/admin/apporteurs/fiche/BlocCarnet.tsx",
+  // La cloche dit dans combien de carnets figure la personne : un nombre, rien d'autre.
+  "src/server/rgpd/ecarter-au-lieu-d-effacer.ts",
+];
 
 const permis = (nom: string) =>
   nom.startsWith("src/features/apporteurs-reseau/carnet/") ||
@@ -40,7 +51,8 @@ const permis = (nom: string) =>
   nom === "src/lib/rgpd-reseau-apporteur.ts" ||
   // 10-E2 : l'envoi des copies transmises. Il passe par `carnet/transmission`, sans toucher les tables.
   nom === "src/server/crm-sync/reseau-transmission.ts" ||
-  nom.startsWith(APPORTEUR);
+  nom.startsWith(APPORTEUR) ||
+  CONSOLE_PERMISE.includes(nom);
 
 describe("le carnet n'est lu que par son apporteur", () => {
   it("la recherche voit bien les lecteurs connus", () => {
@@ -64,6 +76,7 @@ describe("le carnet n'est lu que par son apporteur", () => {
     }
     const effaceurs = sources.filter((s) => /\bviderListeEtCarnet\s*\(/.test(s.texte));
     expect(effaceurs.map((s) => s.nom).sort()).toEqual([
+      "src/features/apporteurs-reseau/carnet/console.ts",
       "src/features/apporteurs-reseau/carnet/retours-crm.ts",
       "src/features/apporteurs-reseau/carnet/service.ts",
       "src/lib/rgpd-erase.ts",

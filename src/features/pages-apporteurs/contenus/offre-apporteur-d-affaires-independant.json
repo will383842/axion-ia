@@ -4,6 +4,7 @@
   "description": "Ce qu'Axion-IA.com propose à un indépendant : présenter des structures à La Journée IA, ce qui est demandé, ce qui ne l'est pas.",
   "h1": "Quelle offre pour un apporteur d'affaires indépendant ?",
   "h1Accent": "offre",
+  "accroche": "Indépendant, vous subissez des revenus irréguliers, et votre carnet de contacts ne produit rien entre deux missions.",
   "reponse": "Axion-IA.com propose à des indépendants de lui présenter des structures qu'ils connaissent, puis les rémunère à la commission sur les ventes réglées. La mission se mène depuis n'importe quelle région de France, sans lien de salariat.",
   "fil": "L'offre aux indépendants",
   "publieLe": "2026-12-27",
@@ -274,6 +275,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "De quoi disposez-vous pour cette mission ?",
+    "accent": "cette mission",
+    "espace": "Où que vous travailliez, votre espace personnel réunit déclaration des entreprises, supports à remettre et commissions à suivre.",
+    "pageWeb": "Entre deux missions, une page web à votre nom continue d'expliquer votre rôle aux responsables qui la consultent.",
+    "carte": "Vos déplacements deviennent utiles avec une carte à imprimer, dont le QR renvoie vers votre page dans toute région."
+  },
   "premierClient": {
     "intertitre": "Comment remplir vos premières semaines ?",
     "accent": "premières semaines",
@@ -362,6 +370,16 @@
         {
           "type": "plan12A",
           "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quelles entreprises recherchent des apporteurs d'affaires en France ?",
+      "reponse": "Des sociétés de services, de logiciels ou de formation, entre autres. Axion-IA.com en fait partie et présente son contrat avant toute signature.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.5"
         }
       ]
     }

@@ -54,7 +54,9 @@ export function CarteEntreprise({
   declaration: DeclarationVue;
   contratDepuis2_8: boolean;
   /** Les commissions ENREGISTRÉES de cette déclaration (groupe « Terminées » seulement). */
-  commissions?: ReadonlyArray<Pick<CommissionDeLaPresentation, "montantCents" | "statut">>;
+  commissions?: ReadonlyArray<
+    Pick<CommissionDeLaPresentation, "montantCents" | "statut" | "suspendue">
+  >;
   /** Lien personnel de réservation (déclaration réservée, interrupteur allumé) : bloc réemployé tel quel. */
   lienReservation?: string | undefined;
   prenomApporteur: string;
@@ -74,6 +76,7 @@ export function CarteEntreprise({
   // Un montant n'est écrit que pour « due » et « versée », distinguées ; tout autre statut est écrit
   // en toutes lettres, sans montant.
   const lignesCommission = (commissions ?? []).flatMap((c) => {
+    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false }];
     if (c.statut === "due" || c.statut === "versee") {
       if (c.montantCents === null) return [];
       const m = euros(c.montantCents);

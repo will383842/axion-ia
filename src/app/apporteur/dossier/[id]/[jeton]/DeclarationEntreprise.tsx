@@ -108,11 +108,19 @@ export interface Prerempli {
   personneTelephone: string;
 }
 
+/** Ce que la ligne du carnet donne déjà, quand « Déclarer » est pris depuis « Mon carnet ». */
+export interface DepuisCarnet {
+  siret: string;
+  denomination: string;
+  ville: string;
+}
+
 export function DeclarationEntreprise({
   id,
   jeton,
   lignesComment,
   prerempli,
+  depuisCarnet,
   replie = false,
   confirmation,
   sansTitre = false,
@@ -128,6 +136,7 @@ export function DeclarationEntreprise({
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
   lignesComment: readonly string[];
   prerempli?: Prerempli;
+  depuisCarnet?: DepuisCarnet;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -194,6 +203,8 @@ export function DeclarationEntreprise({
     const s = siret.replace(/\s+/g, "");
     if (!/^\d{14}$/.test(s)) return;
     const r = await rechercherEntrepriseDeclarationAction(id, jeton, s);
+    // Le SIRET a changé pendant la recherche : la réponse n'est plus la sienne.
+    if (lire("siret")?.value.replace(/\s+/g, "") !== s) return;
     if (!r.ok) {
       setRegistreMuet(true);
       return;
@@ -203,10 +214,12 @@ export function DeclarationEntreprise({
     if (r.adresse) {
       const a = r.adresse;
       setRegistreMuet(false);
+      // La ville reprise du carnet, restée telle quelle, n'est pas une saisie (EN-B6).
+      const ville = lire("adresseVille")?.value;
       if (
         !lire("adresseRue")?.value &&
         !lire("adresseCodePostal")?.value &&
-        !lire("adresseVille")?.value
+        (!ville || ville === depuisCarnet?.ville)
       ) {
         ecrire("adresseRue", a.rue);
         ecrire("adresseCodePostal", a.codePostal);
@@ -216,6 +229,15 @@ export function DeclarationEntreprise({
       }
     } else setRegistreMuet(true);
   }
+
+  // Un SIRET prérempli n'attend pas que l'on quitte le champ : la recherche part à l'ouverture.
+  useEffect(() => {
+    const siret = prerempli?.siret ?? depuisCarnet?.siret;
+    if (!siret) return;
+    const t = setTimeout(() => void completerNom(siret).catch(() => setRegistreMuet(true)), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
+  }, []);
 
   function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -349,7 +371,7 @@ export function DeclarationEntreprise({
             libelle={T.siret}
             longueur={20}
             mode="numeric"
-            defaultValue={prerempli?.siret}
+            defaultValue={prerempli?.siret ?? depuisCarnet?.siret}
             onChange={(e) => {
               if (e.target.value.replace(/\s+/g, "") !== siretDuRegistre) setDuRegistre(null);
             }}
@@ -360,7 +382,7 @@ export function DeclarationEntreprise({
             nom="denomination"
             libelle={T.denomination}
             longueur={250}
-            defaultValue={prerempli?.denomination ?? ""}
+            defaultValue={prerempli?.denomination ?? depuisCarnet?.denomination ?? ""}
           />
         </fieldset>
         <fieldset className="flex flex-col gap-3">
@@ -383,7 +405,13 @@ export function DeclarationEntreprise({
             mode="numeric"
             pattern="[0-9]{5}"
           />
-          <Champ uid={uid} nom="adresseVille" libelle={T.adresseVille} longueur={100} />
+          <Champ
+            uid={uid}
+            nom="adresseVille"
+            libelle={T.adresseVille}
+            longueur={100}
+            defaultValue={depuisCarnet?.ville}
+          />
         </fieldset>
         <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>

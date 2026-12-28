@@ -76,4 +76,31 @@ test.describe("guides apporteurs (aperçu)", () => {
       expect([...new Set(await page.evaluate(mesurer))], `à ${width} px`).toEqual([]);
     }
   });
+
+  test("à 390 px, la barre de rendez-vous n'est là que pendant le corps de la page", async ({
+    page,
+  }) => {
+    await activerApercu(page);
+    await page.setViewportSize({ width: 390, height: 780 });
+    expect((await page.goto(ADRESSE))?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const barre = page.locator(".aa-fixe");
+
+    await expect(barre).not.toBeInViewport();
+    await page
+      .locator(".aa-corps")
+      .evaluate((e) =>
+        window.scrollTo({ top: (e as HTMLElement).offsetTop + 900, behavior: "instant" }),
+      );
+    await expect(barre).toBeInViewport();
+    await page
+      .locator("[data-appel-final]")
+      .evaluate((e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
+    await expect(barre).not.toBeInViewport();
+
+    for (const width of [360, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 780 });
+      expect([...new Set(await page.evaluate(mesurer))], `à ${width} px`).toEqual([]);
+    }
+  });
 });
