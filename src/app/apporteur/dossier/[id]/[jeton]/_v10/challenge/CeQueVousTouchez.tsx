@@ -9,6 +9,7 @@ import type { GainsPresentation, MaPrimePresentation } from "./lecture-gains-pre
 
 const TEXTE = "text-fg mt-3 text-[18px] leading-relaxed";
 const TITRE = "text-fg text-[20px] font-extrabold";
+const jourFr = (j: string): string => j.split("-").reverse().join("/");
 const taux = `${PARRAINAGE_BPS / 100} %`;
 const rang = (n: number): string => (n === 1 ? "1re" : `${n}e`);
 const ETATS = { enregistree: "enregistrée, pas encore validée", validee: "validée" } as const;
@@ -57,8 +58,11 @@ export function CeQueVousTouchez({
               </strong>{" "}
               La personne présentée reçoit la même. Les Journées comptent si elles sont commandées
               dans les {offre.fenetreMois} mois qui suivent la signature de son contrat. La prime
-              attend au moins {offre.carenceJours} jours avant d’être versée. Au plus{" "}
-              {offre.plafond} personnes présentées.
+              attend au moins {offre.carenceJours} jours après la remise du rapport de chaque
+              Journée. Au plus {offre.plafond} personnes présentées.
+              {offre.ouverte
+                ? null
+                : ` Seules les personnes dont le contrat a été signé au plus tard le ${jourFr(offre.signatureAu)} sont concernées.`}
             </p>
             {hrefReglement ? (
               <a
@@ -100,10 +104,10 @@ export function CeQueVousTouchez({
             <li key={l.journees} className="py-3" data-exemple={l.journees}>
               <p className="text-fg text-[19px] font-bold">
                 {l.journees} {l.journees > 1 ? "Journées payées" : "Journée payée"} :{" "}
-                {euros(l.totalCents)}
+                {euros(l.totalCents)} HT
               </p>
               <p className="text-fg-soft text-[18px]">
-                Part de {taux} : {euros(l.partCents)}
+                Part de {taux} : {euros(l.partCents)} HT
                 {l.primeCents > 0 ? ` · prime : ${euros(l.primeCents)} HT` : ""}
               </p>
             </li>
@@ -111,18 +115,19 @@ export function CeQueVousTouchez({
         </ul>
       </Carte>
 
-      {gains.estPresente ? (
+      {gains.estPresente || gains.primePresente ? (
         <Carte>
           <h3 className={TITRE}>Vous avez été présenté</h3>
           <p className={TEXTE}>
             Un apporteur du réseau vous a présenté. Vos commissions ne changent pas : ce qui lui
             revient est versé par Axion-IA.com, jamais prélevé sur votre rémunération.
           </p>
-          {offre ? (
+          {gains.pourMoi ? (
             <p className={TEXTE}>
-              Une prime de {euros(offre.primeHtCents)} HT est prévue pour vous à votre{" "}
-              {rang(offre.seuil)} Journée IA payée et comptée, aux conditions du règlement. Son
-              versement peut laisser savoir à la personne qui vous a présenté que ce nombre est
+              Une prime de {euros(gains.pourMoi.primeHtCents)} HT est prévue pour vous à votre{" "}
+              {rang(gains.pourMoi.seuil)} Journée IA payée et comptée, si le client l’a commandée au
+              plus tard le {jourFr(gains.pourMoi.commandesJusquAu)}, aux conditions du règlement.
+              Son versement peut laisser savoir à la personne qui vous a présenté que ce nombre est
               atteint, jamais un montant, un nom d’entreprise ou une date.
             </p>
           ) : null}

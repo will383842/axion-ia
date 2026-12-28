@@ -7,14 +7,16 @@
 
 import {
   CARENCE_JOURS_DEFAUT,
+  departReel,
   FENETRE_MOIS_DEFAUT,
   PLAFOND_PRESENTES_DEFAUT,
 } from "@/features/apporteurs-reseau/challenge-cooptation";
-import { lireAfficheChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesCooptationActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-cooptation";
 import { apporteursCouvertsParLesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import {
+  ajouterMois,
   commissionJourneeIaCents,
   partParrainage,
   PRIX_REFERENCE_JOURNEE_IA_CENTS,
@@ -30,6 +32,11 @@ export interface OffrePresentation {
   readonly fenetreMois: number;
   readonly carenceJours: number;
   readonly plafond: number;
+  /** Premier et dernier jour de signature du contrat de la personne présentée (AAAA-MM-JJ). */
+  readonly signatureDu: string;
+  readonly signatureAu: string;
+  /** Faux : plus de nouvelle personne, mais les Journées déjà commandées à temps comptent encore. */
+  readonly ouverte: boolean;
 }
 
 export interface LigneExemple {
@@ -48,13 +55,23 @@ export interface GainsPresentation {
   /** Nul : aucune prime de présentation publiée. La part de 10 % reste décrite. */
   readonly offre: OffrePresentation | null;
   readonly exemples: readonly LigneExemple[];
+  /**
+   * Côté présenté : la prime qui lui est encore ouverte. Nul : son contrat ou sa date de
+   * signature ne l'ouvrent pas, ou sa prime existe déjà. Rien n'est alors promis.
+   */
+  readonly pourMoi:
+    | (Pick<OffrePresentation, "seuil" | "primeHtCents"> & {
+        /** Dernier jour de commande qui compte (AAAA-MM-JJ). */
+        readonly commandesJusquAu: string;
+      })
+    | null;
   /** La personne qui ouvre la page a elle-même été présentée. Jamais par qui. */
   readonly estPresente: boolean;
   /** Faux seulement quand on SAIT que son contrat ne prévoit pas ces primes. */
   readonly contratCouvre: boolean;
   /** Prime reçue pour avoir été présenté. */
   readonly primePresente: MaPrimePresentation | null;
-  /** Primes reçues pour avoir présenté, sans dire pour qui. */
+  /** Primes VALIDÉES pour avoir présenté, sans dire pour qui (article 4.8.7 : seul le versement informe). */
   readonly primesParrain: readonly MaPrimePresentation[];
 }
 
@@ -83,18 +100,23 @@ export function exemplesDeGains(
   });
 }
 
-async function offrePubliee(aujourdhui: string): Promise<OffrePresentation | null> {
-  const c = await prisma.challengeApporteur.findFirst({
+/** Les offres publiées et visibles, celle encore ouverte d'abord. */
+async function offresPubliees(aujourdhui: string): Promise<OffrePresentation[]> {
+  const jour = new Date(`${aujourdhui}T00:00:00.000Z`);
+  const lus = await prisma.challengeApporteur.findMany({
     where: {
       niveau: "cooptation",
       statut: "publie",
       publieAt: { not: null },
       suspenduLe: null,
-      finLe: { gte: new Date(`${aujourdhui}T00:00:00.000Z`) },
+      OR: [{ finLe: { gte: jour } }, { paiementJusquAu: { gte: jour } }],
     },
     orderBy: { debutLe: "asc" },
     select: {
       id: true,
+      debutLe: true,
+      finLe: true,
+      publieAt: true,
       seuil: true,
       primeHtCents: true,
       fenetreMois: true,
@@ -102,16 +124,24 @@ async function offrePubliee(aujourdhui: string): Promise<OffrePresentation | nul
       plafondBeneficiaires: true,
     },
   });
-  // Même règle de visibilité que le règlement : un challenge pas encore annoncé ne se montre pas.
-  if (!c || !(await lireAfficheChallenge(c.id, aujourdhui))) return null;
-  return {
-    reglementId: c.id,
-    seuil: c.seuil,
-    primeHtCents: c.primeHtCents,
-    fenetreMois: c.fenetreMois ?? FENETRE_MOIS_DEFAUT,
-    carenceJours: c.carenceJours ?? CARENCE_JOURS_DEFAUT,
-    plafond: c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT,
-  };
+  const offres: OffrePresentation[] = [];
+  for (const c of lus) {
+    // Même visibilité que le règlement (l'affiche, elle, tait toujours ce genre de challenge).
+    if (!(await lireReglementChallenge(c.id, aujourdhui))) continue;
+    const signatureAu = c.finLe.toISOString().slice(0, 10);
+    offres.push({
+      reglementId: c.id,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+      fenetreMois: c.fenetreMois ?? FENETRE_MOIS_DEFAUT,
+      carenceJours: c.carenceJours ?? CARENCE_JOURS_DEFAUT,
+      plafond: c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT,
+      signatureDu: departReel(c),
+      signatureAu,
+      ouverte: signatureAu >= aujourdhui,
+    });
+  }
+  return offres.sort((x, y) => Number(y.ouverte) - Number(x.ouverte));
 }
 
 /** `null` : réglage éteint. `"erreur"` : une lecture a échoué. */
@@ -121,8 +151,8 @@ export async function lireGainsPresentation(
 ): Promise<GainsPresentation | "erreur" | null> {
   if (!challengesCooptationActifs()) return null;
   try {
-    const [offre, lien, primes, fiche] = await Promise.all([
-      offrePubliee(jourParisDe(maintenant)),
+    const [offres, lien, primes, fiche] = await Promise.all([
+      offresPubliees(jourParisDe(maintenant)),
       prisma.presentationContact.findUnique({
         where: { presenteId: apporteurId },
         select: { presentateurId: true, coupeLe: true },
@@ -131,7 +161,8 @@ export async function lireGainsPresentation(
         where: {
           apporteurId,
           presenteId: { not: null },
-          statut: { in: ["a_valider", "validee"] },
+          // À valider ou refusée, la prime de qui présente dirait l'activité de l'autre avant tout versement.
+          OR: [{ statut: "validee" }, { statut: "a_valider", presenteId: apporteurId }],
         },
         orderBy: { creeAt: "asc" },
         select: {
@@ -143,7 +174,7 @@ export async function lireGainsPresentation(
       }),
       prisma.apporteurReseau.findUnique({
         where: { id: apporteurId },
-        select: { id: true, signatureApporteur: true },
+        select: { id: true, signatureApporteur: true, signeParSocieteAt: true },
       }),
     ]);
     const couverts = fiche ? await apporteursCouvertsParLesPrimes([fiche], maintenant) : null;
@@ -152,11 +183,27 @@ export async function lireGainsPresentation(
       etat: p.statut === "validee" ? "validee" : "enregistree",
     });
     const sienne = primes.find((p) => p.presenteId === apporteurId);
+    const contratCouvre = couverts === null || couverts.has(apporteurId);
+    const signeLe = fiche?.signeParSocieteAt ? jourParisDe(fiche.signeParSocieteAt) : null;
+    const offre = offres[0] ?? null;
+    const estPresente = Boolean(lien?.presentateurId && !lien.coupeLe);
+    const pourLui =
+      signeLe && offres.find((o) => signeLe >= o.signatureDu && signeLe <= o.signatureAu);
     return {
       offre,
+      pourMoi:
+        estPresente && pourLui && couverts?.has(apporteurId) && !sienne
+          ? {
+              seuil: pourLui.seuil,
+              primeHtCents: pourLui.primeHtCents,
+              commandesJusquAu: ajouterMois(new Date(`${signeLe}T00:00:00Z`), pourLui.fenetreMois)
+                .toISOString()
+                .slice(0, 10),
+            }
+          : null,
       exemples: exemplesDeGains(offre),
-      estPresente: Boolean(lien?.presentateurId && !lien.coupeLe),
-      contratCouvre: couverts === null || couverts.has(apporteurId),
+      estPresente,
+      contratCouvre,
       primePresente: sienne ? vue(sienne) : null,
       primesParrain: primes.filter((p) => p.presenteId !== apporteurId).map(vue),
     };
