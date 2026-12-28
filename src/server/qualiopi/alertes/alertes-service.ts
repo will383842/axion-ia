@@ -17,6 +17,8 @@ import { prisma } from "@/lib/prisma";
 import type { AlerteNiveau, AlerteSysteme } from "../../../../prisma/generated/client";
 import { evaluerAlertesDetaille } from "./evaluateur";
 import { ALERTE_CATALOGUE } from "./catalogue";
+import { CODES_FERMES_PAR_REPONSE_ECRITE } from "@/server/qualiopi/adaptation/automatique/alertes-adaptation";
+import { ciblesDEssai, viseUnEssai } from "@/server/qualiopi/essai/cibles-essai";
 import { estUuid, normaliserCibleId } from "@/lib/alertes/cible-id";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -491,6 +493,58 @@ export async function lireDernierBalayage(): Promise<EtatDernierBalayage | null>
 }
 
 /**
+ * Types dont les alertes d'essai se ferment ici. Factures, réclamations et devis
+ * n'y sont pas : l'évaluateur ne les signale plus, et la fermeture automatique suit.
+ */
+const TYPES_FERMES_SUR_ESSAI = [
+  "TrainingSession",
+  "Enrollment",
+  "DocumentGenere",
+  "DossierFinancement",
+];
+
+/**
+ * Ferme les alertes ouvertes dont la cible est un essai, y compris les codes à
+ * fermeture humaine (`resolutionAuto: false`), que la fermeture automatique ne
+ * touche jamais. Exception : les codes qui ne se ferment que par une réponse écrite.
+ *
+ * Fail-soft : en panne, rien ne se ferme et la synchronisation continue.
+ *
+ * @returns le nombre d'alertes fermées.
+ */
+async function fermerAlertesDEssai(): Promise<number> {
+  try {
+    const ouvertes = await prisma.alerteSysteme.findMany({
+      where: {
+        resolue: false,
+        cibleType: { in: TYPES_FERMES_SUR_ESSAI },
+        code: { notIn: [...CODES_FERMES_PAR_REPONSE_ECRITE] },
+      },
+      select: { id: true, code: true, cibleType: true, cibleId: true },
+    });
+    const essais = await ciblesDEssai(ouvertes);
+    const aFermer = ouvertes.filter((a) => viseUnEssai(a, essais));
+    if (aFermer.length === 0) return 0;
+
+    const { count } = await prisma.alerteSysteme.updateMany({
+      where: { id: { in: aFermer.map((a) => a.id) }, resolue: false },
+      data: { resolue: true, resolueAt: new Date() },
+    });
+    console.warn(
+      `[alertes-service] ${count} alerte(s) de session d'essai fermée(s) ` +
+        `(${[...new Set(aFermer.map((a) => a.code))].join(", ")})`,
+    );
+    return count;
+  } catch (err) {
+    console.error(
+      "[alertes-service] fermeture des alertes d'essai impossible (fail-soft) :",
+      err instanceof Error ? err.message : String(err),
+    );
+    return 0;
+  }
+}
+
+/**
  * Évalue les alertes, crée les nouvelles et résout automatiquement celles dont
  * la condition a disparu.
  *
@@ -645,6 +699,10 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
     }
   }
 
+  // Avant la sortie ci-dessous : cette fermeture lit le drapeau de la cible, pas
+  // l'absence d'une candidate, une règle en échec ne la fausse donc pas.
+  const essaisFermes = await fermerAlertesDEssai();
+
   // 🔴 Une règle en échec (fail-soft) ne produit AUCUNE candidate : résoudre
   // « ce qui n'est plus signalé » effacerait alors en masse toutes les alertes
   // ouvertes de ses codes — un timeout DB un matin suffirait. Créations
@@ -653,7 +711,7 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
     console.warn(
       `[alertes-service] résolution auto SUSPENDUE ce tour : ${reglesEnEchec.length} règle(s) en échec (${reglesEnEchec.join(", ")})`,
     );
-    return { crees, resolues: 0, tronquees, rafraichies, reglesEnEchec };
+    return { crees, resolues: essaisFermes, tronquees, rafraichies, reglesEnEchec };
   }
 
   // Résolution automatique : codes à resolutionAuto=true dont la condition
@@ -704,5 +762,11 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
         })
       : { count: 0 };
 
-  return { crees, resolues, tronquees, rafraichies, reglesEnEchec };
+  return {
+    crees,
+    resolues: resolues + essaisFermes,
+    tronquees,
+    rafraichies,
+    reglesEnEchec,
+  };
 }

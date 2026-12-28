@@ -5563,3 +5563,116 @@ describe("evaluerAlertes — factures éteintes par avoir : ni relance, ni éch�
     expect(alertes.some((a) => a.code === "relance_sans_effet")).toBe(c.alerte);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sessions d'essai : aucune alerte, et aucune session réelle masquée
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("🔴 un essai ne lève aucune alerte, une session réelle les lève toutes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupEmptyMocks();
+  });
+
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const REELLE = uuid(1);
+  const ESSAI = uuid(2);
+  const CODE_SESSION = "session_sans_dispositif_emargement";
+
+  type Lecture = { where?: { id?: { in?: string[] }; statut?: unknown } };
+  /** Une lecture par identifiants est celle des drapeaux ; toute autre est celle d'une règle. */
+  const estLectureDrapeaux = (a: Lecture) => Array.isArray(a?.where?.id?.in);
+
+  const session = (id: string) => ({
+    id,
+    numero: `AXI-SESS-${id.slice(-3)}`,
+    titreSession: "Session",
+    dateDebut: new Date("2026-08-16T07:00:00Z"),
+    client: { raisonSociale: "Client" },
+    _count: { enrollments: 1, jours: 0 },
+  });
+
+  function poserSessions(ids: string[], drapeaux: (ids: string[]) => Promise<unknown[]>) {
+    mp.trainingSession.findMany.mockImplementation((a: Lecture) =>
+      estLectureDrapeaux(a) ? drapeaux(a.where!.id!.in!) : Promise.resolve(ids.map(session)),
+    );
+  }
+
+  const cibles = (alertes: { code: string; cibleId?: string }[], code: string) =>
+    alertes.filter((a) => a.code === code).map((a) => a.cibleId);
+
+  it("cible TrainingSession : la réelle sort, l'essai non", async () => {
+    poserSessions([ESSAI, REELLE], async (ids) =>
+      ids.map((id) => ({ id, estTestInterne: id === ESSAI })),
+    );
+    expect(cibles(await evaluerAlertes(), CODE_SESSION)).toEqual([REELLE]);
+  });
+
+  it("cible Enrollment : drapeau sur l'inscription seule, puis sur la session seule", async () => {
+    const lignes = [
+      { id: uuid(10), estTestInterne: false, session: { estTestInterne: false } },
+      { id: uuid(11), estTestInterne: true, session: { estTestInterne: false } },
+      { id: uuid(12), estTestInterne: false, session: { estTestInterne: true } },
+    ];
+    mp.enrollment.findMany.mockImplementation((a: Lecture) =>
+      Promise.resolve(
+        estLectureDrapeaux(a)
+          ? lignes
+          : lignes.map((l) => ({
+              id: l.id,
+              trainee: { nom: "N", prenom: "P" },
+              session: { id: REELLE, numero: "AXI-SESS-2026-001" },
+            })),
+      ),
+    );
+    expect(cibles(await evaluerAlertes(), "evaluation_acquis_manquante")).toEqual([uuid(10)]);
+  });
+
+  it("🔴 le filtre passe AVANT le plafond : 200 essais ne masquent pas la réelle", async () => {
+    const essais = Array.from({ length: PLAFOND_CANDIDATES_PAR_REGLE }, (_, i) => uuid(100 + i));
+    poserSessions([...essais, REELLE], async (ids) =>
+      ids.map((id) => ({ id, estTestInterne: id !== REELLE })),
+    );
+    const r = await evaluerAlertesDetaille();
+    expect(cibles(r.candidates, CODE_SESSION)).toEqual([REELLE]);
+    expect(r.reglesTronquees).toEqual([]);
+    expect(r.codesTronques).toEqual([]);
+  });
+
+  it("🔴 lecture du drapeau en panne : tout reste, et aucune règle n'est dite en échec", async () => {
+    const attendues = async () => {
+      vi.clearAllMocks();
+      setupEmptyMocks();
+      poserSessions([ESSAI, REELLE], async () => []);
+      return (await evaluerAlertesDetaille()).reglesEnEchec;
+    };
+    const temoin = await attendues();
+    poserSessions([ESSAI, REELLE], () => Promise.reject(new Error("base indisponible")));
+    const r = await evaluerAlertesDetaille();
+    expect(cibles(r.candidates, CODE_SESSION)).toEqual([ESSAI, REELLE]);
+    expect(r.reglesEnEchec).toEqual(temoin);
+  });
+
+  it("devis signé : seule la fiche inscrite au banc d'essai écarte, jamais le nom", async () => {
+    const [inscrite, nommee] = [uuid(20), uuid(21)];
+    mp.devis.findMany.mockImplementation((a: Lecture) => {
+      if (estLectureDrapeaux(a)) {
+        return Promise.resolve([
+          { id: inscrite, client: { testInterne: { clientId: uuid(30) } }, sessions: [] },
+          { id: nommee, client: { testInterne: null }, sessions: [] },
+        ]);
+      }
+      return Promise.resolve(
+        a.where?.statut === "accepte"
+          ? [inscrite, nommee].map((id) => ({
+              id,
+              numero: "AXI-DEV-2026-001",
+              acceptedAt: null,
+              client: { raisonSociale: "ESSAI technique" },
+            }))
+          : [],
+      );
+    });
+    expect(cibles(await evaluerAlertes(), "devis_signe_convention")).toEqual([nommee]);
+  });
+});

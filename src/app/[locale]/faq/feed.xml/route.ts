@@ -6,7 +6,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
 import { listIndexableFaqsCompletes } from "@/lib/knowledge/readers";
-import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
 // runtime nodejs (au lieu de edge) car les readers utilisent Prisma
@@ -34,13 +34,12 @@ export async function GET(req: Request, { params }: RouteContext) {
   //
   // ⚠️ Décision actée Will : on NE bascule PAS les tokens `|flat` en `|from` —
   // la prose porte déjà « à partir de », le mode `from` produirait un doublon.
-  // `collapsePriceProseDuplicates` rattrape les collisions résiduelles.
+  // `resoudreJetonsPublics` rattrape les collisions résiduelles.
   //
   // Périmètre strictement limité au rendu : ni cap d'items, ni `pubDate`, ni
   // fenêtre. La sémantique « N derniers items sans fenêtre » (fix 2026-07-31)
   // reste intacte.
-  const render = (s: string) =>
-    isFr ? collapsePriceProseDuplicates(resolvePriceTokens(s, "fr")) : resolvePriceTokens(s, "en");
+  const render = (s: string) => resoudreJetonsPublics(s, isFr ? "fr" : "en");
 
   // Audit Qualiopi du 16/10/2026 — certaines FAQ EN BASE (extraites des articles)
   // nient ou affirment la certification : neutralisées au rendu selon

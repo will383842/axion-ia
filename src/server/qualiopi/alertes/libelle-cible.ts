@@ -56,6 +56,8 @@ export const NOM_TYPE_CIBLE: Readonly<Record<string, string>> = {
   OffreSite: "Offre d'emploi",
   Formation: "Formation",
   EmailOutbox: "E-mail",
+  // La cible est une EMPREINTE (d'une adresse ou d'un envoi), jamais une ligne du journal : cf. `texteCible`.
+  EmailLog: "Adresse e-mail",
   BaremeOpco: "Barème de l'organisme tiers",
   EtatFondsOpco: "État des fonds des organismes tiers",
   // Lot OPCO A7c : `donnees_opco_incompletes`.
@@ -344,6 +346,8 @@ export function texteCible(
   if (typeof cibleType !== "string" || cibleType.trim() === "") return null;
   const nomType = NOM_TYPE_CIBLE[cibleType] ?? cibleType;
   if (typeof cibleId !== "string" || cibleId.trim() === "") return nomType;
+  // Une empreinte ne se résout pas : « non retrouvée » ferait croire à une donnée perdue.
+  if (cibleType === "EmailLog") return nomType;
   const libelle = resolus.get(cleCible(cibleType, cibleId));
   if (libelle !== undefined) return `${nomType} : ${libelle}`;
   /*
