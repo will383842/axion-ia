@@ -587,6 +587,21 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
       ecartees: [{ numero: x.numero, motif: "ecartee_a_la_main" }],
     });
   });
+  it("« Pourquoi ce montant ? » : une Journée sur trois écartée, puis tout remboursé : « remboursée »", async () => {
+    const { expliquerPrime } = await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    await decembreEtJanvier([[20, 22_200]]);
+    const x = await vente("2027-01-12", 3);
+    await ventes("2027-01-13", 3);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    await poser(dec, x.factureId, "ecarter", 1);
+    await facturer(-3, "2027-01-20", { avoirDeId: x.factureId });
+    const r = await expliquerPrime((await prime(dec))!.id);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.explication.comparaison).toMatchObject({
+      ecartees: [{ numero: x.numero, motif: "remboursee" }],
+    });
+  });
   it("« Pourquoi ce montant ? » : commandée après la fin du contrat, jamais dite « payée trop tard »", async () => {
     const { expliquerPrimePourApporteur } =
       await import("@/features/apporteurs-reseau/challenge-pourquoi");

@@ -435,7 +435,8 @@ async function comparer(
         d.decision === "ecarter" &&
         (d.factureId === cle(l) || d.factureId === l.factureId) &&
         // Remboursée en partie : écarter ce qui reste écarte toute la commande (même règle qu'`appliquerDecisions`).
-        (d.journees === null || d.journees >= Math.min(l.journees, l.journeesDevis ?? l.journees)),
+        (d.journees === null ||
+          (l.netHtCents > 0 && d.journees >= Math.min(l.journees, l.journeesDevis ?? l.journees))),
     );
   const comptees = aujourdhui.preuves;
   const retenues = new Set(comptees.map(cle));
