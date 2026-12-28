@@ -10,6 +10,7 @@
  * + `deletedAt IS NULL` (soft-delete)
  * + `publishedAt <= now()` (anti-leak de scheduled posts pas encore live)
  * + `embargoUntil IS NULL OR embargoUntil <= now()` (respect embargo)
+ * + `expiresAt IS NULL OR expiresAt > now()` (fiche expirée)
  *
  * Si UN seul filtre est oublié → fuite drafts/team. Centralisé ici pour
  * que toute route publique appelle ces helpers et jamais `prisma.knowledgeEntry`
@@ -43,7 +44,10 @@ export function publicEntryFilter(
     confidentiality: "public",
     deletedAt: null,
     publishedAt: { lte: now },
-    OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }],
+    AND: [
+      { OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] },
+      { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    ],
   };
 }
 
