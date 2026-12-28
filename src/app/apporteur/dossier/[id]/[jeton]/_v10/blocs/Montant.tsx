@@ -1,5 +1,5 @@
 /**
- * Un montant à la taille de l'échelle. Le texte arrive DÉJÀ formaté (« 1 000 € ») : aucun second
+ * Un montant à la taille de l’échelle. Le texte arrive DÉJÀ formaté, avec sa monnaie : aucun second
  * calcul ni format ici, pour que les écrans disent le même montant. Un seul `geant` par écran. Serveur.
  */
 export function Montant({
