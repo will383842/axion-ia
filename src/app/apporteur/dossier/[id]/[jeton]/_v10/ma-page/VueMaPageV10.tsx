@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { TEXTES_POUR_DEMARRER } from "@/features/apporteurs-reseau/pour-demarrer/textes";
 
-import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
 import { LienAvenantPage } from "../../_communs/LienAvenantPage";
 import { EspaceCadre } from "../../EspaceCadre";
 import {
@@ -24,7 +24,7 @@ import type { QrPage } from "../../ma-page/qr-page";
 import { TEXTES_PAGE as T1 } from "../../ma-page/textes";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "../../ma-page/textes-v2";
 import { Bloc, type Fond } from "../blocs/Bloc";
-import { Pieces, Vitrine } from "../blocs/dessins";
+import { Vitrine } from "../blocs/dessins";
 import { Icone, type NomIcone } from "../icones";
 import { BOUTON_BRIQUE, BOUTON_CLAIR, BOUTON_CONTOUR, BOUTON_SAFRAN, LIEN } from "./boutons";
 import { EtapesV10 } from "./EtapesV10";
@@ -110,6 +110,8 @@ function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
   );
 }
 
+const ANCRE_FORMULAIRE = "remplir-ma-page";
+
 const PILE = "mt-5 flex max-w-[860px] flex-col gap-4";
 
 export function VueMaPageV10({
@@ -173,7 +175,7 @@ export function VueMaPageV10({
       <EspaceCadre actif="mapage" {...commun}>
         <div className={PILE}>
           {lienAvenant}
-          <Bloc fond="sable" decor={<Vitrine />}>
+          <Bloc fond="sable" decor={<Vitrine className="sb-decor-vitrine max-sm:hidden" />}>
             <p aria-live="polite" className="max-w-[46ch] font-bold">
               {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
             </p>
@@ -196,7 +198,11 @@ export function VueMaPageV10({
       <EspaceCadre actif="mapage" {...commun}>
         <div className={PILE}>
           {lienAvenant}
-          <Bloc fond="vert" decor={<Pieces />} className="sb-tete">
+          <Bloc
+            fond="vert"
+            decor={<Vitrine className="sb-decor-vitrine max-sm:hidden" />}
+            className="sb-tete"
+          >
             <p role="status" className="sb-titre-page font-extrabold">
               {L.titre}
             </p>
@@ -290,7 +296,7 @@ export function VueMaPageV10({
   ) {
     const etat = etatAffiche(vue.etat, false);
     return (
-      <EspaceCadre actif="accueil" {...commun}>
+      <EspaceCadre actif="mapage" {...commun}>
         <div className={PILE}>
           {lienAvenant}
           {vue.etat === "preparation" ? (
@@ -382,11 +388,16 @@ export function VueMaPageV10({
 
   return (
     <EspaceCadre actif="mapage" {...commun}>
-      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <div className={PILE}>
         {lienAvenant}
         <Tete etat="a-faire">
           <p className="w-full leading-relaxed">{T.intro}</p>
+          {/* Le bandeau des autres écrans mène ici : son bouton descend au formulaire, au lieu de recharger la page. */}
+          {vue.slug === null ? (
+            <a href={`#${ANCRE_FORMULAIRE}`} className={BOUTON_SAFRAN}>
+              {TEXTES_POUR_DEMARRER.boutonBandeau}
+            </a>
+          ) : null}
         </Tete>
         <Bloc fond="peche">
           <ul className="grid gap-2 sm:grid-cols-3">
@@ -484,7 +495,7 @@ export function VueMaPageV10({
             <p className="leading-relaxed">{T.accordTexte}</p>
           </Bloc>
         ) : null}
-        <div className="sb-plancher">
+        <div id={ANCRE_FORMULAIRE} className="sb-plancher scroll-mt-20">
           <FormulaireMaPageV2
             id={dossier.id}
             jeton={jeton}

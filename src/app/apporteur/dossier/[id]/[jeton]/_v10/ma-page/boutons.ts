@@ -1,6 +1,6 @@
 /** Les boutons et liens des écrans « Ma page web » au style B : pilules de 52 px, texte de 18 px. */
 const PILULE =
-  "inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-center text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+  "inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-center text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto sm:self-start";
 
 export const BOUTON_BRIQUE = `${PILULE} bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta text-white`;
 export const BOUTON_SAFRAN = `${PILULE} text-ink bg-[var(--color-pep-safran)] hover:bg-[var(--color-pep-jaune-clair)]`;

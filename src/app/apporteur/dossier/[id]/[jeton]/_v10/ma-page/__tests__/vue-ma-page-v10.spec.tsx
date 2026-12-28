@@ -77,8 +77,24 @@ describe("VueMaPageV10 : parité avec l'écran actuel", () => {
       const ancien = gestes(renderToStaticMarkup(<MaPageV2 {...tout} />));
       const neuf = gestes(renderToStaticMarkup(<VueMaPageV10 {...tout} />));
       expect(ancien.length).toBeGreaterThan(0);
-      for (const g of ancien) expect(neuf, g).toContain(g);
+      // Le bandeau de l'écran actuel recharge la même page : ici, le bouton descend au formulaire.
+      const bandeau = `lien /apporteur/dossier/${ID}/jeton/ma-page`;
+      for (const g of ancien)
+        expect(neuf, g).toContain(
+          g === bandeau && !neuf.includes(bandeau) ? "lien #remplir-ma-page" : g,
+        );
     }
+  });
+
+  it("aperçu et relecture : la rubrique « Ma page web » est celle qui est marquée", () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    for (const etat of ["preparation", "apercu_pret", "apercu_repli", "en_relecture"]) {
+      const html = renderToStaticMarkup(<VueMaPageV10 {...props({ vue: vue(etat) })} />);
+      const marques = [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>/g)].map((m) => m[0]);
+      expect(marques.length, etat).toBeGreaterThan(0);
+      for (const m of marques) expect(m, etat).toContain("/ma-page");
+    }
+    vi.unstubAllEnvs();
   });
 
   it("« Demandes de clients » seulement si l'accès est allumé", () => {

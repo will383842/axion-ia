@@ -102,7 +102,7 @@ export function VuePhotoV10({
             {T.lienMaPage}
           </a>
         )}
-        <a href={`${base}/photo/recentes`} className={BOUTON_SECOND}>
+        <a href={`${base}/photo/recentes`} className={`${BOUTON_SECOND} justify-self-start`}>
           {TEXTES_PHOTOS_RECENTES_V10.titre}
         </a>
       </div>
