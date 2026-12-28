@@ -12,6 +12,7 @@ import { peutEcrire } from "@/server/auth/habilitations";
 import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_auth";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import {
   journalConfirmation,
   jugerConfirmation,
@@ -194,6 +195,8 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
 
   await retirerAncienRepetable(id, bascule.repetable);
   const reprise = statut === "paused";
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
+  if (reprise && bascule.statut === "running") await remettreEnFileReportes(id);
   if (reprise) await noterReprise(id, bascule.pausedAt, admin.email);
   await logActivity({
     session: admin,

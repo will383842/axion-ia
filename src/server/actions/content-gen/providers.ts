@@ -149,6 +149,7 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
         model: true,
         monthlyCapUsd: true,
         rateLimitRpm: true,
+        extraConfig: true,
       },
     });
     // Audit CG-complétude, constat 10 : un plafond à 0 ouvrait le plafond (« illimité »).
@@ -172,9 +173,21 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
       rateLimitRpm: input.rateLimitRpm ?? null,
     };
 
+    // Activer ou couper à la main est une décision humaine : le marqueur de coupure automatique
+    // (`disabled_by_cost_cap`) tombe, sinon une coupure manuelle serait prise pour un budget atteint.
+    const extra = existing?.extraConfig as Record<string, unknown> | null | undefined;
+    let extraSansMarqueur: Record<string, unknown> | null = null;
+    if (existing && existing.enabled !== input.enabled && extra?.["disabled_by_cost_cap"]) {
+      extraSansMarqueur = { ...extra };
+      delete extraSansMarqueur["disabled_by_cost_cap"];
+    }
+
     await prisma.providerConfig.update({
       where: { id: input.id },
-      data: newValue,
+      data: {
+        ...newValue,
+        ...(extraSansMarqueur ? { extraConfig: extraSansMarqueur as never } : {}),
+      },
     });
 
     // Audit log best-effort (helper writeAuditLog swallow déjà côté impl, mais

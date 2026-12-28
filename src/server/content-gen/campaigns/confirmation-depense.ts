@@ -29,12 +29,14 @@ export interface ReponseConfirmation {
 
 /**
  * Ce qui arrive APRÈS la confirmation (les plafonds appliqués pendant la génération ne changent
- * pas) : voir `queue/lib-report-borne.ts` (report puis arrêt) et `lib/cost-tracker.ts` (mois).
+ * pas) : voir `queue/lib-report-borne.ts` (un budget atteint : attente sans limite de reports) et
+ * `lib/cost-tracker.ts` (mois).
  */
 export const SUITE_APRES_CONFIRMATION: ReadonlyArray<string> = [
-  "Confirmer ne change aucun plafond : pendant l'écriture, une fois le plafond de dépense du jour atteint, les articles restants sont repoussés au lendemain.",
-  "Un article repoussé trop de fois (5 par défaut) est arrêté : il faudra le relancer à la main.",
-  "Si le plafond du mois d'un fournisseur est atteint, la génération peut s'arrêter jusqu'au mois suivant ou jusqu'au relèvement du plafond, et des articles peuvent échouer.",
+  "Confirmer ne change aucun plafond.",
+  "Quand le budget du jour ou du mois est atteint, l'article attend. Il repart seul quand le budget le permet.",
+  "Le plafond de dépense par article reste appliqué : un article qui l'atteint est arrêté.",
+  "Si le plafond du mois d'un fournisseur est atteint, l'écriture peut s'arrêter jusqu'au mois suivant ou jusqu'à son relèvement. Des articles pas encore écrits peuvent être annulés à la fin de la campagne.",
 ];
 
 const usd = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")} $`;
