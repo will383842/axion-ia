@@ -42,6 +42,7 @@ function evenement(
     type?: string;
     decision?: "retenu" | "non_retenu";
     noteLe?: string;
+    priseLe?: string;
   } = {},
 ) {
   return {
@@ -50,6 +51,7 @@ function evenement(
     eventTypeName: over.type ?? TYPE_APPORTEUR,
     status: over.status ?? "active",
     startTime: new Date("2026-10-02T10:00:00Z"),
+    capturedAt: new Date(over.priseLe ?? "2026-10-01T12:00:00Z"),
     suivi: over.decision
       ? {
           issue: null,
@@ -101,5 +103,16 @@ describe("l'échange « Retenu » choisi pour le bouton de la liste", () => {
     const s = await suivi();
     expect(s?.decision?.type).toBe("non-retenu");
     expect(s?.echangeRetenuId).toBeUndefined();
+  });
+});
+
+describe("le jour de la réservation", () => {
+  it("la plus récente des réservations non annulées", async () => {
+    db.evenements = [
+      evenement("a", { priseLe: "2026-10-02T09:00:00Z" }),
+      evenement("b", { priseLe: "2026-10-06T09:00:00Z" }),
+      evenement("c", { priseLe: "2026-10-09T09:00:00Z", status: "canceled" }),
+    ];
+    expect((await suivi())?.reservationLe).toEqual(new Date("2026-10-06T09:00:00Z"));
   });
 });

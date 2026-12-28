@@ -50,9 +50,12 @@ interface Payload extends Occurrence {
    * job posé avant ce lot ne la porte pas, et le rendu reste alors celui d'avant.
    */
   rubrique?: string;
-  /** L4f — page de la console à ouvrir ; ignorée si elle ne commence pas par `apporteurs`. */
+  /** L4f — page de la console à ouvrir : `apporteurs…` ou la fiche d'un candidat, sinon ignorée. */
   chemin?: string;
 }
+
+/** La fiche d'un candidat apporteur (alerte « contrat demandé »). */
+const CHEMIN_CANDIDAT = /^contacts\/commercial\/[0-9a-f-]{36}$/i;
 
 /** Un chemin d'apporteurs sûr : `apporteurs`, `apporteurs/<id>`, `apporteurs/entreprises`… */
 const CHEMIN_APPORTEURS = /^apporteurs(\/[A-Za-z0-9_-]+){0,3}$/;
@@ -60,7 +63,7 @@ const CHEMIN_APPORTEURS = /^apporteurs(\/[A-Za-z0-9_-]+){0,3}$/;
 function cheminApporteurs(p: Payload): string | null {
   if (p.rubrique !== "apporteurs") return null;
   const c = typeof p.chemin === "string" ? p.chemin.replace(/^\/+/, "") : "";
-  return CHEMIN_APPORTEURS.test(c) ? c : "apporteurs";
+  return CHEMIN_APPORTEURS.test(c) || CHEMIN_CANDIDAT.test(c) ? c : "apporteurs";
 }
 
 /** Les occurrences, quelle que soit la forme du payload (une ou N). */

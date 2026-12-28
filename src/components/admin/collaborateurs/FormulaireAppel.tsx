@@ -19,6 +19,13 @@ interface Props {
   readonly principal?: boolean;
   /** Correction d'une ligne notée : son identifiant. « Ne plus être contacté » n'est alors pas proposé. */
   readonly ligneId?: string;
+  /** La ligne à corriger : sa saisie est reprise ; `remplacee` retire le formulaire, pas la confirmation. */
+  readonly ligne?: {
+    readonly nature: string;
+    readonly moyen: string;
+    readonly suite: string | null;
+    readonly remplacee: boolean;
+  };
 }
 
 const REPONSE: [string, string][] = [
@@ -70,15 +77,19 @@ export function FormulaireAppel({
   reessayer,
   principal = true,
   ligneId,
+  ligne,
 }: Props) {
   // Plusieurs formulaires sur la même fiche : chaque identifiant de champ porte la ligne corrigée.
   const idc = (nom: string) => (ligneId ? `${nom}-${ligneId}` : nom);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
   const [r, ro, ropt] = useActionState(reessayer, null);
-  const [resultat, setResultat] = useState("parle");
-  const [moyen, setMoyen] = useState("telephone");
-  const [souhait, setSouhait] = useState("");
+  const [resultat, setResultat] = useState(ligne?.nature === "essai" ? "sans_reponse" : "parle");
+  const [moyen, setMoyen] = useState(ligne?.moyen ?? "telephone");
+  // Ancienne écriture « rdv » de « rendez_vous ».
+  const [souhait, setSouhait] = useState(
+    ligne?.suite === "rdv" ? "rendez_vous" : (ligne?.suite ?? ""),
+  );
   const [motif, setMotif] = useState("");
   const [rappel, setRappel] = useState("");
   const [resume, setResume] = useState("");
@@ -116,11 +127,23 @@ export function FormulaireAppel({
     if (code) document.getElementById(idc(CIBLE[code] ?? "appel-erreur"))?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
   }, [etat, code]);
+  const corrigee = ligne?.remplacee ?? false;
+  useEffect(() => {
+    if (corrigee) document.getElementById(idc("appel-corrige"))?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
+  }, [etat, corrigee]);
   const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
     new Date(),
   );
 
-  return (
+  if (corrigee)
+    return etat?.ok ? (
+      <p id={idc("appel-corrige")} tabIndex={-1} role="status">
+        {etat.message}
+      </p>
+    ) : null;
+
+  const formulaire = (
     <div className="max-w-xl space-y-4">
       <form
         action={envoyer}
@@ -270,5 +293,13 @@ export function FormulaireAppel({
         )}
       </div>
     </div>
+  );
+  return ligneId ? (
+    <details>
+      <summary className="min-h-11 cursor-pointer py-2 underline">Corriger</summary>
+      {formulaire}
+    </details>
+  ) : (
+    formulaire
   );
 }
