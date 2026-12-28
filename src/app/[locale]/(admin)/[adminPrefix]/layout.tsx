@@ -55,6 +55,7 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
+import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
@@ -414,6 +415,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let collaborateursAValider = 0;
   // Pastille « Demandes reçues » : à rappeler maintenant (calculée à la lecture, fail-soft → 0).
   let demandesARappeler = { maintenant: 0, nonRecontactes: 0 };
+  // Pastille « E-mails non rangés » : comptée selon le rôle ; table absente ou panne → 0.
+  let emailsNonRangesCount = 0;
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -438,6 +441,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       avisNavCounts,
       collaborateursNavAValider,
       demandesNavARappeler,
+      emailsNonRanges,
       contenusARelire,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
@@ -474,6 +478,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
       compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterEmailsNonRanges(roleSession),
       compterMenu()
         .then((c) => c.aRelire)
         .catch(() => 0),
@@ -491,6 +496,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;
     demandesARappeler = demandesNavARappeler;
+    emailsNonRangesCount = emailsNonRanges;
     contenusARelireCount = contenusARelire;
 
     // Build notification items from DB anomaly alerts.
@@ -661,6 +667,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             avisCounts={avisCounts}
             collaborateursCounts={{ aValider: collaborateursAValider }}
             demandesCounts={demandesARappeler}
+            emailsNonRangesCount={emailsNonRangesCount}
             userEmail={session.user.email ?? null}
             roleLibelle={libelleDeRole(roleSession)}
             accountHref={adminBase}

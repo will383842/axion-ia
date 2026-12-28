@@ -76,6 +76,13 @@
       "epingle": true
     },
     {
+      "href": "/fr/p/contacts/emails-non-ranges",
+      "label": "E-mails non rangés",
+      "icon": "MailWarning",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
       "href": "/fr/p/contacts/messages",
       "label": "Tous les messages",
       "icon": "Mail",
@@ -1225,6 +1232,13 @@
       "icon": "ListOrdered",
       "group": "contacts",
       "epingle": true
+    },
+    {
+      "href": "/fr/p/contacts/emails-non-ranges",
+      "label": "E-mails non rangés",
+      "icon": "MailWarning",
+      "group": "contacts",
+      "navLevel": 0
     },
     {
       "href": "/fr/p/contacts/messages",

@@ -87,6 +87,7 @@ import {
 } from "./badges-apporteurs";
 import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
 import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
+import { badgeEmailsNonRanges } from "./badges-emails-non-ranges";
 import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
 import { badgeFormateurs, type FormateursNavCountsProp } from "./badges-formateurs";
 
@@ -263,6 +264,8 @@ interface AdminSidebarNavProps {
   avisCounts?: AvisNavCountsProp;
   collaborateursCounts?: CollaborateursCountsProp;
   demandesCounts?: DemandesCountsProp;
+  /** « E-mails non rangés » à traiter, déjà compté pour le rôle connecté. */
+  emailsNonRangesCount?: number;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
   /** Rôle de la personne connectée, écrit sous son adresse. Absent : « Administrateur ». */
@@ -312,6 +315,7 @@ export function AdminSidebarNav({
   avisCounts,
   collaborateursCounts,
   demandesCounts,
+  emailsNonRangesCount = 0,
   userEmail,
   roleLibelle = "Administrateur",
   accountHref,
@@ -627,6 +631,8 @@ export function AdminSidebarNav({
     if (collaborateurs) return collaborateurs;
     const demandes = badgeDemandes(href, accountHref ?? "", demandesCounts);
     if (demandes) return demandes;
+    const nonRanges = badgeEmailsNonRanges(href, accountHref ?? "", emailsNonRangesCount);
+    if (nonRanges) return nonRanges;
     // ── Console Qualiopi (refonte phase 1, 2026-08-01) ───────────────────
     // Égalité EXACTE (même précaution que la boîte de réception) : sans elle,
     // « À traiter » capterait /qualiopi/a-traiter/* et « Alertes » capterait

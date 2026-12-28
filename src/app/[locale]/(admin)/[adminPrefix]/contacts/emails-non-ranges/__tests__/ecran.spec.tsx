@@ -1,0 +1,220 @@
+/** L'écran « E-mails non rangés » : refus, états, onglets, gestes, clavier. Données fictives. */
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  acces: { autorise: true, role: "admin", peutEcrire: true } as Record<string, unknown>,
+  lire: vi.fn(),
+  traiter: vi.fn(),
+  rouvrir: vi.fn(),
+  remettre: vi.fn(),
+}));
+vi.mock("@/server/auth/garde-page", () => ({
+  gardePage: async () => m.acces,
+  LIBELLE_ROLE: { reader: "lecteur", editor: "rédacteur" },
+}));
+vi.mock("@/features/emails-non-ranges/lecture", () => ({ lireEmailsNonRanges: m.lire }));
+vi.mock("@/features/emails-non-ranges/actions", () => ({
+  marquerTraitesAction: m.traiter,
+  rouvrirAction: m.rouvrir,
+  remettreATraiterAction: m.remettre,
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+import Page from "../page";
+
+const ligne = (n: number, plus: Record<string, unknown> = {}) => ({
+  id: `id-${n}`,
+  spam: false,
+  recuLe: "20/12/2026 à 11:00",
+  adresse: `personne${n}@exemple-fictif.fr`,
+  nom: `Personne ${n}`,
+  objet: `Objet ${n}`,
+  extrait: `Extrait ${n}`,
+  texteNonGarde: false,
+  categorie: "Client ou prospect",
+  dejaConnu: false,
+  pieceJointe: false,
+  traiteLe: null,
+  rangement: null,
+  ...plus,
+});
+const donnees = (plus: Record<string, unknown> = {}) => ({
+  etat: "ok",
+  lignes: [ligne(1), ligne(2, { dejaConnu: true, pieceJointe: true })],
+  total: 2,
+  page: 1,
+  pages: 1,
+  parOnglet: { "a-traiter": 2, traites: 5, ranges: 1, spam: 3 },
+  parCategorie: [
+    { valeur: "client-prospect", libelle: "Clients et prospects", nombre: 2 },
+    { valeur: "autre", libelle: "Autres", nombre: 0 },
+  ],
+  releve: { etat: "aucun" },
+  ...plus,
+});
+const afficher = async (sp: Record<string, string> = {}) =>
+  render(
+    await Page({
+      params: Promise.resolve({ adminPrefix: "p" }),
+      searchParams: Promise.resolve(sp),
+    }),
+  );
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.acces = { autorise: true, role: "admin", peutEcrire: true };
+  m.lire.mockResolvedValue(donnees());
+  m.traiter.mockResolvedValue({ ok: true, nombre: 1, message: "1 message marqué comme traité." });
+});
+
+describe("accès et états", () => {
+  it.each(["reader", "editor"])("%s : refus nommé, rien n'est lu", async (role) => {
+    m.acces = { autorise: true, role, peutEcrire: false };
+    await afficher();
+    expect(screen.getByRole("heading", { name: "Cet écran ne vous est pas ouvert" })).toBeTruthy();
+    expect(m.lire).not.toHaveBeenCalled();
+  });
+  it("table absente : « pas encore disponible »", async () => {
+    m.lire.mockResolvedValue({ etat: "indisponible" });
+    await afficher();
+    expect(screen.getByText("Pas encore disponible")).toBeTruthy();
+  });
+  it("aucun passage ; passage de plus d'une heure ; compte rendu illisible", async () => {
+    const vue = await afficher();
+    expect(screen.getByText(/Aucun passage pour l'instant/)).toBeTruthy();
+    vue.unmount();
+    m.lire.mockResolvedValue(
+      donnees({
+        releve: {
+          etat: "lu",
+          termineLe: new Date("2026-12-28T08:00:00Z"),
+          enRetard: true,
+          curseurBloque: false,
+          spamIncomplet: false,
+          exclus: [{ libelle: "Messages automatiques", nombre: 2 }],
+          totalExclus: 2,
+          spamNonGarde: 0,
+        },
+      }),
+    );
+    const v2 = await afficher();
+    expect(screen.getByText(/28\/12\/2026 à 09:00/)).toBeTruthy();
+    expect(screen.getByText(/plus d'une heure/)).toBeTruthy();
+    expect(screen.getByText(/Messages automatiques/)).toBeTruthy();
+    v2.unmount();
+    m.lire.mockResolvedValue(donnees({ releve: { etat: "illisible" } }));
+    await afficher();
+    expect(screen.getByText(/n'a pas pu être lu/)).toBeTruthy();
+  });
+  it("les boîtes réservées ne sont citées qu'aux administrateurs", async () => {
+    const vue = await afficher();
+    expect(vue.container.textContent).toMatch(/dpo@/);
+    vue.unmount();
+    m.acces = { autorise: true, role: "secretaire", peutEcrire: true };
+    expect((await afficher()).container.textContent).not.toMatch(/dpo|handicap/i);
+  });
+});
+
+describe("liste", () => {
+  it("montre l'expéditeur, l'objet, l'extrait, la pièce jointe et « déjà connu »", async () => {
+    await afficher();
+    const l = within(
+      screen.getAllByRole("listitem").find((e) => e.textContent?.includes("Objet 2"))!,
+    );
+    expect(l.getByRole("heading", { name: "Objet 2" })).toBeTruthy();
+    expect(l.getByText(/personne2@exemple-fictif\.fr/)).toBeTruthy();
+    expect(l.getByText("Expéditeur déjà connu")).toBeTruthy();
+    expect(l.getByText("Pièce jointe")).toBeTruthy();
+    const lien = l.getByRole("link", { name: /Ouvrir dans Zoho/ });
+    expect(lien.getAttribute("href")).toBe("/fr/p/contacts/emails-non-ranges/id-2/ouvrir");
+    expect(lien.getAttribute("rel")).toContain("noreferrer");
+  });
+  it("ni « Répondre » ni « Créer une fiche »", async () => {
+    const { container } = await afficher();
+    expect(screen.queryByRole("button", { name: /répondre|créer/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /répondre|créer/i })).toBeNull();
+    expect(container.innerHTML).not.toContain("mailto:");
+  });
+  it("spam : l'avertissement précède le lien", async () => {
+    m.lire.mockResolvedValue(donnees({ lignes: [ligne(1, { spam: true })], total: 1 }));
+    await afficher({ onglet: "spam" });
+    const avis = screen.getByText(/N'ouvrez aucune pièce jointe/);
+    const lien = screen.getByRole("link", { name: /Ouvrir dans Zoho/ });
+    expect(avis.compareDocumentPosition(lien) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(lien.getAttribute("aria-describedby")).toBe(avis.id);
+  });
+  it("le filtre garde l'onglet, et l'onglet ouvert est annoncé", async () => {
+    await afficher({ onglet: "traites" });
+    expect(screen.getByRole("link", { name: /^Traités/ }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(screen.getByRole("link", { name: /Clients et prospects/ }).getAttribute("href")).toBe(
+      "/fr/p/contacts/emails-non-ranges?onglet=traites&categorie=client-prospect",
+    );
+  });
+});
+
+describe("gestes", () => {
+  it("« Traité » à l'unité : résultat annoncé, et le focus ne se perd pas", async () => {
+    await afficher();
+    fireEvent.click(screen.getByRole("button", { name: "Traité : Objet 1" }));
+    await waitFor(() => expect(m.traiter).toHaveBeenCalledWith(["id-1"]));
+    const statut = await screen.findByText(/1 message marqué comme traité/);
+    await waitFor(() => expect(document.activeElement?.contains(statut)).toBe(true));
+  });
+  it("« Traité » par sélection", async () => {
+    await afficher();
+    expect(screen.queryByRole("toolbar")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Tout sélectionner sur cette page" }));
+    fireEvent.click(
+      within(screen.getByRole("toolbar")).getByRole("button", { name: "Marquer comme traités" }),
+    );
+    await waitFor(() => expect(m.traiter).toHaveBeenCalledWith(["id-1", "id-2"]));
+  });
+  it("décocher une ligne la retire de la sélection", async () => {
+    await afficher();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Tout sélectionner sur cette page" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Objet 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Marquer comme traités" }));
+    await waitFor(() => expect(m.traiter).toHaveBeenCalledWith(["id-2"]));
+  });
+  it("un refus se lit, et la sélection reste", async () => {
+    m.traiter.mockResolvedValue({ ok: false, erreur: "Rien n'a été modifié." });
+    await afficher();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Objet 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Marquer comme traités" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Rien n'a été modifié.");
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: /Objet 1/ }).checked).toBe(true);
+  });
+  it("une coupure du réseau se dit aussi", async () => {
+    m.traiter.mockRejectedValue(new Error("réseau"));
+    await afficher();
+    fireEvent.click(screen.getByRole("button", { name: "Traité : Objet 1" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("n'a pas répondu");
+  });
+  it("Traités : « Rouvrir », sans case à cocher", async () => {
+    m.rouvrir.mockResolvedValue({ ok: true, nombre: 1, message: "Message rouvert." });
+    m.lire.mockResolvedValue(donnees({ lignes: [ligne(1, { traiteLe: "21/12/2026 à 09:00" })] }));
+    await afficher({ onglet: "traites" });
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rouvrir : Objet 1" }));
+    await waitFor(() => expect(m.rouvrir).toHaveBeenCalledWith("id-1"));
+  });
+  it("Rangés : « Remettre à traiter », sauf si le message est déjà dans une fiche", async () => {
+    m.remettre.mockResolvedValue({ ok: true, nombre: 1, message: "Message remis à traiter." });
+    m.lire.mockResolvedValue(
+      donnees({
+        lignes: [
+          ligne(1, { rangement: { le: "21/12/2026 à 09:00", dansUneFiche: false } }),
+          ligne(2, { rangement: { le: "21/12/2026 à 09:00", dansUneFiche: true } }),
+        ],
+      }),
+    );
+    await afficher({ onglet: "ranges" });
+    fireEvent.click(screen.getByRole("button", { name: "Remettre à traiter : Objet 1" }));
+    await waitFor(() => expect(m.remettre).toHaveBeenCalledWith("id-1"));
+    expect(screen.queryByRole("button", { name: "Remettre à traiter : Objet 2" })).toBeNull();
+    expect(screen.getByText(/est maintenant dans une fiche/)).toBeTruthy();
+  });
+});

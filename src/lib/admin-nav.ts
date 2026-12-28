@@ -793,6 +793,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       // pour ne pas apparaître deux fois. Reste dans ⌘K et le fil d'Ariane.
       epingle: true,
     },
+    // Reçus dans la boîte de l'entreprise et absents de toutes les fiches (2026-12-28).
+    {
+      href: `${base}/contacts/emails-non-ranges`,
+      label: "E-mails non rangés",
+      icon: "MailWarning",
+      group: "contacts",
+      navLevel: 0,
+    },
     // « Messages » = TOUTES les soumissions. Ses 8 catégories sont rendues
     // juste en dessous, indentées d'un cran (`navLevel: 2`) — demande Will
     // 2026-08-14 : « les sous-onglets dans la sidebar, pas dans la page ».
