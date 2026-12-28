@@ -64,7 +64,7 @@ export default async function MesRessourcesPage({ params }: Props) {
           extrait: r.excerpt ?? null,
           type: r.type,
           audience: r.audience,
-          href: `/${locale}${r.url}`,
+          href: r.url ? `/${locale}${r.url}` : null,
           typeLibelle: getKbTypeMeta(r.type as never).labelFr,
         }))}
       />
@@ -97,9 +97,9 @@ export default async function MesRessourcesPage({ params }: Props) {
                 {isFr ? "Aucune ressource disponible." : "No resources available."}
               </li>
             ) : (
-              resources.map((r) => (
-                <li key={r.entryId} className="py-4">
-                  <a href={`/${locale}${r.url}`} className="group block">
+              resources.map((r) => {
+                const contenu = (
+                  <>
                     <div className="text-fg-soft mb-1 inline-flex items-center gap-2 text-xs tracking-wide uppercase">
                       <span>{getKbTypeMeta(r.type as never).labelFr}</span>
                       {r.audience === "client" ? (
@@ -108,15 +108,28 @@ export default async function MesRessourcesPage({ params }: Props) {
                         </span>
                       ) : null}
                     </div>
-                    <h2 className="text-fg group-hover:text-primary text-lg font-semibold">
+                    <h2
+                      className={`text-fg text-lg font-semibold${r.url ? "group-hover:text-primary" : ""}`}
+                    >
                       {r.title}
                     </h2>
                     {r.excerpt ? (
                       <p className="text-fg-soft mt-1 line-clamp-2 text-sm">{r.excerpt}</p>
                     ) : null}
-                  </a>
-                </li>
-              ))
+                  </>
+                );
+                return (
+                  <li key={r.entryId} className="py-4">
+                    {r.url ? (
+                      <a href={`/${locale}${r.url}`} className="group block">
+                        {contenu}
+                      </a>
+                    ) : (
+                      contenu
+                    )}
+                  </li>
+                );
+              })
             )}
           </ul>
         </Container>
