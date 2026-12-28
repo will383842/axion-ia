@@ -57,25 +57,35 @@ docker run --rm \
     START=$(date +%s)
     NAME="axion-ia-files-${BACKUP_TYPE}-${DATE_TAG}-vps.tar.gz.enc"
     # tar rend 1 dès qu un fichier disparaît pendant la lecture (volumes en service) : l archive est
-    # alors complète pour tout le reste, on la garde. Toute autre erreur = échec, rien n est envoyé.
+    # alors complète pour tout le reste, on la garde, sauf au-delà de DISPARUS_MAX fichiers.
+    # Un fichier raccourci pendant la lecture arrête tar (« short read ») : un second essai, un seul.
+    # Toute autre erreur = échec, rien n est envoyé.
     # Le journal ne dit que des nombres, jamais de nom de fichier.
-    set +e
-    tar -C /data --exclude=./image-bank/.import-tmp -cf - . 2>/tmp/tar.err | gzip -9 | encrypt_aes > /tmp/${NAME}
-    CODES=("${PIPESTATUS[@]}")
-    set -e
+    DISPARUS_MAX=20
+    archiver() {
+      set +e
+      tar -C /data --exclude=./image-bank/.import-tmp -cf - . 2>/tmp/tar.err | gzip -9 | encrypt_aes > /tmp/${NAME}
+      CODES=("${PIPESTATUS[@]}")
+      set -e
+    }
+    archiver
+    if [ "${CODES[0]}" -ne 0 ] && grep -q "^tar: short read$" /tmp/tar.err; then
+      echo "⚠️  Un fichier a été raccourci pendant l archivage : second essai."
+      archiver
+    fi
     DISPARUS=$(grep -c ": No such file or directory$" /tmp/tar.err || true)
     AUTRES=$(grep -vc -e ": No such file or directory$" -e "error exit delayed from previous errors$" /tmp/tar.err || true)
     ARCHIVE_OK=1
     if [ "${CODES[1]}" -ne 0 ] || [ "${CODES[2]}" -ne 0 ]; then ARCHIVE_OK=0; fi
     if [ "${CODES[0]}" -ne 0 ]; then
-      if [ "$DISPARUS" -gt 0 ] && [ "$AUTRES" -eq 0 ] && grep -q "error exit delayed" /tmp/tar.err; then
+      if [ "$DISPARUS" -gt 0 ] && [ "$DISPARUS" -le "$DISPARUS_MAX" ] && [ "$AUTRES" -eq 0 ] && grep -q "error exit delayed" /tmp/tar.err; then
         echo "⚠️  $DISPARUS fichier(s) disparu(s) pendant l archivage : le reste est sauvegardé."
       else
         ARCHIVE_OK=0
       fi
     fi
     if [ "$ARCHIVE_OK" -ne 1 ]; then
-      echo "❌ Archivage en échec (codes ${CODES[*]}, $AUTRES erreur(s) de lecture) : rien n est envoyé."
+      echo "❌ Archivage en échec (codes ${CODES[*]}, $DISPARUS fichier(s) disparu(s), maximum $DISPARUS_MAX, $AUTRES autre(s) erreur(s)) : rien n est envoyé."
       record_fail "files_archive"
       report_backup_run "failed" "null" "$(( $(date +%s) - START ))" "r2" "" "files_archive"
       exit 1

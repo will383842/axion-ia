@@ -28,10 +28,15 @@
 #                                 Base avec l'extension pgvector exigée (image pgvector/pgvector) :
 #                                 `articles` porte une colonne `vector`.
 #   NOM_COPIE                     (optionnel) nom de la copie testée, ajouté aux messages Telegram
+#   RESTAURATION_STRICTE          (optionnel) "true" : toute erreur de pg_restore fait échouer, sauf
+#                                 celle, connue, de `transaction_timeout`. Posée par nightly.yml seul.
 #   TELEGRAM_BOT_TOKEN            (optionnel) bot pour alertes
 #   TELEGRAM_CHAT_ID              (optionnel) chat ID alertes
 #
-# Cron CI : `.github/workflows/nightly.yml` à 03:00 UTC daily.
+# Cron CI : `.github/workflows/nightly.yml` à 06:00 UTC daily.
+#
+# Journaux : des nombres et des catégories d'erreurs seulement. Le texte de pg_restore reste dans
+# WORK_DIR, et le Postgres d'essai ne journalise ni erreur ni requête (voir PGOPTIONS plus bas).
 
 set -euo pipefail
 
@@ -54,6 +59,28 @@ notify_telegram() {
       -d "text=${msg}" \
       -d "parse_mode=Markdown" >/dev/null 2>&1 || true
   fi
+}
+
+# Client 17 ou plus, serveur 16 : le client pose un réglage que le serveur ne connaît pas. Sans effet.
+ERREUR_CONNUE='pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"'
+
+# Une ligne d'erreur de pg_restore → « SQLSTATE catégorie ». N'affiche jamais rien de la ligne.
+categorie_erreur() {
+  case "$1" in
+    *"unrecognized configuration parameter"*) echo "42704 paramètre inconnu" ;;
+    *"violates unique constraint"* | *"could not create unique index"*) echo "23505 doublon" ;;
+    *"violates foreign key constraint"*) echo "23503 clé étrangère" ;;
+    *"violates not-null constraint"*) echo "23502 valeur manquante" ;;
+    *"violates check constraint"*) echo "23514 contrainte de contrôle" ;;
+    *"extension "*"is not available"*) echo "0A000 extension indisponible" ;;
+    *"permission denied"* | *"must be owner"* | *"must be superuser"*) echo "42501 droits" ;;
+    *"already exists"*) echo "42710/42P07 objet déjà présent" ;;
+    *"does not exist"*) echo "42704/42P01 objet absent" ;;
+    *"invalid input syntax"*) echo "22P02 valeur invalide" ;;
+    *"No space left on device"*) echo "53100 disque plein" ;;
+    *"connection to server"* | *"server closed the connection"* | *"terminating connection"*) echo "08000 connexion" ;;
+    *) echo "autre" ;;
+  esac
 }
 
 s3() {
@@ -89,13 +116,17 @@ if [ -z "${LATEST_KEY}" ]; then
 fi
 
 REMOTE_PATH="postgres/daily/${LATEST_KEY}"
-echo "  Backup ciblé : ${REMOTE_PATH}"
+echo "  Backup ciblé : le quotidien du $(printf '%s' "${LATEST_KEY}" | sed -nE 's/^axion-ia-pg-daily-([0-9]{8}-[0-9]{6})-.*$/\1/p') UTC"
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
 
 echo "▶ Download…"
 START_TS=$(date +%s)
-s3 s3 cp "s3://${R2_BUCKET_NAME}/${REMOTE_PATH}" "${WORK_DIR}/backup.enc"
+s3 s3 cp "s3://${R2_BUCKET_NAME}/${REMOTE_PATH}" "${WORK_DIR}/backup.enc" >/dev/null 2>&1 || {
+  echo "❌ Téléchargement de la sauvegarde en échec (code $?)"
+  notify_telegram "🔴 [BACKUP-TEST-R2] Téléchargement en échec"
+  exit 1
+}
 DL_DURATION=$(( $(date +%s) - START_TS ))
 SIZE_BYTES=$(stat -c%s "${WORK_DIR}/backup.enc" 2>/dev/null || stat -f%z "${WORK_DIR}/backup.enc")
 SIZE_MB=$(( SIZE_BYTES / 1024 / 1024 ))
@@ -107,7 +138,11 @@ echo "▶ Decrypt + decompress…"
 openssl enc -d -aes-256-cbc -pbkdf2 -salt \
   -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
   -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"
-gunzip "${WORK_DIR}/backup.dump.gz"
+gunzip "${WORK_DIR}/backup.dump.gz" 2>/dev/null || {
+  echo "❌ Décompression en échec : sauvegarde illisible"
+  notify_telegram "🔴 [BACKUP-TEST-R2] Décompression en échec : sauvegarde illisible"
+  exit 1
+}
 DUMP_SIZE_MB=$(( $(stat -c%s "${WORK_DIR}/backup.dump" 2>/dev/null || stat -f%z "${WORK_DIR}/backup.dump") / 1024 / 1024 ))
 echo "  Dump déchiffré : ${DUMP_SIZE_MB} MB"
 
@@ -134,20 +169,37 @@ fi
 
 echo "▶ pg_restore vers DATABASE_URL_TEST…"
 RESTORE_START=$(date +%s)
+# GitHub publie le journal du conteneur Postgres en fin de job : on coupe à la source l'écriture des
+# erreurs et des requêtes, qui citent des valeurs. Réglage de superutilisateur, ce qu'est toujours le
+# POSTGRES_USER de l'image. `lc_messages` et LC_ALL : messages en anglais, pour les catégories.
+export PGOPTIONS="${PGOPTIONS:+${PGOPTIONS} }-c log_min_messages=panic -c log_min_error_statement=panic -c lc_messages=C"
 # --no-owner --no-acl pour éviter les erreurs sur rôles/permissions absents en CI
 # --clean --if-exists pour idempotence (si DB déjà partiellement remplie)
-pg_restore \
+RC=0
+LC_ALL=C pg_restore \
   --clean --if-exists \
   --no-owner --no-acl \
   --dbname="${DATABASE_URL_TEST}" \
   "${WORK_DIR}/backup.dump" \
-  > "${WORK_DIR}/restore.log" 2>&1 || {
-    RC=$?
-    echo "⚠️ pg_restore exit ${RC} (warnings normaux sur extensions). Inspect :"
-    tail -30 "${WORK_DIR}/restore.log"
-    # On continue — pg_restore retourne souvent non-zero pour des warnings
-    # bénins (extension already exists, role missing). Le critère réel = counts.
-  }
+  > "${WORK_DIR}/restore.log" 2>&1 || RC=$?
+if [ "${RC}" -ne 0 ]; then
+  NB_ERREURS=$(grep -ac '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true)
+  NB_CONNUES=$(grep -acxF "${ERREUR_CONNUE}" "${WORK_DIR}/restore.log" || true)
+  NB_ANNONCEES=$(sed -nE 's/^pg_restore: warning: errors ignored on restore: ([0-9]+)$/\1/p' "${WORK_DIR}/restore.log" | tail -1)
+  echo "⚠️ pg_restore : code ${RC}, ${NB_ERREURS} erreur(s), dont ${NB_CONNUES} connue(s) sans effet."
+  { grep -a '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true; } \
+    | while IFS= read -r ligne; do categorie_erreur "${ligne}"; done \
+    | sort | uniq -c | sort -rn
+  # Strict : code 1, au moins une erreur, toutes connues, et le bilan de pg_restore dit le même
+  # nombre (sans bilan, il s'est arrêté en route). Sinon on continue : le critère est le comptage.
+  if [ "${RESTAURATION_STRICTE:-}" = "true" ] \
+    && ! { [ "${RC}" -eq 1 ] && [ "${NB_ERREURS}" -gt 0 ] \
+      && [ "${NB_CONNUES}" -eq "${NB_ERREURS}" ] && [ "${NB_ANNONCEES:-0}" -eq "${NB_ERREURS}" ]; }; then
+    echo "❌ Restauration avec des erreurs non attendues (mode strict)"
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : restauration avec des erreurs non attendues ($((NB_ERREURS - NB_CONNUES)), code ${RC})"
+    exit 1
+  fi
+fi
 RESTORE_DURATION=$(( $(date +%s) - RESTORE_START ))
 echo "  pg_restore : ${RESTORE_DURATION}s"
 

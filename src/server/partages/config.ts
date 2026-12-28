@@ -33,6 +33,7 @@ export interface ConfigPartages {
 export const COMPARTIMENTS_INTERDITS: ReadonlyArray<string> = [
   "axion-ia-backups",
   "axion-ia-backups-immutable",
+  "axion-ia-backups-base-immutable",
 ];
 
 type Env = Readonly<Record<string, string | undefined>>;

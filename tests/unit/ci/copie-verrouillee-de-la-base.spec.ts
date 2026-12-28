@@ -5,7 +5,9 @@
  * du PATH. Ce qui est vérifié :
  *   - la seconde copie ne change ni le code de sortie, ni la première copie, ni le compte rendu ;
  *   - rien n'est jamais supprimé dans le bucket verrouillé ;
- *   - le contrôle nocturne avertit tant que rien n'est arrivé, puis échoue si la copie est trop vieille ;
+ *   - le contrôle nocturne avertit tant que rien n'est arrivé, exige la copie à partir d'une date,
+ *     échoue si elle est trop vieille, et prévient par Telegram ;
+ *   - la restauration d'essai ne publie que des nombres et des catégories d'erreurs ;
  *   - un export en échec n'est plus déclaré réussi, et un fichier disparu pendant l'archivage ne fait
  *     pas perdre la sauvegarde des fichiers.
  */
@@ -15,6 +17,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -67,12 +70,19 @@ exit 0`,
   poser(
     "curl",
     `echo "curl $*" >> "$FAUX_JOURNAL"
+case "$*" in *api.telegram.org*) [ "\${FAUX_TELEGRAM_ECHOUE:-}" = "1" ] && exit 22 ;; esac
 while [ $# -gt 0 ]; do
   if [ "$1" = "-o" ]; then cp "${RACINE}/scripts/backup-lib.sh" "$2"; fi
   shift
 done`,
   );
   poser("apk", "exit 0");
+  // Seule la date du jour peut être simulée ; tout autre appel va au vrai `date`.
+  poser(
+    "date",
+    `if [ "$*" = "-u +%Y-%m-%d" ] && [ -n "\${FAUX_JOUR:-}" ]; then echo "$FAUX_JOUR"; exit 0; fi
+PATH="\${PATH#*:}" exec date "$@"`,
+  );
   poser(
     "docker",
     `case "$1" in
@@ -131,6 +141,8 @@ const copies = (appels: string[], seau: string): string[] =>
   appels.filter((a) => a.includes(" s3 cp ") && a.includes(`s3://${seau}/`));
 const comptesRendus = (appels: string[]): string[] =>
   appels.filter((a) => a.includes("/api/internal/backups"));
+const telegrams = (appels: string[]): string[] =>
+  appels.filter((a) => a.includes("api.telegram.org"));
 const cle = (appel: string): string => /s3:\/\/[^/]+\/(\S+)/.exec(appel)![1]!;
 
 describe("backup-postgres-r2.sh : seconde copie verrouillée", () => {
@@ -207,23 +219,70 @@ describe("controle-copie-verrouillee.sh : âge puis restauration", () => {
     return { SCRIPT_RESTAURATION: chemin };
   };
 
-  it("jamais aucune copie : avertit, code 0, aucune restauration", () => {
-    const r = lancer(SCRIPT, [], avecRestauration());
+  const TELEGRAM = { TELEGRAM_BOT_TOKEN: "jeton", TELEGRAM_CHAT_ID: "salon" };
+  const unMessage = (appels: string[], motif: RegExp): void => {
+    expect(telegrams(appels)).toHaveLength(1);
+    expect(telegrams(appels)[0]).toMatch(motif);
+  };
+
+  it("aucune copie, avant la date butoir : avertit, prévient, code 0, aucune restauration", () => {
+    const r = lancer(SCRIPT, [], {
+      ...avecRestauration(),
+      ...TELEGRAM,
+      FAUX_JOUR: "2027-01-01",
+    });
     expect(r.code, r.sortie).toBe(0);
     expect(r.sortie).toMatch(/::warning::.*aucune copie/i);
+    expect(r.sortie).toContain("2027-01-02");
     expect(r.appels.join("\n")).not.toContain("restauration ");
+    unMessage(r.appels, /aucune copie/i);
   });
 
-  it("aucune copie alors qu'elle est exigée : échec", () => {
-    const r = lancer(SCRIPT, [], { ...avecRestauration(), COPIE_VERROUILLEE_EXIGEE: "true" });
+  it.each(["2027-01-02", "2027-06-15"])("aucune copie le %s : échec, sans réglage", (FAUX_JOUR) => {
+    const r = lancer(SCRIPT, [], { ...avecRestauration(), ...TELEGRAM, FAUX_JOUR });
+    expect(r.code, r.sortie).toBe(1);
+    expect(r.sortie).toMatch(/::error::.*aucune copie/i);
+    unMessage(r.appels, /aucune copie/i);
+  });
+
+  it("la date butoir se règle par variable ; vide, elle garde sa valeur", () => {
+    const essai = (date: string) =>
+      lancer(SCRIPT, [], {
+        ...avecRestauration(),
+        FAUX_JOUR: "2027-01-10",
+        COPIE_VERROUILLEE_EXIGEE_DES: date,
+      }).code;
+    expect(essai("2027-01-11")).toBe(0);
+    expect(essai("2027-01-10")).toBe(1);
+    expect(essai("")).toBe(1);
+  });
+
+  it.each(["demain", "2027-13-45"])("date butoir illisible (%s) : échec", (date) => {
+    const r = lancer(SCRIPT, [], {
+      ...avecRestauration(),
+      ...TELEGRAM,
+      COPIE_VERROUILLEE_EXIGEE_DES: date,
+    });
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("::error::");
+    unMessage(r.appels, /date/i);
+  });
+
+  it("aucune copie alors qu'elle est exigée avant la date butoir : échec", () => {
+    const r = lancer(SCRIPT, [], {
+      ...avecRestauration(),
+      FAUX_JOUR: "2026-12-28",
+      COPIE_VERROUILLEE_EXIGEE: "true",
+    });
     expect(r.code).toBe(1);
     expect(r.sortie).toContain("::error::");
   });
 
   it("bucket illisible : échec, ce n'est pas « aucune copie »", () => {
-    const r = lancer(SCRIPT, [], { ...avecRestauration(), FAUX_LS_ERREUR: "1" });
+    const r = lancer(SCRIPT, [], { ...avecRestauration(), ...TELEGRAM, FAUX_LS_ERREUR: "1" });
     expect(r.code).toBe(1);
     expect(r.sortie).toMatch(/::error::.*illisible/);
+    unMessage(r.appels, /illisible/);
   });
 
   it("copie récente : restaurée depuis le bucket verrouillé", () => {
@@ -232,31 +291,76 @@ describe("controle-copie-verrouillee.sh : âge puis restauration", () => {
     expect(r.appels).toContain(`restauration ${VERROUILLE}`);
   });
 
-  it("copie de plus de 30 h : échec", () => {
-    const r = lancer(SCRIPT, [], { ...avecRestauration(), FAUX_LS: `${ligne(55)}\n${ligne(31)}` });
+  it("copie de 25 h : acceptée ; de 26 h ou plus : échec", () => {
+    const ok = lancer(SCRIPT, [], { ...avecRestauration(), FAUX_LS: ligne(25) });
+    expect(ok.code, ok.sortie).toBe(0);
+    const r = lancer(SCRIPT, [], {
+      ...avecRestauration(),
+      ...TELEGRAM,
+      FAUX_LS: `${ligne(51)}\n${ligne(27)}`,
+    });
     expect(r.code).toBe(1);
-    expect(r.sortie).toMatch(/::error::.*31 h/);
+    expect(r.sortie).toMatch(/::error::.*27 h \(maximum 26 h\)/);
+    unMessage(r.appels, /27 h/);
   });
 
-  it("restauration en échec : échec", () => {
-    const r = lancer(SCRIPT, [], { ...avecRestauration(3), FAUX_LS: ligne(3) });
-    expect(r.code).not.toBe(0);
+  it("restauration en échec : échec, même code, message envoyé", () => {
+    const r = lancer(SCRIPT, [], { ...avecRestauration(3), ...TELEGRAM, FAUX_LS: ligne(3) });
+    expect(r.code).toBe(3);
+    unMessage(r.appels, /restauration/i);
+  });
+
+  it("copie saine : aucun message du contrôle lui-même", () => {
+    const r = lancer(SCRIPT, [], { ...avecRestauration(), ...TELEGRAM, FAUX_LS: ligne(3) });
+    expect(r.code, r.sortie).toBe(0);
+    expect(telegrams(r.appels)).toHaveLength(0);
+  });
+
+  it("Telegram en panne : le résultat ne change pas", () => {
+    const panne = { ...avecRestauration(), ...TELEGRAM, FAUX_TELEGRAM_ECHOUE: "1" };
+    expect(lancer(SCRIPT, [], { ...panne, FAUX_JOUR: "2027-01-01" }).code).toBe(0);
+    expect(lancer(SCRIPT, [], { ...panne, FAUX_JOUR: "2027-01-02" }).code).toBe(1);
+    expect(lancer(SCRIPT, [], { ...panne, ...avecRestauration(3), FAUX_LS: ligne(3) }).code).toBe(
+      3,
+    );
   });
 
   it("nom de fichier inattendu : échec, jamais un avertissement", () => {
     const r = lancer(SCRIPT, [], { ...avecRestauration(), FAUX_LS: "2026-12-28 03:00:00 1 autre" });
     expect(r.code).toBe(1);
   });
+
+  it("date impossible dans le nom : échec expliqué", () => {
+    const r = lancer(SCRIPT, [], {
+      ...avecRestauration(),
+      ...TELEGRAM,
+      FAUX_LS: "2026-12-28 03:00:00 1 axion-ia-pg-daily-20261399-030000-h.dump.gz.enc",
+    });
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("::error::");
+    expect(telegrams(r.appels)).toHaveLength(1);
+  });
 });
 
 describe("restore-postgres-test-r2.sh : la table articles est exigée", () => {
   const SCRIPT = "scripts/restore-postgres-test-r2.sh";
-  const essayer = (articles: string) => {
+  const essayer = (
+    articles: string,
+    env: Record<string, string> = {},
+    journalPg = "",
+    code = 0,
+  ) => {
+    writeFileSync(path.join(dossier, "pg.log"), journalPg);
     poser(
       "openssl",
       `while [ $# -gt 0 ]; do [ "$1" = "-out" ] && echo x | gzip > "$2"; shift; done`,
     );
-    poser("pg_restore", `[ "$1" = "--list" ] && seq 1 50; exit 0`);
+    poser(
+      "pg_restore",
+      `if [ "$1" = "--list" ]; then seq 1 50; exit 0; fi
+echo "pg_restore [\${PGOPTIONS:-}]" >> "$FAUX_JOURNAL"
+cat "${path.join(dossier, "pg.log")}" >&2; exit ${code}`,
+    );
     poser(
       "psql",
       `case "$*" in *"FROM articles;"*) ${articles === "ERROR" ? "exit 1" : `echo ${articles}`} ;; *) echo 5 ;; esac`,
@@ -266,8 +370,81 @@ describe("restore-postgres-test-r2.sh : la table articles est exigée", () => {
       "aws",
       `case "$*" in *" ls "*) echo "2026-12-28 03:00:00 1 axion-ia-pg-daily-20261228-030000-h.dump.gz.enc" ;; *" cp "*) echo x > "\${@: -1}" ;; esac`,
     );
-    return lancer(SCRIPT, [], { DATABASE_URL_TEST: "postgresql://faux/essai" });
+    return lancer(SCRIPT, [], { DATABASE_URL_TEST: "postgresql://faux/essai", ...env });
   };
+
+  const CONNUE = `pg_restore: while INITIALIZING:
+pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"
+Command was: SET transaction_timeout = 0;
+`;
+  const DOUBLON = `pg_restore: error: COPY failed for table "table_privee": ERROR:  duplicate key value violates unique constraint "cle_privee"
+DETAIL:  Key (email)=(personne@exemple.invalid) already exists.
+CONTEXT:  COPY table_privee, line 12
+`;
+  const fin = (n: number): string => `pg_restore: warning: errors ignored on restore: ${n}\n`;
+  const STRICT = { RESTAURATION_STRICTE: "true" };
+
+  it("erreurs de restauration : un nombre et des catégories, jamais le journal", () => {
+    const r = essayer("12", {}, CONNUE + DOUBLON + fin(2), 1);
+    expect(r.code, r.sortie).toBe(0);
+    expect(r.sortie).toMatch(/2 erreur\(s\)/);
+    expect(r.sortie).toContain("23505");
+    expect(r.sortie).toContain("42704");
+    expect(r.sortie).not.toMatch(
+      /DETAIL|CONTEXT|Command was|personne@|table_privee|cle_privee|\.dump|\.enc/,
+    );
+  });
+
+  it("le journal du serveur d'essai ne reçoit aucune erreur ni requête", () => {
+    const r = essayer("12");
+    const appel = r.appels.find((a) => a.startsWith("pg_restore ["));
+    expect(appel).toContain("log_min_messages=panic");
+    expect(appel).toContain("log_min_error_statement=panic");
+  });
+
+  it("mode strict : seule l'erreur connue de transaction_timeout passe", () => {
+    expect(essayer("12", STRICT).code).toBe(0);
+    const connue = essayer("12", STRICT, CONNUE + fin(1), 1);
+    expect(connue.code, connue.sortie).toBe(0);
+  });
+
+  it.each([
+    ["une autre erreur", DOUBLON + fin(1), 1],
+    ["l'erreur connue et une autre", CONNUE + DOUBLON + fin(2), 1],
+    [
+      "un autre paramètre inconnu",
+      CONNUE.replaceAll("transaction_timeout", "autre_parametre") + fin(1),
+      1,
+    ],
+    ["un arrêt sans message", "", 1],
+    ["un arrêt après l'erreur connue, sans bilan", CONNUE, 1],
+    ["plus d'erreurs annoncées que lues", CONNUE + fin(2), 1],
+    ["un arrêt forcé", CONNUE + fin(1), 137],
+  ])("mode strict, %s : échec, même si les tables sont remplies", (_nom, texte, code) => {
+    const r = essayer(
+      "12",
+      { ...STRICT, TELEGRAM_BOT_TOKEN: "j", TELEGRAM_CHAT_ID: "s" },
+      texte,
+      code,
+    );
+    expect(r.code, r.sortie).toBe(1);
+    expect(telegrams(r.appels)).toHaveLength(1);
+    expect(r.sortie).not.toContain("personne@");
+  });
+
+  it("sans l'option, une erreur de restauration n'arrête pas l'essai", () => {
+    expect(essayer("12", {}, DOUBLON + fin(1), 1).code).toBe(0);
+  });
+
+  it("l'option est posée aux deux étapes du nightly, et nulle part ailleurs", () => {
+    const workflows = path.join(RACINE, ".github/workflows");
+    for (const f of readdirSync(workflows)) {
+      const n = readFileSync(path.join(workflows, f), "utf8").split(
+        'RESTAURATION_STRICTE: "true"',
+      ).length;
+      expect(n - 1, f).toBe(f === "nightly.yml" ? 2 : 0);
+    }
+  });
 
   it("articles remplie : succès", () => {
     const r = essayer("12");
@@ -306,6 +483,7 @@ describe("nightly.yml : le contrôle est branché", () => {
     expect(etape).toMatch(/if: \$\{\{ !cancelled\(\) \}\}/);
     expect(job).toContain("localhost:5432/axionia_drill_verrouillee");
     expect(job).not.toContain("continue-on-error");
+    expect(job).toContain("COPIE_VERROUILLEE_EXIGEE_DES: ${{ vars.COPIE_VERROUILLEE_EXIGEE_DES }}");
   });
 });
 
@@ -365,5 +543,95 @@ describe("run-pg-hourly-backup.sh et run-files-backup.sh : un tube cassé n'est 
     expect(r.code).not.toBe(0);
     expect(envois(r.appels)).toHaveLength(0);
     expect(comptesRendus(r.appels)[0]).toContain('"status":"failed"');
+  });
+
+  const disparus = (n: number): string =>
+    Array.from({ length: n }, (_, i) => `tar: ./cv/p${i}: No such file or directory\\n`).join("") +
+    "tar: error exit delayed from previous errors\\n";
+
+  it("fichiers : 20 disparus passent, 21 font échouer", () => {
+    tar(disparus(20), 1);
+    const passe = lancer(FICHIERS, ["daily"]);
+    expect(passe.code, passe.sortie).toBe(0);
+    writeFileSync(journal, "");
+    tar(disparus(21), 1);
+    const r = lancer(FICHIERS, ["daily"]);
+    expect(r.code).not.toBe(0);
+    expect(envois(r.appels)).toHaveLength(0);
+    expect(comptesRendus(r.appels)).toHaveLength(1);
+    expect(comptesRendus(r.appels)[0]).toContain('"status":"failed"');
+    expect(r.sortie).toMatch(/21 fichier\(s\) disparu/);
+  });
+
+  /** Chaque passage de `tar` est compté ; les `n` premiers tombent sur un fichier raccourci. */
+  const tarRaccourci = (n: number) =>
+    poser(
+      "tar",
+      `echo "tar" >> "$FAUX_JOURNAL"
+if [ "$(grep -c '^tar$' "$FAUX_JOURNAL")" -le ${n} ]; then echo coupe; echo "tar: short read" >&2; exit 1; fi
+echo archive`,
+    );
+  const passages = (appels: string[]) => appels.filter((a) => a === "tar").length;
+
+  it("fichiers : un fichier raccourci pendant la lecture, le second essai réussit", () => {
+    tarRaccourci(1);
+    const r = lancer(FICHIERS, ["daily"]);
+    expect(r.code, r.sortie).toBe(0);
+    expect(passages(r.appels)).toBe(2);
+    expect(envois(r.appels)).toHaveLength(1);
+    expect(comptesRendus(r.appels)[0]).toContain('"status":"success"');
+  });
+
+  it("fichiers : raccourci deux fois, échec rapporté, pas de troisième essai", () => {
+    tarRaccourci(9);
+    const r = lancer(FICHIERS, ["daily"]);
+    expect(r.code).not.toBe(0);
+    expect(passages(r.appels)).toBe(2);
+    expect(envois(r.appels)).toHaveLength(0);
+    expect(comptesRendus(r.appels)).toHaveLength(1);
+    expect(comptesRendus(r.appels)[0]).toContain('"status":"failed"');
+  });
+
+  it("fichiers : une autre erreur ne donne pas de second essai", () => {
+    poser("tar", `echo tar >> "$FAUX_JOURNAL"; echo "tar: ./a: I/O error" >&2; exit 1`);
+    const r = lancer(FICHIERS, ["daily"]);
+    expect(r.code).not.toBe(0);
+    expect(passages(r.appels)).toBe(1);
+  });
+});
+
+describe("run-r2-backup.sh : les réglages Telegram atteignent le conteneur", () => {
+  const QUOTIDIEN = "scripts/vps/run-r2-backup.sh";
+  // Le script de sauvegarde est remplacé : seul ce qui traverse `docker run` est regardé.
+  const essayer = (env: Record<string, string> = {}) => {
+    poser(
+      "docker",
+      `case "$1" in
+  ps) echo app-test ;;
+  exec)
+    case "$4" in TELEGRAM_*) [ "\${FAUX_SANS_TELEGRAM:-}" = "1" ] && exit 1 ;; esac
+    echo "valeur-$4" ;;
+  run) printf 'arg %s\\n' "$@" >> "$FAUX_JOURNAL"; exit "\${FAUX_CODE:-0}" ;;
+esac`,
+    );
+    return lancer(QUOTIDIEN, ["daily"], env);
+  };
+
+  it("transmis quand ils existent", () => {
+    const r = essayer();
+    expect(r.code, r.sortie).toBe(0);
+    for (const v of ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"])
+      expect(r.appels).toContain(`arg ${v}=valeur-${v}`);
+  });
+
+  it("absents : la sauvegarde part quand même", () => {
+    const r = essayer({ FAUX_SANS_TELEGRAM: "1" });
+    expect(r.code, r.sortie).toBe(0);
+    expect(r.appels).toContain("arg TELEGRAM_BOT_TOKEN=");
+    expect(r.appels).toContain("arg postgres:16-alpine");
+  });
+
+  it("le code de sortie de la sauvegarde est rendu tel quel", () => {
+    expect(essayer({ FAUX_CODE: "7" }).code).toBe(7);
   });
 });

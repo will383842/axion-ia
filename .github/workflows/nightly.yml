@@ -295,6 +295,8 @@ jobs:
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Toute erreur de restauration autre que celle de `transaction_timeout` fait échouer.
+          RESTAURATION_STRICTE: "true"
         # 2026-05-15 fix audit D5+D6 (P0-2) : on bascule sur le script R2 dédié.
         # `restore-postgres-test.sh` (variante SSH Storage Box) reste pour le
         # drill manuel mensuel sur le VPS. Voir _AUDIT/CI-SECRETS-REQUIRED.md
@@ -304,11 +306,11 @@ jobs:
           chmod +x scripts/restore-postgres-test-r2.sh
           DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill \
             bash scripts/restore-postgres-test-r2.sh
-      # Seconde copie quotidienne : âge < 30 h, puis restauration dans une base à part (une base
-      # déjà remplie par l'étape précédente donnerait un faux vert). Tant qu'aucune copie n'est
-      # arrivée : avertissement. Une fois la première constatée, poser la variable de dépôt
-      # COPIE_VERROUILLEE_EXIGEE=true : le bucket expire à 36 jours, un bucket redevenu vide
-      # ne doit pas repasser en simple avertissement.
+      # Seconde copie quotidienne : âge < 26 h, puis restauration dans une base à part (une base
+      # déjà remplie par l'étape précédente donnerait un faux vert). Aucune copie : avertissement
+      # jusqu'à la date butoir écrite dans le script (2027-01-02), échec ensuite. Variables de dépôt
+      # facultatives : COPIE_VERROUILLEE_EXIGEE_DES (autre date), COPIE_VERROUILLEE_EXIGEE=true
+      # (exigée tout de suite).
       - name: Contrôler la seconde copie (bucket verrouillé)
         if: ${{ !cancelled() }}
         env:
@@ -319,6 +321,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           COPIE_VERROUILLEE_EXIGEE: ${{ vars.COPIE_VERROUILLEE_EXIGEE }}
+          COPIE_VERROUILLEE_EXIGEE_DES: ${{ vars.COPIE_VERROUILLEE_EXIGEE_DES }}
+          RESTAURATION_STRICTE: "true"
         run: |
           psql postgresql://axionia_drill:drill@localhost:5432/postgres \
             -c 'CREATE DATABASE axionia_drill_verrouillee'
