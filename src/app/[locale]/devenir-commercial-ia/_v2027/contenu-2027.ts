@@ -19,8 +19,8 @@ export const CLE_PAGE = "landing-apporteurs" as const;
 export const CHEMIN = "/devenir-commercial-ia";
 export const RESERVATION = "/fr/appel/apporteur";
 export const LIBELLE_BOUTON = "Devenir collaborateur Axion-IA.com";
-export const DATE_MAJ_ISO = "2026-12-27";
-export const DATE_MAJ_LISIBLE = "27 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-28";
+export const DATE_MAJ_LISIBLE = "28 décembre 2026";
 
 const c = chiffresApporteurs();
 /** Vrai tant que la commission de la Journée IA peut s'afficher chiffrée (interrupteur R7). */
@@ -192,7 +192,7 @@ export const COMMISSIONS = {
   libelle: "sur chaque Journée IA payée, à titre indicatif",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
-    "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
+    "Elle vous est due quand l’entreprise a réglé sa facture, selon les règles écrites dans votre contrat.",
 };
 
 export const COMMENCER = {
@@ -217,7 +217,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Quand suis-je payé ?",
-    r: "Quand l’entreprise a réglé la totalité de sa facture, la commission vous est due et elle est versée par virement. En cas de remise accordée à l’entreprise, elle est réduite au prorata ; en cas d’avoir total, elle est annulée ; en cas d’avoir partiel, elle est réduite au prorata.",
+    r: "Quand l’entreprise a réglé la totalité de sa facture, la commission vous est due et elle est versée par virement. Toutes les règles sont écrites dans votre contrat, à lire avant de signer.",
   },
   {
     q: "Les primes concernent-elles toutes les prestations ?",
@@ -248,6 +248,41 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Puis-je en parler sur mes réseaux ?",
     r: "Oui, en vous présentant comme apporteur d’affaires indépendant, sans annoncer de prix ni de promesse, sans utiliser notre logo comme avatar et sans envoi en masse. Le prix et les conditions, c’est nous qui les présentons.",
+  },
+];
+
+/**
+ * Questions de `/apporteur-affaires` (annexe `facebook`, indexable) : AUCUNE n'est commune avec la page principale,
+ * pour que les deux pages ne se fassent pas concurrence. Aucun montant ici.
+ */
+export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
+  {
+    q: "Par quelle entreprise commencer ?",
+    r: "Par un dirigeant que vous connaissez déjà : un client, un fournisseur, un confrère. La Journée IA s’adresse aux TPE et aux PME, au bureau comme à l’atelier.",
+  },
+  {
+    q: "Que dire au dirigeant ?",
+    r: "Une phrase suffit : une équipe vient passer une journée dans l’entreprise pour repérer où l’IA lui sera utile et former ses collaborateurs. Si le sujet l’intéresse, demandez-lui son accord pour nous transmettre ses coordonnées.",
+  },
+  {
+    q: "Que se passe-t-il pendant la Journée IA ?",
+    r: "Un audit le matin, une formation l’après-midi, dans les locaux de l’entreprise. C’est l’équipe d’Axion-IA.com qui l’anime.",
+  },
+  {
+    q: "Dois-je vendre, négocier ou établir un devis ?",
+    r: "Non. Votre rôle est de présenter. Axion-IA.com présente le prix et les conditions, établit le devis et envoie la facture.",
+  },
+  {
+    q: "Qu’est-ce que je reçois pour en parler autour de moi ?",
+    r: "Une page web à votre nom, prête à partager par message ou carte de visite, et un espace apporteur.",
+  },
+  {
+    q: "Comment suivre les entreprises que j’ai présentées ?",
+    r: "Dans l’espace apporteur : vos entreprises, vos commissions et vos primes y sont réunies au même endroit.",
+  },
+  {
+    q: "Puis-je garder mon métier actuel ?",
+    r: "Oui. Vous avancez à votre rythme, sans horaires imposés. Si vous êtes salarié, vérifiez d’abord ce que votre contrat de travail prévoit pour une seconde activité.",
   },
 ];
 

@@ -26,7 +26,7 @@
 // compléter le dossier.
 
 export const TUNNEL_FACEBOOK_META = {
-  title: "Présentez la Journée IA aux dirigeants que vous connaissez",
+  title: "Apporteur d’affaires IA : présentez la Journée IA à des dirigeants",
   description:
     "Vous connaissez des dirigeants ? Présentez-leur la Journée IA, nous faisons le reste. Sans CV, sans frais d'entrée, sans exclusivité.",
 } as const;
