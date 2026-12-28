@@ -417,6 +417,14 @@ describe("challenges éteints et textes", () => {
   });
 });
 
+describe("onglets nombreux", () => {
+  it("ils passent à la ligne à toute largeur : la page ne défile pas de côté", async () => {
+    const html = await vue();
+    expect(html).toContain("flex flex-wrap gap-x-6");
+    expect(html).not.toContain("md:flex-nowrap");
+  });
+});
+
 describe("« Mon carnet » : l'onglet et l'écran suivent le contrat, pas le seul interrupteur", () => {
   afterEach(() => {
     h.carnet = false;
