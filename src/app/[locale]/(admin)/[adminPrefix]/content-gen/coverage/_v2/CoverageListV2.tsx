@@ -109,9 +109,9 @@ async function resumeRow(id: string) {
   }
 }
 
-// Onglet « En pause » : la ligne disparaît dès la reprise, et son message avec elle. Il passe alors
-// par l'adresse (deux nombres seulement, jamais un texte libre).
-async function resumeRowDepuisPause(base: string, id: string) {
+// Onglet ou filtre « En pause » : la ligne disparaît dès la reprise, et son message avec elle. Il
+// passe alors par l'adresse (deux nombres seulement, jamais un texte libre).
+async function resumeRowDepuisPause(retour: string, id: string) {
   "use server";
   // Appel direct de l'action gardée : le contrôle d'accès reste visible dans ce corps.
   const r = await resumeCampaign(id).catch((e: unknown) => ({
@@ -119,7 +119,10 @@ async function resumeRowDepuisPause(base: string, id: string) {
     message: traduireErreurAction(e),
   }));
   const rythmes = r.ok ? /à (\d+) articles par jour au lieu de (\d+)/.exec(r.message ?? "") : null;
-  if (rythmes) redirect(`${base}?view=paused&reprise=${rythmes[1]}-${rythmes[2]}`);
+  if (rythmes) {
+    const lien = retour.includes("?") ? "&" : "?";
+    redirect(`${retour}${lien}reprise=${rythmes[1]}-${rythmes[2]}`);
+  }
   return r;
 }
 
@@ -214,6 +217,7 @@ export async function CoverageListV2({
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
+  const retourReprise = buildUrl({});
 
   type CampaignRow = (typeof rows)[number];
   const columns: ReadonlyArray<AdminTableColumn<CampaignRow>> = [
@@ -415,8 +419,8 @@ export async function CoverageListV2({
                     ) : r.status === "paused" ? (
                       <FormulaireAction
                         action={
-                          view === "paused"
-                            ? resumeRowDepuisPause.bind(null, base, r.id)
+                          view === "paused" || status === "paused"
+                            ? resumeRowDepuisPause.bind(null, retourReprise, r.id)
                             : resumeRow.bind(null, r.id)
                         }
                         afficherMessageRetour

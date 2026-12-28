@@ -7,9 +7,12 @@ const journal = vi.fn();
 const noter = vi.fn();
 const ecrire = vi.fn();
 const retirer = vi.fn();
+const relire = vi.fn();
+let panneApresEcriture = false;
 const rafraichir = vi.fn();
 let campagne: Record<string, unknown> | null;
 let nonEcrits = 0;
+let cleTitres: { value: unknown } | null = null;
 let expiration = false;
 
 vi.mock("@/auth", () => ({ auth: async () => session() }));
@@ -28,6 +31,7 @@ vi.mock("@/lib/prisma", () => {
   let verrou: Promise<void> = Promise.resolve();
   return {
     prisma: {
+      coverageCampaign: { findUnique: async () => relire() },
       $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
         const precedent = verrou;
         let liberer: () => void = () => undefined;
@@ -40,6 +44,7 @@ vi.mock("@/lib/prisma", () => {
             $executeRaw: async () => 1,
             coverageCampaign: { findUnique: async () => campagne },
             contentGenJob: { count: async () => nonEcrits },
+            contentGenConfig: { findUnique: async () => cleTitres },
           });
           if (expiration) throw new Error("Transaction already closed");
           return sortie;
@@ -56,6 +61,7 @@ vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
   basculerLancement: async (...a: unknown[]) => {
     await ecrire("lancer", ...a);
     if (campagne) campagne = { ...campagne, status: "running" };
+    if (panneApresEcriture) throw new Error("connexion perdue");
     return { statut: "running", recurringSchedule: null };
   },
   basculerReprise: async (...a: unknown[]) => {
@@ -70,6 +76,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
   logActivity: (...a: unknown[]) => journal(...a),
 }));
 
+import { aujourdhuiParis } from "../../dates-paris";
 import { confirmerLancement } from "../lancer-actions";
 
 const ID = "cabc0000000000000000000001";
@@ -96,6 +103,11 @@ function formulaire(extra: Record<string, string> = {}): FormData {
     rythmeAffiche: "3",
     restantAffiche: "10",
     maxAffiche: "30",
+    coutAffiche: "3",
+    relectureAffiche: "1",
+    departAffiche: "1",
+    debutAffiche: aujourdhuiParis(new Date()),
+    pauseAffiche: "",
     jeton: "jeton-0123456789abcdef",
     ...extra,
   };
@@ -122,7 +134,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   campagne = { ...DRAFT };
   nonEcrits = 0;
+  cleTitres = null;
   expiration = false;
+  panneApresEcriture = false;
+  relire.mockImplementation(async () => campagne);
   session.mockReturnValue(utilisateur("admin"));
   redisSet.mockResolvedValue("OK");
   contexte.mockReturnValue({
@@ -140,8 +155,7 @@ describe("confirmerLancement — droits", () => {
     "%s : refusé, rien n'est lu, écrit ni consommé",
     async (role) => {
       session.mockReturnValue(utilisateur(role));
-      const u = await envoyer();
-      expect(erreur(u)).toBe("Votre rôle ne permet pas cette action.");
+      await expect(confirmerLancement(formulaire())).resolves.toBeUndefined();
       expect(ecrire).not.toHaveBeenCalled();
       expect(redisSet).not.toHaveBeenCalled();
       expect(contexte).not.toHaveBeenCalled();
@@ -151,7 +165,7 @@ describe("confirmerLancement — droits", () => {
 
   it("sans session : refusé", async () => {
     session.mockReturnValue(null);
-    expect(erreur(await envoyer())).toBe("Votre rôle ne permet pas cette action.");
+    await expect(confirmerLancement(formulaire())).resolves.toBeUndefined();
     expect(ecrire).not.toHaveBeenCalled();
   });
 });
@@ -258,5 +272,75 @@ describe("confirmerLancement — succès", () => {
     expiration = true;
     expect(fait(await envoyer())).toBe("« Comptabilité » est lancée.");
     expect(journal).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("confirmerLancement — récapitulatif périmé", () => {
+  const refuse = async (f: FormData) => {
+    const u = await envoyer(f);
+    expect(erreur(u)).toMatch(/Les chiffres ont changé/);
+    expect(ecrire).not.toHaveBeenCalled();
+    expect(redisSet).not.toHaveBeenCalled();
+  };
+
+  it("coût maximum par contenu changé (même maximum total impossible à distinguer)", async () => {
+    await refuse(formulaire({ coutAffiche: "3.5" }));
+  });
+  it("relecture obligatoire retirée depuis l'écran", async () => {
+    contexte.mockReturnValue({ ...contexte(), relectureObligatoire: false });
+    await refuse(formulaire());
+  });
+  it("départ devenu immédiat alors que l'écran annonçait une date", async () => {
+    await refuse(formulaire({ departAffiche: "0", debutAffiche: "2027-01-04" }));
+  });
+  it("jour de début d'un départ programmé changé", async () => {
+    campagne = { ...DRAFT, startDate: new Date("2099-01-04T08:00:00Z") };
+    await refuse(formulaire({ departAffiche: "0", debutAffiche: "2099-01-05" }));
+  });
+  it("départ immédiat : le jour de début n'est pas comparé (clic après minuit)", async () => {
+    expect(fait(await envoyer(formulaire({ debutAffiche: "2000-01-01" })))).toBe(
+      "« Comptabilité » est lancée.",
+    );
+  });
+  it("reprise : remise en pause depuis l'écran", async () => {
+    campagne = { ...DRAFT, status: "paused", pausedAt: new Date("2026-12-27T10:00:00Z") };
+    await refuse(formulaire({ statut: "paused", pauseAffiche: "2026-12-20T10:00:00.000Z" }));
+  });
+  it("date de fin passée entre l'écran et le clic : refus", async () => {
+    campagne = { ...DRAFT, endDate: new Date("2020-01-01T00:00:00Z") };
+    const u = await envoyer();
+    expect(erreur(u)).toMatch(/date de fin .* déjà passée/);
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+});
+
+describe("confirmerLancement — erreur juste après l'écriture", () => {
+  it("la campagne est partie : succès annoncé et journalisé", async () => {
+    panneApresEcriture = true;
+    const u = await envoyer();
+    expect(erreur(u)).toBeNull();
+    expect(fait(u)).toBe("« Comptabilité » est lancée.");
+    expect(journal).toHaveBeenCalledTimes(1);
+  });
+  it("l'état réel ne peut pas être relu : on le dit", async () => {
+    panneApresEcriture = true;
+    relire.mockRejectedValue(new Error("base coupée"));
+    const u = await envoyer();
+    expect(erreur(u)).toMatch(/n'a pas pu être relu/);
+    expect(journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("campagne à titres : la liste montrée est celle qui est confirmée", () => {
+  it("autre onglet : empreinte différente = « les chiffres ont changé », rien n'est écrit", async () => {
+    const titres = Array.from(
+      { length: 10 },
+      (_, i) => `Journée IA : un sujet de travail très concret numéro ${i}`,
+    );
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, contentTypeWeights: { blog_from_title: 100 } };
+    const u = await envoyer(formulaire({ titresEmpreinte: "0000000000000000" }));
+    expect(erreur(u)).toBe("Les chiffres ont changé, vérifiez le récapitulatif.");
+    expect(ecrire).not.toHaveBeenCalled();
   });
 });

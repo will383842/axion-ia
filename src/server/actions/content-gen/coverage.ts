@@ -1109,10 +1109,16 @@ export async function extendCampaignDeadline(id: string, newEndDate: Date): Prom
 export async function archiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
   CoverageCampaignIdSchema.parse(id);
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { archivedAt: new Date() },
+  // Une campagne archivée n'écrit plus : active ou programmée, elle passe en pause dans la même
+  // écriture, avec `pausedAt` comme pour une mise en pause.
+  const maintenant = new Date();
+  const miseEnPause = await prisma.coverageCampaign.updateMany({
+    where: { id, status: { in: ["running", "scheduled"] } },
+    data: { archivedAt: maintenant, status: "paused", pausedAt: maintenant },
   });
+  if (miseEnPause.count === 0) {
+    await prisma.coverageCampaign.update({ where: { id }, data: { archivedAt: maintenant } });
+  }
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1123,14 +1129,20 @@ export async function archiveCampaign(id: string): Promise<void> {
   });
 }
 
-/** Désarchive une campagne (la restaure dans la liste, statut inchangé). */
+/**
+ * Désarchive une campagne. Statut inchangé, sauf une ancienne campagne restée active ou programmée
+ * sous archive : elle revient en pause, sa reprise repasse par le contrôle du budget.
+ */
 export async function unarchiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
   CoverageCampaignIdSchema.parse(id);
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { archivedAt: null },
+  const miseEnPause = await prisma.coverageCampaign.updateMany({
+    where: { id, status: { in: ["running", "scheduled"] }, archivedAt: { not: null } },
+    data: { archivedAt: null, status: "paused", pausedAt: new Date() },
   });
+  if (miseEnPause.count === 0) {
+    await prisma.coverageCampaign.update({ where: { id }, data: { archivedAt: null } });
+  }
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({

@@ -151,3 +151,53 @@ describe("planifierLancement — campagne à titres", () => {
     expect(p.titres).toBeUndefined();
   });
 });
+
+describe("planifierLancement — relectures", () => {
+  it("coût décimal : maximum arrondi au centime", () => {
+    const r = recap(camp({ totalTargetCount: 7 }), { coutMaxParContenuUsd: 1.1 });
+    expect([r.coutMaxUsd, r.coutMaxParContenuUsd]).toEqual([7.7, 1.1]);
+  });
+
+  it("0 article par jour : refus clair, jamais « 1 par jour »", () => {
+    expect(refus(camp({ dailyArticles: 0 }))).toMatch(/0 article par jour/);
+  });
+
+  it("date de fin passée : refus", () => {
+    expect(refus(camp({ endDate: new Date("2026-12-19T00:00:00Z") }))).toMatch(
+      /date de fin .* déjà passée/,
+    );
+    expect(refus(camp({ durationMode: "unlimited", endDate: MAINTENANT }))).toMatch(/déjà passée/);
+  });
+
+  it("date de fin avant le début programmé : refus", () => {
+    expect(
+      refus(
+        camp({
+          startDate: new Date("2027-01-10T08:00:00Z"),
+          endDate: new Date("2027-01-05T08:00:00Z"),
+        }),
+      ),
+    ).toMatch(/date de fin/);
+  });
+
+  it("la fin estimée ne dépasse jamais la date de fin", () => {
+    const r = recap(camp({ dailyArticles: 1, endDate: new Date("2026-12-23T12:00:00Z") }));
+    expect(r.finEstimeeJour).toBe("2026-12-23");
+  });
+
+  it("refus d'une reprise : textes de reprise, aucun « brouillon »", () => {
+    const en_pause = (c: Partial<CampagneALancer>, k: Partial<ContexteNouvelle> = {}) => {
+      const p = planifierLancement(camp({ status: "paused", ...c }), ctx(k));
+      if (p.ok) throw new Error("accepté");
+      expect(p.reprise).toBe(true);
+      expect(p.message).not.toMatch(/brouillon|lancer|lancée/);
+      return p.message;
+    };
+    en_pause({ archivedAt: MAINTENANT });
+    en_pause({}, { dejaUtiliseJour: 20 });
+    en_pause({}, { budgetJour: { valeur: 0, brideur: "t" } });
+    en_pause({}, { budgetJour: { valeur: 1, brideur: "t" } });
+    en_pause({ dailyArticles: 0 });
+    en_pause({ endDate: new Date("2020-01-01T00:00:00Z") });
+  });
+});

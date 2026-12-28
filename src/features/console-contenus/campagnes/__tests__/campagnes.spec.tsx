@@ -340,12 +340,12 @@ describe("actions serveur", () => {
     expect(vers).toContain("?erreur=");
   });
 
-  it("rôle sans écriture : rien n'est appelé, message affiché", async () => {
+  it("rôle sans écriture : rien n'est appelé, aucune redirection", async () => {
     role.mockReturnValue("lecteur");
     const vers = await destination(mettreEnPause(formulaire("abc")));
     expect(pause).not.toHaveBeenCalled();
     expect(rafraichirCompteurs).not.toHaveBeenCalled();
-    expect(vers).toContain("?erreur=");
+    expect(vers).toBe("");
   });
 });
 

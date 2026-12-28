@@ -7,6 +7,7 @@ import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
+import { prisma } from "@/lib/prisma";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_auth";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
@@ -23,10 +24,14 @@ import { lienConsole } from "../liens";
 import { consommerJeton, MESSAGE_JETON_DEJA_PRIS, MESSAGE_PANNE_JETON } from "./garde-envoi";
 import { lireLancement } from "./lire-lancer";
 
-const REFUS_ROLE = "Votre rôle ne permet pas cette action.";
 const CHIFFRES_CHANGES = "Les chiffres ont changé, vérifiez le récapitulatif.";
 const ID = /^[A-Za-z0-9_-]{10,64}$/;
 const NOMBRE = /^\d{1,9}(\.\d{1,4})?$/;
+const OUI_NON = /^[01]$/;
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+const INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]{8,12}Z$/;
+const ETAT_ILLISIBLE =
+  "L'état réel de la campagne n'a pas pu être relu : vérifiez la liste des campagnes.";
 
 const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -56,11 +61,9 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
     admin = null;
   }
   const prefixe = prefixeAdminAttendu();
-  if (prefixe === null) return;
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
+  if (prefixe === null || !admin || !peutEcrire(admin.role)) return;
   const page = lienConsole(prefixe, "campagnes");
-  if (!admin || !peutEcrire(admin.role)) {
-    redirect(lienConsole(prefixe, "campagnes", { erreur: REFUS_ROLE }));
-  }
 
   const texte = (cle: string): string => {
     const v = formData.get(cle);
@@ -71,12 +74,22 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   const rythmeAffiche = texte("rythmeAffiche");
   const restantAffiche = texte("restantAffiche");
   const maxAffiche = texte("maxAffiche");
+  const coutAffiche = texte("coutAffiche");
+  const relectureAffiche = texte("relectureAffiche");
+  const departAffiche = texte("departAffiche");
+  const debutAffiche = texte("debutAffiche");
+  const pauseAffiche = texte("pauseAffiche");
   if (
     !ID.test(id) ||
     (statut !== "draft" && statut !== "paused") ||
     !NOMBRE.test(rythmeAffiche) ||
     (restantAffiche !== "" && !NOMBRE.test(restantAffiche)) ||
-    (maxAffiche !== "" && !NOMBRE.test(maxAffiche))
+    (maxAffiche !== "" && !NOMBRE.test(maxAffiche)) ||
+    !NOMBRE.test(coutAffiche) ||
+    !OUI_NON.test(relectureAffiche) ||
+    !OUI_NON.test(departAffiche) ||
+    !JOUR.test(debutAffiche) ||
+    (pauseAffiche !== "" && !INSTANT.test(pauseAffiche))
   ) {
     redirect(
       lienConsole(prefixe, "campagnes", { erreur: "Demande invalide : rien n'a été fait." }),
@@ -85,6 +98,8 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
 
   let erreur: string | null = null;
   let bascule: Bascule | undefined;
+  // Posé juste avant l'écriture : si elle lève, on relit l'état réel au lieu d'annoncer un échec.
+  let tentee: Omit<Bascule, "statut" | "repetable"> | undefined;
   try {
     erreur = await avecVerrouLancement(async (tx) => {
       const plan = await lireLancement(id, new Date(), tx);
@@ -95,6 +110,12 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         String(r.rythmeReel) !== rythmeAffiche ||
         String(r.restant ?? "") !== restantAffiche ||
         String(r.coutMaxUsd ?? "") !== maxAffiche ||
+        String(r.coutMaxParContenuUsd) !== coutAffiche ||
+        (r.relectureObligatoire ? "1" : "0") !== relectureAffiche ||
+        (r.departImmediat ? "1" : "0") !== departAffiche ||
+        // Départ immédiat : le jour n'est pas comparé, un clic après minuit reste valable.
+        (!r.departImmediat && r.debutJour !== debutAffiche) ||
+        r.pauseDepuis !== pauseAffiche ||
         (r.titresEmpreinte ?? "") !== texte("titresEmpreinte")
       ) {
         return CHIFFRES_CHANGES;
@@ -110,6 +131,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         rythmeReel: r.rythmeReel,
         debutJour: r.debutJour,
       };
+      tentee = { ...commun, pausedAt: r.pauseDepuis ? new Date(r.pauseDepuis) : null };
       if (r.statut === "draft") {
         const b = await basculerLancement(id, "draft", options);
         bascule = { ...commun, statut: b.statut, repetable: b.recurringSchedule, pausedAt: null };
@@ -123,7 +145,23 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "confirmerLancement" } });
     // La bascule est écrite hors transaction : si elle est faite, on journalise et on le dit.
-    if (!bascule) erreur = traduireErreurAction(e);
+    if (!bascule) {
+      erreur = traduireErreurAction(e);
+      // « campaign_changed » : rien n'a été écrit par cette demande.
+      if (tentee && !(e instanceof Error && e.message === "campaign_changed")) {
+        try {
+          const reel = await prisma.coverageCampaign.findUnique({
+            where: { id },
+            select: { status: true, recurringSchedule: true },
+          });
+          if (reel && (reel.status === "running" || reel.status === "scheduled")) {
+            bascule = { ...tentee, statut: reel.status, repetable: reel.recurringSchedule };
+          }
+        } catch {
+          erreur = `${erreur} ${ETAT_ILLISIBLE}`;
+        }
+      }
+    }
   }
 
   if (!bascule) {
