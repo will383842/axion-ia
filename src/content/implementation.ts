@@ -182,11 +182,11 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["crm-erp"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "IA reliée au CRM et à l’ERP : sans migration, dans vos propres champs",
+      title: "IA reliée au CRM et à l’ERP : dans vos propres champs",
       answer:
         "Nous relions l’IA à votre CRM et à votre ERP, sans rien migrer. Elle enrichit vos fiches, classe vos prospects, prépare vos prévisions de ventes et rédige vos comptes rendus. Les résultats s’écrivent dans vos propres champs, et les connecteurs vous sont documentés. Compatible Salesforce, HubSpot, Sage, Cegid et Microsoft Dynamics. Sur devis écrit.",
       metaSeo: {
-        title: "IA reliée au CRM et à l’ERP, sans migration · Axion-IA.com",
+        title: "IA reliée au CRM et à l’ERP : dans vos propres champs · Axion-IA.com",
         description:
           "Votre CRM et votre ERP restent en place : nous y relions l’IA. Fiches enrichies, prospects classés, prévisions, comptes rendus rédigés. Sur devis écrit.",
       },
