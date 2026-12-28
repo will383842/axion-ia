@@ -3296,6 +3296,14 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: "50 8 * * *",
         jobId: "formation-crons-registre-sous-traitants-cron",
       },
+      // Espace client (ADR 0086, L8) — présence et satisfaction moyennes, publiées une fois.
+      // 09:30 UTC, APRÈS les attestations de 09:00 dont dépend la clôture du dossier. Arrêté
+      // tant que l'espace est éteint ou que `RESTITUTION_DEPUIS` est vide.
+      {
+        type: "formation-crons.restitutions-client",
+        pattern: "30 9 * * *",
+        jobId: "formation-crons-restitutions-client-cron",
+      },
       // QNC L07 — test du lien de visio la veille du début. 07:10 et 14:10 UTC
       // (08:10/09:10 et 15:10/16:10 à Paris) : le second passage retente un lien
       // en échec. Arrêté tant que `qualiopi.moyens.actif` est éteint.

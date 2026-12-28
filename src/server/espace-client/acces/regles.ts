@@ -1,5 +1,5 @@
 /** Espace client : les règles PURES des liens, des sessions et des adresses (ADR 0086, lot L4). */
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import {
   HEURES_VALIDITE_LIEN,
@@ -114,4 +114,12 @@ const BOITES_PARTAGEES = new Set([
 export function estBoitePartagee(email: string): boolean {
   const local = email.trim().toLowerCase().split("@")[0]?.split("+")[0] ?? "";
   return BOITES_PARTAGEES.has(local.split(/[._-]/)[0] ?? "");
+}
+
+/** L'empreinte de la liste affichée : qui, avec quel rôle. L'ordre d'affichage n'y change rien. */
+export function empreinteDeLaListe(
+  membres: readonly { readonly id: string; readonly role: string }[],
+): string {
+  const lignes = membres.map((m) => `${m.id}:${m.role}`).sort();
+  return createHash("sha256").update(lignes.join("\n")).digest("hex");
 }

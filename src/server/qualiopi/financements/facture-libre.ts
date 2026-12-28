@@ -489,8 +489,8 @@ async function solderParAvoir(
  *
  * Si l'avoir éteint le reste dû d'une facture déjà en partie encaissée, elle passe `payee`
  * (`solderParAvoir`). Jamais avec `options.tx` : l'appelant rembourse de l'argent (garantie).
- * Le pont vers le dossier de financement ne joue qu'après notre commit, et aucune transmission
- * OPCO n'est lancée ici.
+ * Le pont vers le dossier de financement ne joue qu'après notre commit et le recalcul des parts,
+ * et aucune transmission OPCO n'est lancée ici.
  */
 export async function genererAvoirFacture(
   input: GenererAvoirInput,
@@ -777,15 +777,18 @@ export async function genererAvoirFacture(
     );
   }
 
-  // Pont dossier de financement (best-effort), après NOTRE commit seulement.
-  if (soldeeParAvoir && origine.dossierFinancementId !== null) {
-    await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
-  }
-
-  // Facture annulée en entier : la part du financeur se repartage. Jamais pour un geste commercial.
+  // Facture annulée, en tout ou en partie : ce qu'elle n'engage plus se repartage. Jamais pour un
+  // geste commercial.
   const recalculerParts = async (): Promise<boolean> =>
     input.gesteCommercial === true ? true : reventilerApresAvoir(origine.id);
   const partsAJour = options.tx ? true : await recalculerParts();
+
+  // Pont dossier de financement (best-effort), après NOTRE commit seulement. Après le recalcul des
+  // parts : une part libérée par cet avoir retient le dossier. Lui seul décide s'il est soldé. Recalcul
+  // en échec : la part libérée n'est portée par aucune créance, le dossier ne bouge pas.
+  if (!options.tx && partsAJour && origine.dossierFinancementId != null) {
+    await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
+  }
 
   // PDF APRÈS le create réussi (revue C2) : numéro DB, jamais celui du registre.
   const factureData: FactureData = {

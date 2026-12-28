@@ -4,13 +4,14 @@
  * `getIndicateurs` sert la console : son taux de satisfaction porte sur TOUTES
  * les réponses. Publié tel quel, il permettait de déduire la note d'une personne
  * au passage de 5 à 6 réponses. La page publique lit donc cette fonction-ci, qui
- * remplace ce seul taux par la règle de la fiche formation (`groupesPubliables`,
+ * remplace ce seul taux par la règle de la fiche formation (`./moyenne-publique`,
  * ADR 0087) : groupes complets de `SEUIL_FIABILITE` réponses, valeur tronquée.
  *
  * Les groupes sont EXACTEMENT ceux des fiches : formés formation par formation,
  * toutes années confondues. La synthèse garde ceux dont les cinq réponses sont
  * dans l'année. D'autres groupes se compareraient à ceux des fiches, et la
- * différence donnerait la note d'une personne.
+ * différence donnerait la note d'une personne. Même chose pour les lots de
+ * sessions restituées à une entreprise (ADR 0086).
  *
  * Les trois autres indicateurs sont rendus sans changement, et la valeur
  * publique n'est jamais écrite dans le cache de la console.
@@ -20,7 +21,9 @@ import { prisma } from "@/lib/prisma";
 import { HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { SEUIL_FIABILITE } from "./calcul";
 import { buildMethodesCalcul } from "./methodes";
-import { groupesPubliables, tronquerAuDixieme } from "./resultats-publics";
+import { notesRetenues, unitesDeLaFormation } from "./moyenne-publique";
+import { lireContexteRestitutions } from "./moyenne-publique-service";
+import { tronquerAuDixieme } from "./resultats-publics";
 import { getIndicateurs, type IndicateursResult } from "./service";
 
 export async function getIndicateursPublics(annee: number): Promise<IndicateursResult> {
@@ -62,15 +65,16 @@ export async function getIndicateursPublics(annee: number): Promise<IndicateursR
     if (liste) liste.push(r);
     else parFormation.set(cle, [r]);
   }
-  const notes = [...parFormation.values()]
-    .flatMap((liste) => groupesPubliables(liste))
-    .filter((groupe) =>
-      groupe.every(({ reponse }) => {
+  const restitutions = await lireContexteRestitutions(reponses);
+  const unites = [...parFormation.values()]
+    .flatMap((liste) => unitesDeLaFormation(liste, restitutions))
+    .filter((unite) =>
+      unite.notes.every(({ reponse }) => {
         const instant = reponse.enrollment.session.dateDebut.getTime();
         return instant >= debut && instant < fin;
       }),
-    )
-    .flatMap((groupe) => groupe.map((r) => r.note));
+    );
+  const notes = notesRetenues(unites, restitutions);
 
   const publiable = notes.length > 0;
   const tauxPct = publiable

@@ -46,6 +46,20 @@ describe("matrice des rôles", () => {
     expect(ROLES_ESPACE_CLIENT.map((r) => peutVoir(r, famille as FamillePiece))).toEqual(attendu);
   });
 
+  it("la page « Compte » annonce les comptes rendus aux rôles qui les voient, et à eux seuls", () => {
+    const ecran = readFileSync(
+      path.join(process.cwd(), "src/components/espace-client/v2027/Compte.tsx"),
+      "utf8",
+    );
+    const droits = /const DROITS[^=]*= \{([\s\S]*?)\n\};/.exec(ecran)?.[1] ?? "";
+    const phrases = new Map([...droits.matchAll(/(\w+):\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    expect([...phrases.keys()].sort()).toEqual([...ROLES_ESPACE_CLIENT].sort());
+    for (const role of ROLES_ESPACE_CLIENT) {
+      const annonce = /comptes rendus|tous les documents/.test(phrases.get(role)!);
+      expect(annonce, role).toBe(peutVoir(role, "documents_projet"));
+    }
+  });
+
   it.each(ROLES_ESPACE_CLIENT)("%s : les clauses suivent la matrice, pièce par pièce", (role) => {
     const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS);
     const vues = {

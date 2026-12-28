@@ -112,7 +112,8 @@ export interface MesPieces {
 
 export interface MesPrestations {
   /**
-   * La plus récente d'abord. En V1, `presence.tauxPct` vaut TOUJOURS `null` : seule la phrase s'affiche.
+   * La plus récente d'abord. `presence.taux` et `satisfaction` ne viennent que des chiffres figés (lot L8) :
+   * rien n'est calculé à la lecture. Pas encore publiés, seule la phrase s'affiche.
    * Absents : un projet perdu ou abandonné (jugement interne), un devis seul refusé ou expiré, des
    * exécutions toutes annulées sans devis vivant (leurs pièces restent dans les documents).
    */

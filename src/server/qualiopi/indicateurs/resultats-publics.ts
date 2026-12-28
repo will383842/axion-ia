@@ -34,8 +34,9 @@
  *   (c'était la note d'une personne), et le passage de 5 à 6 réponses donnait la
  *   sixième par différence. Sous 5 réponses, `satisfaction` vaut `null` et la
  *   fiche dit simplement quand la note s'affichera. Un seul endroit décide :
- *   `notesPubliables`, lu aussi par la synthèse de la page Qualiopi
- *   (`./indicateurs-publics`).
+ *   `./moyenne-publique`, lu aussi par la synthèse de la page Qualiopi
+ *   (`./indicateurs-publics`). Il dit aussi quand une session restituée à une
+ *   entreprise peut entrer dans la moyenne (ADR 0086).
  * - **L'échantillon est toujours écrit**, et déclaré faible sous le même seuil
  *   de fiabilité que la console (`SEUIL_FIABILITE`). Il se lit sur les
  *   stagiaires : une moyenne publiée repose toujours sur au moins 5 réponses.
@@ -67,17 +68,18 @@
 
 import { getFormationV2 } from "@/content/formations/catalog-v2";
 import { SEUIL_FIABILITE } from "./calcul";
+import {
+  notesRetenues,
+  unitesDeLaFormation,
+  type ContexteRestitutions,
+  type ReponseNotee,
+} from "./moyenne-publique";
+
+export type { ReponseNotee };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** Une réponse au questionnaire à chaud, telle que lue en base. */
-export interface ReponseNotee {
-  readonly id: string;
-  readonly reponduAt: Date | null;
-  readonly noteGlobale: number | null;
-}
 
 export interface DonneesResultatsFormation {
   /** Accord de publication posé en console (`Formation.indicateursPubliesAt`). */
@@ -88,6 +90,8 @@ export interface DonneesResultatsFormation {
   readonly inscriptions: ReadonlyArray<{ tauxPresencePct: number | null }>;
   /** Questionnaires de satisfaction à chaud répondus et notés (note globale /5). */
   readonly reponses: ReadonlyArray<ReponseNotee>;
+  /** Sessions restituées à une entreprise (ADR 0086). `null` ou absent : aucune. */
+  readonly restitutions?: ContexteRestitutions | null;
   /** Seuil de présence (configuration `seuil_presence_pct`). */
   readonly seuilPresencePct: number;
   /** Instant du calcul — affiché comme date de mise à jour. */
@@ -101,7 +105,8 @@ export interface ResultatsPublicsFormation {
   readonly periode: { readonly debut: Date; readonly fin: Date };
   /**
    * `null` sous `SEUIL_FIABILITE` réponses. `nbReponses` est le nombre de
-   * réponses RETENUES (multiple de 5), pas le nombre de réponses reçues.
+   * réponses RETENUES, pas le nombre de réponses reçues. Multiple de 5, sauf
+   * si des sessions restituées à une entreprise y entrent, entières (ADR 0086).
    */
   readonly satisfaction: { readonly moyenneSur5: number; readonly nbReponses: number } | null;
   /**
@@ -123,34 +128,12 @@ export function tronquerAuDixieme(x: number): number {
   return Math.floor(x * 10 + 1e-9) / 10;
 }
 
-/**
- * Les réponses sur lesquelles une moyenne PUBLIQUE peut porter : les groupes
- * complets de `SEUIL_FIABILITE` réponses, dans l'ordre stable (`reponduAt`
- * croissant, puis `id`). Moins d'un groupe : tableau vide, donc aucune moyenne.
- *
- * Le tri est refait ici, sans se fier à l'ordre reçu : c'est lui qui garantit
- * qu'une réponse de plus ne change ni la moyenne ni le nombre affichés.
- */
-export function groupesPubliables<R extends ReponseNotee>(
-  reponses: ReadonlyArray<R>,
-): Array<Array<{ readonly reponse: R; readonly note: number }>> {
-  const valides = reponses.flatMap((reponse) => {
-    const { id, reponduAt, noteGlobale: note } = reponse;
-    return reponduAt !== null && note !== null && Number.isFinite(note) && note >= 1 && note <= 5
-      ? [{ id, instant: reponduAt.getTime(), note, reponse }]
-      : [];
-  });
-  valides.sort((a, b) => a.instant - b.instant || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return Array.from({ length: Math.floor(valides.length / SEUIL_FIABILITE) }, (_, g) =>
-    valides
-      .slice(g * SEUIL_FIABILITE, (g + 1) * SEUIL_FIABILITE)
-      .map(({ reponse, note }) => ({ reponse, note })),
-  );
-}
-
-/** Les notes de ces groupes, à plat. */
-export function notesPubliables(reponses: ReadonlyArray<ReponseNotee>): number[] {
-  return groupesPubliables(reponses).flatMap((groupe) => groupe.map((r) => r.note));
+/** Les notes de la moyenne d'UNE formation (règle : `./moyenne-publique`). Vide : aucune moyenne. */
+export function notesPubliables(
+  reponses: ReadonlyArray<ReponseNotee>,
+  restitutions: ContexteRestitutions | null = null,
+): number[] {
+  return notesRetenues(unitesDeLaFormation(reponses, restitutions), restitutions);
 }
 
 /**
@@ -210,7 +193,7 @@ export function construireResultatsPublics(
   const debut = new Date(Math.min(...d.sessions.map((s) => s.dateDebut.getTime())));
   const fin = new Date(Math.max(...d.sessions.map((s) => s.dateFin.getTime())));
 
-  const notes = notesPubliables(d.reponses);
+  const notes = notesPubliables(d.reponses, d.restitutions);
   const satisfaction =
     notes.length === 0
       ? null

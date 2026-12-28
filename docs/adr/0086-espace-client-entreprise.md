@@ -65,7 +65,7 @@ Un lot = une PR. Une migration au plus par mise en ligne.
 | L5   | Console : inviter, rôles, retirer, couper, rapports                                                              | L4                                      |
 | L6   | **M2** et écriture du journal                                                                                    | L5                                      |
 | L7   | Espace en lecture                                                                                                | L6                                      |
-| L8   | Satisfaction agrégée et figée                                                                                    | L7                                      |
+| L8   | **M4** ; présence et satisfaction agrégées, figées                                                               | L7                                      |
 | L9   | Dates à venir, documents de projet ; **M3** si besoin                                                            | L8                                      |
 | L10  | Côté Responsable : inviter, retirer, revue annuelle                                                              | L9                                      |
 | L11a | Purges, tolérantes à une table absente                                                                           | M1 et M2 en ligne                       |
@@ -80,6 +80,7 @@ Trois ordres ne se négocient pas : le journal (L6) avant toute lecture de pièc
 | M1  | `espace_client_membres`, `espace_client_liens`, `espace_client_sessions`                | L2  |
 | M2  | `espace_client_journal`, en ajout seul, avec une sortie réservée à la purge             | L6  |
 | M3  | `espace_client_libelles_projet`, seulement si un libellé client devient nécessaire (Q4) | L9  |
+| M4  | `espace_client_restitutions`, en ajout seul, sans aucune personne                       | L8  |
 
 Toutes additives, sans énumération Postgres ni colonne sur `clients` ou `projets`.
 
@@ -189,11 +190,63 @@ La lecture vit dans `src/server/espace-client/lecture/`, le téléchargement dan
 5. **Date de passage** (`lecture/passage.ts`), pour la fiche et chaque fiche absorbée : la date du dernier passage tracé vers « entreprise » ; sans trace, `null` pour une fiche créée après la trace transactionnelle, sinon une date sûre. Un SIREN remplacé compte comme un passage. Le journal dit « particulier » : aucun périmètre, et une alerte dans la console. Journal illisible : erreur, jamais « rien à montrer ».
 6. **Ouvrir une pièce** : forme, débit par membre, périmètre, présence du fichier, puis, dans une même transaction, session d'accès, accès du membre et pièce relus, et trace ; enfin adresse signée de 120 secondes. Session fermée ou pièce annulée entre-temps : 404. Fichier changé entre-temps, ou base en panne : l'écran d'échec de l'espace, sans détail technique. **Sans trace, pas de pièce.** Le journal ne dit pas si l'ouverture vient d'une personne ou d'un aperçu automatique : il n'a pas de colonne pour cela.
 7. **Même 404** pour une pièce hors périmètre, hors rôle, annulée, mal formée ou absente. Aucune réponse n'est mise en cache, redirection et 404 compris. La clé de stockage n'est ni affichée ni journalisée. Elle se devine : le bucket doit être privé, à vérifier avant l'ouverture.
-8. **Présence** : « Formation réalisée », sans taux ; le taux individuel n'est même pas lu. Le taux agrégé vient avec L8, figé.
+8. **Présence** : « Formation réalisée », sans taux ; le taux individuel n'est même pas lu. Le taux agrégé vient avec L8, figé (voir plus bas).
 9. **Pas montrés comme prestations** : un projet perdu ou abandonné (jugement interne) ; un devis seul refusé ou expiré ; un ensemble dont **toutes** les sessions et missions sont annulées ou reportées, sans contrat de coaching ni devis vivant (ni refusé, ni expiré). La liste et le détail répondent de même : le détail est « absent ». Les pièces, factures et avoirs compris, restent dans les documents, sans prestation. La session qui en remplace une reportée rejoint le devis ou le projet de celle-ci, s'il est à l'entreprise ; sinon elle est une prestation à part.
 10. **Une convention nomme tous les inscrits.** Convention et convention tripartite, signées ou non, ne sont servies (liste et téléchargement) que si la session est **intra**, à l'entreprise, et n'a **jamais** été inter, selon la preuve du point 4, et si aucun inscrit n'y porte un autre employeur. Porter l'entreprise ne suffit pas. Une convention sans session n'est servie à personne. Le programme ne nomme personne : il suit la règle de L1. Convocation, émargement et autres pièces de session restent hors de la liste blanche. Tout type ajouté demain est tenu pour nominatif. À l'écriture dans la console, une seule règle, `refusChangementEmployeur` (`sessions/reaffectation.ts`) : une session intra n'accepte pour ses inscrits que son entreprise, ou aucun employeur ; une facture, une attestation, un certificat ou une convention émis figent l'employeur. La convention ne fige que ceux qu'elle **nomme** (`metadata.renderData.data.stagiairesNommes`) ; sans cette liste, ceux qui étaient inscrits à sa création. Limite : un nom corrigé après l'émission n'est plus reconnu. Le détour par l'inter est fermé : `refusRetourIntra` refuse le retour en intra tant qu'un inscrit a un autre employeur. Verrous : la session d'abord, la place ensuite.
 11. **Le fichier d'une facture émise au niveau d'une session** écrit lui aussi le nom de tous les inscrits. Hors du cas du point 10, la ligne reste (elle est due à l'entreprise), sans bouton ; son avoir de même. La facture d'une place ne nomme que son participant : elle n'est pas concernée.
 12. **Une pièce s'ouvre par une balise `<a>`**, jamais par `next/link`, dont le préchargement ouvrirait la pièce, et l'écrirait au journal, sans clic. Garde de source : `gardes-de-source.spec.ts`.
+
+## Précisions apportées par L8 (présence et satisfaction figées)
+
+Le calcul et la publication vivent dans `src/server/qualiopi/restitution-client/`, la lecture dans `src/server/espace-client/lecture/restitutions.ts`. **M4** (`espace_client_restitutions`) vient avant M3, qui reste réservée.
+
+1. **Une ligne par session et par entreprise**, sans aucune personne. Publiée une seule fois, par une tâche quotidienne ; toutes les entreprises d'une session le même jour, dans la même transaction. Ajout seul : ni UPDATE, ni DELETE, ni TRUNCATE, même sous le drapeau d'effacement. Aucune page et aucun geste de la console n'écrit.
+2. **Quand** : espace ouvert, session `realisee`, dossier `clos` (ADR 0060), 30 jours après le plus tardif de la fin de session et du passage à « réalisée », et pour chaque inscription retenue un questionnaire à chaud répondu, ou envoyé depuis 14 jours. Au bout de 90 jours, on publie même si un questionnaire n'est jamais parti.
+3. **Information des stagiaires d'abord (Q1)** : `RESTITUTION_DEPUIS` vaut `null` jusqu'à L11, donc rien ne se publie. Une session commencée avant cette date n'aura jamais de chiffres. Une garde refuse une constante antérieure à cette ligne : **Stagiaires informés le : aucune date**.
+4. **Qui est compté** : les inscriptions visibles de l'entreprise (clause unique de L1), hors abandon, exclusion, stagiaire effacé et banc d'essai. Présence : le taux mesuré. Satisfaction : la note du questionnaire à chaud, répondue par le stagiaire lui-même. Le verrou du dossier exige une attestation vivante, pas un taux : seules les valeurs non nulles comptent ici.
+5. **Seuil de 5 valeurs mesurées**, pour chaque chiffre à part. En dessous : masqué, définitivement, et l'effectif n'est pas écrit.
+6. **Bornes** : présence de 5 à 95 %, note de 1,2 à 4,8, appliquées avant l'enregistrement et tenues par la base. Un résultat parfait dirait la réponse de chacun. L'écran écrit « 95 % ou plus », « 4,8 ou plus » : seule une moyenne qui atteint vraiment la borne y est posée (94,6 donne 94).
+7. **Périmètre refusé** : une fiche qui n'est pas une entreprise est ignorée. Une fiche entreprise dont le périmètre ne se lit pas, ou pas en entier (fiche absorbée au journal incohérent), fait attendre **toute** la session, et la tâche le compte dans sa trace, sans créer d'alerte.
+8. **Séances d'essai** : jamais publiées, car l'espace ne les montre à personne. En état « essai », seules les sessions dont toutes les entreprises sont des fiches de test sont publiées.
+9. **Lecture** : seulement si la session est encore visible du lecteur, et si la publication date d'après le passage en entreprise de sa fiche. Deux lignes pour une session (fusion de fiches) : aucun chiffre, jamais d'addition. Table absente : aucun chiffre ; toute autre panne remonte. Le rôle Facturation ne l'interroge même pas.
+
+**Risques assumés**
+
+- Quatre collègues qui s'entendent peuvent encadrer la note du cinquième. Une moyenne de 4,8 sur 5 réponses implique que chacun a mis au moins 4. C'est la limite d'un seuil de 5 (ADR 0044) ; l'arrondi et les bornes la réduisent.
+- En intra, Responsable et Formation-RH voient déjà les heures de chacun sur les certificats : la présence moyenne ne leur apprend rien. Pour le Lecteur, elle reste une moyenne.
+- Une valeur fausse publiée ne se corrige pas. Une réponse tardive, un dossier rouvert, un effacement ou un employeur corrigé ensuite ne changent rien : la différence dirait la valeur d'une personne. Une fusion défaite ensuite non plus : la ligne garde les personnes des deux fiches, de même SIREN. Seul recours : masquer, par une PR.
+- **Condition de L11** : la fiche publique d'une formation et la synthèse annuelle publient aussi une moyenne. Si l'entreprise a tenu la seule session de la formation, 5 réponses publiques et 6 réponses restituées donneraient, par différence, la note de la sixième. La règle est écrite et testée : voir « Moyenne publique ». Elle s'allume avec `RESTITUTION_DEPUIS`.
+- La relecture juridique doit couvrir ces agrégats, gardés après l'effacement d'un stagiaire.
+
+## Moyenne publique
+
+Complète l'ADR 0087. Règle : `src/server/qualiopi/indicateurs/moyenne-publique.ts`, pure, seule définition, lue par la fiche d'une formation et par la synthèse annuelle. Lecture en base : `moyenne-publique-service.ts`. Tant que `RESTITUTION_DEPUIS` vaut `null`, aucune requête de plus et aucun chiffre changé.
+
+**Règle.** Une session restituable n'entre dans une moyenne publique qu'**en entier**, et seulement si cette moyenne porte, pour chaque entreprise à qui la session est restituée, sur au moins 5 (`SEUIL_AGREGAT`) réponses **publiées** venues d'autres entreprises.
+
+1. **Session restituable** : commencée depuis `RESTITUTION_DEPUIS`, réalisée, hors essai, avec au moins une entreprise rattachée (client de la session intra, ou employeur d'un inscrit). Les autres sessions gardent les groupes de 5 de l'ADR 0087. Une session récente n'est « autre » que si **tous** ses employeurs sont connus et qu'aucun n'est une entreprise : tant qu'il en manque un (inscrit sans fiche client, sauf en intra dont le client est connu et qui n'a jamais été inter), elle attend. Sinon elle compterait d'abord, sortirait à la saisie de l'employeur, puis reviendrait : 10 réponses, 5, puis 11, et l'écart dirait une note. Conséquence assumée : une session inter de particuliers sans fiche client reste hors moyenne.
+2. **En entier** : toutes les réponses notées reçues jusqu'à la publication de la restitution (`publie_le`), ou aucune. Avant la publication, la session attend ; une réponse plus tardive n'est jamais comptée. Sinon, chaque réponse tardive se lirait en comparant deux états de la moyenne. Une session entière n'est pas coupée en groupes de 5 : le nombre affiché n'est donc plus toujours un multiple de 5.
+3. **Autres entreprises** : par fiche principale, fusions vivantes comprises, même de SIREN différents. L'employeur est celui de l'inscription ; à défaut, l'entreprise de la session intra, sauf si elle a été inter. Un employeur inconnu ou un particulier ne compte pas.
+4. **Deux états successifs** : les sessions entrent par **lots** formés dans l'ordre des publications, formation par formation. Un lot se ferme quand il a au moins 5 réponses et que, pour chacune de ses entreprises, il est exactement ce qui lui est déjà restitué, ou contient 5 réponses d'autres entreprises. L'arrivée d'un lot n'apprend donc la note de personne.
+5. **Synthèse annuelle** : les mêmes lots, dont toutes les sessions sont dans l'année ; les 5 autres réponses se comptent dans l'année.
+
+**Cas limites.** 4 autres réponses : exclue ; 5 : incluse ; 5 dont 3 d'une fiche fusionnée avec l'entreprise : exclue. Plus rien à publier : aucune note, jamais 0. Une réponse non restituée (abandon, saisie par l'organisme) reste dans la session entière : le lot attend alors 5 réponses d'autres entreprises. Une session jamais publiée (dossier non clos, périmètre refusé) n'entre jamais. Une chaîne de fusions illisible retient sa session et les suivantes de la formation. Une fiche lectrice supprimée, ou passée en « particulier », ne bloque rien : elle a pu lire, elle reste donc une lectrice, avec les mêmes exigences que les autres (lot déjà connu d'elle, ou 5 réponses d'autres entreprises). Ses propres réponses ne comptent alors plus comme « autres » pour personne. Une fiche passée par une fusion, même défaite, ne se supprime pas (clé `Restrict`) : la lectrice d'après fusion ne se perd pas. Table absente : les sessions restituables attendent. Toute autre panne : aucune note sur la fiche, erreur sur la synthèse, jamais une moyenne sans la règle.
+
+**Ce qui n'est pas couvert.**
+
+- L'assiduité, la complétion et la réussite publiques, que l'ADR 0087 laisse aussi de côté, ainsi que les avis publiés avec l'accord de leur auteur. La présence est pourtant restituée elle aussi : à trancher avant L11.
+- Ce qui change **après** la publication : note supprimée, employeur corrigé, fusion faite ou défaite, type de fiche changé. Les lots se recalculent, et l'écart peut porter sur moins de 5 réponses : voir « Condition avant ouverture ».
+- L'allumage. Une date déjà passée retirerait d'un coup des réponses publiées : poser `RESTITUTION_DEPUIS` **dans le futur**.
+- Deux fiches d'une même entreprise jamais fusionnées comptent pour deux entreprises, même à SIREN égal.
+- L'entente entre entreprises : deux clientes qui comparent leurs restitutions isolent le reste.
+- Le texte public de la méthode dit « groupes complets de 5 réponses » : à compléter en L11.
+
+## Condition avant ouverture
+
+`RESTITUTION_DEPUIS` ne doit **pas** être renseigné tant que ces deux points ne sont pas réglés.
+
+1. **Figer les rattachements et la composition des lots à la publication.** Ils sont aujourd'hui recalculés à chaque lecture. Un employeur corrigé, une fusion ou une défusion de fiches, ou un changement de type après la publication peut refermer un lot autrement et isoler une note. Exemple : la session 1, inter, a 5 réponses d'une entreprise E, 4 d'une entreprise F et 1 sans employeur ; elle attend, car E n'y trouve que 4 réponses d'autres entreprises. La session 2, intra, a 1 réponse d'une autre entreprise : elle ferme le lot, et la moyenne porte sur 11 réponses. L'employeur manquant est ensuite saisi (F, par exemple) : la session 1 ferme son lot seule, la session 2 en sort, et la moyenne passe de 11 à 10 réponses. L'écart est la note de la session 2. Ce gel n'est pas écrit.
+2. **Trancher la présence et l'assiduité publiques.** Ce mécanisme ne couvre que la satisfaction. L'assiduité publiée se recoupe avec la présence restituée à une entreprise.
 
 ## À faire aux lots suivants
 
@@ -204,7 +257,7 @@ Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le l
 - **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
 - **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.
 - **Vraie base (avant tout allumage).** Les clauses sont éprouvées sur une base simulée en mémoire. Un test d'intégration Postgres doit les rejouer avant de passer l'interrupteur à `essai` ou `ouvert`.
-- **Présence (L7, L8).** Si une inscription mesurée peut sortir du périmètre après publication (stagiaire effacé, employeur ou financement corrigé), le taux recalculé se lirait par différence. La présence doit alors être figée à la première publication, comme la satisfaction.
+- **Présence (L7, L8).** Tenu par L8 : la présence est figée à la publication, comme la satisfaction.
 
 ## Conséquences
 
