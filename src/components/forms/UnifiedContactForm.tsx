@@ -1119,7 +1119,7 @@ function UnifiedContactFormBody({
               {errors.telephone.message}
             </p>
           ) : (
-            <p id="unified-tel-hint" className="text-fg-muted text-[12px]">
+            <p id="unified-tel-hint" className="text-fg-muted text-[16px]">
               {t.telephoneHint}
             </p>
           )}
@@ -1163,7 +1163,7 @@ function UnifiedContactFormBody({
               autoComplete="off"
               aria-describedby="unified-siret-aide"
             />
-            <p id="unified-siret-aide" className="text-fg-muted text-xs">
+            <p id="unified-siret-aide" className="text-fg-muted text-[16px]">
               14 chiffres. Sans SIRET, indiquez simplement le nom de votre entreprise.
             </p>
           </div>
@@ -1219,7 +1219,7 @@ function UnifiedContactFormBody({
         <p id="unified-pieces-titre" className="text-fg text-sm leading-none font-medium">
           {t.piecesLabel}
         </p>
-        <p id="unified-pieces-hint" className="text-fg-muted text-[12.5px] leading-relaxed">
+        <p id="unified-pieces-hint" className="text-fg-muted text-[16px] leading-relaxed">
           {t.piecesHint}
         </p>
         <label
@@ -1311,7 +1311,7 @@ function UnifiedContactFormBody({
           id="unified-advanced"
           className={cn("mt-4 space-y-4", advancedOpen ? "block" : "hidden")}
         >
-          <p className="text-fg-muted text-[12.5px] leading-relaxed">{t.advancedHint}</p>
+          <p className="text-fg-muted text-[16px] leading-relaxed">{t.advancedHint}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="unified-companySize">{t.companySize}</Label>
@@ -1384,7 +1384,7 @@ function UnifiedContactFormBody({
         <Label
           htmlFor="unified-consent"
           id="unified-consent-text"
-          className="text-fg-soft cursor-pointer text-[13px] leading-relaxed font-normal"
+          className="text-fg-soft cursor-pointer text-[16px] leading-relaxed font-normal"
         >
           {t.consentLead}
           <Link
