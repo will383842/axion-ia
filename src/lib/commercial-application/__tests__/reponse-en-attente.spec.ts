@@ -43,7 +43,7 @@ describe("reponseEnAttente", () => {
 describe("contrat demandé", () => {
   it("la fiche n'est pas rangée toute seule", () => {
     const l = { archivedAt: null, deletedAt: null, status: "new" };
-    const details = { unifiedType: "recrutement", subType: "apporteur" };
+    const details = { unifiedType: "recrutement", subType: "candidature-commerciale" };
     expect(
       doitArchiverAutomatiquement({
         ...l,

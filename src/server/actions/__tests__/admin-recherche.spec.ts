@@ -170,6 +170,15 @@ describe("rechercheGlobaleAction — apporteurs, ordre et attente", () => {
     expect(groupe?.items.map((i) => i.id)).toEqual(["a2", "a1"]);
   });
 
+  it("en panne sur les apporteurs, les autres groupes restent", async () => {
+    mockRechercheApporteurs.mockRejectedValueOnce(new Error("panne"));
+    mockClientFindMany.mockResolvedValueOnce([
+      { id: "c1", numero: "CLI-1", raisonSociale: "Essai SARL", contactNom: null },
+    ]);
+    const r = await rechercheGlobaleAction("essai", "console");
+    expect("data" in r ? r.data.map((g) => g.type) : r).toEqual(["clients"]);
+  });
+
   it("cherche les apporteurs en même temps que le reste", async () => {
     let lancee = false;
     mockRechercheApporteurs.mockImplementationOnce(async () => {

@@ -83,6 +83,8 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     const { html } = await rendre({ ...AVEC, chemin: `contacts/commercial/${id}` });
     expect(html).toContain(`/fr/console-prod-zz91/contacts/commercial/${id}`);
+    expect(html).toContain("Ouvrir la fiche");
+    expect(html).not.toContain("Ouvrir les apporteurs");
   });
 
   it.each(["contacts/commercial", "contacts/messages/abc", "contacts/commercial/../x"])(

@@ -24,6 +24,8 @@ interface Props {
     readonly nature: string;
     readonly moyen: string;
     readonly suite: string | null;
+    readonly suiteAt?: Date | null;
+    readonly motifSansSuite?: string | null;
     readonly remplacee: boolean;
   };
 }
@@ -61,6 +63,9 @@ const CIBLE: Record<string, string> = {
   date_invalide: "appel-rappel",
   confirmation_manquante: "appel-confirme",
 };
+/** Jour de Paris, au format du champ date (AAAA-MM-JJ). */
+const jourParis = (d: Date): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
 const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white px-3 py-2";
 const Choix = ({ liste }: { liste: [string, string][] }) =>
   liste.map(([v, l]) => (
@@ -90,8 +95,16 @@ export function FormulaireAppel({
   const [souhait, setSouhait] = useState(
     ligne?.suite === "rdv" ? "rendez_vous" : (ligne?.suite ?? ""),
   );
-  const [motif, setMotif] = useState("");
-  const [rappel, setRappel] = useState("");
+  // Correction : la raison et la date notées sont reprises, pour ne rien perdre sans le dire.
+  const aujourdhui = jourParis(new Date());
+  const motifNote = RIEN.some(([v]) => v === ligne?.motifSansSuite) ? ligne!.motifSansSuite! : "";
+  const jourNote = ligne?.suiteAt ? jourParis(ligne.suiteAt) : "";
+  // Une date passée est refusée (champ et serveur) : on l'affiche et on en demande une nouvelle.
+  const datePassee = jourNote !== "" && jourNote < aujourdhui;
+  const jourRepris = datePassee ? "" : jourNote;
+  const [motif, setMotif] = useState(motifNote);
+  const [rappel, setRappel] = useState(jourRepris);
+  const [sansRappel, setSansRappel] = useState(false);
   const [resume, setResume] = useState("");
   const [confirme, setConfirme] = useState(false);
   const [cle, setCle] = useState(cleEnvoi);
@@ -116,6 +129,7 @@ export function FormulaireAppel({
     } else if (etat.derniereLigneId !== undefined) setDerniere(etat.derniereLigneId ?? "");
   }
   const parle = resultat === "parle";
+  const demanderDate = datePassee && !(parle && souhait === "rien");
   const sortie = r ?? etat;
   const code = etat && !etat.ok ? etat.code : "";
   // Après un refus « conflit » : le journal affiché est relu ; la saisie reste dans le formulaire.
@@ -132,10 +146,6 @@ export function FormulaireAppel({
     if (corrigee) document.getElementById(idc("appel-corrige"))?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
   }, [etat, corrigee]);
-  const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
-    new Date(),
-  );
-
   if (corrigee)
     return etat?.ok ? (
       <p id={idc("appel-corrige")} tabIndex={-1} role="status">
@@ -167,6 +177,7 @@ export function FormulaireAppel({
               setSouhait("");
               setMotif("");
               setConfirme(false);
+              setRappel((r) => r || (sansRappel ? "" : jourRepris));
             }}
           >
             <option value="parle">{"J'ai parlé au client"}</option>
@@ -195,8 +206,12 @@ export function FormulaireAppel({
             disabled={!parle}
             value={parle ? souhait : ""}
             onChange={(e) => {
-              setSouhait(e.target.value);
-              setMotif("");
+              const v = e.target.value;
+              setSouhait(v);
+              setMotif(v === "rien" ? motifNote : "");
+              // Correction : « Rien » n'attend pas de rappel ; en revenir remet la date notée.
+              if (ligneId)
+                setRappel((r) => (v === "rien" ? "" : r || (sansRappel ? "" : jourRepris)));
               setConfirme(false);
             }}
           >
@@ -232,17 +247,42 @@ export function FormulaireAppel({
             Cette personne ne recevra plus nos e-mails commerciaux. Ses données sont gardées.
           </label>
         )}
+        {demanderDate && (
+          <div id={idc("appel-rappel-passe")}>
+            <p>
+              Rappel noté au {jourNote.split("-").reverse().join("/")}, date passée : choisissez une
+              nouvelle date.
+            </p>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={sansRappel}
+                onChange={(e) => {
+                  setSansRappel(e.target.checked);
+                  if (e.target.checked) setRappel("");
+                }}
+              />
+              Ne plus prévoir de rappel
+            </label>
+          </div>
+        )}
         <label className="block">
-          Rappeler le (facultatif)
+          {demanderDate && !sansRappel ? "Rappeler le" : "Rappeler le (facultatif)"}
           <input
             type="date"
             id={idc("appel-rappel")}
             min={aujourdhui}
+            required={demanderDate && !sansRappel}
+            aria-describedby={demanderDate ? idc("appel-rappel-passe") : undefined}
             aria-invalid={invalide("date_invalide")}
             name="rappelLe"
             className={CHAMP}
             value={rappel}
-            onChange={(e) => setRappel(e.target.value)}
+            onChange={(e) => {
+              setRappel(e.target.value);
+              if (e.target.value) setSansRappel(false);
+            }}
           />
         </label>
         <label className="block">

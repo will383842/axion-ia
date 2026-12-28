@@ -101,3 +101,45 @@ describe("BlocAppel : corriger une ligne", () => {
     },
   );
 });
+
+// R1 : corriger une ligne ne fait perdre ni la date « Rappeler le » ni la raison de « Rien ».
+describe("BlocAppel : la date de rappel et la raison sont reprises", () => {
+  const champDate = (c: HTMLElement) =>
+    correction(c)!.querySelector('[name="rappelLe"]') as HTMLInputElement;
+  const contact = (o: Record<string, unknown>) =>
+    bloc({ nature: "contact", moyen: "visio", suite: "rappel", ...o });
+
+  it("une date à venir est préremplie et gardée quand on change le moyen", () => {
+    const r = render(contact({ suiteAt: new Date("2099-01-12T12:00:00Z") }));
+    fireEvent.change(champ(r.container, "moyen"), { target: { value: "telephone" } });
+    expect(champDate(r.container).value).toBe("2099-01-12");
+    expect(champDate(r.container).required).toBe(false);
+  });
+
+  it("une date passée est affichée en clair et une nouvelle date est demandée", () => {
+    const r = render(contact({ suiteAt: new Date("2020-01-12T12:00:00Z") }));
+    expect(correction(r.container)!.textContent).toContain("Rappel noté au 12/01/2020");
+    expect(champDate(r.container).value).toBe("");
+    expect(champDate(r.container).required).toBe(true);
+    // Retrait explicite : rien n'est perdu en silence, mais on n'oblige pas à inventer une date.
+    const sans = correction(r.container)!.querySelector('input[type="checkbox"]')!;
+    fireEvent.click(sans);
+    expect(champDate(r.container).required).toBe(false);
+  });
+
+  it("la raison de « Rien » est préremplie, et revient si l'on change d'avis", () => {
+    const r = render(contact({ suite: "rien", motifSansSuite: "pas_budget", suiteAt: null }));
+    expect(champ(r.container, "motifRien").value).toBe("pas_budget");
+    fireEvent.change(champ(r.container, "souhait"), { target: { value: "rappel" } });
+    fireEvent.change(champ(r.container, "souhait"), { target: { value: "rien" } });
+    expect(champ(r.container, "motifRien").value).toBe("pas_budget");
+  });
+
+  it("passer à « Rien » retire la date, revenir la remet", () => {
+    const r = render(contact({ suiteAt: new Date("2099-01-12T12:00:00Z") }));
+    fireEvent.change(champ(r.container, "souhait"), { target: { value: "rien" } });
+    expect(champDate(r.container).value).toBe("");
+    fireEvent.change(champ(r.container, "souhait"), { target: { value: "rappel" } });
+    expect(champDate(r.container).value).toBe("2099-01-12");
+  });
+});

@@ -116,3 +116,15 @@ describe("le jour de la réservation", () => {
     expect((await suivi())?.reservationLe).toEqual(new Date("2026-10-06T09:00:00Z"));
   });
 });
+
+describe("la date de réservation est celle de Calendly, pas celle de notre ligne", () => {
+  it("la ligne créée après coup garde l'heure de la réservation", async () => {
+    db.evenements = [
+      {
+        ...evenement("a", { priseLe: "2026-10-02T10:09:00Z" }),
+        rawPayload: { invitee: { created_at: "2026-10-02T10:00:00Z" } },
+      },
+    ];
+    expect((await suivi())?.reservationLe).toEqual(new Date("2026-10-02T10:00:00Z"));
+  });
+});

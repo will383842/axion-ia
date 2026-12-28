@@ -64,6 +64,7 @@ import {
   type SuiviInvitation,
 } from "@/lib/commercial-application/relance-invitation";
 import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
+import { dateDeReservation } from "@/server/calendly/emails-bloques";
 import {
   decisionAffichee,
   type EchangeAvecPoint,
@@ -572,6 +573,8 @@ export async function lireSuiviInvitationListe(
         status: true,
         startTime: true,
         capturedAt: true,
+        // Porte la date de réservation chez Calendly (`invitee.created_at`).
+        rawPayload: true,
         // 2026-09-28 — l'issue de l'échange (badge Retenu / Non retenu…).
         suivi: { select: { issue: true, decision: true, renseigneLe: true } },
       },
@@ -633,8 +636,11 @@ export async function lireSuiviInvitationListe(
       // 2026-10-07 — le DERNIER échange non annulé dit « réservé » ou « fait ».
       const avant = echangeLePar.get(p);
       if (ev.startTime && (!avant || ev.startTime > avant)) echangeLePar.set(p, ev.startTime);
+      // La réservation chez Calendly, pas la création de notre ligne (relevé plus tardif).
+      const brut = ev.rawPayload as { invitee?: { created_at?: unknown } | null } | null;
+      const reserve = dateDeReservation(brut?.invitee?.created_at, ev.capturedAt);
       const pris = reservationPar.get(p);
-      if (ev.capturedAt && (!pris || ev.capturedAt > pris)) reservationPar.set(p, ev.capturedAt);
+      if (reserve && (!pris || reserve > pris)) reservationPar.set(p, reserve);
     } else if (!echangePar.has(p)) echangePar.set(p, "annule");
   }
 

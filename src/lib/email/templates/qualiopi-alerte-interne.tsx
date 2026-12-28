@@ -142,7 +142,12 @@ export function QualiopiAlerteInterneEmail({
       }
       title={`Alerte ${niveauLabel} : ${entete}`}
       cta={{
-        label: cheminAppo !== null ? "Ouvrir les apporteurs" : "Voir les alertes",
+        label:
+          cheminAppo === null
+            ? "Voir les alertes"
+            : CHEMIN_CANDIDAT.test(cheminAppo)
+              ? "Ouvrir la fiche"
+              : "Ouvrir les apporteurs",
         href: alertesHref,
       }}
       ctaSecret
