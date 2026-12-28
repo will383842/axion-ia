@@ -603,7 +603,9 @@ export async function finaliserPiecesJointesEmail(
   }
   if (!acteAutorise(acteur)) return echec("acte", MESSAGE_ACTE);
   if (!actif()) return echec("eteint", MESSAGES_PIECES_EMAIL.eteint);
-  const antivirus = deps.antivirus ?? analyserFlux;
+  const antivirus: Antivirus =
+    deps.antivirus ??
+    ((flux, delaiMs) => analyserFlux(flux, delaiMs, "pièce d'un e-mail écrit en console"));
   const jetonHash = empreinteJetonEmail(entree.jeton);
 
   // Temps 1 : court, sous verrou. Il PREND des identifiants précis : le temps 2 ne touche qu'eux.

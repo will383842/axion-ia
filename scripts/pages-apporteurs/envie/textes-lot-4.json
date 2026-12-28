@@ -1,0 +1,262 @@
+{
+  "recommander-la-journee-ia-societe-de-services": {
+    "accroche": "Vous voyez des prestataires crouler sous les dossiers à rendre : une seule question sur ce travail suffit pour ouvrir la discussion.",
+    "vitrine": {
+      "intertitre": "Et après l'accord du dirigeant ?",
+      "accent": "accord",
+      "espace": "Dans votre espace personnel, inscrivez la société de services dont le dirigeant accepte de parler de ses appels d'offres.",
+      "pageWeb": "Une page à votre nom que le responsable qualité ou le dirigeant peut ouvrir avant de vous répondre par écrit.",
+      "carte": "Après un échange sur les questionnaires des grands comptes, laissez votre carte à imprimer pour qu'on vous retrouve."
+    }
+  },
+  "recommander-la-journee-ia-transporteur": {
+    "accroche": "Vous croisez des transporteurs sans savoir quoi leur proposer : partez de l'attente à quai, qu'ils connaissent bien.",
+    "vitrine": {
+      "intertitre": "Du quai au rendez-vous, quels appuis ?",
+      "accent": "appuis",
+      "espace": "Depuis l'espace qui vous est réservé, déclarez l'entreprise de transport dès que l'exploitant veut creuser la question.",
+      "pageWeb": "L'exploitant lit entre deux plannings une page portant votre nom, puis vous écrit quand ses camions sont partis.",
+      "carte": "Au dépôt, tendez une carte à imprimer : le code QR mène le responsable logistique droit vers votre présentation."
+    }
+  },
+  "recommander-la-journee-ia-vente-en-ligne": {
+    "accroche": "Présenter l'IA à un vendeur en ligne intimide ; parlez plutôt colis, retours et ressaisies, sans rien avoir à vendre.",
+    "vitrine": {
+      "intertitre": "Comment suivre ce vendeur après l'échange ?",
+      "accent": "suivre",
+      "espace": "Notez la boutique dans votre espace une fois que la personne qui la dirige accepte d'être contactée.",
+      "pageWeb": "Habitué aux sites marchands, ce dirigeant découvre en ligne votre page et le bouton pour vous écrire directement.",
+      "carte": "Sur un salon ou chez un fabricant, une carte à imprimer prolonge la conversation au-delà du stand et des cartons."
+    }
+  },
+  "recommander-la-journee-ia-viticulteur": {
+    "accroche": "Vous connaissez des vignerons, mais aborder l'IA au chai semble délicat : entrez par les papiers qui s'accumulent.",
+    "vitrine": {
+      "intertitre": "Que préparer avant de pousser le caveau ?",
+      "accent": "caveau",
+      "espace": "Votre espace conserve les domaines et les caves que vous déclarez, avec l'accord de la personne rencontrée.",
+      "pageWeb": "Le vigneron consultera votre page à une heure calme, loin des vendanges, avant de décider s'il vous répond.",
+      "carte": "Glissez près des bouteilles dégustées une carte à imprimer qui renvoie, par son code QR, à votre présentation."
+    }
+  },
+  "reconversion-apporteur-d-affaires": {
+    "accroche": "Changer de métier laisse souvent sans repère ni support : votre ancien réseau redevient un point de départ concret.",
+    "vitrine": {
+      "intertitre": "Quels outils pour ce nouveau départ ?",
+      "accent": "départ",
+      "espace": "Retrouvez dans un même espace personnel les fiches à remettre et les entreprises issues de votre ancien métier.",
+      "pageWeb": "Pendant votre reconversion, une page à votre nom explique votre nouvelle activité aux anciens clients et confrères.",
+      "carte": "Reprenez contact avec une carte à imprimer : elle évite de raconter tout votre virage à chaque retrouvaille."
+    }
+  },
+  "recruteur-consultant-rh-apporteur-d-affaires": {
+    "accroche": "Un poste qui reste vacant, un dirigeant débordé : vous l'entendez souvent, sans avoir de réponse à lui proposer.",
+    "vitrine": {
+      "intertitre": "Du brief de poste à l'organisation ?",
+      "accent": "organisation",
+      "espace": "Après le brief, enregistrez l'établissement depuis votre espace, à part de vos mandats de recrutement en cours.",
+      "pageWeb": "Avec une page distincte de votre cabinet, le dirigeant voit clairement à quel titre vous lui parlez d'organisation.",
+      "carte": "Gardez sur vous une carte à imprimer pour le moment où la conversation quitte le poste à pourvoir."
+    }
+  },
+  "retraite-apporteur-d-affaires": {
+    "accroche": "Après des années de contacts, votre carnet dort et ne rapporte rien : une recommandation peut le réveiller.",
+    "vitrine": {
+      "intertitre": "Votre carnet, comment le réveiller ?",
+      "accent": "réveiller",
+      "espace": "Sans calendrier de relances à tenir, votre espace garde la trace des dirigeants que vous avez choisi de présenter.",
+      "pageWeb": "Un ancien confrère retrouve votre nom sur une page claire et comprend ce que vous faites désormais.",
+      "carte": "Autour d'un café, une carte à imprimer remplace les longues explications et laisse à votre relation le temps de réfléchir."
+    }
+  },
+  "revendeur-ia-ou-apporteur-d-affaires": {
+    "accroche": "Revendre suppose de porter une offre complexe et ses risques ; apporter demande seulement de présenter une organisation.",
+    "vitrine": {
+      "intertitre": "Que reçoit l'apporteur pour travailler ?",
+      "accent": "apporteur",
+      "espace": "L'espace personnel sert à signaler des organisations et suivre vos commissions, sans catalogue ni facture client à gérer.",
+      "pageWeb": "Votre page vous présente en votre nom, comme indépendant, et non comme un revendeur chargé de chiffrer quoi que ce soit.",
+      "carte": "La carte à imprimer annonce qui vous êtes ; le prix et le contrat client restent chez Axion-IA.com."
+    }
+  },
+  "salarie-apporteur-d-affaires": {
+    "accroche": "Vous voulez une activité à côté sans gêner votre employeur : commencez par relire votre contrat de travail.",
+    "vitrine": {
+      "intertitre": "Comment rester clair avec votre emploi ?",
+      "accent": "clair",
+      "espace": "Seules des entreprises étrangères à votre poste ont leur place dans l'espace où vous déclarez vos contacts personnels.",
+      "pageWeb": "Hors de vos heures de travail, partagez votre page avec des relations qui ne relèvent pas de votre employeur.",
+      "carte": "Réservez la carte à imprimer à votre cercle privé, jamais aux clients que vous rencontrez pour votre poste."
+    }
+  },
+  "secteurs-apporteur-d-affaires": {
+    "accroche": "Vous avez beaucoup de relations sans savoir quel secteur viser : partez du métier dont vous comprenez les journées.",
+    "vitrine": {
+      "intertitre": "Un secteur choisi, et ensuite ?",
+      "accent": "ensuite",
+      "espace": "Atelier, cabinet ou mairie : votre espace réunit les structures que vous déclarez, quel que soit leur milieu.",
+      "pageWeb": "Montrez à un dirigeant de votre milieu une page à votre nom, plus simple qu'un long discours sur l'IA.",
+      "carte": "Dans une réunion de filière ou d'association, la carte à imprimer donne une raison simple de reprendre contact."
+    }
+  },
+  "simulateur-commission-apporteur-d-affaires": {
+    "accroche": "Difficile de vous projeter quand les revenus varient : testez vos propres hypothèses, puis reliez-les à des contacts réels.",
+    "vitrine": {
+      "intertitre": "Du calcul à l'action, quels outils ?",
+      "accent": "action",
+      "espace": "Après la simulation, l'espace personnel permet de suivre les commissions nées des commandes réellement payées par vos contacts.",
+      "pageWeb": "Une hypothèse ne devient concrète que si un dirigeant vous lit : votre page l'invite à vous écrire.",
+      "carte": "Choisissez à qui remettre votre carte à imprimer, car chaque scénario du simulateur commence par une rencontre."
+    }
+  },
+  "siren-apporteur-d-affaires": {
+    "accroche": "Sans numéro SIREN, se lancer paraît flou : un premier rendez-vous permet déjà de savoir quoi préparer.",
+    "vitrine": {
+      "intertitre": "Une fois immatriculé, que trouvez-vous ?",
+      "accent": "immatriculé",
+      "espace": "Au moment de déclarer une entreprise, votre espace demande l'établissement visité, identifié par son propre numéro SIRET.",
+      "pageWeb": "La page à votre nom accompagne une activité déclarée, avec laquelle vous vous présentez aux dirigeants en indépendant.",
+      "carte": "Une carte à imprimer donne à votre jeune activité un premier support concret, sans maquette à concevoir vous-même."
+    }
+  },
+  "situations-types-apporteur-d-affaires": {
+    "accroche": "Vous hésitez faute d'imaginer vos journées : comparez des scénarios types et repérez celui qui ressemble à la vôtre.",
+    "vitrine": {
+      "intertitre": "Quels supports pour chaque scénario ?",
+      "accent": "supports",
+      "espace": "Commercial, consultant ou retraité, chacun déclare ses contacts et consulte ses commissions dans un espace personnel.",
+      "pageWeb": "Quel que soit votre scénario, une page porte votre nom et permet à la personne rencontrée de vous écrire.",
+      "carte": "Entre réunion, travail et voisinage, la carte à imprimer accompagne la première question posée à un dirigeant."
+    }
+  },
+  "situation-type-agent": {
+    "accroche": "Votre tournée vous mène chez des responsables, mais ajouter une offre vous encombre : posez simplement une question.",
+    "vitrine": {
+      "intertitre": "Qu'emporter dans la prochaine tournée ?",
+      "accent": "tournée",
+      "espace": "Entre deux adresses, ouvrez votre espace et inscrivez le responsable qui accepte d'être contacté au sujet de l'IA.",
+      "pageWeb": "Après votre passage, le chef d'atelier transmet votre page à sa direction, qui sait ainsi d'où vient l'idée.",
+      "carte": "La commande prise, laissez une carte à imprimer à côté de vos références habituelles, sans alourdir la visite."
+    }
+  },
+  "situation-type-club": {
+    "accroche": "Au club, vous craignez de passer pour un démarcheur : un échange à part change entièrement le ton.",
+    "vitrine": {
+      "intertitre": "Comment prolonger l'aparté au café ?",
+      "accent": "aparté",
+      "espace": "Déclarez sans tarder, depuis votre espace personnel, le membre qui vous a donné son accord en tête-à-tête.",
+      "pageWeb": "Curieux après le tour de table, un membre ouvre votre page et vous écrit à l'écart du groupe.",
+      "carte": "Parmi les cartes échangées au petit-déjeuner, la vôtre, à imprimer, annonce clairement que vous agissez comme apporteur."
+    }
+  },
+  "situation-type-commercial": {
+    "accroche": "Vos clients vous confient leurs soucis, mais chiffrer une prestation d'IA vous dépasse : présentez, nous détaillons.",
+    "vitrine": {
+      "intertitre": "Que garder après la visite client ?",
+      "accent": "visite",
+      "espace": "Le soir même, saisissez dans votre espace le fabricant ou le grossiste qui a donné son feu vert.",
+      "pageWeb": "Votre client relit à tête reposée une page à votre nom, distincte des gammes que vous défendez habituellement.",
+      "carte": "En quittant le bureau d'études, remettez une carte à imprimer qui permettra de revenir sur le sujet."
+    }
+  },
+  "situation-type-consultant": {
+    "accroche": "La question sur l'IA surgit en mission et sort de votre domaine : proposez un contact en toute transparence.",
+    "vitrine": {
+      "intertitre": "Comment garder votre mission intacte ?",
+      "accent": "mission",
+      "espace": "Votre espace personnel reste séparé des dossiers de mission : déclarez-y le client qui souhaite être contacté.",
+      "pageWeb": "Le directeur général consulte une page à votre nom qui situe votre rôle, en dehors de vos livrables.",
+      "carte": "En marge de la réunion, une carte à imprimer marque la différence entre votre conseil et cette recommandation."
+    }
+  },
+  "situation-type-retraite": {
+    "accroche": "Les anciens confrères vous parlent encore de leurs tracas ; sans rien à proposer, la conversation s'arrête là.",
+    "vitrine": {
+      "intertitre": "Que faire une fois rentré chez vous ?",
+      "accent": "chez vous",
+      "espace": "Chez vous, au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
+      "pageWeb": "Si la réponse tarde, votre ancien confrère garde une page à votre nom pour revenir vers vous quand il veut.",
+      "carte": "Lors d'un déjeuner entre anciens, la carte à imprimer évite de griffonner vos coordonnées sur la nappe."
+    }
+  },
+  "situation-type-vdi": {
+    "accroche": "Vos soirées de vente croisent des décideurs, sans lien avec vos produits : gardez les deux activités bien séparées.",
+    "vitrine": {
+      "intertitre": "Quels repères pour ne rien mélanger ?",
+      "accent": "mélanger",
+      "espace": "Les entreprises déclarées dans cet espace restent à part de vos commandes de particuliers et de vos démonstrations.",
+      "pageWeb": "Envoyez la directrice administrative vers votre page d'apporteur, sans passer par la boutique de votre marque.",
+      "carte": "Prévoyez une carte à imprimer différente de celle de vos ventes, pour les rencontres qui concernent une entreprise."
+    }
+  },
+  "teleprospecteur-apporteur-d-affaires": {
+    "accroche": "Les listes froides et les refus usent vite : ici, seuls comptent vos contacts personnels réellement rencontrés.",
+    "vitrine": {
+      "intertitre": "Loin du casque, que vous reste-t-il ?",
+      "accent": "casque",
+      "espace": "Avec votre matériel, hors temps de travail, déclarez dans votre espace un responsable que vous connaissez personnellement.",
+      "pageWeb": "Au lieu d'un argumentaire récité, partagez une page à votre nom qu'une relation lit quand elle le souhaite.",
+      "carte": "Glissée de main à main, votre carte à imprimer reste loin des campagnes d'envoi et des fichiers d'un donneur d'ordre."
+    }
+  },
+  "temps-partage-apporteur-d-affaires": {
+    "accroche": "Entre deux clôtures, vous voyez les tâches qui se répètent chez vos clients sans pouvoir les traiter : présentez qui s'en charge.",
+    "vitrine": {
+      "intertitre": "Quels appuis hors de vos livrables ?",
+      "accent": "livrables",
+      "espace": "Dans votre espace, vous saisissez le SIRET à part de votre mission, sans rien dévoiler des comptes du client.",
+      "pageWeb": "La direction distingue votre fonction de votre recommandation grâce à une page établie à votre propre nom.",
+      "carte": "Pour les entreprises suivies en indépendant, une carte à imprimer annonce ce second rôle sans ambiguïté."
+    }
+  },
+  "travailler-a-la-commission-sans-fixe": {
+    "accroche": "Des rentrées d'argent irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
+    "vitrine": {
+      "intertitre": "Comment suivre vos présentations en attente ?",
+      "accent": "attente",
+      "espace": "Devis, réflexion, paiement : consultez votre espace pour situer vos entreprises pendant que vous menez vos autres affaires.",
+      "pageWeb": "Même quand vous êtes occupé ailleurs, votre page reste consultable par un dirigeant qui repense à votre échange.",
+      "carte": "Aux périodes calmes, distribuez à votre rythme la carte à imprimer auprès des relations que vous choisissez."
+    }
+  },
+  "trouver-des-entreprises-a-presenter": {
+    "accroche": "La feuille reste blanche quand il faut citer des noms : partez des corvées que vos proches vous racontent.",
+    "vitrine": {
+      "intertitre": "Votre liste prête, avec quoi avancer ?",
+      "accent": "liste",
+      "espace": "Chaque contact vérifié, une fois son accord donné, rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
+      "pageWeb": "Aux personnes de votre premier cercle, envoyez votre page : elle présente votre démarche avant toute rencontre.",
+      "carte": "Pour les cercles à ouvrir plus tard, une carte à imprimer facilite la reprise d'un contact ancien."
+    }
+  },
+  "vdi-ou-apporteur-d-affaires": {
+    "accroche": "Vendre à des particuliers vous pèse : ici, vous cherchez un complément en signalant seulement une organisation.",
+    "vitrine": {
+      "intertitre": "Côté apporteur, quels supports au juste ?",
+      "accent": "supports",
+      "espace": "Sans stock ni bon de commande à gérer, sans réunion de vente à organiser chez des particuliers, l'espace personnel rassemble les structures signalées et vos commissions.",
+      "pageWeb": "Votre page web s'adresse aux responsables d'entreprises, d'associations et de collectivités, et non à une clientèle d'acheteurs venue passer commande pour elle-même.",
+      "carte": "Remise à un décideur, la carte à imprimer parle de transformation de son organisation, jamais d'un catalogue."
+    }
+  },
+  "vivre-de-l-apport-d-affaires": {
+    "accroche": "Des revenus irréguliers rendent prudent : mesurez chaque étape avant de compter sur cette activité pour vos dépenses.",
+    "vitrine": {
+      "intertitre": "Comment piloter cette activité pas à pas ?",
+      "accent": "piloter",
+      "espace": "Comparez vos dépenses aux commissions visibles dans votre espace, en distinguant les commandes payées des simples espoirs.",
+      "pageWeb": "Plus de dirigeants informés, c'est plus de conversations possibles : partagez largement, autour de vous, la page à votre nom.",
+      "carte": "Ajoutez à vos démarches une carte à imprimer, à remettre lors de rencontres avec des responsables qui décident."
+    }
+  },
+  "vrp-ou-apporteur-d-affaires": {
+    "accroche": "Défendre un tarif devant un client vous inquiète : l'apporteur ouvre la porte, puis laisse Axion-IA.com discuter.",
+    "vitrine": {
+      "intertitre": "Sans secteur imposé, quels appuis concrets ?",
+      "accent": "appuis",
+      "espace": "Aucune tournée fixée par avance : vous déclarez dans votre espace les contacts que vous choisissez d'approcher.",
+      "pageWeb": "Là où un représentant porte la marque de son employeur, votre page indique votre nom et votre qualité d'indépendant.",
+      "carte": "Demandez l'accord, puis laissez une carte à imprimer : la négociation du prix ne vous revient pas."
+    }
+  }
+}

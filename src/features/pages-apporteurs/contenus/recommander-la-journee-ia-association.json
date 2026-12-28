@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-association",
-  "titre": "Comment présenter La Journée IA à une association ?",
+  "titre": "Apporteur d'affaires : La Journée IA en association",
   "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
   "h1": "Comment présenter La Journée IA à une association ?",
   "h1Accent": "association",
+  "accroche": "Vous connaissez des responsables associatifs noyés sous les adhésions : présentez-leur La Journée IA, sans jouer au vendeur.",
   "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
   "fil": "Auprès d'une association",
   "misAJour": "2026-12-27",
@@ -259,7 +260,7 @@
           }
         ],
         "paragraphes": [
-          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Votre fiche la garde à votre nom durant soixante jours.",
+          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Elle est alors réservée à votre nom durant soixante jours.",
           "Si elle prend rendez-vous pendant ce temps, elle vous est attribuée six mois. Axion-IA.com présente La Journée IA."
         ]
       }
@@ -289,10 +290,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Qui décide vraiment dans cette association ?",
+    "accent": "décide",
+    "espace": "Une fois le bon interlocuteur trouvé, déclarez l'association dans votre espace personnel avec la date de votre échange.",
+    "pageWeb": "Les autres membres du bureau peuvent consulter votre page web pour savoir qui propose la présentation.",
+    "carte": "En marge d'une assemblée, remettez une carte à imprimer : le code QR mène le président à vos coordonnées."
+  },
   "challenges": {
     "intertitre": "Un challenge quand on vit l'associatif ?",
     "accent": "associatif",
-    "texte": "Adhérents actifs, prestataires ou anciens salariés du milieu : prendre part à un challenge se décide librement. Vos Journées IA facturées puis payées y comptent, la prime s'ajoute à la commission, et l'espace publie le règlement."
+    "texte": "Adhérents actifs, prestataires ou anciens salariés du milieu : prendre part à un challenge se décide librement. Vos Journées IA facturées puis payées y comptent, une prime peut s'ajouter à la commission, et l'espace publie le règlement."
   },
   "premierClient": {
     "intertitre": "À quelle association en parler ?",
@@ -304,7 +312,7 @@
   "questions": [
     {
       "question": "Comment proposer une formation à l'IA à une association qui a des salariés ?",
-      "reponse": "Cherchez d'abord qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Proposez ensuite la présentation à Axion-IA.com. Celle-ci présente alors l'offre.",
+      "reponse": "Cherchez d'abord qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Proposez ensuite de présenter l'association à Axion-IA.com, qui lui explique l'offre.",
       "sources": [
         {
           "type": "site",
@@ -358,7 +366,7 @@
     },
     {
       "question": "Qui décide d'un achat de formation dans une association ?",
-      "reponse": "Les statuts le disent : présidence, trésorier, bureau ou directeur salarié selon les lieux. Demandez-le avant d'exposer votre idée. Notez ensuite son nom.",
+      "reponse": "Les statuts le disent : présidence, trésorier, bureau ou directeur salarié selon les lieux. Demandez-le avant d'exposer votre idée. Notez ensuite le nom de cette personne.",
       "sources": [
         {
           "type": "plan12A",
@@ -407,7 +415,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'une association ?",
-      "reponse": "Votre nom reste attaché à cette association pendant soixante jours, et six mois après un rendez-vous réservé. Axion-IA.com présente et réalise La Journée IA.",
+      "reponse": "Votre nom reste attaché à cette association pendant soixante jours, puis six mois si elle réserve un rendez-vous pendant ce délai. Axion-IA.com présente et réalise La Journée IA.",
       "sources": [
         {
           "type": "plan12A",

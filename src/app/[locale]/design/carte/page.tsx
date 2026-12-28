@@ -102,7 +102,7 @@ export default function DemoCartePage() {
           <CarteFranceUnique usage="reference" />
         </section>
         <section aria-label="Carte des régions (apporteurs)" data-demo="apporteurs">
-          <CarteRegions presence={PRESENCE} />
+          <CarteRegions presence={PRESENCE} hrefFiche={hrefDemo} />
         </section>
         <section aria-label="Carte des régions" data-demo="regions">
           <CarteFranceUnique usage="regions" sansListes />

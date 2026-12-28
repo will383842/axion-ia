@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-du-batiment",
-  "titre": "Présenter La Journée IA à une entreprise du bâtiment",
+  "titre": "Apporteur d'affaires : La Journée IA et le bâtiment",
   "description": "Chantiers menés de front, sous-traitants, heures chiffrées, travaux en plus : de quoi parler à la direction d'une entreprise du bâtiment.",
   "h1": "Présenter La Journée IA à une entreprise du bâtiment",
   "h1Accent": "bâtiment",
+  "accroche": "Vos relations du bâtiment se plaignent du bureau qui déborde, sans que vous ayez une réponse à proposer.",
   "reponse": "Partez du bureau et des conducteurs de travaux : plannings, pièces des sous-traitants, heures, factures. Si le dirigeant se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui.",
   "fil": "Auprès du bâtiment",
   "misAJour": "2026-12-27",
@@ -142,7 +143,7 @@
           },
           {
             "titre": "La menuiserie",
-            "texte": "Demandez-lui directement ce qu'il pose et fabrique.",
+            "texte": "Demandez au menuisier ce qu'il pose et fabrique.",
             "dessin": "conversation"
           }
         ]
@@ -260,7 +261,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Si elle commande, que gagnez-vous sans suivre le moindre chantier ?",
+      "intertitre": "Si l'entreprise commande, que gagnez-vous sans suivre le moindre chantier ?",
       "accent": "chantier",
       "fond": "mocha",
       "bloc": {
@@ -283,10 +284,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel chantier de bureau soulager d'abord ?",
+    "accent": "chantier",
+    "espace": "Plombier, électricien ou maçon intéressé : sa société se note dans votre espace, et vous ne suivez aucun chantier.",
+    "pageWeb": "Le soir venu, l'artisan ouvre votre page web, comprend votre rôle et vous répond s'il le souhaite.",
+    "carte": "Sur le capot d'une camionnette, remettez une carte à imprimer dont le code QR renvoie vers vous."
+  },
   "challenges": {
     "intertitre": "Quel challenge quand on connaît les chantiers ?",
     "accent": "chantiers",
-    "texte": "Négociants, architectes, anciens conducteurs de travaux : un challenge porte sur vos Journées IA facturées puis payées. Son règlement est dans l'espace apporteur, la prime s'ajoute à la commission, et chacun choisit de participer."
+    "texte": "Négociants, architectes, anciens conducteurs de travaux : un challenge porte sur vos Journées IA facturées puis payées. Son règlement est dans l'espace apporteur, une prime peut s'ajouter à la commission, et chacun choisit de participer."
   },
   "premierClient": {
     "intertitre": "Quelle entreprise du bâtiment visiter d'abord ?",

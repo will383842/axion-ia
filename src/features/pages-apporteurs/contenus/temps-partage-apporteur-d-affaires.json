@@ -1,10 +1,11 @@
 {
   "slug": "temps-partage-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
+  "titre": "DAF ou DRH partagé : apporteur d'affaires ?",
   "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation.",
   "h1": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Entre deux clôtures, vous voyez les tâches qui se répètent chez vos clients sans pouvoir les traiter : présentez qui s'en charge.",
   "reponse": "Oui, avec un SIREN actif, pour les entreprises que vous suivez en indépendant. Celles qui vous emploient comme salarié, et leurs contacts, restent en dehors de vos présentations.",
   "chapo": "DAF, DRH ou directeur commercial à temps partagé : vous voyez l'entreprise depuis sa direction.",
   "fil": "Temps partagé",
@@ -268,6 +269,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quels appuis hors de vos livrables ?",
+    "accent": "livrables",
+    "espace": "Dans votre espace, vous saisissez le SIRET à part de votre mission, sans rien dévoiler des comptes du client.",
+    "pageWeb": "La direction distingue votre fonction de votre recommandation grâce à une page établie à votre propre nom.",
+    "carte": "Pour les entreprises suivies en indépendant, une carte à imprimer annonce ce second rôle sans ambiguïté."
+  },
   "premierClient": {
     "intertitre": "Auquel de vos dirigeants en parler ?",
     "accent": "vos dirigeants",
@@ -413,6 +421,6 @@
   "challenges": {
     "intertitre": "Des challenges pour un cadre à temps partagé ?",
     "accent": "temps partagé",
-    "texte": "Entre deux clôtures et deux sites, un challenge reste au choix : son règlement et ses dates sont dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Entre deux clôtures et deux sites, un challenge reste au choix : son règlement et ses dates sont dans l'espace, une prime peut s'ajouter à la commission sur les Journées IA payées."
   }
 }

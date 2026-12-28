@@ -6,7 +6,7 @@
 export const MASQUE = "[masqué]";
 
 const CLE_DE_TEXTE =
-  /(motif|reason|raison|note|texte|comment|message|objet|titre|libelle|libellé|detail|description|resume|sujet|payload|piece|attachment|bilan|nom|name|denomination|email|mail|courriel|tel|phone|adresse|address|ville|recherche|search)/i;
+  /(assign|motif|reason|raison|note|texte|comment|message|objet|titre|libelle|libellé|detail|description|resume|sujet|payload|piece|attachment|bilan|nom|name|denomination|email|mail|courriel|tel|phone|adresse|address|ville|recherche|search)/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]+)?$/;
 const CODE = /^[a-z][a-z0-9_.-]{0,60}$/;

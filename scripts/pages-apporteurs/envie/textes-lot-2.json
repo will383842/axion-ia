@@ -1,0 +1,262 @@
+{
+  "contact-deja-equipe-prestataire-informatique": {
+    "accroche": "Votre contact a son informaticien et vous hésitez à insister, alors que le travail de ses équipes reste à examiner.",
+    "vitrine": {
+      "intertitre": "Comment présenter malgré un prestataire en place ?",
+      "accent": "prestataire en place",
+      "espace": "Dans votre espace personnel, vous déclarez ce contact équipé, avec son accord, sans avoir à discuter de ses machines.",
+      "pageWeb": "Votre page web à votre nom lui montre qu'il s'agit du travail des équipes, et non d'un dépannage de plus.",
+      "carte": "Cette carte à imprimer se laisse sur son bureau, et son QR mène vers votre page quand le sujet revient."
+    }
+  },
+  "contrat-apporteur-d-affaires-clause-par-clause": {
+    "accroche": "Un contrat flou laisse toujours la même inquiétude, celle de présenter un client sans savoir ce qui vous revient.",
+    "vitrine": {
+      "intertitre": "Que retrouvez-vous une fois le contrat signé ?",
+      "accent": "contrat signé",
+      "espace": "Après signature, votre espace personnel rassemble les entreprises déclarées et les commissions, pour relire votre situation face au texte.",
+      "pageWeb": "La page web à votre nom vous présente comme apporteur d'affaires indépendant, un rôle que le contrat écrit précisément.",
+      "carte": "Sur votre carte à imprimer, un QR renvoie vers votre page, tandis que les engagements restent écrits dans le contrat."
+    }
+  },
+  "courtier-assurance-apporteur-d-affaires": {
+    "accroche": "Vos clients professionnels vous parlent de leurs équipes débordées, et vos contrats habituels ne répondent pas à ce sujet.",
+    "vitrine": {
+      "intertitre": "Quoi ajouter à côté de vos mandats ?",
+      "accent": "mandats",
+      "espace": "Vérification faite de vos mandats, l'espace personnel garde à part les dirigeants présentés et les commissions de cette seconde activité.",
+      "pageWeb": "Une page web distincte à votre nom évite de mêler votre cabinet et les offres d'Axion-IA.com auprès des dirigeants.",
+      "carte": "Gardez cette carte à imprimer séparée de celle du cabinet : son QR ouvre votre page, sans confusion des rôles."
+    }
+  },
+  "courtier-energie-telecoms-apporteur-d-affaires": {
+    "accroche": "Entre deux renouvellements de fournisseur, vos visites rapportent peu alors que les dirigeants vous confient leurs autres soucis.",
+    "vitrine": {
+      "intertitre": "Que gagnent vos visites de courtier ?",
+      "accent": "visites",
+      "espace": "Au sortir d'un rendez-vous énergie, notez l'entreprise dans votre espace personnel, avec l'accord du signataire rencontré.",
+      "pageWeb": "Envoyez au décideur votre page web à son retour au bureau : il y découvre un autre sujet que ses factures.",
+      "carte": "À la fin de l'entretien, une carte à imprimer avec QR ouvre la porte vers votre page, sans allonger la visite."
+    }
+  },
+  "creer-une-micro-entreprise-apporteur-d-affaires": {
+    "accroche": "La paperasse du démarrage freine souvent, surtout quand on ignore encore ce que l'on aura entre les mains ensuite.",
+    "vitrine": {
+      "intertitre": "Que trouverez-vous après votre numéro SIREN ?",
+      "accent": "SIREN",
+      "espace": "Une fois immatriculé et le contrat signé, l'espace personnel vous attend pour déclarer votre première entreprise, sans logiciel de suivi à choisir ni tableau à bâtir.",
+      "pageWeb": "Aucun site à monter soi-même quand on débute à son compte : hébergée chez Axion-IA.com, votre page web porte déjà votre nom devant les dirigeants.",
+      "carte": "Votre nouvelle activité prend forme avec une carte à imprimer, que vous remettrez aux premiers dirigeants rencontrés."
+    }
+  },
+  "demandeur-d-emploi-apporteur-d-affaires": {
+    "accroche": "Entre deux emplois, les revenus deviennent incertains et vos contacts professionnels dorment, faute de quelque chose de clair à proposer.",
+    "vitrine": {
+      "intertitre": "Comment avancer pendant votre recherche d'emploi ?",
+      "accent": "recherche d'emploi",
+      "espace": "Organisez vos démarches depuis l'espace personnel, où chaque entreprise présentée reste visible à côté de vos propres candidatures.",
+      "pageWeb": "Pendant que vous cherchez un poste, cette page web à votre nom montre une activité concrète à vos anciens contacts.",
+      "carte": "Emportez votre carte à imprimer aux salons de recrutement : son QR dirige les dirigeants intéressés vers votre page."
+    }
+  },
+  "deux-apporteurs-presentent-la-meme-entreprise": {
+    "accroche": "Découvrir qu'un autre a déclaré votre contact avant vous décourage, surtout quand rien ne permettait de le prévoir.",
+    "vitrine": {
+      "intertitre": "Comment garder une trace de votre déclaration ?",
+      "accent": "trace",
+      "espace": "Déclarez sans tarder depuis votre espace personnel : l'enregistrement y laisse une trace de ce que vous avez annoncé.",
+      "pageWeb": "Quand le dirigeant hésite encore, votre page web lui rappelle qui lui a parlé d'Axion-IA.com, avant toute autre rencontre.",
+      "carte": "Remise de la main à la main, la carte à imprimer relie son QR à votre page plutôt qu'à une adresse générale."
+    }
+  },
+  "devenir-apporteur-d-affaires-dans-l-ia": {
+    "accroche": "L'IA vous semble trop technique pour en parler, pourtant des dirigeants autour de vous cherchent à mieux travailler.",
+    "vitrine": {
+      "intertitre": "Par quoi débuter sans être technicien ?",
+      "accent": "sans être technicien",
+      "espace": "Aucune notion de code n'est demandée par l'espace personnel : on y déclare une organisation et on suit la suite.",
+      "pageWeb": "Laissez votre page web poser le décor, pour que vous n'ayez pas à expliquer l'intelligence artificielle vous-même.",
+      "carte": "Quand la discussion tourne autour de l'IA, tendez la carte à imprimer et son QR renvoie vers votre page."
+    }
+  },
+  "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
+    "accroche": "Un refus net au premier mot d'IA coupe court, et vous craignez ensuite de passer pour un vendeur insistant.",
+    "vitrine": {
+      "intertitre": "Comment laisser une trace sans insister ?",
+      "accent": "sans insister",
+      "espace": "S'il accepte finalement un échange, inscrivez son entreprise dans votre espace personnel, avec son accord clairement donné.",
+      "pageWeb": "Proposez-lui simplement de parcourir votre page web à tête reposée, sans argumenter ni relancer sur le moment.",
+      "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
+    }
+  },
+  "duree-de-reservation-d-une-entreprise-presentee": {
+    "accroche": "Présenter un dirigeant puis perdre le fil de sa réservation, voilà comment un effort bien mené finit oublié.",
+    "vitrine": {
+      "intertitre": "Où suivre vos entreprises réservées ?",
+      "accent": "réservées",
+      "espace": "La liste de vos entreprises, dans l'espace personnel, vous permet de revoir chaque déclaration et de penser à la suite.",
+      "pageWeb": "Encouragez le dirigeant à passer par votre page web, puis à réserver son premier rendez-vous sans attendre.",
+      "carte": "Avec la carte à imprimer en poche, il retrouve par le QR votre page au moment de se décider."
+    }
+  },
+  "entreprises-qui-recherchent-des-apporteurs-d-affaires": {
+    "accroche": "Beaucoup d'annonces cherchent des apporteurs sans rien fournir, et vous repartez avec une offre impossible à expliquer.",
+    "vitrine": {
+      "intertitre": "Que met Axion-IA.com entre vos mains ?",
+      "accent": "entre vos mains",
+      "espace": "Regardez d'abord l'espace personnel proposé, où déclarations, supports et commissions se retrouvent au même endroit pour vous.",
+      "pageWeb": "Toute entreprise sérieuse doit vous aider à vous présenter : ici, une page web porte votre nom et votre rôle.",
+      "carte": "Vous recevez aussi un modèle de carte à imprimer, avec un QR qui amène vos interlocuteurs directement sur votre page."
+    }
+  },
+  "etudiant-apporteur-d-affaires": {
+    "accroche": "Étudiant, vous manquez de moyens pour paraître crédible devant un dirigeant rencontré en stage ou en soirée d'école.",
+    "vitrine": {
+      "intertitre": "Comment paraître sérieux dès vos études ?",
+      "accent": "sérieux",
+      "espace": "Entre deux cours, consultez votre espace personnel pour déclarer une entreprise repérée pendant un stage, après accord du responsable.",
+      "pageWeb": "Sans budget pour un site, vous disposez d'une page web à votre nom à montrer aux dirigeants rencontrés.",
+      "carte": "Au forum de votre école, une carte à imprimer avec QR renvoie vers votre page mieux qu'un numéro griffonné."
+    }
+  },
+  "facturer-une-commission-d-apporteur-d-affaires": {
+    "accroche": "La facturation inquiète quand on débute, entre la peur de se tromper et celle de courir après son dû.",
+    "vitrine": {
+      "intertitre": "Où suivre vos commissions et factures ?",
+      "accent": "commissions et factures",
+      "espace": "Ouvrez la rubrique des commissions dans l'espace personnel : vous y suivez ce qui découle des clients ayant réglé.",
+      "pageWeb": "En amont de toute facture, la page web à votre nom sert à faire connaître l'offre aux dirigeants concernés.",
+      "carte": "Rien à comptabiliser sur cette carte à imprimer : son QR conduit à votre page, premier pas vers un futur client."
+    }
+  },
+  "fonctionnaire-apporteur-d-affaires": {
+    "accroche": "Agent public, vous hésitez à parler d'une activité annexe tant que les règles de cumul restent floues.",
+    "vitrine": {
+      "intertitre": "Quoi préparer après l'accord de votre administration ?",
+      "accent": "administration",
+      "espace": "Seulement après une réponse écrite favorable et le contrat signé, l'espace personnel accueille vos premières entreprises déclarées.",
+      "pageWeb": "Relisez avec soin ce qu'affiche votre page web, pour qu'elle reste compatible avec l'autorisation obtenue de votre employeur.",
+      "carte": "Une carte à imprimer, réservée à la sphère privée, porte un QR vers votre page et non vers votre service."
+    }
+  },
+  "formateur-independant-apporteur-d-affaires": {
+    "accroche": "En session, des participants racontent des saisies sans fin, et vous repartez sans pouvoir aider leur direction.",
+    "vitrine": {
+      "intertitre": "Comment relayer ce que racontent vos stagiaires ?",
+      "accent": "stagiaires",
+      "espace": "Après la formation, et avec l'accord du dirigeant, déclarez l'entreprise depuis votre espace personnel sans changer de métier.",
+      "pageWeb": "Orientez la direction vers votre page web, pour que la Journée IA ne soit pas confondue avec vos propres modules de formation.",
+      "carte": "Glissée hors du support de cours, la carte à imprimer offre au responsable un QR menant à votre page."
+    }
+  },
+  "glossaire-apporteur-d-affaires": {
+    "accroche": "Autofacture, réservation, attribution : ce vocabulaire rebute et fait croire que l'activité serait réservée aux initiés.",
+    "vitrine": {
+      "intertitre": "Où retrouver ces mots en pratique ?",
+      "accent": "en pratique",
+      "espace": "Plusieurs termes du lexique prennent corps dans l'espace personnel, à travers vos entreprises déclarées et vos commissions.",
+      "pageWeb": "Le mot prescripteur devient concret dès que votre page web dit clairement qui vous êtes auprès des dirigeants.",
+      "carte": "Même sans maîtriser tout le jargon, une carte à imprimer avec QR amène votre contact sur votre page."
+    }
+  },
+  "impot-sur-les-commissions-d-apporteur-d-affaires": {
+    "accroche": "Une commission brute peut réserver une mauvaise surprise quand on a oublié de prévoir l'impôt et les cotisations.",
+    "vitrine": {
+      "intertitre": "Comment garder vos commissions sous les yeux ?",
+      "accent": "sous les yeux",
+      "espace": "Pour préparer votre déclaration, comparez vos propres comptes avec les commissions affichées dans votre espace personnel.",
+      "pageWeb": "Cette page web à votre nom ne traite pas de fiscalité : elle sert à présenter l'offre aux dirigeants.",
+      "carte": "Côté prospection, la carte à imprimer reste simple, avec un QR vers votre page et aucun calcul à faire."
+    }
+  },
+  "la-journee-ia-ce-que-vous-recommandez": {
+    "accroche": "Recommander une offre qu'on peine à résumer met mal à l'aise, et la conversation retombe avant le moindre intérêt.",
+    "vitrine": {
+      "intertitre": "Avec quoi montrer La Journée IA ?",
+      "accent": "La Journée IA",
+      "espace": "Choisissez dans l'espace personnel la fiche à remettre au dirigeant, puis déclarez son entreprise lorsqu'il est d'accord.",
+      "pageWeb": "Le matin sur le travail, l'après-midi avec les équipes : votre page web appuie ces explications à votre place.",
+      "carte": "Une simple carte à imprimer permet au curieux de scanner le QR et de lire votre page quand il veut."
+    }
+  },
+  "mandataire-immobilier-apporteur-d-affaires": {
+    "accroche": "Les ventes immobilières vont et viennent, tandis que les dirigeants que vous croisez pour leurs locaux restent une piste inexploitée.",
+    "vitrine": {
+      "intertitre": "Que faire des dirigeants croisés en visite ?",
+      "accent": "croisés en visite",
+      "espace": "Rangez à part de vos mandats, dans l'espace personnel, les chefs d'entreprise qui acceptent d'être présentés.",
+      "pageWeb": "Partagez votre page web après la visite d'un entrepôt, pour aborder leurs équipes sans parler d'immobilier.",
+      "carte": "Différente de celle du réseau, cette carte à imprimer porte un QR qui ouvre votre page d'apporteur."
+    }
+  },
+  "message-pour-presenter-un-dirigeant": {
+    "accroche": "Vous ouvrez la messagerie, cherchez vos mots, craignez de paraître intéressé, puis le message ne part jamais.",
+    "vitrine": {
+      "intertitre": "Que joindre à votre premier message ?",
+      "accent": "message",
+      "espace": "Dès sa réponse positive, reportez le nom et l'entreprise dans votre espace personnel avant que le fil ne se perde.",
+      "pageWeb": "Ajoutez au message l'adresse de votre page web : vos quelques lignes restent courtes et le reste s'y lit.",
+      "carte": "Et si vous le voyez en personne, la carte à imprimer remplace le texte grâce au QR vers votre page."
+    }
+  },
+  "offre-apporteur-d-affaires-independant": {
+    "accroche": "Indépendant, vous subissez des revenus irréguliers, et votre carnet de contacts ne produit rien entre deux missions.",
+    "vitrine": {
+      "intertitre": "De quoi disposez-vous pour cette mission ?",
+      "accent": "cette mission",
+      "espace": "Où que vous travailliez, votre espace personnel réunit déclaration des entreprises, supports à remettre et commissions à suivre.",
+      "pageWeb": "Entre deux missions, une page web à votre nom continue d'expliquer votre rôle aux responsables qui la consultent.",
+      "carte": "Vos déplacements deviennent utiles avec une carte à imprimer, dont le QR renvoie vers votre page dans toute région."
+    }
+  },
+  "offre-apporteur-d-affaires-serieuse": {
+    "accroche": "Vous avez déjà vu des annonces aux belles promesses, et la méfiance vous retient de tenter quoi que ce soit.",
+    "vitrine": {
+      "intertitre": "Quoi vérifier avant de vous engager ?",
+      "accent": "vérifier",
+      "espace": "Jugez sur pièces : l'espace personnel montre où s'inscrivent les entreprises déclarées et les commissions qui en découlent.",
+      "pageWeb": "Une démarche transparente vous laisse montrer qui vous êtes, grâce à une page web portant votre propre nom.",
+      "carte": "À un interlocuteur prudent, la carte à imprimer laisse le temps de scanner le QR et d'examiner votre page."
+    }
+  },
+  "ou-devenir-apporteur-d-affaires-en-france": {
+    "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs : ici, aucune zone n'est réservée.",
+    "vitrine": {
+      "intertitre": "Comment travailler depuis votre propre région ?",
+      "accent": "votre propre région",
+      "espace": "Depuis un bourg comme depuis une grande ville, l'espace personnel sert à déclarer les entreprises que vous connaissez.",
+      "pageWeb": "Envoyez votre page web à un dirigeant d'une autre région : la distance n'empêche pas la première lecture.",
+      "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page près de chez vous."
+    }
+  },
+  "parler-de-l-offre-sur-les-reseaux-sociaux": {
+    "accroche": "Publier sans support donne l'impression de bricoler, avec la crainte d'écrire un mot que vous n'auriez pas dû.",
+    "vitrine": {
+      "intertitre": "Vers quoi renvoyer depuis vos publications ?",
+      "accent": "publications",
+      "espace": "Quand un lecteur vous répond et souhaite avancer, déclarez son entreprise dans l'espace personnel avec son accord.",
+      "pageWeb": "Placez le lien de votre page web sous un message sobre, en vous annonçant comme apporteur indépendant.",
+      "carte": "Hors écran, prolongez vos publications avec une carte à imprimer dont le QR dirige vers la même page."
+    }
+  },
+  "parler-d-ia-a-un-dirigeant-que-vous-connaissez": {
+    "accroche": "Parler d'IA à un proche dirigeant gêne, par peur d'abîmer la relation en jouant soudain au commercial.",
+    "vitrine": {
+      "intertitre": "Et après votre première question, quoi montrer ?",
+      "accent": "première question",
+      "espace": "Son intérêt se confirme : avec son feu vert, saisissez l'entreprise dans votre espace personnel avant le rendez-vous.",
+      "pageWeb": "Au lieu d'un long discours entre amis, proposez votre page web, qu'il consultera seul et sans pression.",
+      "carte": "Posée près du café, une carte à imprimer lui laisse scanner le QR et découvrir votre page plus tard."
+    }
+  },
+  "pourquoi-un-montant-fixe-et-public": {
+    "accroche": "Des barèmes cachés ou négociés au cas par cas empêchent de savoir si l'effort en vaut la peine.",
+    "vitrine": {
+      "intertitre": "Que voyez-vous une fois votre choix fait ?",
+      "accent": "choix fait",
+      "espace": "Après le montant lu publiquement, l'espace personnel vous laisse suivre les commissions liées à vos propres entreprises déclarées.",
+      "pageWeb": "Dirigeants et proches comprennent votre rôle en lisant la page web à votre nom, sans rien de dissimulé.",
+      "carte": "Votre démarche reste au grand jour avec une carte à imprimer, et un QR ouvert vers votre page."
+    }
+  }
+}

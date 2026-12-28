@@ -82,7 +82,9 @@ vi.mock("@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission",
 }));
 vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   EnvoiLienDossier: () => <span>[[EnvoiLienDossier]]</span>,
-  ParrainEtNote: () => <span>[[ParrainEtNote]]</span>,
+  ParrainEtNote: ({ contratSigne }: { contratSigne?: boolean }) => (
+    <span>[[ParrainEtNote]]{contratSigne ? "[[contratSigne]]" : ""}</span>
+  ),
 }));
 vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
   BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
@@ -389,6 +391,15 @@ describe("BlocSyncCrm", () => {
 
 describe.each(EMPLACEMENTS)("fiche apporteur, %s", (_nom, onglet, v10) => {
   beforeEach(() => vi.stubEnv(CLE_V10, v10));
+
+  it("« À vérifier » déjà signé : l'écran montre la case d'antériorité du parrain", async () => {
+    d.lireFiche.mockImplementation(async () => {
+      const f = ficheDe("a_verifier");
+      f.dossier.signeParApporteurAt = new Date("2026-10-02T09:00:00Z");
+      return f;
+    });
+    expect(await fiche(onglet)).toContain("[[contratSigne]]");
+  });
 
   it.each(["signe", "resilie"])("%s, ligne acquittée : « synchronisé le »", async (statut) => {
     d.statut = statut;

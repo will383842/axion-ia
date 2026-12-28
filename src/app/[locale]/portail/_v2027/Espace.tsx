@@ -148,7 +148,7 @@ export function AFaire2027({
             icone="ok"
             niveau={2}
             titre="Vous êtes à jour"
-            phrase="Nous vous prévenons par e-mail dès qu’un questionnaire vous attend."
+            phrase="Vos questionnaires apparaissent ici dès qu’ils sont ouverts."
           >
             <Link
               className="btn s"

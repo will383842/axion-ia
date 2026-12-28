@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-atelier-d-usinage",
-  "titre": "Comment présenter La Journée IA à un atelier d'usinage ?",
+  "titre": "Apporteur d'affaires : La Journée IA en atelier d'usinage",
   "description": "Arrêts de machine, petites séries, client qui pèse lourd : des exemples types pour présenter La Journée IA à un dirigeant d'atelier de mécanique.",
   "h1": "Comment présenter La Journée IA à un atelier d'usinage ?",
   "h1Accent": "atelier d'usinage",
+  "accroche": "Entre machines arrêtées et clients qui paient tard, le chef d'atelier vous écoute : encore faut-il avoir quoi proposer.",
   "reponse": "Partez d'un souci d'atelier, comme une machine qui s'arrête ou un client qui paie tard. Proposez ensuite au dirigeant d'être présenté à Axion-IA.com, sans lui parler de programmation.",
   "chapo": "Un sous-traitant de mécanique vit au rythme de ses machines et de ses donneurs d'ordre. C'est par là que la conversation démarre.",
   "fil": "Auprès d'un atelier d'usinage",
@@ -151,7 +152,7 @@
         "cartes": [
           {
             "titre": "La chaudronnerie",
-            "texte": "L'exemple type sur les retards de paiement se passe chez une chaudronnerie de soixante salariés, au moment des comptes de fin de mois.",
+            "texte": "L'exemple type sur les retards de paiement se passe dans une chaudronnerie de soixante salariés, au moment des comptes de fin de mois.",
             "dessin": "atelier"
           },
           {
@@ -309,10 +310,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel souci d'atelier ouvre la porte ?",
+    "accent": "atelier",
+    "espace": "Déclarez l'atelier depuis votre espace dès que son dirigeant accepte d'être appelé, sans rien chiffrer vous-même.",
+    "pageWeb": "Le dirigeant n'a pas à vous croire sur parole : votre page web précise votre rôle auprès d'Axion-IA.com.",
+    "carte": "Posée près du pied à coulisse, la carte à imprimer attend un moment calme pour ramener le dirigeant vers vous."
+  },
   "challenges": {
     "intertitre": "Des challenges pour qui connaît les ateliers ?",
     "accent": "ateliers",
-    "texte": "Vous croisez des mécaniciens et des sous-traitants : un challenge peut porter sur vos Journées IA facturées puis payées. La prime s'ajoute à la commission ; son règlement est publié dans l'espace apporteur."
+    "texte": "Vous croisez des mécaniciens et des sous-traitants : un challenge peut porter sur vos Journées IA facturées puis payées. Une prime peut s'ajouter à la commission ; son règlement est publié dans l'espace apporteur."
   },
   "premierClient": {
     "intertitre": "Comment entrer dans un atelier d'usinage ?",

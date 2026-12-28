@@ -562,21 +562,21 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "RH",
       pageDescription:
-        "Vous triez vos candidatures plus vite. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
+        "Vos candidatures arrivent résumées, prêtes à lire. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
       intro:
         "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
-          title: "Tri automatique des CV reçus",
+          title: "Résumé des CV reçus",
           benefit:
-            "Vos CV deviennent une présélection, avec scoring par adéquation au poste et raisons claires.",
+            "Chaque CV est lu, résumé et mis en forme selon votre grille ; vous lisez et vous décidez.",
           audience: "PME (recrutement actif)",
         },
         {
-          title: "Réponse automatique aux candidats",
+          title: "Réponses aux candidats préparées",
           benefit:
-            "Aucun candidat n'attend une réponse. Refus argumentés, convocations, relances — tout part automatiquement et reste humain.",
+            "Refus, convocations, relances : chaque réponse est préparée selon votre choix, vous la relisez avant l'envoi.",
           audience: "Tous recruteurs",
         },
         {
@@ -603,18 +603,18 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           audience: "Restauration, retail, santé, industrie",
         },
         {
-          title: "Détection des signaux faibles de démission",
+          title: "Préparation des entretiens annuels",
           benefit:
-            "L'IA analyse les signaux (mails, calendrier, absences) et alerte le manager avant que le talent ne parte.",
-          audience: "Grandes équipes >100 personnes",
+            "L'IA prépare la trame de l'entretien et met vos notes au propre. Le manager relit et décide.",
+          audience: "PME, grandes équipes",
         },
       ],
       customTitle: "Un sujet RH spécifique ?",
       customDescription:
-        "Politique de mobilité interne, automatisation des entretiens annuels, formation continue à la carte — chaque organisation a ses priorités RH. Décrivez le besoin, on revient sous 48h.",
+        "Politique de mobilité interne, suivi des habilitations, formation continue à la carte — chaque organisation a ses priorités RH. Décrivez le besoin, on revient sous 48h.",
       metaTitle: "Automatisations IA ressources humaines · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA RH : tri CV, réponse candidats, chatbot procédures, fiches de poste, onboarding, plannings, signaux démission. Forfait fixe.",
+        "7 automatisations IA RH : résumé des CV, réponses aux candidats, chatbot procédures, fiches de poste, onboarding, plannings, entretiens. Forfait fixe.",
     },
     en: {
       eyebrow: "HR & Training",
@@ -623,20 +623,21 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "HR",
       pageTitleEm: "automations",
       pageDescription:
-        "You sort applications faster. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
+        "Applications arrive summarised, ready to read. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
       intro:
         "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees.",
       itemsTitle: "What we install",
       items: [
         {
-          title: "Automatic CV screening",
-          benefit: "Your CVs become a shortlist, with role-fit scoring and clear reasons.",
+          title: "Incoming CV summaries",
+          benefit:
+            "Each CV is read, summarised and formatted to your checklist; you read and you decide.",
           audience: "SMB (active recruiting)",
         },
         {
-          title: "Automatic candidate replies",
+          title: "Candidate replies prepared",
           benefit:
-            "No candidate waits for an answer. Reasoned rejections, interview invites, follow-ups — all automated, all human-feeling.",
+            "Rejections, interview invites, follow-ups: each reply is drafted to your decision, you review it before sending.",
           audience: "All recruiters",
         },
         {
@@ -662,18 +663,18 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           audience: "Hospitality, retail, healthcare, manufacturing",
         },
         {
-          title: "Early-attrition signal detection",
+          title: "Annual review preparation",
           benefit:
-            "AI watches signals (emails, calendar, absences) and alerts the manager before the talent leaves.",
-          audience: "Large teams >100 people",
+            "AI drafts the review outline and tidies up your notes. The manager reviews and decides.",
+          audience: "SMB, large teams",
         },
       ],
       customTitle: "A specific HR topic?",
       customDescription:
-        "Internal mobility policy, automated annual reviews, on-demand learning — every organization has its HR priorities. Describe the need, we come back within 48h.",
+        "Internal mobility policy, certification tracking, on-demand learning — every organization has its HR priorities. Describe the need, we come back within 48h.",
       metaTitle: "AI HR automations · Axion-IA.com",
       metaDescription:
-        "7 AI HR automations: CV screening, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, attrition signals. Fixed fee.",
+        "7 AI HR automations: CV summaries, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, reviews. Fixed fee.",
     },
   },
   {

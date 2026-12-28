@@ -1,9 +1,10 @@
 {
   "slug": "offre-apporteur-d-affaires-serieuse",
-  "titre": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
+  "titre": "Offre d'apporteur d'affaires : est-elle sérieuse ?",
   "description": "Quatre points à contrôler avant de s'engager : ce que l'on vous demande de payer, ce qui est écrit, quand l'argent arrive et ce que vous pouvez lire.",
   "h1": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
   "h1Accent": "sérieuse",
+  "accroche": "Vous avez déjà vu des annonces aux belles promesses, et la méfiance vous retient de tenter quoi que ce soit.",
   "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
   "fil": "Une offre sérieuse",
   "misAJour": "2026-12-27",
@@ -225,6 +226,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quoi vérifier avant de vous engager ?",
+    "accent": "vérifier",
+    "espace": "Jugez sur pièces : l'espace personnel montre où s'inscrivent les entreprises déclarées et les commissions qui en découlent.",
+    "pageWeb": "Une démarche transparente vous laisse montrer qui vous êtes, grâce à une page web portant votre propre nom.",
+    "carte": "À un interlocuteur prudent, la carte à imprimer laisse le temps de scanner le QR et d'examiner votre page."
+  },
   "premierClient": {
     "intertitre": "Comment prouver votre sérieux au premier contact ?",
     "accent": "votre sérieux",
@@ -362,6 +370,6 @@
   "challenges": {
     "intertitre": "Des primes en plus, est-ce sérieux ?",
     "accent": "primes",
-    "texte": "Ici chaque challenge a son règlement écrit et ses dates, publiés dans votre espace. La prime s'ajoute à la commission sur des Journées IA facturées puis payées, et vous participez seulement si vous le souhaitez."
+    "texte": "Ici chaque challenge a son règlement écrit et ses dates, publiés dans votre espace. Une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées, et vous participez seulement si vous le souhaitez."
   }
 }

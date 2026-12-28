@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-hotelier",
-  "titre": "Comment présenter La Journée IA à un hôtelier ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un hôtelier",
   "description": "Remplissage, demandes de groupes, chambres à préparer, arrivées à la réception : des sujets concrets pour parler de La Journée IA à un hôtelier.",
   "h1": "Comment présenter La Journée IA à un hôtelier ?",
   "h1Accent": "hôtelier",
+  "accroche": "Vous dormez chez des hôteliers qui jonglent avec leurs tarifs, sans penser que cette relation a de la valeur.",
   "reponse": "Abordez l'hébergement : les tarifs selon les dates, les groupes, les chambres à tenir prêtes et l'accueil. Si le sujet lui parle, proposez de le présenter à Axion-IA.com, qui s'occupe ensuite de tout l'échange.",
   "chapo": "Un hôtelier ne s'arrête jamais à une seule tâche : la réception sonne pendant qu'il regarde son planning. Parlez-lui de moments précis de sa journée.",
   "fil": "Auprès d'un hôtelier",
@@ -161,7 +162,7 @@
         "cartes": [
           {
             "titre": "Les fiches",
-            "texte": "Ménage, tarifs et accueil citent aussi le camping ou la résidence de tourisme.",
+            "texte": "Les exemples sur le ménage, les tarifs et l'accueil citent aussi le camping ou la résidence de tourisme.",
             "dessin": "route"
           },
           {
@@ -324,10 +325,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si la réception devenait votre sujet ?",
+    "accent": "réception",
+    "espace": "Entre deux arrivées, l'hôtelier dit oui : déclarez son établissement depuis votre espace, et l'échange se poursuit sans vous.",
+    "pageWeb": "L'exploitant découvre à tête reposée votre page web, hors de l'agitation du comptoir et des départs.",
+    "carte": "Au moment de régler la chambre, tendez votre carte à imprimer au gérant ou à sa réception."
+  },
   "challenges": {
     "intertitre": "Un challenge au contact des hôteliers ?",
     "accent": "hôteliers",
-    "texte": "Fournisseurs d'hôtels, offices de tourisme ou anciens réceptionnistes : un challenge vous attend si vous le voulez. Il suit les Journées IA facturées puis payées, et la prime s'ajoute, avec règlement et dates dans l'espace."
+    "texte": "Fournisseurs d'hôtels, offices de tourisme ou anciens réceptionnistes : participer à un challenge reste libre. Il suit les Journées IA facturées puis payées, et une prime peut s'ajouter, avec règlement et dates dans l'espace."
   },
   "premierClient": {
     "intertitre": "À quelle heure voir un hôtelier ?",

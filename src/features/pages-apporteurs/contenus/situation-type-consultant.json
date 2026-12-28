@@ -1,9 +1,10 @@
 {
   "slug": "situation-type-consultant",
-  "titre": "Que fait une consultante quand son client lui parle d'IA ?",
+  "titre": "Apporteur d'affaires : l'exemple d'une consultante",
   "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle oriente, déclare l'entreprise et reste dans son métier.",
   "h1": "Que fait une consultante quand son client lui parle d'IA ?",
   "h1Accent": "parle d'IA",
+  "accroche": "La question sur l'IA surgit en mission et sort de votre domaine : proposez un contact en toute transparence.",
   "reponse": "Une consultante peut dire qu'elle connaît une société qui traite ce sujet, et proposer au dirigeant d'être contacté. Elle garde sa mission intacte, car l'offre, le devis et la facture restent l'affaire d'Axion-IA.com.",
   "chapo": "Prenez ce récit pour ce qu'il est, un exemple type, ce n'est pas un témoignage : la mission décrite est imaginée.",
   "fil": "Une consultante et son client",
@@ -192,6 +193,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment garder votre mission intacte ?",
+    "accent": "mission",
+    "espace": "Votre espace personnel reste séparé des dossiers de mission : déclarez-y le client qui souhaite être contacté.",
+    "pageWeb": "Le directeur général consulte une page à votre nom qui situe votre rôle, en dehors de vos livrables.",
+    "carte": "En marge de la réunion, une carte à imprimer marque la différence entre votre conseil et cette recommandation."
+  },
   "premierClient": {
     "intertitre": "Que donner au client qui parle d'IA ?",
     "accent": "donner au client",
@@ -311,6 +319,6 @@
   "challenges": {
     "intertitre": "Quels challenges pour une consultante occupée ?",
     "accent": "challenges",
-    "texte": "Sa mission reste prioritaire, et participer à un challenge est libre : règlement et dates sont affichés dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Sa mission reste prioritaire, et participer à un challenge est libre : règlement et dates sont affichés dans l'espace, une prime peut s'ajouter à la commission sur les Journées IA payées."
   }
 }

@@ -113,10 +113,18 @@ function Champs({
       { cle: (l.at(-1)?.cle ?? 0) + 1, seuil: "", montant: "", type: "argent", libelle: "" },
     ]);
   const champ = "w-full min-w-0 rounded border px-2 py-1";
+  const [type, setType] = useState(v("niveau") || "mensuel");
   return (
     <>
       <AdminFormField label="Titre" name="titre" type="text" required defaultValue={v("titre")} />
-      <div className="grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-2 [&>*]:min-w-0">
+      <div
+        className="grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-2 [&>*]:min-w-0"
+        // Le choix du type remonte ici : il ouvre les champs propres à ce type.
+        onChange={(e) => {
+          if (e.target instanceof HTMLSelectElement && e.target.name === "niveau")
+            setType(e.target.value);
+        }}
+      >
         <AdminFormField
           label="Type de challenge"
           name="niveau"
@@ -146,6 +154,54 @@ function Champs({
           defaultValue={v("paiementJusquAu")}
           hint="Obligatoire pour publier."
         />
+        {type === "demarrage" ? (
+          <>
+            <AdminFormField
+              label="Durée pour chacun (jours)"
+              name="dureeIndividuelleJours"
+              type="number"
+              required
+              defaultValue={v("dureeIndividuelleJours")}
+              hint="Le jour du départ ne compte pas dans la durée."
+            />
+            <AdminFormField
+              label="Départ au plus tôt"
+              name="departAuPlusTotLe"
+              type="date"
+              required
+              defaultValue={v("departAuPlusTotLe")}
+              hint="Le départ des contrats déjà signés ce jour-là."
+            />
+            <AdminFormField
+              label="Dernière signature d'un contrat"
+              name="entrantsJusquAu"
+              type="date"
+              required
+              defaultValue={v("entrantsJusquAu")}
+              hint="Le dernier jour du challenge laisse sa durée entière à qui signe ce jour-là."
+            />
+          </>
+        ) : null}
+        {type === "cooptation" ? (
+          <>
+            <AdminFormField
+              label="Mois pour commander, après la signature"
+              name="fenetreMois"
+              type="number"
+              required
+              defaultValue={v("fenetreMois")}
+              hint="Le premier et le dernier jour sont ceux de la signature du contrat de la personne présentée."
+            />
+            <AdminFormField
+              label="Personnes présentées au plus, par apporteur"
+              name="plafondBeneficiaires"
+              type="number"
+              required
+              defaultValue={v("plafondBeneficiaires")}
+              hint="Au-delà, seule la personne présentée reçoit sa prime. Le montant du niveau est celui de chacun des deux."
+            />
+          </>
+        ) : null}
       </div>
       <fieldset className="flex min-w-0 flex-col gap-[var(--space-admin-3)] rounded-lg border p-3">
         <legend className="px-1 font-semibold">Niveaux (le montant est un total)</legend>

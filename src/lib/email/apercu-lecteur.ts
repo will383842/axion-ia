@@ -60,6 +60,10 @@ const BALISE = /<([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
 const ATTRIBUT_LIEN = /(?<=[\s"'/])(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/gi;
 const ATTRIBUT_ACTION = /(?<=[\s"'/])(?:form)?action\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+)/gi;
 
+// Bouton d'Outlook (VML) : un commentaire que le navigateur n'affiche jamais, mais dont le `href` ferait
+// tomber le lecteur plein écran en texte brut (échec fermé) et garderait un lien dans la source.
+const COMMENTAIRE_OUTLOOK = /<!--\[if mso\]>[\s\S]*?-->/gi;
+
 function echapperAttribut(v: string): string {
   return v.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
@@ -67,47 +71,49 @@ function echapperAttribut(v: string): string {
 /**
  * Rend les liens inertes : retire `href` des `<a>` et `<area>`, `action` et
  * `formaction` de toute balise. L'URL (masquée) reste lisible dans `title`.
- * Le texte du lien n'est pas touché.
+ * Le texte du lien n'est pas touché. La version Outlook d'un bouton (commentaire `[if mso]`) est retirée.
  */
 export function rendreLiensInertes(
   html: string,
   options: { garder?: (adresse: string) => boolean } = {},
 ): string {
-  return html.replace(BALISE, (balise, nom: string, attrs: string) => {
-    const n = nom.toLowerCase();
-    let reste = attrs.replace(ATTRIBUT_ACTION, "");
-    let titre = "";
-    let gardeUnLien = false;
-    if (n === "a" || n === "area") {
-      reste = reste.replace(
-        ATTRIBUT_LIEN,
-        (m, dbl: string | undefined, sgl: string | undefined, nu: string | undefined) => {
-          const url = dbl ?? sgl ?? nu ?? "";
-          // Lien ouvrable (aperçu) : seulement une balise <a>, jamais une zone d'image.
-          if (n === "a" && options.garder?.(decoderEntites(url).trim()) === true) {
-            gardeUnLien = true;
-            return m;
-          }
-          if (titre === "" && url.trim() !== "") titre = masquerSecretsTexte(url.trim()).sortie;
-          return "";
-        },
-      );
-    }
-    if (gardeUnLien) {
-      // Nouvel onglet, sans rien transmettre à la page ouverte.
-      reste = reste
-        .replace(/\s(?:target|rel)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+)/gi, "")
-        .replace(/\s*\/\s*$/, "");
-      const fermeture = /\/\s*$/.test(attrs) ? " /" : "";
-      return `<${nom}${reste} target="_blank" rel="noopener noreferrer"${fermeture}>`;
-    }
-    if (reste === attrs) return balise;
-    const fermeture = /\/\s*$/.test(reste) ? " /" : "";
-    const sansFin = fermeture ? reste.replace(/\s*\/\s*$/, "") : reste;
-    const aTitre = /\stitle\s*=/i.test(sansFin);
-    const ajout = titre !== "" && !aTitre ? ` title="${echapperAttribut(titre)}"` : "";
-    return `<${nom}${sansFin}${ajout}${fermeture}>`;
-  });
+  return html
+    .replace(COMMENTAIRE_OUTLOOK, "")
+    .replace(BALISE, (balise, nom: string, attrs: string) => {
+      const n = nom.toLowerCase();
+      let reste = attrs.replace(ATTRIBUT_ACTION, "");
+      let titre = "";
+      let gardeUnLien = false;
+      if (n === "a" || n === "area") {
+        reste = reste.replace(
+          ATTRIBUT_LIEN,
+          (m, dbl: string | undefined, sgl: string | undefined, nu: string | undefined) => {
+            const url = dbl ?? sgl ?? nu ?? "";
+            // Lien ouvrable (aperçu) : seulement une balise <a>, jamais une zone d'image.
+            if (n === "a" && options.garder?.(decoderEntites(url).trim()) === true) {
+              gardeUnLien = true;
+              return m;
+            }
+            if (titre === "" && url.trim() !== "") titre = masquerSecretsTexte(url.trim()).sortie;
+            return "";
+          },
+        );
+      }
+      if (gardeUnLien) {
+        // Nouvel onglet, sans rien transmettre à la page ouverte.
+        reste = reste
+          .replace(/\s(?:target|rel)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+)/gi, "")
+          .replace(/\s*\/\s*$/, "");
+        const fermeture = /\/\s*$/.test(attrs) ? " /" : "";
+        return `<${nom}${reste} target="_blank" rel="noopener noreferrer"${fermeture}>`;
+      }
+      if (reste === attrs) return balise;
+      const fermeture = /\/\s*$/.test(reste) ? " /" : "";
+      const sansFin = fermeture ? reste.replace(/\s*\/\s*$/, "") : reste;
+      const aTitre = /\stitle\s*=/i.test(sansFin);
+      const ajout = titre !== "" && !aTitre ? ` title="${echapperAttribut(titre)}"` : "";
+      return `<${nom}${sansFin}${ajout}${fermeture}>`;
+    });
 }
 
 // Remplissage de react-email : espace insécable, joncteurs et marques invisibles, BOM.

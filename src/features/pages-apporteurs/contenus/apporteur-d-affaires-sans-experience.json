@@ -5,6 +5,7 @@
   "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
   "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "h1Accent": "réaliste",
+  "accroche": "Vous n'avez jamais vendu et cela vous retient : écouter un dirigeant puis le présenter suffit pour commencer.",
   "reponse": "Sans diplôme et sans expérience de vente, oui. Il faut connaître au moins un dirigeant, puis disposer d'un SIREN actif pour signer le contrat.",
   "chapo": "Vous débutez ? Aucun droit d'entrée, et une offre claire à prix public que l'équipe explique à votre place.",
   "fil": "Sans expérience",
@@ -144,8 +145,12 @@
         ],
         "entetes": ["Il vous manque", "Réponse", "Pourquoi"],
         "lignes": [
-          ["Un diplôme", "Possible", "Aucun n'est demandé pour signer."],
-          ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
+          ["Un diplôme", "Pas bloquant", "Aucun n'est demandé pour signer."],
+          [
+            "L'expérience de la vente",
+            "Pas bloquant",
+            "La vente ne fait pas partie de votre rôle."
+          ],
           [
             "Des dirigeants à contacter",
             "À construire",
@@ -176,7 +181,7 @@
         "points": [
           "Votre commune, vos loisirs et vos anciens stages cachent souvent des dirigeants.",
           "Les commerces où l'on vous salue comptent aussi.",
-          "Une vraie rencontre est nécessaire : une liste achetée ne remplace personne."
+          "Une liste achetée, qui ne remplace pas une vraie rencontre avec un dirigeant."
         ],
         "croixDes": 2
       }
@@ -298,6 +303,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Peut-on débuter sans avoir jamais vendu ?",
+    "accent": "jamais vendu",
+    "espace": "Pour un premier pas, votre espace propose de déclarer une entreprise, de prendre une fiche ou de consulter vos commissions.",
+    "pageWeb": "Sans discours à inventer, la page web à votre nom présente votre démarche aux dirigeants que vous croisez près de chez vous.",
+    "carte": "Proposez la carte à imprimer au commerçant qui vous salue : elle parle pour vous quand les mots manquent encore."
+  },
   "premierClient": {
     "intertitre": "Comment réussir sa première présentation ?",
     "accent": "première présentation",

@@ -185,3 +185,33 @@ describe("bloc « Campagnes du mois »", () => {
     expect(screen.queryAllByRole("list")).toHaveLength(0);
   });
 });
+
+describe("ce qui traîne reste visible au mois courant (relectures du 28/12)", () => {
+  it("brouillon à date dépassée depuis des mois", async () => {
+    const c = camp("v", "draft", { startDate: d("2026-09-01T08:00:00Z") });
+    expect((await du([c], "2026-12-01", "2026-12-31")).brouillons).toHaveLength(1);
+    // Jamais dans un autre mois que le sien ou le courant.
+    expect((await du([c], "2027-01-01", "2027-01-31")).brouillons).toHaveLength(0);
+  });
+
+  it("en cours, date de fin passée : visible, et dite dépassée", async () => {
+    const c = camp("w", "running", {
+      startedAt: d("2026-09-01T08:00:00Z"),
+      endDate: d("2026-10-15T08:00:00Z"),
+    });
+    const donnees = await du([c], "2026-12-01", "2026-12-31");
+    expect(donnees.enCours).toHaveLength(1);
+    render(<CampagnesDuMois adminPrefix={P} donnees={donnees} ecriture={true} />);
+    expect(screen.getByText(/date de fin dépassée/)).toBeTruthy();
+    expect((await du([c], "2027-01-01", "2027-01-31")).enCours).toHaveLength(0);
+  });
+
+  it("un brouillon propose « Lancer », seulement à qui peut écrire", async () => {
+    const donnees = await du([camp("d", "draft")], "2026-12-01", "2026-12-31");
+    const vue = render(<CampagnesDuMois adminPrefix={P} donnees={donnees} ecriture={true} />);
+    const lien = screen.getByRole("link", { name: /Lancer Camp d/ });
+    expect(lien.getAttribute("href")).toContain("?lancer=d#lancer");
+    vue.rerender(<CampagnesDuMois adminPrefix={P} donnees={donnees} ecriture={false} />);
+    expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
+  });
+});

@@ -4,6 +4,7 @@
   "description": "Quand la commission d'un apporteur est-elle due chez Axion-IA.com : au paiement complet de la facture par le client, avec un décompte écrit.",
   "h1": "Apporteur d'affaires : quand la commission est-elle due ?",
   "h1Accent": "due",
+  "accroche": "Travailler sans savoir quand on sera payé use vite la motivation : ici, le paiement complet du client déclenche la commission.",
   "reponse": "La commission est due quand le client a payé toute sa facture. La société établit alors la facture à votre nom, et toutes les conditions sont écrites dans votre contrat.",
   "fil": "Quand la commission est due",
   "misAJour": "2026-12-27",
@@ -30,7 +31,7 @@
         ],
         "paragraphes": [
           "La commission est due quand le client a payé toute sa facture. Elle suit le prix finalement payé.",
-          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, dit comment elle suit."
+          "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, dit ce que devient la commission."
         ]
       }
     },
@@ -165,6 +166,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quand votre commission devient-elle réellement due ?",
+    "accent": "réellement due",
+    "espace": "Du formulaire au règlement, votre espace vous montre où en est chaque entreprise et la commission qui s'y rattache.",
+    "pageWeb": "Depuis votre page web, un dirigeant comprend votre rôle de présentation ; la facturation reste entièrement chez Axion-IA.com.",
+    "carte": "Avec la carte à imprimer, l'échange commence simplement, bien avant le devis, la facture et le règlement du client."
+  },
   "liens": [
     {
       "type": "page",
@@ -187,7 +195,7 @@
   "challenges": {
     "intertitre": "Et les primes des challenges, quand arrivent-elles ?",
     "accent": "primes",
-    "texte": "Un challenge a son règlement et ses dates, publiés dans l'espace apporteur. Il porte sur des Journées IA facturées puis payées par le client ; la prime s'ajoute à la commission, selon le règlement. Vous y participez librement."
+    "texte": "Le règlement de chaque challenge dit quand sa prime est payée ; il figure, avec ses dates, dans l'espace apporteur. Selon ce règlement, une prime peut s'ajouter à la commission pour des Journées IA facturées puis payées. Participation libre."
   },
   "premierClient": {
     "intertitre": "Quelle entreprise présenter en premier ?",

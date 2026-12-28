@@ -6,6 +6,7 @@
   "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
   "h1": "VRP ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Défendre un tarif devant un client vous inquiète : l'apporteur ouvre la porte, puis laisse Axion-IA.com discuter.",
   "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
   "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
   "fil": "VRP ou apporteur",
@@ -185,6 +186,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Sans secteur imposé, quels appuis concrets ?",
+    "accent": "appuis",
+    "espace": "Aucune tournée fixée par avance : vous déclarez dans votre espace les contacts que vous choisissez d'approcher.",
+    "pageWeb": "Là où un représentant porte la marque de son employeur, votre page indique votre nom et votre qualité d'indépendant.",
+    "carte": "Demandez l'accord, puis laissez une carte à imprimer : la négociation du prix ne vous revient pas."
+  },
   "premierClient": {
     "intertitre": "Où un VRP peut-il commencer ?",
     "accent": "commencer",
@@ -302,6 +310,6 @@
   "challenges": {
     "intertitre": "Des challenges aussi pour les apporteurs ?",
     "accent": "challenges",
-    "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et une prime peut s'ajouter à la commission sur les Journées IA payées."
   }
 }

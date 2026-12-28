@@ -4,6 +4,9 @@
 
 import { LIEN_AIDE } from "./demande-aide-lien";
 
+/** Sujet dédié : le contrat promet une réponse motivée sous 30 jours (« À traiter » la suit). */
+export const LIBELLE_SUJET_CONTESTATION = "Contester une décision ou une facture";
+
 export const SUJETS_AIDE = [
   { cle: "dossier", libelle: "Mon dossier" },
   { cle: "contrat", libelle: "Mon contrat" },
@@ -11,6 +14,7 @@ export const SUJETS_AIDE = [
   { cle: "commissions", libelle: "Mes commissions" },
   { cle: "page", libelle: "Ma page web" },
   { cle: "donnees", libelle: "Mes données personnelles" },
+  { cle: "contestation", libelle: LIBELLE_SUJET_CONTESTATION },
   { cle: "autre", libelle: "Autre" },
 ] as const;
 

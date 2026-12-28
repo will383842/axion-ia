@@ -21,10 +21,13 @@ const lire = (f: string) => readFileSync(join(CONSOLE, f), "utf8");
 
 /** Les droits réels des pages, relus par le parcours des six rôles. */
 const refusee = (role: string, chemin: string): boolean => {
-  if (chemin === "/imprimes/trame-apporteur") return !peutVoirLesAppels(role);
+  if (chemin === "/imprimes/trame-apporteur")
+    return !peutVoirLesAppels(role) || !peutOuvrirRubriqueApporteurs(role);
   if (chemin === "/apporteurs/documents" || chemin === "/apporteurs/modeles-emails")
     return !peutEngager(role, "contresigner");
   if (chemin === "/apporteurs/challenges") return false;
+  if (chemin.startsWith("/annonces") || chemin === "/tunnels/apporteurs")
+    return !peutOuvrirRubriqueApporteurs(role);
   return chemin.startsWith("/apporteurs") && !peutOuvrirRubriqueApporteurs(role);
 };
 
@@ -76,6 +79,8 @@ describe("les écrans transmettent le rôle", () => {
     expect(lire("apporteurs/challenges/[id]/page.tsx")).toMatch(
       /challengesPrimesActifs\(\) && peutVoirLesEchanges\(acces\.role\)/,
     );
-    expect(lire("_v2/DashboardV2.tsx")).toMatch(/dossiersAVerifier: 0/);
+    expect(lire("_v2/DashboardV2.tsx")).toMatch(
+      /peutOuvrirRubriqueApporteurs\(role\) \? \(\s*<ApporteursEnAttenteSection/,
+    );
   });
 });

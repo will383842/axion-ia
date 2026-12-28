@@ -374,7 +374,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
-    effet: "Les retours des apporteurs sont recueillis et affichés dans la console.",
+    effet: "Pas encore construit : sans effet.",
   },
   {
     nom: "APPORTEURS_CONTRAT_2_11",

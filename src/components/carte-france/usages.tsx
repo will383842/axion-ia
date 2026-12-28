@@ -46,7 +46,13 @@ type PropsParUsage =
   /** Carte sans personne : les villes et régions où Axion-IA.com intervient (repli de l'accueil, jamais un bloc vide). */
   | { usage: "reference"; sansListes?: boolean }
   /** « Qui est dans votre région ? » : chaque région « déjà présent » ou « place libre » (page des apporteurs). */
-  | { usage: "presence"; presence: ReadonlyArray<PresenceRegion>; sansListes?: boolean }
+  | {
+      usage: "presence";
+      presence: ReadonlyArray<PresenceRegion>;
+      sansListes?: boolean;
+      /** Lien d'une personne ; défaut : sa page `/fr/equipe/{slug}` (la démonstration passe une ancre : fiches fictives). */
+      hrefFiche?: (slug: string) => string;
+    }
   | {
       usage: "collaborateurs";
       fiches: ReadonlyArray<FichePublique>;
@@ -146,6 +152,7 @@ function titrePresence(personnes: number, libres: number): string {
 function presenceParRegion(
   presence: ReadonlyArray<PresenceRegion>,
   idCarte: string,
+  hrefFiche: (slug: string) => string = (slug) => adresse(`/equipe/${slug}`),
 ): PropsCarteGenerique {
   const presentes = regionsPresentes(presence);
   const libres = presence.length - presentes;
@@ -153,7 +160,7 @@ function presenceParRegion(
   const lien = (p: PresenceRegion["personnes"][number]) => ({
     slug: p.slug,
     texte: `${p.prenom}${p.ville ? ` · ${p.ville}` : ""}`,
-    href: adresse(`/equipe/${p.slug}`),
+    href: hrefFiche(p.slug),
   });
   const points: PointRegionCarte[] = presence.flatMap((r) =>
     r.x === null || r.y === null
@@ -450,7 +457,8 @@ function proprietesParUsage(p: PropsUsage, idCarte: string): PropsCarteGenerique
   const sansListes = p.sansListes ?? false;
   if (p.usage === "regions") return { ...regions(idCarte), sansListes };
   if (p.usage === "reference") return { ...reference(), sansListes };
-  if (p.usage === "presence") return { ...presenceParRegion(p.presence, idCarte), sansListes };
+  if (p.usage === "presence")
+    return { ...presenceParRegion(p.presence, idCarte, p.hrefFiche), sansListes };
   const props = collaborateurs(
     p.fiches,
     p.hrefFiche ?? ((slug) => `/fr/equipe/${slug}`),

@@ -1,9 +1,10 @@
 {
   "slug": "presenter-un-dirigeant-sans-rien-vendre",
-  "titre": "Comment présenter un dirigeant sans rien vendre ?",
+  "titre": "Apporteur d'affaires : présenter sans rien vendre",
   "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission.",
   "h1": "Comment présenter un dirigeant sans rien vendre ?",
   "h1Accent": "présenter",
+  "accroche": "La peur de devoir vendre vous retient : ici, vous faites les présentations et Axion-IA.com explique la suite.",
   "reponse": "Vous déclarez son entreprise et vous faites les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite.",
   "fil": "Présenter sans vendre",
   "misAJour": "2026-12-27",
@@ -176,7 +177,7 @@
           },
           {
             "titre": "Attribution",
-            "texte": "Quand l'entreprise réserve un rendez-vous dans ce délai et s'y rend, elle vous est attribuée 6 mois."
+            "texte": "Quand l'entreprise réserve un rendez-vous dans ce délai, elle vous est attribuée 6 mois à compter de cette réservation."
           }
         ]
       }
@@ -277,6 +278,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si présenter suffisait, sans vendre ?",
+    "accent": "sans vendre",
+    "espace": "Depuis l'espace à votre nom, vous saisissez la fiche du dirigeant rencontré, puis vous laissez la société prendre le relais.",
+    "pageWeb": "Plutôt que de réciter un argumentaire, envoyez votre page web : le dirigeant y découvre qui lui parle.",
+    "carte": "Tendre une carte à imprimer suffit à ouvrir la conversation, et son code QR mène le dirigeant vers vous."
+  },
   "premierClient": {
     "intertitre": "Le flyer peut-il parler à votre place ?",
     "accent": "à votre place",
@@ -362,7 +370,7 @@
     },
     {
       "question": "Que touche-t-on pour avoir seulement présenté un dirigeant ?",
-      "reponse": "Si son entreprise paie sa Journée IA : {{commission}} HT, à titre indicatif, selon le contrat, plus {{taux}} sur les frais de mise en service payés.",
+      "reponse": "Si son entreprise paie sa Journée IA : {{commission}} HT, à titre indicatif, selon le contrat. Et, à part, {{taux}} sur la mise en service, si elle la règle.",
       "sources": [
         {
           "type": "plan12A",

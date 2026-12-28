@@ -635,10 +635,29 @@
     background: var(--color-bg);
   }
 
+  /* Contour de focus (charte § 9) : mocha, doublé d'un liseré ivoire. Une seule couleur ne peut pas
+     atteindre 3:1 à la fois sur l'ivoire, la brique et le mocha : sur clair le contour mocha se voit
+     (14,3:1), sur brique (5,24:1) et sur fond sombre (13,7:1) c'est le liseré ivoire. */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-mocha);
+    outline-offset: 3px;
     border-radius: var(--radius-xs);
+  }
+  /* Le liseré ne s'ajoute pas aux zones qui ont leur propre feuille de focus : elles gardent leur rendu. */
+  :focus-visible:where(
+    :not(
+      .p27 *,
+      .hubm *,
+      .lp-app *,
+      .cc-app *,
+      .nv-hd *,
+      .nv-drawer *,
+      .pd-pied *,
+      [data-fiche] *,
+      [data-gabarit] *
+    )
+  ) {
+    box-shadow: 0 0 0 3px var(--color-mocha-fg);
   }
 
   /* Anneau de focus des fiches : couleur de la palette (jamais le bleu primaire du site). */

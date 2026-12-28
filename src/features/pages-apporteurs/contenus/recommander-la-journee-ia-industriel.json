@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-industriel",
-  "titre": "Comment recommander La Journée IA à un industriel ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un industriel",
   "description": "Chiffrage, réclamations, matières : trois exemples types d'atelier pour recommander La Journée IA à un industriel sans parler de technique.",
   "h1": "Comment recommander La Journée IA à un industriel ?",
   "h1Accent": "industriel",
+  "accroche": "Un devis chiffré au jugé, un défaut qui revient : vous l'entendez à l'usine sans avoir de solution à proposer.",
   "reponse": "Partez d'un accroc que l'atelier connaît bien, comme un devis chiffré au jugé ou un défaut qui revient. Puis proposez au dirigeant d'être présenté à Axion-IA.com, sans lui expliquer la technique.",
   "fil": "Auprès d'un industriel",
   "misAJour": "2026-12-27",
@@ -217,10 +218,17 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel accroc d'usine raconter au dirigeant ?",
+    "accent": "accroc",
+    "espace": "L'industriel accepte d'être présenté : notez son usine dans votre espace personnel, la technique reste à Axion-IA.com.",
+    "pageWeb": "Avec votre page web, le dirigeant d'usine sait qui le met en relation avant le premier appel.",
+    "carte": "Dans l'atelier bruyant, une carte à imprimer remplace les explications et renvoie vers vous par code QR."
+  },
   "challenges": {
     "intertitre": "Et si l'industrie avait ses challenges ?",
     "accent": "challenges",
-    "texte": "Vous passez par des usines comme fournisseur, consultant ou ancien salarié : un challenge est facultatif. Il porte sur les Journées IA facturées et payées, sa prime s'ajoute, et vous lisez règlement et dates dans l'espace."
+    "texte": "Vous fréquentez des usines comme fournisseur, consultant ou ancien salarié ? Participer à un challenge reste libre. Il porte sur les Journées IA facturées et payées, une prime peut s'ajouter, et vous lisez règlement et dates dans l'espace."
   },
   "premierClient": {
     "intertitre": "Comment rencontrer le dirigeant d'une usine ?",

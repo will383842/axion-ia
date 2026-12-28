@@ -432,9 +432,15 @@ describe("finitions vues à l'écran (23/12)", () => {
       const boutons = [
         ...html.matchAll(/<(a|button)\b[^>]*class="p27-btn"[^>]*>([\s\S]*?)<\/\1>/g),
       ];
-      expect(boutons.length).toBeGreaterThan(5);
+      expect(boutons.length).toBeGreaterThanOrEqual(5);
       for (const [, , dedans] of boutons) expect(dedans).not.toMatch(/<svg|→/);
     }
+  });
+
+  it("kit média : le retour à la salle de presse est secondaire (un seul bouton plein par écran)", async () => {
+    expect(await kit()).toMatch(
+      /<a class="pr-btn2" href="\/fr\/presse">Retour à la salle de presse/,
+    );
   });
 
   it("le prix s'écrit « 1 490 € HT » avec une espace fine insécable, dans l'introduction et la carte", async () => {

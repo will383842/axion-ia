@@ -133,12 +133,12 @@ export const REFONTE = {
     "visibilite-entreprise": "nouvelle",
     "confirmation-newsletter": "nouvelle",
     "questionnaire-barometre": "nouvelle",
-    // Espaces connectés et données personnelles (B4, toutes éteintes ; pages privées, noindex) :
+    // Espaces connectés et données personnelles (B4, toutes allumées ; pages privées, noindex) :
     // Allumage des pages à jeton ou à données personnelles (PR dédiée, noindex et contrôles de jeton inchangés) :
     //   espace-ressources, verifier-attestation, questionnaire-client, desabonnement, mes-donnees,
-    //   vivier-opposition, appel-annuler, appel-reporter. Reste « ancienne » : portail.
+    //   vivier-opposition, appel-annuler, appel-reporter ; portail (portail stagiaire et signature) au lot 13.
     //   presse-communique : allumée au lot 8 ; un communiqué retiré redirige vers la salle de presse, jamais de 404 (#4357).
-    portail: "ancienne",
+    portail: "nouvelle",
     "espace-ressources": "nouvelle",
     // Espace client entreprise (ADR 0086 ; née en v2027, aucune ancienne version). Cette clé n'ouvre RIEN : seul le
     // réglage `espace_client.actif`, éteint, fait répondre ses pages.

@@ -65,6 +65,22 @@ export function enAttente(): {
 }
 
 /**
+ * Un devis refusé, ou périmé sans signature du client, n'attend plus rien : il ne se signe ni ne se
+ * relance. Vrai seulement si TOUS les devis liés sont réglés : un seul à traiter garde la pièce.
+ */
+export function devisPorteClos(p: {
+  readonly type: DocumentType;
+  readonly signatures?: ReadonlyArray<{ readonly partie: string }>;
+  readonly devisPortes?: ReadonlyArray<{ readonly statut: string }>;
+}): boolean {
+  if (p.type !== "devis") return false;
+  const lies = p.devisPortes ?? [];
+  if (lies.length === 0) return false;
+  const aSigneClient = (p.signatures ?? []).some((s) => s.partie === "client");
+  return lies.every((d) => d.statut === "refuse" || (d.statut === "expire" && !aSigneClient));
+}
+
+/**
  * Retire les pièces remplacées par une version intégralement signée du même
  * type sur la même session.
  *
@@ -149,22 +165,12 @@ const lireEnAttente = cache(async () => {
   } catch {
     return [];
   }
-  // Un devis refusé, ou périmé sans signature du client, n'attend plus rien : il ne se
-  // signe ni ne se relance. Même ensemble pour la liste et la pastille.
+  // Même ensemble pour la liste et la pastille.
   const vivantes = brutes.filter((p) => {
     // Une pièce d'essai n'attend la signature de personne : même ensemble pour la
     // liste et la pastille. Sans session et hors numéro d'essai, elle reste réelle.
     if (!estSessionReelle(p.session) || estNumeroEssai(p.numero)) return false;
-    if (p.type !== "devis") return true;
-    const lies = p.devisPortes ?? [];
-    if (lies.length === 0) return true;
-    // Écartée seulement si TOUS les devis liés sont réglés : un seul devis à traiter la garde.
-    const aSigneClient = p.signatures.some((s) => s.partie === "client");
-    const tousClos = lies.every(
-      (d) => d.statut === "refuse" || (d.statut === "expire" && !aSigneClient),
-    );
-    if (tousClos) return false;
-    return true;
+    return !devisPorteClos(p);
   });
   const gardees = await retirerPiecesRemplacees(vivantes);
   return gardees.map((p) => ({

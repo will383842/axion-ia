@@ -81,10 +81,10 @@ export const SECTEURS_SEO: Readonly<Record<string, SecteurSeo>> = {
   rh_recrutement: {
     titreMeta: "IA pour recruter : moins d’administratif · Axion-IA.com",
     descriptionMeta:
-      "Annonces, pré-tri des candidatures, refus, questions d’entretien : l’IA prépare, vous décidez. Les recruteurs passent plus de temps à recruter.",
+      "Annonces, résumé des candidatures, refus, questions d’entretien : l’IA prépare, vous décidez. Les recruteurs passent plus de temps à recruter.",
     h1: "L’IA pour le recrutement et les RH : moins d’administratif, plus de recrutement",
     reponseDirecte:
-      "Dans un service RH ou une société de recrutement, une grande part du temps part sur des tâches administratives : annonces, tri des candidatures, courriers de refus, questions d’entretien. L’IA prépare chacune de ces tâches ; le recruteur relit et décide. Les équipes retrouvent du temps pour les candidats et les salariés.",
+      "Dans un service RH ou une société de recrutement, une grande part du temps part sur des tâches administratives : annonces, lecture des candidatures, courriers de refus, questions d’entretien. L’IA prépare chacune de ces tâches ; le recruteur relit et décide. Les équipes retrouvent du temps pour les candidats et les salariés.",
   },
   collectivites_public: {
     titreMeta: "IA pour les collectivités : moins de saisie · Axion-IA.com",

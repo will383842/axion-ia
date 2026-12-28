@@ -164,6 +164,9 @@ export const TEXTES_COMMISSIONS_V10 = {
     ecartees: "Non comptées",
     ecartee: (le: string, motif: string) => `Facture du ${le} : ${motif}`,
     sansTitre: "Prime de challenge",
+    regle: "Règle",
+    presentation:
+      "Prime pour une personne que vous avez présentée, aux conditions du règlement du challenge.",
     motifs: {
       hors_periode: "hors de la période du challenge",
       auto_achat: "commandée par vous ou votre propre entreprise",

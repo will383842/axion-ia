@@ -2,10 +2,11 @@
   "slug": "club-d-affaires-apporteur-d-affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
-  "titre": "Club d'affaires : proposer La Journée IA à votre réseau ?",
+  "titre": "Club d'affaires : devenir apporteur d'affaires rémunéré ?",
   "description": "Membre d'un club ou d'un réseau d'entrepreneurs : comment recommander La Journée IA sans gêner vos relations ni les règles du groupe.",
   "h1": "Club d'affaires : proposer La Journée IA à votre réseau ?",
   "h1Accent": "réseau",
+  "accroche": "Vous recommandez des entreprises à table sans jamais en tirer profit : un cadre écrit change la donne.",
   "reponse": "Oui, un membre de club peut recommander La Journée IA à un dirigeant qu'il a réellement rencontré. Lisez d'abord le règlement de votre groupe, car certains encadrent les affaires entre membres.",
   "chapo": "Vous recommandez déjà des entreprises à table : voici ce que change un contrat écrit.",
   "fil": "Membre d'un club d'affaires",
@@ -241,6 +242,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que deviennent vos conversations au club d'affaires ?",
+    "accent": "club d'affaires",
+    "espace": "Après la rencontre, notez dans votre espace le membre d'accord pour être contacté, avec la personne que vous avez vue.",
+    "pageWeb": "Un voisin de table intrigué retrouve votre page web à votre nom et vous écrit quand le sujet lui revient.",
+    "carte": "Au tour de table, faire passer votre carte à imprimer évite le long exposé et garde l'ambiance du groupe."
+  },
   "premierClient": {
     "intertitre": "Comment lancer le sujet dans votre club ?",
     "accent": "votre club",
@@ -337,6 +345,27 @@
           "citation": "un droit d'usage personnel, non exclusif, gratuit et révocable"
         }
       ]
+    },
+    {
+      "question": "Comment devenir apporteur d'affaires quand on a un bon réseau ?",
+      "reponse": "Prenez rendez-vous, lisez le contrat, puis signez avec un SIREN actif. Commencez par les dirigeants avec qui vous avez réellement échangé et qui acceptent que vous transmettiez leurs coordonnées.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Combien de contacts faut-il pour commencer comme apporteur d'affaires ?",
+      "reponse": "Un seul suffit : le contrat ne fixe aucun volume. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné."
+        }
+      ]
     }
   ],
   "liens": [
@@ -371,6 +400,6 @@
   "challenges": {
     "intertitre": "Un challenge entre membres, pourquoi pas ?",
     "accent": "challenge",
-    "texte": "Un club vous met à table avec des dirigeants. Chaque challenge a ses dates et son règlement dans l'espace apporteur, compte les Journées IA facturées puis payées, et sa prime s'ajoute à votre commission."
+    "texte": "Un club vous met à table avec des dirigeants. Chaque challenge a ses dates et son règlement dans l'espace apporteur, compte les Journées IA facturées puis payées, et une prime peut s'ajouter à votre commission."
   }
 }

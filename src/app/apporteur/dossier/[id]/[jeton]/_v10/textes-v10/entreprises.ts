@@ -1,3 +1,5 @@
+import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
+
 /**
  * Textes visibles de « Mes entreprises » et de « Demandes reçues » dans le nouveau design (V10).
  * Un seul endroit. Aucune formule de pression (« encore », « plus que »), aucun point d'exclamation (les jours restants,
@@ -29,7 +31,7 @@ export const TEXTES_ENTREPRISES = {
   groupeSuivre: "À suivre en ce moment",
   groupeProtegees: "Réservées et protégées",
   groupeTerminees: "Terminées",
-  groupeIndisponibles: "Pas disponible",
+  groupeIndisponibles: MOTS_RESEAU.nonDisponible,
 
   voirDetail: "Voir le détail",
   voirLienEtDetail: "Voir le lien de réservation et le détail",

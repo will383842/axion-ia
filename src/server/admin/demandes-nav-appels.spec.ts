@@ -86,6 +86,14 @@ describe("pastille « Demandes reçues » alignée sur l'écran [console appels]
       nonRecontactes: 0,
     });
   });
+
+  it("allumé et lecture en erreur : l'écran qui le demande reçoit l'erreur, pas un autre nombre", async () => {
+    h.consoleAppels = true;
+    h.lireFileAppels.mockRejectedValue(new Error("base muette"));
+    await expect(compterDemandesNav(NOW, db, { propagerPanne: true })).rejects.toThrow(
+      "base muette",
+    );
+  });
 });
 
 describe("pastille : cache court et un seul calcul de l'ancien compte", () => {

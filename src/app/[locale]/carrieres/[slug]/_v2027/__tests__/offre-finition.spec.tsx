@@ -87,7 +87,10 @@ describe("page « Postuler »", () => {
 
   it("repères visibles sans défilement, cases de 44 px, mentions de 14 px", () => {
     const css = lire("public/refonte/pages/carriere-postuler.css");
-    expect(css).toMatch(/\.cfo-reperes \{\s*flex-wrap: wrap;/);
+    // Le passage à la ligne vient de la feuille commune du formulaire.
+    expect(lire("public/refonte/pages/candidature-formulaire.css")).toMatch(
+      /\.p27 \.cfo-reperes \{\s*display: flex;\s*flex-wrap: wrap;/,
+    );
     expect(css).toMatch(/label:has\(> input\[type="checkbox"\]\) \{\s*min-height: 44px;/);
     expect(css).toMatch(/\.text-xs \{\s*font-size: 0\.875rem;/);
   });
