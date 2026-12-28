@@ -273,7 +273,7 @@
   "challenges": {
     "intertitre": "Un challenge quand on côtoie des dentistes ?",
     "accent": "dentistes",
-    "texte": "Si votre métier vous mène auprès de praticiens, un challenge peut récompenser vos Journées IA facturées puis payées. La prime s'ajoute à la commission, selon le règlement et les dates affichés dans l'espace."
+    "texte": "Si votre métier vous mène auprès de praticiens, un challenge peut récompenser vos Journées IA facturées puis payées. Une prime peut s'ajouter à la commission, selon le règlement et les dates affichés dans l'espace."
   },
   "premierClient": {
     "intertitre": "Quand voir un praticien occupé ?",
@@ -375,7 +375,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'un cabinet dentaire ?",
-      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. Dès que le praticien réserve un rendez-vous, comptez six mois.",
+      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. S'il réserve un rendez-vous pendant ce délai, il vous est attribué six mois.",
       "sources": [
         {
           "type": "plan12A",

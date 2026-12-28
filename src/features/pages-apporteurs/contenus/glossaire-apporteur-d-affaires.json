@@ -2,7 +2,7 @@
   "slug": "glossaire-apporteur-d-affaires",
   "titre": "Glossaire de l'apporteur d'affaires : les mots utiles",
   "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille.",
-  "h1": "Glossaire de l'apporteur d'affaires : quels mots ?",
+  "h1": "Glossaire de l'apporteur d'affaires : quels mots connaître ?",
   "h1Accent": "Glossaire",
   "accroche": "Autofacture, réservation, attribution : ce vocabulaire rebute et fait croire que l'activité serait réservée aux initiés.",
   "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
@@ -108,7 +108,7 @@
           }
         ],
         "terme": "Facture de commission",
-        "definition": "Le document qui demande le paiement d'une commission. Chez Axion-IA.com, vous ne l'écrivez pas vous-même : elle prend la forme de l'autofacture définie juste au-dessus."
+        "definition": "Le document qui demande le paiement d'une commission. Chez Axion-IA.com, vous ne l'écrivez pas vous-même : il prend la forme de l'autofacture définie juste au-dessus."
       }
     },
     {
@@ -942,7 +942,7 @@
     },
     {
       "question": "Autofacture et facture de commission, est-ce la même chose ?",
-      "reponse": "Chez Axion-IA.com, oui : la société établit la facture à votre nom quand le client a payé, et c'est ce document appelé autofacture.",
+      "reponse": "Chez Axion-IA.com, oui : la société établit la facture à votre nom quand le client a payé, et ce document s'appelle une autofacture.",
       "sources": [
         {
           "type": "site",

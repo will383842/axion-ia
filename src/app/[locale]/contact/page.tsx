@@ -115,7 +115,7 @@ export default async function Contact({ params }: Props) {
           {
             question: "Qui lit les messages envoyés à Axion-IA.com ?",
             answer:
-              "Chaque message est lu par un consultant senior — jamais par un robot, jamais par un standard externalisé.",
+              "Chaque message est lu par une personne — jamais par un robot, jamais par un standard externalisé.",
           },
           {
             question: "Le premier échange engage-t-il à quelque chose ?",
@@ -160,7 +160,7 @@ export default async function Contact({ params }: Props) {
           {
             question: "Who reads the messages sent to Axion-IA.com?",
             answer:
-              "Every message is read by a senior consultant — never a bot, never an outsourced call centre.",
+              "Every message is read by a person — never a bot, never an outsourced call centre.",
           },
           {
             question: "Does a first conversation commit me to anything?",

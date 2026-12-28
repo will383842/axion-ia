@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 import {
   ENTETES_PAGE_SUIVI,
   pageConfirmation,
@@ -99,5 +100,14 @@ describe("pages publiques du suivi OPCO", () => {
     expect(bloc).toContain("same-origin");
     expect(bloc).toContain("noindex");
     expect(bloc).toContain("default-src 'none'");
+  });
+
+  it("charte : aucun bleu, orange brique, « Axion-IA.com » à l'écran", () => {
+    for (const p of pages) {
+      expect(p).not.toMatch(/#1a4dd9|#c24a1b/i);
+      expect(p).toContain(`a{color:${COULEURS_MARQUE["terracotta-deep"]}}`);
+      expect(p).toContain("Axion-IA.com</header>");
+      expect(p).toContain("— Axion-IA.com</title>");
+    }
   });
 });

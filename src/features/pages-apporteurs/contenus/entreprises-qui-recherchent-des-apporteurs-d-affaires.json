@@ -285,7 +285,7 @@
   "questions": [
     {
       "question": "Comment trouver une entreprise qui cherche des apporteurs d'affaires ?",
-      "reponse": "Lisez les sites d'entreprises, les annonces d'indépendants et vos relations. Gardez celles qui disent ce qu'elles vendent, ce qui déclenche le paiement et qui montrent leur contrat.",
+      "reponse": "Lisez les sites d'entreprises, les annonces d'indépendants et vos relations. Gardez les sociétés qui disent ce qu'elles vendent et ce qui déclenche le paiement, et qui montrent leur contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -326,8 +326,8 @@
       ]
     },
     {
-      "question": "Peut-on travailler avec plusieurs entreprises à la fois ?",
-      "reponse": "Avec Axion-IA.com, oui, puisque aucune exclusivité n'est demandée. Relisez les autres contrats que vous avez signés, qui peuvent en prévoir une.",
+      "question": "Une entreprise qui recrute des apporteurs peut-elle imposer l'exclusivité ?",
+      "reponse": "Certaines le prévoient au contrat : lisez la clause avant de signer. Axion-IA.com n'en demande aucune, ni sur un territoire ni sur vos autres activités.",
       "sources": [
         {
           "type": "site",

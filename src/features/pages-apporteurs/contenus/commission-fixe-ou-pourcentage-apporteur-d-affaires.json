@@ -337,8 +337,8 @@
     }
   ],
   "appel": {
-    "intertitre": "Un de vos contacts aurait-il les deux besoins ?",
-    "accent": "besoins",
+    "intertitre": "Un de vos contacts aurait-il besoin des deux ?",
+    "accent": "des deux",
     "texte": "Prenez rendez-vous : nous lisons les deux calculs ensemble, contrat à portée de main."
   },
   "avantages": ["deux-commissions", "contrat-lisible"],
