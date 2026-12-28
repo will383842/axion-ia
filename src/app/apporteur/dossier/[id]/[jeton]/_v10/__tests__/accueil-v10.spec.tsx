@@ -440,6 +440,8 @@ describe("Accueil V10 : le contenu", () => {
     expect(t).toContain(montant![1]!.replace(/ HT$/, ""));
     // Jamais un jour ferme : « au plus tard », comme « Mes commissions ».
     expect(t).toContain(`au plus tard le ${montant![2]!}`);
+    // « HT » en petit : le montant géant tient sur une ligne au téléphone.
+    expect(principal(html)).toMatch(/data-taille="geant">[^<]+€<small> HT<\/small>/);
     expect(principal(html)).toContain(`href="${BASE}/stats"`);
     expect(t).toContain("Voir mon activité");
   });
@@ -659,11 +661,11 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
     expect(t).not.toMatch(/Expirée jusqu'au/);
   });
 
-  it("« Pour démarrer » en tête de l'Accueil, trois étapes ; coche de la page en ligne", async () => {
+  it("« Pour démarrer » après la tête (l'argent d'abord), trois étapes ; coche de la page en ligne", async () => {
     h.pageEnLigne = true;
     const html = principal(await rendre());
     expect(html).toContain("data-pour-demarrer");
-    expect(html.indexOf("data-pour-demarrer")).toBeLessThan(html.indexOf("Voici ce qui compte"));
+    expect(html.indexOf("Voici ce qui compte")).toBeLessThan(html.indexOf("data-pour-demarrer"));
     expect((html.match(/data-etape=/g) ?? []).length).toBe(3);
     expect(/data-etape="page"[^>]*data-fait="oui"/.test(html)).toBe(true);
   });

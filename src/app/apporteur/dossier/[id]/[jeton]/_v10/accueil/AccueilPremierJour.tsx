@@ -39,6 +39,40 @@ function CourbePointillee() {
   );
 }
 
+/** La tête du premier jour : la vitrine, puis « Déclarer ma première entreprise ». Tout en haut de l'écran. */
+export function TetePremierJour({ contexte }: { contexte: ContexteEspace }) {
+  const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
+  return (
+    <div className="mt-4">
+      <Mosaique>
+        <Case largeur={8}>
+          <Bloc fond="encre" decor={<Vitrine />} className="min-h-[132px] justify-end">
+            <p className="max-w-[55%] leading-relaxed">{T.aVotreRythme}</p>
+          </Bloc>
+        </Case>
+        <Case largeur={4}>
+          {hrefDeclarer ? (
+            <Bloc fond="safran" href={hrefDeclarer} className="min-h-[132px]">
+              <span className="text-[length:var(--sb-carte)] leading-tight font-extrabold">
+                {T.declarerPremiere}
+              </span>
+              <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
+                <Icone nom="declarer" taille={24} />
+              </span>
+            </Bloc>
+          ) : (
+            <Bloc fond="sable">
+              <p className="font-bold">
+                <LienInerte texte={T.declarerPremiere} />
+              </p>
+            </Bloc>
+          )}
+        </Case>
+      </Mosaique>
+    </div>
+  );
+}
+
 export function AccueilPremierJour({
   contexte,
   fiche,
@@ -87,34 +121,6 @@ export function AccueilPremierJour({
     <div data-premier-jour-v10="">
       {carteBienDemarrer}
       {premiersPas}
-
-      <div className="mt-4">
-        <Mosaique>
-          <Case largeur={8}>
-            <Bloc fond="encre" decor={<Vitrine />} className="min-h-[132px] justify-end">
-              <p className="max-w-[55%] leading-relaxed">{T.aVotreRythme}</p>
-            </Bloc>
-          </Case>
-          <Case largeur={4}>
-            {hrefDeclarer ? (
-              <Bloc fond="safran" href={hrefDeclarer} className="min-h-[132px]">
-                <span className="text-[length:var(--sb-carte)] leading-tight font-extrabold">
-                  {T.declarerPremiere}
-                </span>
-                <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
-                  <Icone nom="declarer" taille={24} />
-                </span>
-              </Bloc>
-            ) : (
-              <Bloc fond="sable">
-                <p className="font-bold">
-                  <LienInerte texte={T.declarerPremiere} />
-                </p>
-              </Bloc>
-            )}
-          </Case>
-        </Mosaique>
-      </div>
 
       {raccourcisSecondaires.length === 0 ? null : (
         <section className="mt-3.5">

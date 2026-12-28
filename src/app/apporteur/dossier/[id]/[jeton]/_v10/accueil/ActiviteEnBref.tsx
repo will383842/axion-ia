@@ -7,7 +7,12 @@ import { Sparkline } from "../graphiques/Sparkline";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
 export type ChiffreVersement =
-  | { genre: "montant"; montant: string; quand: string; feuille?: { jour: string; mois: string } }
+  | {
+      genre: "montant";
+      /** Avec « HT », écrit en petit à côté. */ montant: string;
+      quand: string;
+      feuille?: { jour: string; mois: string };
+    }
   | { genre: "verification"; quand: string }
   | { genre: "aucun"; phrase: string };
 
@@ -33,7 +38,7 @@ export function ActiviteEnBref({
             <>
               <p className="font-semibold">{T.prochainVersement}</p>
               {chiffre.genre === "montant" ? (
-                <Montant taille="geant" texte={chiffre.montant} />
+                <Montant taille="geant" texte={chiffre.montant.replace(/\s?HT$/, "")} unite="HT" />
               ) : (
                 <Montant texte={T.versementEnVerification} />
               )}
@@ -50,7 +55,11 @@ export function ActiviteEnBref({
           <p>{chiffre.quand}</p>
         )}
         {courbe ? (
-          <div role="img" aria-label={T.activitePeriode} className="w-32 shrink-0">
+          <div
+            role="img"
+            aria-label={T.activitePeriode}
+            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)]"
+          >
             <Sparkline id="accueil-versements" valeurs={versesParMois} />
           </div>
         ) : null}

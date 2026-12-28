@@ -67,7 +67,7 @@ import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
 import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
-import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
+import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
@@ -398,7 +398,20 @@ export async function VueAccueilV10({
             console={false}
           />
         ) : null}
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* La tête d'abord (l'argent, puis « Déclarer ») : « Pour démarrer » reste affiché longtemps, il vient après. */}
+        {premierJour ? (
+          <TetePremierJour contexte={contexte} />
+        ) : (
+          <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
+            {chiffre ? (
+              <ActiviteEnBref
+                chiffre={chiffre}
+                versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+                href={lienOnglet(contexte, "/stats")}
+              />
+            ) : null}
+          </HerosAccueil>
+        )}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (
@@ -418,18 +431,6 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-
-        {premierJour ? null : (
-          <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
-            {chiffre ? (
-              <ActiviteEnBref
-                chiffre={chiffre}
-                versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
-                href={lienOnglet(contexte, "/stats")}
-              />
-            ) : null}
-          </HerosAccueil>
-        )}
 
         {aFaire.length > 0 ? (
           <section className="mt-3.5" data-a-faire="">
@@ -467,6 +468,8 @@ export async function VueAccueilV10({
             <p>{TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}</p>
           </div>
         ) : null}
+
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
 
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
@@ -544,15 +547,6 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
-        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
-        {aCommander ? (
-          <p className="mt-3">
-            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
-              {ACCUEIL.commander} →
-            </a>
-          </p>
-        ) : null}
         {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
         {!premierJour && vosChallenges ? (
           <VosChallenges challenges={vosChallenges} contexte={contexte} />
@@ -569,6 +563,15 @@ export async function VueAccueilV10({
           }
           contexte={contexte}
         />
+        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
+        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
+        {aCommander ? (
+          <p className="mt-3">
+            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
+              {ACCUEIL.commander} →
+            </a>
+          </p>
+        ) : null}
         <Nouveautes items={[]} />
 
         <section className="mt-3.5">
