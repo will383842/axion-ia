@@ -137,7 +137,7 @@ describe("C12 : suivi de la demande de pièces", () => {
 });
 
 describe("C13 : pièces à juger dans la liste", () => {
-  it("UNE requête groupée, pièces déposées non remplacées hors photo", async () => {
+  it("UNE requête groupée, la même définition que « À traiter »", async () => {
     m.apporteurs.mockResolvedValue(
       ["a1", "a2"].map((id) => ({
         id,
@@ -158,7 +158,9 @@ describe("C13 : pièces à juger dans la liste", () => {
     expect(m.groupBy.mock.calls[0]![0].where).toMatchObject({
       statut: "deposee",
       remplaceeAt: null,
-      type: { not: "photo" },
+      purgeeAt: null,
+      type: { in: ["vigilance", "immatriculation"] },
+      apporteur: { effaceLe: null, statut: "signe" },
       apporteurId: { in: ["a1", "a2"] },
     });
     expect(l.map((x) => x.piecesAJuger)).toEqual([3, 0]);

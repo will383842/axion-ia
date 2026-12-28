@@ -16,6 +16,7 @@ import {
   type LigneApporteur,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
+import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
 import { totauxCommissions } from "@/features/apporteurs-reseau/totaux-commissions";
 import type { ApporteurReseauStatut } from "../../../../../../../prisma/generated/client";
 import type { CriteresListe } from "@/components/admin/apporteurs/v10/criteres-liste";
@@ -130,10 +131,8 @@ export async function lireListeApporteurs(o: {
     ? await prisma.pieceApporteur.groupBy({
         by: ["apporteurId"],
         where: {
-          apporteurId: { in: retenues.map((f) => f.id) },
-          statut: "deposee",
-          remplaceeAt: null,
-          type: { not: "photo" },
+          ...WHERE_PIECE_A_JUGER,
+          apporteurId: { in: retenues.map((f) => f.id).filter((id) => !retires.includes(id)) },
         },
         _count: { _all: true },
       })

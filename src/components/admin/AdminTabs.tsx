@@ -41,7 +41,7 @@ export function AdminTabs({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="admin-tabs flex items-end gap-1 border-b border-[color:var(--color-admin-border-default)]"
+      className="admin-tabs flex items-end gap-1 overflow-x-auto border-b border-[color:var(--color-admin-border-default)] whitespace-nowrap"
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTabId;

@@ -10,6 +10,7 @@ import { AdminButton, AdminCard, AdminPageHeader, AdminPageShell } from "@/compo
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ouvrirDemandeConsoleAction } from "@/features/apporteurs-reseau/actions-changement-iban";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutEngager } from "@/server/auth/habilitations";
 
 export const metadata: Metadata = { title: "Demande de changement de compte | Axion-IA.com Admin" };
 
@@ -27,6 +28,14 @@ export default async function NouvelleDemandePage({
   const { adminPrefix } = await params;
   const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  // R5 : le même droit que l'envoi, pour ne pas faire déposer un RIB qui sera refusé.
+  if (!peutEngager(acces.role, "facturer"))
+    return (
+      <AccesRefuse
+        motif="Ouvrir une demande de changement de compte est réservé aux administrateurs."
+        retourHref={`/fr/${adminPrefix}`}
+      />
+    );
   const sp = await searchParams;
   const apporteurId = sp.apporteur && UUID.test(sp.apporteur) ? sp.apporteur.toLowerCase() : "";
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;

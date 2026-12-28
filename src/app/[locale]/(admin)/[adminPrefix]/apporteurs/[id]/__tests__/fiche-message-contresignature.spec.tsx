@@ -106,13 +106,15 @@ vi.mock("@/components/admin/apporteurs/fiche/BlocPageProvisoire", () => ({
   BlocPageProvisoire: () => <span>[[BlocPageProvisoire]]</span>,
 }));
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
-  RetraitDuReseau: ({ resiliationHref }: { resiliationHref?: string | null }) => (
-    <span>{`[[RetraitDuReseau resiliationHref=${resiliationHref ?? "null"}]]`}</span>
+  RetraitDuReseau: ({ retour }: { retour?: { message: string } | null }) => (
+    <span>{`[[RetraitDuReseau ${retour?.message ?? ""}]]`}</span>
   ),
 }));
 vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   CumulVigilance: () => <span>[[CumulVigilance]]</span>,
-  FinDeVie: () => <span>[[FinDeVie]]</span>,
+  FinDeVie: ({ retour, erreur }: { retour?: string; erreur?: string }) => (
+    <span>{`[[FinDeVie ${retour ?? ""} ${erreur ?? ""}]]`}</span>
+  ),
   SoldeNegatifFiche: () => <span>[[SoldeNegatifFiche]]</span>,
 }));
 vi.mock("@/components/admin/apporteurs/fiche/PiecesVerification", () => ({
@@ -206,6 +208,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
 }));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
+import { requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 
 const ID = "8a1c2f3e-1111-4222-8333-444455556666";
 
@@ -250,11 +253,11 @@ function ficheDe(statut: string) {
 
 const AUTRE_ID = "9b2d3a4f-2222-4333-8444-555566667777";
 
-async function rendreFiche(statut: string, id = ID) {
+async function rendreFiche(statut: string, id = ID, requete: Record<string, string> = {}) {
   d.statut = statut;
   return await Page({
     params: Promise.resolve({ adminPrefix: "console", id }),
-    searchParams: Promise.resolve({}),
+    searchParams: Promise.resolve(requete),
   });
 }
 
@@ -288,4 +291,22 @@ describe("fiche apporteur : le message de contresignature survit au changement d
     rerender(await rendreFiche("signe", AUTRE_ID));
     expect(screen.queryByRole("status")).toBeNull();
   });
+});
+
+describe("fiche apporteur : seul un message scellé s'affiche (recette 99, N2)", () => {
+  it.each(["retour", "erreur", "retrait", "retraitErreur"] as const)(
+    "?%s= : affiché avec son sceau, jamais sans",
+    async (cle) => {
+      const texte = "Appelez ce numero";
+      const sans = render(
+        await rendreFiche("signe", ID, { onglet: "fin", [cle]: texte, sceau: "faux" }),
+      );
+      expect(sans.container.textContent).toContain("[[FinDeVie");
+      expect(sans.container.textContent).not.toContain(texte);
+      sans.unmount();
+      const scelle = Object.fromEntries(new URLSearchParams(requeteScellee(cle, texte)));
+      const avec = render(await rendreFiche("signe", ID, { onglet: "fin", ...scelle }));
+      expect(avec.container.textContent).toContain(texte);
+    },
+  );
 });

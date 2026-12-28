@@ -230,6 +230,59 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
     expect(await primes(a)).toMatchObject([{ palierRang: 2, montantHtCents: 3_300 }]);
   });
 
+  it("lu pour la carte de la personne seulement ; tu dans l'encart commun, même à plusieurs", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+    const donnees = await import("@/features/apporteurs-reseau/challenge-donnees");
+    const jour = "2033-04-10";
+    expect(await donnees.lireAfficheChallenge(challengeId, jour)).toBeNull();
+    expect(await donnees.lireAfficheChallenge(challengeId, jour, false, true)).toMatchObject({
+      id: challengeId,
+      niveaux: [{ seuil: 1 }, { seuil: 2 }],
+    });
+    const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: challengeId } });
+    // Un second démarrage en cours : la position dans la liste ne doit rien rouvrir.
+    const second = randomUUID();
+    await prisma.challengeApporteur.create({
+      data: {
+        id: second,
+        titre: "Second essai",
+        debutLe: c.debutLe,
+        finLe: c.finLe,
+        paiementJusquAu: c.paiementJusquAu,
+        produit: c.produit,
+        critere: c.critere,
+        seuil: c.seuil,
+        primeHtCents: c.primeHtCents,
+        reglement: c.reglement,
+        niveau: "demarrage",
+        version: 1,
+        dureeIndividuelleJours: 120,
+        departAuPlusTotLe: c.departAuPlusTotLe,
+        statut: "publie",
+        publieAt: c.publieAt,
+      },
+    });
+    await prisma.challengePalier.create({
+      data: {
+        challengeId: second,
+        versionReglement: 1,
+        rang: 1,
+        seuilJournees: c.seuil,
+        montantHtCents: c.primeHtCents,
+        libelle: "Palier 1",
+      },
+    });
+    try {
+      expect(await donnees.lireEncartChallenge(jour)).toBeNull();
+    } finally {
+      await prisma.challengePalier.deleteMany({ where: { challengeId: second } });
+      await prisma.challengeApporteur.update({
+        where: { id: second },
+        data: { statut: "archive", publieAt: null },
+      });
+    }
+  });
+
   it("le 29/06 compte, le 30/06 ne compte pas", async () => {
     const dedans = await nouvelApporteur();
     const dehors = await nouvelApporteur();

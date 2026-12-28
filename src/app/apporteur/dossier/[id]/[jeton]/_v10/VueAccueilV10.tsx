@@ -81,6 +81,7 @@ import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Carte } from "./blocs/Carte";
 import { lireVosChallenges } from "./challenge/lecture";
+import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
 import { VosChallenges } from "./challenge/VosChallenges";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
@@ -448,6 +449,7 @@ export async function VueAccueilV10({
             fiche={fiche !== null}
             affiche={afficheAllumee}
             carte={carteVisiteActive()}
+            premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
           />
         ) : null}
 
@@ -526,7 +528,8 @@ export async function VueAccueilV10({
         {!premierJour && vosChallenges ? (
           <VosChallenges challenges={vosChallenges} contexte={contexte} />
         ) : (
-          <PrimeDuMois vue={encartChallenge} contexte={contexte} />
+          // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
+          <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
         )}
         {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
         <AnnonceEtReglements

@@ -51,6 +51,8 @@ interface AdminTableProps<T> {
   /** Caption table (sr-only ou visible selon le consumer). */
   caption?: string;
   className?: string;
+  /** Sous 1024 px, chaque ligne devient une carte : en-tête devant la valeur, actions en bas. */
+  cartesSousLg?: boolean;
 }
 
 const HIDDEN_CLASS: Record<NonNullable<AdminTableColumn<unknown>["hiddenBelow"]>, string> = {
@@ -75,6 +77,7 @@ export function AdminTable<T>({
   emptyState,
   caption,
   className,
+  cartesSousLg,
 }: AdminTableProps<T>): React.ReactElement {
   // 🔴 CONSTAT MESURÉ (audit du code, 2026-08-03) : `emptyState` est une prop
   // OPTIONNELLE, et **51 des 61 usages de ce composant ne la passent pas**.
@@ -101,6 +104,7 @@ export function AdminTable<T>({
       tabIndex={0}
       className={cn(
         "admin-table-wrapper w-full overflow-x-auto",
+        cartesSousLg && "admin-table-cartes",
         // Modernisation 2026-07-08 (style SOS) : radius xl + ombre douce = table
         // "carte" au lieu du cadre plat.
         "rounded-[var(--radius-admin-xl)] border border-[color:var(--color-admin-border)]",
@@ -187,6 +191,7 @@ export function AdminTable<T>({
                 {columns.map((col, ci) => (
                   <td
                     key={col.key}
+                    data-libelle={cartesSousLg ? col.header : undefined}
                     className={cn(
                       "px-[var(--space-admin-5)] py-[var(--space-admin-5)]",
                       "text-[color:var(--color-admin-fg)]",

@@ -24,6 +24,7 @@ import { lireDossier } from "./donnees";
 import { SEUIL_VIGILANCE_CENTS, ajouterJours } from "./regles";
 import { totauxCommissions } from "./totaux-commissions";
 import { idsRetires } from "./retrait";
+import { WHERE_PIECE_A_JUGER } from "./pieces-a-juger";
 import { lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
 
 export const LIBELLE_STATUT_APPORTEUR: Readonly<Record<ApporteurReseauStatut, string>> = {
@@ -208,14 +209,13 @@ export async function listerApporteurs(
     },
   });
   // UNE requête groupée pour toute la page (pas de lecture par apporteur).
+  const retires = lignes.length ? await idsRetires() : new Set<string>();
   const aJuger = lignes.length
     ? await prisma.pieceApporteur.groupBy({
         by: ["apporteurId"],
         where: {
-          apporteurId: { in: lignes.map((l) => l.id) },
-          statut: "deposee",
-          remplaceeAt: null,
-          type: { not: "photo" },
+          ...WHERE_PIECE_A_JUGER,
+          apporteurId: { in: lignes.map((l) => l.id).filter((id) => !retires.has(id)) },
         },
         _count: { _all: true },
       })

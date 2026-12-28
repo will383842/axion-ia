@@ -12,12 +12,16 @@ export const TEXTES_CHALLENGE_V10 = {
   fini: (le: string) => premierDuMois(`Période terminée le ${le}`),
   arrete: (le: string) => premierDuMois(`Challenge arrêté le ${le}`),
   periode: (periode: string) => premierDuMois(`Journées IA facturées ${periode}`),
+  votrePeriode: (periode: string) =>
+    premierDuMois(`Votre période : Journées IA facturées ${periode}`),
+  contratSigne: "Contrat signé",
   palier: (n: number, montant: string) =>
     `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"}\u00a0: ${montant} HT en tout`,
   conditions: (paiementJusquAu: string | null) =>
     premierDuMois(
       `Seules comptent les Journées payées en entier par le client${paiementJusquAu ? `, au plus tard le ${paiementJusquAu}` : ""}. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.`,
     ),
+  limiteAuReglement: "La date limite de paiement par le client est écrite au règlement.",
   nonCumul: "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
   cumul:
     "Les primes de challenges différents se cumulent ; dans un même challenge, seul le niveau le plus haut est payé.",
@@ -25,6 +29,10 @@ export const TEXTES_CHALLENGE_V10 = {
   niveauAtteint: "Niveau atteint",
   aVerser: (le: string) => premierDuMois(`À verser au plus tard le ${le}`),
   versee: (le: string) => premierDuMois(`Versée le ${le}`),
+  recompense: (libelle: string) => `Récompense enregistrée : ${libelle}, remise par Axion-IA.com`,
+  recompenseRegle:
+    "Cette récompense règle votre prime hors taxes : ce montant n'est pas versé en plus.",
+  remise: (le: string) => premierDuMois(`Remise le ${le}`),
   total: (montant: string) => `Prime en tout : ${montant} HT`,
   refusee: "Prime non retenue. Une question ? Écrivez-nous.",
   enVerification: "Prime en cours de vérification",

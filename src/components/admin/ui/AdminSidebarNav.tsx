@@ -265,6 +265,8 @@ interface AdminSidebarNavProps {
   demandesCounts?: DemandesCountsProp;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
+  /** Rôle de la personne connectée, écrit sous son adresse. Absent : « Administrateur ». */
+  roleLibelle?: string;
   /** Href base admin (ex. /fr/<adminPrefix>) — lien profil/paramètres. */
   accountHref?: string;
   /** Server Action de déconnexion (form action, POST — évite le GET → 405). */
@@ -311,6 +313,7 @@ export function AdminSidebarNav({
   collaborateursCounts,
   demandesCounts,
   userEmail,
+  roleLibelle = "Administrateur",
   accountHref,
   logoutAction,
 }: AdminSidebarNavProps): React.ReactElement {
@@ -1477,7 +1480,7 @@ export function AdminSidebarNav({
                       {userEmail}
                     </span>
                     <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-rail-fg-muted)]">
-                      Administrateur
+                      {roleLibelle}
                     </span>
                   </span>
                 ) : null}
