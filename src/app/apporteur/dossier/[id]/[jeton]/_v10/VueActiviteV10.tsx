@@ -1,7 +1,6 @@
-// « Mon activité » (E-03) du nouveau design. Composant SERVEUR, sans lecture ni écriture : les chiffres
-// arrivent DÉJÀ assemblés par `lireStatsEspace` (celle de l'ancienne page), la période d'avant par un
-// second appel de la même fonction. Les graphiques sont ceux de DS-9. Aucun pourcentage, aucune mise
-// en regard d'autres apporteurs : la tendance est celle de la personne, en nombre.
+// « Mon activité » (E-03) du nouveau design, style B (lot 2-H4b). Composant SERVEUR, zéro JavaScript
+// client : les chiffres arrivent DÉJÀ assemblés par `lireStatsEspace` (celle de l'ancienne page).
+// Aucun pourcentage, aucune mise en regard d'autres apporteurs ni d'une période passée.
 // Mode console : lecture seule, liens sous la base de la console, aucun appel à déclarer.
 
 import {
@@ -13,18 +12,13 @@ import {
 
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { CadreV10 } from "./CadreV10";
-import { Carte } from "./blocs/Carte";
-import { EnTeteSection } from "./blocs/EnTeteSection";
-import { EtatVide } from "./blocs/EtatVide";
-import { AireMois } from "./graphiques/AireMois";
-import { Anneau } from "./graphiques/Anneau";
-import { BarresArrondies } from "./graphiques/BarresArrondies";
-import type { PointMois } from "./graphiques/echelle";
-import { Entonnoir } from "./graphiques/Entonnoir";
-import { Jalons } from "./graphiques/Jalons";
-import { Sparkline } from "./graphiques/Sparkline";
-import { Icone, type NomIcone } from "./icones";
+import { Bloc } from "./blocs/Bloc";
+import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { Montant } from "./blocs/Montant";
+import { Case, Mosaique } from "./blocs/Mosaique";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { Jalons } from "./graphiques/Jalons";
+import { Icone, type NomIcone } from "./icones";
 import { TEXTES_ACTIVITE as T } from "./textes-v10/activite";
 
 const PARIS = "Europe/Paris";
@@ -33,42 +27,60 @@ const nombre = (n: number) => n.toLocaleString("fr-FR");
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
 const eurosHT = (cents: number) => montantSigne(cents, (abs) => `${euros(abs)} HT`);
-const lettre = (libelle: string) => (libelle[0] ?? "").toUpperCase();
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** L'écart avec la période d'avant, en NOMBRE : « +4 », « −2 » ou une égalité en toutes lettres. */
-function tendance(ecart: number, dire: (abs: number) => string, n: number): string {
-  if (ecart === 0) return T.autantQue(n);
-  return `${ecart > 0 ? "+" : "−"}${dire(Math.abs(ecart))} ${T.parRapport(n)}`;
+const LIEN =
+  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
+const RESUME =
+  "bg-paper text-fg flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 text-[18px] font-extrabold shadow-[var(--sb-ombre)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-[var(--color-mocha)] [&::-webkit-details-marker]:hidden";
+/** La hauteur de la plus grande barre ; une barre nulle reste un trait. */
+const HAUTEUR = 112;
+const hauteur = (valeur: number, max: number) =>
+  valeur > 0 && max > 0 ? Math.max(36, Math.round((valeur / max) * HAUTEUR)) : 6;
+
+/** Les cercles du grand bloc vert. Décoratif. */
+function Cercles() {
+  return (
+    <svg
+      viewBox="0 0 200 200"
+      className="sb-decor w-[9rem] min-[900px]:w-[13rem]"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {[
+        [90, "var(--color-pep-vert-light)"],
+        [62, "var(--color-pep-safran)"],
+        [34, "var(--color-pep-vert-light)"],
+      ].map(([r, couleur]) => (
+        <circle
+          key={r}
+          cx="140"
+          cy="100"
+          r={r}
+          fill="none"
+          stroke={String(couleur)}
+          strokeWidth="16"
+        />
+      ))}
+    </svg>
+  );
 }
 
-type Chiffre = {
-  cle: string;
-  icone: NomIcone;
-  valeur: string;
-  libelle: string;
-  definition: string;
-  detail?: string;
-  note: string;
-  serie?: readonly number[];
-};
+const iconeDeType = (libelle: string): NomIcone =>
+  /journée/i.test(libelle) ? "journee" : /audit/i.test(libelle) ? "recherche" : "commissions";
 
 export function VueActiviteV10({
   dossier,
   contexte,
   vue,
-  vueAvant,
   periode,
-  avant,
   arriveeLe,
   jamaisRien = false,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
   vue: StatsEspaceVue;
-  /** La même lecture sur la période d'AVANT ; `null` pour « depuis le début » ou si elle manque. */
-  vueAvant: StatsEspaceVue | null;
   periode: PeriodeActivite;
-  avant: boolean;
   arriveeLe: Date | null;
   /** Vrai : aucune activité depuis l'arrivée ; l'état vide complet, quelle que soit la période. */
   jamaisRien?: boolean;
@@ -76,105 +88,27 @@ export function VueActiviteV10({
   const n = vue.periode;
   const lecture = estConsole(contexte);
   const e = vue.entonnoir;
-  const moisArrivee = arriveeLe
-    ? arriveeLe.toLocaleDateString("fr-FR", { month: "long", timeZone: PARIS })
-    : null;
-  const lien = (p: string, avec = avant) =>
-    lienOnglet(contexte, `/stats?periode=${p}${avec ? "&avant=1" : ""}`);
+  const lien = (p: string) => lienOnglet(contexte, `/stats?periode=${p}`);
+  const rienDuTout = vue.vide && (periode === "tout" || jamaisRien);
 
-  const note = (ecart: number | null, dire: (abs: number) => string) =>
-    vueAvant && ecart !== null && periode !== "tout"
-      ? tendance(ecart, dire, n)
-      : periode === "tout"
-        ? T.depuisArrivee(moisArrivee)
-        : T.surMois(n);
-  const ecartDe = (f: (v: StatsEspaceVue) => number) => (vueAvant ? f(vue) - f(vueAvant) : null);
-  const chiffres: Chiffre[] = [
-    {
-      cle: "declarees",
-      icone: "entreprises",
-      valeur: nombre(e.declarees),
-      libelle: T.declarees,
-      definition: T.definitions.declarees,
-      note: note(
-        ecartDe((v) => v.entonnoir.declarees),
-        nombre,
-      ),
-      serie: vue.mois.map((m) => m.declarees),
-    },
-    {
-      cle: "validees",
-      icone: "cadenas",
-      valeur: nombre(e.validees),
-      libelle: T.rendezVous,
-      definition: T.definitions.rendezVous,
-      note: note(
-        ecartDe((v) => v.entonnoir.validees),
-        nombre,
-      ),
-    },
-    {
-      cle: "ventes",
-      icone: "coche",
-      valeur: nombre(e.reglees),
-      libelle: T.ventes,
-      definition: T.definitions.ventes,
-      note: note(
-        ecartDe((v) => v.entonnoir.reglees),
-        nombre,
-      ),
-    },
-    {
-      cle: "commissions",
-      icone: "commissions",
-      valeur: eurosHT(vue.verseCentsPeriode),
-      libelle: T.commissions,
-      definition: T.definitions.commissions,
-      ...(vue.reprisesCentsPeriode > 0
-        ? {
-            detail: detailReprises(vue.verseBrutCentsPeriode, vue.reprisesCentsPeriode, eurosHT),
-          }
-        : {}),
-      note: note(
-        ecartDe((v) => v.verseCentsPeriode),
-        euros,
-      ),
-      serie: vue.mois.map((m) => m.verseCents),
-    },
+  const chemin: { cle: string; libelle: string; valeur: number; icone: NomIcone }[] = [
+    { cle: "declarees", libelle: T.etapes.declarees, valeur: e.declarees, icone: "fiche" },
+    { cle: "protegees", libelle: T.etapes.protegees, valeur: e.validees, icone: "cadenas" },
+    { cle: "reglees", libelle: T.etapes.reglees, valeur: e.reglees, icone: "compte" },
+    { cle: "versees", libelle: T.etapes.versees, valeur: e.versees, icone: "commissions" },
   ];
+  const maxChemin = Math.max(0, ...chemin.map((c) => c.valeur));
 
-  const moisPoints = (
-    valeur: (m: StatsEspaceVue["mois"][number]) => number,
-    texte: (v: number) => string,
-    mouvement: (m: StatsEspaceVue["mois"][number]) => boolean = () => false,
-  ) =>
-    vue.mois.map((m): PointMois => ({
-      cle: m.cle,
-      libelle: m.libelle,
-      lettre: lettre(m.libelle),
-      valeur: valeur(m),
-      texte: valeur(m) === 0 && !mouvement(m) ? T.aucun : texte(valeur(m)),
-    }));
-  const versePoints = moisPoints(
-    (m) => m.verseCents / 100,
-    (v) => eurosHT(Math.round(v * 100)),
-    (m) => Boolean(m.reprisesCents),
-  );
-  const declareesPoints = moisPoints((m) => m.declarees, T.declareesTexte);
-  const precedent =
-    avant && vueAvant
-      ? vueAvant.mois.map((m) => ({
-          valeur: m.verseCents / 100,
-          texte: m.verseCents === 0 && !m.reprisesCents ? T.aucun : eurosHT(m.verseCents),
-        }))
-      : undefined;
-
-  const etapes = [
-    { libelle: T.etapes.declarees, valeur: e.declarees, texte: nombre(e.declarees) },
-    { libelle: T.etapes.validees, valeur: e.validees, texte: nombre(e.validees) },
-    { libelle: T.etapes.reglees, valeur: e.reglees, texte: nombre(e.reglees) },
-    { libelle: T.etapes.versees, valeur: e.versees, texte: nombre(e.versees) },
-  ];
+  const plusieursAnnees = vue.mois.length > 12;
+  const mois = vue.mois.map((m) => ({
+    cle: m.cle,
+    libelle: majuscule(plusieursAnnees ? `${m.libelle} ${m.cle.slice(0, 4)}` : m.libelle),
+    cents: m.verseCents,
+    texte: m.verseCents === 0 && !m.reprisesCents ? T.aucun : eurosHT(m.verseCents),
+  }));
+  const maxMois = Math.max(0, ...mois.map((m) => m.cents));
+  // Au-delà de trois mois, des barres couchées : lisibles à 390 px quel que soit leur nombre.
+  const debout = mois.length <= 3;
 
   return (
     <CadreV10
@@ -188,212 +122,215 @@ export function VueActiviteV10({
       sousOngletsParLaVue
     >
       <SousOngletsCommissions contexte={contexte} actif="activite" />
-      <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
 
-      <nav
-        aria-label={T.etiquettePeriode}
-        className="mt-5 grid grid-cols-2 gap-2 min-[420px]:flex min-[420px]:flex-wrap"
-      >
-        {(Object.keys(T.periodes) as PeriodeActivite[]).map((p) => (
-          <a
-            key={p}
-            href={lien(p)}
-            {...(p === periode ? { "aria-current": "true" as const } : {})}
-            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
-              p === periode ? "bg-mocha text-mocha-fg" : "bg-paper text-fg border-border border"
-            }`}
-          >
-            {T.periodes[p]}
-          </a>
-        ))}
-      </nav>
-      {vueAvant && periode !== "tout" ? (
-        <a
-          href={lien(periode, !avant)}
-          className="text-terracotta-deep mt-2 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
-        >
-          {avant ? T.masquerAvant : T.afficherAvant}
-        </a>
+      {vue.vide ? null : (
+        <div className="mt-4">
+          <Bloc fond="vert" decor={<Cercles />} className="min-h-[9rem]">
+            <p className="font-bold">{periode === "tout" ? T.dejaVerse : T.verseSur(n)}</p>
+            <p data-verse="" className="[--sb-montant-couleur:var(--color-pep-safran)]">
+              <Montant
+                taille="geant"
+                texte={montantSigne(vue.verseCentsPeriode, euros)}
+                unite="HT"
+              />
+            </p>
+            {vue.reprisesCentsPeriode > 0 ? (
+              <p className="max-w-[34ch]">
+                {detailReprises(vue.verseBrutCentsPeriode, vue.reprisesCentsPeriode, eurosHT)}
+              </p>
+            ) : null}
+          </Bloc>
+        </div>
+      )}
+
+      {vue.tronque ? (
+        <div className="mt-3" data-tronque="">
+          <Bloc fond="jaune">
+            <p>
+              <b className="block">{T.tronqueTitre}</b>
+              {T.tronque}
+            </p>
+          </Bloc>
+        </div>
       ) : null}
 
+      {rienDuTout ? null : (
+        <nav aria-label={T.etiquettePeriode} className="mt-4 flex flex-wrap gap-2">
+          {(Object.keys(T.periodes) as PeriodeActivite[]).map((p) => (
+            <a
+              key={p}
+              href={lien(p)}
+              {...(p === periode ? { "aria-current": "true" as const } : {})}
+              className={`focus-visible:outline-terracotta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
+                p === periode ? "bg-mocha text-mocha-fg" : "bg-sand text-fg"
+              }`}
+            >
+              {T.periodes[p]}
+            </a>
+          ))}
+        </nav>
+      )}
+
       {vue.vide ? (
-        <section className="mt-6">
-          {periode === "tout" || jamaisRien ? (
-            <EtatVide
-              icone="activite"
-              phrase={`${T.videTitre}. ${T.videPhrase}`}
-              {...(lecture
-                ? {}
-                : { action: { href: lienOnglet(contexte, "/entreprises"), libelle: T.declarer } })}
-            />
-          ) : (
-            <p className="text-fg text-[18px]">{T.rienSur(n)}</p>
-          )}
-        </section>
+        <div className="mt-4">
+          <Bloc fond="peche" className="items-center text-center">
+            <h2 className="font-extrabold">{rienDuTout ? T.videTitre : T.rienSur(n)}</h2>
+            {rienDuTout ? (
+              lecture ? null : (
+                <BoutonPrincipal href={lienOnglet(contexte, "/entreprises")}>
+                  {T.declarer}
+                </BoutonPrincipal>
+              )
+            ) : (
+              <BoutonPrincipal href={lien("tout")}>{T.toutVoir}</BoutonPrincipal>
+            )}
+          </Bloc>
+        </div>
       ) : (
-        <>
-          <ul
-            className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-            aria-label={T.chiffresCles}
-          >
-            {chiffres.map((c) => (
-              <li
-                key={c.cle}
-                data-chiffre-cle=""
-                className="bg-paper border-border flex flex-col gap-1 rounded-2xl border p-4"
-              >
-                <span className="bg-terracotta-soft text-terracotta-deep flex size-10 items-center justify-center rounded-full">
-                  <Icone nom={c.icone} />
-                </span>
-                <b className="text-fg mt-1 text-[28px] leading-none font-extrabold [overflow-wrap:anywhere]">
-                  {c.valeur}
-                </b>
-                <span className="text-fg text-[18px] font-semibold">{c.libelle}</span>
-                <span className="text-fg-soft text-[18px]">{c.definition}</span>
-                {c.detail ? <span className="text-fg text-[18px]">{c.detail}</span> : null}
-                <span className="text-fg-soft text-[18px]">{c.note}</span>
-                {c.serie ? (
-                  <span data-sparkline="" className="mt-1">
-                    <Sparkline id={`sp-${c.cle}`} valeurs={c.serie} />
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-
-          <section className="mt-8" aria-labelledby="act-verse">
-            <Carte>
-              <h2 id="act-verse" className="text-fg text-[24px] leading-tight font-extrabold">
-                {T.commissionsParMois}
-              </h2>
-              <AireMois
-                id="act-verse-g"
-                titre={T.commissionsParMois}
-                mois={versePoints}
-                {...(precedent ? { precedent } : {})}
-                colonne={T.colonneVerse}
-              />
-              {/* Un mois négatif est dessiné au ras de la courbe : il s'écrit aussi en toutes lettres. */}
-              {vue.mois
-                .filter((m) => m.verseCents < 0)
-                .map((m) => (
-                  <p key={m.cle} className="text-fg mt-2 text-[18px]">
-                    {`${m.libelle} : ${eurosHT(m.verseCents)}`}
+        <div className="mt-4 grid gap-3">
+          <Mosaique>
+            <Case largeur={7}>
+              <Bloc fond="safran">
+                <h2 className="font-extrabold">{T.entreprises}</h2>
+                <ul className="grid grid-cols-2 items-end gap-3 min-[1100px]:grid-cols-4">
+                  {chemin.map((c) => (
+                    <li key={c.cle} data-etape={c.cle} className="flex flex-col gap-1 text-center">
+                      <b className="text-[28px] leading-none font-extrabold [overflow-wrap:anywhere]">
+                        {nombre(c.valeur)}
+                      </b>
+                      <span
+                        aria-hidden="true"
+                        className="text-mocha-fg flex items-end justify-center rounded-t-2xl rounded-b-md bg-[var(--color-pep-vert)] pb-2"
+                        style={{ height: hauteur(c.valeur, maxChemin) }}
+                      >
+                        {c.valeur > 0 ? <Icone nom={c.icone} taille={20} /> : null}
+                      </span>
+                      <span className="font-bold">{c.libelle}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Bloc>
+            </Case>
+            <Case largeur={5}>
+              <Bloc fond="peche">
+                <h2 className="font-extrabold">{T.parMois}</h2>
+                {debout ? (
+                  <ul
+                    className="grid items-end gap-3"
+                    style={{ gridTemplateColumns: `repeat(${mois.length}, minmax(0, 1fr))` }}
+                  >
+                    {mois.map((m) => (
+                      <li key={m.cle} className="flex flex-col gap-1 text-center">
+                        <b className="font-extrabold [overflow-wrap:anywhere]">{m.texte}</b>
+                        <span
+                          aria-hidden="true"
+                          className="rounded-t-2xl rounded-b-md bg-[var(--color-pep-vert)]"
+                          style={{ height: hauteur(m.cents, maxMois) }}
+                        />
+                        <span className="font-bold">{m.libelle}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="grid gap-3">
+                    {mois.map((m) => (
+                      <li key={m.cle} className="grid gap-1">
+                        <span className="flex flex-wrap justify-between gap-x-3">
+                          <span className="font-bold">{m.libelle}</span>
+                          <b className="font-extrabold">{m.texte}</b>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-3 rounded-full bg-[var(--color-pep-vert)]"
+                          style={{
+                            width:
+                              m.cents > 0 && maxMois > 0
+                                ? `${Math.max(4, Math.round((m.cents / maxMois) * 100))}%`
+                                : "6px",
+                          }}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Bloc>
+            </Case>
+            {vue.parType.map((t, i) => (
+              <Case key={t.libelle} largeur={6}>
+                <Bloc fond={i % 2 === 0 ? "pechevif" : "jaune"}>
+                  <p className="flex items-center gap-2 font-bold">
+                    <Icone nom={iconeDeType(t.libelle)} taille={22} />
+                    {t.libelle}
                   </p>
-                ))}
-            </Carte>
-          </section>
-
-          <section className="mt-6" aria-labelledby="act-declarees">
-            <Carte>
-              <h2 id="act-declarees" className="text-fg text-[24px] leading-tight font-extrabold">
-                {T.declareesParMois}
-              </h2>
-              <BarresArrondies
-                id="act-declarees-g"
-                titre={T.declareesParMois}
-                mois={declareesPoints}
-                colonne={T.colonneDeclarees}
-              />
-            </Carte>
-          </section>
-
-          <section className="mt-6" aria-labelledby="act-chemin">
-            <Carte>
-              <EnTeteSection
-                id="act-chemin"
-                titre={T.cheminTitre}
-                phrase={T.cheminPhrase(periode === "tout" ? "tout" : String(n))}
-              />
-              <div className="mt-4">
-                <Entonnoir id="act-chemin-g" titre={T.cheminTitre} etapes={etapes} />
-              </div>
-            </Carte>
-          </section>
-
-          {vue.parType.length > 0 ? (
-            <section className="mt-6" aria-labelledby="act-type">
-              <Carte>
-                <h2 id="act-type" className="text-fg text-[24px] leading-tight font-extrabold">
-                  {T.parType}
-                </h2>
-                {vue.reprisesCentsPeriode > 0 ? (
-                  <p className="text-fg-soft mt-2 text-[18px]">{T.parTypeAvantDeductions}</p>
-                ) : null}
-                <div className="mt-4">
-                  <Anneau
-                    id="act-type-g"
-                    titre={T.parType}
-                    segments={vue.parType.map((t, i) => ({
-                      libelle: `${t.libelle} · ${T.versementsTexte(t.nombre)}`,
-                      valeur: t.cents,
-                      texte: eurosHT(t.cents),
-                      couleur: i + 1,
-                    }))}
-                    centre={euros(vue.verseBrutCentsPeriode)}
-                    centreLibelle={T.parTypeCentre}
-                  />
-                </div>
-              </Carte>
-            </section>
+                  <p>
+                    <Montant texte={euros(t.cents)} unite="HT" />
+                  </p>
+                  <p>{T.versementsTexte(t.nombre)}</p>
+                </Bloc>
+              </Case>
+            ))}
+          </Mosaique>
+          {vue.parType.length > 0 && vue.reprisesCentsPeriode > 0 ? (
+            <p className="text-fg-soft text-[18px]">{T.parTypeAvantDeductions}</p>
           ) : null}
-
-          <section
-            data-bloc-sombre=""
-            aria-labelledby="act-construit"
-            className="bg-mocha text-mocha-fg mt-6 rounded-2xl p-6"
-          >
-            <h2 id="act-construit" className="text-[24px] leading-tight font-extrabold">
-              {T.construitTitre}
-            </h2>
-            <ul className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {chiffres.map((c) => (
-                <li key={c.cle} className="flex flex-col">
-                  <b className="text-[28px] leading-none font-extrabold [overflow-wrap:anywhere]">
-                    {c.valeur}
-                  </b>
-                  <span className="text-mocha-fg-muted mt-1 text-[18px]">{c.libelle}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
+          <details data-aide="" className="group">
+            <summary className={RESUME}>
+              {T.aide}
+              <span aria-hidden="true" className="text-terracotta group-open:rotate-45">
+                +
+              </span>
+            </summary>
+            <Bloc fond="blanc" className="mt-2">
+              <dl className="grid gap-2">
+                {[
+                  ...(["declarees", "protegees", "reglees", "versees"] as const).map((k) => [
+                    T.etapes[k],
+                    T.definitions[k === "reglees" ? "ventes" : k],
+                  ]),
+                  [periode === "tout" ? T.dejaVerse : T.verseSur(n), T.definitions.commissions],
+                ].map(([terme, sens]) => (
+                  <div key={terme}>
+                    <dt className="font-extrabold">{terme}</dt>
+                    <dd>{sens}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Bloc>
+          </details>
+        </div>
       )}
 
       {arriveeLe ? (
-        <section className="mt-6" aria-labelledby="act-jalons">
-          <Carte>
-            <EnTeteSection id="act-jalons" titre={T.jalonsTitre} phrase={T.jalonsPhrase} />
-            <div className="mt-4">
-              <Jalons
-                titre={T.jalonsTitre}
-                jalons={[
-                  {
-                    date: arriveeLe.toLocaleDateString("fr-FR", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                      timeZone: PARIS,
-                    }),
-                    libelle: T.jalonRejoint,
-                  },
-                ]}
-              />
-            </div>
-          </Carte>
+        <section className="mt-3" aria-labelledby="act-jalons">
+          <Bloc fond="blanc">
+            <h2 id="act-jalons" className="font-extrabold">
+              {T.jalonsTitre}
+            </h2>
+            <p>{T.jalonsPhrase}</p>
+            <Jalons
+              titre={T.jalonsTitre}
+              jalons={[
+                {
+                  date: arriveeLe.toLocaleDateString("fr-FR", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: PARIS,
+                  }),
+                  libelle: T.jalonRejoint,
+                },
+              ]}
+            />
+          </Bloc>
         </section>
       ) : null}
 
-      <p className="mt-6">
-        <a
-          href={lienOnglet(contexte, "/mes-commissions")}
-          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
-        >
+      <p className="mt-4">
+        <a href={lienOnglet(contexte, "/mes-commissions")} className={LIEN}>
           {T.voirCommissions}
         </a>
       </p>
-      {vue.tronque ? <p className="text-fg-soft mt-3 text-[18px]">{T.tronque}</p> : null}
-      <p className="text-fg-soft mt-3 text-[18px]">{T.seulementVous}</p>
+      <p className="text-fg-soft mt-2 text-[18px]">{T.seulementVous}</p>
     </CadreV10>
   );
 }

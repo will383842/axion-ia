@@ -15,7 +15,7 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 
 import { INTERDITS_V10_TEXTES } from "./interdits";
-import { ID, JETON, vueActivite, vueAvant, vueVide } from "./jeux-activite";
+import { ID, JETON, vueActivite, vueVide } from "./jeux-activite";
 import {
   assemblerStats,
   type CommissionStat,
@@ -40,10 +40,8 @@ const DOSSIER = { id: ID, prenom: "Marie" };
 type Options = {
   jamaisRien?: boolean;
   periode?: "3" | "6" | "12" | "tout";
-  avant?: boolean;
   contexte?: ContexteEspace;
   vide?: boolean;
-  sansAvant?: boolean;
 };
 
 function rendre(o: Options = {}): string {
@@ -54,9 +52,7 @@ function rendre(o: Options = {}): string {
       dossier={DOSSIER}
       contexte={o.contexte ?? APPORTEUR}
       vue={o.vide ? vueVide(n) : vueActivite(n)}
-      vueAvant={o.sansAvant || periode === "tout" ? null : vueAvant(n)}
       periode={periode}
-      avant={o.avant ?? false}
       arriveeLe={new Date("2026-03-14T10:00:00Z")}
       jamaisRien={o.jamaisRien ?? false}
     />,
@@ -92,9 +88,10 @@ describe("mêmes totaux que l'ancienne page", () => {
     expect(nouveau).toContain(`${euros(vue.verseCentsPeriode)} € HT`);
     const e = vue.entonnoir;
     for (const [libelle, valeur] of [
-      ["Entreprises déclarées", e.declarees],
-      ["Entreprises validées", e.validees],
-      ["Entreprises ayant acheté", e.reglees],
+      ["Déclarées", e.declarees],
+      ["Protégées", e.validees],
+      ["Ont acheté", e.reglees],
+      ["Versées", e.versees],
     ] as const) {
       expect(nouveau, libelle).toMatch(new RegExp(`${valeur} ${libelle}`));
     }
@@ -102,17 +99,11 @@ describe("mêmes totaux que l'ancienne page", () => {
 });
 
 describe("chaque chiffre a sa définition", () => {
-  it.each(["3", "6", "12", "tout"] as const)(
-    "période %s : quatre cartes, quatre phrases",
-    (periode) => {
-      const h = rendre({ periode });
-      const cartes = [...h.matchAll(/<li data-chiffre-cle[\s\S]*?<\/li>/g)].map((m) => texte(m[0]));
-      const d = TEXTES_ACTIVITE.definitions;
-      const attendues = [d.declarees, d.rendezVous, d.ventes, d.commissions];
-      expect(cartes).toHaveLength(attendues.length);
-      attendues.forEach((phrase, i) => expect(cartes[i]).toContain(phrase));
-    },
-  );
+  it.each(["3", "6", "12", "tout"] as const)("période %s : repli et cinq phrases", (periode) => {
+    const t = texte(rendre({ periode }));
+    expect(t).toContain("Que comptent ces chiffres ?");
+    for (const phrase of Object.values(TEXTES_ACTIVITE.definitions)) expect(t).toContain(phrase);
+  });
   it("« Ventes » seul n'est plus un libellé", () => {
     expect(texte(rendre())).not.toMatch(/\bVentes\b/);
   });
@@ -164,31 +155,21 @@ describe("les définitions disent ce que le calcul compte", () => {
       dossier={DOSSIER}
       contexte={APPORTEUR}
       vue={vue}
-      vueAvant={null}
       periode="6"
-      avant={false}
       arriveeLe={null}
     />,
   );
   const t = texte(html);
 
-  it("déclarées 4, validées 3, ayant acheté 2, versé 360 € HT (300 + 150 + 30 - 120)", () => {
-    expect(t).toContain("4 Entreprises déclarées");
-    expect(t).toContain("3 Entreprises validées");
-    expect(t).toContain("2 Entreprises ayant acheté");
-    expect(t).toContain("360 € HT Commissions versées");
-  });
-  it("le chemin dit les mêmes chiffres, avec les mêmes mots", () => {
-    expect(t).toMatch(/4 Déclarées 3 Validées 2 Ayant acheté 1 Versées/);
-    expect(t).not.toMatch(/Rendez-vous tenus|Réglées/);
+  it("déclarées 4, protégées 3, ont acheté 2, versé 360 € HT (300 + 150 + 30 - 120)", () => {
+    expect(t).toMatch(/4 Déclarées 3 Protégées 2 Ont acheté 1 Versées/);
+    expect(t).toMatch(/Versé sur 6 mois 360 € HT/);
+    expect(t).not.toMatch(/Rendez-vous tenus|Réglées|Validées/);
   });
   it("le montant est dit hors taxes, primes comprises, déductions faites", () => {
     expect(TEXTES_ACTIVITE.definitions.commissions).toMatch(
       /primes.*hors taxes.*déductions faites/,
     );
-  });
-  it("les cartes sont sur une colonne au téléphone", () => {
-    expect(html).toMatch(/grid-cols-1 [^"]*sm:grid-cols-2 xl:grid-cols-4/);
   });
 });
 
@@ -198,81 +179,33 @@ describe("sélecteur de période", () => {
     for (const p of ["3", "6", "12", "tout"]) expect(h).toContain(`${BASE}/stats?periode=${p}`);
     const lien = new RegExp(`<a[^>]*href="${BASE}/stats\\?periode=12"[^>]*>`).exec(h)?.[0] ?? "";
     expect(lien).toContain('aria-current="true"');
-    expect(texte(h)).toContain("Depuis le début");
+    expect(texte(h)).toContain("Tout");
   });
-  it("grille 2 × 2 sous 420 px", () => {
-    expect(rendre()).toMatch(/grid-cols-2[^"]*min-\[420px\]:flex/);
-  });
-  it("la période choisie ne perd pas « les mois d'avant »", () => {
-    expect(rendre({ avant: true })).toContain(`${BASE}/stats?periode=3&amp;avant=1`);
+  it("aucune mise en regard avec la période d'avant", () => {
+    const h = rendre();
+    expect(h).not.toContain("avant=1");
+    expect(texte(h)).not.toMatch(/mois d'avant|par rapport/);
   });
 });
 
-describe("chiffres clés et tendance PERSONNELLE en nombre", () => {
-  it("dit l'écart en nombre, jamais en pourcentage", () => {
-    const vue = vueActivite(6);
-    const avant = vueAvant(6);
-    const ecart = vue.entonnoir.declarees - avant.entonnoir.declarees;
+describe("blocs", () => {
+  it("un seul grand montant, et ni entreprises par mois ni bloc répété", () => {
+    const h = rendre();
+    expect(h.match(/data-taille="geant"/g)).toHaveLength(1);
+    expect(texte(h)).not.toMatch(/Entreprises déclarées par mois|Ce que vous avez construit/);
+    expect(texte(h)).not.toContain("%");
+    expect(attributsTextuels(h)).not.toContain("%");
+  });
+  it("par mois : debout jusqu'à trois mois, couchées au-delà, chaque montant écrit", () => {
+    expect(rendre({ periode: "3" })).toContain("repeat(3, minmax(0, 1fr))");
+    const h = rendre({ periode: "6" });
+    expect(h).not.toContain("repeat(");
+    expect(texte(h)).toContain("1 000 € HT");
+  });
+  it("par type de prestation : libellé, montant et nombre de versements", () => {
     const t = texte(rendre());
-    expect(t).toContain(`+${ecart} par rapport aux 6 mois d'avant`);
-    expect(t).not.toContain("%");
-    expect(attributsTextuels(rendre())).not.toContain("%");
-  });
-  it("un écart d'argent se dit en euros hors taxes", () => {
-    expect(texte(rendre())).toMatch(/\+3\s500 € par rapport aux 6 mois d'avant/);
-  });
-  it("un recul s'écrit avec le signe moins, une égalité en toutes lettres", () => {
-    const t = texte(rendre({ periode: "3" }));
-    expect(t).toMatch(
-      /(?:\+|−)\d[^ ]* par rapport aux 3 mois d'avant|Autant que sur les 3 mois d'avant/,
-    );
-  });
-  it("sans fenêtre d'avant (période « depuis le début »), « depuis votre arrivée en mars »", () => {
-    const t = texte(rendre({ periode: "tout" }));
-    expect(t).toContain("depuis votre arrivée en mars");
-    expect(t).not.toContain("par rapport aux");
-  });
-  it("une icône et au moins une sparkline par jeu de chiffres clés", () => {
-    const h = rendre();
-    expect(h.match(/data-chiffre-cle/g)?.length).toBe(4);
-    expect(h).toContain('data-sparkline=""');
-  });
-});
-
-describe("graphiques", () => {
-  it("commissions en aire, déclarées en barres, chacun avec son tableau", () => {
-    const h = rendre();
-    expect(texte(h)).toContain("Commissions versées par mois");
-    expect(texte(h)).toContain("Entreprises déclarées par mois");
-    expect(h.match(/Voir les chiffres en tableau/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(h.match(/<details/g)?.length).toBeGreaterThanOrEqual(2);
-  });
-  it("« Afficher les mois d'avant » : pointillé seulement quand ?avant=1", () => {
-    const sans = rendre();
-    const avec = rendre({ avant: true });
-    expect(texte(sans)).toContain("Afficher les mois d'avant");
-    expect(sans).toContain(`${BASE}/stats?periode=6&amp;avant=1`);
-    expect(sans).not.toContain('stroke-dasharray="1 7"');
-    expect(avec).toContain('stroke-dasharray="1 7"');
-    expect(texte(avec)).toContain("Masquer les mois d'avant");
-  });
-  it("la période « depuis le début » n'offre pas les mois d'avant", () => {
-    expect(texte(rendre({ periode: "tout" }))).not.toContain("mois d'avant");
-  });
-  it("anneau « Par type de prestation » : total au centre, valeurs et non pourcentages", () => {
-    const h = rendre();
-    const t = texte(h);
-    expect(t).toContain("Par type de prestation");
-    expect(t).toContain("3 500 € HT");
-    expect(h).toContain("data-centre");
-  });
-  it("entonnoir « Le chemin de vos entreprises » et bloc sombre « Ce que vous avez construit »", () => {
-    const h = rendre();
-    const t = texte(h);
-    expect(t).toContain("Le chemin de vos entreprises");
-    expect(h).toContain("data-etape");
-    expect(t).toContain("Ce que vous avez construit");
-    expect(h).toMatch(/data-bloc-sombre[^>]*bg-mocha|bg-mocha[^>]*data-bloc-sombre/);
+    expect(t).toMatch(/2 500 € HT 1 versement/);
+    expect(t).toMatch(/1 000 € HT 1 versement/);
   });
   it("jalons : l'arrivée est une date de fait", () => {
     const t = texte(rendre());
@@ -288,24 +221,27 @@ describe("graphiques", () => {
 });
 
 describe("états", () => {
-  it("jamais de chiffres sur la période : phrase et lien vers une période plus longue", () => {
-    const t = texte(rendre({ vide: true }));
-    expect(t).toContain("Rien sur ces 6 mois. Choisissez une période plus longue.");
-    expect(t).not.toContain("0 €");
+  it("rien sur la période : la période reste, « Tout voir »", () => {
+    const h = rendre({ vide: true });
+    expect(texte(h)).toContain("Rien sur 6 mois");
+    expect(texte(h)).toContain("Tout voir");
+    expect(h).toContain(`${BASE}/stats?periode=3`);
+    expect(texte(h)).not.toContain("0 €");
   });
-  it("depuis le début et rien : état vide illustré avec l'action de déclarer", () => {
+  it("depuis le début et rien : état vide avec l'action de déclarer", () => {
     const h = rendre({ vide: true, periode: "tout" });
-    expect(texte(h)).toContain("Vos premiers chiffres apparaîtront ici");
+    expect(texte(h)).toContain("Vos chiffres apparaîtront ici");
     expect(h).toContain(`${BASE}/entreprises`);
+    expect(h).not.toContain("stats?periode=");
   });
   it("aucune activité depuis l'arrivée : état vide complet même sur 6 mois (M1)", () => {
     const h = rendre({ vide: true, jamaisRien: true });
-    expect(texte(h)).toContain("Vos premiers chiffres apparaîtront ici");
-    expect(texte(h)).not.toContain("Choisissez une période plus longue");
+    expect(texte(h)).toContain("Vos chiffres apparaîtront ici");
+    expect(texte(h)).not.toContain("Rien sur");
   });
   it("une seule vente : le singulier", () => {
     const t = texte(rendre({ periode: "3" }));
-    expect(t).not.toMatch(/\b1 ventes\b|\b1 déclarées\b/);
+    expect(t).not.toMatch(/\b1 ventes\b|\b1 déclarées\b|\b1 versements\b/);
   });
   it("lecture tronquée : la phrase le dit", () => {
     const vue = { ...vueActivite(6), tronque: true };
@@ -314,13 +250,11 @@ describe("états", () => {
         dossier={DOSSIER}
         contexte={APPORTEUR}
         vue={vue}
-        vueAvant={null}
         periode="6"
-        avant={false}
         arriveeLe={null}
       />,
     );
-    expect(texte(h)).toContain("Les 1 000 dernières lignes sont montrées.");
+    expect(texte(h)).toContain("Les 1 000 dernières lignes seulement");
   });
 });
 
@@ -341,10 +275,10 @@ describe("règles du nouveau design", () => {
   it.each(INTERDITS_V10_TEXTES)("aucun %s dans les textes ni le rendu", (_nom, re) => {
     expect(textes).not.toMatch(re);
     expect(texte(rendre())).not.toMatch(re);
-    expect(attributsTextuels(rendre({ avant: true }))).not.toMatch(re);
+    expect(attributsTextuels(rendre({ periode: "tout" }))).not.toMatch(re);
   });
   it("aucune comparaison avec d'autres apporteurs", () => {
-    expect(texte(rendre({ avant: true }))).not.toMatch(
+    expect(texte(rendre({ periode: "tout" }))).not.toMatch(
       /classement|autres apporteurs|moyenne|objectif|meilleur|palmar|\brang\b/i,
     );
   });
