@@ -27,6 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { analyserOctets, type VerdictAntivirus } from "@/server/careers/clamav";
 import {
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   enregistrerAccordEcrit,
   enregistrerDepotDossier,
   transitionnerDossier,
@@ -175,6 +176,30 @@ async function ajouterNote(dossierId: string, ligne: string): Promise<void> {
   });
 }
 
+/**
+ * La décision est enregistrée, mais les parts du dossier n'ont pas suivi : note sur le dossier et
+ * journal, pour la console. Jamais rendu à l'appelant : la page publique n'en dit rien. Ne lève
+ * pas : la transition est faite, l'échec d'une note ne doit pas la faire passer pour refusée.
+ */
+async function signalerPartsNonRecalculees(
+  dossierId: string,
+  now: Date,
+  effets: Record<string, unknown>,
+): Promise<void> {
+  effets["partsAJour"] = false;
+  try {
+    await ajouterNote(
+      dossierId,
+      `[${jourParis(now).split("-").reverse().join("/")}] ${AVERTISSEMENT_PARTS_NON_RECALCULEES}`,
+    );
+  } catch (err) {
+    console.error("[suivi-entreprise] note « parts non recalculées » impossible", {
+      dossierId,
+      err: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 async function conserverAccord(
   dossierId: string,
   messageId: string,
@@ -274,6 +299,7 @@ export async function enregistrerReponse(
       });
       effets["accordEcritLe"] = jourDeDate(dateAccord);
       effets["transitions"] = r.transitions;
+      if (!r.partsAJour) await signalerPartsNonRecalculees(lu.dossierId, now, effets);
     } catch (err) {
       // Statut qui ne permet pas d'acter l'accord (dossier refusé, clos…) : la
       // réponse est gardée, les relances s'arrêtent, l'admin tranche.
@@ -303,8 +329,13 @@ export async function enregistrerReponse(
           ? ["envoye", "refuse"]
           : [];
     try {
-      for (const vers of chemin) await transitionnerDossier({ dossierId: lu.dossierId, vers });
+      let partsAJour = true;
+      for (const vers of chemin) {
+        const r = await transitionnerDossier({ dossierId: lu.dossierId, vers });
+        if (!r.partsAJour) partsAJour = false;
+      }
       effets["transitions"] = chemin;
+      if (!partsAJour) await signalerPartsNonRecalculees(lu.dossierId, now, effets);
     } catch (err) {
       effets["transitionImpossible"] = err instanceof Error ? err.message : String(err);
     }

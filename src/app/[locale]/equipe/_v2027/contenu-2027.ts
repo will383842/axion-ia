@@ -33,7 +33,7 @@ export const CARTE = {
 
 export const PERSONNES = {
   titre: { avant: "Les ", accent: "personnes", apres: " de l’équipe" } as TexteAccent,
-  court: "Prénom, rôle, ville : chaque fiche présente une personne réelle.",
+  court: "Prénom, rôle, ville\u00a0: chaque fiche présente une personne réelle.",
 };
 
 export const DIRIGEANT = {
@@ -68,30 +68,30 @@ export const FAQ_TITRE: TexteAccent = {
  */
 export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   {
-    q: "Qui travaille chez Axion-IA.com ?",
+    q: "Qui travaille chez Axion-IA.com\u00a0?",
     r: "Axion-IA.com est dirigée par son fondateur, Williams Jullin. Cette page présente les personnes de l’équipe qui ont accepté d’y figurer, et s’enrichit à mesure que de nouveaux collaborateurs la rejoignent.",
   },
   {
-    q: "Qui a fondé Axion-IA.com ?",
+    q: "Qui a fondé Axion-IA.com\u00a0?",
     r: "Axion-IA.com a été fondée par Williams Jullin, qui la dirige. C’est une entreprise française qui aide les dirigeants à gagner en rentabilité avec l’équipe qu’elles ont déjà.",
   },
   {
-    q: "Axion-IA.com intervient-elle partout en France ?",
-    r: "Oui. L’équipe intervient auprès des entreprises partout en France. La Journée IA se passe toujours dans vos locaux ; les autres missions, sur place ou à distance selon le besoin.",
+    q: "Axion-IA.com intervient-elle partout en France\u00a0?",
+    r: "Oui. L’équipe intervient auprès des entreprises partout en France. La Journée IA se passe toujours dans vos locaux\u00a0; les autres missions, sur place ou à distance selon le besoin.",
   },
   {
-    q: "Qui suivra mon dossier ?",
-    r: "L’équipe Axion-IA.com : celles et ceux qui travaillent sur votre dossier, du premier échange à la mise en place.",
+    q: "Qui suivra mon dossier\u00a0?",
+    r: "L’équipe Axion-IA.com\u00a0: celles et ceux qui travaillent sur votre dossier, du premier échange à la mise en place.",
   },
   {
-    q: "Que fait un collaborateur d’Axion-IA.com ?",
-    r: "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d’Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
+    q: "Que fait un collaborateur d’Axion-IA.com\u00a0?",
+    r: "Il fait connaître Axion-IA.com à un dirigeant\u00a0; il ne vend pas, ne négocie pas et ne signe rien au nom d’Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
   },
   {
-    q: "Comment rejoindre l’équipe d’Axion-IA.com ?",
+    q: "Comment rejoindre l’équipe d’Axion-IA.com\u00a0?",
     r: "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants d’entreprise, vous pouvez aussi rejoindre les collaborateurs d’Axion-IA.com.",
   },
 ];
 
 export const REJOINDRE_TEXTE =
-  "Vous connaissez des dirigeants d’entreprise que l’IA pourrait aider ? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.";
+  "Vous connaissez des dirigeants d’entreprise que l’IA pourrait aider\u00a0? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com\u00a0; Axion-IA.com établit le devis et réalise la mission.";

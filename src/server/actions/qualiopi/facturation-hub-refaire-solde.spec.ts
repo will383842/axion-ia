@@ -12,7 +12,10 @@ const h = vi.hoisted(() => ({
   transaction: vi.fn(),
   executeRaw: vi.fn(),
   queryRaw: vi.fn(),
+  sessions: vi.fn(),
 }));
+
+const DEVIS_ID = "33333333-3333-4333-8333-333333333333";
 
 vi.mock("@/lib/prisma", () => {
   const factureFormation = {
@@ -44,6 +47,11 @@ vi.mock("@/lib/prisma", () => {
         h.transaction();
         return travail({
           factureFormation,
+          trainingSession: {
+            findMany: (...a: unknown[]) => h.sessions(...a),
+            findUnique: vi.fn().mockResolvedValue({ sessionReporteeId: null, devisId: DEVIS_ID }),
+            count: vi.fn().mockResolvedValue(1),
+          },
           $executeRaw: (...a: unknown[]) => h.executeRaw(...a),
           $queryRaw: (...a: unknown[]) => h.queryRaw(...a),
         });
@@ -81,8 +89,6 @@ vi.mock("@/server/qualiopi/financements/transmission-remboursement-opco", () => 
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { genererFactureLibre } from "@/server/qualiopi/financements/facture-libre";
 import { genererFactureDepuisDevisAction } from "./facturation-hub";
-
-const DEVIS_ID = "33333333-3333-4333-8333-333333333333";
 
 type Facture = {
   id: string;
@@ -193,6 +199,7 @@ const acompte = (p: number) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.sessions.mockResolvedValue([]);
   h.create.mockResolvedValue({ id: "f-neuve", numero: "AXI-FACT-2030-009" });
 });
 
@@ -206,8 +213,6 @@ describe("devis 1000 : acompte 300 payé, solde 700", () => {
 
   const s = (surcharge: Partial<Facture>) => facture("s", 70000, surcharge);
   it.each<[string, Facture]>([
-    ["avoir de 699,99", s({ avoirs: [avoir(69999)] })],
-    ["avoir partiel", s({ avoirs: [avoir(20000)] })],
     ["facture payée avec avoir total", { ...payee("s", 70000), avoirs: [avoir(70000)] }],
     [
       "encaissement partiel",
@@ -220,14 +225,100 @@ describe("devis 1000 : acompte 300 payé, solde 700", () => {
     ["geste commercial", s({ avoirs: [avoir(70000, "emise", true)] })],
     ["avoir annulé", s({ avoirs: [avoir(70000, "annulee")] })],
     ["avoir brouillon", s({ avoirs: [avoir(70000, "brouillon")] })],
+    // Remboursement (garantie Journée IA comprise : avoir sans geste commercial) : jamais refacturable.
+    ["payé, avoir partiel de remboursement", { ...payee("s", 70000), avoirs: [avoir(20000)] }],
+    [
+      "encaissé en partie, avoir partiel",
+      s({
+        statut: "partiellement_payee",
+        payments: [{ status: "succeeded" }],
+        avoirs: [avoir(20000)],
+      }),
+    ],
   ])("%s → le solde reste refusé", async (_nom, solde) => {
     enBase([payee("a", 30000), solde]);
     expect(await solder()).toHaveProperty("error");
     expect(h.create).not.toHaveBeenCalled();
   });
+
+  it.each([69999, 20000])(
+    "avoir partiel de %i centimes sur le solde → ce montant redevient facturable",
+    async (rendu) => {
+      enBase([payee("a", 30000), s({ avoirs: [avoir(rendu)] })]);
+      expect(await solder()).toHaveProperty("data");
+      expect(totalCree()).toBe(rendu);
+    },
+  );
+});
+
+describe("garantie Journée IA : un avoir de remboursement par facture touchée, le solde d'abord", () => {
+  it("devis entièrement facturé et payé : ni solde ni acompte", async () => {
+    enBase([
+      { ...payee("a", 30000), avoirs: [avoir(10000)] },
+      { ...payee("s", 70000), avoirs: [avoir(70000)] },
+    ]);
+    expect(await solder()).toMatchObject({ error: expect.stringContaining("entièrement facturé") });
+    expect(await acompte(10)).toHaveProperty("error");
+    expect(h.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("devis 1000 : acompte de 300 réduit par un avoir", () => {
+  const creee = () => h.create.mock.calls[0]![0].data;
+
+  it("avoir partiel de 100 → solde de 800 HT, 160 de TVA, 960 TTC, déduction « net d'avoir »", async () => {
+    enBase([facture("a", 30000, { avoirs: [avoir(10000)] })]);
+    expect(await solder()).toHaveProperty("data");
+    expect(creee()).toMatchObject({
+      montantHtCents: 80000,
+      montantTvaCents: 16000,
+      montantTtcCents: 96000,
+    });
+    expect(lignesCreees()[1]).toMatchObject({
+      designation: "Déjà facturé, net d'avoir, facture F-a",
+      prixUnitaireHtCents: -20000,
+      tauxTvaPercent: 20,
+    });
+  });
+
+  it.each<[string, Facture]>([
+    ["geste commercial", facture("a", 30000, { avoirs: [avoir(10000, "emise", true)] })],
+    ["avoir annulé", facture("a", 30000, { avoirs: [avoir(10000, "annulee")] })],
+    ["encaissé, puis avoir total", { ...payee("a", 30000), avoirs: [avoir(30000)] }],
+    ["encaissé, puis avoir partiel", { ...payee("a", 30000), avoirs: [avoir(10000)] }],
+  ])("%s → l'acompte reste déduit en entier, solde de 700", async (_nom, f) => {
+    enBase([f]);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(70000);
+    expect(JSON.stringify(lignesCreees())).not.toContain("net d'avoir");
+  });
+
+  it("facture encaissée entre la lecture et le verrou → rien créé", async () => {
+    const avant = facture("a", 30000, { avoirs: [avoir(10000)] });
+    enBase([avant], {}, [{ ...avant, payments: [{ status: "succeeded" }] }]);
+    expect(await solder()).toMatchObject({ error: expect.stringContaining("rechargez la page") });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("avoir partiel émis entre la lecture et le verrou → rien créé", async () => {
+    enBase([facture("a", 30000)], {}, [facture("a", 30000, { avoirs: [avoir(10000)] })]);
+    expect(await solder()).toMatchObject({ error: expect.stringContaining("rechargez la page") });
+    expect(h.create).not.toHaveBeenCalled();
+  });
 });
 
 describe("devis à formules", () => {
+  it("palier 1 réduit par un avoir partiel → palier 2 inchangé, le solde reprend l'écart", async () => {
+    const premier = facture("a", 30000, { avoirs: [avoir(10000)] });
+    enBase([premier], aFormules);
+    expect(await acompte(20)).toHaveProperty("data");
+    expect(totalCree()).toBe(20000);
+    h.create.mockClear();
+    enBase([premier, facture("b", 20000)], aFormules);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(60000);
+  });
+
   it("palier 1 éteint : il se représente, au même montant", async () => {
     enBase([eteinte("a", 30000)], aFormules);
     expect(await acompte(30)).toHaveProperty("data");
@@ -256,6 +347,23 @@ describe("devis à formules", () => {
     enBase([payee("a", 30000), eteinte("b", 20000), facture("b2", 20000)], aFormules);
     expect(await solder()).toHaveProperty("data");
     expect(totalCree()).toBe(50000);
+  });
+
+  it("solde de 600 émis après un avoir sur le palier 1, puis réduit de 50 : 50 se refacturent, pas plus", async () => {
+    const factures = [
+      facture("a", 30000, { avoirs: [avoir(10000)] }),
+      eteinte("b", 20000),
+      facture("b2", 20000),
+      facture("s", 60000, { avoirs: [avoir(5000)] }),
+    ];
+    enBase(factures, aFormules);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(5000);
+    h.create.mockClear();
+    enBase([...factures, facture("s2", 5000)], aFormules);
+    expect(await solder()).toMatchObject({ error: expect.stringContaining("entièrement facturé") });
+    expect(await acompte(20)).toHaveProperty("error");
+    expect(h.create).not.toHaveBeenCalled();
   });
 
   it("deux paliers : le premier refait, le second (solde) est accepté", async () => {
@@ -295,6 +403,13 @@ describe("particulier : plafond légal de 30 %", () => {
     expect(totalCree()).toBe(30000);
   });
 
+  it("acompte de 20 % réduit de moitié par avoir → 21 % refusé, 20 % accepté", async () => {
+    enBase([facture("a", 20000, { avoirs: [avoir(10000)] })], particulier);
+    expect(await acompte(21)).toMatchObject({ error: expect.stringContaining("L6353-6") });
+    expect(await acompte(20)).toHaveProperty("data");
+    expect(totalCree()).toBe(20000);
+  });
+
   it.each<[string, Facture]>([
     [
       "partiellement encaissé",
@@ -305,9 +420,179 @@ describe("particulier : plafond légal de 30 %", () => {
       }),
     ],
     ["payé puis remboursé", { ...payee("a", 30000), avoirs: [avoir(30000)] }],
+    ["payé puis remboursé en partie", { ...payee("a", 30000), avoirs: [avoir(10000)] }],
   ])("acompte %s → refus", async (_nom, f) => {
     enBase([f], particulier);
+    expect(await acompte(10)).toMatchObject({ error: expect.stringContaining("L6353-6") });
     expect(await acompte(30)).toMatchObject({ error: expect.stringContaining("L6353-6") });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("une session du devis", () => {
+  /** Devis de 1000 dont l'acompte de 300 est émis, et une facture globale de sa session. */
+  function avecSession(
+    globale: Record<string, unknown> | null,
+    surcharge: Record<string, unknown> = {},
+    duDevis: Facture[] = [facture("a", 30000)],
+  ) {
+    enBase(duDevis, surcharge);
+    h.sessions.mockImplementation(async (q: { where: { devisId?: string } }) =>
+      q.where.devisId === DEVIS_ID ? [{ id: "s-1" }] : [],
+    );
+    h.queryRaw.mockResolvedValue([{ acquis: true }]);
+    const commun = { destinataire: "entreprise", dossierPayeurs: [], enrollmentId: null };
+    h.factureFind.mockImplementation(
+      async (q: {
+        where: { devisId?: string; enrollmentId?: null; sessionId?: unknown; OR?: unknown[] };
+      }) => {
+        if (q.where.devisId) return duDevis;
+        if (q.where.enrollmentId !== null) return [];
+        return [
+          // La lecture des seules factures de session n'a pas l'acompte du devis.
+          ...(q.where.sessionId ? [] : duDevis.map((f) => ({ ...f, ...commun, sessionId: null }))),
+          ...(globale
+            ? [{ ...facture("g", 100000), ...commun, sessionId: "s-1", ...globale }]
+            : []),
+        ];
+      },
+    );
+  }
+
+  it("sans facture globale : le solde se facture", async () => {
+    avecSession(null);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(70000);
+  });
+
+  it("déjà facturée pour le tout à l'entreprise : solde refusé, rien n'est créé", async () => {
+    avecSession({});
+    expect(await solder()).toEqual({ error: expect.stringMatching(/F-g.*avoir total/) });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  const opco = { destinataire: "opco", dossierPayeurs: [{ payeurType: "opco_subroge" }] };
+
+  it("part d'un financeur : l'acompte est permis jusqu'au total du devis, refusé au-delà", async () => {
+    avecSession({ ...opco, montantHtCents: 60000 });
+    expect(await acompte(11)).toEqual({ error: expect.stringMatching(/F-g.*100,00 € HT/) });
+    expect(await acompte(10)).toHaveProperty("data");
+    expect(totalCree()).toBe(10000);
+  });
+
+  it("acompte du devis payé puis remboursé en partie : le remboursé ne se refacture pas", async () => {
+    // 300 € payés (avoir de 100 €) et 600 € à l'OPCO : il reste 100 €, pas 200 €.
+    const rembourse = { ...payee("a", 30000), avoirs: [avoir(10000)] };
+    avecSession({ ...opco, montantHtCents: 60000 }, {}, [rembourse]);
+    expect(await acompte(20)).toEqual({ error: expect.stringMatching(/F-g.*100,00 € HT/) });
+    expect(await acompte(10)).toHaveProperty("data");
+  });
+
+  it("part de session encaissée puis annulée en entier : le solde ne la déduit pas", async () => {
+    avecSession({
+      ...opco,
+      montantHtCents: 60000,
+      payments: [{ status: "succeeded" }],
+      avoirs: [avoir(60000)],
+    });
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(70000);
+    expect(lignesCreees()).toHaveLength(2);
+  });
+
+  it.each([
+    ["655,50 € : il reste 44,50 €", { montantHtCents: 65550, montantTvaCents: 13110 }, 4450, 890],
+    [
+      "655,50 € moins un avoir partiel de 100 €",
+      { montantHtCents: 65550, montantTvaCents: 13110, avoirs: [avoir(10000)] },
+      14450,
+      2890,
+    ],
+    [
+      "655,50 € et un geste commercial, qui ne libère rien",
+      { montantHtCents: 65550, montantTvaCents: 13110, avoirs: [avoir(10000, "emise", true)] },
+      4450,
+      890,
+    ],
+    ["699,99 € : il reste un centime", { montantHtCents: 69999, montantTvaCents: 14000 }, 1, 0],
+  ])("solde après une part OPCO de %s", async (_nom, part, ht, tva) => {
+    avecSession({ ...opco, ...part });
+    expect(await solder()).toHaveProperty("data");
+    expect(h.create.mock.calls[0]![0].data).toMatchObject({
+      montantHtCents: ht,
+      montantTvaCents: tva,
+      montantTtcCents: ht + tva,
+    });
+    expect(lignesCreees()).toHaveLength(3);
+  });
+
+  describe("plafond de 30 % d'un particulier : les parts facturées depuis la session comptent", () => {
+    const particulier = { client: { type: "particulier" } };
+    const part = (destinataire: string, surcharge: Partial<Facture> = {}) => ({
+      montantHtCents: 20000,
+      montantTvaCents: 4000,
+      dossierPayeurs: [{ payeurType: destinataire }],
+      destinataire,
+      ...surcharge,
+    });
+    const refusLegal = { error: expect.stringContaining("L6353-6") };
+
+    it.each(["stagiaire", "entreprise"])(
+      "part « %s » de 200 € : 30 %% et 11 %% refusés sans rien créer, 10 %% accepté",
+      async (destinataire) => {
+        avecSession(part(destinataire), particulier, []);
+        expect(await acompte(30)).toEqual(refusLegal);
+        expect(await acompte(11)).toEqual(refusLegal);
+        expect(h.create).not.toHaveBeenCalled();
+        expect(await acompte(10)).toHaveProperty("data");
+        expect(totalCree()).toBe(10000);
+      },
+    );
+
+    it.each(["opco", "france_travail"])(
+      "part « %s » : la personne ne la paie pas, 30 %% accepté",
+      async (destinataire) => {
+        avecSession(part(destinataire), particulier, []);
+        expect(await acompte(30)).toHaveProperty("data");
+        expect(totalCree()).toBe(30000);
+      },
+    );
+
+    it("part de 200 € réduite de 100 € par avoir : 21 % refusé, 20 % accepté", async () => {
+      avecSession(part("stagiaire", { avoirs: [avoir(10000)] }), particulier, []);
+      expect(await acompte(21)).toEqual(refusLegal);
+      expect(await acompte(20)).toHaveProperty("data");
+      expect(totalCree()).toBe(20000);
+    });
+
+    it.each([
+      ["avoir partiel", 10000],
+      ["avoir total", 20000],
+    ])("part de 200 € encaissée puis %s : elle compte en entier", async (_cas, rendu) => {
+      const encaissee = { payments: [{ status: "succeeded" }], avoirs: [avoir(rendu)] };
+      avecSession(part("stagiaire", encaissee), particulier, []);
+      expect(await acompte(11)).toEqual(refusLegal);
+      expect(await acompte(10)).toHaveProperty("data");
+    });
+
+    it("part et acompte du devis s'additionnent", async () => {
+      avecSession(part("stagiaire"), particulier, [facture("a", 5000)]);
+      expect(await acompte(6)).toEqual(refusLegal);
+      expect(await acompte(5)).toHaveProperty("data");
+    });
+
+    it("client entreprise : aucun plafond, 30 % accepté", async () => {
+      avecSession(part("stagiaire"), {}, []);
+      expect(await acompte(30)).toHaveProperty("data");
+      expect(totalCree()).toBe(30000);
+    });
+  });
+
+  it("il ne reste rien : refus clair, qui nomme la facture", async () => {
+    avecSession({ ...opco, montantHtCents: 70000 });
+    expect(await solder()).toEqual({
+      error: expect.stringMatching(/F-g.*Il ne reste rien à facturer/),
+    });
     expect(h.create).not.toHaveBeenCalled();
   });
 });

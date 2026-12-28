@@ -2,15 +2,16 @@
  * Espace client : ce que partagent ses gestionnaires de route (ADR 0086, lot L4) : 404 tant que l'espace
  * est fermé, origine des formulaires, cookies, limites de débit.
  *
- * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `un-seul-chemin.spec.ts`).
+ * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `gardes-de-source.spec.ts`).
  */
 import { NextResponse } from "next/server";
 
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitResult } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site-url";
+import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
-import { lireEtatEspaceClient } from "../interrupteur";
+import { lireInterrupteur } from "../interrupteur";
 import {
   CHEMIN_ACCES,
   CHEMIN_ESPACE_CLIENT,
@@ -29,10 +30,18 @@ function introuvable(): NextResponse {
   });
 }
 
-/** Avant tout le reste : un 404 neutre si l'espace est fermé, ou hors du français. Sinon `null`. */
-export async function refuserSiFerme(locale: string): Promise<NextResponse | null> {
+/**
+ * Avant tout le reste : un 404 neutre si l'espace est fermé, ou hors du français. Sinon `null`.
+ * `surPanne` : la réponse si l'interrupteur est illisible. Sans elle, le même 404 : rien n'est révélé.
+ */
+export async function refuserSiFerme(
+  locale: string,
+  surPanne: NextResponse | null = null,
+): Promise<NextResponse | null> {
   if (locale !== "fr") return introuvable();
-  return (await lireEtatEspaceClient()) === "eteint" ? introuvable() : null;
+  const etat = await lireInterrupteur();
+  if (etat === "illisible") return surPanne ?? introuvable();
+  return etat === "eteint" ? introuvable() : null;
 }
 
 /** 303 : après un POST, le navigateur repart en GET. L'adresse ne porte jamais de jeton. */
@@ -53,6 +62,20 @@ export function vientDuSite(h: Entetes): boolean {
   if (site !== null && site !== "same-origin") return false;
   const origine = h.get("origin");
   return origine === null || origine === "null" || origine === new URL(SITE_URL).origin;
+}
+
+const CORPS_MAX_OCTETS = 4096;
+/** Le formulaire reçu, ou `null` : trop long, de taille inconnue ou illisible. */
+export async function lireFormulaire(
+  requete: Pick<Request, "headers" | "formData">,
+): Promise<FormData | null> {
+  const taille = Number(requete.headers.get("content-length") ?? Number.NaN);
+  if (!(taille <= CORPS_MAX_OCTETS)) return null;
+  try {
+    return await requete.formData();
+  } catch {
+    return null;
+  }
 }
 
 const COMMUN = { httpOnly: true, secure: true, sameSite: "lax" } as const;
@@ -77,7 +100,8 @@ export function oterSession(r: NextResponse): void {
  * c'est plus strict, jamais plus ouvert.
  */
 export function limiterParIp(
-  geste: "lien" | "entree" | "demande",
+  /** `gestion` : ce que le Responsable ouvre ou confirme sur les accès de son entreprise (L10). */
+  geste: "lien" | "entree" | "demande" | "gestion",
   h: Entetes,
 ): Promise<RateLimitResult> {
   const config = geste === "demande" ? { limit: 5, windowSec: 900 } : { limit: 10, windowSec: 60 };
@@ -93,5 +117,17 @@ export function limiterParAdresse(empreinte: string): Promise<RateLimitResult> {
     limit: 5,
     windowSec: 3600,
     surPanne: "refuser",
+  });
+}
+
+/**
+ * Retirer un accès FERME une porte : un compteur en panne ne doit pas l'empêcher, ni une adresse IP
+ * partagée par toute l'entreprise. Le compte se fait par session, sur l'empreinte de son jeton.
+ */
+export function limiterRetrait(jeton: string | undefined): Promise<RateLimitResult> {
+  return checkRateLimit(`espace-client:retrait:${hacherToken(jeton ?? "")}`, {
+    limit: 20,
+    windowSec: 60,
+    surPanne: "laisser-passer",
   });
 }

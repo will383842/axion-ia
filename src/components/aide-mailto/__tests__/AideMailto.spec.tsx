@@ -54,18 +54,37 @@ describe("AideMailto", () => {
     expect(await cliquer(lien())).toBe(true); // pas de preventDefault
     expect(panneau()?.textContent).toContain("contact@axion-ia.com");
     expect(document.activeElement).toBe(panneau());
-    const gmail = bouton("Ouvrir dans Gmail") as HTMLAnchorElement;
-    expect(gmail.href).toContain("to=contact%40axion-ia.com&su=Objet&body=Corps");
-    expect(gmail.target).toBe("_blank");
-    expect(gmail.rel).toBe("noopener noreferrer");
+  });
+
+  it.each([
+    ["Ouvrir dans Gmail", "to=contact%40axion-ia.com&su=Objet&body=Corps"],
+    ["Ouvrir dans Outlook", "to=contact%40axion-ia.com&subject=Objet&body=Corps"],
+  ])("%s : un bouton qui ouvre la messagerie, sans aucun href", async (nom, attendu) => {
+    const ouvrir = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<AideMailto />);
+    await cliquer(lien());
+    expect(panneau()!.querySelectorAll("a, [href]")).toHaveLength(0);
+    const b = bouton(nom) as HTMLButtonElement;
+    expect(b.tagName).toBe("BUTTON");
+    expect(b.type).toBe("button");
+    fireEvent.click(b);
+    expect(ouvrir).toHaveBeenCalledOnce();
+    expect(ouvrir).toHaveBeenCalledWith(
+      expect.stringContaining(attendu),
+      "_blank",
+      "noopener,noreferrer",
+    );
+    ouvrir.mockRestore();
   });
 
   it("le clic sur Gmail ne remonte pas jusqu'à la mesure d'audience", async () => {
     render(<AideMailto />);
     await cliquer(lien());
+    const ouvrir = vi.spyOn(window, "open").mockReturnValue(null);
     const espion = vi.fn();
     document.addEventListener("click", espion);
     fireEvent.click(bouton("Ouvrir dans Gmail"));
+    ouvrir.mockRestore();
     document.removeEventListener("click", espion);
     expect(espion).not.toHaveBeenCalled();
   });
@@ -129,10 +148,23 @@ describe("AideMailto", () => {
   });
 });
 
+describe("seconde protection de la console", () => {
+  it("rien pour un lien dans `.cc-app`, même sur un chemin public", async () => {
+    render(<AideMailto />);
+    const coquille = document.createElement("div");
+    coquille.className = "cc-app";
+    const a = lien();
+    coquille.append(a);
+    document.body.append(coquille);
+    await cliquer(a);
+    expect(panneau()).toBeNull();
+  });
+});
+
 describe("montage", () => {
   const lire = (f: string) => readFileSync(path.resolve(process.cwd(), f), "utf8");
 
-  it.each(["[locale]", "apporteur", "formateur", "maintenance", "tour-france-ia"])(
+  it.each(["[locale]", "apporteur", "formateur", "maintenance", "questionnaire", "tour-france-ia"])(
     "la racine publique %s porte la pièce",
     (racine) => {
       expect(lire(`src/app/${racine}/layout.tsx`)).toContain("<AideMailto />");

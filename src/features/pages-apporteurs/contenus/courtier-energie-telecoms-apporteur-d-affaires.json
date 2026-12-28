@@ -64,10 +64,10 @@
           }
         ],
         "paragraphes": [
-          "Vous êtes peut-être rémunéré tant qu'un contrat d'énergie court. Ici, la commission porte sur des commandes de l'entreprise attribuée, pendant la réservation ou l'attribution.",
-          "Ces périodes ne se renouvellent pas d'elles-mêmes. À leur terme, une entreprise qui n'est pas devenue cliente peut être déclarée de nouveau, après un nouveau contact.",
-          "Rien n'est dû sur un paiement partiel : il faut que la facture soit entièrement réglée."
-        ]
+          "Ici, votre commission porte sur les commandes de l'entreprise attribuée, passées pendant la réservation ou l'attribution.",
+          "Au terme de la réservation ou de l'attribution, une entreprise pas encore cliente peut être déclarée de nouveau après un nouveau contact."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -158,9 +158,10 @@
           }
         ],
         "paragraphes": [
-          "Fournisseurs, opérateurs et éditeurs que vous représentez restent les vôtres. Le contrat ne réserve ni secteur ni clientèle.",
-          "Relisez tout de même vos mandats : l'un d'eux peut limiter ce que vous proposez à sa clientèle."
-        ]
+          "Fournisseurs, opérateurs et éditeurs que vous représentez restent les vôtres : aucun secteur ni clientèle n'est réservé.",
+          "Relisez vos mandats, certains peuvent limiter ce que vous proposez."
+        ],
+        "dessin": "table"
       }
     },
     {
@@ -184,17 +185,20 @@
           {
             "titre": "Une fonderie d'aluminium",
             "texte": "Fours, équipes en rotation et dossiers de qualité à classer.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un réseau de résidences de tourisme",
             "texte": "Arrivées, ménage et réclamations répartis entre plusieurs sites.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une régie municipale",
             "texte": "Usagers, interventions et courriers à traiter chaque semaine.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "route"
           }
         ]
       }
@@ -231,24 +235,52 @@
     },
     {
       "id": "cadre",
-      "intertitre": "Qu'est-ce que le contrat ne vous impose pas ?",
-      "accent": "impose",
+      "intertitre": "Qu'est-ce que cette activité ajoute à vos visites ?",
+      "accent": "ajoute",
       "fond": "ivoire",
       "bloc": {
-        "type": "avantages",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
-            "ref": "B.2"
+            "ref": "A.9"
           },
           {
             "type": "plan12A",
-            "ref": "A.8"
+            "ref": "B.2"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Un sujet neuf",
+            "texte": "Après les factures d'énergie, vous ouvrez la question de l'organisation des tâches.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Vos horaires",
+            "texte": "Aucun volume imposé : vous en parlez quand la visite s'y prête.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Des documents prêts",
+            "texte": "La société remet des documents de présentation de ses prestations.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Aucun frais d'entrée",
+            "texte": "Vous démarrez sans droit d'entrée à payer et sans exclusivité.",
+            "dessin": "accord"
           }
         ]
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Quelle facture ouvre la discussion ?",
+    "accent": "facture",
+    "connaissances": "Vous aidez déjà un client à revoir ses charges d'énergie. Le flyer de l'audit IA continue la conversation du côté de l'organisation.",
+    "visites": "Vos tournées passent par des sites industriels, des bureaux, des commerces. Après votre étude, laissez un flyer au dirigeant intéressé."
+  },
   "questionsIntertitre": "Que demandent les courtiers avant d'ajouter cette activité ?",
   "questions": [
     {
@@ -269,12 +301,70 @@
     },
     {
       "question": "Mon client doit-il citer mon nom pour que cela compte ?",
-      "reponse": "Non. Axion-IA.com retrouve les rendez-vous et les commandes dans ses propres données.",
+      "reponse": "Non, Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise : votre client n'a pas à citer votre nom.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "La validation n'est pas subordonnée à ce que l'entreprise cite l'Apporteur"
+        }
+      ]
+    },
+    {
+      "question": "Un courtier en énergie peut-il aussi être apporteur d'affaires en IA ?",
+      "reponse": "Oui, si vos mandats avec les fournisseurs le permettent : relisez-les, puis signez le contrat d'apporteur avec un SIREN actif.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un courtier en télécoms qui présente une entreprise à Axion-IA.com ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA pendant un rendez-vous sur un contrat d'énergie ?",
+      "reponse": "Terminez d'abord votre sujet, puis écoutez : une saisie en double ou une relance oubliée ouvre la porte. Demandez alors son accord.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître l'IA pour ajouter cette activité à mes contrats télécoms ?",
+      "reponse": "Non, vous présentez le dirigeant et Axion-IA.com explique La Journée IA, son prix et son contenu. Vous n'annoncez aucune remise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     }
@@ -301,7 +391,12 @@
   "appel": {
     "intertitre": "Vos prochaines visites sont déjà planifiées ?",
     "accent": "visites",
-    "texte": "Un rendez-vous permet de vérifier comment ce contrat se range à côté de vos mandats actuels."
+    "texte": "Prenez rendez-vous pour voir comment ce contrat se range à côté de vos mandats actuels."
   },
-  "avantages": ["paiement", "entreprise-reservee"]
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Énergie et télécoms : quelle prime en plus ?",
+    "accent": "prime",
+    "texte": "En plus de la commission, un challenge ouvert peut vous apporter une prime. Son règlement et ses dates figurent dans l'espace apporteur ; il compte les Journées IA facturées puis payées par vos contacts. Vous participez librement."
+  }
 }

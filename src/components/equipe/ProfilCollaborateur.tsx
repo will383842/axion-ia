@@ -234,7 +234,7 @@ export function ProfilCollaborateur({
                       <PortraitCollaborateur fiche={fiche} carre decoratif sizes="64px" />
                     </span>
                     <div>
-                      <b>Une autre question ?</b>
+                      <b>{"Une autre question\u00a0?"}</b>
                       {sansContactDirect && !contactPerso.contact ? null : (
                         <Link
                           href={(contactPerso.contact?.href ?? hrefContact) as never}
@@ -459,7 +459,7 @@ export function ProfilCollaborateur({
             ? {
                 encart: (
                   <blockquote className="enc inc rv" data-origine="personne">
-                    <p>« {citation} »</p>
+                    <p>«&nbsp;{citation}&nbsp;»</p>
                     <cite>
                       {fiche.nom}
                       {lieuCitation ? `, ${lieuCitation}` : ""}

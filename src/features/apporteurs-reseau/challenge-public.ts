@@ -93,12 +93,15 @@ export async function lireChallengesPublics(
         debutLe: true,
         finLe: true,
         paiementJusquAu: true,
+        suspenduLe: true,
       },
     });
     const niveauxDe = new Map(
       await Promise.all(lignes.map(async (c) => [c.id, await lireNiveauxMontres(c)] as const)),
     );
     return lignes.flatMap((c) => {
+      // Suspendu : rien n'est proposé au public.
+      if (c.suspenduLe) return [];
       const niveaux = niveauxDe.get(c.id);
       if (niveaux === "a_taire") return ecarter();
       // Une règle que ce code ne sait pas dire en entier ne s'affiche pas.

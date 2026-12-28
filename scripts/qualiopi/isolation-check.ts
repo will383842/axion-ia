@@ -60,10 +60,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
   // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
-  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
-  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
+  // du domaine la règle unique des rôles et l'empreinte des jetons. La lecture et les pièces (L7) sont
+  // nommées une par une dans `CONSOMMATEURS_ASSUMES`. Aucune PAGE de l'espace n'y figure : elles ne
+  // connaissent que le contrat de lecture.
   /^src\/server\/espace-client\/acces\//,
-  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,
@@ -151,6 +151,27 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Espace client entreprise, lecture et pièces (ADR 0086, lot L7) : le périmètre, la matrice des rôles et
+  // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
+  // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.
+  "src/server/espace-client/lecture/alerte-perimetre.ts",
+  "src/server/espace-client/lecture/perimetre.ts",
+  "src/server/espace-client/lecture/pieces.ts",
+  "src/server/espace-client/lecture/presentation.ts",
+  "src/server/espace-client/lecture/prestations.ts",
+  // Types seuls : le rôle et la vue des prestations.
+  "src/server/espace-client/lecture/types.ts",
+  // Type seul : la vue des prestations, d'où viennent les dates à venir (lot L9), et son test.
+  "src/server/espace-client/lecture/dates.ts",
+  "src/server/espace-client/__tests__/dates.spec.ts",
+  // La date sûre de la trace borne aussi les projets : une seule constante, tenue par le périmètre (lot L9).
+  "src/server/espace-client/lecture/passage.ts",
+  // Les personnes ayant accès : la règle « qui est membre » et le nom à compléter ne se recopient pas (lot L10).
+  "src/server/espace-client/lecture/personnes.ts",
+  // Le nom du fichier servi suit la règle du domaine (`documents/nom-fichier`).
+  "src/server/espace-client/pieces/servir.ts",
+  // Le test des écrans parcourt tous les rôles du domaine.
+  "src/server/espace-client/__tests__/presentation.spec.ts",
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",

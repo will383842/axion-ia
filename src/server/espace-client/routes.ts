@@ -17,7 +17,16 @@ export const CHEMIN_VALIDER = `${CHEMIN_ACCES}/valider`;
 export const CHEMIN_ACCES_INVALIDE = `${CHEMIN_ESPACE_CLIENT}/acces-invalide`;
 export const CHEMIN_DEMANDER = `${CHEMIN_ESPACE_CLIENT}/demander-acces`;
 export const CHEMIN_DEMANDER_ENVOI = `${CHEMIN_DEMANDER}/envoi`;
+/** POST : quitter cet appareil. */
 export const CHEMIN_QUITTER = `${CHEMIN_ESPACE_CLIENT}/quitter`;
+/** POST : quitter tous les appareils, pour cette entreprise seulement. */
+export const CHEMIN_QUITTER_PARTOUT = `${CHEMIN_QUITTER}/partout`;
+/** POST : les quatre gestes du Responsable sur les accès de SON entreprise (L10). Session exigée. */
+const CHEMIN_GESTION = `${CHEMIN_ESPACE_CLIENT}/compte/acces`;
+export const CHEMIN_INVITER = `${CHEMIN_GESTION}/inviter`;
+export const CHEMIN_RENVOYER = `${CHEMIN_GESTION}/renvoyer`;
+export const CHEMIN_RETIRER = `${CHEMIN_GESTION}/retirer`;
+export const CHEMIN_CONFIRMER = `${CHEMIN_GESTION}/confirmer`;
 
 /** Dix minutes entre le clic sur le lien et le bouton « Entrer ». Valeur : le jeton du lien. */
 export const COOKIE_PRE_ENTREE = "__Secure-espace_client_entree";
@@ -37,6 +46,14 @@ export function estEspaceClient(pathname: string): boolean {
 export function exigeSessionEspaceClient(pathname: string): boolean {
   return /^\/fr\/espace-client(?:\/|$)/.test(pathname) && !SANS_SESSION.test(pathname);
 }
+
+/**
+ * La réponse d'une pièce n'exécute et n'affiche rien, même ouverte de force dans le navigateur. Posée par le
+ * proxy : un en-tête du proxy l'emporte sur celui de la route.
+ */
+export const CSP_PIECE = "default-src 'none'; sandbox";
+export const estPieceEspaceClient = (pathname: string): boolean =>
+  /^\/fr\/espace-client\/pieces\//.test(pathname);
 
 /** En-têtes de TOUTE réponse de l'espace client. */
 export const ENTETES_ESPACE_CLIENT: Readonly<Record<string, string>> = {

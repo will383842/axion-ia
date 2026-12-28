@@ -4,7 +4,7 @@
   "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
   "h1": "Comment un commercial présente-t-il un client ?",
   "h1Accent": "présente-t-il",
-  "reponse": "Un commercial présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
+  "reponse": "Un commercial indépendant présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
   "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
   "fil": "Un commercial présente un client",
   "misAJour": "2026-12-27",
@@ -19,7 +19,7 @@
       "intertitre": "Quels clients ce commercial a-t-il déjà sous la main ?",
       "accent": "clients",
       "fond": "sable",
-      "chapo": "Il ne prospecte pas des inconnus : il part des entreprises qu'il visite pour son activité habituelle.",
+      "chapo": "Ce commercial est indépendant. Il part des entreprises qu'il visite déjà, sans prospecter d'inconnus.",
       "bloc": {
         "type": "exemples",
         "sources": [
@@ -32,22 +32,26 @@
           {
             "titre": "Un fabricant de pièces",
             "texte": "Un bureau d'études, un atelier et un service des achats : les devis passent par plusieurs mains.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un grossiste en fournitures",
             "texte": "Des commandes répétées, des relances à la main et une équipe sédentaire très sollicitée.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une fédération professionnelle",
             "texte": "Des adhérents à informer et des dossiers qui reviennent à chaque saison.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un bureau de trois associés",
             "texte": "Peu de monde, beaucoup de courriers à rédiger en fin de journée.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -125,8 +129,8 @@
     },
     {
       "id": "issues",
-      "intertitre": "Et si le client achète, ou s'il n'achète pas ?",
-      "accent": "achète",
+      "intertitre": "Que garde le commercial après la visite ?",
+      "accent": "garde",
       "fond": "mocha",
       "bloc": {
         "type": "colonnes",
@@ -149,17 +153,17 @@
           {
             "titre": "Le client commande",
             "points": [
-              "La société établit le devis puis la facture.",
-              "Le commercial suit sa commission dans son espace personnel.",
-              "Le virement part après l'encaissement complet, dans le délai écrit dans le contrat."
+              "Devis et facture partent du siège d'Axion-IA.com.",
+              "Sa commission apparaît dans l'espace, ligne par ligne.",
+              "Elle est due quand le client a payé toute sa facture."
             ]
           },
           {
-            "titre": "Le client décline",
+            "titre": "Le commercial reste libre",
             "points": [
-              "Aucune somme n'est due au commercial.",
-              "Personne ne lui demande d'explication.",
-              "La réservation s'éteint d'elle-même à son terme."
+              "Ses tournées continuent comme avant.",
+              "Le prochain client présenté reste son choix.",
+              "Ses droits et ses obligations figurent dans le contrat signé."
             ]
           }
         ]
@@ -167,8 +171,8 @@
     },
     {
       "id": "refus",
-      "intertitre": "Pourquoi une fiche peut-elle être refusée ?",
-      "accent": "refusée",
+      "intertitre": "Comment savoir si un client est disponible ?",
+      "accent": "disponible",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -184,16 +188,23 @@
           }
         ],
         "paragraphes": [
-          "Un gros portefeuille contient parfois des entreprises qu'Axion-IA.com connaît déjà : facturées récemment, ou destinataires d'un devis encore récent. La déclaration est alors écartée, avec un motif écrit.",
-          "Quand un autre apporteur a réservé l'établissement avant lui, le commercial apprend qu'il n'est pas disponible, sans savoir qui l'occupe."
-        ]
+          "La déclaration indique si l'établissement est disponible : un client déjà connu d'Axion-IA.com, ou réservé par un autre apporteur, est signalé avec un motif.",
+          "Passez alors au client suivant de votre tournée."
+        ],
+        "dessin": "message"
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Quel flyer glisser après un rendez-vous ?",
+    "accent": "glisser",
+    "connaissances": "Vous êtes commercial indépendant et votre contrat le permet ? Une fois le rendez-vous terminé, proposez à ce dirigeant le flyer de l'audit IA.",
+    "visites": "Un rendez-vous s'annule ? Sur votre temps à vous, entrez dans l'entreprise d'à côté et présentez La Journée IA, simplement, avec votre document."
+  },
   "questionsIntertitre": "Quelles questions un commercial se pose-t-il ?",
   "questions": [
     {
-      "question": "Ce commercial doit-il relancer son client ensuite ?",
+      "question": "Un commercial doit-il relancer le client qu'il a présenté ?",
       "reponse": "Rien ne l'y oblige. Le contrat ne lui demande aucun compte rendu et ne lui fixe aucun volume à atteindre.",
       "sources": [
         {
@@ -204,13 +215,72 @@
       ]
     },
     {
-      "question": "Peut-il donner un tarif si le responsable insiste ?",
-      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Il ne discute rien : la société répond aux questions.",
+      "question": "Un commercial peut-il annoncer le tarif de La Journée IA ?",
+      "reponse": "Il montre la page publique de La Journée IA, où le tarif figure. Remises, options et devis ne passent jamais par lui.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    },
+    {
+      "question": "Un commercial peut-il proposer La Journée IA à un client qu'il visite ?",
+      "reponse": "Oui s'il est indépendant et que le dirigeant accepte. Salarié, il ne présente ni son employeur ni les clients qu'il suit pour lui.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
+      "reponse": "Une phrase suffit : « Je connais une équipe qui regarde où l'IA fait gagner du temps, voulez-vous que je lui parle de vous ? ». Ni tarif ni solution.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        }
+      ]
+    },
+    {
+      "question": "Un commercial indépendant garde-t-il ses autres mandats ?",
+      "reponse": "Oui. Aucune exclusivité ne lui est demandée : ses autres mandats et clients restent les siens, sous réserve de ce qu'ils lui autorisent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un numéro SIREN pour un commercial qui veut devenir apporteur ?",
+      "reponse": "Oui, un SIREN actif est demandé pour signer. Un commercial indépendant le possède déjà ; un salarié doit d'abord ouvrir une activité autorisée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "À quel moment de la visite aborder le sujet de l'IA ?",
+      "reponse": "Attendez la fin, une fois votre propre dossier réglé. Une remarque du client sur la saisie, les relances ou les plannings vous offre une entrée naturelle.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }
@@ -239,5 +309,10 @@
     "accent": "clients",
     "texte": "Parlez-en lors d'un rendez-vous, puis lisez le contrat à tête reposée."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un commercial et les challenges : quel atout ?",
+    "accent": "challenges",
+    "texte": "Visiter des clients toute l'année donne des occasions de suivre un challenge. Son règlement se consulte dans l'espace apporteur, et une prime vient compléter la commission des Journées IA payées."
+  }
 }

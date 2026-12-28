@@ -130,6 +130,7 @@ describe("interrupteur", () => {
       "landing-annonce",
       "retrouvez",
       "espace-ressources",
+      "espace-client",
       "verifier-attestation",
       "questionnaire-client",
       "desabonnement",

@@ -32,9 +32,10 @@
           }
         ],
         "paragraphes": [
-          "Une exclusivité peut vous protéger : personne d'autre ne prospecte votre secteur ou votre zone. Elle peut aussi vous enfermer : vous ne travaillez que pour la société qui l'impose.",
-          "Les deux vont rarement l'un sans l'autre en pratique, et c'est ce que vous devez démêler dans une offre : qui réserve quoi, pour combien de temps, et au profit de qui."
-        ]
+          "Elle peut vous protéger : un secteur vous est réservé. Elle peut aussi vous enfermer : vous travaillez pour une seule société.",
+          "Dans une offre, démêlez qui réserve quoi, pour combien de temps, et au profit de qui."
+        ],
+        "dessin": "accord"
       }
     },
     {
@@ -69,6 +70,26 @@
       }
     },
     {
+      "id": "gain",
+      "intertitre": "Que gagnez-vous en restant libre ?",
+      "accent": "libre",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
       "id": "permis",
       "intertitre": "Pouvez-vous présenter d'autres offres au même dirigeant ?",
       "accent": "d'autres",
@@ -99,7 +120,7 @@
       "intertitre": "Qu'est-ce qui reste réservé, et à qui ?",
       "accent": "réservé",
       "fond": "ivoire",
-      "chapo": "Sans exclusivité sur un territoire, une protection existe tout de même : elle porte sur chaque établissement que vous déclarez.",
+      "chapo": "Aucun territoire n'est réservé : la protection porte sur chaque établissement que vous déclarez.",
       "bloc": {
         "type": "colonnes",
         "sources": [
@@ -128,13 +149,12 @@
             ]
           },
           {
-            "titre": "Ce qui ne l'est pas",
+            "titre": "Ce qui reste ouvert à tous",
             "points": [
               "Votre ville ou votre région",
               "Une branche d'activité entière",
               "Les autres sites d'une même entreprise, sauf extension écrite"
-            ],
-            "croix": true
+            ]
           }
         ]
       }
@@ -145,7 +165,7 @@
       "accent": "engagement",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -166,9 +186,11 @@
             "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
           }
         ],
-        "paragraphes": [
-          "Non. Le contrat contient des règles : vous ne vous présentez pas comme représentant de la société, vous ne commentez ni ne négociez aucun prix, ne promettez aucun résultat, et vous ne faites pas d'envois en masse.",
-          "Vous n'avez en revanche aucune quantité à apporter. Et chacun peut mettre fin au contrat par courriel, avec 30 jours de préavis."
+        "points": [
+          "Vous vous présentez comme apporteur indépendant, jamais comme représentant de la société.",
+          "Vous laissez à Axion-IA.com les prix, les conditions et les résultats.",
+          "Vous évitez les envois en masse : chaque contact est personnel.",
+          "Aucune quantité à apporter, et chacun peut arrêter avec 30 jours de préavis."
         ]
       }
     },
@@ -187,9 +209,10 @@
           }
         ],
         "paragraphes": [
-          "Cherchez les mots exclusivité, non-concurrence et non-sollicitation. Relevez la durée, la zone, les activités visées et ce qui se passe après la fin du contrat.",
-          "Regardez aussi les contrats que vous avez déjà signés : en signant chez nous, vous déclarez qu'aucune clause de ce type ne vous en empêche."
-        ]
+          "Cherchez les mots exclusivité, non-concurrence et non-sollicitation. Relevez la durée, la zone, les activités visées et la suite après le contrat.",
+          "Relisez aussi vos contrats signés : en signant chez Axion-IA.com, vous déclarez qu'aucune clause ne vous en empêche."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -214,12 +237,14 @@
           {
             "titre": "Une entreprise de sécurité privée",
             "texte": "Vous la fournissez déjà en tenues ou en assurance : cela ne vous interdit pas de la signaler chez nous.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un groupement d'employeurs associatif",
             "texte": "Ses adhérents vous connaissent pour un autre service, que vous continuez de rendre.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -247,7 +272,96 @@
   "appel": {
     "intertitre": "Avez-vous déjà d'autres cartes en main ?",
     "accent": "cartes",
-    "texte": "Parlez-nous de vos activités actuelles : nous vous dirons comment la clause s'applique à votre cas."
+    "texte": "Prenez rendez-vous et parlez-nous de vos activités actuelles : nous regardons ensemble comment la clause s'applique."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Sans exclusivité, les primes restent-elles ouvertes ?",
+    "accent": "primes",
+    "texte": "Oui : porter d'autres cartes ne vous ferme aucun challenge. La Journée IA réglée par un client déclaré chez nous peut donner droit à une prime, en supplément de la commission. Son règlement daté se lit dans votre espace."
+  },
+  "premierClient": {
+    "intertitre": "Où placer La Journée IA dans vos offres ?",
+    "accent": "vos offres",
+    "connaissances": "Vous présentez déjà d'autres solutions à des dirigeants ? Ajoutez le flyer à votre pochette : il ouvre un sujet que vos autres offres ne couvrent pas.",
+    "visites": "Pendant vos visites habituelles, terminez par une question sur l'IA. Un flyer laissé sur le bureau prolonge la discussion après votre départ."
+  },
+  "questionsIntertitre": "Quelles libertés vérifier avant de signer ?",
+  "questions": [
+    {
+      "question": "Puis-je être apporteur d'affaires pour plusieurs entreprises à la fois ?",
+      "reponse": "Oui chez Axion-IA.com : aucune exclusivité n'est demandée, même envers des concurrents. Seules les informations confidentielles couvertes par le contrat restent protégées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires sans exclusivité a-t-il quand même une protection ?",
+      "reponse": "Oui, chaque établissement déclaré vous est réservé pendant 60 jours, puis pendant 6 mois s'il réserve un rendez-vous dans ce délai.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.4 — Durée de l'attribution définitive.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de "
+        }
+      ]
+    },
+    {
+      "question": "Que veut dire un contrat d'apporteur sans exclusivité territoriale ?",
+      "reponse": "Aucun secteur ni aucune zone ne vous est réservé, et aucun n'est réservé à un autre. La priorité porte sur l'entreprise que vous déclarez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je garder mon métier principal en plus de cette activité ?",
+      "reponse": "Oui, vous restez libre d'exercer toute autre activité, y compris auprès d'entreprises concurrentes. Votre métier et vos clients ne changent pas.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "d'exercer toute autre activité, y compris aup"
+        }
+      ]
+    },
+    {
+      "question": "La société peut-elle faire appel à d'autres apporteurs dans ma ville ?",
+      "reponse": "Oui, aucune exclusivité de territoire n'est consentie. En revanche, un établissement réservé à votre nom ne peut pas être attribué à un autre apporteur.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.1 — Clé d'attribution.**"
+        }
+      ]
+    },
+    {
+      "question": "Comment reconnaître une exclusivité cachée dans une offre d'apporteur ?",
+      "reponse": "Lisez les clauses de non-concurrence, de non-sollicitation et de durée après la fin du contrat. Demandez une réponse écrite sur ce que vous pourrez encore vendre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ]
 }

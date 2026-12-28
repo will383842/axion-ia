@@ -20,12 +20,12 @@ describe("garde-file-pret.yml — file d'attente seulement", () => {
   });
 
   it("seuil de 8 et message « jobs en file d'attente GitHub »", () => {
-    expect(yaml).toMatch(/^ {10}SEUIL: '8'\s*$/m);
+    expect(yaml).toMatch(/^ {10}SEUIL: ["']8["']\s*$/m);
     expect(yaml).toContain("jobs en file d'attente GitHub (seuil $SEUIL)");
   });
 
   it("plafond de 8 CI lourdes, et une reprise par place libre", () => {
-    expect(yaml.match(/^ {10}MAX_CI_LOURDES: '8'\s*$/gm)).toHaveLength(2);
+    expect(yaml.match(/^ {10}MAX_CI_LOURDES: ["']8["']\s*$/gm)).toHaveLength(2);
     expect(yaml).toContain("places=$((MAX_CI_LOURDES - lourdes))");
     expect(yaml).toContain('[ "$relances" -lt "$places" ] || break');
   });

@@ -30,7 +30,7 @@
       "accent": "mot",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,12 +41,26 @@
             "ref": "B.4"
           }
         ],
-        "paragraphes": [
-          "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide. Voyez la fiche officielle : information générale, pas un conseil.",
-          "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social.",
-          "Posez donc la question avant d'exposer votre idée. Selon les lieux, ce sera une présidente, un trésorier, un bureau réuni ou un directeur salarié.",
-          "Parlez d'outils de travail, pas de militantisme : une association achète avec soin, et chaque dépense se justifie devant ses membres.",
-          "Les associations qui emploient des salariés disposent d'un espace officiel sur le salariat, utile pour comprendre leur organisation."
+        "cartes": [
+          {
+            "titre": "La règle",
+            "texte": "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide. Voyez la fiche officielle : information générale, pas un conseil.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Les exceptions",
+            "texte": "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social."
+          },
+          {
+            "titre": "La bonne question",
+            "texte": "Selon les lieux : présidente, trésorier, bureau réuni ou directeur salarié. Demandez avant d'exposer votre idée.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Le bon ton",
+            "texte": "Parlez d'outils de travail : une association justifie chaque dépense devant ses membres.",
+            "dessin": "reunion"
+          }
         ]
       }
     },
@@ -144,17 +158,20 @@
           {
             "titre": "Une entreprise de formation liée à un réseau associatif",
             "texte": "Une direction salariée suit les inscriptions et les factures. Demandez si le bureau du réseau doit autoriser l'achat.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une fédération et ses antennes",
             "texte": "Le siège tient les adhésions, les antennes remontent les changements. Cherchez la personne qui coordonne l'ensemble.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "relais"
           },
           {
             "titre": "Une association gestionnaire d'un établissement",
             "texte": "Le directeur gère les équipes, le bureau engage les dépenses importantes. Demandez à quel niveau se prend ce type de choix.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "accord"
           }
         ]
       }
@@ -185,12 +202,11 @@
             "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Elle vous emploie, comme salarié à temps plein ou partiel : le contrat la refuse.",
-          "Son fichier de membres ne doit jamais vous servir à prospecter d'autres personnes.",
-          "Dites au bureau que vous y avez un intérêt et ne prenez pas part au vote. Signalez aussi ce lien à Axion-IA.com, comme votre contrat le demande.",
-          "Ne laissez pas entendre qu'un outil remplacerait les bénévoles."
+          "Présentez une association autre que celle qui vous emploie, à temps plein ou partiel : le contrat le demande.",
+          "Gardez son fichier de membres pour elle seule.",
+          "Dites au bureau que vous y avez un intérêt, ne prenez pas part au vote et signalez ce lien à Axion-IA.com.",
+          "Présentez la journée comme un appui aux bénévoles."
         ]
       }
     },
@@ -243,8 +259,8 @@
           }
         ],
         "paragraphes": [
-          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Elle est alors réservée à votre nom pendant soixante jours.",
-          "Qu'elle prenne rendez-vous durant ce temps, et elle vous est attribuée six mois. La présentation de La Journée IA revient à Axion-IA.com."
+          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Votre fiche la garde à votre nom durant soixante jours.",
+          "Si elle prend rendez-vous pendant ce temps, elle vous est attribuée six mois. Axion-IA.com présente La Journée IA."
         ]
       }
     },
@@ -271,6 +287,141 @@
         ],
         "forme": "courte"
       }
+    }
+  ],
+  "challenges": {
+    "intertitre": "Un challenge quand on vit l'associatif ?",
+    "accent": "associatif",
+    "texte": "Adhérents actifs, prestataires ou anciens salariés du milieu : prendre part à un challenge se décide librement. Vos Journées IA facturées puis payées y comptent, la prime s'ajoute à la commission, et l'espace publie le règlement."
+  },
+  "premierClient": {
+    "intertitre": "À quelle association en parler ?",
+    "accent": "association",
+    "connaissances": "Adhérent, bénévole, donateur : vous avez déjà un lien. Donnez le flyer à la direction ou au bureau, qui décide des dépenses.",
+    "visites": "Le forum des associations réunit tout le monde au même endroit. Repérez celles qui emploient des salariés et laissez un flyer à chacune."
+  },
+  "questionsIntertitre": "Quelles questions posent les associations ?",
+  "questions": [
+    {
+      "question": "Comment proposer une formation à l'IA à une association qui a des salariés ?",
+      "reponse": "Cherchez d'abord qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Proposez ensuite la présentation à Axion-IA.com. Celle-ci présente alors l'offre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Des cotisations qui ne se perdent plus, avec un fichier d'adhérents juste"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le planning des bénévoles, sans casse-tête"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "L'assemblée convoquée à temps, le compte rendu prêt à relire"
+        }
+      ]
+    },
+    {
+      "question": "Un bénévole peut-il devenir apporteur auprès de son association ?",
+      "reponse": "Oui, s'il n'en est pas salarié, avec un SIREN actif. Il signale son intérêt au bureau et à Axion-IA.com, sans voter.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission quand une association achète La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA que l'association a réglée en entier. La somme s'entend hors taxes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Qui décide d'un achat de formation dans une association ?",
+      "reponse": "Les statuts le disent : présidence, trésorier, bureau ou directeur salarié selon les lieux. Demandez-le avant d'exposer votre idée. Notez ensuite son nom.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA peut-elle aider une association à gérer ses adhérents ?",
+      "reponse": "Des exemples types portent sur les fichiers d'adhérents, les bénévoles et l'assemblée. Axion-IA.com précise avec l'association ce qui est faisable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "trois listes d'adhérents"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "reçoit trois désistements la veille"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "rédige le procès-verbal des semaines plus tard"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on utiliser le fichier des membres pour trouver des entreprises à présenter ?",
+      "reponse": "Ce fichier reste à l'association. Proposez uniquement des structures que vous connaissez, avec l'accord de la personne rencontrée. C'est plus simple pour tous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Que se passe-t-il après la déclaration d'une association ?",
+      "reponse": "Votre nom reste attaché à cette association pendant soixante jours, et six mois après un rendez-vous réservé. Axion-IA.com présente et réalise La Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
     }
   ],
   "liens": [
@@ -308,7 +459,7 @@
   "appel": {
     "intertitre": "Une association de votre entourage croule-t-elle sous les listes ?",
     "accent": "listes",
-    "texte": "Racontez-nous comment elle s'organise, lors d'un rendez-vous. Nous verrons à qui parler en premier."
+    "texte": "Prenez rendez-vous et racontez-nous comment elle s'organise. Nous verrons à qui parler en premier."
   },
   "droit": [
     {

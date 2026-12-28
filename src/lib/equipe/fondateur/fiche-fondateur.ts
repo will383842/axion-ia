@@ -21,7 +21,7 @@ const ROLE_COMPLET = "Fondateur et CEO d’Axion-IA.com";
 const PRESENTATION = [
   "Williams Jullin a fondé Axion-IA.com, une entreprise française.",
   "Fondateur et CEO, il dirige collaborateurs et spécialistes. Il fixe le cap.",
-  "Nous transformons votre entreprise. L’IA est le moyen : nous l’installons dans vos outils.",
+  "Nous transformons votre entreprise. L’IA est le moyen\u00a0: nous l’installons dans vos outils.",
 ].join("\n\n");
 const REPONSE_COURTE =
   "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une entreprise française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
@@ -122,7 +122,7 @@ export function ficheFondateurPourGabarit({
       points: [
         {
           titre: b.ceQueNousFaisons.cartes[0],
-          texte: "Devis préparés, relances suivies : nous les faisons.",
+          texte: "Devis préparés, relances suivies\u00a0: nous les faisons.",
         },
         {
           titre: b.ceQueNousFaisons.cartes[1],

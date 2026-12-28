@@ -294,6 +294,15 @@ describe("onglet Espace client", () => {
     expect(texte).toContain("Tous les accès coupés · compte supprimé");
   });
 
+  it("un Responsable retiré par un autre membre se voit sans déplier le journal", async () => {
+    d.journal.mockResolvedValue([{ ...JOURNAL[0], auteur: "Zoé Petit", aSignaler: true }]);
+    const vue = page(await rendre());
+    vue.querySelectorAll("details").forEach((x) => x.remove());
+    expect((vue.body.textContent ?? "").replace(/\s+/g, " ")).toContain(
+      "Responsable retiré par un autre membre : Alix Martin, par Zoé Petit, le 20/12/2026.",
+    );
+  });
+
   it("journal vide ou en panne : deux phrases différentes, et la liste des accès reste", async () => {
     d.journal.mockResolvedValue([]);
     expect(page(await rendre()).body.textContent).toContain("Aucun geste enregistré.");

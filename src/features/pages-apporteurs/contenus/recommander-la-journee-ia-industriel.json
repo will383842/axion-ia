@@ -123,17 +123,20 @@
           {
             "titre": "Une plasturgie de plusieurs dizaines de salariés",
             "texte": "Production, qualité et achats ont chacun leurs fichiers, et le dirigeant cherche à les faire parler ensemble.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un fabricant de mobilier avec bureau d'études",
             "texte": "Les lots se suivent d'un service à l'autre, et une réclamation peut se perdre en route.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une petite chaudronnerie",
             "texte": "Le responsable de l'atelier établit lui-même les prix, souvent le soir, avec ses anciens dossiers.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -160,11 +163,10 @@
           }
         ],
         "points": [
-          "N'annoncez aucune économie sur les rebuts : vous n'avez aucun chiffre pour le soutenir.",
-          "Ne promettez pas qu'une machine sera pilotée. Les exemples cités portent sur des informations de bureau.",
-          "Vous fournissez déjà cette usine ? Tenez la recommandation à l'écart de vos commandes en cours et de vos prix."
-        ],
-        "croixDes": 0
+          "Parlez d'accrocs que vous avez entendus, sans chiffrer d'économie.",
+          "Restez sur les informations de bureau, comme les exemples cités.",
+          "Vous fournissez déjà cette usine ? Tenez la recommandation à part de vos commandes en cours et de vos prix."
+        ]
       }
     },
     {
@@ -185,8 +187,8 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA se déroule sur place, chez l'industriel. Son programme, son tarif et ses conditions sont détaillés sur la page de l'offre : renvoyez-y le dirigeant.",
-          "Votre part s'arrête à la présentation. Un chef d'entreprise industrielle posera sûrement des questions pointues : laissez-les à l'équipe."
+          "La Journée IA se déroule sur place, chez l'industriel. Programme, tarif et conditions sont détaillés sur la page de l'offre.",
+          "Vous présentez ; l'équipe répond aux questions pointues du chef d'entreprise, propose et réalise."
         ]
       }
     },
@@ -213,6 +215,131 @@
           }
         ]
       }
+    }
+  ],
+  "challenges": {
+    "intertitre": "Et si l'industrie avait ses challenges ?",
+    "accent": "challenges",
+    "texte": "Vous passez par des usines comme fournisseur, consultant ou ancien salarié : un challenge est facultatif. Il porte sur les Journées IA facturées et payées, sa prime s'ajoute, et vous lisez règlement et dates dans l'espace."
+  },
+  "premierClient": {
+    "intertitre": "Comment rencontrer le dirigeant d'une usine ?",
+    "accent": "d'une usine",
+    "connaissances": "Transporteur, sous-traitant, ancien salarié : cherchez qui, parmi vos proches, connaît la direction. Une recommandation avec un flyer passe mieux.",
+    "visites": "À l'accueil du site, laissez une enveloppe au nom du dirigeant avec le flyer et votre carte. Repassez la semaine suivante."
+  },
+  "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
+  "questions": [
+    {
+      "question": "Comment recommander une formation à l'IA à une PME industrielle ?",
+      "reponse": "Partez d'un accroc connu de l'atelier, comme un devis au jugé ou un défaut qui revient, puis présentez le dirigeant à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le sur mesure chiffré d'après ce que vous avez déjà fabriqué"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Chaque réclamation suivie jusqu'à l'action qui évite le défaut"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les matières à commander lancées d'après le carnet de commandes"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission pour un industriel présenté qui commande ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA facturée puis payée par l'industriel. La somme est due quand toute la facture est réglée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un directeur d'usine qui doute de l'utilité de l'IA ?",
+      "reponse": "Demandez où il retrouve les heures d'un ancien travail semblable. La Journée IA part de cette question concrète, sans promesse préalable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "finit par chiffrer au jugé, trop haut ou trop bas"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "le même défaut revient trois mois plus tard"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Une matière arrive trop tard et arrête une ligne"
+        }
+      ]
+    },
+    {
+      "question": "Un consultant qualité peut-il apporter des industriels à Axion-IA.com ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Obtenez l'accord du dirigeant et tenez votre mission en cours à l'écart de la recommandation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA concerne-t-elle la plasturgie et la fabrication de mobilier ?",
+      "reponse": "Oui, les entreprises industrielles de toutes tailles sont concernées. Le programme part des tâches réelles de production, de qualité et d'achats.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "atelier de chaudronnerie"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "bureau qualité près de l'atelier"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "entrepôt de matières premières"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître les machines pour présenter un industriel ?",
+      "reponse": "Aucune technique n'est demandée. Les questions pointues vont à l'équipe d'Axion-IA.com, qui les traite avec le dirigeant. Votre rôle est de présenter la bonne personne.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment déclarer une usine que l'on connaît à Axion-IA.com ?",
+      "reponse": "Après l'accord du dirigeant, remplissez le formulaire de votre espace. L'entreprise vous est réservée soixante jours. Elle le reste six mois si elle prend rendez-vous dans ce délai.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -249,6 +376,6 @@
   "appel": {
     "intertitre": "Vous avez un industriel en tête ?",
     "accent": "industriel",
-    "texte": "Parlons-en en rendez-vous, avec le métier de son usine et le souci que vous avez entendu chez lui."
+    "texte": "Prenez rendez-vous avec le métier de son usine et le souci que vous avez entendu chez lui."
   }
 }

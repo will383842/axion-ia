@@ -72,9 +72,11 @@ vi.mock("@/server/partners-sync/producteurs/facturation", () => ({
   emettreFaitPaiement: vi.fn(async () => null),
 }));
 
+const recalcul = vi.fn(async (_factureId: string) => true);
 const pontDossier = vi.fn(async (_dossierId: string) => undefined);
 vi.mock("@/server/qualiopi/financements/dossier-financement", () => ({
   marquerPaiementRecuSiSoldee: (id: string) => pontDossier(id),
+  reventilerApresAvoir: (id: string) => recalcul(id),
 }));
 const transmissionOpco = vi.fn();
 vi.mock("../transmission-remboursement-opco", () => ({
@@ -251,6 +253,86 @@ describe("genererAvoirFacture avec crochets", () => {
       ),
     ).rejects.toThrow("dup");
     expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("genererAvoirFacture : les parts du dossier de financement", () => {
+  const total = { factureId: "fac-1", motif: "m" };
+
+  it("recalculées APRÈS la validation de l'avoir, sur la facture d'origine", async () => {
+    recalcul.mockImplementationOnce(async () => {
+      h.ordre.push("recalcul");
+      return true;
+    });
+    expect((await genererAvoirFacture(total)).partsAJour).toBe(true);
+    expect(recalcul.mock.calls).toEqual([["fac-1"]]);
+    expect(h.ordre).toEqual(["ligne", "create", "recalcul"]);
+  });
+
+  it("geste commercial : jamais, même du montant total", async () => {
+    const r = await genererAvoirFacture({ ...total, gesteCommercial: true });
+    expect(r.partsAJour).toBe(true);
+    expect(recalcul).not.toHaveBeenCalled();
+  });
+
+  it("recalcul en échec : l'avoir est rendu avec son numéro, et l'échec avec lui", async () => {
+    recalcul.mockResolvedValueOnce(false);
+    expect(await genererAvoirFacture(total)).toMatchObject({
+      numero: "AXI-AVO-2026-001",
+      partsAJour: false,
+    });
+    expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+  });
+
+  describe("pont vers le dossier de financement", () => {
+    beforeEach(() => {
+      h.prisma.factureFormation.findUniqueOrThrow.mockResolvedValue({
+        ...ORIGINE,
+        statut: "emise",
+        dossierFinancementId: "dos-1",
+      });
+      recalcul.mockImplementation(async () => {
+        h.ordre.push("recalcul");
+        return true;
+      });
+      pontDossier.mockImplementation(async () => void h.ordre.push("pont"));
+    });
+
+    it("avoir total sur une facture jamais encaissée : prévenu APRÈS le recalcul des parts", async () => {
+      const r = await genererAvoirFacture(total);
+      expect(r.soldeeParAvoir).toBe(false);
+      expect(pontDossier.mock.calls).toEqual([["dos-1"]]);
+      expect(h.ordre).toEqual(["ligne", "create", "recalcul", "pont"]);
+    });
+
+    it("recalcul en échec : jamais prévenu, une part libérée n'est portée par aucune créance", async () => {
+      recalcul.mockResolvedValueOnce(false);
+      expect(await genererAvoirFacture(total)).toMatchObject({ partsAJour: false });
+      expect(pontDossier).not.toHaveBeenCalled();
+    });
+
+    it("geste commercial : prévenu aussi, sans recalcul", async () => {
+      await genererAvoirFacture({ ...total, gesteCommercial: true });
+      expect(h.ordre).toEqual(["ligne", "create", "pont"]);
+    });
+
+    it("transaction de l'appelant, ou facture sans dossier : jamais", async () => {
+      await genererAvoirFacture(total, { tx: h.tx as never });
+      h.prisma.factureFormation.findUniqueOrThrow.mockResolvedValue({
+        ...ORIGINE,
+        dossierFinancementId: null,
+      });
+      await genererAvoirFacture(total);
+      expect(pontDossier).not.toHaveBeenCalled();
+    });
+  });
+
+  it("transaction de l'appelant : rien avant sa validation, il lance le recalcul lui-même", async () => {
+    const r = await genererAvoirFacture(total, { tx: h.tx as never });
+    expect(recalcul).not.toHaveBeenCalled();
+    recalcul.mockResolvedValueOnce(false);
+    expect(await r.recalculerParts?.()).toBe(false);
+    expect(recalcul.mock.calls).toEqual([["fac-1"]]);
   });
 });
 
@@ -437,12 +519,11 @@ describe("genererAvoirFacture : l'avoir éteint le reste dû (AU32)", () => {
       "geste commercial (avoir précédent)",
       { avoirs: [{ montantTtcCents: -1, gesteCommercial: true }, AVOIR] },
     ],
-  ])("%s : aucune mise à jour du statut, pas de pont dossier", async (_cas, o) => {
+  ])("%s : aucune mise à jour du statut de la facture", async (_cas, o) => {
     passe(o);
     await emettre();
     expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
     expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
-    expect(pontDossier).not.toHaveBeenCalled();
   });
 
   it.each([

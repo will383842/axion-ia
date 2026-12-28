@@ -1922,6 +1922,15 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par une demande de lien (`server/espace-client/acces/alerte-plafond.ts`), jamais par `evaluerAlertes`. Un fait accompli : elle s'acquitte à la main une fois la cause regardée (affluence ou abus).",
     guichet: "administratif",
   },
+  /** Espace client (ADR 0086) : le journal contredit la fiche, ou trop de fusions en chaîne. */
+  espace_client_perimetre_refuse: {
+    niveau: "important",
+    titre: "Espace client : une fiche ne peut pas être montrée",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée quand un membre ouvre son espace (`server/espace-client/lecture/alerte-perimetre.ts`), jamais par `evaluerAlertes`. Elle s'acquitte à la main une fois l'écart entre la fiche et son journal expliqué.",
+    guichet: "administratif",
+  },
   email_corbeille_indisponible: {
     niveau: "critique",
     titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",

@@ -8,7 +8,10 @@
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
-import { factureEteinteSansPaiement } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEteinteSansPaiement,
+  htCompteSurDevisCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 
 import {
   lireEtablissements,
@@ -235,10 +238,10 @@ export async function lireSignalements(
   const nonFactures = devisSignes.filter((d) =>
     devisSigneNonFacture({
       montantTotalHtCents: d.montantTotalHtCents,
-      // Même règle que la console des devis : un solde annulé par avoir reste à facturer.
+      // Même règle que la console des devis : ce qu'un avoir annule sans encaissement reste à facturer.
       facturesHtCents: d.facturesFormation
         .filter((f) => !factureEteinteSansPaiement(f))
-        .map((f) => f.montantHtCents),
+        .map(htCompteSurDevisCents),
     }),
   );
   // Une commande signée APRÈS la coupure (transmission de la page ou réception de la demande) est rendue à part.

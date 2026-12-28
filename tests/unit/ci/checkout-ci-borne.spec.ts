@@ -39,10 +39,11 @@ const pireSomme = (nom: string) =>
   );
 
 describe.each([
-  { nom: "gate-a", paires: 1 },
-  { nom: "gate-b-build", paires: 1 },
-  { nom: "gate-d-migration", paires: 1 },
-])("récupération du code bornée, job $nom", ({ nom, paires }) => {
+  // `gate-a` : historique complet exigé (gitleaks compare `commit^..HEAD`).
+  { nom: "gate-a", paires: 1, complet: true },
+  { nom: "gate-b-build", paires: 1, complet: false },
+  { nom: "gate-d-migration", paires: 1, complet: false },
+])("récupération du code bornée, job $nom", ({ nom, paires, complet }) => {
   const liste = etapes(nom);
   const rangs = liste.flatMap((e, i) => (e.includes("actions/checkout@") ? [i] : []));
 
@@ -51,13 +52,17 @@ describe.each([
     for (let p = 0; p < paires; p++) expect(rangs[2 * p + 1]).toBe(rangs[2 * p]! + 1);
   });
 
+  it("pas de `continue-on-error` au niveau du job", () => {
+    expect(job(nom)).not.toMatch(/^ {4}continue-on-error:/m);
+  });
+
   it.each(Array.from({ length: paires }, (_, p) => p))(
     "paire %i : bornes, condition, mêmes options, contrôle du commit",
     (p) => {
       const essai = liste[rangs[2 * p]!]!;
       const reprise = liste[rangs[2 * p + 1]!]!;
       const controle = liste[rangs[2 * p + 1]! + 1]!;
-      const complet = /fetch-depth: 0\b/.test(essai);
+      expect(/fetch-depth: 0\b/.test(essai)).toBe(complet);
       const id = champ(essai, "id");
       const condition = champ(essai, "if");
 
@@ -74,9 +79,15 @@ describe.each([
       expect(champ(reprise, "uses")).toBe(champ(essai, "uses"));
       expect(options(reprise)).toBe(options(essai));
       // Sans `ref:`, la récupération rend `GITHUB_SHA` (commit de réunion sur une PR).
-      expect(options(essai)).not.toMatch(/^\s*ref:/m);
+      expect(champ(reprise, "with")).toBe(champ(essai, "with"));
+      // Y compris `with: { ref: main }` écrit sur une ligne.
+      for (const e of [essai, reprise]) expect(e).not.toMatch(/\bref["']?\s*:/);
 
-      expect(controle).toContain('test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"');
+      // La ligne ENTIÈRE, sortie en erreur comprise : sans `exit 1`, le contrôle ne contrôle rien.
+      expect(controle.split("\n").slice(1)).toEqual([
+        "        run: |",
+        `          test "$(git rev-parse HEAD)" = "\${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }`,
+      ]);
       expect(champ(controle, "if")).toBe(condition);
       expect(controle).not.toContain("continue-on-error");
     },

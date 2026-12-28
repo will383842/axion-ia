@@ -23,6 +23,8 @@ export function AideMailto(): null {
       if (!(lien instanceof HTMLAnchorElement)) return;
       if (/^mailto:(\?|$)/.test(lien.getAttribute("href") ?? "")) return;
       if (pageEstConsoleAdmin(window.location.pathname)) return;
+      // Seconde protection : la coquille de la console, quel que soit le chemin.
+      if (lien.closest(".cc-app")) return;
       void import("./panneau").then(
         (m) => {
           if (actif) fermer = m.ouvrirPanneau(lien);

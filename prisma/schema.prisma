@@ -17704,6 +17704,9 @@ model PieceAutofactureApporteur {
   /// « emission » | « reprise_migration » | « rattrapage » (contrôlé par le code).
   origine          String             @db.VarChar(20)
   creeAt           DateTime           @default(now()) @map("cree_at") @db.Timestamptz(3)
+  /// Échéance figée à l'émission d'une facture retardée par une information manquante (art. 5.4).
+  /// NULL (toutes les autres pièces) : l'échéance se calcule comme avant.
+  echeanceAt       DateTime?          @map("echeance_at") @db.Timestamptz(3)
 
   @@index([apporteurId])
   @@map("pieces_autofacture_apporteur")
@@ -22321,4 +22324,27 @@ model EspaceClientJournal {
   @@index([membreId, creeLe])
   @@index([creeLe])
   @@map("espace_client_journal")
+}
+
+/// Présence et satisfaction moyennes d'UNE entreprise sur UNE session, publiées une fois (ADR 0086, Q2, lot L8).
+/// AJOUT SEUL : un déclencheur refuse UPDATE, DELETE et TRUNCATE. NULL = masqué sous 5 personnes, définitivement.
+/// Sans clé étrangère, comme `EspaceClientJournal` : après une fusion, les lignes restent à la fiche d'origine.
+/// Seul écrivain : `server/qualiopi/restitution-client/publier.ts`.
+/// rgpd: technique — moyennes d'au moins 5 personnes : ni nom, ni identifiant de stagiaire, ni réponse.
+model EspaceClientRestitution {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId            String   @map("session_id") @db.Uuid
+  clientId             String   @map("client_id") @db.Uuid
+  /// Entier, borné à 5-95 (CHECK) : 100 % dirait la présence de chacun.
+  presencePct          Int?     @map("presence_pct") @db.SmallInt
+  /// Jamais affiché. Rempli si et seulement si la valeur l'est (CHECK).
+  presenceEffectif     Int?     @map("presence_effectif")
+  /// Note sur 5, en dixièmes, bornée à 12-48 (CHECK).
+  satisfactionDixiemes Int?     @map("satisfaction_dixiemes") @db.SmallInt
+  satisfactionEffectif Int?     @map("satisfaction_effectif")
+  publieLe             DateTime @default(now()) @map("publie_le") @db.Timestamptz(3)
+
+  @@unique([sessionId, clientId])
+  @@index([clientId])
+  @@map("espace_client_restitutions")
 }

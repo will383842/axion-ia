@@ -9,8 +9,12 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { AdminFormField } from "@/components/admin/ui/AdminFormField";
 import {
   creerChallengePaliersAction,
+  modifierChallengePublieAction,
   type EtatFormulairePaliers,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
+
+import { ConfirmationModification } from "./ConfirmationModification";
+import type { Modification } from "./FormulaireChallenge";
 
 export interface ValeursPaliers {
   textes: Record<string, string>;
@@ -24,11 +28,39 @@ interface Props {
   marchesMax: number;
   /** Le brouillon repris, écrit dans l'historique du nouveau. */
   depuis?: string | undefined;
+  /** Modifier un challenge existant que personne n'a vu, au lieu d'en créer un. */
+  modification?: Modification & { id: string };
+}
+
+/** Générer le texte n'écrit rien ; enregistrer modifie CE challenge et garde la saisie si refusé. */
+async function modifier(prev: EtatFormulairePaliers, fd: FormData): Promise<EtatFormulairePaliers> {
+  if (fd.get("geste") === "generer") return creerChallengePaliersAction(prev, fd);
+  const r = await modifierChallengePublieAction({ etat: "initial" }, fd);
+  if (r.etat !== "erreur") return prev;
+  const tous = (k: string) => fd.getAll(k).map(String);
+  const montants = tous("marche_montant");
+  const types = tous("marche_type");
+  const libelles = tous("marche_libelle");
+  return {
+    etat: "saisie",
+    tour: prev.etat === "saisie" ? prev.tour + 1 : 1,
+    message: r.message,
+    textes: Object.fromEntries([...fd.entries()].map(([k, x]) => [k, String(x)])) as Extract<
+      EtatFormulairePaliers,
+      { etat: "saisie" }
+    >["textes"],
+    marches: tous("marche_seuil").map((seuil, i) => ({
+      seuil,
+      montant: montants[i] ?? "",
+      type: types[i] ?? "",
+      libelle: libelles[i] ?? "",
+    })),
+  };
 }
 
 export function FormulaireChallengePaliers(props: Props) {
   const [etat, action, enCours] = useActionState<EtatFormulairePaliers, FormData>(
-    creerChallengePaliersAction,
+    props.modification ? modifier : creerChallengePaliersAction,
     { etat: "initial" },
   );
   const annonce = useRef<HTMLParagraphElement>(null);
@@ -41,6 +73,12 @@ export function FormulaireChallengePaliers(props: Props) {
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-4)]">
       {props.depuis ? <input type="hidden" name="depuis" value={props.depuis} /> : null}
+      {props.modification ? (
+        <>
+          <input type="hidden" name="id" value={props.modification.id} />
+          <input type="hidden" name="version" value={props.modification.version} />
+        </>
+      ) : null}
       {etat.etat === "saisie" ? (
         <p
           key={`message-${tour}`}
@@ -63,6 +101,7 @@ function Champs({
   types,
   marchesMax,
   enCours,
+  modification,
 }: Props & { valeurs: ValeursPaliers; enCours: boolean }) {
   const [marches, setMarches] = useState(() => valeurs.marches.map((m, i) => ({ ...m, cle: i })));
   const v = (k: string) => valeurs.textes[k] ?? "";
@@ -218,6 +257,9 @@ function Champs({
         defaultValue={v("reglement")}
         hint="Générez-le, puis relisez-le. Chaque niveau doit y figurer."
       />
+      {modification ? (
+        <ConfirmationModification publie={modification.publie} cartes={modification.cartes} />
+      ) : null}
       <div className="flex flex-wrap gap-[var(--space-admin-3)]">
         <button
           type="submit"
@@ -246,7 +288,11 @@ function Champs({
           disabled={enCours}
           className="admin-button"
         >
-          {enCours ? "Un instant…" : "Enregistrer le brouillon"}
+          {enCours
+            ? "Un instant…"
+            : modification
+              ? "Enregistrer les modifications"
+              : "Enregistrer le brouillon"}
         </button>
       </div>
     </>

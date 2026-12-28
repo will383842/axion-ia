@@ -17,10 +17,9 @@
     {
       "id": "regle",
       "intertitre": "Qui l'emporte entre les deux déclarations ?",
-      "accent": "l'emporte",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -33,16 +32,29 @@
             "citation": "quel que soit l'Apporteur que l'entreprise cite"
           }
         ],
-        "paragraphes": [
-          "Celui dont le formulaire a été enregistré le premier. La règle s'applique toute seule : ni l'ancienneté de la relation, ni le nombre de visites, ni le nom cité au rendez-vous ne changent rien.",
-          "Une déclaration envoyée par un autre moyen que le formulaire, par exemple un courriel, ne compte pas. Déclarez donc dès que vous avez rencontré un représentant."
+        "cartes": [
+          {
+            "titre": "La première heure enregistrée",
+            "texte": "Le formulaire enregistré le premier décide, quel que soit le nom cité ensuite par le dirigeant.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Ce qui ne pèse pas",
+            "texte": "Ni l'ancienneté de la relation ni le nombre de visites ne changent l'ordre des déclarations.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Le seul canal",
+            "texte": "Un courriel ne compte pas : déclarez par le formulaire dès que vous avez rencontré un représentant.",
+            "dessin": "fiche"
+          }
         ]
-      }
+      },
+      "accent": "l'emporte"
     },
     {
       "id": "preuve",
       "intertitre": "Comment la date est-elle prouvée ?",
-      "accent": "date",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -64,12 +76,12 @@
           "Sur simple demande, vous obtenez l'extrait relatif à vos propres déclarations.",
           "L'extrait ne révèle pas qui occupe l'entreprise."
         ]
-      }
+      },
+      "accent": "date"
     },
     {
       "id": "identite",
       "intertitre": "Saurez-vous qui est l'autre apporteur ?",
-      "accent": "qui",
       "fond": "peche",
       "bloc": {
         "type": "paragraphes",
@@ -81,14 +93,15 @@
           }
         ],
         "paragraphes": [
-          "Non. Vous apprenez seulement que l'entreprise n'est pas disponible. La réponse est la même que l'occupant soit un autre apporteur ou la société elle-même."
-        ]
-      }
+          "Non. Vous apprenez seulement que l'entreprise n'est pas disponible. La réponse reste la même, que l'occupant soit un autre apporteur ou la société."
+        ],
+        "dessin": "ecran"
+      },
+      "accent": "qui"
     },
     {
       "id": "attente",
       "intertitre": "Que devient une déclaration placée en attente ?",
-      "accent": "attente",
       "fond": "ivoire",
       "bloc": {
         "type": "frise",
@@ -127,14 +140,14 @@
             "texte": "Une déclaration restée en attente s'éteint, sans que ce soit un manquement."
           }
         ]
-      }
+      },
+      "accent": "attente"
     },
     {
       "id": "refus",
       "intertitre": "Et si l'entreprise est déjà connue d'Axion-IA.com ?",
-      "accent": "connue",
       "fond": "sable",
-      "chapo": "Certaines déclarations sont refusées d'entrée, sans que ce soit une faute.",
+      "chapo": "Vous êtes informé quand une entreprise n'est pas disponible : vous savez où porter vos efforts.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -163,22 +176,22 @@
         "lignes": [
           [
             "Cliente facturée au cours des vingt-quatre derniers mois",
-            "Déclaration refusée, avec le motif."
+            "Non déclarable, motif indiqué."
           ],
-          ["Devis de la société de moins de six mois", "Déclaration refusée."],
-          ["Devis signé mais pas entièrement facturé ni annulé", "Déclaration refusée."],
-          ["Établissement administrativement cessé", "Déclaration refusée."],
-          ["Votre propre entreprise ou celle de votre employeur", "Déclaration refusée."]
+          ["Devis de la société de moins de six mois", "Non déclarable."],
+          ["Devis signé mais pas entièrement facturé ni annulé", "Non déclarable."],
+          ["Établissement administrativement cessé", "Non déclarable."],
+          ["Votre propre entreprise ou celle de votre employeur", "Non déclarable."]
         ]
-      }
+      },
+      "accent": "connue"
     },
     {
       "id": "groupe",
       "intertitre": "Comment cela joue-t-il dans un groupe de sociétés ?",
-      "accent": "groupe",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -191,16 +204,17 @@
             "citation": "l'une des deux sociétés contrôle l'autre"
           }
         ],
-        "paragraphes": [
-          "Chaque société du groupe a son SIREN, et attribuer une filiale n'emporte rien sur la mère ni sur les sœurs. La déclaration porte sur un établissement précis, identifié par son numéro à quatorze chiffres.",
-          "Un lien de contrôle qui existait déjà au jour de la déclaration peut rattacher la commande d'une autre société. La société en décide ; vous pouvez le demander en justifiant de ce lien."
+        "points": [
+          "Chaque société du groupe a son propre SIREN : attribuer une filiale laisse libres la mère et les sœurs.",
+          "Vous déclarez un établissement précis, repéré par son numéro à quatorze chiffres.",
+          "Un lien de contrôle déjà présent peut rattacher une commande : vous pouvez le demander en le justifiant."
         ]
-      }
+      },
+      "accent": "groupe"
     },
     {
       "id": "societe",
       "intertitre": "La société peut-elle passer devant vous ?",
-      "accent": "devant",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -212,14 +226,15 @@
           }
         ],
         "paragraphes": [
-          "Elle suit la même règle d'heure que vous et les mêmes durées quand elle prend une entreprise en charge. Elle compte pour un seul occupant, avec tous ses salariés."
-        ]
-      }
+          "Elle suit la même règle d'heure et les mêmes durées que vous. Avec tous ses salariés, elle compte pour un seul occupant."
+        ],
+        "dessin": "siege"
+      },
+      "accent": "devant"
     },
     {
       "id": "situations",
       "intertitre": "Quelles rencontres peuvent mener à ce cas ?",
-      "accent": "rencontres",
       "fond": "sable",
       "bloc": {
         "type": "exemples",
@@ -239,43 +254,122 @@
           {
             "titre": "Un négociant en fournitures de bureau",
             "texte": "Son dirigeant fréquente le même cercle que vous et un autre membre. Le premier formulaire enregistré décide.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Un groupe de trois sociétés",
-            "texte": "L'une est déjà cliente. Les deux autres ont chacune leur SIREN : déclarez celle que vous avez rencontrée.",
-            "taille": "pme"
+            "texte": "L'une est déjà cliente. Les deux autres ont leur SIREN : déclarez celle que vous avez rencontrée.",
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Une association d'insertion",
-            "texte": "Un devis lui a été remis le mois dernier : votre déclaration serait refusée, avec le motif.",
-            "taille": "association-collectivite"
+            "texte": "Un devis lui a été remis le mois dernier : elle n'est pas déclarable, et vous passez à un autre contact.",
+            "taille": "association-collectivite",
+            "dessin": "table"
           }
         ]
-      }
+      },
+      "accent": "rencontres"
     }
   ],
-  "questionsIntertitre": "Et si vous n'êtes pas d'accord ?",
+  "premierClient": {
+    "intertitre": "Comment être le premier à présenter ?",
+    "accent": "le premier",
+    "connaissances": "Dès qu'un dirigeant de votre entourage a lu le flyer et donné son accord, déclarez son entreprise sans attendre.",
+    "visites": "Visitez des entreprises que peu de gens pensent à approcher : sous-traitants, négoces, bureaux d'études. Chaque accord se déclare aussitôt."
+  },
+  "questionsIntertitre": "Deux apporteurs, un dirigeant : quelles questions ?",
   "questions": [
     {
-      "question": "Pouvez-vous contester un refus ?",
-      "reponse": "Oui, par écrit. La société répond de façon motivée dans le délai prévu au contrat.",
+      "question": "Comment savoir si une entreprise est déjà réservée par quelqu'un ?",
+      "reponse": "Après avoir rencontré un de ses représentants, déclarez-la par le formulaire : vous êtes informé si elle n'est pas disponible. L'autre apporteur n'est jamais nommé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "au moyen du seul formulaire"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "l'identité de celui qui l'occupe ne lui est jamais communiquée"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je réserver une entreprise avant de l'avoir contactée ?",
+      "reponse": "Non : il faut avoir rencontré ou joint un de ses représentants avant de déclarer. Ensuite, déclarez sans tarder, puisque l'heure d'enregistrement compte.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "l'horodatage serveur le plus ancien"
+        }
+      ]
+    },
+    {
+      "question": "Le dirigeant peut-il choisir quel apporteur le représente ?",
+      "reponse": "Son choix ne change pas l'ordre : la première déclaration enregistrée prime, quel que soit l'apporteur que l'entreprise cite au rendez-vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "quel que soit l'Apporteur que l'entreprise cite"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps dure l'attente derrière un autre apporteur ?",
+      "reponse": "Une déclaration en attente s'éteint au plus tard après douze mois. Quand la place se libère, vous avez quinze jours pour déclarer à nouveau.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "s'éteint en tout état de cause douze mois"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "quinze jours pour déclarer à nouveau l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "Que faire si un membre de mon club présente le même contact ?",
+      "reponse": "Déclarez dès votre échange, sans négocier avec ce membre : l'enregistrement départage seul. Vous pouvez aussi vous accorder à l'avance sur vos contacts respectifs.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "la première déclaration ou prise en charge prime"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Comment contester un refus de déclaration d'entreprise ?",
+      "reponse": "Écrivez à la société : le refus vous est notifié avec sa catégorie, et le contrat prévoit que vous puissiez le contester, avec une réponse motivée.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "L'Apporteur peut contester un refus"
-        }
-      ]
-    },
-    {
-      "question": "Faut-il avoir rencontré l'entreprise pour la déclarer ?",
-      "reponse": "Oui : un de ses représentants doit avoir été rencontré ou joint par vous. Déclarer au hasard, pour prendre la place, n'est pas permis.",
-      "sources": [
+        },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "dont il a effectivement rencontré ou joint un représentant"
+          "citation": "Le refus est notifié avec sa catégorie"
         }
       ]
     }
@@ -297,6 +391,11 @@
   "appel": {
     "intertitre": "Un doute sur une entreprise précise ?",
     "accent": "précise",
-    "texte": "Réservez un rendez-vous pour parler de la règle de départage avant de déclarer."
+    "texte": "Prenez un rendez-vous pour regarder ensemble la règle de départage avant de déclarer."
+  },
+  "challenges": {
+    "intertitre": "Un doublon change-t-il vos challenges ?",
+    "accent": "challenges",
+    "texte": "Le challenge du moment, avec son règlement et ses dates publiés dans votre espace, porte sur vos Journées IA facturées puis payées. Une entreprise bien déclarée peut vous ouvrir la prime, ajoutée à la commission."
   }
 }

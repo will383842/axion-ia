@@ -245,6 +245,8 @@ export async function lireRapportsEspaceClient(
     },
     fusions,
     null,
+    // Sans effet ici : seules les factures sont lues, et ces rapports n'en montrent rien au client.
+    [],
   );
   if (perimetre === null) return vides;
 

@@ -34,19 +34,19 @@
           }
         ],
         "points": [
-          "Un numéro SIREN en activité, demandé pour signer comme pour être payé.",
+          "Un numéro SIREN en activité, prêt pour signer et être payé.",
           "Des portes déjà ouvertes chez des directions que vous visitez pour d'autres cartes.",
-          "L'habitude d'une rémunération qui dépend d'un résultat encaissé."
+          "L'habitude d'une rémunération liée à une vente réglée."
         ]
       }
     },
     {
       "id": "difference",
-      "intertitre": "En quoi est-ce différent de vos missions de vente ?",
-      "accent": "différent",
+      "intertitre": "En quoi est-ce plus léger que vendre ?",
+      "accent": "léger",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "site",
@@ -64,10 +64,19 @@
             "citation": "un contrat d'agence commerciale"
           }
         ],
-        "paragraphes": [
-          "Vous n'argumentez pas, vous ne chiffrez pas et vous ne concluez pas. Toute question sur l'offre revient à Axion-IA.com.",
-          "Vous n'avez aucun mandat. Le contrat n'est pas un contrat d'agence commerciale et ne vous réserve aucun secteur.",
-          "Le montant par Journée IA est un forfait, calculé sur le prix public. Le pourcentage porte notamment sur les frais de mise en service."
+        "colonnes": [
+          {
+            "titre": "Votre part",
+            "points": [
+              "Penser à une entreprise de vos comptes",
+              "Demander l'accord du décideur",
+              "La déclarer, puis reprendre votre tournée"
+            ]
+          },
+          {
+            "titre": "La part d'Axion-IA.com",
+            "points": ["Argumenter et chiffrer", "Signer le devis", "Facturer et animer la journée"]
+          }
         ]
       }
     },
@@ -109,8 +118,8 @@
             "texte": "Ni relance à faire, ni reporting, ni point hebdomadaire."
           },
           {
-            "titre": "Toucher après encaissement",
-            "texte": "Rien n'est dû à la signature seule : la facture doit être réglée."
+            "titre": "Toucher après paiement",
+            "texte": "Votre commission suit le règlement complet de la facture par le client."
           }
         ]
       }
@@ -133,8 +142,8 @@
           }
         ],
         "paragraphes": [
-          "Restez bref : une journée chez l'entreprise, pour ses équipes. Le reste se lit sur la page de l'offre.",
-          "Votre réflexe sera de vendre. Ici, le contrat vous demande justement de vous arrêter à la recommandation."
+          "Restez bref : une journée chez l'entreprise, pour ses équipes. La page de l'offre dit le reste.",
+          "Recommander suffit : vous gardez votre temps pour vos propres ventes."
         ]
       }
     },
@@ -159,17 +168,20 @@
           {
             "titre": "Un distributeur de fournitures techniques",
             "texte": "Catalogue large, comptoir, sédentaires et itinérants à coordonner.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une entreprise de transport frigorifique",
             "texte": "Exploitation, quai et facturation : les documents circulent sans arrêt.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une association de formation",
             "texte": "Inscriptions, plannings et attestations passent de main en main.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -180,7 +192,7 @@
       "accent": "accord",
       "fond": "mocha",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -188,9 +200,17 @@
             "citation": "ni à une clause de non-concurrence ou d'exclusivité"
           }
         ],
-        "paragraphes": [
-          "En signant, vous déclarez que cette activité ne heurte ni une clause de non-concurrence ni une exclusivité déjà acceptée.",
-          "Relisez vos mandats en cours. Un fabricant ou un éditeur peut avoir limité ce que vous proposez à ses clients."
+        "cartes": [
+          {
+            "titre": "Relisez vos mandats",
+            "texte": "Un fabricant ou un éditeur peut encadrer ce que vous proposez à ses clients.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Vérifiez vos clauses",
+            "texte": "En signant, vous déclarez que l'activité respecte vos engagements de non-concurrence ou d'exclusivité.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -244,11 +264,62 @@
       }
     }
   ],
-  "questionsIntertitre": "Qu'est-ce qu'un commercial veut vérifier avant ?",
+  "premierClient": {
+    "intertitre": "Quel client de votre portefeuille choisir ?",
+    "accent": "portefeuille",
+    "connaissances": "Votre portefeuille personnel contient sûrement un dirigeant qui parle d'IA. Joignez le flyer à votre prochaine visite, en plus de votre offre habituelle.",
+    "visites": "Entre deux rendez-vous, vous passez devant des dizaines d'entreprises. Profitez-en pour remettre un flyer et ouvrir une nouvelle porte."
+  },
+  "questionsIntertitre": "Que vérifier avant de commencer ?",
   "questions": [
     {
+      "question": "Un commercial indépendant peut-il ajouter l'apport d'affaires à ses missions ?",
+      "reponse": "Oui, si ses mandats le permettent. Le contrat ne demande aucune exclusivité, et cette activité se greffe sur vos visites habituelles.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+        }
+      ]
+    },
+    {
+      "question": "Quel est le revenu d'un commercial freelance qui recommande La Journée IA ?",
+      "reponse": "Il dépend des ventes payées : une commission par Journée IA réglée, puis une autre sur les frais de mise en service payés, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il signer un mandat de représentation pour recommander La Journée IA ?",
+      "reponse": "Non. C'est un contrat d'apporteur d'affaires : vous ne représentez pas Axion-IA.com, vous ne négociez pas et aucun secteur géographique ne vous est réservé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "aucun mandat ni aucune mission de représentation"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "un contrat d'agence commerciale"
+        }
+      ]
+    },
+    {
       "question": "Ai-je un minimum à apporter sur l'année ?",
-      "reponse": "Non. Aucun volume ne vous est fixé, et une longue période sans fiche n'est pas une faute.",
+      "reponse": "Aucun volume ne vous est fixé. Vous pouvez rester longtemps sans déclarer d'entreprise entre deux tournées, et ce n'est pas une faute au contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -262,8 +333,8 @@
       ]
     },
     {
-      "question": "Puis-je déclarer un compte qu'Axion-IA.com connaît déjà ?",
-      "reponse": "La fiche est alors refusée avec un motif. Un client récent ou un devis en cours empêche la réservation.",
+      "question": "Puis-je déclarer un de mes comptes qu'Axion-IA.com connaît déjà ?",
+      "reponse": "La fiche est alors refusée avec son motif, par exemple un client récent ou un devis en cours. Vous en déclarez simplement un autre.",
       "sources": [
         {
           "type": "site",
@@ -273,17 +344,17 @@
       ]
     },
     {
-      "question": "Une remise accordée au client change-t-elle ma part ?",
-      "reponse": "Oui. Le forfait baisse dans la même proportion que le prix facturé.",
+      "question": "Comment un commercial itinérant déclare-t-il une entreprise entre deux visites ?",
+      "reponse": "Depuis son lien personnel : établissement, personne rencontrée, coordonnées et date de l'échange. La fiche enregistrée réserve l'entreprise 60 jours.",
       "sources": [
         {
           "type": "plan12A",
-          "ref": "A.2"
+          "ref": "A.8"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "diminue le prix facturé"
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
         }
       ]
     }
@@ -312,9 +383,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Vos tournées passent devant des bureaux débordés ?",
+    "intertitre": "Vos tournées croisent des bureaux débordés ?",
     "accent": "débordés",
-    "texte": "Un rendez-vous permet de comparer ce contrat avec ceux que vous portez déjà."
+    "texte": "Prenez rendez-vous pour comparer ce contrat avec les cartes que vous portez déjà."
   },
-  "avantages": ["paiement", "espace-personnel", "pas-de-frais", "challenges"]
+  "avantages": ["espace-personnel", "pas-de-frais"],
+  "challenges": {
+    "intertitre": "Commercial indépendant : envie d'un challenge ?",
+    "accent": "challenge",
+    "texte": "Vous aimez vous mesurer ? Le challenge est libre et sans objectif imposé : règlement et dates dans l'espace apporteur, Journées IA facturées puis payées, et une prime en plus de votre commission."
+  }
 }

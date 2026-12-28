@@ -146,7 +146,7 @@ export function OffersEmbedPromo({ locale, tone = "canvas" }: OffersEmbedPromoPr
                 {isFr ? "Voir toutes les offres →" : "See all roles →"}
               </span>
               <span className="text-fg-muted text-[9px]">
-                {isFr ? "Propulsé par" : "Powered by"} Axion-IA
+                {isFr ? "Propulsé par" : "Powered by"} Axion-IA.com
               </span>
             </div>
           </div>

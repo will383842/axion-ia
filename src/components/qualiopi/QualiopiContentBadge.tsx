@@ -65,12 +65,12 @@ export function QualiopiContentBadge({ locale = "fr" }: { locale?: string }) {
     // relevé par l'auditrice. On dit désormais seulement que la certification
     // est en préparation, sans nommer la marque.
     const texteNonAssertif = isFr
-      ? "Axion-IA prépare la certification qualité de ses actions de formation (démarche en cours)."
-      : "Axion-IA is preparing the quality certification of its training actions (process under way).";
+      ? "Axion-IA.com prépare la certification qualité de ses actions de formation (démarche en cours)."
+      : "Axion-IA.com is preparing the quality certification of its training actions (process under way).";
 
     return (
       <aside
-        aria-label={isFr ? "Démarche qualité d'Axion-IA" : "Axion-IA quality approach"}
+        aria-label={isFr ? "Démarche qualité d'Axion-IA.com" : "Axion-IA.com quality approach"}
         data-speakable="true"
         className="mx-auto flex max-w-[52rem] flex-col items-center gap-4 rounded-xl border border-black/10 bg-black/[0.02] p-4 sm:flex-row dark:border-white/15 dark:bg-white/[0.03]"
       >
@@ -80,11 +80,11 @@ export function QualiopiContentBadge({ locale = "fr" }: { locale?: string }) {
   }
 
   const alt = isFr
-    ? "Axion-IA — organisme de formation certifié Qualiopi au titre de la catégorie Actions de formation"
-    : "Axion-IA — Qualiopi-certified training provider (training actions category)";
+    ? "Axion-IA.com — organisme de formation certifié Qualiopi au titre de la catégorie Actions de formation"
+    : "Axion-IA.com — Qualiopi-certified training provider (training actions category)";
   const text = isFr
-    ? "Axion-IA est un organisme de formation certifié Qualiopi au titre de la catégorie « Actions de formation ». Nos formations, audits et accompagnements sont finançables (OPCO, France Travail selon le dispositif et l'éligibilité)."
-    : "Axion-IA is a Qualiopi-certified training provider for the “training actions” category. Our trainings, audits and coaching can be funded (OPCO, France Travail depending on the scheme and eligibility).";
+    ? "Axion-IA.com est un organisme de formation certifié Qualiopi au titre de la catégorie « Actions de formation ». Nos formations, audits et accompagnements sont finançables (OPCO, France Travail selon le dispositif et l'éligibilité)."
+    : "Axion-IA.com is a Qualiopi-certified training provider for the “training actions” category. Our trainings, audits and coaching can be funded (OPCO, France Travail depending on the scheme and eligibility).";
 
   // F148 (D7) : aucun JSON-LD ici. Le badge émettait un second nœud `Organization` (même `@id`
   // `/#organization` que celui du layout) pour y rattacher `hasCredential` ; une page d'article
@@ -93,7 +93,9 @@ export function QualiopiContentBadge({ locale = "fr" }: { locale?: string }) {
 
   return (
     <aside
-      aria-label={isFr ? "Certification Qualiopi d'Axion-IA" : "Axion-IA Qualiopi certification"}
+      aria-label={
+        isFr ? "Certification Qualiopi d'Axion-IA.com" : "Axion-IA.com Qualiopi certification"
+      }
       data-speakable="true"
       className="mx-auto flex max-w-[52rem] flex-col items-center gap-4 rounded-xl border border-black/10 bg-black/[0.02] p-4 sm:flex-row dark:border-white/15 dark:bg-white/[0.03]"
     >

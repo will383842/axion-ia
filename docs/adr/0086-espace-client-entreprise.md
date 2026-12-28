@@ -42,7 +42,7 @@ Le plan de sécurité fait foi ; le parcours s'aligne.
 | Signature                 | Circuit existant : un jeton par pièce, émis au signataire désigné. L'espace montre « À signer » et peut redemander l'envoi ; il ne signe pas. |
 | Écritures                 | Hors V1 : lecture seule. Exceptions : déconnexion, déconnexion partout, invitation et retrait d'un membre par le Responsable (L10).           |
 | Lien                      | Usage unique, consommé au POST.                                                                                                               |
-| Plusieurs entreprises     | « Changer d'espace » ouvre une nouvelle session, après vérification du membre ; sinon un nouveau lien.                                        |
+| Plusieurs entreprises     | Un lien par entreprise. Pas de changement d'espace en V1 : reporté en L10 ou après (amendé par L7, voir plus bas).                            |
 | Journal                   | Le Responsable voit qui a accès et la date de dernière connexion, pas les pièces ouvertes.                                                    |
 | Coaching                  | Pas d'avancement par séance en V1, jamais de bilan à l'employeur (Q13).                                                                       |
 | Jeton dans l'adresse      | Aucune page HTML ne porte le jeton : gestionnaire de route, cookie de pré-entrée, redirection vers une adresse sans jeton.                    |
@@ -50,7 +50,7 @@ Le plan de sécurité fait foi ; le parcours s'aligne.
 
 ## Interrupteur
 
-`espace_client.actif` : `eteint` / `essai` / `ouvert`. **Éteint par défaut**, clé absente ou valeur inconnue = éteint. `essai` ne vaut que pour les fiches de test interne, puis pour les pilotes. Il est posé avec le premier lot qui expose quelque chose (L4) ; L1 n'a ni route ni écran.
+`espace_client.actif` : `eteint` / `essai` / `ouvert`. **Éteint par défaut**, clé absente ou valeur inconnue = éteint. Réglage illisible (base en panne) = fermé aussi, partout. Sur les quatre pages à session (accueil, documents, prestation, compte) et à l'ouverture d'une pièce, qui présente un cookie de session bien formé voit l'écran de panne, sans aucune donnée, au lieu du 404 (`acces/page.ts`) ; un visiteur sans ce cookie garde le 404, comme les pages d'accès. `essai` ne vaut que pour les fiches de test interne, puis pour les pilotes. Il est posé avec le premier lot qui expose quelque chose (L4) ; L1 n'a ni route ni écran.
 
 ## Ordre imposé des lots
 
@@ -65,7 +65,7 @@ Un lot = une PR. Une migration au plus par mise en ligne.
 | L5   | Console : inviter, rôles, retirer, couper, rapports                                                              | L4                                      |
 | L6   | **M2** et écriture du journal                                                                                    | L5                                      |
 | L7   | Espace en lecture                                                                                                | L6                                      |
-| L8   | Satisfaction agrégée et figée                                                                                    | L7                                      |
+| L8   | **M4** ; présence et satisfaction agrégées, figées                                                               | L7                                      |
 | L9   | Dates à venir, documents de projet ; **M3** si besoin                                                            | L8                                      |
 | L10  | Côté Responsable : inviter, retirer, revue annuelle                                                              | L9                                      |
 | L11a | Purges, tolérantes à une table absente                                                                           | M1 et M2 en ligne                       |
@@ -80,6 +80,7 @@ Trois ordres ne se négocient pas : le journal (L6) avant toute lecture de pièc
 | M1  | `espace_client_membres`, `espace_client_liens`, `espace_client_sessions`                | L2  |
 | M2  | `espace_client_journal`, en ajout seul, avec une sortie réservée à la purge             | L6  |
 | M3  | `espace_client_libelles_projet`, seulement si un libellé client devient nécessaire (Q4) | L9  |
+| M4  | `espace_client_restitutions`, en ajout seul, sans aucune personne                       | L8  |
 
 Toutes additives, sans énumération Postgres ni colonne sur `clients` ou `projets`.
 
@@ -166,7 +167,56 @@ Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adres
 7. **Adresse changée** : une action, pas un motif. L'ancien accès a sa ligne `membre_retire` (`retrait`), le nouveau sa ligne `adresse_changee`. Rouvrir un accès écrit en plus `membre_invite`, avec le rôle : quelqu'un qui n'entrait plus entre de nouveau.
 8. **`lien_envoye`** veut dire « créé et confié à l'envoi ». L'échec d'un e-mail se lit au journal des e-mails.
 9. **Lecture** : 50 dernières lignes dans l'onglet de la fiche, droit `gerer_espace_client`. L'entreprise ne voit jamais ce journal. L'export d'une personne rend les lignes de ses propres accès, sans l'identifiant de l'auteur.
-10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace`.
+10. **Émetteurs** : `piece_ouverte` (avec le type et l'identifiant de la pièce) vient du téléchargement (L7). `changement_espace` n'en a aucun (reporté, voir L7).
+
+## Précisions apportées par L7 : sessions
+
+1. **Pas de changement d'espace en V1.** Ni route, ni bouton, ni mention d'un autre accès : l'espace ne dit jamais qu'une adresse ouvre aussi une autre entreprise. Une demande de lien envoie déjà un lien par entreprise, et entrer dans l'une ferme, sur ce navigateur, la session de l'autre. Un second créateur de session aurait permis de la prolonger sans fin, trente jours à chaque bascule. À tous, la même phrase : « Vous suivez une autre entreprise ? Demandez un lien. »
+2. **Si un changement d'espace est fait plus tard** : dans `acces/entrer.ts`, `ouvrirSession` toujours non exportée ; la nouvelle session **hérite de l'expiration** de l'ancienne, révoquée dans la même transaction ; même empreinte d'adresse, non nulle ; accès et effacement relus sous verrou ; trace exigée ; refus identique quelle que soit la cible.
+3. **Quitter cet appareil** (`/quitter`) ferme la session du cookie. **Quitter partout** (`/quitter/partout`) ferme toutes les sessions du **seul membre** connecté, donc pour cette entreprise seulement : le bouton le dit (« pour cette entreprise »). Ni les collègues, ni l'accès de la même personne dans une autre entreprise. L'accès n'est pas retiré, et un lien reçu mais pas encore utilisé reste valable.
+4. **Toujours la même réponse** : sans cookie, avec un cookie inconnu ou au second clic, la page est la même. Une autre origine est refusée, sans rien fermer. Redirections et 404 portent `no-store`. Pas de limite de débit : un compteur en panne refuse, et empêcherait de se déconnecter.
+5. **Verrous** : la fiche, puis le membre, comme une entrée. Une entrée en cours est attendue, puis fermée. Un clic en retard, venu d'une session déjà révoquée, ne coupe pas une entrée faite depuis.
+6. **Journal** : une sortie n'y écrit pas de ligne. Le CHECK de la table n'a pas d'action pour elle, et ce lot n'a pas de migration ; écrire `acces_coupes` ou `membre_retire` à la place serait faux, dans une table qui ne se corrige pas. La trace est la date de révocation, sur chaque session. Un journal en panne n'empêche donc jamais de se déconnecter. Pour une ligne propre : migration additive du CHECK, une action `deconnexion_partout`, puis son émetteur, et décider si son échec annule la sortie.
+7. **Gardes** (`gardes-de-source.spec.ts`) : une seule création de session dans tout le code ; aucune mise à jour n'écrit autre chose que `revokedAt` ou `lastUsedAt` ; un `data` illisible est une faute ; tout POST de l'espace est déclaré, contrôle l'origine avant d'agir et ne répond que par `http.ts`. Angle mort : une session passée en paramètre sous un autre nom.
+
+## Précisions apportées par L7 (lecture et téléchargement)
+
+La lecture vit dans `src/server/espace-client/lecture/`, le téléchargement dans `src/server/espace-client/pieces/servir.ts`. Ces points l'emportent sur ceux de L1 là où ils diffèrent.
+
+1. **Aucune attestation en V1**, ni complète ni partielle : elle imprime la réussite, le score et les réserves du salarié. Le **certificat de réalisation** n'est servi qu'en session **intra** de l'entreprise ; en inter, il porte l'entreprise de la session. Remplace le point 4 de L1.
+2. **Une seule porte** : la liste et le téléchargement passent par la même clause (`lecture/pieces.ts`). Une pièce **annulée, remplacée ou spécimen** n'est jamais servie. Le fichier d'un devis ou d'une facture suit la même règle : la ligne reste, sans bouton.
+3. **Facture d'une place sans client** : servie au seul SIREN de `destinataireSiret`, jamais à l'employeur actuel de l'inscription, qui a pu changer. Sans SIRET, elle n'est servie à personne. Remplace le point 3 de L1. L'avoir suit toujours sa facture.
+4. **Session intra qui a été inter** (trace `qualiopi.session.inter_entreprises`, ou report d'une session inter, qui crée une session intra et y déplace les inscriptions) : ce qui n'y porte pas d'employeur est invisible. Dans une session toujours restée intra, une inscription sans employeur reste visible.
+5. **Date de passage** (`lecture/passage.ts`), pour la fiche et chaque fiche absorbée : la date du dernier passage tracé vers « entreprise » ; sans trace, `null` pour une fiche créée après la trace transactionnelle, sinon une date sûre. Un SIREN remplacé compte comme un passage. Le journal dit « particulier » : aucun périmètre, et une alerte dans la console. Journal illisible : erreur, jamais « rien à montrer ».
+6. **Ouvrir une pièce** : forme, débit par membre, périmètre, présence du fichier, puis, dans une même transaction, session d'accès, accès du membre et pièce relus, et trace ; enfin adresse signée de 120 secondes. Session fermée ou pièce annulée entre-temps : 404. Fichier changé entre-temps, ou base en panne : l'écran d'échec de l'espace, sans détail technique. **Sans trace, pas de pièce.** Le journal ne dit pas si l'ouverture vient d'une personne ou d'un aperçu automatique : il n'a pas de colonne pour cela.
+7. **Même 404** pour une pièce hors périmètre, hors rôle, annulée, mal formée ou absente. Aucune réponse n'est mise en cache, redirection et 404 compris. La clé de stockage n'est ni affichée ni journalisée. Elle se devine : le bucket doit être privé, à vérifier avant l'ouverture.
+8. **Présence** : « Formation réalisée », sans taux ; le taux individuel n'est même pas lu. Le taux agrégé vient avec L8, figé (voir plus bas).
+9. **Pas montrés comme prestations** : un projet perdu ou abandonné (jugement interne) ; un devis seul refusé ou expiré ; un ensemble dont **toutes** les sessions et missions sont annulées ou reportées, sans contrat de coaching ni devis vivant (ni refusé, ni expiré). La liste et le détail répondent de même : le détail est « absent ». Les pièces, factures et avoirs compris, restent dans les documents, sans prestation. La session qui en remplace une reportée rejoint le devis ou le projet de celle-ci, s'il est à l'entreprise ; sinon elle est une prestation à part.
+10. **Une convention nomme tous les inscrits.** Convention et convention tripartite, signées ou non, ne sont servies (liste et téléchargement) que si la session est **intra**, à l'entreprise, et n'a **jamais** été inter, selon la preuve du point 4, et si aucun inscrit n'y porte un autre employeur. Porter l'entreprise ne suffit pas. Une convention sans session n'est servie à personne. Le programme ne nomme personne : il suit la règle de L1. Convocation, émargement et autres pièces de session restent hors de la liste blanche. Tout type ajouté demain est tenu pour nominatif. À l'écriture dans la console, une seule règle, `refusChangementEmployeur` (`sessions/reaffectation.ts`) : une session intra n'accepte pour ses inscrits que son entreprise, ou aucun employeur ; une facture, une attestation, un certificat ou une convention émis figent l'employeur. La convention ne fige que ceux qu'elle **nomme** (`metadata.renderData.data.stagiairesNommes`) ; sans cette liste, ceux qui étaient inscrits à sa création. Limite : un nom corrigé après l'émission n'est plus reconnu. Le détour par l'inter est fermé : `refusRetourIntra` refuse le retour en intra tant qu'un inscrit a un autre employeur. Verrous : la session d'abord, la place ensuite.
+11. **Le fichier d'une facture émise au niveau d'une session** écrit lui aussi le nom de tous les inscrits. Hors du cas du point 10, la ligne reste (elle est due à l'entreprise), sans bouton ; son avoir de même. La facture d'une place ne nomme que son participant : elle n'est pas concernée.
+12. **Une pièce s'ouvre par une balise `<a>`**, jamais par `next/link`, dont le préchargement ouvrirait la pièce, et l'écrirait au journal, sans clic. Garde de source : `gardes-de-source.spec.ts`.
+
+## Précisions apportées par L8 (présence et satisfaction figées)
+
+Le calcul et la publication vivent dans `src/server/qualiopi/restitution-client/`, la lecture dans `src/server/espace-client/lecture/restitutions.ts`. **M4** (`espace_client_restitutions`) vient avant M3, qui reste réservée.
+
+1. **Une ligne par session et par entreprise**, sans aucune personne. Publiée une seule fois, par une tâche quotidienne ; toutes les entreprises d'une session le même jour, dans la même transaction. Ajout seul : ni UPDATE, ni DELETE, ni TRUNCATE, même sous le drapeau d'effacement. Aucune page et aucun geste de la console n'écrit.
+2. **Quand** : espace ouvert, session `realisee`, dossier `clos` (ADR 0060), 30 jours après le plus tardif de la fin de session et du passage à « réalisée », et pour chaque inscription retenue un questionnaire à chaud répondu, ou envoyé depuis 14 jours. Au bout de 90 jours, on publie même si un questionnaire n'est jamais parti.
+3. **Information des stagiaires d'abord (Q1)** : `RESTITUTION_DEPUIS` vaut `null` jusqu'à L11, donc rien ne se publie. Une session commencée avant cette date n'aura jamais de chiffres. Une garde refuse une constante antérieure à cette ligne : **Stagiaires informés le : aucune date**.
+4. **Qui est compté** : les inscriptions visibles de l'entreprise (clause unique de L1), hors abandon, exclusion, stagiaire effacé et banc d'essai. Présence : le taux mesuré. Satisfaction : la note du questionnaire à chaud, répondue par le stagiaire lui-même. Le verrou du dossier exige une attestation vivante, pas un taux : seules les valeurs non nulles comptent ici.
+5. **Seuil de 5 valeurs mesurées**, pour chaque chiffre à part. En dessous : masqué, définitivement, et l'effectif n'est pas écrit.
+6. **Bornes** : présence de 5 à 95 %, note de 1,2 à 4,8, appliquées avant l'enregistrement et tenues par la base. Un résultat parfait dirait la réponse de chacun. L'écran écrit « 95 % ou plus », « 4,8 ou plus » : seule une moyenne qui atteint vraiment la borne y est posée (94,6 donne 94).
+7. **Périmètre refusé** : une fiche qui n'est pas une entreprise est ignorée. Une fiche entreprise dont le périmètre ne se lit pas, ou pas en entier (fiche absorbée au journal incohérent), fait attendre **toute** la session, et la tâche le compte dans sa trace, sans créer d'alerte.
+8. **Séances d'essai** : jamais publiées, car l'espace ne les montre à personne. En état « essai », seules les sessions dont toutes les entreprises sont des fiches de test sont publiées.
+9. **Lecture** : seulement si la session est encore visible du lecteur, et si la publication date d'après le passage en entreprise de sa fiche. Deux lignes pour une session (fusion de fiches) : aucun chiffre, jamais d'addition. Table absente : aucun chiffre ; toute autre panne remonte. Le rôle Facturation ne l'interroge même pas.
+
+**Risques assumés**
+
+- Quatre collègues qui s'entendent peuvent encadrer la note du cinquième. Une moyenne de 4,8 sur 5 réponses implique que chacun a mis au moins 4. C'est la limite d'un seuil de 5 (ADR 0044) ; l'arrondi et les bornes la réduisent.
+- En intra, Responsable et Formation-RH voient déjà les heures de chacun sur les certificats : la présence moyenne ne leur apprend rien. Pour le Lecteur, elle reste une moyenne.
+- Une valeur fausse publiée ne se corrige pas. Une réponse tardive, un dossier rouvert, un effacement ou un employeur corrigé ensuite ne changent rien : la différence dirait la valeur d'une personne. Une fusion défaite ensuite non plus : la ligne garde les personnes des deux fiches, de même SIREN. Seul recours : masquer, par une PR.
+- **Condition de L11** : la fiche publique d'une formation publie aussi une moyenne. Le seuil de 5 et les paliers de 5 ne suffisent pas : si l'entreprise a tenu la seule session de la formation, 5 réponses publiques et 6 réponses restituées donnent, par différence, la note de la sixième. Avant que `RESTITUTION_DEPUIS` soit renseignée, la moyenne publique ne doit inclure une session restituable qu'en entier, avec au moins 5 autres réponses venues d'autres entreprises. Même vérification pour les indicateurs annuels publics. Un test doit tenir cette règle.
+- La relecture juridique doit couvrir ces agrégats, gardés après l'effacement d'un stagiaire.
 
 ## À faire aux lots suivants
 
@@ -177,7 +227,7 @@ Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le l
 - **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
 - **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.
 - **Vraie base (avant tout allumage).** Les clauses sont éprouvées sur une base simulée en mémoire. Un test d'intégration Postgres doit les rejouer avant de passer l'interrupteur à `essai` ou `ouvert`.
-- **Présence (L7, L8).** Si une inscription mesurée peut sortir du périmètre après publication (stagiaire effacé, employeur ou financement corrigé), le taux recalculé se lirait par différence. La présence doit alors être figée à la première publication, comme la satisfaction.
+- **Présence (L7, L8).** Tenu par L8 : la présence est figée à la publication, comme la satisfaction.
 
 ## Conséquences
 

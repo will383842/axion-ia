@@ -59,14 +59,14 @@ export function ouvrirPanneau(lien: HTMLAnchorElement): () => void {
     ["Ouvrir dans Gmail", lienGmail(lu)],
     ["Ouvrir dans Outlook", lienOutlook(lu)],
   ] as const) {
-    const a = creer("a", s.bouton, nom);
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    // La mesure d'audience suit les liens sortants au niveau du document : l'adresse, l'objet
-    // et le corps du message ne doivent pas y partir.
-    for (const type of ["click", "auxclick"]) a.addEventListener(type, (e) => e.stopPropagation());
-    actions.append(a);
+    // Un bouton, pas un lien : l'adresse, l'objet et le corps ne sont dans aucun `href`, que la
+    // mesure d'audience pourrait lire. Le clic ne remonte pas non plus jusqu'à elle.
+    const ouvrir = creer("button", s.bouton, nom);
+    ouvrir.type = "button";
+    ouvrir.addEventListener("click", () => window.open(href, "_blank", "noopener,noreferrer"));
+    for (const type of ["click", "auxclick"])
+      ouvrir.addEventListener(type, (e) => e.stopPropagation());
+    actions.append(ouvrir);
   }
 
   const bouton = creer("button", s.fermer, "Fermer");

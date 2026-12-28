@@ -1,7 +1,8 @@
 /**
  * Aide de test (aucun `describe` ici) : EXÉCUTE le script `run:` d'une étape de workflow avec un faux
  * `gh`. Le faux applique le vrai filtre `-q`/`--jq` (par `jq`) à des réponses d'API fournies par le
- * test, et note chaque appel. Une route à `null`, ou absente, répond en erreur comme une API muette.
+ * test, et note chaque appel. Une route à `null`, ou absente, répond en erreur comme une API muette
+ * (`{ coupe }` : réponse partielle puis erreur, comme un appel tué par `timeout`).
  */
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -23,6 +24,8 @@ const i = args.findIndex((a) => a === "-q" || a === "--jq");
 const route = JSON.parse(fs.readFileSync(process.env.FAUX_ROUTES, "utf8"))
   .find(([motif]) => new RegExp(motif).test(chemin));
 if (!route || route[1] === null) { process.stderr.write("HTTP 500\\n"); process.exit(1); }
+// \`{ coupe: "…" }\` : appel interrompu (délai dépassé) après avoir écrit une réponse partielle.
+if (route[1].coupe !== undefined) { process.stdout.write(route[1].coupe); process.exit(124); }
 const corps = typeof route[1] === "string" ? route[1] : JSON.stringify(route[1]);
 if (i < 0) { process.stdout.write(corps); process.exit(0); }
 const r = spawnSync("jq", ["-r", args[i + 1]], { input: corps, encoding: "utf8" });

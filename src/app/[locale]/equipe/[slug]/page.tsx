@@ -680,7 +680,8 @@ export default async function PublicAuthorPage({ params }: Props) {
                   fontSize: 14,
                 }}
               >
-                <strong>Transparence IA</strong> —{" "}
+                <strong>Transparence IA</strong>
+                {"\u00a0: "}
                 {/* 🔴 Vérification E2E 2026-07-26 — ce repli promettait que les
                     contenus « sont supervisés par l'équipe », alors que le
                     worker publie automatiquement tous les types de contenu sans

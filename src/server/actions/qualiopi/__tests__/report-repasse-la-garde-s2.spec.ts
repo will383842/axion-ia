@@ -37,12 +37,18 @@ vi.mock("@/features/admin-planning/queries", () => ({
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
+    // Verrou de facturation : toujours obtenu ici. La relecture sous verrou rend la même session.
+    $queryRaw: async () => [{ acquis: true }],
     trainingSession: {
+      findUnique: (...a: unknown[]) => mockSessionFindUnique(...a),
       create: (...a: unknown[]) => mockSessionCreate(...a),
       update: (...a: unknown[]) => mockSessionUpdate(...a),
     },
     sessionJour: { createMany: (...a: unknown[]) => mockSessionJourCreateMany(...a) },
-    enrollment: { update: (...a: unknown[]) => mockEnrollmentUpdate(...a) },
+    enrollment: {
+      findMany: async () => [],
+      update: (...a: unknown[]) => mockEnrollmentUpdate(...a),
+    },
     sessionFormateur: { createMany: (...a: unknown[]) => mockSessionFormateurCreateMany(...a) },
   };
   return {
@@ -125,7 +131,6 @@ function ancienne() {
       { trainerId: CO, role: "co_formateur", tarifHtCents: 35000 },
     ],
     formation: { dureeHeures: 14 },
-    enrollments: [],
   };
 }
 

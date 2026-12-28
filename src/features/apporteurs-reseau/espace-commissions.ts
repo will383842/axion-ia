@@ -23,6 +23,7 @@ import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
+  echeancesFigees,
   lectureGroupeeDesRegimes,
   piecesFigeesDisponible,
   regimeAuJourDEmission,
@@ -37,7 +38,8 @@ import {
   type EspaceCommissionsVue,
   type RegimeTva,
 } from "./espace-commissions-assemblage";
-import { lireEcheancesRecues } from "./facture-recue-lecture";
+import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
+import { lireEcheancesRecues, lireLignesAControler } from "./facture-recue-lecture";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -144,6 +146,9 @@ export async function lireEspaceCommissions(
   for (const [numero, factureIds] of parAutofacture)
     paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
 
+  // Facture retardée par une information manquante : l'échéance inscrite sur la pièce prime.
+  const figees = await echeancesFigees([...parAutofacture.keys()], apporteurId);
+
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(
     facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
@@ -245,8 +250,16 @@ export async function lireEspaceCommissions(
     mesPresentations.filter((x) => x.statut === "reservee").map((x) => x.id),
   );
 
+  // Prime à payer sur la facture de la personne : l'a-t-elle déjà envoyée ?
+  const facturesAControler = mesCommissions.some(
+    (c) => c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR && !c.autofactureNumero,
+  )
+    ? await lireLignesAControler(apporteurId)
+    : new Set<string>();
+
   const vue = assemblerEspaceCommissions({
     rendezVousPris,
+    facturesAControler,
     apporteurId,
     ...(lignes ? { lignes } : {}),
     presentationsSuspendues,
@@ -264,6 +277,7 @@ export async function lireEspaceCommissions(
     regimeTva: dossier.regimeTva,
     regimes,
     paiementsIntegraux,
+    ...(figees.size > 0 ? { echeancesFigees: figees } : {}),
     recues,
     maintenant,
     presentations: mesPresentations,
