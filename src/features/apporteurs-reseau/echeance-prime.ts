@@ -16,7 +16,8 @@ import { ajouterJours } from "@/lib/jours-ouvres";
 import { ECHEANCE_JOURS, jourParis } from "./autofacture-donnees";
 import type { PreuveJournee } from "./challenge-constat";
 import { etatDesRapports } from "./challenge-controle-comptage";
-import { attenteApresRapport } from "./challenge-regles";
+import { naitAuFranchissement } from "./challenge-carte-annee";
+import { attenteApresRapport, validableAPartirDe } from "./challenge-regles";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
@@ -62,6 +63,8 @@ export interface PreuveDePrime {
   jourFacture?: string;
   numero?: string;
   payeeIntegralementLe?: string | null;
+  /** Jour du dernier rapport, inscrit à la validation. */
+  rapportRemisLe?: string;
 }
 
 const midi = (a: number, m: number, j: number): Date => new Date(Date.UTC(a, m - 1, j, 12));
@@ -170,24 +173,31 @@ export function datePromise(
 
 /**
  * Pour chaque seuil, le premier jour où assez de Journées sont payées ET vérifiées ; `null` : pas encore, ou
- * illisible (les dates restent alors les plus proches).
+ * illisible (les dates restent alors les plus proches). Le rapport inscrit à la validation prime sur les
+ * dossiers du jour : une demande ou une correction plus tardive ne change pas la date d'une facture émise.
  */
 export async function verifieesAuSeuil(
   reglement: string,
   preuves: readonly PreuveDePrime[],
   seuils: readonly number[],
 ): Promise<Array<string | null>> {
-  if (attenteApresRapport(reglement) === null) return seuils.map(() => null);
+  const attente = attenteApresRapport(reglement);
+  if (attente === null) return seuils.map(() => null);
   // Une preuve sans facture lisible (saisie ancienne) : rien n'est repoussé.
   const UUID = /^[0-9a-f-]{36}$/i;
   const lisibles = preuves.every((p) => UUID.test((p as { factureId?: string }).factureId ?? ""));
   if (!lisibles || preuves.length === 0) return seuils.map(() => null);
-  const etats = await etatDesRapports({
-    reglement,
-    preuves: preuves as unknown as PreuveJournee[],
-  });
-  const pretes = etats
-    .flatMap((e, i) => (e.pretLe ? [{ le: e.pretLe, n: preuves[i]!.journees ?? 0 }] : []))
+  const etats = preuves.every((p) => p.rapportRemisLe)
+    ? []
+    : await etatDesRapports({ reglement, preuves: preuves as unknown as PreuveJournee[] });
+  const pretes = preuves
+    .flatMap((p, i) => {
+      const le =
+        p.rapportRemisLe && p.payeeIntegralementLe
+          ? validableAPartirDe(p.payeeIntegralementLe, p.rapportRemisLe, attente)
+          : etats[i]?.pretLe;
+      return le ? [{ le, n: p.journees ?? 0 }] : [];
+    })
     .sort((a, b) => a.le.localeCompare(b.le));
   return seuils.map((s) => {
     let n = 0;
@@ -251,7 +261,14 @@ async function lirePrime(id: string) {
   if (!prime) return null;
   const challenge = await prisma.challengeApporteur.findUnique({
     where: { id: prime.challengeId },
-    select: { reglement: true, seuil: true, debutLe: true, finLe: true, publieAt: true },
+    select: {
+      reglement: true,
+      seuil: true,
+      niveau: true,
+      debutLe: true,
+      finLe: true,
+      publieAt: true,
+    },
   });
   if (!challenge) return null;
   let seuils = [challenge.seuil];
@@ -284,9 +301,10 @@ async function lirePrime(id: string) {
   const verifiees = await verifieesAuSeuil(challenge.reglement, preuves, seuils);
   const publieLe = challenge.publieAt ? jourParis(challenge.publieAt) : null;
   // Une date unique au règlement : la prime ne naît qu'après le dernier jour de la période.
-  const finLe = DATE_FIXE.test(sansExemples(challenge.reglement))
-    ? (prime.fenetreFinLe ?? challenge.finLe).toISOString().slice(0, 10)
-    : null;
+  const finLe =
+    DATE_FIXE.test(sansExemples(challenge.reglement)) && !naitAuFranchissement(challenge)
+      ? (prime.fenetreFinLe ?? challenge.finLe).toISOString().slice(0, 10)
+      : null;
   const verifieLe = verifiees[seuils.indexOf(Math.min(...seuils))];
   const conditions =
     paye && !reglementSeul

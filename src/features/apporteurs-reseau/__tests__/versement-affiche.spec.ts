@@ -106,4 +106,20 @@ describe("palier d'alerte du versement de mars 2027", () => {
     const deux = groupesDeVersement([{ ...v, verifiees: 2 }], le("2027-07-03"));
     expect(phraseDuGroupe(deux[0]!, String)).toMatch(/^Primes vérifiées en juillet : 100 HT\./);
   });
+
+  it("prime due un autre mois que le paiement : jamais « vos clients ont fini de payer »", () => {
+    const v = { ...somme("2027-07-01", "2027-08-10", true), htCents: 100 };
+    const dit = (...x: Array<{ primes: number; commissions: boolean }>) =>
+      groupesDeVersement(
+        x.map((dues) => ({ ...v, dues })),
+        le("2027-07-03"),
+      ).map((g) => phraseDuGroupe(g, String));
+    const suite = " HT. À verser début août.";
+    expect(dit({ primes: 1, commissions: false })).toEqual([`Prime due en juillet : 100${suite}`]);
+    const seule = { primes: 1, commissions: false };
+    expect(dit(seule, seule)).toEqual([`Primes dues en juillet : 200${suite}`]);
+    expect(dit({ primes: 1, commissions: true })).toEqual([
+      `Commissions et primes dues en juillet : 100${suite}`,
+    ]);
+  });
 });

@@ -23,6 +23,11 @@ export interface FaitsDuVirement {
    * Absent : la pièce se raconte par le paiement des clients.
    */
   verifiees?: number | undefined;
+  /**
+   * Pièce dont une prime est devenue due un autre mois que le paiement du client (publication, fin de la
+   * période, vérification) : « vos clients ont fini de payer » y serait faux.
+   */
+  dues?: { primes: number; commissions: boolean } | undefined;
 }
 
 const jourDe = (d: Date): string =>
@@ -100,6 +105,7 @@ export interface GroupeDeVersement {
   court: string;
   phrase: string;
   verifiees?: number | undefined;
+  dues?: { primes: number; commissions: boolean } | undefined;
 }
 
 /** Un groupe par mois de paiement et par date annoncée, du plus ancien au plus récent. */
@@ -111,10 +117,12 @@ export function groupesDeVersement(
   for (const v of virements) {
     const q = quandVerse(v, maintenant);
     const mois = moisDuPaiement(v.paiement);
-    const cle = `${mois}|${q.court}|${v.verifiees ? "verifiees" : ""}`;
+    const genre = v.verifiees ? "verifiees" : v.dues ? `dues-${v.dues.commissions}` : "";
+    const cle = `${mois}|${q.court}|${genre}`;
     const connu = groupes.get(cle);
     const g = connu ?? { mois, htCents: 0, echeance: v.echeance, ...q };
     if (v.verifiees) g.verifiees = (connu?.verifiees ?? 0) + v.verifiees;
+    else if (v.dues) g.dues = { ...v.dues, primes: (connu?.dues?.primes ?? 0) + v.dues.primes };
     if (v.echeance < g.echeance) g.echeance = v.echeance;
     g.htCents = g.htCents === null || v.htCents === null ? null : g.htCents + v.htCents;
     groupes.set(cle, g);
@@ -129,6 +137,8 @@ export function phraseDuGroupe(g: GroupeDeVersement, montant: (cents: number) =>
   const somme = g.htCents === null ? "montant en vérification" : `${montant(g.htCents)} HT`;
   const quoi = g.verifiees
     ? `${g.verifiees > 1 ? "Primes vérifiées" : "Prime vérifiée"} en`
-    : "Vos clients ont fini de payer en";
+    : g.dues
+      ? `${g.dues.commissions ? "Commissions et primes dues" : g.dues.primes > 1 ? "Primes dues" : "Prime due"} en`
+      : "Vos clients ont fini de payer en";
   return `${quoi} ${nomDuMois(g.mois)} : ${somme}. ${g.phrase}`;
 }

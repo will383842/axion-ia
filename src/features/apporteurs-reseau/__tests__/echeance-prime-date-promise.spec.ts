@@ -118,6 +118,56 @@ describe("date promise par le règlement", () => {
     expect(await verifieesAuSeuil("Sans attente.", p, [1])).toEqual([null]);
   });
 
+  it("le rapport inscrit à la validation prime sur les dossiers du jour", async () => {
+    const p = [
+      {
+        ...preuve("2027-06-10"),
+        factureId: "11111111-1111-4111-8111-111111111111",
+        rapportRemisLe: "2027-06-20",
+      },
+    ];
+    // Demande écrite, puis rapport corrigé APRÈS la facture : la date ne bouge pas.
+    for (const pretLe of [null, "2027-08-18"]) {
+      etats.lus = [{ code: null, pretLe }];
+      expect(await verifieesAuSeuil(VERIF, p, [1])).toEqual(["2027-07-20"]);
+    }
+    // Une Journée sans rapport inscrit se lit encore dans les dossiers.
+    const { rapportRemisLe: _, ...sans } = p[0]!;
+    etats.lus = [
+      { code: null, pretLe: null },
+      { code: null, pretLe: "2027-08-18" },
+    ];
+    expect(await verifieesAuSeuil(VERIF, [p[0]!, sans], [1, 2])).toEqual([
+      "2027-07-20",
+      "2027-08-18",
+    ]);
+  });
+
+  it("date unique : la fin de la période compte, sauf si la prime naît au franchissement", async () => {
+    const lire = async (finLe: string) => {
+      base.prime = { challengeId: "c", preuves: [preuve("2027-03-05")] };
+      base.challenge = {
+        reglement: "Chaque niveau atteint est versé au plus tard le 10 août 2027.",
+        seuil: 1,
+        niveau: "temps_fort",
+        debutLe: new Date("2027-03-01"),
+        finLe: new Date(finLe),
+        publieAt: null,
+      };
+      const ligne = {
+        id: "l",
+        factureId: "p",
+        activite: "prime_challenge",
+        palier: null,
+        autofactureEmiseAt: null,
+        majAt: new Date("2027-05-02"),
+      };
+      return jour((await echeancesPrimes([ligne]))[0]!.conditionsLe);
+    };
+    expect(await lire("2027-04-30")).toBe("2027-04-30");
+    expect(await lire("2027-05-31")).toBe("2027-03-05");
+  });
+
   it("dit si la vérification a fini après le paiement : jamais pour un challenge de 2026", async () => {
     const lire = async (annee: number, pretLe: string) => {
       etats.lus = [{ code: null, pretLe }];

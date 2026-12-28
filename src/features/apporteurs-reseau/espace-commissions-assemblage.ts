@@ -465,6 +465,8 @@ export function assemblerEspaceCommissions(e: {
     paiements: ReadonlyMap<string, Date>;
     /** Pièces de primes vérifiées après le paiement : combien de primes. */
     verifiees?: ReadonlyMap<string, number>;
+    /** Pièces dont une prime est due un autre mois que le paiement du client. */
+    dues?: ReadonlyMap<string, { primes: number; commissions: boolean }>;
   };
   /**
    * Lot 5-E8 : reçoit, À CÔTÉ de la vue (jamais dedans), l'identifiant de la commission derrière chaque
@@ -711,6 +713,7 @@ export function assemblerEspaceCommissions(e: {
             echeance: e.recues?.get(v.numero)?.echeanceLe ?? v.echeanceLe,
             auDix: !!e.echeancesContrat?.has(v.numero),
             verifiees: e.versementMensuel!.verifiees?.get(v.numero),
+            dues: e.versementMensuel!.dues?.get(v.numero),
           },
         ]),
       )

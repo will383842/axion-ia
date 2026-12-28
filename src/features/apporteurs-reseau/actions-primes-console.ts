@@ -61,6 +61,7 @@ import {
   premierRefus,
 } from "./challenge-controle-comptage";
 import {
+  attenteApresRapport,
   challengeConstatable,
   jourParisDe,
   estPrimeRetablie,
@@ -768,9 +769,9 @@ export async function validerPrime(
       if (montant > montantVu) return refus("montant_plus_haut");
     }
 
-    // Jour du dernier rapport : la date de versement promise en dépend (« ou N jours après »).
+    // Jour du dernier rapport : la date de versement promise en dépend. Inscrit, il ne bouge plus.
     let preuvesEcrites: typeof preuves = recompte.preuves;
-    if (/jours après la remise du dernier rapport/i.test(challenge.reglement)) {
+    if (attenteApresRapport(challenge.reglement) !== null) {
       const rapports = new Map<number, string>();
       await controlerRapports({ ...comptage, rapports });
       preuvesEcrites = recompte.preuves.map((p, i) => {
