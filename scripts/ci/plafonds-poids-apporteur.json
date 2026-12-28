@@ -50,6 +50,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/entreprises/echanges": {
+      "mesure_ko": 135.4,
+      "plafond_ko": 140.4
+    },
     "/apporteur/dossier/[id]/[jeton]/entreprises/trouver": {
       "mesure_ko": 135.4,
       "plafond_ko": 140.4

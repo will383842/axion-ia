@@ -70,6 +70,7 @@ vi.mock("../../demandes/lecture", () => ({
   lireDemandesPourEspace: (...a: unknown[]) => h.lireDemandes(...a),
 }));
 
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
@@ -439,5 +440,18 @@ describe("« Mon carnet » : l'onglet et l'écran suivent le contrat, pas le seu
       );
       expect(force).not.toContain('id="carnet"');
     }
+  });
+
+  it("en « agir comme lui », le carnet reste fermé, même demandé par l'adresse", async () => {
+    h.carnet = true;
+    const rendu = async (vueDemandee?: string) =>
+      renderToStaticMarkup(
+        await VueEntreprisesV10({
+          dossier: dossier as never,
+          contexte: { ...ctxApporteur, jeton: JETON_EMPRUNT },
+          vue: vueDemandee,
+        }),
+      );
+    expect(await rendu("carnet")).toBe(await rendu());
   });
 });
