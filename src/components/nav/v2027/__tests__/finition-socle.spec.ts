@@ -96,22 +96,38 @@ describe("feuilles communes : toujours aucune couleur en dur", () => {
 });
 
 describe("socle : FAQ et boutons", () => {
-  it("🔴 une question porte un repère ouvert / fermé par défaut", () => {
-    expect(socle).toMatch(
-      /\.p27 :where\(\.p27-faq details:not\(\.p27-faq-autres\)\) > summary::after\s*\{[^}]*content:\s*"\+"/,
+  /** Corps de la règle dont le sélecteur est exactement celui-ci (vide si la règle n'existe pas). */
+  const corps = (selecteur: string): string => {
+    const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|\\})\\s*${echappe}\\s*\\{([^}]*)\\}`).exec(socle)?.[1] ?? "";
+  };
+  const question = ".p27.p27.p27 .p27-faq details:not(.p27-faq-autres) > summary";
+  const ferme = corps(`${question}::after`);
+  const ouvert = corps(".p27.p27.p27 .p27-faq details[open]:not(.p27-faq-autres) > summary::after");
+
+  it("🔴 une question porte un repère ouvert / fermé par défaut : une croix dessinée qui tourne", () => {
+    expect(ferme).toMatch(/content:\s*"";/);
+    expect(ferme).toMatch(/width:\s*14px;/);
+    expect(ferme).toMatch(/height:\s*14px;/);
+    // Les deux barres de la croix : une horizontale, une verticale.
+    expect(ferme).toMatch(
+      /linear-gradient\(var\(--color-terracotta\)[^;]*center \/ 14px 2px no-repeat/,
     );
-    expect(socle).toMatch(
-      /\.p27 :where\(\.p27-faq details\[open\]:not\(\.p27-faq-autres\)\) > summary::after\s*\{[^}]*content:\s*"\\2212"/,
+    expect(ferme).toMatch(
+      /linear-gradient\(var\(--color-terracotta\)[^;]*center \/ 2px 14px no-repeat/,
     );
+    expect(ferme).toMatch(/transform:\s*none;/);
+    expect(ouvert).toMatch(/transform:\s*rotate\(45deg\);/);
   });
 
-  it("le repère par défaut ne fixe ni taille ni graisse ni bordure (rien ne déborde sur les repères des pages)", () => {
-    const regle =
-      /\.p27 :where\(\.p27-faq details:not\(\.p27-faq-autres\)\) > summary::after\s*\{([^}]*)\}/.exec(
-        socle,
-      )?.[1] ?? "";
-    const proprietes = new Set([...regle.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]));
-    expect(proprietes).toEqual(new Set(["content", "flex", "line-height", "color"]));
+  it("le repère du socle neutralise ceux des pages (ni pastille, ni bordure, ni masque, ni second signe)", () => {
+    expect(ferme).toMatch(/position:\s*static;/);
+    expect(ferme).toMatch(/border:\s*0;/);
+    expect(ferme).toMatch(/border-radius:\s*0;/);
+    expect(ferme).toMatch(/box-shadow:\s*none;/);
+    expect(ferme).toMatch(/-webkit-mask:\s*none;/);
+    expect(ferme).toMatch(/(^|;)\s*mask:\s*none;/);
+    expect(corps(`${question}::before`)).toMatch(/content:\s*none;/);
   });
 
   it("le bouton a un retour d'appui, coupé en mouvement réduit", () => {
