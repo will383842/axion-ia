@@ -23,6 +23,7 @@ import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
 import { campagneDejaCreee, consommerJeton, MESSAGE_JETON_DEJA_PRIS } from "./garde-envoi";
+import { garderSaisie } from "./garde-saisie";
 import {
   assainirChamps,
   champsDepuisPaires,
@@ -61,7 +62,7 @@ const texte = (f: FormData, cle: string): string => {
   return typeof v === "string" ? v : "";
 };
 
-function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string): never {
+function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, gardee: boolean): never {
   const sur = assainirChamps(c);
   const q = new URLSearchParams({ nouvelle: "1", recap: "1" });
   for (const k of ["theme", "region", "nombre", "rythme", "debut"] as const) {
@@ -69,8 +70,10 @@ function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string): never 
     if (v) q.set(k, v);
   }
   for (const f of sur.famille ?? []) q.append("famille", f);
-  // La saisie ne voyage pas par l'adresse : le dire, pour qu'on ne valide pas la mauvaise liste.
-  q.set("erreur", `${erreur.slice(0, 200)} ${ZONE_REINITIALISEE}`);
+  // La saisie ne voyage pas par l'adresse. Non gardée : le dire, pour qu'on ne valide pas la
+  // mauvaise liste.
+  if (gardee) q.set("saisie", "1");
+  q.set("erreur", gardee ? erreur.slice(0, 300) : `${erreur.slice(0, 200)} ${ZONE_REINITIALISEE}`);
   redirect(`${lienConsole(prefixe, "campagnes")}?${q.toString()}#nouvelle`);
 }
 
@@ -81,17 +84,18 @@ function versLancer(prefixe: string, id: string, retour: Record<string, string>)
 export async function creerBrouillonTitres(formData: FormData): Promise<void> {
   const garde = await garder();
   if (!garde) return;
-  const { prefixe } = garde;
+  const { prefixe, admin } = garde;
+  const gardee = await garderSaisie(admin.userId, "nouvelle", texte(formData, "titres"));
   const champs = champsDepuisPaires(formData.entries());
   const maintenant = new Date();
   const lecture = lireEntrees(champs, maintenant);
-  if (!lecture.ok) versFormulaire(prefixe, champs, lecture.erreurs.join(" "));
+  if (!lecture.ok) versFormulaire(prefixe, champs, lecture.erreurs.join(" "), gardee);
   const titres = decouperTitres(texte(formData, "titres"));
-  if (titres.length === 0) versFormulaire(prefixe, champs, AUCUN_TITRE);
+  if (titres.length === 0) versFormulaire(prefixe, champs, AUCUN_TITRE, gardee);
   const trop = listeTropLongue(titres);
-  if (trop !== null) versFormulaire(prefixe, champs, trop);
+  if (trop !== null) versFormulaire(prefixe, champs, trop, gardee);
   const plan = planifierJourneeIA(lecture.entrees, titres);
-  if (!plan.ok) versFormulaire(prefixe, champs, plan.message);
+  if (!plan.ok) versFormulaire(prefixe, champs, plan.message, gardee);
 
   let erreur: string | undefined;
   let id: string | undefined;
@@ -115,7 +119,7 @@ export async function creerBrouillonTitres(formData: FormData): Promise<void> {
   }
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
-  if (!id) versFormulaire(prefixe, champs, erreur ?? "L'action n'a pas abouti.");
+  if (!id) versFormulaire(prefixe, champs, erreur ?? "L'action n'a pas abouti.", gardee);
   versLancer(prefixe, id, {});
 }
 
@@ -129,12 +133,19 @@ export async function enregistrerTitres(formData: FormData): Promise<void> {
       lienConsole(prefixe, "campagnes", { erreur: "Demande invalide : rien n'a été fait." }),
     );
   }
+  const gardee = await garderSaisie(admin.userId, id, texte(formData, "titres"));
+  const refuser = (message: string): never =>
+    versLancer(
+      prefixe,
+      id,
+      gardee
+        ? { erreur: message, saisie: "1" }
+        : { erreur: `${message} La zone montre à nouveau la liste enregistrée.` },
+    );
   const titres = decouperTitres(texte(formData, "titres"));
-  if (titres.length === 0) versLancer(prefixe, id, { erreur: AUCUN_TITRE });
+  if (titres.length === 0) refuser(AUCUN_TITRE);
   const trop = listeTropLongue(titres);
-  if (trop !== null) {
-    versLancer(prefixe, id, { erreur: `${trop} La zone montre à nouveau la liste enregistrée.` });
-  }
+  if (trop !== null) refuser(trop);
 
   let erreur: string | null;
   try {
@@ -169,7 +180,7 @@ export async function enregistrerTitres(formData: FormData): Promise<void> {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "enregistrerTitres" } });
     erreur = traduireErreurAction(e);
   }
-  if (erreur !== null) versLancer(prefixe, id, { erreur: erreur.slice(0, 300) });
+  if (erreur !== null) refuser(erreur.slice(0, 300));
 
   await logActivity({
     session: admin,

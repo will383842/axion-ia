@@ -25,12 +25,15 @@ export function Lancer({
   plan,
   peutLancer,
   erreur,
+  saisie,
 }: {
   adminPrefix: string;
   plan: PlanLancement;
   /** Lancer est réservé aux administrateurs et aux éditeurs. */
   peutLancer: boolean;
   erreur?: string | undefined;
+  /** Titres tapés avant un refus. */
+  saisie?: string | undefined;
 }) {
   const annuler = lienConsole(adminPrefix, "campagnes");
   const reprise = plan.ok ? plan.recap.statut === "paused" : plan.reprise === true;
@@ -50,7 +53,9 @@ export function Lancer({
           <strong>Action non faite.</strong> {erreur}
         </p>
       ) : null}
-      {plan.titres ? <TitresCampagne vue={plan.titres} peutLancer={peutLancer} /> : null}
+      {plan.titres ? (
+        <TitresCampagne vue={plan.titres} peutLancer={peutLancer} saisie={saisie} />
+      ) : null}
       {!plan.ok ? (
         <>
           <p role="alert" className="cc-camp-erreur">

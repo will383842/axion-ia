@@ -20,7 +20,17 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../../contrat-serveur", () => ({ rafraichirCompteurs: vi.fn() }));
-vi.mock("@/lib/redis", () => ({ redis: { set: (...a: unknown[]) => redisSet(...a) } }));
+const memoire = new Map<string, string>();
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    set: async (cle: string, valeur: string, ...a: unknown[]) => {
+      const r = await redisSet(cle, valeur, ...a);
+      memoire.set(cle, valeur);
+      return r;
+    },
+    get: async (cle: string) => memoire.get(cle) ?? null,
+  },
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
@@ -45,6 +55,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
   logActivity: (...a: unknown[]) => journal(...a),
 }));
 
+import { lireSaisie } from "../garde-saisie";
 import { creerBrouillonTitres, enregistrerTitres } from "../titres-actions";
 
 const ID = "cabc0000000000000000000001";
@@ -89,6 +100,7 @@ const REFUS_ROLE = "Votre rôle ne permet pas cette action.";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  memoire.clear();
   session.mockReturnValue(utilisateur("admin"));
   redisSet.mockResolvedValue("OK");
   doublon.mockResolvedValue(null);
@@ -135,11 +147,11 @@ describe("creerBrouillonTitres", () => {
 
   it("zone vide, liste trop longue : rien n'est créé", async () => {
     expect(erreur(await envoyer(creerBrouillonTitres, creation({ titres: " \n " })))).toBe(
-      "Ajoutez au moins un titre. La zone est revenue aux sujets proposés : vérifiez-la avant d'enregistrer.",
+      "Ajoutez au moins un titre.",
     );
     const trop = Array.from({ length: 201 }, () => "a").join("\n");
     expect(erreur(await envoyer(creerBrouillonTitres, creation({ titres: trop })))).toBe(
-      "Liste trop longue : 200 lignes au plus. Rien n'a été enregistré. La zone est revenue aux sujets proposés : vérifiez-la avant d'enregistrer.",
+      "Liste trop longue : 200 lignes au plus. Rien n'a été enregistré.",
     );
     expect(creer).not.toHaveBeenCalled();
   });
@@ -194,5 +206,30 @@ describe("appel sans session", () => {
     await expect(enregistrerTitres(modification(titre(1)))).resolves.toBeUndefined();
     expect(creer).not.toHaveBeenCalled();
     expect(upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("saisie conservée après un refus", () => {
+  it("création refusée : les titres tapés sont gardés, l'adresse le signale", async () => {
+    doublon.mockResolvedValue({ id: ID });
+    const tapes = `${titre(7)}\n${titre(8)}`;
+    const u = await envoyer(creerBrouillonTitres, creation({ titres: tapes }));
+    expect(u.searchParams.get("saisie")).toBe("1");
+    expect(erreur(u)).not.toContain("sujets proposés");
+    expect(await lireSaisie("u1", "nouvelle")).toBe(tapes);
+  });
+
+  it("enregistrement refusé : les titres tapés sont gardés pour cette campagne", async () => {
+    campagne = { ...campagne, status: "running" };
+    const u = await envoyer(enregistrerTitres, modification(titre(9)));
+    expect(u.searchParams.get("saisie")).toBe("1");
+    expect(await lireSaisie("u1", ID)).toBe(titre(9));
+  });
+
+  it("Redis en panne : l'écran dit que la zone a été réinitialisée", async () => {
+    redisSet.mockRejectedValue(new Error("panne"));
+    const u = await envoyer(creerBrouillonTitres, creation({ titres: " " }));
+    expect(u.searchParams.get("saisie")).toBeNull();
+    expect(erreur(u)).toContain("sujets proposés");
   });
 });

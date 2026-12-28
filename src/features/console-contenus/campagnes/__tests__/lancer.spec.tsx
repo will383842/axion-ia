@@ -9,7 +9,7 @@ vi.mock("../titres-actions", () => ({
 }));
 
 import { Lancer } from "../Lancer";
-import { TitresNouvelle } from "../Titres";
+import { TitresCampagne, TitresNouvelle } from "../Titres";
 import type { PlanLancement, RecapLancement } from "../lancer-pure";
 
 afterEach(cleanup);
@@ -161,6 +161,14 @@ describe("campagne à titres", () => {
     expect(container.querySelector<HTMLInputElement>('input[name="titresEmpreinte"]')?.value).toBe(
       "0123456789abcdef",
     );
+  });
+
+  it("après un refus : la zone reprend les titres tapés, pas la liste enregistrée", () => {
+    render(<TitresCampagne vue={vue} peutLancer saisie={"Mon titre tapé\nUn autre"} />);
+    const zone = screen.getByLabelText<HTMLTextAreaElement>(
+      "Sujets des articles, un titre par ligne",
+    );
+    expect(zone.value).toBe("Mon titre tapé\nUn autre");
   });
 
   it("nouvelle campagne : sujets préremplis, dix au plus, bouton brouillon", () => {

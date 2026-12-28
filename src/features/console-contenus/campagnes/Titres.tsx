@@ -23,6 +23,8 @@ function Zone({ id, defaut }: { id: string; defaut: ReadonlyArray<string> }) {
         required
         className="cc-titres-zone"
         aria-describedby={`${id}-aide`}
+        // Nouvelle zone à chaque nouveau contenu : la saisie rendue après un refus s'affiche.
+        key={defaut.join("\n")}
         defaultValue={defaut.join("\n")}
       />
       <p id={`${id}-aide`} className="cc-camp-note">
@@ -38,9 +40,12 @@ function Zone({ id, defaut }: { id: string; defaut: ReadonlyArray<string> }) {
 export function TitresNouvelle({
   entrees,
   peutLancer,
+  saisie,
 }: {
   entrees: EntreesNouvelle;
   peutLancer: boolean;
+  /** Titres tapés avant un refus. */
+  saisie?: string | undefined;
 }) {
   return (
     <section className="cc-nv-recap" aria-labelledby="titres-titre">
@@ -56,7 +61,10 @@ export function TitresNouvelle({
           <input type="hidden" name="rythme" value={entrees.rythme} />
           <input type="hidden" name="debut" value={entrees.debut} />
           <input type="hidden" name="jeton" value={randomUUID()} />
-          <Zone id="titres-nouveaux" defaut={SUJETS_JOURNEE_IA.slice(0, entrees.nombre)} />
+          <Zone
+            id="titres-nouveaux"
+            defaut={saisie?.split("\n") ?? SUJETS_JOURNEE_IA.slice(0, entrees.nombre)}
+          />
           <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Enregistrement…">
             Enregistrer en brouillon
           </SubmitButton>
@@ -69,7 +77,15 @@ export function TitresNouvelle({
 }
 
 /** Dans le bloc « Lancer » : la liste, ses problèmes ligne par ligne, le coût, la correction. */
-export function TitresCampagne({ vue, peutLancer }: { vue: VueTitres; peutLancer: boolean }) {
+export function TitresCampagne({
+  vue,
+  peutLancer,
+  saisie,
+}: {
+  vue: VueTitres;
+  peutLancer: boolean;
+  saisie?: string | undefined;
+}) {
   const n = vue.titres.length;
   return (
     <div className="cc-titres">
@@ -111,7 +127,7 @@ export function TitresCampagne({ vue, peutLancer }: { vue: VueTitres; peutLancer
       {vue.modifiable && peutLancer ? (
         <form action={enregistrerTitres} className="cc-nv-form">
           <input type="hidden" name="id" value={vue.id} />
-          <Zone id="titres-campagne" defaut={vue.titres} />
+          <Zone id="titres-campagne" defaut={saisie?.split("\n") ?? vue.titres} />
           <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Enregistrement…">
             Enregistrer les titres
           </SubmitButton>

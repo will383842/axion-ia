@@ -27,8 +27,6 @@ import {
 } from "../dedup/outline-simhash";
 
 export interface DedupGuardInput {
-  /** Titre imposé par une campagne : le même titre est refusé quel que soit le public. */
-  readonly tousPublics?: boolean;
   readonly title: string;
   readonly primaryKeyword?: string;
   readonly topicKeywords?: ReadonlyArray<string>;
@@ -89,6 +87,22 @@ const LEVENSHTEIN_THRESHOLD = 0.85;
 const LOOKBACK_LIMIT = 5000;
 
 /**
+ * Titre imposé par une campagne à liste (`offre` dans la charge utile du travail contrôlé) : déjà
+ * écrit pour un autre public, il est déjà écrit. Lu seulement quand un autre public ferait passer.
+ */
+async function titreImpose(jobId: string | undefined): Promise<boolean> {
+  if (!jobId) return false;
+  const job = await prisma.contentGenJob.findUnique({
+    where: { id: jobId },
+    select: { inputPayload: true },
+  });
+  const charge = job?.inputPayload;
+  return typeof charge === "object" && charge !== null && "offre" in charge
+    ? typeof charge.offre === "string"
+    : false;
+}
+
+/**
  * Pre-flight dedup check avant tout appel LLM.
  * Returns passed=false si match trouvé sur l'une des couches.
  *
@@ -132,10 +146,11 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
         const sameSize = job.targetAudienceSize === (input.targetAudienceSize ?? null);
         const sameOrg =
           job.targetAudienceOrganisation === (input.targetAudienceOrganisation ?? null);
-        if (input.tousPublics || (sameSize && sameOrg)) {
+        const memePublic = sameSize && sameOrg;
+        if (memePublic || (await titreImpose(input.excludeJobId))) {
           return {
             passed: false,
-            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id}${input.tousPublics ? "" : " (same audience)"}`,
+            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id}${memePublic ? " (same audience)" : ""}`,
             matchedJobId: job.id,
           };
         }
