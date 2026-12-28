@@ -80,7 +80,7 @@ export async function deleteEntryAction(input: DeleteEntryInput): Promise<Delete
 
     await revalidateAdminKbRoutes(parsed.data.id);
     if (entry.status === "published" || entry.status === "deprecated") {
-      await revalidatePublicKbRoutes(entry.type);
+      await revalidatePublicKbRoutes(entry.type, entry.translations);
 
       // Audit indexation 2026-05-15 P0-4 — soft-delete d'une entry indexée =
       // signal Google `URL_DELETED` pour désindexation rapide (~24h vs ~6 mois
