@@ -1,7 +1,7 @@
 /**
  * Famille « equipe » en 2027 (lot E6) : pastille, carte « La mission » de la proposition faite à un formateur,
- * sobriété des candidats, aucun mot ajouté aux 53 textes des formateurs indépendants. L'interrupteur reste
- * « ancienne » : on rend en aperçu.
+ * sobriété des candidats, aucun mot ajouté aux 53 textes des formateurs indépendants. Rendu forcé par l'aperçu : ne dépend
+ * pas de l'interrupteur.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import type { EmailJobName } from "@/server/queue/types";
@@ -67,9 +67,9 @@ beforeAll(async () => {
   }
 }, 180_000);
 
-describe("equipe : l'interrupteur reste éteint", () => {
-  it("la famille est « ancienne »", () => {
-    expect(EMAILS_2027.equipe).toBe("ancienne");
+describe("equipe : la famille est en service", () => {
+  it("l'interrupteur est à « v2027 »", () => {
+    expect(EMAILS_2027.equipe).toBe("v2027");
   });
 });
 

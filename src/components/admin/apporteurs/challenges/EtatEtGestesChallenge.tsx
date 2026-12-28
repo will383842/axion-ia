@@ -7,10 +7,12 @@ import type { ChallengeConsole } from "@/features/apporteurs-reseau/challenge-do
 import { lireReglagesChallenges } from "@/features/apporteurs-reseau/challenge-reglages";
 import {
   LIBELLES_RECOMPENSE,
-  NIVEAUX_CREABLES,
+  niveauxAProposer,
   TYPES_CREABLES,
 } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { textesDesRegles } from "@/features/apporteurs-reseau/challenge-regles-propres";
 import type { EtatConsoleChallenge } from "@/features/apporteurs-reseau/challenge-suspension";
+import { challengesCooptationActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-cooptation";
 
 import { FormulaireChallenge } from "./FormulaireChallenge";
 import { FormulaireChallengePaliers } from "./FormulaireChallengePaliers";
@@ -65,7 +67,8 @@ async function Modifier({ c, e }: { c: ChallengeConsole; e: EtatConsoleChallenge
       key={c.version}
       modification={{ ...modification, id: c.id }}
       marchesMax={Number(reglages.marches_max.valeur ?? 1)}
-      niveaux={Object.entries(NIVEAUX_CREABLES).map(([value, label]) => ({ value, label }))}
+      // Son propre type reste dans la liste, même réglage éteint : l'enregistrement le refuse et le dit.
+      niveaux={niveauxAProposer(challengesCooptationActifs() || e.niveau === "cooptation")}
       types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
       initial={{
         textes: {
@@ -79,6 +82,7 @@ async function Modifier({ c, e }: { c: ChallengeConsole; e: EtatConsoleChallenge
           couleurFamille: e.couleurFamille ?? "",
           accrocheEmail: e.accrocheEmail ?? "",
           reglement: c.reglement,
+          ...(e.propres ? textesDesRegles(e.propres) : {}),
         },
         marches: e.paliers.map((p) => ({
           seuil: String(p.seuilJournees),

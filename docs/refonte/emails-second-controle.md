@@ -1,6 +1,6 @@
 # E-mails 2027 : second contrôle d'affichage (26/12/2026)
 
-L'habillage 2027 reste **éteint** (`v2027/interrupteur.ts` inchangé). Aucun e-mail n'a été envoyé.
+Au moment de ce contrôle, l'habillage 2027 était **éteint** ; il a été mis en service pour les huit familles le 28/12/2026 (`v2027/interrupteur.ts`, une ligne par famille). Aucun e-mail n'a été envoyé pendant ce contrôle.
 
 ## Ce qui a été contrôlé
 

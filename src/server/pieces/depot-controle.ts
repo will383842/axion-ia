@@ -111,7 +111,7 @@ export async function controlerPiece(
   }
   let verdict: VerdictAntivirus;
   try {
-    verdict = await analyserOctets(octets, 60_000);
+    verdict = await analyserOctets(octets, 60_000, "pièce de dossier");
   } catch {
     verdict = { issue: "indisponible", raison: "erreur" };
   }
@@ -158,7 +158,7 @@ async function controlerPieceMobile(
   // 3. antivirus sur l'original
   let verdict: VerdictAntivirus;
   try {
-    verdict = await analyserOctets(octets, 60_000);
+    verdict = await analyserOctets(octets, 60_000, "pièce de dossier");
   } catch {
     verdict = { issue: "indisponible", raison: "erreur" };
   }

@@ -14,13 +14,30 @@ export function VosChallenges({
 }) {
   const ouverts = challenges.filter((c) => !c.replie);
   const replies = challenges.filter((c) => c.replie);
+  // Deux cartes ou plus : les phrases identiques sont écrites une fois, avant les cartes.
+  const commun = ouverts.length > 1;
   return (
     <section className="mt-8" data-vos-challenges="">
       <EnTeteSection titre={T.titre} phrase={challenges.length > 0 ? T.libre : T.aucun} />
+      {commun ? (
+        <div data-conditions-communes="" className="text-fg-soft mt-3 text-[18px] leading-relaxed">
+          <p className="text-fg font-bold">{T.communTitre}</p>
+          <p className="mt-1">{T.communConditions}</p>
+          <p className="mt-1">{T.rassuranceAccord}</p>
+          {ouverts.some(
+            (c) =>
+              c.avancement !== "indisponible" &&
+              c.avancement?.cumulMention &&
+              !c.vue.nonCumulAuReglement,
+          ) ? (
+            <p className="mt-1">{T.cumul}</p>
+          ) : null}
+        </div>
+      ) : null}
       {ouverts.length > 0 ? (
         <div className="mt-3 grid gap-3">
           {ouverts.map((c) => (
-            <CarteChallengeV10 key={c.vue.id} c={c} contexte={contexte} />
+            <CarteChallengeV10 key={c.vue.id} c={c} contexte={contexte} commun={commun} />
           ))}
         </div>
       ) : null}

@@ -89,10 +89,12 @@ export function Desabonnement2027({
             </div>
           ) : (
             <div className="x-vide">
-              <p>
-                Cette page nécessite un lien de désabonnement présent dans nos e-mails. Sans ce
-                lien, nous ne pouvons pas identifier votre adresse.
-              </p>
+              {bandeau?.ok ? null : (
+                <p>
+                  Cette page nécessite un lien de désabonnement présent dans nos e-mails. Sans ce
+                  lien, nous ne pouvons pas identifier votre adresse.
+                </p>
+              )}
               <p>
                 Pour exercer vos droits RGPD ou demander un retrait manuel, écrivez-nous à{" "}
                 <a className="x-lien" href={`mailto:${MAIL}`}>

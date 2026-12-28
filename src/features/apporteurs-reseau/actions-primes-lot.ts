@@ -34,8 +34,16 @@ type CodeRefusLot = "eteint" | "session" | "role" | "inconnu" | "lot_vide" | "lo
 /** `compte_change` : le nombre de Journées affiché n'est plus celui de la prime, l'attestation ne vaut plus. */
 type CodeRefusPrime = CodeErreurPrime | "compte_change";
 
+export interface PrimePartielle {
+  id: string;
+  verseCents: number;
+  attendCents: number;
+}
+
 export interface RapportLot {
   validees: string[];
+  /** Validées pour moins que la somme affichée. */
+  partielles?: PrimePartielle[];
   refusees: Array<{ id: string; code: CodeRefusPrime }>;
 }
 
@@ -48,6 +56,7 @@ export async function validerPrimesEnLot(
   challengeId: string,
   ids: readonly string[],
   vues?: Readonly<Record<string, number>>,
+  montantsVus?: Readonly<Record<string, number>>,
 ): Promise<({ ok: true } & RapportLot) | { ok: false; code: CodeRefusLot }> {
   if (!challengesConsoleActifs() || !challengesPrimesActifs() || !challengesPaliersActifs())
     return { ok: false, code: "eteint" };
@@ -78,8 +87,20 @@ export async function validerPrimesEnLot(
     else if (duChallenge.has(id)) {
       try {
         // `null` : l'écran n'a montré aucun complément, aucun n'est décidé.
-        const r = await validerPrime(id, true, "", null);
+        const r = await validerPrime(
+          id,
+          true,
+          "",
+          null,
+          ...(montantsVus ? [montantsVus[id] ?? -1] : []),
+        );
         code = r.ok ? null : r.code;
+        if (r.ok && r.verseCents !== undefined)
+          (rapport.partielles ??= []).push({
+            id,
+            verseCents: r.verseCents,
+            attendCents: r.attendCents!,
+          });
       } catch (err) {
         Sentry.captureException(erreurNeutre(err, "apporteurs"), {
           tags: { action: "apporteurs-primes-lot" },
@@ -117,12 +138,13 @@ export async function validerPrimesEnLotAction(fd: FormData): Promise<void> {
       ? `apporteurs/challenges/${challengeId}/primes`
       : "apporteurs/challenges",
   );
-  // Chaque case vaut « identifiant:Journées affichées ».
+  // Chaque case vaut « identifiant:Journées affichées:somme affichée en centimes ».
   const cases = fd.getAll("prime").map((v) => String(v).split(":"));
   const r = await validerPrimesEnLot(
     challengeId,
     cases.map(([id = ""]) => id),
     Object.fromEntries(cases.map(([id = "", nb]) => [id, Number(nb)])),
+    Object.fromEntries(cases.map(([id = "", , somme]) => [id, somme ? Number(somme) : -1])),
   );
   if (!r.ok) return redirect(`${page}?erreur=${r.code}`);
   revalidatePath(page);
@@ -130,5 +152,7 @@ export async function validerPrimesEnLotAction(fd: FormData): Promise<void> {
     lot: String(r.validees.length),
     refus: r.refusees.map((x) => `${x.id}:${x.code}`).join(","),
   });
+  if (r.partielles)
+    q.set("partiel", r.partielles.map((x) => `${x.id}:${x.verseCents}:${x.attendCents}`).join(","));
   redirect(`${page}?${q.toString()}`);
 }

@@ -28,12 +28,17 @@ export type Regle = (typeof REGLES)[number];
 
 /** Ordre imposé des blocs rendus (plan §2.2-3). `titre` s'y ajoute : le grand titre existe encore. */
 export const ORDRE_BLOCS = [
+  "logo",
   "surtitre",
   "titre",
   "ouverture",
+  "recapitulatif",
   "debut-corps",
   "fin-corps",
+  "etapes",
   "action",
+  "note-securite",
+  "raison-reception",
   "lienEspace",
   "bandeau",
   "partage",
@@ -42,6 +47,8 @@ export const ORDRE_BLOCS = [
   "politesse",
   "signature",
   "pied",
+  "desabonnement",
+  "opposition",
 ] as const;
 
 /** Sentinelle des valeurs techniques : jamais lisible dans un texte, seulement dans un `href`. */
