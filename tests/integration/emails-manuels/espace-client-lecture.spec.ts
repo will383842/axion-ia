@@ -13,6 +13,12 @@ const d = vi.hoisted(() => ({
   signer: vi.fn(),
   debit: vi.fn(),
   journalEnPanne: false,
+  informesDepuis: null as Date | null,
+}));
+vi.mock("@/server/qualiopi/espace-client/information-stagiaires", () => ({
+  get INFORMATION_STAGIAIRES_DEPUIS() {
+    return d.informesDepuis;
+  },
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next-auth", () => ({
@@ -303,6 +309,8 @@ const regler = (etat: string) =>
 beforeEach(async () => {
   await regler("ouvert");
   d.journalEnPanne = false;
+  // Informés avant toutes les sessions d'ici : la borne a ses propres essais, plus bas.
+  d.informesDepuis = new Date("2026-01-01");
   d.existe.mockReset().mockResolvedValue(true);
   d.signer.mockReset().mockResolvedValue(URL_SIGNEE);
   d.debit.mockReset().mockResolvedValue({ allowed: true });
@@ -504,6 +512,141 @@ describe("deux entreprises, une session inter commune", () => {
     for (const segment of [`session-${deB.intra}`, `session-${randomUUID()}`, "session", ""]) {
       expect(await lireMaPrestation(membreA, segment), segment).toBeNull();
     }
+  });
+});
+
+// ── Les stagiaires sont informés d'abord (Q1) ────────────────────────────────
+
+describe("pièces au nom des stagiaires", () => {
+  /** Une entreprise, une session intra et une place en inter, qui commencent à `debut`. */
+  async function decor(debut: string) {
+    const s = siren();
+    const a = await fiche({ siren: s });
+    const dates = { dateDebut: new Date(debut), dateFin: new Date(Date.parse(debut) + 3_600_000) };
+    const intra = await session({ clientId: a, statut: "realisee", ...dates });
+    const inter = await session({ interEntreprises: true, ...dates });
+    const { certificat } = await inscrire(intra);
+    const place = await inscrire(inter, a);
+    const deSession = await facture({ clientId: a, sessionId: intra });
+    const dePlace = await facture({
+      sessionId: inter,
+      enrollmentId: place.id,
+      destinataireSiret: `${s}00011`,
+    });
+    // Un avoir ne porte pas la session : elle se lit sur sa facture d'origine.
+    const avoirs = [
+      await facture({ clientId: a, avoirDeId: deSession.id }),
+      await facture({ clientId: a, avoirDeId: dePlace.id }),
+    ];
+    return {
+      a,
+      intra,
+      nominatives: [
+        await document("convention", {
+          clientId: a,
+          sessionId: intra,
+          statutSignature: "en_attente",
+        }),
+        await document("convention_tripartite", { clientId: a, sessionId: intra }),
+        certificat,
+      ],
+      facturesNominatives: [deSession, dePlace, ...avoirs],
+      libres: [
+        await devis(a),
+        await facture({ clientId: a }),
+        await document("programme", { clientId: a, sessionId: intra }),
+      ],
+      jamais: await Promise.all(
+        ["attestation", "emargement", "convocation"].map((type) =>
+          document(type, { clientId: a, sessionId: intra }),
+        ),
+      ),
+    };
+  }
+  type Decor = Awaited<ReturnType<typeof decor>>;
+
+  /** La liste, la page de la prestation et la route, sur le même décor. */
+  async function verifier(x: Decor, ouvertes: boolean) {
+    const m = await membre(x.a);
+    const lues = (await lireMesPieces(m))!;
+    const montrees = [...x.libres, ...x.facturesNominatives, ...(ouvertes ? x.nominatives : [])];
+    expect(lues.pieces.map(cle).sort()).toEqual(montrees.map(cle).sort());
+    expect(lues.remisAutrement).toBe(!ouvertes);
+
+    const servable = new Map(lues.pieces.map((p) => [p.id, p.servable]));
+    expect(x.libres.map((p) => servable.get(p.id))).toEqual([true, true, true]);
+    expect(x.facturesNominatives.map((p) => servable.get(p.id))).toEqual(
+      x.facturesNominatives.map(() => ouvertes),
+    );
+    expect(lues.pieces.filter((p) => p.signature?.etat === "a_signer")).toHaveLength(
+      ouvertes ? 1 : 0,
+    );
+
+    // Par adresse directe, identifiant connu.
+    for (const p of x.libres) expect((await ouvrir(m, p)).vers, cle(p)).toBe(URL_SIGNEE);
+    for (const p of x.nominatives) {
+      expect((await ouvrir(m, p)).statut, cle(p)).toBe(ouvertes ? 302 : 404);
+    }
+    for (const p of x.facturesNominatives) {
+      expect((await ouvrir(m, p)).vers, cle(p)).toBe(ouvertes ? URL_SIGNEE : ECHEC);
+    }
+    for (const p of x.jamais) expect((await ouvrir(m, p)).statut, cle(p)).toBe(404);
+    const servies = x.libres.length + (ouvertes ? 7 : 0);
+    expect(await ouvertures(m)).toHaveLength(servies);
+    expect(d.signer).toHaveBeenCalledTimes(servies);
+
+    const ma = (await lireMaPrestation(m, `session-${x.intra}`))!;
+    expect(ma.pieces.some((p) => p.type === "convention")).toBe(ouvertes);
+    expect(ma.prestation.sessions[0]).toMatchObject({
+      nomsOuverts: ouvertes,
+      nbInscrits: ouvertes ? 1 : null,
+    });
+  }
+
+  it("pas informés : aucune ne sort, même loin dans l'avenir ; devis, factures et programme restent", async () => {
+    d.informesDepuis = null;
+    await verifier(await decor("2099-01-01T08:00:00Z"), false);
+  });
+
+  it.each([
+    ["la veille au soir, à Paris", "2027-01-31T22:59:59.999Z", false],
+    ["le jour même, à minuit à Paris", "2027-01-31T23:00:00Z", true],
+    ["le lendemain", "2027-02-02T08:00:00Z", true],
+  ])("informés le 1er février, session commencée %s", async (_cas, debut, ouvertes) => {
+    d.informesDepuis = new Date("2027-02-01");
+    await verifier(await decor(debut), ouvertes);
+  });
+
+  it("chaque rôle : aucune pièce nominative ; le Lecteur, qui n'en voit jamais, n'en est pas averti", async () => {
+    d.informesDepuis = null;
+    const x = await decor("2027-02-01T08:00:00Z");
+    for (const role of ["responsable", "facturation", "formation_rh", "lecteur"] as const) {
+      const m = await membre(x.a, role);
+      const lues = (await lireMesPieces(m))!;
+      expect(lues.remisAutrement, role).toBe(role !== "lecteur");
+      expect(await servies(m, x.nominatives), role).toEqual([]);
+      const ids = lues.pieces.map((p) => p.id);
+      expect(
+        x.nominatives.filter((p) => ids.includes(p.id)),
+        role,
+      ).toEqual([]);
+    }
+  });
+
+  it("la session avancée avant la date pendant la requête : 404, sans trace", async () => {
+    d.informesDepuis = new Date("2027-02-01");
+    const x = await decor("2027-02-01T08:00:00Z");
+    const m = await membre(x.a);
+    d.existe.mockImplementationOnce(async () => {
+      await prisma.trainingSession.update({
+        where: { id: x.intra },
+        data: { dateDebut: new Date("2027-01-20T08:00:00Z") },
+      });
+      return true;
+    });
+    expect((await ouvrir(m, x.nominatives[0]!)).statut).toBe(404);
+    expect(d.signer).not.toHaveBeenCalled();
+    expect(await ouvertures(m)).toEqual([]);
   });
 });
 
@@ -1091,7 +1234,7 @@ describe("depuis quand la fiche est cette entreprise", () => {
     } finally {
       await prisma.$executeRawUnsafe("ALTER TABLE activity_logs_en_panne RENAME TO activity_logs");
     }
-    expect(await lireMesPieces(m)).toEqual({ pieces: [], tronque: false });
+    expect(await lireMesPieces(m)).toEqual({ pieces: [], tronque: false, remisAutrement: false });
   });
 });
 

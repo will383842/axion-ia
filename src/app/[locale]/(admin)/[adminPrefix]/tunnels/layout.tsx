@@ -16,6 +16,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { AdminPageShell } from "@/components/admin/ui";
 import { AdminTabs, type AdminTabItem } from "@/components/admin/AdminTabs";
+import { auth } from "@/auth";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -35,6 +37,9 @@ export default async function TunnelsLayout({
   const chemin = hdrs.get("x-invoke-path") ?? hdrs.get("x-pathname") ?? hdrs.get("referer") ?? "";
 
   const base = `/fr/${adminPrefix}/tunnels`;
+  // Le rédacteur et le lecteur n'ouvrent pas « Tunnel apporteurs » : pas d'onglet vers un refus.
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const avecApporteurs = peutOuvrirRubriqueApporteurs(session?.user?.role);
 
   // Ordre des tests : le plus spécifique d'abord. `/tunnels` étant un préfixe
   // des deux autres, le tester en premier rendrait les sous-onglets inactifs.
@@ -48,7 +53,9 @@ export default async function TunnelsLayout({
     { id: "ensemble", label: "Vue d'ensemble", href: base },
     { id: "prospects", label: "Tunnel diagnostic & simulateur", href: `${base}/prospects` },
     { id: "vente", label: "Tunnel de vente", href: `${base}/vente` },
-    { id: "apporteurs", label: "Tunnel apporteurs", href: `${base}/apporteurs` },
+    ...(avecApporteurs
+      ? [{ id: "apporteurs", label: "Tunnel apporteurs", href: `${base}/apporteurs` }]
+      : []),
     { id: "tour", label: "Tunnel Tour France IA", href: `${base}/tour` },
   ];
 

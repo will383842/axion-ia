@@ -326,17 +326,17 @@
 .p27 .fn-feuille button {
   min-height: 44px;
 }
-.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha) {
+.p27 .fn-feuille button:is(.bg-terracotta, .bg-mocha) {
   padding-inline: 18px;
   border-radius: var(--radius-lg);
   background: var(--color-terracotta);
   color: var(--color-paper);
   font-weight: 800;
 }
-.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha):hover:not(:disabled) {
+.p27 .fn-feuille button:is(.bg-terracotta, .bg-mocha):hover:not(:disabled) {
   background: var(--color-terracotta-deep);
 }
-.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha):disabled {
+.p27 .fn-feuille button:is(.bg-terracotta, .bg-mocha):disabled {
   background: var(--color-sand-deep);
   color: var(--color-mocha-soft);
   opacity: 1;
@@ -465,7 +465,7 @@
 .p27 .fn .efb-carte li > p:first-child {
   font-weight: 800;
 }
-.p27 .fn-feuille button:is(.bg-neutral-900, .bg-mocha) {
+.p27 .fn-feuille button:is(.bg-terracotta, .bg-mocha) {
   border-radius: var(--radius-pill);
 }
 @media (max-width: 767px) {

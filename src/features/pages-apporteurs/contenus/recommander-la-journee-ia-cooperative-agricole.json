@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-cooperative-agricole",
-  "titre": "Comment présenter La Journée IA à une coopérative agricole ?",
+  "titre": "Apporteur d'affaires : La Journée IA en coopérative",
   "description": "Apports, ristournes, assemblée : les sujets à aborder avec la direction d'une coopérative agricole, et ceux à laisser au conseil.",
   "h1": "Comment présenter La Journée IA à une coopérative agricole ?",
   "h1Accent": "coopérative",
+  "accroche": "Apports, ristournes, assemblée : la direction d'une coopérative croule sous les suivis, et votre réseau peut l'atteindre.",
   "reponse": "Abordez le lien avec les adhérents : leurs apports, leurs ristournes, leur assemblée. La direction est votre point d'entrée, et elle saura quand le conseil doit être consulté.",
   "fil": "Auprès d'une coopérative",
   "misAJour": "2026-12-27",
@@ -275,6 +276,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment présenter la coopérative à votre tour ?",
+    "accent": "coopérative",
+    "espace": "La direction partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
+    "pageWeb": "Avant le prochain conseil, la direction peut partager votre page web pour dire qui propose ce contact.",
+    "carte": "Au dépôt comme au champ, une carte à imprimer évite de dicter vos coordonnées entre deux livraisons."
+  },
   "challenges": {
     "intertitre": "Quel challenge autour des coopératives agricoles ?",
     "accent": "coopératives",

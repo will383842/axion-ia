@@ -19,6 +19,7 @@ import {
   uploadReviewPhotoAction,
   removeReviewPhotoAction,
 } from "@/features/admin-reviews/actions";
+import { retourApresAction } from "@/lib/reviews/publication-sans-photo";
 import { messageErreurDroits } from "@/features/admin-reviews/message-erreur";
 
 const EMPTY = { ok: false as const, error: "" };
@@ -39,8 +40,10 @@ const EMPTY = { ok: false as const, error: "" };
  * servent à la fois la liste et la fiche : coder la destination en dur
  * renverrait la moitié des échecs sur le mauvais écran.
  */
-async function executer(travail: () => Promise<{ ok: boolean; error?: string }>): Promise<void> {
-  let resultat: { ok: boolean; error?: string };
+type Resultat = { ok: boolean; error?: string; photoEcartee?: true };
+
+async function executer(travail: () => Promise<Resultat>): Promise<void> {
+  let resultat: Resultat;
   try {
     resultat = await travail();
   } catch (err) {
@@ -49,9 +52,13 @@ async function executer(travail: () => Promise<{ ok: boolean; error?: string }>)
     if (droits === null) throw err;
     resultat = { ok: false, error: droits };
   }
-  if (resultat.ok) return;
-
   const referer = (await headers()).get("referer");
+  if (resultat.ok) {
+    const retour = retourApresAction(referer, resultat.photoEcartee === true);
+    if (retour !== null) redirect(retour);
+    return;
+  }
+
   const message = resultat.error?.trim() || "L'opération a échoué.";
   if (referer === null) {
     // Sans page d'origine connue, se taire serait retomber exactement dans le

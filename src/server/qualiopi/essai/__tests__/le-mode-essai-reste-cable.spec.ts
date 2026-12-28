@@ -137,6 +137,32 @@ const SITES: ReadonlyArray<{ fichier: string; doit: RegExp; pourquoi: string }> 
     doit: /return avecGardeEssai\(new StubPaAdapter\(\)\)/,
     pourquoi: "tout adaptateur de Plateforme Agréée passe par la garde",
   },
+  // ── Alertes et « À traiter » ──────────────────────────────────────────────
+  {
+    fichier: "src/server/qualiopi/alertes/evaluateur.ts",
+    doit: /await ciblesDEssai\([\s\S]*?PLAFOND_CANDIDATES_PAR_REGLE\) \{/,
+    pourquoi: "les alertes d'essai sont écartées AVANT le plafond par règle",
+  },
+  {
+    fichier: "src/server/qualiopi/alertes/alertes-service.ts",
+    doit: /await fermerAlertesDEssai\(\);[\s\S]*?if \(reglesEnEchec\.length > 0\)/,
+    pourquoi: "les alertes ouvertes d'un essai se ferment même si une règle est en échec",
+  },
+  {
+    fichier: "src/server/qualiopi/parcours/echeances-service.ts",
+    doit: /\{ id: \{ in: \[\.\.\.cible\] \} \}\s*: \{\s*(?:\/\/.*\s*)?\.\.\.SESSION_REELLE,/,
+    pourquoi: "échéances toutes sessions confondues (le balayage ciblé reste entier)",
+  },
+  {
+    fichier: "src/server/qualiopi/documents/signature/pieces-en-attente.ts",
+    doit: /!estSessionReelle\(p\.session\) \|\| estNumeroEssai\(p\.numero\)/,
+    pourquoi: "pièces en attente de signature : liste et pastille",
+  },
+  {
+    fichier: "src/server/qualiopi/satisfaction/retours-en-attente.ts",
+    doit: /enrollment: INSCRIPTION_REELLE,/,
+    pourquoi: "retours de questionnaires en attente",
+  },
 ];
 
 describe("🔑 QNC L02 — chaque site garde son câblage d'essai", () => {

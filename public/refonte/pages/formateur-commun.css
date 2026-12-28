@@ -270,7 +270,7 @@
  * Blocs d'action de l'espace (suivi, émargement, réponse à une mission) : boutons en pilule de 56 px et champs à
  * angles de 18 px (charte § 9). Habillage seul : les classes visées sont celles que les composants portent déjà.
  */
-.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900, .efa-btn2, .border-neutral-900, [aria-pressed]),
+.p27 .fv button.efb-t:is(.bg-terracotta, .efa-btn2, .border-fg, [aria-pressed]),
 .p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
   display: inline-flex;
   align-items: center;
@@ -281,27 +281,27 @@
   font-size: 1rem;
   font-weight: 700;
 }
-.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900),
+.p27 .fv button.efb-t:is(.bg-terracotta),
 .p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
   border: 0;
   background: var(--color-terracotta);
   color: var(--color-paper);
 }
 /* Indisponible : aplat sable, texte lisible (jamais une simple transparence). */
-.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):disabled {
+.p27 .fv button.efb-t:is(.bg-terracotta):disabled {
   background: var(--color-sand-deep);
   color: var(--color-mocha-soft);
   opacity: 1;
 }
-.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):hover:not(:disabled),
+.p27 .fv button.efb-t:is(.bg-terracotta):hover:not(:disabled),
 .p27 .fv .efb-carte a.efb-bouton.bg-terracotta:hover {
   background: var(--color-terracotta-deep);
   opacity: 1;
 }
-.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900) {
+.p27 .fv button.efb-t:is(.efa-btn2, .border-fg) {
   border: 2px solid var(--color-fg);
 }
-.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900):hover:not(:disabled) {
+.p27 .fv button.efb-t:is(.efa-btn2, .border-fg):hover:not(:disabled) {
   background: var(--color-fg);
   color: var(--color-paper);
 }

@@ -99,6 +99,7 @@ const prestation = (n = 1, plus: Partial<Prestation> = {}): Prestation => ({
       statut: "planifiee",
       dateDebut: LOIN,
       dateFin: new Date("2099-01-19T16:00:00Z"),
+      nomsOuverts: true,
       nbInscrits: 3,
       presence: null,
     },
@@ -141,8 +142,8 @@ const compteRendu = (plus: Partial<PieceVue> = {}) =>
     signature: null,
     ...plus,
   });
-const mesPieces = (pieces: PieceVue[], tronque = false) =>
-  d.pieces.mockResolvedValue({ pieces, tronque });
+const mesPieces = (pieces: PieceVue[], tronque = false, remisAutrement = false) =>
+  d.pieces.mockResolvedValue({ pieces, tronque, remisAutrement });
 const mesPrestations = (prestations: Prestation[], tronque = false) =>
   d.prestations.mockResolvedValue({ prestations, tronque });
 const maPrestation = (p: Partial<MaPrestation> = {}) =>
@@ -398,6 +399,8 @@ describe("accueil", () => {
     mesPrestations([prestation(1, { sessions: [] })]);
     mesPieces([], true);
     expect(await html(Accueil as Page)).not.toContain("Aucun document à signer");
+    mesPieces([], false, true);
+    expect(await html(Accueil as Page)).not.toContain("Aucun document à signer");
     mesPieces([]);
     d.session.mockResolvedValue(membre("lecteur"));
     expect(await html(Accueil as Page)).not.toContain("Aucun document à signer");
@@ -416,6 +419,33 @@ describe("accueil", () => {
 
   it("aucun rang d'étape", async () => {
     expect(texte(await html(Accueil as Page))).not.toMatch(/Étape \d|sur \d/);
+  });
+});
+
+describe("documents de session remis hors de l'espace", () => {
+  const PHRASE =
+    "comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
+  const session = (nomsOuverts: boolean) => [{ ...prestation().sessions[0]!, nomsOuverts }];
+
+  it("la page des documents le dit, vide ou non, et seulement alors", async () => {
+    for (const pieces of [[], [facture]]) {
+      mesPieces(pieces, false, true);
+      const t = texte(await html(Documents as Page));
+      expect(t.split(PHRASE)).toHaveLength(2);
+      expect(t).not.toMatch(/bientôt|prochainement|à partir du/i);
+      mesPieces(pieces);
+      expect(texte(await html(Documents as Page))).not.toContain(PHRASE);
+    }
+  });
+
+  it("la page d'une prestation aussi, si l'une de ses sessions est fermée ; pas au Lecteur", async () => {
+    maPrestation({ prestation: prestation(1, { sessions: session(false) }) });
+    expect(texte(await html(Prestation as Page))).toContain(PHRASE);
+    d.session.mockResolvedValue(membre("lecteur"));
+    expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
+    d.session.mockResolvedValue(membre());
+    maPrestation({ prestation: prestation(1, { sessions: session(true) }) });
+    expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
   });
 });
 
@@ -571,6 +601,7 @@ describe("prestation", () => {
   const realisee = (plus: Partial<Prestation["sessions"][number]> = {}) => ({
     ...prestation().sessions[0]!,
     statut: "realisee",
+    nomsOuverts: true,
     nbInscrits: 37,
     presence: { phrase: "Formation réalisée", taux: null },
     ...plus,
@@ -646,7 +677,8 @@ describe("compte", () => {
       expect(h).toContain('href="/fr/espace-client/demander-acces"');
       expect(t).toContain("Mon rôle");
       // « Qui peut faire quoi ? » le dit du Responsable, et de lui seul.
-      const droits = "Responsable : voit les prestations et tous les documents, invite et retire.";
+      const droits =
+        "Responsable : voit les prestations et tous les documents de l’espace, invite et retire.";
       expect(t.split(droits)).toHaveLength(2);
       expect(t.replace(droits, "")).not.toMatch(
         /Inviter|Les personnes de l’espace|Collègue|retire/i,

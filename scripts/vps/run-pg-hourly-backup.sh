@@ -25,7 +25,7 @@ docker run --rm \
   -e TELEGRAM_CHAT_ID="$(docker exec $APP_CT printenv TELEGRAM_CHAT_ID)" \
   postgres:16-alpine \
   bash -c '
-    set -e
+    set -eo pipefail
     apk add --no-cache aws-cli openssl curl bash >/dev/null
     mkdir -p /tmp/scripts
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -o /tmp/scripts/backup-lib.sh
@@ -37,7 +37,12 @@ docker run --rm \
     PG_URL="${DIRECT_URL:-$DATABASE_URL}"; PG_URL_CLEAN="${PG_URL%%\?*}"
     START=$(date +%s)
     NAME="axion-ia-pg-hourly-${DATE_TAG}-vps.dump.gz.enc"
-    pg_dump --format=custom --no-owner --no-acl "$PG_URL_CLEAN" | gzip --best | encrypt_aes > /tmp/${NAME}
+    if ! pg_dump --format=custom --no-owner --no-acl "$PG_URL_CLEAN" | gzip --best | encrypt_aes > /tmp/${NAME}; then
+      echo "❌ Export de la base en échec : rien n est envoyé."
+      record_fail "pg_dump_hourly"
+      report_backup_run "failed" "null" "$(( $(date +%s) - START ))" "r2" "" "pg_dump_hourly"
+      exit 1
+    fi
     SIZE=$(stat -c%s /tmp/${NAME}); KEY="postgres/hourly/${NAME}"
     upload_r2 /tmp/${NAME} "$R2_BUCKET_NAME" "$KEY"
     prune_r2 "$R2_BUCKET_NAME" "postgres/hourly/" 24

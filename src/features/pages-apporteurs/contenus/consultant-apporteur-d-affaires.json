@@ -2,10 +2,11 @@
   "slug": "consultant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
-  "titre": "Consultant : recommander La Journée IA à vos clients ?",
-  "description": "Consultant indépendant : recommander La Journée IA à un client, dire votre commission et vérifier les règles de votre activité.",
+  "titre": "Consultant : devenir apporteur d'affaires en IA ?",
+  "description": "Consultant indépendant : recommandez La Journée IA à vos clients, annoncez votre commission, sans exclusivité. Les règles de votre activité à vérifier.",
   "h1": "Consultant : recommander La Journée IA à vos clients ?",
   "h1Accent": "clients",
+  "accroche": "Vos clients demandent quoi faire avec l'IA et vous craignez de sortir de votre rôle : orientez-les clairement.",
   "reponse": "Un consultant indépendant peut recommander La Journée IA à un client si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et informe Axion-IA.com du lien qui les unit.",
   "chapo": "Cette page donne une information générale, pas un conseil.",
   "fil": "Consultant",
@@ -283,6 +284,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment répondre à vos clients sur l'IA ?",
+    "accent": "vos clients",
+    "espace": "Après avoir informé votre client de ce lien, déclarez son entreprise dans votre espace et suivez la réponse donnée.",
+    "pageWeb": "Transparente, la page web à votre nom indique que vous recommandez Axion-IA.com, à distinguer de vos missions de conseil.",
+    "carte": "Lors d'un comité de direction, la carte à imprimer désigne un interlocuteur sans que la journée entre dans votre devis."
+  },
   "premierClient": {
     "intertitre": "Quel client en mission pourrait dire oui ?",
     "accent": "en mission",
@@ -307,7 +315,7 @@
     },
     {
       "question": "Comment proposer La Journée IA à un client en pleine mission de conseil ?",
-      "reponse": "Attendez que le sujet vienne, par exemple le temps perdu sur des tâches répétées, puis signalez qu'une équipe peut intervenir une journée sur place.",
+      "reponse": "Attendez que le sujet vienne, par exemple les tâches répétées qui pèsent sur l'équipe, puis signalez qu'une équipe peut intervenir une journée sur place.",
       "sources": [
         {
           "type": "plan12A",

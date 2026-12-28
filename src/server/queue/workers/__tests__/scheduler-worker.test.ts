@@ -24,7 +24,7 @@ const capturedProcessor: { fn: ((job: Job) => Promise<void>) | null } = { fn: nu
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     coverageCampaign: {
-      findMany: () => campaignFindManyMock(),
+      findMany: (args: unknown) => campaignFindManyMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
       updateMany: (args: unknown) => campaignUpdateManyMock(args),
     },
@@ -116,6 +116,16 @@ describe("content-gen-scheduler-worker", () => {
 
     expect(campaignUpdateManyMock).not.toHaveBeenCalled();
     // Pas d'erreur throw
+  });
+
+  it("S6: une campagne archivée ne démarre pas (lecture ET écriture)", async () => {
+    campaignFindManyMock.mockResolvedValue([{ id: "campaign-1", name: "Campagne 1" }]);
+    const fn = getProcessor();
+    await fn(MOCK_JOB);
+    expect(campaignFindManyMock.mock.calls[0]![0]).toMatchObject({ where: { archivedAt: null } });
+    expect(campaignUpdateManyMock.mock.calls[0]![0]).toMatchObject({
+      where: { archivedAt: null },
+    });
   });
 
   it("S5: campagne annulée entre la lecture et l'écriture (count 0) : aucune activation annoncée", async () => {

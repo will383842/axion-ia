@@ -5,7 +5,7 @@
  *   1. les TEXTES du châssis 2027 sont ceux de l'ancien, mot pour mot (aucun texte réécrit par la refonte) ;
  *   2. la mise en page suit la maquette 00 et les règles du plan § 4 (600 px, un logo, bouton VML, aucun bleu,
  *      LinkedIn seul, `<title>` = objet, texte brut qui commence par le titre) ;
- *   3. les règles de pied par famille (pas d'opposition en facturation, alertes, sécurité ; visible en informatif).
+ *   3. les règles de pied par famille (aucun réseau en facturation, alertes, sécurité ; opposition comme l'ancien châssis).
  */
 import { render } from "@react-email/render";
 import type { ReactElement } from "react";
@@ -235,14 +235,14 @@ describe("mise en page : maquette 00 et règles du plan § 4", () => {
     expect(normal.html).toContain("Le bouton ne fonctionne pas");
   });
 
-  it("l'aperçu éteint ne pose aucun châssis alternatif", () => {
+  it("le châssis 2027 se pose avec ou sans aperçu ; jamais pour un nom inconnu", () => {
     const fournir = (nom: string, apercu2027: boolean) =>
       chassisAlternatifPour(
         nom,
         { apercu2027 },
         { locale: "fr", payload: {}, subject: "x", donnees: DONNEES },
       );
-    expect(fournir("contact-confirmed", false)).toBeUndefined();
+    expect(fournir("contact-confirmed", false)).toBeTypeOf("function");
     expect(fournir("contact-confirmed", true)).toBeTypeOf("function");
     expect(fournir("nom-inconnu-d-un-worker-ancien", true)).toBeUndefined();
   });
@@ -255,11 +255,12 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     unsubscribeHref: undefined,
     oppositionHref: OPPOSITION,
     familleAncienne: "B" as const,
+    interne: false,
   };
-  it("facturation : aucun réseau et aucun lien d'opposition, en famille A comme en famille B", () => {
+  it("facturation : aucun réseau ; lien d'opposition en famille B (devis…), jamais en famille A (facture)", () => {
     const b = decisionPied({ ...entree, nom: "relance-devis-client", famille2027: "facturation" });
     expect(b.reseau).toBe(false);
-    expect(b.lien).toBeNull();
+    expect(b.lien).toEqual({ type: "opposition", href: OPPOSITION });
     const a = decisionPied({
       ...entree,
       nom: "facture-envoi",
@@ -268,13 +269,13 @@ describe("pied : qui reçoit quoi (plan § 4.5, § 4.6)", () => {
     });
     expect(a).toEqual({ reseau: false, lien: null });
   });
-  it("alertes et sécurité : ni opposition ni réseau", () => {
-    for (const [nom, famille2027] of [
-      ["qualiopi-alerte-interne", "alertes"],
-      ["formateur-magic-link", "equipe"],
-      ["gdpr-export-link", "transactionnel"],
+  it("alertes internes et sécurité (famille A) : ni opposition ni réseau", () => {
+    for (const [nom, famille2027, propre] of [
+      ["qualiopi-alerte-interne", "alertes", { interne: true }],
+      ["formateur-magic-link", "equipe", { familleAncienne: "A" }],
+      ["gdpr-export-link", "transactionnel", { familleAncienne: "A" }],
     ] as const) {
-      const d = decisionPied({ ...entree, nom, famille2027 });
+      const d = decisionPied({ ...entree, ...propre, nom, famille2027 });
       expect(d, nom).toEqual({ reseau: false, lien: null });
     }
   });
@@ -438,9 +439,19 @@ describe("blocs réutilisables", () => {
   });
 });
 
+describe("bouton sans adresse (charge ancienne ou incomplète)", () => {
+  it("le rendu ne casse pas : libellé gardé, ni lien ni version Outlook", async () => {
+    const html = await render(<Bouton href={undefined} libelle="Payer" />, { pretty: false });
+    expect(html).toContain("Payer");
+    expect(html).not.toContain("href=");
+    expect(html).not.toContain("v:roundrect");
+  });
+});
+
 describe("choix du châssis et jetons", () => {
-  it("éteint : l'ancien partout ; aperçu : le 2027 pour un nom connu seulement", () => {
-    expect(chassisPour("contact-confirmed", { apercu: false })).toBe("ancienne");
+  it("en service : le 2027 avec ou sans aperçu, pour un nom connu seulement", () => {
+    expect(chassisPour("contact-confirmed", { apercu: false })).toBe("v2027");
+    expect(chassisPour("nom-inconnu", { apercu: false })).toBe("ancienne");
     expect(chassisPour("contact-confirmed", { apercu: true })).toBe("v2027");
     expect(chassisPour("formateur-invitation-echange", { apercu: true })).toBe("v2027");
     expect(chassisPour("nom-inconnu", { apercu: true })).toBe("ancienne");

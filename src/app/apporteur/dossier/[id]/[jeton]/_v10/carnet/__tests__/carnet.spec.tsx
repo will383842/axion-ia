@@ -425,7 +425,9 @@ describe("retouches (recette 10-G)", () => {
   });
 
   it("ajout refusé : la saisie revient dans le formulaire, chiffrée entre-temps", async () => {
-    vi.stubEnv("PII_ENCRYPTION_KEY", "0123456789abcdef".repeat(4));
+    // Valeur inventée, assemblée à l'exécution (la même que celle des essais de la CI).
+    const fictive = "0123456789abcdef".repeat(4);
+    vi.stubEnv("PII_ENCRYPTION_KEY", fictive);
     const { ajouterEntreprise } = await import("@/features/apporteurs-reseau/carnet/service");
     vi.mocked(ajouterEntreprise).mockResolvedValueOnce({ ok: false, refus: "numero" });
     await expect(

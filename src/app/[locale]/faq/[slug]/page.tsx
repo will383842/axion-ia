@@ -120,7 +120,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // La description SERP reprend la réponse : même neutralisation que la page.
   // V1-3 : lecture PAR SLUG (sans plafond), jamais dans la liste plafonnée.
   const brute = await getFaqBySlug(slug);
-  const entry = brute ? neutraliserSelonInterrupteur([brute])[0] : undefined;
+  // Codes de prix `{{price:…}}` : résolus AVANT la coupe, comme dans la page. Sinon Google
+  // et les partages affichaient le code brut (30 fiches le 28/12/2026).
+  const entry = brute
+    ? resolvePriceTokensDeep(neutraliserSelonInterrupteur([brute]), locale as Locale, {
+        public: true,
+      })[0]
+    : undefined;
   if (!entry) return SOFT_404_META;
   const isFr = locale === "fr";
   const copy = getCopy(entry, locale as Locale);
@@ -175,6 +181,7 @@ export default async function FaqEntryPage({ params }: Props) {
   const faqs = resolvePriceTokensDeep(
     neutraliserSelonInterrupteur(await listFaqs()),
     locale as Locale,
+    { public: true },
   );
   // V1-3 : la liste (plafonnée) ne sert qu'aux voisines ; la fiche elle-même est
   // lue PAR SLUG, sans plafond, pour qu'une Q/R au-delà du plafond reste servie.
@@ -182,7 +189,9 @@ export default async function FaqEntryPage({ params }: Props) {
   if (!entry) {
     const directe = await getFaqBySlug(slug);
     if (directe) {
-      entry = resolvePriceTokensDeep(neutraliserSelonInterrupteur([directe]), locale as Locale)[0];
+      entry = resolvePriceTokensDeep(neutraliserSelonInterrupteur([directe]), locale as Locale, {
+        public: true,
+      })[0];
     }
   }
   if (!entry) {

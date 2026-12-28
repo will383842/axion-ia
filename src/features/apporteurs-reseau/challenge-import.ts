@@ -16,16 +16,17 @@ import {
   paliersLisibles,
   type NiveauChallenge,
 } from "./challenge-paliers";
-import { validerReglementPaliers, type Marche } from "./challenge-reglement-genere";
+import type { Marche } from "./challenge-reglement-genere";
+import { colonnesPropres, erreursDuReglement } from "./challenge-regles-propres";
 import { lireReglagesChallenges } from "./challenge-reglages";
 import {
   clauseNonLue,
-  jourEnLettres,
   jourParisDe,
   jourValide,
   periodesSeChevauchent,
   prixCiteSansEtreLu,
 } from "./challenge-regles";
+import { challengesCooptationActifs } from "./interrupteur-challenges-cooptation";
 
 export const TAILLE_MAX_CALENDRIER = 2_000_000;
 const FICHES_MAX = 100;
@@ -223,8 +224,6 @@ function lirePaliersImportes(
   return paliers;
 }
 
-const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
-
 /**
  * Le texte validé est repris tel quel : il doit dire la même chose que la fiche, dans les deux sens
  * (niveaux, période, date limite, prix, attente après le rapport, achat pour soi-même). C'est le
@@ -234,17 +233,21 @@ export function controlerContenu(v: ChallengeImporte): string[] {
   if (v.paiementJusquAu === null) return ["La date limite de paiement du client est obligatoire."];
   if (v.niveau === "mensuel" && v.debutLe.slice(0, 7) !== v.finLe.slice(0, 7))
     return ["Un challenge mensuel commence et finit dans le même mois."];
-  if (v.niveau === "cooptation" || v.niveau === "entrants_decembre")
+  if (
+    v.niveau === "entrants_decembre" ||
+    (v.niveau === "cooptation" && !challengesCooptationActifs())
+  )
     return ["Ce type de challenge ne se crée pas encore ici."];
   const deChacun = v.niveau === "demarrage";
-  const erreurs = validerReglementPaliers(v.titre, v.reglement, {
+  const erreurs = erreursDuReglement(v.titre, v.reglement, {
+    niveau: v.niveau,
     marches: v.paliers,
     debutLe: v.debutLe,
     finLe: v.finLe,
     paiementJusquAu: v.paiementJusquAu,
     prixNetMinimumCents: v.prixNetMinimumCents,
     carenceJours: v.carenceJours,
-    periodeDeChacun: deChacun,
+    propres: v,
   });
   if (
     prixCiteSansEtreLu(
@@ -256,22 +259,8 @@ export function controlerContenu(v: ChallengeImporte): string[] {
   if (clauseNonLue(v.reglement))
     erreurs.push("Le règlement porte une clause que le contrôle ne sait pas lire.");
   const propres = [v.dureeIndividuelleJours, v.departAuPlusTotLe, v.entrantsJusquAu];
-  if (!deChacun) {
-    if (propres.some((x) => x !== null))
-      erreurs.push("Durée, départ et fin des entrants : seulement pour un challenge de démarrage.");
-    return erreurs;
-  }
-  const [duree, depart, entrants] = propres as [number | null, string | null, string | null];
-  const texte = aPlat(v.reglement);
-  if (duree === null || !texte.includes(`${duree} premiers jours`))
-    erreurs.push("Le règlement ne porte pas la durée de chacun.");
-  if (depart === null || !texte.includes(`du ${jourEnLettres(depart, true)} si votre contrat`))
-    erreurs.push("Le règlement ne porte pas le départ au plus tôt.");
-  if (
-    entrants === null ||
-    !texte.includes(`parties au plus tard le ${jourEnLettres(entrants, true)}`)
-  )
-    erreurs.push("Le règlement ne porte pas la date de la dernière signature.");
+  if (!deChacun && propres.some((x) => x !== null))
+    erreurs.push("Durée, départ et fin des entrants : seulement pour un challenge de démarrage.");
   return erreurs;
 }
 
@@ -479,15 +468,10 @@ async function ecrireBrouillon(
           creePar: auteur,
           niveau: v.niveau,
           version: 1,
-          typeLigne: v.niveau === "cooptation" ? "presentes" : "marches",
+          ...colonnesPropres(v.niveau, v),
           produitsEligibles: ["journee-ia"],
           prixNetMinimumCents: v.prixNetMinimumCents,
           carenceJours: v.carenceJours,
-          dureeIndividuelleJours: v.dureeIndividuelleJours,
-          departAuPlusTotLe: jour(v.departAuPlusTotLe),
-          entrantsJusquAu: jour(v.entrantsJusquAu),
-          fenetreMois: v.fenetreMois,
-          plafondBeneficiaires: v.plafondBeneficiaires,
         },
         select: { id: true },
       });

@@ -1,6 +1,6 @@
 /** Dossiers accordés sans montant : la saisie part en centimes, l'écran dit le résultat. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const a = vi.hoisted(() => ({ saisir: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: a.refresh }) }));
@@ -18,6 +18,13 @@ const enregistrer = (saisie: string) => {
   render(<MontantsAccordesASaisir dossiers={dossiers} canWrite />);
   fireEvent.change(screen.getByLabelText(/Montant accordé.*Acme/), { target: { value: saisie } });
   fireEvent.click(screen.getAllByRole("button", { name: "Enregistrer" })[0]!);
+};
+
+/** L'alerte s'affiche un rendu AVANT que le bouton ne redevienne actif : un clic trop tôt est ignoré. */
+const recalculer = async () => {
+  const bouton = screen.getByRole<HTMLButtonElement>("button", { name: "Recalculer les parts" });
+  await waitFor(() => expect(bouton.disabled).toBe(false));
+  fireEvent.click(bouton);
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -74,12 +81,12 @@ describe("MontantsAccordesASaisir", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
 
     // Nouvel échec : la ligne reste, rien n'annonce un succès.
-    fireEvent.click(screen.getByRole("button", { name: "Recalculer les parts" }));
+    await recalculer();
     await screen.findByRole("alert");
     expect(screen.queryByRole("status")).toBeNull();
 
     a.saisir.mockResolvedValue({ data: { dossierId: "d-1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Recalculer les parts" }));
+    await recalculer();
     expect((await screen.findByRole("status")).textContent).toBe("Parts du dossier recalculées.");
     expect(screen.queryByRole("button")).toBeNull();
     expect(a.saisir.mock.calls).toEqual(

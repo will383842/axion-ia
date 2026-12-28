@@ -1,9 +1,10 @@
 {
   "slug": "vivre-de-l-apport-d-affaires",
-  "titre": "Peut-on vivre de l'apport d'affaires ?",
+  "titre": "Peut-on vivre comme apporteur d'affaires ?",
   "description": "Faire de l'apport d'affaires une activité suivie : les étapes, les leviers entre vos mains, les montants à lire et la façon de démarrer.",
   "h1": "Peut-on vivre de l'apport d'affaires ?",
   "h1Accent": "vivre",
+  "accroche": "Des revenus irréguliers rendent prudent : mesurez chaque étape avant de compter sur cette activité pour vos dépenses.",
   "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et vos relations en sont le premier moteur. Cette page montre les étapes et comment comparer vos commissions possibles à vos dépenses.",
   "fil": "En vivre",
   "misAJour": "2026-12-27",
@@ -306,6 +307,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment piloter cette activité pas à pas ?",
+    "accent": "piloter",
+    "espace": "Comparez vos dépenses aux commissions visibles dans votre espace, en distinguant les commandes payées des simples espoirs.",
+    "pageWeb": "Plus de dirigeants informés, c'est plus de conversations possibles : partagez largement, autour de vous, la page à votre nom.",
+    "carte": "Ajoutez à vos démarches une carte à imprimer, à remettre lors de rencontres avec des responsables qui décident."
+  },
   "premierClient": {
     "intertitre": "Comment bâtir une activité régulière ?",
     "accent": "activité régulière",

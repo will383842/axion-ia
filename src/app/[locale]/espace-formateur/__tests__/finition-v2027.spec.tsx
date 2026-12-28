@@ -113,11 +113,11 @@ describe("fiche d'une formation", () => {
     const css = feuille("formateur-formation");
     expect(css).toMatch(/\.fn-feuille button \{[^}]*min-height: 44px/);
     expect(css).toMatch(
-      /\.fn-feuille button:is\(\.bg-neutral-900, \.bg-mocha\) \{[^}]*background: var\(--color-terracotta\)/,
+      /\.fn-feuille button:is\(\.bg-terracotta, \.bg-mocha\) \{[^}]*background: var\(--color-terracotta\)/,
     );
     // Les classes visées sont bien celles des boutons d'action des composants partagés.
     const lire = (f: string) => readFileSync(`src/components/espace-formateur/${f}.tsx`, "utf8");
-    expect(lire("EmargementGroupe")).toContain("bg-neutral-900");
+    expect(lire("EmargementGroupe")).toContain("bg-terracotta");
     expect(lire("SignatureDocument")).toContain("bg-mocha");
   });
 });

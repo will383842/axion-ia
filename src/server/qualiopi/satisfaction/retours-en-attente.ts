@@ -16,6 +16,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { INSCRIPTION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import type { QuestionnaireType } from "../../../../prisma/generated/client";
 
 export interface RetourEnAttente {
@@ -49,6 +50,7 @@ export async function listerRetoursEnAttente(): Promise<RetourEnAttente[]> {
       where: {
         reponduAt: null,
         envoyeAt: { not: null, gte: plafond90j },
+        enrollment: INSCRIPTION_REELLE,
       },
       orderBy: { envoyeAt: "asc" },
       take: 50,

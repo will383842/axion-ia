@@ -1,9 +1,10 @@
 {
   "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez",
-  "titre": "Comment parler d'IA à un dirigeant que vous connaissez ?",
+  "titre": "Apporteur d'affaires : comment parler d'IA ?",
   "description": "Une question sur une tâche qui lui pèse, quelques mots à éviter et le bon moment pour proposer un échange avec Axion-IA.com.",
   "h1": "Comment parler d'IA à un dirigeant que vous connaissez ?",
   "h1Accent": "IA",
+  "accroche": "Parler d'IA à un proche dirigeant gêne, par peur d'abîmer la relation en jouant soudain au commercial.",
   "reponse": "Partez d'une tâche qui lui prend du temps, pas de la technique. Une seule question suffit, puis vous proposez un échange avec Axion-IA.com.",
   "fil": "Parler d'IA",
   "misAJour": "2026-12-27",
@@ -245,6 +246,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et après votre première question, quoi montrer ?",
+    "accent": "première question",
+    "espace": "Son intérêt se confirme : avec son feu vert, saisissez l'entreprise dans votre espace personnel avant le rendez-vous.",
+    "pageWeb": "Au lieu d'un long discours entre amis, proposez votre page web, qu'il consultera seul et sans pression.",
+    "carte": "Posée près du café, une carte à imprimer lui laisse scanner le QR et découvrir votre page plus tard."
+  },
   "premierClient": {
     "intertitre": "Quel support poser sur la table ?",
     "accent": "sur la table",

@@ -113,9 +113,10 @@ describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (nom, rendre) => {
 
   it("téléphone : la barre du bas n'a pas « Ma page web » (dans la feuille « Plus »), l'en-tête la porte", () => {
     const html = rendre();
-    const bas = /<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha[\s\S]*?<\/nav>/.exec(
-      html,
-    )?.[0] as string;
+    const bas =
+      /<nav aria-label="Navigation de l&#x27;espace" class="bg-(?:mocha|paper)[\s\S]*?<\/nav>/.exec(
+        html,
+      )?.[0] as string;
     const casesBarre = bas.replace(/<(dialog|details)[\s\S]*$/, "");
     // Ancien cadre : 4 liens. V10 : 3 liens (Accueil, Entreprises, Commissions) + le bouton « Plus » = 4 cases à 18 px.
     const v10 = nom === "cadre V10";

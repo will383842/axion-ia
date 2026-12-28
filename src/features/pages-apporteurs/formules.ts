@@ -26,37 +26,19 @@ export const ETIQUETTES_FORMULE = [
 
 /** Article 4.6 du contrat. Phrase constante, chiffres lus dans les règles ; refusée dans les contenus. */
 export function ligneParrainage(): string {
-  return `Parrainage\u00a0: vous présentez un futur apporteur et recevez ${PARRAINAGE_BPS / 100}\u00a0% de ses commissions, sur les commandes signées dans les ${PARRAINAGE_MOIS} mois. Un seul niveau, à titre indicatif, selon le contrat.`;
+  return `Parrainage\u00a0: vous recevez ${PARRAINAGE_BPS / 100}\u00a0% des commissions de votre filleul, commandes signées sous ${PARRAINAGE_MOIS} mois. Un seul niveau, à titre indicatif, selon le contrat.`;
 }
 
 /** Deux paragraphes (40 mots au plus chacun). Le détail (avoir, remise) est dans le contrat, pas ici (Will, 27/12/2026). */
 export function conditions(c: ChiffresPages): readonly string[] {
   if (!c.affiches) return [COMMISSION_QUALITATIVE.prudence];
   return [
-    "La commission est due quand le client a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat, à lire avant de signer.",
-    "Montants hors taxes, avant vos cotisations, pour une Journée IA vendue au prix public. Avec un SIREN actif, vous signez sans frais d'entrée ni exclusivité.",
+    "Commission due quand le client a payé toute sa facture. Conditions au contrat, à lire avant de signer.",
+    "Montants hors taxes, avant cotisations, Journée IA au prix public. SIREN actif demandé.",
   ];
 }
 
-export interface Repere {
-  fort: string;
-  texte: string;
-}
-
-/** La bande de repères sous le haut de page : les deux montants, les challenges, l'entrée libre. */
-export function reperes(c: ChiffresPages): readonly Repere[] {
-  return [
-    ...(c.affiches
-      ? [
-          { fort: `${c.commission}\u00a0HT`, texte: "par Journée IA payée" },
-          { fort: c.taux, texte: "des frais de mise en service payés" },
-        ]
-      : [{ fort: "Une commission", texte: "sur chaque Journée IA payée" }]),
-    { fort: "Challenges", texte: "chaque mois, avec des primes en plus" },
-    { fort: "Entrée libre", texte: "sans frais d'entrée ni exclusivité" },
-  ];
-}
-
+/** Sous les pastilles du haut de page. */
 export function mentionReperes(c: ChiffresPages): string {
   return c.affiches ? "À titre indicatif, selon le contrat." : "Selon le contrat.";
 }
@@ -70,14 +52,11 @@ export const TEMPS_DU_CHALLENGE = [
 
 /** Les flyers montrés dans la section « premier client » (miniatures de l'espace apporteur). */
 export const FLYERS = [
-  { fichier: "journee-ia", titre: "La Journée IA" },
+  { fichier: "services", titre: "Nos services" },
   { fichier: "formation", titre: "Les formations IA" },
   { fichier: "audit", titre: "L'audit IA" },
   { fichier: "mise-en-place", titre: "La mise en place" },
 ] as const;
-
-/** Les deux façons de remettre un flyer : l'intitulé est commun, le texte est propre à chaque page. */
-export const PISTES = ["Autour de vous", "Entreprise par entreprise"] as const;
 
 export const ETAPES_DU_FLYER = [
   "Imprimez vos flyers",
@@ -85,9 +64,9 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Modèles au nom d'une personne fictive. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Noms fictifs. Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
-} votre nom, prêtes à imprimer.`;
+} votre nom.`;
 
 /** Sous le montant d'un palier : la condition fait partie de la phrase. */
 export function textePalier(nombre: number): string {

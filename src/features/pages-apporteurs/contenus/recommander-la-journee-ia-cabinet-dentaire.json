@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-cabinet-dentaire",
-  "titre": "Comment présenter La Journée IA à un cabinet dentaire ?",
+  "titre": "Apporteur d'affaires : La Journée IA en cabinet dentaire",
   "description": "Agenda, fauteuils libres, stocks : de quoi parler à un cabinet dentaire sans jamais toucher au soin ni aux dossiers des patients.",
   "h1": "Comment présenter La Journée IA à un cabinet dentaire ?",
   "h1Accent": "dentaire",
+  "accroche": "Au fauteuil, vous entendez parler d'agenda troué sans oser conseiller : La Journée IA vous donne un sujet précis.",
   "reponse": "Parlez du secrétariat et de l'intendance : l'agenda qui se troue, les commandes faites dans l'urgence. Laissez dehors le soin et les dossiers des patients, et dites-le avant tout le reste.",
   "fil": "Auprès d'un cabinet dentaire",
   "misAJour": "2026-12-27",
@@ -262,6 +263,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que dire du secrétariat au dentiste ?",
+    "accent": "secrétariat",
+    "espace": "Dans votre espace, le cabinet se déclare avec ses coordonnées professionnelles, jamais avec la moindre donnée de patient.",
+    "pageWeb": "Entre deux rendez-vous, le praticien peut lire votre page web et décider s'il souhaite être contacté.",
+    "carte": "Posez à l'accueil une carte à imprimer au code QR, que l'assistante pourra remettre au praticien."
+  },
   "challenges": {
     "intertitre": "Un challenge quand on côtoie des dentistes ?",
     "accent": "dentistes",

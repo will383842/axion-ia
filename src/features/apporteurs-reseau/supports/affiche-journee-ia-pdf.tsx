@@ -1229,7 +1229,7 @@ function Verso({ m, fp }: { m: ModeleAffiche; fp: number }) {
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: mm(1.3) }}>
-            <Texte style={ts(12, K.texte, { fontWeight: GRAS })}>
+            <Texte style={ts(11, K.texte, { fontWeight: GRAS })}>
               {t(tab.titre1)}
               <Italique>{tab.titre2}</Italique>
               {t(tab.titre3)}
@@ -1250,9 +1250,7 @@ function Verso({ m, fp }: { m: ModeleAffiche; fp: number }) {
                 paddingHorizontal: mm(2),
               }}
             >
-              <Texte style={ts(8, K.encre, { fontWeight: GRAS, letterSpacing: 0.5 })}>
-                {t(tab.badge)}
-              </Texte>
+              <Texte style={ts(8, K.encre, { fontWeight: GRAS })}>{t(tab.badge)}</Texte>
             </View>
           </View>
           <View

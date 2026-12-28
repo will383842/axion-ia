@@ -2,10 +2,12 @@
 //
 // Cron daily 02:00 UTC.
 // Pour chaque SiteRoute visible (visibility='public', status != 'draft') :
-//   - HEAD request → update httpStatus
+//   - HEAD request → update httpStatus (un 5xx est réessayé une fois avant d'être retenu)
 //   - Si 200 : GET request, parse HTML
 //   - Extract title, description, H1, wordCount, jsonLdCount, liens, AiDisclaimer
 //   - Update SiteRoute row
+//
+// Jamais inspectées : les adresses de téléchargement de la galerie (chaque GET compterait un téléchargement).
 //
 // Rate limit : 30 inspections/min (throttle 2s entre chaque).
 // PII safe : aucune PII dans les logs (URL seule, pas de cookies).
@@ -16,10 +18,12 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
 import { extraireBalisesOg, mesurerImagePartage } from "@/server/site-explorer/og-inspection";
+import { FIN_TELECHARGEMENT, estTelechargement } from "@/server/site-explorer/raisons-hors-index";
 import type { SiteRouteInspectorJobData } from "../types";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 const RATE_LIMIT_DELAY_MS = 2000; // 30/min = 2s entre inspections
+const DELAI_SECOND_ESSAI_MS = 5_000;
 const MAX_ROUTES_PER_RUN = 500; // sécurité : pas plus de 500 URLs par run
 
 function isStubBuild(): boolean {
@@ -89,19 +93,29 @@ function detectAiDisclaimer(html: string): boolean {
 
 // ─── Inspection d'une URL ──────────────────────────────────────────────────────
 
-async function inspectRoute(siteRouteId: string, urlPath: string): Promise<void> {
+/** Statut HTTP de la page. Un 5xx peut n'être qu'un redémarrage : second essai avant de le retenir. */
+async function lireStatut(fullUrl: string): Promise<number> {
+  const lire = async () =>
+    (
+      await fetch(fullUrl, {
+        method: "HEAD",
+        redirect: "follow",
+        headers: { "User-Agent": "AxionIA-SiteExplorer/1.0 (+https://axion-ia.com/robots.txt)" },
+        signal: AbortSignal.timeout(10_000),
+      })
+    ).status;
+  const statut = await lire();
+  if (statut < 500) return statut;
+  await sleep(DELAI_SECOND_ESSAI_MS);
+  return lire();
+}
+
+export async function inspectRoute(siteRouteId: string, urlPath: string): Promise<void> {
   const fullUrl = `${SITE_URL}${urlPath}`;
 
   try {
     // HEAD request pour le status HTTP
-    const headResponse = await fetch(fullUrl, {
-      method: "HEAD",
-      redirect: "follow",
-      headers: { "User-Agent": "AxionIA-SiteExplorer/1.0 (+https://axion-ia.com/robots.txt)" },
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    const httpStatus = headResponse.status;
+    const httpStatus = await lireStatut(fullUrl);
 
     if (httpStatus !== 200) {
       await prisma.siteRoute.update({
@@ -218,6 +232,10 @@ export function startSiteRouteInspectorWorker() {
           console.warn(`[site-route-inspector] route ${siteRouteId} not found or not public`);
           return;
         }
+        if (estTelechargement(route.pathPattern)) {
+          console.log(`[site-route-inspector] ${route.pathPattern} : fichier, non inspecté`);
+          return;
+        }
         const urlPath = route.pathRendered ?? route.pathPattern;
         await inspectRoute(route.id, urlPath);
         console.log(`[site-route-inspector] inspected: ${urlPath}`);
@@ -229,6 +247,7 @@ export function startSiteRouteInspectorWorker() {
         where: {
           visibility: "public",
           status: { not: "draft" },
+          NOT: { pathPattern: { endsWith: FIN_TELECHARGEMENT } },
           // Priorité aux routes jamais inspectées ou inspectées il y a > 7j
           OR: [
             { lastInspectedAt: null },
