@@ -69,8 +69,8 @@ function page(titre: string, corps: string): string {
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="robots" content="noindex, nofollow">' +
-    `<title>${echapper(titre)} — Axion-IA</title><style>${STYLE}</style></head>` +
-    `<body><header><span aria-hidden="true"></span>Axion-IA</header><main><div class="carte">${corps}</div></main></body></html>`
+    `<title>${echapper(titre)} — Axion-IA.com</title><style>${STYLE}</style></head>` +
+    `<body><header><span aria-hidden="true"></span>Axion-IA.com</header><main><div class="carte">${corps}</div></main></body></html>`
   );
 }
 

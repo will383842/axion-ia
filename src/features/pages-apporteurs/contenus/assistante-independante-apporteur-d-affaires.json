@@ -230,15 +230,15 @@
   "vitrine": {
     "intertitre": "Et si vos observations ouvraient une porte ?",
     "accent": "une porte",
-    "espace": "Entre deux comptes rendus, votre espace permet de déclarer le dirigeant d'accord, avec l'établissement que vous connaissez de près.",
+    "espace": "Entre deux comptes rendus, votre espace permet de déclarer, avec son accord, l'entreprise dont vous connaissez le dirigeant de près.",
     "pageWeb": "Avec une page web à votre nom, cette recommandation se distingue clairement de vos prestations d'assistance facturées au même dirigeant.",
-    "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter cette journée dédiée."
+    "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter La Journée IA."
   },
   "premierClient": {
     "intertitre": "Lequel de vos clients choisir d'abord ?",
     "accent": "vos clients",
     "connaissances": "Pensez au dirigeant qui vous confie ses comptes rendus et ses tableaux. Le flyer des formations IA prolonge une conversation que vous avez déjà.",
-    "visites": "Dans un centre d'affaires ou un espace partagé, les bureaux se suivent. Présentez-vous comme voisine d'activité et laissez un flyer à chaque dirigeant."
+    "visites": "Dans un centre d'affaires ou un espace partagé, les bureaux se suivent. Présentez-vous entre voisins d'activité et laissez un flyer à chaque dirigeant."
   },
   "questionsIntertitre": "Que demande souvent une assistante indépendante ?",
   "questions": [
@@ -366,6 +366,6 @@
   "challenges": {
     "intertitre": "Vos missions mènent-elles à des primes ?",
     "accent": "primes",
-    "texte": "Ce que vous voyez chaque semaine peut conduire à une prime. Une cliente ou un client qui règle sa Journée IA alimente le challenge en cours, dont le règlement daté vous attend en ligne. Concourez à votre guise."
+    "texte": "Ce que vous voyez chaque semaine peut conduire à une prime. Une Journée IA réglée par votre client peut compter pour un challenge, selon son règlement publié dans votre espace. Participer reste libre."
   }
 }

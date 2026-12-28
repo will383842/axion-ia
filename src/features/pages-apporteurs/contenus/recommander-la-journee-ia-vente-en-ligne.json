@@ -316,7 +316,7 @@
     "texte": "Prenez rendez-vous pour parler de sa boutique et savoir comment la déclarer."
   },
   "challenges": {
-    "intertitre": "Les boutiques en ligne comptent pour un challenge ?",
+    "intertitre": "Les boutiques en ligne comptent-elles pour un challenge ?",
     "accent": "challenge",
     "texte": "Vos connaissances du commerce en ligne peuvent vous rapporter une prime en plus : un challenge publie son règlement, retient des Journées IA facturées puis réglées, et vous laisse libre d'y prendre part."
   },
@@ -388,7 +388,7 @@
     },
     {
       "question": "Un préparateur de commandes indépendant peut-il présenter ses clients en ligne ?",
-      "reponse": "Oui avec un SIREN actif et l'accord du client. Déclarez l'entreprise depuis votre espace : elle vous est alors réservée 60 jours.",
+      "reponse": "Oui, avec un SIREN actif et l'accord du client. Déclarez l'entreprise depuis votre espace : elle vous est alors réservée 60 jours.",
       "sources": [
         {
           "type": "plan12A",

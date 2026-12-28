@@ -21,6 +21,7 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { ClientZohoMail, MessageZoho } from "@/server/zoho-mail/client";
+import { LIBELLE_SUJET_CONTESTATION } from "./demande-aide-textes";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 export const SOURCE_EMAIL = "email";
@@ -103,6 +104,7 @@ export async function enregistrerMessagesApporteurs(
             internetMessageId: entetes?.["message-id"]?.[0]?.trim().slice(0, 500) || null,
             auto: estReponseAutomatique({ entetes, objet }),
           },
+          select: { id: true },
         });
         compte.enregistres += 1;
       } catch (e) {
@@ -147,6 +149,7 @@ export async function enregistrerDemandeAide(args: {
         subject: objetEnregistre(`Demande d'aide : ${args.sujet}`),
         excerpt: args.message ? encryptPii(args.message) : null,
       },
+      select: { id: true },
     });
     return true;
   } catch {
@@ -162,6 +165,8 @@ export interface MessageRecuApporteur {
   /** Extrait déchiffré ; `null` s'il n'y en a pas ou s'il est illisible. */
   readonly extrait: string | null;
   readonly automatique: boolean;
+  /** Date du clic « Répondu » ; `null` tant que personne ne l'a fait. */
+  readonly traiteLe: Date | null;
 }
 
 /** Les plus récents d'abord, `MESSAGES_MAX` au plus. Table absente : liste vide. */
@@ -179,6 +184,7 @@ export async function lireMessagesRecus(apporteurId: string): Promise<MessageRec
         subject: true,
         excerpt: true,
         auto: true,
+        traiteAt: true,
       },
     });
   } catch (e) {
@@ -200,6 +206,57 @@ export async function lireMessagesRecus(apporteurId: string): Promise<MessageRec
       objet: l.subject,
       extrait,
       automatique: l.auto,
+      traiteLe: l.traiteAt ?? null,
     };
   });
+}
+
+/**
+ * Borne FIXE de la ligne « Messages sans réponse » d'« À traiter » : mise en service du suivi des
+ * réponses. Avant cette date, rien ne disait si l'on avait répondu ; après, rien ne s'efface seul.
+ */
+export const DEPUIS_MESSAGES_A_TRAITER = new Date("2026-12-22T00:00:00+01:00");
+/** Réponse motivée à une contestation due sous 30 jours : la ligne alerte dès 20. */
+export const JOURS_ALERTE_CONTESTATION = 20;
+
+/** Une contestation : le sujet dédié de la page Aide. Comptée dans SA ligne, pas deux fois. */
+const CONTESTATION = {
+  source: SOURCE_DEMANDE_AIDE,
+  subject: objetEnregistre(`Demande d'aide : ${LIBELLE_SUJET_CONTESTATION}`),
+};
+
+/** Messages sans réponse, écrits par une personne, hors contestations ; le plus ancien d'abord. */
+export async function lireMessagesSansReponse() {
+  return prisma.apporteurMessageRecu.findMany({
+    where: {
+      traiteAt: null,
+      auto: false,
+      receivedAt: { gte: DEPUIS_MESSAGES_A_TRAITER },
+      NOT: CONTESTATION,
+    },
+    orderBy: { receivedAt: "asc" },
+    select: { apporteurId: true, receivedAt: true },
+  });
+}
+
+/** Contestations (sujet dédié de la page Aide) sans réponse, quelle que soit leur ancienneté. */
+export async function lireContestationsSansReponse() {
+  return prisma.apporteurMessageRecu.findMany({
+    where: { traiteAt: null, ...CONTESTATION },
+    orderBy: { receivedAt: "asc" },
+    select: { apporteurId: true, receivedAt: true },
+  });
+}
+
+/** Pose « répondu » une seule fois. Rend `false` si rien n'a été changé. */
+export async function marquerMessageRepondu(
+  id: string,
+  adminId: string | null,
+  maintenant: Date = new Date(),
+): Promise<boolean> {
+  const r = await prisma.apporteurMessageRecu.updateMany({
+    where: { id, traiteAt: null },
+    data: { traiteAt: maintenant, traitePar: adminId },
+  });
+  return r.count > 0;
 }

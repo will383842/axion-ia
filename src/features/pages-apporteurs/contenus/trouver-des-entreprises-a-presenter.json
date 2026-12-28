@@ -151,7 +151,7 @@
           }
         ],
         "paragraphes": [
-          "La fiche de déclaration demande le nom et la fonction de la personne rencontrée, une adresse électronique, un numéro et la date de votre contact. Prévoyez ces colonnes.",
+          "La fiche de déclaration demande le nom et la fonction de la personne rencontrée, une adresse électronique, un numéro de téléphone et la date de votre contact. Prévoyez ces colonnes.",
           "Ajoutez une ligne pour vous : ce qu'elle vous a confié, et le moment où vous la reverrez. Ne notez rien qu'elle ne voudrait pas lire."
         ],
         "dessin": "fiche"
@@ -287,7 +287,7 @@
   "vitrine": {
     "intertitre": "Votre liste prête, avec quoi avancer ?",
     "accent": "liste",
-    "espace": "Chaque nom vérifié et d'accord rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
+    "espace": "Chaque contact vérifié, une fois son accord donné, rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
     "pageWeb": "Aux personnes de votre premier cercle, envoyez votre page : elle présente votre démarche avant toute rencontre.",
     "carte": "Pour les cercles à ouvrir plus tard, une carte à imprimer facilite la reprise d'un contact ancien."
   },
@@ -295,7 +295,7 @@
     "intertitre": "Comment transformer une liste en visites ?",
     "accent": "en visites",
     "connaissances": "Entourez les trois noms les plus proches de vous. Ceux-là reçoivent un flyer de votre main, avec une phrase écrite pour eux.",
-    "visites": "Classez les autres par adresse et regroupez-les par quartier. Vous voyez les entreprises à la suite, sans traverser toute la ville."
+    "visites": "Classez les autres par adresse et regroupez-les par quartier. Vous visitez les entreprises à la suite, sans traverser toute la ville."
   },
   "questionsIntertitre": "Quelles questions reviennent sur la liste ?",
   "questions": [
@@ -346,7 +346,7 @@
     },
     {
       "question": "Comment savoir quelles entreprises ont besoin d'aide sur l'IA ?",
-      "reponse": "Écoutez les corvées évoquées : saisie répétée, devis refaits, plannings bricolés. Ce sont de bons points de départ pour proposer un contact.",
+      "reponse": "Écoutez les corvées évoquées : saisie répétée, devis refaits, plannings bricolés. Ce sont de bons points de départ pour proposer un premier échange.",
       "sources": [
         {
           "type": "plan12A",
@@ -398,6 +398,6 @@
   "challenges": {
     "intertitre": "Votre liste peut-elle servir un challenge ?",
     "accent": "challenge",
-    "texte": "Une liste bien tenue aide à profiter d'un challenge quand il est publié : règlement et dates figurent dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Une liste bien tenue aide à profiter d'un challenge quand il est publié : règlement et dates figurent dans l'espace, une prime peut s'ajouter à la commission sur les Journées IA payées."
   }
 }

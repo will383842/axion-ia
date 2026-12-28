@@ -40,3 +40,17 @@
     }
   }
 }
+
+/* Repères au téléphone : deux par ligne (quatre repères sur trois lignes sinon). */
+@media (max-width: 599px) {
+  .p27 .csp .cfo-reperes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .csp .cfo-reperes li {
+    padding-inline: 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}

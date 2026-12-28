@@ -3,6 +3,7 @@
 // et les remplacer. L'écriture est revérifiée dans l'action serveur : cette garde ne fait
 // qu'éviter un écran inutile.
 
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
@@ -38,10 +39,13 @@ export default async function DocumentsApporteursPage({
   searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
-  searchParams: Promise<{ ok?: string; m?: string }>;
+  searchParams: Promise<{ retour?: string; erreur?: string; sceau?: string }>;
 }) {
   const { adminPrefix } = await params;
-  const retour = await searchParams;
+  const sp = await searchParams;
+  // Seul un message scellé par l'action est affiché (jamais une phrase venue d'un lien fabriqué).
+  const reussite = messageScelle("retour", sp.retour, sp.sceau);
+  const retour = reussite ?? messageScelle("erreur", sp.erreur, sp.sceau);
   const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!peutEngager(acces.role, "contresigner")) {
@@ -55,9 +59,9 @@ export default async function DocumentsApporteursPage({
         title="Documents envoyés aux apporteurs"
         description="Ces quatre documents partent en pièce jointe avec les e-mails aux apporteurs. Un document absent du stockage ne part pas : l'e-mail part sans lui. Remplacer un document crée une nouvelle version : les e-mails suivants joignent la nouvelle, et les anciennes versions restent consultables. Pour chaque version, vous voyez quels apporteurs l'ont reçue."
       />
-      {retour.m ? (
-        <p role={retour.ok === "1" ? "status" : "alert"} className="font-semibold">
-          {retour.m.slice(0, 300)}
+      {retour ? (
+        <p role={reussite ? "status" : "alert"} className="font-semibold">
+          {retour}
         </p>
       ) : null}
       <div className="flex flex-col gap-[var(--space-admin-4)]">

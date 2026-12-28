@@ -145,8 +145,12 @@
         ],
         "entetes": ["Il vous manque", "Réponse", "Pourquoi"],
         "lignes": [
-          ["Un diplôme", "Possible", "Aucun n'est demandé pour signer."],
-          ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
+          ["Un diplôme", "Pas bloquant", "Aucun n'est demandé pour signer."],
+          [
+            "L'expérience de la vente",
+            "Pas bloquant",
+            "La vente ne fait pas partie de votre rôle."
+          ],
           [
             "Des dirigeants à contacter",
             "À construire",
@@ -177,7 +181,7 @@
         "points": [
           "Votre commune, vos loisirs et vos anciens stages cachent souvent des dirigeants.",
           "Les commerces où l'on vous salue comptent aussi.",
-          "Une vraie rencontre est nécessaire : une liste achetée ne remplace personne."
+          "Une liste achetée, qui ne remplace pas une vraie rencontre avec un dirigeant."
         ],
         "croixDes": 2
       }

@@ -14,7 +14,7 @@
     "taille": "association-collectivite"
   },
   "faitMetier": {
-    "texte": "Quand chaque fédération membre compte ses adhérents selon sa propre définition, le budget d'une confédération repose sur des chiffres que personne ne peut vérifier.",
+    "texte": "Dans un exemple type, quand chaque fédération membre compte ses adhérents selon sa propre définition, le budget d'une confédération repose sur des chiffres que personne ne peut vérifier.",
     "sources": [
       {
         "type": "site",
@@ -338,7 +338,7 @@
     "intertitre": "Que proposer à votre fédération ?",
     "accent": "fédération",
     "espace": "Une fois la direction d'accord, la fédération rejoint la liste de vos entreprises dans l'espace à votre nom.",
-    "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et présente chacun la même chose.",
+    "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et montre à chacun la même chose.",
     "carte": "Lors d'un congrès, distribuez à la bonne personne une carte à imprimer qui mène à vos coordonnées."
   },
   "challenges": {

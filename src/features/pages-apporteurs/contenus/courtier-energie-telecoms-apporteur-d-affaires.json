@@ -141,8 +141,8 @@
     },
     {
       "id": "cartes",
-      "intertitre": "Pouvez-vous garder vos autres cartes ?",
-      "accent": "cartes",
+      "intertitre": "Pouvez-vous garder vos autres mandats ?",
+      "accent": "mandats",
       "fond": "peche",
       "bloc": {
         "type": "paragraphes",
@@ -308,7 +308,7 @@
       ]
     },
     {
-      "question": "Mon client doit-il citer mon nom pour que cela compte ?",
+      "question": "Mon client doit-il citer mon nom pour que la commission me revienne ?",
       "reponse": "Non, Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise : votre client n'a pas à citer votre nom.",
       "sources": [
         {
@@ -336,7 +336,7 @@
     },
     {
       "question": "Combien gagne un courtier en télécoms qui présente une entreprise à Axion-IA.com ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "reponse": "Pour chaque Journée IA réglée par le client présenté : {{commission}} HT. Et, à part, {{taux}} des frais de mise en service payés. À titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",
