@@ -52,6 +52,8 @@ Le plan de sécurité fait foi ; le parcours s'aligne.
 
 `espace_client.actif` : `eteint` / `essai` / `ouvert`. **Éteint par défaut**, clé absente ou valeur inconnue = éteint. Réglage illisible (base en panne) = fermé aussi, partout. Sur les quatre pages à session (accueil, documents, prestation, compte) et à l'ouverture d'une pièce, qui présente un cookie de session bien formé voit l'écran de panne, sans aucune donnée, au lieu du 404 (`acces/page.ts`) ; un visiteur sans ce cookie garde le 404, comme les pages d'accès. `essai` ne vaut que pour les fiches de test interne, puis pour les pilotes. Il est posé avec le premier lot qui expose quelque chose (L4) ; L1 n'a ni route ni écran.
 
+**La bascule** se fait dans la console, écran « Interrupteurs Qualiopi », carte « Espace client » (administrateurs seulement). Un seul écrivain, `src/server/espace-client/bascule.ts` : le réglage et sa ligne au journal d'activité (`espace_client.interrupteur_bascule`) dans la même transaction ; sans trace, pas de bascule. Passer à « ouvert » demande une confirmation, contrôlée par le serveur. L'éditeur général des réglages refuse cette clé. Ouvrir n'invite personne. Le bouton ne lève aucune des conditions d'ouverture de cet ADR : elles restent à vérifier avant de s'en servir.
+
 ## Ordre imposé des lots
 
 Un lot = une PR. Une migration au plus par mise en ligne.
@@ -252,7 +254,7 @@ Complète l'ADR 0087. Règle : `src/server/qualiopi/indicateurs/moyenne-publique
 
 Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.
 
-- **Catalogue des e-mails (jour de l'ouverture).** Les deux gabarits y restent « en sommeil » (`source: null`) tant que l'interrupteur est éteint ; poser leur émetteur en l'ouvrant.
+- **Catalogue des e-mails.** Fait avec le bouton de la console : l'espace s'ouvre désormais sans nouvelle PR, donc les deux gabarits y portent déjà leur émetteur (`acces/liens.ts`). Leur fiche dit que rien ne part tant que l'espace est éteint.
 - **Rôle relu à chaque requête (L4, L7).** `roleEffectif` doit recevoir un membre relu en base à chaque requête : `retireLe` du membre, `statut`, `partiLe` et `clientId` du contact. Jamais une copie gardée en session. Test d'intégration exigé.
 - **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
 - **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.

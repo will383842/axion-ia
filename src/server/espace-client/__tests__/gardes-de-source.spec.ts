@@ -7,13 +7,17 @@
  *   3. les services d'accès ne lisent aucune pièce, aucun devis, aucun stagiaire ; la lecture et le
  *      téléchargement (L7) ont leur propre liste fermée ;
  *   4. tout POST contrôle l'origine avant d'agir, et ne répond que par `http.ts` (`no-store`) ;
- *   5. rien n'allume l'interrupteur ; toute page et toute route de l'espace le lit en premier, puis la session.
+ *   5. l'interrupteur n'a qu'un écrivain, derrière une seule action de la console ; toute page et toute route de l'espace le lit en premier, puis la session.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+
+import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interrupteurs";
+
+import { CLE_ESPACE_CLIENT } from "../interrupteur";
 
 const SRC = path.join(process.cwd(), "src");
 const ROUTES = "app/[locale]/espace-client";
@@ -363,11 +367,30 @@ describe("le journal des accès", () => {
 });
 
 describe("l'interrupteur", () => {
-  it("rien ne l'écrit", () => {
+  const ECRIVAIN = `${SERVICES}/bascule.ts`;
+  const ACTION = "server/actions/qualiopi/interrupteur-espace-client.ts";
+  const ECRAN = "app/[locale]/(admin)/[adminPrefix]/qualiopi/interrupteurs/page.tsx";
+
+  it("un seul écrivain, nommé ; le module de lecture n'écrit rien", () => {
     expect(appelants(/CLE_ESPACE_CLIENT|espace_client\.actif/)).toEqual([
+      ECRIVAIN,
       `${SERVICES}/interrupteur.ts`,
     ]);
-    expect(code(`${SERVICES}/interrupteur.ts`)).not.toMatch(/upsert|update|create/);
+    expect(code(`${SERVICES}/interrupteur.ts`)).not.toMatch(/upsert|update|create|delete/);
+    expect(code(ECRIVAIN).match(/\.(?:upsert|update|create|delete)\w*\(/g)).toEqual([".upsert("]);
+  });
+
+  it("l'écrivain n'est appelé que par l'action de la console, elle-même par le seul écran", () => {
+    expect(appelants(/\bbasculerEspaceClient\b|espace-client\/bascule\b/)).toEqual([
+      ACTION,
+      ECRIVAIN,
+    ]);
+    expect(appelants(/\bbasculerEspaceClientAction\b/)).toEqual([ECRAN, ACTION]);
+  });
+
+  it("l'éditeur général des réglages refuse la clé", () => {
+    expect(estCleProtegee(CLE_ESPACE_CLIENT)).toBe(true);
+    expect(estCleProtegee(CLE_ESPACE_CLIENT.toUpperCase())).toBe(true);
   });
 
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
