@@ -2,7 +2,7 @@
 
 /**
  * L12h — la route d'export DAS 2 commun : session, rôle, interrupteur.
- * Interrupteur absent : 404, l'export n'est même pas calculé.
+ * Interrupteur absent : une page qui le dit, l'export n'est même pas calculé.
  */
 
 import { NextRequest } from "next/server";
@@ -38,10 +38,13 @@ beforeEach(() => {
 });
 
 describe("GET /paiements-sortants/das2/export", () => {
-  it("interrupteur absent : 404, rien n'est calculé ni journalisé", async () => {
+  it("interrupteur absent : un message clair, rien n'est calculé ni journalisé", async () => {
     m.interrupteurAllume.mockResolvedValue(false);
     const r = await GET(req("?annee=2027"), CONSOLE);
-    expect(r.status).toBe(404);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toContain("text/html");
+    expect(r.headers.get("content-disposition")).toBeNull();
+    expect(await r.text()).toContain("n'est pas encore activé");
     expect(m.interrupteurAllume).toHaveBeenCalledWith("das2_commun");
     expect(m.exportDas2Commune).not.toHaveBeenCalled();
     expect(m.journaliser).not.toHaveBeenCalled();

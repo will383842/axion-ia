@@ -17,6 +17,36 @@ describe("commission suspendue, puis libérée (art. 4.2 bis)", () => {
   });
 });
 
+describe("les mêmes e-mails quand ils ne portent que des primes", () => {
+  const rendre = (nom: string, plus: object) =>
+    renderEmailTemplate(nom as never, "fr", { contactName: "Claire Martin", ...plus });
+
+  it.each([
+    ["apporteur-releve", {}, "Votre prime est facturée"],
+    ["apporteur-virement-fait", {}, "Votre prime est virée"],
+    ["apporteur-commission-suspension", { etat: "suspendue" }, "Une de vos primes est suspendue"],
+    ["apporteur-commission-suspension", { etat: "levee" }, "Votre prime reprend son cours"],
+  ])(
+    "%s %o : « prime » en objet et dans le texte, jamais « commission »",
+    async (nom, o, sujet) => {
+      const r = await rendre(nom, { ...o, prime: true, montant: "300,00 €", numeros: "n° X" });
+      expect(r.subject).toBe(sujet);
+      const t = r.text.replace(/\s+/g, " ");
+      expect(t).toContain("prime");
+      expect(t).not.toMatch(/votre commission|la commission/i);
+    },
+  );
+
+  it("virement sans montant : « de votre prime »", async () => {
+    const r = await rendre("apporteur-virement-fait", { prime: true });
+    expect(r.text.replace(/\s+/g, " ")).toContain("Le virement de votre prime est parti");
+    const m = await rendre("apporteur-virement-fait", { prime: true, montant: "300,00 €" });
+    expect(m.text.replace(/\s+/g, " ")).toContain(
+      "Le virement de votre prime (300,00 €) est parti",
+    );
+  });
+});
+
 describe("manquement ou fraude (art. 4.5 bis)", () => {
   it("donne les faits, les conséquences, et la contestation sous trente jours", async () => {
     const r = await renderEmailTemplate("apporteur-manquement" as never, "fr", {
