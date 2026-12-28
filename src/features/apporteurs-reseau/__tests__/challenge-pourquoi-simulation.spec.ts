@@ -187,6 +187,18 @@ describe("« Pourquoi ce montant ? »", () => {
     expect(x.comparaison!.ecart).toBe(false);
   });
 
+  it("suspendu : une Journée payée après est écartée, avec son motif", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10, payeLe: "2026-12-10T10:00:00Z" });
+    const apres = commande(h.e, { apporteurId: A1, journees: 2, payeLe: "2026-12-20T10:00:00Z" });
+    challenge()["suspenduLe"] = new Date("2026-12-15T10:00:00Z");
+    await constater();
+    const x = await expliquer(A1);
+    expect(x.comparaison).toMatchObject({ ecart: false, nbJourneesAujourdhui: 10 });
+    expect(x.comparaison!.ecartees.map((e) => [e.factureId, e.motif])).toEqual([
+      [apres, "apres_suspension"],
+    ]);
+  });
+
   it("la photographie ne change pas si l'origine est corrigée ensuite ; l'écart est signalé", async () => {
     const f = commande(h.e, { apporteurId: A1, journees: 10 });
     challenge()["reglement"] = "Une vente trouvée par Axion ne compte pas.";

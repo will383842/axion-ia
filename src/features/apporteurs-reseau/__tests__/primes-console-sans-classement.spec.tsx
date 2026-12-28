@@ -25,8 +25,16 @@ vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true, role: "super_admin" }),
 }));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
+  corrigerMontantPrimeAction: vi.fn(),
+  deciderJourneeAction: vi.fn(),
+  ramenerAuNiveauAction: vi.fn(),
+  retablirPrimeAction: vi.fn(),
+  retirerCorrectionAction: vi.fn(),
   validerPrimeAction: vi.fn(),
   refuserPrimeAction: vi.fn(),
+}));
+vi.mock("@/features/apporteurs-reseau/actions-primes-lot", () => ({
+  validerPrimesEnLotAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre", reglement: h.reglement }),
@@ -75,6 +83,8 @@ vi.mock("@/lib/prisma", () => ({
     },
     challengePrime: { findMany: async () => h.primes },
     challengeAcceptation: { findMany: async () => h.accords },
+    // Lot 5-D12 : ni complément ni ligne à ramener dans ces scénarios.
+    challengePrimeVersement: { findMany: async () => [] },
     apporteurReseau: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         h.apporteurs.filter((a) => where.id.in.includes(a["id"] as string)),

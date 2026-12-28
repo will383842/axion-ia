@@ -53,6 +53,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
     const a = h.findFirst.mock.calls[0]![0];
     expect(a.where).toEqual({
       statut: "publie",
+      suspenduLe: null,
       debutLe: { gte: j("2026-12-01"), lte: j("2026-12-31") },
     });
     expect(a.orderBy).toEqual({ debutLe: "asc" });
@@ -67,6 +68,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
       // Texte publié : dit seulement si la clause de non-cumul y figure, jamais rendu à l'écran.
       "reglement",
       "seuil",
+      "suspenduLe",
       "titre",
     ]);
     // Conversion identique à `lireEncartChallenge` : des jours « AAAA-MM-JJ », rien d'autre.

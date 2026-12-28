@@ -131,6 +131,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {c.statut === "brouillon" ? (
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
+                  {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
                 </li>
               ))}
             </ul>

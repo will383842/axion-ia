@@ -32,6 +32,8 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+// Aucun état à montrer : la fiche reste celle que ce test regarde.
+vi.mock("../challenge-suspension", () => ({ lireEtatConsoleChallenge: async () => null }));
 vi.mock("../actions-cartes-affiche-console", () => ({ ajouterCartesAfficheAction: vi.fn() }));
 vi.mock("../actions-annonce-console", () => ({ deciderAnnonceAction: vi.fn() }));
 vi.mock("../etape-annonce-challenge", () => ({ compterDestinataires: async () => 0 }));

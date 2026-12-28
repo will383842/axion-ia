@@ -11,6 +11,13 @@ export const MESSAGES_RETOUR = {
   archive: "Challenge archivé.",
   annonce_decidee:
     "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",
+  modifie: "Challenge modifié.",
+  depublie: "Challenge dépublié : il est revenu en brouillon, les apporteurs ne le voient pas.",
+  remplace:
+    "Ancien challenge revenu en brouillon. Voici le nouveau brouillon : corrigez-le puis publiez-le.",
+  suspendu:
+    "Challenge suspendu : plus aucune annonce. Seul ce qui a été facturé et payé avant la suspension compte pour les primes.",
+  repris: "Challenge repris.",
   cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
 } as const;
 
