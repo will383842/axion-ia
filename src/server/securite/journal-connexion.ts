@@ -3,7 +3,8 @@
  *
  * Tout s'exécute APRÈS la réponse : une panne du journal, de Redis ou d'une alerte ne change ni
  * le résultat, ni la durée d'une connexion. Le journal ne contient pas l'adresse électronique :
- * une empreinte (rapprocher deux lignes) et une forme masquée (lisible).
+ * une empreinte (rapprocher deux lignes) et une forme masquée (lisible). Sans compte existant, il
+ * garde le réseau, pas l'adresse IP complète.
  *
  * Les clés de `changes` sont `code`, `empreinte` et `masquee` : le masquage par rôle de l'écran
  * du journal cache les clés de texte libre.
@@ -12,9 +13,9 @@ import { executerApresReponse } from "@/lib/apres-reponse";
 import { empreinteAdresse } from "@/lib/appareil-connu";
 import { reseauDe } from "@/lib/client-ip-core";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis";
 
 import { evaluerConnexion, evaluerEchec } from "./alertes";
+import { ajouter, poserUneFois } from "./compteurs";
 
 export type CodeEchec =
   | "unknown_email"
@@ -29,7 +30,7 @@ export type CodeEchec =
   | "refus_ip"
   | "refus_compte";
 
-/** Mot de passe accepté, second code refusé : toujours journalisé. */
+/** Mot de passe accepté, second code refusé. */
 const SECOND_CODE: ReadonlySet<CodeEchec> = new Set([
   "missing_2fa",
   "invalid_2fa",
@@ -39,6 +40,7 @@ const SECOND_CODE: ReadonlySet<CodeEchec> = new Set([
 const REFUS: ReadonlySet<CodeEchec> = new Set(["refus_ip", "refus_compte"]);
 
 const LIGNES_PAR_HEURE = 300;
+const LIGNES_PAR_HEURE_ET_COMPTE = 200;
 const JOURS_RESEAUX_CONNUS = 90;
 
 /** `prenom@domaine.fr` → `p***@d***`. */
@@ -63,25 +65,49 @@ async function sansLever<T>(etape: string, f: () => Promise<T>): Promise<T | nul
   }
 }
 
+type Decision = "ligne" | "rien" | { cumul: number };
+
+/**
+ * Au plus `plafond` lignes par heure et par groupe, puis une ligne de cumul. Compteur muet : la
+ * ligne est écrite.
+ */
+async function sousPlafond(groupe: string, plafond: number): Promise<Decision> {
+  try {
+    const heure = Math.floor(Date.now() / 3_600_000);
+    const n = await ajouter(`securite:connexion:journal:${groupe}:${heure}`, 3600);
+    if (n <= plafond) return "ligne";
+    return n % plafond === 1 ? { cumul: n } : "rien";
+  } catch {
+    return "ligne";
+  }
+}
+
 /** Ce qu'il faut écrire : la ligne, une ligne de cumul, ou rien. */
 async function aEcrire(
   code: CodeEchec,
   source: string,
-): Promise<"ligne" | "rien" | { cumul: number }> {
-  if (SECOND_CODE.has(code)) return "ligne";
-  try {
-    if (REFUS.has(code)) {
-      const cle = `securite:connexion:refus:${code}:${source}`;
-      if ((await redis.set(cle, "1", "EX", 900, "NX")) !== "OK") return "rien";
-    }
-    const cle = `securite:connexion:journal:${Math.floor(Date.now() / 3_600_000)}`;
-    const n = await redis.incr(cle);
-    if (n === 1) await redis.expire(cle, 3600);
-    if (n <= LIGNES_PAR_HEURE) return "ligne";
-    return n % LIGNES_PAR_HEURE === 1 ? { cumul: n } : "rien";
-  } catch {
-    return "ligne";
+  adminUserId: string | null,
+): Promise<Decision> {
+  if (adminUserId) {
+    // Le groupe du compte, indépendant de la limite générale.
+    return sousPlafond(`compte:${adminUserId}`, LIGNES_PAR_HEURE_ET_COMPTE);
   }
+  if (REFUS.has(code)) {
+    try {
+      if (!(await poserUneFois(`securite:connexion:refus:${code}:${source}`, 900))) return "rien";
+    } catch {
+      return "ligne";
+    }
+  }
+  return sousPlafond("general", LIGNES_PAR_HEURE);
+}
+
+/** Un refus tombe avant la recherche du compte : elle est faite ici, après la réponse. */
+async function compteExiste(email: string): Promise<boolean> {
+  const compte = await sansLever("compte", () =>
+    prisma.adminUser.findUnique({ where: { email }, select: { id: true } }),
+  );
+  return compte !== null;
 }
 
 export interface EchecASignaler {
@@ -101,23 +127,30 @@ export function signalerEchec(e: EchecASignaler): void {
     const masquee = e.email ? masquer(e.email) : null;
 
     await sansLever("échec", async () => {
-      const decision = await aEcrire(e.code, e.code === "refus_ip" ? e.ip : (empreinte ?? e.ip));
+      const decision = await aEcrire(
+        e.code,
+        e.code === "refus_ip" ? e.ip : (empreinte ?? e.ip),
+        adminUserId,
+      );
       if (decision === "rien") return;
       if (decision !== "ligne") {
         await prisma.activityLog.create({
           data: {
-            adminUserId: null,
+            adminUserId,
             action: "auth.login.failed",
             changes: { code: "cumul", nombre: decision.cumul },
           },
         });
         return;
       }
+      const existant =
+        adminUserId !== null ||
+        (e.code === "refus_compte" && !!e.email && (await compteExiste(e.email)));
       await prisma.activityLog.create({
         data: {
           adminUserId,
           action: "auth.login.failed",
-          ipAddress: e.ip,
+          ipAddress: existant ? e.ip : reseauDe(e.ip),
           changes: {
             code: e.code,
             ...(empreinte ? { empreinte } : {}),
@@ -135,6 +168,27 @@ export function signalerEchec(e: EchecASignaler): void {
       secondCode: SECOND_CODE.has(e.code),
       compte: masquee,
       reseau: reseauDe(e.ip),
+    });
+  }, "journal-connexion");
+}
+
+/** Mot de passe juste, second code demandé : une étape normale. Une ligne, jamais d'alerte. */
+export function signalerDemandeSecondCode(d: { adminUserId: string; ip: string }): void {
+  executerApresReponse(async () => {
+    await sansLever("second code demandé", async () => {
+      const decision = await sousPlafond(
+        `second-code-demande:${d.adminUserId}`,
+        LIGNES_PAR_HEURE_ET_COMPTE,
+      );
+      if (decision === "rien") return;
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: d.adminUserId,
+          action: "auth.login.second_code_requested",
+          ipAddress: d.ip,
+          ...(decision === "ligne" ? {} : { changes: { code: "cumul", nombre: decision.cumul } }),
+        },
+      });
     });
   }, "journal-connexion");
 }

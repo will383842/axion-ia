@@ -1,5 +1,5 @@
 /**
- * APPAREIL CONNU de la console : un cookie signé, posé après une connexion réussie.
+ * APPAREIL CONNU de la console : un cookie signé PAR COMPTE, posé après une connexion réussie.
  *
  * Il n'ouvre AUCUNE session et ne remplace ni le mot de passe ni le second code. Il sert à
  * choisir le compteur d'essais (`cleConnexionCompte`) et à dire si une connexion vient d'un
@@ -9,7 +9,7 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const COOKIE_APPAREIL = "axion_appareil";
+const PREFIXE_COOKIE = "axion_appareil_";
 
 /** 180 jours, renouvelés à chaque connexion réussie. */
 export const DUREE_APPAREIL_S = 180 * 24 * 60 * 60;
@@ -19,7 +19,7 @@ const AVANCE_TOLEREE_MS = 60_000;
 
 const MOTIF = /^([0-9a-f]{32})\.([0-9a-f]{32})\.(\d{1,15})\.([0-9a-f]{64})$/;
 
-function hmac(usage: "adresse" | "cookie", texte: string): string | null {
+function hmac(usage: "adresse" | "cookie" | "nom", texte: string): string | null {
   const secret = process.env.AUTH_SECRET;
   if (!secret) return null;
   return createHmac("sha256", secret).update(`appareil-connu:${usage}:${texte}`).digest("hex");
@@ -28,6 +28,15 @@ function hmac(usage: "adresse" | "cookie", texte: string): string | null {
 /** Empreinte d'une adresse de connexion, sans tenir compte de la casse. `null` sans secret. */
 export function empreinteAdresse(email: string): string | null {
   return hmac("adresse", email.toLowerCase())?.slice(0, 32) ?? null;
+}
+
+/**
+ * Nom du cookie de ce compte : un condensé à clé, sans donnée personnelle. Deux comptes sur un même
+ * navigateur ont chacun le leur. `null` sans secret.
+ */
+export function nomCookieAppareil(email: string): string | null {
+  const condense = hmac("nom", email.toLowerCase());
+  return condense ? `${PREFIXE_COOKIE}${condense.slice(0, 16)}` : null;
 }
 
 /** Valeur du cookie. `id` : identifiant déjà connu à garder, sinon un nouveau est tiré. */
@@ -49,11 +58,13 @@ export function idAppareilConnu(
   email: string,
   maintenant: number,
 ): string | null {
+  const nom = nomCookieAppareil(email);
+  if (!nom) return null;
   const brut = enteteCookie
     ?.split(";")
     .map((c) => c.trim())
-    .find((c) => c.startsWith(`${COOKIE_APPAREIL}=`))
-    ?.slice(COOKIE_APPAREIL.length + 1);
+    .find((c) => c.startsWith(`${nom}=`))
+    ?.slice(nom.length + 1);
   const champs = MOTIF.exec(brut ?? "");
   if (!champs) return null;
   const [, empreinte, id, date, signature] = champs as unknown as [

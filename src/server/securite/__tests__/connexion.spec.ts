@@ -10,7 +10,7 @@ import { FauxRedis } from "./faux-redis";
 type Ligne = {
   adminUserId: string | null;
   action: string;
-  ipAddress: string;
+  ipAddress: string | null;
   changes?: Record<string, unknown>;
 };
 
@@ -59,7 +59,7 @@ vi.mock("@/lib/auth-jeton-admin", () => ({ rafraichirJetonAdmin: vi.fn() }));
 vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: h.mdp }));
 
 const { signInAction } = await import("@/features/admin-auth/actions");
-const { COOKIE_APPAREIL, nouvelleValeurAppareil } = await import("@/lib/appareil-connu");
+const { nomCookieAppareil, nouvelleValeurAppareil } = await import("@/lib/appareil-connu");
 
 const ADRESSE = "prenom@exemple.fr";
 const BON = "mot de passe juste";
@@ -82,11 +82,12 @@ const ipNeuve = () => `203.0.${Math.floor(ip / 250)}.${(ip++ % 250) + 1}`;
 async function soumettre(
   email: string,
   password: string,
-  o: { ip?: string; cookie?: string } = {},
+  o: { ip?: string; cookie?: string; cookies?: string } = {},
 ): Promise<{ ok: boolean; error?: string } | string> {
   h.entetes = new Headers({
     "x-forwarded-for": o.ip ?? ipNeuve(),
-    ...(o.cookie ? { cookie: `${COOKIE_APPAREIL}=${o.cookie}` } : {}),
+    ...(o.cookie ? { cookie: `${nomCookieAppareil(ADRESSE)}=${o.cookie}` } : {}),
+    ...(o.cookies ? { cookie: o.cookies } : {}),
   });
   const f = new FormData();
   f.set("email", email);
@@ -107,7 +108,7 @@ function autoriser(champs: Record<string, unknown>, o: { ip?: string; cookie?: s
   return authorize(champs, {
     headers: new Headers({
       "x-forwarded-for": o.ip ?? ipNeuve(),
-      ...(o.cookie ? { cookie: `${COOKIE_APPAREIL}=${o.cookie}` } : {}),
+      ...(o.cookie ? { cookie: `${nomCookieAppareil(ADRESSE)}=${o.cookie}` } : {}),
     }),
   });
 }
@@ -226,6 +227,88 @@ describe("journal", () => {
     expect(cumuls.map((l) => l.changes?.["nombre"])).toEqual([301, 601]);
   });
 
+  it("limite générale atteinte : l'échec sur un compte existant est écrit quand même", async () => {
+    for (let i = 0; i < 320; i++) await soumettre(`x${i}@exemple.fr`, FAUX);
+    await soumettre(ADRESSE, FAUX, { ip: "198.51.100.77" });
+    await apresReponse();
+    expect(lignes().filter((l) => l.adminUserId === COMPTE.id)).toEqual([
+      expect.objectContaining({
+        ipAddress: "198.51.100.77",
+        changes: expect.objectContaining({ code: "invalid_password" }),
+      }),
+    ]);
+  });
+
+  it("les lignes d'un compte existant restent bornées, le cumul porte le compte", async () => {
+    const { signalerEchec } = await import("../journal-connexion");
+    for (let i = 0; i < 450; i++) {
+      signalerEchec({
+        code: "invalid_password",
+        ip: "198.51.100.7",
+        email: ADRESSE,
+        adminUserId: COMPTE.id,
+      });
+    }
+    await apresReponse();
+    const cumuls = lignes().filter((l) => l.changes?.["code"] === "cumul");
+    expect(lignes().length - cumuls.length).toBe(200);
+    expect(cumuls.map((l) => [l.adminUserId, l.changes?.["nombre"]])).toEqual([
+      [COMPTE.id, 201],
+      [COMPTE.id, 401],
+    ]);
+  });
+
+  it("sans compte existant : réseau tronqué, jamais l'adresse complète", async () => {
+    await soumettre("personne@exemple.fr", FAUX, { ip: "198.51.100.77" });
+    await autoriser({ email: "autre@exemple.fr", password: FAUX }, { ip: "2001:db8:1:2:a::9" });
+    for (let i = 0; i < 21; i++) await soumettre(`x${i}@exemple.fr`, FAUX, { ip: "192.0.2.44" });
+    await apresReponse();
+    expect(lignes().at(-1)!.changes).toMatchObject({ code: "refus_ip" });
+    expect(new Set(lignes().map((l) => l.ipAddress))).toEqual(
+      new Set(["198.51.100.0/24", "2001:db8:1:2::/64", "192.0.2.0/24"]),
+    );
+  });
+
+  it("compte existant : adresse complète, y compris refus et erreur technique", async () => {
+    const adresse = { ip: "198.51.100.77" };
+    for (let i = 0; i < 10; i++) await soumettre(ADRESSE, FAUX);
+    await soumettre(ADRESSE, FAUX, adresse);
+    await soumettre("inconnu@exemple.fr", FAUX, adresse);
+    h.redis.vider();
+    h.signIn.mockRejectedValueOnce(new Error("panne"));
+    await soumettre(ADRESSE, BON, adresse);
+    await apresReponse();
+    const ipDe = (code: string) =>
+      lignes()
+        .filter((l) => l.changes?.["code"] === code)
+        .map((l) => l.ipAddress);
+    expect(ipDe("refus_compte")).toEqual(["198.51.100.77"]);
+    expect(ipDe("auth_provider_throw")).toEqual(["198.51.100.77"]);
+    expect(ipDe("unknown_email")).toEqual(["198.51.100.0/24"]);
+  });
+
+  it("mot de passe juste, second code demandé : une ligne, aucune alerte", async () => {
+    h.prisma.adminUser.findUnique.mockResolvedValue({ ...COMPTE, twoFactorEnabled: true });
+    for (let i = 0; i < 6; i++) {
+      h.prisma.activityLog.create.mockClear();
+      expect(await soumettre(ADRESSE, BON, { ip: "198.51.100.77" })).toEqual({
+        ok: false,
+        error: "Code 2FA requis.",
+        requires2FA: true,
+      });
+      expect(lignes()).toHaveLength(0);
+      await apresReponse();
+      expect(lignes()).toHaveLength(1);
+      expect(lignes()[0]).toMatchObject({
+        adminUserId: COMPTE.id,
+        action: "auth.login.second_code_requested",
+        ipAddress: "198.51.100.77",
+      });
+      expect(JSON.stringify(lignes())).not.toMatch(/prenom|exemple/);
+    }
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
   it("un refus répété laisse une trace, pas une par essai", async () => {
     for (let i = 0; i < 30; i++) await soumettre(ADRESSE, FAUX);
     await apresReponse();
@@ -267,7 +350,28 @@ describe("compteurs et appareil connu", () => {
     expect(h.cookies.set).not.toHaveBeenCalled();
     await soumettre(ADRESSE, BON);
     expect(h.cookies.set).toHaveBeenCalledOnce();
-    expect(h.cookies.set.mock.calls[0]![0]).toBe(COOKIE_APPAREIL);
+    expect(h.cookies.set.mock.calls[0]![0]).toBe(nomCookieAppareil(ADRESSE));
+  });
+
+  it("deux comptes alternés sur un navigateur : un message chacun, pas un par alternance", async () => {
+    const SECOND = { ...COMPTE, id: "22222222-2222-4222-8222-222222222222", email: "b@exemple.fr" };
+    h.prisma.adminUser.findUnique.mockImplementation(async (a: { where: { email: string } }) =>
+      a.where.email === ADRESSE ? COMPTE : SECOND,
+    );
+    h.prisma.activityLog.findMany.mockResolvedValue([{ ipAddress: "198.51.100.4" }]);
+    const bocal = new Map<string, string>();
+    h.cookies.set.mockImplementation((nom: string, valeur: string) => bocal.set(nom, valeur));
+    for (let i = 0; i < 6; i++) {
+      const cookies = [...bocal].map(([n, v]) => `${n}=${v}`).join("; ");
+      const r = await soumettre(i % 2 ? SECOND.email : ADRESSE, BON, {
+        ip: "198.51.100.4",
+        cookies,
+      });
+      expect(r).toMatch(/^REDIRECTION/);
+      await apresReponse();
+    }
+    expect(bocal.size).toBe(2);
+    expect(h.notify).toHaveBeenCalledTimes(2);
   });
 
   it("cookie impossible à poser : la connexion aboutit", async () => {
@@ -284,13 +388,19 @@ describe("alertes internes", () => {
     await apresReponse();
   };
 
+  const GENERALE = "Connexion console : échecs répétés";
+  const DU_COMPTE = "Connexion console : échecs répétés sur un compte";
+  const de = (kind: string) => alertes().filter((a) => a.kind === kind);
+
   it("rien sous le seuil, un message au seuil, toujours un seul ensuite", async () => {
     await echecs(4);
     expect(h.notify).not.toHaveBeenCalled();
     await echecs(1);
     expect(h.notify).toHaveBeenCalledOnce();
     await echecs(495);
-    expect(h.notify).toHaveBeenCalledOnce();
+    expect(de(DU_COMPTE)).toHaveLength(1);
+    expect(de(GENERALE)).toHaveLength(1);
+    expect(h.notify).toHaveBeenCalledTimes(2);
     expect(h.notify.mock.calls[0]![0]).toMatchObject({
       category: "SECURITY_ALERT",
       sync: true,
@@ -298,6 +408,80 @@ describe("alertes internes", () => {
     });
     expect(JSON.stringify(alertes())).not.toMatch(/prenom|exemple|mot de passe/);
     expect(alertes()[0]).toMatchObject({ details: { nombre: 5, compte: "p***@e***" } });
+  });
+
+  it("adresses inconnues mêlées à un compte visé : l'alerte du compte part, avec son nombre", async () => {
+    for (let i = 0; i < 40; i++) await soumettre(`x${i}@exemple.fr`, FAUX);
+    await echecs(5);
+    expect(de(GENERALE)).toHaveLength(1);
+    expect(de(DU_COMPTE)).toEqual([
+      expect.objectContaining({
+        details: expect.objectContaining({ nombre: 5, compte: "p***@e***" }),
+      }),
+    ]);
+  });
+
+  it("plafond général du jour atteint : l'alerte du compte part quand même", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const debut = Date.UTC(2026, 11, 28, 0, 1);
+    for (let heure = 0; heure < 8; heure++) {
+      vi.setSystemTime(debut + heure * 3_660_000);
+      for (let i = 0; i < 31; i++) await soumettre(`x${i}@exemple.fr`, FAUX);
+      await apresReponse();
+    }
+    expect(de(GENERALE)).toHaveLength(6);
+    await echecs(5);
+    expect(de(DU_COMPTE)).toHaveLength(1);
+  });
+
+  it("deux comptes visés : un message chacun, chacun son nombre", async () => {
+    h.prisma.adminUser.findUnique.mockImplementation(async (a: { where: { email: string } }) => ({
+      ...COMPTE,
+      id: `id-${a.where.email}`,
+    }));
+    await echecs(5, "a@exemple.fr");
+    await echecs(7, "b@exemple.fr");
+    expect(de(DU_COMPTE).map((a) => a.details["nombre"])).toEqual([5, 5]);
+  });
+
+  it("aucun compteur négatif ni sans expiration, même si le cumul expire pendant l'envoi", async () => {
+    h.notify.mockImplementationOnce(async () => {
+      for (const cle of h.redis.textes.keys()) {
+        if (cle.includes("cumul")) h.redis.textes.delete(cle);
+      }
+      return { ok: true, channels: { telegram: "sent" } };
+    });
+    await echecs(5);
+    await soumettre(ADRESSE, BON);
+    await apresReponse();
+    expect(h.notify).toHaveBeenCalledTimes(2);
+    expect(h.redis.anomalies()).toEqual([]);
+  });
+
+  it("gravité : avertissement pour un appareil ou un réseau nouveau, inchangée pour les échecs", async () => {
+    await soumettre(ADRESSE, BON);
+    await apresReponse();
+    const cookie = nouvelleValeurAppareil(ADRESSE, null, Date.now())!;
+    await soumettre(ADRESSE, BON, { cookie });
+    await apresReponse();
+    await echecs(5);
+    expect(h.notify.mock.calls.map((c) => [c[0].payload.kind, c[0].severity])).toEqual([
+      ["Connexion console : nouvel appareil", "warn"],
+      ["Connexion console : nouveau réseau", "warn"],
+      [DU_COMPTE, undefined],
+    ]);
+  });
+
+  it("nouveaux appareils : le nombre est celui du compte", async () => {
+    h.prisma.adminUser.findUnique.mockImplementation(async (a: { where: { email: string } }) => ({
+      ...COMPTE,
+      id: `id-${a.where.email}`,
+    }));
+    for (const email of ["a@exemple.fr", "a@exemple.fr", "b@exemple.fr"]) {
+      await soumettre(email, BON);
+      await apresReponse();
+    }
+    expect(alertes().map((a) => a.details["nombre"])).toEqual([1, 2, 1]);
   });
 
   it("adresses inconnues : seul le seuil commun joue", async () => {
@@ -450,6 +634,27 @@ describe("pannes : la connexion ne change pas", () => {
     expect(lignes()).toHaveLength(1);
     expect(h.notify).toHaveBeenCalledOnce();
   });
+
+  it("Redis ne répond jamais après la réponse : ligne écrite, nouvel appareil et réseau annoncés", async () => {
+    expect(await soumettre(ADRESSE, BON)).toMatch(/^REDIRECTION/);
+    const cookie = nouvelleValeurAppareil(ADRESSE, null, Date.now())!;
+    expect(await soumettre(ADRESSE, BON, { cookie })).toMatch(/^REDIRECTION/);
+    h.redis.sansReponse = true;
+    await apresReponse();
+    expect(lignes()).toHaveLength(2);
+    expect(alertes().map((a) => a.kind)).toEqual([
+      "Connexion console : nouvel appareil",
+      "Connexion console : nouveau réseau",
+    ]);
+  });
+
+  it("Redis ne répond jamais après la réponse : l'échec est journalisé", async () => {
+    await soumettre(ADRESSE, FAUX);
+    await soumettre("personne@exemple.fr", FAUX);
+    h.redis.sansReponse = true;
+    await apresReponse();
+    expect(lignes()).toHaveLength(2);
+  }, 10_000);
 
   it("secret absent : la connexion aboutit, sans cookie", async () => {
     delete process.env["AUTH_SECRET"];

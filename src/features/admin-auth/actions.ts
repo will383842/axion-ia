@@ -25,13 +25,17 @@ import {
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
 import {
-  COOKIE_APPAREIL,
   idAppareilConnu,
+  nomCookieAppareil,
   nouvelleValeurAppareil,
   optionsCookieAppareil,
 } from "@/lib/appareil-connu";
 import { getClientIp } from "@/lib/client-ip";
-import { codeEchecMotDePasse, signalerEchec } from "@/server/securite/journal-connexion";
+import {
+  codeEchecMotDePasse,
+  signalerDemandeSecondCode,
+  signalerEchec,
+} from "@/server/securite/journal-connexion";
 import {
   champOptionnel,
   signInSchema,
@@ -74,8 +78,9 @@ function messageRefus(panne: boolean): string {
 /** Pose ou renouvelle le cookie d'appareil. Un échec est sans effet sur la connexion. */
 async function retenirAppareil(email: string, appareil: string | null): Promise<void> {
   try {
+    const nom = nomCookieAppareil(email);
     const valeur = nouvelleValeurAppareil(email, appareil, Date.now());
-    if (valeur) (await cookies()).set(COOKIE_APPAREIL, valeur, optionsCookieAppareil());
+    if (nom && valeur) (await cookies()).set(nom, valeur, optionsCookieAppareil());
   } catch (err) {
     console.error(`[signInAction] cookie d'appareil : ${err instanceof Error ? err.name : "?"}`);
   }
@@ -158,6 +163,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   // manuellement via /2fa/setup s'il le souhaite).
   const requires2FA = user.twoFactorEnabled;
   if (requires2FA && !parsed.data.totp && !parsed.data.codeSecours) {
+    signalerDemandeSecondCode({ adminUserId: user.id, ip });
     return { ok: false, error: "Code 2FA requis.", requires2FA: true };
   }
 
@@ -185,7 +191,13 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
     console.error(`[signInAction] Auth.js failed: ${errorName}: ${cause}`);
     // `CredentialsSignin` : refus rendu par `authorize`, qui l'a déjà journalisé.
     if ((err as { type?: unknown } | null)?.type !== "CredentialsSignin") {
-      signalerEchec({ code: "auth_provider_throw", ip, email, erreur: errorName });
+      signalerEchec({
+        code: "auth_provider_throw",
+        ip,
+        email,
+        adminUserId: user.id,
+        erreur: errorName,
+      });
     }
     return { ok: false, error: "Email, mot de passe ou code 2FA invalide." };
   }

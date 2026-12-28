@@ -10,8 +10,9 @@
  *
  * Interrupteur : `SECURITE_ALERTES_ENABLED=false` éteint les messages, pas le journal.
  */
-import { redis } from "@/lib/redis";
 import { notify } from "@/server/notifications";
+
+import { ajouter, lire, poserUneFois, prendre, raccourcir, seuilAtteint } from "./compteurs";
 
 const QUART_HEURE_MS = 15 * 60_000;
 const HEURE_S = 3600;
@@ -39,11 +40,15 @@ function heureDeParis(): string {
   });
 }
 
-/** Vrai si le message est parti. */
+/**
+ * Vrai si le message est parti. `gravite` absente : celle de la catégorie. `warn` envoie le même
+ * message Telegram, avec le son ; seul le signalement d'incident à Sentry n'a pas lieu.
+ */
 async function envoyer(
   kind: string,
   reseau: string | null,
   details: Record<string, unknown>,
+  gravite?: "warn",
 ): Promise<boolean> {
   try {
     const r = await notify({
@@ -53,6 +58,7 @@ async function envoyer(
         ...(reseau ? { ip: reseau } : {}),
         details: { ...details, heure: heureDeParis() },
       },
+      ...(gravite ? { severity: gravite } : {}),
       sync: true,
       force: true,
     });
@@ -62,27 +68,10 @@ async function envoyer(
   }
 }
 
-/** Fenêtre glissante : ajoute un échec, vrai si `seuil` est atteint. Garde au plus `seuil` entrées. */
-async function seuilAtteint(nom: string, seuil: number): Promise<boolean> {
-  const cle = `${PREFIXE}fenetre:${nom}`;
-  const maintenant = Date.now();
-  const pipe = redis.pipeline();
-  pipe.zremrangebyscore(cle, 0, maintenant - QUART_HEURE_MS);
-  pipe.zadd(cle, maintenant, `${maintenant}:${Math.random().toString(36).slice(2, 10)}`);
-  pipe.zremrangebyrank(cle, 0, -(seuil + 1));
-  pipe.zcard(cle);
-  pipe.pexpire(cle, QUART_HEURE_MS);
-  const r = await pipe.exec();
-  return Number(r?.[3]?.[1] ?? 0) >= seuil;
-}
-
-async function incrementer(cle: string, dureeS: number): Promise<number> {
-  const n = await redis.incr(cle);
-  if (n === 1) await redis.expire(cle, dureeS);
-  return n;
-}
-
-/** Un message par heure et par groupe, avec le nombre d'échecs depuis le précédent. */
+/**
+ * Un message par heure et par groupe, avec le nombre d'échecs du groupe depuis le précédent.
+ * Silence, cumul et plafond du jour sont propres au groupe.
+ */
 async function envoyerAvecSilence(o: {
   groupe: string;
   kind: string;
@@ -93,20 +82,26 @@ async function envoyerAvecSilence(o: {
   const cleSilence = `${PREFIXE}silence:${o.groupe}`;
   const cleCumul = `${PREFIXE}cumul:${o.groupe}`;
   const cleJour = `${PREFIXE}jour:${o.groupe}:${new Date().toISOString().slice(0, 10)}`;
-  if ((await redis.set(cleSilence, "1", "EX", HEURE_S, "NX")) !== "OK") return;
-  if (o.parJour && Number((await redis.get(cleJour)) ?? 0) >= o.parJour) return;
+  try {
+    if (!(await poserUneFois(cleSilence, HEURE_S))) return;
+    if (o.parJour && (await lire(cleJour)) >= o.parJour) return;
 
-  const nombre = Number((await redis.get(cleCumul)) ?? 0);
-  const parti = await envoyer(o.kind, o.reseau, {
-    nombre,
-    ...(o.compte ? { compte: o.compte } : {}),
-  });
-  if (!parti) {
-    await redis.expire(cleSilence, REPRISE_S);
-    return;
+    const nombre = await prendre(cleCumul);
+    const parti = await envoyer(o.kind, o.reseau, {
+      nombre,
+      ...(o.compte ? { compte: o.compte } : {}),
+    });
+    if (!parti) {
+      raccourcir(cleSilence, REPRISE_S);
+      await ajouter(cleCumul, JOUR_S, nombre);
+      return;
+    }
+    await ajouter(cleJour, JOUR_S);
+  } catch (err) {
+    // Le silence a pu être posé sans message : il ne doit pas durer une heure.
+    raccourcir(cleSilence, REPRISE_S);
+    throw err;
   }
-  await redis.decrby(cleCumul, nombre);
-  await incrementer(cleJour, JOUR_S);
 }
 
 export interface EchecConnexion {
@@ -121,34 +116,31 @@ export interface EchecConnexion {
 export async function evaluerEchec(e: EchecConnexion): Promise<void> {
   if (!actives()) return;
   try {
-    await incrementer(`${PREFIXE}cumul:rafale`, JOUR_S);
-    const commun = await seuilAtteint("commun", SEUIL_COMMUN);
-
-    if (e.adminUserId && e.secondCode) {
-      const groupe = `second-code:${e.adminUserId}`;
-      await incrementer(`${PREFIXE}cumul:${groupe}`, JOUR_S);
-      // Son propre silence : les autres messages ne doivent pas le retenir.
-      if (await seuilAtteint(groupe, SEUIL_SECOND_CODE)) {
+    if (e.adminUserId) {
+      // Un groupe par compte et par nature : aucun autre message ne le retient.
+      const groupe = `${e.secondCode ? "second-code" : "compte"}:${e.adminUserId}`;
+      await ajouter(`${PREFIXE}cumul:${groupe}`, JOUR_S);
+      const seuil = e.secondCode ? SEUIL_SECOND_CODE : SEUIL_COMPTE;
+      if (await seuilAtteint(`${PREFIXE}fenetre:${groupe}`, seuil, QUART_HEURE_MS)) {
         await envoyerAvecSilence({
           groupe,
-          kind: "Connexion console : second code refusé plusieurs fois",
+          kind: e.secondCode
+            ? "Connexion console : second code refusé plusieurs fois"
+            : "Connexion console : échecs répétés sur un compte",
           compte: e.compte,
           reseau: e.reseau,
+          ...(e.secondCode ? {} : { parJour: RAFALES_PAR_JOUR }),
         });
       }
     }
 
-    const compte =
-      !!e.adminUserId &&
-      !e.secondCode &&
-      (await seuilAtteint(`compte:${e.adminUserId}`, SEUIL_COMPTE));
-    if (compte || commun) {
+    // Tous essais confondus, comptes existants compris.
+    await ajouter(`${PREFIXE}cumul:rafale`, JOUR_S);
+    if (await seuilAtteint(`${PREFIXE}fenetre:commun`, SEUIL_COMMUN, QUART_HEURE_MS)) {
       await envoyerAvecSilence({
         groupe: "rafale",
-        kind: compte
-          ? "Connexion console : échecs répétés sur un compte"
-          : "Connexion console : échecs répétés",
-        compte: compte ? e.compte : null,
+        kind: "Connexion console : échecs répétés",
+        compte: null,
         reseau: e.reseau,
         parJour: RAFALES_PAR_JOUR,
       });
@@ -170,24 +162,30 @@ export interface ConnexionReussie {
 export async function evaluerConnexion(c: ConnexionReussie): Promise<void> {
   if (!actives()) return;
   if (!c.appareilConnu) {
+    // Nouveaux appareils de CE compte dans l'heure.
     let nombre = 1;
     try {
       const heure = Math.floor(Date.now() / (HEURE_S * 1000));
-      nombre = await incrementer(`${PREFIXE}appareil:${heure}`, HEURE_S);
+      nombre = await ajouter(`${PREFIXE}appareil:${c.adminUserId}:${heure}`, HEURE_S);
     } catch {
       // Compteur muet : le message part quand même.
     }
     // Au-delà du plafond horaire, un message pour dix connexions.
     if (nombre > APPAREILS_PAR_HEURE && nombre % APPAREILS_PAR_HEURE !== 1) return;
-    await envoyer("Connexion console : nouvel appareil", c.reseau, { nombre, compte: c.compte });
+    await envoyer(
+      "Connexion console : nouvel appareil",
+      c.reseau,
+      { nombre, compte: c.compte },
+      "warn",
+    );
     return;
   }
   if (!c.reseauNouveau || !c.reseau) return;
   try {
     const cle = `${PREFIXE}reseau:${c.adminUserId}:${c.reseau}`;
-    if ((await redis.set(cle, "1", "EX", JOUR_S, "NX")) !== "OK") return;
+    if (!(await poserUneFois(cle, JOUR_S))) return;
   } catch {
     // Compteur muet : le message part quand même.
   }
-  await envoyer("Connexion console : nouveau réseau", c.reseau, { compte: c.compte });
+  await envoyer("Connexion console : nouveau réseau", c.reseau, { compte: c.compte }, "warn");
 }
