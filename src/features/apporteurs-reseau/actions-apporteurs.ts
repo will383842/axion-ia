@@ -271,12 +271,22 @@ async function jugerPieceActionInterne(input: {
     }
   }
   rafraichir(input.apporteurId);
+  if (input.verdict === "conforme") return { ok: true, message: "Pièce conforme." };
+  if (!r.signe)
+    return {
+      ok: true,
+      message: "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
+    };
+  // Dossier signé : l'e-mail part tout seul au refus, il n'y a aucun bloc « demande ».
   return {
     ok: true,
-    message:
-      input.verdict === "conforme"
-        ? "Pièce conforme."
-        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
+    message: !r.envoi
+      ? "Pièce refusée."
+      : r.envoi === "envoye"
+        ? "Pièce refusée. L'apporteur est prévenu par e-mail."
+        : r.envoi === "en-validation"
+          ? "Pièce refusée. L'e-mail à l'apporteur attend votre validation."
+          : "Pièce refusée, mais l'e-mail à l'apporteur n'est pas parti : prévenez-le.",
   };
 }
 

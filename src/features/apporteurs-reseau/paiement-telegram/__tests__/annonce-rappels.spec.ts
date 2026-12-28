@@ -81,6 +81,17 @@ vi.mock("../../facturation", () => ({
   },
 }));
 vi.mock("../../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+const gel = vi.hoisted(() => ({ ids: new Set<string>(), alertes: [] as string[][] }));
+vi.mock("../../virement-compte", () => ({
+  demandesQuiGelent: async (ids: string[]) =>
+    new Map(ids.filter((i) => gel.ids.has(i)).map((i) => [i, { id: "d-" + i }])),
+  gelDe: async (i: string) => (gel.ids.has(i) ? { id: "d-" + i } : null),
+}));
+vi.mock("../../alerte-virement-gele", () => ({
+  alerterVirementsGeles: async (ids: string[]) => {
+    gel.alertes.push([...ids]);
+  },
+}));
 vi.mock("@/server/notifications/personne", async (orig) => ({
   ...(await orig<typeof import("@/server/notifications/personne")>()),
   lienConsole: (c: string) => `https://exemple.test/fr/console/${c}`,
@@ -534,5 +545,30 @@ describe("passerRappelsPaiements", () => {
     h.virements.push(virement({ totalCents: -500 }));
     expect(await annoncerAVirer(ARGS)).toBe(false);
     expect(h.envois).toHaveLength(0);
+  });
+});
+
+describe("virement gelé (changement de compte en cours)", () => {
+  beforeEach(() => {
+    gel.ids.clear();
+    gel.alertes.length = 0;
+  });
+
+  it("aucune annonce « à payer » pour la personne gelée", async () => {
+    gel.ids.add("a1");
+    expect(await annoncerAVirer(ARGS)).toBe(false);
+    expect(h.envois).toHaveLength(0);
+  });
+
+  it("aucun rappel ni rattrapage : une alerte à part, puis reprise après la décision", async () => {
+    gel.ids.add("a1");
+    h.virements = [virement()];
+    const b = await passerRappelsPaiements(new Date("2026-12-28T08:00:00Z"));
+    expect(b).toEqual({ annonces: 0, rappels: 0 });
+    expect(h.envois).toHaveLength(0);
+    expect(gel.alertes).toEqual([["a1"]]);
+    gel.ids.clear();
+    const apres = await passerRappelsPaiements(new Date("2026-12-28T09:00:00Z"));
+    expect(apres.annonces).toBe(1);
   });
 });

@@ -70,3 +70,38 @@ describe("Synchro CRM — table de suivi des apporteurs", () => {
     expect(d.getCrmSyncHealth).not.toHaveBeenCalled();
   });
 });
+
+describe("Synchro CRM — données personnelles des lignes en erreur", () => {
+  const erreur = {
+    id: "e1",
+    eventType: "contact",
+    subjectRef: "REF-PERSONNE",
+    universe: "u",
+    status: "failed",
+    attempts: 1,
+    responseStatus: 500,
+    lastError: "boom",
+    lastAttemptAt: null,
+    createdAt: new Date(),
+    payload: { nom: "CORPS-ENVOYE" },
+  };
+
+  it.each(["reader", "editor"])("rôle %s : ni source, ni corps, et rien n'est lu", async (role) => {
+    d.gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: role === "editor" });
+    d.lireEtatTableReseau.mockResolvedValue("presente");
+    d.getCrmSyncHealth.mockResolvedValue({ ...sante, errors: [erreur] });
+    const html = await rendre();
+    expect(html).not.toContain("Voir le corps envoyé");
+    expect(html).not.toContain("REF-PERSONNE");
+    expect(d.getCrmSyncHealth).toHaveBeenCalledWith({ avecDonnees: false });
+  });
+
+  it("administrateur : source et corps", async () => {
+    d.lireEtatTableReseau.mockResolvedValue("presente");
+    d.getCrmSyncHealth.mockResolvedValue({ ...sante, errors: [erreur] });
+    const html = await rendre();
+    expect(html).toContain("Voir le corps envoyé");
+    expect(html).toContain("REF-PERSONNE");
+    expect(d.getCrmSyncHealth).toHaveBeenCalledWith({ avecDonnees: true });
+  });
+});

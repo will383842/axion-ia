@@ -20,12 +20,17 @@ import { redis } from "@/lib/redis";
 import { alerteInterne } from "./alerte-interne";
 import { jourParis } from "./autofacture-donnees";
 import { signalerErreurReseau } from "./signaler";
+import { PREFIXE_PASSAGE, redisDeBuild, TTL_PASSAGE_SEC } from "./surveillance-horloge";
 
-export type PassageSurveille = "reseau-quotidien" | "reseau-facturation";
+export { noterPassageReussi } from "./surveillance-horloge";
+
+export type PassageSurveille = "reseau-quotidien" | "reseau-facturation" | "reponses-entrantes";
 
 export const SEUIL_HEURES: Record<PassageSurveille, number> = {
   "reseau-quotidien": 26,
   "reseau-facturation": 3,
+  // Relevé des e-mails des apporteurs (toutes les 15 min).
+  "reponses-entrantes": 2,
 };
 
 /**
@@ -36,43 +41,25 @@ export const SEUIL_HEURES: Record<PassageSurveille, number> = {
 export type PassageDemandes = "demandes-reprise";
 export const SEUIL_MINUTES_DEMANDES = 20;
 
-const PREFIXE = "apporteurs:dernier-passage-reussi:";
-const TTL_SEC = 30 * 86_400;
-
 const LIBELLE: Record<PassageSurveille, string> = {
   "reseau-quotidien": "passage quotidien du réseau (commissions, vigilance, réservations)",
   "reseau-facturation": "passage horaire de la facturation (autofactures)",
+  "reponses-entrantes": "relevé des e-mails des apporteurs (boîte Zoho)",
 };
 
 const ACCROCHE: Record<PassageSurveille, string> = {
   "reseau-quotidien": "Quotidien",
   "reseau-facturation": "Horaire",
+  "reponses-entrantes": "Relevé e-mails",
 };
-
-function stub(): boolean {
-  return process.env.REDIS_URL?.includes("stub.invalid") === true;
-}
-
-/** Note le passage réussi. Ne lève jamais. */
-export async function noterPassageReussi(
-  nom: PassageSurveille | PassageDemandes,
-  maintenant: Date = new Date(),
-): Promise<void> {
-  if (stub()) return;
-  try {
-    await redis.set(`${PREFIXE}${nom}`, maintenant.toISOString(), "EX", TTL_SEC);
-  } catch (err) {
-    signalerErreurReseau(`surveillance : horodatage ${nom}`, err);
-  }
-}
 
 /** Dernier passage réussi, ou `null` (jamais vu / Redis vide / Redis muet). */
 export async function lireDernierPassage(
   nom: PassageSurveille | PassageDemandes,
 ): Promise<Date | null> {
-  if (stub()) return null;
+  if (redisDeBuild()) return null;
   try {
-    const v = await redis.get(`${PREFIXE}${nom}`);
+    const v = await redis.get(`${PREFIXE_PASSAGE}${nom}`);
     if (!v) return null;
     const d = new Date(v);
     return Number.isNaN(d.getTime()) ? null : d;
@@ -148,6 +135,9 @@ export async function verifierPassages(maintenant: Date = new Date()): Promise<P
   for (const nom of Object.keys(SEUIL_HEURES) as PassageSurveille[]) {
     try {
       const dernier = await lireDernierPassage(nom);
+      // Relevé e-mails : clé absente = silence (premier déploiement ou réglage absent) ; un échec la
+      // pose (`demarrerDelai`).
+      if (!dernier && nom === "reponses-entrantes") continue;
       if (!enRetard(dernier, nom, maintenant)) continue;
       signales.push(nom);
       await alerteSurveillance({
@@ -156,9 +146,12 @@ export async function verifierPassages(maintenant: Date = new Date()): Promise<P
         // La différence EN TÊTE : l'objet de l'e-mail est borné à 45 caractères et le préfixe fixe en
         // consomme 30 ; les deux alertes (quotidien / horaire) ne doivent pas se ressembler avant la coupure.
         titre: `${ACCROCHE[nom]} : passage absent depuis plus de ${SEUIL_HEURES[nom]} h (${LIBELLE[nom]})`,
-        message: dernier
-          ? `Dernier passage réussi : ${dernier.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}. Au-delà de ${SEUIL_HEURES[nom]} h, plus aucun apporteur n'est facturé ni payé : vérifier le worker, Redis et Sentry.`
-          : `Aucun passage réussi enregistré (premier jour, Redis vidé ou worker arrêté). Vérifier le worker, Redis et Sentry : tant qu'il ne tourne pas, plus aucun apporteur n'est facturé ni payé.`,
+        message:
+          nom === "reponses-entrantes"
+            ? `Aucun relevé réussi depuis plus de ${SEUIL_HEURES[nom]} h : les réponses par e-mail des apporteurs n'arrivent plus sur les fiches et n'arrêtent plus les relances. Vérifier l'accès Zoho Mail du worker.`
+            : dernier
+              ? `Dernier passage réussi : ${dernier.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}. Au-delà de ${SEUIL_HEURES[nom]} h, plus aucun apporteur n'est facturé ni payé : vérifier le worker, Redis et Sentry.`
+              : `Aucun passage réussi enregistré (premier jour, Redis vidé ou worker arrêté). Vérifier le worker, Redis et Sentry : tant qu'il ne tourne pas, plus aucun apporteur n'est facturé ni payé.`,
         cibleId: nom,
         maintenant,
       });
@@ -205,7 +198,7 @@ export function texteDemandesRetabli(): string {
  */
 export async function verifierPassageDemandes(maintenant: Date = new Date()): Promise<boolean> {
   try {
-    if (stub()) return false;
+    if (redisDeBuild()) return false;
     const dernier = await lireDernierPassage("demandes-reprise");
     const enPanne = demandesEnRetard(dernier, maintenant);
     const recent = dernier !== null && !enPanne;
@@ -243,7 +236,7 @@ export async function verifierPassageDemandes(maintenant: Date = new Date()): Pr
         await libererDedup("apporteurs-surveillance", CLE_RELANCE_DEMANDES);
         return false;
       }
-      await redis.set(CLE_ETAT_DEMANDES, maintenant.toISOString(), "EX", TTL_SEC);
+      await redis.set(CLE_ETAT_DEMANDES, maintenant.toISOString(), "EX", TTL_PASSAGE_SEC);
       return true;
     }
 

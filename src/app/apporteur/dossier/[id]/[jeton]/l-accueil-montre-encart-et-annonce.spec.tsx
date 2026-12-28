@@ -42,6 +42,10 @@ const h = vi.hoisted(() => ({
   verseCentsPeriode: 0,
   encart: null as Record<string, unknown> | null,
   annonce: null as Record<string, unknown> | null,
+  gele: false,
+}));
+vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
+  gelDe: vi.fn(async () => (h.gele ? { id: "d1" } : null)),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -145,6 +149,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.virements = [];
   h.declarations = [];
+  h.gele = false;
   h.rendezVous = null;
   h.verseCentsPeriode = 0;
   h.encart = { ...EN_COURS };
@@ -174,5 +179,20 @@ describe("accueil : l'encart du challenge et l'annonce du mois suivant", () => {
     expect(html).toContain('id="titre-challenge"');
     expect(html).not.toContain('id="titre-annonce-challenge"');
     expect(texte(html)).not.toContain("À venir");
+  });
+});
+
+describe("accueil : virements gelés par un changement de compte", () => {
+  it("aucune date de virement annoncée", async () => {
+    h.virements = [
+      {
+        numero: "X",
+        echeanceLe: new Date("2027-01-15T12:00:00Z"),
+        montants: { htCents: 100_000, tvaCents: null, ttcCents: 100_000 },
+      },
+    ];
+    h.gele = true;
+    const t = texte(await rendre());
+    expect(t).not.toContain("15 janvier 2027");
   });
 });
