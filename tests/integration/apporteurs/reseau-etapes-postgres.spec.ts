@@ -327,6 +327,56 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     expect(de(a.id)[0]).toMatchObject({ etape: "sans_suite", prenom: null, nom: null });
   });
 
+  it("effacement complet : l'adresse et sa marque ne se retrouvent plus, la clôture part quand même", async () => {
+    const a = await semer();
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ nom: "Sentinelle" });
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    expect((await eraseReseauApporteurForEmail(a.email)).apporteur).toBe("efface");
+    await passage();
+    expect(de(a.id)).toHaveLength(1);
+    expect(de(a.id)[0]).toMatchObject({ etape: "sans_suite", prenom: null, nom: null });
+    expect(de(a.id)[0]).not.toHaveProperty("empreintes");
+    await passage();
+    expect(de(a.id)).toEqual([]);
+  });
+
+  it("dossier d'essai en préavis : clos sans date future", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await passage();
+    const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+    await prisma.apporteurReseau.update({ where: { id: c.id }, data: { noteInterne: NOTE_ESSAI } });
+    await prisma.apporteurResiliation.create({
+      data: {
+        apporteurId: c.id,
+        fondement: "11.1",
+        initiative: "societe",
+        notifieeLe: new Date("2026-12-28T00:00:00Z"),
+        effetLe: new Date("2027-01-28T00:00:00Z"),
+        parId: "essai",
+      },
+    });
+    await passage();
+    expect(de(c.id)[0]).toMatchObject({
+      statut: "termine",
+      etape: "termine",
+      etape_le: null,
+      contrat_fin_le: null,
+    });
+  });
+
+  it("contresigné incohérent (daté résilié sans résiliation) : jamais annoncé « actif »", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: c.id },
+      data: { resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    const bilan = await passage();
+    expect(de(c.id)).toEqual([]);
+    expect(bilan.anomalies).toBeGreaterThan(0);
+  });
+
   it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {
     const a = await semer();
     const b = await semer();

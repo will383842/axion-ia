@@ -262,17 +262,28 @@ export async function evaluerEtapes(
     }
 
     // Dates du contrat : mêmes règles que la photo (préavis 11.1 : veille de l'effet).
+    // Un essai clos pendant un préavis n'annonce pas une fin à venir (comme `photoRetiree`).
     const resiliation = resiliations.get(f.id);
     const effet = !contresigne
       ? null
       : resilie
         ? f.resilieAt
-        : resiliation && !resiliation.executeeAt
+        : resiliation && !resiliation.executeeAt && etape !== "termine"
           ? resiliation.effetLe
           : null;
     let finLe = effet ? jourParis(effet) : null;
     if (finLe && resiliation?.fondement === "11.1") {
       finLe = new Date(Date.parse(finLe) - 86_400_000).toISOString().slice(0, 10);
+    }
+    const signeLe = contresigne ? jourParis(f.signeParSocieteAt!) : null;
+    // Mêmes refus que `photoApporteur` : on ne devine pas qu'un contrat daté « fini » est actif.
+    const incoherent =
+      (enCours && (resiliation ? resiliation.executeeAt : f.resilieAt)) ||
+      (resilie && !f.resilieAt) ||
+      (finLe && signeLe && finLe < signeLe);
+    if (!cloture && incoherent) {
+      resultat.set(f.id, { genre: "rien", motif: "anomalie" });
+      continue;
     }
 
     const marqueLe = marques.sort((a, b) => b.getTime() - a.getTime())[0] ?? f.effaceLe;
@@ -283,7 +294,7 @@ export async function evaluerEtapes(
       contrat_signe: () => jourPasse(f.signeParApporteurAt, maintenant),
       actif: () => jourPasse(f.signeParSocieteAt, maintenant),
       suspendu: () => jourPasse(marqueLe, maintenant),
-      termine: () => finLe,
+      termine: () => (finLe && finLe <= jourParis(maintenant)! ? finLe : null),
       sans_suite: () => jourPasse(retraits.get(f.id), maintenant),
     };
 
@@ -291,7 +302,7 @@ export async function evaluerEtapes(
       reference_externe: `site:apporteur:${f.id}`,
       type,
       statut: statutPourCrm(etape),
-      contrat_signe_le: contresigne ? jourParis(f.signeParSocieteAt!) : null,
+      contrat_signe_le: signeLe,
       contrat_fin_le: finLe,
       etape,
       etape_le: etapeLe[etape](),
