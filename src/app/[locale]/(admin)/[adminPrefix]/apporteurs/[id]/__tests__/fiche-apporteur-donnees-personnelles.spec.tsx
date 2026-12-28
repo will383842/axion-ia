@@ -9,7 +9,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const d = vi.hoisted(() => ({ session: null as unknown }));
+const d = vi.hoisted(() => ({ session: null as unknown, statut: "a_verifier", ecarte: false }));
+vi.mock("@/server/crm-sync/reseau-apporteur", () => ({
+  lireEcartes: async (ids: string[]) => new Set(d.ecarte ? ids : []),
+}));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
 vi.mock("next/navigation", () => ({
@@ -140,7 +143,8 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   };
   return {
     LIBELLE_STATUT_APPORTEUR: { a_verifier: "À vérifier" },
-    lireFicheApporteur: () => Promise.resolve(fiche),
+    lireFicheApporteur: () =>
+      Promise.resolve({ ...fiche, dossier: { ...fiche.dossier, statut: d.statut } }),
     lirePiecesHistorique: () => Promise.resolve([]),
     lirePhotoCourante: () => Promise.resolve(null),
     lireChangementsRegimeTva: async () => [],
@@ -307,5 +311,16 @@ describe("« Présenté par » : la fiche est fermée au lecteur et au rédacteu
   it.each(["reader", "editor"])("%s : aucun nom", async (role) => {
     expect(await rendre(role)).not.toContain("Alice Exemple");
     expect(lirePresentePar).not.toHaveBeenCalled();
+  });
+});
+
+describe("demande d'effacement : le bandeau « Suspendu au CRM »", () => {
+  it("contrat en cours et demande : affiché ; sinon absent", async () => {
+    d.statut = "signe";
+    expect(await rendre("admin")).not.toContain("Suspendu au CRM");
+    d.ecarte = true;
+    expect(await rendre("admin")).toContain("Suspendu au CRM");
+    d.statut = "a_verifier";
+    d.ecarte = false;
   });
 });

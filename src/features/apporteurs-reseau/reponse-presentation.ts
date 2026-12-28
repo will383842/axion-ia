@@ -48,7 +48,13 @@ import { MESSAGE_SOCIETE_PREMIERE } from "./validation-rendez-vous";
 export const MESSAGE_OPPOSITION =
   "Cette personne s'est opposée à recevoir nos messages : aucun e-mail ne part vers l'entreprise.";
 
-export type ReponsePresentation = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
+export type ReponsePresentation =
+  | "bien_recu"
+  | "deja_connue"
+  | "pas_disponible"
+  | "hors_champ"
+  /** Personne opposée : message neutre à l'apporteur, qui n'en dit jamais la raison. */
+  | "sans_suite";
 
 /** « 24 janvier 2027 », heure de Paris (fin de réservation de l'accusé « rendez-vous »). */
 export function dateLongue(d: Date): string {
@@ -324,7 +330,21 @@ interface DonneesEnvoi {
   regle?: RegleAttribution;
 }
 
+/**
+ * Le texte neutre de « Sans suite ». Il remplace le corps du gabarit de refus (`texteLibre`), qu'un
+ * worker déjà en ligne sait rendre. Il ne parle NI d'opposition, NI de la personne présentée.
+ */
+export function texteSansSuite(entreprise: string, datePresentation: string): string {
+  return [
+    `Merci pour votre présentation de ${entreprise} du ${datePresentation}.`,
+    "Nous ne pouvons pas donner suite à cette présentation : elle n'est pas réservée à votre nom.",
+    "Si vous pensez qu'il y a une erreur, dites-le-nous en répondant à cet e-mail : nous vous répondrons dans les 30 jours.",
+    "Cela ne change rien à vos autres présentations.",
+  ].join("\n\n");
+}
+
 const MOTIF_PAR_REPONSE = {
+  sans_suite: "deja-connue",
   deja_connue: "deja-connue",
   pas_disponible: "pas-disponible",
   hors_champ: "hors-champ",
@@ -406,7 +426,10 @@ export function construireEnvoisReponse(
           datePresentation,
           motif: MOTIF_PAR_REPONSE[reponse],
         },
-        o.textes?.["apporteur-presentation-refusee"],
+        o.textes?.["apporteur-presentation-refusee"] ??
+          (reponse === "sans_suite"
+            ? texteSansSuite(d.presentation.denomination, datePresentation)
+            : undefined),
       ),
       ...versApporteur,
       jobId: `apporteur-presentation-refusee-${d.presentation.id}`,
@@ -494,6 +517,9 @@ export async function appliquerReponse(
   // au clic « Bien reçu ». La ligne reste « à traiter » : rien n'est pris, rien ne part.
   if (reponse === "bien_recu" && (await adresseEnOpposition(d.presentation.personneEmail))) {
     return { ok: false, message: MESSAGE_OPPOSITION };
+  }
+  if (reponse === "sans_suite" && !(await adresseEnOpposition(d.presentation.personneEmail))) {
+    return { ok: false, message: "Cette réponse ne sert que pour une personne opposée." };
   }
   const envois = construireEnvoisReponse(d, reponse, o);
   // 🔑 La ligne est « prise » AVANT tout envoi, par une écriture conditionnelle :

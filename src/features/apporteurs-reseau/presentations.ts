@@ -130,7 +130,9 @@ import {
   ATTENTE_PAYLOAD,
   chargerDonneesEnvoi,
   construireEnvoisReponse,
+  dateGabarit,
   refusBienRecu,
+  texteSansSuite,
   type OptionsReponse,
 } from "./reponse-presentation";
 
@@ -903,6 +905,7 @@ export const REPONSES: readonly ReponsePresentation[] = [
   "deja_connue",
   "pas_disponible",
   "hors_champ",
+  "sans_suite",
 ];
 
 export async function apercuReponse(
@@ -918,7 +921,13 @@ export async function apercuReponse(
     if (refus) return { ok: false, message: refus };
   }
   const emails = await Promise.all(construireEnvoisReponse(d, reponse, o).map((e) => apercu(e)));
-  return { ok: true, emails };
+  if (reponse !== "sans_suite") return { ok: true, emails };
+  // « Modifier le texte » part du texte neutre, jamais du motif du gabarit.
+  const texteDefaut = texteSansSuite(
+    d.presentation.denomination,
+    dateGabarit(d.presentation.recueAt),
+  );
+  return { ok: true, emails: emails.map((e) => ({ ...e, texteDefaut })) };
 }
 
 /**

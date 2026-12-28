@@ -200,3 +200,23 @@ describe("console : compléments proposés", () => {
     expect(h.complements).not.toHaveBeenCalled();
   });
 });
+
+describe("console : qui propose le complément", () => {
+  it("la ligne nomme l'apporteur", async () => {
+    h.complements.mockResolvedValue({
+      lignes: [
+        {
+          id: "c3",
+          entreprise: "Entreprise Test",
+          siren: "123456789",
+          apporteur: "Alice Témoin",
+          type: "ville",
+          valeur: "Lyon",
+          proposeLe: new Date("2026-11-02T09:00:00Z"),
+        },
+      ],
+      illisibles: [],
+    });
+    expect(await rendre()).toContain("par Alice Témoin");
+  });
+});
