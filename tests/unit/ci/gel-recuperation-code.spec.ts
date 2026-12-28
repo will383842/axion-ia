@@ -69,6 +69,25 @@ describe.each([
   });
 });
 
+describe("récupération du code, job build_worker", () => {
+  const liste = etapes("build_worker");
+  const [essai = "", second = "", controle = ""] = liste;
+  const construire = liste.find((e) => e.includes("id: image\n")) ?? "";
+
+  it("reprise conditionnée, et aucune des deux tentatives ne met le run en échec", () => {
+    expect(essai).toContain("id: code\n");
+    expect(second).toContain("if: steps.code.outcome != 'success'");
+    for (const e of [essai, second]) expect(e).toContain("continue-on-error: true");
+  });
+
+  it("construit seulement si HEAD est le commit du run", () => {
+    expect(controle).toContain('test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"');
+    expect(controle).toContain("id: commit\n");
+    expect(controle).toContain("exit 1");
+    expect(construire).toContain("if: steps.commit.outcome == 'success'");
+  });
+});
+
 describe("historique complet et débit minimal", () => {
   it("`fetch-depth: 0` sur les deux tentatives de `build`", () => {
     const deux = checkouts("build");
@@ -76,9 +95,9 @@ describe("historique complet et débit minimal", () => {
     for (const e of deux) expect(e).toContain("fetch-depth: 0");
   });
 
-  it("les 5 récupérations des trois jobs ont un débit minimal", () => {
+  it("les 6 récupérations des trois jobs ont un débit minimal", () => {
     const toutes = ["build", "typecheck", "build_worker"].flatMap(checkouts);
-    expect(toutes).toHaveLength(5);
+    expect(toutes).toHaveLength(6);
     for (const e of toutes) debitMinimal(e);
   });
 
@@ -95,9 +114,9 @@ describe("délais des autres étapes réseau", () => {
     const delais = etapes("build_worker")
       .map(delai)
       .filter((n) => !Number.isNaN(n));
-    expect(delais).toEqual([2, 2, 15]);
-    expect(delais.reduce((a, b) => a + b, 0)).toBeLessThan(20);
-    expect(job("build_worker")).toContain("\n    timeout-minutes: 20\n");
+    expect(delais).toEqual([2, 3, 2, 2, 15]);
+    expect(delais.reduce((a, b) => a + b, 0)).toBeLessThan(25);
+    expect(job("build_worker")).toContain("\n    timeout-minutes: 25\n");
   });
 
   it("`build` : Buildx, GHCR et l'envoi de l'image sont bornés", () => {

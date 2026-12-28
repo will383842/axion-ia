@@ -17,6 +17,7 @@ import { lireAvenantsEnregistres } from "./avenant/depot";
 import { regleEcheance } from "./echeance-contrat-regles";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
+import { lireRendezVousPris } from "./rendez-vous-pris";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { echeancesContratParPiece } from "./echeance-contrat";
@@ -323,8 +324,14 @@ export async function lireEspaceCommissions(
       }
     : undefined;
 
+  const rendezVousPris = await lireRendezVousPris(
+    new Map(reservations.map((r) => [r.presentationId, r])),
+    mesPresentations.filter((x) => x.statut === "reservee").map((x) => x.id),
+  );
+
   const vue = assemblerEspaceCommissions({
     ...(versementMensuel ? { versementMensuel } : {}),
+    rendezVousPris,
     apporteurId,
     presentationsSuspendues,
     // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).

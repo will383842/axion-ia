@@ -34,13 +34,13 @@ export function IllustrationHero() {
   );
 }
 
-function Scene({ children }: { children: ReactNode }) {
+function Scene({ children, hauteur = 200 }: { children: ReactNode; hauteur?: number }) {
   return (
     <svg
       className="lap-scene"
-      viewBox="0 0 320 200"
+      viewBox={`0 0 320 ${hauteur}`}
       width="320"
-      height="200"
+      height={hauteur}
       aria-hidden="true"
       focusable="false"
       xmlns="http://www.w3.org/2000/svg"
@@ -129,3 +129,94 @@ export const ICONES_COMMENCER: ReadonlyArray<ReactNode> = [
     <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" {...TRAIT} />
   </svg>,
 ];
+
+/** Un dirigeant : tête et buste, posés en (x, y), à l'échelle `e`. */
+function Personne({
+  x,
+  y,
+  e = 1,
+  haut,
+  peau,
+}: Record<"x" | "y", number> & {
+  e?: number;
+  haut: "vert" | "brique" | "mocha" | "safran";
+  peau: 1 | 2;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${e})`}>
+      <circle cx="0" cy="-74" r="22" className={`lap-s-peau${peau}`} />
+      <path d="M-34 0q0-58 34-58q34 0 34 58z" className={`lap-s-${haut}`} />
+    </g>
+  );
+}
+
+const HAUTS = ["vert", "brique", "mocha"] as const;
+
+/** Les deux cartes « un ou dix » : une personne devant son entreprise, puis dix personnes. */
+export const SCENES_UN_OU_DIX: Readonly<Record<"un" | "dix", ReactNode>> = {
+  un: (
+    <Scene hauteur={120}>
+      <rect width="320" height="120" rx="22" className="lap-s-peche" />
+      <rect x="176" y="30" width="84" height="90" rx="10" className="lap-s-blanc" />
+      <rect x="188" y="44" width="24" height="18" rx="4" className="lap-s-safran" />
+      <rect x="224" y="44" width="24" height="18" rx="4" className="lap-s-vert-doux" />
+      <rect x="206" y="78" width="24" height="42" rx="4" className="lap-s-brique" />
+      <Personne x={110} y={120} haut="vert" peau={1} />
+    </Scene>
+  ),
+  dix: (
+    <Scene hauteur={120}>
+      <rect width="320" height="120" rx="22" className="lap-s-peche" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <Personne
+          key={i}
+          x={48 + (i % 5) * 56}
+          y={i < 5 ? 62 : 120}
+          e={0.56}
+          haut={HAUTS[i % 3]!}
+          peau={i % 2 === 0 ? 1 : 2}
+        />
+      ))}
+    </Scene>
+  ),
+};
+
+/** Les trois profils (même ordre que `PROFILS.cartes`) : boutique, dirigeant à son bureau, deux entreprises reliées. */
+export const SCENES_PROFILS: ReadonlyArray<ReactNode> = [
+  <Scene key="commerce" hauteur={150}>
+    <rect width="320" height="150" rx="22" className="lap-s-vert-doux" />
+    <rect x="70" y="44" width="180" height="106" rx="8" className="lap-s-blanc" />
+    <path d="M60 26h200l12 34H48z" className="lap-s-brique" />
+    <path d="M100 26h40l-4 34H92zM180 26h40l8 34h-44z" className="lap-s-peche" />
+    <rect x="90" y="78" width="72" height="46" rx="6" className="lap-s-safran" />
+    <rect x="184" y="78" width="44" height="72" rx="6" className="lap-s-mocha" />
+  </Scene>,
+  <Scene key="dirigeant" hauteur={150}>
+    <rect width="320" height="150" rx="22" className="lap-s-or-doux" />
+    <Personne x={160} y={122} haut="vert" peau={2} />
+    <rect x="70" y="112" width="180" height="14" rx="7" className="lap-s-mocha" />
+    <rect x="196" y="76" width="46" height="36" rx="6" className="lap-s-blanc" />
+    <rect x="90" y="92" width="34" height="20" rx="4" className="lap-s-brique" />
+  </Scene>,
+  <Scene key="entreprises" hauteur={150}>
+    <rect width="320" height="150" rx="22" className="lap-s-terracotta-doux" />
+    <rect x="40" y="46" width="78" height="104" rx="10" className="lap-s-vert" />
+    <rect x="202" y="30" width="78" height="120" rx="10" className="lap-s-mocha" />
+    <path d="M118 104h84" className="lap-s-sol" />
+    <rect x="54" y="62" width="20" height="16" rx="4" className="lap-s-safran" />
+    <rect x="84" y="62" width="20" height="16" rx="4" className="lap-s-blanc" />
+    <rect x="216" y="48" width="20" height="16" rx="4" className="lap-s-blanc" />
+    <rect x="246" y="48" width="20" height="16" rx="4" className="lap-s-safran" />
+    <rect x="216" y="76" width="20" height="16" rx="4" className="lap-s-safran" />
+    <rect x="246" y="76" width="20" height="16" rx="4" className="lap-s-blanc" />
+    <circle cx="160" cy="104" r="20" className="lap-s-brique" />
+    <path d="M150 104l7 7 13-14" className="lap-s-coche" />
+  </Scene>,
+];
+
+/** Mise en service : une prise qui se branche. */
+export const ICONE_MISE_EN_SERVICE: ReactNode = (
+  <svg className="lap-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" {...TRAIT} />
+  </svg>
+);

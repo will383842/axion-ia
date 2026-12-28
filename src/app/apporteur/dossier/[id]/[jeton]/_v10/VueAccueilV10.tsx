@@ -499,7 +499,13 @@ export async function VueAccueilV10({
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis),
+              etat: texteEtatAvecReste(
+                d.etat,
+                d.jusquAu,
+                d.joursRestants,
+                jourParis,
+                d.rendezVousPris,
+              ),
             }))}
             hrefToutes={lienOnglet(contexte, "/entreprises")}
           />

@@ -6,7 +6,8 @@
  * cette formation » de la fiche publie dès la première session, avec l'effectif
  * et la mention d'un échantillon trop faible. Les deux règles sont désormais
  * dites : dès la première session sur la fiche, toujours avec l'échantillon ;
- * sous 5 réponses, signalées comme non représentatives.
+ * sous 5 stagiaires, signalées comme non représentatives. Depuis l'ADR 0087, la
+ * note moyenne ne porte que sur des groupes complets de 5 réponses.
  */
 
 import { readFileSync } from "node:fs";
@@ -36,7 +37,7 @@ const PAGE = readFileSync(
 describe("/certification-qualiopi — la règle de publication dite sans contradiction", () => {
   it("la description annonce la publication dès la première session, avec l'échantillon", () => {
     expect(PAGE).toContain(
-      "Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 réponses, ils sont signalés comme non représentatifs.",
+      "Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 stagiaires, ils sont signalés comme non représentatifs. La note moyenne porte sur des groupes complets de 5 réponses,",
     );
   });
 
@@ -50,6 +51,7 @@ describe("/certification-qualiopi — la règle de publication dite sans contrad
     expect(htmlEn).not.toMatch(/do not publish non-representative/i);
     expect(PAGE).not.toMatch(/aucune valeur non représentative/i);
     expect(html).toContain("publiés sur sa fiche dès la première session");
+    expect(html).toContain("à partir de 5 réponses");
     expect(html).toContain("taille de l&#x27;échantillon");
     // Aucun script : composant serveur, HTML pur.
     expect(html).not.toMatch(/<script/);

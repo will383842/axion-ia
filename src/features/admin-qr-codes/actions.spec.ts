@@ -61,6 +61,25 @@ describe("actions QR : message clair, jamais d'erreur 500", () => {
     expect(h.carte.update).not.toHaveBeenCalled();
   });
 
+  it.each(["editor", "reader", "responsable_qualite", "secretaire"])(
+    "carte d'apporteur, rôle %s : refusé, rien d'écrit",
+    async (role) => {
+      h.auth.mockResolvedValue({ user: { id: "u1", role } });
+      h.carte.findUnique.mockResolvedValue({ desactiveLe: null });
+      await expect(basculerCarteApporteurAction(form({ code: "0123456789" }))).rejects.toThrow(
+        "erreur=droit",
+      );
+      expect(h.carte.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["admin", "super_admin"])("carte d'apporteur, rôle %s : bascule", async (role) => {
+    h.auth.mockResolvedValue({ user: { id: "u1", role } });
+    h.carte.findUnique.mockResolvedValue({ desactiveLe: null });
+    await basculerCarteApporteurAction(form({ code: "0123456789" }));
+    expect(h.carte.update).toHaveBeenCalledOnce();
+  });
+
   it("sans session : même message", async () => {
     h.auth.mockResolvedValue(null);
     await expect(toggleQrLinkAction(form({ id: ID }))).rejects.toThrow("erreur=droit");

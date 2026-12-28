@@ -18,7 +18,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { journaliser } from "@/server/journal/journaliser";
 import { normaliserEmail } from "@/server/calendly/emails-bloques";
 import { annulerRendezVousAVenir as annulerRendezVousAVenirDe } from "@/server/calendly/annuler-a-venir";
-import { peutInterdireReservation, peutVoirLesAppels } from "./acces";
+import { peutInterdireReservation, peutLireAdressesInterdites } from "./acces";
 import {
   masquerAdresse,
   type ResultatAdresse,
@@ -217,7 +217,7 @@ function dechiffrer(valeur: string | null): string | null {
 
 export async function listerInterdictionsAction(vue: VueInterdictions): Promise<ResultatListe> {
   const s = await session();
-  if (!s || !peutVoirLesAppels(s.role)) return { ok: false, error: MSG_LECTURE };
+  if (!s || !peutLireAdressesInterdites(s.role)) return { ok: false, error: MSG_LECTURE };
   try {
     const [lignes, actives, levees] = await Promise.all([
       prisma.interdictionReservation.findMany({
@@ -255,7 +255,7 @@ export async function listerInterdictionsAction(vue: VueInterdictions): Promise<
 /** L'adresse en clair d'UNE interdiction (bouton « Afficher ») : jamais dans la liste. */
 export async function afficherAdresseInterditeAction(id: string): Promise<ResultatAdresse> {
   const s = await session();
-  if (!s || !peutVoirLesAppels(s.role)) return { ok: false, error: MSG_LECTURE };
+  if (!s || !peutLireAdressesInterdites(s.role)) return { ok: false, error: MSG_LECTURE };
   if (!z.string().uuid().safeParse(id).success) {
     return { ok: false, error: "Interdiction introuvable." };
   }

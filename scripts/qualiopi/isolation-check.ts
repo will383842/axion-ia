@@ -343,6 +343,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    (même pièce, vendeur et acheteur inversés) plutôt que d'en écrire une seconde. Nommés un par un.
   "src/features/apporteurs-reseau/autofacture-donnees.ts",
   "src/features/apporteurs-reseau/commissions.ts",
+  // Primes payées sur la facture de la personne (2026-12-27, PR #5213) — la console affiche l'identité à
+  //    écrire sur cette facture, lue à la source UNIQUE (`getOrganismeIdentite`, lecture seule), comme
+  //    l'autofacture ci-dessus. Rien d'autre n'en est importé. Nommé seul.
+  "src/components/admin/apporteurs/commissions/BlocFacturesRecues.tsx",
   // Encaissement rejeté (3-G3, PR #5184) — avant un versement, les encaissements de la facture client sont
   //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
   //    secondes. Rien n'y est écrit. Nommé seul.

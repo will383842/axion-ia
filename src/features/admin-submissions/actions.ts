@@ -34,7 +34,8 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
-import { peutConsulter } from "@/server/auth/habilitations";
+import { peutConsulter, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
+import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { listSubmissions } from "./reads";
 import {
   DETAIL_AUTRE_MIN,
@@ -76,8 +77,22 @@ async function requireAdminWriteSession() {
 async function requireAdminReadSession() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
-  if (!peutConsulter((session.user as { role?: string }).role)) throw new Error("forbidden");
-  return session.user.id;
+  const role = (session.user as { role?: string }).role;
+  if (!peutConsulter(role)) throw new Error("forbidden");
+  return { role };
+}
+
+/**
+ * Les candidats apporteurs suivent le droit de la rubrique « Apporteurs d'affaires ». Pour un rôle
+ * à qui elle est fermée : le périmètre « apporteurs » est refusé, tout autre filtre les exclut.
+ */
+function sansCandidatsSiRubriqueFermee(
+  role: string | undefined,
+  input: Partial<ListSubmissionsInput>,
+): Partial<ListSubmissionsInput> {
+  if (peutOuvrirRubriqueApporteurs(role)) return input;
+  if (input.perimetre === "apporteurs") throw new Error("forbidden");
+  return { ...input, perimetre: "hors-apporteurs" };
 }
 
 // ============================================================
@@ -112,8 +127,8 @@ export type { SubmissionListItem, SubmissionListResult } from "./reads";
 export async function listSubmissionsAction(
   input: Partial<ListSubmissionsInput> = {},
 ): Promise<SubmissionListResult> {
-  await requireAdminReadSession();
-  return listSubmissions(input);
+  const { role } = await requireAdminReadSession();
+  return listSubmissions(sansCandidatsSiRubriqueFermee(role, input));
 }
 
 /**
@@ -124,7 +139,8 @@ export async function listCandidatsParOngletAction(
   input: Partial<ListSubmissionsInput>,
   options: OptionsCandidats,
 ) {
-  await requireAdminReadSession();
+  const { role } = await requireAdminReadSession();
+  if (!peutOuvrirRubriqueApporteurs(role)) throw new Error("forbidden");
   return listerCandidatsParOnglet(input, options);
 }
 
@@ -133,11 +149,12 @@ export async function listCandidatsParOngletAction(
 // ============================================================
 
 export async function getSubmissionDetailAction(id: string) {
-  await requireAdminReadSession();
+  const { role } = await requireAdminReadSession();
   const submission = await prisma.submission.findUnique({
     where: { id },
   });
   if (!submission) return submission;
+  if (!peutOuvrirRubriqueApporteurs(role) && estApporteur(submission.details)) return null;
   // Déchiffre le PII stocké chiffré (enc:v1). No-op sur les valeurs en clair.
   return {
     ...submission,
@@ -188,6 +205,13 @@ export async function updateSubmissionAction(
     assignedTo: formData.has("assignedTo") ? formData.get("assignedTo") || null : undefined,
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
+  if (!peutOuvrirRubriqueApporteurs(session.role)) {
+    const fiche = await prisma.submission.findUnique({
+      where: { id: parsed.data.id },
+      select: { details: true },
+    });
+    if (estApporteur(fiche?.details)) return { ok: false, error: "Permission insuffisante." };
+  }
 
   const ip = await getClientIp();
   const data: Record<string, unknown> = {};
@@ -610,7 +634,11 @@ export async function exportSubmissionsCsvAction(
   const session = await requireAdminWriteSession();
   // `page` / `pageSize` ne servent qu'à satisfaire le schéma partagé avec le
   // listing : l'export ne pagine pas pour l'utilisateur, il pagine en interne.
-  const parsed = listSubmissionsSchema.parse({ ...input, pageSize: 100, page: 1 });
+  const parsed = listSubmissionsSchema.parse({
+    ...sansCandidatsSiRubriqueFermee(session.role, input),
+    pageSize: 100,
+    page: 1,
+  });
 
   const where = buildSubmissionsWhere(parsed);
   const searchQ = normalizeSearch(parsed.search);

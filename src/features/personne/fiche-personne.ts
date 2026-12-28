@@ -144,8 +144,14 @@ function adresseDechiffree(v: string | null | undefined): string | null {
  * avec un IV aléatoire, aucune égalité SQL n'y est possible. Une recherche en
  * clair ne rendrait JAMAIS rien — et la fiche paraîtrait simplement vide, sans
  * la moindre erreur.
+ *
+ * @param voitCandidatsApporteurs `peutOuvrirRubriqueApporteurs(role)`. Faux : aucune trace
+ *   apporteur, et ni le nom ni l'adresse n'en viennent. Absent = faux, le seul défaut sûr.
  */
-export async function lireFichePersonne(empreinte: string): Promise<FichePersonne> {
+export async function lireFichePersonne(
+  empreinte: string,
+  voitCandidatsApporteurs = false,
+): Promise<FichePersonne> {
   const vide: FichePersonne = {
     empreinte,
     nom: null,
@@ -160,7 +166,7 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
   };
   if (!empreinte || !/^[0-9a-f]{64}$/i.test(empreinte)) return vide;
 
-  const [submissions, candidatures, participations] = await Promise.all([
+  const [lues, candidatures, participations] = await Promise.all([
     prisma.submission.findMany({
       where: { contactEmailHash: empreinte },
       select: {
@@ -201,6 +207,9 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
       take: 50,
     }),
   ]);
+  const submissions = voitCandidatsApporteurs
+    ? lues
+    : lues.filter((s) => !estDetailsApporteur(s.details));
   const rencontres =
     participations.length > 0
       ? await prisma.rencontre.findMany({

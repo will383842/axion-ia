@@ -882,6 +882,14 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
 
       const maintenant = new Date();
       const neutralisees = new Set(aRamener.map((c) => c.id));
+      // Un lot commandé règle cette ligne : l'avoir ne reprendrait pas la récompense. La commande d'abord.
+      if (neutralisees.has(relue.commissionId)) {
+        const lotCommande = await tx.challengeRemiseLot.findFirst({
+          where: { primeId: id, statut: "commande" },
+          select: { id: true },
+        });
+        if (lotCommande) return { fin: refus("lot_commande") };
+      }
       // Le motif couvre le second clic : la facture déjà retirée, la ligne n'en porte plus la référence.
       const surFacture = aRamener.some(
         (c) =>
