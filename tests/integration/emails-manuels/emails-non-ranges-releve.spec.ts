@@ -10,7 +10,8 @@ vi.hoisted(() => {
 });
 
 import { PrismaClient } from "../../../prisma/generated/client";
-import { exclusionsTrenteJours } from "../../../src/features/emails-non-ranges/compte-rendu-releve";
+import { REMETTRE_A_TRAITER } from "../../../src/features/emails-non-ranges/categories";
+import { exclusionsTrenteJours } from "../../../src/features/emails-non-ranges/compte-rendu";
 import { chargerCompteRendu } from "../../../src/features/emails-non-ranges/compte-rendu-lecture";
 import {
   CLES_ETAT,
@@ -29,8 +30,6 @@ const plus = (d: Date, min: number): Date => new Date(d.getTime() + min * 60_000
 const adresse = (qui: string): string => `${P}-${qui}@exemple-fictif.fr`;
 const hash = (a: string): string => hashEmailForLookup(a) as string;
 const ENV = { EMAILS_NON_RANGES_ENABLED: "true" };
-/** Ce qu'écrit « Remettre à traiter » dans la console. */
-const REMETTRE_A_TRAITER = { rangeLe: null, rangeMotif: null, situation: "connu" };
 const CLES = Object.values(CLES_ETAT);
 
 type Msg = MessageZoho & { entetes?: Record<string, readonly string[]> | "panne" };
@@ -225,7 +224,7 @@ describe("enregistrement", () => {
       data: { emailHash: hash(adresse("ecartee")), effacementDemandeLe: T0 },
     });
     const { client } = boite([msg("ecartee")]);
-    expect((await passer(client)).reception?.exclus).toEqual({ "adresse-ecartee": 1 });
+    expect((await passer(client)).reception?.exclus).toEqual({ "mise-a-l-ecart": 1 });
     expect(await lignes()).toEqual([]);
   });
 
@@ -244,12 +243,6 @@ describe("enregistrement", () => {
     const cr = await chargerCompteRendu();
     expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({ newsletter: 1 });
     expect(cr.reception?.passeLe).toBe(plus(T0, 30).toISOString());
-    const { value } = await db.setting.findUniqueOrThrow({ where: { key: CLES_ETAT.compteRendu } });
-    expect(value).toMatchObject({
-      termineLe: plus(T0, 30).toISOString(),
-      curseurBloque: false,
-      exclus30Jours: { newsletter: 1 },
-    });
   });
 
   it("même Message-ID et même expéditeur sous un autre identifiant : pas de doublon", async () => {
@@ -428,5 +421,11 @@ describe("retrait automatique", () => {
     expect(await db.emailNonRange.count()).toBe(total);
     const parId = new Map((await lignes()).map((l) => [l.zohoMessageId, l.rangeMotif]));
     expect([a, b, c].map((m) => parId.get(m.messageId))).toEqual(["message-range", null, null]);
+    // Remise à traiter : elle tient aussi quand le message est rangé ailleurs.
+    await db.emailNonRange.update({
+      where: { zohoMessageId: a.messageId },
+      data: REMETTRE_A_TRAITER,
+    });
+    expect((await passer(client, plus(T0, 30))).retires).toMatchObject({ "message-range": 0 });
   });
 });

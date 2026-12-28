@@ -41,12 +41,7 @@ import {
   type ClientZohoMailContact,
   type MessageZoho,
 } from "@/server/zoho-mail/client";
-import type { MotifRangement, RaisonExclusion } from "./categories";
-import type {
-  CategorieNonRange as Categorie,
-  DossierNonRange as Dossier,
-  SituationNonRange as Situation,
-} from "./valeurs";
+import type { Categorie, Dossier, MotifRangement, RaisonExclusion, Situation } from "./categories";
 import { chiffrerTexteOuNull } from "./chiffrer-texte";
 import {
   aRetenirDuSpam,
@@ -55,13 +50,7 @@ import {
   exclusionSansReseau,
   type MessageGarde,
 } from "./classer";
-import {
-  ajouterExclusions,
-  jourDeParis,
-  pourLEcran,
-  type CompteRendu,
-  type NombresParRaison,
-} from "./compte-rendu-releve";
+import { ajouterExclusions, jourDeParis, type NombresParRaison } from "./compte-rendu";
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
 import { identifiantsRanges } from "./rapprochement";
 import { retirerLignesRangees } from "./retrait";
@@ -169,7 +158,7 @@ function chiffrer(clair: string | null): string | null {
   return chiffre;
 }
 
-type Issue = "enregistre" | "deja-connu" | "adresse-ecartee";
+type Issue = "enregistre" | "deja-connu" | "mise-a-l-ecart";
 
 async function enregistrer(
   dossier: Dossier,
@@ -195,7 +184,7 @@ async function enregistrer(
   }
   // Relu juste avant d'écrire : une demande d'effacement a pu arriver pendant le passage.
   if (await prisma.emailOpposition.findFirst({ where: ecartee([fromEmailHash]) })) {
-    return "adresse-ecartee";
+    return "mise-a-l-ecart";
   }
   const data = {
     zohoMessageId: m.messageId,
@@ -358,7 +347,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       connues.has(empreinte) ? "connu" : "inconnu",
       essai,
     );
-    if (issue === "adresse-ecartee") return exclure(m, issue);
+    if (issue === "mise-a-l-ecart") return exclure(m, issue);
     delete echecs[m.messageId];
     if (issue === "deja-connu") {
       vus.add(m.messageId); // sous un autre identifiant : ses en-têtes ne sont pas relus
@@ -389,7 +378,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       continue;
     }
     if (aLEcart.has(empreinte)) {
-      exclure(m, "adresse-ecartee");
+      exclure(m, "mise-a-l-ecart");
       continue;
     }
     if (dossier === "spam" && !aRetenirDuSpam(m)) {
@@ -467,7 +456,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   const encoreLus = new Set(
     liste.messages.filter((m) => m.receivedAt.getTime() >= debutSuivant).map((m) => m.messageId),
   );
-  const detail: CompteRendu = {
+  const compteRendu = {
     ...ajouterExclusions(await chargerCompteRendu(), dossier, exclusParJour, maintenant),
     [dossier]: {
       passeLe: maintenant.toISOString(),
@@ -479,7 +468,6 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       enAttente: bilan.enAttente,
     },
   };
-  const compteRendu = { ...detail, ...pourLEcran(detail, maintenant) };
   const valeur = {
     depuis: curseur.toISOString(),
     vus: [...vus].filter((id) => encoreLus.has(id)),
