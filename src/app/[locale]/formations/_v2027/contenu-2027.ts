@@ -277,7 +277,7 @@ export const SURCOUCHE_FICHES: Readonly<
     faq: [
       {
         q: "L’IA va-t-elle décider à la place des RH ?",
-        r: "Non, et c’est une règle posée dès le premier module : l’IA prépare (rédaction, tri préliminaire, mise en forme), l’humain décide. Aucune décision de recrutement ou d’évaluation n’est déléguée à l’IA : les candidatures sont présynthétisées sous une grille de lecture, sans classement ni score, et chaque relecture humaine est consignée au journal du dossier de poste.",
+        r: "Non, et c’est une règle posée dès le premier module : l’IA prépare (rédaction, mise en forme), l’humain décide. Aucune décision de recrutement ou d’évaluation n’est déléguée à l’IA : les candidatures sont présynthétisées sous une grille de lecture, sans classement ni score, et chaque relecture humaine est consignée au journal du dossier de poste.",
       },
       {
         q: "Comment sont protégées les données des candidats et des salariés ?",

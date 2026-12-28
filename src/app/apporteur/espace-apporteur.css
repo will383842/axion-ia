@@ -83,3 +83,52 @@ header.h-14[class*="bg-mocha"] > :last-child {
     padding-bottom: calc(15rem + env(safe-area-inset-bottom));
   }
 }
+
+/*
+ * NOUVEL espace : le dessin de la charte (§ 7 et § 8), sous `[data-cadre-v10]` seulement.
+ * - La coquille ne déclare Manrope que jusqu'à 600 : l'axe « wght » est posé ici pour que les titres en 800 et le
+ *   gras en 700 sortent vraiment à ces graisses, sans télécharger un fichier de plus.
+ * - Le mot d'accent : Fraunces italique (même fichier que le site), chargé seulement là où il est écrit.
+ */
+@font-face {
+  font-family: "Fraunces accent";
+  src: url("../../fonts/fraunces-latin-var-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+}
+[data-cadre-v10] :is(.font-bold, h3) {
+  font-variation-settings: "wght" 700;
+}
+[data-cadre-v10] :is(.font-extrabold, h1, h2) {
+  font-variation-settings: "wght" 800;
+}
+[data-cadre-v10] h1 {
+  letter-spacing: -0.035em;
+}
+[data-cadre-v10] h1 em[data-accent] {
+  font-family: "Fraunces accent", var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  letter-spacing: -0.03em;
+  color: var(--color-terracotta);
+}
+/* Les cartes de papier des vues : ombre en couches. */
+[data-cadre-v10] main .bg-paper.rounded-2xl {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-mocha) 6%, transparent),
+    0 12px 24px -10px color-mix(in srgb, var(--color-mocha) 16%, transparent),
+    0 28px 48px -26px color-mix(in srgb, var(--color-mocha) 22%, transparent);
+}
+/* Les boutons pleins brique des vues : en dégradé. Désactivés ou survolés, ils gardent le fond uni de leurs classes. */
+[data-cadre-v10] main :is(a, button).bg-terracotta:not(:disabled, :hover) {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%
+  );
+  box-shadow: 0 8px 18px -8px var(--color-terracotta);
+}

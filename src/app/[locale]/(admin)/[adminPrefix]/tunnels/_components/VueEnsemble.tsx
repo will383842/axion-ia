@@ -20,9 +20,9 @@ import { EntonnoirVue } from "./EntonnoirVue";
 /** Tunnels dont les sessions n'ont jamais de questionnaire : un 0 y serait faux, pas mesuré. */
 const SANS_QUESTIONNAIRE: ReadonlySet<string> = new Set(["tour", "apporteur"]);
 
-function ouEnVoirOnglet(r: StatsTunnel, valeur: number): React.ReactNode {
+function ouEnVoirOnglet(r: StatsTunnel, valeur: number, ongletFerme: boolean): React.ReactNode {
   return SANS_QUESTIONNAIRE.has(r.cle) ? (
-    <span className="admin-meta-small">voir l&apos;onglet</span>
+    <span className="admin-meta-small">{ongletFerme ? "non mesuré ici" : "voir l'onglet"}</span>
   ) : (
     valeur.toLocaleString("fr-FR")
   );
@@ -34,14 +34,18 @@ export function VueEnsemble({
   lignes,
   tronquee,
   adminPrefix,
+  avecApporteurs = true,
 }: {
   synthese: SyntheseTunnels;
   jours: number;
   lignes: number;
   tronquee: boolean;
   adminPrefix: string;
+  /** `false` : « Tunnel apporteurs » est refusé à ce rôle, sa ligne ne porte pas de lien. */
+  avecApporteurs?: boolean;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/tunnels`;
+  const ferme = (r: StatsTunnel) => r.cle === "apporteur" && !avecApporteurs;
   const partRapport =
     synthese.questionnairesOuverts > 0
       ? Math.round((synthese.rapportsDemandes / synthese.questionnairesOuverts) * 1000) / 10
@@ -55,20 +59,23 @@ export function VueEnsemble({
       // ligne entière). La ligne porte désormais une seconde action — ouvrir la
       // page publique — et le contrat de `AdminTable` est clair : le lien étiré
       // recouvre la ligne, donc il interdit tout autre élément cliquable.
-      cell: (r) => (
-        <Link
-          href={
-            r.cle === "apporteur"
-              ? `${base}/apporteurs`
-              : r.cle === "tour"
-                ? `${base}/tour?fenetre=${jours}`
-                : `${base}/prospects?fenetre=${jours}&tunnel=${r.cle}`
-          }
-          className="admin-link"
-        >
-          {r.libelle}
-        </Link>
-      ),
+      cell: (r) =>
+        ferme(r) ? (
+          r.libelle
+        ) : (
+          <Link
+            href={
+              r.cle === "apporteur"
+                ? `${base}/apporteurs`
+                : r.cle === "tour"
+                  ? `${base}/tour?fenetre=${jours}`
+                  : `${base}/prospects?fenetre=${jours}&tunnel=${r.cle}`
+            }
+            className="admin-link"
+          >
+            {r.libelle}
+          </Link>
+        ),
       width: "38%",
     },
     {
@@ -81,21 +88,21 @@ export function VueEnsemble({
       key: "ouverts",
       header: "Questionnaires",
       align: "right",
-      cell: (r) => ouEnVoirOnglet(r, r.questionnairesOuverts),
+      cell: (r) => ouEnVoirOnglet(r, r.questionnairesOuverts, ferme(r)),
       hiddenBelow: "sm",
     },
     {
       key: "termines",
       header: "Terminés",
       align: "right",
-      cell: (r) => ouEnVoirOnglet(r, r.questionnairesTermines),
+      cell: (r) => ouEnVoirOnglet(r, r.questionnairesTermines, ferme(r)),
       hiddenBelow: "sm",
     },
     {
       key: "rapports",
       header: "Rapports",
       align: "right",
-      cell: (r) => ouEnVoirOnglet(r, r.rapportsDemandes),
+      cell: (r) => ouEnVoirOnglet(r, r.rapportsDemandes, ferme(r)),
       // Masquée sous 640 px : à quatre colonnes, la conversion — la seule qui
       // sert à décider — se retrouvait coupée au bord droit. Le cadre défile,
       // donc rien n'était perdu, mais un tableau tronqué se lit comme un

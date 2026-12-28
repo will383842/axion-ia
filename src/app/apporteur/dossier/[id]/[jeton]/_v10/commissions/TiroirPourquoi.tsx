@@ -47,6 +47,7 @@ function lignesDeLaPrime(
       T.prime.niveau,
       T.prime.niveauDe(prime.niveau.seuil, euros(prime.niveau.montantHtCents)),
     ]);
+  if (prime.presentation) lignes.push([T.prime.regle, T.prime.presentation]);
   lignes.push([T.prime.total, T.prime.montant(euros(prime.montantHtCents))]);
   // Un complément, ou le premier versement d'une prime montée de niveau : la ligne n'est qu'une part.
   if (ligneCents !== prime.montantHtCents)

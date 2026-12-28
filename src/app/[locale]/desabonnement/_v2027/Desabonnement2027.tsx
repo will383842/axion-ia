@@ -37,16 +37,28 @@ export function Desabonnement2027({
         nomPage="Désabonnement"
         chemin="/desabonnement"
         chip="RGPD · RFC 8058"
-        titre={{
-          avant: "Confirmer ",
-          accent: estOpposition ? "l’arrêt des sollicitations commerciales" : "le désabonnement",
-        }}
+        titre={
+          status === "ok"
+            ? { avant: "C’est ", accent: "fait" }
+            : status === "fail"
+              ? { avant: "Demande ", accent: "non enregistrée" }
+              : {
+                  avant: "Confirmer ",
+                  accent: estOpposition
+                    ? "l’arrêt des sollicitations commerciales"
+                    : "le désabonnement",
+                }
+        }
         intro="Conformément au RGPD et à la RFC 8058 (List-Unsubscribe en un clic), vous pouvez retirer votre consentement à tout moment."
-        introTel="Un clic, et vous ne recevez plus rien."
-        chiffres={[
-          { gros: "1 clic", legende: "pour confirmer" },
-          { gros: "0", legende: "justification demandée" },
-        ]}
+        {...(bandeau
+          ? {}
+          : {
+              introTel: "Un clic, et vous ne recevez plus rien.",
+              chiffres: [
+                { gros: "1 clic", legende: "pour confirmer" },
+                { gros: "0", legende: "justification demandée" },
+              ],
+            })}
         {...(hasToken && status !== "ok"
           ? {
               actions: (

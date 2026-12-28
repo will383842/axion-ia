@@ -13,6 +13,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { chargerTunnels, lireFenetre } from "@/features/admin-tunnels/query";
 import { VueEnsemble } from "./_components/VueEnsemble";
 
@@ -46,6 +47,7 @@ export default async function TunnelsPage({
       lignes={lignes}
       tronquee={tronquee}
       adminPrefix={adminPrefix}
+      avecApporteurs={peutOuvrirRubriqueApporteurs((session.user as { role?: string | null }).role)}
     />
   );
 }
