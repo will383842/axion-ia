@@ -170,9 +170,17 @@ const vivants = (clientId: string, role?: string) =>
     select: { id: true, role: true },
   });
 
-const attendreDesVerrous = (n: number) =>
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Compté par la connexion qui tient déjà le verrou : sur une machine à deux cœurs, Prisma n'en ouvre que
+ * cinq, et quatre gestes plus cette transaction les occupent toutes. Sans l'effacement, Postgres rend le
+ * même relevé jusqu'à la fin de la transaction.
+ */
+const attendreDesVerrous = (tx: Tx, n: number) =>
   vi.waitFor(async () => {
-    const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
+    await tx.$executeRaw`SELECT pg_stat_clear_snapshot()`;
+    const [r] = await tx.$queryRaw<{ n: bigint }[]>`
       SELECT count(*) AS n FROM pg_stat_activity
       WHERE datname = current_database() AND wait_event_type = 'Lock'`;
     expect(Number(r?.n)).toBeGreaterThanOrEqual(n);
@@ -182,13 +190,13 @@ const attendreDesVerrous = (n: number) =>
 async function auMemeInstant<T>(
   clientId: string,
   gestes: ReadonlyArray<() => Promise<T>>,
-  pendant?: (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => Promise<unknown>,
+  pendant?: (tx: Tx) => Promise<unknown>,
 ): Promise<T[]> {
   let lances: Promise<T>[] = [];
   await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM clients WHERE id = ${clientId}::uuid FOR UPDATE`;
     lances = gestes.map((g) => g());
-    await attendreDesVerrous(gestes.length);
+    await attendreDesVerrous(tx, gestes.length);
     await pendant?.(tx);
   });
   return Promise.all(lances);
