@@ -58,49 +58,14 @@ interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
-/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
-async function lireApercuAccueil(c: {
-  id: string;
-  seuil: number;
-  primeHtCents: number;
-  reglement: string;
-}) {
-  const l = await prisma.challengeApporteur.findUnique({
-    where: { id: c.id },
-    select: {
-      version: true,
-      niveau: true,
-      acceptationRequise: true,
-      typeLigne: true,
-      cumulMention: true,
-    },
-  });
-  if (!l) return null;
-  const paliers = await lirePaliers([
-    {
-      id: c.id,
-      seuil: c.seuil,
-      primeHtCents: c.primeHtCents,
-      version: l.version,
-      niveau: l.niveau,
-    },
-  ]);
-  return {
-    paliers: paliers.get(c.id) ?? null,
-    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
-    reglement: c.reglement,
-    niveau: l.niveau,
-    typeLigne: l.typeLigne,
-    cumulMention: l.cumulMention === true,
-  };
-}
-
 export default async function ChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   if (!UUID.test(id)) notFound();
+  // Le rôle d'abord : les primes relèvent du dossier client, rien n'est lu avant de savoir qui regarde.
+  const primesOuvertes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
   const c = await lireChallenge(id);
   if (!c) notFound();
   const peutEcrire = peutEngager(acces.role, "facturer");
@@ -110,7 +75,6 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
-  const primesOuvertes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
   const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
@@ -560,4 +524,41 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ) : null}
     </div>
   );
+}
+
+/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
+async function lireApercuAccueil(c: {
+  id: string;
+  seuil: number;
+  primeHtCents: number;
+  reglement: string;
+}) {
+  const l = await prisma.challengeApporteur.findUnique({
+    where: { id: c.id },
+    select: {
+      version: true,
+      niveau: true,
+      acceptationRequise: true,
+      typeLigne: true,
+      cumulMention: true,
+    },
+  });
+  if (!l) return null;
+  const paliers = await lirePaliers([
+    {
+      id: c.id,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+      version: l.version,
+      niveau: l.niveau,
+    },
+  ]);
+  return {
+    paliers: paliers.get(c.id) ?? null,
+    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
+    reglement: c.reglement,
+    niveau: l.niveau,
+    typeLigne: l.typeLigne,
+    cumulMention: l.cumulMention === true,
+  };
 }
