@@ -5,6 +5,7 @@
 // JavaScript applicatif. Ces deux écrans n'ont besoin que de texte et d'un lien : une chaîne HTML,
 // zéro octet de JavaScript. Aucune donnée saisie n'y est répétée.
 import { NextResponse } from "next/server";
+import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 import { TEXTES_PAGE_GUIDE as T } from "./textes";
 
 export const ENTETES_PAGE_GUIDE = {
@@ -16,8 +17,7 @@ export const echapper = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Focus visible au clavier : le seul CSS de la page hors attributs `style` (aucun JavaScript). */
-const STYLE_FOCUS =
-  "<style>a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #1a4dd9;outline-offset:2px}</style>"; // hex-ok: page HTML autonome, aucun jeton Tailwind (réponse de route)
+const STYLE_FOCUS = `<style>a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid ${COULEURS_MARQUE.mocha};outline-offset:2px}</style>`;
 
 /** Document HTML complet, sans script ; `corps` est du HTML DÉJÀ échappé par l'appelant. */
 export function pageStatique(titre: string, corps: string, statut: number): NextResponse {

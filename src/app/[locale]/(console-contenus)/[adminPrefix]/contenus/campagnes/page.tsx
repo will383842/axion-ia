@@ -6,6 +6,8 @@ import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
+import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
+import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
   lireContexteNouvelle,
@@ -85,12 +87,18 @@ export default async function PageCampagnes({
   const erreur = premier(requete["erreur"])?.slice(0, 300);
   const fait = premier(requete["fait"])?.slice(0, 300);
   const ouvert = premier(requete["nouvelle"]) === "1";
+  // `?lancer=` est un GET qui n'écrit rien : la confirmation est un formulaire à part.
+  const demande = premier(requete["lancer"]);
+  const aLancer = demande && /^[A-Za-z0-9_-]{10,64}$/.test(demande) ? demande : null;
   const maintenant = new Date();
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
   const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
+  const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
+  // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
+  const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
@@ -112,10 +120,19 @@ export default async function PageCampagnes({
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
-      {erreur ? (
+      {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
+      {erreur && !lancement ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
+      ) : null}
+      {lancement ? (
+        <Lancer
+          adminPrefix={adminPrefix}
+          plan={lancement}
+          peutLancer={peutLancer}
+          erreur={erreur}
+        />
       ) : null}
       <div id="nouvelle">
         {nouvelle ? (
@@ -132,7 +149,7 @@ export default async function PageCampagnes({
                 adminPrefix={adminPrefix}
                 entrees={nouvelle.entrees}
                 plan={nouvelle.plan}
-                ecriture={ecriture}
+                peutLancer={peutLancer}
               />
             ) : null}
           </>

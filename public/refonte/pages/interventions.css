@@ -561,7 +561,7 @@
   font-size: 1rem;
   line-height: 1.45;
 }
-.p27 .iv-formulaire [role="alert"].text-accent-red {
+.p27 .iv-formulaire [role="alert"]:is(.text-accent-red, .text-error) {
   color: var(--color-error);
   font-weight: 700;
 }

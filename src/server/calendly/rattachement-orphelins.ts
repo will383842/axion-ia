@@ -152,7 +152,8 @@ export async function rattacherOrphelinsDeLaFiche(
         linkedSubmissionId: null,
         linkedJobApplicationId: null,
         inviteeUri: { not: null },
-        inviteeEmail: { equals: email, mode: "insensitive" },
+        // Comparaison exacte des adresses ; la colonne `citext` ignore déjà la casse.
+        inviteeEmail: { equals: email },
       },
       orderBy: { capturedAt: "desc" },
       take: MAX_ORPHELINS_PAR_FORMULAIRE,

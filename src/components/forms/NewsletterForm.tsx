@@ -287,7 +287,7 @@ export function NewsletterForm({ libelles, source, variant = "stacked" }: Newsle
           <div
             ref={encadreRef}
             tabIndex={-1}
-            className="border-accent-green/30 bg-accent-green/10 rounded-lg border p-4 outline-none"
+            className="border-success/30 bg-sage-soft rounded-lg border p-4 outline-none"
           >
             <p className="text-fg font-semibold">{libelles.successTitre}</p>
             <p className="text-fg-soft mt-1 text-sm leading-relaxed">{libelles.success}</p>

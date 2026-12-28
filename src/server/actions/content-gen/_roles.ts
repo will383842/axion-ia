@@ -8,11 +8,15 @@
  * Fichier SANS "use server" : il exporte une constante, interdite dans un module d'actions.
  */
 
+import type { AvertissementDepense } from "@/server/content-gen/campaigns/confirmation-depense";
+
 export type ResultatAction =
   | { readonly ok: true; readonly message?: string }
   | {
       readonly ok: false;
       readonly message: string;
+      /** Dépense à confirmer avant de recommencer (le coût ne refuse jamais). */
+      readonly confirmation?: AvertissementDepense | null;
       /** « Publier quand même » : la liste des problèmes de contenu qui ont motivé le refus. */
       readonly problemes?: ReadonlyArray<string>;
     };
