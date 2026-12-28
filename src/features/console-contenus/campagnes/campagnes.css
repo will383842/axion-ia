@@ -155,3 +155,29 @@
 .cc-app .cc-nv-couts dd {
   margin: 0;
 }
+
+/* Chiffres sous la barre : hauteur réservée (deux lignes), rien ne bouge au rendu. */
+.cc-app .cc-camp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 12px;
+  min-height: 3em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--cc-fg2);
+}
+.cc-app .cc-camp-stats a {
+  color: var(--cc-brique-f);
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-camp-stats a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -13,9 +13,11 @@ const FORMAT_NOMBRE = new Intl.NumberFormat("fr-FR");
 export function Tableau({
   adminPrefix,
   lignes,
+  vide = "Aucun article publié pour ce filtre",
 }: {
   adminPrefix: string;
   lignes: ReadonlyArray<LignePubliee>;
+  vide?: string | undefined;
 }) {
   if (lignes.length === 0) {
     return (
@@ -23,7 +25,7 @@ export function Tableau({
         <span className="cc-vide-ico" aria-hidden="true">
           ↗
         </span>
-        <span className="cc-vide-txt">Aucun article publié pour ce filtre</span>
+        <span className="cc-vide-txt">{vide}</span>
       </div>
     );
   }
