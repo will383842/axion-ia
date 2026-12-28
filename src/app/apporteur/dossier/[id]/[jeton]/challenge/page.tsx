@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 
 import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { lireMesPremiersPas } from "@/features/apporteurs-reseau/premiers-pas-espace";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -64,6 +65,9 @@ export default async function ChallengePage({
     return [];
   });
 
+  // « Premiers pas » a une période par personne : sa carte dit la sienne. Éteint ou panne : rien.
+  const premiersPas = await lireMesPremiersPas(dossier.id).catch(() => []);
+
   // Éteint : `null`, la page est inchangée.
   const presenter = await SectionPresenterUnContact({ id: dossier.id, base });
 
@@ -93,6 +97,25 @@ export default async function ChallengePage({
           ))}
         </section>
       ) : null}
+      {premiersPas.map((c) => (
+        <section
+          key={c.id}
+          data-section="premiers-pas"
+          className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
+        >
+          <h2 className="font-serif text-[22px] font-medium">{c.titre}</h2>
+          <p className="text-fg-soft mt-2">
+            Votre période : du {c.debutLe.split("-").reverse().join("/")} au{" "}
+            {c.finLe.split("-").reverse().join("/")}. La participation reste libre.
+          </p>
+          <a
+            href={`${base}/challenge/reglement/${c.id}`}
+            className="text-terracotta-deep mt-2 flex min-h-[48px] items-center font-bold underline underline-offset-4"
+          >
+            Lire le règlement →
+          </a>
+        </section>
+      ))}
       <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} affiche={affiche} />
       {presenter}
     </EspaceCadre>
