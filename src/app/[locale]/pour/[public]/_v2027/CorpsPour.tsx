@@ -33,14 +33,9 @@ import {
 import { Pic, SpritePour } from "./icones";
 import { jsonLdPour } from "./jsonld-2027";
 import { clePour } from "../cles";
+import { EXEMPLES } from "./exemples-2027";
 
 const CLASSES_TACHES = ["k-a", "k-b", "k-c", "k-d", "k-e", "k-f"] as const;
-
-/**
- * Fiches « Voir l'exemple » (`/fr/ce-que-l-ia-fait/<slug>`) déjà en ligne. Vide aujourd'hui : un lien vers une page
- * qui n'existe pas serait une erreur 404 ; l'ajout d'un slug ici suffit à rallumer son lien.
- */
-export const FICHES_EXISTANTES: ReadonlySet<string> = new Set<string>();
 
 const FLECHE = <Pic id="i-arrow" />;
 
@@ -248,8 +243,8 @@ function CorpsPage({ p }: { p: PagePour }) {
                   <Pic id="t-shield" />
                   <span>{t.gardeFou}</span>
                 </p>
-                {FICHES_EXISTANTES.has(t.fiche) ? (
-                  <Link href={`/fr/ce-que-l-ia-fait/${t.fiche}`} prefetch={false} className="go">
+                {EXEMPLES[t.fiche] ? (
+                  <Link href={EXEMPLES[t.fiche]!} prefetch={false} className="go">
                     Voir l’exemple<span className="pc-seul"> : {t.titre}</span> {FLECHE}
                   </Link>
                 ) : null}
