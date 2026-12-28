@@ -113,7 +113,11 @@ async function resumeRow(id: string) {
 // par l'adresse (deux nombres seulement, jamais un texte libre).
 async function resumeRowDepuisPause(base: string, id: string) {
   "use server";
-  const r = await resumeRow(id);
+  // Appel direct de l'action gardée : le contrôle d'accès reste visible dans ce corps.
+  const r = await resumeCampaign(id).catch((e: unknown) => ({
+    ok: false as const,
+    message: traduireErreurAction(e),
+  }));
   const rythmes = r.ok ? /à (\d+) articles par jour au lieu de (\d+)/.exec(r.message ?? "") : null;
   if (rythmes) redirect(`${base}?view=paused&reprise=${rythmes[1]}-${rythmes[2]}`);
   return r;
