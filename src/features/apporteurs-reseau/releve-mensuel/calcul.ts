@@ -296,10 +296,14 @@ function ligneDe(
   };
 }
 
-/** L'échéance fixée au contrôle d'une facture reçue ; sinon celle de l'autofacture. */
-function echeanceDe(c: CommissionLue): Date {
+/**
+ * L'échéance fixée au contrôle d'une facture reçue ; sinon celle figée sur la pièce (art. 5.4) ;
+ * sinon celle du contrat ; sinon celle de l'autofacture.
+ */
+function echeanceDe(ctx: Contexte, c: CommissionLue): Date {
   return (
     c.recue?.echeanceLe ??
+    ctx.pieces.get(c.autofactureNumero ?? "")?.echeanceAt ??
     c.echeanceContrat ??
     echeancePaiement(emission(c), c.encaissementIntegralAt)
   );
@@ -334,7 +338,7 @@ function facturees(ctx: Contexte, debut: Date, fin: Date) {
           ? { code: "versee", verseeLe: jour(c.verseeAt!) }
           : {
               code: "facturee",
-              echeanceLe: jourEcheance(echeanceDe(c)),
+              echeanceLe: jourEcheance(echeanceDe(ctx, c)),
             },
       },
       ctx.anomalies,
@@ -504,8 +508,8 @@ function virements(ctx: Contexte, debut: Date, fin: Date): VirementReleve[] {
 
 // ── Report à la coupure ─────────────────────────────────────────────────────────────────────────
 
-function minEcheance(courante: string, c: CommissionLue): string {
-  const e = jourEcheance(echeanceDe(c));
+function minEcheance(ctx: Contexte, courante: string, c: CommissionLue): string {
+  const e = jourEcheance(echeanceDe(ctx, c));
   return e < courante ? e : courante;
 }
 
@@ -580,7 +584,7 @@ function report(ctx: Contexte, preparationAt: Date) {
       sortieD1.set(c.autofactureNumero, {
         ...cur,
         emiseLe: jourEmission < cur.emiseLe ? jourEmission : cur.emiseLe,
-        echeanceLe: minEcheance(cur.echeanceLe, c),
+        echeanceLe: minEcheance(ctx, cur.echeanceLe, c),
         nbLignes: cur.nbLignes + 1,
         htCents: cur.htCents + (c.montantCents ?? 0),
       });
@@ -588,7 +592,7 @@ function report(ctx: Contexte, preparationAt: Date) {
       sortieD1.set(c.autofactureNumero, {
         pieceNumero: c.autofactureNumero,
         emiseLe: jour(emission(c)),
-        echeanceLe: jourEcheance(echeanceDe(c)),
+        echeanceLe: jourEcheance(echeanceDe(ctx, c)),
         nbLignes: 1,
         htCents: c.montantCents ?? 0,
       });

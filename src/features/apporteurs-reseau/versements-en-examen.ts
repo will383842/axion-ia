@@ -10,7 +10,7 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 
-import { dateEmissionDeLaPiece } from "./tva-pieces";
+import { dateEmissionDeLaPiece, echeancesFigees } from "./tva-pieces";
 import { dateFr, etatEcheances, jourParis } from "./autofacture-donnees";
 import { echeancesContratParPiece } from "./echeance-contrat";
 import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
@@ -133,6 +133,7 @@ export async function lireVersementsEnExamen(
     }),
   );
 
+  const figees = await echeancesFigees(numeros);
   const out: VersementEnExamen[] = [];
   for (const numero of numeros) {
     const ls = tenues.filter((l) => l.autofactureNumero === numero);
@@ -147,7 +148,7 @@ export async function lireVersementsEnExamen(
       dateEmissionDeLaPiece(piece),
       maintenant,
       paiement,
-      duContrat.get(numero),
+      figees.get(numero) ?? duContrat.get(numero),
     ).echeance;
     out.push({
       numero,
@@ -248,6 +249,8 @@ export async function passerBornesVersementsEnExamen(
       }),
     );
 
+    const figees = await echeancesFigees(numeros);
+
     // Une présentation est libérée à la première borne atteinte de TOUTES les pièces qui la portent.
     const aLiberer = new Map<string, string>(); // présentation → demande
     for (const l of tenues) {
@@ -266,6 +269,7 @@ export async function passerBornesVersementsEnExamen(
         emissionAutofacture: dateEmissionDeLaPiece(piece),
         paiementIntegral: paiement,
         echeancePiece: duContrat.get(l.autofactureNumero!),
+        echeanceFigee: figees.get(l.autofactureNumero!),
       });
       // Une date manquante : la seule borne connue est le 15e jour.
       if (borne ? borneAtteinte(borne, maintenant) : delaiDepasse(ouvertAt, maintenant)) {

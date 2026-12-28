@@ -6,7 +6,7 @@
   "h1Accent": "l'IA",
   "reponse": "Vous repérez une organisation qui voudrait mieux travailler, vous la déclarez, puis Axion-IA.com la rencontre. La technique ne vous revient jamais : votre part est de faire se croiser les bonnes personnes.",
   "fil": "Apporteur dans l'IA",
-  "misAJour": "2026-12-26",
+  "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
     "mots": ["Repérer", "Déclarer", "Rencontrer", "Être payé"],
@@ -16,7 +16,6 @@
     {
       "id": "parcours",
       "intertitre": "Par quelles étapes commencer quand l'IA est nouvelle pour vous ?",
-      "accent": "commencer",
       "fond": "ivoire",
       "bloc": {
         "type": "frise",
@@ -51,23 +50,22 @@
           },
           {
             "titre": "Remplissez le formulaire",
-            "texte": "Vous inscrivez l'établissement visité depuis votre lien. Il vous reste réservé 60 jours."
+            "texte": "Avec l'accord du dirigeant, vous inscrivez l'établissement depuis votre lien. Il vous reste réservé 60 jours."
           },
           {
             "titre": "Laissez la rencontre se faire",
             "texte": "L'équipe d'Axion-IA.com échange avec lui, puis propose un devis s'il y a lieu."
           }
         ]
-      }
+      },
+      "accent": "commencer"
     },
     {
       "id": "sans-technique",
       "intertitre": "Que faut-il savoir dire quand on n'est pas technicien ?",
-      "accent": "dire",
       "fond": "sable",
-      "chapo": "Vos mots de tous les jours valent mieux qu'un vocabulaire d'expert.",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -88,16 +86,29 @@
             "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
           }
         ],
-        "paragraphes": [
-          "Trois phrases suffisent. « Je connais une société qui aide les organisations à tirer parti de l'IA. » « Elle vient sur place. » « Voulez-vous que je lui transmette vos coordonnées ? »",
-          "Une question technique arrive ? Répondez que l'équipe s'en charge. Vous restez à votre place, celle de la personne qui connaît les deux côtés."
+        "cartes": [
+          {
+            "titre": "La première phrase",
+            "texte": "« Je connais une société qui aide les organisations à tirer parti de l'IA. »",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "La deuxième",
+            "texte": "« Elle vient sur place, dans vos locaux. »",
+            "dessin": "siege"
+          },
+          {
+            "titre": "La question finale",
+            "texte": "« Voulez-vous que je lui transmette vos coordonnées ? »",
+            "dessin": "message"
+          }
         ]
-      }
+      },
+      "accent": "dire"
     },
     {
       "id": "roles",
       "intertitre": "Qui fait quoi entre vous et Axion-IA.com ?",
-      "accent": "quoi",
       "fond": "peche",
       "bloc": {
         "type": "colonnes",
@@ -144,12 +155,12 @@
             ]
           }
         ]
-      }
+      },
+      "accent": "quoi"
     },
     {
       "id": "offre",
       "intertitre": "Qu'allez-vous faire connaître aux dirigeants ?",
-      "accent": "connaître",
       "fond": "ivoire",
       "bloc": {
         "type": "offre",
@@ -169,15 +180,15 @@
           }
         ],
         "paragraphes": [
-          "Le point d'entrée le plus clair est La Journée IA : audit le matin, équipes formées l'après-midi, chez le client.",
-          "Le reste se découvre ensuite avec l'équipe : audit approfondi, formations, automatisations, mise en place. La page de l'offre donne le détail."
+          "Pour un premier contact, La Journée IA parle d'elle-même : une date, un prix affiché et des salariés qui repartent formés.",
+          "Le reste se découvre avec l'équipe : audit approfondi, formations, automatisations, mise en place."
         ]
-      }
+      },
+      "accent": "connaître"
     },
     {
       "id": "remuneration",
       "intertitre": "Combien rapporte une entreprise présentée ?",
-      "accent": "rapporte",
       "fond": "sable",
       "bloc": {
         "type": "formule",
@@ -202,12 +213,12 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "rapporte"
     },
     {
       "id": "publics",
       "intertitre": "À quelles organisations penser d'abord ?",
-      "accent": "organisations",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -221,56 +232,137 @@
           {
             "titre": "Un fabricant d'emballages",
             "texte": "Une direction, des ateliers, un service commercial : beaucoup de ressaisies entre eux.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une clinique vétérinaire à plusieurs associés",
             "texte": "Rendez-vous, comptes rendus et commandes occupent une équipe entière.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "fiche"
           },
           {
             "titre": "Une fédération sportive départementale",
             "texte": "Des adhérents, des clubs et des courriers qui reviennent chaque saison.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "agenda"
           },
           {
             "titre": "Un studio de photographie",
             "texte": "Une personne seule qui passe ses soirées sur ses devis.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "ecran"
           }
         ]
-      }
+      },
+      "accent": "organisations"
     }
   ],
-  "questionsIntertitre": "Que se demandent les personnes qui débutent ?",
+  "premierClient": {
+    "intertitre": "Que montrer pour parler d'IA simplement ?",
+    "accent": "simplement",
+    "connaissances": "Un flyer suffit : il montre une journée, des usages et une équipe. Votre contact voit du concret avant même de poser une question.",
+    "visites": "Dans chaque entreprise, partez d'une tâche que tout le monde connaît, comme un devis ou une relance. Le flyer fait le lien avec l'IA."
+  },
+  "questionsIntertitre": "Apporteur dans l'IA : que demandent les débutants ?",
   "questions": [
     {
-      "question": "Puis-je garder mon emploi ou mon activité actuelle ?",
-      "reponse": "Le contrat d'apporteur n'impose aucune exclusivité. Relisez en revanche vos engagements existants, qui peuvent, eux, en prévoir une ou contenir une clause de non-concurrence.",
+      "question": "Comment devenir apporteur d'affaires en intelligence artificielle sans diplôme ?",
+      "reponse": "Aucun diplôme n'est demandé : prenez rendez-vous, lisez le contrat, obtenez un SIREN actif, puis présentez un dirigeant que vous avez réellement rencontré.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.8"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
         }
       ]
     },
     {
-      "question": "Ai-je le droit de parler du prix au dirigeant ?",
-      "reponse": "Vous ne le discutez pas et ne le négociez pas. Dites simplement que le prix est affiché sur la page de La Journée IA.",
+      "question": "Puis-je ajouter l'apport d'affaires en IA à mon métier ?",
+      "reponse": "Oui : rien ne vous oblige à quitter votre métier, ni à tenir un rythme. Vos engagements actuels, eux, méritent d'être relus avant la première présentation.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.9"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Combien de connaissances en IA faut-il avoir avant de commencer ?",
+      "reponse": "Aucune en particulier. Savoir décrire la Journée IA suffit : un audit, puis la formation des équipes. Les sujets techniques reviennent aux spécialistes d'Axion-IA.com, qui les voient avec le dirigeant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "À qui parler d'IA quand on débute comme apporteur ?",
+      "reponse": "Commencez par un responsable que vous croisez déjà et qui évoque des tâches répétitives : ancien collègue, voisin d'entreprise, membre de votre réseau.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Quels outils Axion-IA.com donne-t-il à ses apporteurs en IA ?",
+      "reponse": "De quoi débuter sans bagage technique : des documents qui présentent l'offre, des réunions d'information et un espace en ligne, que vous utilisez si vous voulez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**documents de présentation**, documentation, réunions d'information"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il créer une entreprise d'IA pour présenter des dirigeants ?",
+      "reponse": "Non. Un indépendant d'un tout autre domaine peut signer avec son numéro SIREN actif, dès lors que les règles de son métier ne s'y opposent pas.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Une piste en IA reste-t-elle à moi le temps qu'elle mûrisse ?",
+      "reponse": "Oui, pendant 60 jours après votre déclaration ; et si le dirigeant prend rendez-vous entre-temps, l'établissement vous reste attaché 6 mois.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "pour une durée de **60 jours**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "6 mois à compter du jour de la réservation du rendez-vous"
         }
       ]
     }
@@ -312,9 +404,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Un premier nom vous vient déjà à l'esprit ?",
+    "intertitre": "Un premier nom vous vient déjà ?",
     "accent": "nom",
-    "texte": "Réservez un rendez-vous et venez avec vos interrogations sur le métier."
+    "texte": "Réservez un créneau : nous partons de vos relations et voyons ensemble par qui commencer dans l'IA."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Des challenges aussi dans l'IA ?",
+    "accent": "challenges",
+    "texte": "Débutant compris : une Journée IA amenée par vous, facturée et payée pendant un challenge, peut ajouter une prime à votre commission, selon le règlement. Ses dates vous attendent dans l'espace."
+  }
 }

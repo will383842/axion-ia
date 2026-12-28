@@ -25,6 +25,7 @@ import {
 } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
+  echeancesFigees,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -774,6 +775,8 @@ export interface CommissionVue {
   paiementIntegralAt: Date | null;
   /** Contrat 2.13 : l'échéance de la pièce, qui remplace le calcul à 30 jours. */
   echeanceContrat?: Date;
+  /** Échéance figée sur la pièce (art. 5.4), sinon `null`. */
+  echeanceFigee?: Date | null;
   /** Date d'émission de l'autofacture (`autofactureEmiseAt`, repli sur la dernière écriture). */
   emissionAt: Date;
 }
@@ -826,6 +829,9 @@ export async function lireCommissions(
       };
     }),
   );
+  const figees = await echeancesFigees(
+    lignes.map((l) => l.autofactureNumero).filter((n): n is string => !!n),
+  );
   return lignes.map((l) => ({
     ...(l.autofactureNumero && echeances.has(l.autofactureNumero)
       ? { echeanceContrat: echeances.get(l.autofactureNumero)! }
@@ -858,6 +864,9 @@ export async function lireCommissions(
     creeAt: l.creeAt,
     encaisseeAt: paye.get(l.factureId) ?? l.creeAt,
     paiementIntegralAt: integral.get(l.factureId) ?? null,
+    ...(figees.has(l.autofactureNumero ?? "")
+      ? { echeanceFigee: figees.get(l.autofactureNumero ?? "")! }
+      : {}),
     emissionAt: l.autofactureEmiseAt ?? l.majAt,
   }));
 }
@@ -1057,6 +1066,8 @@ export async function genererPdfAutofacture(e: {
    * l'e-mail. Absente (régénération) : lue ici.
    */
   echeanceContrat?: Date | null;
+  /** Échéance figée d'une facture retardée (art. 5.4) ; absente : calcul habituel. */
+  echeanceFigee?: Date | null;
 }): Promise<{
   r2Key: string;
   /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
@@ -1135,6 +1146,7 @@ export async function genererPdfAutofacture(e: {
       dateEmission: e.maintenant ?? new Date(),
       // L'échéance part du paiement intégral le plus ancien ; la date de prestation, de chaque commande.
       paiementIntegral: dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null,
+      ...(e.echeanceFigee ? { echeanceFigee: e.echeanceFigee } : {}),
       apporteur: {
         nom: [decryptPii(apporteur.prenom), decryptPii(apporteur.nom)].filter(Boolean).join(" "),
         denomination: apporteur.denomination,

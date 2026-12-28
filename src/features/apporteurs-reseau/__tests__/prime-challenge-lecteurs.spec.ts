@@ -31,6 +31,7 @@ vi.mock("../jeton", () => ({ urlDossier: () => null }));
 vi.mock("../tva-pieces", () => ({
   dateEmissionDeLaPiece: () => new Date("2026-10-06T09:00:00Z"),
   regimesDesPieces: async () => new Map(),
+  echeancesFigees: async () => new Map(),
   piecesFigees: async () => new Map(),
   piecesFigeesDisponible: async () => false,
   regimeApplicableAu: async () => ({ regimeTva: "franchise_293b", numeroTva: null }),

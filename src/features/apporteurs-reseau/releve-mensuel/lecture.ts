@@ -14,7 +14,7 @@ import { lireEcheancesRecues } from "../facture-recue-lecture";
 import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
-import { dateEmissionDeLaPiece } from "../tva-pieces";
+import { dateEmissionDeLaPiece, echeancesFigees } from "../tva-pieces";
 import { echeancesContratParPiece } from "../echeance-contrat";
 import { departsEcheance } from "../echeance-prime";
 import { versementMensuelActif } from "../interrupteur-versement-mensuel";
@@ -234,6 +234,10 @@ export async function lireEntreeReleve(
       ...(primes.has(c.id) ? { prime: primes.get(c.id)! } : {}),
     };
   });
+  const figees = await echeancesFigees(
+    piecesBrutes.map((p) => p.numero),
+    apporteurId,
+  );
   const pieces: PieceLue[] = piecesBrutes.map((p) => ({
     numero: p.numero,
     genre: p.genre,
@@ -243,6 +247,7 @@ export async function lireEntreeReleve(
     totalTtcCents: p.totalTtcCents,
     factureRectifiee: p.factureRectifiee,
     emiseAt: p.emiseAt,
+    ...(figees.has(p.numero) ? { echeanceAt: figees.get(p.numero)! } : {}),
   }));
   const aVerser = await lireAVerser(apporteurId, periode, preparationAt);
   return { periode, preparationAt, commissions, pieces, ...(aVerser ? { aVerser } : {}) };

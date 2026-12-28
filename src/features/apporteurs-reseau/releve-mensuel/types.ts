@@ -115,6 +115,8 @@ export interface PieceLue {
   /** Avoir : l'autofacture rectifiée. */
   readonly factureRectifiee: string | null;
   readonly emiseAt: Date;
+  /** Échéance figée sur la pièce (art. 5.4) ; absente : calcul habituel. */
+  readonly echeanceAt?: Date;
 }
 
 export interface EntreeReleve {

@@ -155,3 +155,21 @@ export async function lignesDuPlusAncienMois<T extends LigneDeContrat & { id: st
   const gardees = new Set(sommes.filter((s) => s.mois === premier).map((s) => s.ligne));
   return lignes.filter((l) => gardees.has(l));
 }
+
+/**
+ * L'échéance de sommes retardées par l'apporteur, comptée depuis la RÉCEPTION de l'information
+ * manquante : le 10 du mois qui suit quand son contrat le promet (2.13), sinon 30 jours.
+ */
+export async function echeanceRegularisee(
+  apporteurId: string,
+  retardees: readonly LigneDeContrat[],
+  reception: Date,
+): Promise<Date> {
+  const trente = echeancePaiement(reception);
+  const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
+  if (!contrat) return trente;
+  const dix = new Date(`${dateLimite(moisDuPaiement(reception)).jour}T12:00:00Z`);
+  const sommes = await lireSommes(retardees, contrat, reception);
+  if (sommes.length === 0) return trente;
+  return new Date(Math.min(...sommes.map((s) => (s.auDix ? dix : trente).getTime())));
+}

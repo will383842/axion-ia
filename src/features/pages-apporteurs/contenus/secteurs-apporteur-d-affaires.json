@@ -88,7 +88,7 @@
       "accent": "commencer",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -99,10 +99,22 @@
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Ne cherchez pas le secteur le plus porteur : personne ici ne peut vous dire lequel achète le plus. Cherchez celui dont vous comprenez les journées sans qu'on vous les explique.",
-          "Un ancien poste, un fournisseur fidèle, des voisins de zone d'activité, un bureau d'association : ces liens vous donnent le droit de poser une question simple sans paraître intrus.",
-          "Puis pensez à une personne précise. Si vous ne voyez aucun visage, le secteur est une idée et pas encore une piste."
+        "cartes": [
+          {
+            "titre": "Vos journées connues",
+            "texte": "Choisissez le secteur dont vous comprenez le rythme sans qu'on vous l'explique.",
+            "dessin": "atelier"
+          },
+          {
+            "titre": "Vos liens",
+            "texte": "Ancien poste, fournisseur fidèle, voisins de zone d'activité, bureau d'association : ils permettent de poser une question simple.",
+            "dessin": "relais"
+          },
+          {
+            "titre": "Un visage",
+            "texte": "Pensez à une personne précise : avec un nom en tête, le secteur devient une piste.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -137,7 +149,7 @@
       "accent": "domaine",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -148,10 +160,22 @@
             "ref": "B.2"
           }
         ],
-        "paragraphes": [
-          "La liste des pages n'est pas la liste des entreprises que vous pouvez présenter. Un imprimeur, un bureau d'études ou un éditeur de logiciels se présentent de la même façon.",
-          "La bibliothèque des exemples types se parcourt par situation. Repérez une tâche que votre contact reconnaîtrait, puis posez la question avec ses mots à lui.",
-          "Une entreprise peut déjà être connue d'Axion-IA.com ou réservée par quelqu'un d'autre. La déclaration dans votre espace vous fixe sur ce point."
+        "cartes": [
+          {
+            "titre": "Hors de la liste",
+            "texte": "Imprimeur, bureau d'études ou éditeur de logiciels se présentent de la même façon.",
+            "dessin": "ecran"
+          },
+          {
+            "titre": "Les exemples types",
+            "texte": "La bibliothèque se parcourt par situation : repérez une tâche que votre contact reconnaîtrait.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "La déclaration",
+            "texte": "Votre espace indique si une entreprise peut être réservée à votre nom.",
+            "dessin": "accord"
+          }
         ]
       }
     },
@@ -161,16 +185,24 @@
       "accent": "seul",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Rien ne vous y oblige. Le contrat ne fixe aucun objectif : vous pouvez présenter un transporteur, puis une mairie, si vous les connaissez tous les deux.",
-          "En revanche, avancer milieu par milieu aide à parler juste. Une phrase entendue dans un atelier ne vaut rien dans un caveau."
+        "cartes": [
+          {
+            "titre": "Plusieurs milieux",
+            "texte": "Le contrat ne fixe aucun objectif : transporteur puis mairie, si vous les connaissez tous les deux.",
+            "dessin": "route"
+          },
+          {
+            "titre": "Un à la fois",
+            "texte": "Avancer milieu par milieu aide à parler juste, avec les mots de chaque métier.",
+            "dessin": "agenda"
+          }
         ]
       }
     }
@@ -209,6 +241,88 @@
   "appel": {
     "intertitre": "Vous avez un milieu en tête, mais aucun nom ?",
     "accent": "milieu",
-    "texte": "Un rendez-vous permet d'y voir clair : quels contacts ont du sens, et lesquels il vaut mieux laisser de côté."
-  }
+    "texte": "Prenez rendez-vous pour y voir clair : nous cherchons avec vous quels contacts ont du sens."
+  },
+  "challenges": {
+    "intertitre": "Quel secteur vous mènera vers un challenge ?",
+    "accent": "secteur",
+    "texte": "Industrie, vigne ou services : tous les milieux comptent de la même façon dans un challenge. Une Journée IA payée y vaut autant dans un atelier que dans un bureau, prime comprise."
+  },
+  "premierClient": {
+    "intertitre": "Quel secteur visiter en premier ?",
+    "accent": "en premier",
+    "connaissances": "Celui où vous avez travaillé ou acheté. Vous connaissez les habitudes du métier, et votre contact lira le flyer avec confiance.",
+    "visites": "Concentrez-vous sur une seule activité pendant quelques semaines. Vos visites se ressemblent, votre discours s'affine, vos flyers tombent juste."
+  },
+  "questionsIntertitre": "Comment choisir le secteur à prospecter ?",
+  "questions": [
+    {
+      "question": "Dans quel secteur est-il le plus simple de commencer comme apporteur d'affaires ?",
+      "reponse": "Dans celui où un dirigeant vous connaît déjà. Vous comprenez ses journées, il répond à votre message et la conversation démarre sans argumentaire.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Quelles entreprises peuvent acheter La Journée IA, tous secteurs confondus ?",
+      "reponse": "Entreprises, associations et collectivités, partout en France métropolitaine : la journée se tient dans leurs locaux, sur leurs propres tâches.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on recommander une association ou une mairie à Axion-IA.com ?",
+      "reponse": "Oui, si vous avez rencontré ou joint une personne habilitée qui accepte d'être contactée. Vérifiez les règles de votre propre fonction avant.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La commission change-t-elle selon le secteur de l'entreprise présentée ?",
+      "reponse": "Non. {{formuleCourte}}",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il être expert d'un métier pour présenter un dirigeant de ce secteur ?",
+      "reponse": "Non. Il suffit d'avoir échangé avec ce dirigeant et d'avoir son accord : Axion-IA.com présente l'offre, et l'audit du matin part des tâches réelles.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Comment trouver un premier dirigeant dans son réseau professionnel ?",
+      "reponse": "Listez anciens clients, fournisseurs et voisins d'activité, gardez ceux qui vous répondraient, puis demandez à l'un d'eux ce qui lui prend du temps.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }

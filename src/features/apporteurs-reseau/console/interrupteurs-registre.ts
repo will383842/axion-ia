@@ -319,7 +319,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
     effet:
-      "La console des commissions montre la liste du mois, avec un seul virement par personne. Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
+      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

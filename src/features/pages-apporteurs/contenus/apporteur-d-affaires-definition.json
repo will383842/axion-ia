@@ -41,7 +41,7 @@
       "accent": "rôle",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -57,9 +57,17 @@
             "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
           }
         ],
-        "paragraphes": [
-          "Un dirigeant écoute plus volontiers quelqu'un qu'il connaît qu'un inconnu. L'indication d'un proche fait gagner ce premier moment de confiance.",
-          "La société, elle, sait décrire son offre et la défendre. Chacun garde ce qu'il fait bien. Ceci est une information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "La confiance d'abord",
+            "texte": "Un dirigeant écoute plus volontiers une personne qu'il connaît : votre indication ouvre ce premier moment.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Chacun son rôle",
+            "texte": "Vous signalez, Axion-IA.com décrit son offre et la défend. Ceci est une information générale, pas un conseil.",
+            "dessin": "relais"
+          }
         ]
       }
     },
@@ -86,7 +94,8 @@
           "La même fiche précise qu'en cas de litige, le juge n'est pas tenu par le nom que les parties ont donné au contrat.",
           "Elle ajoute qu'un contrat d'apport d'affaires peut alors être requalifié en un autre type de contrat.",
           "D'où l'utilité d'un contrat écrit et d'un rôle tenu comme il est décrit : signaler, puis laisser la société conclure."
-        ]
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -123,11 +132,11 @@
         ],
         "points": [
           "Il choisit librement les personnes dont il veut transmettre le nom.",
+          "Il est rémunéré à la commission, quand le client a payé toute sa facture.",
           "Il ne fixe aucun tarif, n'accorde aucune remise et ne promet aucune échéance.",
-          "Il n'encaisse rien auprès de l'acheteur et ne lui facture rien.",
-          "Il n'a ni fiche de paie ni salaire fixe au titre de ce contrat."
+          "Il n'encaisse rien auprès de l'acheteur et ne lui facture rien."
         ],
-        "croixDes": 1
+        "croixDes": 2
       }
     },
     {
@@ -245,31 +254,89 @@
           {
             "titre": "Une entreprise de nettoyage industriel",
             "texte": "Des équipes sur plusieurs sites et des plannings refaits sans cesse.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une maison de santé associative",
             "texte": "Une association employeuse, avec accueil, secrétariat et comptabilité.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un traiteur de village",
             "texte": "Deux personnes, des devis le soir : un cas parmi d'autres.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "table"
           }
         ]
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Comment un apporteur trouve-t-il un client ?",
+    "accent": "trouve-t-il",
+    "connaissances": "Il parle à un dirigeant qu'il connaît et lui remet un flyer. Si le dirigeant est intéressé, l'apporteur le présente à Axion-IA.com.",
+    "visites": "Il peut aussi pousser la porte d'entreprises qu'il ne connaît pas encore, se présenter simplement et laisser un document clair."
+  },
   "questionsIntertitre": "Que veut-on souvent savoir sur ce terme ?",
   "questions": [
     {
-      "question": "Est-ce un métier à plein temps ?",
-      "reponse": "Pas forcément. Le contrat n'exige aucune durée de travail : vous pouvez n'indiquer un nom que lorsque l'occasion se présente.",
+      "question": "Que veut dire exactement « apporteur d'affaires » ?",
+      "reponse": "Une personne indépendante qui signale à une société un acheteur possible, sans pouvoir négocier ni signer à sa place. La société mène seule la discussion et la facturation.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires est-il la même chose qu'un prescripteur ?",
+      "reponse": "Pas forcément : le mot prescripteur a plusieurs sens. Regardez s'il existe un contrat écrit qui prévoit une commission, comme celui d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un particulier peut-il être apporteur d'affaires ?",
+      "reponse": "Oui, à condition de créer un statut : un numéro SIREN valide et actif est demandé par Axion-IA.com pour signer et pour être payé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "numéro SIREN valide et actif"
+        }
+      ]
+    },
+    {
+      "question": "Quel contrat encadre un apporteur d'affaires ?",
+      "reponse": "Un contrat écrit qui décrit le rôle, la commission et sa fin. Celui d'Axion-IA.com précise que l'apporteur ne reçoit aucun mandat de représentation.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.**"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires doit-il travailler à plein temps ?",
+      "reponse": "Non, vous n'indiquez un nom que lorsque l'occasion se présente. Aucun objectif ni volume n'est fixé, et vos autres activités continuent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
         },
         {
           "type": "site",
@@ -279,17 +346,34 @@
       ]
     },
     {
-      "question": "Le terme implique-t-il de vendre ?",
-      "reponse": "Ici, non. La vente appartient à la société, et l'apporteur ne prend part à aucun entretien de conclusion sans invitation écrite.",
+      "question": "Un apporteur d'affaires est-il un commercial salarié ?",
+      "reponse": "Le commercial salarié vend au nom de son employeur, avec un contrat de travail. L'apporteur reste indépendant : il signale un contact et la société conduit la vente.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.9"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il ne se présente pas comme salarié, mandatai"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        }
+      ]
+    },
+    {
+      "question": "Que fait un apporteur d'affaires au quotidien ?",
+      "reponse": "Il écoute les dirigeants qu'il connaît, obtient leur accord, puis déclare leur entreprise. Il n'a ni devis à rédiger ni rendez-vous de vente à mener.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
         }
       ]
     }
@@ -320,7 +404,7 @@
   "appel": {
     "intertitre": "Ce rôle ressemble-t-il à ce que vous faites déjà ?",
     "accent": "déjà",
-    "texte": "Prenez un rendez-vous pour confronter cette définition à votre situation."
+    "texte": "Prenez rendez-vous pour confronter cette définition à votre situation."
   },
   "avantages": [],
   "droit": [
@@ -348,5 +432,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Le rôle ouvre-t-il droit à une prime ?",
+    "accent": "prime",
+    "texte": "Oui : au-delà de la commission, un challenge peut attribuer une prime à ceux dont les clients ont réglé la facture de leur Journée IA. Règles et échéances figurent dans l'espace apporteur ; y participer relève de chacun."
+  }
 }

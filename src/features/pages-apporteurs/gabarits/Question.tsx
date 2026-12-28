@@ -8,6 +8,7 @@ import { Signe, estCroix } from "../blocs/Coches";
 import { Fil } from "../blocs/Fil";
 import { Fin } from "../blocs/Fin";
 import { dateLisible } from "../blocs/Hero";
+import { Reperes } from "../blocs/Reperes";
 import { SectionsB1 } from "../blocs/SectionsB1";
 import { Titre } from "../blocs/Titre";
 import { Enigme, Fiche } from "../blocs/Reponse";
@@ -45,11 +46,11 @@ export default function Question({ ctx, entree }: ProprietesGabarit) {
           )}
         </div>
       </header>
+      <Reperes c={ctx.c} />
       <SectionsB1
         ctx={ctx}
         sections={sections}
         mise={(bloc) => {
-          if (bloc.type === "paragraphes") return { classe: "aa-b1-magazine" };
           if (bloc.type === "coches") {
             return {
               classe: "aa-b1-controle",

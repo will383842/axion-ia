@@ -89,8 +89,10 @@ import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { departDeLaPiece, type EcheancePrime } from "./echeance-prime";
 import {
   echeanceContratPiece,
+  echeanceRegularisee,
   echeancesContratParPiece,
   lignesDuPlusAncienMois,
+  type LigneDeContrat,
 } from "./echeance-contrat";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
@@ -103,6 +105,7 @@ import {
   STATUTS_VERSEMENT_ENGAGE,
 } from "./prime-challenge";
 import {
+  echeancesFigees,
   figerPiece,
   dateEmissionDeLaPiece,
   figerPiecesManquantes,
@@ -495,7 +498,6 @@ export async function facturerApporteur(
   // Lue UNE fois, avant la réservation des numéros et les PDF : contrat illisible = rien n'est émis.
   // La même valeur va au PDF, à l'e-mail, à l'alerte et à l'annonce.
   const echeanceContrat = await echeanceContratPiece(apporteurId, dues, maintenant);
-  const echeance = echeanceContrat ?? echeancePaiement(maintenant, paiementIntegral);
 
   const reprisesAvant = avant.filter((c) => c.statut === "reprise" && !c.avoirNumero);
   // Avoirs déjà émis (reprise libérée) : imputés ici sous LEUR numéro, aucune nouvelle pièce.
@@ -507,6 +509,9 @@ export async function facturerApporteur(
   const numeros = await allouerNumerosAutofacture(annee, 1 + groupes.length);
   const numero = numeros[0]!;
   const brut = dues.reduce((s, c) => s + (c.montantCents ?? 0), 0);
+  const echeanceFigee = await echeanceAFiger(apporteurId, dues, maintenant);
+  const echeance =
+    echeanceFigee ?? echeanceContrat ?? echeancePaiement(maintenant, paiementIntegral);
   // Identifiant propre à CETTE tentative : les PDF sont déposés sous une clé de tentative, puis
   // publiés sous la clé définitive APRÈS le commit (un job concurrent ne l'écrase jamais).
   const tentative = randomUUID().slice(0, 8);
@@ -519,6 +524,7 @@ export async function facturerApporteur(
     totalCents: brut,
     maintenant,
     echeanceContrat,
+    ...(echeanceFigee ? { echeanceFigee } : {}),
   });
   const avoirsPdf: Array<
     (typeof groupes)[number] & {
@@ -692,6 +698,7 @@ export async function facturerApporteur(
             totalTvaCents: pdf.totalTvaCents,
             totalTtcCents: pdf.totalTtcCents,
             emiseAt: maintenant,
+            echeanceAt: echeanceFigee,
           });
           for (const a of avoirsPdf)
             await figerPiece(tx, {
@@ -788,6 +795,7 @@ export async function facturerApporteur(
         emission: maintenant,
         paiementIntegral,
         echeanceContrat: echeance,
+        ...(echeanceFigee ? { echeanceFigee } : {}),
         regimeTva: pdf.regimeTva,
       });
   } catch (err) {
@@ -984,6 +992,33 @@ async function regimeDuJourOuFiche(
 }
 
 /**
+ * Art. 5.4 : une facture retardée par une information manquante de l'apporteur est datée à partir de
+ * la régularisation (son émission), et non du paiement du client : 30 jours, ou le 10 du mois qui suit
+ * sous le contrat 2.13. Rend l'échéance à inscrire sur la pièce, `null` si rien ne l'a retardée
+ * (calcul habituel). La cause est le motif d'attente encore posé sur une ligne (un « solde négatif »
+ * n'en est pas une). Une ligne jamais retardée de la même pièce (commission ou prime) garde sa propre
+ * date, si elle est plus proche. Rien n'est figé tant que le versement mensuel est éteint.
+ */
+async function echeanceAFiger(
+  apporteurId: string,
+  dues: ReadonlyArray<LigneDeContrat & { autofactureAttenteMotif: string | null }>,
+  maintenant: Date,
+): Promise<Date | null> {
+  if (!versementMensuelActif()) return null;
+  const retardee = (c: { autofactureAttenteMotif: string | null }) =>
+    !!c.autofactureAttenteMotif &&
+    !c.autofactureAttenteMotif.startsWith(PREFIXE_MOTIF_SOLDE_NEGATIF);
+  if (!dues.some(retardee)) return null;
+  const regularisee = await echeanceRegularisee(apporteurId, dues.filter(retardee), maintenant);
+  const autres = dues.filter((c) => !retardee(c));
+  if (autres.length === 0) return regularisee;
+  const leur =
+    (await echeanceContratPiece(apporteurId, autres, maintenant)) ??
+    echeancePaiement(maintenant, (await departDeLaPiece(autres, maintenant)).depart);
+  return leur < regularisee ? leur : regularisee;
+}
+
+/**
  * Fiche de l'apporteur incomplète pour l'autofacture : marque les commissions dues « en attente »
  * (motif + date du PREMIER blocage, jamais réécrite) et alerte une seule fois. Renvoie le message
  * à afficher, ou `null` quand rien ne manque.
@@ -1078,13 +1113,17 @@ export async function alerterAVirer(e: {
   paiementIntegral?: Date | null;
   /** L'échéance déjà calculée pour la pièce (contrat 2.13 compris). */
   echeanceContrat?: Date | null;
+  /** Échéance figée sur la pièce (art. 5.4) : elle prime sur le calcul. */
+  echeanceFigee?: Date | null;
   /** Régime de TVA de la pièce : dit si la somme est « TVA comprise » ou « sans TVA ». */
   regimeTva?: "assujetti" | "franchise_293b" | null;
 }): Promise<boolean> {
   const jobId = jobIdAlerteAutofacture(e.numero);
   if (await dejaEnvoye(jobId)) return false;
   const objectif = dateFr(objectifVirement(e.emission));
-  const echeance = dateFr(e.echeanceContrat ?? echeancePaiement(e.emission, e.paiementIntegral));
+  const echeance = dateFr(
+    e.echeanceFigee ?? e.echeanceContrat ?? echeancePaiement(e.emission, e.paiementIntegral),
+  );
   const nom = e.nom || "un apporteur";
   const r = await enqueueEmail(
     "qualiopi-alerte-interne",
@@ -2321,8 +2360,9 @@ export interface VirementAFaire {
   paiementIntegralAt: Date | null;
   /** SIREN de la fiche (IMP-22) ; null = aucun virement possible. */
   siren: string | null;
-  /** Facture reçue de la personne : son numéro et l'échéance fixée au contrôle. */
+  /** Facture reçue de la personne : son numéro. */
   numeroPersonne?: string;
+  /** Échéance fixée au contrôle d'une facture reçue, ou figée sur la pièce (art. 5.4). */
   echeanceFigee?: Date;
   /** `echeanceFigee` vient du contrat 2.13 (le 10 du mois qui suit). */
   echeanceDuContrat?: boolean;
@@ -2459,6 +2499,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   const regimes = await regimesDesPieces(
     lignes.flatMap((l) => [l.autofactureNumero, l.avoirNumero]).filter((n): n is string => !!n),
   );
+  const figees = await echeancesFigees([...parNumero.keys()]);
   const tableLue = await piecesFigeesDisponible();
   const duJour = new Map<string, "assujetti" | "franchise_293b" | null>();
   // Le jour d'émission se calcule sur TOUTES les lignes de la pièce (suspendues et versées comprises),
@@ -2527,6 +2568,13 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     const v = m.get(numero)!;
     v.echeanceFigee = echeance;
     v.echeanceDuContrat = true;
+  }
+  // La date écrite sur la pièce (art. 5.4) passe avant celle du contrat.
+  for (const [numero, figee] of figees) {
+    const v = m.get(numero);
+    if (!v) continue;
+    v.echeanceFigee = figee;
+    delete v.echeanceDuContrat;
   }
   for (const [numero, r] of await lireEcheancesRecues([...m.keys()])) {
     const v = m.get(numero);

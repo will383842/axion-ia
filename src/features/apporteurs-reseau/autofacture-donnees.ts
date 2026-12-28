@@ -585,6 +585,8 @@ export function construireDonneesAutofacture(e: {
   paiementIntegral?: Date | null;
   /** Échéance fixée par le contrat (2.13) : elle remplace le calcul à 30 jours. */
   echeanceContrat?: Date | null;
+  /** Échéance à inscrire telle quelle (facture retardée par une information manquante). */
+  echeanceFigee?: Date | null;
   numero: string;
   /** Période des prestations imprimée sur la pièce, ex. « commissions exigibles au 6 octobre 2026 ». */
   periodeLibelle: string;
@@ -630,7 +632,9 @@ export function construireDonneesAutofacture(e: {
       // l'encaissement INTÉGRAL du client (art. 4.7) quand elle est connue, sinon l'encaissement retenu.
       datePrestation: prestation?.libelle ?? dateFr(dateEncaissementRetenue(e.dateEmission)),
       dateEcheance: dateFr(
-        e.echeanceContrat ?? echeancePaiement(e.dateEmission, e.paiementIntegral),
+        e.echeanceFigee ??
+          e.echeanceContrat ??
+          echeancePaiement(e.dateEmission, e.paiementIntegral),
       ),
       contestationAvant: dateFr(limite),
       periodeLabel: e.periodeLibelle,
