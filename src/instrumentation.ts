@@ -98,6 +98,8 @@ export const MODELES_DECRAN: readonly string[] = [
     "/demandes",
     "/documents",
     "/entreprises",
+    "/entreprises/echanges",
+    "/entreprises/trouver",
     "/factures",
     "/factures/[numero]",
     "/fiche-commissions",

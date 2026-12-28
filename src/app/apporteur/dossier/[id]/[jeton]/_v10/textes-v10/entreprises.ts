@@ -10,6 +10,8 @@ export const TEXTES_ENTREPRISES = {
   etiquetteOnglets: "Dans cette rubrique",
   ongletDeclarations: "Vos déclarations",
   ongletDemandes: "Demandes reçues",
+  ongletTrouver: "Trouver",
+  ongletEchanges: "Mes échanges",
 
   declarer: "Déclarer une entreprise",
   etiquetteResume: "Résumé de mes entreprises",

@@ -1274,3 +1274,71 @@
 .p27 .im-loc .im-faq-g summary {
   font-weight: 800;
 }
+
+/* ───── Fiche locale (`.im-loc`) : la largeur sert, 28/12/2026 ─────
+   Grand écran : le titre à gauche, le contenu à droite (la moitié droite restait vide). Listes de liens en cartes. */
+.p27 .im-loc #fiche-locale > section > div > div > ul {
+  display: grid;
+  gap: var(--s-2);
+  margin-block: var(--s-3) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-loc #fiche-locale > section > div > div > ul > li {
+  min-width: 0;
+  margin: 0;
+}
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul > li,
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li {
+  padding: var(--s-1) var(--s-3) var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li a {
+  display: flex;
+}
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] ul {
+  gap: 0;
+}
+@media (min-width: 640px) {
+  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul,
+  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .p27 .im-loc #fiche-locale > section > div > div {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 3vw, 48px);
+    align-items: start;
+    max-width: none;
+  }
+  .p27 .im-loc #fiche-locale > section > div > div > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .p27 .im-loc #fiche-locale > section > div > div > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+  .p27 .im-loc #fiche-locale > section > div > div > h2 + * {
+    margin-top: 0;
+  }
+}
+@media (max-width: 479px) {
+  /* « Établissements » et « communication » se coupaient à 320 px */
+  .p27 .im-loc #fiche-locale thead th:first-child {
+    width: 40%;
+  }
+  .p27 .im-loc #fiche-locale thead th:last-child {
+    width: 24%;
+  }
+  .p27 .im-loc #fiche-locale thead th {
+    padding-right: 0;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+    hyphens: none;
+  }
+}

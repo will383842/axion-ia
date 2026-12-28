@@ -1,0 +1,43 @@
+/* Bloc « Campagnes du mois », sous la grille : il ne décale rien au-dessus de lui. */
+.cc-app .cc-cm {
+  margin-top: 28px;
+}
+.cc-app .cc-cm h3 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+}
+.cc-app .cc-cm ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.cc-app .cc-cm li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  border-left: 4px solid var(--cc-vert);
+}
+.cc-app .cc-cm ul.cc-cm-prog li {
+  border-left: 4px dashed var(--cc-ocre-f);
+}
+.cc-app .cc-cm ul.cc-cm-pause li {
+  border-left-color: var(--cc-gris-s);
+  color: var(--cc-fg2);
+}
+.cc-app .cc-cm ul.cc-cm-brouillon li {
+  border-left: 4px dotted var(--cc-fg2);
+}
+.cc-app .cc-cm a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-cm a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

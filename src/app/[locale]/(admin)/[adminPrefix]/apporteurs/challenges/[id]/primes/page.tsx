@@ -41,6 +41,7 @@ import {
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import {
   commissionsDeLaPrime,
@@ -862,10 +863,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         />
       </AdminCard>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après la validation, la ligne
-        « Prime exceptionnelle » apparaît dans l&apos;espace quand son autofacture est établie. Une
-        prime due sans avenant n&apos;y apparaît pas : prévenez la personne et demandez-lui sa
-        facture.
+        {challengesPaliersActifs() && challengesEspaceActifs()
+          ? "Avant la validation, le nouvel espace de l'apporteur peut déjà afficher « Prime enregistrée »."
+          : "Rien n'est montré à l'apporteur avant la validation."}{" "}
+        Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
+        autofacture est établie. Une prime due sans avenant n&apos;y apparaît pas : prévenez la
+        personne et demandez-lui sa facture.
       </p>
     </div>
   );

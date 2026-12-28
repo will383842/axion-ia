@@ -31,6 +31,8 @@ export interface PropsEnTeteFicheApporteur {
   statut: { libelle: string; ton: "neutral" | "warning" | "success" | "destructive" };
   retire: boolean;
   voitPii: boolean;
+  /** R5 : sans le droit d'envoyer, « Renvoyer le lien » n'est pas montré. */
+  peutAgir: boolean;
   lienPhoto: string | null;
   peutPhoto: boolean;
   /** `peutVoirEspaceApporteur(role)`, calculé par la page : même garde que la route /espace. */
@@ -117,6 +119,7 @@ export async function EnTeteFicheApporteur(
             apporteurId={d.id}
             statut={d.statut}
             retire={!peutRenvoyerBase}
+            peutAgir={p.peutAgir}
             suivi={suivi}
             baseEmailsEnvoyes={p.baseEmailsEnvoyes}
           />

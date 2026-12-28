@@ -382,14 +382,6 @@ export function SectionsPub({
                     <use href="#i-check" />
                   </svg>
                 </span>
-                <span className="t">Au prorata en cas de remise</span>
-              </li>
-              <li>
-                <span className="ok" aria-hidden="true">
-                  <svg className="ico" aria-hidden="true" focusable="false">
-                    <use href="#i-check" />
-                  </svg>
-                </span>
                 <span className="t">Un contrat écrit, lu avant de signer</span>
               </li>
             </ul>

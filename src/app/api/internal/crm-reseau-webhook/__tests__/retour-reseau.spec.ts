@@ -64,6 +64,10 @@ const h = vi.hoisted(() => {
       create: vi.fn(async () => void etat.ecrituresAdresse++),
     },
     emailLog: { findFirst: vi.fn(async () => null) },
+    apporteurTransmission: {
+      findUnique: vi.fn(async () => ({ id: "t" })),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+    },
     newsletterSubscriber: { findUnique: vi.fn(async () => null) },
   };
   return { etat, prisma };
@@ -211,6 +215,28 @@ describe("effet", () => {
 });
 
 describe("réponses HTTP", () => {
+  const accuse = (): Ligne => ({
+    schema_version: 1,
+    event_id: ev(9),
+    event_type: "reseau_enrichissement_pris_en_compte",
+    subject_ref: "site:transmission:bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb",
+    origin: "crm",
+    occurred_at: "2026-12-22T05:00:00+00:00",
+  });
+
+  it("accusé d'un contact transmis sur la route du réseau : 200 applied", async () => {
+    expect(await changer(accuse())).toMatchObject({ status: 200, outcome: "applied" });
+    expect(h.prisma.apporteurTransmission.updateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("accusé, réglage fermé : 503, rien d'écrit (le CRM réessaie)", async () => {
+    vi.stubEnv("CRM_INBOUND_RESEAU_ENABLED", "false");
+    h.prisma.apporteurTransmission.updateMany.mockClear();
+    expect((await changer(accuse())).status).toBe(503);
+    expect(h.prisma.apporteurTransmission.updateMany).not.toHaveBeenCalled();
+    expect(h.etat.journal.size).toBe(0);
+  });
+
   it("signature fausse : 401 sur les deux routes", async () => {
     expect((await postConsentement(requete(optout(), false))).status).toBe(401);
     expect((await postReseau(requete(changement(false), false))).status).toBe(401);

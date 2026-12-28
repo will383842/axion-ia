@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   declarations: [] as Array<{ id: string; etat: string; denomination: string }>,
   fenetre: true,
   challenges: false,
+  carnet: false,
   listeProps: [] as Array<{ declarations: Array<{ id: string }> }>,
   lireDeclarations: vi.fn(),
   lireDemandes: vi.fn(),
@@ -26,6 +27,13 @@ vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
   lireDeclarationsDe: (...a: unknown[]) => h.lireDeclarations(...a),
+}));
+vi.mock("../annuaire/echanges", async (original) => ({
+  ...(await original<typeof import("../annuaire/echanges")>()),
+  lireEchanges: vi.fn(async () => []),
+}));
+vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
+  carnetOuvertPour: vi.fn(async () => h.carnet),
 }));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: vi.fn(async () => new Map()),
@@ -66,11 +74,14 @@ vi.mock("../../demandes/lecture", () => ({
   lireDemandesPourEspace: (...a: unknown[]) => h.lireDemandes(...a),
 }));
 
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
 import DemandesPage from "../../demandes/page";
 import EntreprisesPage from "../../entreprises/page";
+import { VueEchanges } from "../annuaire/VueEchanges";
+import { VueTrouver } from "../annuaire/VueTrouver";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { grouperDeclarations } from "../entreprises/BandeResume";
 import { TEXTES_ENTREPRISES } from "../textes-v10/entreprises";
@@ -207,6 +218,18 @@ describe("onglets", () => {
     expect(t).toContain("Demandes reçues");
     for (const absent of ["Trouver", "Ma liste", "Mes échanges"]) expect(t).not.toContain(absent);
     expect(html).toContain(`href="${BASE}/demandes"`);
+  });
+
+  it("« Trouver » et « Mes échanges » mènent à l'annuaire, réglage allumé seulement, jamais en vue administrateur", async () => {
+    const lien = `href="${BASE}/entreprises/trouver"`;
+    const echanges = `href="${BASE}/entreprises/echanges"`;
+    expect(await vue()).not.toContain(lien);
+    expect(await vue()).not.toContain(echanges);
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    expect(await vue()).toContain(lien);
+    expect(await vue()).toContain(echanges);
+    expect(texte(await vue(undefined, ctxConsole))).not.toContain("Trouver");
+    vi.unstubAllEnvs();
   });
 
   it("« Vos déclarations » est l'onglet actif sur cette page", () => {
@@ -397,5 +420,89 @@ describe("challenges éteints et textes", () => {
     expect(formulesInterdites(tous)).toEqual([]);
     expect(tous).not.toMatch(/[!！]|il vous reste|plus que|encore|jours restants|bravo/i);
     expect(tous).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("onglets nombreux", () => {
+  it("ils passent à la ligne à toute largeur : la page ne défile pas de côté", async () => {
+    const html = await vue();
+    expect(html).toContain("flex flex-wrap gap-x-6");
+    expect(html).not.toContain("md:flex-nowrap");
+  });
+});
+
+describe("« Mon carnet » : l'onglet et l'écran suivent le contrat, pas le seul interrupteur", () => {
+  afterEach(() => {
+    h.carnet = false;
+    vi.unstubAllEnvs();
+  });
+
+  it.each([false, true])("ouvert pour lui : %s", async (ouvert) => {
+    vi.stubEnv("APPORTEUR_CARNET_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.carnet = ouvert;
+    const params = Promise.resolve({ id: ID, jeton: JETON });
+    const entreprises = renderToStaticMarkup(
+      await EntreprisesPage({ params, searchParams: Promise.resolve({}) }),
+    );
+    const demandes = renderToStaticMarkup(await DemandesPage({ params }));
+    expect(entreprises.includes("?vue=carnet")).toBe(ouvert);
+    expect(demandes.includes("?vue=carnet")).toBe(ouvert);
+    if (!ouvert) {
+      const force = renderToStaticMarkup(
+        await EntreprisesPage({ params, searchParams: Promise.resolve({ vue: "carnet" }) }),
+      );
+      expect(force).not.toContain('id="carnet"');
+    }
+  });
+
+  it("en « agir comme lui », le carnet reste fermé, même demandé par l'adresse", async () => {
+    h.carnet = true;
+    const rendu = async (vueDemandee?: string) =>
+      renderToStaticMarkup(
+        await VueEntreprisesV10({
+          dossier: dossier as never,
+          contexte: { ...ctxApporteur, jeton: JETON_EMPRUNT },
+          vue: vueDemandee,
+        }),
+      );
+    expect(await rendu("carnet")).toBe(await rendu());
+  });
+});
+
+describe("les mêmes onglets sur les cinq écrans", () => {
+  afterEach(() => {
+    h.carnet = false;
+    vi.unstubAllEnvs();
+  });
+  const onglets = (html: string) =>
+    texte(
+      html.match(/<nav aria-label="[^"]*"[^>]*relative border-b[\s\S]*?<\/nav>/)?.[0] ?? "",
+    ).trim();
+  const params = Promise.resolve({ id: ID, jeton: JETON });
+  const commun = { dossier: dossier as never, contexte: ctxApporteur };
+
+  it("annuaire et carnet ouverts : les cinq, partout, dans le même ordre", async () => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.carnet = true;
+    const ecrans = [
+      await VueEntreprisesV10(commun),
+      await VueEntreprisesV10({ ...commun, vue: "carnet" }),
+      await VueTrouver({ ...commun, jeton: JETON, recherche: null, fiche: null }),
+      await VueEchanges({ ...commun, jeton: JETON }),
+      await DemandesPage({ params }),
+    ].map((e) => onglets(renderToStaticMarkup(e)));
+    expect(ecrans).toEqual(
+      Array(5).fill("Vos déclarations Trouver Mes échanges Demandes reçues Mon carnet"),
+    );
+  });
+
+  it("dossier restreint : ni « Trouver » ni « Mes échanges », qui répondraient 404", async () => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    const html = renderToStaticMarkup(
+      await VueEntreprisesV10({ ...commun, dossier: { ...dossier, restreint: true } as never }),
+    );
+    expect(onglets(html)).toBe("Vos déclarations Demandes reçues");
   });
 });
