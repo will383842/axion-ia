@@ -373,6 +373,7 @@ it("l'ordre du passage quotidien", () => {
     "commissions",
     "constat-primes",
     "constat-franchissement",
+    "primes-sur-facture",
     "autofacturation",
   ];
   expect(noms.map(rang).every((r) => r > 0)).toBe(true);

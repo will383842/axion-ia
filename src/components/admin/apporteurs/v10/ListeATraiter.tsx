@@ -61,7 +61,10 @@ export function ListeATraiter({
   ajouts = [],
   ages = {},
   maintenant = new Date(),
+  sansLiensReserves = false,
 }: {
+  /** Vrai : les écrans « Collaborateurs » (administrateurs) se comptent sans lien « Ouvrir ». */
+  sansLiensReserves?: boolean;
   /** `/fr/<adminPrefix>` */
   base: string;
   compteurs: CompteursATraiter;
@@ -76,7 +79,11 @@ export function ListeATraiter({
     famille: FAMILLE_DE_FILE[cle],
     libelle: FICHES_FILES_A_TRAITER[cle].libelle,
     aide: FICHES_FILES_A_TRAITER[cle].aide,
-    href: cle === "passage-quotidien-en-erreur" ? null : hrefDeFile(base, cle),
+    href:
+      cle === "passage-quotidien-en-erreur" ||
+      (sansLiensReserves && FICHES_FILES_A_TRAITER[cle].chemin.startsWith("/collaborateurs/"))
+        ? null
+        : hrefDeFile(base, cle),
     nombre: compteurs[cle].compte,
     plusAncien: ages[cle] ?? null,
     delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,

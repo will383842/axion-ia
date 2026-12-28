@@ -1,6 +1,7 @@
 // Aperçu d'un brouillon à niveaux et liste des brouillons : relire, reprendre, mettre à l'écart.
 // Aucun nom d'apporteur.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 
 import { AdminCard } from "@/components/admin/ui";
@@ -59,9 +60,7 @@ export function BrouillonsAPaliers({
                   <input type="checkbox" name="confirmer" value="oui" required />
                   <span>Confirmer la mise à l&apos;écart</span>
                 </label>
-                <button type="submit" className="admin-button">
-                  Mettre à l&apos;écart
-                </button>
+                <BoutonEnvoi className="admin-button">Mettre à l&apos;écart</BoutonEnvoi>
               </form>
             </div>
           </li>

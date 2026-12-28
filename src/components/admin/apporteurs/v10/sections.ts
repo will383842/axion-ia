@@ -38,6 +38,32 @@ export interface Resolution {
   page?: PageBarre;
 }
 
+/** Les écrans des niveaux, chacun selon le droit que sa page exige. */
+function pagesDesNiveaux(o: {
+  rubriqueOuverte?: boolean;
+  peutFacturer: boolean;
+  peutValiderPrime?: boolean;
+}): PageBarre[] {
+  if (o.rubriqueOuverte === false) return [];
+  return [
+    ...(o.peutFacturer
+      ? [{ cle: "calendrier", libelle: "Calendrier", chemin: "/apporteurs/challenges/calendrier" }]
+      : []),
+    ...(o.peutValiderPrime
+      ? [{ cle: "origine", libelle: "Origine des ventes", chemin: "/apporteurs/ventes-origine" }]
+      : []),
+    ...(o.peutFacturer
+      ? [{ cle: "budget", libelle: "Budget des primes", chemin: "/apporteurs/challenges/budget" }]
+      : []),
+    { cle: "etat", libelle: "État du programme", chemin: "/apporteurs/challenges/etat" },
+    {
+      cle: "reglages-challenges",
+      libelle: "Réglages des challenges",
+      chemin: "/apporteurs/challenges/reglages",
+    },
+  ];
+}
+
 export function sectionsConsoleV10(o: {
   challengesActifs: boolean;
   /** `APPORTEUR_PILOTAGE_CONSOLE_ENABLED` : sans lui, la page est introuvable. */
@@ -51,8 +77,14 @@ export function sectionsConsoleV10(o: {
   peutVoirAppels?: boolean;
   /** `false` : les cartes QR sont refusées à ce rôle. Absent = montrées. */
   peutVoirCartesQr?: boolean;
-  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seule « Challenges et primes » reste. */
+  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seules « Pilotage » et « Challenges et primes » restent. */
   rubriqueOuverte?: boolean;
+  /** Niveaux allumés : « État » et « Réglages » du programme (à qui la rubrique est ouverte). */
+  paliersActifs?: boolean;
+  /** Niveaux allumés : droit « valider_prime », pour « Origine des ventes ». */
+  peutValiderPrime?: boolean;
+  /** Récompenses en nature ouvertes (`challengesNatureActifs()`) : sans elles, la page est introuvable. */
+  natureActive?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -187,11 +219,25 @@ export function sectionsConsoleV10(o: {
     sections.push({
       cle: "challenges",
       libelle: "Challenges et primes",
-      pages: [{ cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" }],
+      pages: [
+        { cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" },
+        ...(o.paliersActifs ? pagesDesNiveaux(o) : []),
+        ...(o.natureActive && o.rubriqueOuverte !== false
+          ? [
+              {
+                cle: "gagnants",
+                libelle: "Gagnants et récompenses",
+                chemin: "/apporteurs/challenges/gagnants",
+              },
+            ]
+          : []),
+      ],
       autres: [],
     });
   }
-  return o.rubriqueOuverte === false ? sections.filter((s) => s.cle === "challenges") : sections;
+  return o.rubriqueOuverte === false
+    ? sections.filter((s) => s.cle === "challenges" || s.cle === "pilotage")
+    : sections;
 }
 
 export function hrefDe(base: string, p: PageBarre): string {
@@ -215,6 +261,10 @@ export function resoudre(sections: ReadonlyArray<SectionBarre>, rel: string): Re
       if (longueur > (gagnant?.longueur ?? -1)) gagnant = { section, page, longueur };
     }
   }
+  // « Origine des ventes » absente du menu d'un rôle refusé : elle reste une page des challenges.
+  const horsMenu = rel === "/apporteurs/ventes-origine" && gagnant?.page.chemin !== rel;
+  const challenges = horsMenu ? sections.find((s) => s.cle === "challenges") : undefined;
+  if (challenges) return { section: challenges };
   if (!gagnant) {
     return { section: (sections.find((s) => s.cle === "apporteurs") ?? sections[0])! };
   }

@@ -848,6 +848,7 @@ describe("Accueil V10 : « Vos challenges » (lots 5-E5 et 5-E6)", () => {
         acceptation: { demandee: false },
         accordAttendu: false,
         avancement: "indisponible",
+        recompenses: [],
       },
     ] as never);
     const t = texte(principal(await rendre()));

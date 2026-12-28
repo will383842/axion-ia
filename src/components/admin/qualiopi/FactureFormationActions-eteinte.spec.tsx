@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Facture éteinte par avoir : plus d'encaissement proposé, le reste ne change pas. */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -12,6 +12,8 @@ vi.mock("@/server/actions/qualiopi/facturation-hub", () => ({
 vi.mock("@/server/actions/qualiopi/facturation-emails", () => ({
   envoyerFactureEmailAction: vi.fn(),
 }));
+
+import { enregistrerPaiementFactureAction } from "@/server/actions/qualiopi/facturation-hub";
 
 import { FactureFormationActions } from "./FactureFormationActions";
 
@@ -53,5 +55,30 @@ describe("FactureFormationActions — plus rien à réclamer", () => {
   it("brouillon : « Émettre la facture » conservé", () => {
     render(<FactureFormationActions {...props} statut="brouillon" rienAReclamer />);
     expect(bouton(/Émettre la facture/)).not.toBeNull();
+  });
+});
+
+describe("FactureFormationActions — payée sans encaissement qui la couvre", () => {
+  it("un reste dû : « Marquer payé » proposé (lien « Ne pas virer » des commissions)", () => {
+    render(<FactureFormationActions {...props} statut="payee" />);
+    expect(bouton(/Marquer payé/)).not.toBeNull();
+  });
+  it("couverte : « Marquer payé » masqué", () => {
+    render(<FactureFormationActions {...props} statut="payee" resteDuCents={0} rienAReclamer />);
+    expect(bouton(/Marquer payé/)).toBeNull();
+  });
+});
+
+describe("FactureFormationActions — paiement partiel d'une facture déjà « Payée »", () => {
+  it("dit ce qui reste dû, jamais « soldée » (le serveur rend un reste nul)", async () => {
+    vi.mocked(enregistrerPaiementFactureAction).mockResolvedValue({
+      data: { paymentId: "p-1", statut: "payee", resteACents: 0 },
+    });
+    render(<FactureFormationActions {...props} statut="payee" resteDuCents={240_000} />);
+    fireEvent.click(bouton(/Marquer payé/)!);
+    fireEvent.change(screen.getByLabelText(/Montant/), { target: { value: "1000" } });
+    fireEvent.click(bouton(/Enregistrer le paiement/)!);
+    expect(await screen.findByText(/reste dû 1\s?400/)).toBeTruthy();
+    expect(screen.queryByText(/facture soldée/)).toBeNull();
   });
 });

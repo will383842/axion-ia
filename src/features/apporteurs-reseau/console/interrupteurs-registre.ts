@@ -9,6 +9,7 @@
  * Les textes « ce que ça change » des `equipe.*` viennent de `LIBELLES_INTERRUPTEURS` (une seule source).
  * Pur : aucun accès base, aucun import Next.
  */
+import { CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
 import {
   CLES_EQUIPE,
   CLE_AUTORISES_FORCAGE,
@@ -280,7 +281,10 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
     libelle: "Challenges : récompenses en nature",
-    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    // Recette 99, N4 : tant que le virement ne sait pas déduire un lot, le code les garde fermées.
+    effet: CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET
+      ? "Une prime peut être réglée par un lot acheté au nom de l'apporteur."
+      : "Rien pour l'instant : les lots restent fermés tant que le virement ne sait pas les déduire.",
     risque: "argent",
   },
   {

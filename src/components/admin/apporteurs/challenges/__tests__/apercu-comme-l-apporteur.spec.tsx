@@ -50,6 +50,7 @@ const espace = renderToStaticMarkup(
         aAccepter: false,
         avancement: null,
         replie: false,
+        recompenses: [],
       },
     ]}
     contexte={{ mode: "console", id: VUE.id, base: "" }}
