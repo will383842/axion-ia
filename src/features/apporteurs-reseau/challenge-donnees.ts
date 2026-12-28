@@ -34,6 +34,7 @@ import {
   periodeEnLettres,
   periodesSeChevauchent,
   prixCiteSansEtreLu,
+  primeAbsenteDuReglement,
   ouvertureReglement,
   reglementVisible,
   type CritereChallenge,
@@ -686,13 +687,9 @@ async function publierDans(
   // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
   const paliers = await paliersAPublier(tx, c);
   if (typeof paliers === "string") return refus(paliers);
-  if (
-    prixCiteSansEtreLu(
-      c.reglement,
-      paliers.map((p) => p.montantHtCents),
-    )
-  )
-    return refus("prix_non_lu");
+  const primes = paliers.map((p) => p.montantHtCents);
+  if (prixCiteSansEtreLu(c.reglement, primes))
+    return refus(primeAbsenteDuReglement(c.reglement, primes) ? "montant_prime" : "prix_non_lu");
   const prix = lireConditionDePrix(c.reglement);
   if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
     return refus("prix_minimum_non_regle");

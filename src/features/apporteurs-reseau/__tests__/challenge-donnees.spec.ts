@@ -145,6 +145,11 @@ describe("publication", () => {
     expect(await publier()).toMatchObject({ ok: false, code: "prix_non_lu" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it("prime saisie différente de celle du règlement : le refus le dit (M8)", async () => {
+    h.ligne = { ...brouillon(), reglement: "Une prime de 111 € HT est versée." };
+    expect(await publier()).toMatchObject({ ok: false, code: "montant_prime" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
   it.each(["", "700", "80000"])(
     "réglage « %s » différent du montant écrit : refus, rien n'est écrit",
     async (v) => {

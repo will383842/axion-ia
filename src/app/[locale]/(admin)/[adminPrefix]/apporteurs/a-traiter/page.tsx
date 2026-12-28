@@ -53,6 +53,7 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
         compteurs={compteurs}
         {...complement}
         active={cleDeFile(sp["file"])}
+        sansLiensReserves={!peutAgirSurLesApporteurs(acces.role)}
       />
     </div>
   );

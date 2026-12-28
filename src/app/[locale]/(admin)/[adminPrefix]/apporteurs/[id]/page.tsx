@@ -8,6 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -155,6 +156,7 @@ interface PageProps {
     erreur?: string;
     retrait?: string;
     retraitErreur?: string;
+    sceau?: string;
   }>;
 }
 
@@ -288,15 +290,13 @@ const MASQUE = "Réservé aux rôles autorisés";
 
 export default async function FicheApporteurPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const {
-    onglet: ongletBrut,
-    page: pageBrute,
-    auto,
-    retour,
-    erreur,
-    retrait,
-    retraitErreur,
-  } = await searchParams;
+  const sp = await searchParams;
+  const { onglet: ongletBrut, page: pageBrute, auto, sceau } = sp;
+  // Recette 99, N2 : seul un message scellé par une action est affiché, jamais un texte d'adresse.
+  const retour = messageScelle("retour", sp.retour, sceau);
+  const erreur = messageScelle("erreur", sp.erreur, sceau);
+  const retrait = messageScelle("retrait", sp.retrait, sceau);
+  const retraitErreur = messageScelle("retraitErreur", sp.retraitErreur, sceau);
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!UUID.test(id)) notFound();
@@ -470,7 +470,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     }
     case "reseau":
-      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm, lienCrm });
+      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm, lienCrm, peutAgir });
       break;
     case "fin":
       contenu = await OngletFin({
@@ -824,6 +824,7 @@ async function OngletDossier({
             adminPrefix={parrainage.adminPrefix}
             suiviCrm={suiviCrm}
             lienCrm={lienCrm}
+            peutAgir={peutAgir}
           />
         ) : null}
       </div>
@@ -960,11 +961,14 @@ async function OngletContrat({
             contratSigne={d.statut === "signe" && fiche.aContratSigne}
             lienEspace={lienEspace}
             suivi={suivi}
-            raisonSansEnvoi={raisonSansEnvoi}
+            // R5 : l'envoi est réservé aux administrateurs (`contresigner`), le suivi reste lu.
+            raisonSansEnvoi={
+              peutAgir ? raisonSansEnvoi : "Les envois sont réservés à l'administration."
+            }
             baseEmailsEnvoyes={voitEmails ? baseEmails : null}
           />
         </div>
-        {d.statut === "resilie" && lienPiecesOuvert ? (
+        {d.statut === "resilie" && lienPiecesOuvert && peutAgir ? (
           <div className="mt-[var(--space-admin-4)]">
             <LienArchive apporteurId={d.id} />
           </div>
@@ -1389,12 +1393,14 @@ async function OngletReseau({
   adminPrefix,
   suiviCrm,
   lienCrm,
+  peutAgir,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
   suiviCrm: SuiviReseau | null;
   lienCrm: string | null;
+  peutAgir: boolean;
 }) {
   const solde = await lireSoldeNegatif(fiche.dossier.id);
   return (
@@ -1429,6 +1435,7 @@ async function OngletReseau({
           parrainId={fiche.parrainId}
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
+          peutModifier={peutAgir}
         />
         <BlocSyncCrm suivi={suiviCrm} />
         <LienCrm href={lienCrm} />
@@ -1551,12 +1558,14 @@ function CarteParrainage({
   adminPrefix,
   suiviCrm,
   lienCrm,
+  peutAgir,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
   suiviCrm: SuiviReseau | null;
   lienCrm: string | null;
+  peutAgir: boolean;
 }) {
   return (
     <AdminCard as="section">
@@ -1589,6 +1598,7 @@ function CarteParrainage({
         parrainId={fiche.parrainId}
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
+        peutModifier={peutAgir}
       />
       <BlocSyncCrm suivi={suiviCrm} />
       <LienCrm href={lienCrm} />

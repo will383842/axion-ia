@@ -118,8 +118,9 @@ describe("pastille « rendez-vous proposés » : les lignes de la liste, annulé
   it("plan 39-2 : les pièces d'un dossier EFFACÉ ne comptent pas dans la pastille", async () => {
     await compterApporteursNav(OCTOBRE);
     const appel = vi.mocked(prisma.pieceApporteur.count).mock.calls.at(-1)![0] as {
-      where: { apporteur: { effaceLe: null } };
+      where: { apporteur: { effaceLe: null; statut: "signe" } };
     };
-    expect(appel.where.apporteur).toEqual({ effaceLe: null });
+    // La même définition que « À traiter » (R7) : sous contrat seulement.
+    expect(appel.where.apporteur).toEqual({ effaceLe: null, statut: "signe" });
   });
 });

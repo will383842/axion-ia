@@ -4,6 +4,8 @@
  */
 import Link from "next/link";
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
+
 import { MOTIFS_DE_REFUS, type CodeRefus, type GesteMasse } from "./masse-liste";
 
 export function RefusMasseV10({
@@ -73,9 +75,9 @@ export function BarreMasseV10({
         Je confirme pour les dossiers cochés
       </label>
       <div>
-        <button type="submit" className="admin-button-secondary">
+        <BoutonEnvoi className="admin-button-secondary">
           {classer ? "Classer les dossiers cochés" : "Remettre les dossiers cochés"}
-        </button>
+        </BoutonEnvoi>
       </div>
     </form>
   );
