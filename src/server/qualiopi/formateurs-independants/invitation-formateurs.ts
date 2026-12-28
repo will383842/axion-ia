@@ -37,6 +37,7 @@ import {
   motifNePasInviter,
   type CandidatureInvitation,
 } from "./invitation-formateurs-faits";
+import { FENETRE_INVITATION_AUTO_MS } from "@/lib/careers/invitation-formateur-resume";
 import {
   controleSiretParDefaut,
   motifRegistreSiret,
@@ -49,7 +50,7 @@ const MINUTE_MS = 60_000;
 const JOUR_MS = 24 * 60 * MINUTE_MS;
 
 export const DELAI_INVITATION_FORMATEUR_MS = 15 * MINUTE_MS;
-export const FENETRE_INVITATION_FORMATEUR_MS = 72 * 60 * MINUTE_MS;
+export const FENETRE_INVITATION_FORMATEUR_MS = FENETRE_INVITATION_AUTO_MS;
 export const CLOTURE_SANS_SUITE_MS = 30 * JOUR_MS;
 export const PLAFOND_INVITATIONS_PAR_PASSAGE = 30;
 export const PRIORITE_RATTRAPAGE = 10;

@@ -17,11 +17,14 @@ const m = vi.hoisted(() => ({
   enqueue: vi.fn(),
   ranger: vi.fn(),
   leurre: vi.fn(),
+  ip: vi.fn(),
+  somme: vi.fn(),
+  compter: vi.fn(),
 }));
 
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.cadence }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.verifier }));
-vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: m.ip }));
 vi.mock("@/lib/prisma", () => {
   const tx = {
     jobApplication: { create: m.creer, updateMany: vi.fn(async () => ({ count: 1 })) },
@@ -31,7 +34,13 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       ...tx,
       jobOffer: { findUnique: vi.fn(async () => null) },
-      jobApplication: { ...tx.jobApplication, findUnique: m.deja, findMany: async () => [] },
+      jobApplication: {
+        ...tx.jobApplication,
+        findUnique: m.deja,
+        findMany: async () => [],
+        aggregate: m.somme,
+        count: m.compter,
+      },
       emailLog: { findFirst: async () => null },
       $transaction: async (f: (t: unknown) => Promise<unknown>) => f(tx),
     },
@@ -97,6 +106,9 @@ beforeEach(() => {
   m.notify.mockResolvedValue({ ok: true });
   m.enqueue.mockResolvedValue(undefined);
   m.ranger.mockResolvedValue("/var/data/cv/x/CV.pdf");
+  m.ip.mockResolvedValue("203.0.113.9");
+  m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 0 } });
+  m.compter.mockResolvedValue(0);
 });
 
 describe("vérification anti-spam absente, refusée ou en panne", () => {
@@ -140,7 +152,7 @@ describe("vérification anti-spam absente, refusée ou en panne", () => {
     expect(m.notify).not.toHaveBeenCalled();
   });
 
-  it("🔴 la limite de fréquence est plus basse que celle d'un envoi vérifié", async () => {
+  it("🔴 son compteur est à part, aussi large que celui d'un envoi vérifié (8 par heure)", async () => {
     await envoyer();
     const nonVerifie = compteur(":non-verifie:")!;
     m.cadence.mockClear();
@@ -148,7 +160,8 @@ describe("vérification anti-spam absente, refusée ou en panne", () => {
     await envoyer();
     const verifie = compteur(":accepted:")!;
     expect(compteur(":non-verifie:")).toBeUndefined();
-    expect(nonVerifie.limit / nonVerifie.windowSec).toBeLessThan(verifie.limit / verifie.windowSec);
+    expect(nonVerifie).toEqual({ limit: 8, windowSec: 3600 });
+    expect(verifie).toEqual({ limit: 8, windowSec: 3600 });
   });
 
   it("au-delà de cette limite : refus expliqué, rien n'est écrit", async () => {
@@ -198,4 +211,97 @@ it("vérification réussie : ni marque, ni différence, l'accusé part", async (
   expect(m.consigner).not.toHaveBeenCalled();
   expect(m.enqueue.mock.calls.map((c) => c[0])).toEqual(["candidature-recue"]);
   expect(m.notify.mock.calls[0]![0].payload).not.toHaveProperty("antispamNonVerifie");
+});
+
+const avecCv = (champs: Record<string, string> = {}): FormData => {
+  const fd = formulaire(champs);
+  fd.set("cv", new File(["%PDF-1.4 essai"], "cv.pdf", { type: "application/pdf" }));
+  return fd;
+};
+const clesDes = (morceau: string) =>
+  m.cadence.mock.calls.map((c) => String(c[0])).filter((c) => c.includes(morceau));
+const alertesVolume = () =>
+  m.notify.mock.calls.filter((c) => c[0].category === "MONITORING_ALERT").length;
+
+describe("un robot ne contourne pas la limite et ne remplit pas le disque", () => {
+  it("🔴 IPv6 : deux adresses du même réseau /64 partagent les compteurs", async () => {
+    m.ip.mockResolvedValue("2001:db8:1:2::1");
+    await envoyer();
+    m.ip.mockResolvedValue("2001:db8:1:2:ffff:aaaa:bbbb:cccc");
+    await envoyer();
+    for (const morceau of [":attempt:", ":non-verifie:"]) {
+      const cles = clesDes(morceau);
+      expect(cles).toHaveLength(2);
+      expect(cles[0]).toBe(cles[1]);
+    }
+  });
+
+  it("IPv4 : l'adresse exacte est gardée", async () => {
+    await envoyer();
+    expect(clesDes(":non-verifie:")).toEqual(["job-application:non-verifie:203.0.113.9"]);
+  });
+
+  it.each([
+    ["le volume gardé", () => m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 2 * 1024 ** 3 } })],
+    ["les photos gardées", () => m.compter.mockResolvedValue(500)],
+    ["le nombre de dépôts de l'heure", () => refuser("fichiers-antispam")],
+  ])("🔴 %s au-delà du seuil : enregistrée SANS le fichier, et dit", async (_nom, preparer) => {
+    preparer();
+    expect(await envoyer(avecCv())).toEqual({
+      ok: true,
+      applicationId: "app-1",
+      antispamNonVerifie: true,
+      fichiersNonEnregistres: true,
+    });
+    expect(m.ranger).not.toHaveBeenCalled();
+    expect(m.creer.mock.calls[0]![0].data).toMatchObject({
+      cvStoragePath: null,
+      cvOriginalName: null,
+      cvSizeBytes: null,
+    });
+    expect(m.consigner.mock.calls[0]![0].data.meta).toMatchObject({ fichiersEcartes: true });
+    expect(alertesVolume()).toBe(1);
+  });
+
+  it("🔴 au quart du seuil : le fichier est gardé, l'équipe est alertée", async () => {
+    m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 600 * 1024 ** 2 } });
+    expect(await envoyer(avecCv())).not.toHaveProperty("fichiersNonEnregistres");
+    expect(m.ranger).toHaveBeenCalledTimes(1);
+    expect(alertesVolume()).toBe(1);
+  });
+
+  it("base muette sur le volume : le fichier est gardé", async () => {
+    m.somme.mockRejectedValue(new Error("x"));
+    await envoyer(avecCv());
+    expect(m.ranger).toHaveBeenCalledTimes(1);
+  });
+
+  it("un envoi vérifié n'est jamais concerné", async () => {
+    m.verifier.mockResolvedValue(true);
+    m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 9 * 1024 ** 3 } });
+    await envoyer(avecCv());
+    expect(m.ranger).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("🔴 plafond d'alertes atteint : une dernière dit que d'autres sont en attente", async () => {
+  m.cadence.mockImplementation(async (cle: string) => ({
+    allowed: cle !== "job-application:alerte-antispam",
+  }));
+  await envoyer();
+  expect(m.notify).toHaveBeenCalledTimes(1);
+  expect(m.notify.mock.calls[0]![0].payload).toMatchObject({ autresEnAttente: true });
+});
+
+it("🔴 double envoi simultané, le premier non vérifié : le second ne promet rien", async () => {
+  m.verifier.mockResolvedValue(true);
+  const envoiId = "3f0c1c1e-8a55-4a0e-9d5b-0d7a3c1b2e4f";
+  // Rien à la première lecture ; la marque de l'autre envoi est là après le conflit.
+  m.deja.mockResolvedValueOnce(null).mockResolvedValue({ id: envoiId, events: [{ meta: {} }] });
+  m.creer.mockRejectedValue(Object.assign(new Error("doublon"), { code: "P2002" }));
+  expect(await envoyer(formulaire({ envoiId }))).toEqual({
+    ok: true,
+    applicationId: envoiId,
+    antispamNonVerifie: true,
+  });
 });

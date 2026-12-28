@@ -58,7 +58,10 @@ import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesD
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
-import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
+import {
+  EFFET_D_UNE_ACTION,
+  LIBELLE_ANTISPAM_NON_VERIFIE,
+} from "@/lib/careers/antispam-non-verifie";
 // Date affichée en FR (audit UX : ISO brut "2026-07-31" illisible pour Will).
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { liensInsertionComposeur } from "@/lib/imprimes/liens-email";
@@ -276,6 +279,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
             </>
           ) : null}
         </div>
+        {a.antispamNonVerifie ? <p className="admin-meta-small">{EFFET_D_UNE_ACTION}</p> : null}
 
         {/* Le motif de la décision reste VISIBLE, jamais replié : c'est ce que
           le fondateur doit relire avant de répondre au candidat. */}

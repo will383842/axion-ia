@@ -147,6 +147,7 @@ export function JobApplicationForm({
   const [domaineSuspect, setDomaineSuspect] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
+  const [sansFichiers, setSansFichiers] = React.useState(false);
   const {
     widget: turnstileWidget,
     reset: resetTurnstile,
@@ -212,6 +213,7 @@ export function JobApplicationForm({
         setError(result.error || (isFr ? "Une erreur est survenue." : "Something went wrong."));
         return;
       }
+      setSansFichiers(result.fichiersNonEnregistres === true);
       setDone(result.applicationId || "");
     } catch (err) {
       // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
@@ -253,6 +255,13 @@ export function JobApplicationForm({
             ? "Merci ! Nous avons bien reçu votre candidature et revenons vers vous rapidement."
             : "Thanks! We've received your application and will get back to you shortly."}
         </p>
+        {sansFichiers ? (
+          <p className="text-fg mt-3 font-semibold">
+            {isFr
+              ? "Votre CV et votre photo n'ont pas pu être joints : envoyez-les à contact@axion-ia.com en indiquant la référence ci-dessous."
+              : "Your CV and photo could not be attached: please send them to contact@axion-ia.com with the reference below."}
+          </p>
+        ) : null}
         {done ? <p className="text-fg-muted mt-2 font-mono text-xs">Réf. {done}</p> : null}
       </div>
     );

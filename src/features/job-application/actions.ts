@@ -16,6 +16,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp } from "@/lib/security/ip-hash";
 import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
+import { placePourFichiersNonVerifies } from "@/server/careers/volume-non-verifie";
 import { parseLocale } from "@/lib/schemas/locale";
 // La provenance est LUE, jamais demandée : le cookie est posé par le proxy au
 // premier clic, avant tout formulaire. Ajouter un champ « comment nous
@@ -64,6 +66,7 @@ import {
   EVENEMENT_MARQUE,
   MARQUE_ANTISPAM,
   RESUME_ANTISPAM_NON_VERIFIE,
+  RESUME_FICHIERS_ECARTES,
 } from "@/lib/careers/antispam-non-verifie";
 
 /**
@@ -83,14 +86,35 @@ export type JobApplicationState =
       applicationId: string;
       /** Présent si la vérification anti-spam n'a pas abouti : aucun e-mail automatique ne suivra. */
       antispamNonVerifie?: true;
+      /** Présent si le CV ou la photo n'ont pas été gardés : l'écran le dit. */
+      fichiersNonEnregistres?: true;
     }
   | { ok: false; error: string };
 
-const recue = (applicationId: string, verifie: boolean): JobApplicationState => ({
+const recue = (
+  applicationId: string,
+  verifie: boolean,
+  fichiersEcartes = false,
+): JobApplicationState => ({
   ok: true,
   applicationId,
   ...(verifie ? {} : { antispamNonVerifie: true }),
+  ...(fichiersEcartes ? { fichiersNonEnregistres: true } : {}),
 });
+
+/** La réponse à un envoi DÉJÀ enregistré, lue sur sa marque. `null` : inconnu, ou base muette. */
+async function dejaRecue(id: string): Promise<JobApplicationState | null> {
+  const deja = await prisma.jobApplication
+    .findUnique({
+      where: { id },
+      select: { id: true, events: { where: EVENEMENT_MARQUE, select: { meta: true }, take: 1 } },
+    })
+    .catch(() => null);
+  if (!deja) return null;
+  const marque = deja.events?.[0];
+  const meta = marque?.meta as { fichiersEcartes?: boolean } | null | undefined;
+  return recue(deja.id, !marque, meta?.fichiersEcartes === true);
+}
 
 const opt = (max: number) =>
   z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().max(max).optional());
@@ -192,6 +216,7 @@ export async function submitJobApplicationAction(
   formData: FormData,
 ): Promise<JobApplicationState> {
   const ip = await getClientIp();
+  const connexion = cleDeComptage(ip);
 
   // 1. Anti-martèlement — compteur de TENTATIVES, volontairement large.
   //
@@ -207,7 +232,7 @@ export async function submitJobApplicationAction(
   // Ce compteur-ci ne sert donc plus qu'à borner le coût d'un flood (un appel
   // Turnstile par essai). Ce qui protège du spam de VRAIES candidatures, c'est
   // le compteur d'envois aboutis, plus bas — celui qu'un échec ne touche pas.
-  const attempts = await checkRateLimit(`job-application:attempt:${ip}`, {
+  const attempts = await checkRateLimit(`job-application:attempt:${connexion}`, {
     limit: 20,
     windowSec: 600,
   });
@@ -277,13 +302,8 @@ export async function submitJobApplicationAction(
   // n'est pas une candidature de plus. Lecture en panne : on continue.
   const identite = identiteDeLEnvoi(formData);
   if (identite) {
-    const deja = await prisma.jobApplication
-      .findUnique({
-        where: { id: identite },
-        select: { id: true, events: { where: EVENEMENT_MARQUE, select: { id: true }, take: 1 } },
-      })
-      .catch(() => null);
-    if (deja) return recue(deja.id, !deja.events?.length);
+    const reponse = await dejaRecue(identite);
+    if (reponse) return reponse;
   }
 
   // ── 6. L'OFFRE CIBLE, OU LE POSTE VISÉ ────────────────────────────────────
@@ -450,16 +470,28 @@ export async function submitJobApplicationAction(
   // d'affilée reste confortable), très en dessous de ce qui rendrait le spam
   // rentable une fois le captcha franchi.
   //
-  // Un envoi non vérifié a son propre compteur.
-  const accepted = verifie
-    ? await checkRateLimit(`job-application:accepted:${ip}`, { limit: 8, windowSec: 3600 })
-    : await checkRateLimit(`job-application:non-verifie:${ip}`, { limit: 3, windowSec: 3600 });
+  // Un envoi non vérifié a son propre compteur, aussi large : derrière un réseau qui filtre
+  // Cloudflare, plusieurs vraies personnes le partagent. Le disque est protégé au §7ter bis.
+  const accepted = await checkRateLimit(
+    `job-application:${verifie ? "accepted" : "non-verifie"}:${connexion}`,
+    { limit: 8, windowSec: 3600 },
+  );
   if (!accepted.allowed)
     return {
       ok: false,
       error:
         "Plusieurs candidatures ont déjà été envoyées dans l'heure depuis cette connexion. Votre saisie est gardée : réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
     };
+
+  // 7ter bis. Sans vérification, les fichiers ne sont gardés que sous le seuil de volume.
+  const octets = (cvBuffer?.length ?? 0) + (photoBuffer?.length ?? 0);
+  const fichiersEcartes =
+    !verifie && octets > 0 && !(await placePourFichiersNonVerifies(octets, PHOTO_MAX_BYTES));
+  if (fichiersEcartes) {
+    cvBuffer = photoBuffer = null;
+    cvOriginalName = cvMimeType = cvSizeBytes = null;
+    photoOriginalName = photoMimeType = null;
+  }
 
   // 7quater. Écriture disque, maintenant qu'aucun refus ne peut plus survenir
   // avant la création de la ligne.
@@ -573,8 +605,12 @@ export async function submitJobApplicationAction(
               authorId: null,
               authorName: "Formulaire de candidature",
               occurredAt: creee.submittedAt,
-              summary: RESUME_ANTISPAM_NON_VERIFIE,
-              meta: MARQUE_ANTISPAM,
+              summary: fichiersEcartes
+                ? RESUME_ANTISPAM_NON_VERIFIE + RESUME_FICHIERS_ECARTES
+                : RESUME_ANTISPAM_NON_VERIFIE,
+              meta: fichiersEcartes
+                ? { ...MARQUE_ANTISPAM, fichiersEcartes: true }
+                : MARQUE_ANTISPAM,
             },
             tx,
           );
@@ -586,7 +622,8 @@ export async function submitJobApplicationAction(
     if (identite && (err as { code?: unknown } | null)?.code === "P2002") {
       await deleteCv(cvStoragePath);
       await deleteCv(photoStoragePath);
-      return recue(identite, verifie);
+      // La marque est celle de l'envoi qui a gagné, pas la nôtre.
+      return (await dejaRecue(identite)) ?? recue(identite, verifie);
     }
     Sentry.captureException(err, {
       tags: { action: "submitJobApplicationAction", locale },
@@ -641,10 +678,19 @@ export async function submitJobApplicationAction(
     // tournage) — catégorie séparée : salon 🎬 dédié, pas mélangée aux autres
     // candidatures.
     // Non vérifiée : l'alerte le dit, et leur nombre est plafonné (la console les montre toutes).
-    const alerter =
-      verifie ||
-      (await checkRateLimit("job-application:alerte-antispam", { limit: 10, windowSec: 3600 }))
+    // Plafond atteint : une dernière alerte par heure dit que les suivantes attendent en console.
+    let alerter = verifie;
+    let autresEnAttente = false;
+    if (!alerter) {
+      const heure = { windowSec: 3600 };
+      alerter = (await checkRateLimit("job-application:alerte-antispam", { limit: 10, ...heure }))
         .allowed;
+      if (!alerter) {
+        alerter = autresEnAttente = (
+          await checkRateLimit("job-application:alerte-suite", { limit: 1, ...heure })
+        ).allowed;
+      }
+    }
     const alerte: Parameters<typeof notify>[0] = {
       category:
         offer && isVideoFreelanceOffer(offer.slug)
@@ -669,6 +715,8 @@ export async function submitJobApplicationAction(
         hasPhoto: Boolean(photoStoragePath),
         locale,
         ...(verifie ? {} : { antispamNonVerifie: true as const }),
+        ...(fichiersEcartes ? { fichiersEcartes: true as const } : {}),
+        ...(autresEnAttente ? { autresEnAttente: true as const } : {}),
       },
       dedupKey: app.id,
     };
@@ -677,7 +725,7 @@ export async function submitJobApplicationAction(
     // Non vérifiée : l'adresse saisie peut être celle d'un tiers, aucun e-mail automatique.
     if (!verifie) {
       revalidatePath(adminPath("fr", "contacts/candidatures"));
-      return recue(app.id, false);
+      return recue(app.id, false, fichiersEcartes);
     }
 
     // 10. Accusé de réception au candidat.

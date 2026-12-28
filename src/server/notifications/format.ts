@@ -476,6 +476,10 @@ function formatBody(event: NotificationEvent): string {
         // suite du titre (après le tiret long) est l'accroche de l'annonce.
         formatKV("Offre", p.offerTitle.split(" — ")[0]),
         p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.fichiersEcartes ? formatKV("Fichiers", "non enregistrés, à redemander") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres candidatures attendent en console, sans alerte")
+          : null,
         formatKV("Voir en console", lienConsole(`contacts/candidatures/${p.applicationId}`)),
       ]
         .filter((v): v is string => v !== null)
@@ -491,6 +495,10 @@ function formatBody(event: NotificationEvent): string {
         formatKV("CV", p.hasCv ? "joint ✅" : "non fourni"),
         p.hasPhoto ? formatKV("Photo", "jointe ✅") : null,
         p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.fichiersEcartes ? formatKV("Fichiers", "non enregistrés, à redemander") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres candidatures attendent en console, sans alerte")
+          : null,
         formatKV("Voir en console", lienConsole(`contacts/candidatures/${p.applicationId}`)),
       ]
         .filter((v): v is string => v !== null)

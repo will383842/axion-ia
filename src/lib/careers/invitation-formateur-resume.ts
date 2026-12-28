@@ -3,6 +3,9 @@
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 
+/** Passé ce délai après le dépôt, l'invitation automatique ne part plus. */
+export const FENETRE_INVITATION_AUTO_MS = 3 * JOUR_MS;
+
 /** Silence au-delà duquel une personne invitée est « à décider » (celui de la campagne S1). */
 export const SEUIL_A_DECIDER_MS = 14 * JOUR_MS;
 
@@ -14,6 +17,14 @@ function jour(d: Date): string {
   });
 }
 
+function resumeNonVerifiee(deposeeLe: Date | undefined, maintenant: Date): string {
+  const limite = deposeeLe && new Date(deposeeLe.getTime() + FENETRE_INVITATION_AUTO_MS);
+  if (limite && limite <= maintenant)
+    return "En attente : anti-spam non vérifié, et le délai de 72 h de l'invitation automatique est passé : écrivez à la personne depuis la fiche.";
+  const avant = limite ? ` avant le ${jour(limite)}` : " dans les 72 h du dépôt";
+  return `En attente : anti-spam non vérifié. Consignez une note au journal${avant} pour laisser partir l'invitation.`;
+}
+
 /**
  * Les motifs pour lesquels une candidature NON invitée attend, dits en clair (V1-A-1,
  * V1-A-2). Les autres motifs (pas freelance, déjà réservé…) ne s'affichent pas ici.
@@ -21,8 +32,6 @@ function jour(d: Date): string {
 const LIBELLE_MOTIF_ATTENTE: Readonly<Record<string, string>> = {
   opposition:
     "En attente : la personne s'est opposée aux sollicitations, aucune invitation ne part.",
-  "antispam-non-verifie":
-    "En attente : anti-spam non vérifié. Consignez une note au journal pour laisser partir l'invitation.",
   "siret-ferme":
     "En attente : l'entreprise indiquée au formulaire est fermée au registre, aucune invitation ne part.",
   "registre-muet":
@@ -43,6 +52,8 @@ export function resumeInvitationFormateur(
   faits: {
     /** Le motif (de `motifNePasInviter` ou du contrôle du SIRET) qui retient l'invitation. */
     readonly motifAttente?: string | null;
+    /** La date du dépôt : la fenêtre de l'invitation automatique en part. */
+    readonly deposeeLe?: Date;
     /** Invitée, ni réservée ni répondue, au-delà du silence de la campagne. */
     readonly aDecider?: boolean;
   } = {},
@@ -52,6 +63,8 @@ export function resumeInvitationFormateur(
   if (e.rattrapageAt)
     return `Invitation de rattrapage envoyée le ${jour(e.rattrapageAt)} (sans rappel).`;
   if (!e.invitationFormateurAt) {
+    if (faits.motifAttente === "antispam-non-verifie")
+      return resumeNonVerifiee(faits.deposeeLe, maintenant);
     const motif = faits.motifAttente ? LIBELLE_MOTIF_ATTENTE[faits.motifAttente] : undefined;
     return motif ?? "Pas encore invitée.";
   }

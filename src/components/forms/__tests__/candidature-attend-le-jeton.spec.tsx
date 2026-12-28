@@ -118,6 +118,18 @@ describe.each(FORMULAIRES)("%s", (_nom, monter) => {
     expect(screen.getByRole("status").textContent).not.toMatch(/dans quelques minutes/);
   });
 
+  it("🔴 fichier non gardé par le serveur : l'écran le dit et donne l'adresse", async () => {
+    action.mockResolvedValue({
+      ok: true,
+      applicationId: "ref",
+      antispamNonVerifie: true,
+      fichiersNonEnregistres: true,
+    });
+    await remplirEtEnvoyer();
+    await avancer(9000);
+    expect(screen.getByRole("status").textContent).toMatch(/pu être joint.*contact@axion-ia\.com/);
+  });
+
   it("une coupure pendant l'envoi jette le jeton, qui a pu être consommé", async () => {
     action.mockRejectedValueOnce(new Error("réseau"));
     const { form } = await remplirEtEnvoyer();

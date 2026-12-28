@@ -49,6 +49,7 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
+  const [sansCv, setSansCv] = React.useState(false);
   // Anti-spam non vérifié : aucune invitation automatique ne part, on n'en promet pas.
   const [invitationSuit, setInvitationSuit] = React.useState(false);
   const {
@@ -92,6 +93,7 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
         return;
       }
       setInvitationSuit(invitationAuto && !result.antispamNonVerifie);
+      setSansCv(result.fichiersNonEnregistres === true);
       setDone(true);
     } catch (err) {
       // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
@@ -118,6 +120,11 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
             ? "Nous vous écrivons dans quelques minutes pour vous proposer un échange."
             : "Nous avons bien reçu votre candidature et revenons vers vous pour vous proposer un échange."}
         </p>
+        {sansCv ? (
+          <p className="text-fg mt-3 font-semibold">
+            Votre CV n&apos;a pas pu être joint : envoyez-le à contact@axion-ia.com.
+          </p>
+        ) : null}
         <p className="text-fg-muted mt-2 text-sm">Vous pouvez fermer cette page.</p>
       </div>
     );

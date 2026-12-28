@@ -29,6 +29,23 @@ export function envoiAutomatiquePermis(): Prisma.JobApplicationWhereInput {
   };
 }
 
+/** Les dossiers marqués sur lesquels personne n'a encore agi : l'inverse d'`envoiAutomatiquePermis`. */
+export function dossiersNonVerifies() {
+  return {
+    AND: [
+      { events: { some: EVENEMENT_MARQUE } },
+      { events: { none: { authorId: { not: null } } } },
+    ],
+  } satisfies Prisma.JobApplicationWhereInput;
+}
+
+/** Ajouté au résumé quand le volume a fait écarter le CV ou la photo. */
+export const RESUME_FICHIERS_ECARTES = " CV et photo NON enregistrés (volume) : à redemander.";
+
+/** Sur la fiche, tant que le dossier porte la marque. */
+export const EFFET_D_UNE_ACTION =
+  "La première note, réponse ou changement de statut, quel que soit son texte, vaut vérification : les e-mails automatiques vers cette adresse peuvent alors repartir. Pour l'envoi d'un robot, ne notez rien et ne changez pas le statut.";
+
 /** Les événements à lire pour `resteNonVerifiee`. */
 export const EVENEMENTS_VERIFICATION = {
   where: { OR: [EVENEMENT_MARQUE, { authorId: { not: null } }] },

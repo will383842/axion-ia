@@ -190,6 +190,10 @@ export type NotificationEvent =
         locale: "fr" | "en";
         /** Vérification anti-spam non aboutie : candidature à relire. */
         antispamNonVerifie?: true;
+        /** CV ou photo non gardés (volume des fichiers non vérifiés). */
+        fichiersEcartes?: true;
+        /** Dernière alerte avant le plafond horaire : d'autres ne seront pas annoncées. */
+        autresEnAttente?: true;
       };
     }
   | {
