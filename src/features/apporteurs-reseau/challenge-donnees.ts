@@ -142,8 +142,11 @@ type LigneEncart = {
 };
 
 /** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
-async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
-  const niveaux = await lireNiveauxMontres(c);
+async function versEncart(
+  c: LigneEncart,
+  periodeDeChacun = false,
+): Promise<VueEncartChallenge | null> {
+  const niveaux = await lireNiveauxMontres(c, periodeDeChacun);
   if (niveaux === "a_taire") return null;
   return {
     id: c.id,
@@ -188,7 +191,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
     select: selectEncart(),
   });
-  const vues = await Promise.all(lignes.map(versEncart));
+  const vues = await Promise.all(lignes.map((c) => versEncart(c)));
   // Un suspendu ne passe jamais devant un challenge en vigueur.
   const [premier, ...autres] = vues
     .filter((v) => v !== null)
@@ -219,7 +222,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
         aujourdhui,
       ),
     );
-    const vues = await Promise.all(annonces.map(versEncart));
+    const vues = await Promise.all(annonces.map((c) => versEncart(c)));
     const [premier, ...suivants] = vues.filter((v) => v !== null);
     if (!premier) return null;
     return suivants.length > 0 ? { ...premier, suivants } : premier;
@@ -362,6 +365,8 @@ export async function lireAfficheChallenge(
   aujourdhui: string,
   /** « Vos challenges » : un challenge arrêté reste montré, avec sa mention. L'affiche, elle, n'existe plus. */
   memeSuspendu = false,
+  /** L'appelant écrit la période de la personne (« Premiers pas »). */
+  periodeDeChacun = false,
 ): Promise<VueEncartChallenge | null> {
   const c = await prisma.challengeApporteur.findFirst({
     where: { id, statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
@@ -397,7 +402,7 @@ export async function lireAfficheChallenge(
     )
   )
     return null;
-  return versEncart(c);
+  return versEncart(c, periodeDeChacun);
 }
 
 /**

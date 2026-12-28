@@ -47,6 +47,7 @@ export function AccueilPremierJour({
   carte,
   affiche,
   carteBienDemarrer = null,
+  premiersPas = null,
 }: {
   contexte: ContexteEspace;
   /** La fiche Journée IA est proposée (interrupteur des fiches allumé). */
@@ -56,6 +57,8 @@ export function AccueilPremierJour({
   /** L'affiche Journée IA est allumée : sinon son PDF répond « introuvable ». */
   affiche: boolean;
   carteBienDemarrer?: ReactNode;
+  /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
+  premiersPas?: ReactNode;
 }) {
   const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
   const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
@@ -85,6 +88,7 @@ export function AccueilPremierJour({
   return (
     <div data-premier-jour-v10="">
       {carteBienDemarrer}
+      {premiersPas}
 
       <section className="mt-4">
         <EnTeteSection titre={T.raccourcisPremierJourTitre} />
