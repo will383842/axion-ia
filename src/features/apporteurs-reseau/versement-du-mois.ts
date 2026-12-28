@@ -9,7 +9,7 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
-import { aVirerPartielCents, etatEcheances } from "./autofacture-donnees";
+import { aVirerPartielCents, etatEcheances, jourParis } from "./autofacture-donnees";
 import { ACTIVITE_NEUTRALISATION } from "./commissions";
 import { echeancesPrimes } from "./echeance-prime";
 import { etatExamenPresentations, examenDisponible, filtreHorsExamen } from "./examen-commission";
@@ -96,6 +96,8 @@ export function moisPrecedent(mois: MoisCivil): MoisCivil {
 interface FaitsDePiece {
   paye: Date;
   primeDuReglement: boolean;
+  /** Des primes 2027 seules : validées après leur mois, elles peuvent attendre le versement suivant. */
+  primesSeules: boolean;
   dejaEnPartieVersee: boolean;
   avoirs: string[];
 }
@@ -147,13 +149,18 @@ async function lireFaits(pieces: readonly VirementAFaire[]): Promise<Map<string,
     );
     const dates = lignes.map((l) => {
       const paye = estPrimeChallenge(l)
-        ? primes.get(l.factureId)?.seuilPayeLe
+        ? primes.get(l.factureId)?.conditionsLe
         : paiements.get(l.factureId);
       return (paye ?? emissions.get(p.numero)!).getTime();
     });
     out.set(p.numero, {
       paye: dates.length ? new Date(Math.min(...dates)) : p.emissionAt,
       primeDuReglement: [...primes.values()].some((x) => x.reglementSeul),
+      primesSeules:
+        lignes.length > 0 &&
+        lignes.every(
+          (l) => estPrimeChallenge(l) && primes.get(l.factureId)?.reglementSeul === false,
+        ),
       dejaEnPartieVersee: versees.some((l) => l.autofactureNumero === p.numero),
       avoirs: [
         ...new Set(
@@ -279,7 +286,14 @@ export async function lireVersementDuMois(
       precedentFin4: c?.precedentFin4 ?? null,
       repriseEnAttenteCents: reprises.get(v.apporteurId) ?? 0,
     };
-    const classe = classer(somme, maintenant);
+    const lue = classer(somme, maintenant);
+    // Validée après le versement de son mois : elle suit la liste si sa date limite le permet.
+    const classe =
+      lue === "a_regler_a_part" &&
+      f.primesSeules &&
+      jourParis(e.echeance) >= fenetreDeVersement(mois).dernier
+        ? "a_virer"
+        : lue;
     // La date limite est lue AVANT le classement « mois en cours » : la prime de décembre payée le
     // 01/01 est due le 31/01, avant le versement de février.
     const pressee = signal === "toujours" && (classe === "mois_en_cours" || f.primeDuReglement);

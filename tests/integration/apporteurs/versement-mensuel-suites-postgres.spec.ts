@@ -395,6 +395,25 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
     expect(p.totalGroupeCents).toBe(140_000);
   });
 
+  it("prime 2027 validée après son mois : dans la liste tant que sa date le permet, sinon à part", async () => {
+    const reglement = "Chaque niveau atteint est versé au plus tard le 10 juin 2027.";
+    const a = await apporteur("2.13");
+    // Payée le 05/01, mais le challenge finit le 31/01 : son mois est janvier, jamais plus tôt.
+    await prime(a, { reglement, annee: "2027-01", payeLe: "2027-01-05", cents: 10_000 });
+    await facturer(a, "2027-03-03");
+    const lu = async (jour: string) => {
+      const l = await M.lireVersementDuMois(le(jour));
+      return {
+        liste: l.personnes.find((p) => p.apporteurId === a)?.totalGroupeCents ?? 0,
+        aPart: l.aPart.filter((x) => x.piece.apporteurId === a).length,
+      };
+    };
+    expect(await lu("2027-03-04")).toEqual({ liste: 10_000, aPart: 0 });
+    // Le 10/04 est la date de sa facture : la liste d'avril la porte encore, celle de mai plus.
+    expect(await lu("2027-04-02")).toEqual({ liste: 10_000, aPart: 0 });
+    expect(await lu("2027-05-04")).toEqual({ liste: 0, aPart: 1 });
+  });
+
   it("reprise en attente : le relevé le dit, sans la déduire", async () => {
     const a = await apporteur("2.13");
     await commission(a, "2027-01-20", 30_000);

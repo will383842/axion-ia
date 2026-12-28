@@ -81,18 +81,22 @@ async function paiementsReels(
   >,
   integraux: ReadonlyMap<string, Date | null>,
   clients: ReadonlyMap<string, Date | null>,
-): Promise<Map<string, Date>> {
+): Promise<{ paiements: Map<string, Date>; verifiees: Map<string, number> }> {
   const out = new Map<string, Date>();
+  const verifiees = new Map<string, number>();
   for (const [numero, lignes] of pieces) {
     const emission = dateEmissionDeLaPiece([...lignes]);
     const primes = await echeancesPrimes(lignes, emission);
     const dates = primes.length
-      ? [clients.get(numero), ...primes.map((p) => p.seuilPayeLe ?? emission)]
+      ? [clients.get(numero), ...primes.map((p) => p.conditionsLe ?? emission)]
       : [integraux.get(numero)];
     const t = dates.flatMap((d) => (d ? [d.getTime()] : []));
     if (t.length) out.set(numero, new Date(Math.min(...t)));
+    // Une commission sur la même pièce : « vos clients ont fini de payer » reste la phrase juste.
+    if (primes.length === lignes.length && primes.every((p) => p.verifieeApresPaiement))
+      verifiees.set(numero, primes.length);
   }
-  return out;
+  return { paiements: out, verifiees };
 }
 
 export async function lireEspaceCommissions(
@@ -328,7 +332,7 @@ export async function lireEspaceCommissions(
   const versementMensuel = versementMensuelActif()
     ? {
         auDix: await contratAuDixDe(apporteurId, maintenant),
-        paiements: await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient),
+        ...(await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient)),
       }
     : undefined;
 

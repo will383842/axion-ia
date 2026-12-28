@@ -37,7 +37,7 @@ import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
 import { alerteInterne } from "./alerte-interne";
-import { creationCarteOuverte, estCarteDeLAnnee } from "./challenge-carte-annee";
+import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
 import {
   constaterChallengesAvecEtat,
   journeesTenuesAilleurs,
@@ -1755,7 +1755,7 @@ function periodeEncoreOuverte(
   prime: Parameters<typeof fenetreDeLaPrime>[0],
 ): boolean {
   let f: Fenetre | null = null;
-  if (estCarteDeLAnnee(c))
+  if (naitAuFranchissement(c))
     f = {
       debutLe: c.debutLe.toISOString().slice(0, 10),
       finLe: c.finLe.toISOString().slice(0, 10),
