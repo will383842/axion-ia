@@ -411,6 +411,137 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     expect(await valider(jan)).toEqual({ ok: true });
     expect(await du()).toBe(99_900);
   });
+  /**
+   * Lot 5-C5 : la SIMULATION passe AVANT le constat, sur la même base ; le constat doit ensuite écrire
+   * exactement ce qu'elle annonçait, challenge par challenge.
+   */
+  const memeQueLeConstat = async (maintenant = FEVRIER) => {
+    const { simulerChallenge } = await import("@/features/apporteurs-reseau/challenge-simulation");
+    const annonce: Array<[number, number] | null> = [];
+    for (const id of [dec, jan]) {
+      const r = await simulerChallenge(id, maintenant);
+      if (!r.ok) throw new Error(r.code);
+      const l = r.lignes.find((x) => x.apporteurId === a1);
+      annonce.push(l && l.aValiderHtCents ? [l.nbJournees, l.aValiderHtCents] : null);
+    }
+    await constater(maintenant);
+    const ecrit: Array<[number, number] | null> = [];
+    for (const id of [dec, jan]) {
+      const p = await prime(id);
+      ecrit.push(p?.statut === "a_valider" ? [p.nbJournees, p.montantHtCents!] : null);
+    }
+    expect(annonce).toEqual(ecrit);
+    return ecrit;
+  };
+  const poser = (
+    challengeId: string,
+    factureId: string,
+    decision: "compter" | "ecarter",
+    journees?: number,
+  ) =>
+    prisma.challengeDecisionJournee.create({
+      data: {
+        challengeId,
+        apporteurId: a1,
+        factureId,
+        decision,
+        journees: journees ?? null,
+        motif: "motif libre d'essai",
+        decideePar: "adm-1",
+      },
+    });
+
+  it("simulation = constat : partage entre les deux challenges", async () => {
+    await decembreEtJanvier();
+    await ventes("2027-01-12", 8);
+    expect(await memeQueLeConstat()).toEqual([
+      [6, 33_300],
+      [2, 22_200],
+    ]);
+  });
+  it("simulation = constat : entrant de décembre, une Journée en décembre et une en janvier", async () => {
+    await decembreEtJanvier([[20, 22_200]]);
+    await ventes("2026-12-12", 1);
+    await ventes("2027-01-12", 1);
+    expect(await memeQueLeConstat()).toEqual([[2, 11_100], null]);
+  });
+  it("simulation = constat : challenge arrêté", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    await arreter(dec, "2027-01-05T10:00:00Z");
+    await ventes("2027-01-12", 2);
+    expect(await memeQueLeConstat()).toEqual([null, [2, 22_200]]);
+  });
+  it("simulation = constat : Journées écartées à la main, en entier puis en partie", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const v = await ventes("2027-01-12", 2);
+    for (const x of v) await poser(dec, x.factureId, "ecarter");
+    expect(await memeQueLeConstat()).toEqual([null, [2, 22_200]]);
+  });
+  it("simulation = constat : une Journée d'une commande de trois écartée", async () => {
+    await decembreEtJanvier([[1, 11_100]], [[2, 88_800]]);
+    const v = await vente("2027-01-12", 3);
+    await poser(dec, v.factureId, "ecarter", 1);
+    expect(await memeQueLeConstat()).toEqual([
+      [2, 88_800],
+      [1, 11_100],
+    ]);
+  });
+  it("simulation = constat : comptées à la main, payées trop tard", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const v = await ventes("2027-01-12", 2);
+    await prisma.factureFormation.updateMany({
+      where: { id: { in: v.map((x) => x.factureId) } },
+      data: { paidAt: new Date("2027-03-05T12:00:00Z") },
+    });
+    for (const x of v) await poser(dec, x.factureId, "compter");
+    expect(await memeQueLeConstat(new Date("2027-03-10T08:00:00Z"))).toEqual([[2, 88_800], null]);
+  });
+  it("simulation : montant corrigé à la main, ni réécrit ni complété", async () => {
+    await decembreEtJanvier([[20, 22_200]]);
+    await ventes("2027-01-12", 2);
+    await constater();
+    const p = (await prime(dec))!;
+    await prisma.challengePrime.update({
+      where: { id: p.id },
+      data: {
+        montantHtCents: 5_000,
+        montantCorrigeHtCents: 5_000,
+        correctionCode: "autre",
+        correctionMotif: "essai",
+        corrigeePar: "adm-1",
+        corrigeeAt: FEVRIER,
+      },
+    });
+    expect((await memeQueLeConstat())[0]).toEqual([2, 5_000]);
+  });
+
+  it("« Pourquoi ce montant ? » : écartées à la main, motif en console, mention seule dans l'espace", async () => {
+    const { expliquerPrime, expliquerPrimePourApporteur } =
+      await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    await decembreEtJanvier([[20, 22_200]]);
+    const v = await ventes("2027-01-12", 3);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    const id = (await prime(dec))!.id;
+    await poser(dec, v[0]!.factureId, "ecarter");
+    const r = await expliquerPrime(id);
+    if (!r.ok) throw new Error(r.code);
+    expect(r.explication.comparaison).toMatchObject({
+      nbJourneesAujourdhui: 2,
+      ecart: true,
+      ecartees: [{ numero: v[0]!.numero, motif: "ecartee_a_la_main", etaitComptee: true }],
+    });
+    expect(r.explication.decisionsJournees).toMatchObject([
+      { numero: v[0]!.numero, decision: "ecarter", motif: "motif libre d'essai" },
+    ]);
+    const e = await expliquerPrimePourApporteur(id, a1);
+    if (!e.ok) throw new Error(e.code);
+    expect(e.explication.journeesALaMain).toEqual([
+      { factureId: v[0]!.factureId, numero: v[0]!.numero, geste: "ecarter", journees: null },
+    ]);
+    expect(JSON.stringify(e)).not.toMatch(/motif libre|adm-1|100000|120000/);
+  });
+
   it("niveaux de décembre changés hors publication : janvier garde ses ventes", async () => {
     await decembreEtJanvier(
       [[2, 22_200]],

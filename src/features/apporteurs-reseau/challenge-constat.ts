@@ -1350,7 +1350,7 @@ export function avoirSurAutrePrestation(l: JourneeLue): JourneeLue {
   return { ...l, netJourneesCents: brut };
 }
 
-type ChallengeACompter = {
+export type ChallengeACompter = {
   id: string;
   statut: string;
   archiveAt: Date | null;
@@ -1380,7 +1380,7 @@ type ChallengeACompter = {
  * Une prime validée garde les Journées qui tiennent son niveau (et peut en recevoir d'autres) ; une prime
  * créée à la main ou que ce passage ne peut plus recalculer les garde sans en recevoir ; une prime à valider est redistribuée.
  */
-async function repartirEntreChallenges(
+export async function repartirEntreChallenges(
   challenges: ChallengeACompter[],
   lues: readonly JourneeLue[],
   signatures: Map<string, string | null>,
@@ -1542,6 +1542,106 @@ async function repartirEntreChallenges(
   return out;
 }
 
+/** La fenêtre et la durée du challenge, telles que le constat les lit. */
+export function reglesDuConstat(c: ChallengeACompter, paliersActifs: boolean): ReglesFenetre {
+  return paliersActifs
+    ? reglesFenetreDe(c)
+    : {
+        debutLe: jour(c.debutLe),
+        finLe: jour(c.finLe),
+        paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+      };
+}
+
+/**
+ * Le COMPTE d'un challenge, en lecture seule : décisions à la main, ventes tenues par une autre prime ou un
+ * autre challenge, fenêtre de chacun, suspension et primes rétablies. Une seule définition, lue par le
+ * constat et par la simulation de la console (lot 5-C5).
+ */
+export async function compteDuChallenge(
+  c: ChallengeACompter,
+  o: {
+    lues: readonly JourneeLue[];
+    paliersActifs: boolean;
+    seuil: number;
+    prixMinimumCents: number | null;
+    /** Prix minimum non réglé : une ligne sans prix ne vaut pas un remboursement. */
+    illisible: boolean;
+    produits: readonly ProduitQuiCompte[];
+    prises: ReadonlyMap<string, ReadonlyMap<string, number>>;
+    /** Complétée ici avec les contresignatures qui manquent. */
+    signatures: Map<string, string | null>;
+    existantes: ReadonlyArray<
+      Parameters<typeof fenetreDeLaPrime>[0] & { apporteurId: string; motif: string | null }
+    >;
+  },
+) {
+  const { lues, paliersActifs, existantes, signatures } = o;
+  // Décisions à la main de CE challenge (lot 5-D12) : le constat les respecte.
+  const luesDuChallenge = paliersActifs
+    ? appliquerDecisions(lues, await lireDecisionsJournees(c.id))
+    : [...lues];
+  const periode: Periode = {
+    debutLe: jour(c.debutLe),
+    finLe: finEffectiveDe(c),
+    paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+    seuil: o.seuil,
+    prixMinimumCents: o.prixMinimumCents,
+    excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
+    excluVentesAxion: reglementExclutVentesAxion(c.reglement),
+    produits: o.produits,
+    prises: o.prises,
+    parPaiement: paliersActifs && estCarteDeLAnnee(c),
+  };
+  // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
+  const regles = reglesDuConstat(c, paliersActifs);
+  const periodeCommune = derniereFenetre(regles);
+  const fenetres = new Map<string, Fenetre | null>();
+  // Lue même réglage éteint : une fenêtre écrite sur une prime reste acquise.
+  const enregistrees = existantes.some((p) => fenetreDeLaPrime(p) !== null);
+  if (aDesFenetresIndividuelles(regles) || enregistrees) {
+    const inconnus = existantes.map((p) => p.apporteurId).filter((a) => !signatures.has(a));
+    for (const [id, le] of await lireSignatures(inconnus)) signatures.set(id, le);
+    const ids = [...lues.map((l) => l.apporteurId), ...existantes.map((p) => p.apporteurId)];
+    for (const id of new Set(ids)) {
+      const prime = existantes.find((p) => p.apporteurId === id);
+      const f = reunirFenetres(
+        prime ? fenetreDeLaPrime(prime) : null,
+        fenetreIndividuelle(regles, signatures.get(id) ?? null),
+      );
+      fenetres.set(id, f && bornerALArchivage(f, c));
+    }
+    periode.fenetres = fenetres;
+  }
+  const fenetreDe = (id: string): Fenetre | null => {
+    const f = fenetres.get(id);
+    return f === undefined ? periodeCommune : f;
+  };
+  // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
+  const acquises = acquisesALaSuspension(luesDuChallenge, c.suspenduLe);
+  const comptes = compterParApporteur(
+    o.illisible
+      ? acquises.map((l) => ({ ...l, netJourneesCents: l.netJourneesCents ?? l.netHtCents }))
+      : acquises,
+    periode,
+  );
+  // Primes rétablies par une personne : leur compte porte l'avoir mixte sur l'autre prestation.
+  const retablies = new Set(
+    existantes.filter((p) => estPrimeRetablie(p.motif)).map((p) => p.apporteurId),
+  );
+  if (retablies.size > 0 && !o.illisible) {
+    const corriges = compterParApporteur(
+      acquises.map((l) => (retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l)),
+      periode,
+    );
+    for (const id of retablies) {
+      const r = corriges.get(id);
+      if (r) comptes.set(id, r);
+    }
+  }
+  return { luesDuChallenge, periode, regles, fenetres, fenetreDe, acquises, comptes };
+}
+
 /** Le constat de tous les challenges publiés dans leur fenêtre. Ne lève pas : une table absente = rien. */
 export async function constaterChallenges(
   maintenant: Date,
@@ -1661,14 +1761,7 @@ export async function constaterChallengesAvecEtat(
     const challenges = constatables.filter(
       (c) => options.challengeId === undefined || c.id === options.challengeId,
     );
-    const reglesDe = (c: (typeof challenges)[number]): ReglesFenetre =>
-      paliersActifs
-        ? reglesFenetreDe(c)
-        : {
-            debutLe: jour(c.debutLe),
-            finLe: jour(c.finLe),
-            paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-          };
+    const reglesDe = (c: (typeof challenges)[number]) => reglesDuConstat(c, paliersActifs);
     // La période la plus tardive du challenge : sans fenêtre individuelle, c'est la période publiée.
     const periodeDe = (c: (typeof challenges)[number]) => derniereFenetre(reglesDe(c));
     // La CRÉATION des primes reste limitée à la fenêtre de création (fenêtre de constat + rattrapage),
@@ -1819,47 +1912,20 @@ export async function constaterChallengesAvecEtat(
         });
       }
       const prixMinimumCents = illisible ? 1 : condition;
-      // Décisions à la main de CE challenge (lot 5-D12) : le constat les respecte.
-      const luesDuChallenge = paliersActifs
-        ? appliquerDecisions(lues, await lireDecisionsJournees(c.id))
-        : lues;
       const bloque = illisible || sansPaliers;
-      const periode: Periode = {
-        debutLe: jour(c.debutLe),
-        finLe: finEffectiveDe(c),
-        paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-        seuil,
-        prixMinimumCents,
-        excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
-        excluVentesAxion: reglementExclutVentesAxion(c.reglement),
-        produits,
-        prises: prises.get(c.id) ?? new Map(),
-        parPaiement: paliersActifs && estCarteDeLAnnee(c),
-      };
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
-      // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
-      const regles = reglesDe(c);
-      const fenetres = new Map<string, Fenetre | null>();
-      // Lue même réglage éteint : une fenêtre écrite sur une prime reste acquise.
-      const enregistrees = existantes.some((p) => fenetreDeLaPrime(p) !== null);
-      if (aDesFenetresIndividuelles(regles) || enregistrees) {
-        const inconnus = existantes.map((p) => p.apporteurId).filter((a) => !signatures.has(a));
-        for (const [id, le] of await lireSignatures(inconnus)) signatures.set(id, le);
-        const ids = [...lues.map((l) => l.apporteurId), ...existantes.map((p) => p.apporteurId)];
-        for (const id of new Set(ids)) {
-          const prime = existantes.find((p) => p.apporteurId === id);
-          const f = reunirFenetres(
-            prime ? fenetreDeLaPrime(prime) : null,
-            fenetreIndividuelle(regles, signatures.get(id) ?? null),
-          );
-          fenetres.set(id, f && bornerALArchivage(f, c));
-        }
-        periode.fenetres = fenetres;
-      }
-      const fenetreDe = (id: string): Fenetre | null => {
-        const f = fenetres.get(id);
-        return f === undefined ? periodeDe(c) : f;
-      };
+      const { luesDuChallenge, periode, regles, fenetres, fenetreDe, acquises, comptes } =
+        await compteDuChallenge(c, {
+          lues,
+          paliersActifs,
+          seuil,
+          prixMinimumCents,
+          illisible,
+          produits,
+          prises: prises.get(c.id) ?? new Map(),
+          signatures,
+          existantes,
+        });
       const creationOuverte = (id: string) => {
         const f = fenetreDe(id);
         if (paliersActifs && estCarteDeLAnnee(c)) return !!f && creationCarteOuverte(f, aujourdhui);
@@ -1879,17 +1945,6 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
-      const acquises = acquisesALaSuspension(luesDuChallenge, c.suspenduLe);
-      const comptes = compterParApporteur(
-        illisible
-          ? acquises.map((l) => ({
-              ...l,
-              netJourneesCents: l.netJourneesCents ?? l.netHtCents,
-            }))
-          : acquises,
-        periode,
-      );
       if (typeof condition === "number") {
         for (const l of luesDuChallenge) {
           if (periode.excluAutoAchat && l.autoAchat) continue;
@@ -1944,20 +1999,6 @@ export async function constaterChallengesAvecEtat(
           niveau: "critique",
           maintenant,
         });
-      }
-      // Primes rétablies par une personne : leur compte porte l'avoir mixte sur l'autre prestation.
-      const retablies = new Set(
-        existantes.filter((p) => estPrimeRetablie(p.motif)).map((p) => p.apporteurId),
-      );
-      if (retablies.size > 0 && !illisible) {
-        const corriges = compterParApporteur(
-          acquises.map((l) => (retablies.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l)),
-          periode,
-        );
-        for (const id of retablies) {
-          const r = corriges.get(id);
-          if (r) comptes.set(id, r);
-        }
       }
       // Les dossiers d'essai ne gagnent aucune prime (même filtre que l'annonce).
       const gagnants = [...comptes]
