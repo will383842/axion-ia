@@ -1046,6 +1046,84 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await etape(4, "2020-02-11");
       expect(await attendues()).toEqual([]);
     });
+
+    it("une facture pour la prime et son complément : la date du complément tient encore", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await etape(4, "2020-02-01");
+      const { declarerConforme, lirePrimesAttendues } =
+        await import("@/features/apporteurs-reseau/facture-recue");
+      const { CASES_CONTROLE } = await import("@/features/apporteurs-reseau/facture-recue-regles");
+      const id = randomUUID();
+      // Reçue le 20/02 : trop tard pour le 19/02 (prime), à temps pour le 02/03 (complément).
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          id,
+          apporteurId: a1,
+          numeroFournisseur: "F-2",
+          numeroNorme: `F2${id}`,
+          dateFacture: new Date("2020-02-20"),
+          recueLe: new Date("2020-02-20"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 33_300,
+          totalTvaCents: 0,
+          totalTtcCents: 33_300,
+          commissionIds: (await lirePrimesAttendues({ apporteurId: a1 })).map(
+            (p) => p.commissionId,
+          ),
+          cleR2: `essai-${id}`,
+          sha256: "0".repeat(64),
+          taille: 1,
+          saisiePar: "adm-2",
+        },
+      });
+      expect(
+        await declarerConforme({ id, cases: Object.keys(CASES_CONTROLE), adminId: "adm-1" }),
+      ).toMatchObject({ ok: true });
+      const f = await prisma.apporteurFactureRecue.findUniqueOrThrow({ where: { id } });
+      expect(f.echeanceLe?.toISOString().slice(0, 10)).toBe("2020-03-02");
+    });
+
+    it("niveau 2 sauté : le complément unique garde la date du niveau 2, puis celle du 3", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await payee(4, "2020-02-01");
+      await prisma.challengeApporteur.update({
+        where: { id: challengeId },
+        data: { reglement: "Règlement d'essai." },
+      });
+      await etape(4, "2020-02-11");
+      expect(await attendues()).toEqual([P1, [66_600, "Challenge d'essai", true, "2020-03-02"]]);
+      const { lirePrimesAttendues } = await import("@/features/apporteurs-reseau/facture-recue");
+      const c = (await lirePrimesAttendues({ apporteurId: a1 })).find((p) => p.complement);
+      expect(c?.datesPromises).toEqual(["2020-03-02", "2020-03-12"]);
+    });
+
+    it("prime gelée : la console ne propose plus d'envoyer le détail", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await prisma.apporteurReseau.update({
+        where: { id: a1 },
+        data: { regimeTva: "franchise_293b" },
+      });
+      const { BlocFacturesRecues } =
+        await import("@/components/admin/apporteurs/commissions/BlocFacturesRecues");
+      const { renderToStaticMarkup } = await import("react-dom/server");
+      const bloc = async () =>
+        renderToStaticMarkup((await BlocFacturesRecues({ base: "/x", peutFacturer: true }))!);
+      expect(await bloc()).toContain("Envoyez le détail du calcul");
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, activite: "prime_challenge" },
+        data: { litigeDepuis: new Date(), litigeMotif: "Essai" },
+      });
+      const html = await bloc();
+      expect(html).toContain("Prime suspendue");
+      expect(html).not.toContain("Envoyez le détail du calcul");
+      expect(html).not.toContain("Voir le texte à envoyer");
+    });
   });
 
   describe("ramener au niveau atteint", () => {

@@ -106,7 +106,11 @@ export async function BlocFacturesRecues({
                     {euros(p.montantCents)} HT
                     {p.statut === "en_attente_vigilance" ? " · pièces de vigilance attendues" : ""}
                   </p>
-                  {p.datePromise ? (
+                  {p.litigeDepuis ? (
+                    <p className={PETIT}>
+                      Prime suspendue : ne demandez pas de facture tant que la suspension dure.
+                    </p>
+                  ) : p.datePromise ? (
                     <p className={PETIT}>
                       {envoyes.has(p.commissionId)
                         ? `Facture attendue. Reçue avant le ${jour(joursOuvresAvant(p.datePromise, 5))}, elle est payée au plus tard le ${jour(p.datePromise)}.`
@@ -117,7 +121,7 @@ export async function BlocFacturesRecues({
                       Date à lire dans le règlement.
                     </p>
                   )}
-                  {regimes.get(apporteurId) ? (
+                  {p.litigeDepuis ? null : regimes.get(apporteurId) ? (
                     <DetailAEnvoyer
                       commissionId={p.commissionId}
                       dejaEnvoye={envoyes.has(p.commissionId)}

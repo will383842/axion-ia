@@ -32,7 +32,7 @@ import {
   type MotifRefusFacture,
   type SaisieFacture,
 } from "./facture-recue-regles";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, STATUTS_VERSEMENT_ENGAGE } from "./prime-challenge";
 import { figerPiece, regimeApplicableAu } from "./tva-pieces";
 
 export type ResultatFacture = { ok: true; id: string } | { ok: false; message: string };
@@ -82,6 +82,8 @@ export interface PrimeAttendue {
   /** Jour où le niveau a été atteint. */
   atteintLe: string | null;
   datePromise: string | null;
+  /** Une date par niveau que la ligne paie (un niveau sauté a la sienne), la plus proche en premier. */
+  datesPromises: string[];
   /** Non nul : la ligne est gelée (prime « à reprendre », contestation). */
   litigeDepuis: Date | null;
   preuves: PreuvePayee[];
@@ -127,6 +129,13 @@ export async function lirePrimesAttendues(
       ],
     },
   });
+  const engages = await prisma.challengePrimeVersement.findMany({
+    where: {
+      primeId: { in: primes.map((p) => p.id) },
+      statut: { in: [...STATUTS_VERSEMENT_ENGAGE] },
+    },
+    select: { id: true, primeId: true, palierRang: true },
+  });
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
     select: { id: true, titre: true, reglement: true, seuil: true },
@@ -146,6 +155,7 @@ export async function lirePrimesAttendues(
       const complement = !!versement && !!prime && prime.commissionId !== l.id;
       // Un complément a la date de SON niveau. Niveau illisible : seule une date écrite au règlement vaut.
       let seuil = c?.seuil ?? 0;
+      let seuils = [seuil];
       if (complement && c) {
         const paliers = await lirePaliersDeLaVersion(
           c.id,
@@ -154,7 +164,25 @@ export async function lirePrimesAttendues(
         seuil =
           paliers?.find((p) => p.marche === versement.palierRang)?.seuil ??
           Number.POSITIVE_INFINITY;
+        // Les niveaux sautés sont payés par cette ligne : chacun garde la date de SA Journée.
+        const dejaPaye = Math.max(
+          0,
+          ...engages
+            .filter((v) => v.primeId === prime.id && v.palierRang < versement.palierRang)
+            .map((v) => v.palierRang),
+        );
+        seuils = [
+          ...(paliers ?? [])
+            .filter((p) => p.marche > dejaPaye && p.seuil < seuil)
+            .map((p) => p.seuil),
+          seuil,
+        ];
       }
+      const datesPromises = c
+        ? seuils
+            .flatMap((x) => datePromisePrime({ reglement: c.reglement, seuil: x, preuves }) ?? [])
+            .sort()
+        : [];
       return {
         commissionId: l.id,
         apporteurId: l.apporteurId,
@@ -171,15 +199,16 @@ export async function lirePrimesAttendues(
           ? ((complement ? jourSeuilFacture(preuves, seuil) : null) ?? jourParis(prime.atteintLe))
           : null,
         preuves,
-        datePromise: c ? datePromisePrime({ reglement: c.reglement, seuil, preuves }) : null,
+        datePromise: datesPromises[0] ?? null,
+        datesPromises,
       };
     }),
   );
 }
 
-/** La plus proche des dates promises ; une seule illisible n'efface pas les autres. */
-const datePromiseDe = (primes: readonly PrimeAttendue[]): string | null =>
-  primes.flatMap((p) => (p.datePromise ? [p.datePromise] : [])).sort()[0] ?? null;
+/** L'échéance d'une facture : la plus proche de celles de chaque date promise. Une date passée n'efface pas la suivante. */
+const echeanceDe = (recueLe: string, promises: readonly string[]): string =>
+  [null, ...promises].map((d) => echeanceFactureRecue(recueLe, d)).sort()[0]!;
 
 export async function enregistrerFacture(e: {
   apporteurId: string;
@@ -322,8 +351,8 @@ export async function declarerConforme(e: {
   if (facture.statut !== "a_controler") return echec(DEJA_DECIDEE);
   if (!facture.cleR2) return echec(SANS_FICHIER);
   const ids = [...facture.commissionIds].sort();
-  const promise = datePromiseDe(
-    await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids }),
+  const promises = (await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids })).flatMap(
+    (p) => p.datesPromises,
   );
   const annee = jourParis(maintenant).slice(0, 4);
   try {
@@ -408,7 +437,7 @@ export async function declarerConforme(e: {
           data: {
             statut: "conforme",
             reference,
-            echeanceLe: dateCivile(echeanceFactureRecue(jourCivil(facture.recueLe), promise)),
+            echeanceLe: dateCivile(echeanceDe(jourCivil(facture.recueLe), promises)),
             mentions: e.cases.filter((c) => c in CASES_CONTROLE),
             decideePar: e.adminId,
             decideeAt: maintenant,
