@@ -9,6 +9,7 @@ const MESSAGE =
 const reprendre = vi.fn();
 const lister = vi.fn();
 const redirection = vi.fn();
+const ajouter = vi.fn();
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => redirection(url),
@@ -19,7 +20,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   pauseCampaign: vi.fn(),
   launchCampaign: vi.fn(),
   cancelCampaign: vi.fn(),
-  incrementCampaignTarget: vi.fn(),
+  incrementCampaignTarget: (...a: unknown[]) => ajouter(...a),
   archiveCampaign: vi.fn(),
   unarchiveCampaign: vi.fn(),
   deleteCampaignPermanently: vi.fn(),
@@ -102,5 +103,18 @@ describe("reprise au rythme réduit, ancien écran", () => {
       }),
     );
     expect(screen.getAllByRole("status").map((e) => e.textContent)).toContain(MESSAGE);
+  });
+});
+
+describe("campagne à titres, ancien écran", () => {
+  it("« Ajouter » refusé : le motif est écrit", async () => {
+    ajouter.mockRejectedValue(new Error("campaign_titres_fixes"));
+    render(<CoverageDetailV2 campaign={campagne("running")} adminPrefix="a" />);
+    fireEvent.click(screen.getByRole("button", { name: "+ Ajouter des villes" }));
+    await waitFor(() =>
+      expect(
+        screen.getByText("Le nombre d'articles de cette campagne suit sa liste de titres."),
+      ).toBeTruthy(),
+    );
   });
 });

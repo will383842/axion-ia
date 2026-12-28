@@ -212,7 +212,12 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   async function addSlots(formData: FormData) {
     "use server";
     const delta = Number(formData.get("delta") ?? 50);
-    await incrementCampaignTarget(id, delta);
+    try {
+      await incrementCampaignTarget(id, delta);
+      return { ok: true as const };
+    } catch (e) {
+      return { ok: false as const, message: traduireErreurAction(e) };
+    }
   }
   async function archive() {
     "use server";
@@ -294,7 +299,10 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
               ) : null}
             </FormulaireAction>
             {(campaign.status === "running" || campaign.status === "paused") && (
-              <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">
+              <FormulaireAction
+                action={addSlots}
+                className="flex items-center gap-[var(--space-admin-2)]"
+              >
                 <input
                   aria-label="Nombre de villes à ajouter"
                   type="number"
@@ -308,7 +316,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 <button type="submit" className="admin-button-ghost">
                   + Ajouter des villes
                 </button>
-              </form>
+              </FormulaireAction>
             )}
             {!campaign.archivedAt &&
             !TERMINAL_CAMPAIGN_STATUSES.some((s) => s === campaign.status) ? (
