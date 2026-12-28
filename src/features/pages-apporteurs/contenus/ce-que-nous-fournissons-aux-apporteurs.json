@@ -105,8 +105,8 @@
     },
     {
       "id": "gain",
-      "intertitre": "Que rapportent ces outils quand une vente aboutit ?",
-      "accent": "rapportent",
+      "intertitre": "Que touchez-vous quand une vente aboutit ?",
+      "accent": "touchez",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -239,7 +239,7 @@
         "points": [
           "Un droit gratuit d'utiliser notre nom et notre logo, dans les formes de la charte remise.",
           "Vous vous présentez comme apporteur indépendant, sans parler de prix ni promettre de résultat.",
-          "Aucun compte ni aucune page ne s'ouvre au nom de la société.",
+          "Vous n'ouvrez aucun compte ni aucune page au nom de la société.",
           "Les documents de présentation se transmettent tels quels."
         ]
       }
@@ -332,7 +332,7 @@
   "vitrine": {
     "intertitre": "Que trouvez-vous pour démarrer sans rien bricoler ?",
     "accent": "rien bricoler",
-    "espace": "L'accueil de votre espace rassemble la déclaration d'entreprise, les fiches à remettre, les cartes et le suivi des commissions.",
+    "espace": "L'accueil de votre espace rassemble la déclaration d'entreprise, les fiches à imprimer et le suivi de vos commissions.",
     "pageWeb": "Facultative et relue avant publication, la page web porte votre prénom et reçoit les messages des dirigeants qui vous lisent.",
     "carte": "Recto et verso préparés pour l'imprimeur, la carte à imprimer affiche votre nom et un code QR personnel."
   },
@@ -460,6 +460,6 @@
   "challenges": {
     "intertitre": "Où suivre les challenges et leurs primes ?",
     "accent": "challenges",
-    "texte": "Votre espace apporteur réunit les règlements datés : ouvrez celui du challenge en cours pour savoir comment viser une prime. Elle porte sur des Journées IA encaissées après facture et complète la commission, sans qu'aucune participation soit imposée."
+    "texte": "Votre espace apporteur réunit les règlements datés : ouvrez celui du challenge en cours pour savoir comment viser une prime. Elle porte sur des Journées IA facturées puis payées et complète la commission, sans qu'aucune participation soit imposée."
   }
 }

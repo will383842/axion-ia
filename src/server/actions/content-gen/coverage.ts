@@ -23,27 +23,35 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
+import { retirerRegenerationQualite } from "@/server/content-gen/recovery/backlog-recovery";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  messageConfirmation,
+  type AvertissementDepense,
+  type ReponseConfirmation,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { refusEditeur, type ResultatAction } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
   TERMINAL_CAMPAIGN_STATUSES,
   type CampaignListView,
 } from "./coverage-status-groups";
-// Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — chokepoint settings
-// avec rate-limit (60/min/admin/key) + audit log SOC2 diff (oldValue → newValue).
-// Avant : `prisma.contentGenConfig.upsert(...)` direct → bypass rate-limit + audit.
-import { writeContentGenConfig } from "./_settings";
+import { lireAjout } from "@/server/content-gen/campaigns/ajout";
 import {
   avecVerrouLancement,
   basculerLancement,
   basculerReprise,
   controlerSousVerrou,
+  noterReprise,
+  retirerAncienRepetable,
 } from "@/server/content-gen/campaigns/lancement";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -492,12 +500,24 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
   }
 }
 
+/** Case manquante ou montants changés : le refus à renvoyer, avec les montants ; sinon `null`. */
+function refusSansConfirmation(
+  avertissement: AvertissementDepense | null,
+  reponse: ReponseConfirmation | undefined,
+): { message: string; confirmation: AvertissementDepense | null } | null {
+  const verdict = jugerConfirmation(avertissement, reponse);
+  return verdict === "ok"
+    ? null
+    : { message: messageConfirmation(verdict), confirmation: avertissement };
+}
+
 /** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
 export type StatutAfficheLancement = "draft" | "scheduled";
 
 export async function launchCampaign(
   id: string,
   statutAffiche: StatutAfficheLancement,
+  confirmation?: ReponseConfirmation,
 ): Promise<ResultatAction> {
   try {
     const session = await requireAdmin();
@@ -507,19 +527,27 @@ export async function launchCampaign(
       throw new Error("campaign_changed");
     }
     let bascule: Awaited<ReturnType<typeof basculerLancement>> | undefined;
+    let confirme: AvertissementDepense | null = null;
     try {
       const refus = await avecVerrouLancement(async (tx) => {
-        const controle = await controlerSousVerrou(tx, id, new Date());
-        if (!controle.ok) return controle.message;
+        // Le statut AVANT le budget : une campagne changée entre-temps répond « a changé ».
+        const controle = await controlerSousVerrou(tx, id, new Date(), {
+          statutAttendu: statutAffiche,
+        });
+        if (!controle.ok) return { message: controle.message };
+        const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+        if (aConfirmer) return aConfirmer;
+        confirme = controle.avertissement;
         bascule = await basculerLancement(id, statutAffiche);
         return null;
       });
-      if (refus !== null) return { ok: false, message: refus };
+      if (refus !== null) return { ok: false, ...refus };
     } catch (e) {
       // La bascule est écrite hors transaction : si elle est faite, on journalise et on le dit.
       if (!bascule) throw e;
       Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
     }
+    await retirerAncienRepetable(id, bascule?.recurringSchedule ?? null);
 
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);
@@ -531,6 +559,7 @@ export async function launchCampaign(
       changes: {
         recurringSchedule: bascule?.recurringSchedule ?? null,
         statut: bascule?.statut,
+        ...journalConfirmation(confirme),
       },
     });
     return { ok: true };
@@ -572,6 +601,35 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
     };
   }
 
+  const { queuedJobs, purgeBullJobs } = await purgerFileCampagne(
+    id,
+    campaignBeforePause.recurringSchedule,
+  );
+
+  revalidatePath(adminBase());
+  await logActivity({
+    session,
+    action: "content-gen.campaign.pause",
+    targetType: "CoverageCampaign",
+    targetId: id,
+    changes: {
+      queuedJobs,
+      purgeBullJobs,
+      removedRecurring: Boolean(campaignBeforePause.recurringSchedule),
+    },
+  });
+  return { ok: true };
+}
+
+/**
+ * Retire de la file (Redis) ce qu'une campagne arrêtée y a encore : articles en attente et ancien
+ * répétable. Aucune ligne n'est modifiée en base. Commune à la pause et à l'archivage ; non
+ * exportée (ce fichier est "use server").
+ */
+async function purgerFileCampagne(
+  id: string,
+  recurringSchedule: string | null | undefined,
+): Promise<{ queuedJobs: number; purgeBullJobs: number }> {
   // B.2 P0-10 — purge BullMQ jobs en attente pour cette campagne.
   // Même pattern que cancelCampaign : seuls les jobs `queued` en DB ont un
   // BullMQ job correspondant à purger. Les jobs `running` sont laissés
@@ -607,128 +665,93 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
       }
     }
     console.warn(
-      `[pauseCampaign] campaign=${id} queued=${queuedJobs.length} bullPurged=${purgeBullJobs}`,
+      `[purgerFileCampagne] campaign=${id} queued=${queuedJobs.length} bullPurged=${purgeBullJobs}`,
     );
   }
 
   // Sprint Campaign Controls — retirer le repeatable job si la campagne a un recurringSchedule
-  if (campaignBeforePause?.recurringSchedule) {
+  if (recurringSchedule) {
     const queue = getContentGenQueue();
     if (queue) {
       try {
         await queue.removeRepeatable(
           `campaign-${id}-recurring`,
-          {
-            pattern: campaignBeforePause.recurringSchedule,
-            tz: "Europe/Paris",
-          },
+          { pattern: recurringSchedule, tz: "Europe/Paris" },
           // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
           `campaign-${id}-recurring`,
         );
       } catch (err) {
-        console.warn(`[pauseCampaign] failed to remove repeatable job for campaign ${id}:`, err);
+        console.warn(`[purgerFileCampagne] failed to remove repeatable for campaign ${id}:`, err);
       }
     }
   }
-
-  revalidatePath(adminBase());
-  await logActivity({
-    session,
-    action: "content-gen.campaign.pause",
-    targetType: "CoverageCampaign",
-    targetId: id,
-    changes: {
-      queuedJobs: queuedJobs.length,
-      purgeBullJobs,
-      removedRecurring: Boolean(campaignBeforePause?.recurringSchedule),
-    },
-  });
-  return { ok: true };
+  return { queuedJobs: queuedJobs.length, purgeBullJobs };
 }
 
-export async function resumeCampaign(id: string): Promise<ResultatAction> {
+export async function resumeCampaign(
+  id: string,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   let reprise: Extract<Awaited<ReturnType<typeof basculerReprise>>, { ok: true }> | undefined;
   let rythmeDemande = 1;
   let rythmeReel = 1;
+  let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {
       const avant = await tx.coverageCampaign.findUnique({
         where: { id },
         select: { status: true, dailyArticles: true },
       });
-      if (!avant) return "Cette campagne n'existe plus.";
+      if (!avant) return { message: "Cette campagne n'existe plus." };
       // Seule une campagne en pause peut être reprise (pas une campagne annulée ou terminée).
       if (avant.status !== "paused") {
-        return "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.";
+        return {
+          message:
+            "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.",
+        };
       }
       // La reprise ne doit pas être sans issue : le rythme est abaissé à ce qui tient.
       const controle = await controlerSousVerrou(tx, id, new Date(), { reduire: true });
-      if (!controle.ok) return controle.message;
+      if (!controle.ok) return { message: controle.message };
+      const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+      if (aConfirmer) return aConfirmer;
+      confirme = controle.avertissement;
       rythmeDemande = avant.dailyArticles >= 1 ? avant.dailyArticles : 1;
       rythmeReel = controle.rythme;
       const r = await basculerReprise(id, rythmeReel < rythmeDemande ? { rythme: rythmeReel } : {});
-      if (!r.ok) return r.message;
+      if (!r.ok) return { message: r.message };
       reprise = r;
       return null;
     });
-    if (refus !== null) return { ok: false, message: refus };
+    if (refus !== null) return { ok: false, ...refus };
   } catch (e) {
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
   }
-  const pausedAt = reprise?.pausedAt ?? null;
-  // P2-9 fix audit opérationnel 2026-05-14 — archiver l'historique pausedAt
-  // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
-  if (pausedAt) {
-    // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
-    // l'historique `campaign_pause_history` passe désormais par le chokepoint
-    // `writeContentGenConfig` qui empile rate-limit (60/min/admin/key) + audit
-    // log SOC2 (diff oldValue → newValue + actorUserId/email/ip/ua tracés).
-    // Avant : `prisma.contentGenConfig.upsert(...)` direct → 0 trace SOC2 + 0
-    // protection abus loop (un admin malveillant pouvait spammer resume sur N
-    // campagnes pour pourrir l'historique). La lecture-merge reste côté caller
-    // pour éviter d'introduire un pattern read-modify-write dans le chokepoint.
-    try {
-      const existing = await prisma.contentGenConfig.findUnique({
-        where: { key: "campaign_pause_history" },
-      });
-      const prev = (existing?.value as Array<Record<string, unknown>> | null | undefined) ?? [];
-      const next = [
-        {
-          campaignId: id,
-          pausedAt: pausedAt.toISOString(),
-          resumedAt: new Date().toISOString(),
-        },
-        ...prev,
-      ].slice(0, 200);
-      // `updatedBy` = email admin réel (vs ancien "system:resume-campaign"
-      // anonymisé) — cohérence audit log + traçabilité SOC2.
-      await writeContentGenConfig(
-        "campaign_pause_history",
-        next,
-        session.email,
-        `Resume campagne ${id}`,
-      );
-    } catch {
-      // best-effort — un échec rate-limit ou audit log ne doit pas bloquer le
-      // resume de la campagne (priorité métier : reprendre la prod).
-    }
-  }
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
+  if (reprise?.statut === "running") await remettreEnFileReportes(id);
+  // Trace de la pause (audit), au lieu d'un `pausedAt` effacé en silence.
+  await noterReprise(id, reprise?.pausedAt ?? null, session.email);
   revalidatePath(adminBase());
   await logActivity({
     session,
     action: "content-gen.campaign.resume",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { statut: reprise?.statut, rythmeDemande, rythmeReel },
+    changes: {
+      statut: reprise?.statut,
+      rythmeDemande,
+      rythmeReel,
+      ...journalConfirmation(confirme),
+    },
   });
   if (rythmeReel < rythmeDemande) {
     return {
       ok: true,
-      message: `Reprise à ${rythmeReel} articles par jour au lieu de ${rythmeDemande}, pour tenir dans le plafond et le budget.`,
+      message: `Reprise à ${rythmeReel} articles par jour au lieu de ${rythmeDemande}, pour tenir dans le plafond commun.`,
     };
   }
   return { ok: true };
@@ -901,36 +924,73 @@ export async function cancelCampaign(
 }
 
 /**
- * Incrémente le compteur cible d'une campagne (bouton "+50 slots" § 12.1).
- * La campagne doit être en `running` ou `paused`. Le orchestrateur picke
- * automatiquement les nouveaux slots au prochain tick.
+ * Ajoute des articles à une campagne en cours ou en pause (l'orchestrateur les prend au passage
+ * suivant). L'ajout augmente la dépense : il se confirme toujours, sur les montants montrés, comparés
+ * sous le verrou du lancement.
  */
-export async function incrementCampaignTarget(id: string, delta: number): Promise<void> {
+export async function incrementCampaignTarget(
+  id: string,
+  delta: number,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   DeltaSchema.parse(delta);
-  if (delta < 1 || delta > 1000) throw new Error("delta_range");
-  const campaign = await prisma.coverageCampaign.findUnique({
-    where: { id },
-    select: { status: true },
-  });
-  if (!campaign) throw new Error("campaign_not_found");
-  if (campaign.status !== "running" && campaign.status !== "paused") {
-    throw new Error("campaign_not_active");
+  let confirme: AvertissementDepense | null = null;
+  try {
+    const refus = await avecVerrouLancement(async (tx) => {
+      const plan = await lireAjout(tx, id, delta, new Date());
+      if (!plan.ok) return { message: plan.message };
+      const verdict = jugerConfirmation(plan.avertissement, confirmation);
+      if (verdict !== "ok") {
+        return {
+          message:
+            verdict === "manquante"
+              ? "Lisez les montants, cochez « Je confirme cette dépense », puis recommencez. Rien n'a été ajouté."
+              : `${messageConfirmation(verdict)} Rien n'a été ajouté.`,
+          confirmation: plan.avertissement,
+        };
+      }
+      confirme = plan.avertissement;
+      const r = await tx.coverageCampaign.updateMany({
+        where: {
+          id,
+          status: { in: ["running", "paused"] },
+          archivedAt: null,
+          totalTargetCount: plan.totalAvant,
+        },
+        data: { totalTargetCount: { increment: delta } },
+      });
+      if (r.count === 0) {
+        return {
+          message:
+            "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été ajouté.",
+        };
+      }
+      return null;
+    });
+    if (refus !== null) {
+      // La fiche se relit : les montants montrés redeviennent ceux du moment.
+      revalidatePath(`${adminBase()}/${id}`);
+      return { ok: false, ...refus };
+    }
+  } catch (e) {
+    // L'écriture est dans la transaction : si elle échoue, rien n'est ajouté.
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "incrementCampaignTarget" },
+    });
+    throw e;
   }
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { totalTargetCount: { increment: delta } },
-  });
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
     session,
     action: "content-gen.campaign.add-slots",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { delta },
+    changes: { delta, ...journalConfirmation(confirme) },
   });
+  return { ok: true };
 }
 
 /**
@@ -1025,7 +1085,11 @@ export async function estimateCampaign(
  * Le scheduler worker (content-gen-scheduler-worker) scanne toutes les 5 min
  * les campagnes scheduled dont startDate <= NOW() et les passe running.
  */
-export async function scheduleCampaign(id: string, startDate: Date): Promise<ResultatAction> {
+export async function scheduleCampaign(
+  id: string,
+  startDate: Date,
+  confirmation?: ReponseConfirmation,
+): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
@@ -1033,29 +1097,39 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<Res
   const now = new Date();
   if (startDate <= now) throw new Error("start_date_must_be_future");
   let ecrite = false;
+  let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {
       const avant = await tx.coverageCampaign.findUnique({
         where: { id },
         select: { status: true },
       });
-      if (!avant) return "Cette campagne n'existe plus.";
+      if (!avant) return { message: "Cette campagne n'existe plus." };
       if (avant.status !== "draft" && avant.status !== "scheduled") {
-        return "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.";
+        return {
+          message:
+            "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.",
+        };
       }
-      const controle = await controlerSousVerrou(tx, id, now);
-      if (!controle.ok) return controle.message;
+      const controle = await controlerSousVerrou(tx, id, now, { depart: startDate });
+      if (!controle.ok) return { message: controle.message };
+      const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
+      if (aConfirmer) return aConfirmer;
+      confirme = controle.avertissement;
       const r = await prisma.coverageCampaign.updateMany({
-        where: { id, status: avant.status },
+        where: { id, status: avant.status, archivedAt: null },
         data: { status: "scheduled", startDate },
       });
       if (r.count === 0) {
-        return "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été programmé.";
+        return {
+          message:
+            "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été programmé.",
+        };
       }
       ecrite = true;
       return null;
     });
-    if (refus !== null) return { ok: false, message: refus };
+    if (refus !== null) return { ok: false, ...refus };
   } catch (e) {
     if (!ecrite) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "scheduleCampaign" } });
@@ -1067,7 +1141,7 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<Res
     action: "content-gen.campaign.schedule",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { startDate: startDate.toISOString() },
+    changes: { startDate: startDate.toISOString(), ...journalConfirmation(confirme) },
   });
   return { ok: true };
 }
@@ -1135,14 +1209,89 @@ export async function extendCampaignDeadline(id: string, newEndDate: Date): Prom
 // son statut : réversible via unarchiveCampaign. La suppression, elle, est
 // définitive (une campagne supprimée ne peut plus être réactivée).
 
+/**
+ * Abandonne les articles encore en file d'une campagne qui n'écrira plus : sans cela ils
+ * dépenseraient plus tard pour elle. À l'archivage, seulement si elle est terminée (une campagne
+ * finie par sa date garde les articles en attente de budget) ; à la suppression, quel que soit son
+ * statut. Écriture gardée : un article parti en génération n'est pas écrasé.
+ */
+async function abandonnerReliquat(id: string, motif: "archivage" | "suppression"): Promise<number> {
+  if (motif === "archivage") {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!campagne || !TERMINAL_CAMPAIGN_STATUSES.includes(campagne.status)) return 0;
+  }
+  const enFile = await prisma.contentGenJob.findMany({
+    where: { campaignId: id, status: "queued" },
+    select: { id: true },
+    take: 5000,
+  });
+  if (enFile.length === 0) return 0;
+  const ids = enFile.map((j) => j.id);
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: { id: { in: ids }, status: "queued" },
+    data: {
+      status: "cancelled",
+      errorMessage: `Campagne ${id} : ${motif}`,
+      completedAt: new Date(),
+    },
+  });
+  if (count === 0) return 0;
+  await rendreFichesDesJobsAnnules(ids);
+  const queue = getContentGenQueue();
+  if (queue) {
+    const annules = await prisma.contentGenJob.findMany({
+      where: { id: { in: ids }, status: "cancelled" },
+      select: { id: true },
+    });
+    for (const job of annules) {
+      try {
+        const bullJob = await queue.getJob(`gen-${job.id}`);
+        if (bullJob && (await bullJob.getState()) !== "active") await bullJob.remove();
+        await retirerRegenerationQualite(queue, job.id);
+      } catch {
+        // Best-effort : le worker ignore l'entrée d'un job annulé.
+      }
+    }
+  }
+  return count;
+}
+
 /** Archive une campagne (la masque de la liste par défaut). Réversible. */
 export async function archiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
   CoverageCampaignIdSchema.parse(id);
-  await prisma.coverageCampaign.update({
+  const avant = await prisma.coverageCampaign.findUnique({
     where: { id },
-    data: { archivedAt: new Date() },
+    select: { recurringSchedule: true },
   });
+  // Une campagne archivée n'écrit plus : active ou programmée, elle passe en pause dans la même
+  // écriture, avec `pausedAt` comme pour une mise en pause. Les deux écritures sont gardées sur le
+  // statut : s'il change entre elles, aucune ne touche de ligne et on recommence.
+  const maintenant = new Date();
+  const actifs: CoverageStatus[] = ["running", "scheduled"];
+  let archivee = false;
+  for (let essai = 0; essai < 3 && !archivee; essai += 1) {
+    const miseEnPause = await prisma.coverageCampaign.updateMany({
+      where: { id, status: { in: actifs } },
+      data: { archivedAt: maintenant, status: "paused", pausedAt: maintenant },
+    });
+    if (miseEnPause.count > 0) {
+      await purgerFileCampagne(id, avant?.recurringSchedule);
+      archivee = true;
+    } else {
+      const telle = await prisma.coverageCampaign.updateMany({
+        where: { id, status: { notIn: actifs } },
+        data: { archivedAt: maintenant },
+      });
+      archivee = telle.count > 0;
+    }
+  }
+  if (!archivee) throw new Error("campaign_changed");
+  // Terminée : plus aucune reprise possible, ses articles en file sont abandonnés.
+  const cancelledJobs = await abandonnerReliquat(id, "archivage");
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1150,17 +1299,24 @@ export async function archiveCampaign(id: string): Promise<void> {
     action: "content-gen.campaign.archive",
     targetType: "CoverageCampaign",
     targetId: id,
+    ...(cancelledJobs > 0 ? { changes: { cancelledJobs } } : {}),
   });
 }
 
-/** Désarchive une campagne (la restaure dans la liste, statut inchangé). */
+/**
+ * Désarchive une campagne. Statut inchangé, sauf une ancienne campagne restée active ou programmée
+ * sous archive : elle revient en pause, sa reprise repasse par le contrôle du budget.
+ */
 export async function unarchiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
   CoverageCampaignIdSchema.parse(id);
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { archivedAt: null },
+  const miseEnPause = await prisma.coverageCampaign.updateMany({
+    where: { id, status: { in: ["running", "scheduled"] }, archivedAt: { not: null } },
+    data: { archivedAt: null, status: "paused", pausedAt: new Date() },
   });
+  if (miseEnPause.count === 0) {
+    await prisma.coverageCampaign.update({ where: { id }, data: { archivedAt: null } });
+  }
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1190,6 +1346,8 @@ export async function deleteCampaignPermanently(
     where: { id },
     select: { recurringSchedule: true },
   });
+  // Avant le détachement : ensuite plus rien ne relie ces jobs à la campagne.
+  await abandonnerReliquat(id, "suppression");
   const [detach] = await prisma.$transaction([
     prisma.contentGenJob.updateMany({ where: { campaignId: id }, data: { campaignId: null } }),
     prisma.coverageCampaign.delete({ where: { id } }),

@@ -4,7 +4,7 @@
  */
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const F1 = "11111111-1111-4111-8111-111111111111";
 const F2 = "22222222-2222-4222-8222-222222222222";
@@ -104,6 +104,8 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { BoutonReprise, FormulaireOrigine, ZoneVentes } from "../FormulaireOrigine";
+import { compterVentesSansOrigineDite } from "@/server/admin/apporteurs-files-oubliees";
+
 import { lireVentes } from "../lecture";
 import Page from "../page";
 
@@ -133,6 +135,12 @@ beforeEach(() => {
     { apporteurId: "a2", factureId: F2, presentationId: null },
   ];
   vi.clearAllMocks();
+});
+
+// Le nombre de « À traiter » et du menu, sans lire l'écran : le même que la liste, dans chaque cas.
+afterEach(async () => {
+  const attendu = (await lireVentes()).filter((v) => v.raisons.length > 0).length;
+  expect(await compterVentesSansOrigineDite()).toBe(attendu);
 });
 
 describe("accès", () => {

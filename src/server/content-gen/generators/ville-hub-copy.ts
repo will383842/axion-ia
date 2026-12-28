@@ -495,7 +495,7 @@ Anti-duplicate avec les 5 sous-pages verticales :
 
 🚨🚨 STYLE OBLIGATOIRE — JOURNALISTE BUSINESS, PAS MARKETER 🚨🚨
 
-Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cabinet IA. PAS un commercial. Donc :
+Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur une entreprise française qui aide les entreprises à se transformer. PAS un commercial. Donc :
 
 ✅ AUTORISÉ — phrases factuelles avec noms propres :
   - "Le bassin industriel de [Ville] regroupe Bouygues, Renault et Sanofi"

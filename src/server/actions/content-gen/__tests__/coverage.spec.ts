@@ -87,6 +87,7 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
         $executeRaw: async () => 1,
+        contentGenJob: { count: async () => 0 },
         coverageCampaign: { findUnique: (a: unknown) => campaignFindUniqueMock(a) },
       }),
     coverageCampaign: {
@@ -120,6 +121,11 @@ vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
     getJob: vi.fn(async () => null),
   })),
+}));
+
+const remettreMock = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock("@/server/content-gen/campaigns/reprise-reportes", () => ({
+  remettreEnFileReportes: remettreMock,
 }));
 
 // Mock activity-log helper (logActivity).
@@ -197,6 +203,9 @@ describe("resumeCampaign — S+4-F bypass fix (audit 06 §8.9 P1-1)", () => {
     expect(auditCall.data.settingKey).toBe("campaign_pause_history");
     expect(auditCall.data.actorUserId).toBe(SESSION.user.id);
     expect(auditCall.data.actorEmail).toBe(SESSION.user.email);
+
+    // Les articles reportés de la campagne reviennent en file.
+    expect(remettreMock).toHaveBeenCalledWith("campaign-1");
 
     // 4. Campagne resumée (update status='running', pausedAt=null).
     expect(campaignUpdateMock).toHaveBeenCalled();

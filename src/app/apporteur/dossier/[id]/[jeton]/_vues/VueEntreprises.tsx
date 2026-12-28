@@ -68,6 +68,7 @@ export async function VueEntreprises({
       })}
       contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
       prenomApporteur={dossier.prenom}
+      peutDeclarer={contexte.mode === "apporteur"}
     />
   );
 

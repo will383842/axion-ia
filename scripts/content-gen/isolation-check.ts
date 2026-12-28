@@ -734,10 +734,13 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/calendrier-donnees.ts",
   "src/features/console-contenus/calendrier-io.ts",
   "src/features/console-contenus/campagnes/Cartes.tsx",
+  "src/features/console-contenus/campagnes/Lancer.tsx",
   "src/features/console-contenus/campagnes/Recap.tsx",
   "src/features/console-contenus/campagnes/__tests__/lire-nouvelle.spec.ts",
   "src/features/console-contenus/campagnes/__tests__/nouvelle-pure.spec.ts",
   "src/features/console-contenus/campagnes/actions.ts",
+  "src/features/console-contenus/campagnes/lancer-actions.ts",
+  "src/features/console-contenus/campagnes/lancer-pure.ts",
   "src/features/console-contenus/campagnes/lire-nouvelle.ts",
   "src/features/console-contenus/campagnes/nouvelle-pure.ts",
   "src/features/console-contenus/fiche/ApercuSite.tsx",
@@ -758,6 +761,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/relire/actions.ts",
   "src/features/console-contenus/relire/donnees.ts",
   "src/features/console-contenus/relire/points-en-doute.ts",
+  // Essai concurrent du verrou de lancement contre un vrai Postgres (appelle les actions).
+  "tests/integration/campagnes/verrou-lancement.spec.ts",
+  // Ajout d'articles contre un vrai Postgres (double envoi), même motif.
+  "tests/integration/campagnes/ajout-articles.spec.ts",
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",

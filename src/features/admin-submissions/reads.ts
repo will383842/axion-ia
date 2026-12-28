@@ -389,8 +389,14 @@ export async function listerPersonnesApporteurs(
       .map((l) => contratDemandeDe(l.details as Record<string, unknown> | null))
       .filter((x): x is string => x !== null)
       .sort();
+    const ecrites = g
+      .map((l) => l.lastRepliedAt)
+      .filter((x): x is Date => !!x)
+      .sort((a, b) => a.getTime() - b.getTime());
     return {
       ...mapRow(montree),
+      // Notre dernière réponse écrite, toutes lignes de la personne confondues.
+      lastRepliedAt: ecrites[ecrites.length - 1] ?? null,
       contratDemandeLe: demandes.length > 0 ? (demandes[demandes.length - 1] as string) : null,
       lignesDeLaPersonne: g.length,
       etape: etapeLaPlusAvancee(g),

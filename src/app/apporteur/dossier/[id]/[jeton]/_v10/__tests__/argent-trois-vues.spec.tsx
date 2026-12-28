@@ -55,8 +55,8 @@ vi.mock("@/lib/prisma", () => {
   const vide = () => table(() => []);
   return {
     prisma: {
-      challengePrime: { findUnique: async () => null },
-      challengePrimeVersement: { findUnique: async () => null },
+      challengePrime: { findFirst: async () => null, findUnique: async () => null },
+      challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
       presentationEntreprise: table(() => h.monde.presentations),
       commissionApporteur: table(() => h.monde.commissions),
       pieceAutofactureApporteur: table(() => h.monde.pieces),

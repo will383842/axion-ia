@@ -311,7 +311,8 @@ describe("villes · ni frais de déplacement, ni fausse présence, ni Grenoble",
     let n = 0;
     for (const [f, lignes] of LIGNES)
       if (f.startsWith("copy/")) n += lignes.filter((l) => motif.test(l)).length;
-    expect(n).toBeGreaterThanOrEqual(712);
+    // 712 moins les deux réponses « devis » de Grenoble, réécrites sans délai (aucune ligne supprimée).
+    expect(n).toBeGreaterThanOrEqual(710);
   });
 
   it("les motifs des pages sont vivants et épargnent les phrases justes", () => {

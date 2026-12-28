@@ -27,6 +27,8 @@ vi.mock("next/cache", () => ({
 }));
 vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const lancement = vi.fn();
+vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
   lireContexteNouvelle: async () => ({
@@ -126,7 +128,12 @@ describe("cartes", () => {
     expect(c.textContent).not.toContain("En cours");
     expect(c.closest("section")?.getAttribute("aria-labelledby")).toBe("camp-brouillons");
     expect(within(c).getByRole("link", { name: /Modifier la campagne/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
+    // Un LIEN vers le récapitulatif (GET), jamais un formulaire : il ne lance rien.
+    const lancer = within(c).getByRole("link", {
+      name: "Lancer Camp d : voir le coût avant de confirmer",
+    });
+    expect(lancer.getAttribute("href")).toContain("?lancer=d#lancer");
+    expect(within(c).queryByRole("button", { name: /Lancer/ })).toBeNull();
   });
 
   it("brouillon sans date ou à date dépassée", () => {
@@ -249,6 +256,17 @@ describe("cartes", () => {
     expect(screen.getAllByRole("link", { name: /Ouvrir|Modifier/ })).toHaveLength(4);
   });
 
+  it("en pause : « Reprendre » reste, plus un lien « Voir le coût de la reprise »", () => {
+    rendre(true);
+    const lien = screen.getByRole("link", { name: /Voir le coût de la reprise/ });
+    expect(lien.getAttribute("href")).toContain("?lancer=p#lancer");
+  });
+
+  it("lecteur sans droit : ni « Lancer » ni coût de la reprise", () => {
+    rendre(false);
+    expect(screen.queryByRole("link", { name: /Voir le coût/ })).toBeNull();
+  });
+
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
     rendre(true);
     const lien = screen.getByRole("link", { name: /Ouvrir la campagne Camp r/ });
@@ -308,6 +326,14 @@ describe("actions serveur", () => {
     expect(reprise).toHaveBeenCalledWith("abc");
   });
 
+  it("reprise avec une dépense à confirmer : renvoi vers le récapitulatif", async () => {
+    role.mockReturnValue("admin");
+    reprise.mockResolvedValue({ ok: false, message: "x", confirmation: { montants: "1" } });
+    expect(await destination(reprendre(formulaire("abc")))).toBe(
+      "/fr/pfx-essai/contenus/campagnes?lancer=abc#lancer",
+    );
+  });
+
   it("refus de l'action (ok:false) : le message revient dans ?erreur=", async () => {
     role.mockReturnValue("admin");
     pause.mockResolvedValue({ ok: false, message: "Cette campagne n'est pas en cours." });
@@ -324,12 +350,12 @@ describe("actions serveur", () => {
     expect(vers).toContain("?erreur=");
   });
 
-  it("rôle sans écriture : rien n'est appelé, message affiché", async () => {
+  it("rôle sans écriture : rien n'est appelé, aucune redirection", async () => {
     role.mockReturnValue("lecteur");
     const vers = await destination(mettreEnPause(formulaire("abc")));
     expect(pause).not.toHaveBeenCalled();
     expect(rafraichirCompteurs).not.toHaveBeenCalled();
-    expect(vers).toContain("?erreur=");
+    expect(vers).toBe("");
   });
 });
 
@@ -410,9 +436,13 @@ describe("page", () => {
     expect(screen.queryByText(/Publication automatique possible/)).toBeNull();
     expect(screen.getByRole("button", { name: "Lancer la campagne" })).toBeTruthy();
     // Champs de contrôle : rythme affiché et jeton à usage unique, dans chaque formulaire.
+    const maxima = [...document.querySelectorAll('input[name="maxAffiche"]')];
+    expect(maxima.map((i) => i.getAttribute("value"))).toEqual(["60", "60", "60"]);
     const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
     expect(rythmes.length).toBe(3);
     expect(rythmes[0]!.getAttribute("value")).toBe("1");
+    const relus = [...document.querySelectorAll('input[name="relectureAffiche"]')];
+    expect(relus.map((i) => i.getAttribute("value"))).toEqual(["1", "1", "1"]);
     const jetons = [...document.querySelectorAll('input[name="jeton"]')].map((i) =>
       i.getAttribute("value"),
     );
@@ -448,6 +478,46 @@ describe("page", () => {
       screen.getAllByRole("alert").some((a) => a.textContent?.includes("Publication automatique")),
     ).toBe(true);
     relecture.mockReturnValue(true);
+  });
+
+  it.each(["secretaire", "responsable_qualite"])(
+    "M7 : %s lit le récapitulatif sans aucun bouton d'action",
+    async (r) => {
+      role.mockReturnValue(r);
+      render(
+        await PageCampagnes({
+          params,
+          searchParams: Promise.resolve({
+            nouvelle: "1",
+            recap: "1",
+            theme: "activite:audits",
+            famille: "guides",
+            debut: "2026-12-28",
+          }),
+        }),
+      );
+      expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
+      for (const nom of [/Lancer la campagne/, /Garder en brouillon/, /Affiner/]) {
+        expect(screen.queryByRole("button", { name: nom })).toBeNull();
+      }
+      expect(screen.getByText(/Votre rôle permet de lire, pas de créer/)).toBeTruthy();
+    },
+  );
+
+  it("M8 : ?lancer= et erreur= sur un plan non lançable : l'erreur reste affichée", async () => {
+    role.mockReturnValue("admin");
+    lancement.mockResolvedValue({ ok: false, message: "Plafond épuisé." });
+    const { container } = render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          lancer: "cabc0000000000000000000001",
+          erreur: "Les chiffres ont changé.",
+        }),
+      }),
+    );
+    expect(container.textContent).toContain("Action non faite. Les chiffres ont changé.");
+    expect(container.textContent).toContain("Lancement impossible. Plafond épuisé.");
   });
 
   it("rôle sans écriture : récapitulatif sans bouton de lancement", async () => {

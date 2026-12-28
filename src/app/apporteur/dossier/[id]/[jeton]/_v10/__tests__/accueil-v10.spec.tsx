@@ -37,6 +37,10 @@ const h = vi.hoisted(() => ({
   email: null as { adresseMasquee: string; enAttente: null } | null,
   lecturesDe: [] as string[],
   verse: { net: 120000, brut: 120000, reprises: 0 },
+  gele: false,
+}));
+vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
+  gelDe: vi.fn(async () => (h.gele ? { id: "d1" } : null)),
 }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
   afficheJourneeIaActive: async () => h.affiche,
@@ -148,6 +152,7 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
       entreprises: [],
       horsEntreprise: [],
       virementsIndisponibles: h.virementsCoupes,
+      ...(h.gele ? { virementsGeles: "confirmee" } : {}),
       virements: h.virementsCoupes
         ? []
         : [
@@ -360,6 +365,7 @@ beforeEach(() => {
   h.email = null;
   h.lecturesDe = [];
   h.verse = { net: 120000, brut: 120000, reprises: 0 };
+  h.gele = false;
   vos.lire.mockResolvedValue(null);
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
@@ -1361,5 +1367,68 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
     expect(html).not.toContain("Une demande d'appel vous attend");
     expect(html).not.toContain("avenant-appel");
     expect(h.lecturesDe).toEqual([]);
+  });
+});
+
+describe("Accueil V10 : virement gelé et pièce refusée", () => {
+  const refusee = (type: string) => ({
+    type,
+    statut: "a_retransmettre",
+    motif: "illisible",
+    nomFichier: "p.pdf",
+  });
+  const rendreV10 = async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    return principal(await rendre());
+  };
+
+  it("gel : ni montant ni date de virement, la phrase d'attente", async () => {
+    expect(texte(await rendreV10())).toContain("au plus tard le");
+    h.gele = true;
+    const t = texte(await rendreV10());
+    expect(t).toContain("vos virements sont en attente de notre réponse.");
+    expect(t).not.toContain("Prochain versement");
+    expect(t).not.toContain("au plus tard le");
+    expect(t).not.toMatch(/1\s000,00 €/);
+  });
+
+  it("attestations déjà déposées : l'accueil ne les redemande pas", async () => {
+    h.vigilance = true;
+    const avec = (statut: string) => ({
+      ...SIGNE,
+      pieces: ["vigilance", "immatriculation"].map((type) => ({
+        type,
+        statut,
+        motif: null,
+        nomFichier: "p.pdf",
+      })),
+    });
+    h.dossier = avec("a_retransmettre");
+    expect(texte(await rendreV10())).toContain("Déposez vos attestations de vigilance");
+    h.dossier = avec("deposee");
+    expect(texte(await rendreV10())).not.toContain("Déposez vos attestations de vigilance");
+  });
+
+  it("identité refusée : dite dans « À faire maintenant », avec son dépôt", async () => {
+    h.dossier = { ...SIGNE, pieces: [refusee("identite")] };
+    const html = await rendreV10();
+    expect(lignesAFaire(html)).toContain(
+      "Une pièce de votre dossier est à remplacer @ #pieces-refusees",
+    );
+    expect(html).toContain('id="pieces-refusees"');
+    expect(html).toContain('id="depot-mock"');
+  });
+
+  it("RIB refusé : un lien vers « Mon compte bancaire » (48 px), jamais un dépôt", async () => {
+    h.dossier = { ...SIGNE, pieces: [refusee("rib")] };
+    const html = await rendreV10();
+    const lien = /<a href="#compte" class="([^"]*)">Votre RIB/.exec(html);
+    expect(lien?.[1]).toContain("min-h-[48px]");
+    expect(html).toContain('id="compte"');
+    expect(html).not.toContain('id="depot-mock"');
+  });
+
+  it("rien de refusé : aucun bloc", async () => {
+    expect(await rendreV10()).not.toContain('id="pieces-refusees"');
   });
 });

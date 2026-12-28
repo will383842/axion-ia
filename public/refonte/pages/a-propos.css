@@ -412,10 +412,6 @@
     font-size: clamp(2.5rem, 5vw, 4.75rem);
   }
 }
-.p27 .apr-hero .p27-h--1 .p27-acc {
-  background: linear-gradient(var(--color-pep-mandarine), var(--color-pep-mandarine)) 0 96% / 100% 0.06em no-repeat;
-  padding-bottom: 0.04em;
-}
 .p27 .apr-appui {
   font: 600 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.3 var(--font-sans);
   letter-spacing: -0.01em;

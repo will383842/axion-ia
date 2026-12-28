@@ -4,7 +4,7 @@
   "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas.",
   "h1": "Comment présenter La Journée IA à une société de services ?",
   "h1Accent": "services",
-  "accroche": "Les offres compliquées s'expliquent mal ; ici, une question sur les dossiers à rendre suffit pour ouvrir la discussion.",
+  "accroche": "Vous voyez des prestataires crouler sous les dossiers à rendre : une seule question sur ce travail suffit pour ouvrir la discussion.",
   "reponse": "Parlez au dirigeant des heures passées hors des missions vendues : dossiers de réponse, questionnaires, contrats. S'il veut y regarder de près, déclarez son entreprise à Axion-IA.com, avec son accord.",
   "fil": "Auprès d'une société de services",
   "misAJour": "2026-12-27",
@@ -296,7 +296,7 @@
   "challenges": {
     "intertitre": "Un challenge quand vous citez un prestataire ?",
     "accent": "challenge",
-    "texte": "Cabinets, agences, prestataires : chaque Journée IA qu'ils paient peut vous rapprocher de la prime d'un challenge. Les règles se lisent en quelques lignes, avant de vous inscrire."
+    "texte": "Cabinets, agences, prestataires : chaque Journée IA qu'ils paient peut vous rapprocher de la prime d'un challenge. Le règlement est à lire avant de vous inscrire."
   },
   "premierClient": {
     "intertitre": "Quelle société de services connaissez-vous déjà ?",
@@ -362,7 +362,7 @@
     },
     {
       "question": "Quand un prestataire présenté est-il attribué à l'apporteur ?",
-      "reponse": "Dès qu'elle réserve un rendez-vous dans les 60 jours de votre déclaration : elle vous est alors attribuée pour 6 mois.",
+      "reponse": "Dès que l'entreprise réserve un rendez-vous dans les 60 jours de votre déclaration : elle vous est alors attribuée pour 6 mois.",
       "sources": [
         {
           "type": "site",

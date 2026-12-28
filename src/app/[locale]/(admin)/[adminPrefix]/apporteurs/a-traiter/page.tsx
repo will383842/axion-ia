@@ -5,6 +5,7 @@
  * rail) et mène à la liste FILTRÉE par l'adresse (`?file=<clé>`), jamais à l'écran entier. Rien n'est
  * écrit, rien n'est envoyé. Éteint (interrupteur console V10 absent) : la page n'existe pas (404).
  */
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -15,7 +16,7 @@ import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interr
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { cleDeFile, compteursATraiter } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutEngager } from "@/server/auth/habilitations";
 
 import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 
@@ -41,6 +42,9 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
     compteursATraiter(),
     lireComplementATraiter(base, new Date(), {
       contrats: peutAgirSurLesApporteurs(acces.role),
+      ...(challengesPaliersActifs() && peutEngager(acces.role, "valider_prime")
+        ? { origines: true }
+        : {}),
       ...(versementMensuelActif() ? { echeances: true } : {}),
     }),
   ]);

@@ -744,6 +744,9 @@ export function CollaborateurForm({
             </AdminButton>
           ) : null}
         </div>
+        {f.id && f.status === "publie" && ficheDApporteur ? (
+          <p>Dépublier ne prévient pas la personne par e-mail. Écrivez-lui depuis sa fiche.</p>
+        ) : null}
         {f.id && !f.consentPublication && f.status !== "publie" ? (
           <p>
             {modeValidation ? "« Valider et mettre en ligne »" : "« Mettre en ligne »"} reste grisé

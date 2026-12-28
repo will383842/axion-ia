@@ -48,3 +48,21 @@ describe("V1-A-4 — une personne invitée, sans réponse, est « à décider »
     expect(resumeInvitationFormateur(invitee, M)).toContain("Plus aucun rappel");
   });
 });
+
+describe("anti-spam non vérifié : l'effet d'une note est dit juste", () => {
+  const rien = { invitationFormateurAt: null, rattrapageAt: null, clotureSansSuiteAt: null };
+  const resume = (heures: number) =>
+    resumeInvitationFormateur(rien, new Date("2026-12-28T12:00:00Z"), {
+      motifAttente: "antispam-non-verifie",
+      deposeeLe: new Date(Date.parse("2026-12-28T12:00:00Z") - heures * 3_600_000),
+    });
+
+  it("dans les 72 h : une note laisse partir l'invitation", () => {
+    expect(resume(24)).toContain("Consignez une note au journal avant le 30 décembre");
+  });
+
+  it("🔴 après 72 h : plus rien ne part tout seul", () => {
+    expect(resume(73)).not.toContain("Consignez une note");
+    expect(resume(73)).toContain("écrivez à la personne depuis la fiche");
+  });
+});

@@ -92,7 +92,11 @@ const vue = (
 
 const rendreHtml = (
   v: EspaceCommissionsVue,
-  pieces?: readonly { type: TypePiece; statut: "deposee" | "conforme" | "a_retransmettre" }[],
+  pieces?: readonly {
+    type: TypePiece;
+    statut: "deposee" | "conforme" | "a_retransmettre";
+    expireAt?: Date | null;
+  }[],
 ) =>
   renderToStaticMarkup(
     <VueMesCommissionsV10
@@ -232,6 +236,101 @@ describe("pièces qui bloquent un versement", () => {
     ]);
     expect(texte(html)).toContain("Une pièce manque pour vous verser : votre attestation");
     expect(depots(html)).toBe(2);
+  });
+});
+
+describe("attestation de vigilance périmée", () => {
+  const bloquee = () =>
+    vue([
+      ligne("0001", {
+        statut: "en_attente_vigilance",
+        autofactureNumero: null,
+        autofactureEmiseAt: null,
+      }),
+    ]);
+  const HIER = new Date(Date.now() - 86_400_000);
+  const DEMAIN = new Date(Date.now() + 86_400_000);
+
+  it("périmée, justificatif seulement déposé : l'attestation est redemandée", () => {
+    const t = rendre(bloquee(), [
+      { type: "vigilance", statut: "conforme", expireAt: HIER },
+      { type: "immatriculation", statut: "deposee" },
+    ]);
+    expect(t).toContain("Une pièce manque pour vous verser : votre attestation de vigilance.");
+    expect(t).not.toContain("Nous avons reçu vos pièces");
+  });
+
+  it("encore valide, justificatif déposé : à nous de vérifier", () => {
+    const t = rendre(bloquee(), [
+      { type: "vigilance", statut: "conforme", expireAt: DEMAIN },
+      { type: "immatriculation", statut: "deposee" },
+    ]);
+    expect(t).toContain("Nous avons reçu vos pièces.");
+  });
+});
+
+describe("virements gelés : aucune promesse ne reste", () => {
+  const prime = (sur: Record<string, unknown>) => {
+    const v = vue([ligne("0001")]);
+    const c = {
+      ...v.entreprises[0]!.commissions[0]!,
+      numeroFacture: null,
+      factureLe: null,
+      echeanceLe: null,
+      prime: true as const,
+      ...sur,
+    };
+    return {
+      ...v,
+      virements: [],
+      entreprises: [],
+      horsEntreprise: [c],
+      virementsGeles: "confirmee" as const,
+    } as EspaceCommissionsVue;
+  };
+
+  it("vente en examen : plus de date de virement", () => {
+    const v = prime({
+      etat: "due",
+      verification: { phase: "en_cours", avantLe: new Date("2027-01-10T10:00:00Z") },
+    });
+    const t = rendre(v);
+    expect(t).not.toContain("10 janvier 2027");
+    expect(t).toContain("En cours de vérification.");
+  });
+
+  it.each(["facture_a_envoyer", "facture_a_controler"])(
+    "prime « %s » : ni délai de 30 jours ni virement annoncé",
+    (etat) => {
+      const t = rendre(prime({ etat }));
+      expect(t).toContain("Prime validée.");
+      expect(t).not.toMatch(/30 jours après|Nous la payons|nous la payons|Nous ferons le virement/);
+    },
+  );
+});
+
+describe("tiroir « Pourquoi ce montant ? », pièces déposées", () => {
+  it("dit « vérifié vos pièces », jamais qu'on les attend encore", () => {
+    const base = vue([ligne("0001")]).entreprises[0]!.commissions[0]!;
+    const html = renderToStaticMarkup(
+      <ul>
+        <LigneCommission
+          c={{
+            ...base,
+            etat: "facture_a_controler",
+            prime: true,
+            piecesAttendues: true,
+            numeroFacture: null,
+          }}
+          entreprise={null}
+          contexte={contexte}
+          piecesRecues
+        />
+      </ul>,
+    );
+    const tiroir = texte(html.slice(html.indexOf("<details")));
+    expect(tiroir).toContain("quand nous aurons vérifié vos pièces");
+    expect(tiroir).not.toContain("quand nous aurons aussi vos pièces");
   });
 });
 

@@ -14,6 +14,10 @@ import { z } from "zod";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { REGIONS } from "@/content/regions";
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
+import {
+  evaluerDepense,
+  type AvertissementDepense,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 import {
   ajouteJours,
@@ -179,6 +183,10 @@ export interface ChampsBruts {
   readonly debut?: string | undefined;
   /** Rythme affiché au récapitulatif (champ caché de contrôle). */
   readonly rythmeAffiche?: string | undefined;
+  /** Relecture obligatoire affichée au récapitulatif, « 1 » ou « 0 » (champ caché de contrôle). */
+  readonly relectureAffiche?: string | undefined;
+  /** Montant maximal affiché au récapitulatif (champ caché de contrôle). */
+  readonly maxAffiche?: string | undefined;
   /** Jeton à usage unique du récapitulatif. */
   readonly jeton?: string | undefined;
 }
@@ -243,6 +251,8 @@ export function champsDepuisPaires(paires: Iterable<readonly [string, unknown]>)
     rythme: un["rythme"],
     debut: un["debut"],
     rythmeAffiche: un["rythmeAffiche"],
+    relectureAffiche: un["relectureAffiche"],
+    maxAffiche: un["maxAffiche"],
     jeton: un["jeton"],
   };
 }
@@ -320,6 +330,11 @@ export interface ContexteNouvelle {
   readonly coutMaxParContenuUsd?: number;
   /** Budget du jour en dollars ; `null` = inconnu. */
   readonly budgetJour: { readonly valeur: number | null; readonly brideur: string } | null;
+  /** Dépense du jour ; absent = 0, `null` = registre illisible. */
+  readonly depenseJourUsd?: number | null;
+  readonly resteJourClaudeUsd?: number | null;
+  /** Reste du mois ; absent ou `null` = non connu. */
+  readonly resteMoisUsd?: number | null;
   readonly relectureObligatoire: boolean;
 }
 
@@ -355,6 +370,8 @@ export interface Recapitulatif {
   readonly finAuPlusTot: boolean;
   readonly relectureObligatoire: boolean;
   readonly alertes: ReadonlyArray<string>;
+  /** Dépense à confirmer par une case cochée ; `null` = rien à confirmer. */
+  readonly avertissement: AvertissementDepense | null;
 }
 
 export type Plan =
@@ -494,26 +511,40 @@ export function rythmeSimultaneDuPlan(
 }
 
 /**
- * Refus de budget d'un LANCEMENT : le rythme simultané du plan, ajouté à ce que les autres campagnes
- * engagent déjà, ne doit pas réserver (3 $ par contenu par défaut) plus que le budget du jour. Un budget absent,
- * nul ou illisible BLOQUE : ce n'est pas une absence de limite. `null` = rien à refuser.
+ * Alerte de budget d'un LANCEMENT : le rythme simultané du plan, ajouté à ce que les autres campagnes
+ * engagent déjà, réserve (3 $ par contenu par défaut) plus que le budget du jour. JAMAIS un refus :
+ * le coût n'est pas bloquant, il se confirme (`confirmation-depense`). `null` = rien à signaler.
  */
-export function refusBudget(
+export function alerteBudget(
   ctx: Pick<ContexteNouvelle, "budgetJour" | "dejaUtiliseJour" | "coutMaxParContenuUsd">,
   rythmeTotal: number,
 ): string | null {
   const budget = ctx.budgetJour?.valeur;
   if (budget == null || !Number.isFinite(budget) || budget <= 0) {
-    return "Budget du jour non réglé : fixez-le dans les réglages avant de lancer. Vous pouvez garder la campagne en brouillon.";
+    return "Budget du jour non réglé.";
   }
   const reserve = reservationJourUsd(ctx, rythmeTotal);
   if (reserve <= budget) return null;
-  return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
+  return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}).`;
+}
+
+/** Ce qui reste du budget du jour ; `null` = non connu (budget non réglé ou registre illisible). */
+export function resteJourUsd(
+  ctx: Pick<ContexteNouvelle, "budgetJour" | "depenseJourUsd" | "resteJourClaudeUsd">,
+): number | null {
+  const budget = ctx.budgetJour?.valeur;
+  if (budget == null || !Number.isFinite(budget) || budget <= 0) return null;
+  if (ctx.depenseJourUsd === null) return null;
+  const reste = Math.max(0, budget - (ctx.depenseJourUsd ?? 0));
+  return ctx.resteJourClaudeUsd == null ? reste : Math.min(reste, ctx.resteJourClaudeUsd);
 }
 
 /** Refus « plafond commun épuisé » : même phrase pour le formulaire court et le contrôle commun. */
-export function messagePlafondEpuise(plafond: number, deja: number): string {
-  return `Le plafond commun de ${plafond} par jour est déjà épuisé par les autres campagnes (${deja}) : lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.`;
+export function messagePlafondEpuise(plafond: number, deja: number, reprise = false): string {
+  const suite = reprise
+    ? "la reprendre le dépasserait. Libérez du rythme."
+    : "lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.";
+  return `Le plafond commun de ${plafond} par jour est déjà épuisé par les autres campagnes (${deja}) : ${suite}`;
 }
 
 const LONGUEUR_MAX_RETOUR = 60;
@@ -645,10 +676,13 @@ export function planifierNouvelle(
   const coutMaxParContenuUsd = ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD;
   const coutMaxUsd = n * coutMaxParContenuUsd;
   const rythmeTotal = rythmeSimultaneDuPlan(campagnes);
-  const refusLancement = refusBudget(ctx, rythmeTotal);
-  if (options.lancer && refusLancement !== null) return { ok: false, message: refusLancement };
-  // Même formule que le refus : l'alerte et le blocage ne peuvent pas diverger.
-  if (refusLancement !== null) alertes.push(`${refusLancement} (le brouillon reste permis)`);
+  const avertissement = evaluerDepense({
+    estimeUsd: coutAfficheUsd(n),
+    maxUsd: coutMaxUsd,
+    resteJourUsd: resteJourUsd(ctx),
+    resteMoisUsd: ctx.resteMoisUsd ?? null,
+    alerteReservation: alerteBudget(ctx, rythmeTotal),
+  });
   if (reste < 1) {
     alertes.push(
       `Le plafond commun de ${ctx.plafondGenerationJour} par jour est déjà épuisé : le lancement serait refusé.`,
@@ -690,6 +724,7 @@ export function planifierNouvelle(
       finAuPlusTot: rythmeReel < entrees.rythme,
       relectureObligatoire: ctx.relectureObligatoire,
       alertes,
+      avertissement,
     },
   };
 }

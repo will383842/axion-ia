@@ -66,7 +66,7 @@
         ],
         "paragraphes": [
           "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
-          "Interrogez aussi votre compagnie ou courtier grossiste, de préférence par écrit."
+          "Interrogez aussi votre compagnie ou votre courtier grossiste, de préférence par écrit."
         ],
         "dessin": "fiche"
       }
@@ -331,7 +331,7 @@
           }
         ],
         "points": [
-          "Votre profession seule dit si votre catégorie d'intermédiaire peut exercer une autre activité.",
+          "Seules les règles de votre profession disent si votre catégorie d'intermédiaire peut exercer une autre activité.",
           "Ce texte est une information générale, pas un conseil.",
           "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation.",
           "Faites cette vérification avant de signer."
@@ -394,7 +394,7 @@
     },
     {
       "question": "Puis-je signaler à Axion-IA.com une entreprise que j'assure déjà ?",
-      "reponse": "Oui, avec son accord et si la société ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
+      "reponse": "Oui, avec son accord et si Axion-IA.com ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
       "sources": [
         {
           "type": "site",
@@ -435,7 +435,7 @@
       ]
     },
     {
-      "question": "Combien rapporte à un assureur une Journée IA commandée par un client ?",
+      "question": "Combien touche un courtier quand son client commande une Journée IA ?",
       "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
       "sources": [
         {
@@ -451,7 +451,7 @@
       ]
     },
     {
-      "question": "Comment un assureur aborde-t-il l'IA avec le dirigeant qu'il assure ?",
+      "question": "Comment un courtier aborde-t-il l'IA avec un dirigeant qu'il conseille ?",
       "reponse": "Partez de ce qu'il raconte à l'échéance : saisies, plannings, courriers. Proposez alors de transmettre ses coordonnées à Axion-IA.com, avec son accord.",
       "sources": [
         {
@@ -523,7 +523,7 @@
     }
   ],
   "challenges": {
-    "intertitre": "Assureurs : les challenges respectent-ils vos clients ?",
+    "intertitre": "Courtiers : les challenges respectent-ils vos clients ?",
     "accent": "challenges",
     "texte": "Vous choisissez qui vous présentez, avec son accord. Un challenge compte les Journées IA facturées puis payées ; selon son règlement, une prime peut s'ajouter à la commission, sans toucher à vos contrats d'assurance."
   }

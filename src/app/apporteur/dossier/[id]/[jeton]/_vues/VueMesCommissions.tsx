@@ -8,6 +8,7 @@ import type {
   EspaceCommissionsVue,
   VirementAVenirVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { argentEnAttente } from "@/features/apporteurs-reseau/gel-affichage";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
@@ -18,6 +19,7 @@ import {
   texteEtat as texteEtatSeul,
   texteEtatAvecReste as texteEtatDeclaration,
 } from "../textes-declaration";
+import { ACCUEIL } from "./textes-accueil";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { SectionRelevesVue } from "./SectionRelevesVue";
@@ -46,11 +48,13 @@ function lienPiece(ctx: ContexteEspace, numero: string, libelle: string) {
   );
 }
 
-function Ligne({ c }: { c: CommissionVue }) {
+/** `gele` : changement de compte en cours, aucune date de versement. */
+function Ligne({ c, gele }: { c: CommissionVue; gele: boolean }) {
   const texte = texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? date(c.factureLe) : null,
-    echeanceLe: c.echeanceLe ? date(c.echeanceLe) : null,
+    echeanceLe: c.echeanceLe && !gele ? date(c.echeanceLe) : null,
+    sansDate: gele,
     verseeLe: c.verseeLe ? date(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
@@ -70,7 +74,16 @@ function Ligne({ c }: { c: CommissionVue }) {
       ) : null}
       <p>{texte}</p>
       {c.piecesAttendues ? <p>{T.piecesAussi}</p> : null}
-      {c.verification ? <p>{texteVerification(c.verification, date)}</p> : null}
+      {c.verification ? (
+        <p>
+          {texteVerification(
+            gele && c.verification.phase === "en_cours"
+              ? { phase: "en_cours", avantLe: null }
+              : c.verification,
+            date,
+          )}
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -112,6 +125,8 @@ export function VueMesCommissions({
   sousContrat: boolean;
 }): React.JSX.Element {
   const hrefGrille = lienDocument(contexte, "/commissions");
+  // Virements gelés : ni montant annoncé ni date, la phrase d'attente à leur place.
+  const gele = !!vue.virementsGeles && argentEnAttente(vue);
   const contenu = (
     <>
       <a href={lienOnglet(contexte, "")} className={LIEN}>
@@ -119,19 +134,25 @@ export function VueMesCommissions({
       </a>
       <p className="text-fg-soft mt-2 text-[17px]">{T.sousTitre}</p>
 
-      {vue.virements.length > 0 ? (
+      {gele || vue.virements.length > 0 ? (
         <section className="mt-6" aria-labelledby="virement">
           <h2 id="virement" className="font-serif text-[22px] font-medium">
             {T.virementTitre}
           </h2>
-          {vue.versementMensuel?.resume.map((l) => (
-            <p key={l} className="mt-2 text-[17px] font-bold">
-              {l}
-            </p>
-          ))}
-          {vue.virements.map((v) => (
-            <Virement key={v.numero} v={v} ctx={contexte} />
-          ))}
+          {gele ? (
+            <p className="mt-2 text-[17px] font-bold">{ACCUEIL.virementGele}</p>
+          ) : (
+            <>
+              {vue.versementMensuel?.resume.map((l) => (
+                <p key={l} className="mt-2 text-[17px] font-bold">
+                  {l}
+                </p>
+              ))}
+              {vue.virements.map((v) => (
+                <Virement key={v.numero} v={v} ctx={contexte} />
+              ))}
+            </>
+          )}
         </section>
       ) : null}
 
@@ -162,7 +183,7 @@ export function VueMesCommissions({
                 {e.commissions.length > 0 ? (
                   <ul>
                     {e.commissions.map((c) => (
-                      <Ligne key={c.cle} c={c} />
+                      <Ligne key={c.cle} c={c} gele={gele} />
                     ))}
                   </ul>
                 ) : null}
@@ -190,7 +211,7 @@ export function VueMesCommissions({
                   </p>
                 ) : (
                   <ul>
-                    <Ligne c={c} />
+                    <Ligne c={c} gele={gele} />
                   </ul>
                 )}
               </li>

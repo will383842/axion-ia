@@ -161,7 +161,7 @@ describe("worker : plafonds Claude et brouillon d'équipe (R3, R5, R6)", () => {
   const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
 
   it("R3 : plafond_jour / plafond_mois reportent le job au lieu de le faire échouer", () => {
-    const iReport = src.indexOf('"BlogClaudeRefusError" &&');
+    const iReport = src.indexOf("const motifBudget = motifReportBudget(err)");
     const iEchec = src.indexOf('status: "failed",\n        errorMessage: errMsg');
     expect(iReport).toBeGreaterThan(0);
     expect(iReport).toBeLessThan(iEchec);

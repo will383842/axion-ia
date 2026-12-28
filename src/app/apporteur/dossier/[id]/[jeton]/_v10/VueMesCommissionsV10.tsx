@@ -66,7 +66,7 @@ export function VueMesCommissionsV10({
   dossier: {
     id: string;
     prenom: string;
-    pieces?: readonly Pick<PieceVue, "type" | "statut">[];
+    pieces?: readonly Pick<PieceVue, "type" | "statut" | "expireAt">[];
   };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;

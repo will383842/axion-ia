@@ -42,6 +42,7 @@ import {
 import { CLIENT_SECTORS } from "@/content/sectors";
 
 import type { PresetWizardSeed, ServiceSector } from "./preset-mapping";
+import type { AvertissementDepense } from "@/server/content-gen/campaigns/confirmation-depense";
 
 // ─── Éditeur de pondérations (axes multi-axes : activité/secteur/intention/audience)
 // Liste de lignes label + input %. Une somme = 0 → l'axe est inactif (réglage par
@@ -325,6 +326,9 @@ export function CampaignWizardV2({
   const [showAdvancedScope, setShowAdvancedScope] = useState(false);
   // Ciblage avancé multi-axes (étape 2) : activité / secteur client / audience.
   const [showMultiAxes, setShowMultiAxes] = useState(false);
+  // Dépense à confirmer, rendue par le serveur au clic sur « Lancer ».
+  const [confirmation, setConfirmation] = useState<AvertissementDepense | null>(null);
+  const [depenseConfirmee, setDepenseConfirmee] = useState(false);
 
   function update<K extends keyof WizardState>(key: K, value: WizardState[K]): void {
     setState((s) => ({ ...s, [key]: value }));
@@ -403,8 +407,18 @@ export function CampaignWizardV2({
           : {}),
         durationMode: state.durationMode,
         action,
+        ...(action === "launch" && confirmation
+          ? {
+              confirmationDepense: { confirmee: depenseConfirmee, montants: confirmation.montants },
+            }
+          : {}),
       });
       if (!result.ok) {
+        // Dépense à confirmer : on montre les montants, la case repart décochée.
+        if (action === "launch") {
+          setConfirmation(result.confirmation ?? null);
+          setDepenseConfirmee(false);
+        }
         // Refus métier : message affiché, saisie conservée.
         toast.error(result.message);
         update("submitting", false);
@@ -1092,6 +1106,26 @@ export function CampaignWizardV2({
               </dd>
             </div>
           </dl>
+          {confirmation ? (
+            <div className="mt-[var(--space-admin-5,12px)]">
+              <p role="alert" className="font-semibold">
+                {confirmation.titre ?? "Cette dépense peut dépasser le budget restant."}
+              </p>
+              <ul>
+                {confirmation.phrases.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+              <label className="flex items-center gap-[var(--space-admin-2,4px)]">
+                <input
+                  type="checkbox"
+                  checked={depenseConfirmee}
+                  onChange={(e) => setDepenseConfirmee(e.target.checked)}
+                />
+                Je confirme cette dépense
+              </label>
+            </div>
+          ) : null}
           <div className="mt-[var(--space-admin-5,12px)] flex flex-wrap gap-[var(--space-admin-3,6px)]">
             <button
               type="button"

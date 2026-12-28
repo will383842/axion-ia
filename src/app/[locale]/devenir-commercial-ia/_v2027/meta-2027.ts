@@ -26,12 +26,15 @@ export async function metaLandingApporteurs2027(financementAffichable: boolean):
   };
 }
 
+/** Titre propre à la page « indépendant » : elle ne reprend pas celui de la page principale. */
+const TITRE_META_INDEPENDANT = "Apporteur d’affaires indépendant IA · Axion-IA.com";
+
 /**
  * Métadonnées d'une page annexe (`annexes-2027.ts`), canonique vers elle-même.
  *  - `facebook` (`/apporteur-affaires`) : visible des moteurs de recherche, décision du dirigeant du 24/12/2026.
  *    Son titre et sa description restent ceux de l'ancienne page (`TUNNEL_FACEBOOK_META`), DISTINCTS de ceux de
  *    `/devenir-commercial-ia` : deux pages indexables ne portent jamais le même titre ni la même description.
- *  - `independant` : titre de la maquette, reste en `noindex, follow` (copie de la page principale).
+ *  - `independant` : titre propre, reste en `noindex, follow` (copie de la page principale).
  * Hors français, toujours `noindex, follow` : le texte n'existe qu'en français.
  */
 export async function metaAnnexeApporteurs2027(
@@ -41,7 +44,7 @@ export async function metaAnnexeApporteurs2027(
   const { title, description } =
     annexe === "facebook"
       ? TUNNEL_FACEBOOK_META
-      : { title: TITRE_META, description: DESCRIPTION_META };
+      : { title: TITRE_META_INDEPENDANT, description: DESCRIPTION_META };
   return {
     ...(await buildProductMetadata({
       locale: "fr",

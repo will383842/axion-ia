@@ -13,10 +13,12 @@ const h = vi.hoisted(() => ({
   revalider: vi.fn(),
   presentation: vi.fn(),
   envoyer: vi.fn(),
+  rediriger: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: h.revalider }));
+vi.mock("next/navigation", () => ({ redirect: h.rediriger }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "iphash" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: h.debit }));
@@ -37,7 +39,12 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.envoyer }));
 
-import { indiquerEssaiPersonneAction, indiquerRappelPersonneAction } from "../actions";
+import {
+  formulaireEssaiPersonne,
+  formulaireRappelPersonne,
+  indiquerEssaiPersonneAction,
+  indiquerRappelPersonneAction,
+} from "../actions";
 
 const APPORTEUR = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const DEMANDE = "11111111-1111-4111-8111-111111111111";
@@ -231,5 +238,35 @@ describe("indiquerEssaiPersonneAction : « J'ai essayé, pas de réponse »", ()
     await indiquerRappelPersonneAction(fd());
     expect(h.debit.mock.calls[0]![0]).toBe("apporteur-demandes:essai:iphash");
     expect(h.debit.mock.calls[1]![0]).toBe("apporteur-demandes:rappel:iphash");
+  });
+});
+
+describe("formulaires de la page : jamais de refus muet", () => {
+  const PAGE = `/apporteur/dossier/${APPORTEUR}/jeton/demandes`;
+  const refus = (code: string) => `${PAGE}?geste=${code}&demande=${DEMANDE}#demande-${DEMANDE}`;
+
+  it("trop d'essais : « J'ai parlé » et « J'ai essayé » le disent", async () => {
+    h.debit.mockResolvedValue({ allowed: false });
+    await formulaireRappelPersonne(fd());
+    await formulaireEssaiPersonne(fd());
+    expect(h.rediriger.mock.calls).toEqual([[refus("geste_refuse")], [refus("essai_refuse")]]);
+  });
+
+  it("réglage éteint : la phrase « pas disponible »", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    await formulaireRappelPersonne(fd());
+    expect(h.rediriger).toHaveBeenCalledWith(refus("geste_indisponible"));
+  });
+
+  it("succès : retour à la page SANS code, l'ancien message d'échec disparaît", async () => {
+    await formulaireRappelPersonne(fd());
+    await formulaireEssaiPersonne(fd());
+    const propre = `${PAGE}#demande-${DEMANDE}`;
+    expect(h.rediriger.mock.calls).toEqual([[propre], [propre]]);
+  });
+
+  it("succès avec un lien mal formé : aucune redirection", async () => {
+    await formulaireRappelPersonne(fd({ jeton: "a/b" }));
+    expect(h.rediriger).not.toHaveBeenCalled();
   });
 });

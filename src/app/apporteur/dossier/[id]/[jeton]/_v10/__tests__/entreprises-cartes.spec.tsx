@@ -1,5 +1,6 @@
 // DS-6 : « Mes entreprises » dans le nouveau design : cartes groupées par état et feuille « Déclarer ».
 // Rendu serveur, sans navigateur. Écrit AVANT le code (rouge d'abord).
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -148,7 +149,7 @@ afterEach(() => {
 });
 
 describe("groupes par état, avec intertitres", () => {
-  it("quatre groupes dans l'ordre : à suivre, protégées, terminées, pas disponible", async () => {
+  it("quatre groupes dans l'ordre : à suivre, protégées, terminées, non disponible", async () => {
     const html = await vue();
     const titres = [...html.matchAll(/<h2[^>]*data-intertitre[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
       texte(m[1]!).trim(),
@@ -157,7 +158,7 @@ describe("groupes par état, avec intertitres", () => {
       "À suivre en ce moment",
       "Réservées et confirmées",
       "Terminées",
-      "Pas disponible",
+      "Non disponible",
     ]);
   });
 
@@ -168,7 +169,7 @@ describe("groupes par état, avec intertitres", () => {
     expect(noms("À suivre en ce moment")).toEqual(["a", "b", "c"]);
     expect(noms("Réservées et confirmées")).toEqual(["d", "e"]);
     expect(noms("Terminées")).toEqual(["f"]);
-    expect(noms("Pas disponible")).toEqual(["g"]);
+    expect(noms("Non disponible")).toEqual(["g"]);
   });
 
   it("l'ancienne liste n'est plus rendue en V10 ; une seule lecture des déclarations", async () => {
@@ -180,7 +181,7 @@ describe("groupes par état, avec intertitres", () => {
     h.declarations = [decl("a", "a_l_etude")];
     const t = texte(await vue());
     expect(t).toContain("À suivre en ce moment");
-    expect(t).not.toContain("Pas disponible");
+    expect(t).not.toContain("Non disponible");
     expect(t).not.toMatch(/Terminées[^0-9]*Terminées/);
   });
 
@@ -188,7 +189,7 @@ describe("groupes par état, avec intertitres", () => {
     ["suivre", ["a", "b", "c"]],
     ["protegees", ["d", "e"]],
     ["terminees", ["f"]],
-  ])("?etat=%s : seul ce groupe est rendu, jamais « Pas disponible »", async (etat, ids) => {
+  ])("?etat=%s : seul ce groupe est rendu, jamais « Non disponible »", async (etat, ids) => {
     const html = await vue(etat);
     expect([...html.matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1])).toEqual(ids);
     expect(html).not.toContain('data-carte="g"');
@@ -423,6 +424,11 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(await vue())).not.toContain("En cours de vérification");
     h.lireExamen.mockRejectedValue(new Error("panne fictive"));
     expect(texte(await vue())).toMatch(/Commission due\s+500,00 €/);
+    // La panne n'est jamais muette.
+    expect(signalerErreurReseau).toHaveBeenCalledWith(
+      "espace entreprises : lecture de l'examen impossible",
+      expect.any(Error),
+    );
   });
 
   it("le fichier de la carte n'importe ni regles.ts ni aucun calcul de commission", () => {
@@ -443,9 +449,9 @@ describe("« Terminées » : la commission lue du figé", () => {
   });
 });
 
-describe("« Pas disponible » : grisé, discret, sans cause", () => {
+describe("« Non disponible » : grisé, discret, sans cause", () => {
   it("la carte est grisée et n'énonce aucune cause", async () => {
-    const carte = groupe(await vue(), "Pas disponible");
+    const carte = groupe(await vue(), "Non disponible");
     expect(carte).toMatch(/text-fg-soft/);
     expect(texte(carte)).toContain("Garage du Pont");
     expect(texte(carte)).not.toMatch(
@@ -509,7 +515,7 @@ describe("accès et isolation", () => {
     const html = renderToStaticMarkup(
       await EntreprisesPage({ params: Promise.resolve({ id: ID, jeton: JETON }) }),
     );
-    expect(texte(html)).toContain("Pas disponible");
+    expect(texte(html)).toContain("Non disponible");
     expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
   });
 });

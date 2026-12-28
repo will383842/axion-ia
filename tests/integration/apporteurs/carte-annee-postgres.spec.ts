@@ -167,7 +167,12 @@ describe.skipIf(!jetable)("carte de l'année sur Postgres réel", () => {
       })
     ).map((c) => c.montantCents);
 
-  const creer = async (id: string, niveau: "annuel" | "mensuel", debut: string, fin: string) => {
+  const creer = async (
+    id: string,
+    niveau: "annuel" | "mensuel" | "temps_fort",
+    debut: string,
+    fin: string,
+  ) => {
     const regle = {
       titre: `Essai ${niveau}`,
       debutLe: debut,
@@ -330,5 +335,24 @@ describe.skipIf(!jetable)("carte de l'année sur Postgres réel", () => {
     await constat.constaterChallenges(new Date("2020-04-02T07:00:00Z"), { challengeId: mensuelId });
     expect(await prisma.challengePrime.count({ where: { challengeId, apporteurId: b } })).toBe(1);
     expect(await primeDe(b, mensuelId)).toMatchObject({ montantHtCents: 11_100 });
+  });
+
+  it("temps fort de trois mois : la prime naît au niveau atteint ; de deux mois : après la fin", async () => {
+    const [long, court] = [randomUUID(), randomUUID()];
+    await creer(long, "temps_fort", "2020-03-01", "2020-05-31");
+    await creer(court, "temps_fort", "2020-07-01", "2020-08-31");
+    const e = await nouvelApporteur();
+    await commande(e, 2, "2020-03-05", "2020-03-10");
+    await commande(e, 2, "2020-07-02", "2020-07-03");
+    const passer = (id: string, jour: string) =>
+      constat.constaterChallengesAvecEtat(new Date(`${jour}T07:00:00Z`), { challengeId: id });
+    const nees = (id: string) =>
+      prisma.challengePrime.count({ where: { challengeId: id, apporteurId: e } });
+    await passer(long, "2020-03-12");
+    expect(await nees(long)).toBe(1);
+    await passer(court, "2020-07-10");
+    expect(await nees(court)).toBe(0);
+    await passer(court, "2020-09-01");
+    expect(await nees(court)).toBe(1);
   });
 });

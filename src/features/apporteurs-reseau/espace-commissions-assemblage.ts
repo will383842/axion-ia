@@ -7,7 +7,13 @@
  * Aucun total, compteur, objectif ni classement n'est produit.
  */
 
-import { cleDuGroupe, groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affiche";
+import {
+  cleDe,
+  cleDuGroupe,
+  groupesDeVersement,
+  phraseDuGroupe,
+  quandVerse,
+} from "./versement-affiche";
 import { PREFIXE_PALIER_REPRISE } from "./releve-mensuel/calcul";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
@@ -471,6 +477,10 @@ export function assemblerEspaceCommissions(e: {
     auDix: boolean;
     /** Par pièce : le VRAI paiement (Journée qui atteint le niveau, pour une prime). */
     paiements: ReadonlyMap<string, Date>;
+    /** Pièces de primes vérifiées après le paiement : combien de primes. */
+    verifiees?: ReadonlyMap<string, number>;
+    /** Pièces dont une prime est due un autre mois que le paiement du client. */
+    dues?: ReadonlyMap<string, { primes: number; commissions: boolean }>;
   };
   /**
    * Lot 5-E8 : reçoit, À CÔTÉ de la vue (jamais dedans), l'identifiant de la commission derrière chaque
@@ -742,6 +752,8 @@ export function assemblerEspaceCommissions(e: {
             paiement: e.versementMensuel!.paiements.get(v.numero) ?? v.factureLe,
             echeance: e.recues?.get(v.numero)?.echeanceLe ?? v.echeanceLe,
             auDix: !!e.echeancesContrat?.has(v.numero),
+            verifiees: e.versementMensuel!.verifiees?.get(v.numero),
+            dues: e.versementMensuel!.dues?.get(v.numero),
           },
         ]),
       )
@@ -773,7 +785,7 @@ export function assemblerEspaceCommissions(e: {
         return {
           ...v,
           versement: quandVerse(f, e.maintenant).phrase,
-          ...(premier && cleDuGroupe(f, e.maintenant) === `${premier.mois}|${premier.court}`
+          ...(premier && cleDuGroupe(f, e.maintenant) === cleDe(premier)
             ? { duProchain: true as const }
             : {}),
         };

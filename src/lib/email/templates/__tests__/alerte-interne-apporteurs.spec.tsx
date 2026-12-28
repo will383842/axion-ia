@@ -78,6 +78,24 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
     },
   );
 
+  it("🔴 la fiche d'un candidat (contrat demandé) : le bouton y mène", async () => {
+    process.env["ADMIN_URL_PREFIX"] = "console-prod-zz91";
+    const id = "11111111-1111-4111-8111-111111111111";
+    const { html } = await rendre({ ...AVEC, chemin: `contacts/commercial/${id}` });
+    expect(html).toContain(`/fr/console-prod-zz91/contacts/commercial/${id}`);
+    expect(html).toContain("Ouvrir la fiche");
+    expect(html).not.toContain("Ouvrir les apporteurs");
+  });
+
+  it.each(["contacts/commercial", "contacts/messages/abc", "contacts/commercial/../x"])(
+    "un chemin de contacts autre qu'une fiche candidat (%s) est ignoré",
+    async (chemin) => {
+      process.env["ADMIN_URL_PREFIX"] = "console-prod-zz91";
+      const { html } = await rendre({ ...AVEC, chemin });
+      expect(html).not.toContain("/contacts/");
+    },
+  );
+
   it("rubrique sans chemin : liste des apporteurs", async () => {
     process.env["ADMIN_URL_PREFIX"] = "console-prod-zz91";
     const { html } = await rendre({ ...BASE, rubrique: "apporteurs" });

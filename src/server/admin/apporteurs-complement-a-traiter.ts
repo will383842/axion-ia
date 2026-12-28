@@ -5,10 +5,19 @@
  *
  * La pastille du menu lit la même chose : `totalDeLEcran`.
  */
+import {
+  JOURS_ALERTE_CONTESTATION,
+  lireContestationsSansReponse,
+  lireMessagesSansReponse,
+} from "@/features/apporteurs-reseau/messages-recus";
 import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
 import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
+import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
+import { primesSurFactureActives } from "@/features/apporteurs-reseau/interrupteur-primes-sur-facture";
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
 import { lireAnnulationsConsole } from "@/features/apporteurs-reseau/annulations-console";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { listerDemandesConsole } from "@/features/apporteurs-reseau/requetes-changements-iban";
@@ -26,6 +35,15 @@ import {
   type CleFileATraiter,
   type CompteursATraiter,
 } from "@/server/admin/apporteurs-compteurs-a-traiter";
+import {
+  FILE_AVENANTS_A_ENREGISTRER,
+  candidatsAAppeler,
+  compterVentesSansOrigineDite,
+  compterVirementsGeles,
+  lireAdressesContestees,
+  lireAutofacturesBloquees,
+  lireAvenantsAEnregistrer,
+} from "@/server/admin/apporteurs-files-oubliees";
 
 export const FAMILLES_A_TRAITER = [
   "Dossiers",
@@ -47,6 +65,8 @@ export interface AjoutATraiter {
   href: string;
   /** `null` : la lecture a échoué. */
   nombre: number | null;
+  /** La lecture est plafonnée et le plafond est atteint : « 100 ou plus ». */
+  ouPlus?: boolean;
   plusAncien: Date | null;
   /** Délai propre à ce geste, en jours (défaut : `JOURS_AVANT_RETARD`). */
   delaiJours?: number;
@@ -54,6 +74,7 @@ export interface AjoutATraiter {
 
 interface Mesure {
   nombre: number;
+  ouPlus?: boolean;
   plusAncien: Date | null;
 }
 
@@ -113,7 +134,8 @@ export async function lireComplementATraiter(
   maintenant: Date = new Date(),
   /** `contrats` : réservé aux administrateurs (ligne « Contrats sans preuve enregistrée »). */
   /** `echeances` : l'écran seulement (la pastille du menu ne lit que des nombres). */
-  options: { contrats?: boolean; echeances?: boolean } = {},
+  /** `origines` : réservé au super administrateur (l'écran « Origine des ventes » l'est). */
+  options: { contrats?: boolean; echeances?: boolean; origines?: boolean } = {},
 ): Promise<{
   ajouts: AjoutATraiter[];
   ages: Partial<Record<CleFileATraiter, Date | null>>;
@@ -179,11 +201,14 @@ export async function lireComplementATraiter(
     }),
     challengesConsoleActifs()
       ? ou(async () => {
-          const l = await prisma.challengePrime.findMany({
-            where: { statut: "a_valider" },
-            select: { creeAt: true },
-          });
-          return mesurer(l.map((x) => x.creeAt));
+          const [l, complements] = await Promise.all([
+            prisma.challengePrime.findMany({
+              where: { statut: "a_valider" },
+              select: { creeAt: true },
+            }),
+            lireComplementsAValider(),
+          ]);
+          return mesurer([...l, ...complements].map((x) => x.creeAt));
         })
       : Promise.resolve(undefined),
     // Même sélection que la pastille « Entreprises présentées » et que la liste de l'écran.
@@ -223,6 +248,7 @@ export async function lireComplementATraiter(
     nombre: m?.nombre ?? null,
     plusAncien: m?.plusAncien ?? null,
     ...(delaiJours === undefined ? {} : { delaiJours }),
+    ...(m?.ouPlus ? { ouPlus: true } : {}),
   });
 
   const ajouts: AjoutATraiter[] = [
@@ -269,6 +295,41 @@ export async function lireComplementATraiter(
       7,
     ),
   ];
+  // Messages des apporteurs : le lien ouvre les échanges du plus ancien resté sans réponse.
+  const messages = async (
+    cle: string,
+    libelle: string,
+    aide: string,
+    lire: () => Promise<Array<{ apporteurId: string; receivedAt: Date }>>,
+    delaiJours?: number,
+  ) => {
+    const l = await lire().catch(() => null);
+    const premier = l?.[0];
+    return ligne(
+      cle,
+      "Messages",
+      libelle,
+      aide,
+      premier ? `/apporteurs/${premier.apporteurId}?onglet=echanges` : "/apporteurs",
+      l ? mesurer(l.map((x) => x.receivedAt)) : null,
+      delaiJours,
+    );
+  };
+  ajouts.push(
+    await messages(
+      "messages-sans-reponse",
+      "Messages sans réponse",
+      "Sans réponse notée. Le lien ouvre le plus ancien : répondez, puis « Répondu ».",
+      lireMessagesSansReponse,
+    ),
+    await messages(
+      "contestations",
+      "Contestations à répondre",
+      "Réponse motivée due sous 30 jours.",
+      lireContestationsSansReponse,
+      JOURS_ALERTE_CONTESTATION,
+    ),
+  );
   if (options.contrats) {
     ajouts.push(
       ligne(
@@ -308,6 +369,7 @@ export async function lireComplementATraiter(
       ),
     );
   }
+  ajouts.push(...(await filesOubliees(ligne, retires, maintenant, options.origines === true)));
   const retard =
     options.echeances && versementMensuelActif()
       ? await versementEnRetard(maintenant).catch(() => undefined)
@@ -319,10 +381,198 @@ export async function lireComplementATraiter(
   };
 }
 
-/** Le total de l'écran, et de la pastille du menu : toutes les lignes, une lecture en panne ignorée. */
+type Ligne = (
+  cle: string,
+  famille: FamilleATraiter,
+  libelle: string,
+  aide: string,
+  chemin: string,
+  m: Mesure | null,
+  delaiJours?: number,
+) => AjoutATraiter;
+
+/**
+ * Les files sans ligne jusque-là. Une file dont le réglage est éteint n'est ni lue ni montrée ; une
+ * lecture en panne ne touche que sa propre ligne.
+ */
+async function filesOubliees(
+  ligne: Ligne,
+  retires: ReadonlySet<string>,
+  maintenant: Date,
+  origines: boolean,
+): Promise<AjoutATraiter[]> {
+  const sans = (n: number): Mesure => ({ nombre: n, plusAncien: null });
+  const files: Array<{
+    actif?: boolean;
+    args: [string, FamilleATraiter, string, string, string];
+    lire: () => Promise<Mesure>;
+    delai?: number;
+  }> = [
+    {
+      args: [
+        FILE_AVENANTS_A_ENREGISTRER,
+        "Dossiers",
+        "Avenants acceptés à enregistrer",
+        "Sans effet tant que vous ne les avez pas enregistrés.",
+        `/apporteurs?file=${FILE_AVENANTS_A_ENREGISTRER}`,
+      ],
+      lire: async () => mesurer((await lireAvenantsAEnregistrer(retires)).map((a) => a.accepteAt)),
+    },
+    {
+      args: [
+        "candidats-a-appeler",
+        "Dossiers",
+        "Candidats à appeler",
+        "Contrat sans signature, ou rappel prévu arrivé.",
+        "/contacts/commercial?onglet=a-appeler",
+      ],
+      lire: async () => sans(await candidatsAAppeler(retires, maintenant)),
+    },
+    {
+      args: [
+        "registre-en-defaut",
+        "Dossiers",
+        "Entreprises fermées au registre",
+        "Apporteurs sous contrat dont l'entreprise n'est plus active.",
+        "/apporteurs/registre",
+      ],
+      lire: async () => {
+        const l = await prisma.apporteurControleRegistre.findMany({
+          where: { etat: { not: "active" } },
+          select: { etatDepuis: true },
+        });
+        return mesurer(l.map((x) => x.etatDepuis));
+      },
+    },
+    {
+      actif: changementEmailActif(),
+      args: [
+        "adresses-contestees",
+        "Dossiers",
+        "Adresses contestées à vérifier",
+        "Accès coupé : appelez la personne.",
+        "/apporteurs",
+      ],
+      lire: async () => mesurer(await lireAdressesContestees()),
+    },
+    {
+      args: [
+        "commandes-a-attribuer",
+        "Argent",
+        "Commandes à attribuer",
+        "À décider sous 15 jours après l'encaissement.",
+        "/apporteurs/commissions#a-attribuer",
+      ],
+      // En retard à partir du 15e jour.
+      delai: 14,
+      lire: async () => {
+        const { lireCommandesAAttribuer, PLAFOND_COMMANDES_A_ATTRIBUER } =
+          await import("@/features/apporteurs-reseau/commandes-a-attribuer");
+        const m = mesurer((await lireCommandesAAttribuer()).map((c) => c.creeAt));
+        return { ...m, ouPlus: m.nombre >= PLAFOND_COMMANDES_A_ATTRIBUER };
+      },
+    },
+    {
+      actif: primesSurFactureActives(),
+      args: [
+        "factures-a-controler",
+        "Argent",
+        "Factures de primes à contrôler",
+        "Factures reçues, pas encore contrôlées.",
+        "/apporteurs/commissions#factures-recues",
+      ],
+      lire: async () => {
+        const l = await prisma.apporteurFactureRecue.findMany({
+          where: { statut: "a_controler" },
+          select: { saisieAt: true },
+        });
+        return mesurer(l.map((x) => x.saisieAt));
+      },
+    },
+    {
+      args: [
+        "autofactures-bloquees",
+        "Argent",
+        "Autofactures bloquées",
+        "Une donnée manque : la ligne dit laquelle.",
+        "/apporteurs/commissions?statut=due",
+      ],
+      lire: async () => mesurer(await lireAutofacturesBloquees()),
+    },
+    {
+      args: [
+        "virements-geles",
+        "Argent",
+        "Virements gelés",
+        "Changement de compte en cours : ne pas virer.",
+        "/apporteurs/commissions",
+      ],
+      lire: async () => sans(await compterVirementsGeles(maintenant)),
+    },
+    {
+      args: [
+        "virements-en-examen",
+        "Argent",
+        "Virements en examen",
+        "Un appel est en cours d'examen : décidez d'abord.",
+        "/apporteurs/commissions",
+      ],
+      lire: async () => {
+        const { lireVersementsEnExamen } =
+          await import("@/features/apporteurs-reseau/versements-en-examen");
+        return sans((await lireVersementsEnExamen(maintenant)).length);
+      },
+    },
+    {
+      args: [
+        "releves-prepares",
+        "Argent",
+        "Relevés préparés à envoyer",
+        "Ouvrez la période pour les envoyer.",
+        "/apporteurs/releves",
+      ],
+      lire: async () =>
+        sans(await prisma.releveMensuelApporteur.count({ where: { statut: "prepare" } })),
+    },
+    {
+      actif: origines && challengesConsoleActifs() && challengesPaliersActifs(),
+      args: [
+        "origines-a-dire",
+        "Challenges",
+        "Ventes dont l'origine reste à dire",
+        "L'origine décide de ce qui compte pour une prime.",
+        "/apporteurs/ventes-origine",
+      ],
+      lire: async () => sans(await compterVentesSansOrigineDite()),
+    },
+  ];
+  return Promise.all(
+    files
+      .filter((f) => f.actif !== false)
+      .map(async (f) => ligne(...f.args, await f.lire().catch(() => null), f.delai)),
+  );
+}
+
+/**
+ * Les lignes qui détaillent des commissions dues : « Commissions à verser » les compte déjà. Elles
+ * gardent leur ligne et leur nombre, mais n'entrent pas une seconde fois dans le total.
+ */
+const FILES_DEJA_DANS_A_VERSER: ReadonlySet<string> = new Set([
+  "autofactures-bloquees",
+  "virements-geles",
+  "virements-en-examen",
+]);
+
+/** Le total de la pastille du menu : chaque virement une seule fois, une lecture en panne ignorée. */
 export function totalDeLEcran(
   compteurs: CompteursATraiter,
-  ajouts: ReadonlyArray<Pick<AjoutATraiter, "nombre">>,
+  ajouts: ReadonlyArray<Pick<AjoutATraiter, "nombre"> & Partial<Pick<AjoutATraiter, "cle">>>,
 ): number {
-  return totalATraiter(compteurs) + ajouts.reduce((n, a) => n + (a.nombre ?? 0), 0);
+  return (
+    totalATraiter(compteurs) +
+    ajouts.reduce(
+      (n, a) => n + (FILES_DEJA_DANS_A_VERSER.has(a.cle ?? "") ? 0 : (a.nombre ?? 0)),
+      0,
+    )
+  );
 }

@@ -153,4 +153,25 @@ describe.skipIf(!jetable)("réseau apporteurs : écriture conditionnelle sur Pos
     await balayer(plus(3));
     expect(statuts).toEqual(["suspendu", "actif"]);
   });
+
+  it("dossier marqué essai après l'acquittement : retrait, puis plus rien", async () => {
+    const statuts: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const corps = JSON.parse(init.body as string) as Record<string, string>;
+        if (corps["reference_externe"] === `site:apporteur:${id}`) statuts.push(corps["statut"]!);
+        return reponse();
+      }),
+    );
+    const plus = (heures: number) => new Date(T0.getTime() + heures * 3_600_000);
+    await prisma.apporteurReseau.update({
+      where: { id },
+      data: { noteInterne: "ESSAI recette 28/12 : dossier d'essai" },
+    });
+    await balayer(plus(10));
+    await balayer(plus(24 * 9));
+    expect(statuts).toEqual(["termine"]);
+    await prisma.apporteurReseau.update({ where: { id }, data: { noteInterne: null } });
+  });
 });

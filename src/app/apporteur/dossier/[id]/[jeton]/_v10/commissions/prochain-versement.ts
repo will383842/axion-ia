@@ -5,6 +5,7 @@ import type {
   EspaceCommissionsVue,
   VirementAVenirVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { argentEnAttente } from "@/features/apporteurs-reseau/gel-affichage";
 
 import {
   dateAffichable,
@@ -46,22 +47,7 @@ export function prochainVersement(
   return { htCents: premier.montants?.htCents ?? null, quand: quandPour(premier, maintenant) };
 }
 
-const SANS_VERSEMENT: ReadonlySet<CommissionVue["etat"]> = new Set([
-  "versee",
-  "annulee",
-  "retenue",
-  "sans_commission",
-]);
-
-/** De l'argent attend-il un virement ? (dit s'il faut parler du gel). */
-export function argentEnAttente(vue: EspaceCommissionsVue): boolean {
-  return (
-    vue.virements.length > 0 ||
-    [...vue.entreprises.flatMap((e) => e.commissions), ...vue.horsEntreprise].some(
-      (c) => !SANS_VERSEMENT.has(c.etat) && !(c.etat === "reprise_deduite" && c.verseeLe),
-    )
-  );
-}
+export { argentEnAttente };
 
 const originales = new WeakMap<CommissionVue, CommissionVue>();
 
@@ -76,7 +62,13 @@ export function sansDatesSiGel(vue: EspaceCommissionsVue): EspaceCommissionsVue 
   if (!vue.virementsGeles) return vue;
   const sans = (c: CommissionVue): CommissionVue => {
     if (c.etat === "versee") return c;
-    const copie: CommissionVue = { ...c, versementSansDate: true };
+    const copie: CommissionVue = {
+      ...c,
+      versementSansDate: true,
+      ...(c.verification?.phase === "en_cours"
+        ? { verification: { phase: "en_cours" as const, avantLe: null } }
+        : {}),
+    };
     originales.set(copie, c);
     return copie;
   };

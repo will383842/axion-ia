@@ -210,19 +210,81 @@ describe("createCampaignFromWizard — cible totale (F159)", () => {
 });
 
 describe("createCampaignFromWizard — contrôle au lancement", () => {
-  it("lancement refusé (budget) : aucune création, message avec la voie brouillon", async () => {
+  it("budget dépassé : la confirmation est demandée, puis acceptée avec la case", async () => {
     contexteMock.mockReturnValue({
       plafondGenerationJour: 1000,
       dejaUtiliseJour: 0,
       budgetJour: { valeur: 2, brideur: "test" },
     });
     const r = await createCampaignFromWizard({ ...BASE });
-    expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.message).toMatch(/^Campagne non lancée : Budget du jour/);
-      expect(r.message).toContain("Vous pouvez cliquer « Enregistrer en brouillon ».");
-    }
+    if (r.ok || !r.confirmation) throw new Error("confirmation attendue");
+    expect(r.message).toContain("Je confirme cette dépense");
     expect(campaignCreateMock).not.toHaveBeenCalled();
+    const montants = r.confirmation.montants;
+
+    const sansCase = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: false, montants },
+    });
+    expect(sansCase.ok).toBe(false);
+    const perimes = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants: "1|2|3|4" },
+    });
+    expect(perimes.ok ? "" : perimes.message).toContain("Les chiffres ont changé");
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+
+    const fait = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants },
+    });
+    expect(fait.ok).toBe(true);
+    expect(campaignCreateMock).toHaveBeenCalledTimes(1);
+    const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+    expect(logActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({
+          confirmationDepense: expect.objectContaining({ resteJourUsd: 2 }),
+        }),
+      }),
+    );
+  });
+
+  it("total plus élevé que celui affiché, avertissement disparu : redemandé", async () => {
+    contexteMock.mockReturnValue({
+      plafondGenerationJour: 1000,
+      dejaUtiliseJour: 0,
+      budgetJour: { valeur: 2, brideur: "test" },
+    });
+    const vu = await createCampaignFromWizard({ ...BASE });
+    if (vu.ok || !vu.confirmation) throw new Error("confirmation attendue");
+    // Le coût par contenu double ET le budget est relevé : plus aucun avertissement.
+    contexteMock.mockReturnValue({
+      plafondGenerationJour: 1000,
+      dejaUtiliseJour: 0,
+      budgetJour: { valeur: 100_000, brideur: "test" },
+      coutMaxParContenuUsd: 6,
+    });
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants: vu.confirmation.montants },
+    });
+    if (r.ok || !r.confirmation) throw new Error("nouvelle confirmation attendue");
+    expect(r.message).toContain("Les chiffres ont changé");
+    expect(r.confirmation.phrases).toContain("Montant maximal : 900 $.");
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+
+    const sansCase = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: false, montants: r.confirmation.montants },
+    });
+    expect(sansCase.ok).toBe(false);
+    const fait = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants: r.confirmation.montants },
+    });
+    expect(fait.ok).toBe(true);
+    expect(campaignCreateMock).toHaveBeenCalledTimes(1);
   });
 
   it("brouillon : aucun verrou", async () => {

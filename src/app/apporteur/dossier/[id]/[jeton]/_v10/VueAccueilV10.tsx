@@ -9,6 +9,7 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
@@ -31,6 +32,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
+import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -64,6 +66,7 @@ import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
+import { piecesADeposer } from "./commissions/pieces-attendues";
 import { argentEnAttente, prochainVersement } from "./commissions/prochain-versement";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
@@ -117,6 +120,12 @@ async function demandesDAppel(apporteurId: string, maintenant: Date) {
   } catch {
     return { ...lu, ancre: "" };
   }
+}
+
+/** La page de l'avenant qui attend une réponse (contrat d'abord), ou `null`. */
+async function avenantAOuvrir(apporteurId: string): Promise<"/avenant" | "/avenant-page" | null> {
+  if (await avenantAttend(apporteurId)) return "/avenant";
+  return (await avenantPageEnAttente(apporteurId)) ? "/avenant-page" : null;
 }
 
 /** Un avenant « proposé » attend l'accord (une erreur de lecture : rien). */
@@ -224,7 +233,7 @@ export async function VueAccueilV10({
         )
       : Promise.resolve(null),
     commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-    enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
+    enConsole ? Promise.resolve(null) : avenantAOuvrir(dossier.id),
     enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
     etatReelDeLaPage(dossier),
     // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
@@ -250,6 +259,10 @@ export async function VueAccueilV10({
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
   ]);
 
+  // Identité ou RC pro refusée après la signature : redéposée ici. Le RIB passe par « Mon compte bancaire ».
+  const refusees = piecesRefuseesApresSignature(dossier.pieces);
+  const ribRefuse = dossier.pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
+
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil. Trois au plus,
   // sauf les gestes qui bloquent un contrat ou un versement : aucun n'est jamais coupé.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
@@ -273,8 +286,10 @@ export async function VueAccueilV10({
       texte: aFacturer.some((c) => c.factureRefusee) ? V.aFaireRefaire : V.aFaireFacture,
       href: lienDocument(contexte, "/mes-commissions"),
     });
-  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
-  if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
+  if (vigilance && piecesADeposer(dossier.pieces, maintenant).length > 0)
+    lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (refusees.length > 0) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   const gestes = lignes.length;
   if (demandes?.fenetreOuverte && !enConsole)
@@ -441,6 +456,52 @@ export async function VueAccueilV10({
                 ))}
               </ul>
             </Carte>
+          </section>
+        ) : null}
+
+        {refusees.length > 0 || ribRefuse ? (
+          <section
+            id="pieces-refusees"
+            aria-labelledby="titre-pieces-refusees"
+            className="mt-8 grid scroll-mt-20 gap-3"
+          >
+            <EnTeteSection id="titre-pieces-refusees" titre={ACCUEIL.piecesRefuseesTitre} />
+            {ribRefuse ? (
+              <p>
+                <a href="#compte" className={LIEN_LIGNE}>
+                  {ACCUEIL.ribRefuse}
+                </a>
+              </p>
+            ) : null}
+            <ul className="grid gap-3">
+              {refusees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                const piece = p
+                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
+                  : null;
+                const motifLibelle = p ? libelleMotif(p.motif) : null;
+                return contexte.mode === "console" ? (
+                  <PieceEtat
+                    key={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                ) : (
+                  <DepotPiece
+                    corps18
+                    key={t}
+                    id={contexte.id}
+                    jeton={contexte.jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={AIDE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                );
+              })}
+            </ul>
           </section>
         ) : null}
 

@@ -101,6 +101,7 @@ export function texteDeLaLigne(c: CommissionVue, auDix = false): string | null {
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
     piecesAttendues: c.piecesAttendues,
+    sansDate: c.versementSansDate,
   });
 }
 

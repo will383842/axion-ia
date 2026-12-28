@@ -77,7 +77,8 @@ function lireSomme(
   if (estPrimeChallenge(ligne)) {
     const prime = primes.get(ligne.factureId);
     const paye = prime?.seuilPayeLe ?? null;
-    const mois = moisDuPaiement(paye ?? emission);
+    // Le mois du versement : la dernière condition remplie. La règle du contrat, elle, suit le paiement.
+    const mois = moisDuPaiement(prime?.conditionsLe ?? paye ?? emission);
     const trente = echeancePaiement(emission, prime?.depart);
     if (!prime || prime.reglementSeul || regleEcheance(contrat, paye) === "trente_jours")
       return { ligne, echeance: trente, auDix: false, mois };

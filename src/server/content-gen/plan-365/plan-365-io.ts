@@ -129,6 +129,11 @@ export async function lireBudgetPlan365(
   if (process.env["CONTENT_GEN_BLOG_CLAUDE"] !== "true" || !typeClaudeAutorise("blog_from_title")) {
     return "non_applicable";
   }
+  return lireRestesClaude(maintenant);
+}
+
+/** Restes des plafonds du chemin Claude, sans regarder l'interrupteur. `null` = absent ou illisible. */
+export async function lireRestesClaude(maintenant: Date): Promise<BudgetCout | null> {
   try {
     const ligne = await prisma.providerConfig.findUnique({
       where: { provider: "anthropic" },
