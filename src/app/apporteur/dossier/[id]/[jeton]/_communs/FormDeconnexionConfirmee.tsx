@@ -6,16 +6,15 @@
 
 import type { ReactNode } from "react";
 
-import { TEXTES_CADRE } from "../_v10/textes-v10/cadre";
 import { seDeconnecterAction } from "../actions-deconnexion";
+import { QUESTION_DECONNEXION } from "./textes-communs";
 
 export function FormDeconnexionConfirmee({ children }: { children: ReactNode }) {
   return (
     <form
       action={seDeconnecterAction}
       onSubmit={(e) => {
-        const question = `${TEXTES_CADRE.deconnexionQuestion}\n${TEXTES_CADRE.deconnexionExplication}`;
-        if (!window.confirm(question)) e.preventDefault();
+        if (!window.confirm(QUESTION_DECONNEXION)) e.preventDefault();
       }}
     >
       {children}

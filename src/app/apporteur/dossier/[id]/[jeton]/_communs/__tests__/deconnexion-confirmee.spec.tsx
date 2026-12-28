@@ -10,6 +10,7 @@ vi.mock("../FormDeconnexionConfirmee", async (original) => {
   };
 });
 
+import { TEXTES_CADRE } from "../../_v10/textes-v10/cadre";
 import { EspaceCadre } from "../../EspaceCadre";
 import { FormDeconnexionConfirmee } from "../FormDeconnexionConfirmee";
 import { TEXTES_ACCES } from "../textes-acces";
@@ -31,7 +32,7 @@ describe("déconnexion", () => {
   it("la question du V10 ; « Annuler » ne déconnecte pas, « OK » déconnecte", async () => {
     const non = await envoyer(false);
     expect(non.confirm).toHaveBeenCalledWith(
-      "Se déconnecter ?\nTous vos liens d'accès seront coupés.",
+      `${TEXTES_CADRE.deconnexionQuestion}\n${TEXTES_CADRE.deconnexionExplication}`,
     );
     expect(non.preventDefault).toHaveBeenCalled();
     expect((await envoyer(true)).preventDefault).not.toHaveBeenCalled();

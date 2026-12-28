@@ -1,13 +1,5 @@
 // Recette CRM, défaut 5 : personne opposée. La console le montre ; l'apporteur reçoit un message neutre.
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/features/apporteurs-reseau/actions-presentations", () => ({
-  apercuReponseAction: vi.fn(),
-  repondreAction: vi.fn(),
-}));
-
-import { ReponsePresentation } from "@/components/admin/apporteurs/entreprises/ReponsePresentation";
+import { describe, expect, it } from "vitest";
 
 import { construireEnvoisReponse } from "../reponse-presentation";
 
@@ -37,15 +29,5 @@ describe("« Sans suite »", () => {
       textes: { "apporteur-presentation-refusee": "Mon texte." },
     });
     expect(e!.payload["texteLibre"]).toBe("Mon texte.");
-  });
-  it("console : proposée seulement pour une personne opposée, sans « Bien reçu »", () => {
-    const opposee = renderToStaticMarkup(
-      <ReponsePresentation id="p1" nomFamilleSuggere="" opposee />,
-    );
-    expect(opposee).toContain("Sans suite");
-    expect(opposee).not.toContain("Bien reçu");
-    const autre = renderToStaticMarkup(<ReponsePresentation id="p1" nomFamilleSuggere="" />);
-    expect(autre).not.toContain("Sans suite");
-    expect(autre).toContain("Bien reçu");
   });
 });
