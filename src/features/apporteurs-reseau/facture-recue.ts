@@ -20,7 +20,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lirePaliersDeLaVersion } from "./challenge-paliers";
-import { datePromisePrime, jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
+import { jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
+import { datePromise } from "./echeance-prime";
 import {
   CASES_CONTROLE,
   controlerSaisie,
@@ -178,9 +179,10 @@ export async function lirePrimesAttendues(
           seuil,
         ];
       }
+      // Le même lecteur que l'échéance des autofactures (`echeance-prime.ts`).
       const datesPromises = c
         ? seuils
-            .flatMap((x) => datePromisePrime({ reglement: c.reglement, seuil: x, preuves }) ?? [])
+            .flatMap((x) => datePromise(c.reglement, preuves, x)?.toISOString().slice(0, 10) ?? [])
             .sort()
         : [];
       return {

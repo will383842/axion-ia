@@ -19,6 +19,9 @@ export const ACCUEIL = {
   commissions: "Voir mes commissions",
   virement: (montant: string, date: string) => `Prochain virement : ${montant} HT, le ${date}`,
   virementEnVerification: (date: string) => `Prochain virement : en vérification, le ${date}`,
+  /** Versement mensuel : « début février », « au plus tard le 10 février », « à venir ». */
+  virementAnnonce: (montant: string | null, quand: string) =>
+    `Prochain virement : ${montant ? `${montant} HT` : "en vérification"}, ${quand}`,
   aucunVirement: "Aucun virement prévu pour le moment.",
   virementIndisponible: "Prochain virement : information indisponible pour le moment.",
   virementIndisponibleCourt: "Information indisponible pour le moment",

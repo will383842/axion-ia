@@ -190,7 +190,9 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     apporteurReseauSiret: { findUnique: vi.fn(async () => null) },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     apporteurReseau: {
+      findMany: vi.fn(async () => []),
       update: vi.fn(async () => ({})),
       findUnique: vi.fn(async (a: { where: { id: string } }) => ({
         id: a.where.id,

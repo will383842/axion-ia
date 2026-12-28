@@ -114,6 +114,7 @@ describe("contrats signés à 30 jours : l'échéance qui tombe avant le verseme
     ["2027-01-01", "toujours"],
     ["2027-01-02", "selon_le_jour"],
     ["2027-01-08", "selon_le_jour"],
+    ["2027-01-09", "aucun"], // due le 8, dernier jour de versement
     ["2027-01-20", "aucun"],
     ["2027-02-01", "selon_le_jour"],
     ["2027-03-01", "toujours"],

@@ -11,13 +11,14 @@
  * - aucune donnée personnelle dans le contenu, aucun identifiant interne.
  */
 
+import { versementMensuelActif } from "../interrupteur-versement-mensuel";
 import {
   LIBELLE_PARRAINAGE,
   aVirerPartielCents,
   echeancePaiement,
   jourParis,
 } from "../autofacture-donnees";
-import { precisionDePrime } from "../prime-challenge";
+import { estPrimeChallenge, precisionDePrime } from "../prime-challenge";
 import { PALIERS_FORMATION } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
@@ -282,7 +283,10 @@ function ligneDe(
             date: c.factureClientDate ? jour(c.factureClientDate) : null,
           },
     encaissementIntegralLe:
-      sansCommande || !c.encaissementIntegralAt ? null : jour(c.encaissementIntegralAt),
+      // Pour une prime, cette date ne sert qu'à l'échéance : aucun client n'a payé « ce jour-là ».
+      sansCommande || estPrimeChallenge(c) || !c.encaissementIntegralAt
+        ? null
+        : jour(c.encaissementIntegralAt),
     baseHtCents: sansCommande ? null : c.factureHtCents,
     prixPublicHtCents: sansCommande ? null : c.prixPublicHtCents,
     regle,
@@ -294,12 +298,13 @@ function ligneDe(
 
 /**
  * L'échéance fixée au contrôle d'une facture reçue ; sinon celle figée sur la pièce (art. 5.4) ;
- * sinon celle de l'autofacture.
+ * sinon celle du contrat ; sinon celle de l'autofacture.
  */
 function echeanceDe(ctx: Contexte, c: CommissionLue): Date {
   return (
     c.recue?.echeanceLe ??
     ctx.pieces.get(c.autofactureNumero ?? "")?.echeanceAt ??
+    c.echeanceContrat ??
     echeancePaiement(emission(c), c.encaissementIntegralAt)
   );
 }
@@ -435,10 +440,15 @@ function cumulVire(ctx: Contexte, numero: string, t: Date): number {
   const suspendues = payables.filter((c) => !(c.verseeAt !== null && c.verseeAt < t));
   // La neutralisation d'une ligne retenue n'est pas une reprise à déduire : la ligne retenue est
   // déjà dans `suspendues` (la déduire aussi ici la retirerait deux fois du viré).
+  // Versement mensuel : l'avoir d'une ligne pas encore virée n'a pas été déduit du virement.
+  const attendent = new Set(
+    versementMensuelActif() ? suspendues.map((c) => `${PREFIXE_PALIER_REPRISE}${c.id}`) : [],
+  );
   const reprises = toutes.filter(
     (c) =>
       c.avoirNumero !== null &&
       !estNeutralisation(c) &&
+      !(c.palier && attendent.has(c.palier) && !(c.verseeAt !== null && c.verseeAt < t)) &&
       (ctx.pieces.get(c.avoirNumero) === undefined || ctx.pieces.get(c.avoirNumero)!.emiseAt < t),
   );
   const facture = ctx.pieces.get(numero);
@@ -541,7 +551,10 @@ function report(ctx: Contexte, preparationAt: Date) {
   for (const c of ctx.commissions) {
     if (c.autofactureNumero === null || c.avoirNumero === null || c.statut === "annulee") continue;
     if (!((ctx.pieces.get(c.avoirNumero)?.emiseAt ?? emission(c)) < coupure)) continue;
-    if (estNeutralisation(c)) {
+    // Versement mensuel : un avoir partiel émis avant la coupure et soldé APRÈS (le reste annulé
+    // ensuite) était encore, à la coupure, une réduction à déduire et non une neutralisation.
+    const soldeeApres = versementMensuelActif() && c.verseeAt !== null && c.verseeAt >= coupure;
+    if (estNeutralisation(c) && !soldeeApres) {
       neutralisees.add(c.palier!.slice(PREFIXE_PALIER_REPRISE.length));
     } else if (!(c.verseeAt !== null && c.verseeAt < coupure)) {
       reprisesImputees.set(c.autofactureNumero, [
@@ -702,6 +715,7 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
     facturees: a,
     avoirs: b,
     virements: c,
+    ...(entree.aVerser ? { aVerser: entree.aVerser } : {}),
     sousTotaux: {
       facturees: { nb: enCours.length, htCents: somme(enCours.map((l) => l.montantHtCents)) },
       versees: { nb: versees.length, htCents: somme(versees.map((l) => l.montantHtCents)) },

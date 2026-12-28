@@ -10,6 +10,8 @@
 // 🔑 Aucun chiffre écrit ici : tout vient de `grilleDeReference()` (regles.ts + pricing.ts), que
 // la garde `la-grille-de-reference-est-celle-du-contrat.spec.ts` compare au contrat.
 
+import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import type { Metadata } from "next";
 
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -68,14 +70,17 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   // branches gardent la coquille, qui porte alors le titre de la page.
   const sousContrat = !dossier.restreint && dossier.statut === "signe";
 
-  if (espaceV10Pour(dossier.id))
+  if (espaceV10Pour(dossier.id)) {
+    const auDix = versementMensuelActif() && (await contratAuDixDe(dossier.id));
     return (
       <VueGrilleV10
+        auDix={auDix}
         dossier={dossier}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         sousContrat={sousContrat}
       />
     );
+  }
 
   const contenu = (
     <>
