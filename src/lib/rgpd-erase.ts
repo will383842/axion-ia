@@ -4182,6 +4182,17 @@ async function copiesPortant(emailHash: string): Promise<string[]> {
   }
 }
 
+/** Les apporteurs qui gardent une copie transmise portant cette adresse. Lecture seule. */
+export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]> {
+  const ids = await copiesPortant(emailHash);
+  if (ids.length === 0) return [];
+  const lignes = await prisma.apporteurTransmission.findMany({
+    where: { id: { in: ids } },
+    select: { apporteurId: true },
+  });
+  return [...new Set(lignes.map((l) => l.apporteurId))];
+}
+
 /**
  * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne

@@ -9,10 +9,13 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
+import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 
 import { accesAnnuaire } from "../../_v10/annuaire/acces";
 import { COOKIE_FICHE, COOKIE_RECHERCHE, lireRecherche } from "../../_v10/annuaire/demande";
+import { BoutonCarnet } from "../../_v10/annuaire/BoutonCarnet";
 import { VueTrouver } from "../../_v10/annuaire/VueTrouver";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +38,7 @@ export default async function TrouverPage({
   const dossier = accesAnnuaire(await lireDossierOuAccueil(id, jeton));
   const bocal = await cookies();
   const fiche = (await searchParams)?.vue === "fiche";
+  const avecCarnet = jeton !== JETON_EMPRUNT && (await carnetOuvertPour(dossier.id));
   return await VueTrouver({
     dossier,
     jeton,
@@ -46,5 +50,8 @@ export default async function TrouverPage({
     },
     recherche: lireRecherche(bocal.get(COOKIE_RECHERCHE)?.value),
     fiche: fiche ? (bocal.get(COOKIE_FICHE)?.value ?? null) : null,
+    ...(avecCarnet && {
+      carnet: (e) => <BoutonCarnet id={dossier.id} jeton={jeton} entreprise={e} />,
+    }),
   });
 }
