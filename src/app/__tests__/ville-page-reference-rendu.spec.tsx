@@ -1,4 +1,4 @@
-/** Page ville, ancien rendu : les liens vers les pages service × ville (38 villes seulement). */
+/** Page ville, ancien rendu : les liens vers les pages service × ville (villes publiables seulement). */
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -63,9 +63,9 @@ describe("page ville, ancien rendu : liens vers les pages de la ville", () => {
     );
   });
 
-  it("Grenoble : aucun lien vers une page service × ville", async () => {
-    const html = await rendre("grenoble");
-    expect(html).toContain("Grenoble");
+  it("ville sans page de référence (Romans-sur-Isère) : aucun lien service × ville", async () => {
+    const html = await rendre("romans-sur-isere");
+    expect(html).toContain("Romans-sur-Isère");
     expect(html).not.toContain("/par-ville/");
   });
 });
