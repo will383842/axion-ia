@@ -106,3 +106,36 @@ lire_copie() {
 copie_illisible() {
   echec copie_illisible "Copie illisible : coupée, abîmée, ou phrase secrète différente"
 }
+
+# ─── Dire la cause sans rien révéler ─────────────────────────────────────────
+# Un message d'erreur de base de données peut citer une ligne. On n'en garde qu'un code, et un nom
+# d'objet ou un type n'est affiché que s'il figure dans les listes ci-dessous (schéma public de
+# Plausible CE v3.0.1) : ce qui n'y est pas devient « hors liste ».
+OBJETS_PUBLICS=" $(tr '\n' ' ' <<'LISTE'
+acquisition_channel_paid_sources acquisition_channel_paid_sources_dict
+acquisition_channel_source_category acquisition_channel_source_category_dict events events_v2
+imported_browsers imported_custom_events imported_devices imported_entry_pages imported_exit_pages
+imported_locations imported_operating_systems imported_pages imported_sources imported_visitors
+ingest_counters location_data location_data_dict sessions sessions_v2 sessions_v2_backup
+sessions_v2_tmp_versioned
+api_keys check_stats_emails create_site_emails email_activation_codes email_verification_codes
+enterprise_plans feedback_emails fun_with_flags_toggles funnel_steps funnels goals google_auth
+guest_invitations guest_memberships help_scout_credentials help_scout_mappings intro_emails invitations
+monthly_reports oban_jobs oban_peers plans plugins_api_tokens salts schema_migrations segments
+sent_accept_traffic_until_notifications sent_monthly_reports sent_renewal_notifications
+sent_weekly_reports setup_help_emails setup_success_emails shared_links shield_rules_country
+shield_rules_hostname shield_rules_ip shield_rules_page site_imports site_memberships
+site_user_preferences sites spike_notifications subscriptions team_invitations team_memberships
+team_site_transfers teams totp_recovery_codes user_sessions users weekly_reports
+LISTE
+) "
+TYPES_PUBLICS="|TABLE|TABLE DATA|DICTIONARY|VIEW|MATERIALIZED VIEW|INDEX|CONSTRAINT|FK CONSTRAINT|\
+CHECK CONSTRAINT|DEFAULT|SEQUENCE|SEQUENCE SET|SEQUENCE OWNED BY|TRIGGER|FUNCTION|TYPE|EXTENSION|COMMENT|"
+
+# objet_public <type> <nom> → « TABLE events_v2 », ou « hors liste » à la place de ce qui n'est pas connu.
+objet_public() {
+  local type="type hors liste" nom="(nom hors liste)"
+  case "${TYPES_PUBLICS}" in *"|$1|"*) [ -n "$1" ] && type="$1" ;; esac
+  [[ "$2" =~ ^[a-z0-9_]+$ ]] && [[ "${OBJETS_PUBLICS}" == *" $2 "* ]] && nom="$2"
+  echo "${type} ${nom}"
+}
