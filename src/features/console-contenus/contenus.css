@@ -666,7 +666,8 @@
 }
 @media (max-width: 900px) {
   .cc-app {
-    grid-template-columns: 1fr;
+    /* `minmax(0, …)` : un contenu large (mois, tableau) défile dans son cadre, pas la page. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .cc-app .cc-side {
     position: static;
