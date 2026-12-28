@@ -46,6 +46,8 @@ export interface ChallengeVu {
   vue: VueEncartChallenge;
   moment: "en_cours" | "a_venir" | "fini";
   arreteLe: string | null;
+  /** Jour de la suspension ; absent : pas suspendu. */
+  suspenduLe?: string;
   /** Jour de Paris de la page : une date de versement passée n'est plus promise. */
   aujourdhui: string;
   /** Les paliers publiés ; nul : ils ne se lisent pas, la phrase de la règle les remplace. */
@@ -93,6 +95,7 @@ export async function lireVosChallenges(
         primeHtCents: true,
         statut: true,
         archiveAt: true,
+        suspenduLe: true,
       },
       take: 60,
     });
@@ -186,6 +189,7 @@ export async function lireVosChallenges(
                 : {}),
             vue,
             arreteLe,
+            ...(ligne.suspenduLe ? { suspenduLe: jourParisDe(ligne.suspenduLe) } : {}),
             aujourdhui,
             moment,
             paliers: paliers?.get(ligne.id) ?? null,

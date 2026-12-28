@@ -1,9 +1,10 @@
 {
   "slug": "la-journee-ia-ce-que-vous-recommandez",
-  "titre": "La Journée IA : ce que vous recommandez",
-  "description": "Ce qu'un apporteur recommande avec La Journée IA : à quelles structures la proposer, quoi dire, et ce que vous nous laissez.",
+  "titre": "Apporteur d'affaires : recommander La Journée IA",
+  "description": "Apporteur d'affaires : ce que contient La Journée IA, à quelles entreprises la proposer partout en France et quoi dire au dirigeant.",
   "h1": "Qu'est-ce que vous recommandez avec La Journée IA ?",
   "h1Accent": "recommandez",
+  "accroche": "Recommander une offre qu'on peine à résumer met mal à l'aise, et la conversation retombe avant le moindre intérêt.",
   "reponse": "Vous recommandez une journée sur place où Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
   "fil": "La Journée IA à recommander",
   "publieLe": "2026-12-27",
@@ -229,6 +230,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Avec quoi montrer La Journée IA ?",
+    "accent": "La Journée IA",
+    "espace": "Choisissez dans l'espace personnel la fiche à remettre au dirigeant, puis déclarez son entreprise lorsqu'il est d'accord.",
+    "pageWeb": "Le matin sur le travail, l'après-midi avec les équipes : votre page web appuie ces explications à votre place.",
+    "carte": "Une simple carte à imprimer permet au curieux de scanner le QR et de lire votre page quand il veut."
+  },
   "premierClient": {
     "intertitre": "Comment montrer La Journée IA en deux minutes ?",
     "accent": "deux minutes",
@@ -313,6 +321,26 @@
           "type": "site",
           "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
           "citation": "Dans vos locaux, partout en France."
+        }
+      ]
+    },
+    {
+      "question": "Combien coûte La Journée IA pour l'entreprise ?",
+      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon le contrat et les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment présenter La Journée IA en une phrase à un dirigeant ?",
+      "reponse": "Dites par exemple : « Une équipe vient une journée voir comment vous travaillez, puis forme vos salariés à s'aider de l'IA. » Puis proposez d'envoyer la page de l'offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
         }
       ]
     }

@@ -197,6 +197,14 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   correction_sans_constat:
     "La correction est retirée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   technique: "Validation impossible. Réessayez.",
+  montant_change:
+    "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
+  montant_plus_haut:
+    "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
+  paliers_eteints:
+    "Ce challenge a des niveaux et les niveaux sont éteints sur le serveur : rien n'est validé. Faites-les rallumer.",
+  encaissement:
+    "L'encaissement d'une vente qui fonde cette prime n'est pas enregistré, ou a été rejeté : la prime attend. Enregistrez l'encaissement, puis validez.",
   lot_eteint: "Les lots sont éteints : rien n'a été modifié.",
   lot_inconnu: "Lot introuvable : rien n'a été modifié.",
   lot_prime_non_validee: "La prime de ce lot n'est pas validée : rien n'a été modifié.",
@@ -215,6 +223,9 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   lot_vide: "Cochez au moins une prime.",
   lot_trop_grand: "Trop de primes cochées : 30 au plus en une fois.",
 };
+
+const centimes = (v: string | undefined): number | null =>
+  v && /^\d{1,10}$/.test(v) ? Number(v) : null;
 
 const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>
   code !== undefined && Object.hasOwn(table, code) ? (table[code] ?? null) : null;
@@ -361,6 +372,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           <form action={validerPrimeAction} className={formulaire}>
             <Caches l={l} challengeId={challengeId} />
             <input type="hidden" name="versement" value={l.complement.id} />
+            <input type="hidden" name="montant" value={l.complement.montantCents} />
             <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
               <input type="checkbox" name="origine" required />
               Origine de chaque Journée contrôlée à la main
@@ -665,6 +677,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")
             ? `Constat relancé : ${sp.n} prime(s) créée(s).`
             : texte(sp.retour, MESSAGES_RETOUR)}
+          {sp.retour === "validee" && centimes(sp.verse) !== null && centimes(sp.attend) !== null
+            ? ` Attention : ${montantEnLettres(centimes(sp.verse)!)} HT validés seulement, ${montantEnLettres(centimes(sp.attend)!)} HT de moins que la somme affichée. Si ce niveau est ensuite vérifié (rapport, délai), un complément vous sera proposé.`
+            : ""}
+          {sp.retour === "validee" && sp.plafond === "1"
+            ? " Le plafond annuel de cette personne est dépassé (voir les alertes). La prime n'est pas réduite."
+            : ""}
         </p>
       ) : null}
       {peutDecider && finPassee ? (
@@ -694,6 +712,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       <RapportDuLot
         validees={sp.lot}
         refus={sp.refus}
+        partiel={sp.partiel}
         noms={new Map(lignes.map((l) => [l.id, l.nom || "Apporteur"]))}
         messages={MESSAGES_ERREUR}
       />
@@ -732,7 +751,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                     header: "En lot",
                     cell: (l: LignePrime) =>
                       enLot.has(l.id) ? (
-                        <CaseDuLot id={l.id} nom={l.nom || "Apporteur"} nbJournees={l.nbJournees} />
+                        <CaseDuLot
+                          id={l.id}
+                          nom={l.nom || "Apporteur"}
+                          nbJournees={l.nbJournees}
+                          montantCents={l.montantCents}
+                        />
                       ) : null,
                   },
                   ...colonnes.slice(1),
@@ -758,6 +782,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                         <form action={validerPrimeAction}>
                           <input type="hidden" name="id" value={l.id} />
                           <input type="hidden" name="challengeId" value={id} />
+                          <input type="hidden" name="montant" value={l.montantCents ?? ""} />
                           <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
                             <input type="checkbox" name="origine" required />
                             Origine de chaque Journée contrôlée à la main, selon le règlement de ce

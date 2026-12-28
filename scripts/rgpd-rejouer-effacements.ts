@@ -33,6 +33,7 @@ async function main(): Promise<void> {
   console.log(`Lignes du journal lues       : ${r.lues}`);
   console.log(`Cibles revenues (restaurées) : ${r.reappliquees}`);
   console.log(`  dont e-mails non rangés    : ${r.emailsNonRangesAEcarter}`);
+  console.log(`  laissés visibles         : ${r.emailsNonRangesAVerifier}`);
   console.log(`Empreintes d'effacement lues : ${r.empreintesEffacementLues}`);
   console.log(`E-mails manuels illisibles   : ${r.emailsManuelsIllisibles}`);
   console.log(`Personnes d'essai gardées    : ${r.personnesPiloteGardees}`);
@@ -41,6 +42,12 @@ async function main(): Promise<void> {
     console.log(
       "\n⚠️ Aucune empreinte d'effacement en base : pour les e-mails non rangés, 0 ne prouve rien.\n" +
         "   Vérifier la réinjection de email_oppositions et empreintes_interdites (R33, étape 3 ter).",
+    );
+  }
+  if (r.emailsNonRangesAVerifier > 0) {
+    console.log(
+      `\n⚠️ ${r.emailsNonRangesAVerifier} e-mail(s) non rangé(s) d'une personne effacée restent visibles : reçus après la\n` +
+        "   demande, ou trace d'un geste qui n'écarte pas ces e-mails. À vérifier à la main (R33, étape 3 ter).",
     );
   }
   if (!appliquer && r.reappliquees > 0) {

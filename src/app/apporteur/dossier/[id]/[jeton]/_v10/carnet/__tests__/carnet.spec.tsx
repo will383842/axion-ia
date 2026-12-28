@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   ouvert: true,
   espaceOuvert: true,
   debitPermis: true,
+  effacements: new Map<string, Date[]>(),
 }));
 vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
   carnetOuvertPour: vi.fn(
@@ -61,7 +62,8 @@ vi.mock("@/features/apporteurs-reseau/carnet/transmission", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async (id: string, jeton: string) =>
-    jeton === `jeton-${id}` ? h.dossier : null,
+    // Comme en vrai : la session « voir en tant que » ouvre le dossier. Seul le geste la refuse.
+    jeton === `jeton-${id}` || jeton === "voir-en-tant-que" ? h.dossier : null,
   ),
 }));
 vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () => ({
@@ -69,6 +71,16 @@ vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () =>
 }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: h.debitPermis })),
+}));
+const bocal = vi.hoisted(() => new Map<string, string>());
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (n: string) => (bocal.has(n) ? { value: bocal.get(n)! } : undefined),
+    set: (n: string, v: string) => void bocal.set(n, v),
+  }),
+}));
+vi.mock("@/features/apporteurs-reseau/carnet/console", () => ({
+  datesDesEffacementsDemandes: vi.fn(async (id: string) => h.effacements.get(id) ?? []),
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -87,6 +99,7 @@ import { OngletsEntreprises } from "../../entreprises/OngletsEntreprises";
 import { TEXTES_CARNET as T } from "../../textes-v10/carnet";
 import {
   ajouterContactAction,
+  ajouterDepuisAnnuaireAction,
   ajouterPersonneAction,
   effacerCarnetAction,
   effacerPersonneAction,
@@ -134,6 +147,8 @@ beforeEach(() => {
   h.ouvert = true;
   h.espaceOuvert = true;
   h.debitPermis = true;
+  h.effacements = new Map();
+  bocal.clear();
   h.dossier = { id: A, statut: "signe", restreint: false };
   h.carnets = new Map([
     [A, [fiche("A")]],
@@ -397,5 +412,57 @@ describe("transmettre (10-E2)", () => {
       transmettreContactAction(formulaire({ id: A, jeton: `jeton-${A}`, personne: "p-A" })),
     ).rejects.toThrow("carnet=transmis");
     expect(h.appels).toEqual([["transmettre", A, "p-A", false]]);
+  });
+});
+
+describe("retouches (recette 10-G)", () => {
+  const base = { id: A, jeton: `jeton-${A}` };
+
+  it("un effacement demandé par une personne est annoncé à SON apporteur seul", async () => {
+    h.effacements = new Map([[A, [new Date("2026-12-28T09:00:00Z")]]]);
+    expect(await rendre(A)).toContain(`${T.effaceSurDemande} 28/12`.replace(/'/g, "&#x27;"));
+    expect(await rendre(B)).not.toContain(T.effaceSurDemande);
+  });
+
+  it("ajout refusé : la saisie revient dans le formulaire, chiffrée entre-temps", async () => {
+    // Valeur inventée, assemblée à l'exécution (la même que celle des essais de la CI).
+    const fictive = "0123456789abcdef".repeat(4);
+    vi.stubEnv("PII_ENCRYPTION_KEY", fictive);
+    const { ajouterEntreprise } = await import("@/features/apporteurs-reseau/carnet/service");
+    vi.mocked(ajouterEntreprise).mockResolvedValueOnce({ ok: false, refus: "numero" });
+    await expect(
+      ajouterContactAction(
+        formulaire({ ...base, entreprise: "Saisie gardée", nom: "Tapé", numero: "12" }),
+      ),
+    ).rejects.toThrow("carnet=numero");
+    expect([...bocal.values()].join()).not.toMatch(/Saisie|Tapé/);
+    const html = await rendre(A, "numero");
+    expect(html).toContain('value="Saisie gardée"');
+    expect(html).toContain('value="Tapé"');
+    // Le cookie d'un apporteur ne remplit rien chez un autre.
+    expect(await rendre(B, "numero")).not.toContain("Saisie gardée");
+  });
+
+  it("après un geste, l'écran revient sur la ligne et le message s'y lit", async () => {
+    const ligne = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    await expect(
+      modifierEntrepriseAction(formulaire({ ...base, ligne, entreprise: "E" })),
+    ).rejects.toThrow(`carnet=enregistree&ligne=${ligne}#ligne-${ligne}`);
+    h.carnets = new Map([[A, [{ ...fiche("A"), id: ligne }]]]);
+    const html = renderToStaticMarkup(
+      await VueCarnet({ id: A, jeton: base.jeton, base: "/x", reponse: "enregistree", ligne }),
+    );
+    expect(html).toContain(`id="ligne-${ligne}"`);
+    expect(html.indexOf(T.reponses.enregistree)).toBeGreaterThan(html.indexOf(`id="ligne-`));
+    expect(html).toContain(`/x/entreprises?declarer=${ligne}#declarer`);
+  });
+
+  it("« Ajouter à mon carnet » écrit l'entreprise seule, et refuse l'emprunt", async () => {
+    const saisie = { ...base, entreprise: "Trouvée", ville: "Lyon", numero: "1" };
+    await expect(ajouterDepuisAnnuaireAction(formulaire(saisie))).rejects.toThrow("carnet=ajoutee");
+    expect(h.appels.map((a) => a[0])).toEqual(["entreprise"]);
+    await expect(
+      ajouterDepuisAnnuaireAction(formulaire({ ...saisie, jeton: JETON_EMPRUNT })),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });

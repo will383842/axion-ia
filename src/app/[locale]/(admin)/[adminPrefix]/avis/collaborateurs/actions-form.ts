@@ -12,14 +12,21 @@ import {
   refuserAvisCollaborateurAction,
   repondreAvisCollaborateurAction,
 } from "@/features/admin-avis-collaborateurs/actions";
+import { retourApresAction } from "@/lib/reviews/publication-sans-photo";
+
+type Resultat = { ok: boolean; error?: string; photoEcartee?: true };
 
 const VIDE = { ok: false as const, error: "" };
 
-async function executer(travail: () => Promise<{ ok: boolean; error?: string }>): Promise<void> {
+async function executer(travail: () => Promise<Resultat>): Promise<void> {
   const r = await travail();
-  if (r.ok) return;
-  const message = r.error?.trim() || "L'opération a échoué.";
   const referer = (await headers()).get("referer");
+  if (r.ok) {
+    const retour = retourApresAction(referer, r.photoEcartee === true);
+    if (retour !== null) redirect(retour);
+    return;
+  }
+  const message = r.error?.trim() || "L'opération a échoué.";
   if (referer === null) throw new Error(message);
   const url = new URL(referer);
   url.searchParams.set("erreur", message);

@@ -19,6 +19,7 @@
  *      l'accès à l'espace client est retiré, liens et sessions révoqués (ADR 0086) ;
  *   5. (retiré) le site n'envoie PLUS de demande `erase` au CRM : l'opposition (étape 1) le prévient
  *      déjà, et une suppression côté CRM serait contraire à la décision « aucune suppression » ;
+ *      (les carnets des apporteurs ne sont que COMPTÉS : la cloche le dit, le geste est en console) ;
  *   6. la PREUVE de la demande est gardée au journal (`gdpr.*`, empreintes seulement) ;
  *   7. Williams reçoit une alerte dans la CLOCHE de la console, niveau `critique` (« à traiter »),
  *      avec l'ÉCHÉANCE à un mois calendaire dans le texte (RGPD art. 12.3), SANS l'adresse ni le
@@ -36,6 +37,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { mettreContactsAEcart } from "@/server/guides-reseau/mise-a-l-ecart";
 import { ecarterEmailsNonRangesPour, ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
+import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
 import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
 import { fermerEspaceClientPourEmail } from "@/features/dossier-client/couper-acces-espace-client";
 
@@ -248,6 +250,15 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
       : Promise.resolve(0),
   ]);
 
+  // Carnets des apporteurs : seulement COMPTÉS. L'effacement est un clic (« Effacer des carnets »).
+  const carnets = await apporteursDontLeCarnetContient({ emailHash: empreinte }).then(
+    (ids) => ids.length,
+    (e: unknown) => {
+      console.error(`[rgpd] carnets non comptés : ${nomErreur(e)}`);
+      return null;
+    },
+  );
+
   // 6. Preuve de la demande (aucune adresse en clair).
   const reference = d.cible?.id ?? d.jti ?? null;
   let journalId: string | null = null;
@@ -307,6 +318,13 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     // jamais être confondue avec une NOUVELLE demande du même jour, même origine, même motif.
     const refAlerte = journalId ?? quand.toISOString();
     const echeance = echeanceUnMois(quand);
+    const geste = "Conformité RGPD › Demandes › « Effacer des carnets »";
+    const dansLesCarnets =
+      carnets === null
+        ? ` Les carnets des apporteurs n'ont pas pu être vérifiés : voir ${geste}.`
+        : carnets > 0
+          ? ` La personne figure dans ${carnets} carnet(s) d'apporteur : voir ${geste}.`
+          : ` Aucun carnet d'apporteur ne porte cette adresse ; à vérifier aussi par téléphone : ${geste}.`;
     // 🔴 Ni l'adresse ni le motif libre : une alerte `critique` part par e-mail
     // (`alertes/envoi-groupe.ts`), et ce texte serait copié dans l'e-mail et la file d'envoi.
     // La personne se retrouve par la référence de la trace (`journalId`) et l'empreinte de
@@ -314,7 +332,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     const message =
       `Demande reçue le ${jourParis(quand)} par ${LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
       "Rien n'a été supprimé. À faire : décider ce qui doit être effacé (art. 17 RGPD) et " +
-      `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.${pannes}`;
+      `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.` +
+      `${dansLesCarnets} Le CRM est à traiter à part.${pannes}`;
     const creee = await creerOuDedup({
       code: CODE_ALERTE_EFFACEMENT,
       niveau: "critique",

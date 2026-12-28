@@ -51,7 +51,10 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
-import { lireComplementsATraiter } from "@/features/apporteurs-reseau/completer/complements";
+import {
+  lireComplementsATraiter,
+  lireComplementsNonTransmis,
+} from "@/features/apporteurs-reseau/completer/complements";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { SectionComplements } from "./_completer/SectionComplements";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
@@ -154,6 +157,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const lignes = pagePresentations.lignes;
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
   const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
+  const nonTransmis = complements ? await lireComplementsNonTransmis() : [];
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -282,7 +286,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         />
       ) : null}
 
-      {complements ? <SectionComplements aTraiter={complements} /> : null}
+      {complements ? <SectionComplements aTraiter={complements} nonTransmis={nonTransmis} /> : null}
 
       <ZoneConfirmation />
 

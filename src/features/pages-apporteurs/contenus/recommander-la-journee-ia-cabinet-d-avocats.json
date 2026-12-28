@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-cabinet-d-avocats",
-  "titre": "Comment présenter La Journée IA à un cabinet d'avocats ?",
+  "titre": "Apporteur d'affaires : La Journée IA en cabinet d'avocats",
   "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
+  "accroche": "Vos contacts avocats perdent du temps à chercher des pièces, et vous ignoriez quoi leur proposer jusqu'ici.",
   "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans lui confier aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
   "fil": "Auprès d'un cabinet d'avocats",
   "misAJour": "2026-12-27",
@@ -282,6 +283,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment aborder un cabinet, secret respecté ?",
+    "accent": "cabinet",
+    "espace": "Seul le cabinet, comme acheteur, figure dans votre espace personnel : aucun de ses clients n'y est inscrit.",
+    "pageWeb": "Un associé prudent vérifie avant de répondre ; votre page web lui montre qui lui présente Axion-IA.com.",
+    "carte": "Sobre et lisible, la carte à imprimer laisse à l'associé le choix de scanner le code quand il veut."
+  },
   "challenges": {
     "intertitre": "Des challenges ouverts aux proches des avocats ?",
     "accent": "avocats",

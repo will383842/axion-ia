@@ -16,6 +16,8 @@ export interface CommissionDeLaPresentation {
   autofactureNumero: string | null;
   /** Palier choisi ; « hors-grille » : Williams a constaté un produit hors grille (A1.7). */
   palier: string | null;
+  /** Commission due mais suspendue (litige ouvert) : rien n'est versé pour le moment. */
+  suspendue?: true;
 }
 
 /** Ce que l'apporteur lit : rien (pas encore de commande), en attente, ou réalisée. */
@@ -77,6 +79,7 @@ export async function lireCommissionsDesPresentations(
       prestationRealiseeAt: true,
       autofactureNumero: true,
       palier: true,
+      litigeDepuis: true,
     },
   });
   for (const c of l) {
@@ -89,6 +92,7 @@ export async function lireCommissionsDesPresentations(
       prestationRealiseeAt: c.prestationRealiseeAt,
       autofactureNumero: c.autofactureNumero,
       palier: c.palier,
+      ...(c.statut === "due" && c.litigeDepuis ? { suspendue: true as const } : {}),
     });
     out.set(c.presentationId, liste);
   }

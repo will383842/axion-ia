@@ -25,6 +25,7 @@ import { estGabaritFamilleApporteur, habillageApporteur } from "../../famille-ap
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../index";
 import { MENTION_LIEN_PERSONNEL } from "../_layout";
 import { EMAIL_LEGAL } from "../../legal-footer";
+import { SOMBRE } from "@/lib/email/v2027/jetons";
 
 const LIEN_ESPACE = "https://exemple.invalid/apporteur/dossier/id-demo/jeton-secret-demo";
 const DESTINATAIRE = "personne@exemple.invalid";
@@ -266,13 +267,15 @@ describe("mode sombre : les blocs à fond ivoire basculent avec le texte", () =>
     // Le récapitulatif (fond ivoire en ligne) doit porter `ax-recap`, sinon le texte clair du
     // mode sombre se pose sur du crème.
     if (r.html.includes("Votre rendez-vous")) expect(r.html).toContain("ax-recap");
-    expect(r.html).toMatch(/\.ax-card \.ax-recap \{ background-color: #2c241a !important/);
+    expect(r.html).toContain(
+      `.ax-card .ax-recap, .ax-card .ax-trust { background-color:${SOMBRE.bloc} !important`,
+    );
   });
 
   it("le pied de page est éclairci en mode sombre", async () => {
     const r = await renderEmailTemplate("apporteur-lien-espace", "fr", { ...PAYLOAD_EXEMPLE });
     expect(r.html).toContain('class="ax-pied"');
-    expect(r.html).toMatch(/\.ax-pied a \{ color: #f0a070 !important/);
+    expect(r.html).toContain(`.ax-pied a { color:${SOMBRE.lien} !important`);
   });
 });
 

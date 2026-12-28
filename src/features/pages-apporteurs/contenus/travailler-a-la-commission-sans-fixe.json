@@ -1,9 +1,10 @@
 {
   "slug": "travailler-a-la-commission-sans-fixe",
-  "titre": "Travailler à la commission, sans fixe : comment faire ?",
+  "titre": "Apporteur d'affaires à la commission, sans fixe",
   "description": "Le quotidien d'un indépendant payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat.",
   "h1": "Travailler à la commission, sans fixe : comment faire ?",
   "h1Accent": "commission",
+  "accroche": "Des rentrées irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
   "reponse": "En travaillant à votre rythme : votre commission naît quand le client présenté a payé toute sa facture. Entre-temps, vous gardez vos horaires, vos autres activités et le choix de vos contacts.",
   "fil": "Sans fixe",
   "misAJour": "2026-12-27",
@@ -219,6 +220,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment suivre vos présentations en attente ?",
+    "accent": "attente",
+    "espace": "Devis, réflexion, paiement : consultez votre espace pour situer vos entreprises pendant que vous menez vos autres affaires.",
+    "pageWeb": "Même quand vous êtes occupé ailleurs, votre page reste consultable par un dirigeant qui repense à votre échange.",
+    "carte": "Aux périodes calmes, distribuez à votre rythme la carte à imprimer auprès des relations que vous choisissez."
+  },
   "premierClient": {
     "intertitre": "Comment lancer la machine rapidement ?",
     "accent": "lancer la machine",

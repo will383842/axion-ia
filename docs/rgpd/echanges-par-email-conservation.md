@@ -38,7 +38,8 @@ définitivement ». Le branchement de ce signalement sur une alerte mensuelle de
 ## E-mails reçus « non rangés » (`emails_non_ranges`, lot du 28/12/2026)
 
 Fiche à ajouter au registre en ligne **avant l'allumage du relevé** (PR 2). La table existe depuis la PR 1 ;
-aucun code n'y écrit encore.
+le relevé de la PR 2 y écrit, éteint par défaut (`EMAILS_NON_RANGES_ENABLED`). Son curseur et son compte rendu
+(table `settings`) ne contiennent que des dates, des nombres et des identifiants de messages.
 
 | Rubrique               | Contenu                                                                                                                                                                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,9 +48,9 @@ aucun code n'y écrit encore.
 | Base légale            | 6.1.f (répondre aux personnes qui nous écrivent) ; 6.1.b quand le message prépare un contrat ; 6.1.c pour une demande RGPD                                                                                                                                          |
 | Personnes              | Toute personne qui écrit à l'entreprise : prospects, clients, candidats, partenaires, presse                                                                                                                                                                        |
 | Données                | Adresse, nom affiché, objet, extrait (300 caractères au plus) ; empreinte de l'adresse ; date, dossier (réception ou spam), boîte destinataire, catégorie, présence d'une pièce jointe ; dates de traitement, de rangement et de mise à l'écart                     |
-| Jamais gardé           | Le corps du message, les pièces jointes ; ni objet ni extrait pour les boîtes dpo et handicap (possible donnée de santé) ni pour un code de connexion                                                                                                               |
+| Jamais gardé           | Le corps du message, les pièces jointes ; ni objet ni extrait pour les boîtes dpo, handicap et accessibilite (possible donnée de santé) ni pour un code de connexion                                                                                                |
 | Table                  | `emails_non_ranges` (classée `rgpd: dossier-client`)                                                                                                                                                                                                                |
 | Sécurité               | Adresse, nom, objet et extrait chiffrés (`encryptPii`) ; la base refuse une valeur en clair, une valeur hors liste, et tout objet ou extrait pour la catégorie `dpo-handicap` (CHECK) ; colonnes au registre de rotation de la clé                                  |
 | Durée                  | Règle voulue : revue au plus tard 3 ans après la réception. **Cette revue n'est branchée nulle part à ce jour** : `demandesARevoir` ne lit pas cette table et aucun code ne l'appelle ; à faire à la main tant qu'elle n'existe pas. Aucune suppression automatique |
 | Droit d'accès (art.15) | `/api/gdpr-export`, rubrique `emailsNonRanges`, lignes mises à l'écart comprises                                                                                                                                                                                    |
-| Effacement (art. 17)   | Mise à l'écart (`ecarte_le`) par l'empreinte : la ligne quitte les écrans et les compteurs ; ses textes restent chiffrés en base, rien n'est supprimé. Après une restauration, le rejeu la refait, avec ou sans fiche (R33, étape 3 ter)                            |
+| Effacement (art. 17)   | Mise à l'écart (`ecarte_le`) par l'empreinte : la ligne quitte les écrans et les compteurs ; ses textes restent chiffrés en base, rien n'est supprimé. Après une restauration, le rejeu l'applique aux messages d'avant la demande (R33)                            |

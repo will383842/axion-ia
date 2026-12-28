@@ -31,29 +31,21 @@ export function PASTILLES(c: ChiffresPages): readonly string[] {
   ];
 }
 
-export const SOUS_BOUTON = "Un échange pour tout comprendre. Rien à signer ce jour-là.";
-export const LIGNE_LIEU = "Partout en France · premier rendez-vous en ligne";
-export const REASSURANCES = [
-  "Sans frais d'entrée",
-  "Sans exclusivité",
-  "Rien à signer ce jour-là",
-] as const;
-
+export const SOUS_BOUTON = "Rien à signer ce jour-là.";
+export const LIGNE_LIEU = "Partout en France, d'abord en ligne";
 /** Espace personnel : le menu (le premier est la rubrique ouverte). */
 export const MENU_ESPACE = [
-  "Accueil",
   "Ma page web",
   "Mes entreprises",
   "Mes supports",
   "Mes commissions",
-  "Mon compte",
 ] as const;
 export const SALUT = "Bonjour";
 export const QUESTION_ESPACE = "Que voulez-vous faire ?";
 export const TUILES = {
   declarer: "Déclarer une entreprise",
-  fiche: "Remettre une fiche à un client",
-  commander: "Commander mes cartes et fiches",
+  fiche: "Remettre une fiche",
+  commander: "Commander mes cartes",
   commissions: "Voir mes commissions",
 } as const;
 

@@ -165,7 +165,7 @@ export const pageSchema = z
     description: texte,
     h1: texte,
     h1Accent: texte.optional(),
-    /** Accroche du haut de page (8 à 20 mots). Absente tant que le lot de textes n'est pas passé. */
+    /** Accroche du haut de page (8 à 24 mots). Absente tant que le lot de textes n'est pas passé. */
     accroche: z.string().optional(),
     /** Exactement deux phrases, sous le titre. */
     reponse: texte,

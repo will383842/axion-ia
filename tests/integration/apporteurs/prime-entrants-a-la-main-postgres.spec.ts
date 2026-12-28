@@ -99,8 +99,8 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
       prixUnitaireHtCents: 100_000,
     },
   ];
-  const facturer = (journees: number, jour: string, plus: Record<string, unknown>) =>
-    prisma.factureFormation.create({
+  const facturer = async (journees: number, jour: string, plus: Record<string, unknown>) => {
+    const facture = await prisma.factureFormation.create({
       data: {
         numero: `ESSAI-F-${randomUUID().slice(0, 18)}`,
         clientId,
@@ -119,6 +119,20 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
         ...plus,
       },
     });
+    // Une facture « payée » a son encaissement : sans lui, la prime attend comme la commission.
+    if (journees > 0)
+      await prisma.payment.create({
+        data: {
+          factureFormationId: facture.id,
+          provider: "manual_check",
+          type: "balance",
+          status: "succeeded",
+          amountCents: 120_000 * journees,
+          paidAt: new Date(`${jour}T12:00:00Z`),
+        },
+      });
+    return facture;
+  };
   /** Une commande de Journées IA, facturée et payée le même jour. */
   /** `rang` fixe la tête de l'identifiant de facture, donc sa place au tri à date égale. */
   const vente = async (jour: string, journees = 1, apporteurId = a1, rang?: string) => {
@@ -327,6 +341,7 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     await prisma.factureFormation.deleteMany({
       where: { clientId, NOT: { avoirDeId: null } },
     });
+    await prisma.payment.deleteMany({ where: { factureFormation: { clientId } } });
     await prisma.factureFormation.deleteMany({ where: { clientId } });
     await prisma.devis.deleteMany({ where: { clientId } });
     await prisma.client.deleteMany({ where: { id: clientId } });
