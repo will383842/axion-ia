@@ -171,6 +171,21 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
     expect(code(job("gate-a"))).toMatch(/^\s+run: pnpm typecheck\s*$/m);
   });
 
+  it("Gate C construit l'image comme la mise en ligne, et Gate A vérifie les types à chaque passage", () => {
+    // 2026-12-28 : le tsc de `next build` épuisait la mémoire de Gate C (run 52135932173).
+    expect(code(job("gate-c-docker"))).toMatch(/^\s+--build-arg SKIP_NEXT_TYPECHECK=true \\\s*$/m);
+    const deploiement = readFileSync(
+      path.join(process.cwd(), ".github/workflows/deploy-coolify.yml"),
+      "utf8",
+    );
+    expect(code(deploiement)).toMatch(/^\s+SKIP_NEXT_TYPECHECK=true\s*$/m);
+    // Contrepartie : aucune condition ne doit pouvoir sauter le contrôle des types de Gate A.
+    const etape = /- name: TypeScript strict\n[\s\S]*?(?=\n {6}- )/.exec(job("gate-a"));
+    expect(etape, "étape « TypeScript strict » de Gate A introuvable").not.toBeNull();
+    expect(code(etape![0])).toMatch(/^\s+run: pnpm typecheck\s*$/m);
+    expect(code(etape![0])).not.toMatch(/^\s+(if|continue-on-error):/m);
+  });
+
   it("Gate A génère `.next/types` (next typegen) AVANT `pnpm typecheck` — sinon les contrats de routes ne sont plus vérifiés nulle part", () => {
     const a = code(job("gate-a"));
     const typegen = a.search(/^\s+run: pnpm exec next typegen\s*$/m);
