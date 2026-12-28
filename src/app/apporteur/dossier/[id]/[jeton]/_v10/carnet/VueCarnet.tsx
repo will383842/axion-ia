@@ -188,7 +188,7 @@ function Transmettre({
             {children}
             <input type="hidden" name="personne" value={p.id} />
             <p>{T.recapitulatif}</p>
-            <ul className="bg-sand rounded-xl px-3 py-2 break-words">
+            <ul className="bg-sand rounded-xl px-3 py-2">
               {[
                 contenu.entreprise.denomination,
                 contenu.entreprise.ville,

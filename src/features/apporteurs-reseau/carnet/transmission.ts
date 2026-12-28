@@ -295,6 +295,7 @@ export async function reserverEnvoi(
  * lit le même « Transmis le » : un refus ne se montre jamais.
  */
 export async function marquerEnvoyee(id: string, code: string, maintenant: Date): Promise<void> {
+  const oppose = code === RETENUE || code === "opposee";
   await prisma.apporteurTransmission.updateMany({
     where: { id, etat: "a_envoyer", effaceLe: null },
     data: {
@@ -302,8 +303,28 @@ export async function marquerEnvoyee(id: string, code: string, maintenant: Date)
       envoyeeLe: maintenant,
       dernierCode: code.slice(0, 32),
       // Personne opposée : le contrat du CRM (§ 4) demande de ne plus garder que le strict nécessaire.
-      ...(code === RETENUE || code === "opposee" ? { chargeChiffree: "[effacé]" } : {}),
+      ...(oppose ? { chargeChiffree: COPIE_VIDEE } : {}),
     },
+  });
+  if (!oppose) return;
+  // Les copies déjà parties de la même fiche aussi. Jamais une copie en attente : vidée, elle se lirait « échec ».
+  const ligne = await prisma.apporteurTransmission.findUnique({
+    where: { id },
+    select: { apporteurId: true, interlocuteurId: true },
+  });
+  if (ligne?.interlocuteurId) await viderCopiesParties(ligne);
+}
+
+const COPIE_VIDEE = "[effacé]";
+
+/** Vide la charge des copies DÉJÀ PARTIES visées ; empreinte et état restent, l'écran ne change pas. */
+async function viderCopiesParties(cible: {
+  apporteurId: string;
+  interlocuteurId: string | null;
+}): Promise<void> {
+  await prisma.apporteurTransmission.updateMany({
+    where: { ...cible, etat: { in: ["envoyee", "prise_en_compte"] }, effaceLe: null },
+    data: { chargeChiffree: COPIE_VIDEE },
   });
 }
 

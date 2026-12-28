@@ -374,6 +374,13 @@ describe("transmettre (10-E2)", () => {
     expect(html.includes(T.copieGardee)).toBe(dejaParti);
   });
 
+  it("récapitulatif : une longue adresse se coupe (`break-words` annulerait `wrap-anywhere`)", async () => {
+    allumer();
+    const html = await rendre(A);
+    expect(html).toContain(T.recapitulatif);
+    expect(html).not.toContain("break-words");
+  });
+
   it("envoi refusé : l'écran le dit, sans « en attente » sans fin", async () => {
     allumer();
     h.suivis = new Map([

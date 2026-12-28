@@ -394,7 +394,40 @@ describe("relecture 5443-A", () => {
     expect(await transmettreContact(b, p, true)).toBe("transmis");
     await modifierPersonne(b, p, { nom: "Retour", email: un });
     expect(await transmettreContact(b, p, true)).toBe("transmis");
+    // Trois copies : sans ce compte, la fenêtre du double clic répondrait « transmis » sans rien figer.
+    expect(await lignes(p)).toHaveLength(3);
     expect(await redemander(b, p)).toBe("dejaTransmis");
+  });
+
+  it("personne opposée : les copies déjà parties sont vidées aussi, l'écran ne change pas", async () => {
+    const email = `op-${essai}@exemple.test`;
+    const p = await contact(a, { nom: "Deux", email });
+    await transmettreContact(a, p, true);
+    await passer();
+    await modifierPersonne(a, p, { nom: "Deux", email, telephone: "06 11 22 33 44" });
+    await transmettreContact(a, p, true);
+    reponse = recu("opposee");
+    await passer();
+    expect((await lignes(p)).map((t) => t.chargeChiffree)).toEqual(["[effacé]", "[effacé]"]);
+    expect((await suiviDesTransmissions(a, new Map())).get(p)?.etat).toBe("transmis");
+  });
+
+  it("opposition connue pendant qu'une copie attend : les copies parties sont vidées, l'attente ne lit pas « échec »", async () => {
+    const [un, deux] = [`rc1-${essai}@exemple.test`, `rc2-${essai}@exemple.test`];
+    const p = await contact(a, { nom: "Avis", email: un });
+    await transmettreContact(a, p, true);
+    await passer();
+    await modifierPersonne(a, p, { nom: "Avis", email: deux });
+    await transmettreContact(a, p, true);
+    await prisma.apporteurListeInterlocuteur.update({
+      where: { id: p },
+      data: { bloqueLe: new Date() },
+    });
+    envois = [];
+    await passer();
+    expect(envois).toHaveLength(0);
+    expect((await suiviDesTransmissions(a, new Map())).get(p)?.etat).toBe("transmis");
+    expect((await lignes(p)).map((t) => t.chargeChiffree)).toEqual(["[effacé]", "[effacé]"]);
   });
 
   it("réponse « opposee » : la copie est vidée, l'écran ne change pas", async () => {
