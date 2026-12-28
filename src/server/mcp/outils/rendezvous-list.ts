@@ -77,13 +77,17 @@ export const rendezVousList = definirOutil({
     const limite = entree.limite ?? LIMITE_PAR_DEFAUT;
     const page = entree.page ?? 1;
     const visible = ctx.habilitations.peutVoirAppels;
-    const resultat = await listRendezVous({
-      ...(entree.statut !== undefined ? { status: entree.statut } : {}),
-      ...(entree.depuis !== undefined ? { from: entree.depuis } : {}),
-      ...(entree.jusqua !== undefined ? { to: entree.jusqua } : {}),
-      page,
-      pageSize: limite,
-    });
+    const resultat = await listRendezVous(
+      {
+        ...(entree.statut !== undefined ? { status: entree.statut } : {}),
+        ...(entree.depuis !== undefined ? { from: entree.depuis } : {}),
+        ...(entree.jusqua !== undefined ? { to: entree.jusqua } : {}),
+        page,
+        pageSize: limite,
+      },
+      // Sans les appels, aucune coordonnée ne sort plus bas : rien à neutraliser.
+      { voitCandidats: !visible },
+    );
     const incomplet = resultat.total >= MAX_FETCH_CALENDLY;
 
     return {

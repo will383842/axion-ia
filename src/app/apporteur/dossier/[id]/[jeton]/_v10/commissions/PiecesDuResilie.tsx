@@ -1,5 +1,5 @@
 // Ce qu'un résilié retrouve sur « Mes commissions » (lot 3-B) : retour à l'accueil, factures et avoirs,
-// relevés envoyés, grille. Mêmes textes et mêmes liens que l'espace actuel ; les routes PDF revérifient
+// relevés envoyés (pas la grille, réservée au réseau). Mêmes textes et mêmes liens que l'espace actuel ; les routes PDF revérifient
 // l'accès. Composant SERVEUR, sans lecture : tout arrive de la vue.
 
 import { libelleMois } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -37,16 +37,6 @@ export function RetourAccueil({ contexte }: { contexte: ContexteEspace }) {
   return (
     <a href={lienOnglet(contexte, "")} className={LIEN}>
       {A.retour}
-    </a>
-  );
-}
-
-export function LienGrille({ contexte }: { contexte: ContexteEspace }) {
-  const href = lienDocument(contexte, "/commissions");
-  if (href === null) return <LienInerte texte={`${A.grille} →`} />;
-  return (
-    <a href={href} className={`${LIEN} mt-2`}>
-      {A.grille} →
     </a>
   );
 }

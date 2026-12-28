@@ -5,6 +5,7 @@ import {
 } from "@/features/apporteurs-reseau/completer/complements";
 import { LIBELLE_TYPE_COMPLEMENT } from "@/features/apporteurs-reseau/completer/regles";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
+import { isCrmSyncReseauComplementsEnabled } from "@/server/crm-sync/config";
 
 import { DecisionComplement } from "./DecisionComplement";
 
@@ -18,8 +19,10 @@ export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter
         <h2 className="text-[length:var(--text-admin-lg)] font-semibold">Compléments proposés</h2>
         <p className={discret}>
           Vérifiez qu&apos;il s&apos;agit de l&apos;entreprise et qu&apos;aucun nom de personne
-          n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle). La
-          validation n&apos;envoie encore rien au CRM.
+          n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle).{" "}
+          {isCrmSyncReseauComplementsEnabled()
+            ? "Un complément validé est ensuite envoyé au CRM."
+            : "La validation n'envoie encore rien au CRM."}
         </p>
         {complements.length + illisibles.length >= LIMITE_COMPLEMENTS ? (
           <p role="status" className="text-[length:var(--text-admin-sm)]">

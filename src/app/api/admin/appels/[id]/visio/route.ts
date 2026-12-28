@@ -13,7 +13,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { masqueLesCandidats, peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { estReservationDeCandidat } from "@/features/admin-calendly/candidats";
 import {
   avecCompteGoogle,
   compteOrganisateur,
@@ -62,6 +63,9 @@ export async function GET(
   }
 
   const { id } = await params;
+  if (masqueLesCandidats(role) && (await estReservationDeCandidat(id))) {
+    return page(403, "Votre rôle ne donne pas accès à ce rendez-vous.");
+  }
   const event = await prisma.calendlyEvent.findUnique({
     where: { id },
     select: { location: true, rawPayload: true },

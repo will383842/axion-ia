@@ -219,4 +219,50 @@ describe.skipIf(!jetable)("présenter un contact sur Postgres réel", () => {
     expect(l).toMatchObject({ presenteId: null, coupeMotif: "auto-présentation" });
     expect(l.coupeLe).toBeInstanceOf(Date);
   });
+
+  it("contrat ancien, coordonnée devenue commune : le rattrapage ne coupe plus le lien", async () => {
+    const { passerPresentations } =
+      await import("@/features/apporteurs-reseau/etape-presentations");
+    const P = { id: randomUUID(), code: code() };
+    const F = randomUUID();
+    apporteurs.push(P.id, F);
+    const emailP = `${P.id}@exemple.invalid`;
+    await prisma.apporteurReseau.create({
+      data: {
+        id: P.id,
+        statut: "signe",
+        prenom: "E",
+        nom: "Exemple",
+        email: emailP,
+        emailHash: hash(emailP)!,
+        siren: "111111111",
+      },
+    });
+    const email = `${F}@exemple.invalid`;
+    const submissionId = await candidature(email, new Date("2027-03-02T10:00:00Z"));
+    const signe = new Date("2027-03-03T10:00:00Z");
+    await prisma.apporteurReseau.create({
+      data: {
+        id: F,
+        statut: "signe",
+        prenom: "F",
+        nom: "Exemple",
+        email,
+        emailHash: hash(email)!,
+        siren: "111111111",
+        signeParApporteurAt: signe,
+        signeParSocieteAt: signe,
+        contratSigneCle: `essai/${F}.pdf`,
+      },
+    });
+    await prisma.presentationContact.create({
+      data: { presentateurId: P.id, presenteId: F, submissionId, source: "console" },
+    });
+    const lu = () => prisma.presentationContact.findUniqueOrThrow({ where: { submissionId } });
+    await passerPresentations(new Date("2027-06-03T10:00:00Z"));
+    expect((await lu()).coupeLe).toBeNull();
+    // Contrôle repris pendant les sept jours qui suivent la contresignature.
+    await passerPresentations(new Date("2027-03-05T10:00:00Z"));
+    expect((await lu()).coupeMotif).toBe("auto-présentation");
+  });
 });

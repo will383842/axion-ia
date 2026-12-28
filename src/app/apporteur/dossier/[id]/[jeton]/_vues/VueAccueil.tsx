@@ -470,10 +470,22 @@ export async function VueAccueil({
                 piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
                 motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
                 avecDate={t === "vigilance"}
+                attenteLisible
               />
             );
           })}
         </ul>
+        {/* Un résilié relit son contrat signé, s'il a un fichier (sinon la route répond 404). */}
+        {dossier.statut === "resilie" &&
+        dossier.aContratSigne &&
+        espaceV10Pour(dossier.id) &&
+        contexte.mode === "apporteur" ? (
+          <p className="mt-4">
+            <a href={`${contexte.base}/contrat?dl=1`} className={`${LIEN} text-[18px]`}>
+              {TEXTES.restreintContrat}
+            </a>
+          </p>
+        ) : null}
         {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
         {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
           <p className="mt-4">

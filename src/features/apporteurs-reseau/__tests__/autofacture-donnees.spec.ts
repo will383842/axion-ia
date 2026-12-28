@@ -112,7 +112,9 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
     });
     expect(d).toMatch(/prix public 1\s900,00 € HT/);
     expect(d).toMatch(/prix facturé 1\s520,00 € HT/);
-    expect(d).toContain("palier formation-generale-1j");
+    // Le libellé de la grille, jamais l'identifiant technique (R1).
+    expect(d).toContain("palier Formation générale, 1 jour");
+    expect(d).not.toContain("formation-generale-1j");
   });
   it("sans prix public (audit, intégration) : seul le prix facturé est cité", () => {
     const d = designationCommission({

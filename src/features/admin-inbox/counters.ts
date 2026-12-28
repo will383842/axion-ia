@@ -17,6 +17,7 @@
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { reservationsDeCandidats } from "@/features/admin-calendly/candidats";
 import type { InboxChannel } from "./types";
 
 // Le tag vit dans un module sans dépendance (`./cache-tags`) : les Server
@@ -28,7 +29,28 @@ export type InboxActionCounts = Record<InboxChannel, number>;
 
 const EMPTY: InboxActionCounts = { appel: 0, message: 0, candidature: 0, podcast: 0 };
 
-async function computeInboxActionCounts(): Promise<InboxActionCounts> {
+// Un appel programmé dont on ignore encore avec qui il a lieu.
+const APPEL_INCOMPLET = {
+  status: "scheduled" as const,
+  OR: [{ inviteeName: null }, { inviteeEmail: null }],
+};
+
+/** Pour qui ne voit pas les candidats : leurs lignes neutres ne sont pas « à traiter ». */
+async function compterAppelsSansLesCandidats(): Promise<number> {
+  const lignes = await prisma.calendlyEvent.findMany({
+    where: APPEL_INCOMPLET,
+    select: {
+      id: true,
+      eventTypeName: true,
+      typeRendezVous: true,
+      linkedSubmissionId: true,
+      inviteeEmail: true,
+    },
+  });
+  return lignes.length - (await reservationsDeCandidats(lignes)).size;
+}
+
+async function computeInboxActionCounts(masque: boolean): Promise<InboxActionCounts> {
   const [message, appel, candidature, podcast] = await Promise.all([
     // ⚠️ MIROIR EXACT du `needsAction` de `queries.ts` :
     //   `replyCount === 0 && status ∉ {processed, archived}`
@@ -49,15 +71,10 @@ async function computeInboxActionCounts(): Promise<InboxActionCounts> {
         },
       })
       .catch(() => 0),
-    // Un appel programmé dont on ignore encore avec qui il a lieu.
-    prisma.calendlyEvent
-      .count({
-        where: {
-          status: "scheduled",
-          OR: [{ inviteeName: null }, { inviteeEmail: null }],
-        },
-      })
-      .catch(() => 0),
+    (masque
+      ? compterAppelsSansLesCandidats()
+      : prisma.calendlyEvent.count({ where: APPEL_INCOMPLET })
+    ).catch(() => 0),
     prisma.jobApplication.count({ where: { needsAttention: true } }).catch(() => 0),
     prisma.podcastRequest.count({ where: { status: "new" } }).catch(() => 0),
   ]);
@@ -73,9 +90,10 @@ async function computeInboxActionCounts(): Promise<InboxActionCounts> {
  * suffisant pour faire douter de la fiabilité du chiffre.
  */
 export const getInboxActionCounts = unstable_cache(
-  async (): Promise<InboxActionCounts> => {
+  // `masque` est un argument : il fait partie de la clé de cache.
+  async (masque: boolean): Promise<InboxActionCounts> => {
     try {
-      return await computeInboxActionCounts();
+      return await computeInboxActionCounts(masque);
     } catch {
       // Un compteur indisponible ne doit jamais empêcher la console de
       // s'afficher : pas de badge vaut mieux qu'une page blanche.

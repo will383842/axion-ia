@@ -2,6 +2,7 @@
 // Serveur, jamais indexée. Le retrait lui-même passe par la fonction unique `retirerPageEquipeDeLApporteur`.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -37,6 +38,9 @@ export default async function RetirerMaPage({ params }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
+  // Lien valable mais rien à faire ici (dossier pas encore signé) : l'accueil, pas « Lien invalide ».
+  if (dossier && !dossier.restreint && !["signe", "neutre"].includes(etatDeLaPage(dossier.statut)))
+    redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>
@@ -57,13 +61,8 @@ export default async function RetirerMaPage({ params }: PageProps) {
     vue.etat === "apercu_pret" ||
     vue.etat === "apercu_repli" ||
     vue.etat === "en_relecture";
-  if (!retirable) {
-    return (
-      <Coquille>
-        <EcranInvalide />
-      </Coquille>
-    );
-  }
+  // Aucune page à retirer : « Ma page web » dit où elle en est.
+  if (!retirable) redirect(`${base}/ma-page`);
   const R = T.retrait;
   // Page provisoire seule (pas de vraie page en ligne) : pas de photo effacée, pas de demandes dans l'espace.
   const demandeEnCours =

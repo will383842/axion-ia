@@ -49,7 +49,7 @@ import {
   issueDepuisSuivi,
   type DecisionApporteur,
 } from "@/features/admin-rendezvous/issue-apporteur";
-import { gardeLectureAppels } from "@/features/admin-calendly/acces";
+import { gardeLectureAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
 import {
   JOURS_PASSES,
   listRendezVousAVenir,
@@ -224,6 +224,7 @@ function CarteRdv({
   peutAgirApporteurs: boolean;
 }) {
   const debut = r.startTime as Date;
+  if (r.masque) return <LigneMasquee debut={debut} fin={r.endTime} libelle={r.title} />;
   // Type classé (colonne, sinon nom ; double verrou apporteur), lot L3.
   const apporteur = r.typeRendezVous === "apporteur";
   // UX-02 : un client dont le dossier est visible fait le point dans « Après
@@ -451,6 +452,7 @@ function CartePoint({
   suiviFormateur?: boolean;
   propositions?: ReadonlyArray<PropositionRattachement>;
 }) {
+  if (r.masque) return <LigneMasquee debut={r.debut} fin={r.fin} libelle={r.titre} />;
   const formulaire = formulaireDuPoint(r, suiviFormateur);
   const quand = `${formatDateFrShort(r.dayKey)} à ${timeInParis(r.debut)}`;
   // La page publique de réservation d'appel, et PAS le lien de report Calendly
@@ -540,6 +542,18 @@ function CartePoint({
   );
 }
 
+/** Le créneau d'un candidat apporteur, pour un rôle sans la rubrique : l'heure, rien d'autre. */
+function LigneMasquee({ debut, fin, libelle }: { debut: Date; fin: Date | null; libelle: string }) {
+  return (
+    <li className="admin-card">
+      <p className="font-semibold tabular-nums">
+        {formatDateFrShort(dayKeyInParis(debut))} · {timeInParis(debut)}
+        {fin ? ` – ${timeInParis(fin)}` : ""} · {libelle}
+      </p>
+    </li>
+  );
+}
+
 function Chiffre({ valeur, libelle }: { valeur: number; libelle: string }) {
   return (
     <div className="admin-card">
@@ -597,7 +611,8 @@ export default async function RendezVousPage({
   const base = `/fr/${adminPrefix}/rendez-vous`;
   const maintenant = new Date();
   const aujourdhui = dayKeyInParis(maintenant);
-  const optionsPublic = publicRdv ? { public: publicRdv } : {};
+  const voitCandidats = !masqueLesCandidats(acces.role);
+  const optionsPublic = { voitCandidats, ...(publicRdv ? { public: publicRdv } : {}) };
   // Les deux listes sont lues quelle que soit la vue : l'onglet « À faire le
   // point » porte son compteur, qui doit se voir depuis « À venir ».
   const [rdv, aFaire] = await Promise.all([
@@ -858,12 +873,15 @@ async function VuePoint({
 async function VuePasses({
   maintenant,
   public: publicRdv,
+  voitCandidats,
 }: {
   maintenant: Date;
   public?: PublicRdv;
+  voitCandidats: boolean;
 }): Promise<React.ReactElement> {
   const passes = await listRendezVousPasses({
     maintenant,
+    voitCandidats,
     ...(publicRdv ? { public: publicRdv } : {}),
   });
   if (passes.length === 0) {
@@ -893,6 +911,7 @@ async function VuePasses({
 
 function LignePasse({ r }: { r: RdvPasse }) {
   const debut = r.startTime as Date;
+  if (r.masque) return <LigneMasquee debut={debut} fin={r.endTime} libelle={r.title} />;
   return (
     <li>
       <Link
