@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ApercuCarte } from "../apercus/ApercuCarte";
 import { ApercuEspace } from "../apercus/ApercuEspace";
@@ -10,6 +10,12 @@ import { ApercuPageWeb } from "../apercus/ApercuPageWeb";
 import { Montage } from "../apercus/Montage";
 import { MARQUE, MENTION_EXEMPLE, MOTS_DES_APERCUS, motsDesApercus } from "../apercus/mots";
 import { RACINE } from "./essais";
+
+/** Les dessins se contrôlent carte allumée ; l'état éteint a son propre fichier (`apercu-carte-eteinte`). */
+vi.mock("../apercus/mots", async (original) => ({
+  ...(await original<typeof import("../apercus/mots")>()),
+  APERCU_CARTE_AFFICHE: true,
+}));
 
 const APERCUS = [
   ["espace", ApercuEspace],

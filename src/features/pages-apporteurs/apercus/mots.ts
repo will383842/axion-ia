@@ -5,7 +5,7 @@
 import type { ChiffresPages } from "../chiffres";
 
 /** À `false`, la carte de visite disparaît des aperçus, du montage et des textes contrôlés (décision D4). */
-export const APERCU_CARTE_AFFICHE: boolean = true;
+export const APERCU_CARTE_AFFICHE: boolean = false;
 
 /** Le nom déjà imprimé sur les miniatures des fiches : ne pas en changer. */
 export const PERSONNE_FICTIVE = {
