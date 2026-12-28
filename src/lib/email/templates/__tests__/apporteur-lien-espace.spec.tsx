@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import { CATALOGUE } from "@/server/email/apercu/catalogue";
 import { LIBELLE_TEMPLATE_EMAIL } from "@/server/email/outbox-policy";
+import { horsOutlook } from "./hors-outlook";
 
 const LIEN =
   "https://axion-ia.com/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/QzAb12cd34ef56gh78ij90kl12mn34op56qr78st9";
@@ -22,7 +23,7 @@ describe("apporteur-lien-espace", () => {
       lien: LIEN,
     });
     expect(subject).toBe("Le lien de votre espace d'apporteur");
-    expect(html.split(LIEN).length - 1).toBe(1);
+    expect(horsOutlook(html).split(LIEN).length - 1).toBe(1);
     expect(html).toContain("Bonjour Claire,");
     expect(text).toContain("ne le transférez pas");
     expect(text).not.toMatch(/\btu\b|\bton\b/i);
@@ -70,7 +71,7 @@ describe("apporteur-lien-espace", () => {
       expect(rendu).not.toMatch(/Si vous n(&#x27;|')êtes pas/);
       expect(rendu).not.toContain("ignorez-le");
     }
-    expect(html.split(LIEN).length - 1).toBe(1);
+    expect(horsOutlook(html).split(LIEN).length - 1).toBe(1);
   });
 
   it("une origine inconnue se lit comme une demande de l'apporteur (texte d'origine)", async () => {

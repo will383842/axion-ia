@@ -3,33 +3,21 @@
  *
  * Décisions reprises du plan (§ 4.5, § 4.6, § 5.1) :
  *   - LinkedIn de la société SEUL (plus de Facebook ni de X) ;
- *   - AUCUN réseau en facturation et en alertes ; AUCUN lien « Ne plus recevoir » sur les alertes internes
- *     et la sécurité (liens d'accès, export RGPD, code de signature) ;
- *   - AUCUN lien d'opposition en FACTURATION (§ 4.6, § 5.1 ; décidé, lot E4), y compris sur les envois de
- *     famille B de l'ancien référentiel (envoi de devis, confirmation de commande, relance de devis, suivi OPCO) :
- *     ce sont des messages d'exécution d'un contrat ou d'un devis demandé. Signalé « À VALIDER Williams » dans la PR E4 ;
- *   - ailleurs la règle actuelle tient (défaut du § 5.2, point 2) : lien d'opposition présent dès que le
- *     rendu connaît le destinataire, jamais en famille A de l'ancien référentiel ;
+ *   - AUCUN réseau en facturation, en alertes et sur les messages de sécurité ;
+ *   - lien d'opposition : EXACTEMENT la règle de l'ancien châssis (mise en service du 28/12/2026), donc le
+ *     même en-tête `List-Unsubscribe` : présent dès que le rendu connaît le destinataire, jamais en famille A
+ *     de l'ancien référentiel, jamais sur une alerte interne. Le lot E4 le retirait des envois de facturation
+ *     de famille B (devis, confirmation de commande, relance de devis…) et du lien de dossier apporteur :
+ *     jamais validé par le dirigeant, donc non repris ;
  *   - le lien d'opposition de la famille informative (08) est visible : c'est la seule où il est obligatoire.
  *
  * Module PUR.
  */
 import type { FamilleEmail2027 } from "./interrupteur";
 
-/** Messages dont la sobriété est une fonction de sécurité : un lien, pas de réseau, pas d'opposition. */
+/** Messages dont la sobriété est une fonction de sécurité : pas de réseau sous le message. */
 const MESSAGE_DE_SECURITE =
   /(?:^|-)magic-link$|^gdpr-export-link$|^devis-code-signature$|^apporteur-lien-espace$|^qualiopi-portail-acces$|^qualiopi-emargement-lien$|^apporteur-dossier-lien$|^espace-client-(?:invitation|lien)$/;
-
-/**
- * Messages dont le pied neutre (`piedNeutre`) est repris en 2027. Liste positive : les autres gabarits
- * gardent leur rendu 2027, y compris `qualiopi-portail-acces`, qui le demande aussi quand l'organisme
- * ouvre l'accès (à ajouter ici sur décision, avant d'allumer la famille « formation »).
- */
-const PIED_NEUTRE = /^espace-client-invitation$/;
-
-export function piedNeutreRepris(nom: string, piedNeutre: boolean | undefined): boolean {
-  return piedNeutre === true && PIED_NEUTRE.test(nom);
-}
 
 export function estMessageDeSecurite(nom: string): boolean {
   return MESSAGE_DE_SECURITE.test(nom);
@@ -37,9 +25,6 @@ export function estMessageDeSecurite(nom: string): boolean {
 
 /** Familles 2027 où le pied ne porte aucun réseau. */
 const FAMILLES_SANS_RESEAU: ReadonlySet<FamilleEmail2027> = new Set(["facturation", "alertes"]);
-
-/** Familles 2027 où le pied ne porte jamais de lien d'opposition. */
-const FAMILLES_SANS_OPPOSITION: ReadonlySet<FamilleEmail2027> = new Set(["alertes", "facturation"]);
 
 export interface EntreePied {
   readonly nom: string;
@@ -49,6 +34,8 @@ export interface EntreePied {
   /** Le régime de l'ancien référentiel autorise-t-il la rangée de réseaux ? */
   readonly reseauxAutorises: boolean;
   readonly sansReseauxSociaux: boolean;
+  /** Alerte à l'équipe (`interne` du gabarit) : jamais de lien de sortie. */
+  readonly interne: boolean;
   readonly unsubscribeHref: string | undefined;
   readonly oppositionHref: string | null;
 }
@@ -69,7 +56,7 @@ export function decisionPied(e: EntreePied): DecisionPied {
     e.reseauxAutorises &&
     !e.sansReseauxSociaux;
   let lien: DecisionPied["lien"] = null;
-  if (!securite && !FAMILLES_SANS_OPPOSITION.has(e.famille2027) && e.familleAncienne !== "A") {
+  if (e.familleAncienne !== "A" && !e.interne) {
     if (e.unsubscribeHref) lien = { type: "desabonnement", href: e.unsubscribeHref };
     else if (e.oppositionHref) lien = { type: "opposition", href: e.oppositionHref };
   }

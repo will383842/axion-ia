@@ -155,7 +155,8 @@ describe("les liens de sortie restent atteignables", () => {
     // terracotta « Annuler » au milieu du message ferait basculer le prospect
     // hésitant — c'est l'inverse du but.
     const { html } = await rendre({ ...BASE, moment: "confirmation", format: "telephone" });
-    const boutons = html.match(/border-radius:\s*999px/g) ?? [];
+    // Seuls les liens comptent : la pastille de rubrique du haut est arrondie aussi, sans être un bouton.
+    const boutons = html.match(/<a\b[^>]*border-radius:\s*999px/g) ?? [];
     expect(boutons.length, "un CTA en pastille pointe vers annuler ou reporter").toBe(0);
   });
 
