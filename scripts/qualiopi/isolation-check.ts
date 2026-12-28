@@ -375,6 +375,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
   //    secondes. Rien n'y est écrit. Nommé seul.
   "src/features/apporteurs-reseau/facturation.ts",
+  // Primes d'apporteurs : « vente encaissée ? » relit le même dû TTC (`ttcCents`) que la facturation
+  // des commissions, sans le recopier.
+  "src/features/apporteurs-reseau/encaissement-des-primes.ts",
   // Signalements de présentation (2026-12-26, PR #5179) — un devis signé dont la facture non payée a été
   //    annulée par avoir est de nouveau « à facturer » : même règle que la console des devis
   //    (`factureEteinteSansPaiement`, lecture seule), pour ne pas en écrire une seconde. Rien d'autre
