@@ -345,8 +345,8 @@ export async function lireEspaceCommissions(
     : new Set<string>();
 
   const vue = assemblerEspaceCommissions({
-    ...(versementMensuel ? { versementMensuel } : {}),
     rendezVousPris,
+    ...(versementMensuel ? { versementMensuel } : {}),
     facturesAControler,
     apporteurId,
     ...(lignes ? { lignes } : {}),
