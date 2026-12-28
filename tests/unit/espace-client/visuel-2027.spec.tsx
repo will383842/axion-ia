@@ -10,11 +10,13 @@ import { describe, expect, it } from "vitest";
 
 import { Compte } from "@/components/espace-client/v2027/Compte";
 import { Documents } from "@/components/espace-client/v2027/Documents";
-import type { PrestationProps } from "@/components/espace-client/v2027/Prestation";
 import {
+  BORNES_PRESENCE,
+  BORNES_SATISFACTION,
   PHRASE_MASQUEE,
   SEUIL_AFFICHAGE,
   valeurAffichable,
+  type RestitutionSession,
 } from "@/components/espace-client/v2027/Restitution";
 import {
   LIBELLE_ROLE,
@@ -24,7 +26,7 @@ import {
 } from "@/components/espace-client/v2027/types";
 
 import { doublons, feuillesDe } from "../refonte/outils/eteint-allume";
-import { cadre, ETATS, formationTerminee } from "./jeu-visuel";
+import { cadre, ETATS, formationTerminee, sessionRealisee } from "./jeu-visuel";
 
 const RACINE = resolve(__dirname, "../../..");
 const DOSSIER = "src/components/espace-client/v2027";
@@ -99,55 +101,66 @@ describe("chaque état", () => {
 });
 
 describe("seuil de 5 personnes", () => {
+  const seule = (p: Partial<RestitutionSession>, plus: object = {}) =>
+    lu(formationTerminee({ restitutions: [sessionRealisee(p)], ...plus }));
   const avec = (effectif: number, plus: object = {}) =>
-    lu(
-      formationTerminee({
-        restitution: {
-          presence: "Formation réalisée",
-          satisfactionSur5: { effectif, valeur: 2.75 },
-        },
-        ...plus,
-      } as Partial<PrestationProps>),
+    seule(
+      { tauxPresence: { effectif, valeur: 62 }, satisfactionSur5: { effectif, valeur: 2.8 } },
+      plus,
     );
 
   it.each([0, 1, 2, 3, 4, Number.NaN])("%s personne(s) : aucun chiffre, la phrase", (n) => {
     const texte = avec(n);
     expect(texte).toContain("Formation réalisée");
     expect(texte).toContain(PHRASE_MASQUEE);
-    expect(texte).not.toMatch(/2,8|2\.75|%|sur 5/);
+    expect(texte).not.toMatch(/2,8|2\.8|62|%|sur 5/);
   });
 
-  it("à partir de 5 : la satisfaction, jamais l'effectif ; la présence reste une phrase, sans taux", () => {
+  it("à partir de 5 : les deux moyennes, jamais l'effectif", () => {
     const texte = avec(5);
-    expect(texte).toContain("Formation réalisée");
-    expect(texte).not.toContain("%");
-    expect(texte).toContain("2,8");
+    expect(texte).toMatch(/Formation réalisée\s+62\u00a0% de présence en moyenne/);
+    expect(texte).toMatch(/2,8\s+sur 5 en moyenne/);
     expect(texte).not.toContain(PHRASE_MASQUEE);
     expect(avec(17)).not.toMatch(/\b17\b/);
   });
 
-  it("un nom de participant glissé par erreur dans les données n'est jamais rendu", () => {
-    const participants = [{ nom: "NOM-INTERDIT", email: "interdit@example.org", tauxPct: 12 }];
-    const texte = avec(4, { participants, inscrits: participants });
-    expect(texte).not.toMatch(/INTERDIT|interdit@/);
-    const dansLaMesure = lu(
-      formationTerminee({
-        restitution: {
-          presence: "Formation réalisée",
-          tauxPct: 73,
-          satisfactionSur5: null,
-          participants,
-        },
-      } as unknown as Partial<PrestationProps>),
-    );
-    expect(dansLaMesure).not.toMatch(/INTERDIT|interdit@|73/);
+  it("à la borne : « ou plus », « ou moins », jamais un résultat parfait", () => {
+    const de = (taux: number, note: number) =>
+      seule({
+        tauxPresence: { effectif: 6, valeur: taux },
+        satisfactionSur5: { effectif: 6, valeur: note },
+      });
+    // 100 et 5 ne peuvent pas être en base : s'ils arrivaient, l'écran ne les dirait pas.
+    for (const haut of [de(95, 4.8), de(100, 5)]) {
+      expect(haut).toMatch(/95\u00a0% ou plus de présence en moyenne/);
+      expect(haut).toMatch(/4,8 ou plus\s+sur 5 en moyenne/);
+      expect(haut).not.toMatch(/100|5,0/);
+    }
+    expect(de(5, 1.2)).toMatch(/ 5\u00a0% ou moins de présence.*1,2 ou moins/s);
+    expect(de(94, 4.7)).not.toMatch(/ou plus|ou moins/);
   });
 
-  it("une mesure absente est masquée, une collecte ouverte n'est pas annoncée", () => {
+  it("deux sessions : leurs dates et leurs chiffres ; une seule : pas de dates en double", () => {
+    const deux = lu(etat("prestation-formation-deux-sessions"));
+    const bloc = deux.slice(deux.indexOf("En résumé"));
+    expect(bloc).toMatch(/95\u00a0% ou plus.*Du 8 au 9 février 2027/s);
+    expect(bloc.match(/Formation réalisée/g)).toHaveLength(2);
+    const une = seule({ dates: "DATES-DE-LA-SESSION" });
+    expect(une).not.toContain("DATES-DE-LA-SESSION");
+  });
+
+  it("un nom de participant glissé par erreur dans les données n'est jamais rendu", () => {
+    const participants = [{ nom: "NOM-INTERDIT", email: "interdit@example.org", tauxPct: 12 }];
+    expect(avec(4, { participants, inscrits: participants })).not.toMatch(/INTERDIT|interdit@/);
+    const dansLaSession = seule({ participants, tauxPresence: null, tauxPct: 73 } as object);
+    expect(dansLaSession).not.toMatch(/INTERDIT|interdit@|73/);
+  });
+
+  it("une mesure absente est masquée, une satisfaction pas encore publiée n'est pas annoncée", () => {
     expect(valeurAffichable(null)).toBeNull();
-    const texte = lu(formationTerminee({ restitution: { presence: "Formation réalisée" } }));
+    const texte = seule({ tauxPresence: null, satisfactionSur5: undefined });
     expect(texte).toContain("Formation réalisée");
-    expect(texte).not.toContain("Satisfaction");
+    expect(texte).not.toMatch(/Satisfaction|%/);
   });
 
   it("rien avant la fin de la formation, rien pour la facturation, rien pour un coaching", () => {
@@ -412,7 +425,7 @@ describe("code et feuille de style", () => {
     }
   });
 
-  it("rôles, seuil et phrase : les mêmes que la règle du serveur", () => {
+  it("rôles, seuil, bornes et phrase : les mêmes que la règle du serveur", () => {
     const serveur = "src/server/qualiopi/espace-client";
     const acces = lire(`${serveur}/acces-membre.ts`);
     const liste = /ROLES_ESPACE_CLIENT = \[([^\]]+)\]/.exec(acces)?.[1] ?? "";
@@ -421,6 +434,9 @@ describe("code et feuille de style", () => {
     const agregats = lire(`${serveur}/agregats.ts`);
     expect(agregats).toContain(`SEUIL_AGREGAT = ${SEUIL_AFFICHAGE};`);
     expect(agregats).toContain(`"${PHRASE_MASQUEE}"`);
+    expect(agregats).toContain(`BORNES_PRESENCE_PCT = [${BORNES_PRESENCE.join(", ")}] as const`);
+    const dixiemes = BORNES_SATISFACTION.map((n) => Math.round(n * 10)).join(", ");
+    expect(agregats).toContain(`BORNES_SATISFACTION_DIXIEMES = [${dixiemes}] as const`);
   });
 
   it("feuille : jetons seulement, aucun bleu, tout sous .esp, aucune animation", () => {
