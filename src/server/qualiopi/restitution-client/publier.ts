@@ -27,16 +27,11 @@ import {
   SELECT_INSCRIPTION_MESUREE,
   type Entreprise,
 } from "./calcul";
+import { RESTITUTION_DEPUIS } from "./depuis";
+import { fichesPrincipales, fichesRattachees } from "./fiches";
 
-/**
- * Les stagiaires des sessions commencées depuis cette date ont été informés avant de répondre. `null` : ils ne
- * le sont pas encore, rien ne se publie. À renseigner en L11, jamais avant la date inscrite dans l'ADR 0086
- * (garde), et seulement une fois la note publique des formations rafraîchie par paliers.
- */
-export const RESTITUTION_DEPUIS: Date | null = null;
+export { RESTITUTION_DEPUIS };
 
-/** Au-delà, la chaîne de fusions est illisible : la session attend. */
-const CHAINE_MAX = 10;
 const TRANSACTION = {
   // Pas « Repeatable Read » : l'instantané précéderait l'attente du verrou, et la ligne de l'autre tâche
   // resterait invisible.
@@ -87,36 +82,15 @@ async function lireSessionsFigees(): Promise<ReadonlySet<string> | null> {
   }
 }
 
-async function fichePrincipale(clientId: string): Promise<string | null> {
-  let id = clientId;
-  for (let tour = 0; tour < CHAINE_MAX; tour++) {
-    const fusion = await prisma.clientFusion.findFirst({
-      where: { absorbeId: id, defaiteLe: null },
-      select: { absorbantId: true },
-    });
-    if (fusion === null) return id;
-    id = fusion.absorbantId;
-  }
-  return null;
-}
-
 /**
  * Les entreprises de la session, ou `null` si le périmètre de l'une ne se lit pas : en publier une partie
  * figerait des dates différentes. Une fiche qui n'est pas une entreprise n'a pas d'espace : ignorée.
  */
 async function lireEntreprises(s: SessionLue): Promise<Entreprise[] | null> {
-  const rattachees = [
-    ...(s.interEntreprises ? [] : [s.clientId]),
-    ...s.enrollments.map((i) => i.clientId),
-  ].filter((id) => id !== null);
-  const principales = new Set<string>();
-  for (const id of new Set(rattachees)) {
-    const principale = await fichePrincipale(id);
-    if (principale === null) return null;
-    principales.add(principale);
-  }
+  const principales = new Set((await fichesPrincipales(fichesRattachees(s))).values());
   const entreprises: Entreprise[] = [];
   for (const clientId of principales) {
+    if (clientId === null) return null;
     const fiche = await prisma.client.findUnique({
       where: { id: clientId },
       select: { type: true },

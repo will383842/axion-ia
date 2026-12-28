@@ -14,19 +14,29 @@ const SELECT_LIGNE = {
   publieLe: true,
 } as const;
 
+/** Les lignes de ces fiches, par session. */
+export const lireRestitutions = (clientIds: readonly string[], sessionIds: readonly string[]) =>
+  lire(sessionIds, { clientId: { in: [...clientIds] } });
+
 /**
- * Les lignes de ces fiches, par session. Seule l'absence de la table est tolérée (migration pas encore
- * passée) : aucun chiffre. Toute autre panne remonte.
+ * Les lignes de TOUTES les entreprises de ces sessions. Pour la moyenne publique seulement (ADR 0086) :
+ * jamais pour un écran de l'espace.
  */
-export async function lireRestitutions(
-  clientIds: readonly string[],
+export const lirePublications = (sessionIds: readonly string[]) => lire(sessionIds, {});
+
+/**
+ * Seule l'absence de la table est tolérée (migration pas encore passée) : aucun chiffre. Toute autre panne
+ * remonte.
+ */
+async function lire(
   sessionIds: readonly string[],
+  fiches: { readonly clientId?: { in: string[] } },
 ) {
   if (sessionIds.length === 0) return lireParSession([]);
   try {
     return lireParSession(
       await prisma.espaceClientRestitution.findMany({
-        where: { sessionId: { in: [...sessionIds] }, clientId: { in: [...clientIds] } },
+        where: { sessionId: { in: [...sessionIds] }, ...fiches },
         select: SELECT_LIGNE,
       }),
     );

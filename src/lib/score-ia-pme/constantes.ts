@@ -49,5 +49,11 @@ export const DUREE_CONSERVATION_ANS = 5;
 /** Clé `BarometerSnapshot` du Score (distincte de `"latest"` : exports inchangés). */
 export const SNAPSHOT_KEY_SCORE = SCORE_VERSION;
 
+/**
+ * Valeur « Autre secteur », ajoutée par le Score. Ici et non dans `libelles.ts` (qui la ré-exporte) :
+ * le parcours client n'a besoin que d'elle, pas de la table des secteurs et des régions.
+ */
+export const SECTEUR_AUTRE = "autre";
+
 /** Préfixe de la clé de limite de débit (suivi de l'empreinte d'IP, jamais l'IP). */
 export const RATE_LIMIT_PREFIX = "score-obs";
