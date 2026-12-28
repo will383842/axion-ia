@@ -16,6 +16,8 @@ vi.mock("../paiement-integral", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurReseau: { findMany: async () => [] },
+    apporteurAvenant: { findMany: async () => [] },
     commissionApporteur: {
       findMany: vi.fn(async () => [
         {

@@ -130,6 +130,7 @@ vi.mock("@/lib/prisma", () => {
     devisAssistantBrouillon: modele("devisAssistantBrouillon"),
     emailManuel: modele("emailManuel"),
     emailZohoEnvoye: modele("emailZohoEnvoye"),
+    emailNonRange: modele("emailNonRange"),
     // `SELECT to_regclass(...)` : la table des envois Zoho existe.
     $queryRaw: async () => [{ ok: true }],
     emailManuelPieceJointe: modele("emailManuelPieceJointe"),

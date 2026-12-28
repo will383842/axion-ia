@@ -136,4 +136,14 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
   ),
   // Copie figée d'un contact transmis (10-E2) ; « [effacé] » n'est pas chiffré.
   { modele: "apporteurTransmission", cle: "id", champ: "chargeChiffree", format: "v1" },
+  // E-mails reçus « non rangés » (lot du 28/12/2026).
+  ...(["adresseChiffree", "nomChiffre", "objetChiffre", "extraitChiffre"] as const).map(
+    (champ): ColonneChiffree => ({
+      modele: "emailNonRange",
+      cle: "id",
+      champ,
+      format: "v1",
+      majAt: "updatedAt",
+    }),
+  ),
 ];

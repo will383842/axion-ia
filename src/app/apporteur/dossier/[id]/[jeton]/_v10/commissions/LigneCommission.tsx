@@ -110,12 +110,15 @@ export function LigneCommission({
   c,
   entreprise,
   contexte,
+  auDix = false,
   origine,
   prime,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
   contexte: ContexteEspace;
+  /** Versement mensuel, contrat 2.13. */
+  auDix?: boolean;
   /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
   origine?: OrigineAffichee | undefined;
   /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
@@ -186,7 +189,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} origine={origine} prime={prime} />
+      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} origine={origine} prime={prime} />
     </li>
   );
 }

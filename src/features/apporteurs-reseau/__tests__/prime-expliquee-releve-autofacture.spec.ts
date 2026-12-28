@@ -39,10 +39,12 @@ vi.mock("@/server/qualiopi/documents/organisme", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: { findMany: async () => [d.challenge] },
-    challengePrime: { findMany: async () => d.primes },
-    challengePrimeVersement: { findMany: async () => d.versements },
+    challengePrime: { findMany: async () => d.primes, findUnique: async () => null },
+    challengePrimeVersement: { findMany: async () => d.versements, findUnique: async () => null },
     apporteurReseauSiret: { findUnique: async () => null },
+    apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: {
+      findMany: async () => [],
       findUnique: async () => ({
         prenom: "Alex",
         nom: "Essai",
