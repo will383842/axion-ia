@@ -2338,7 +2338,11 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Réussite : retour à la page, sur la carte de la demande (sans `?geste=`).
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/demandes#demande-[0-9a-f-]{36}$/,
+      ),
     ecrit: true,
   },
   // « J'ai essayé, pas de réponse » : n'écrit qu'un événement de journal (table enfant de la fiche, couverte par l'instantané).
@@ -2363,7 +2367,11 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Réussite : retour à la page, sur la carte de la demande (sans `?geste=`).
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/demandes#demande-[0-9a-f-]{36}$/,
+      ),
     ecrit: true,
   },
   // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.
