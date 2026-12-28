@@ -35,6 +35,7 @@ vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
   enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
+  annulerRefusAction: vi.fn(),
 }));
 
 import MaPageApporteur from "./page";
@@ -314,5 +315,39 @@ describe("textes de « Ma page web » v2", () => {
     expect(html.indexOf("Voir un exemple de page")).toBeLessThan(
       html.indexOf("Les groupes de questions"),
     );
+  });
+});
+
+describe("un geste raté se dit sur chaque écran sans formulaire", () => {
+  const lu = (html: string) => html.replace(/&#x27;/g, "'");
+
+  it("en ligne : le retrait raté dit que la page est toujours là", async () => {
+    h.vueV2 = { ...base, etat: "en_ligne", slug: "camille-lyon", brouillon: null };
+    const html = lu(await rendre({ e: "erreur" }));
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Votre page n'a pas été retirée");
+  });
+
+  it("refusée : le refus en emprunt est dit", async () => {
+    h.vueV2 = { ...base, etat: "refusee", brouillon: null };
+    expect(lu(await rendre({ e: "emprunt" }))).toContain(
+      "Cette action doit être faite par l'apporteur lui-même.",
+    );
+    expect(lu(await rendre({ e: "erreur" }))).toContain("Cela n'a pas été enregistré");
+  });
+
+  it("en relecture : l'échec est dit", async () => {
+    h.vueV2 = { ...base, etat: "en_relecture", brouillon: null };
+    expect(lu(await rendre({ e: "erreur" }))).toContain("Cela n'a pas été enregistré");
+    expect(await rendre()).not.toContain('role="alert"');
+  });
+
+  it("photo à refaire : l'écran dit pourquoi", async () => {
+    h.vueV2 = { ...base, etat: "photo_a_refaire", motifPhoto: "floue", brouillon: null };
+    const html = lu(await rendre());
+    expect(html).toContain("Votre photo est à refaire.");
+    expect(html).toContain("La photo est floue");
+    h.vueV2 = { ...base, etat: "photo_a_refaire", motifPhoto: null, brouillon: null };
+    expect(lu(await rendre())).toContain("Merci d'envoyer une autre photo.");
   });
 });

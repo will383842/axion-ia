@@ -12,9 +12,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/message-signature";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
@@ -24,6 +26,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
+import { adresseRetourDemandes } from "./retour-geste";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export type ResultatRappelPersonne = { ok: true } | { ok: false; message: string };
@@ -208,15 +211,31 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
   }
 }
 
-/** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
+/** Retour à la page : propre après un succès, avec le code du refus sinon (jamais un silence). */
+function revenir(fd: FormData, r: ResultatRappelPersonne): void {
+  const code = r.ok
+    ? null
+    : r.message === T.nonDisponible
+      ? "geste_indisponible"
+      : r.message === MESSAGE_ACTE_EMPRUNT
+        ? "geste_emprunt"
+        : "geste_refuse";
+  const adresse = adresseRetourDemandes(texte(fd, "id", 100), texte(fd, "jeton", 100), {
+    code,
+    demandeId: texte(fd, "demandeId", 40),
+  });
+  if (adresse) redirect(adresse);
+}
+
+/** Pour le formulaire de la page : même action, puis retour à la page. */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
-  await indiquerRappelPersonneAction(fd);
+  revenir(fd, await indiquerRappelPersonneAction(fd));
 }
 
 export async function formulaireEssaiPersonne(fd: FormData): Promise<void> {
-  await indiquerEssaiPersonneAction(fd);
+  revenir(fd, await indiquerEssaiPersonneAction(fd));
 }
 
 export async function formulaireClicGarde(fd: FormData): Promise<void> {
-  await indiquerClicGardeAction(fd);
+  revenir(fd, await indiquerClicGardeAction(fd));
 }

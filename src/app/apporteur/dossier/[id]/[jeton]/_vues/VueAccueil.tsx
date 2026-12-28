@@ -65,7 +65,7 @@ import {
 } from "../avenant-appel/EncartAvenantAppel";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
+import { TEXTES_DECLARATION, texteEtatAvecReste } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { lireVueEmail } from "../changement-email-lecture";
 import { MonAdresseEmail } from "../MonAdresseEmail";
@@ -95,6 +95,15 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
+
+/** « 24 décembre 2026 », heure de Paris : comme dans l'e-mail « de nouveau disponible ». */
+const dateLongue = (d: Date) =>
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
 
 const jourParis = (d: Date) =>
   d.toLocaleDateString("fr-FR", {
@@ -403,15 +412,29 @@ function AccueilSimple({
                 className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
-                <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatAvecReste(
-                    d.etat,
-                    d.jusquAu,
-                    d.joursRestants,
-                    jourParis,
-                    d.rendezVousPris,
-                  )}
-                </span>
+                {d.redeclarableJusquAu ? (
+                  <div className="min-w-0 text-right">
+                    <p className="text-[18px] font-semibold">
+                      {TEXTES_DECLARATION.deNouveauDisponible(dateLongue(d.redeclarableJusquAu))}
+                    </p>
+                    {contexte.mode === "apporteur" ? (
+                      <a href={`${base}/entreprises#declarer`} className={`${LIEN} text-[18px]`}>
+                        {TEXTES_DECLARATION.declarer}
+                        <span className="sr-only"> : {d.denomination}</span>
+                      </a>
+                    ) : null}
+                  </div>
+                ) : (
+                  <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
+                    {texteEtatAvecReste(
+                      d.etat,
+                      d.jusquAu,
+                      d.joursRestants,
+                      jourParis,
+                      d.rendezVousPris,
+                    )}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

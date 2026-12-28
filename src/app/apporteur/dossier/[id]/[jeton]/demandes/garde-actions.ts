@@ -27,6 +27,7 @@ import { choisirRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { existeDemandeAppel, rappelAppelAllume } from "./garde-lecture";
+import { adresseRetourDemandes } from "./retour-geste";
 import { TEXTES_GARDE as T } from "./textes-garde";
 
 type ResultatGarde = { ok: true } | { ok: false; message: string; code: string };
@@ -57,9 +58,8 @@ const texte = (fd: FormData, nom: string, max: number): string => {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 };
 
-/** Dossier relu par son lien, signé, non restreint. `null` sinon. */
+/** Dossier relu par son lien, signé, non restreint. `null` sinon. La limite de débit est vérifiée AVANT, par l'appelant. */
 async function dossierSigne(fd: FormData) {
-  if (!(await debitAutorise())) return null;
   const dossier = await lireDossierParLien(texte(fd, "id", 100), texte(fd, "jeton", 100));
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") return null;
   return dossier;
@@ -70,6 +70,7 @@ async function dossierSigne(fd: FormData) {
  * e-mails d'appel allumés pour un apporteur qui a une demande d'appel.
  */
 async function dossierAutorise(fd: FormData) {
+  if (!(await debitAutorise())) return null;
   const dossier = await dossierSigne(fd);
   if (!dossier) return null;
   if (await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes)) return dossier;
@@ -87,6 +88,8 @@ const SEGMENT = /^[A-Za-z0-9_-]{1,100}$/;
 
 async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
   try {
+    // Trop d'essais : pas un lien faux, on le dit (code « technique »).
+    if (!(await debitAutorise())) return refus(T.refus, "technique");
     // Pas d'interrupteur ici (décision A) : une offre DÉJÀ posée reste prenable jusqu'à son heure limite, même
     // interrupteur éteint. `enregistrerClicGarde` n'accepte qu'une offre posée et encore ouverte.
     const dossier = await dossierSigne(fd);
@@ -115,7 +118,7 @@ async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
     revalidatePath(PAGE, "page");
     return r.ok ? { ok: true } : refus(r.message, CODE_PAR_RAISON[r.raison] ?? "refus");
   } catch {
-    return refus(T.refus);
+    return refus(T.refus, "technique");
   }
 }
 
@@ -142,12 +145,21 @@ export async function formulaireGarde(fd: FormData): Promise<void> {
   const jeton = texte(fd, "jeton", 100);
   const demandeId = texte(fd, "demandeId", 40);
   if (!SEGMENT.test(id) || !SEGMENT.test(jeton) || !UUID.test(demandeId)) return;
+  if (r.code === "technique") {
+    const adresse = adresseRetourDemandes(id, jeton, { code: "geste_refuse", demandeId });
+    if (adresse) redirect(adresse);
+    return;
+  }
   redirect(
     `/apporteur/dossier/${id}/${jeton}/demandes?refus=${encodeURIComponent(r.code)}&demande=${demandeId}#demande-${demandeId}`,
   );
 }
 
-/** Pour la case de rappel de la page des demandes. */
+/** Pour la case de rappel de la page des demandes : dit si le choix est enregistré. */
 export async function formulaireRappelGarde(fd: FormData): Promise<void> {
-  await rappelAction(fd);
+  const r = await rappelAction(fd);
+  const adresse = adresseRetourDemandes(texte(fd, "id", 100), texte(fd, "jeton", 100), {
+    code: r.ok ? "rappel_enregistre" : "rappel_echec",
+  });
+  if (adresse) redirect(adresse);
 }
