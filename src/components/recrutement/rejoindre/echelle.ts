@@ -1,11 +1,12 @@
 // Échelle typographique de la page Rejoindre (décision de Will, 08/12/2026 ; remplace « corps ≤ 17 px »).
 // Jetons posés en variables CSS sur le conteneur de la page ; les classes les lisent.
+// Titres : mêmes tailles que le socle 2027 (`--fs-h1` et `--fs-h2` de `socle-2027.css`).
 import type { CSSProperties } from "react";
 
 export const JETONS_TYPO = {
   "--fs-body": "clamp(1.125rem,1.05rem + 0.3vw,1.25rem)",
-  "--fs-h1": "clamp(2.25rem,5vw,3.5rem)",
-  "--fs-h2": "clamp(1.625rem,3vw,2.25rem)",
+  "--fs-h1": "clamp(2.25rem, 1rem + 5vw, 5rem)",
+  "--fs-h2": "clamp(1.85rem, 1rem + 3vw, 3.5rem)",
   "--fs-h3": "1.375rem",
   "--fs-small": "1rem",
   "--fs-btn": "1.125rem",

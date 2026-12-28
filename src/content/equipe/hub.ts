@@ -25,7 +25,7 @@ export const HUB_REPONSE = `Axion-IA.com est une entreprise française fondée p
 export const HUB_TRAVAIL_TITRE = "Comment l'équipe travaille avec vous";
 
 export const HUB_TRAVAIL_INTRO =
-  "L’équipe d’Axion-IA.com suit votre dossier, de votre premier échange à la mise en place. Plusieurs personnes de l’équipe y interviennent pour une qualité optimale. Vous parlez de votre métier et de vos clients. Nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps :";
+  "L’équipe d’Axion-IA.com suit votre dossier, de votre premier échange à la mise en place. Plusieurs personnes de l’équipe y interviennent pour une qualité optimale. Vous parlez de votre métier et de vos clients. Nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps\u00a0:";
 
 export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }> = [
   {
@@ -55,7 +55,7 @@ export const HUB_STATUT_LIGNE =
 export const HUB_APPORTEURS_LIEN = "Rejoindre l'équipe Axion-IA.com";
 
 export const HUB_TRANSPARENCE_TEXTE =
-  "Transparence : une partie des contenus publiés sur ce site est rédigée avec l'aide de l'IA et signée par son auteur, Williams Jullin, fondateur d'Axion-IA.com.";
+  "Transparence\u00a0: une partie des contenus publiés sur ce site est rédigée avec l'aide de l'IA et signée par son auteur, Williams Jullin, fondateur d'Axion-IA.com.";
 
 export const HUB_FAQ_TITRE = "Questions fréquentes sur l'équipe d'Axion-IA.com";
 

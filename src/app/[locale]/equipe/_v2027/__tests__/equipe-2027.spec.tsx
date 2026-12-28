@@ -151,7 +151,7 @@ describe("rendu du corps", () => {
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).trim(),
     );
-    expect(visibles).toEqual(contenu.FAQ.map((f) => f.q));
+    expect(visibles).toEqual(contenu.FAQ.map((f) => texteDe(f.q)));
     const blocs = [
       ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
     ].map((m) => m[1]!);
