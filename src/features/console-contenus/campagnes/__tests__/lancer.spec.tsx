@@ -104,6 +104,16 @@ describe("bloc « Lancer »", () => {
     expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
 
+  it("M8 : plan non lançable et erreur différente du motif : les deux sont dits", () => {
+    const { container } = rendre(
+      { ok: false, message: "Budget trop petit." },
+      true,
+      "Les chiffres ont changé.",
+    );
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(container.textContent).toContain("Action non faite. Les chiffres ont changé.");
+  });
+
   it("rôle qui ne lance pas : aucun formulaire ; erreur d'action annoncée", () => {
     const { container } = rendre(ok(), false, "Les chiffres ont changé.");
     expect(container.querySelector("form")).toBeNull();

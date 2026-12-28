@@ -265,10 +265,26 @@ describe("confirmerLancement — dépense au-dessus du budget", () => {
     );
   });
 
-  it("montants périmés (dépense faite depuis l'écran) : redemandé", async () => {
+  it("seul le reste du jour a bougé depuis l'écran : accepté, restes du moment journalisés", async () => {
     serre();
     const vus = await montants();
     contexte.mockReturnValue({ ...contexte(), depenseJourUsd: 4 });
+    const u = await envoyer(formulaire({ confirmeDepense: "oui", montantsAffiches: vus }));
+    expect(fait(u)).toContain("Comptabilité");
+    expect(ecrire).toHaveBeenCalledTimes(1);
+    expect(journal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({
+          confirmationDepense: expect.objectContaining({ resteJourUsd: 16 }),
+        }),
+      }),
+    );
+  });
+
+  it("nouvel avertissement depuis l'écran : redemandé", async () => {
+    serre();
+    const vus = await montants();
+    contexte.mockReturnValue({ ...contexte(), resteMoisUsd: 5 });
     const u = await envoyer(formulaire({ confirmeDepense: "oui", montantsAffiches: vus }));
     expect(erreur(u)).toContain("Les chiffres ont changé");
     expect(ecrire).not.toHaveBeenCalled();

@@ -43,8 +43,8 @@ export function Lancer({
             ? "Reprendre la campagne"
             : "Lancer une campagne"}
       </h2>
-      {/* Lancement impossible : le motif du plan suffit, on ne le dit pas deux fois. */}
-      {erreur && plan.ok ? (
+      {/* Le motif du plan n'est pas répété ; une autre erreur reste dite. */}
+      {erreur && (plan.ok || erreur !== plan.message) ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>

@@ -73,6 +73,7 @@ describe("controlerActivation", () => {
     expect(controlerActivation(brouillon(3), ctx())).toEqual({
       ok: true,
       rythme: 3,
+      autres: 0,
       avertissement: null,
     });
   });

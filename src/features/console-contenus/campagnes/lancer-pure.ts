@@ -6,6 +6,8 @@ import { type AvertissementDepense } from "@/server/content-gen/campaigns/confir
 import {
   articlesRestants,
   controlerActivation,
+  departPrevu,
+  refusSansProduction,
 } from "@/server/content-gen/campaigns/controle-lancement-pur";
 import { mentionneJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
@@ -69,14 +71,6 @@ export type PlanLancement =
 
 const centimes = (usd: number): number => Math.round(usd * 100) / 100;
 
-const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 export function planifierLancement(
   c: CampagneALancer | null,
   ctx: ContexteNouvelle,
@@ -98,38 +92,17 @@ export function planifierLancement(
         : "Cette campagne n'est plus un brouillon : elle ne peut pas être lancée d'ici.",
     );
   }
-  const verbe = reprise ? "reprendre" : "lancer";
-  if (c.dailyArticles < 1) {
-    return refus(
-      `Cette campagne est réglée à 0 article par jour : fixez son rythme avant de la ${verbe}.`,
-    );
-  }
+  const { immediat: departImmediat, depart } = departPrevu(c, ctx.maintenant);
+  const sansProduction = refusSansProduction(c, ctx.maintenant, depart);
+  if (sansProduction !== null) return refus(sansProduction);
   const restant = articlesRestants(c);
-  if (restant === 0) return refus("Cette campagne n'a plus d'article à écrire.");
 
   const controle = controlerActivation(c, ctx, { reduire: true });
   if (!controle.ok) return refus(controle.message);
 
   const coutMaxParContenuUsd = ctx.coutMaxParContenuUsd ?? COUT_MAX_PAR_CONTENU_USD;
-  // Mêmes règles que la bascule : une campagne jamais démarrée, datée dans le futur, est programmée.
-  // « Démarrer maintenant » une campagne programmée la démarre tout de suite.
-  const departImmediat = !(
-    c.status !== "scheduled" &&
-    c.startDate !== null &&
-    c.startDate.getTime() > ctx.maintenant.getTime() &&
-    (c.status === "draft" || c.startedAt === null)
-  );
-  const depart = departImmediat ? ctx.maintenant : c.startDate!;
   const debutJour = aujourdhuiParis(depart);
   const finCampagne = c.endDate ?? null;
-  if (finCampagne !== null && finCampagne.getTime() <= depart.getTime()) {
-    const jour = FR_JOUR.format(new Date(`${aujourdhuiParis(finCampagne)}T12:00:00.000Z`));
-    return refus(
-      finCampagne.getTime() <= ctx.maintenant.getTime()
-        ? `La date de fin de cette campagne (${jour}) est déjà passée : repoussez-la avant de la ${verbe}.`
-        : `La date de fin de cette campagne (${jour}) tombe avant son début : repoussez-la avant de la ${verbe}.`,
-    );
-  }
   let finEstimeeJour =
     restant === null ? null : ajouteJours(debutJour, Math.ceil(restant / controle.rythme) - 1);
   if (finEstimeeJour !== null && finCampagne !== null) {
@@ -150,7 +123,7 @@ export function planifierLancement(
       rythmeDemande: c.dailyArticles,
       rythmeReel: controle.rythme,
       plafond: ctx.plafondGenerationJour,
-      autres: ctx.dejaUtiliseJour,
+      autres: controle.autres,
       departImmediat,
       debutJour,
       finEstimeeJour,

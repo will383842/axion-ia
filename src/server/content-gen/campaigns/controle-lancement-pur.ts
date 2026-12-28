@@ -8,6 +8,7 @@ import {
   resteJourUsd,
   type ContexteNouvelle,
 } from "@/features/console-contenus/campagnes/nouvelle-pure";
+import { aujourdhuiParis } from "@/features/console-contenus/dates-paris";
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { evaluerDepense, type AvertissementDepense } from "./confirmation-depense";
 
@@ -25,6 +26,8 @@ export type Controle =
   | {
       readonly ok: true;
       readonly rythme: number;
+      /** Rythme déjà pris par les AUTRES campagnes (celle-ci retranchée). */
+      readonly autres: number;
       /** Dépense à confirmer ; le coût ne refuse jamais. */
       readonly avertissement: AvertissementDepense | null;
     }
@@ -34,6 +37,59 @@ export type Controle =
 export function articlesRestants(c: CampagneAControler): number | null {
   if (c.durationMode === "unlimited") return null;
   return Math.max(0, c.totalTargetCount - c.generatedCount) + c.nonEcrits;
+}
+
+const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export interface CampagneDatee extends CampagneAControler {
+  readonly startDate?: Date | null;
+  readonly startedAt?: Date | null;
+  readonly endDate?: Date | null;
+}
+
+/**
+ * Quand la production commencerait. Mêmes règles que la bascule : une campagne jamais démarrée,
+ * datée dans le futur, est programmée ; une campagne programmée lancée d'ici démarre tout de suite.
+ */
+export function departPrevu(
+  c: CampagneDatee,
+  maintenant: Date,
+): { readonly immediat: boolean; readonly depart: Date } {
+  const debut = c.startDate ?? null;
+  const programmee =
+    c.status !== "scheduled" &&
+    debut !== null &&
+    debut.getTime() > maintenant.getTime() &&
+    (c.status === "draft" || (c.startedAt ?? null) === null);
+  return programmee ? { immediat: false, depart: debut } : { immediat: true, depart: maintenant };
+}
+
+/**
+ * Motif pour lequel la campagne ne produirait rien (0 par jour, plus rien à écrire, date de fin
+ * atteinte au départ), sinon `null`. Une seule règle pour le récapitulatif et l'ancien écran.
+ */
+export function refusSansProduction(
+  c: CampagneDatee,
+  maintenant: Date,
+  depart: Date,
+): string | null {
+  const verbe = c.status === "paused" ? "reprendre" : "lancer";
+  if (c.dailyArticles < 1) {
+    return `Cette campagne est réglée à 0 article par jour : fixez son rythme avant de la ${verbe}.`;
+  }
+  if (articlesRestants(c) === 0) return "Cette campagne n'a plus d'article à écrire.";
+  const fin = c.endDate ?? null;
+  if (fin === null || fin.getTime() > depart.getTime()) return null;
+  const jour = FR_JOUR.format(new Date(`${aujourdhuiParis(fin)}T12:00:00.000Z`));
+  return fin.getTime() <= maintenant.getTime()
+    ? `La date de fin de cette campagne (${jour}) est déjà passée : repoussez-la avant de la ${verbe}.`
+    : `La date de fin de cette campagne (${jour}) tombe avant son début : repoussez-la avant de la ${verbe}.`;
 }
 
 /**
@@ -90,5 +146,5 @@ export function controlerActivation(
     resteMoisUsd: ctx.resteMoisUsd ?? null,
     alerteReservation: alerteBudget({ ...ctx, dejaUtiliseJour: autres }, rythme),
   });
-  return { ok: true, rythme, avertissement };
+  return { ok: true, rythme, autres, avertissement };
 }

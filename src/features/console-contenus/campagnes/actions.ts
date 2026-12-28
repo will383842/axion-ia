@@ -137,7 +137,10 @@ async function ecrireNouvelle(
   const ctxFrais = await lireContexteNouvelle(maintenant, tx);
   const plan = planifierNouvelle(entrees, ctxFrais, { lancer: mode === "lancer" });
   if (!plan.ok) return { erreur: plan.message };
-  if (plan.recap.rythmeReel !== planVu.recap.rythmeReel) {
+  if (
+    plan.recap.rythmeReel !== planVu.recap.rythmeReel ||
+    plan.recap.relectureObligatoire !== planVu.recap.relectureObligatoire
+  ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
   }
   if (mode === "lancer") {
@@ -255,13 +258,14 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (!peutEcrire(session?.user?.role ?? null)) return;
+  const champs = champsDepuisPaires(formData.entries());
   let admin: AdminSession;
   try {
     admin = await requireAdmin();
-  } catch {
-    return;
+  } catch (e) {
+    // Compte de la console (il a passé `peutEcrire`) : le refus est dit, rien n'est lu ni écrit.
+    versFormulaire(prefixe, champs, traduireErreurAction(e));
   }
-  const champs = champsDepuisPaires(formData.entries());
   const reponse = lireReponseConfirmation(formData);
   const maintenant = new Date();
   const lecture = lireEntrees(champs, maintenant);
@@ -281,8 +285,10 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     if (!plan.ok) {
       erreur = plan.message;
     } else if (
-      champs.rythmeAffiche !== undefined &&
-      champs.rythmeAffiche !== String(plan.recap.rythmeReel)
+      (champs.rythmeAffiche !== undefined &&
+        champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
+      (champs.relectureAffiche !== undefined &&
+        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0"))
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
       revoirRecap = true;

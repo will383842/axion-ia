@@ -164,3 +164,10 @@ describe("planifierLancement — relectures", () => {
     en_pause({ endDate: new Date("2020-01-01T00:00:00Z") });
   });
 });
+
+describe("M4 : les « autres campagnes » ne comptent pas la campagne elle-même", () => {
+  it("plafond 20, une seule campagne programmée à 5 par jour : 0 utilisé par les autres", () => {
+    const r = recap(camp({ status: "scheduled", dailyArticles: 5 }), { dejaUtiliseJour: 5 });
+    expect([r.autres, r.plafond, r.rythmeReel]).toEqual([0, 20, 5]);
+  });
+});

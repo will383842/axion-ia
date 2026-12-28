@@ -27,6 +27,8 @@ vi.mock("next/cache", () => ({
 }));
 vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const lancement = vi.fn();
+vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
   lireContexteNouvelle: async () => ({
@@ -437,6 +439,8 @@ describe("page", () => {
     const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
     expect(rythmes.length).toBe(3);
     expect(rythmes[0]!.getAttribute("value")).toBe("1");
+    const relus = [...document.querySelectorAll('input[name="relectureAffiche"]')];
+    expect(relus.map((i) => i.getAttribute("value"))).toEqual(["1", "1", "1"]);
     const jetons = [...document.querySelectorAll('input[name="jeton"]')].map((i) =>
       i.getAttribute("value"),
     );
@@ -472,6 +476,46 @@ describe("page", () => {
       screen.getAllByRole("alert").some((a) => a.textContent?.includes("Publication automatique")),
     ).toBe(true);
     relecture.mockReturnValue(true);
+  });
+
+  it.each(["secretaire", "responsable_qualite"])(
+    "M7 : %s lit le récapitulatif sans aucun bouton d'action",
+    async (r) => {
+      role.mockReturnValue(r);
+      render(
+        await PageCampagnes({
+          params,
+          searchParams: Promise.resolve({
+            nouvelle: "1",
+            recap: "1",
+            theme: "activite:audits",
+            famille: "guides",
+            debut: "2026-12-28",
+          }),
+        }),
+      );
+      expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
+      for (const nom of [/Lancer la campagne/, /Garder en brouillon/, /Affiner/]) {
+        expect(screen.queryByRole("button", { name: nom })).toBeNull();
+      }
+      expect(screen.getByText(/Votre rôle permet de lire, pas de créer/)).toBeTruthy();
+    },
+  );
+
+  it("M8 : ?lancer= et erreur= sur un plan non lançable : l'erreur reste affichée", async () => {
+    role.mockReturnValue("admin");
+    lancement.mockResolvedValue({ ok: false, message: "Plafond épuisé." });
+    const { container } = render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          lancer: "cabc0000000000000000000001",
+          erreur: "Les chiffres ont changé.",
+        }),
+      }),
+    );
+    expect(container.textContent).toContain("Action non faite. Les chiffres ont changé.");
+    expect(container.textContent).toContain("Lancement impossible. Plafond épuisé.");
   });
 
   it("rôle sans écriture : récapitulatif sans bouton de lancement", async () => {

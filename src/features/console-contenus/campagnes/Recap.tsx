@@ -25,10 +25,12 @@ const usd = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).rep
 function Caches({
   e,
   rythmeAffiche,
+  relecture,
   jeton,
 }: {
   e: EntreesNouvelle;
   rythmeAffiche: number;
+  relecture: boolean;
   jeton: string;
 }) {
   return (
@@ -42,6 +44,7 @@ function Caches({
       <input type="hidden" name="rythme" value={e.rythme} />
       <input type="hidden" name="debut" value={e.debut} />
       <input type="hidden" name="rythmeAffiche" value={rythmeAffiche} />
+      <input type="hidden" name="relectureAffiche" value={relecture ? "1" : "0"} />
       <input type="hidden" name="jeton" value={jeton} />
     </>
   );
@@ -51,12 +54,13 @@ export function Recap({
   adminPrefix,
   entrees,
   plan,
-  ecriture,
+  peutLancer,
 }: {
   adminPrefix: string;
   entrees: EntreesNouvelle;
   plan: Plan;
-  ecriture: boolean;
+  /** Créer et lancer sont réservés aux administrateurs et aux éditeurs. */
+  peutLancer: boolean;
 }) {
   if (!plan.ok) {
     return (
@@ -126,17 +130,27 @@ export function Recap({
           <strong>À savoir.</strong> {a}
         </p>
       ))}
-      {ecriture ? (
+      {peutLancer ? (
         <div className="cc-camp-actions">
           <form action={lancerNouvelleCampagne}>
-            <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
+            <Caches
+              e={entrees}
+              rythmeAffiche={r.rythmeReel}
+              relecture={r.relectureObligatoire}
+              jeton={jeton}
+            />
             <ConfirmationDepense avertissement={r.avertissement} />
             <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Lancement…">
               Lancer la campagne
             </SubmitButton>
           </form>
           <form action={brouillonNouvelleCampagne}>
-            <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
+            <Caches
+              e={entrees}
+              rythmeAffiche={r.rythmeReel}
+              relecture={r.relectureObligatoire}
+              jeton={jeton}
+            />
             <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Création…">
               Garder en brouillon
             </SubmitButton>
@@ -148,9 +162,14 @@ export function Recap({
       ) : (
         <p className="cc-camp-note">Votre rôle permet de lire, pas de créer une campagne.</p>
       )}
-      {ecriture ? (
+      {peutLancer ? (
         <form action={affinerNouvelleCampagne} className="cc-nv-affiner">
-          <Caches e={entrees} rythmeAffiche={r.rythmeReel} jeton={jeton} />
+          <Caches
+            e={entrees}
+            rythmeAffiche={r.rythmeReel}
+            relecture={r.relectureObligatoire}
+            jeton={jeton}
+          />
           <SubmitButton className="cc-nv-lien" pendingLabel="Création…">
             Affiner dans l&apos;assistant complet →
           </SubmitButton>

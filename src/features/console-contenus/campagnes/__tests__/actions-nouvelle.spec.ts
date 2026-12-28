@@ -393,7 +393,7 @@ describe("nouvelle campagne : dépense au-dessus du budget", () => {
     contexte
       .mockReset()
       .mockImplementationOnce(serre)
-      .mockImplementation(() => ({ ...serre(), depenseJourUsd: 1 }));
+      .mockImplementation(() => ({ ...serre(), resteMoisUsd: 5 }));
     const vers = await destination(
       lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
     );
@@ -401,6 +401,18 @@ describe("nouvelle campagne : dépense au-dessus du budget", () => {
     expect(vers).toContain("recap=1");
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
+  });
+
+  it("seul le reste du jour a bougé sous le verrou : créé et lancé", async () => {
+    const vus = montants();
+    contexte
+      .mockReset()
+      .mockImplementationOnce(serre)
+      .mockImplementation(() => ({ ...serre(), depenseJourUsd: 1 }));
+    await destination(
+      lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
+    );
+    expect(lancer).toHaveBeenCalledTimes(1);
   });
 
   it("budget non réglé : à confirmer, pas bloqué", async () => {
@@ -633,14 +645,16 @@ describe("nouvelle campagne : verrou unique, journal, garde administrateur", () 
     );
   });
 
-  it("rôle refusé par requireAdmin : rien n'est lancé", async () => {
+  it("rôle refusé par requireAdmin : rien n'est lancé, et le refus est dit", async () => {
     exigerAdmin.mockRejectedValue(new Error("forbidden"));
     role.mockReturnValue("secretaire");
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
-    // Aucune redirection : elle révélerait le préfixe de la console.
-    expect(vers).toBe("");
+    expect(vers).toContain("/fr/pfx-essai/contenus/campagnes?nouvelle=1");
+    expect(new URL(vers, "https://x.test").searchParams.get("erreur")).toBe(
+      "Réservé aux administrateurs.",
+    );
   });
 
   it("transaction qui expire après le lancement : succès, journal une fois", async () => {
@@ -656,11 +670,37 @@ describe("nouvelle campagne : requireAdmin avant toute lecture", () => {
     ["lancer", lancerNouvelleCampagne],
     ["brouillon", brouillonNouvelleCampagne],
     ["affiner", affinerNouvelleCampagne],
-  ])("%s : refusé sans lecture, sans redirection", async (_n, agir) => {
+  ])("%s : refusé sans lecture, avec un message", async (_n, agir) => {
     exigerAdmin.mockRejectedValue(new Error("forbidden"));
-    expect(await destination(agir(formulaire()))).toBe("");
+    expect(await destination(agir(formulaire()))).toContain("erreur=");
     expect(contexte).not.toHaveBeenCalled();
     expect(transactions).not.toHaveBeenCalled();
     expect(creer).not.toHaveBeenCalled();
+  });
+});
+
+describe("M5 : la relecture obligatoire est comparée à la création, comme au lancement", () => {
+  const sans = () => ({ ...contexteParDefaut(), relectureObligatoire: false });
+
+  it("relecture devenue facultative depuis l'écran : rien n'est créé", async () => {
+    contexte.mockImplementation(sans);
+    const vers = await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(new URL(vers, "https://x.test").searchParams.get("erreur")).toContain(
+      "Les chiffres ont changé",
+    );
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("elle change entre le plan et le verrou : rien n'est créé", async () => {
+    let appel = 0;
+    contexte.mockImplementation(() => (++appel === 1 ? contexteParDefaut() : sans()));
+    await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(appel).toBe(2);
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("inchangée : lancé", async () => {
+    await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(lancer).toHaveBeenCalledTimes(1);
   });
 });
