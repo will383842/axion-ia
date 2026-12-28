@@ -26,6 +26,7 @@ import {
 import { withRetry } from "../lib/retry";
 import {
   assertCostCapAvailable,
+  erreurSiCoupeParPlafond,
   releaseCostReservation,
   reserveCostCap,
   trackCost,
@@ -197,6 +198,8 @@ const openaiBase: IProvider = {
     // 1. Config + cost cap check
     const config = await readProviderConfig("openai");
     if (!config.enabled) {
+      const plafond = await erreurSiCoupeParPlafond("openai");
+      if (plafond) throw plafond;
       throw new ProviderError("OpenAI provider disabled in DB", "auth_failed", "openai", false);
     }
     const model = req.model ?? config.model;

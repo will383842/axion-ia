@@ -96,6 +96,11 @@ export async function reprendre(formData: FormData): Promise<void> {
 
 type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 
+/** Vrai si le maximum d'aujourd'hui dépasse celui que l'écran montrait (avertissement ou non). */
+function totalPlusEleve(maxAffiche: string | undefined, coutMaxUsd: number): boolean {
+  return maxAffiche !== undefined && !(coutMaxUsd <= Number(maxAffiche));
+}
+
 function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap = false): never {
   // Valeurs recopiées dans l'URL : bornées et revalidées par liste blanche (jamais le brut).
   const sur = assainirChamps(c);
@@ -130,6 +135,7 @@ async function ecrireNouvelle(
   repetables: Array<readonly [string, string | null]>,
   admin: AdminSession,
   reponse: ReponseConfirmation,
+  maxAffiche: string | undefined,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -142,6 +148,9 @@ async function ecrireNouvelle(
     plan.recap.relectureObligatoire !== planVu.recap.relectureObligatoire
   ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
+  }
+  if (totalPlusEleve(maxAffiche, plan.recap.coutMaxUsd)) {
+    return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif.", revoirRecap: true };
   }
   if (mode === "lancer") {
     const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
@@ -288,7 +297,8 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
       (champs.rythmeAffiche !== undefined &&
         champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
       (champs.relectureAffiche !== undefined &&
-        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0"))
+        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0")) ||
+      totalPlusEleve(champs.maxAffiche, plan.recap.coutMaxUsd)
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
       revoirRecap = true;
@@ -313,6 +323,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
           repetables,
           admin,
           reponse,
+          champs.maxAffiche,
         );
         return faite;
       }).catch((e: unknown) => {

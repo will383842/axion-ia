@@ -143,6 +143,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
           titre={T.indisponible}
           ligne={PHRASE_FACULTATIF_AVENANT_PAGE}
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }

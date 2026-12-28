@@ -206,6 +206,7 @@ export default async function AvenantPage({ params }: PageProps) {
           titre="Cette mise à jour n'est pas encore prête à être lue"
           ligne="Rien à faire de votre côté : votre contrat actuel continue de s'appliquer. Nous vous écrirons quand le texte complet pourra être lu et accepté."
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }

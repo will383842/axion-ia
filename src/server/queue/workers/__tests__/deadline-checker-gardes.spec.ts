@@ -21,13 +21,23 @@ const h = vi.hoisted(() => {
       recurringSchedule: string | null;
       status: string;
     },
-    jobs: [] as Array<{ id: string; status: string; errorMessage?: string }>,
+    jobs: [] as Array<{ id: string; status: string; errorMessage?: string | null }>,
+    retires: [] as string[],
     journal: vi.fn(async () => undefined),
     processeur: null as null | ((job: unknown) => Promise<void>),
     apresLectureJobs: undefined as undefined | (() => void),
   };
   const dans = (cond: unknown, v: string) =>
     typeof cond === "string" ? cond === v : ((cond as { in?: string[] })?.in ?? []).includes(v);
+  // Comme Postgres : `NOT startsWith` ne retient PAS une colonne NULL.
+  type Clause = { errorMessage?: null; NOT?: { errorMessage: { startsWith: string } } };
+  const passeOu = (ou: Clause[] | undefined, msg: string | null | undefined) =>
+    ou === undefined ||
+    ou.some((c) => {
+      if (c.errorMessage === null) return msg === null || msg === undefined;
+      const prefixe = c.NOT!.errorMessage.startsWith;
+      return typeof msg === "string" && !msg.startsWith(prefixe);
+    });
   const campaignUpdateMany = vi.fn(
     async (a: { where: { id: string; status?: unknown }; data: Record<string, unknown> }) => {
       const ok =
@@ -39,20 +49,21 @@ const h = vi.hoisted(() => {
   );
   const jobUpdateMany = vi.fn(
     async (a: {
-      where: { id?: { in: string[] }; status?: unknown };
+      where: { id?: { in: string[] }; status?: unknown; OR?: Clause[] };
       data: Record<string, unknown>;
     }) => {
       let n = 0;
       for (const j of etat.jobs) {
         if (a.where.id && !a.where.id.in.includes(j.id)) continue;
         if (a.where.status !== undefined && !dans(a.where.status, j.status)) continue;
+        if (!passeOu(a.where.OR, j.errorMessage)) continue;
         Object.assign(j, a.data);
         n++;
       }
       return { count: n };
     },
   );
-  return { etat, campaignUpdateMany, jobUpdateMany };
+  return { etat, campaignUpdateMany, jobUpdateMany, passeOu };
 });
 
 vi.mock("@/lib/prisma", () => ({
@@ -65,8 +76,14 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     contentGenJob: {
-      findMany: async () => {
-        const vus = h.etat.jobs.filter((j) => j.status === "queued").map((j) => ({ id: j.id }));
+      findMany: async (a: { where: { status: string; OR?: never } }) => {
+        // Relecture d'après écriture (les annulés) : ni filtre `OR`, ni crochet de concurrence.
+        if (a.where.status === "cancelled") {
+          return h.etat.jobs.filter((j) => j.status === "cancelled").map((j) => ({ id: j.id }));
+        }
+        const vus = h.etat.jobs
+          .filter((j) => j.status === "queued" && h.passeOu(a.where.OR, j.errorMessage))
+          .map((j) => ({ id: j.id }));
         h.etat.apresLectureJobs?.();
         return vus;
       },
@@ -82,7 +99,10 @@ vi.mock("@/server/content-gen/shared/activity-log-writer", () => ({
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
-    getJob: vi.fn().mockResolvedValue(null),
+    getJob: vi.fn(async (id: string) => ({
+      getState: async () => "delayed",
+      remove: async () => void h.etat.retires.push(id),
+    })),
     removeRepeatable: vi.fn().mockResolvedValue(undefined),
   })),
   Worker: vi.fn().mockImplementation((_n: string, fn: (job: unknown) => Promise<void>) => {
@@ -99,6 +119,7 @@ beforeEach(() => {
   process.env.REDIS_URL = "redis://test.invalid:6379";
   h.etat.campagne = { id: "camp-1", name: "Test", recurringSchedule: null, status: "running" };
   h.etat.apresLectureJobs = undefined;
+  h.etat.retires.length = 0;
   h.etat.jobs = [
     { id: "j-queued", status: "queued" },
     { id: "j-running", status: "running" },
@@ -141,5 +162,34 @@ describe("arrêt de campagne à l'échéance", () => {
     expect(h.etat.jobs.find((j) => j.id === "j-queued")?.status).toBe("running");
     const arg = h.jobUpdateMany.mock.calls[0]?.[0] as { where: { status?: unknown } };
     expect(arg.where.status).toBe("queued");
+  });
+});
+
+describe("arrêt de campagne à l'échéance — jobs reportés pour budget", () => {
+  it("reporté conservé (base et file) ; ordinaire et `errorMessage` NULL annulés", async () => {
+    h.etat.jobs = [
+      { id: "j-jour", status: "queued", errorMessage: "report_plafond_jour: 7" },
+      { id: "j-mois", status: "queued", errorMessage: "report_plafond_mois: 1" },
+      { id: "j-null", status: "queued", errorMessage: null },
+      { id: "j-guide", status: "queued", errorMessage: "report_guide_absent: 1/5" },
+    ];
+    await passage();
+    const statut = Object.fromEntries(h.etat.jobs.map((j) => [j.id, j.status]));
+    expect(statut).toEqual({
+      "j-jour": "queued",
+      "j-mois": "queued",
+      "j-null": "cancelled",
+      "j-guide": "cancelled",
+    });
+    expect([...h.etat.retires].sort()).toEqual(["gen-j-guide", "gen-j-null"]);
+  });
+
+  it("job reporté entre la lecture et l'écriture : jamais annulé", async () => {
+    h.etat.apresLectureJobs = () => {
+      h.etat.jobs.find((j) => j.id === "j-queued")!.errorMessage = "report_plafond_jour: 1";
+    };
+    await passage();
+    expect(h.etat.jobs.find((j) => j.id === "j-queued")?.status).toBe("queued");
+    expect(h.etat.retires).toEqual([]);
   });
 });

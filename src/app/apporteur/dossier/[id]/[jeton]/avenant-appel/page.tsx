@@ -142,6 +142,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           titre={T.finTitre}
           ligne={T.finLigne(ligne.retireAt ? dateFrancaise(ligne.retireAt) : "—")}
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
@@ -184,6 +185,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     return (
       <Coquille titre={titre}>
         <EcranEtat pastilleTexte={T.titre} titre={T.indisponible} ligne={T.facultatif} />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }

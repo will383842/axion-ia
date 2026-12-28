@@ -27,8 +27,11 @@ vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: h.role }),
 }));
 vi.mock("@/server/auth/habilitations", () => ({
+  MOTIF_REFUS: { publier_challenge: "Publication réservée." },
   peutEngager: (role: string, acte: string) =>
-    acte === "decider_annonce" || acte === "ajouter_cartes_affiche" ? role === "super_admin" : true,
+    ["decider_annonce", "ajouter_cartes_affiche", "publier_challenge"].includes(acte)
+      ? role === "super_admin"
+      : true,
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-console", () => ({
   challengesConsoleActifs: () => true,
@@ -119,6 +122,18 @@ describe("A5 : bloc « Annonce par e-mail » à la publication", () => {
       expect(document.querySelector('input[name="case5"]')).toBeNull();
       expect(screen.getByText("Aucun e-mail d'annonce ne partira pour ce challenge.")).toBeTruthy();
       expect(h.compter).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("A5 : qui ne publie pas ne fait pas lire les destinataires", () => {
+  it.each(["admin", "editor", "viewer"])(
+    "brouillon vu par le rôle %s : la liste n'est pas lue",
+    async (role) => {
+      h.role = role;
+      render(await Fiche({ params, searchParams: sp }));
+      expect(h.compter).not.toHaveBeenCalled();
+      expect(screen.queryByText("Annonce par e-mail")).toBeNull();
     },
   );
 });

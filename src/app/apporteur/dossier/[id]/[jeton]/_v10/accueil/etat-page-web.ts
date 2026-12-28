@@ -2,6 +2,8 @@
 // sans rien recalculer ni migrer. Fonction pure : un état de fiche → une étape et ses mots.
 import type { EtatPageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
+import { PAGE_ATTEND_PHOTO } from "../../_communs/textes-page-web";
+
 export type EtapePageWeb = "preparation" | "a_valider" | "en_ligne";
 
 export const ETAPES_PAGE_WEB: readonly EtapePageWeb[] = ["preparation", "a_valider", "en_ligne"];
@@ -17,7 +19,7 @@ export const TEXTES_ETAT_PAGE_WEB = {
   phrases: {
     aucune: "Votre page sur Axion-IA.com n'est pas encore prête. Remplissez-la à votre rythme.",
     brouillon: "Vous avez commencé votre page. Vos réponses sont gardées.",
-    photo_a_refaire: "Votre page attend une photo. Ajoutez-en une pour continuer.",
+    photo_a_refaire: PAGE_ATTEND_PHOTO,
     retiree: "Votre page web est retirée. Vous pouvez en demander une nouvelle.",
     refusee:
       "Vous avez choisi de ne pas avoir de page. Vous pouvez changer d'avis quand vous voulez.",

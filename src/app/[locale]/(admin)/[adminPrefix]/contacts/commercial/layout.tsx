@@ -41,7 +41,9 @@ export default async function CandidatsLayout({
   });
   return (
     <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
-      <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
+      <div className="print:hidden">
+        <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
+      </div>
       {children}
     </div>
   );

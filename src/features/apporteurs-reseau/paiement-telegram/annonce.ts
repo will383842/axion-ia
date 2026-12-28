@@ -17,6 +17,7 @@ import { lienConsole } from "@/server/notifications/personne";
 import { jourParis } from "../autofacture-donnees";
 import { lireVirementsAFaire } from "../facturation";
 import { signalerErreurReseau } from "../signaler";
+import { gelDe } from "../virement-compte";
 import {
   creerJeton,
   creerSuiviSiAbsent,
@@ -117,6 +118,8 @@ export async function annoncerAVirer(e: {
 }): Promise<boolean> {
   try {
     if (!paiementTelegramActif()) return false;
+    // Virement gelé : jamais « à payer » (le rattrapage annoncera après la décision).
+    if (await gelDe(e.apporteurId, new Date())) return false;
     const chatId = salonPaiements();
     if (!chatId) return false;
     const montantCents = await montantAVirer(e.numero, e.montantCents);

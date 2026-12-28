@@ -47,6 +47,10 @@ export const TEXTES_DECLARATION = {
   // 2026-10-07 (décision de Will) : ce qui se passe après la déclaration. Aucun délai
   // de réponse promis. La durée vient de `PROTECTION_MOIS` (jamais écrite à la main).
   commentTitre: "Comment ça se passe",
+  // File d'attente (art. 3.5) : la même date que l'e-mail « de nouveau disponible ».
+  deNouveauDisponible: (date: string) =>
+    `De nouveau disponible : vous pouvez la déclarer jusqu'au ${date}.`,
+  declarer: "Déclarer",
   jusquAu: (date: string) => `jusqu'au ${date}`,
   leDate: (date: string) => `le ${date}`,
   aVousJusquAu: (date: string) => `à vous jusqu'au ${date}`,

@@ -7,6 +7,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
+import { PAGE_ATTEND_PHOTO } from "../_communs/textes-page-web";
 import { LienAvenantPage } from "../_communs/LienAvenantPage";
 import { EspaceCadre } from "../EspaceCadre";
 
@@ -40,6 +41,21 @@ const LIEN_DISCRET_SANS_MARGE =
   "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
 const LIEN_DISCRET =
   "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
+
+/**
+ * Un geste qui a échoué revient avec `?e=` : chaque écran sans formulaire le dit ici. `erreur` :
+ * la phrase propre à l'écran (le code « erreur » est le même pour tous les gestes).
+ */
+function BlocErreurs({ erreurs, erreur }: { erreurs: readonly string[]; erreur?: string }) {
+  if (erreurs.length === 0) return null;
+  return (
+    <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[18px]">
+      {erreurs.map((c) => (
+        <p key={c}>{c === "erreur" && erreur ? erreur : T.erreurs[c]}</p>
+      ))}
+    </div>
+  );
+}
 
 function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
   const p = vue.precisions;
@@ -123,6 +139,7 @@ export function MaPageV2({
             {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
           </p>
         </section>
+        <BlocErreurs erreurs={erreurs} erreur={T.erreurChoix} />
         <form action={annulerRefusAction} className="mt-5">
           {champsCaches}
           <button type="submit" className={BOUTON_PLEIN}>
@@ -157,6 +174,7 @@ export function MaPageV2({
         <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[18px] font-semibold">
           {L.titre}
         </p>
+        <BlocErreurs erreurs={erreurs} erreur={T.erreurRetrait} />
         <p className="mt-4 text-[18px] break-all">
           <a
             href={enLigne.adresse}
@@ -241,6 +259,7 @@ export function MaPageV2({
         {vue.etat === "preparation" ? (
           <>
             <meta httpEquiv="refresh" content="6" />
+            <BlocErreurs erreurs={erreurs} erreur={T.erreurChoix} />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
               <p className="mt-1 text-[18px] leading-relaxed">
@@ -262,6 +281,7 @@ export function MaPageV2({
             data-page-envoyee=""
           >
             {encadreBrouillon}
+            <BlocErreurs erreurs={erreurs} erreur={T.erreurChoix} />
             <h2 className="text-[20px] font-bold">{T.envoyeeTitre}</h2>
             <p className="mt-1 text-[18px] leading-relaxed">
               {vue.dernierRegard ? T.dernierRegard : T.enRelecture}
@@ -284,13 +304,7 @@ export function MaPageV2({
                 {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
               </p>
             </section>
-            {erreurs.length > 0 ? (
-              <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[18px]">
-                {erreurs.map((c) => (
-                  <p key={c}>{T.erreurs[c]}</p>
-                ))}
-              </div>
-            ) : null}
+            <BlocErreurs erreurs={erreurs} />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <a href={`${base}/ma-page/apercu`} className={BOUTON_CONTOUR}>
                 {T.voirApercu}
@@ -389,6 +403,21 @@ export function MaPageV2({
             </a>
           </div>
         </form>
+      ) : null}
+      {vue.etat === "photo_a_refaire" && !vue.precisions?.photo ? (
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          {/* Sans motif ni photo, rien n'est « à refaire » : la page attend une première photo. */}
+          {!vue.motifPhoto && !vue.aUnePhoto ? (
+            <p className="text-[18px] leading-relaxed font-bold">{PAGE_ATTEND_PHOTO}</p>
+          ) : (
+            <>
+              <p className="text-[18px] leading-relaxed font-bold">{T1.etats.photo_a_refaire}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {(vue.motifPhoto ? T1.motifs[vue.motifPhoto] : null) ?? T1.motifs.autre}
+              </p>
+            </>
+          )}
+        </section>
       ) : null}
       <BlocPrecisions vue={vue} />
       {vue.etat === "non_retenue" || (vue.etat === "accord_a_renouveler" && vue.nonRetenue) ? (

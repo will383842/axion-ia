@@ -34,6 +34,8 @@ import {
   piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
+import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
+import { gelDe } from "@/features/apporteurs-reseau/virement-compte";
 import { detailReprises, montantSigne } from "@/features/apporteurs-reseau/stats-espace";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 
@@ -66,7 +68,7 @@ import {
 } from "../avenant-appel/EncartAvenantAppel";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
+import { TEXTES_DECLARATION, texteEtatAvecReste } from "../textes-declaration";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { lireVueEmail } from "../changement-email-lecture";
 import { MonAdresseEmail } from "../MonAdresseEmail";
@@ -96,6 +98,15 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
+
+/** « 24 décembre 2026 », heure de Paris : comme dans l'e-mail « de nouveau disponible ». */
+const dateLongue = (d: Date) =>
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
 
 const jourParis = (d: Date) =>
   d.toLocaleDateString("fr-FR", {
@@ -242,6 +253,52 @@ function Action({
   );
 }
 
+type Declarations = Awaited<ReturnType<typeof lireDeclarationsDe>>;
+
+/**
+ * Les cartes de l'accueil : les trois dernières déclarations. Une entreprise de nouveau disponible a une date
+ * limite : elle passe devant et reste affichée même si elle est ancienne.
+ */
+function dernieresDeclarations(declarations: Declarations): Declarations {
+  const aRedeclarer = declarations.filter((d) => d.redeclarableJusquAu);
+  return [
+    ...aRedeclarer,
+    ...declarations
+      .filter((d) => !d.redeclarableJusquAu)
+      .slice(0, Math.max(0, 3 - aRedeclarer.length)),
+  ];
+}
+
+/** À droite d'une carte : son état, ou « De nouveau disponible » avec le bouton « Déclarer ». */
+function EtatOuRedeclaration({
+  d,
+  contexte,
+}: {
+  d: Declarations[number];
+  contexte: ContexteEspace;
+}) {
+  if (!d.redeclarableJusquAu) {
+    return (
+      <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
+        {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis, d.rendezVousPris)}
+      </span>
+    );
+  }
+  return (
+    <div className="min-w-0 text-right">
+      <p className="text-[18px] font-semibold">
+        {TEXTES_DECLARATION.deNouveauDisponible(dateLongue(d.redeclarableJusquAu))}
+      </p>
+      {contexte.mode === "apporteur" ? (
+        <a href={`${contexte.base}/entreprises#declarer`} className={`${LIEN} text-[18px]`}>
+          {TEXTES_DECLARATION.declarer}
+          <span className="sr-only"> : {d.denomination}</span>
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 /** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, où en sont mes entreprises. */
 function AccueilSimple({
   dossier,
@@ -256,6 +313,8 @@ function AccueilSimple({
   prochainVirement,
   annonce = null,
   virementIndisponible,
+  virementGele = false,
+  pieceRefusee = false,
   declarations,
   pourDemarrer,
   encartSurLeSite = null,
@@ -279,6 +338,10 @@ function AccueilSimple({
   annonce?: { htCents: number | null; quand: string } | null;
   /** La lecture des virements a échoué ou est incomplète : ne rien affirmer. */
   virementIndisponible: boolean;
+  /** Demande de changement de compte en cours : aucune date ni montant annoncé. */
+  virementGele?: boolean;
+  /** Identité ou RC pro refusée après la signature : à redéposer plus bas. */
+  pieceRefusee?: boolean;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
   /** « Pour démarrer » (DS-26) : les trois étapes, `null` en console (lecture seule, aucun lien). */
   pourDemarrer: readonly EtapeEtat[] | null;
@@ -295,6 +358,7 @@ function AccueilSimple({
   if (avenantEnAttente)
     lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenantEnAttente) });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (pieceRefusee) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   if (rappel) lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
   if (finLe) lignes.push({ texte: ACCUEIL.preavis(finLe), href: null, info: true });
@@ -304,22 +368,24 @@ function AccueilSimple({
   const aCommander = carteVisiteActive() || aDesFiches;
   const virementTexte = !commissions
     ? null
-    : annonce
-      ? ACCUEIL.virementAnnonce(
-          annonce.htCents === null ? null : euros(annonce.htCents),
-          annonce.quand,
-        )
-      : prochainVirement
-        ? prochainVirement.montants === null
-          ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
-          : ACCUEIL.virement(
-              euros(prochainVirement.montants.htCents),
-              jourParis(prochainVirement.echeanceLe),
-            )
-        : virementIndisponible
-          ? ACCUEIL.virementIndisponible
-          : ACCUEIL.aucunVirement;
-  const dernieres = declarations.slice(0, 3);
+    : virementGele && (prochainVirement || annonce)
+      ? ACCUEIL.virementGele
+      : annonce
+        ? ACCUEIL.virementAnnonce(
+            annonce.htCents === null ? null : euros(annonce.htCents),
+            annonce.quand,
+          )
+        : prochainVirement
+          ? prochainVirement.montants === null
+            ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
+            : ACCUEIL.virement(
+                euros(prochainVirement.montants.htCents),
+                jourParis(prochainVirement.echeanceLe),
+              )
+          : virementIndisponible
+            ? ACCUEIL.virementIndisponible
+            : ACCUEIL.aucunVirement;
+  const dernieres = dernieresDeclarations(declarations);
 
   return (
     <>
@@ -410,15 +476,7 @@ function AccueilSimple({
                 className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
-                <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatAvecReste(
-                    d.etat,
-                    d.jusquAu,
-                    d.joursRestants,
-                    jourParis,
-                    d.rendezVousPris,
-                  )}
-                </span>
+                <EtatOuRedeclaration d={d} contexte={contexte} />
               </li>
             ))}
           </ul>
@@ -645,6 +703,51 @@ export async function VueAccueil({
     const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
     const virementIndisponible =
       commissions && (espaceCommissions === null || !!espaceCommissions.virementsIndisponibles);
+    // Virements gelés (changement de compte en cours) : aucune date n'est annoncée. Lecture en panne :
+    // « au plus tard le » reste vrai.
+    const virementGele =
+      commissions &&
+      (await gelDe(dossier.id, maintenant).then(
+        (d) => d !== null,
+        (err: unknown) => {
+          signalerErreurReseau("accueil : lecture du changement de compte impossible", err);
+          return false;
+        },
+      ));
+    const refusees = piecesRefuseesApresSignature(dossier.pieces);
+    const ribRefuse = dossier.pieces.some(
+      (p) => p.type === "rib" && p.statut === "a_retransmettre",
+    );
+    const blocRefusees =
+      refusees.length > 0 || ribRefuse ? (
+        <section id="pieces-refusees" className="mt-6 grid scroll-mt-20 gap-3">
+          <h2 className="font-serif text-[22px] font-medium">{ACCUEIL.piecesRefuseesTitre}</h2>
+          {ribRefuse ? (
+            <p className="text-[18px]">
+              <a href="#compte" className={LIEN}>
+                {ACCUEIL.ribRefuse}
+              </a>
+            </p>
+          ) : null}
+          <ul className="grid gap-3">
+            {refusees.map((t) => {
+              const p = dossier.pieces.find((x) => x.type === t) ?? null;
+              return (
+                <Depot
+                  key={t}
+                  contexte={contexte}
+                  type={t}
+                  libelle={LIBELLE_PIECE[t]}
+                  aide={AIDE_PIECE[t]}
+                  piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
+                  motifLibelle={p ? libelleMotif(p.motif) : null}
+                  avecDate={false}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      ) : null;
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
     const enCours = declarations.filter(
       (d) => d.etat !== "expiree" && d.etat !== "terminee" && d.etat !== "non_disponible",
@@ -685,6 +788,8 @@ export async function VueAccueil({
             prochainVirement={prochainVirement}
             annonce={annonce}
             virementIndisponible={virementIndisponible}
+            virementGele={virementGele}
+            pieceRefusee={refusees.length > 0}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
             encartSurLeSite={
@@ -708,6 +813,7 @@ export async function VueAccueil({
           ) : (
             <LienReglementsPassesConsole />
           )}
+          {blocRefusees}
           {/* Le dépôt des attestations : la cible du lien « À faire maintenant ». */}
           {vigilance ? (
             <section id="depot" className="mt-6 grid scroll-mt-20 gap-3">
@@ -788,6 +894,11 @@ export async function VueAccueil({
       );
     }
 
+    const compteAncien = !sectionCompte ? null : contexte.mode === "apporteur" ? (
+      <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+    ) : (
+      <CompteEtat vue={sectionCompte} />
+    );
     const encartAppelAncien =
       contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
     return (
@@ -837,6 +948,7 @@ export async function VueAccueil({
           </p>
         ) : null}
 
+        {blocRefusees}
         {/* 1. Les alertes, en haut, là où elles étaient déjà : préavis, vigilance et dépôt. */}
         {vigilance || fin ? (
           <section className="mt-4 grid gap-3">
@@ -908,7 +1020,9 @@ export async function VueAccueil({
         >
           {commissions ? (
             <Vignette libelle="Prochain virement" fond="bg-mocha text-mocha-fg">
-              {prochainVirement ? (
+              {virementGele && prochainVirement ? (
+                <p className="text-[16px]">{ACCUEIL.virementGeleCourt}</p>
+              ) : prochainVirement ? (
                 <>
                   <p>
                     {(annonce ? annonce.htCents : (prochainVirement.montants?.htCents ?? null)) ===
@@ -968,21 +1082,13 @@ export async function VueAccueil({
             </p>
           ) : (
             <ul className="mt-2 grid gap-2">
-              {declarations.slice(0, 3).map((d) => (
+              {dernieresDeclarations(declarations).map((d) => (
                 <li
                   key={d.id}
                   className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
-                  <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                    {texteEtatAvecReste(
-                      d.etat,
-                      d.jusquAu,
-                      d.joursRestants,
-                      jourParis,
-                      d.rendezVousPris,
-                    )}
-                  </span>
+                  <EtatOuRedeclaration d={d} contexte={contexte} />
                 </li>
               ))}
             </ul>
@@ -1056,13 +1162,14 @@ export async function VueAccueil({
         ) : null}
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
-        {sectionCompte ? (
-          contexte.mode === "apporteur" ? (
-            <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
-          ) : (
-            <CompteEtat vue={sectionCompte} />
-          )
-        ) : null}
+        {/* RIB refusé : le lien « Pièces à remplacer » vise ce bloc (sinon aucune balise ajoutée). */}
+        {ribRefuse && compteAncien ? (
+          <div id="compte" className="scroll-mt-20">
+            {compteAncien}
+          </div>
+        ) : (
+          compteAncien
+        )}
         {blocEmail}
         {dossier.aContratSigne ? (
           estConsole(contexte) ? (

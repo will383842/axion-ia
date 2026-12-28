@@ -14,6 +14,7 @@
  * V2 ajoute embedding cosine via KB V4 helpers (Voyage AI dim 1024).
  */
 
+import { levenshteinSimilarity } from "./similarite-titres";
 import { prisma } from "@/lib/prisma";
 import { conditionsHorsRefresh, type ExclusionRefresh } from "../lib/refresh";
 import type { CompanySize, OrganisationType } from "../../../../prisma/generated/client";
@@ -64,37 +65,6 @@ export interface DedupGuardResult {
 }
 
 /**
- * Distance Levenshtein normalisée [0, 1] entre 2 chaînes lowercase.
- * 1 = identique, 0 = totalement différentes.
- */
-export function levenshteinSimilarity(a: string, b: string): number {
-  const sa = a.toLowerCase().trim();
-  const sb = b.toLowerCase().trim();
-  if (sa === sb) return 1;
-  if (sa.length === 0 || sb.length === 0) return 0;
-
-  const m = sa.length;
-  const n = sb.length;
-  // Matrix DP
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i]![0] = i;
-  for (let j = 0; j <= n; j++) dp[0]![j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = sa[i - 1] === sb[j - 1] ? 0 : 1;
-      dp[i]![j] = Math.min(
-        (dp[i - 1]?.[j] ?? 0) + 1,
-        (dp[i]?.[j - 1] ?? 0) + 1,
-        (dp[i - 1]?.[j - 1] ?? 0) + cost,
-      );
-    }
-  }
-  const distance = dp[m]![n]!;
-  const maxLen = Math.max(m, n);
-  return 1 - distance / maxLen;
-}
-
-/**
  * Génère un topic fingerprint stable depuis une liste de keywords.
  * Tri alphabétique + lowercase + hash via simple djb2.
  */
@@ -111,8 +81,26 @@ export function topicFingerprint(keywords: ReadonlyArray<string>): string {
   return hash.toString(36);
 }
 
+export { levenshteinSimilarity };
+
 const LEVENSHTEIN_THRESHOLD = 0.85;
 const LOOKBACK_LIMIT = 5000;
+
+/**
+ * Titre imposé par une campagne à liste (`offre` dans la charge utile du travail contrôlé) : déjà
+ * écrit pour un autre public, il est déjà écrit. Lu seulement quand un autre public ferait passer.
+ */
+async function titreImpose(jobId: string | undefined): Promise<boolean> {
+  if (!jobId) return false;
+  const job = await prisma.contentGenJob.findUnique({
+    where: { id: jobId },
+    select: { inputPayload: true },
+  });
+  const charge = job?.inputPayload;
+  return typeof charge === "object" && charge !== null && "offre" in charge
+    ? typeof charge.offre === "string"
+    : false;
+}
 
 /**
  * Pre-flight dedup check avant tout appel LLM.
@@ -126,6 +114,7 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
     const cutoff = new Date(Date.now() - windowDays * 24 * 3600 * 1000);
 
     // Couche A.1 — Levenshtein 0.85 vs 5000 derniers
+    // `quality_improving` comparé aussi : un article renvoyé en correction est toujours écrit.
     // `queued` / `running` / `needs_review` comparés aussi : deux jobs créés
     // à la même minute (rafale RSS de minuit) ne se voyaient pas, chacun ne
     // regardant que ce qui était déjà publié.
@@ -133,7 +122,15 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
       where: {
         createdAt: { gte: cutoff },
         status: {
-          in: ["published", "approved", "publishing", "needs_review", "queued", "running"],
+          in: [
+            "published",
+            "approved",
+            "publishing",
+            "needs_review",
+            "quality_improving",
+            "queued",
+            "running",
+          ],
         },
         ...(input.excludeJobId ? { id: { not: input.excludeJobId } } : {}),
       },
@@ -158,10 +155,11 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
         const sameSize = job.targetAudienceSize === (input.targetAudienceSize ?? null);
         const sameOrg =
           job.targetAudienceOrganisation === (input.targetAudienceOrganisation ?? null);
-        if (sameSize && sameOrg) {
+        const memePublic = sameSize && sameOrg;
+        if (memePublic || (await titreImpose(input.excludeJobId))) {
           return {
             passed: false,
-            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id} (same audience)`,
+            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id}${memePublic ? " (same audience)" : ""}`,
             matchedJobId: job.id,
           };
         }

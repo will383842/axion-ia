@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { palierEchu } from "../versement-alertes";
-import { groupesDeVersement, quandVerse } from "../versement-affiche";
+import { groupesDeVersement, phraseDuGroupe, quandVerse } from "../versement-affiche";
 
 const le = (j: string) => new Date(`${j}T10:00:00Z`);
 const somme = (paye: string, echeance: string, auDix: boolean) => ({
@@ -88,5 +88,38 @@ describe("palier d'alerte du versement de mars 2027", () => {
     ["2027-04-11", null],
   ])("%s → %s", (jour, attendu) => {
     expect(palierEchu("2027-03", le(jour))).toBe(attendu);
+  });
+
+  it("prime dont la vérification finit après le paiement : elle le dit, à part des commissions", () => {
+    const v = { ...somme("2027-07-01", "2027-08-10", true), htCents: 100 };
+    const g = groupesDeVersement(
+      [
+        { ...v, verifiees: 1 },
+        { ...v, htCents: 300 },
+      ],
+      le("2027-07-03"),
+    );
+    expect(g.map((x) => phraseDuGroupe(x, String))).toEqual([
+      "Prime vérifiée en juillet : 100 HT. À verser début août.",
+      "Vos clients ont fini de payer en juillet : 300 HT. À verser début août.",
+    ]);
+    const deux = groupesDeVersement([{ ...v, verifiees: 2 }], le("2027-07-03"));
+    expect(phraseDuGroupe(deux[0]!, String)).toMatch(/^Primes vérifiées en juillet : 100 HT\./);
+  });
+
+  it("prime due un autre mois que le paiement : jamais « vos clients ont fini de payer »", () => {
+    const v = { ...somme("2027-07-01", "2027-08-10", true), htCents: 100 };
+    const dit = (...x: Array<{ primes: number; commissions: boolean }>) =>
+      groupesDeVersement(
+        x.map((dues) => ({ ...v, dues })),
+        le("2027-07-03"),
+      ).map((g) => phraseDuGroupe(g, String));
+    const suite = " HT. À verser début août.";
+    expect(dit({ primes: 1, commissions: false })).toEqual([`Prime due en juillet : 100${suite}`]);
+    const seule = { primes: 1, commissions: false };
+    expect(dit(seule, seule)).toEqual([`Primes dues en juillet : 200${suite}`]);
+    expect(dit({ primes: 1, commissions: true })).toEqual([
+      `Commissions et primes dues en juillet : 100${suite}`,
+    ]);
   });
 });

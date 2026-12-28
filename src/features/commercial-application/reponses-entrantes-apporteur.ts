@@ -69,6 +69,10 @@ import {
 import { enregistrerMessagesApporteurs } from "@/features/apporteurs-reseau/messages-recus";
 import { reponseRevientAuxContacts } from "./reponse-laissee-aux-contacts";
 import { GABARIT_INVITATION } from "./relance-invitation-etat";
+import {
+  demarrerDelai,
+  noterPassageReussi,
+} from "@/features/apporteurs-reseau/surveillance-horloge";
 
 /** Retire les relances d'attente d'une adresse (`annulerRelancesLeadApporteur`). */
 export type AnnulerRelances = (email: string, motif: string) => Promise<unknown>;
@@ -329,6 +333,8 @@ export async function passerReponsesEntrantes(
       "[reponses-entrantes] boîte Zoho illisible — passage abandonné, repris au suivant :",
       e instanceof Error ? e.message : String(e),
     );
+    // Sans attendre : un Redis lent ne doit pas retarder le relevé (ne lève jamais).
+    void demarrerDelai("reponses-entrantes", debut);
     return vide("zoho-injoignable");
   }
 
@@ -461,6 +467,7 @@ export async function passerReponsesEntrantes(
   // Le curseur n'avance que sur un passage SANS erreur : un message raté est
   // relu au passage suivant (le recouvrement ne suffirait pas après 2 h).
   if (erreurs === 0) {
+    void noterPassageReussi("reponses-entrantes", debut);
     try {
       await ecrireCurseur(debut);
     } catch (e) {

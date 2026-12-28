@@ -13,21 +13,44 @@ import {
   resumeCampaign,
 } from "@/server/actions/content-gen/coverage";
 import { lienConsole } from "@/features/console-contenus/liens";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/server/actions/content-gen/_auth";
+import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
+import { lireAjout, type PlanAjout } from "@/server/content-gen/campaigns/ajout";
 import { CoverageDetailV2 } from "./_v2/CoverageDetailV2";
 
 export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string; id: string }>;
+  searchParams?: Promise<{ ajouter?: string; ajoute?: string }>;
 }
 
-export default async function CampaignDetailPage({ params }: PageProps) {
+/** Nombre d'articles lu dans l'adresse : entier de 1 à 1000, sinon rien. */
+function nombreArticles(v: string | undefined): number | null {
+  const n = typeof v === "string" && /^\d{1,4}$/.test(v) ? Number(v) : 0;
+  return n >= 1 && n <= 1000 ? n : null;
+}
+
+export default async function CampaignDetailPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
   const campaign = await getCampaign(id);
   if (!campaign) notFound();
+
+  const q = (await searchParams) ?? {};
+  const demande = nombreArticles(q.ajouter);
+  let ajout: PlanAjout | null = null;
+  if (demande !== null) {
+    try {
+      await requireAdmin();
+      ajout = await lireAjout(prisma, id, demande, new Date());
+    } catch (e) {
+      ajout = { ok: false, message: traduireErreurAction(e) };
+    }
+  }
 
   return (
     <>
@@ -36,7 +59,12 @@ export default async function CampaignDetailPage({ params }: PageProps) {
           ← Retour à la console contenus
         </a>
       </p>
-      <CoverageDetailV2 campaign={campaign} adminPrefix={adminPrefix} />
+      <CoverageDetailV2
+        campaign={campaign}
+        adminPrefix={adminPrefix}
+        ajout={ajout}
+        ajoutes={nombreArticles(q.ajoute)}
+      />
     </>
   );
 }
