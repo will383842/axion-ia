@@ -77,7 +77,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
 }));
 
 vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
-  ...(await reel<typeof import("@/server/content-gen/campaigns/lancement")>()),
+  ...((await reel()) as object),
   basculerLancement: async (...a: unknown[]) => {
     await lancer(...a);
     return { statut: "running", recurringSchedule: null };

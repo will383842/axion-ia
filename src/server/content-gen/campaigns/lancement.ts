@@ -5,7 +5,7 @@
 // ⚠️ Ne jamais appeler sous le verrou une fonction qui le reprend : elle attendrait sa propre
 // transaction jusqu'au délai de 120 s.
 
-import "server-only";
+// Pas de `server-only` : la chaîne d'imports d'un test du worker passe par ici.
 import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";

@@ -220,24 +220,25 @@ describe("interdireAdresseAction", () => {
     expect(journal).toHaveLength(0);
   });
 
-  it("journal : toute adresse recopiée dans le motif est masquée, la base garde le motif saisi", async () => {
+  it("journal : le motif n'est pas recopié, la base garde le motif saisi", async () => {
     const { interdireAdresseAction } = await import("../interdictions-actions");
     const recopie = "voir " + "autre.test@example.com" + " svp";
     await interdireAdresseAction(ADRESSE, recopie);
     expect(table[0]!.motif).toBe(recopie);
     const brut = JSON.stringify(journal);
     expect(brut).not.toContain("example.com");
-    expect(brut).toContain("voir [adresse] svp");
+    expect(brut).not.toContain("voir");
+    expect(journal[0]!.changes).toEqual({ motifSaisi: true });
   });
 
-  it("journalise sans l'adresse (identifiant et motif seulement)", async () => {
+  it("journalise sans l'adresse ni le motif (identifiant seulement)", async () => {
     const { interdireAdresseAction } = await import("../interdictions-actions");
     await interdireAdresseAction(ADRESSE, "motif valable");
     expect(journal).toHaveLength(1);
     expect(JSON.stringify(journal)).not.toContain("example.com");
     expect(JSON.stringify(journal)).not.toContain("personne.test");
     expect(journal[0]).toMatchObject({ action: "calendly.interdiction.creer" });
-    expect(JSON.stringify(journal[0]!.changes)).toContain("motif valable");
+    expect(JSON.stringify(journal)).not.toContain("motif valable");
   });
 });
 
@@ -459,7 +460,11 @@ describe("leverInterdictionAction", () => {
     expect(table[0]!.motifLevee).toBe("erreur de saisie");
     expect(deleteMock).not.toHaveBeenCalled();
     expect(JSON.stringify(journal)).not.toContain("example.com");
-    expect(journal.at(-1)).toMatchObject({ action: "calendly.interdiction.lever" });
+    expect(journal.at(-1)).toMatchObject({
+      action: "calendly.interdiction.lever",
+      changes: { motifLeveeSaisi: true },
+    });
+    expect(JSON.stringify(journal)).not.toContain("erreur de saisie");
   });
 
   it("refuse sans motif, sans droit, ou une interdiction déjà levée", async () => {

@@ -3,7 +3,7 @@
  * La condition (payée par le client) est dans la carte, jamais en note. Les deux commissions ne s'additionnent pas.
  */
 import { euros, type ChiffresPages } from "../chiffres";
-import { mentionPaliers, textePalier } from "../formules";
+import { debutPalierTaux, mentionPaliers, textePalier } from "../formules";
 
 const VISAGES = 10;
 
@@ -47,7 +47,7 @@ export function Paliers({
         ))}
       </ul>
       <p className="aa-pal-plus">
-        <b>+ {c.taux}</b> <span>{mentionPaliers()}</span>
+        <b>{debutPalierTaux(c)}</b> <span>{mentionPaliers()}</span>
       </p>
     </div>
   );

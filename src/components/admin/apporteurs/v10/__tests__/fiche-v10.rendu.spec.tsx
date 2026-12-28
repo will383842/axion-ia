@@ -27,6 +27,8 @@ vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
 
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
 import { CourbeDouzeMois } from "../fiche/CourbeDouzeMois";
+import { peutEngager } from "@/server/auth/habilitations";
+
 import { EnTeteFicheApporteur } from "../fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "../fiche/OngletActiviteV10";
 import { RenvoyerLien } from "../fiche/RenvoyerLien";
@@ -158,6 +160,7 @@ describe("RenvoyerLien", () => {
         apporteurId="a1"
         statut="signe"
         retire={false}
+        peutAgir
         suivi={{ envoiDossier: null, envoiEspace: null, relances: [] }}
         baseEmailsEnvoyes={null}
       />,
@@ -175,6 +178,7 @@ describe("RenvoyerLien", () => {
           apporteurId="a1"
           statut={statut}
           retire={false}
+          peutAgir
           suivi={{ envoiDossier: null, envoiEspace: null, relances: [] }}
           baseEmailsEnvoyes={null}
         />,
@@ -189,6 +193,7 @@ describe("RenvoyerLien", () => {
         apporteurId="a1"
         statut="signe"
         retire
+        peutAgir
         suivi={{ envoiDossier: null, envoiEspace: null, relances: [] }}
         baseEmailsEnvoyes={null}
       />,
@@ -213,6 +218,7 @@ describe("EnTeteFicheApporteur", () => {
     statut: { libelle: "Signé", ton: "success" as const },
     retire: false,
     voitPii: true,
+    peutAgir: true,
     lienPhoto: null,
     peutPhoto: true,
     voitEspace: true,
@@ -243,6 +249,17 @@ describe("EnTeteFicheApporteur", () => {
     expect(h).not.toContain("[[PhotoApporteur]]");
     expect(h).not.toContain("EnvoiLienDossier");
   });
+
+  it.each(["secretaire", "responsable_qualite", "editor", "reader"])(
+    "R5 : %s n'a ni « Envoyer » ni « Révoquer et renvoyer le lien »",
+    async (role) => {
+      const h = renderToStaticMarkup(
+        await EnTeteFicheApporteur({ ...props, peutAgir: peutEngager(role, "contresigner") }),
+      );
+      expect(h).not.toContain("Renvoyer le lien de son espace");
+      expect(h).not.toContain("EnvoiLienDossier");
+    },
+  );
 
   it("sans action principale : aucun bouton plein", async () => {
     const h = renderToStaticMarkup(await EnTeteFicheApporteur({ ...props, principale: null }));

@@ -59,6 +59,19 @@ export const SEUILS: Readonly<Record<Famille, { ressemblance: number; propre: nu
 export const PHRASES_COMMUNES_MAX = 3;
 export const PART_COMMUNE_MAX = 0.25;
 export const MOTS_PAR_PARAGRAPHE_MAX = 40;
+/**
+ * Accroche et vitrine exigées sur les pages datées. Éteint tant que les textes (lot D) ne sont pas écrits ; le script
+ * de migration (lot F) l'allume.
+ */
+export const ENVIE_EXIGEE: boolean = false;
+export const ACCROCHE_MOTS = [8, 20] as const;
+export const LEGENDE_MOTS = [16, 30] as const;
+/** Les légendes de la vitrine et le mot que chacune doit dire. */
+const LEGENDES = [
+  ["espace", /espace/i],
+  ["pageWeb", /page/i],
+  ["carte", /carte/i],
+] as const;
 /** Questions par page : visibilité dans la recherche et les réponses des IA (Will, 27/12/2026). */
 export const QUESTIONS_MIN = 6;
 export const QUESTIONS_MAX = 9;
@@ -87,6 +100,7 @@ export interface Options {
   casPublie: CasPublie;
   droitVerifie?: ReadonlyArray<RelectureDroit>;
   chiffres?: ChiffresPages;
+  envieExigee?: boolean;
 }
 
 export interface Rapport {
@@ -204,10 +218,41 @@ function controlerSeule(
   if (deux.length !== 2) e.push(`réponse : ${deux.length} phrase(s) au lieu de deux`);
   if (page.publieLe && page.misAJour < page.publieLe) e.push("misAJour antérieur à publieLe");
 
+  if ((o.envieExigee ?? ENVIE_EXIGEE) && page.publieLe) {
+    if (page.accroche === undefined) e.push("accroche absente");
+    if (page.vitrine === undefined) e.push("vitrine absente");
+  }
+  if (page.accroche !== undefined) {
+    const n = mots(page.accroche).length;
+    const [min, max] = ACCROCHE_MOTS;
+    if (n < min || n > max) e.push(`accroche : ${n} mots (${min} à ${max})`);
+    if (page.accroche.includes("?")) e.push("accroche : pas de question");
+    // Les jetons sont développés dans `page` : le chiffre tapé se lit dans le fichier brut.
+    if (/\d/.test((brut as { accroche?: string }).accroche ?? ""))
+      e.push("accroche : chiffre tapé");
+    if (/offert/i.test(page.accroche)) e.push("accroche : « offert » refusé");
+  }
+  if (page.vitrine) {
+    const [min, max] = LEGENDE_MOTS;
+    for (const [champ, mot] of LEGENDES) {
+      const t = page.vitrine[champ];
+      const n = mots(t).length;
+      if (n < min || n > max) e.push(`vitrine : ${champ}, ${n} mots (${min} à ${max})`);
+      if (!mot.test(t)) e.push(`vitrine : ${champ} ne dit pas son aperçu (${mot.source})`);
+    }
+    const v = page.vitrine;
+    if ([v.intertitre, v.espace, v.pageWeb, v.carte].some((t) => /offert/i.test(t))) {
+      e.push("vitrine : « offert » refusé (on écrit « à imprimer »)");
+    }
+  }
+
   const titres: Array<[string, string | undefined]> = [
     ...page.sections.map((s): [string, string | undefined] => [s.intertitre, s.accent]),
     ...(page.challenges
       ? [[page.challenges.intertitre, page.challenges.accent] as [string, string | undefined]]
+      : []),
+    ...(page.vitrine
+      ? [[page.vitrine.intertitre, page.vitrine.accent] as [string, string | undefined]]
       : []),
     ...(page.premierClient
       ? [[page.premierClient.intertitre, page.premierClient.accent] as [string, string | undefined]]
@@ -258,7 +303,14 @@ function controlerSeule(
       e.push(`paragraphe de ${nb} mots (40 au plus) : « ${t.slice(0, 60)}… »`);
     }
   }
-  const visibles = [page.titre, page.description, page.fil, ...z.flatMap((x) => x.textes)];
+  // Les constantes d'aperçu et la ligne de parrainage sont retirées une fois de leur zone : un contenu qui écrirait
+  // les mêmes mots reste contrôlé.
+  const lus = z.flatMap((x) => {
+    const reste = [...x.textes];
+    for (const t of x.exemptes ?? []) reste.splice(reste.lastIndexOf(t), 1);
+    return reste;
+  });
+  const visibles = [page.titre, page.description, page.fil, ...lus];
   for (const t of visibles) {
     for (const nom of tournuresInterditesApporteurs(t, entree)) {
       e.push(`tournure interdite « ${nom} » : « ${t.slice(0, 80)} »`);
@@ -528,6 +580,17 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
         for (const champ of ["intertitre", "texte"] as const) {
           if (proches(ici[champ], la[champ])) {
             d.r.erreurs.push(`challenges : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
+      }
+      if (d.page.accroche && x.page.accroche && proches(d.page.accroche, x.page.accroche)) {
+        d.r.erreurs.push(`accroche trop proche de ${x.r.slug}`);
+      }
+      const [ma, sa] = [d.page.vitrine, x.page.vitrine];
+      if (ma && sa) {
+        for (const [champ] of LEGENDES) {
+          if (proches(ma[champ], sa[champ])) {
+            d.r.erreurs.push(`vitrine : ${champ} trop proche de ${x.r.slug}`);
           }
         }
       }
