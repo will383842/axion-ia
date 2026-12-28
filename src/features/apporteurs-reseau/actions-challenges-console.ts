@@ -36,6 +36,7 @@ import {
   reprendreChallenge,
   suspendreChallenge,
   type ResultatSuspension,
+  lireEtatConsoleChallenge,
 } from "./challenge-suspension";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { CARTES_PROPRES } from "./challenge-affiche-cartes";
@@ -50,6 +51,7 @@ import {
   type TextesSaisis,
 } from "./challenge-reglement-genere";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { niveauDe } from "./challenge-paliers";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -166,7 +168,35 @@ export async function enregistrerBrouillonAction(
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez.", valeurs };
   }
   revalidatePath(liste());
-  redirect(`${liste()}/${cible}?retour=brouillon`);
+  const retour = id && (await programmationPerdue(id)) ? "programmation_a_refaire" : "brouillon";
+  redirect(`${liste()}/${cible}?retour=${retour}`);
+}
+
+/** Lecture de secours après un refus : en panne, on garde le refus. */
+async function estDejaPublie(id: string): Promise<boolean> {
+  try {
+    const c = await prisma.challengeApporteur.findUnique({
+      where: { id },
+      select: { statut: true },
+    });
+    return c?.statut === "publie";
+  } catch {
+    return false;
+  }
+}
+
+/** Une modification enregistrée d'un brouillon programmé : sa publication n'aura plus lieu. */
+async function programmationPerdue(id: string): Promise<boolean> {
+  if (!publicationProgrammeeActive()) return false;
+  try {
+    const c = await prisma.challengeApporteur.findUnique({
+      where: { id },
+      select: { statut: true, publicationProgrammeeLe: true },
+    });
+    return c?.statut === "brouillon" && !!c.publicationProgrammeeLe;
+  } catch {
+    return false;
+  }
 }
 
 /** Publication : trois cases obligatoires, vérifiées ICI (jamais seulement par le navigateur). */
@@ -207,6 +237,12 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     });
     code = "publication";
   }
+  // Deux personnes, ou un double clic : le geste est fait, ne pas l'afficher comme raté.
+  if (
+    (code === "publication" || code === "pas_publiable" || code === "modifie") &&
+    (await estDejaPublie(id))
+  )
+    redirect(`${liste()}/${id}?retour=deja_publie`);
   if (code) return retourne(code);
   revalidatePath(liste());
   await rafraichirPagePubliqueChallenges();
@@ -615,7 +651,8 @@ export async function modifierChallengePublieAction(
     }),
   );
   if (!r.ok) return erreurGeste(r.message);
-  redirect(`${liste()}/${r.cible}?retour=modifie`);
+  const retour = (await programmationPerdue(r.cible)) ? "programmation_a_refaire" : "modifie";
+  redirect(`${liste()}/${r.cible}?retour=${retour}`);
 }
 
 export async function depublierChallengeAction(
@@ -660,7 +697,13 @@ async function gesteSuspension(
     const s = await geste(g.id, g.adminId);
     return s.ok ? s : { ok: false, code: "echec", message: s.message };
   });
-  if (!r.ok) return erreurGeste(r.message);
+  if (!r.ok) {
+    // Une autre demande vient de faire le même geste : il est fait.
+    const etat = await lireEtatConsoleChallenge(g.id).catch(() => null);
+    if (etat && !!etat.suspendu === (action === "suspendu"))
+      redirect(`${liste()}/${g.id}?retour=deja_${action}`);
+    return erreurGeste(r.message);
+  }
   redirect(`${liste()}/${g.id}?retour=${action}`);
 }
 
