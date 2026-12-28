@@ -46,6 +46,7 @@ h2 { font-weight: 800; font-size: 14pt; margin-bottom: 2mm; }
   .cond { columns: 1; }
   .cal { grid-auto-flow: row; }
   h1 { font-size: 20pt; overflow-wrap: anywhere; }
+  .droite { text-align: left; }
 }
 `;
 

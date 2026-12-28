@@ -75,7 +75,7 @@ h2 { font-size: 14pt; margin-bottom: 2.5mm; }
   .pour b { white-space: normal; }
   .dix { grid-template-columns: repeat(5, 1fr); }
   .etapes, .regles { grid-template-columns: 1fr; }
-  .libre { margin: 0 4vw; }
+  .libre { margin: 5.5mm 4vw 0; }
   .pied { padding-left: 4vw; padding-right: 4vw; }
   .pied .droite { text-align: left; }
 }
