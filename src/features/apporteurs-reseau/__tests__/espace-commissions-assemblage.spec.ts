@@ -398,6 +398,22 @@ describe("prime avec mandat en attente des pièces", () => {
     expect(v.virements).toEqual([]);
     expect(JSON.stringify(v)).not.toContain("SECRET-MOTIF");
   });
+
+  it("une information manque pour la facture : elle se voit aussi, sans dire le motif", () => {
+    const v = vue([
+      lig({
+        activite: "prime_challenge" as never,
+        presentationId: null,
+        statut: "due",
+        autofactureAttenteMotif: "SECRET-MOTIF",
+      }),
+    ]);
+    expect(v.horsEntreprise).toEqual([
+      expect.objectContaining({ etat: "en_attente_fiche", montantCents: 50_000, prime: true }),
+    ]);
+    expect(v.virements).toEqual([]);
+    expect(JSON.stringify(v)).not.toContain("SECRET-MOTIF");
+  });
 });
 
 describe("virement à venir avec l'avoir d'une ligne suspendue (versement mensuel)", () => {

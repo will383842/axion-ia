@@ -529,8 +529,12 @@ export function assemblerEspaceCommissions(e: {
             ...(c.statut === "en_attente_vigilance" ? { piecesAttendues: true as const } : {}),
           }),
         );
-      // Avec mandat : validée, l'autofacture attend les pièces. L'argent est dû, il se montre.
-      else if (c.autofactureNumero === null && c.statut === "en_attente_vigilance")
+      // Avec mandat : validée, l'autofacture attend les pièces ou une information. L'argent est dû, il se montre.
+      else if (
+        c.autofactureNumero === null &&
+        (c.statut === "en_attente_vigilance" ||
+          (c.statut === "due" && c.autofactureAttenteMotif !== null))
+      )
         hors.push(
           suivie(c, {
             ...vueLigne(
