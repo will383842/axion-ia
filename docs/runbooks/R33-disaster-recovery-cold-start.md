@@ -220,7 +220,11 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
    l'écart (`emails_non_ranges`, comptés aussi à part), et les données du pilote. Ces e-mails se
    retrouvent, **avec ou sans fiche personne**, par trois sources : les adresses des personnes effacées du
    journal, la marque « effacement demandé » de `email_oppositions`, et les empreintes de nature
-   `effacement` non levées. Une opposition simple n'écarte rien ; aucune ligne n'est supprimée.
+   `effacement` non levées posées par l'effacement ciblé par adresses (`cible_adresses`). Seuls les messages
+   reçus **avant** la demande sont écartés. Une opposition simple n'écarte rien, ni la trace d'un autre geste
+   (suppression d'une candidature, d'une demande, d'un stagiaire, ménage) ; aucune ligne n'est supprimée.
+   La ligne « laissés visibles » compte les e-mails de ces personnes qui n'ont pas été écartés : les regarder,
+   puis, si la personne avait bien demandé l'effacement, faire Conformité RGPD › « Mettre une adresse à l'écart ».
 6. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
    échéances de conservation sur les dates restaurées et ré-efface ce qui était échu, y compris
    les questions et e-mails de suivi des dossiers échus, que le journal ne liste pas ligne à ligne.
@@ -241,6 +245,9 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
 - si `email_oppositions` et `empreintes_interdites` n'ont pas pu être sauvées (3), les e-mails « non
   rangés » des personnes sans fiche dont la demande est postérieure au dump reviennent dans la liste : le
   même geste les remet à l'écart ;
+- un effacement fait par la seule fonction `eraseEmailTracesForEmail` (aucun appelant dans le site) écarte les
+  e-mails « non rangés » sans laisser de trace : il n'est pas rejoué. Une adresse effacée deux fois par
+  l'effacement ciblé garde la date de la première : les messages reçus entre les deux sont « laissés visibles » ;
 - une **purge du pilote** qui n'avait trouvé ni rencontre, ni projet, ni personne n'a laissé
   aucune ligne au journal : les faits et questionnaires de la fiche de test ne sont pas rejoués.
   Ce sont des données de test : relancer la purge du pilote suffit ;
