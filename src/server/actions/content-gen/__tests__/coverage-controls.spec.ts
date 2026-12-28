@@ -25,6 +25,8 @@ const queueRemoveRepeatableMock = vi.fn();
 const contentGenConfigUpsertMock = vi.fn(async (_a: unknown) => ({ key: "k" }));
 const contexteMock = vi.fn();
 const transactionMock = vi.fn();
+const jobFindManyMock = vi.fn();
+const queueGetJobMock = vi.fn();
 let verrou: Promise<void> = Promise.resolve();
 
 vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
@@ -59,7 +61,7 @@ vi.mock("@/lib/prisma", () => ({
       create: (args: any) => activityLogCreateMock(args),
     },
     contentGenJob: {
-      findMany: vi.fn(async () => []),
+      findMany: (args: unknown) => jobFindManyMock(args),
     },
   },
 }));
@@ -69,7 +71,7 @@ vi.mock("next/headers", () => ({ headers: () => headersMock() }));
 
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
-    getJob: vi.fn(async () => null),
+    getJob: (id: string) => queueGetJobMock(id),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     add: (...args: any[]) => queueAddMock(...args),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -166,6 +168,8 @@ beforeEach(() => {
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
   campaignUpdateManyMock.mockResolvedValue({ count: 1 });
   contexteMock.mockImplementation(contexteLarge);
+  jobFindManyMock.mockResolvedValue([]);
+  queueGetJobMock.mockResolvedValue(null);
   verrou = Promise.resolve();
   transactionMock.mockImplementation(transactionSimulee);
   headersMock.mockResolvedValue(new Headers());
@@ -776,13 +780,47 @@ describe("archivage : une campagne archivée ne reste pas active", () => {
     expect(campaignUpdateMock).not.toHaveBeenCalled();
   });
 
-  it("archiver un brouillon ou une campagne terminée : statut inchangé", async () => {
-    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+  it("archiver un brouillon ou une campagne terminée : statut inchangé, écriture gardée", async () => {
+    campaignUpdateManyMock.mockResolvedValueOnce({ count: 0 });
     await archiveCampaign("campaign-1");
-    expect(campaignUpdateMock).toHaveBeenCalledWith({
-      where: { id: "campaign-1" },
+    expect(campaignUpdateManyMock).toHaveBeenLastCalledWith({
+      where: { id: "campaign-1", status: { notIn: ["running", "scheduled"] } },
       data: { archivedAt: expect.any(Date) },
     });
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(jobFindManyMock).not.toHaveBeenCalled();
+  });
+
+  it("M1 : archiver une campagne en cours retire ses articles en file, comme la pause", async () => {
+    const retirer = vi.fn(async () => undefined);
+    campaignFindUniqueMock.mockResolvedValue({ status: "running", recurringSchedule: "0 9 * * 1" });
+    jobFindManyMock.mockResolvedValue([{ id: "j1" }]);
+    queueGetJobMock.mockResolvedValue({ getState: async () => "waiting", remove: retirer });
+    await archiveCampaign("campaign-1");
+    expect(jobFindManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { campaignId: "campaign-1", status: "queued" } }),
+    );
+    expect(queueGetJobMock).toHaveBeenCalledWith("gen-j1");
+    expect(retirer).toHaveBeenCalledTimes(1);
+    expect(queueRemoveRepeatableMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("M2 : la campagne démarre entre les deux écritures : elle est quand même mise en pause", async () => {
+    campaignUpdateManyMock
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValueOnce({ count: 1 });
+    await archiveCampaign("campaign-1");
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(3);
+    expect(campaignUpdateManyMock.mock.calls[2]![0].data).toMatchObject({ status: "paused" });
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(jobFindManyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("M2 : nombre d'essais borné, puis erreur", async () => {
+    campaignUpdateManyMock.mockResolvedValue({ count: 0 });
+    await expect(archiveCampaign("campaign-1")).rejects.toThrow("campaign_changed");
+    expect(campaignUpdateManyMock).toHaveBeenCalledTimes(6);
   });
 
   it("désarchiver une ancienne campagne restée active : remise en pause", async () => {

@@ -44,7 +44,11 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       update: (args: unknown) => updateMock(args),
       // Archivage : aucune campagne active à mettre en pause dans ces cas.
-      updateMany: async () => ({ count: 0 }),
+      updateMany: async (args: { where: { status?: { notIn?: unknown } } }) => {
+        if (!args.where.status?.notIn) return { count: 0 };
+        await updateMock(args);
+        return { count: 1 };
+      },
       findUnique: (args: unknown) => findUniqueMock(args),
       delete: (args: unknown) => deleteMock(args),
     },
@@ -199,7 +203,7 @@ describe("archiveCampaign / unarchiveCampaign", () => {
       where: unknown;
       data: { archivedAt: unknown };
     };
-    expect(args.where).toEqual({ id: "camp-1" });
+    expect(args.where).toEqual({ id: "camp-1", status: { notIn: ["running", "scheduled"] } });
     expect(args.data.archivedAt).toBeInstanceOf(Date);
   });
 

@@ -598,6 +598,35 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
     };
   }
 
+  const { queuedJobs, purgeBullJobs } = await purgerFileCampagne(
+    id,
+    campaignBeforePause.recurringSchedule,
+  );
+
+  revalidatePath(adminBase());
+  await logActivity({
+    session,
+    action: "content-gen.campaign.pause",
+    targetType: "CoverageCampaign",
+    targetId: id,
+    changes: {
+      queuedJobs,
+      purgeBullJobs,
+      removedRecurring: Boolean(campaignBeforePause.recurringSchedule),
+    },
+  });
+  return { ok: true };
+}
+
+/**
+ * Retire de la file (Redis) ce qu'une campagne arrêtée y a encore : articles en attente et ancien
+ * répétable. Aucune ligne n'est modifiée en base. Commune à la pause et à l'archivage ; non
+ * exportée (ce fichier est "use server").
+ */
+async function purgerFileCampagne(
+  id: string,
+  recurringSchedule: string | null | undefined,
+): Promise<{ queuedJobs: number; purgeBullJobs: number }> {
   // B.2 P0-10 — purge BullMQ jobs en attente pour cette campagne.
   // Même pattern que cancelCampaign : seuls les jobs `queued` en DB ont un
   // BullMQ job correspondant à purger. Les jobs `running` sont laissés
@@ -633,43 +662,27 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
       }
     }
     console.warn(
-      `[pauseCampaign] campaign=${id} queued=${queuedJobs.length} bullPurged=${purgeBullJobs}`,
+      `[purgerFileCampagne] campaign=${id} queued=${queuedJobs.length} bullPurged=${purgeBullJobs}`,
     );
   }
 
   // Sprint Campaign Controls — retirer le repeatable job si la campagne a un recurringSchedule
-  if (campaignBeforePause?.recurringSchedule) {
+  if (recurringSchedule) {
     const queue = getContentGenQueue();
     if (queue) {
       try {
         await queue.removeRepeatable(
           `campaign-${id}-recurring`,
-          {
-            pattern: campaignBeforePause.recurringSchedule,
-            tz: "Europe/Paris",
-          },
+          { pattern: recurringSchedule, tz: "Europe/Paris" },
           // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
           `campaign-${id}-recurring`,
         );
       } catch (err) {
-        console.warn(`[pauseCampaign] failed to remove repeatable job for campaign ${id}:`, err);
+        console.warn(`[purgerFileCampagne] failed to remove repeatable for campaign ${id}:`, err);
       }
     }
   }
-
-  revalidatePath(adminBase());
-  await logActivity({
-    session,
-    action: "content-gen.campaign.pause",
-    targetType: "CoverageCampaign",
-    targetId: id,
-    changes: {
-      queuedJobs: queuedJobs.length,
-      purgeBullJobs,
-      removedRecurring: Boolean(campaignBeforePause?.recurringSchedule),
-    },
-  });
-  return { ok: true };
+  return { queuedJobs: queuedJobs.length, purgeBullJobs };
 }
 
 export async function resumeCampaign(
@@ -1056,7 +1069,7 @@ export async function scheduleCampaign(
             "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.",
         };
       }
-      const controle = await controlerSousVerrou(tx, id, now);
+      const controle = await controlerSousVerrou(tx, id, now, { depart: startDate });
       if (!controle.ok) return { message: controle.message };
       const aConfirmer = refusSansConfirmation(controle.avertissement, confirmation);
       if (aConfirmer) return aConfirmer;
@@ -1158,16 +1171,33 @@ export async function extendCampaignDeadline(id: string, newEndDate: Date): Prom
 export async function archiveCampaign(id: string): Promise<void> {
   const session = await requireAdmin();
   CoverageCampaignIdSchema.parse(id);
-  // Une campagne archivée n'écrit plus : active ou programmée, elle passe en pause dans la même
-  // écriture, avec `pausedAt` comme pour une mise en pause.
-  const maintenant = new Date();
-  const miseEnPause = await prisma.coverageCampaign.updateMany({
-    where: { id, status: { in: ["running", "scheduled"] } },
-    data: { archivedAt: maintenant, status: "paused", pausedAt: maintenant },
+  const avant = await prisma.coverageCampaign.findUnique({
+    where: { id },
+    select: { recurringSchedule: true },
   });
-  if (miseEnPause.count === 0) {
-    await prisma.coverageCampaign.update({ where: { id }, data: { archivedAt: maintenant } });
+  // Une campagne archivée n'écrit plus : active ou programmée, elle passe en pause dans la même
+  // écriture, avec `pausedAt` comme pour une mise en pause. Les deux écritures sont gardées sur le
+  // statut : s'il change entre elles, aucune ne touche de ligne et on recommence.
+  const maintenant = new Date();
+  const actifs: CoverageStatus[] = ["running", "scheduled"];
+  let archivee = false;
+  for (let essai = 0; essai < 3 && !archivee; essai += 1) {
+    const miseEnPause = await prisma.coverageCampaign.updateMany({
+      where: { id, status: { in: actifs } },
+      data: { archivedAt: maintenant, status: "paused", pausedAt: maintenant },
+    });
+    if (miseEnPause.count > 0) {
+      await purgerFileCampagne(id, avant?.recurringSchedule);
+      archivee = true;
+    } else {
+      const telle = await prisma.coverageCampaign.updateMany({
+        where: { id, status: { notIn: actifs } },
+        data: { archivedAt: maintenant },
+      });
+      archivee = telle.count > 0;
+    }
   }
+  if (!archivee) throw new Error("campaign_changed");
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
