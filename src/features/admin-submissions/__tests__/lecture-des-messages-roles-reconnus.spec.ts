@@ -8,7 +8,9 @@ const { session, lister, transition } = vi.hoisted(() => ({
   transition: vi.fn(async () => ({ ok: true, relancesRetirees: 0 })),
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "a1", role: session.role } }) }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { submission: { findMany: async () => [] } },
+}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
 vi.mock("../reads", () => ({ listSubmissions: lister }));

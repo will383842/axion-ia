@@ -24,10 +24,11 @@ export interface EntreeEcheanceExamen {
 export function echeanceExamen(e: EntreeEcheanceExamen): Date | null {
   if (!valide(e.ouvertAt) || !valide(e.emissionAutofacture)) return null;
   const quinzieme = new Date(`${jourLimiteExamen(e.ouvertAt)}T12:00:00Z`);
-  const trente = echeancePaiement(
-    e.emissionAutofacture,
-    valide(e.paiementIntegral) ? e.paiementIntegral : null,
-    valide(e.echeanceFigee) ? e.echeanceFigee : null,
-  );
+  const trente = valide(e.echeanceFigee)
+    ? e.echeanceFigee
+    : echeancePaiement(
+        e.emissionAutofacture,
+        valide(e.paiementIntegral) ? e.paiementIntegral : null,
+      );
   return quinzieme.getTime() <= trente.getTime() ? quinzieme : trente;
 }

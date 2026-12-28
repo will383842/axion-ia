@@ -224,15 +224,6 @@ interface Contexte {
   readonly anomalies: AnomalieReleve[];
 }
 
-/** L'échéance d'une ligne facturée : celle figée sur sa pièce, sinon le calcul habituel. */
-function echeanceDe(ctx: Contexte, c: CommissionLue): Date {
-  return echeancePaiement(
-    emission(c),
-    c.encaissementIntegralAt,
-    ctx.pieces.get(c.autofactureNumero ?? "")?.echeanceAt,
-  );
-}
-
 function totauxPiece(
   numero: string,
   lignesHt: number,
@@ -299,6 +290,18 @@ function ligneDe(
     versionContrat: anomalies && c.versionContrat ? `Contrat v${c.versionContrat}` : null,
     parrainage: parrain,
   };
+}
+
+/**
+ * L'échéance fixée au contrôle d'une facture reçue ; sinon celle figée sur la pièce (art. 5.4) ;
+ * sinon celle de l'autofacture.
+ */
+function echeanceDe(ctx: Contexte, c: CommissionLue): Date {
+  return (
+    c.recue?.echeanceLe ??
+    ctx.pieces.get(c.autofactureNumero ?? "")?.echeanceAt ??
+    echeancePaiement(emission(c), c.encaissementIntegralAt)
+  );
 }
 
 /** A : commissions facturées (autofacture émise) dans `[debut, fin[`. */
@@ -722,7 +725,49 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
       vireTtcCents: somme(cAn.map((v) => v.montantTtcCents)),
     },
   };
-  return { contenu, anomalies };
+  return { contenu: avecNumerosRecus(contenu, commissions), anomalies };
+}
+
+/**
+ * Facture reçue de la personne : le relevé porte SON numéro, jamais notre référence. Le calcul reste fait sur
+ * la référence ; sans facture reçue, le contenu est identique au champ près (empreinte comprise).
+ */
+function avecNumerosRecus(
+  contenu: ContenuReleveV1,
+  commissions: readonly CommissionLue[],
+): ContenuReleveV1 {
+  const numeros = new Map(
+    commissions.flatMap((c) =>
+      c.recue && c.autofactureNumero ? [[c.autofactureNumero, c.recue.numero] as const] : [],
+    ),
+  );
+  if (numeros.size === 0) return contenu;
+  const de = (n: string) => numeros.get(n) ?? n;
+  const recue = (n: string) => (numeros.has(n) ? { recue: true as const } : {});
+  return {
+    ...contenu,
+    facturees: {
+      lignes: contenu.facturees.lignes.map((l) => ({
+        ...l,
+        pieceNumero: de(l.pieceNumero),
+        renvoiDecompte: l.renvoiDecompte && de(l.renvoiDecompte),
+      })),
+      pieces: contenu.facturees.pieces.map((p) => ({ ...p, numero: de(p.numero) })),
+    },
+    virements: contenu.virements.map((v) => ({
+      ...v,
+      reference: de(v.reference),
+      ...recue(v.reference),
+    })),
+    report: {
+      ...contenu.report,
+      facturesNonVirees: contenu.report.facturesNonVirees.map((f) => ({
+        ...f,
+        pieceNumero: de(f.pieceNumero),
+        ...recue(f.pieceNumero),
+      })),
+    },
+  };
 }
 
 /** Totaux dénormalisés pour les statistiques (lus sur le contenu, jamais pour réémettre). */

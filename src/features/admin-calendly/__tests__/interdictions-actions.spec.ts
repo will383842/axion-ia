@@ -529,3 +529,31 @@ describe("listerInterdictionsAction", () => {
     expect(JSON.stringify(levees)).not.toContain("tiers.test");
   });
 });
+
+// Lire et afficher : les rôles de la rubrique qui voient aussi les appels (administrateurs).
+describe("droit de lire les adresses interdites", () => {
+  it.each(["editor", "reader", "responsable_qualite", "secretaire"])(
+    "rôle %s : ni liste, ni adresse en clair",
+    async (role) => {
+      const { interdireAdresseAction, listerInterdictionsAction, afficherAdresseInterditeAction } =
+        await import("../interdictions-actions");
+      const c = await interdireAdresseAction(ADRESSE, "motif valable");
+      if (!c.ok || !c.id) throw new Error("création attendue");
+      journal.length = 0;
+      authMock.mockResolvedValue({ user: { id: "u", role } });
+      expect((await listerInterdictionsAction("actives")).ok).toBe(false);
+      expect((await afficherAdresseInterditeAction(c.id)).ok).toBe(false);
+      expect(journal).toHaveLength(0);
+    },
+  );
+
+  it.each(["admin", "super_admin"])("rôle %s : lit et affiche", async (role) => {
+    const { interdireAdresseAction, listerInterdictionsAction, afficherAdresseInterditeAction } =
+      await import("../interdictions-actions");
+    const c = await interdireAdresseAction(ADRESSE, "motif valable");
+    if (!c.ok || !c.id) throw new Error("création attendue");
+    authMock.mockResolvedValue({ user: { id: "u", role } });
+    expect((await listerInterdictionsAction("actives")).ok).toBe(true);
+    expect(await afficherAdresseInterditeAction(c.id)).toEqual({ ok: true, adresse: ADRESSE });
+  });
+});

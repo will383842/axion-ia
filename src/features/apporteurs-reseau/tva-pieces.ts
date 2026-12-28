@@ -28,7 +28,7 @@ export type RegimeFige = {
 };
 
 export type GenrePiece = "facture" | "avoir";
-export type OriginePiece = "emission" | "reprise_migration" | "rattrapage";
+export type OriginePiece = "emission" | "reprise_migration" | "rattrapage" | "facture_recue";
 
 /** Une base ou une transaction Prisma (les deux exposent les mêmes tables). */
 type Db = Pick<typeof prisma, "pieceAutofactureApporteur">;

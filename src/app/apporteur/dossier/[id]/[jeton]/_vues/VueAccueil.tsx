@@ -396,7 +396,13 @@ function AccueilSimple({
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
                 <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
+                  {texteEtatAvecReste(
+                    d.etat,
+                    d.jusquAu,
+                    d.joursRestants,
+                    jourParis,
+                    d.rendezVousPris,
+                  )}
                 </span>
               </li>
             ))}
@@ -935,7 +941,13 @@ export async function VueAccueil({
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
                   <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                    {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
+                    {texteEtatAvecReste(
+                      d.etat,
+                      d.jusquAu,
+                      d.joursRestants,
+                      jourParis,
+                      d.rendezVousPris,
+                    )}
                   </span>
                 </li>
               ))}

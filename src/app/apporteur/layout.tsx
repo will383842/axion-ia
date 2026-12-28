@@ -14,6 +14,10 @@ import "./espace-apporteur.css";
 
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
+import { TEXTES_ACCES } from "./dossier/[id]/[jeton]/_communs/textes-acces";
+import { ADRESSE_CONTACT, TEXTES } from "./dossier/[id]/[jeton]/textes";
+import { MessageSansScript } from "./MessageSansScript";
+
 const manrope = localFont({
   src: [
     { path: "../../fonts/manrope-latin-var.woff2", weight: "400", style: "normal" },
@@ -45,10 +49,25 @@ export function generateMetadata(): Metadata {
   };
 }
 
+/** Le message d'un lien qui ne marche pas, pour qui n'a pas JavaScript : les textes de l'écran. */
+function messageLienIntrouvable(): { titre: string; texte: string } {
+  const retrouver = "axion-ia.com/apporteur/dossier/retrouver";
+  if (espaceV10Actif()) {
+    const t = TEXTES_ACCES.malForme;
+    return { titre: t.titre, texte: `${t.phrase}\n${retrouver}\n${ADRESSE_CONTACT}` };
+  }
+  return {
+    titre: TEXTES.invalideTitre,
+    texte: `${TEXTES.invalideLigne}\n${ADRESSE_CONTACT}\n${retrouver}`,
+  };
+}
+
 export default function ApporteurLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${fraunces.variable}`}>
       <body className="bg-bg text-fg min-h-screen font-sans antialiased">
+        {/* AVANT les pages : il doit être rendu même quand la page échoue. */}
+        <MessageSansScript {...messageLienIntrouvable()} />
         {children}
         <AideMailto />
       </body>

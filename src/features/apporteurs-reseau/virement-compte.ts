@@ -234,6 +234,7 @@ export async function enrichirVirements(
     apporteurId: string;
     emissionAt: Date;
     paiementIntegralAt: Date | null;
+    /** Facture reçue de la personne : l'échéance fixée au contrôle. */
     echeanceFigee?: Date;
   }>,
   maintenant: Date,

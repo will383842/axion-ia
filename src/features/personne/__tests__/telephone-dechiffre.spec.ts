@@ -44,7 +44,7 @@ describe("lireFichePersonne : téléphone et adresse de la demande", () => {
     const chiffre = encryptPii("+33 6 12 34 56 78");
     expect(chiffre).not.toContain("+33");
     chercherSubmissions.mockResolvedValue([demande("s1", chiffre, encryptPii("a@exemple.fr"), 12)]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.telephone).toBe("+33 6 12 34 56 78");
   });
 
@@ -52,7 +52,7 @@ describe("lireFichePersonne : téléphone et adresse de la demande", () => {
     const chiffre = encryptPii("+33 6 12 34 56 78");
     chercherSubmissions.mockResolvedValue([demande("s1", chiffre, null, 12)]);
     vi.stubEnv("PII_ENCRYPTION_KEY", "");
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.telephone).toBeNull();
   });
 
@@ -61,7 +61,7 @@ describe("lireFichePersonne : téléphone et adresse de la demande", () => {
       demande("s2", null, null, 12),
       demande("s1", null, encryptPii("ancienne@exemple.fr"), 10),
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.adresseDemande).toBe("ancienne@exemple.fr");
   });
 });

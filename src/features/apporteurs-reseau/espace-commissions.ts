@@ -14,6 +14,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
+import { lireRendezVousPris } from "./rendez-vous-pris";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
@@ -36,6 +37,7 @@ import {
   type EspaceCommissionsVue,
   type RegimeTva,
 } from "./espace-commissions-assemblage";
+import { lireEcheancesRecues } from "./facture-recue-lecture";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -219,6 +221,8 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
+  const recues = await lireEcheancesRecues([...parAutofacture.keys()]);
   // Suspendue par un paiement rejeté (3-G3) ? Identifiants seuls, lus seulement s'il y a une ligne
   // suspendue : une contestation du client se dit autrement.
   const suspenduesIds = mesCommissions.flatMap((c) => (c.litigeDepuis ? [c.id] : []));
@@ -237,7 +241,13 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  const rendezVousPris = await lireRendezVousPris(
+    new Map(reservations.map((r) => [r.presentationId, r])),
+    mesPresentations.filter((x) => x.statut === "reservee").map((x) => x.id),
+  );
+
   const vue = assemblerEspaceCommissions({
+    rendezVousPris,
     apporteurId,
     presentationsSuspendues,
     // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).
@@ -255,6 +265,7 @@ export async function lireEspaceCommissions(
     regimes,
     paiementsIntegraux,
     ...(figees.size > 0 ? { echeancesFigees: figees } : {}),
+    recues,
     maintenant,
     presentations: mesPresentations,
     reservations,
