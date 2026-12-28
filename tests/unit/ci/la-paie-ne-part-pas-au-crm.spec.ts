@@ -29,6 +29,11 @@ const h = vi.hoisted(() => {
                 ...piege,
                 id: APPORTEUR,
                 emailHash: "e",
+                // Lus par le filtre des dossiers d'essai : une fiche ordinaire.
+                siren: null,
+                noteInterne: null,
+                nom: "SENTINELLE_NOM",
+                email: "sentinelle@exemple.invalid",
                 adresse: "12 SENTINELLE_ADRESSE, 38000 Grenoble",
               },
             ],
