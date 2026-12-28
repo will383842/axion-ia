@@ -108,11 +108,19 @@ export interface Prerempli {
   personneTelephone: string;
 }
 
+/** Ce que la ligne du carnet donne déjà, quand « Déclarer » est pris depuis « Mon carnet ». */
+export interface DepuisCarnet {
+  siret: string;
+  denomination: string;
+  ville: string;
+}
+
 export function DeclarationEntreprise({
   id,
   jeton,
   lignesComment,
   prerempli,
+  depuisCarnet,
   replie = false,
   confirmation,
   sansTitre = false,
@@ -128,6 +136,7 @@ export function DeclarationEntreprise({
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
   lignesComment: readonly string[];
   prerempli?: Prerempli;
+  depuisCarnet?: DepuisCarnet;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -349,7 +358,7 @@ export function DeclarationEntreprise({
             libelle={T.siret}
             longueur={20}
             mode="numeric"
-            defaultValue={prerempli?.siret}
+            defaultValue={prerempli?.siret ?? depuisCarnet?.siret}
             onChange={(e) => {
               if (e.target.value.replace(/\s+/g, "") !== siretDuRegistre) setDuRegistre(null);
             }}
@@ -360,7 +369,7 @@ export function DeclarationEntreprise({
             nom="denomination"
             libelle={T.denomination}
             longueur={250}
-            defaultValue={prerempli?.denomination ?? ""}
+            defaultValue={prerempli?.denomination ?? depuisCarnet?.denomination ?? ""}
           />
         </fieldset>
         <fieldset className="flex flex-col gap-3">
@@ -383,7 +392,13 @@ export function DeclarationEntreprise({
             mode="numeric"
             pattern="[0-9]{5}"
           />
-          <Champ uid={uid} nom="adresseVille" libelle={T.adresseVille} longueur={100} />
+          <Champ
+            uid={uid}
+            nom="adresseVille"
+            libelle={T.adresseVille}
+            longueur={100}
+            defaultValue={depuisCarnet?.ville}
+          />
         </fieldset>
         <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>

@@ -1,0 +1,65 @@
+// Conformité RGPD (console) — « Effacer des carnets » : la personne qui demande l'effacement de ses
+// données figure peut-être dans le carnet d'apporteurs (contrat, article 7.9.5).
+//
+// Deux temps : compter, puis effacer avec une case à cocher. Administrateurs seulement, revérifié ICI.
+// La réponse ne répète jamais l'adresse ni le numéro, et le journal n'en garde rien.
+
+"use server";
+
+import * as Sentry from "@sentry/nextjs";
+import { z } from "zod";
+
+import { auth } from "@/auth";
+import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
+import { effacerDesCarnets } from "@/features/apporteurs-reseau/carnet/console";
+import { empreinteTelephone } from "@/features/apporteurs-reseau/ma-liste";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { peutEngager } from "@/server/auth/habilitations";
+
+export type EtatEffacementCarnets =
+  | { etape: "compte"; nombre: number; email: string; telephone: string }
+  | { etape: "efface"; nombre: number }
+  | { etape: "refus"; erreur: string }
+  | null;
+
+const saisie = z.object({
+  email: z.union([z.literal(""), z.string().trim().max(254).email()]),
+  telephone: z.string().trim().max(40),
+});
+
+export async function carnetsDUnePersonneAction(
+  _prev: EtatEffacementCarnets,
+  fd: FormData,
+): Promise<EtatEffacementCarnets> {
+  const session = await auth();
+  const user = session?.user as { id?: string; role?: string } | undefined;
+  if (!user?.id) return { etape: "refus", erreur: "Session expirée : reconnectez-vous." };
+  if (!peutEngager(user.role, "contresigner"))
+    return { etape: "refus", erreur: "Geste réservé aux administrateurs." };
+  const lu = saisie.safeParse({
+    email: fd.get("email") ?? "",
+    telephone: fd.get("telephone") ?? "",
+  });
+  if (!lu.success) return { etape: "refus", erreur: "Adresse ou numéro non reconnu." };
+  const { email, telephone } = lu.data;
+  const phoneHash = telephone ? empreinteTelephone(telephone) : null;
+  if (telephone && !phoneHash) return { etape: "refus", erreur: "Numéro non reconnu." };
+  const emailHash = email ? hashEmailForLookup(email) : null;
+  if (!emailHash && !phoneHash)
+    return { etape: "refus", erreur: "Saisissez l'adresse e-mail ou le téléphone." };
+
+  try {
+    if (fd.get("effacer") !== "oui") {
+      const ids = await apporteursDontLeCarnetContient({ emailHash, phoneHash });
+      return { etape: "compte", nombre: ids.length, email, telephone };
+    }
+    if (fd.get("confirme") !== "oui") return { etape: "refus", erreur: "Cochez la confirmation." };
+    return { etape: "efface", nombre: await effacerDesCarnets(user.id, { emailHash, phoneHash }) };
+  } catch (e) {
+    const nom = e instanceof Error ? e.name : "inconnue";
+    Sentry.captureException(new Error(`carnets : geste en échec (${nom})`), {
+      tags: { action: "effacer-des-carnets" },
+    });
+    return { etape: "refus", erreur: "Le geste a échoué. Réessayez (il se rejoue sans risque)." };
+  }
+}

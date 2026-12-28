@@ -1,0 +1,177 @@
+/**
+ * Gestes de la console sur les carnets, sur un vrai PostgreSQL, à DEUX apporteurs : effacer à la demande
+ * d'une personne, copie et effacement après la fin du contrat, relance d'un envoi en échec.
+ * Ne tourne que sur une base jetable ; données inventées.
+ */
+// @vitest-environment node
+
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.hoisted(() => {
+  const brut = process.env["DATABASE_URL"];
+  if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
+  const u = new URL(brut);
+  if (
+    !["localhost", "127.0.0.1", "postgres"].includes(u.hostname) ||
+    !/test|axion_ia_ci/i.test(u.pathname)
+  )
+    throw new Error("REFUS : ce test ne tourne que sur une base jetable.");
+  process.env["PII_ENCRYPTION_KEY"] ||= "0123456789abcdef".repeat(4);
+  process.env["EMAIL_HASH_SECRET"] ||= "secret-jetable-de-test-0123456789abcdef";
+});
+vi.mock("server-only", () => ({}));
+
+import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
+import {
+  copieDuCarnet,
+  datesDesEffacementsDemandes,
+  effacerCarnetDeFinDeContrat,
+  effacerDesCarnets,
+  etatDuCarnetPourLaConsole,
+  relancerEnvoiEnEchec,
+} from "@/features/apporteurs-reseau/carnet/console";
+import {
+  ajouterEntreprise,
+  ajouterPersonne,
+  lireCarnet,
+} from "@/features/apporteurs-reseau/carnet/service";
+import { empreinteTelephone } from "@/features/apporteurs-reseau/ma-liste";
+import { encryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+
+const essai = randomUUID().slice(0, 8);
+const EMAIL = `personne-${essai}@exemple.test`;
+const TELEPHONE = "06 12 34 56 78";
+let a: string;
+let b: string;
+let admin: string;
+
+async function apporteur(nom: string): Promise<string> {
+  const email = `cc-${nom}-${essai}@exemple.test`;
+  const { id } = await prisma.apporteurReseau.create({
+    data: {
+      prenom: encryptPii("Camille")!,
+      nom: encryptPii(nom)!,
+      email: encryptPii(email)!,
+      emailHash: hashEmailForLookup(email)!,
+      statut: "signe",
+    },
+    select: { id: true },
+  });
+  return id;
+}
+
+async function noter(apporteurId: string, saisie: Parameters<typeof ajouterPersonne>[2]) {
+  const e = await ajouterEntreprise(apporteurId, { entreprise: `Atelier ${randomUUID()}` });
+  if (!e.ok) throw new Error(e.refus);
+  const p = await ajouterPersonne(apporteurId, e.id, saisie);
+  if (!p.ok) throw new Error(p.refus);
+  return { listeId: e.id, personneId: p.id };
+}
+
+const noms = async (id: string) =>
+  (await lireCarnet(id)).flatMap((e) => e.personnes.map((p) => p.nom)).sort();
+
+beforeAll(async () => {
+  process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+  a = await apporteur("Alpha");
+  b = await apporteur("Beta");
+  admin = (
+    await prisma.adminUser.create({
+      data: { name: "Essai", email: `admin-${essai}@exemple.test`, passwordHash: "x" },
+      select: { id: true },
+    })
+  ).id;
+});
+afterAll(async () => {
+  delete process.env["APPORTEUR_CARNET_ENABLED"];
+  await prisma.$disconnect();
+});
+
+describe("« Effacer des carnets »", () => {
+  it("compte, efface chez les deux, par e-mail comme par téléphone, et informe sans nom", async () => {
+    await noter(a, { nom: "Visée", email: EMAIL });
+    await noter(a, { nom: "Gardée", email: `autre-${essai}@exemple.test` });
+    await noter(b, { nom: "Visée", telephone: TELEPHONE });
+    const emailHash = hashEmailForLookup(EMAIL);
+    const phoneHash = empreinteTelephone(TELEPHONE);
+
+    expect(await apporteursDontLeCarnetContient({ emailHash })).toEqual([a]);
+    expect((await apporteursDontLeCarnetContient({ emailHash, phoneHash })).sort()).toEqual(
+      [a, b].sort(),
+    );
+
+    expect(await effacerDesCarnets(admin, { emailHash, phoneHash })).toBe(2);
+    expect(await noms(a)).toEqual(["Gardée"]);
+    expect(await noms(b)).toEqual([]);
+    expect(await apporteursDontLeCarnetContient({ emailHash, phoneHash })).toEqual([]);
+    expect(await datesDesEffacementsDemandes(a)).toHaveLength(1);
+    expect(await datesDesEffacementsDemandes(b)).toHaveLength(1);
+
+    const traces = await prisma.activityLog.findMany({ where: { targetId: { in: [a, b] } } });
+    expect(JSON.stringify(traces.map((t) => t.changes))).not.toMatch(/Visée|exemple\.test|06/);
+  });
+
+  it("sans empreinte, rien n'est compté ni effacé", async () => {
+    expect(await effacerDesCarnets(admin, {})).toBe(0);
+    expect(await noms(a)).toEqual(["Gardée"]);
+  });
+});
+
+describe("envoi en échec", () => {
+  it("se relance pour son apporteur seulement, et une seule fois", async () => {
+    const { listeId, personneId } = await noter(a, { nom: "Envoi" });
+    const { id } = await prisma.apporteurTransmission.create({
+      data: {
+        apporteurId: a,
+        listeId,
+        interlocuteurId: personneId,
+        chargeChiffree: "copie",
+        empreinte: "a".repeat(64),
+        attesteInformationArt13: true,
+        eventId: randomUUID(),
+        dernierCode: "fige_422",
+        essais: 1,
+      },
+      select: { id: true },
+    });
+    expect((await etatDuCarnetPourLaConsole(a)).envoisEnEchec).toMatchObject([{ code: "422" }]);
+    expect((await etatDuCarnetPourLaConsole(b)).envoisEnEchec).toEqual([]);
+    expect(await relancerEnvoiEnEchec(admin, b, id)).toBe(false);
+    expect(await relancerEnvoiEnEchec(admin, a, id)).toBe(true);
+    expect(await relancerEnvoiEnEchec(admin, a, id)).toBe(false);
+    expect(await prisma.apporteurTransmission.findUnique({ where: { id } })).toMatchObject({
+      dernierCode: null,
+      etat: "a_envoyer",
+    });
+  });
+});
+
+describe("fin de contrat", () => {
+  it("contrat en cours : ni copie ni effacement", async () => {
+    expect(await copieDuCarnet(admin, a)).toBeNull();
+    expect(await effacerCarnetDeFinDeContrat(admin, a)).toBe(false);
+    expect((await etatDuCarnetPourLaConsole(a)).contratTermine).toBe(false);
+    expect(await noms(a)).toContain("Gardée");
+  });
+
+  it("contrat résilié : copie et effacement de CE carnet seul, même carnet éteint", async () => {
+    await noter(b, { nom: "Reste" });
+    await prisma.apporteurReseau.update({ where: { id: a }, data: { resilieAt: new Date() } });
+    delete process.env["APPORTEUR_CARNET_ENABLED"];
+
+    expect((await etatDuCarnetPourLaConsole(a)).aDesDonnees).toBe(true);
+    const csv = await copieDuCarnet(admin, a);
+    expect(csv).toContain("Gardée");
+    expect(csv).not.toContain("Reste");
+    expect(await effacerCarnetDeFinDeContrat(admin, a)).toBe(true);
+    expect((await etatDuCarnetPourLaConsole(a)).aDesDonnees).toBe(false);
+
+    process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+    expect(await noms(a)).toEqual([]);
+    expect(await noms(b)).toEqual(["Reste"]);
+  });
+});
