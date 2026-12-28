@@ -2521,7 +2521,22 @@ describe("evaluerAlertes — offres_site_non_verifiees", () => {
     setupEmptyMocks();
   });
 
-  it("lève une alerte info par offre active jamais vérifiée (null)", async () => {
+  it("🔴 UNE seule alerte pour toutes les offres à vérifier, qui les nomme toutes", async () => {
+    mp.offreSite.findMany.mockResolvedValue(
+      ["A-1", "A-2", "A-3"].map((code, i) => ({
+        id: `off-${i}`,
+        code,
+        titreFr: `Offre ${i}`,
+        derniereVerifCoherenceAt: i === 0 ? null : new Date("2026-01-05T10:00:00Z"),
+      })),
+    );
+    const trouvees = (await evaluerAlertes()).filter((a) => a.code === "offres_site_non_verifiees");
+    expect(trouvees).toHaveLength(1);
+    expect(trouvees[0]?.titre).toContain("3 offres");
+    for (const code of ["A-1", "A-2", "A-3"]) expect(trouvees[0]?.message).toContain(code);
+  });
+
+  it("offre active jamais vérifiée (null) : alerte info, sans cible propre", async () => {
     mp.offreSite.findMany.mockResolvedValue([
       {
         id: "off-1",
@@ -2534,8 +2549,7 @@ describe("evaluerAlertes — offres_site_non_verifiees", () => {
     const alerte = alertes.find((a) => a.code === "offres_site_non_verifiees");
     expect(alerte).toBeDefined();
     expect(alerte?.niveau).toBe("info");
-    expect(alerte?.cibleType).toBe("OffreSite");
-    expect(alerte?.cibleId).toBe("off-1");
+    expect(alerte?.cibleId).toBeUndefined();
     expect(alerte?.message).toContain("jamais vérifiée");
     expect(alerte?.message).toContain("AXI-OFF-012");
   });
