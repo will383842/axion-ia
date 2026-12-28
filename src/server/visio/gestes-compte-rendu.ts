@@ -21,7 +21,9 @@
 
 import type { PrismaClient } from "../../../prisma/generated/client";
 import { NOM_WILLIAMS } from "@/features/dossier-client/rencontre-calendly";
+import { verrouillerFichesPuisRencontre } from "@/features/dossier-client/verrouiller-rencontre";
 import { chiffrerParole, dechiffrerParole } from "@/lib/chiffrer-parole";
+import { reessayerSiInterblocage } from "@/lib/interblocage";
 import {
   accordAConfirmer,
   EVT_ACCORD_CONFIRME_PAR_WILL,
@@ -275,40 +277,46 @@ export async function ajouterPersonnePourVoix(
   const civilite = a.civilite === "madame" || a.civilite === "monsieur" ? a.civilite : null;
   const prenom = a.prenom?.trim().slice(0, 80) || null;
   const nomFamille = a.nomFamille?.trim().slice(0, 80) || null;
-  await db.$transaction(async (tx) => {
-    const r = await tx.rencontre.findUnique({
-      where: { id: a.rencontreId },
-      select: { id: true, clientId: true },
+  // La personne est créée sur la fiche du rendez-vous : lue sous verrou, pour
+  // qu'un « Déplacer » ou une fusion ne la change pas entre-temps. Un
+  // interblocage annule tout : rejouer ne crée pas la personne deux fois.
+  const geste = () =>
+    db.$transaction(async (tx) => {
+      await verrouillerFichesPuisRencontre(tx, a.rencontreId);
+      const r = await tx.rencontre.findUnique({
+        where: { id: a.rencontreId },
+        select: { id: true, clientId: true },
+      });
+      if (!r) throw new GesteRefuse("Rendez-vous introuvable.");
+      const contact =
+        r.clientId === null
+          ? null
+          : await tx.clientContact.create({
+              data: {
+                clientId: r.clientId,
+                nom,
+                fonction,
+                ...(civilite ? { civilite } : {}),
+                ...(prenom ? { prenom } : {}),
+                ...(nomFamille ? { nomFamille } : {}),
+                origine: "saisie",
+                creeParId: a.parAdminId,
+              },
+              select: { id: true },
+            });
+      const p = await tx.rencontreParticipant.create({
+        data: {
+          rencontreId: r.id,
+          clientId: r.clientId,
+          contactId: contact?.id ?? null,
+          nomAffiche: nom,
+          role: "client",
+        },
+        select: { id: true },
+      });
+      await attribuerDans(tx, { ...a, participantId: p.id });
     });
-    if (!r) throw new GesteRefuse("Rendez-vous introuvable.");
-    const contact =
-      r.clientId === null
-        ? null
-        : await tx.clientContact.create({
-            data: {
-              clientId: r.clientId,
-              nom,
-              fonction,
-              ...(civilite ? { civilite } : {}),
-              ...(prenom ? { prenom } : {}),
-              ...(nomFamille ? { nomFamille } : {}),
-              origine: "saisie",
-              creeParId: a.parAdminId,
-            },
-            select: { id: true },
-          });
-    const p = await tx.rencontreParticipant.create({
-      data: {
-        rencontreId: r.id,
-        clientId: r.clientId,
-        contactId: contact?.id ?? null,
-        nomAffiche: nom,
-        role: "client",
-      },
-      select: { id: true },
-    });
-    await attribuerDans(tx, { ...a, participantId: p.id });
-  });
+  await reessayerSiInterblocage(geste);
 }
 
 /** « C'est ma voix (écho) » : la voix est celle de Williams, entendue sur la piste client. */
