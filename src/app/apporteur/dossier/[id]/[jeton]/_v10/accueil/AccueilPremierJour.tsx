@@ -48,6 +48,7 @@ export function AccueilPremierJour({
   affiche,
   carteBienDemarrer = null,
   premiersPas = null,
+  sansActiviteVide = false,
 }: {
   contexte: ContexteEspace;
   /** La fiche Journée IA est proposée (interrupteur des fiches allumé). */
@@ -59,6 +60,8 @@ export function AccueilPremierJour({
   carteBienDemarrer?: ReactNode;
   /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
   premiersPas?: ReactNode;
+  /** Un versement est déjà montré : on ne dit pas que l'activité « apparaîtra ». */
+  sansActiviteVide?: boolean;
 }) {
   const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
   const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
@@ -122,13 +125,15 @@ export function AccueilPremierJour({
         </div>
       </section>
 
-      <section className="mt-8" data-activite-vide="">
-        <EnTeteSection titre={T.activiteVideTitre} />
-        <Carte className="mt-3 flex flex-col items-start gap-4">
-          <CourbePointillee />
-          <p className="text-fg text-[18px] leading-relaxed">{T.activiteVidePhrase}</p>
-        </Carte>
-      </section>
+      {sansActiviteVide ? null : (
+        <section className="mt-8" data-activite-vide="">
+          <EnTeteSection titre={T.activiteVideTitre} />
+          <Carte className="mt-3 flex flex-col items-start gap-4">
+            <CourbePointillee />
+            <p className="text-fg text-[18px] leading-relaxed">{T.activiteVidePhrase}</p>
+          </Carte>
+        </section>
+      )}
 
       <section className="mt-8" data-premier-jour-liens="">
         <EnTeteSection titre={ACCUEIL.jourTitre} />

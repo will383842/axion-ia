@@ -71,7 +71,9 @@ export function ListeGroupee({
                 prenomApporteur={prenomApporteur}
                 completer={completer?.(d.id)}
                 ouverte={d.id === ouverte}
-                {...(g.cle === "terminees" ? { commissions: commissions.get(d.id) ?? [] } : {})}
+                {...(g.cle === "terminees" || g.cle === "protegees"
+                  ? { commissions: commissions.get(d.id) ?? [] }
+                  : {})}
               />
             ))}
           </ul>

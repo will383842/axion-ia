@@ -10,15 +10,20 @@ export type EntrepriseEnCours = { id: string; nom: string; etat: string };
 export function EntreprisesEnCours({
   entreprises,
   hrefToutes,
+  aDejaDeclare = false,
 }: {
   entreprises: readonly EntrepriseEnCours[];
   hrefToutes: string;
+  /** Des entreprises déclarées, mais plus aucune en cours. */
+  aDejaDeclare?: boolean;
 }) {
   return (
     <section className="mt-8">
       <EnTeteSection titre={T.entreprisesTitre} />
       {entreprises.length === 0 ? (
-        <p className="mt-3 text-[18px] leading-relaxed">{T.entreprisesVide}</p>
+        <p className="mt-3 text-[18px] leading-relaxed">
+          {aDejaDeclare ? T.entreprisesAucuneEnCours : T.entreprisesVide}
+        </p>
       ) : (
         <ul className="mt-3 grid gap-3">
           {entreprises.map((e) => (

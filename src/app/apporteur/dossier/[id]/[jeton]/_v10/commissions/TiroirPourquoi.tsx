@@ -13,6 +13,7 @@ import {
 } from "../textes-v10/commissions";
 import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 
+import { TEXTES_VERSEMENTS_V10 } from "../textes-v10/versements";
 import type { PrimeExpliquee } from "./lecture-challenges";
 
 /** Un jour « AAAA-MM-JJ » en toutes lettres (midi UTC : le même jour à Paris). */
@@ -149,34 +150,37 @@ export function TiroirPourquoi({
     (VERSEMENT_BLOQUE.has(c.etat) ||
       c.versementSansDate === true ||
       c.verification?.phase === "en_cours");
-  const echeance = dateAffichable(c.echeanceLe, c.factureLe);
+  // Contrat au 10 du mois suivant : la date due dépasse souvent 30 jours, elle se dit.
+  const echeance = auDix ? c.echeanceLe : dateAffichable(c.echeanceLe, c.factureLe);
   const versement =
     c.etat === "versee"
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
       : bloque
         ? T.sansDateDeVersement
-        : c.etat === "facture_a_envoyer" || c.etat === "facture_a_controler"
-          ? (texteEtat(c.etat, {
-              facture: null,
-              factureLe: null,
-              echeanceLe: null,
-              verseeLe: null,
-              avoir: null,
-              montant: null,
-              piecesAttendues: c.piecesAttendues,
-            }) ?? T.sansDateDeVersement)
-          : estPrime
-            ? T.primeAVenir(c.numeroFacture)
-            : c.etat === "facturee" || c.etat === "due"
-              ? (texteEtat(c.etat, {
-                  facture: c.numeroFacture,
-                  factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
-                  echeanceLe: echeance ? dateLongue(echeance) : null,
-                  verseeLe: null,
-                  avoir: c.numeroAvoir,
-                  montant: null,
-                }) ?? aVenir)
-              : aVenir;
+        : c.factureRefusee
+          ? TEXTES_VERSEMENTS_V10.factureRefusee(c.factureRefusee.motif)
+          : c.etat === "facture_a_envoyer" || c.etat === "facture_a_controler"
+            ? (texteEtat(c.etat, {
+                facture: null,
+                factureLe: null,
+                echeanceLe: null,
+                verseeLe: null,
+                avoir: null,
+                montant: null,
+                piecesAttendues: c.piecesAttendues,
+              }) ?? T.sansDateDeVersement)
+            : estPrime
+              ? T.primeAVenir(c.numeroFacture)
+              : c.etat === "facturee" || c.etat === "due"
+                ? (texteEtat(c.etat, {
+                    facture: c.numeroFacture,
+                    factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
+                    echeanceLe: echeance ? dateLongue(echeance) : null,
+                    verseeLe: null,
+                    avoir: c.numeroAvoir,
+                    montant: null,
+                  }) ?? aVenir)
+                : aVenir;
   const montant = euros(c.montantCents!);
   if (prime !== undefined && estPrime)
     return (

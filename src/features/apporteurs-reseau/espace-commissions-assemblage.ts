@@ -7,7 +7,7 @@
  * Aucun total, compteur, objectif ni classement n'est produit.
  */
 
-import { groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affiche";
+import { cleDuGroupe, groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affiche";
 import { PREFIXE_PALIER_REPRISE } from "./releve-mensuel/calcul";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
@@ -94,6 +94,8 @@ export interface CommissionVue {
   numeroAvoir: string | null;
   /** Facture REÇUE de la personne (son numéro) : aucun PDF de notre série à télécharger. */
   factureRecue?: true;
+  /** La dernière facture envoyée par la personne pour cette prime a été refusée : le code du motif. */
+  factureRefusee?: { motif: string };
   /**
    * Vérification de la présentation de l'apporteur : absent quand il n'y en a pas (la vue d'avant, au champ près).
    * Jamais posé sur une part de parrainage ni sur une prime.
@@ -145,6 +147,8 @@ export interface VirementAVenirVue {
   regime: RegimeTva;
   /** Vrai : la pièce porte une prime, dont la date ne suit aucun encaissement client. */
   prime?: true;
+  /** Versement mensuel : la pièce fait partie du prochain versement. */
+  duProchain?: true;
 }
 
 export interface VersementMensuelVue {
@@ -163,6 +167,8 @@ export interface EspaceCommissionsVue {
   virements: VirementAVenirVue[];
   /** Vrai : `virements` vide ne veut PAS dire « aucun virement » (liste tronquée, examen illisible). */
   virementsIndisponibles?: boolean;
+  /** Un changement de compte bancaire attend notre réponse : aucun virement ne part. */
+  virementsGeles?: true;
   pieces: PieceVue[];
   tronque: boolean;
 }
@@ -446,6 +452,8 @@ export function assemblerEspaceCommissions(e: {
   tronque: boolean;
   /** Lignes de prime couvertes par une facture de la personne reçue et pas encore contrôlée. */
   facturesAControler?: ReadonlySet<string>;
+  /** Lignes de prime dont la dernière facture reçue a été refusée : le code du motif. */
+  facturesRefusees?: ReadonlyMap<string, string>;
   /**
    * Présentations dont l'appel d'origine est en examen ou non retenu (`etatExamenPresentations`). Absent ou vide :
    * résultat strictement identique à avant. Jamais affiché : seul le virement à venir en tient compte.
@@ -527,6 +535,9 @@ export function assemblerEspaceCommissions(e: {
             nature: "Prime exceptionnelle",
             prime: true,
             ...(c.statut === "en_attente_vigilance" ? { piecesAttendues: true as const } : {}),
+            ...(e.facturesRefusees?.has(c.id) && !e.facturesAControler?.has(c.id)
+              ? { factureRefusee: { motif: e.facturesRefusees.get(c.id)! } }
+              : {}),
           }),
         );
       else if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
@@ -732,9 +743,18 @@ export function assemblerEspaceCommissions(e: {
     entreprises: entreprises.map((x) => ({ ...x, commissions: x.commissions.map(commeSaFacture) })),
     horsEntreprise: hors.map(commeSaFacture),
     virements: aVenir
-      .map((v) =>
-        faits ? { ...v, versement: quandVerse(faits.get(v.numero)!, e.maintenant).phrase } : v,
-      )
+      .map((v) => {
+        if (!faits) return v;
+        const f = faits.get(v.numero)!;
+        const premier = groupes?.[0];
+        return {
+          ...v,
+          versement: quandVerse(f, e.maintenant).phrase,
+          ...(premier && cleDuGroupe(f, e.maintenant) === `${premier.mois}|${premier.court}`
+            ? { duProchain: true as const }
+            : {}),
+        };
+      })
       .map((v) => {
         if (!estFactureRecue(v.numero)) return v;
         const r = e.recues?.get(v.numero);

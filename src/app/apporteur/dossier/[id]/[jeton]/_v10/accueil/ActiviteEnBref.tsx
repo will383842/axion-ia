@@ -9,7 +9,8 @@ import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 export type ChiffreVersement =
   | { genre: "montant"; montant: string; quand: string }
   | { genre: "verification"; quand: string }
-  | { genre: "aucun"; phrase: string };
+  | { genre: "aucun"; phrase: string }
+  | { genre: "gele"; phrase: string };
 
 export function ActiviteEnBref({
   chiffre,
@@ -27,7 +28,7 @@ export function ActiviteEnBref({
       <EnTeteSection titre={T.activiteTitre} />
       <Carte className="mt-3 flex flex-wrap items-center justify-between gap-5">
         <div className="min-w-0">
-          {chiffre.genre === "aucun" ? (
+          {chiffre.genre === "aucun" || chiffre.genre === "gele" ? (
             <p className="text-[18px]">{chiffre.phrase}</p>
           ) : (
             <>

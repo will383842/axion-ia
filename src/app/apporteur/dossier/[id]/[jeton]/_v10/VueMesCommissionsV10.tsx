@@ -10,7 +10,7 @@ import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupte
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille } from "../Coquille";
-import { estConsole, type ContexteEspace } from "../_vues/contexte";
+import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
 import { EtatVide } from "./blocs/EtatVide";
@@ -22,6 +22,12 @@ import {
   texteDeLaLigne,
   texteDeLEntreprise,
 } from "./commissions/LigneCommission";
+import {
+  argentEnAttente,
+  prochainVersement,
+  sansDatesSiGel,
+  virementsParEcheance,
+} from "./commissions/prochain-versement";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import {
   dateLongue,
@@ -29,7 +35,9 @@ import {
   TEXTES_VERSEMENT_AU_DIX as D,
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_PART_PARRAINAGE_V10 as P,
+  euros,
 } from "./textes-v10/commissions";
+import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 
 // La page ne prend rien d'autre dans `_v10` que cette vue : la lecture du lot 5-E8 passe par elle.
 export { lireChallengesDesCommissions } from "./commissions/lecture-challenges";
@@ -46,7 +54,7 @@ const LIGNES_MONTREES = 20;
 export function VueMesCommissionsV10({
   dossier,
   contexte,
-  vue,
+  vue: vueLue,
   releves,
   sousContrat,
   challenges = null,
@@ -60,6 +68,10 @@ export function VueMesCommissionsV10({
   /** Lot 5-E8. `null` (réglages éteints) : la page d'avant, au caractère près. */
   challenges?: ChallengesDesCommissions | null;
 }): React.JSX.Element {
+  const maintenant = new Date();
+  // Virements gelés : aucune date ni virement annoncé, les commissions restent affichées.
+  const gele = !!vueLue.virementsGeles && argentEnAttente(vueLue);
+  const vue = sansDatesSiGel(vueLue);
   // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
   const nommerLaPart = challengesPaliersActifs();
   const horsEntreprise = vue.horsEntreprise.map((c) =>
@@ -81,10 +93,16 @@ export function VueMesCommissionsV10({
   const aVenir = lignes.filter((l) => !reglee(l) && !sansVersement(l.c));
   const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
   // Même ordre que l'accueil : le « prochain versement » est le même sur les deux écrans.
-  const virements = [...vue.virements].sort(
-    (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
-  );
-  const rien = vue.virements.length === 0 && lignes.length === 0;
+  const virements = virementsParEcheance(vue);
+  // Versement mensuel : un seul grand montant (le même que l'accueil), puis ce qu'il contient.
+  const total = vue.versementMensuel?.prochain ? prochainVersement(vue, maintenant) : null;
+  const dedans = total ? virements.filter((v) => v.duProchain) : [];
+  const apres = total ? virements.filter((v) => !v.duProchain) : [];
+  const attendPiece = [
+    ...vue.entreprises.flatMap((e) => e.commissions),
+    ...vue.horsEntreprise,
+  ].some((c) => c.piecesAttendues || c.etat === "en_attente_pieces");
+  const rien = vueLue.virements.length === 0 && lignes.length === 0;
   const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
       {xs.map((l) => (
@@ -138,6 +156,20 @@ export function VueMesCommissionsV10({
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
+      {gele ? <p className="mt-6 text-[18px] font-bold">{V.gel}</p> : null}
+
+      {attendPiece && contexte.mode === "apporteur" ? (
+        <div className="bg-terracotta-soft mt-6 rounded-2xl p-4">
+          <p className="text-[18px] font-bold">{V.attestationAttendue}</p>
+          <a
+            href={`${lienOnglet(contexte, "")}#depot`}
+            className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          >
+            {V.deposerAttestation} →
+          </a>
+        </div>
+      ) : null}
+
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
           {vue.versementMensuel?.resume.map((l) => (
@@ -145,14 +177,41 @@ export function VueMesCommissionsV10({
               {l}
             </p>
           ))}
-          {virements.map((v, i) => (
-            <ChiffreProchainVersement
-              key={v.numero}
-              v={v}
-              contexte={contexte}
-              principal={i === 0}
-            />
-          ))}
+          {total ? (
+            <>
+              <div className="bg-terracotta-soft rounded-2xl p-4" data-prochain-versement="">
+                <p className="text-fg-soft text-[18px] font-bold">{T.prochainVersement}</p>
+                {total.htCents === null ? (
+                  <p className="mt-1 text-[22px] font-extrabold">{A.montantEnVerification}</p>
+                ) : (
+                  <p className="text-fg mt-1 text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-none font-extrabold">
+                    {euros(total.htCents)}{" "}
+                    <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
+                  </p>
+                )}
+                <p className="mt-2 text-[18px]">{total.quand}</p>
+              </div>
+              <h2 className="text-fg mt-2 text-[20px] font-extrabold">{V.contenu}</h2>
+              {dedans.map((v) => (
+                <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} titre={null} />
+              ))}
+              {apres.length > 0 ? (
+                <h2 className="text-fg mt-2 text-[20px] font-extrabold">{V.suivants}</h2>
+              ) : null}
+              {apres.map((v) => (
+                <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} titre={null} />
+              ))}
+            </>
+          ) : (
+            virements.map((v, i) => (
+              <ChiffreProchainVersement
+                key={v.numero}
+                v={v}
+                contexte={contexte}
+                principal={i === 0}
+              />
+            ))
+          )}
         </section>
       ) : null}
 

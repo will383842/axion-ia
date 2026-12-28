@@ -20,25 +20,32 @@ import {
 export function ChiffreProchainVersement({
   v,
   contexte,
-  principal,
+  principal = false,
+  titre,
 }: {
   v: VirementAVenirVue;
   contexte: ContexteEspace;
-  principal: boolean;
+  principal?: boolean;
+  /** `null` : pièce listée sous le total du versement, sans titre ni grand montant. */
+  titre?: null;
 }) {
   const m = v.montants;
   const dateMax = dateAffichable(v.echeanceLe, v.factureLe);
   const href = lienDocument(contexte, `/factures/${v.numero}`);
   return (
-    <Carte className="bg-terracotta-soft">
-      <p className="text-fg-soft text-[18px] font-bold">
-        {principal ? T.prochainVersement : T.autreVersement}
-      </p>
+    <Carte {...(titre === null ? {} : { className: "bg-terracotta-soft" })}>
+      {titre === null ? null : (
+        <p className="text-fg-soft text-[18px] font-bold">
+          {principal ? T.prochainVersement : T.autreVersement}
+        </p>
+      )}
       {m === null ? (
         <p className="mt-1 text-[22px] font-extrabold">{A.montantEnVerification}</p>
       ) : (
         <>
-          <p className="text-fg mt-1 text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-none font-extrabold">
+          <p
+            className={`text-fg mt-1 leading-none font-extrabold ${titre === null ? "text-[22px]" : "text-[clamp(2.25rem,1.6rem+2vw,3.5rem)]"}`}
+          >
             {euros(m.htCents)} <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
           </p>
           <p className="mt-3 text-[18px]">

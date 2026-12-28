@@ -96,6 +96,11 @@ export interface GroupeDeVersement {
   phrase: string;
 }
 
+/** La clé d'un groupe : le mois de paiement et le moment annoncé. */
+export function cleDuGroupe(f: FaitsDuVirement, maintenant: Date): string {
+  return `${moisDuPaiement(f.paiement)}|${quandVerse(f, maintenant).court}`;
+}
+
 /** Un groupe par mois de paiement et par date annoncée, du plus ancien au plus récent. */
 export function groupesDeVersement(
   virements: readonly VirementPourResume[],
@@ -105,7 +110,7 @@ export function groupesDeVersement(
   for (const v of virements) {
     const q = quandVerse(v, maintenant);
     const mois = moisDuPaiement(v.paiement);
-    const cle = `${mois}|${q.court}`;
+    const cle = cleDuGroupe(v, maintenant);
     const g = groupes.get(cle) ?? { mois, htCents: 0, echeance: v.echeance, ...q };
     if (v.echeance < g.echeance) g.echeance = v.echeance;
     g.htCents = g.htCents === null || v.htCents === null ? null : g.htCents + v.htCents;

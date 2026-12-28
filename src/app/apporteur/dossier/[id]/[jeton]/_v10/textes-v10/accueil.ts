@@ -12,6 +12,8 @@ export const TEXTES_ACCUEIL_V10 = {
   entreprisesTitre: "Mes entreprises en cours",
   entreprisesVide:
     "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
+  entreprisesAucuneEnCours:
+    "Aucune entreprise en cours. Vos entreprises terminées sont dans Mes entreprises.",
   voirToutes: "Voir toutes mes entreprises",
   clientsTitre: "Pour mes clients",
   ficheJourneeIa: "Fiche Journée IA",

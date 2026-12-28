@@ -20,6 +20,8 @@ import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { TEXTES_MONTANTS_PIECES as M } from "./factures/textes";
+import { versementsParMois, type MoisVerse } from "./factures/versements-par-mois";
+import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import type {
   MontantPiece,
   MontantsPieces,
@@ -121,6 +123,46 @@ function CarteReleve({ contexte, r }: { contexte: ContexteEspace; r: ReleveDeLEs
   );
 }
 
+function CarteMoisVerse({ contexte, m }: { contexte: ContexteEspace; m: MoisVerse }) {
+  return (
+    <li data-versement={m.mois}>
+      <Carte>
+        <p className="text-[20px] font-extrabold">{V.versementDe(libelleMois(m.mois))}</p>
+        {m.dates.length > 0 ? (
+          <p className="text-fg-soft text-[18px]">
+            {V.versesLe(m.dates.map(dateLongue).join(" et le "))}
+          </p>
+        ) : null}
+        <p className="text-fg mt-1 text-[22px] font-extrabold">
+          {m.releve ? V.totalVire(euros(m.releve.viresTtcCents ?? 0)) : V.totalSurLeReleve}
+        </p>
+        {m.factures.length > 0 ? (
+          <>
+            <p className="mt-2 text-[18px] font-bold">{V.facturesDedans}</p>
+            <ul className="text-[18px]">
+              {m.factures.map((n) => (
+                <li key={n} className="break-words">
+                  {T.libelleFacture(n)}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {m.releve ? (
+          <div className="mt-2">
+            <p className="text-fg-soft text-[18px]">{m.releve.numero}</p>
+            <Telecharger
+              href={lienDocument(contexte, `/releves/${m.releve.numero}`)}
+              aria={T.telechargerReleveAria(m.releve.numero)}
+              texte={T.telecharger}
+            />
+          </div>
+        ) : null}
+      </Carte>
+    </li>
+  );
+}
+
 export function VueFacturesV10({
   dossier,
   contexte,
@@ -135,7 +177,8 @@ export function VueFacturesV10({
   /** Montants par numéro de pièce, lus dans les totaux figés. Absent d'un numéro : rien. */
   montants: MontantsPieces;
 }): React.JSX.Element {
-  const rien = vue.pieces.length === 0 && releves.length === 0;
+  const { mois, autresReleves } = versementsParMois(vue, releves);
+  const rien = vue.pieces.length === 0 && releves.length === 0 && mois.length === 0;
   return (
     <CadreV10
       actif="factures"
@@ -157,6 +200,17 @@ export function VueFacturesV10({
         </section>
       ) : null}
 
+      {mois.length > 0 ? (
+        <section className="mt-8" aria-label={V.versementsTitre}>
+          <EnTeteSection titre={V.versementsTitre} />
+          <ul className="mt-3 grid gap-3">
+            {mois.map((m) => (
+              <CarteMoisVerse key={m.mois} contexte={contexte} m={m} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {vue.pieces.length > 0 ? (
         <section className="mt-8" aria-label={T.facturesTitre}>
           <EnTeteSection titre={T.facturesTitre} />
@@ -174,11 +228,11 @@ export function VueFacturesV10({
         </section>
       ) : null}
 
-      {releves.length > 0 ? (
+      {autresReleves.length > 0 ? (
         <section className="mt-8" aria-label={T.relevesTitre}>
           <EnTeteSection titre={T.relevesTitre} phrase={A.relevePasUneFacture} />
           <ul className="mt-3 grid gap-3">
-            {releves.map((r) => (
+            {autresReleves.map((r) => (
               <CarteReleve key={r.numero} contexte={contexte} r={r} />
             ))}
           </ul>
