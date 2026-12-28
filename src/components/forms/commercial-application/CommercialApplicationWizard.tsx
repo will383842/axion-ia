@@ -374,7 +374,7 @@ export function CommercialApplicationWizard(): React.ReactNode {
                 <h2 className="text-fg text-[26px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[30px]">
                   On y va ?
                 </h2>
-                <p className="text-fg-soft mt-2.5 text-[15px] leading-relaxed text-pretty">
+                <p className="text-fg-soft mt-2.5 text-[16px] leading-relaxed text-pretty">
                   9 écrans, une question à la fois. Vous pouvez revenir en arrière à tout moment,
                   rien n’est perdu.
                 </p>
@@ -480,7 +480,7 @@ export function CommercialApplicationWizard(): React.ReactNode {
         </div>
 
         {screen === 0 ? (
-          <p className="text-fg-muted mt-6 text-xs leading-relaxed">
+          <p className="text-fg-muted mt-6 text-[16px] leading-relaxed">
             RGPD · UE : vos données ne servent qu’à l’étude de votre demande et sont conservées pour
             garder la trace de nos échanges.
           </p>

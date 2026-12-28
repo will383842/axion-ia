@@ -232,7 +232,7 @@ export function FaqMp({
   const item = (x: QuestionFaq, i: number) => {
     const morceaux = lienDevis && i === dernier ? x.r.split(LIEN_DEVIS.libelle) : [x.r];
     return (
-      <details key={x.q} name={id}>
+      <details key={x.q} name={id} open={i === 0 || undefined}>
         <summary data-faq-q>{x.q}</summary>
         <p data-faq-a>
           {morceaux.length === 2 ? (
