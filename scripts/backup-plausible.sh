@@ -61,6 +61,7 @@ fi
 
 # ─── 2. ClickHouse events ────────────────────────────────────────────────────
 COMPONENT="plausible_clickhouse"
+CH_RESERVE="" # ce qui manque à la copie ClickHouse, en clair ; vide si rien ne manque
 START_TS=$(date +%s)
 CH_NAME="axion-ia-plausible-ch-${BACKUP_TYPE}-${DATE_TAG}-${HOSTNAME_TAG}.sql.gz.enc"
 echo "→ Export ClickHouse (${PLAUSIBLE_CH_CONTAINER}/${PLAUSIBLE_CH_DB})"
@@ -70,12 +71,19 @@ CH_AUTH=""
 ch_requete() {
   docker exec "${PLAUSIBLE_CH_CONTAINER}" sh -c "clickhouse-client ${CH_AUTH} --query \"$1\"" 2>/dev/null
 }
+# État des suppressions d'une table : change quand l'une est demandée, avance ou se termine.
+ch_suppressions() {
+  ch_requete "SELECT arrayStringConcat(arraySort(groupArray(concat(mutation_id, ':', toString(is_done), ':', toString(parts_to_do)))), ',') FROM system.mutations WHERE database = '${PLAUSIBLE_CH_DB}' AND table = '$1'" || true
+}
 # Export logique : un CREATE par objet, ses données au format Native, et `ch_lignes.tsv`
 # (table, moteur, lignes attendues) que le test de restauration compare à ce qu'il a relu.
 # ⚠️ ClickHouse masque le mot de passe des dictionnaires dans les CREATE : voir
 # `docs/runbooks/R33-disaster-recovery-cold-start.md`, étape 4, avant toute restauration.
 if ch_requete "SHOW TABLES FROM ${PLAUSIBLE_CH_DB}" > "${WORK_DIR}/ch_tables.txt"; then
-  CH_INCOMPLETES=0
+  CH_INCOMPLETES=0 CH_INCONNUES=0
+  # `backup-lib.sh` est téléchargé à part : juste après une fusion, il peut être plus ancien que ce script.
+  CH_COMPTE_POSSIBLE=1
+  declare -F requete_compte_clickhouse >/dev/null || CH_COMPTE_POSSIBLE=0
   ch_requete "SELECT name, engine FROM system.tables WHERE database = '${PLAUSIBLE_CH_DB}'" \
     > "${WORK_DIR}/ch_moteurs.tsv" || true
   : > "${WORK_DIR}/ch_lignes.tsv"
@@ -86,25 +94,50 @@ if ch_requete "SHOW TABLES FROM ${PLAUSIBLE_CH_DB}" > "${WORK_DIR}/ch_tables.txt
     moteur="$(awk -F'\t' -v t="${tbl}" '$1 == t {print $2}' "${WORK_DIR}/ch_moteurs.tsv")"
     # Un dictionnaire et une vue se remplissent tout seuls : rien à compter, rien à perdre.
     case "${moteur}" in Dictionary | *View) donnees=0 ;; *) donnees=1 ;; esac
-    # Compté AVANT l'export : le trafic ne peut qu'ajouter des lignes entre les deux.
-    if [ "${donnees}" -eq 1 ]; then
+    requete=""
+    if [ "${donnees}" -eq 1 ] && [ "${CH_COMPTE_POSSIBLE}" -eq 1 ]; then
       requete="$(requete_compte_clickhouse "${moteur}" "${PLAUSIBLE_CH_DB}.${tbl}")"
+    fi
+    # Compté AVANT l'export : le trafic ne peut qu'ajouter des lignes entre les deux. Seule une
+    # suppression (site ou import retiré dans Plausible) peut en ôter : si ClickHouse en a enregistré
+    # une pendant ce temps, on recompte et on réexporte, trois passages au plus. Sans suppression
+    # enregistrée, l'attente n'est jamais abaissée : ce serait cacher une perte.
+    passage=0
+    while :; do
+      passage=$((passage + 1))
+      suppressions="$(ch_suppressions "${tbl}")"
       lignes=""
       [ -n "${requete}" ] && lignes="$(ch_requete "${requete}" || true)"
-      printf '%s\t%s\t%s\n' "${tbl}" "${moteur}" "${lignes:-inconnu}" >> "${WORK_DIR}/ch_lignes.tsv"
-    fi
-    if ! ch_requete "SELECT * FROM ${PLAUSIBLE_CH_DB}.${tbl} FORMAT Native" \
-      | base64 > "${WORK_DIR}/ch_${tbl}.native.b64" && [ "${donnees}" -eq 1 ]; then
-      CH_INCOMPLETES=$((CH_INCOMPLETES + 1))
-    fi
+      exportee=1
+      ch_requete "SELECT * FROM ${PLAUSIBLE_CH_DB}.${tbl} FORMAT Native" \
+        | base64 > "${WORK_DIR}/ch_${tbl}.native.b64" || exportee=0
+      if [ "${donnees}" -eq 0 ] || [ "${passage}" -ge 3 ] \
+        || [ "$(ch_suppressions "${tbl}")" = "${suppressions}" ]; then break; fi
+      sleep "${PLAUSIBLE_CH_PAUSE_S:-5}"
+    done
+    [ "${donnees}" -eq 1 ] || continue
+    printf '%s\t%s\t%s\n' "${tbl}" "${moteur}" "${lignes:-inconnu}" >> "${WORK_DIR}/ch_lignes.tsv"
+    [ -n "${lignes}" ] || CH_INCONNUES=$((CH_INCONNUES + 1))
+    [ "${exportee}" -eq 1 ] || CH_INCOMPLETES=$((CH_INCOMPLETES + 1))
   done < "${WORK_DIR}/ch_tables.txt"
   tar -C "${WORK_DIR}" -cf - ch_schema.sql ch_tables.txt ch_lignes.tsv $(cd "${WORK_DIR}" && ls ch_*.native.b64 2>/dev/null) \
     | gzip -9 | encrypt_aes > "${WORK_DIR}/${CH_NAME}"
-  # Une table non lue ne jette pas les autres, mais ne passe plus pour une réussite.
+  # Une table non lue ou non comptée ne jette pas les autres, mais ne passe plus pour une réussite :
+  # ni dans la console, ni sur Telegram.
   CH_STATUT="success" CH_RAISON="" CH_SIGNE="✅"
-  if [ "${CH_INCOMPLETES}" -gt 0 ]; then
-    CH_STATUT="warning" CH_RAISON="export_incomplet_${CH_INCOMPLETES}_table" CH_SIGNE="⚠️ export incomplet (${CH_INCOMPLETES} table) :"
+  if [ "${CH_INCONNUES}" -gt 0 ]; then
+    CH_RAISON="lignes_non_comptees_${CH_INCONNUES}_table"
+    CH_RESERVE="${CH_INCONNUES} table(s) sans nombre de lignes, le test de restauration refusera cette copie"
+    if [ "${CH_COMPTE_POSSIBLE}" -eq 0 ]; then
+      CH_RAISON="${CH_RAISON}, bibliotheque_ancienne"
+      CH_RESERVE="${CH_RESERVE} (bibliothèque de sauvegarde ancienne)"
+    fi
   fi
+  if [ "${CH_INCOMPLETES}" -gt 0 ]; then
+    CH_RAISON="export_incomplet_${CH_INCOMPLETES}_table${CH_RAISON:+, ${CH_RAISON}}"
+    CH_RESERVE="copie ClickHouse partielle, ${CH_INCOMPLETES} table(s) mal exportée(s)${CH_RESERVE:+ ; ${CH_RESERVE}}"
+  fi
+  [ -z "${CH_RESERVE}" ] || CH_STATUT="warning" CH_SIGNE="⚠️ ${CH_RESERVE} :"
   CH_BYTES=$(stat -c%s "${WORK_DIR}/${CH_NAME}")
   CH_KEY="plausible/ch/${BACKUP_TYPE}/${CH_NAME}"
   upload_r2 "${WORK_DIR}/${CH_NAME}" "${R2_BUCKET_NAME}" "${CH_KEY}" \
@@ -118,5 +151,10 @@ fi
 
 record_success
 healthcheck_ping
-notify_telegram "Plausible OK ${BACKUP_TYPE}" "🟢"
-echo "✅ Backup Plausible terminé."
+if [ -z "${CH_RESERVE}" ]; then
+  notify_telegram "Plausible OK ${BACKUP_TYPE}" "🟢"
+  echo "✅ Backup Plausible terminé."
+else
+  notify_telegram "Plausible ${BACKUP_TYPE} : ${CH_RESERVE}" "🟠"
+  echo "⚠️ Backup Plausible terminé : ${CH_RESERVE}."
+fi

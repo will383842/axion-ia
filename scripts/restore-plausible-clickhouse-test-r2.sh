@@ -6,10 +6,11 @@
 # une ligne « ; ») et `ch_<table>.native.b64` (données au format Native, en base64).
 #
 # Depuis le 2026-12-28, `ch_lignes.tsv` donne en plus les lignes attendues par table : chaque table relue
-# doit en avoir AU MOINS autant (le trafic en ajoute pendant la sauvegarde). Une copie plus ancienne ne l'a
-# pas : une table vide ne s'y distingue pas d'une table non lue. D'où trois contrôles gardés pour toutes :
-# au moins un événement ET une session, les derniers à moins de 72 h de la copie, et le nombre de tables
-# vides affiché.
+# doit en avoir AU MOINS autant (le trafic en ajoute pendant la sauvegarde). Une table sans compte, ou au
+# compte « inconnu », fait échouer le test : elle pourrait être vide sans que rien le dise. Une copie plus
+# ancienne n'a pas ce fichier et reste lisible : une table vide ne s'y distingue pas d'une table non lue.
+# D'où trois contrôles gardés pour toutes : au moins un événement ET une session, les derniers à moins de
+# 72 h de la copie, et le nombre de tables vides affiché.
 #
 # ⚠️ ClickHouse masque le mot de passe des dictionnaires dans la copie (`PASSWORD '[HIDDEN]'`). Laissé tel
 # quel, il fait refuser les données de `events_v2` et `sessions_v2`, dont une colonne calculée lit ces
@@ -122,25 +123,30 @@ echo "── 4/4 · contenu"
 VIDES="$(ch --query "SELECT count() FROM system.tables WHERE database = '${BASE}' AND total_rows = 0" || true)"
 echo "   ${VIDES:-?} table(s) vide(s)"
 if [ -f "${WORK}/copie/ch_lignes.tsv" ]; then
-  COMPAREES=0
-  INCONNUES=0
+  COMPAREES=" "
   while IFS=$'\t' read -r t moteur attendu; do
     [[ "${t}" =~ ^[A-Za-z0-9_]+$ && "${moteur}" =~ ^[A-Za-z]*$ ]] ||
       echec copie_incomplete "Liste des lignes attendues illisible"
-    if ! [[ "${attendu}" =~ ^-?[0-9]+$ ]]; then
-      INCONNUES=$((INCONNUES + 1))
-      continue
-    fi
+    [[ "${attendu}" =~ ^-?[0-9]+$ ]] || continue
     n="$(ch --query "$(requete_compte_clickhouse "${moteur}" "${BASE}.${t}")" </dev/null || true)"
     [[ "${n}" =~ ^-?[0-9]+$ ]] ||
       echec table_absente "Comptage impossible, $(objet_public TABLE "${t}") : $(cause_clickhouse)"
     [ "${n}" -ge "${attendu}" ] ||
-      echec lignes_manquantes "$(objet_public TABLE "${t}") : ${n} ligne(s) relue(s), ${attendu} attendue(s)"
-    COMPAREES=$((COMPAREES + 1))
+      echec lignes_manquantes "$(objet_public TABLE "${t}") : ${n} ligne(s) relue(s), ${attendu} attendue(s). Perte, ou suppression pendant la sauvegarde : refaire une sauvegarde, puis relancer ce test"
+    COMPAREES="${COMPAREES}${t} "
   done <"${WORK}/copie/ch_lignes.tsv"
-  echo "   ${COMPAREES} table(s) au complet"
+  # On part des tables recréées, pas de la liste : une table qui n'y figure pas est aussi « inconnue ».
+  COMPLETES=0 INCONNUES=0
+  for i in "${!TABLES[@]}"; do
+    grep -q '^CREATE TABLE ' < <(head -1 "${WORK}/ordres/${i}.sql") || continue
+    case "${COMPAREES}" in
+      *" ${TABLES[$i]} "*) COMPLETES=$((COMPLETES + 1)) ;;
+      *) INCONNUES=$((INCONNUES + 1)) ;;
+    esac
+  done
+  echo "   ${COMPLETES} table(s) au complet"
   [ "${INCONNUES}" -eq 0 ] ||
-    echo "::warning::${INCONNUES} table(s) dont la sauvegarde n'a pas pu compter les lignes"
+    echec lignes_inconnues "${INCONNUES} table(s) sans nombre de lignes attendu : impossible de savoir si elles sont complètes. Refaire une sauvegarde, puis relancer ce test"
 else
   echo "   copie sans nombre de lignes attendu : comparaison impossible"
 fi

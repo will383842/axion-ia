@@ -655,21 +655,45 @@ esac
     expect(appels.indexOf("SYSTEM STOP MERGES")).toBeLessThan(appels.indexOf("INSERT INTO"));
     expect(appels).toMatch(/--optimize_on_insert 0 .*INSERT INTO/);
 
-    fabriquer(undefined, "events_v2\tMergeTree\t10\n");
+    fabriquer(undefined, "events_v2\tMergeTree\t10\nsessions_v2\tMergeTree\t9\n");
     const court = lancer(SCRIPT);
     expect(court.code).toBe(1);
     expect(court.resultat).toContain("motif=lignes_manquantes");
     expect(court.sortie).toContain("TABLE events_v2 : 9 ligne(s) relue(s), 10 attendue(s)");
+    // Le seul faux échec possible est dit, avec le geste à faire.
+    expect(court.sortie).toContain("suppression pendant la sauvegarde");
+    expect(court.sortie).toContain("refaire une sauvegarde");
   });
-  it("copie sans nombre attendu : lisible, et dite ; nombre inconnu : avertissement ; fichier abîmé : échec", () => {
+  it("ancienne copie, sans liste des lignes attendues : lisible, et c'est dit", () => {
     fabriquer();
-    const ancienne = lancer(SCRIPT);
-    expect(ancienne.code).toBe(0);
-    expect(ancienne.sortie).toContain("copie sans nombre de lignes attendu");
-    fabriquer(undefined, "events_v2\tMergeTree\tinconnu\n");
-    const inconnu = lancer(SCRIPT);
-    expect(inconnu.code).toBe(0);
-    expect(inconnu.sortie).toContain("::warning::1 table(s)");
+    const r = lancer(SCRIPT);
+    expect(r.code).toBe(0);
+    expect(r.sortie).toContain("copie sans nombre de lignes attendu");
+  });
+  // Une table peut être vide dans la copie alors que tout le reste est bon : sans compte, rien ne le dit.
+  it.each([
+    ["compte inconnu", "events_v2\tMergeTree\t9\nsessions_v2\tMergeTree\tinconnu\n", 1],
+    ["compte vide", "events_v2\tMergeTree\t9\nsessions_v2\tMergeTree\t\n", 1],
+    ["moteur et compte inconnus", "events_v2\t\tinconnu\nsessions_v2\t\tinconnu\n", 2],
+    ["table absente de la liste", "events_v2\tMergeTree\t9\n", 1],
+  ])("%s : échec dès qu'une table n'a pas pu être vérifiée", (_, lignes, manquantes) => {
+    fabriquer(undefined, lignes);
+    const r = lancer(SCRIPT);
+    expect(r.code).toBe(1);
+    expect(r.resultat).toContain("motif=lignes_inconnues");
+    expect(r.sortie).toContain(`${manquantes} table(s) sans nombre de lignes attendu`);
+  });
+  it("liste de zéro octet : échec, ce n'est pas une ancienne copie", () => {
+    fabriquer(undefined, "\n");
+    writeFileSync(path.join(bac, "ch/ch_lignes.tsv"), "");
+    archive(cle(), `tar -C "${bac}/ch" -cf - $(ls "${bac}/ch")`);
+    expect(lancer(SCRIPT).resultat).toContain("motif=lignes_inconnues");
+  });
+  it("perte prouvée et compte inconnu à la fois : la perte est dite en premier", () => {
+    fabriquer(undefined, "events_v2\t\tinconnu\nsessions_v2\tMergeTree\t10\n");
+    expect(lancer(SCRIPT).resultat).toContain("motif=lignes_manquantes");
+  });
+  it("liste abîmée : échec, sans recopier son contenu", () => {
     fabriquer(undefined, `${MARQUE}; DROP\tMergeTree\t1\n`);
     expect(lancer(SCRIPT).resultat).toContain("motif=copie_incomplete");
   });
@@ -689,7 +713,8 @@ esac
 describe("sauvegarde de Plausible : lignes attendues", { timeout: DELAI }, () => {
   const MOTEURS =
     "events_v2\\tMergeTree\\nlieux_dict\\tDictionary\\nsessions_v2\\tVersionedCollapsingMergeTree\\nschema_migrations\\tTinyLog\\n";
-  const sauvegarder = (plus: Partial<NodeJS.ProcessEnv> = {}) => {
+  const SCRIPTS = path.join(RACINE, "scripts");
+  const sauvegarder = (plus: Partial<NodeJS.ProcessEnv> = {}, dossier = SCRIPTS) => {
     executable(
       "docker",
       `#!/bin/bash
@@ -699,6 +724,11 @@ case "$*" in
   *"SHOW TABLES"*) printf 'events_v2\\nlieux_dict\\nsessions_v2\\nschema_migrations\\n' ;;
   *system.tables*) printf "\${FAUX_MOTEURS-${MOTEURS}}" ;;
   *"SHOW CREATE"*) echo "CREATE TABLE x" ;;
+  # Une suppression arrive pendant chacun des FAUX_SUPPRESSIONS premiers exports d'events_v2.
+  *system.mutations*"'events_v2'"*)
+    n=$(grep -c "SELECT \\* FROM plausible_events_db.events_v2 " "$FAUX_R2/docker")
+    m=\${FAUX_SUPPRESSIONS:-0}; echo "mutation_$((n < m ? n : m)).txt:1:0" ;;
+  *system.mutations*) echo "\${FAUX_MUTATIONS-}" ;;
   *"SELECT * FROM plausible_events_db.\${FAUX_TUE:-rien} "*) echo debut; exit 1 ;;
   *"SELECT *"*) echo natif ;;
   *"SELECT count()"*|*"sum(sign)"*) [ -z "$FAUX_COMPTE_REFUSE" ] || exit 1; echo 12 ;;
@@ -710,10 +740,14 @@ esac
       `#!/bin/bash\ncase "$*" in *"s3 cp "*/plausible-*|*"s3 cp "*axion-ia-plausible-ch*) cp "$5" "$FAUX_R2/ch.enc" ;; esac\n`,
     );
     executable("curl", `#!/bin/bash\nprintf '%s\\n' "$*" >> "$FAUX_R2/curl"\n`);
-    const r = spawnSync("bash", [path.join(RACINE, "scripts/backup-plausible.sh")], {
+    for (const f of ["docker", "curl"]) rmSync(path.join(bac, "r2", f), { force: true });
+    const r = spawnSync("bash", [path.join(dossier, "backup-plausible.sh")], {
       env: {
         ...env,
         HOSTNAME_TAG: "vps",
+        PLAUSIBLE_CH_PAUSE_S: "0",
+        TELEGRAM_BOT_TOKEN: "jeton",
+        TELEGRAM_CHAT_ID: "1",
         BACKUP_REPORT_URL: "https://site.invalid",
         BACKUP_INGEST_SECRET: "cle",
         ...plus,
@@ -723,12 +757,13 @@ esac
     expect(r.status, r.stderr).toBe(0);
     const d = mkdtempSync(path.join(bac, "relue-"));
     bash(`source "${LIB}"; decrypt_aes < "$FAUX_R2/ch.enc" | gzip -dc | tar -C "${d}" -xf -`);
+    const envois = readFileSync(path.join(bac, "r2/curl"), "utf8").split("\n");
     return {
+      sortie: r.stdout + r.stderr,
+      telegram: envois.filter((l) => l.includes("api.telegram.org")),
       fichiers: readdirSync(d).sort(),
       lignes: readFileSync(path.join(d, "ch_lignes.tsv"), "utf8"),
-      envoi: readFileSync(path.join(bac, "r2/curl"), "utf8")
-        .split("\n")
-        .find((l) => l.includes("plausible_clickhouse"))!,
+      envoi: envois.find((l) => l.includes('"component":"plausible_clickhouse"'))!,
       appels: readFileSync(path.join(bac, "r2/docker"), "utf8"),
     };
   };
@@ -751,21 +786,77 @@ esac
       r.appels.indexOf("SELECT * FROM plausible_events_db.events_v2"),
     );
     expect(r.envoi).toContain('"status":"success"');
+    expect(r.telegram).toHaveLength(1);
+    expect(r.telegram[0]).toContain("Plausible OK daily");
   });
   it("export d'une table interrompu : la copie part, mais ne passe plus pour une réussite", () => {
     const r = sauvegarder({ FAUX_TUE: "events_v2" });
     expect(r.envoi).toContain('"status":"warning"');
     expect(r.envoi).toContain("export_incomplet_1_table");
+    // Telegram dit la même chose que la console.
+    expect(r.telegram).toHaveLength(1);
+    expect(r.telegram[0]).toContain("copie ClickHouse partielle, 1 table(s) mal exportée(s)");
+    expect(r.telegram[0]).not.toMatch(/OK|🟢/u);
+    expect(r.sortie).not.toContain("✅ Backup Plausible terminé");
     // Un dictionnaire se remplit tout seul : son export n'est pas une perte.
-    rmSync(path.join(bac, "r2/curl"));
-    expect(sauvegarder({ FAUX_TUE: "lieux_dict" }).envoi).toContain('"status":"success"');
+    const dictionnaire = sauvegarder({ FAUX_TUE: "lieux_dict" });
+    expect(dictionnaire.envoi).toContain('"status":"success"');
+    expect(dictionnaire.telegram[0]).toContain("Plausible OK daily");
   });
   it("compte ou moteur illisible : « inconnu », jamais zéro ni une sauvegarde perdue", () => {
-    expect(sauvegarder({ FAUX_COMPTE_REFUSE: "1" }).lignes).toContain(
-      "events_v2\tMergeTree\tinconnu\n",
-    );
+    const r = sauvegarder({ FAUX_COMPTE_REFUSE: "1" });
+    expect(r.lignes).toContain("events_v2\tMergeTree\tinconnu\n");
+    // Le test de restauration refusera cette copie : autant le dire tout de suite.
+    expect(r.envoi).toContain('"status":"warning"');
+    expect(r.envoi).toContain("lignes_non_comptees_3_table");
+    expect(r.telegram).toHaveLength(1);
+    expect(r.telegram[0]).toContain("3 table(s) sans nombre de lignes");
+    expect(r.telegram[0]).not.toMatch(/OK|🟢/u);
     expect(sauvegarder({ FAUX_MOTEURS: "" }).lignes).toContain("events_v2\t\tinconnu\n");
   });
+  // Les deux fichiers sont téléchargés séparément : juste après une fusion, le cache de GitHub peut
+  // servir l'ancienne bibliothèque avec le nouveau script.
+  it("ancienne bibliothèque sans la fonction de compte : la copie part entière, et le manque est dit", () => {
+    const dossier = path.join(bac, "anciens");
+    mkdirSync(dossier);
+    const lib = readFileSync(LIB, "utf8");
+    const ancienne = lib.replace(/^requete_compte_clickhouse\(\) \{[\s\S]*?^\}\n/m, "");
+    expect(ancienne).not.toBe(lib);
+    writeFileSync(path.join(dossier, "backup-lib.sh"), ancienne);
+    writeFileSync(
+      path.join(dossier, "backup-plausible.sh"),
+      readFileSync(path.join(SCRIPTS, "backup-plausible.sh")),
+    );
+    const r = sauvegarder({}, dossier);
+    expect(r.fichiers.filter((f) => f.endsWith(".native.b64"))).toHaveLength(4);
+    expect(r.lignes.match(/\tinconnu$/gm)).toHaveLength(3);
+    expect(r.envoi).toContain('"status":"warning"');
+    expect(r.envoi).toContain("bibliotheque_ancienne");
+    expect(r.telegram).toHaveLength(1);
+    expect(r.telegram[0]).toContain("bibliothèque de sauvegarde ancienne");
+    expect(r.telegram[0]).not.toMatch(/OK|🟢/u);
+  });
+
+  const exports = (appels: string) =>
+    appels.match(/SELECT \* FROM plausible_events_db\.events_v2 /g)!.length;
+  it("suppression pendant l'export : la table est recomptée et réexportée, une seule ligne par table", () => {
+    const r = sauvegarder({ FAUX_SUPPRESSIONS: "1" });
+    expect(exports(r.appels)).toBe(2);
+    expect(r.appels.match(/SELECT count\(\) FROM plausible_events_db\.events_v2/g)).toHaveLength(2);
+    expect(r.lignes.match(/^events_v2\t/gm)).toHaveLength(1);
+    expect(r.envoi).toContain('"status":"success"');
+  });
+  it("suppressions sans fin : trois passages au plus, et l'attente la plus récente est gardée", () => {
+    const r = sauvegarder({ FAUX_SUPPRESSIONS: "99" });
+    expect(exports(r.appels)).toBe(3);
+    expect(r.lignes).toContain("events_v2\tMergeTree\t12\n");
+  });
+  it("aucune suppression, ou suppression ancienne et immobile : un seul export", () => {
+    expect(exports(sauvegarder().appels)).toBe(1);
+    const r = sauvegarder({ FAUX_MUTATIONS: "mutation_9.txt:0:4" });
+    expect(r.appels.match(/SELECT \* FROM/g)).toHaveLength(4);
+  });
+
   it.each([
     ["MergeTree", "SELECT count() FROM b.t"],
     ["TinyLog", "SELECT count() FROM b.t"],
