@@ -623,3 +623,100 @@ describe("mots interdits", () => {
     expect(rendu).not.toMatch(/<progress|<meter|progressbar|\d+ sur \d+/);
   });
 });
+
+// Recette 5-H1, côté espace : ce que la carte dit en plus. Montants INVENTÉS.
+describe("prime : ce que la carte doit dire", () => {
+  const seul = () => {
+    h.lignes = [JANVIER];
+  };
+  const prime = { etat: "validee" as const, montantHtCents: 11100 };
+  const base = { prime, totalEnregistreHtCents: 11100 };
+  const lire = async (p: Partial<LigneAvancement>) => {
+    seul();
+    releves({ "c-jan": ligne(p) });
+    return texte(await html());
+  };
+
+  it("sans rien de particulier : aucune des phrases neuves", async () => {
+    const t = await lire({ ...base, marches: [marche({ etat: "atteinte" })] });
+    for (const phrase of [
+      "Montant corrigé",
+      "suspendu",
+      "envoyez-nous votre facture",
+      "l'avenant",
+      "Pour tous ces challenges",
+      "prix minimum",
+    ])
+      expect(t).not.toContain(phrase);
+    expect(t.match(/Prime enregistrée/g)).toHaveLength(1);
+  });
+
+  it("G1 : avenant refusé, avant puis après le dernier jour, jamais « en vérification »", async () => {
+    const p = {
+      avenantRequis: true as const,
+      prime: { etat: "en_verification" as const, montantHtCents: 11100 },
+    };
+    seul();
+    releves({
+      "c-jan": ligne({ ...p, periode: { ...ligne().periode, finLe: "2027-01-31" } }),
+    });
+    const avant = texte(await html());
+    expect(avant).toContain("si vous acceptez l'avenant, au plus tard le 31 janvier 2027");
+    expect(avant).not.toContain("en cours de vérification");
+    const apres = texte(await html(A, contexte(A), new Date("2027-02-02T10:00:00Z")));
+    expect(apres).toContain("aucun accord sur l'avenant au 31 janvier 2027");
+  });
+
+  it("G2 : montant corrigé, dit enregistré, expliqué et daté", async () => {
+    const t = await lire({
+      prime: { etat: "validee", montantHtCents: 10000 },
+      totalEnregistreHtCents: 10000,
+      corrigee: true,
+      versement: { verseeLe: null, verseeAuPlusTard: "2027-04-21" },
+    });
+    expect(t).toContain("Prime en tout : 100 € HT");
+    expect(t).toContain("Prime enregistrée");
+    expect(t).toContain("Montant corrigé par Axion-IA.com. Une question ? Écrivez-nous.");
+    expect(t).toContain("À verser au plus tard le 21 avril 2027");
+  });
+
+  it("G3 et G4 : suspension dite ; contrat sans avenant, la facture est demandée", async () => {
+    const t = await lire({
+      ...base,
+      marches: [marche({ etat: "atteinte", verseeAuPlusTard: null })],
+      suspendue: true,
+      surSaFacture: true,
+    });
+    expect(t).toContain("Versement suspendu pour le moment.");
+    expect(t).toContain("envoyez-nous votre facture une fois la prime validée");
+  });
+
+  it("M4 : challenge suspendu, la date est écrite et la prime versée reste dite", async () => {
+    h.lignes = [{ ...JANVIER, suspenduLe: new Date("2027-01-12T10:00:00Z") }];
+    h.lignes[0]!.vue = { ...JANVIER.vue, suspendu: true };
+    releves({
+      "c-jan": ligne({
+        prime: { etat: "versee", montantHtCents: 11100 },
+        totalEnregistreHtCents: 11100,
+        versement: { verseeLe: "2027-01-20", verseeAuPlusTard: null },
+      }),
+    });
+    const t = texte(await html());
+    expect(t).toContain("Challenge suspendu le 12 janvier 2027");
+    expect(t).toContain("Prime enregistrée");
+    expect(t).toContain("Versée le 20 janvier 2027");
+  });
+
+  it("M6 : prix minimum au règlement, dit sur la carte", async () => {
+    h.lignes = [{ ...JANVIER, vue: { ...JANVIER.vue, prixMinimum: true } as typeof JANVIER.vue }];
+    expect(texte(await html())).toContain("sous le prix minimum du règlement ne compte pas");
+  });
+
+  it("M9 : à deux cartes ouvertes, les phrases communes sont écrites une seule fois", async () => {
+    h.lignes = [FEVRIER, JANVIER];
+    const t = texte(await html());
+    expect(t.match(/Seules comptent les Journées/g)).toHaveLength(1);
+    expect(t.match(/Participer reste libre/g)).toHaveLength(1);
+    expect(t).toContain("Pour tous ces challenges");
+  });
+});

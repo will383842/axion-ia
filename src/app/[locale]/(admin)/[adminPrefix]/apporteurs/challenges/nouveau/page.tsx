@@ -12,11 +12,16 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import {
   LIBELLES_RECOMPENSE,
-  NIVEAUX_CREABLES,
+  niveauxAProposer,
   TYPES_CREABLES,
   type TypeRecompense,
 } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import {
+  reglesPropresDe,
+  textesDesRegles,
+} from "@/features/apporteurs-reseau/challenge-regles-propres";
 import { lireReglagesChallenges } from "@/features/apporteurs-reseau/challenge-reglages";
+import { challengesCooptationActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-cooptation";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { prisma } from "@/lib/prisma";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
@@ -45,6 +50,11 @@ async function lireBrouillonsAPaliers() {
       couleurFamille: true,
       accrocheEmail: true,
       reglement: true,
+      dureeIndividuelleJours: true,
+      departAuPlusTotLe: true,
+      entrantsJusquAu: true,
+      fenetreMois: true,
+      plafondBeneficiaires: true,
     },
   });
   const paliers = await prisma.challengePalier.findMany({
@@ -123,7 +133,7 @@ export default async function NouveauChallengePage({
           key={modele?.c.id ?? "neuf"}
           depuis={modele?.c.id}
           marchesMax={marchesMax}
-          niveaux={Object.entries(NIVEAUX_CREABLES).map(([value, label]) => ({ value, label }))}
+          niveaux={niveauxAProposer(challengesCooptationActifs())}
           types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
           initial={{
             textes: modele
@@ -138,6 +148,7 @@ export default async function NouveauChallengePage({
                   couleurFamille: modele.c.couleurFamille ?? "",
                   accrocheEmail: modele.c.accrocheEmail ?? "",
                   reglement: modele.c.reglement,
+                  ...textesDesRegles(reglesPropresDe(modele.c)),
                 }
               : {},
             marches: modele
