@@ -255,7 +255,7 @@ export interface ComplementNonTransmis {
   type: TypeComplement;
   /** `null` : valeur illisible. */
   valeur: string | null;
-  motif: "etablissement" | "entreprise_inconnue" | "fiche_a_la_corbeille";
+  motif: "etablissement" | "entreprise_inconnue" | "fiche_a_la_corbeille" | "fige";
   /** Le CRM n'a pas trouvé la fiche au dernier des trois essais : plus rien ne partira. */
   abandon: boolean;
 }
@@ -287,6 +287,7 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
         type: true,
         valeur: true,
         acquitteLe: true,
+        refuseLe: true,
         resultat: true,
         dernierCode: true,
       },
@@ -296,7 +297,13 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
     const [presentations, etablissements] = await Promise.all([
       prisma.presentationEntreprise.findMany({
         where: { id: { in: ids } },
-        select: { id: true, denomination: true, siren: true },
+        select: {
+          id: true,
+          denomination: true,
+          siren: true,
+          personneEmailHash: true,
+          apporteur: { select: { emailHash: true } },
+        },
       }),
       prisma.presentationEtablissement.findMany({
         where: { presentationId: { in: ids } },
@@ -304,19 +311,35 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
       }),
     ]);
     const parId = new Map(presentations.map((p) => [p.id, p]));
+    // Relu ici aussi : l'envoi peut être éteint, et une ligne figée n'est plus relue par lui.
+    const empreintes = (p: (typeof presentations)[number]) =>
+      [p.personneEmailHash, p.apporteur.emailHash].filter((e) => e !== null);
+    const marquees = new Set(
+      (
+        await prisma.emailOpposition.findMany({
+          where: {
+            emailHash: { in: presentations.flatMap(empreintes) },
+            effacementDemandeLe: { not: null },
+          },
+          select: { emailHash: true },
+        })
+      ).map((o) => o.emailHash),
+    );
     const avecEtablissement = new Set(etablissements.map((e) => e.presentationId));
     return lignes.flatMap((l): ComplementNonTransmis[] => {
       const p = parId.get(l.presentationId);
       const type = TYPES_COMPLEMENT.find((t) => t === l.type);
       // Une valeur close pour effacement ne se montre pas.
       if (!p || !type || l.dernierCode === "effacement") return [];
+      if (empreintes(p).some((e) => marquees.has(e))) return [];
       const sansFiche = lireSansFiche(l.resultat);
       const motif =
         sansFiche?.motif ??
         (l.acquitteLe && !estRange(l.resultat) ? "entreprise_inconnue" : null) ??
         (!l.acquitteLe && resteAuSite(type, avecEtablissement.has(l.presentationId))
           ? "etablissement"
-          : null);
+          : null) ??
+        (l.refuseLe ? "fige" : null);
       if (!motif) return [];
       return [
         {

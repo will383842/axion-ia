@@ -63,8 +63,8 @@ export const ATTENTE_LONGUE_MS = 24 * 60 * 60 * 1000;
 export const ESSAIS_500_MAX = 8;
 /** Attente avant le 2e, puis le 3e essai après « entreprise inconnue » ou « fiche à la corbeille ». */
 export const ATTENTES_SANS_FICHE_MS = [7 * ATTENTE_LONGUE_MS, 30 * ATTENTE_LONGUE_MS] as const;
-/** `resultat` d'une ligne qui peut encore être réessayée avec une clé neuve. */
-const A_REESSAYER = ["", ":2"].flatMap((n) => [
+/** Réponses « sans fiche ». Après le 3e essai (`:3`) rien ne repart (`mure`), mais un effacement clôt encore. */
+const A_REESSAYER = ["", ":2", ":3"].flatMap((n) => [
   `entreprise_inconnue${n}`,
   `fiche_a_la_corbeille${n}`,
 ]);
@@ -199,8 +199,21 @@ function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
 
 /** Numéro au format du complément (`+33…`), ou `null`. */
 function numero(chiffre: string | null): string | null {
-  const c = chiffre ? normaliserComplement("telephone", decryptPii(chiffre) ?? "") : null;
-  return c?.ok ? c.valeur : null;
+  try {
+    const c = chiffre ? normaliserComplement("telephone", decryptPii(chiffre) ?? "") : null;
+    return c?.ok ? c.valeur : null;
+  } catch {
+    return null;
+  }
+}
+
+function illisible(chiffre: string): boolean {
+  try {
+    decryptPii(chiffre);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 /**
@@ -224,6 +237,8 @@ async function ecarter(
   const parId = new Map(presentations.map((p) => [p.id, p]));
   let marquees: Set<string>;
   const numeros = new Set<string>();
+  /** Numéro d'une personne effacée qui ne se lit pas : aucun téléphone ne part, le reste continue. */
+  let numeroIllisible = false;
   try {
     const telephones = lignes.some((l) => l.type === "telephone");
     const hashes = presentations.flatMap((p) => p.personneEmailHash ?? []);
@@ -244,6 +259,7 @@ async function ecarter(
       for (const p of personnes) {
         const n = numero(p.personneTelephone);
         if (n) numeros.add(n);
+        else if (p.personneTelephone && illisible(p.personneTelephone)) numeroIllisible = true;
       }
     }
   } catch {
@@ -263,8 +279,9 @@ async function ecarter(
         refuseLe: maintenant,
         dernierCode: efface ? "effacement" : "apporteur_termine",
       });
-    } else restent.push(l);
+    } else if (!(numeroIllisible && l.type === "telephone")) restent.push(l);
   }
+  if (numeroIllisible) await alerterCanal("numero", "numero_illisible");
   return restent;
 }
 
@@ -311,12 +328,23 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true, acquitteLe: true, resultat: true },
+    select: {
+      id: true,
+      presentationId: true,
+      type: true,
+      acquitteLe: true,
+      refuseLe: true,
+      resultat: true,
+    },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   });
   const gagnantes = new Map<string, string>();
   for (const v of validees) {
-    if (!(v.acquitteLe && estRange(v.resultat)) && !envoyables.has(v.presentationId)) continue;
+    if (
+      !(v.acquitteLe && estRange(v.resultat)) &&
+      (v.refuseLe || !envoyables.has(v.presentationId))
+    )
+      continue;
     // La page LinkedIn est celle de l'entreprise ; le reste, celui de l'établissement présenté.
     const cible =
       v.type === "page_linkedin" ? sirenDe.get(v.presentationId) : parId.get(v.presentationId);

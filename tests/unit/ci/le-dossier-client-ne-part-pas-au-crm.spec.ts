@@ -384,8 +384,9 @@ const LECTURE_DU_RETOUR_RESEAU =
 /**
  * NEUVIÈME EXCEPTION : l'envoi des compléments validés en console (« Compléter », éteint par
  * défaut). Il n'envoie qu'une information sur l'ENTREPRISE (type fermé) et son SIREN. UN
- * fichier, six lectures sous leur forme ENTIÈRE, une fois chacune : la personne présentée ne sert
- * que de filtre d'effacement, jamais lue. Ni nom, ni coordonnée de personne, ni besoin, ni note.
+ * fichier, sept lectures sous leur forme ENTIÈRE, une fois chacune. De la personne présentée, seul
+ * le téléphone est lu, pour le comparer (effacement demandé), jamais envoyé ; le nom ne sert que de
+ * filtre, jamais lu. Ni besoin, ni note.
  */
 const FICHIER_DES_COMPLEMENTS = "src/server/crm-sync/reseau-complement.ts";
 const LECTURES_DES_COMPLEMENTS = [
@@ -431,7 +432,7 @@ const LECTURES_DES_COMPLEMENTS = [
       valeur: { not: null },
       presentationId: { in: presentations.map((p) => p.id) },
     },
-    select: { id: true, presentationId: true, type: true, acquitteLe: true, resultat: true },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true, refuseLe: true, resultat: true },
     orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
   })`,
   `.presentationEntreprise.findMany({

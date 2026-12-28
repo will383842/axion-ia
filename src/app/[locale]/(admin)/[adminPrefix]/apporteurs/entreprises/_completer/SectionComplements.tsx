@@ -10,13 +10,14 @@ import { isCrmSyncReseauComplementsEnabled } from "@/server/crm-sync/config";
 
 import { DecisionComplement } from "./DecisionComplement";
 
-/** Compléments proposés par les apporteurs. Rendue pour les administrateurs seulement. */
 const MOTIF_NON_TRANSMIS: Record<ComplementNonTransmis["motif"], string> = {
   etablissement: "établissement non reconnu dans le CRM : rien n'est envoyé",
   entreprise_inconnue: "le CRM ne l'a pas trouvée (entreprise absente, ou fiche sans SIRET)",
   fiche_a_la_corbeille: "la fiche du CRM est à la corbeille",
+  fige: "refusé par le CRM, valeur non acceptée ou contrat terminé : plus aucun envoi",
 };
 
+/** Compléments proposés par les apporteurs. Rendue pour les administrateurs seulement. */
 export function SectionComplements({
   aTraiter,
   nonTransmis,

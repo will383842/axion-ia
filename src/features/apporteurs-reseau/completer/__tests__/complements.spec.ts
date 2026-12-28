@@ -32,6 +32,7 @@ vi.mock("@/lib/prisma", () => {
       count: h.compte,
     },
     communeGeo: { findFirst: h.commune },
+    emailOpposition: { findMany: async () => [] },
     $executeRaw: async () => 0,
     $queryRaw: async () => [{ personne_nom: h.nomVerrouille.valeur }],
     activityLog: { create: h.journal },
@@ -274,7 +275,15 @@ describe("validés que le CRM n'a pas rangés", () => {
         resultat: "entreprise_rapprochee:1_rempli_0_proposee",
       }),
     ]);
-    h.presentations.mockResolvedValue([{ id: "p1", denomination: "Test", siren: "123456789" }]);
+    h.presentations.mockResolvedValue([
+      {
+        id: "p1",
+        denomination: "Test",
+        siren: "123456789",
+        personneEmailHash: "h1",
+        apporteur: { emailHash: "h2" },
+      },
+    ]);
     h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
     const lues = await lireComplementsNonTransmis();
     expect(lues.map((l) => [l.id, l.motif, l.abandon])).toEqual([
@@ -289,7 +298,15 @@ describe("validés que le CRM n'a pas rangés", () => {
       ligne("refusee", { acquitteLe: new Date() }),
       ligne("effacee", { dernierCode: "effacement" }),
     ]);
-    h.presentations.mockResolvedValue([{ id: "p1", denomination: "Test", siren: "123456789" }]);
+    h.presentations.mockResolvedValue([
+      {
+        id: "p1",
+        denomination: "Test",
+        siren: "123456789",
+        personneEmailHash: "h1",
+        apporteur: { emailHash: "h2" },
+      },
+    ]);
     h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
     const lues = await lireComplementsNonTransmis();
     expect(lues.map((l) => l.id)).toEqual(["essai", "refusee"]);
