@@ -389,6 +389,115 @@ describe("l'envoi", () => {
     });
   });
 
+  const close = { etat: "envoyee", dernierCode: "retenue" };
+  const registre = (email: string, plus: { effacementDemandeLe?: Date } = {}) =>
+    prisma.emailOpposition.create({
+      data: { emailHash: hashEmailForLookup(email)!, source: "essai", ...plus },
+    });
+  /** Un numéro inventé, propre à ce passage. */
+  const numero = (i: number) => `06${parseInt(essai, 16).toString().slice(-6)}${i}0`;
+
+  it.each([
+    ["opposition", {}],
+    ["demande d'effacement", { effacementDemandeLe: new Date() }],
+  ])("%s au registre après le geste, par l'adresse : rien ne part", async (cas, plus) => {
+    const email = `reg-${cas.length}-${essai}@exemple.test`;
+    const p = await contact(a, { nom: "Registre", email });
+    await transmettreContact(a, p, true);
+    await registre(email, plus);
+    await passer();
+    expect(envois).toHaveLength(0);
+    expect((await lignes(p))[0]).toMatchObject(close);
+  });
+
+  it.each([
+    ["opposition", {}],
+    ["demande d'effacement", { effacementDemandeLe: new Date() }],
+  ])(
+    "%s par adresse, contact transmis avec le seul numéro : retrouvée, rien ne part",
+    async (cas, plus) => {
+      const email = `num-${cas.length}-${essai}@exemple.test`;
+      const telephone = numero(cas.length % 10);
+      await contact(b, { nom: `Numéro${cas.length}`, email, telephone });
+      const p = await contact(a, { nom: `numero${cas.length}`, telephone });
+      await transmettreContact(a, p, true);
+      await registre(email, plus);
+      await passer();
+      expect(envois).toHaveLength(0);
+      expect((await lignes(p))[0]).toMatchObject(close);
+    },
+  );
+
+  it("fiche bloquée au même numéro chez un autre : retenue ; un collègue au standard part", async () => {
+    const telephone = numero(7);
+    const bloquee = await contact(b, { nom: "Standard", telephone });
+    await prisma.apporteurListeInterlocuteur.update({
+      where: { id: bloquee },
+      data: { bloqueLe: new Date() },
+    });
+    // Saisies APRÈS l'opposition : ces fiches-là ne sont pas datées « bloquées ».
+    const meme = await contact(a, { nom: "Standard", telephone });
+    const collegue = await contact(a, { nom: "Collègue", telephone });
+    await transmettreContact(a, meme, true);
+    await transmettreContact(a, collegue, true);
+    await passer();
+    expect(envois).toHaveLength(1);
+    expect((await lignes(meme))[0]).toMatchObject(close);
+    expect((await lignes(collegue))[0]).toMatchObject({ dernierCode: "queued" });
+  });
+
+  it("contrat terminé : close pour de bon, copie gardée ; une autre continue de partir", async () => {
+    const x = await apporteur("Terminé");
+    const p = await contact(x, { nom: "Gardé", email: `g-${essai}@exemple.test` });
+    await transmettreContact(x, p, true);
+    const q = await contact(a, { nom: "Autre", email: `au-${essai}@exemple.test` });
+    await transmettreContact(a, q, true);
+    const [avant] = await lignes(p);
+    await prisma.apporteurReseau.update({
+      where: { id: x },
+      data: { statut: "resilie", resilieAt: new Date(Date.now() - 1000) },
+    });
+    vi.mocked(alertCrmSync).mockClear();
+    const bilan = await passer();
+    expect(bilan).toMatchObject({ terminees: 1, refus: 0 });
+    expect((await lignes(p))[0]).toMatchObject({
+      etat: "a_envoyer",
+      dernierCode: "fige_contrat_termine",
+      chargeChiffree: avant!.chargeChiffree,
+      effaceLe: null,
+    });
+    expect((await lignes(q))[0]).toMatchObject({ etat: "envoyee" });
+    expect(alertCrmSync).not.toHaveBeenCalled();
+    // Contrat rouvert par mégarde : la ligne close ne repart pas.
+    await prisma.apporteurReseau.update({
+      where: { id: x },
+      data: { statut: "signe", resilieAt: null },
+    });
+    await passer();
+    expect(envois).toHaveLength(1);
+  });
+
+  it("contrat qui prend fin pendant le passage : la ligne suivante ne part pas", async () => {
+    const x = await apporteur("Pendant");
+    const y = await apporteur("Premier");
+    const p = await contact(y, { nom: "Avant", email: `av-${essai}@exemple.test` });
+    await transmettreContact(y, p, true);
+    const q = await contact(x, { nom: "Après", email: `ap-${essai}@exemple.test` });
+    await transmettreContact(x, q, true);
+    const partis: string[] = [];
+    vi.stubGlobal("fetch", async (_u: string, init: RequestInit) => {
+      partis.push(String(init.body));
+      await prisma.apporteurReseau.update({ where: { id: x }, data: { resilieAt: new Date() } });
+      return recu("queued")();
+    });
+    await passer();
+    expect(partis.filter((c) => c.includes(x))).toHaveLength(0);
+    expect((await lignes(q))[0]).toMatchObject({
+      etat: "a_envoyer",
+      dernierCode: "fige_contrat_termine",
+    });
+  });
+
   it("apporteur résilié, ou fiche effacée : rien ne part", async () => {
     const x = await apporteur("Sorti");
     const p = await contact(x, { nom: "Parti", email: `s-${essai}@exemple.test` });

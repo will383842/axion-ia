@@ -7,8 +7,10 @@
  * contact attend la validation d'une personne (page « À valider ») : aucune fiche n'est créée ici ni là.
  *
  * Ne part rien si un réglage est éteint ou si les retours du CRM ne peuvent pas être reçus. Juste
- * avant chaque envoi : ligne réservée, puis opposition (fiche bloquée, registre du site) relue ; dans
- * ce cas la ligne est close sans envoi, et l'apporteur lit le même texte que pour un envoi.
+ * avant chaque envoi : ligne réservée, puis opposition ou demande d'effacement (fiche bloquée ou
+ * effacée, registre du site, par adresse et par numéro) relue ; dans ce cas la ligne est close sans
+ * envoi, et l'apporteur lit le même texte que pour un envoi. Contrat de l'apporteur terminé : close
+ * aussi (`fige_contrat_termine`), copie gardée.
  * Les tables ne sont lues que par `features/apporteurs-reseau/carnet/transmission`.
  *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement.
@@ -16,8 +18,11 @@
  * ⚠️ Destiné au WORKER : aucun `server-only`, même indirect.
  */
 
+import { personneRetenue } from "@/features/apporteurs-reseau/carnet/retours-crm";
 import {
   APPORTEUR_ABSENT,
+  APPORTEUR_TERMINE,
+  clorePourContratTermine,
   corpsDe,
   FIGEE,
   marquerEnvoyee,
@@ -28,7 +33,6 @@ import {
   transmissionsAEnvoyer,
   type TransmissionAEnvoyer,
 } from "@/features/apporteurs-reseau/carnet/transmission";
-import { adresseEnOpposition } from "@/features/apporteurs-reseau/opposition-adresse";
 
 import { alertCrmSync } from "./alerts";
 import {
@@ -57,8 +61,10 @@ const STATUTS_CONNUS = [400, 401, 403, 404, 429, 500, 502, 503, 504];
 export interface BilanTransmissions {
   envoyes: number;
   acquittes: number;
-  /** Closes sans envoi : opposition. */
+  /** Closes sans envoi : opposition ou effacement. */
   retenues: number;
+  /** Closes sans envoi : contrat de l'apporteur terminé. */
+  terminees: number;
   refus: number;
   /** Code de l'arrêt du passage, ou `null`. */
   arret: string | null;
@@ -118,19 +124,13 @@ async function envoyer(config: ConfigReseau, id: string, corps: string): Promise
   }
 }
 
-/** Registre d'opposition du site, sur l'adresse figée. Une lecture en échec lève : rien ne part. */
-async function opposee(corps: string): Promise<boolean> {
-  const lu = JSON.parse(corps) as { personne?: { email?: unknown } };
-  const email = lu.personne?.email;
-  return typeof email === "string" && email !== "" ? adresseEnOpposition(email) : false;
-}
-
 async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void> {
   const config = configReseauTransmission();
   if (!config) {
     bilan.arret = "configuration";
     return;
   }
+  bilan.terminees += await clorePourContratTermine(maintenant);
   const lignes: TransmissionAEnvoyer[] = await transmissionsAEnvoyer(maintenant);
   if (lignes.length === 0) return;
   const ecartes = await lireEcartes([...new Set(lignes.map((l) => l.apporteurId))]);
@@ -151,7 +151,12 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
     }
     const prise = await reserverEnvoi(ligne, new Date());
     if (!prise) continue;
-    if (prise === "bloquee" || (await opposee(corps))) {
+    if (prise === "terminee") {
+      await noterEssai(ligne.id, APPORTEUR_TERMINE);
+      bilan.terminees += 1;
+      continue;
+    }
+    if (prise === "bloquee" || (await personneRetenue(corps))) {
       await marquerEnvoyee(ligne.id, RETENUE, new Date());
       bilan.retenues += 1;
       continue;
@@ -194,6 +199,7 @@ export async function balayerTransmissionsReseau(maintenant: Date): Promise<Bila
     envoyes: 0,
     acquittes: 0,
     retenues: 0,
+    terminees: 0,
     refus: 0,
     arret: null,
   };
@@ -208,10 +214,16 @@ export async function balayerTransmissionsReseau(maintenant: Date): Promise<Bila
     if (code === "P2021" || code === "P2022") bilan.arret = "table_absente";
     else bilan.arret = typeof code === "string" ? code.slice(0, 32) : "erreur_interne";
   }
-  if (bilan.envoyes > 0 || bilan.refus > 0 || bilan.retenues > 0 || bilan.arret !== null) {
+  if (
+    bilan.envoyes > 0 ||
+    bilan.refus > 0 ||
+    bilan.retenues > 0 ||
+    bilan.terminees > 0 ||
+    bilan.arret !== null
+  ) {
     console.warn(
       `[crm-reseau] contacts transmis : ${bilan.acquittes} reçu(s) sur ${bilan.envoyes} envoi(s), ` +
-        `${bilan.retenues} retenu(s), ${bilan.refus} figé(s), arrêt ${bilan.arret ?? "aucun"}`,
+        `${bilan.retenues} retenu(s), ${bilan.terminees} clos (contrat terminé), ${bilan.refus} figé(s), arrêt ${bilan.arret ?? "aucun"}`,
     );
   }
   // 404 : canal éteint côté CRM, la ligne attend sans alerte.

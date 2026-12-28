@@ -225,6 +225,42 @@ export const FIGEE = "fige_";
 /** `dernier_code` d'une ligne close sans envoi : la personne s'est opposée avant. */
 export const RETENUE = "retenue";
 
+/** `dernier_code` d'une ligne close : le contrat de l'apporteur est terminé, elle ne repart jamais. */
+export const APPORTEUR_TERMINE = `${FIGEE}contrat_termine`;
+
+/** Un contrat terminé, et lui seul : un apporteur suspendu ou incomplet attend. */
+const termine = (maintenant: Date) => ({
+  OR: [{ statut: "resilie" as const }, { resilieAt: { lte: maintenant } }],
+});
+
+/**
+ * Close, sans rien effacer, les transmissions encore à envoyer des apporteurs dont le contrat est
+ * terminé. Rend le nombre de lignes closes.
+ */
+export async function clorePourContratTermine(maintenant: Date): Promise<number> {
+  const aEnvoyer = {
+    etat: "a_envoyer",
+    effaceLe: null,
+    OR: [{ dernierCode: null }, { NOT: { dernierCode: { startsWith: FIGEE } } }],
+  };
+  const lignes = await prisma.apporteurTransmission.findMany({
+    where: aEnvoyer,
+    select: { apporteurId: true },
+    distinct: ["apporteurId"],
+  });
+  if (lignes.length === 0) return 0;
+  const finis = await prisma.apporteurReseau.findMany({
+    where: { id: { in: lignes.map((l) => l.apporteurId) }, ...termine(maintenant) },
+    select: { id: true },
+  });
+  if (finis.length === 0) return 0;
+  const { count } = await prisma.apporteurTransmission.updateMany({
+    where: { ...aEnvoyer, apporteurId: { in: finis.map((a) => a.id) } },
+    data: { dernierCode: APPORTEUR_TERMINE, dernierEssaiLe: maintenant },
+  });
+  return count;
+}
+
 /**
  * Les transmissions qui peuvent partir : apporteur contresigné, ni résilié, ni effacé, hors dossiers
  * d'essai. Les jamais essayées d'abord, puis le dernier essai le plus ancien.
@@ -285,16 +321,22 @@ export function corpsDe(t: TransmissionAEnvoyer): string | null {
 /**
  * Prend la ligne pour cet essai. `null` : un autre passage l'a prise, ou elle a été effacée.
  * `bloquee` : la personne s'est opposée depuis le geste, rien ne doit partir.
+ * `terminee` : le contrat de l'apporteur a pris fin depuis la lecture de la file.
  */
 export async function reserverEnvoi(
   t: TransmissionAEnvoyer,
   maintenant: Date,
-): Promise<"reservee" | "bloquee" | null> {
+): Promise<"reservee" | "bloquee" | "terminee" | null> {
   const { count } = await prisma.apporteurTransmission.updateMany({
     where: { id: t.id, etat: "a_envoyer", effaceLe: null, essais: t.essais },
     data: { essais: { increment: 1 }, dernierEssaiLe: maintenant },
   });
   if (count !== 1) return null;
+  const fini = await prisma.apporteurReseau.findFirst({
+    where: { id: t.apporteurId, ...termine(maintenant) },
+    select: { id: true },
+  });
+  if (fini) return "terminee";
   if (!t.interlocuteurId) return "reservee";
   const fiche = await prisma.apporteurListeInterlocuteur.findFirst({
     where: { id: t.interlocuteurId, apporteurId: t.apporteurId, effaceLe: null },

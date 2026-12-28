@@ -21,6 +21,8 @@ import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { journaliser } from "@/server/journal/journaliser";
 
+import { empreinteTelephone } from "../ma-liste";
+
 /** Plafond du balayage des fiches quand l'adresse ne se retrouve pas par la transmission désignée. */
 export const MAX_SCAN_FICHES = 20_000;
 
@@ -150,6 +152,44 @@ async function autresFichesDeLaPersonne(p: PersonneTransmise): Promise<FicheLiee
   return fiches
     .filter((f) => cleNom(f.nom) === nom && cleNom(f.prenom) === prenom)
     .map(({ id, apporteurId }) => ({ id, apporteurId }));
+}
+
+/**
+ * Juste AVANT un envoi : la personne de la copie figée s'est-elle opposée, ou a-t-elle demandé
+ * l'effacement ? Retrouvée par son adresse, et par son numéro chez tous les apporteurs (même nom
+ * seulement : un standard partagé ne retient pas un collègue ; prénom absent d'un côté : retenue).
+ * Fiche bloquée, ou l'une de ses adresses au registre d'opposition (une demande d'effacement y est
+ * inscrite) : oui. Une lecture en échec lève : rien ne part.
+ */
+export async function personneRetenue(corps: string): Promise<boolean> {
+  const { personne } = JSON.parse(corps) as {
+    personne?: { nom?: unknown; prenom?: unknown; email?: unknown; telephone?: unknown };
+  };
+  const texte = (v: unknown) => (typeof v === "string" ? v : "");
+  const emailHash = hashEmailForLookup(texte(personne?.email));
+  const phoneHash = empreinteTelephone(texte(personne?.telephone));
+  const ou = [...(emailHash ? [{ emailHash }] : []), ...(phoneHash ? [{ phoneHash }] : [])];
+  if (ou.length === 0) return false;
+  const nom = cleNom(texte(personne?.nom));
+  const prenom = cleNom(texte(personne?.prenom));
+  const fiches = (
+    await prisma.apporteurListeInterlocuteur.findMany({
+      where: { OR: ou, effaceLe: null },
+      select: { nom: true, prenom: true, emailHash: true, bloqueLe: true },
+    })
+  ).filter((f) => {
+    if (emailHash && f.emailHash === emailHash) return true;
+    const autre = cleNom(f.prenom);
+    return nom !== "" && cleNom(f.nom) === nom && (!prenom || !autre || autre === prenom);
+  });
+  if (fiches.some((f) => f.bloqueLe)) return true;
+  const empreintes = [emailHash, ...fiches.map((f) => f.emailHash)].filter((h) => h !== null);
+  if (empreintes.length === 0) return false;
+  const opposition = await prisma.emailOpposition.findFirst({
+    where: { emailHash: { in: empreintes } },
+    select: { id: true },
+  });
+  return opposition !== null;
 }
 
 /** Trace exigée AVANT le geste : des identifiants, jamais une saisie. */
