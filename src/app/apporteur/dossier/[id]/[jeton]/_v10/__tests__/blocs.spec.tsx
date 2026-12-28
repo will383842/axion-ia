@@ -5,6 +5,7 @@ import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { EtatErreur } from "../blocs/EtatErreur";
+import { EtiquetteEtat } from "../blocs/EtiquetteEtat";
 import { EtatVide } from "../blocs/EtatVide";
 import { Feuille } from "../../_communs/Feuille";
 import { OngletsSoulignes } from "../blocs/OngletsSoulignes";
@@ -36,7 +37,7 @@ describe("blocs V10", () => {
     expect(h).toContain('href="?x=1"');
   });
 
-  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, défilement", () => {
+  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, aucun onglet caché", () => {
     const h = html(
       <OngletsSoulignes
         etiquette="Sections"
@@ -50,7 +51,8 @@ describe("blocs V10", () => {
     expect(h).toContain('aria-label="Sections"');
     expect(h.match(/aria-current="page"/g)).toHaveLength(1);
     expect(h).toContain("min-h-[48px]");
-    expect(h).toContain("overflow-x-auto");
+    expect(h).toContain("flex flex-wrap");
+    expect(h).not.toMatch(/overflow-x-auto|flex-nowrap/);
     expect(h).toContain("whitespace-nowrap");
   });
 
@@ -171,7 +173,7 @@ describe("blocs V10", () => {
     expect(html(<PastilleInitiales nom="  " />)).toContain(">?<");
   });
 
-  it("icônes : les 24 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
+  it("icônes : les 26 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
     const attendues = [
       "accueil",
       "entreprises",
@@ -179,6 +181,8 @@ describe("blocs V10", () => {
       "clients",
       "moi",
       "compte",
+      "globe",
+      "bouee",
       "aide",
       "deconnexion",
       "declarer",
@@ -205,6 +209,25 @@ describe("blocs V10", () => {
     expect(h).toContain('stroke="currentColor"');
     expect(h).toContain('stroke-linecap="round"');
     for (const d of Object.values(ICONES)) expect(d).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it("EtiquetteEtat : une icône ET un mot, 18 px", () => {
+    for (const ton of ["fait", "attente", "action", "neutre"] as const) {
+      const h = html(<EtiquetteEtat ton={ton} mot="Versée" />);
+      expect(h).toContain("<svg");
+      expect(h).toContain("Versée");
+      expect(h).toContain("text-[18px]");
+    }
+  });
+
+  it("BoutonPrincipal safran : texte encre", () => {
+    const h = html(
+      <BoutonPrincipal href="/go" variante="safran">
+        Aller
+      </BoutonPrincipal>,
+    );
+    expect(h).toContain("bg-[var(--color-pep-safran)]");
+    expect(h).toContain("text-ink");
   });
 
   it("textes communs", () => {
