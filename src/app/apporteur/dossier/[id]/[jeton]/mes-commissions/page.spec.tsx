@@ -144,7 +144,11 @@ describe("accès", () => {
   it("lit l'identifiant du dossier, pas celui de l'adresse", async () => {
     h.dossier = { id: ID, statut: "signe", regimeTva: "assujetti" };
     await rendre("AUTRE-ID-DANS-L-ADRESSE");
-    expect(h.lire).toHaveBeenCalledWith({ id: ID, regimeTva: "assujetti" }, expect.any(Date));
+    expect(h.lire).toHaveBeenCalledWith(
+      { id: ID, regimeTva: "assujetti" },
+      expect.any(Date),
+      expect.any(Map),
+    );
   });
 });
 

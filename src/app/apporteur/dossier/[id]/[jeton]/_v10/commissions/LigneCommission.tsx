@@ -4,6 +4,7 @@ import type {
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
 import { texteEtat as texteEtatDeclaration } from "../../textes-declaration";
+import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -17,6 +18,7 @@ import {
   TEXTES_ANCIENS,
   TEXTES_COMMISSIONS_V10 as T,
 } from "../textes-v10/commissions";
+import type { PrimeExpliquee } from "./lecture-challenges";
 import { TiroirPourquoi } from "./TiroirPourquoi";
 
 const LIEN =
@@ -102,12 +104,18 @@ export function LigneCommission({
   entreprise,
   contexte,
   auDix = false,
+  origine,
+  prime,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
   contexte: ContexteEspace;
   /** Versement mensuel, contrat 2.13. */
   auDix?: boolean;
+  /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
+  origine?: OrigineAffichee | undefined;
+  /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
+  prime?: PrimeExpliquee | null | undefined;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const texteCommun = texteDeLaLigne(c);
@@ -159,6 +167,7 @@ export function LigneCommission({
       <div className="mt-2 text-[18px] md:mt-0">
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
+        {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}
@@ -172,7 +181,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} />
+      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} origine={origine} prime={prime} />
     </li>
   );
 }

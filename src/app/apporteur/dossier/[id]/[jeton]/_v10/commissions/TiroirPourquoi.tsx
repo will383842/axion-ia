@@ -11,6 +11,85 @@ import {
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
+import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
+
+import type { PrimeExpliquee } from "./lecture-challenges";
+
+/** Un jour « AAAA-MM-JJ » en toutes lettres (midi UTC : le même jour à Paris). */
+const jourLong = (j: string): string => dateLongue(new Date(`${j}T12:00:00Z`));
+
+function Lignes({ lignes }: { lignes: Array<[string, React.ReactNode]> }) {
+  return (
+    <details className="border-border mt-3 border-t pt-1 md:col-span-3">
+      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        {T.pourquoi}
+      </summary>
+      <dl className="bg-sand mt-2 grid gap-3 rounded-xl p-4 text-[18px] md:grid-cols-[10rem_1fr]">
+        {lignes.map(([titre, texte]) => (
+          <div key={titre} className="contents">
+            <dt className="text-fg-soft font-bold">{titre}</dt>
+            <dd>{texte}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+function lignesDeLaPrime(
+  prime: PrimeExpliquee | null,
+  ligneCents: number,
+): Array<[string, React.ReactNode]> {
+  if (!prime) return [[T.tiroir.prestation, T.prime.sansTitre]];
+  const lignes: Array<[string, React.ReactNode]> = [[T.prime.challenge, prime.titre]];
+  if (prime.niveau)
+    lignes.push([
+      T.prime.niveau,
+      T.prime.niveauDe(prime.niveau.seuil, euros(prime.niveau.montantHtCents)),
+    ]);
+  lignes.push([T.prime.total, T.prime.montant(euros(prime.montantHtCents))]);
+  // Un complément, ou le premier versement d'une prime montée de niveau : la ligne n'est qu'une part.
+  if (ligneCents !== prime.montantHtCents)
+    lignes.push([T.prime.cetteLigne, T.prime.part(euros(ligneCents))]);
+  const j = prime.journees;
+  if (j)
+    lignes.push([
+      T.prime.comptees(j.total),
+      <ul key="comptees">
+        {j.comptees.map((l, i) => (
+          <li key={i}>{T.prime.facture(jourLong(l.jour), l.nombre)}</li>
+        ))}
+      </ul>,
+    ]);
+  if (j && j.retirees.length > 0)
+    lignes.push([
+      T.prime.retirees,
+      <ul key="retirees">
+        {j.retirees.map((l, i) => (
+          <li key={i}>{T.prime.ecartee(jourLong(l.jour), T.prime.motifs[l.motif])}</li>
+        ))}
+      </ul>,
+    ]);
+  if (j && j.ajoutees.length > 0)
+    lignes.push([
+      T.prime.ajoutees,
+      <ul key="ajoutees">
+        {j.ajoutees.map((l, i) => (
+          <li key={i}>{T.prime.facture(jourLong(l.jour), l.nombre)}</li>
+        ))}
+      </ul>,
+    ]);
+  if (j && j.ecartees.length > 0)
+    lignes.push([
+      T.prime.ecartees,
+      <ul key="ecartees">
+        {j.ecartees.map((l, i) => (
+          <li key={i}>{T.prime.ecartee(jourLong(l.jour), T.prime.motifs[l.motif])}</li>
+        ))}
+      </ul>,
+    ]);
+  return lignes;
+}
 
 /** États où la commission existe parce que le client a tout payé (la règle de l'ancienne page : « due quand le client a tout payé »). */
 const CLIENT_A_PAYE = new Set<CommissionVue["etat"]>([
@@ -47,16 +126,22 @@ export function TiroirPourquoi({
   c,
   entreprise,
   auDix = false,
+  origine,
+  prime,
 }: {
   c: CommissionVue;
   /** `null` : ligne hors entreprise (parrainage ou prime). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
   auDix?: boolean;
+  /** Origine de la vente (lot 5-E8). Absente : la phrase d'avant. */
+  origine?: OrigineAffichee | undefined;
+  /** Lot 5-E8 : absent (réglages éteints) = le tiroir d'avant ; `null` = prime sans détail lisible. */
+  prime?: PrimeExpliquee | null | undefined;
 }) {
   if (!aUnTiroir(c)) return null;
-  const prime = c.prime === true;
+  const estPrime = c.prime === true;
   const aVenir = auDix ? D.versementAVenir : T.versementAVenir;
-  const parrainage = !prime && entreprise === null;
+  const parrainage = !estPrime && entreprise === null;
   const source = c.pourquoi;
   const nature = c.nature ?? source?.produit ?? null;
   const bloque =
@@ -70,7 +155,7 @@ export function TiroirPourquoi({
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
       : bloque
         ? T.sansDateDeVersement
-        : prime
+        : estPrime
           ? T.primeAVenir(c.numeroFacture)
           : c.etat === "facturee" || c.etat === "due"
             ? (texteEtat(c.etat, {
@@ -83,16 +168,22 @@ export function TiroirPourquoi({
               }) ?? aVenir)
             : aVenir;
   const montant = euros(c.montantCents!);
+  if (prime !== undefined && estPrime)
+    return (
+      <Lignes
+        lignes={[...lignesDeLaPrime(prime, c.montantCents!), [T.tiroir.versement, versement]]}
+      />
+    );
   const lignes: Array<[string, string]> = [
     [
       T.tiroir.prestation,
-      prime
+      estPrime
         ? (nature ?? "")
         : entreprise === null
           ? T.prestationParrainage
           : T.prestationDe(nature, entreprise.denomination),
     ],
-    prime
+    estPrime
       ? [T.tiroir.montant, T.montantHorsTaxes(montant)]
       : [T.tiroir.commission, T.commissionContrat(montant)],
   ];
@@ -106,28 +197,14 @@ export function TiroirPourquoi({
     ]);
   lignes.push([
     T.tiroir.origine,
-    prime
+    estPrime
       ? T.originePrime
       : parrainage || entreprise === null
         ? T.origineParrainage
-        : T.origineVous(dateLongue(entreprise.presenteeLe)),
+        : `${T.origineVous(dateLongue(entreprise.presenteeLe))}${origine === "trouvee_par_axion" ? ` ${T.venteAxion}` : ""}`,
   ]);
   if (source?.motif) lignes.push([T.tiroir.aSavoir, source.motif]);
   lignes.push([T.tiroir.versement, versement]);
 
-  return (
-    <details className="border-border mt-3 border-t pt-1 md:col-span-3">
-      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
-        {T.pourquoi}
-      </summary>
-      <dl className="bg-sand mt-2 grid gap-3 rounded-xl p-4 text-[18px] md:grid-cols-[10rem_1fr]">
-        {lignes.map(([titre, texte]) => (
-          <div key={titre} className="contents">
-            <dt className="text-fg-soft font-bold">{titre}</dt>
-            <dd>{texte}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
-  );
+  return <Lignes lignes={lignes} />;
 }

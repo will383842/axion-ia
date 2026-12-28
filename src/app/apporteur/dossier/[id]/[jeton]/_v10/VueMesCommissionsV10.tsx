@@ -15,6 +15,7 @@ import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/Pieces
 import { CadreV10 } from "./CadreV10";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
+import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
 import {
   LigneCommission,
   sansVersement,
@@ -29,6 +30,9 @@ import {
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_PART_PARRAINAGE_V10 as P,
 } from "./textes-v10/commissions";
+
+// La page ne prend rien d'autre dans `_v10` que cette vue : la lecture du lot 5-E8 passe par elle.
+export { lireChallengesDesCommissions } from "./commissions/lecture-challenges";
 
 type Ligne = {
   c: EspaceCommissionsVue["horsEntreprise"][number];
@@ -45,6 +49,7 @@ export function VueMesCommissionsV10({
   vue,
   releves,
   sousContrat,
+  challenges = null,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
@@ -52,6 +57,8 @@ export function VueMesCommissionsV10({
   releves: readonly ReleveDeLEspace[];
   /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
   sousContrat: boolean;
+  /** Lot 5-E8. `null` (réglages éteints) : la page d'avant, au caractère près. */
+  challenges?: ChallengesDesCommissions | null;
 }): React.JSX.Element {
   // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
   const nommerLaPart = challengesPaliersActifs();
@@ -87,6 +94,8 @@ export function VueMesCommissionsV10({
           entreprise={l.entreprise}
           contexte={contexte}
           auDix={!!vue.versementMensuel?.auDix}
+          origine={challenges?.origines.get(l.c)}
+          prime={challenges ? (challenges.primes.get(l.c) ?? null) : undefined}
         />
       ))}
     </ul>

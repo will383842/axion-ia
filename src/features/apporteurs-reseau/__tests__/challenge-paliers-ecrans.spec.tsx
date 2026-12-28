@@ -4,7 +4,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const h = vi.hoisted(() => ({ role: "admin", statut: "brouillon" }));
+const h = vi.hoisted(() => ({
+  role: "admin",
+  statut: "brouillon",
+  lecture: vi.fn(),
+  ecriture: vi.fn(),
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -18,10 +23,11 @@ vi.mock("@/server/auth/garde-page", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengeApporteur: { findUnique: h.lecture, update: h.ecriture, create: h.ecriture },
     challengePalier: {
       findMany: async () => [
-        { rang: 1, seuilJournees: 3, montantHtCents: 11100 },
-        { rang: 2, seuilJournees: 7, montantHtCents: 44400 },
+        { challengeId: ID, versionReglement: 1, rang: 1, seuilJournees: 3, montantHtCents: 11100 },
+        { challengeId: ID, versionReglement: 1, rang: 2, seuilJournees: 7, montantHtCents: 44400 },
       ],
     },
   },
@@ -69,6 +75,8 @@ const fiche = async () =>
   );
 
 beforeEach(() => {
+  h.lecture.mockReset().mockResolvedValue({ version: 1, niveau: "mensuel" });
+  h.ecriture.mockReset();
   h.role = "admin";
   h.statut = "brouillon";
   process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "true";
@@ -97,5 +105,24 @@ describe("écrans des challenges à niveaux", () => {
     const html = await fiche();
     expect(html).toContain("il n&#x27;a jamais été publié, aucune prime n&#x27;est due");
     expect(html).not.toContain("/primes");
+  });
+
+  // Lot 5-D11 : « comme l'apporteur », avant de publier.
+  it("publication : les deux aperçus de l'Accueil, sans rien écrire", async () => {
+    h.role = "super_admin";
+    const html = await fiche();
+    expect(html).toContain('aria-label="Avant le début"');
+    expect(html).toContain('aria-label="Exemple : avancement inventé"');
+    expect(html).toContain("data-vos-challenges");
+    expect(h.ecriture).not.toHaveBeenCalled();
+  });
+
+  it("publication, réglage des paliers éteint : aucun aperçu de l'Accueil, aucune lecture", async () => {
+    h.role = "super_admin";
+    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    const html = await fiche();
+    expect(html).toContain("Publier le challenge");
+    expect(html).not.toContain("data-vos-challenges");
+    expect(h.lecture).not.toHaveBeenCalled();
   });
 });
