@@ -285,7 +285,7 @@ export async function CorpsKitMedia2027() {
       </Section>
 
       {/* 7. Contact : le formulaire du site (provenance « presse »), l'adresse en toutes lettres */}
-      <Section fond="mocha" id="contact" etiquette="t-contact">
+      <Section fond="encre" id="contact" etiquette="t-contact">
         <span id="presse-form" />
         <Titre niveau={2} id="t-contact" texte={TITRE_CONTACT} />
         <div className="pr-contact">

@@ -598,8 +598,6 @@
 .p27 .ai-hero--hub .p27-h--1 {
   margin-top: var(--s-3);
   max-width: 18ch;
-  font: 800 clamp(2rem, 1rem + 4.6vw, 4.25rem) / 1.02 var(--font-sans);
-  letter-spacing: -0.045em;
   text-wrap: balance;
   overflow-wrap: normal;
 }
@@ -751,16 +749,16 @@
 }
 .p27 .ai-hero:not(.ai-hero--hub) .p27-h--1 {
   max-width: 20ch;
-  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.75rem);
-  line-height: 1.04;
+  font-size: var(--fs-h1-long);
 }
-/* Corps de l'article : aligné sur le bord gauche du bandeau (la colonne partait du milieu de la page). */
+/* Corps de l'article : colonne centrée, comme la maquette (28/12/2026). */
 .p27 .ai-art {
   max-width: var(--container);
 }
 .p27 .ai-art > * {
   width: 100%;
   max-width: 52rem;
+  margin-inline: auto;
 }
 .p27 .ai-corps p,
 .p27 .ai-ia p {
