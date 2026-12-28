@@ -131,7 +131,7 @@ describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
   it("le Bras droit IA en vedette, dit comme l'offre publique : jamais gratuit, offert ni durée ; aucun kit conformité", () => {
     expect(AFFICHE.BRAS_DROIT.titre).toBe("Le Bras droit IA");
     expect(AFFICHE.BRAS_DROIT.sous).toContain("votre assistant intelligent");
-    expect(AFFICHE.BRAS_DROIT.badge).toBe("Dès que vous êtes client");
+    expect(AFFICHE.BRAS_DROIT.badge).toBe("Dès la fin de votre Journée IA");
     expect(texte).not.toMatch(/gratuit 1|offert|12 mois|kit conformité|pendant 1 an/i);
     expect(AFFICHE.GAINS_RECTO.map((g) => g.titre)).not.toContain(
       "Votre kit conformité IA, offert",

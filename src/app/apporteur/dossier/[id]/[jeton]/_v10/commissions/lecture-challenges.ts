@@ -37,6 +37,8 @@ export const DEBUT_DES_CHALLENGES_2027 = "2027-01-01";
 export interface PrimeExpliquee {
   titre: string;
   montantHtCents: number;
+  /** Prime pour une personne présentée : elle ne se compte pas en Journées de l'apporteur. */
+  presentation?: true;
   niveau: { seuil: number; montantHtCents: number } | null;
   /** `null` : aucun décompte à montrer (règlement qui l'exclut, saisie à la main, listes incomplètes). */
   journees: {
@@ -164,7 +166,7 @@ async function expliquerPourLEspace(
   lireVentes: LectureDesVentes,
 ): Promise<PrimeExpliquee | null> {
   const r = await expliquerPrimePourApporteur(primeId, apporteurId, lireVentes);
-  if (!r.ok) return null;
+  if (!r.ok) return r.code === "presentation" ? primeDePresentation(primeId, apporteurId) : null;
   const e = r.explication;
   const challenge = await prisma.challengeApporteur.findUnique({
     where: { id: e.challenge.id },
@@ -181,6 +183,30 @@ async function expliquerPourLEspace(
         ? { seuil: e.palier.seuil, montantHtCents: e.palier.montantHtCents }
         : null,
     journees: ancien ? null : decompte(e),
+  };
+}
+
+/** Prime pour une personne présentée : le challenge et le montant de SA prime, rien d'autre. */
+async function primeDePresentation(
+  primeId: string,
+  apporteurId: string,
+): Promise<PrimeExpliquee | null> {
+  const prime = await prisma.challengePrime.findFirst({
+    where: { id: primeId, apporteurId, statut: { in: ["validee", "a_reprendre"] } },
+    select: { challengeId: true, montantHtCents: true },
+  });
+  if (!prime || prime.montantHtCents === null) return null;
+  const challenge = await prisma.challengeApporteur.findUnique({
+    where: { id: prime.challengeId },
+    select: { titre: true },
+  });
+  if (!challenge) return null;
+  return {
+    titre: challenge.titre,
+    montantHtCents: prime.montantHtCents,
+    presentation: true,
+    niveau: null,
+    journees: null,
   };
 }
 

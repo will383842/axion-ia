@@ -3,7 +3,8 @@
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { readCv } from "@/server/careers/cv-storage";
+import { lireCvVerifie } from "@/server/careers/cv-storage";
+import { refusOuverture } from "@/server/careers/refus-ouverture";
 import { detectMimeFromMagicBytes } from "@/lib/image-utils";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
@@ -28,7 +29,13 @@ export async function GET(
   });
   if (!review?.photoStoragePath) return new Response("Not found", { status: 404 });
   try {
-    const buf = await readCv(review.photoStoragePath);
+    const lecture = await lireCvVerifie(
+      review.photoStoragePath,
+      "photo d'avis client, à l'ouverture",
+      { dossier: { type: "customer_review", id } },
+    );
+    if (lecture.etat !== "ok") return refusOuverture(lecture.etat);
+    const buf = lecture.octets;
     const mime = detectMimeFromMagicBytes(buf) ?? "image/jpeg";
     return new Response(new Uint8Array(buf), {
       headers: {

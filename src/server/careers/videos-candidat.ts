@@ -18,6 +18,7 @@
  * toujours lu) ET `etatFerme` (liste fermée Postgres) : phase « expand ».
  */
 
+import { constants } from "node:fs";
 import { mkdir, open, rename, rm, stat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -46,6 +47,19 @@ export function cheminVideo(applicationId: string, videoId: string): string {
 const partiel = (chemin: string) => `${chemin}.part`;
 
 /**
+ * Quand un envoi a-t-il bougé pour la dernière fois ? L'heure d'écriture du
+ * fichier en cours dit celle du dernier morceau ; sans fichier, c'est l'annonce.
+ */
+export async function derniereActivite(v: {
+  id: string;
+  applicationId: string;
+  createdAt: Date;
+}): Promise<number> {
+  const f = await stat(partiel(cheminVideo(v.applicationId, v.id))).catch(() => null);
+  return Math.max(v.createdAt.getTime(), f?.mtimeMs ?? 0);
+}
+
+/**
  * Écrit UN morceau à sa place. Idempotent : un morceau déjà reçu (renvoi après
  * une coupure réseau) est accepté sans rien réécrire. Un morceau qui sauterait
  * un trou est refusé : le fichier est écrit dans l'ordre, sans trou possible.
@@ -64,14 +78,24 @@ export async function ecrireMorceau(
 
   const chemin = partiel(cheminVideo(video.applicationId, video.id));
   await mkdir(dossierVideos(video.applicationId), { recursive: true });
-  const fichier = await open(chemin, debut === 0 ? "w" : "r+");
+  // Jamais « w » : il VIDE le fichier. Un premier morceau relancé par le candidat
+  // peut arriver après les suivants, et les effacerait.
+  const fichier = await open(
+    chemin,
+    debut === 0 ? constants.O_RDWR | constants.O_CREAT : constants.O_RDWR,
+  );
   try {
     await fichier.write(donnees, 0, donnees.length, debut);
   } finally {
     await fichier.close();
   }
   const octetsRecus = debut + donnees.length;
-  await prisma.jobApplicationVideo.update({ where: { id: video.id }, data: { octetsRecus } });
+  // Seulement si l'avancement n'a pas bougé depuis la lecture : une requête en
+  // retard le ferait RECULER, et le morceau suivant serait refusé (« trou »).
+  await prisma.jobApplicationVideo.updateMany({
+    where: { id: video.id, octetsRecus: debut },
+    data: { octetsRecus },
+  });
   return { ok: true, octetsRecus };
 }
 
@@ -88,11 +112,18 @@ export async function finaliserVideo(video: {
 }): Promise<{ ok: true } | { ok: false; raison: string }> {
   if (video.octetsRecus !== video.taille) return { ok: false, raison: "incomplet" };
   const final = cheminVideo(video.applicationId, video.id);
-  const enCours = partiel(final);
-  const reel = await stat(enCours).catch(() => null);
-  if (!reel || reel.size !== video.taille) return { ok: false, raison: "incomplet" };
+  const complet = async (chemin: string) =>
+    (await stat(chemin).catch(() => null))?.size === video.taille;
+  // Le fichier peut déjà porter son nom définitif : fin rejouée, ou redémarrage
+  // du site entre le renommage et l'écriture en base.
+  const source = (await complet(partiel(final)))
+    ? partiel(final)
+    : (await complet(final))
+      ? final
+      : null;
+  if (!source) return { ok: false, raison: "incomplet" };
 
-  const f = await open(enCours, "r");
+  const f = await open(source, "r");
   const debut = Buffer.alloc(16);
   try {
     await f.read(debut, 0, 16, 0);
@@ -101,7 +132,7 @@ export async function finaliserVideo(video: {
   }
   const mime = formatReel(debut);
   if (!mime) {
-    await unlink(enCours).catch(() => {});
+    await unlink(source).catch(() => {});
     await prisma.jobApplicationVideo.update({
       where: { id: video.id },
       data: {
@@ -111,12 +142,12 @@ export async function finaliserVideo(video: {
     });
     return { ok: false, raison: "format" };
   }
-  await rename(enCours, final);
-  await prisma.jobApplicationVideo.update({
-    where: { id: video.id },
+  if (source !== final) await rename(source, final);
+  const passee = await prisma.jobApplicationVideo.updateMany({
+    where: { id: video.id, statut: "envoi" },
     data: { ...etatVideo("analyse"), mime },
   });
-  void analyserVideo(video.id);
+  if (passee.count > 0) void analyserVideo(video.id);
   return { ok: true };
 }
 

@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-agence-de-communication",
-  "titre": "Présenter La Journée IA à une agence de communication",
+  "titre": "Apporteur d'affaires : La Journée IA en communication",
   "description": "Retouches jamais comptées, plan de charge, comptes rendus de campagne : les sujets à ouvrir avec qui dirige une agence ou un studio.",
   "h1": "Présenter La Journée IA à une agence de communication",
   "h1Accent": "agence",
+  "accroche": "Vous côtoyez des agences débordées par les allers-retours, sans offre simple à leur souffler : voici La Journée IA.",
   "reponse": "Parlez au dirigeant des heures que l'agence fait sans les facturer et des allers-retours avec ses clients. S'il reconnaît son quotidien, proposez-lui qu'Axion-IA.com le contacte.",
   "fil": "Auprès d'une agence",
   "misAJour": "2026-12-27",
@@ -256,6 +257,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et les heures que personne ne facture ?",
+    "accent": "heures",
+    "espace": "Quand le directeur d'agence reconnaît son quotidien, déclarez son studio depuis votre espace pour qu'Axion-IA.com le contacte.",
+    "pageWeb": "Les gens de communication jugent sur pièces : montrez-leur votre page web avant de parler de La Journée IA.",
+    "carte": "Après un atelier de création ou un salon, laissez votre carte à imprimer avec le code QR qui renvoie vers vous."
+  },
   "liens": [
     {
       "type": "cas",

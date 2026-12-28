@@ -5,7 +5,7 @@ import type { Prisma } from "../../../../prisma/generated/client";
 import { revalidatePath } from "next/cache";
 
 import { alerterPhotoApporteur } from "@/features/apporteurs-reseau/alerte-telegram";
-import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { adressePhoto, adressePhotoAncienne, accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 
@@ -172,7 +172,7 @@ export async function publierDansTransaction(
           ? {}
           : {
               photoConsentAt: maintenant,
-              photoConsentVersion: TEAM_CONSENT_VERSION_COURANTE.photo.version,
+              photoConsentVersion: TEAM_CONSENT_VERSIONS.photo.v2.version,
               consentSource: "espace_apporteur",
             }),
       },
@@ -191,6 +191,22 @@ export async function publierDansTransaction(
     aEcrire = await ecrire(relue.updatedAt);
   }
   if (aEcrire.count !== 1) return { ok: false, raison: "erreur" };
+
+  // Registre de preuve : l'accord posé par ce geste s'y inscrit, dans la même transaction (le retrait par
+  // la personne y écrit déjà son « optout »). Accord déjà en place : rien de neuf à prouver.
+  if (!fiche.photoConsentAt && fiche.contactEmailHash) {
+    await tx.consentEvent.create({
+      data: {
+        personKey: fiche.contactEmailHash,
+        formRef: TEAM_CONSENT_VERSIONS.photo.v2.formRef,
+        consentVersion: TEAM_CONSENT_VERSIONS.photo.v2.version,
+        action: "optin",
+        occurredAt: maintenant,
+        ipHash: null,
+        userAgent: null,
+      },
+    });
+  }
 
   if (actuelle) {
     await tx.teamMemberPhoto.update({

@@ -222,6 +222,8 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     ["certifié", "Organisme certifié."],
     ["point d'exclamation", "Allez-y !"],
     ["Grenoble", "À Grenoble."],
+    ["Grenoble", "Nous sommes à Grenoble, Lyon et Annecy."],
+    ["Grenoble", "Grenoble, Lyon, Annecy."],
     ["date de création", "Société créée en 2024."],
     ["nombre de personnes", "Déjà 40 apporteurs."],
     ["durée de rendez-vous", "Un échange de 30 minutes."],

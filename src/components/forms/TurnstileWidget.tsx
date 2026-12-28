@@ -23,6 +23,8 @@
 
 import * as React from "react";
 
+import { trackEvent } from "@/lib/analytics/plausible-tracker";
+
 interface TurnstileGlobal {
   render: (
     container: HTMLElement,
@@ -30,7 +32,7 @@ interface TurnstileGlobal {
       sitekey: string;
       callback?: (token: string) => void;
       "expired-callback"?: () => void;
-      "error-callback"?: () => void;
+      "error-callback"?: (code?: string) => void;
       "timeout-callback"?: () => void;
       theme?: "light" | "dark" | "auto";
       size?: "normal" | "compact" | "invisible";
@@ -51,7 +53,6 @@ interface TurnstileGlobal {
 declare global {
   interface Window {
     turnstile?: TurnstileGlobal;
-    __axionTurnstileReady?: boolean;
     __axionTurnstileReadyQueue?: Array<(ok: boolean) => void>;
   }
 }
@@ -65,17 +66,26 @@ const SCRIPT_ID = "axion-turnstile-script";
 // forms d'afficher un message clair au lieu de « Une erreur est survenue ».
 const SCRIPT_LOAD_TIMEOUT_MS = 8000;
 
+/** Attente maximale d'un jeton au moment de l'envoi (même valeur que `NewsletterForm`). */
+const ATTENTE_JETON_MS = 8000;
+const SCRIPT_ABSENT = "script-absent";
+const RENDU_IMPOSSIBLE = "rendu-impossible";
+/** Rien n'est affiché : remonter le widget ne détruit rien. */
+const aucunWidget = (motif: string) => motif === SCRIPT_ABSENT || motif === RENDU_IMPOSSIBLE;
+
 function loadTurnstileScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") return resolve(false);
     if (window.turnstile) return resolve(true);
-    if (window.__axionTurnstileReady) return resolve(true);
 
     // Timeout de secours : certains bloqueurs avalent la requête sans déclencher
     // `onerror` → sans ce garde-fou, la promesse ne se résoudrait jamais et le
     // form soumettrait sans token en silence. `resolve` étant idempotent, un
     // onload/onerror ultérieur est sans effet.
-    const timer = setTimeout(() => resolve(false), SCRIPT_LOAD_TIMEOUT_MS);
+    const timer = setTimeout(() => {
+      document.getElementById(SCRIPT_ID)?.remove(); // cf. `terminer` plus bas
+      resolve(false);
+    }, SCRIPT_LOAD_TIMEOUT_MS);
     const settle = (ok: boolean) => {
       clearTimeout(timer);
       resolve(ok);
@@ -91,15 +101,22 @@ function loadTurnstileScript(): Promise<boolean> {
     s.src = TURNSTILE_SCRIPT;
     s.async = true;
     s.defer = true;
-    s.onload = () => {
-      window.__axionTurnstileReady = true;
-      (window.__axionTurnstileReadyQueue ?? []).forEach((fn) => fn(true));
+    const terminer = (ok: boolean) => {
+      // 🔴 Après un échec, la balise doit PARTIR : tant qu'elle reste, « already
+      // injected » (ci-dessus) empêche toute nouvelle tentative, et un candidat
+      // qui débloque Cloudflare devait recharger la page, donc perdre sa saisie.
+      if (!ok) {
+        // Balise déjà remplacée par une plus récente : c'est elle qui conclura.
+        const courante = document.getElementById(SCRIPT_ID);
+        if (courante && courante !== s) return;
+        s.remove();
+      }
+      (window.__axionTurnstileReadyQueue ?? []).forEach((fn) => fn(ok));
       window.__axionTurnstileReadyQueue = [];
     };
-    s.onerror = () => {
-      (window.__axionTurnstileReadyQueue ?? []).forEach((fn) => fn(false));
-      window.__axionTurnstileReadyQueue = [];
-    };
+    // Certains bloqueurs servent un script VIDE : `load` part, mais sans API.
+    s.onload = () => terminer(!!window.turnstile);
+    s.onerror = () => terminer(false);
     document.head.appendChild(s);
   });
 }
@@ -112,8 +129,11 @@ export interface TurnstileWidgetProps {
    * (extension/DNS) ou challenge en échec. Permet au form d'afficher un
    * message clair (« captcha bloqué par une extension ») plutôt qu'une
    * erreur générique après une soumission vouée à échouer.
+   *
+   * `motif` : code d'erreur Cloudflare, ou `script-absent` / `rendu-impossible`
+   * (aucun widget à l'écran dans ces deux cas). Jamais de donnée personnelle.
    */
-  onBlocked?: () => void;
+  onBlocked?: (motif: string) => void;
   /** Action label envoyé à CF pour analytics (optionnel). */
   action?: string;
   /** Visible (challenge interactif) ou invisible (managed). Default invisible. */
@@ -150,7 +170,7 @@ export function TurnstileWidget({
       if (cancelled) return;
       // Script bloqué (extension/DNS) ou API absente → on prévient le form.
       if (!loaded || !window.turnstile) {
-        onBlocked?.();
+        onBlocked?.(SCRIPT_ABSENT);
         return;
       }
       if (!containerRef.current) return;
@@ -178,17 +198,17 @@ export function TurnstileWidget({
           "expired-callback": () => {
             onExpire?.();
           },
-          "error-callback": () => {
+          "error-callback": (code?: string) => {
             // Challenge en échec (souvent le backend CF bloqué par un
             // bloqueur : brunhild.challenges.cloudflare.com). Le token est
             // vidé ET on signale le blocage pour un message clair.
             onExpire?.();
-            onBlocked?.();
+            onBlocked?.(/^\d{1,8}$/.test(String(code)) ? String(code) : "code-inconnu");
           },
         });
       } catch {
         // Render échoue (ex. paramètre invalide) : token vide → on signale.
-        onBlocked?.();
+        onBlocked?.(RENDU_IMPOSSIBLE);
       }
     });
 
@@ -229,21 +249,38 @@ export function useTurnstileToken(action?: string): {
   reset: () => void;
   /** `true` si Turnstile ne peut pas fonctionner (script/challenge bloqué). */
   blocked: boolean;
+  /**
+   * À appeler AVANT l'envoi : attend le jeton (8 s au plus), en relançant le
+   * chargement du script s'il avait échoué. `null` : aucun jeton, il ne faut pas
+   * envoyer. Chaîne vide : Turnstile n'est pas configuré (développement).
+   */
+  attendreJeton: () => Promise<string | null>;
 } {
   const [token, setToken] = React.useState<string>("");
   const [blocked, setBlocked] = React.useState(false);
   const [resetKey, setResetKey] = React.useState(0);
+  // Lus par `reset` et `attendreJeton`, qui courent hors du cycle de rendu.
+  const jetonRef = React.useRef("");
+  const motifRef = React.useRef("");
 
   const widget = React.useMemo(
     () => (
       <TurnstileWidget
         key={resetKey}
         onToken={(tok) => {
+          jetonRef.current = tok;
+          motifRef.current = "";
           setBlocked(false);
           setToken(tok);
         }}
-        onExpire={() => setToken("")}
-        onBlocked={() => setBlocked(true)}
+        onExpire={() => {
+          jetonRef.current = "";
+          setToken("");
+        }}
+        onBlocked={(motif) => {
+          motifRef.current = motif;
+          setBlocked(true);
+        }}
         {...(action !== undefined ? { action } : {})}
       />
     ),
@@ -251,10 +288,34 @@ export function useTurnstileToken(action?: string): {
   );
 
   const reset = React.useCallback(() => {
-    setToken("");
+    // 🔴 Sans jeton en main, le widget travaille encore : c'est peut-être une
+    // case que la personne est en train de cocher. Le remonter la lui retirait à
+    // chaque envoi refusé. On ne remonte que pour remplacer un jeton consommé,
+    // ou quand aucun widget n'a pu s'afficher.
+    const remonter = jetonRef.current !== "" || aucunWidget(motifRef.current);
+    motifRef.current = "";
     setBlocked(false);
+    if (!remonter) return;
+    jetonRef.current = "";
+    setToken("");
     setResetKey((k) => k + 1);
   }, []);
 
-  return { token, widget, reset, blocked };
+  const attendreJeton = React.useCallback(async (): Promise<string | null> => {
+    if (!process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"]) return "";
+    if (aucunWidget(motifRef.current)) reset();
+    const limite = Date.now() + ATTENTE_JETON_MS;
+    while (!jetonRef.current && !aucunWidget(motifRef.current) && Date.now() < limite) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    if (jetonRef.current) return jetonRef.current;
+    // L'envoi ne part pas : sans cette mesure, personne ne verrait ces blocages.
+    // Le code et le nom du formulaire, rien sur la personne.
+    trackEvent("Turnstile Sans Jeton", {
+      props: { formulaire: action ?? "submit", motif: motifRef.current || "sans-reponse" },
+    });
+    return null;
+  }, [action, reset]);
+
+  return { token, widget, reset, blocked, attendreJeton };
 }

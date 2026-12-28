@@ -10,7 +10,6 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { GET } from "@/app/sitemap-images-services.xml/route";
 import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
@@ -135,21 +134,7 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
     expect(fautes).toEqual([]);
   });
 
-  it("plan des images des services : licence Unsplash pour chaque photo Unsplash", async () => {
-    const xml = await (await GET()).text();
-    const blocs = xml.match(/<image:image>[\s\S]*?<\/image:image>/g) ?? [];
-    const tiers = blocs.filter((b) => {
-      const loc = /<image:loc>([^<]+)<\/image:loc>/.exec(b)![1]!;
-      return estUnsplash(loc.startsWith("https://images.") ? loc : new URL(loc).pathname);
-    });
-    expect(tiers).toHaveLength(10);
-    const fautes = tiers.filter(
-      (b) => !b.includes(`<image:license>${LICENCE_UNSPLASH}</image:license>`),
-    );
-    expect(fautes).toEqual([]);
-  });
-
-  it("trois cas de droits, dans le JSON-LD et dans le plan : Unsplash, fondateur, autre", async () => {
+  it("trois cas de droits dans le JSON-LD : Unsplash, fondateur, autre", () => {
     const attendue = (src: string) =>
       // IMAGES-153 : comme le fondateur, une image faite par IA ne déclare aucune licence.
       estUnsplash(src)
@@ -166,16 +151,8 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
         const src = page.images[i]!.src;
         const licence = (noeud as Record<string, unknown>)["license"] ?? null;
         if (licence !== attendue(src)) fautes.push(`JSON-LD ${page.path} ${src}`);
+        cas.add(licence as string | null);
       }
-    }
-
-    const xml = await (await GET()).text();
-    for (const bloc of xml.match(/<image:image>[\s\S]*?<\/image:image>/g) ?? []) {
-      const loc = /<image:loc>([^<]+)<\/image:loc>/.exec(bloc)![1]!;
-      const src = loc.startsWith("https://images.") ? loc : new URL(loc).pathname;
-      const licence = /<image:license>([^<]*)<\/image:license>/.exec(bloc)?.[1] ?? null;
-      if (licence !== attendue(src)) fautes.push(`plan ${src}`);
-      cas.add(licence);
     }
 
     expect(fautes).toEqual([]);

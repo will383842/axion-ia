@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { estTexteModifiable, texteParDefaut } from "../apporteur-demarrage";
 import { estGabaritConnu, renderEmailTemplate } from "../index";
+import { horsOutlook } from "./hors-outlook";
 
 const URL_DOSSIER = "https://axion-ia.com/apporteur/dossier/abc123/jeton-secret-xyz";
 const NOM = "apporteur-kbis-a-deposer";
@@ -52,7 +53,7 @@ describe("l'URL (avec son jeton) ne vit que dans le href du bouton", () => {
     const r = await rendre();
     // Le texte brut porte l'adresse du bouton UNE fois (le bouton lui-même), jamais dans le corps.
     expect(nbOccurrences(r.text, "jeton-secret-xyz")).toBeLessThanOrEqual(1);
-    expect(nbOccurrences(r.html, "jeton-secret-xyz")).toBe(1);
+    expect(nbOccurrences(horsOutlook(r.html), "jeton-secret-xyz")).toBe(1);
     expect(r.html).not.toMatch(/>[^<]*https?:\/\/axion-ia\.com\/apporteur[^<]*</);
   });
 
@@ -86,14 +87,14 @@ describe("{lien} dans un texte modifié", () => {
     expect(iAvant).toBeLessThan(iBouton);
     expect(iBouton).toBeLessThan(iApres);
     expect(r.html).not.toContain("{lien}");
-    expect(nbOccurrences(r.html, "jeton-secret-xyz")).toBe(1);
+    expect(nbOccurrences(horsOutlook(r.html), "jeton-secret-xyz")).toBe(1);
   });
 
   it("{lien} au milieu d'une phrase : « le bouton ci-dessous », jamais d'URL dans le texte", async () => {
     const r = await rendre({ ...PAYLOAD, texteLibre: "Cliquez sur {lien} pour déposer." });
     expect(r.html).toContain("Cliquez sur le bouton ci-dessous pour déposer.");
     expect(nbOccurrences(r.text, "jeton-secret-xyz")).toBeLessThanOrEqual(1);
-    expect(nbOccurrences(r.html, "jeton-secret-xyz")).toBe(1);
+    expect(nbOccurrences(horsOutlook(r.html), "jeton-secret-xyz")).toBe(1);
   });
 
   it("texte réécrit sans {lien} : le bouton reste, en fin de corps", async () => {

@@ -113,7 +113,8 @@ const nextConfig: NextConfig = {
   // `needs: [build, typecheck]`), donc une erreur de types bloque toujours la mise en ligne.
   // 2026-11-08 (CI-LOT1) : Gate B (ci.yml, étape Build) pose aussi `SKIP_NEXT_TYPECHECK=true` ;
   // « Gate A · per-commit », contexte EXIGÉ, y refait `pnpm typecheck` sur le même commit.
-  // Partout ailleurs (dev, Gate C), le build garde sa vérification.
+  // 2026-12-28 : Gate C (ci.yml) aussi, comme la mise en ligne : ce tsc y épuisait la mémoire.
+  // Partout ailleurs, le build garde sa vérification.
   typescript: { ignoreBuildErrors: process.env.SKIP_NEXT_TYPECHECK === "true" },
   // P-508 — explicite (déjà default false en Next 16, mais clarté config).
   productionBrowserSourceMaps: false,

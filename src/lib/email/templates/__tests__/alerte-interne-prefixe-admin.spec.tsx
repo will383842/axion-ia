@@ -9,6 +9,7 @@ import { describe, it, expect, afterEach } from "vitest";
 
 import { renderEmailTemplate } from "../index";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import { horsOutlook } from "./hors-outlook";
 
 const AVANT = process.env["ADMIN_URL_PREFIX"];
 
@@ -38,6 +39,6 @@ describe("qualiopi-alerte-interne — le bouton vers la console", () => {
     const { html } = await renderEmailTemplate("qualiopi-alerte-interne", "fr", PAYLOAD_EXEMPLE);
     // Une seule occurrence : celle du bouton. Le repli texte du CTA (§3.8) est
     // supprimé par `ctaSecret`.
-    expect(html.split("/fr/console-prod-zz91/qualiopi/alertes").length - 1).toBe(1);
+    expect(horsOutlook(html).split("/fr/console-prod-zz91/qualiopi/alertes").length - 1).toBe(1);
   });
 });

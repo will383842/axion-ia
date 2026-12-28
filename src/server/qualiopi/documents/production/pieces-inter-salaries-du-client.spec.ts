@@ -51,6 +51,7 @@ function inscrit(
   extra: { statut?: string; financementType?: string | null; montantHtCents?: number | null } = {},
 ) {
   return {
+    id: `inscription-${nom}`,
     statut: extra.statut ?? "planifiee",
     clientId,
     financementType: extra.financementType ?? null,
@@ -128,6 +129,14 @@ beforeEach(() => {
   });
 });
 
+/** Des identifiants d'inscription, jamais un nom : ceux des seuls salariés du client. */
+const PERIMETRE = {
+  perimetreEntreprise: {
+    clientId: CLIENT,
+    inscriptions: ["inscription-Dupont", "inscription-Martin"],
+  },
+};
+
 describe.each([
   ["bipartite", produireConvention],
   ["tripartite", produireConventionTripartite],
@@ -142,6 +151,7 @@ describe.each([
     expect(data()["effectif"]).toBe(2);
     expect(data()["ecartEffectif"]).toBeNull();
     expect(JSON.stringify(data())).not.toContain("DURAND");
+    expect(generer.mock.calls[0]![0].metadata).toEqual(PERIMETRE);
   });
 
   it("🔴 INTER : un inscrit sans entreprise fait refuser, avec quoi saisir", async () => {
@@ -241,6 +251,7 @@ describe.each([
     );
     await produire("s-1");
     expect(data()["prixHt"]).toBe(1500);
+    expect(generer.mock.calls[0]![0].metadata).toBeUndefined();
     expect(fusions).not.toHaveBeenCalled();
   });
 
@@ -310,8 +321,8 @@ describe("kit OPCO", () => {
     expect(noms()).toEqual(["Alex Dupont", "Alex Martin"]);
     // 1 500 € est un prix de SIÈGE : deux sièges, sans division par l'effectif.
     expect(data()["totalResteAChargeCents"]).toBe(300_000);
-    // Marque relue avant tout renvoi du kit à l'entreprise.
-    expect(generer.mock.calls[0]![0].metadata).toEqual({ salariesDuClientSeulement: true });
+    // Périmètre relu avant tout envoi du kit à l'entreprise.
+    expect(generer.mock.calls[0]![0].metadata).toEqual(PERIMETRE);
   });
 
   it("🔴 INTER : un inscrit sans entreprise fait refuser", async () => {

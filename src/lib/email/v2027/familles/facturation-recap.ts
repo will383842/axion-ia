@@ -31,6 +31,18 @@ export function valeurLisible(v: unknown): string | null {
   return s;
 }
 
+/**
+ * Libellé d'une pièce signée, nettoyé comme dans le gabarit (`designationPiece`) : une précision entre
+ * parenthèses est une note interne, et « la pièce » (libellé par défaut) n'apprend rien au client.
+ */
+function libellePieceClient(v: unknown): string | null {
+  const s = (valeurLisible(v) ?? "")
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/^(la|le|l'|les|un|une)\s+/i, "")
+    .trim();
+  return s === "" || /^(pièce|piece|document)$/i.test(s) ? null : s;
+}
+
 const L = {
   fr: {
     numero: "Numéro",
@@ -193,7 +205,8 @@ export function recapFacturation(
       return construire(t.tDocument, [
         // Même choix que le gabarit : le numéro de devis, celui que le client connaît, sinon celui de la pièce.
         [t.numero, valeurLisible(p["numeroDevis"]) ?? p["numero"]],
-        [t.piece, p["libellePiece"]],
+        // Le libellé de la pièce n'existe qu'en français : l'anglais ne le montre pas, comme le gabarit.
+        ...(locale === "fr" ? ([[t.piece, libellePieceClient(p["libellePiece"])]] as const) : []),
       ]);
     case "autofacture-transmission":
       return construire(t.tAutofacture, [

@@ -17,6 +17,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
 import {
@@ -80,7 +81,8 @@ export default async function DemandesPage({
   let demandes: DemandeEspace[] | null = null;
   try {
     demandes = await avecGardes(await lireDemandesPourEspace(dossier.id, maintenant));
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("demandes : lecture des demandes reçues", err);
     demandes = null;
   }
   if (!fenetreAllumee && !gardeEstAllumee) {

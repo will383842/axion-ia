@@ -59,7 +59,7 @@ export async function GET(
   if (!p || !TYPES.has(p.typeMime)) return refus(404, "Pièce introuvable.");
   if (p.type === "photo" && !peutVoirPhotoApporteur(role))
     return refus(403, "Réservé aux administrateurs.");
-  const verdict = await analyserOctets(p.octets, 30_000);
+  const verdict = await analyserOctets(p.octets, 30_000, "pièce d'apporteur, à l'ouverture");
   if (verdict.issue === "infecte")
     return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
   if (verdict.issue === "indisponible") {

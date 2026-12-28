@@ -5,7 +5,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { readCv } from "@/server/careers/cv-storage";
+import { lireCvVerifie } from "@/server/careers/cv-storage";
+import { refusOuverture } from "@/server/careers/refus-ouverture";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { getClientIp } from "@/lib/client-ip";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
@@ -42,7 +43,11 @@ export async function GET(
   if (!a?.photoStoragePath) return new NextResponse("Not found", { status: 404 });
 
   try {
-    const buf = await readCv(a.photoStoragePath);
+    const lecture = await lireCvVerifie(a.photoStoragePath, "photo de candidature, à l'ouverture", {
+      dossier: { type: "JobApplication", id },
+    });
+    if (lecture.etat !== "ok") return refusOuverture(lecture.etat);
+    const buf = lecture.octets;
     // 🔑 Même raison que pour le CV : la trace est ce qui rend l'accès
     // défendable devant la CNIL.
     //

@@ -1,9 +1,10 @@
 {
   "slug": "primes-et-challenges-apporteur-d-affaires",
-  "titre": "Primes et challenges d'apporteur : comment ça marche ?",
+  "titre": "Primes et challenges d'apporteur d'affaires",
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
   "h1": "Primes et challenges : comment ça marche ?",
   "h1Accent": "challenges",
+  "accroche": "Présenter des entreprises seul dans son coin lasse vite : les challenges, libres, ajoutent un rendez-vous à suivre.",
   "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Sa prime s'ajoute à la commission selon un règlement propre, à lire dans votre espace.",
   "fil": "Primes et challenges",
   "misAJour": "2026-12-27",
@@ -264,6 +265,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Envie d'un challenge à votre rythme ?",
+    "accent": "challenge",
+    "espace": "Le règlement et les challenges en cours se lisent dans votre espace, à côté des entreprises que vous déclarez.",
+    "pageWeb": "Que vous participiez ou non, votre page web reste le relais pour les dirigeants que vos échanges ont intéressés.",
+    "carte": "Avant de lancer vos présentations, préparez une carte à imprimer : elle accompagne chaque dirigeant que vous rencontrez."
+  },
   "premierClient": {
     "intertitre": "Comment prendre de l'élan pour un challenge ?",
     "accent": "l'élan",

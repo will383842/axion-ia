@@ -1,10 +1,11 @@
 {
   "slug": "ancien-banquier-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Ancien chargé d'affaires en banque : et maintenant ?",
+  "titre": "Ancien banquier : devenir apporteur d'affaires ?",
   "description": "Vous avez suivi des dirigeants depuis une agence ou un centre d'affaires : ce que ce carnet permet, et ce que le contrat demande avant de les présenter.",
   "h1": "Ancien chargé d'affaires en banque : et maintenant ?",
   "h1Accent": "maintenant",
+  "accroche": "Des années à suivre des dirigeants, et aujourd'hui ce carnet ne rapporte rien : il peut reprendre de la valeur.",
   "reponse": "Vous connaissez des dirigeants et la façon dont leurs entreprises tournent. Avec un SIREN actif, vous pouvez les présenter à Axion-IA.com.",
   "chapo": "Vos conversations avec des dirigeants ont de la valeur : chaque entreprise présentée qui achète vous ouvre une commission.",
   "fil": "Ancien banquier",
@@ -258,6 +259,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que faire de votre carnet de dirigeants ?",
+    "accent": "carnet",
+    "espace": "Dans votre espace, chaque dirigeant revu et déclaré a sa ligne, à part des dossiers que vous avez connus à la banque.",
+    "pageWeb": "Les dirigeants qui vous ont connu au guichet découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
+    "carte": "Lors d'un déjeuner ou d'un salon, la carte à imprimer remplace l'ancienne et dit simplement ce que vous faites désormais."
+  },
   "premierClient": {
     "intertitre": "Qui revoir après la banque ?",
     "accent": "après la banque",

@@ -153,6 +153,8 @@ describe("interrupteur des pages", () => {
       "porte-apporteur",
       // Lot 12 :
       "landing-qr",
+      // Lot 13 :
+      "portail",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",

@@ -26,12 +26,17 @@ export const TEXTES_CARNET = {
   enregistrer: "Enregistrer",
 
   declarer: "Déclarer",
+  ajouterAuCarnet: "Ajouter à mon carnet",
   modifierEntreprise: "Modifier l'entreprise",
   ajouterPersonne: "Ajouter une personne",
   retirer: "Retirer cette entreprise",
   avertissementRetrait:
     "Elle sortira de votre carnet. Les personnes notées dessous seront effacées, sans retour possible.",
   confirmerRetrait: "Retirer de mon carnet",
+
+  gestes: "Modifier ou effacer",
+  effaceSurDemande:
+    "À la demande de la personne concernée, sa fiche a été effacée de votre carnet le",
 
   modifierPersonne: "Modifier la fiche",
   effacerPersonne: "Effacer la fiche",

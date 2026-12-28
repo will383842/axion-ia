@@ -22,6 +22,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { adresseCorrespondAClientConnu } from "@/server/reviews/client-connu";
 import { Ban } from "lucide-react";
+import { estPublieSansPhoto, TEXTE_PUBLIE_SANS_PHOTO } from "@/lib/reviews/publication-sans-photo";
 import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
 
 export const dynamic = "force-dynamic";
@@ -84,6 +85,11 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
       {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error mb-[var(--space-admin-4)]">
           {erreur}
+        </p>
+      ) : null}
+      {estPublieSansPhoto(sp["publie"]) ? (
+        <p role="status" className="admin-alert admin-alert-warning mb-[var(--space-admin-4)]">
+          {TEXTE_PUBLIE_SANS_PHOTO}
         </p>
       ) : null}
 
@@ -196,6 +202,15 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
                   className="rounded-lg object-cover"
                 />
                 <p className="admin-meta-small mt-1">Type : {r.photoKind ?? "—"}</p>
+                {r.photoUrl === null ? (
+                  <p className="admin-meta-small mt-1">
+                    {r.status === "published" ? "Fournie, non publiée. " : null}
+                    {/* Pas de <Link> : la route sert un fichier, ou dit pourquoi elle le refuse. */}
+                    <a href={photoSrc} target="_blank" rel="noreferrer" className="admin-link">
+                      Ouvrir la photo
+                    </a>
+                  </p>
+                ) : null}
                 <form action={removePhotoForm} className="mt-2">
                   <input type="hidden" name="id" value={r.id} />
                   <button type="submit" className="admin-button-ghost admin-button-ghost-danger">

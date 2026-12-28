@@ -5,7 +5,7 @@
 // Williams décide famille par famille (D8). Pour décider, il lui faut VOIR les 216 e-mails dans la nouvelle
 // mise en page, côte à côte, sans en envoyer un seul. Cette page les rend tous avec le châssis 2027
 // (`apercu2027: true`) à partir du jeu de données fictif de l'aperçu des gabarits. Elle ne dépend PAS de
-// l'interrupteur : il reste éteint, un destinataire ne voit rien changer.
+// l'interrupteur (en service pour les huit familles depuis le 28/12/2026).
 //
 // ## Ce qu'elle garantit
 //
@@ -119,7 +119,7 @@ export default async function PlancheEmails2027Page({
         title="Planche des e-mails 2027"
         description={`${vignettes.length} e-mail${vignettes.length > 1 ? "s" : ""} rendu${
           vignettes.length > 1 ? "s" : ""
-        } dans le nouveau châssis, avec des données fictives. Rien n'est envoyé ; l'interrupteur reste éteint.`}
+        } dans le nouveau châssis, avec des données fictives. Rien n'est envoyé.`}
         actions={
           <Link
             href={`/fr/${adminPrefix}/emails/gabarits`}
