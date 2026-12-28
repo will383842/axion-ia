@@ -2,6 +2,9 @@
 export const TEXTES_ACCUEIL_V10 = {
   phraseHeros: "Voici ce qui compte aujourd'hui pour vos entreprises.",
   declarer: "Déclarer une entreprise",
+  aVotreRythme: "À votre rythme.",
+  // L'en-tête de la feuille de calendrier : avec le jour et le mois, lit « au plus tard le 10 janvier 2027 ».
+  auPlusTardLe: "au plus tard le",
   activiteTitre: "Mon activité en bref",
   activitePeriode: "Les six derniers mois de versements",
   prochainVersement: "Prochain versement",
