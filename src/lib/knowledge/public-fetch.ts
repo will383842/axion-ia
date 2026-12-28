@@ -21,7 +21,7 @@ import { prisma } from "@/lib/prisma";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { sansSourceInterne } from "./sans-source-interne";
 import { extractSources } from "./article-enrich";
-import type { Prisma } from "../../../prisma/generated/client";
+import type { KbAudience, Prisma } from "../../../prisma/generated/client";
 
 const FR_LOCALE = "fr" as const;
 
@@ -32,10 +32,14 @@ const FR_LOCALE = "fr" as const;
  * pour qu'un nouveau reader (ex. maillage KB→KB) ne puisse pas diverger et
  * fuiter des drafts/team. Cf. en-tête de fichier.
  */
-export function publicEntryFilter(now: Date): Prisma.KnowledgeEntryWhereInput {
+export function publicEntryFilter(
+  now: Date,
+  audiences?: ReadonlyArray<KbAudience>,
+): Prisma.KnowledgeEntryWhereInput {
   return {
     status: "published",
-    audience: "public",
+    // Audience « public » par défaut ; seule « Mes ressources » y ajoute « client ».
+    audience: audiences ? { in: [...audiences] } : "public",
     confidentiality: "public",
     deletedAt: null,
     publishedAt: { lte: now },
