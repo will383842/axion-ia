@@ -7,15 +7,26 @@ import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
 import { Icone } from "../icones";
 import { PhotoCadre } from "../photo/PhotoCadre";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
+import { TEXTES_CADRE as CADRE } from "../textes-v10/cadre";
 
 export function HerosAccueil({ prenom, contexte }: { prenom: string; contexte: ContexteEspace }) {
   return (
     <section className="bg-sand mt-4 flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-      <PhotoCadre
-        nom={prenom}
-        dossier={estConsole(contexte) ? null : { id: contexte.id, jeton: contexte.jeton }}
-        className="size-16 text-[24px]"
-      />
+      {estConsole(contexte) ? (
+        <PhotoCadre nom={prenom} dossier={null} className="size-16 text-[24px]" />
+      ) : (
+        <a
+          href={`${contexte.base}/photo`}
+          aria-label={CADRE.maPhoto}
+          className="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid"
+        >
+          <PhotoCadre
+            nom={prenom}
+            dossier={{ id: contexte.id, jeton: contexte.jeton }}
+            className="size-16 text-[24px]"
+          />
+        </a>
+      )}
       <p className="text-fg min-w-0 flex-1 basis-[16rem] text-[18px] leading-relaxed">
         {T.phraseHeros}
       </p>

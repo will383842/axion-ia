@@ -10,6 +10,7 @@ export const SUJETS_AIDE = [
   { cle: "entreprise", libelle: "Une entreprise présentée" },
   { cle: "commissions", libelle: "Mes commissions" },
   { cle: "page", libelle: "Ma page web" },
+  { cle: "donnees", libelle: "Mes données personnelles" },
   { cle: "autre", libelle: "Autre" },
 ] as const;
 

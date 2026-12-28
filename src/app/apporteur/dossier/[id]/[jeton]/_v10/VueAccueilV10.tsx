@@ -78,6 +78,7 @@ import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
+import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenantPage";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Carte } from "./blocs/Carte";
 import { lireVosChallenges } from "./challenge/lecture";
@@ -206,6 +207,7 @@ export async function VueAccueilV10({
     slugProvisoire,
     demandesAppel,
     encartAvenantAppel,
+    encartAvenantPage,
     vueEmail,
     afficheAllumee,
   ] = await Promise.all([
@@ -243,6 +245,7 @@ export async function VueAccueilV10({
     // Demandes d'appel et avenant « option d'appel » : jamais en console (aucun geste possible).
     enConsole ? Promise.resolve(null) : demandesDAppel(dossier.id, maintenant),
     enConsole ? Promise.resolve(null) : lireEtatEncartAvenantAppel(dossier.id),
+    enConsole ? Promise.resolve(false) : lireEncartAvenantPage(dossier.id),
     // Lu seulement au retour d'un changement d'adresse : sinon la carte vit dans « Mon compte ».
     enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
@@ -375,6 +378,7 @@ export async function VueAccueilV10({
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}
         {vueEmail && !enConsole ? (
           <MonAdresseEmail
             id={dossier.id}
@@ -384,7 +388,12 @@ export async function VueAccueilV10({
             console={false}
           />
         ) : null}
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
+            (les trois liens restent dans l'Aide). */}
+        {pourDemarrer &&
+        !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
+          <BlocPourDemarrer etapes={pourDemarrer} v10 />
+        ) : null}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (

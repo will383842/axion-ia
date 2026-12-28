@@ -66,12 +66,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Le résumé de la carte annonce le lien, qui est dans le détail.",
   },
   {
-    manque: "mes-commissions | information | jours restants",
-    ligne: "V-04",
-    depuis,
-    dossiers: ["preavis", "resilie", "signe"],
-  },
-  {
     manque: "entreprises | lien | #declarer",
     ligne: "FORME",
     depuis,

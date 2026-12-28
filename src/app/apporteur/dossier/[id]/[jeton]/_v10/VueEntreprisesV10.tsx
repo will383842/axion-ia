@@ -22,9 +22,10 @@ import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
-import type { DepuisCarnet } from "../DeclarationEntreprise";
+import type { DepuisCarnet, Prerempli } from "../DeclarationEntreprise";
 import { EtatVide } from "./blocs/EtatVide";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
+import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
@@ -55,6 +56,7 @@ export async function VueEntreprisesV10({
   declaration?: (
     lignes: ReturnType<typeof lignesComment>,
     depuisCarnet?: DepuisCarnet,
+    prerempli?: Prerempli,
   ) => React.ReactNode;
   /** `?etat=` brut : « suivre », « protegees », « terminees » ; toute autre valeur ne filtre rien. */
   etat?: string | undefined;
@@ -114,10 +116,14 @@ export async function VueEntreprisesV10({
     RESERVATION_PROVISOIRE_JOURS,
     reservation2_11,
   );
+  // Depuis « Mon carnet », ou depuis « Déclarer cette entreprise » (Trouver, Vérifier, demandes).
+  const choisi =
+    contexte.mode === "apporteur" ? await lirePreremplissage(dossier.id, declarer) : null;
   const depuisCarnet =
-    contexte.mode === "apporteur"
+    choisi?.depuisCarnet ??
+    (contexte.mode === "apporteur"
       ? await lireDepuisCarnet(dossier.id, contexte.jeton, declarer)
-      : null;
+      : null);
   // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
   // qu'on vient de lire), et seulement si le groupe est affiché.
   const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
@@ -194,7 +200,7 @@ export async function VueEntreprisesV10({
           contexte={contexte}
           formulaire={
             declaration && contexte.mode === "apporteur"
-              ? declaration(lignes, depuisCarnet ?? undefined)
+              ? declaration(lignes, depuisCarnet ?? undefined, choisi?.prerempli)
               : null
           }
         />

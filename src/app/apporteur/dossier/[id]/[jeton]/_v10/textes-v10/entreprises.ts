@@ -14,9 +14,11 @@ export const TEXTES_ENTREPRISES = {
   ongletEchanges: "Mes échanges",
 
   declarer: "Déclarer une entreprise",
+  declarerCette: "Déclarer cette entreprise",
+  voirMesDeclarations: "Voir mes déclarations",
   etiquetteResume: "Résumé de mes entreprises",
   tuileSuivre: "À suivre en ce moment",
-  tuileProtegees: "Réservées et confirmées",
+  tuileProtegees: "Réservées et protégées",
   tuileTerminees: "Terminées",
   voirToutes: "Voir toutes mes entreprises",
   filtreVide: "Aucune entreprise dans cette liste pour l'instant.",
@@ -25,7 +27,7 @@ export const TEXTES_ENTREPRISES = {
 
   /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
   groupeSuivre: "À suivre en ce moment",
-  groupeProtegees: "Réservées et confirmées",
+  groupeProtegees: "Réservées et protégées",
   groupeTerminees: "Terminées",
   groupeIndisponibles: "Pas disponible",
 

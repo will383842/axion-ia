@@ -170,7 +170,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
         ),
         l(
           "Vos entreprises",
-          ": vous les déclarez en 5 minutes. Vous suivez où en est chacune (« À l'étude », « Réservée jusqu'au… », « Confirmée ») et si la prestation est commandée, puis réalisée.",
+          ": vous les déclarez en 5 minutes. Vous suivez où en est chacune (« Reçue, en vérification », « Réservée jusqu'au… », « Protégée ») et si la prestation est commandée, puis réalisée.",
         ),
         l(
           "Vos commissions",

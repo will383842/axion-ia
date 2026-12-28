@@ -59,7 +59,7 @@ export const TEXTES_CARNET = {
   attente: "Envoi en attente, rien à refaire.",
   echec: "L'envoi n'a pas abouti. Notre équipe est prévenue.",
   transmisLe: "Transmis le",
-  prisEnCompte: "Pris en compte",
+  prisEnCompte: "Reçu par notre équipe",
   copieGardee:
     "Retirer ou effacer cette fiche ici ne retire pas ce que vous avez déjà transmis à Axion-IA.com.",
 

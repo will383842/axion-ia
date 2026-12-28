@@ -37,6 +37,7 @@ import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
   composerAdresse,
+  etatAvantReponse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
@@ -140,7 +141,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         id: p.id,
         denomination: p.denomination,
         recueAt: p.recueAt,
-        etat: pris ? "reservee" : e.etat,
+        etat: pris ? "reservee" : etatAvantReponse(e.etat, p.contactEnvoyeAt, pris),
         jusquAu: pris && suspendue ? null : e.jusquAu,
         joursRestants: pris ? null : (e.joursRestants ?? null),
         ...(pris ? { rendezVousPris: true as const } : {}),

@@ -172,7 +172,7 @@ export function VueStats({
   const lignesEntonnoir = [
     { libelle: "Déclarées", n: vue.entonnoir.declarees, fond: "bg-mocha text-mocha-fg" },
     {
-      libelle: "Validées (rendez-vous tenu)",
+      libelle: "Protégées (rendez-vous tenu)",
       n: vue.entonnoir.validees,
       fond: "bg-terracotta text-white",
     },

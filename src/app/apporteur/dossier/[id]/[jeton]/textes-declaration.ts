@@ -55,6 +55,12 @@ export const TEXTES_DECLARATION = {
   resteJours: (n: number, date: string) =>
     `Il reste ${n} ${n > 1 ? "jours" : "jour"} pour un rendez-vous (jusqu'au ${date})`,
   dernierJour: "Dernier jour : un rendez-vous réservé avant minuit compte.",
+  // Équipe pas encore répondu : la date et les jours dus par le contrat, au conditionnel.
+  siAVous: (date: string) => `si la réservation vous revient, elle court jusqu'au ${date}`,
+  siAVousResteJours: (n: number, date: string) =>
+    `si la réservation vous revient, il reste ${n} ${n > 1 ? "jours" : "jour"} (jusqu'au ${date})`,
+  siAVousDernierJour: "si la réservation vous revient, c'est le dernier jour",
+  protegeeDepuis: (date: string) => `depuis le ${date}`,
   // Rendez-vous pris et pas encore validé (N8) : remplace le compte à rebours.
   rendezVousPris: "Rendez-vous pris",
   prestationEnAttente: "Prestation commandée, en attente de réalisation",
@@ -66,8 +72,8 @@ export const TEXTES_DECLARATION = {
 
 /**
  * UNE seule phrase d'état pour « Vos déclarations » ET « Mes commissions » : « Réservée jusqu'au … »,
- * « Terminée le … », « Validée, à vous jusqu'au … » (jamais « Expirée jusqu'au »). `formatDate` est
- * le format de date de l'écran ; `valideeLe` (facultatif) s'ajoute à « Validée » sans répéter le mot.
+ * « Terminée le … », « Protégée …, à vous jusqu'au … » (jamais « Expirée jusqu'au »). `formatDate` est
+ * le format de date de l'écran ; `valideeLe` (facultatif) s'ajoute à « Protégée » sans répéter le mot.
  */
 export function texteEtat(
   etat: EtatDeclaration,
@@ -81,7 +87,8 @@ export function texteEtat(
   const d = formatDate(jusquAu);
   if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
   if (etat === "validee")
-    return `${valideeLe ? `${base} ${T.leDate(formatDate(valideeLe))}` : base}, ${T.aVousJusquAu(d)}`;
+    return `${valideeLe ? `${base} ${T.protegeeDepuis(formatDate(valideeLe))}` : base}, ${T.aVousJusquAu(d)}`;
+  if (etat === "a_l_etude") return `${base} · ${T.siAVous(d)}`;
   return `${base} ${T.jusquAu(d)}`;
 }
 
@@ -108,6 +115,12 @@ export function texteEtatAvecReste(
     return joursRestants === 0
       ? `${base} · ${T.dernierJour}`
       : `${base} · ${T.resteJours(joursRestants, formatDate(jusquAu))}`;
+  }
+  if (etat === "a_l_etude" && jusquAu && typeof joursRestants === "number") {
+    const base = LIBELLE_ETAT_DECLARATION.a_l_etude;
+    return joursRestants === 0
+      ? `${base} · ${T.siAVousDernierJour}`
+      : `${base} · ${T.siAVousResteJours(joursRestants, formatDate(jusquAu))}`;
   }
   return texteEtat(etat, jusquAu, formatDate);
 }

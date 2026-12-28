@@ -13,7 +13,7 @@ import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { estFactureRecue } from "./facture-recue-regles";
-import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
+import { etatAvantReponse, etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
 import {
   etatPrincipal,
   facettesCommission,
@@ -639,7 +639,7 @@ export function assemblerEspaceCommissions(e: {
     // Terme passé mais rendez-vous à trancher : l'échéance est suspendue, l'entreprise reste réservée.
     const suspendue = etat.etat === "expiree" && !!r;
     const pris = (etat.etat === "reservee" || suspendue) && (e.rendezVousPris?.has(p.id) ?? false);
-    const affiche = pris ? "reservee" : etat.etat;
+    const affiche = pris ? "reservee" : etatAvantReponse(etat.etat, p.contactEnvoyeAt, pris);
     const jusquAu = pris && suspendue ? null : etat.jusquAu;
     entreprises.push({
       cle: `e${i}`,

@@ -24,6 +24,7 @@ import {
   EncartAvenantAppel,
   lireEtatEncartAvenantAppel,
 } from "../avenant-appel/EncartAvenantAppel";
+import { lireDeclarables } from "../_v10/declarer/lire";
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -120,6 +121,7 @@ export default async function DemandesPage({
         refus={refus}
         resultat={resultat}
         messageDisponible={messageDisponible}
+        declarables={await lireDeclarables(dossier.id, demandes)}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 

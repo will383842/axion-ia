@@ -7,7 +7,7 @@ import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
-import { ApercuFiche } from "./ApercuFiche";
+import { VignetteFiche } from "./VignetteFiche";
 import { LiensImprimeur } from "./LiensImprimeur";
 
 /** Une fiche du catalogue : aperçu, titre, quand, format, lien vers le PDF existant. Serveur. */
@@ -25,7 +25,7 @@ export function CarteSupport({
       className="bg-paper border-border flex min-w-0 gap-4 rounded-2xl border p-5"
     >
       <div className="w-24 shrink-0">
-        <ApercuFiche fiche={fiche} />
+        <VignetteFiche fiche={fiche} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {fiche.audience === "apporteur" ? (

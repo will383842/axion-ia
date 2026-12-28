@@ -9,7 +9,9 @@ import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
+import { BoutonCopier } from "./BoutonCopier";
 import { BoutonRedemander } from "./BoutonRedemander";
+import { PartagerAdresse } from "./PartagerAdresse";
 import { EtapesMaPage, etatAffiche } from "./EtapesMaPage";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import { Picto } from "./Pictos";
@@ -159,6 +161,11 @@ export function MaPageV2({
             {enLigne.adresse}
           </a>
         </p>
+        {/* AO-M09 : l'adresse publique seule, à copier ou à partager. */}
+        <div className="flex flex-wrap gap-3">
+          <BoutonCopier texte={enLigne.adresse} libelle={L.copier} copie={L.copiee} />
+          <PartagerAdresse adresse={enLigne.adresse} libelle={L.partager} copie={L.copiee} />
+        </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- QR en data:, rien à optimiser */}
         <img src={enLigne.svg} alt={L.qrAlt} width="200" height="200" className="mt-4" />
         <div className="mt-2 flex flex-col">
