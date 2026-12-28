@@ -65,13 +65,13 @@
   color: var(--color-fg);
   font-weight: 800;
 }
+/* Repères : tous visibles au téléphone, sans défilement de côté (inaccessible au clavier). */
 .p27 .cfo-reperes {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin: var(--s-2) calc(var(--gutter) * -1) 0;
-  padding: 2px var(--gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin: var(--s-2) 0 0;
+  padding: 2px 0;
   list-style: none;
 }
 .p27 .cfo-reperes li {
@@ -179,12 +179,6 @@
   }
   .p27 .cfo-appui {
     font-size: 1.25rem;
-  }
-  .p27 .cfo-reperes {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
   }
 }
 

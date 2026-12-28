@@ -230,6 +230,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "dans la partie « candidatures » de cet export, avec votre dossier de candidature.",
   },
   {
+    // Lot « e-mails non rangés » (2026-12-28) : lus par la route d'export, déchiffrés par `rgpd-echanges.ts`.
+    modele: "EmailNonRange",
+    motif:
+      "vos messages reçus dans notre boîte et pas encore rattachés à un dossier (date, objet, court " +
+      "extrait) sont rendus à part, dans la partie « emailsNonRanges » de cet export.",
+  },
+  {
     // Réseau d'apporteurs (2026-10-05) : la liste des pièces est rendue, pas leurs octets.
     modele: "PieceApporteurContenu",
     motif:
@@ -377,19 +384,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
 ];
 
-/**
- * Modèles du changement d'IBAN : déclarés ci-dessus pour la garde de concordance, mais NON annoncés dans la
- * notice de l'export tant que la fonction n'est pas en service (lot 8 du chantier : durées arrêtées, allumage).
- * Une notice ne promet pas un droit d'accès sur des données que personne ne collecte encore.
- * Au lot 8 : vider cette liste.
- */
-export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
-  "ApporteurChangementIban",
-  "ApporteurChangementIbanRib",
-  "ApporteurIbanHistorique",
-  "ApporteurVirementCompte",
-];
-
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   // M-CH2 : à retirer avec leur export (lot 5-D12).
@@ -409,9 +403,7 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
 export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.filter(
-  (e) =>
-    !MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8.includes(e.modele) &&
-    !MODELES_CHALLENGES_HORS_NOTICE.includes(e.modele),
+  (e) => !MODELES_CHALLENGES_HORS_NOTICE.includes(e.modele),
 ).map((e) => `dossier client — ${e.modele} (${e.motif})`);
 
 export interface ExportDossierClient {

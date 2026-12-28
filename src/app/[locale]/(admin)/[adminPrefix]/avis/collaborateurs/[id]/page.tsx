@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { detailAvisCollaborateur } from "@/features/admin-avis-collaborateurs/actions";
 import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
+import { estPublieSansPhoto, TEXTE_PUBLIE_SANS_PHOTO } from "@/lib/reviews/publication-sans-photo";
 import { MENTION_COLLABORATEUR } from "@/lib/reviews/collaborateurs-pages";
 import { archiverForm, masquerForm, publierForm, refuserForm, repondreForm } from "../actions-form";
 
@@ -57,6 +58,11 @@ export default async function AvisCollaborateurDetailPage({ params, searchParams
           {erreur}
         </p>
       ) : null}
+      {estPublieSansPhoto(sp["publie"]) ? (
+        <p role="status" className="admin-alert admin-alert-warning mb-[var(--space-admin-4)]">
+          {TEXTE_PUBLIE_SANS_PHOTO}
+        </p>
+      ) : null}
 
       <div className="grid gap-[var(--space-admin-5)] lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-[var(--space-admin-5)]">
@@ -77,7 +83,9 @@ export default async function AvisCollaborateurDetailPage({ params, searchParams
                 {a.photoUrl
                   ? "Publiée"
                   : a.photoStoragePath
-                    ? "Fournie, publiée à la validation"
+                    ? a.status === "published"
+                      ? "Fournie, non publiée"
+                      : "Fournie, publiée à la validation"
                     : "Aucune (avatar automatique)"}
               </dd>
               <dt>Consentement</dt>

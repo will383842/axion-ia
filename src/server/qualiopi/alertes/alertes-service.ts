@@ -17,6 +17,19 @@ import { prisma } from "@/lib/prisma";
 import type { AlerteNiveau, AlerteSysteme } from "../../../../prisma/generated/client";
 import { evaluerAlertesDetaille } from "./evaluateur";
 import { ALERTE_CATALOGUE } from "./catalogue";
+import { fermerAvecMotif } from "./fermer-avec-motif";
+import { fermerDemandesDeContratServies } from "./fermeture-contrat-demande";
+import {
+  CLE_MOTIF,
+  CODES_REGROUPES,
+  enObjet,
+  MOTIF_CONDITION_DISPARUE,
+  MOTIF_ESSAI,
+  MOTIF_PLUS_CONSTATE,
+  MOTIF_REGROUPEE,
+} from "@/lib/alertes/motif-fermeture";
+import { CODES_FERMES_PAR_REPONSE_ECRITE } from "@/server/qualiopi/adaptation/automatique/alertes-adaptation";
+import { ciblesDEssai, viseUnEssai } from "@/server/qualiopi/essai/cibles-essai";
 import { estUuid, normaliserCibleId } from "@/lib/alertes/cible-id";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -256,11 +269,21 @@ export async function creerOuActualiser(rawInput: AlerteInput): Promise<AlerteSy
  */
 export async function resoudreAlertesParCode(codes: readonly string[]): Promise<number> {
   if (isStub() || codes.length === 0) return 0;
-  const { count } = await prisma.alerteSysteme.updateMany({
-    where: { code: { in: [...codes] }, resolue: false },
-    data: { resolue: true, resolueAt: new Date() },
+  const where = { code: { in: [...codes] }, resolue: false };
+  // Les alertes avec métadonnées d'abord, une par une, pour ne rien écraser.
+  const ouvertes = await prisma.alerteSysteme.findMany({
+    where,
+    select: { id: true, metadata: true },
   });
-  return count;
+  const avecMetadonnees = (ouvertes ?? []).filter(
+    (a) => Object.keys(enObjet(a.metadata)).length > 0,
+  );
+  const fermees = await fermerAvecMotif(avecMetadonnees, MOTIF_PLUS_CONSTATE);
+  const { count } = await prisma.alerteSysteme.updateMany({
+    where,
+    data: { resolue: true, resolueAt: new Date(), metadata: { [CLE_MOTIF]: MOTIF_PLUS_CONSTATE } },
+  });
+  return fermees + count;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -330,9 +353,28 @@ export async function listAlertes(options?: ListAlertesOptions): Promise<AlerteS
  * l'écart ne pouvait que croître : une pastille qu'on ne peut pas faire
  * redescendre cesse d'être un signal.
  */
-export async function countNonLues(): Promise<number> {
+export async function countNonLues(opts?: {
+  /** Codes laissés de côté : déjà comptés ailleurs dans le même total. */
+  readonly sauf?: readonly string[];
+}): Promise<number> {
   if (isStub()) return 0;
-  return prisma.alerteSysteme.count({ where: { lu: false, resolue: false } });
+  return prisma.alerteSysteme.count({
+    where: {
+      lu: false,
+      resolue: false,
+      ...(opts?.sauf !== undefined ? { code: { notIn: [...opts.sauf] } } : {}),
+    },
+  });
+}
+
+/** Les dernières alertes fermées, pour consultation : la plus récemment fermée d'abord. */
+export async function listAlertesResolues(limit: number): Promise<AlerteSysteme[]> {
+  if (isStub()) return [];
+  return prisma.alerteSysteme.findMany({
+    where: { resolue: true, resolueAt: { not: null } },
+    orderBy: [{ resolueAt: "desc" }],
+    take: limit,
+  });
 }
 
 /**
@@ -490,6 +532,62 @@ export async function lireDernierBalayage(): Promise<EtatDernierBalayage | null>
   }
 }
 
+/** Vrai si le message liste un code (`CODE « titre »`) absent de l'ancien. */
+function aUnElementNouveau(avant: string, apres: string): boolean {
+  const codes = (m: string) => Array.from(m.matchAll(/(\S+) «/g), (t) => t[1] ?? "");
+  const connus = new Set(codes(avant));
+  return codes(apres).some((c) => !connus.has(c));
+}
+
+/**
+ * Types dont les alertes d'essai se ferment ici. Factures, réclamations et devis
+ * n'y sont pas : l'évaluateur ne les signale plus, et la fermeture automatique suit.
+ */
+const TYPES_FERMES_SUR_ESSAI = [
+  "TrainingSession",
+  "Enrollment",
+  "DocumentGenere",
+  "DossierFinancement",
+];
+
+/**
+ * Ferme les alertes ouvertes dont la cible est un essai, y compris les codes à
+ * fermeture humaine (`resolutionAuto: false`), que la fermeture automatique ne
+ * touche jamais. Exception : les codes qui ne se ferment que par une réponse écrite.
+ *
+ * Fail-soft : en panne, rien ne se ferme et la synchronisation continue.
+ *
+ * @returns le nombre d'alertes fermées.
+ */
+async function fermerAlertesDEssai(): Promise<number> {
+  try {
+    const ouvertes = await prisma.alerteSysteme.findMany({
+      where: {
+        resolue: false,
+        cibleType: { in: TYPES_FERMES_SUR_ESSAI },
+        code: { notIn: [...CODES_FERMES_PAR_REPONSE_ECRITE] },
+      },
+      select: { id: true, code: true, cibleType: true, cibleId: true, metadata: true },
+    });
+    const essais = await ciblesDEssai(ouvertes);
+    const aFermer = ouvertes.filter((a) => viseUnEssai(a, essais));
+    if (aFermer.length === 0) return 0;
+
+    const count = await fermerAvecMotif(aFermer, MOTIF_ESSAI);
+    console.warn(
+      `[alertes-service] ${count} alerte(s) de session d'essai fermée(s) ` +
+        `(${[...new Set(aFermer.map((a) => a.code))].join(", ")})`,
+    );
+    return count;
+  } catch (err) {
+    console.error(
+      "[alertes-service] fermeture des alertes d'essai impossible (fail-soft) :",
+      err instanceof Error ? err.message : String(err),
+    );
+    return 0;
+  }
+}
+
 /**
  * Évalue les alertes, crée les nouvelles et résout automatiquement celles dont
  * la condition a disparu.
@@ -630,9 +728,17 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
       if (ligne.titre === c.titre && ligne.message === c.message && ligne.niveau === c.niveau) {
         continue;
       }
+      // Alerte unique pour plusieurs éléments : un élément nouveau doit se voir, même si elle a été lue.
+      const nouveau =
+        CODES_REGROUPES.includes(c.code) && aUnElementNouveau(ligne.message, c.message);
       await prisma.alerteSysteme.update({
         where: { id: ligne.id },
-        data: { titre: c.titre, message: c.message, niveau: c.niveau },
+        data: {
+          titre: c.titre,
+          message: c.message,
+          niveau: c.niveau,
+          ...(nouveau ? { lu: false } : {}),
+        },
       });
       rafraichies++;
     }
@@ -645,6 +751,12 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
     }
   }
 
+  // Avant la sortie ci-dessous : cette fermeture lit le drapeau de la cible, pas
+  // l'absence d'une candidate, une règle en échec ne la fausse donc pas.
+  const essaisFermes = await fermerAlertesDEssai();
+  // Même chose pour les demandes de contrat : leur preuve est au dossier, pas dans le balayage.
+  const surPreuve = essaisFermes + (await fermerDemandesDeContratServies());
+
   // 🔴 Une règle en échec (fail-soft) ne produit AUCUNE candidate : résoudre
   // « ce qui n'est plus signalé » effacerait alors en masse toutes les alertes
   // ouvertes de ses codes — un timeout DB un matin suffirait. Créations
@@ -653,7 +765,7 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
     console.warn(
       `[alertes-service] résolution auto SUSPENDUE ce tour : ${reglesEnEchec.length} règle(s) en échec (${reglesEnEchec.join(", ")})`,
     );
-    return { crees, resolues: 0, tronquees, rafraichies, reglesEnEchec };
+    return { crees, resolues: surPreuve, tronquees, rafraichies, reglesEnEchec };
   }
 
   // Résolution automatique : codes à resolutionAuto=true dont la condition
@@ -682,7 +794,7 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
       code: { in: codesAutoResolution },
       resolue: false,
     },
-    select: { id: true, code: true, cibleId: true },
+    select: { id: true, code: true, cibleId: true, metadata: true },
   });
 
   // ── T3a — UN `updateMany`, plus un `update` par alerte ────────────────────
@@ -692,17 +804,23 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
   // laissait le compteur `resolues` mentir sur ce qui avait réellement été
   // écrit. Une seule commande est à la fois plus rapide et plus honnête —
   // elle réussit entièrement ou échoue franchement.
-  const aResoudre = alertesOuvertes
-    .filter((a) => !actifSet.has(`${a.code}::${a.cibleId ?? "null"}`))
-    .map((a) => a.id);
+  const aResoudre = alertesOuvertes.filter(
+    (a) => !actifSet.has(`${a.code}::${a.cibleId ?? "null"}`),
+  );
+  // Une commande par motif (deux au plus), hors alertes qui portent déjà des métadonnées.
+  const estRegroupee = (a: { code: string; cibleId: string | null }) =>
+    a.cibleId !== null && CODES_REGROUPES.includes(a.code);
+  const regroupees = aResoudre.filter(estRegroupee);
+  const disparues = aResoudre.filter((a) => !estRegroupee(a));
+  const resolues =
+    (await fermerAvecMotif(regroupees, MOTIF_REGROUPEE)) +
+    (await fermerAvecMotif(disparues, MOTIF_CONDITION_DISPARUE));
 
-  const { count: resolues } =
-    aResoudre.length > 0
-      ? await prisma.alerteSysteme.updateMany({
-          where: { id: { in: aResoudre } },
-          data: { resolue: true, resolueAt: new Date() },
-        })
-      : { count: 0 };
-
-  return { crees, resolues, tronquees, rafraichies, reglesEnEchec };
+  return {
+    crees,
+    resolues: resolues + surPreuve,
+    tronquees,
+    rafraichies,
+    reglesEnEchec,
+  };
 }

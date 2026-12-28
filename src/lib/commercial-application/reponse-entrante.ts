@@ -167,7 +167,7 @@ export function estTableOuColonneAbsente(e: unknown): boolean {
 export function lienZoho(
   dc: string,
   zohoMessageId: string,
-  dossier: "inbox" | "sent" = "inbox",
+  dossier: "inbox" | "sent" | "spam" = "inbox",
 ): string {
   return `https://mail.zoho.${dc}/zm/#mail/folder/${dossier}/p/${encodeURIComponent(zohoMessageId)}`;
 }

@@ -100,6 +100,16 @@ export interface LigneAvancement {
   /** « Primes en tout » ; nul tant qu'aucune prime n'est enregistrée, ou si elle n'est pas retenue. */
   totalEnregistreHtCents: number | null;
   cumulMention: boolean;
+  /** Avenant refusé avant la publication : le challenge ne s'ouvre qu'avec l'avenant, jusqu'au dernier jour. */
+  avenantRequis?: true;
+  /** Contrat sans avenant : le versement se fait sur la facture de la personne. */
+  surSaFacture?: true;
+  /** Montant corrigé à la main par l'équipe. */
+  corrigee?: true;
+  /** Une somme validée est suspendue, ou attend des pièces. */
+  suspendue?: true;
+  /** Dates de la prime elle-même, quand aucun niveau affiché ne peut les dire (corrigée, challenge arrêté). */
+  versement?: { verseeLe: string | null; verseeAuPlusTard: string | null };
 }
 
 export type ResultatAvancement =
@@ -266,6 +276,9 @@ interface ArgentEnregistre {
   total: number | null;
   /** Une somme validée est suspendue, ou attend des pièces : aucune date ne se promet. */
   retenue?: boolean;
+  corrigee?: boolean;
+  /** Jour du dernier virement, quand tout est viré. */
+  verseLe?: string | null;
   etatDe: (p: Palier) => { etat: EtatMarche; verseeLe: string | null };
 }
 
@@ -285,6 +298,7 @@ async function argentEnregistre(
   const prime = await prisma.challengePrime.findFirst({ where: { challengeId, apporteurId } });
   if (!prime) return { prime: null, total: null, etatDe: () => NEUTRE };
   const montant = prime.montantHtCents ?? primeHtCents;
+  const corrigee = (prime.montantCorrigeHtCents ?? null) !== null;
   if (prime.statut === "refusee" || prime.statut === "reprise")
     return {
       prime: { etat: "non_retenue", montantHtCents: montant },
@@ -303,6 +317,7 @@ async function argentEnregistre(
     return {
       prime: { etat: "enregistree", montantHtCents: du },
       total: du,
+      corrigee,
       etatDe: (p) => (p.marche <= marche ? { etat: "en_cours", verseeLe: null } : NEUTRE),
     };
   }
@@ -357,6 +372,8 @@ async function argentEnregistre(
       etatDe: () => NEUTRE,
     };
   return {
+    corrigee,
+    verseLe: engage > 0 && verse >= engage && !complement ? jourDuVirement(engage) : null,
     retenue: vivantes.some(
       ({ commission: c }) =>
         c.statut !== "versee" && (!!c.litigeDepuis || c.statut === "en_attente_vigilance"),
@@ -548,7 +565,12 @@ async function calculer(
     const e = argent.etatDe(p);
     return { p, ...(auFranchissement || close || e.verseeLe ? e : NEUTRE) };
   });
-  const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
+  const tient = ["enregistree", "validee", "versee"].includes(argent.prime?.etat ?? "");
+  // La date de la prime elle-même : montant corrigé ou challenge arrêté, aucun niveau affiché ne la dit.
+  const direLaPrime = tient && (!!argent.corrigee || !!c.suspenduLe);
+  const aDater =
+    etats.some((e) => e.etat !== "neutre" && !e.verseeLe) ||
+    (direLaPrime && argent.prime?.etat !== "versee" && (auFranchissement || close));
   const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();
   const jours = (aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : []).map((j, i) =>
     contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? null : j,
@@ -556,20 +578,12 @@ async function calculer(
   // « Valider » refuse tant que l'accord demandé par le règlement manque : aucune date ne se promet.
   const accordDonne = !aDater || (await acceptationSuffisante(c, apporteurId));
   const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
-  const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
+  const dates = (p: Palier) => {
+    // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
     const dater =
-      etat !== "neutre" &&
-      !verseeLe &&
-      accordDonne &&
-      // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
-      !argent.retenue &&
-      couverts.some((x) => x.palier.marche === p.marche);
+      accordDonne && !argent.retenue && couverts.some((x) => x.palier.marche === p.marche);
     const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, contrat) : null;
     return {
-      marche: p.marche,
-      seuil: p.seuil,
-      montantHtCents: p.montantHtCents,
-      etat,
       validableAPartirDe: validable,
       verseeAuPlusTard: verseeAuPlusTard({
         attenteAuReglement: attenteApresRapport(c.reglement) !== null,
@@ -578,6 +592,17 @@ async function calculer(
         delaiJours,
         auDixDuMoisSuivant: verseAuDixDuMois(c.reglement),
       }),
+    };
+  };
+  const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
+    return {
+      marche: p.marche,
+      seuil: p.seuil,
+      montantHtCents: p.montantHtCents,
+      etat,
+      ...(etat !== "neutre" && !verseeLe
+        ? dates(p)
+        : { validableAPartirDe: null, verseeAuPlusTard: null }),
       verseeLe,
     };
   });
@@ -595,6 +620,23 @@ async function calculer(
       prime: argent.prime,
       totalEnregistreHtCents: argent.total,
       cumulMention: c.cumulMention ?? false,
+      ...(voie === "ferme" ? { avenantRequis: true as const } : {}),
+      ...(voie === "facture_apporteur" && tient && argent.prime?.etat !== "versee"
+        ? { surSaFacture: true as const }
+        : {}),
+      ...(argent.corrigee && tient ? { corrigee: true as const } : {}),
+      ...(argent.retenue && tient ? { suspendue: true as const } : {}),
+      ...(direLaPrime
+        ? {
+            versement: {
+              verseeLe: argent.verseLe ?? null,
+              verseeAuPlusTard:
+                argent.prime?.etat !== "versee" && couverts.length > 0
+                  ? dates(couverts.at(-1)!.palier).verseeAuPlusTard
+                  : null,
+            },
+          }
+        : {}),
     },
   };
 }

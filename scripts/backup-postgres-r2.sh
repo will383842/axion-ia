@@ -12,6 +12,8 @@
 #   4. aws s3 cp ... s3://$R2_BUCKET/postgres/{type}/{filename} via R2 endpoint
 #   5. rm fichier local (zero local storage retained)
 #   6. liste & supprime backups au-delà de la rétention par type
+#   7. daily seulement : seconde copie du même fichier vers le bucket verrouillé
+#      (verrou 35 jours, expiration 36 jours, réglés côté Cloudflare). Best-effort.
 #
 # Variables requises :
 #   DATABASE_URL                  Postgres URL (pg_dump source)
@@ -131,6 +133,26 @@ s3() {
     aws --endpoint-url "${R2_ENDPOINT}" "$@"
 }
 
+# ─── Seconde copie, bucket verrouillé ────────────────────────────────────────
+# Verrou de 35 jours et expiration à 36 jours sont des réglages du bucket : ce script
+# n'y fait QUE des ajouts, jamais de suppression ni de rotation. Contrôlée chaque nuit par
+# `scripts/controle-copie-verrouillee.sh` (nightly.yml), qui porte l'alerte.
+BUCKET_VERROUILLE="axion-ia-backups-base-immutable"
+# Durée totale maximale, reprises comprises (`timeout` coupe tout au-delà).
+COPIE_VERROUILLEE_DELAI_S="${COPIE_VERROUILLEE_DELAI_S:-600}"
+
+seconde_copie_verrouillee() {
+  # Pas le wrapper s3() : `timeout` ne sait lancer qu'un programme, pas une fonction.
+  AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}" \
+    AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}" \
+    AWS_REGION="auto" \
+    AWS_PAGER="" \
+    timeout -k 10 "${COPIE_VERROUILLEE_DELAI_S}" \
+    aws --endpoint-url "${R2_ENDPOINT}" --cli-connect-timeout 10 --cli-read-timeout 60 \
+    s3 cp "${LOCAL_PATH}" "s3://${BUCKET_VERROUILLE}/${REMOTE_KEY}" \
+    --metadata "type=${BACKUP_TYPE},date=${DATE_TAG},host=${HOSTNAME_TAG}"
+}
+
 # ─── Mode restore ────────────────────────────────────────────────────────────
 
 if [ -n "${RESTORE_KEY:-}" ]; then
@@ -211,3 +233,17 @@ report_backup_run "success" "${SIZE_BYTES}" "null" "r2" "${REMOTE_KEY}" 2>/dev/n
 healthcheck_ping 2>/dev/null || true
 echo "✅ Backup OK : ${REMOTE_KEY} (${SIZE_HUMAN})"
 notify_telegram "✅ Backup ${BACKUP_TYPE} OK · ${SIZE_HUMAN} · ${BACKUP_NAME}"
+
+# ─── Seconde copie (daily) ───────────────────────────────────────────────────
+# En tout dernier : la première copie, sa rotation et son compte rendu sont déjà faits. Un échec
+# ou une coupure ici ne change donc rien pour elle, ni le code de sortie.
+if [ "${BACKUP_TYPE}" = "daily" ]; then
+  echo "→ Seconde copie (bucket verrouillé) : ${REMOTE_KEY}"
+  if seconde_copie_verrouillee; then
+    echo "✅ Seconde copie OK"
+  else
+    echo "⚠️ Seconde copie (bucket verrouillé) non faite ; la première copie reste valable."
+    notify_telegram "⚠️ Seconde copie verrouillée non faite · la première copie est OK"
+  fi
+fi
+exit 0

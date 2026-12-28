@@ -21,7 +21,7 @@ vi.mock("@/auth", () => ({ auth: async () => session.current }));
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("next/cache", () => ({ revalidateTag: cache.tag, revalidatePath: cache.path }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
-vi.mock("@/server/careers/cv-storage", () => ({ readCv: vi.fn() }));
+vi.mock("@/server/careers/cv-storage", () => ({ lireCvVerifie: vi.fn() }));
 vi.mock("@/server/reviews/photo-storage", () => ({ storeReviewPhotoPublic: vi.fn() }));
 
 import {

@@ -98,16 +98,29 @@ const fiche = (over: Partial<FicheInitiale> = {}): FicheInitiale => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 0 });
+  m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 0, photosGardees: 0 });
   m.publier.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "ok" });
   m.valider.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "ok" });
   m.renvoyerLien.mockResolvedValue({ ok: true });
   m.depublier.mockResolvedValue({ ok: true, slug: "julie" });
 });
 
+describe("effacement définitif : anciennes photos gardées", () => {
+  it("dit leur nombre au lieu de renvoyer silencieusement vers la liste", async () => {
+    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 0, photosGardees: 3 });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche()} />);
+    await u.type(screen.getByLabelText(/Tapez EFFACER pour confirmer/), "EFFACER");
+    await u.click(screen.getByRole("button", { name: "Effacer définitivement" }));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "3 anciennes photos de cette personne restent gardées",
+    );
+  });
+});
+
 describe("effacement définitif : fichiers photo non supprimés", () => {
   it("avertit (role=alert) au lieu de renvoyer silencieusement vers la liste", async () => {
-    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 2 });
+    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 2, photosGardees: 0 });
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche()} />);
 
@@ -125,7 +138,7 @@ describe("effacement définitif : fichiers photo non supprimés", () => {
   });
 
   it("accorde le singulier pour un seul fichier restant", async () => {
-    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 1 });
+    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 1, photosGardees: 0 });
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche()} />);
 
@@ -138,7 +151,7 @@ describe("effacement définitif : fichiers photo non supprimés", () => {
   });
 
   it("après effacement, les boutons Dépublier / Retirer la photo sont désactivés", async () => {
-    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 1 });
+    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 1, photosGardees: 0 });
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ photoConsent: true })} />);
 

@@ -8,6 +8,7 @@ const h = vi.hoisted(() => {
     presentations: [] as Ligne[],
     etablissements: [] as Ligne[],
     photos: [] as Ligne[],
+    oppositions: [] as Ligne[],
     ecartes: new Set<string>(),
     essais: new Set<string>(),
     lectures: 0,
@@ -22,6 +23,7 @@ const h = vi.hoisted(() => {
     const f = filtre as Record<string, unknown>;
     if ("not" in f) return !egal(valeur, f["not"]);
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
+    if ("startsWith" in f) return String(valeur ?? "").startsWith(f["startsWith"] as string);
     if ("gt" in f) return (valeur as string) > (f["gt"] as string);
     return correspond(valeur as Ligne, f);
   }
@@ -74,6 +76,7 @@ const h = vi.hoisted(() => {
     presentationEntreprise: lecture(() => etat.presentations),
     presentationEtablissement: lecture(() => etat.etablissements),
     crmReseauSynchro: lecture(() => etat.photos),
+    emailOpposition: lecture(() => etat.oppositions),
   };
   return { etat, prisma, alerte: vi.fn(async (_: unknown) => undefined) };
 });
@@ -98,6 +101,7 @@ vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
 }));
 
 import {
+  ATTENTES_SANS_FICHE_MS,
   balayerComplementsReseau,
   ESSAIS_500_MAX,
   PLAFOND_COMPLEMENTS,
@@ -180,6 +184,7 @@ beforeEach(() => {
   h.etat.presentations = [];
   h.etat.etablissements = [];
   h.etat.photos = [];
+  h.etat.oppositions = [];
   h.etat.ecartes = new Set();
   h.etat.essais = new Set();
   h.etat.lectures = 0;
@@ -221,14 +226,12 @@ describe("interrupteurs", () => {
 describe("le corps et la signature", () => {
   it("corps exact, clé stable, signature, aucune personne", async () => {
     cas(1);
-    h.etat.etablissements.push({ presentationId: presId(1), siret: "10000000100011" });
     await passage();
     expect(fetchMock.mock.calls[0]![0]).toBe(`${BASE}reseau-complement-entreprise`);
     expect(corps(0)).toEqual({
       apporteur_ref: `site:apporteur:${appId(1)}`,
       complement_ref: `site:complement:${id(1)}`,
       emis_le: T0.toISOString(),
-      siret: "10000000100011",
       siren: "100000001",
       complements: [{ type: "code_postal", valeur: "38000" }],
     });
@@ -267,7 +270,7 @@ describe("le corps et la signature", () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(503));
     await passage();
-    h.etat.etablissements.push({ presentationId: presId(1), siret: "10000000100011" });
+    ligne()["valeur"] = "chiffre:69000";
     await passage(10 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(ligne()).toMatchObject({ dernierCode: "corps_change" });
@@ -353,15 +356,6 @@ describe("chaque réponse du tableau", () => {
     expect(corpsBrut(1)).toBe(corpsBrut(0));
   });
 
-  it(`500 : ${ESSAIS_500_MAX} essais puis abandon avec alerte`, async () => {
-    cas(1);
-    fetchMock.mockImplementation(async () => statut(500));
-    for (let i = 0; i < ESSAIS_500_MAX + 3; i += 1) await passage(i * 10 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX);
-    expect(ligne()["refuseLe"]).not.toBeNull();
-    expect(natures()).toContain("complement_fige");
-  });
-
   it("503 : arrêt, la ligne reste en attente et repart", async () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(503));
@@ -408,18 +402,6 @@ describe("chaque réponse du tableau", () => {
     expect(natures()).toContain("complement_fige");
   });
 
-  it("401 : tout le canal attend 24 h, puis repart une fois corrigé", async () => {
-    cas(1);
-    cas(2);
-    fetchMock.mockImplementationOnce(async () => statut(401));
-    await passage();
-    await passage(10 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(natures()).toEqual(["complements_canal"]);
-    await passage(JOUR);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-  });
-
   it("404 : en attente, sans alerte", async () => {
     cas(1);
     fetchMock.mockImplementation(async () => statut(404));
@@ -428,18 +410,6 @@ describe("chaque réponse du tableau", () => {
     expect(ligne()).toMatchObject({ refuseLe: null, acquitteLe: null });
     expect(h.alerte).not.toHaveBeenCalled();
   });
-
-  it.each(["entreprise_inconnue", "fiche_a_la_corbeille"])(
-    "200 %s : noté, jamais renvoyé",
-    async (resultat) => {
-      cas(1);
-      fetchMock.mockImplementationOnce(async () => ok(resultat));
-      await passage();
-      await passage(3 * JOUR);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(ligne()["resultat"]).toBe(resultat);
-    },
-  );
 
   it("200 illisible ou délai dépassé : même corps plus tard", async () => {
     cas(1);
@@ -477,12 +447,13 @@ describe("ne lève jamais", () => {
 });
 
 describe("relecture 10C4-A", () => {
-  it("500 puis 401 : le canal attend 24 h", async () => {
+  it("500 puis 401 : une ligne par passage, le compte des 500 reste", async () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(500));
     fetchMock.mockImplementation(async () => statut(401));
-    for (let i = 0; i < 12; i += 1) await passage(i * 15 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (let i = 0; i < 3; i += 1) await passage(i * 15 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(ligne()["dernierCode"]).toBe("500:1");
   });
 
   it("l'empreinte dépend de la clé, et disparaît d'une ligne figée", async () => {
@@ -522,23 +493,16 @@ describe("relecture 10C4-A", () => {
   it("déjà reçue par le CRM puis contrat résilié : l'ancienne ne l'écrase pas", async () => {
     cas(1);
     cas(2, {
-      complement: { ...recente, acquitteLe: T0 },
+      complement: {
+        ...recente,
+        acquitteLe: T0,
+        resultat: "entreprise_rapprochee:1_rempli_0_proposee",
+      },
       presentation: { siren: "100000001" },
       apporteur: { resilieAt: T0 },
     });
     await passage(2 * MINUTE);
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("deux établissements d'une même entreprise : chacun sa valeur", async () => {
-    cas(1);
-    cas(2, { complement: recente, presentation: { siren: "100000001" } });
-    h.etat.etablissements.push(
-      { presentationId: presId(1), siret: "10000000100011" },
-      { presentationId: presId(2), siret: "10000000100029" },
-    );
-    await passage(2 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("contrat résilié pendant le passage : la suivante ne part pas", async () => {
@@ -579,5 +543,197 @@ describe("réponse 200 : reçu ou rien", () => {
         ),
     );
     expect((await passage()).acquittes).toBe(1);
+  });
+});
+
+const etablir = (n: number, siret: string) =>
+  h.etat.etablissements.push({ presentationId: presId(n), siret });
+const LINKEDIN = {
+  type: "page_linkedin",
+  valeur: "chiffre:https://www.linkedin.com/company/exemple",
+};
+
+describe("siret : jamais sans savoir que la fiche est celle du CRM", () => {
+  it("page LinkedIn d'un établissement : part avec le siren seul", async () => {
+    cas(1, { complement: LINKEDIN });
+    etablir(1, "10000000100011");
+    await passage();
+    expect(corps(0)["siren"]).toBe("100000001");
+    expect(corps(0)).not.toHaveProperty("siret");
+  });
+
+  it.each([
+    ["adresse", "12 rue des Fleurs"],
+    ["code_postal", "38000"],
+    ["ville", "Grenoble"],
+    ["telephone", "+33476000000"],
+  ])("%s d'un établissement : jamais rabattu sur le siren, gardé", async (type, valeur) => {
+    cas(1, { complement: { type, valeur: `chiffre:${valeur}` } });
+    etablir(1, "10000000100011");
+    await passage();
+    await passage(60 * JOUR);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(ligne()).toMatchObject({
+      statut: "valide",
+      valeur: `chiffre:${valeur}`,
+      acquitteLe: null,
+      refuseLe: null,
+    });
+  });
+
+  it("page LinkedIn de deux établissements : la plus récente seulement", async () => {
+    cas(1, { complement: LINKEDIN });
+    cas(2, {
+      complement: { ...LINKEDIN, decideLe: new Date(T0.getTime() + MINUTE) },
+      presentation: { siren: "100000001" },
+    });
+    etablir(1, "10000000100011");
+    etablir(2, "10000000100029");
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corps(0)["complement_ref"]).toBe(`site:complement:${id(2)}`);
+  });
+});
+
+describe("entreprise inconnue ou fiche à la corbeille : nouvel essai avec une clé neuve", () => {
+  const [UN, DEUX] = ATTENTES_SANS_FICHE_MS;
+  const cles = () => fetchMock.mock.calls.map((_, i) => entetes(i)["Idempotency-Key"]);
+
+  it.each(["entreprise_inconnue", "fiche_a_la_corbeille"])(
+    "%s : essais 2 puis 3, espacés, puis plus rien",
+    async (motif) => {
+      cas(1);
+      fetchMock.mockImplementation(async () => ok(motif));
+      await passage();
+      await passage(UN - 1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await passage(UN);
+      expect(ligne()).toMatchObject({
+        resultat: `${motif}:2`,
+        acquitteLe: new Date(T0.getTime() + UN),
+      });
+      await passage(UN + DEUX - 1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await passage(UN + DEUX);
+      await passage(UN + DEUX + 365 * JOUR);
+      expect(cles()).toEqual([`site-rc:${id(1)}`, `site-rc:${id(1)}:2`, `site-rc:${id(1)}:3`]);
+      expect(ligne()["resultat"]).toBe(`${motif}:3`);
+    },
+  );
+
+  it.each([404, 422, 429, 500, 503, "delai"])(
+    "pendant le 2e essai, %s : même clé, même corps ; l'apporteur lit toujours « reçu »",
+    async (panne) => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
+      await passage();
+      fetchMock.mockImplementationOnce(async () => {
+        if (panne === "delai") throw Object.assign(new Error("x"), { name: "TimeoutError" });
+        return panne === 422 ? json(422, { erreur: "apporteur_inconnu" }) : statut(panne as number);
+      });
+      await passage(UN);
+      expect(ligne()["acquitteLe"]).toEqual(T0);
+      await passage(UN + 2 * JOUR);
+      expect(cles()).toEqual([`site-rc:${id(1)}`, `site-rc:${id(1)}:2`, `site-rc:${id(1)}:2`]);
+      expect(corpsBrut(2)).toBe(corpsBrut(1));
+      expect(ligne()["resultat"]).toBe("entreprise_rapprochee:1_rempli_0_proposee");
+    },
+  );
+
+  it("rapprochée : jamais réessayée", async () => {
+    cas(1);
+    await passage();
+    await passage(365 * JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("effacement demandé et contrat terminé : la ligne est close, rien d'effacé", () => {
+  const marque = (hash: string) =>
+    h.etat.oppositions.push({ emailHash: hash, effacementDemandeLe: T0 });
+  const close = (code: string, n = 1) => {
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(ligne(n)).toMatchObject({ dernierCode: code, valeur: expect.any(String) });
+    expect(ligne(n)["refuseLe"]).not.toBeNull();
+  };
+
+  it("la personne présentée, par son e-mail", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    marque("h1");
+    await passage();
+    close("effacement");
+  });
+
+  it("un téléphone : le numéro d'une personne effacée, vue sur une autre présentation", async () => {
+    cas(1, { complement: { type: "telephone", valeur: "chiffre:+33123456789" } });
+    h.etat.presentations.push({
+      id: presId(9),
+      siren: "999999999",
+      personneEmailHash: "h9",
+      personneTelephone: "chiffre:01 23 45 67 89",
+    });
+    marque("h9");
+    await passage();
+    close("effacement");
+  });
+
+  it("l'apporteur lui-même", async () => {
+    cas(1);
+    h.etat.ecartes = new Set([appId(1)]);
+    await passage();
+    close("effacement");
+  });
+
+  it("contrat terminé", async () => {
+    cas(1, { apporteur: { statut: "resilie", resilieAt: T0 } });
+    await passage();
+    close("apporteur_termine");
+  });
+
+  it("relu avant un renvoi : effacement demandé après le 1er essai, le 2e ne part pas", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
+    await passage();
+    marque("h1");
+    await passage(ATTENTES_SANS_FICHE_MS[0] + MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ligne()).toMatchObject({ dernierCode: "effacement", resultat: "entreprise_inconnue" });
+  });
+
+  it("une autre personne effacée ne retient rien", async () => {
+    cas(1, { presentation: { personneEmailHash: "h1" } });
+    marque("h2");
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("pannes répétées", () => {
+  it("401 : une seule ligne d'essai par passage, sans attendre 24 h", async () => {
+    cas(1);
+    cas(2);
+    fetchMock.mockImplementation(async () => statut(401));
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await passage(10 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    fetchMock.mockImplementation(async () => ok());
+    await passage(20 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("500 répétés : jamais figée, un essai par jour, équipe prévenue", async () => {
+    cas(1);
+    fetchMock.mockImplementation(async () => statut(500));
+    for (let i = 0; i < ESSAIS_500_MAX; i += 1) await passage(i * 10 * MINUTE);
+    expect(ligne()["refuseLe"]).toBeNull();
+    expect(natures()).toContain("complement_500");
+    const apres = ESSAIS_500_MAX * 10 * MINUTE;
+    await passage(apres);
+    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX);
+    fetchMock.mockImplementation(async () => ok());
+    await passage(apres + JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(ESSAIS_500_MAX + 1);
+    expect(ligne()["acquitteLe"]).not.toBeNull();
   });
 });

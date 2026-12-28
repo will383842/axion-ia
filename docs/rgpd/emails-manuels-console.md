@@ -62,10 +62,11 @@ En interne : les administrateurs qui ont le droit d'écrire voient l'historique 
 | Tâche dans Redis                                                | 7 jours si réussie, 30 jours si échouée                                                   | `src/server/queue/queues.ts`                                                                               |
 | Verrou d'envoi, marqueur « parti »                              | 24 heures, 30 jours                                                                       | `src/server/queue/workers/email-worker.ts`, `src/lib/email/reponse-manuelle-etat.ts`                       |
 | Sauvegardes de la base sur R2                                   | 24 horaires, 7 quotidiennes, 4 hebdomadaires, 12 mensuelles : **jusqu'à environ 12 mois** | `scripts/vps/run-pg-hourly-backup.sh`, `scripts/backup-postgres-r2.sh`, `scripts/vps/crontab.snapshot.txt` |
+| Seconde copie quotidienne de la base sur R2, bucket verrouillé  | Non modifiable pendant 35 jours, expiration à 36 jours (réglages du bucket, hors du code) | `scripts/backup-postgres-r2.sh`, `scripts/controle-copie-verrouillee.sh`                                   |
 | Copie des sauvegardes horaire et quotidienne sur la Storage Box | Le script de copie ne supprime rien : durée à confirmer, elle peut dépasser 12 mois       | `scripts/vps/run-storagebox-mirror.sh`                                                                     |
 | Copie chez ZeptoMail                                            | À confirmer                                                                               | (hors du code)                                                                                             |
 
-Un contenu neutralisé peut donc rester dans une sauvegarde jusqu'à environ 12 mois (davantage sur la Storage Box, à confirmer). Après une restauration, le rejeu des effacements le neutralise de nouveau, à condition que le journal des effacements ait été sauvé puis réinjecté (`docs/runbooks/R33-disaster-recovery-cold-start.md`). L'état réel des sauvegardes en production est à confirmer.
+Un contenu neutralisé peut donc rester dans une sauvegarde jusqu'à environ 12 mois (davantage sur la Storage Box, à confirmer). La seconde copie verrouillée ne peut être ni modifiée ni supprimée avant 35 jours, même sur demande ; elle expire à 36 jours, donc avant les copies mensuelles : elle n'allonge pas cette durée. Après une restauration, le rejeu des effacements le neutralise de nouveau, à condition que le journal des effacements ait été sauvé puis réinjecté (`docs/runbooks/R33-disaster-recovery-cold-start.md`). L'état réel des sauvegardes en production est à confirmer.
 
 ### Droits
 
@@ -177,7 +178,7 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
   "finalite": "Relation commerciale, suivi des prestations et des formations, suivi des apporteurs et des formateurs ; prospection auprès des professionnels.",
   "baseLegale": "Exécution du contrat (art. 6.1.b) pour les clients, stagiaires, formateurs et apporteurs ; intérêt légitime (art. 6.1.f) pour les prospects professionnels et les personnes ayant pris rendez-vous. À confirmer par le fondateur.",
   "conservationAnnoncee": "Clients : durée de la relation, puis délais légaux de réclamation. Prospects : trace des échanges, sans suppression automatique, effacement sur demande.",
-  "conservationReelle": "Aucune suppression automatique. Mise à l'écart sur opposition ou demande d'effacement ; l'effacement neutralise la ligne sans la supprimer. Toute suppression est décidée par le fondateur. Sauvegardes chiffrées de la base : jusqu'à environ 12 mois sur Cloudflare R2 ; durée de la copie sur la Storage Box à confirmer.",
+  "conservationReelle": "Aucune suppression automatique. Mise à l'écart sur opposition ou demande d'effacement ; l'effacement neutralise la ligne sans la supprimer. Toute suppression est décidée par le fondateur. Sauvegardes chiffrées de la base : jusqu'à environ 12 mois sur Cloudflare R2, dont une seconde copie quotidienne verrouillée 35 jours et expirée à 36 jours ; durée de la copie sur la Storage Box à confirmer.",
   "destinataires": [
     { "nom": "ZeptoMail (groupe Zoho)", "pays": "Union européenne", "horsUE": false },
     {

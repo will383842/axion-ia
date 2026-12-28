@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-transporteur",
-  "titre": "Comment recommander La Journée IA à un transporteur ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un transporteur",
   "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
   "h1": "Comment recommander La Journée IA à un transporteur ?",
   "h1Accent": "transporteur",
+  "accroche": "Vous croisez des transporteurs sans savoir quoi leur proposer : partez de l'attente à quai, qu'ils connaissent bien.",
   "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
   "fil": "Auprès d'un transporteur",
   "misAJour": "2026-12-27",
@@ -266,6 +267,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Du quai au rendez-vous, quels appuis ?",
+    "accent": "appuis",
+    "espace": "Depuis l'espace qui vous est réservé, déclarez l'entreprise de transport dès que l'exploitant veut creuser la question.",
+    "pageWeb": "L'exploitant lit entre deux plannings une page portant votre nom, puis vous écrit quand ses camions sont partis.",
+    "carte": "Au dépôt, tendez une carte à imprimer : le code QR mène le responsable logistique droit vers votre présentation."
+  },
   "liens": [
     {
       "type": "cas",

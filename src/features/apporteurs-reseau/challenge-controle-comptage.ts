@@ -146,6 +146,8 @@ export async function controlerRapports(e: {
   reglement: string | undefined;
   preuves: readonly PreuveJournee[];
   aujourdhui: string;
+  /** Reçoit, par rang de preuve, le jour de son dernier rapport quand tous sont datés. */
+  rapports?: Map<number, string>;
 }): Promise<Array<CodeControle | null>> {
   const attente = attenteApresRapport(e.reglement);
   if (attente === null) return e.preuves.map(() => null);
@@ -212,6 +214,7 @@ export async function controlerRapports(e: {
       .map((g) => enJour(g.rapportRemisLe!))
       .sort()
       .at(-1)!;
+    e.rapports?.set(i, dernier);
     const payee = preuve.payeeIntegralementLe;
     return payee === null || e.aujourdhui < validableAPartirDe(payee, dernier, attente)
       ? "attente_rapport"

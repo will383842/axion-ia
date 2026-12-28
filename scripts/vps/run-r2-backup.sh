@@ -17,6 +17,8 @@ docker run --rm \
   -e R2_ENDPOINT="$(docker exec $APP_CT printenv R2_ENDPOINT)" \
   -e BACKUP_REPORT_URL="https://axion-ia.com" \
   -e BACKUP_INGEST_SECRET="$(docker exec $APP_CT printenv BACKUP_INGEST_SECRET)" \
+  -e TELEGRAM_BOT_TOKEN="$(docker exec $APP_CT printenv TELEGRAM_BOT_TOKEN)" \
+  -e TELEGRAM_CHAT_ID="$(docker exec $APP_CT printenv TELEGRAM_CHAT_ID)" \
   -v /opt/axion-ia:/work -w /work \
   postgres:16-alpine \
   sh -c "apk add --no-cache aws-cli openssl curl >/dev/null && \

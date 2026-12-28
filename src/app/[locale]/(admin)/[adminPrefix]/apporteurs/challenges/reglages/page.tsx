@@ -37,7 +37,7 @@ export const metadata: Metadata = { title: "Réglages des challenges | Axion-IA.
 // Table fermée : un lien forgé n'affiche jamais un texte libre.
 const RETOURS: Record<string, string> = {
   enregistre: "Réglage enregistré. Aucun challenge publié ne change.",
-  inchange: "La valeur est déjà celle-là : rien n'a été écrit.",
+  inchange: "La valeur est déjà enregistrée : rien de plus à écrire.",
 };
 const ERREURS: Record<string, string> = {
   role: "Modifier un réglage est réservé au super administrateur.",

@@ -1,9 +1,10 @@
 {
   "slug": "trouver-des-entreprises-a-presenter",
-  "titre": "Comment trouver des entreprises à présenter ?",
+  "titre": "Apporteur d'affaires : trouver des entreprises",
   "description": "Une méthode papier et crayon en cinq étapes : faire sa liste de dirigeants connus, la vérifier, la noter et choisir l'ordre des contacts.",
   "h1": "Comment trouver des entreprises à présenter ?",
   "h1Accent": "entreprises",
+  "accroche": "La feuille reste blanche quand il faut citer des noms : partez des corvées que vos proches vous racontent.",
   "reponse": "Commencez par vos relations personnelles : anciens collègues, voisins d'activité ou, si vous êtes indépendant, vos clients et fournisseurs. Salarié, écartez les contacts de votre employeur et préférez une liste courte à un fichier acheté.",
   "fil": "Trouver des entreprises",
   "misAJour": "2026-12-27",
@@ -283,6 +284,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Votre liste prête, avec quoi avancer ?",
+    "accent": "liste",
+    "espace": "Chaque nom vérifié et d'accord rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
+    "pageWeb": "Aux personnes de votre premier cercle, envoyez votre page : elle présente votre démarche avant toute rencontre.",
+    "carte": "Pour les cercles à ouvrir plus tard, une carte à imprimer facilite la reprise d'un contact ancien."
+  },
   "premierClient": {
     "intertitre": "Comment transformer une liste en visites ?",
     "accent": "en visites",

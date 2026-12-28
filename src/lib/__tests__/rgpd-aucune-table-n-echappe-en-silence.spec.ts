@@ -170,6 +170,13 @@ const INVENTAIRE: ReadonlyArray<{ modele: string; statut: Statut; note: string }
     statut: "traite",
     note: "adresse et empreinte mises à NULL, réponses du dirigeant supprimées (`eraseCalendlyEventsForEmail`).",
   },
+  {
+    // Lot « e-mails non rangés » (2026-12-28) — `destinataire` est une boîte de l'entreprise ; l'adresse
+    // de l'expéditeur est CHIFFRÉE (`adresseChiffree`) avec une empreinte. Exportée (`emailsNonRanges`).
+    modele: "EmailNonRange",
+    statut: "traite",
+    note: "MIS À L'ÉCART par l'empreinte (`ecarterEmailsNonRangesPour`), jamais supprimé.",
+  },
 
   // ── Comptes internes : ce ne sont pas des personnes concernées par la route
   //    publique d'exercice des droits, mais des accès de l'organisme. ─────────

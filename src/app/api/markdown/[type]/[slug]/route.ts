@@ -41,7 +41,7 @@ import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-document
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
@@ -304,8 +304,7 @@ function buildMarkdown(content: MarkdownContent, slug: string, type: string): st
   // consommateurs LLM de cette API. On résout ici, seul point de passage commun
   // aux 5 types (blog / actualites / guides / kb / faq), plutôt qu'en base — les
   // prix restent ainsi dynamiques (cf. `shared/faq-items.ts` pour le même motif).
-  const render = (s: string) =>
-    sansDocumentsInternes(collapsePriceProseDuplicates(resolvePriceTokens(s, "fr")));
+  const render = (s: string) => sansDocumentsInternes(resoudreJetonsPublics(s));
   const bodyMd = htmlToMarkdownLite(render(content.body));
   const canonicalUrl = `${SITE_URL}/fr/${content.canonicalSegment}/${slug}`;
   const lastMod = content.updatedAt.toISOString();

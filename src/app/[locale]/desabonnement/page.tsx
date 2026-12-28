@@ -26,16 +26,33 @@ interface Props {
     status?: "ok" | "fail";
     already?: string;
     reason?: string;
+    /** Posé par la route après une opposition réussie : le cookie, lui, est déjà consommé. */
+    objet?: string;
   }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Après le POST, l'onglet (lu en premier par un lecteur d'écran) dit l'état.
+  const { status } = await searchParams;
+  const isFr = locale === "fr";
+  const sujet =
+    status === "ok"
+      ? isFr
+        ? "C'est fait"
+        : "Done"
+      : status === "fail"
+        ? isFr
+          ? "Demande non enregistrée"
+          : "Request not saved"
+        : isFr
+          ? "Désabonnement"
+          : "Unsubscribe";
   const meta = await buildProductMetadata({
     locale,
     path: "/desabonnement",
-    title: locale === "fr" ? "Désabonnement · Axion-IA.com" : "Unsubscribe · Axion-IA.com",
+    title: `${sujet} · Axion-IA.com`,
     description:
       locale === "fr"
         ? "Confirmer votre désabonnement de la lettre d'Axion-IA.com ou de ses e-mails."
@@ -48,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DesabonnementPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { status, already, reason } = await searchParams;
+  const { status, already, reason, objet } = await searchParams;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
@@ -57,22 +74,38 @@ export default async function DesabonnementPage({ params, searchParams }: Props)
   // Bandeau résultat après /api/unsubscribe (P0-5 fix). Affiché AVANT le form
   // pour confirmer ou expliquer l'échec à l'utilisateur. Idempotent : si
   // l'utilisateur reload après confirm, il voit "déjà désinscrit".
+  // Une opposition ne coupe pas tout : son texte dit ce qui continue d'arriver.
   const resultBanner =
     status === "ok"
-      ? {
-          ok: true as const,
-          title:
-            already === "1"
-              ? isFr
-                ? "Votre désinscription était déjà enregistrée."
-                : "You were already unsubscribed."
-              : isFr
-                ? "Désabonnement confirmé."
-                : "Unsubscribe confirmed.",
-          desc: isFr
-            ? "Vous ne recevrez plus nos communications. Conservez ce lien comme preuve si nécessaire."
-            : "You won't receive any further communications. Keep this link as proof if needed.",
-        }
+      ? objet === "opposition"
+        ? {
+            ok: true as const,
+            title:
+              already === "1"
+                ? isFr
+                  ? "C'est fait : votre opposition était déjà enregistrée."
+                  : "Done: your objection was already recorded."
+                : isFr
+                  ? "C'est fait : vous ne recevrez plus de sollicitations commerciales."
+                  : "Done: you won't receive any more commercial messages.",
+            desc: isFr
+              ? "Les e-mails liés à un dossier en cours (convocation, facture, accès) continuent d'arriver."
+              : "Emails tied to an ongoing file (invitations, invoices, access) keep coming.",
+          }
+        : {
+            ok: true as const,
+            title:
+              already === "1"
+                ? isFr
+                  ? "Votre désinscription était déjà enregistrée."
+                  : "You were already unsubscribed."
+                : isFr
+                  ? "Désabonnement confirmé."
+                  : "Unsubscribe confirmed.",
+            desc: isFr
+              ? "Vous ne recevrez plus notre lettre d'information. Les e-mails liés à un dossier en cours continuent d'arriver."
+              : "You won't receive our newsletter any more. Emails tied to an ongoing file keep coming.",
+          }
       : status === "fail"
         ? {
             ok: false as const,
@@ -89,8 +122,8 @@ export default async function DesabonnementPage({ params, searchParams }: Props)
                     ? "Erreur interne."
                     : "Internal error.",
             desc: isFr
-              ? "Vous pouvez nous écrire à contact@axion-ia.com pour exercer manuellement vos droits RGPD."
-              : "Email us at contact@axion-ia.com to exercise your GDPR rights manually.",
+              ? "Votre demande n'a pas été enregistrée. Pour recommencer, rouvrez le lien de désabonnement dans l'e-mail reçu, puis cliquez sur le bouton. Vous pouvez aussi nous écrire à contact@axion-ia.com."
+              : "Your request was not saved. To try again, reopen the unsubscribe link in the email you received, then click the button. You can also email contact@axion-ia.com.",
           }
         : null;
 
@@ -129,15 +162,35 @@ export default async function DesabonnementPage({ params, searchParams }: Props)
       <Section
         titleAs="h1"
         eyebrow={isFr ? "RGPD · RFC 8058" : "GDPR · RFC 8058"}
-        title={isFr ? "Confirmer" : "Confirm"}
-        titleEm={
-          estOpposition
+        title={
+          status === "ok"
             ? isFr
-              ? "l'arrêt des sollicitations commerciales"
-              : "the end of commercial messages"
-            : isFr
-              ? "le désabonnement"
-              : "unsubscribe"
+              ? "C'est"
+              : "All"
+            : status === "fail"
+              ? isFr
+                ? "Demande"
+                : "Request"
+              : isFr
+                ? "Confirmer"
+                : "Confirm"
+        }
+        titleEm={
+          status === "ok"
+            ? isFr
+              ? "fait"
+              : "done"
+            : status === "fail"
+              ? isFr
+                ? "non enregistrée"
+                : "not saved"
+              : estOpposition
+                ? isFr
+                  ? "l'arrêt des sollicitations commerciales"
+                  : "the end of commercial messages"
+                : isFr
+                  ? "le désabonnement"
+                  : "unsubscribe"
         }
         description={
           isFr

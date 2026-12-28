@@ -38,7 +38,7 @@ const etat = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => {
-  /** Filtre minimal : égalité, `in`, `not`, `NOT`, `OR` — ce que le rejeu emploie. */
+  /** Filtre minimal : égalité, `in`, `not`, `lt`, `NOT`, `OR` — ce que le rejeu emploie. */
   const correspond = (ligne: Record<string, unknown>, where: Record<string, unknown>): boolean =>
     Object.entries(where ?? {}).every(([cle, cond]) => {
       if (cle === "OR") {
@@ -49,6 +49,7 @@ vi.mock("@/lib/prisma", () => {
       if (cond !== null && typeof cond === "object" && !(cond instanceof Date)) {
         const c = cond as Record<string, unknown>;
         if ("in" in c) return (c["in"] as unknown[]).includes(v);
+        if ("lt" in c) return v instanceof Date && v < (c["lt"] as Date);
         if ("not" in c) return v !== c["not"] && !(c["not"] === null && v === undefined);
         return true;
       }
@@ -103,6 +104,11 @@ vi.mock("@/lib/prisma", () => {
     "emailManuelPieceJointe",
     // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
     "emailZohoEnvoye",
+    // E-mails reçus « non rangés » : remis à l'écart par les mêmes empreintes.
+    "emailNonRange",
+    // Demandes sans fiche : la marque de l'opposition et la trace d'effacement, lues seulement.
+    "emailOpposition",
+    "empreinteInterdite",
     // Corbeille d'envoi (39-3) : neutralisée au rejeu par identifiant journalisé.
     "emailOutbox",
   ];
@@ -142,10 +148,15 @@ import {
   rejouerEffacements,
 } from "../rgpd-erase";
 
+const EFFACE_LE = new Date("2026-12-12T00:00:00Z");
+const AVANT = new Date("2026-12-05T00:00:00Z");
+const APRES = new Date("2026-12-20T00:00:00Z");
+
 const journal = (tableCible: string, ligneId: string, motif: string): Ligne => ({
   tableCible,
   ligneId,
   motif,
+  le: EFFACE_LE,
 });
 
 /** Base RESTAURÉE depuis un dump antérieur aux effacements journalisés. */
@@ -271,6 +282,170 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     const avec = (await rejouerEffacements()).reappliquees;
     expect(avec - sans).toBe(2);
     expect(etat.ecritures).toBe(0);
+  });
+
+  it("🔴 e-mails non rangés : revenus avec la sauvegarde, ils sont comptés puis remis à l'écart, jamais supprimés", async () => {
+    const avant = (await rejouerEffacements()).reappliquees;
+    const premier = new Date("2026-12-01T00:00:00Z");
+    etat.tables["emailNonRange"] = [
+      { id: "n1", fromEmailHash: "h:alice", ecarteLe: null, recuLe: AVANT },
+      { id: "n4", fromEmailHash: "h:alice", ecarteLe: null, recuLe: APRES },
+      { id: "n2", fromEmailHash: "h:alice-perso", ecarteLe: premier, recuLe: AVANT },
+      { id: "n3", fromEmailHash: "h:autre", ecarteLe: null, recuLe: AVANT },
+    ];
+    expect(await rejouerEffacements()).toMatchObject({
+      reappliquees: avant + 1,
+      emailsNonRangesAVerifier: 1,
+    });
+    await rejouerEffacements({ appliquer: true });
+    const ecarteLe = new Map(etat.tables["emailNonRange"]!.map((l) => [l["id"], l["ecarteLe"]]));
+    expect(ecarteLe.size).toBe(4);
+    expect(ecarteLe.get("n1")).toBeInstanceOf(Date);
+    expect(ecarteLe.get("n2")).toBe(premier);
+    expect([ecarteLe.get("n3"), ecarteLe.get("n4")]).toEqual([null, null]);
+  });
+
+  describe("🔴 e-mails non rangés d'une demande SANS fiche", () => {
+    const QUAND = new Date("2026-12-10T00:00:00Z");
+    const mail = (hash: string): Ligne => ({
+      id: hash,
+      fromEmailHash: hash,
+      objetChiffre: "enc:v1:x",
+      recuLe: AVANT,
+      ecarteLe: null,
+    });
+    const TRACE = { nature: "effacement", origine: "cible_adresses", creeLe: QUAND, leveeLe: null };
+    const poser = (): void => {
+      etat.tables["emailOpposition"] = [
+        { id: "o1", emailHash: "h:demande", effacementDemandeLe: QUAND },
+        { id: "o2", emailHash: "h:oppose", effacementDemandeLe: null },
+      ];
+      etat.tables["empreinteInterdite"] = [
+        { ...TRACE, id: "e1", empreinte: "h:trace" },
+        { ...TRACE, id: "e2", empreinte: "h:levee", leveeLe: QUAND },
+        { ...TRACE, id: "e3", empreinte: "h:trace-opposition", nature: "opposition" },
+        // La même personne par deux sources, et une personne qui a aussi une fiche.
+        { ...TRACE, id: "e4", empreinte: "h:demande" },
+        { ...TRACE, id: "e5", empreinte: "h:alice" },
+      ];
+      etat.tables["emailNonRange"] = [
+        "h:demande",
+        "h:trace",
+        "h:alice",
+        "h:oppose",
+        "h:levee",
+        "h:trace-opposition",
+        "h:autre",
+      ].map(mail);
+    };
+    const ecartes = (): unknown[] =>
+      (etat.tables["emailNonRange"] ?? [])
+        .filter((l) => l["ecarteLe"] instanceof Date)
+        .map((l) => l["id"]);
+
+    it("journal VIDE : la marque et la trace suffisent, à blanc comme en application", async () => {
+      poser();
+      etat.tables["effacementJournal"] = [];
+      const aBlanc = await rejouerEffacements();
+      expect(aBlanc).toMatchObject({
+        lues: 0,
+        reappliquees: 3,
+        emailsNonRangesAEcarter: 3,
+        empreintesEffacementLues: 3,
+      });
+      expect(etat.ecritures).toBe(0);
+      const r = await rejouerEffacements({ appliquer: true });
+      expect(r).toMatchObject({ reappliquees: 3, emailsNonRangesAEcarter: 3 });
+      expect(ecartes()).toEqual(["h:demande", "h:trace", "h:alice"]);
+      expect(etat.tables["emailNonRange"]).toHaveLength(7);
+      expect((etat.tables["emailNonRange"] ?? []).every((l) => l["objetChiffre"] !== "")).toBe(
+        true,
+      );
+      expect(await rejouerEffacements()).toMatchObject({
+        reappliquees: 0,
+        emailsNonRangesAEcarter: 0,
+        empreintesEffacementLues: 3,
+      });
+    });
+
+    it("avec une fiche au journal : les trois sources s'ajoutent, chaque ligne comptée une fois", async () => {
+      const avant = (await rejouerEffacements()).reappliquees;
+      poser();
+      const r = await rejouerEffacements();
+      expect(r.emailsNonRangesAEcarter).toBe(3);
+      expect(r.reappliquees).toBe(avant + 3);
+      // Les deux adresses d'alice (journal) + les deux demandes sans fiche.
+      expect(r.empreintesEffacementLues).toBe(4);
+      await rejouerEffacements({ appliquer: true });
+      expect(ecartes()).toEqual(["h:demande", "h:trace", "h:alice"]);
+      expect((await rejouerEffacements()).reappliquees).toBe(0);
+    });
+
+    it("reçu APRÈS la demande : jamais écarté, dit à part ; la demande la plus récente fait foi", async () => {
+      poser();
+      etat.tables["effacementJournal"] = [];
+      etat.tables["empreinteInterdite"]!.push({
+        ...TRACE,
+        id: "e6",
+        empreinte: "h:demande",
+        creeLe: new Date("2026-12-15T00:00:00Z"),
+      });
+      const le = (hash: string, id: string, recuLe: string): Ligne => ({
+        ...mail(hash),
+        id,
+        recuLe: new Date(recuLe),
+      });
+      etat.tables["emailNonRange"] = [
+        le("h:demande", "entre", "2026-12-14T00:00:00Z"),
+        le("h:demande", "apres", "2026-12-16T00:00:00Z"),
+        le("h:trace", "avant", "2026-12-09T23:59:59Z"),
+        le("h:trace", "pile", "2026-12-10T00:00:00Z"),
+      ];
+      expect(await rejouerEffacements({ appliquer: true })).toMatchObject({
+        emailsNonRangesAEcarter: 2,
+        emailsNonRangesAVerifier: 2,
+      });
+      expect(ecartes()).toEqual(["entre", "avant"]);
+      expect(await rejouerEffacements()).toMatchObject({
+        emailsNonRangesAEcarter: 0,
+        emailsNonRangesAVerifier: 2,
+      });
+    });
+
+    it.each(["candidature", "purge_candidature", "stagiaire", "demande", "origine-a-venir"])(
+      "trace d'origine « %s » : ce geste n'écarte pas ces e-mails, le rejeu non plus ; il le dit",
+      async (origine) => {
+        etat.tables["effacementJournal"] = [];
+        etat.tables["empreinteInterdite"] = [{ ...TRACE, id: "e1", empreinte: "h:x", origine }];
+        etat.tables["emailNonRange"] = [mail("h:x")];
+        expect(await rejouerEffacements({ appliquer: true })).toMatchObject({
+          reappliquees: 0,
+          emailsNonRangesAEcarter: 0,
+          emailsNonRangesAVerifier: 1,
+          empreintesEffacementLues: 1,
+        });
+        expect(ecartes()).toEqual([]);
+      },
+    );
+
+    it("les sources ne sont que LUES : ni marque ni trace modifiée", async () => {
+      poser();
+      const copie = structuredClone([
+        etat.tables["emailOpposition"],
+        etat.tables["empreinteInterdite"],
+      ]);
+      await rejouerEffacements({ appliquer: true });
+      expect([etat.tables["emailOpposition"], etat.tables["empreinteInterdite"]]).toEqual(copie);
+    });
+
+    it("aucune demande en base : le résultat dit 0 empreinte lue, pas seulement 0 cible", async () => {
+      etat.tables["effacementJournal"] = [];
+      etat.tables["emailNonRange"] = [mail("h:demande")];
+      expect(await rejouerEffacements()).toMatchObject({
+        reappliquees: 0,
+        empreintesEffacementLues: 0,
+      });
+    });
   });
 
   it("🔴 contact à deux adresses : la neutralisation Zoho reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {

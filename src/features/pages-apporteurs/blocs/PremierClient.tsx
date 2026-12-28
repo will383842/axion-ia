@@ -1,18 +1,19 @@
 /** Le premier client : les flyers à remettre à un dirigeant. Les deux pistes sont propres à la page, le reste est commun. */
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
-import { ETAPES_DU_FLYER, FLYERS, NOTE_DES_FLYERS, PISTES } from "../formules";
+import { ETAPES_DU_FLYER, FLYERS, NOTE_DES_FLYERS } from "../formules";
 import type { PageApporteur } from "../types";
+import { Bouton } from "./Appel";
 import { Titre } from "./Titre";
 
 const PICTOS = ["livre", "fleche", "coche"] as const;
 
-export function PremierClient({ page }: { page: PageApporteur }) {
+export function PremierClient({ page, depuis }: { page: PageApporteur; depuis: string }) {
   const p = page.premierClient;
   if (!p) return null;
   const pistes = [
-    { titre: PISTES[0], texte: p.connaissances, picto: "equipe" as const },
-    { titre: PISTES[1], texte: p.visites, picto: "boussole" as const },
+    { texte: p.connaissances, picto: "equipe" as const },
+    { texte: p.visites, picto: "boussole" as const },
   ];
   return (
     <section
@@ -35,15 +36,13 @@ export function PremierClient({ page }: { page: PageApporteur }) {
                   loading="lazy"
                   decoding="async"
                 />
-                <b>{f.titre}</b>
               </li>
             ))}
           </ul>
           <div className="aa-flyers-p">
             {pistes.map((x) => (
-              <div key={x.titre} className="aa-carte">
+              <div key={x.picto} className="aa-carte">
                 <PictoTrait nom={x.picto} classe="aa-flyers-ic" />
-                <h3 className="aa-h3">{x.titre}</h3>
                 <p>{x.texte}</p>
               </div>
             ))}
@@ -58,6 +57,7 @@ export function PremierClient({ page }: { page: PageApporteur }) {
           ))}
         </ol>
         <p className="aa-flyers-n">{NOTE_DES_FLYERS}</p>
+        <Bouton depuis={`${depuis}-supports`} />
       </div>
     </section>
   );

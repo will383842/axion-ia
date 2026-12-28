@@ -300,8 +300,8 @@ describe("5. connexion à l'espace ressources : « Votre lien est parti »", () 
 });
 
 describe("🔴 sans l'habillage 2027, rien ne change", () => {
-  it("la clé du portail reste éteinte", () => {
-    expect(REFONTE.pages.portail).toBe("ancienne");
+  it("la clé du portail est allumée (lot 13) : l'ancien rendu ne sert plus qu'au retour en arrière", () => {
+    expect(REFONTE.pages.portail).toBe("nouvelle");
   });
 
   it("émargement : rien d'ouvert, anciens libellés, aucune étiquette", () => {

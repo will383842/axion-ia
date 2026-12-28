@@ -96,7 +96,7 @@ export const TITRE_PILE = { gras: "Rien qu'en prenant la journée, ", em: "vous 
 /** Le Bras droit IA : la carte vedette du recto. Formule de l'offre publique (`bras-droit-ia.ts`) : ni durée, ni « gratuit ». */
 export const BRAS_DROIT = {
   titre: "Le Bras droit IA",
-  badge: `Dès que vous êtes client`,
+  badge: `Dès la fin de votre Journée IA`,
   sous: "votre assistant intelligent, mis à votre disposition",
   p1: "Pour vous faire gagner des heures chaque semaine, sur chaque poste. Objectif : ",
   pGras: `plus de productivité, plus de rentabilité`,
@@ -230,7 +230,7 @@ export const TABLEAU_VERSO = {
   titre1: "Le soir, votre équipe sait faire. ",
   titre2: "Et chaque jour,",
   titre3: " son Bras droit IA l'aide.",
-  badge: `Dès que vous êtes client`,
+  badge: `Dès la fin de votre Journée IA`,
   entetes: ["Poste", "Le soir de la journée", "Chaque jour, avec le Bras droit IA"],
   lignes: [
     [

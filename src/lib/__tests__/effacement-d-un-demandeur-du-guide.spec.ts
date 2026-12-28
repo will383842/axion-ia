@@ -89,6 +89,7 @@ beforeEach(() => {
       { emailLogId: "l2", subject: "Votre guide", html: `<p>${AUTRE}</p>`, text: AUTRE },
     ]),
     emailZohoEnvoye: table([]),
+    emailNonRange: table([]),
     effacementJournal: {
       lignes: [],
       createMany: async (a: { data: unknown[] }) => ({ count: a.data.length }),

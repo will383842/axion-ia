@@ -1,0 +1,287 @@
+// TRI D'UN MESSAGE REÇU : fonctions PURES. Aucune lecture, aucune écriture, aucun service externe, aucune IA.
+//
+// Codes et liens de connexion : le contrôle porte sur l'objet et le résumé, AVANT toute écriture. Dans le
+// doute il masque : la ligne reste visible (expéditeur, date, lien Zoho), sans objet ni extrait.
+
+import { decoderEntites } from "@/lib/email/apercu-lecteur";
+import {
+  DOMAINE_AXION,
+  adresseExpediteur,
+  estAdresseDeNotreDomaine,
+  estReponseAutomatique,
+  extraitCourt,
+  objetEnregistre,
+  objetEstUneReponse,
+  texteDepuisHtml,
+  type Entetes,
+} from "@/lib/commercial-application/reponse-entrante";
+import type { MessageZoho } from "@/server/zoho-mail/client";
+import type { Categorie, RaisonExclusion } from "./categories";
+import { CATEGORIE_SANS_TEXTE } from "./valeurs";
+
+export type MessageATrier = Pick<
+  MessageZoho,
+  "fromAddress" | "subject" | "summary" | "toAddress" | "ccAddress" | "sender"
+>;
+
+/** Ce qui sera enregistré, en clair : l'appelant chiffre. `objet: null` = vide ou masqué. */
+export interface MessageGarde {
+  readonly adresse: string;
+  readonly nom: string | null;
+  readonly objet: string | null;
+  readonly extrait: string | null;
+  readonly categorie: Categorie;
+  readonly destinataire: string;
+}
+
+export type Tri = { readonly garde: MessageGarde } | { readonly exclu: RaisonExclusion };
+
+const NOM_MAX = 200;
+const LIEN_RETIRE = "[lien retiré]";
+const INVISIBLES = /[\u00ad\u034f\u200b-\u200f\u2060\ufeff]/g;
+
+const CONTROLES = /[\u0000-\u0008\u000e-\u001f\u007f]/g;
+const DEMI_CARACTERES = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+/** Sans les caractères que la base refuse (NUL, demi-caractères Unicode) ni les autres contrôles. */
+export function sansCaractereInvalide(t: string): string {
+  return t.replace(CONTROLES, "").replace(DEMI_CARACTERES, "");
+}
+
+/** Une adresse ou une liste d'adresses de la liste Zoho : entités décodées, caractères invalides retirés. */
+function champAdresse(brut: string | null | undefined): string {
+  return sansCaractereInvalide(decoderEntites(brut ?? ""));
+}
+
+/** Texte lisible d'un champ de la liste Zoho : balises retirées, entités décodées (même doublées). */
+function enClair(brut: string | null | undefined): string {
+  let t = sansCaractereInvalide(brut ?? "").replace(INVISIBLES, "");
+  for (let i = 0; i < 3; i++) {
+    const suivant = sansCaractereInvalide(texteDepuisHtml(t)).replace(INVISIBLES, "");
+    if (suivant === t) break;
+    t = suivant;
+  }
+  return t.replace(/\s+/g, " ").trim();
+}
+
+const URLS =
+  /\b[a-z][a-z0-9+.-]*:\s?\/\/\s?\S+|\bwww\.\S+|(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\/\S*/gi;
+
+/** Le texte sans aucune adresse web : un lien peut porter un jeton d'accès. */
+export function sansUrl(brut: string | null | undefined): string {
+  return enClair(brut).replace(URLS, LIEN_RETIRE);
+}
+
+/** Minuscules, sans accents ni apostrophes typographiques : pour reconnaître des mots. */
+function normaliser(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'")
+    .toLowerCase();
+}
+
+const MOT_CODE =
+  "\\b(?:code|otp|pin|passcode|password|mot de passe)\\b(?!\\s+(?:postal|ape|naf|promo|du travail|civil|penal))";
+const CODES_ET_LIENS: readonly RegExp[] = [
+  // « code … 482913 », « code : 48 29 13 », « code is G-482913 »
+  new RegExp(`${MOT_CODE}[^.\\n]{0,60}?(?<!\\d)(?:\\d[\\s-]?){4,8}(?!\\d)`),
+  // « code : AB12-CD34 »
+  new RegExp(`${MOT_CODE}\\s*(?:est|is|:)\\s*(?=[a-z-]*\\d)[a-z0-9-]{4,}`),
+  // « 482913 est votre code »
+  /\b\d{4,8}\b\s+(?:est|is)\b[^.\n]{0,30}\bcode\b/,
+  /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b/,
+  /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b|\bidentifiants? de connexion\b/,
+  /\b(?:verification|security|login|access|confirmation) code\b/,
+  /\breinitialis\w*\b[^.\n]{0,40}\bmot de passe\b|\breset\b[^.\n]{0,20}\bpassword\b/,
+  /\bmot de passe (?:provisoire|temporaire|oublie)\b|\b(?:mot de passe|password)\s*(?:est|is|:)/,
+  /\bconfirme[rz]? votre (?:adresse|compte|e-?mail)\b|\bverify your\b/,
+  // Un lien qui ouvre une session.
+  /(?::\/\/|www\.)\S*(?:token|login|signin|sign-in|connexion|magic|reset|otp|verif|auth|activat)/,
+];
+
+export function contientCodeOuLienDeConnexion(brut: string): boolean {
+  const t = normaliser(enClair(brut));
+  return CODES_ET_LIENS.some((r) => r.test(t));
+}
+
+function porteUnCode(m: MessageATrier): boolean {
+  return contientCodeOuLienDeConnexion(`${m.subject}\n${m.summary}`);
+}
+
+const ADRESSE_ROBOT =
+  /(?:^|[._+-])(?:no[._-]?reply|do[._-]?not[._-]?reply|ne[._-]?pas[._-]?repondre|mailer[._-]?daemon|postmaster)(?:$|[._+-])/;
+
+function estRobot(adresse: string): boolean {
+  return ADRESSE_ROBOT.test(adresse.slice(0, adresse.lastIndexOf("@")));
+}
+
+/** L'adresse de l'expéditeur, normalisée ; `null` si elle est illisible. */
+export function adresseDe(m: MessageATrier): string | null {
+  return (
+    adresseExpediteur(champAdresse(m.fromAddress)) ?? adresseExpediteur(champAdresse(m.sender))
+  );
+}
+
+/** Raison d'écarter ce message sans lire ses en-têtes, ou `null`. */
+export function exclusionSansReseau(m: MessageATrier): RaisonExclusion | null {
+  const adresse = adresseDe(m);
+  if (!adresse) return "expediteur-illisible";
+  if (estAdresseDeNotreDomaine(adresse)) return "notre-domaine";
+  if (estRobot(adresse)) return porteUnCode(m) ? "code-connexion" : "robot";
+  return null;
+}
+
+const PRECEDENCE_DE_LISTE = /^\s*(?:bulk|junk|list)\s*$/i;
+
+const HOTE_AXION = /(?:^|\.)axion-ia\.(?:com|fr)$/i;
+
+/** Un `List-Id` de notre domaine : notre boîte est un groupe qui l'ajoute à tout ce qu'elle reçoit. */
+function estListeAxion(listId: string): boolean {
+  const v = champAdresse(listId);
+  return HOTE_AXION.test((/<([^<>]*)>\s*$/.exec(v)?.[1] ?? v).trim());
+}
+
+/** Toutes les cibles de ce `List-Unsubscribe` sont-elles chez nous ? Illisible : non. */
+function desabonneChezNous(valeur: string): boolean {
+  const cibles = [...champAdresse(valeur).matchAll(/<([^<>]*)>/g)].map((x) => x[1]!.trim());
+  return (
+    cibles.length > 0 &&
+    cibles.every((c) => {
+      try {
+        const u = new URL(c);
+        return HOTE_AXION.test(
+          u.protocol === "mailto:" ? u.pathname.slice(u.pathname.lastIndexOf("@") + 1) : u.hostname,
+        );
+      } catch {
+        return false;
+      }
+    })
+  );
+}
+
+/** Une lettre d'un TIERS : les marques posées par une liste de notre domaine ne comptent pas. */
+function estNewsletter(e: Entetes): boolean {
+  const listes = e["list-id"] ?? [];
+  const deTiers = listes.some((v) => !estListeAxion(v));
+  const notreListe = listes.length > 0 && !deTiers;
+  return (
+    deTiers ||
+    (e["list-unsubscribe"] ?? []).some((v) => !desabonneChezNous(v)) ||
+    (!notreListe && (e["precedence"] ?? []).some((v) => PRECEDENCE_DE_LISTE.test(v)))
+  );
+}
+
+/**
+ * Réponse automatique au sens des autres relevés (`estReponseAutomatique`), sauf `Precedence: bulk/list/junk`
+ * seul : c'est la marque d'un envoi en nombre, traité comme une newsletter (donc avec ses exceptions).
+ *
+ * L'objet n'est PAS donné : les en-têtes sont lus, eux seuls décident. « Absence à la formation de jeudi »,
+ * écrit par une personne, doit rester visible ; une vraie réponse d'absence sans en-tête aussi, dans le doute.
+ */
+function estAutomatique(entetes: Entetes): boolean {
+  const e = {
+    ...entetes,
+    precedence: (entetes["precedence"] ?? []).filter((v) => !PRECEDENCE_DE_LISTE.test(v)),
+  };
+  return estReponseAutomatique({ entetes: e, objet: "" });
+}
+
+const ADRESSES_AXION = /[^\s<>"',;:()]+@(?:[\w-]+\.)*axion-ia\.(?:com|fr)(?![\w-]|\.\w)/gi;
+const EN_TETES_DESTINATAIRE = ["to", "cc", "delivered-to", "x-original-to", "envelope-to"];
+
+/** Nos adresses qui ont reçu le message : liste Zoho d'abord, puis en-têtes (copie cachée, alias). */
+function nosAdresses(m: MessageATrier, entetes: Entetes | null): string[] {
+  const champs = [
+    m.toAddress ?? "",
+    m.ccAddress ?? "",
+    ...EN_TETES_DESTINATAIRE.flatMap((n) => entetes?.[n] ?? []),
+  ];
+  return champs.flatMap((c) => champAdresse(c).toLowerCase().match(ADRESSES_AXION) ?? []);
+}
+
+/** Boîtes réservées : demandes de droits, handicap, accessibilité. Ni objet ni extrait gardés. */
+const BOITES_RESERVEES = /^(?:dpo|handicap|accessibilite)(?:\+[^@]*)?@/;
+
+const MOTS: ReadonlyArray<readonly [Categorie, RegExp]> = [
+  [
+    "candidature",
+    /\b(?:candidatures?|candidate?|postuler?|cv|curriculum|lettre de motivation|stages?|alternance|apprentissage)\b|(?<!\bla )\bposte\b(?! de travail| informatique)/,
+  ],
+  [
+    "partenaire-presse",
+    /\b(?:partenariats?|partenaires?|presse|journalistes?|interviews?|reportages?|redaction)\b/,
+  ],
+  ["client-prospect", /\b(?:devis|tarifs?|formations?|audits?|rendez-vous|rdv)\b/],
+];
+
+/** 320 caractères au plus ; la coupe ne laisse pas de demi-caractère. */
+function destinataireCourt(adresse: string): string {
+  return sansCaractereInvalide(adresse.slice(0, 320));
+}
+
+export function categoriser(
+  m: MessageATrier,
+  entetes: Entetes | null,
+): { readonly categorie: Categorie; readonly destinataire: string } {
+  const adresses = nosAdresses(m, entetes);
+  const sensible = adresses.find((a) => BOITES_RESERVEES.test(a));
+  if (sensible) return { categorie: "dpo-handicap", destinataire: destinataireCourt(sensible) };
+  // Le résumé sans ce que la personne cite de nos propres messages.
+  const texte = normaliser(`${enClair(m.subject)}\n${extraitCourt(enClair(m.summary)) ?? ""}`);
+  return {
+    categorie: MOTS.find(([, r]) => r.test(texte))?.[0] ?? "autre",
+    destinataire: destinataireCourt(adresses[0] ?? `contact@${DOMAINE_AXION}`),
+  };
+}
+
+/** Dans le Spam, seuls ces messages sont gardés ; le reste est un nombre. */
+export function aRetenirDuSpam(m: MessageATrier): boolean {
+  const { categorie } = categoriser(m, null);
+  return (
+    categorie === "candidature" ||
+    categorie === "dpo-handicap" ||
+    objetEstUneReponse(enClair(m.subject))
+  );
+}
+
+function nomAffiche(m: MessageATrier): string | null {
+  const de = champAdresse(m.fromAddress);
+  const avantAdresse = /^(.*?)<[^<>]+>\s*$/.exec(de)?.[1] ?? "";
+  const nom = sansUrl(avantAdresse.replace(/"/g, "").trim() || (m.sender ?? "").replace(/"/g, ""));
+  if (!nom || nom.includes("@") || contientCodeOuLienDeConnexion(nom)) return null;
+  return nom.slice(0, NOM_MAX);
+}
+
+/**
+ * Le tri complet. `entetes: null` = illisibles après plusieurs essais : le message est gardé quand même,
+ * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu par ses en-têtes.
+ */
+export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
+  const exclu = exclusionSansReseau(m);
+  if (exclu) return { exclu };
+  const { categorie, destinataire } = categoriser(m, entetes);
+  const code = porteUnCode(m);
+  if (entetes && categorie !== CATEGORIE_SANS_TEXTE) {
+    if (estAutomatique(entetes)) return { exclu: code ? "code-connexion" : "robot" };
+    if (
+      estNewsletter(entetes) &&
+      categorie !== "candidature" &&
+      !objetEstUneReponse(enClair(m.subject))
+    ) {
+      return { exclu: "newsletter" };
+    }
+  }
+  const masquer = code || categorie === CATEGORIE_SANS_TEXTE || entetes === null;
+  const objet = sansUrl(m.subject);
+  return {
+    garde: {
+      adresse: adresseDe(m)!,
+      nom: nomAffiche(m),
+      objet: masquer || !objet ? null : objetEnregistre(objet),
+      extrait: masquer ? null : extraitCourt(sansUrl(m.summary)),
+      categorie,
+      destinataire,
+    },
+  };
+}
