@@ -24,12 +24,21 @@
  * changement de grille tarifaire.
  */
 
-import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import {
+  collapsePriceProseDuplicates,
+  resolvePriceTokens,
+  resoudreJetonsPublics,
+} from "@/content/pricing-tokens";
 import { sansDocumentsInternes } from "./sans-documents-internes";
 
-/** Résout les tokens puis recolle la prose (« commence à À partir de … »). */
-const renderPrice = (s: string, locale: "fr" | "en"): string =>
-  collapsePriceProseDuplicates(resolvePriceTokens(s, locale));
+/**
+ * Résout les tokens puis recolle la prose (« commence à À partir de … »). À l'affichage, un jeton
+ * abîmé ou inconnu devient « sur devis » ; le gate `strict` le garde brut, pour le refuser.
+ */
+const renderPrice = (s: string, locale: "fr" | "en", strict: boolean): string =>
+  strict
+    ? collapsePriceProseDuplicates(resolvePriceTokens(s, locale))
+    : resoudreJetonsPublics(s, locale);
 
 export interface FaqItem {
   readonly question: string;
@@ -115,8 +124,8 @@ export function parseFaqItems(raw: unknown, opts: ParseFaqOptions = {}): Readonl
       // Sortie publique (FAQ affichée ET JSON-LD FAQPage) : aucun document interne cité.
       // Le gate `strict` juge le texte tel qu'écrit, sans ce retrait.
       const nettoyer = opts.strict ? (t: string) => t : sansDocumentsInternes;
-      const question = nettoyer(renderPrice(q.trim(), locale));
-      const answer = nettoyer(renderPrice(a.trim(), locale));
+      const question = nettoyer(renderPrice(q.trim(), locale, opts.strict === true));
+      const answer = nettoyer(renderPrice(a.trim(), locale, opts.strict === true));
       if (opts.strict) {
         if (!validateFaqItem(question, answer).ok) continue;
         // Anti-doublon : deux réponses identiques (normalisées) = FAQ gonflée.

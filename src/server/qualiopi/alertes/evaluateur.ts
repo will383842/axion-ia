@@ -10,6 +10,7 @@
 import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { prisma } from "@/lib/prisma";
+import { ciblesDEssai, viseUnEssai } from "@/server/qualiopi/essai/cibles-essai";
 import {
   inscriptionsActives,
   STATUTS_SORTIS,
@@ -5541,23 +5542,10 @@ export async function evaluerAlertesDetaille(): Promise<EvaluationAlertes> {
   const reglesTronquees: { nom: string; trouvees: number; retenues: number }[] = [];
   const codesTronques = new Set<string>();
 
+  const moissons: { nom: string; trouvees: AlerteCandidate[] }[] = [];
   for (const { nom, fn } of REGLES) {
     try {
-      const candidates = await fn(now);
-      if (candidates.length > PLAFOND_CANDIDATES_PAR_REGLE) {
-        reglesTronquees.push({
-          nom,
-          trouvees: candidates.length,
-          retenues: PLAFOND_CANDIDATES_PAR_REGLE,
-        });
-        for (const c of candidates) codesTronques.add(c.code);
-        console.warn(
-          `[evaluateur-alertes] règle ${nom} TRONQUÉE : ${candidates.length} candidates ` +
-            `trouvées, ${PLAFOND_CANDIDATES_PAR_REGLE} retenues. Une règle aussi bavarde est ` +
-            `presque toujours une condition trop large, pas un vrai afflux.`,
-        );
-      }
-      toutes.push(...candidates.slice(0, PLAFOND_CANDIDATES_PAR_REGLE));
+      moissons.push({ nom, trouvees: await fn(now) });
     } catch (err) {
       reglesEnEchec.push(nom);
       console.error(
@@ -5565,6 +5553,28 @@ export async function evaluerAlertesDetaille(): Promise<EvaluationAlertes> {
         err instanceof Error ? err.message : String(err),
       );
     }
+  }
+
+  // Une session d'essai ne lève aucune alerte. 🔴 AVANT le plafond : filtrer après
+  // laisserait des essais prendre la place d'une session réelle, et gèlerait à tort
+  // la fermeture automatique de leurs codes.
+  const essais = await ciblesDEssai(moissons.flatMap((m) => m.trouvees));
+  for (const { nom, trouvees } of moissons) {
+    const candidates = trouvees.filter((c) => !viseUnEssai(c, essais));
+    if (candidates.length > PLAFOND_CANDIDATES_PAR_REGLE) {
+      reglesTronquees.push({
+        nom,
+        trouvees: candidates.length,
+        retenues: PLAFOND_CANDIDATES_PAR_REGLE,
+      });
+      for (const c of candidates) codesTronques.add(c.code);
+      console.warn(
+        `[evaluateur-alertes] règle ${nom} TRONQUÉE : ${candidates.length} candidates ` +
+          `trouvées, ${PLAFOND_CANDIDATES_PAR_REGLE} retenues. Une règle aussi bavarde est ` +
+          `presque toujours une condition trop large, pas un vrai afflux.`,
+      );
+    }
+    toutes.push(...candidates.slice(0, PLAFOND_CANDIDATES_PAR_REGLE));
   }
 
   return { candidates: toutes, reglesEnEchec, reglesTronquees, codesTronques: [...codesTronques] };

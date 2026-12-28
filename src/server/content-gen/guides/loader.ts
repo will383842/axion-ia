@@ -16,6 +16,7 @@
  * Search Console avec des "guides" qui sont en fait des landing pages).
  */
 
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
@@ -28,6 +29,9 @@ import { unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo"
 // eslint-disable-next-line no-restricted-imports -- le test même de la page (fonction pure), pour le même retrait
 import { aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { etapesMarquees, type EtapeAffichee } from "./etapes-marquees";
+
+/** Texte de guide montré au public : sans document interne ni code de prix brut. */
+const textePublic = (t: string): string => resoudreJetonsPublics(sansDocumentsInternes(t));
 
 export interface GuideStep {
   readonly position: number;
@@ -164,7 +168,7 @@ export async function loadGuideForView(
     return null;
   }
 
-  const body = sansDocumentsInternes(translation.body || translation.bodyText || "");
+  const body = textePublic(translation.body || translation.bodyText || "");
   const steps = parseStepsFromBody(body);
 
   // Chantier templates 2026-06-21 — sources citées (visibles + nofollow).
@@ -199,7 +203,7 @@ export async function loadGuideForView(
   return {
     slug: translation.slug,
     title: translation.title,
-    excerpt: sansDocumentsInternes(translation.metaDescription ?? ""),
+    excerpt: textePublic(translation.metaDescription ?? ""),
     body,
     publishedAt: translation.article.publishedAt ?? translation.article.createdAt,
     updatedAt: translation.updatedAt,
@@ -224,14 +228,14 @@ export async function loadGuideForView(
     photographerUrl: photo.featuredImagePhotographerUrl ?? null,
     // Chantier templates 2026-06-21 — point clé + citation expert (si remplis).
     keyTakeaway: translation.article.keyTakeaway
-      ? sansDocumentsInternes(translation.article.keyTakeaway)
+      ? textePublic(translation.article.keyTakeaway)
       : null,
     expertQuote:
       translation.article.expertQuoteName && translation.article.expertQuoteText
         ? {
             name: translation.article.expertQuoteName,
             title: translation.article.expertQuoteTitle ?? null,
-            text: sansDocumentsInternes(translation.article.expertQuoteText),
+            text: textePublic(translation.article.expertQuoteText),
           }
         : null,
   };
@@ -296,7 +300,7 @@ export async function loadGuidesIndexForView(
       views.push({
         slug: t.slug,
         title: t.title,
-        excerpt: sansDocumentsInternes(t.metaDescription ?? ""),
+        excerpt: textePublic(t.metaDescription ?? ""),
         publishedAt: a.publishedAt ?? a.createdAt,
         updatedAt: t.updatedAt,
         readingTimeMinutes: estimateReadingTime(bodyForReadingTime),

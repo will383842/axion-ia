@@ -24,6 +24,11 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(),
       count: vi.fn(),
     },
+    // Lectures des drapeaux d'essai (`essai/cibles-essai.ts`).
+    trainingSession: { findMany: vi.fn() },
+    enrollment: { findMany: vi.fn() },
+    documentGenere: { findMany: vi.fn() },
+    dossierFinancement: { findMany: vi.fn() },
     // Le marqueur d'état du dernier balayage (2026-09-13) : il vit dans
     // `site_settings`, comme le marqueur d'activation du CRM.
     siteSetting: {
@@ -58,6 +63,11 @@ vi.mock("./catalogue", () => ({
     satisfaction_manquante: {
       niveau: "important",
       titre: "Satisfaction manquante",
+      resolutionAuto: false,
+    },
+    evaluation_acquis_manquante: {
+      niveau: "critique",
+      titre: "Évaluation finale des acquis manquante",
       resolutionAuto: false,
     },
     opco_sans_accord: {
@@ -101,6 +111,8 @@ const mp = prisma as unknown as {
     findMany: ReturnType<typeof vi.fn>;
     count: ReturnType<typeof vi.fn>;
   };
+  trainingSession: { findMany: ReturnType<typeof vi.fn> };
+  enrollment: { findMany: ReturnType<typeof vi.fn> };
   // ⚠️ Le modèle est déclaré DEUX FOIS — fabrique `vi.mock` ET ce cast — et les
   // deux sont tenus séparément. En oublier un fait échouer le typecheck ou,
   // pire, lever à l'exécution dans une règle avalée par le fail-soft.
@@ -1083,5 +1095,103 @@ describe("synchroniserAlertes — une candidate refusée par la base ne tait pas
       expect.any(String),
     );
     erreur.mockRestore();
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Les alertes déjà ouvertes d'un essai se ferment, celles d'une session réelle non
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("🔴 synchroniserAlertes ferme les alertes ouvertes d'un essai", () => {
+  const REELLE = "00000000-0000-4000-8000-000000000001";
+  const ESSAI = "00000000-0000-4000-8000-000000000002";
+  type Where = {
+    code?: { in?: string[]; notIn?: string[] };
+    cibleType?: { in?: string[] };
+  };
+  let ouvertes: ReturnType<typeof makeAlerte>[] = [];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEvaluerAlertes.mockResolvedValue([]);
+    mp.alerteSysteme.findMany.mockImplementation(({ where }: { where: Where }) =>
+      Promise.resolve(
+        ouvertes.filter(
+          (a) =>
+            (where.code?.in?.includes(a.code) ?? true) &&
+            !(where.code?.notIn?.includes(a.code) ?? false) &&
+            (where.cibleType?.in?.includes(String(a.cibleType)) ?? true),
+        ),
+      ),
+    );
+    mp.alerteSysteme.updateMany.mockImplementation((args: { where: { id: { in: string[] } } }) =>
+      Promise.resolve({ count: args.where.id.in.length }),
+    );
+    mp.trainingSession.findMany.mockResolvedValue([
+      { id: REELLE, estTestInterne: false },
+      { id: ESSAI, estTestInterne: true },
+    ]);
+    mp.enrollment.findMany.mockResolvedValue([
+      { id: REELLE, estTestInterne: false, session: { estTestInterne: false } },
+      { id: ESSAI, estTestInterne: true, session: { estTestInterne: true } },
+    ]);
+  });
+
+  const alerte = (id: string, code: string, cibleType: string, cibleId: string) =>
+    makeAlerte({ id, code, cibleType, cibleId });
+  const fermees = () =>
+    mp.alerteSysteme.updateMany.mock.calls.flatMap(
+      (c) => (c[0] as { where: { id: { in: string[] } } }).where.id.in,
+    );
+
+  it("code à fermeture humaine : fermée sur l'essai, intacte sur la session réelle", async () => {
+    // Lu dans le VRAI catalogue (celui de ce fichier est un double) : un code
+    // automatique ne prouverait rien ici.
+    const { ALERTE_CATALOGUE } = await vi.importActual<typeof import("./catalogue")>("./catalogue");
+    expect(ALERTE_CATALOGUE["evaluation_acquis_manquante"]?.resolutionAuto).toBe(false);
+    ouvertes = [
+      alerte("a-essai", "evaluation_acquis_manquante", "Enrollment", ESSAI),
+      alerte("a-reelle", "evaluation_acquis_manquante", "Enrollment", REELLE),
+    ];
+    const r = await synchroniserAlertes();
+    expect(fermees()).toEqual(["a-essai"]);
+    expect(r.resolues).toBe(1);
+    expect(mp.alerteSysteme.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ["a-essai"] }, resolue: false },
+      data: { resolue: true, resolueAt: expect.any(Date) },
+    });
+  });
+
+  it("fermée aussi quand une règle est en échec, et rien d'autre ne l'est", async () => {
+    (evaluerAlertesDetaille as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      candidates: [],
+      reglesEnEchec: ["devis_expire_j7"],
+      reglesTronquees: [],
+    });
+    ouvertes = [
+      alerte("a-essai", "satisfaction_manquante", "TrainingSession", ESSAI),
+      alerte("a-reelle", "opco_sans_accord", "TrainingSession", REELLE),
+    ];
+    const r = await synchroniserAlertes();
+    expect(fermees()).toEqual(["a-essai"]);
+    expect(r.resolues).toBe(1);
+  });
+
+  it("`email_rebond_dur` et `adaptation_cas_complexe` ne sont jamais touchées", async () => {
+    ouvertes = [
+      alerte("a-rebond", "email_rebond_dur", "EmailLog", ESSAI),
+      alerte("a-adaptation", "adaptation_cas_complexe", "Enrollment", ESSAI),
+    ];
+    const r = await synchroniserAlertes();
+    expect(fermees()).toEqual([]);
+    expect(r.resolues).toBe(0);
+  });
+
+  it("🔴 lecture du drapeau en panne : aucune alerte ne se ferme, la synchronisation aboutit", async () => {
+    mp.enrollment.findMany.mockRejectedValue(new Error("base indisponible"));
+    ouvertes = [alerte("a-essai", "evaluation_acquis_manquante", "Enrollment", ESSAI)];
+    const r = await synchroniserAlertes();
+    expect(fermees()).toEqual([]);
+    expect(r.resolues).toBe(0);
   });
 });

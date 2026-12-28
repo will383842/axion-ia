@@ -230,6 +230,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "dans la partie « candidatures » de cet export, avec votre dossier de candidature.",
   },
   {
+    // Lot « e-mails non rangés » (2026-12-28) : lus par la route d'export, déchiffrés par `rgpd-echanges.ts`.
+    modele: "EmailNonRange",
+    motif:
+      "vos messages reçus dans notre boîte et pas encore rattachés à un dossier (date, objet, court " +
+      "extrait) sont rendus à part, dans la partie « emailsNonRanges » de cet export.",
+  },
+  {
     // Réseau d'apporteurs (2026-10-05) : la liste des pièces est rendue, pas leurs octets.
     modele: "PieceApporteurContenu",
     motif:

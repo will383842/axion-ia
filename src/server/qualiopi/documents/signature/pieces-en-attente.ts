@@ -29,6 +29,8 @@
 
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { estNumeroEssai } from "@/server/qualiopi/essai/numerotation";
+import { estSessionReelle } from "@/server/qualiopi/essai/perimetre";
 import { estContresignable } from "./contresignables";
 import type { DocumentType, DocumentStatutSignature } from "../../../../../prisma/generated/client";
 
@@ -130,7 +132,7 @@ const lireEnAttente = cache(async () => {
         updatedAt: true,
         sessionId: true,
         trainerId: true,
-        session: { select: { titreSession: true, numero: true } },
+        session: { select: { titreSession: true, numero: true, estTestInterne: true } },
         // Parties DÉJÀ signataires (signatures non révoquées) : c'est ce qui
         // permet à `partieARelancer` de viser la PROCHAINE partie du circuit.
         signatures: { where: { revokedAt: null }, select: { partie: true } },
@@ -150,6 +152,9 @@ const lireEnAttente = cache(async () => {
   // Un devis refusé, ou périmé sans signature du client, n'attend plus rien : il ne se
   // signe ni ne se relance. Même ensemble pour la liste et la pastille.
   const vivantes = brutes.filter((p) => {
+    // Une pièce d'essai n'attend la signature de personne : même ensemble pour la
+    // liste et la pastille. Sans session et hors numéro d'essai, elle reste réelle.
+    if (!estSessionReelle(p.session) || estNumeroEssai(p.numero)) return false;
     if (p.type !== "devis") return true;
     const lies = p.devisPortes ?? [];
     if (lies.length === 0) return true;
