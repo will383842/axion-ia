@@ -64,6 +64,7 @@
 import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import {
   elementsEncorePortes,
   type FusionDuJournal,
@@ -617,6 +618,7 @@ async function defaireDansUneTransaction(
       });
     }
 
+    await controlerAvantDeValider(tx);
     return {
       contacts: contacts.length,
       projets: projets.length,

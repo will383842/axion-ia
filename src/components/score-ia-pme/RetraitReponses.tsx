@@ -20,8 +20,7 @@ export function RetraitReponses() {
     champRef.current?.focus();
   }, []);
   const [envoi, setEnvoi] = React.useState(false);
-  const { token, widget, blocked, reset } = useTurnstileToken("score-ia-pme-retrait");
-  const siteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"];
+  const { widget, reset, attendreJeton } = useTurnstileToken("score-ia-pme-retrait");
 
   const retirer = React.useCallback(
     async (e: React.FormEvent) => {
@@ -32,17 +31,11 @@ export function RetraitReponses() {
         setMessage({ ok: false, texte: code === "" ? RETRAIT.vide : RETRAIT.invalide });
         return;
       }
-      if (blocked) {
-        setMessage({ ok: false, texte: RETRAIT.antiRobotBloque });
-        return;
-      }
-      const jeton = token || (siteKey ? "" : "sans-widget");
-      if (!jeton) {
-        setMessage({ ok: false, texte: RETRAIT.antiRobotEnCours });
-        return;
-      }
+      setMessage(null);
       setEnvoi(true);
       try {
+        // Sans jeton au bout de l'attente, la demande part quand même.
+        const jeton = (await attendreJeton()) ?? "";
         const r = await retirerReponsesScore({
           empreinte: await empreinteDuCode(code),
           turnstileToken: jeton,
@@ -56,7 +49,7 @@ export function RetraitReponses() {
         reset();
       }
     },
-    [envoi, saisie, blocked, token, siteKey, reset],
+    [envoi, saisie, attendreJeton, reset],
   );
 
   return (
@@ -85,7 +78,7 @@ export function RetraitReponses() {
       </button>
       <div className="min-h-[1.5rem] text-sm">
         <p id="score-retrait-confirmation" role="status" aria-live="polite">
-          {message?.ok ? message.texte : ""}
+          {envoi ? RETRAIT.enCours : message?.ok ? message.texte : ""}
         </p>
         <p id="score-retrait-message" role="alert">
           {message && !message.ok ? message.texte : ""}

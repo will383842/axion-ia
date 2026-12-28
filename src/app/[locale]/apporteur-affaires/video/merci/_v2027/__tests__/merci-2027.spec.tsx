@@ -41,7 +41,7 @@ const BASE: PropsCorpsMerci2027 = {
   locale: "fr",
   dejaConnue: false,
   hrefCreneau: "/fr/appel/apporteur?depuis=vsl-apporteur",
-  catalogueUrl: "https://axion-ia.com/fr/catalogue",
+  catalogueUrl: "https://axion-ia.com/fr/formations",
   calendrier: null,
 };
 
@@ -91,7 +91,7 @@ describe("merci vidéo apporteurs v2027", () => {
 
   it("le kit garde son lien et sa mesure ; aucun JSON-LD ; tunnel gardé", () => {
     expect(html).toContain('data-cta="vsl-merci-catalogue"');
-    expect(html).toContain('href="https://axion-ia.com/fr/catalogue"');
+    expect(html).toContain('href="https://axion-ia.com/fr/formations"');
     expect(html).not.toContain("application/ld+json");
     expect(html).toContain("tunnel-facebook");
   });

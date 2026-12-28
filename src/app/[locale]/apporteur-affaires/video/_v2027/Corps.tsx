@@ -209,7 +209,7 @@ export function CorpsVideo2027({
             <li className="avd-tuile avd-tuile--vedette">
               {PICTOS_PREUVES.catalogue}
               <h3>{VSL_PREUVES.catalogue.titre}</h3>
-              <a href="/fr/catalogue" target="_blank" rel="noopener noreferrer">
+              <a href="/fr/formations" target="_blank" rel="noopener noreferrer">
                 {VSL_PREUVES.catalogue.lien}
               </a>
             </li>

@@ -308,7 +308,7 @@ export default async function Page({ params }: Props) {
             <p className="text-fg font-semibold">{VSL_PREUVES.catalogue.titre}</p>
             <p className="mt-1 text-[15px]">
               <a
-                href="/fr/catalogue"
+                href="/fr/formations"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
