@@ -365,6 +365,52 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     await constater();
     expect(await du()).toBe(88_800);
   });
+  const decider = (challengeId: string, numeroFacture: string, geste: string, journees?: number) =>
+    actions.deciderJournee({
+      challengeId,
+      apporteurId: a1,
+      numeroFacture,
+      geste,
+      motif: "essai",
+      ...(journees ? { journees } : {}),
+    });
+  it("écartées de décembre à la main : janvier les compte et les paie", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const v = await ventes("2027-01-12", 2);
+    await constater();
+    for (const x of v) expect(await decider(dec, x.numero, "ecarter")).toEqual({ ok: true });
+    await constater();
+    expect((await prime(dec))?.statut).toBe("refusee");
+    expect((await prime(jan))?.montantHtCents).toBe(22_200);
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(22_200);
+  });
+  it("comptées à la main pour décembre, payées trop tard : une seule prime les tient, et se valide", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const mars = new Date("2027-03-10T08:00:00Z");
+    const v = await ventes("2027-01-12", 2);
+    await prisma.factureFormation.updateMany({
+      where: { id: { in: v.map((x) => x.factureId) } },
+      data: { paidAt: new Date("2027-03-05T12:00:00Z") },
+    });
+    await constater(mars);
+    for (const x of v) expect((await decider(dec, x.numero, "compter")).ok).toBe(true);
+    await constater(mars);
+    await jamaisDeuxFois(1);
+    expect((await prime(jan))?.statut).toBe("refusee");
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await du()).toBe(88_800);
+  });
+  it("trois Journées, une écartée de décembre : deux pour décembre, une pour janvier, toutes deux payées", async () => {
+    await decembreEtJanvier([[1, 11_100]], [[2, 88_800]]);
+    const v = await vente("2027-01-12", 3);
+    expect((await decider(dec, v.numero, "ecarter", 1)).ok).toBe(true);
+    await constater();
+    expect([(await prime(dec))?.nbJournees, (await prime(jan))?.nbJournees]).toEqual([2, 1]);
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(99_900);
+  });
   it("niveaux de décembre changés hors publication : janvier garde ses ventes", async () => {
     await decembreEtJanvier(
       [[2, 22_200]],

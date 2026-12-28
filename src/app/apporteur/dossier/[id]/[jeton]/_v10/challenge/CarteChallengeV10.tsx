@@ -53,9 +53,12 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
   // Étapes passées, et toujours la Carte de l'année : seuls les niveaux atteints sont montrés, jamais le
   // suivant. La règle reste dite en une phrase.
   const etapesPassees = c.genre === "carte_annee" || ligne?.typeLigne === "etapes_passees";
-  const montres = etapesPassees
-    ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
-    : paliers;
+  // Suspendu : la mention remplace les niveaux, qui promettraient encore un montant.
+  const montres = vue.suspendu
+    ? null
+    : etapesPassees
+      ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
+      : paliers;
   // « Premiers pas » : la période est celle de la personne, jamais celle du challenge entier.
   const debutLe = (premiersPas ? ligne?.periode.debutLe : null) ?? vue.debutLe;
   const finPrevue = (premiersPas ? ligne?.periode.finLe : null) ?? vue.finLe;
@@ -72,11 +75,13 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   const moment = c.arreteLe
     ? T.arrete(enJour(c.arreteLe))
-    : c.moment === "fini"
-      ? T.fini(enJour(finPrevue))
-      : c.moment === "a_venir"
-        ? T.aVenir
-        : T.enCours;
+    : vue.suspendu
+      ? T.suspendu
+      : c.moment === "fini"
+        ? T.fini(enJour(finPrevue))
+        : c.moment === "a_venir"
+          ? T.aVenir
+          : T.enCours;
   const lien = (texte: string) =>
     href ? (
       <a href={href} className={LIEN}>

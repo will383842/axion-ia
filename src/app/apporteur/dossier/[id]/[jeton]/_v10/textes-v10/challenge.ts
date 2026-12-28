@@ -8,6 +8,7 @@ export const TEXTES_CHALLENGE_V10 = {
   aucun: "Aucun challenge n'est publié en ce moment.",
   enCours: "En cours",
   aVenir: "À venir",
+  suspendu: "Challenge suspendu",
   fini: (le: string) => premierDuMois(`Période terminée le ${le}`),
   arrete: (le: string) => premierDuMois(`Challenge arrêté le ${le}`),
   periode: (periode: string) => premierDuMois(`Journées IA facturées ${periode}`),

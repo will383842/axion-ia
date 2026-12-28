@@ -1144,6 +1144,13 @@ export async function recompterPrime(
       { id: challenge.id, niveau: challenge.niveau },
       apporteurId,
     );
+    // Écartée en partie ici : ce sont d'abord ces Journées-là que l'autre prime tient.
+    for (const l of brutes) {
+      const n = l.apporteurId === apporteurId ? tenues.get(l.factureId) : undefined;
+      if (n === undefined) continue;
+      const ici = lues.find((x) => x.apporteurId === apporteurId && x.factureId === l.factureId);
+      tenues.set(l.factureId, Math.max(0, n - (l.journees - (ici?.journees ?? 0))));
+    }
     periode.prises = new Map([[apporteurId, tenues]]);
   }
   if (challenge.pieces) {
@@ -1408,6 +1415,11 @@ async function repartirEntreChallenges(
 
   // Une vente commandée hors contrat ne sera jamais payée : elle ne prend la place d'aucune autre.
   const horsContrat = await commandesHorsContrat(lues);
+  // Décisions à la main (lot 5-D12), propres à chaque challenge : écartée ici, une vente reste libre pour les
+  // autres ; comptée ici, elle y a sa place.
+  const vuesPar = new Map<string, JourneeLue[]>();
+  for (const c of ordonnes)
+    vuesPar.set(c.id, appliquerDecisions(lues, await lireDecisionsJournees(c.id)));
 
   const comptes = ordonnes.map((c) => {
     const parCommande = reglementRegardeLaCommande(c.reglement);
@@ -1433,7 +1445,7 @@ async function repartirEntreChallenges(
     const eligibles = lisible
       ? compterParApporteur(
           acquisesALaSuspension(
-            lues.filter((l) => !ecartee(l)),
+            vuesPar.get(c.id)!.filter((l) => !ecartee(l)),
             c.suspenduLe,
           ),
           {

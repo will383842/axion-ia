@@ -2188,17 +2188,25 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
       where: { id: vue.challengeId },
     });
     if (!challenge) return refus("inconnu");
-    const paliers = (
-      await lirePaliers([
-        {
-          id: challenge.id,
-          version: challenge.version ?? null,
-          niveau: challenge.niveau ?? null,
-          seuil: challenge.seuil,
-          primeHtCents: challenge.primeHtCents,
-        },
-      ])
-    ).get(challenge.id);
+    // Prime de présentation : un seul montant, et les Journées de la personne PRÉSENTÉE.
+    const unSeul: Palier = {
+      marche: 1,
+      seuil: challenge.seuil,
+      montantHtCents: challenge.primeHtCents,
+    };
+    const paliers = vue.presenteId
+      ? [unSeul]
+      : (
+          await lirePaliers([
+            {
+              id: challenge.id,
+              version: challenge.version ?? null,
+              niveau: challenge.niveau ?? null,
+              seuil: challenge.seuil,
+              primeHtCents: challenge.primeHtCents,
+            },
+          ])
+        ).get(challenge.id);
     if (!paliers) return refus("source");
     const montantDuRang = (rang: number | null | undefined): number =>
       paliers.find((p) => p.marche === rang)?.montantHtCents ?? challenge.primeHtCents;
@@ -2207,12 +2215,23 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
       select: { signatureApporteur: true, signeParSocieteAt: true, resilieAt: true },
     });
     if (!signataire) return refus("inconnu");
-    const recompte = await recompterPrime(
-      { ...challenge, seuil: paliers[0]!.seuil, ...propreALaPrime(vue) },
-      vue.apporteurId,
-      estPrimeRetablie(vue.motif),
-    );
-    const atteint = paliersCouverts(paliers, recompte.preuves, signataire).at(-1)?.palier;
+    let atteint: Palier | undefined;
+    if (vue.presenteId)
+      atteint = (await presentationEncoreDue(
+        challenge,
+        vue.presenteId,
+        estPrimeRetablie(vue.motif),
+      ))
+        ? unSeul
+        : undefined;
+    else {
+      const recompte = await recompterPrime(
+        { ...challenge, seuil: paliers[0]!.seuil, ...propreALaPrime(vue) },
+        vue.apporteurId,
+        estPrimeRetablie(vue.motif),
+      );
+      atteint = paliersCouverts(paliers, recompte.preuves, signataire).at(-1)?.palier;
+    }
     if (vue.statut === "validee" && !atteint) return refus("sous_seuil");
     // Lue avant le verrou : la vigilance regarde la première commission à son montant rétabli, plafonné au
     // niveau encore atteint, comme la somme écrite plus bas.

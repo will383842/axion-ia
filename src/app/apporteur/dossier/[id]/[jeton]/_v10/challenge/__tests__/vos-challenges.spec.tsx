@@ -52,6 +52,7 @@ import type {
   LigneJourneeComptee,
   MarcheAvancement,
 } from "@/features/apporteurs-reseau/challenge-avancement";
+import { lireAfficheChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireVosChallenges } from "../lecture";
 import { VosChallenges } from "../VosChallenges";
 
@@ -403,6 +404,25 @@ describe("dates vraies", () => {
     expect(t).toContain("Challenge arrêté le 10 janvier 2027");
     expect(t).toMatch(/Vos Journées IA comptées entre le 1ᵉʳ et le 10 janvier 2027 : 1/);
     expect(t).not.toContain("31 janvier");
+  });
+});
+
+describe("suspendu", () => {
+  it("la carte reste, avec la mention et la prime enregistrée, sans les niveaux", async () => {
+    h.lignes = [{ ...JANVIER, vue: { ...JANVIER.vue, suspendu: true } } as never];
+    releves({
+      "c-jan": ligne({
+        releve: { nombre: 2, lignes: [jc(), jc()] },
+        prime: { etat: "enregistree", montantHtCents: 11100 },
+        totalEnregistreHtCents: 11100,
+      }),
+    });
+    const t = texte(await html());
+    expect(t).toContain("Challenge suspendu");
+    expect(t).toContain("comptent toujours pour la prime");
+    expect(t).toContain("Prime en tout : 111 € HT");
+    expect(t).not.toContain("À partir de");
+    expect(vi.mocked(lireAfficheChallenge)).toHaveBeenCalledWith("c-jan", "2027-01-22", true);
   });
 });
 

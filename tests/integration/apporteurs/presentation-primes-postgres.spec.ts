@@ -339,6 +339,22 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect(await valider(parrain)).toMatchObject({ ok: false, code: "deja_decidee" });
   });
 
+  it("montant corrigé puis correction retirée : le montant du règlement revient, avant et après validation", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    await deux();
+    await constater();
+    const { id } = await primeDe(parrain);
+    const corriger = () => actions.corrigerMontantPrime(id, 1_000, "autre", "essai");
+    expect(await corriger()).toMatchObject({ ok: true });
+    expect(await actions.retirerCorrection(id, "essai")).toEqual({ ok: true });
+    expect(await corriger()).toMatchObject({ ok: true });
+    expect(await valider(parrain)).toEqual({ ok: true });
+    expect((await sommes(parrain)).map((c) => c.montantCents)).toEqual([1_000]);
+    expect(await actions.retirerCorrection(id, "essai")).toEqual({ ok: true });
+    expect((await sommes(parrain)).map((c) => c.montantCents)).toEqual([PRIME]);
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+  });
+
   it("gestes simultanés : une seule prime de chaque côté, un seul versement", async () => {
     await deux();
     const autre = await nouveauChallenge();
