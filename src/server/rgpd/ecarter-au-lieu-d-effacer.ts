@@ -14,7 +14,8 @@
  *      soit le gabarit (`verdict-envoi.ts`, à l'enfilage ET au départ). Posée une fois, jamais
  *      retirée ;
  *   3. l'abonné à la lettre passe « désabonné » (mise à jour, jeton de réinscription retiré) ;
- *   4. les contacts de la page guide passent « écartés », les rapports avant audit aussi ;
+ *   4. les contacts de la page guide passent « écartés », les rapports avant audit et les e-mails
+ *      reçus « non rangés » aussi ;
  *      l'accès à l'espace client est retiré, liens et sessions révoqués (ADR 0086) ;
  *   5. (retiré) le site n'envoie PLUS de demande `erase` au CRM : l'opposition (étape 1) le prévient
  *      déjà, et une suppression côté CRM serait contraire à la décision « aucune suppression » ;
@@ -34,7 +35,7 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { mettreContactsAEcart } from "@/server/guides-reseau/mise-a-l-ecart";
-import { ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
+import { ecarterEmailsNonRangesPour, ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
 import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
 import { fermerEspaceClientPourEmail } from "@/features/dossier-client/couper-acces-espace-client";
 
@@ -86,6 +87,7 @@ export type EtapeEcart =
   | "lettre"
   | "contacts-guide"
   | "rapports-avant-audit"
+  | "emails-non-ranges"
   | "journal"
   | "alerte";
 
@@ -96,6 +98,8 @@ export interface ResultatEcart {
   readonly abonnesEcartes: number;
   readonly contactsGuideEcartes: number;
   readonly rapportsEcartes: number;
+  /** E-mails reçus « non rangés » mis à l'écart (adresse prouvée seulement). */
+  readonly emailsNonRangesEcartes: number;
   /** Accès à l'espace client retirés (adresse prouvée seulement). */
   readonly accesEspaceClientRetires: number;
   readonly journalId: string | null;
@@ -191,8 +195,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
 
   // 3 et 4. Mises à l'écart, en parallèle : aucune ne dépend des autres.
   // 🔴 Adresse NON prouvée (message privé) : on ne lance QUE les contacts de la page guide, comme
-  // avant. Désabonner la lettre et annuler les rapports avant audit sur la seule parole d'un tiers
-  // permettrait de nuire à une autre personne. Ces deux étapes se font à la vérification (console).
+  // avant. Désabonner la lettre, annuler les rapports avant audit ou cacher des e-mails non rangés sur la
+  // seule parole d'un tiers permettrait de nuire à une autre personne. Ces étapes se font à la vérification (console).
   const prouvee = !ORIGINES_SANS_MARQUE.has(d.origine);
   // « Présenté par » : le lien entre deux personnes est coupé (rien n'est vidé).
   if (prouvee) await couperPresentationsPourEmail(d.email).catch(echec("presentations"));
@@ -205,7 +209,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
       echec("espace-client")(e);
     }
   }
-  const [lettre, contacts, rapports] = await Promise.all([
+  const [lettre, contacts, rapports, emailsNonRangesEcartes] = await Promise.all([
     prouvee
       ? prisma.newsletterSubscriber
           .updateMany({
@@ -231,6 +235,14 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
           .then((r) => r.ecartes)
           .catch((e: unknown) => {
             echec("rapports-avant-audit")(e);
+            return 0;
+          })
+      : Promise.resolve(0),
+    prouvee
+      ? ecarterEmailsNonRangesPour(email, quand)
+          .then((r) => r.ecartes)
+          .catch((e: unknown) => {
+            echec("emails-non-ranges")(e);
             return 0;
           })
       : Promise.resolve(0),
@@ -264,6 +276,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
           abonnesEcartes: lettre,
           contactsGuideEcartes: contacts,
           rapportsAvantAuditEcartes: rapports,
+          emailsNonRangesEcartes,
           accesEspaceClientRetires,
           etapesEnEchec: [...enEchec],
         },
@@ -349,6 +362,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     abonnesEcartes: lettre,
     contactsGuideEcartes: contacts,
     rapportsEcartes: rapports,
+    emailsNonRangesEcartes,
     accesEspaceClientRetires,
     journalId,
     etapesEnEchec: enEchec,
