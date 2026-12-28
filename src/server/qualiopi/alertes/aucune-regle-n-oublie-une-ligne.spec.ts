@@ -184,8 +184,8 @@ interface Cas {
   readonly ecartee: Record<string, unknown> | "essai";
   /** La cible de l'alerte est la session portée par la ligne. */
   readonly parSession?: boolean;
-  /** Cible attendue, quand ce n'est ni la ligne ni sa session. */
-  readonly cible?: string;
+  /** Cible attendue, quand ce n'est ni la ligne ni sa session (`null` : aucune). */
+  readonly cible?: string | null;
 }
 
 const a = (where: object, ...cles: string[]) => cles.every((c) => c in where);
@@ -437,6 +437,14 @@ const CAS: readonly Cas[] = [
     },
   },
   {
+    code: "etat_fonds_perime",
+    cible: null,
+    table: "trainingSession",
+    concerne: (w) => a(w, "OR") && w["statut"] === "planifiee",
+    vraie: session("", { client: { type: "entreprise", opco: "atlas", opcoIdentifie: null } }),
+    ecartee: { client: { type: "particulier", opco: null, opcoIdentifie: null } },
+  },
+  {
     code: "opco_refus_a_traiter",
     table: "dossierFinancement",
     concerne: (w) => a(w, "suiviEntreprise"),
@@ -488,18 +496,18 @@ function poser(c: Cas, nbEcartees: number) {
 
 const cibles = async (code: string) => {
   const r = await evaluerAlertesDetaille();
-  return r.candidates.filter((x) => x.code === code).map((x) => x.cibleId);
+  return r.candidates.filter((x) => x.code === code).map((x) => x.cibleId ?? null);
 };
 
 describe.each(CAS)("$code", (c) => {
   it("sort seule, comme avant (aucune ligne écartée)", async () => {
     poser(c, 0);
-    expect(await cibles(c.code)).toEqual([c.cible ?? CIBLE]);
+    expect(await cibles(c.code)).toEqual([c.cible === undefined ? CIBLE : c.cible]);
   });
 
   it("sort encore derrière plus d'une page de lignes écartées", async () => {
     poser(c, TAILLE_PAGE + 1);
-    expect(await cibles(c.code)).toEqual([c.cible ?? CIBLE]);
+    expect(await cibles(c.code)).toEqual([c.cible === undefined ? CIBLE : c.cible]);
     expect(h.pages).toBeGreaterThanOrEqual(2);
   });
 });
