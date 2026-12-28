@@ -4,6 +4,8 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
+import { SansAccesCampagnes, voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { listCampaigns } from "@/server/actions/content-gen/coverage";
 import {
   SERVICE_SECTOR_LABELS,
@@ -39,6 +41,15 @@ export default async function CoverageListPage({ params, searchParams }: PagePro
   const sp = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+
+  if (!voitLesCampagnes(session.user.role)) {
+    return (
+      <AdminPageShell>
+        <AdminPageHeader title="Campagnes de couverture" />
+        <SansAccesCampagnes />
+      </AdminPageShell>
+    );
+  }
 
   return <CoverageListV2 adminPrefix={adminPrefix} searchParams={sp} />;
 }

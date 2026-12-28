@@ -480,7 +480,7 @@ describe("page", () => {
   });
 
   it.each(["secretaire", "responsable_qualite"])(
-    "M7 : %s lit le récapitulatif sans aucun bouton d'action",
+    "M7 : %s ne voit pas les campagnes : message, ni récapitulatif ni bouton",
     async (r) => {
       role.mockReturnValue(r);
       render(
@@ -495,11 +495,9 @@ describe("page", () => {
           }),
         }),
       );
-      expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
-      for (const nom of [/Lancer la campagne/, /Garder en brouillon/, /Affiner/]) {
-        expect(screen.queryByRole("button", { name: nom })).toBeNull();
-      }
-      expect(screen.getByText(/Votre rôle permet de lire, pas de créer/)).toBeTruthy();
+      expect(screen.getByText("Votre accès ne permet pas de voir les campagnes.")).toBeTruthy();
+      expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
     },
   );
 

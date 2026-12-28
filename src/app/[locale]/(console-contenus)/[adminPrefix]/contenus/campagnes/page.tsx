@@ -2,6 +2,7 @@
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
+import { SansAccesCampagnes, voitLesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
@@ -108,13 +109,22 @@ export default async function PageCampagnes({
   const session = (await auth()) as {
     user?: { id?: string; role?: string | null } | null;
   } | null;
+  if (!voitLesCampagnes(session?.user?.role)) {
+    return (
+      <Cadre adminPrefix={adminPrefix} actif="campagnes">
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
+        <SansAccesCampagnes />
+      </Cadre>
+    );
+  }
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
   const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
-  // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
-  const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
+  const peutLancer = voitLesCampagnes(session?.user?.role);
   // Après un refus : les titres tapés reviennent dans leur zone.
   const auteur = premier(requete["saisie"]) === "1" ? session?.user?.id : undefined;
   const saisieLancer = auteur && aLancer ? await lireSaisie(auteur, aLancer) : undefined;
