@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({ challenges: [] as Array<Record<string, unknown>> }
 vi.mock("@/lib/prisma", () => {
   const convient = (l: Ligne, where: Ligne): boolean =>
     Object.entries(where).every(([k, v]) => {
+      if (k === "OR") return (v as Ligne[]).some((w) => convient(l, w));
       const x = l[k];
       if (v === null || typeof v !== "object" || v instanceof Date) return x === v;
       const f = v as { in?: unknown[]; not?: unknown; lte?: Date; gte?: Date; gt?: Date };
@@ -95,6 +96,17 @@ describe.each(["false", "true"])("réglage des niveaux : %s", (paliers) => {
     h.challenges.push(ligne("valable"));
     expect((await lireChallengeDuMois(AUJOURDHUI))?.titre).toBe("valable");
   });
+
+  it.each(["annuel", "demarrage", "cooptation"])(
+    "e-mail du contrat : %s n'est pas « le challenge du mois »",
+    async (niveau) => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+      h.challenges = [ligne("autre", { niveau })];
+      expect(await lireChallengeDuMois(AUJOURDHUI)).toBeNull();
+      h.challenges.push(ligne("sans type", { niveau: null }));
+      expect((await lireChallengeDuMois(AUJOURDHUI))?.titre).toBe("sans type");
+    },
+  );
 
   it("page publique : jamais un suspendu", async () => {
     h.challenges = [ligne("suspendu", SUSPENDU)];

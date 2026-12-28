@@ -104,7 +104,8 @@ export async function trouverPersonneTransmise(
   return { transmission, adresse: null, plafonne: fiches.length >= MAX_SCAN_FICHES };
 }
 
-const cleNom = (v: string | null) =>
+/** Nom chiffré, ramené à une clé comparable (sans accent, casse ni ponctuation). */
+export const cleNom = (v: string | null) =>
   (v ? (decryptPii(v) ?? "") : "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")

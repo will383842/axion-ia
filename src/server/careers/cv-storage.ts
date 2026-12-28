@@ -5,6 +5,11 @@
 import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
+import {
+  analyserOctets,
+  type DossierFichier,
+  type VerdictAntivirus,
+} from "@/server/careers/clamav";
 
 /** Racine de stockage des CV. Prod = volume Coolify ; dev = dossier git-ignoré hors public/. */
 export function getCvStorageBasePath(): string {
@@ -37,18 +42,94 @@ export function sanitizeCvFileName(name: string): string {
   return `${base}${ext}`;
 }
 
-/** Écrit un CV sur disque, retourne son chemin absolu de stockage (à persister en DB). */
-export async function storeCv(buffer: Buffer, originalName: string): Promise<string> {
+/**
+ * Écrit un CV sur disque, retourne son chemin absolu de stockage (à persister en DB).
+ *
+ * Le contrôle antivirus part APRÈS la réponse et ne fait que signaler : le dépôt est
+ * enregistré quel que soit l'état de l'antivirus. `dossier` est lu à ce moment-là : la ligne
+ * naît souvent après le fichier.
+ */
+export async function storeCv(
+  buffer: Buffer,
+  originalName: string,
+  origine: string = "candidature",
+  dossier?: () => DossierFichier | null,
+): Promise<string> {
   const dir = join(getCvStorageBasePath(), randomUUID());
   await mkdir(dir, { recursive: true });
   const filePath = join(dir, sanitizeCvFileName(originalName));
   await writeFile(filePath, buffer);
+  await controlerApresReponse(buffer, origine, dossier);
   return filePath;
 }
 
-/** Lit un CV depuis le disque (route admin authentifiée uniquement). */
-export async function readCv(storagePath: string): Promise<Buffer> {
-  return readFile(storagePath);
+async function controlerApresReponse(
+  octets: Buffer,
+  circuit: string,
+  dossier: (() => DossierFichier | null) | undefined,
+): Promise<void> {
+  try {
+    // À la demande : ce module est aussi chargé par le worker, qui n'a pas de réponse à attendre.
+    const { executerApresReponse } = await import("@/lib/apres-reponse");
+    executerApresReponse(async () => {
+      const verdict = await analyserOctets(octets, DELAI_CONTROLE_DEPOT_MS, null);
+      // Attendu ICI, la réponse étant partie : un arrêt du serveur laisse finir ce travail.
+      const { signalerVerdict } = await import("@/server/securite/alertes-fichiers");
+      const rattachement = dossier?.();
+      await signalerVerdict(verdict, {
+        circuit,
+        conserve: true,
+        ...(rattachement ? { dossier: rattachement } : {}),
+      });
+    }, "controle-fichier-recu");
+  } catch {
+    // Le contrôle ne fait jamais échouer un dépôt.
+  }
+}
+
+const DELAI_CONTROLE_DEPOT_MS = 60_000;
+const DELAI_OUVERTURE_MS = 30_000;
+
+/** Contrôle à l'ouverture : allumé seulement par `CV_ANTIVIRUS_OUVERTURE=true`. */
+function controleOuvertureActif(): boolean {
+  return process.env.CV_ANTIVIRUS_OUVERTURE === "true";
+}
+
+export type LectureVerifiee =
+  | { readonly etat: "ok"; readonly octets: Buffer }
+  /** Refusé par l'antivirus : le fichier reste sur le disque, il n'est ni servi ni publié. */
+  | { readonly etat: "infecte" }
+  /** Pas de verdict : on peut réessayer. */
+  | { readonly etat: "muet" };
+
+/**
+ * SEULE lecture d'un fichier reçu (CV, photo). Interrupteur allumé, le fichier passe à
+ * l'antivirus à CHAQUE ouverture : cela couvre aussi les fichiers anciens et ceux reçus
+ * pendant une panne. Éteint : simple lecture. Un fichier illisible lève, comme avant.
+ */
+export async function lireCvVerifie(
+  storagePath: string,
+  origine: string,
+  { dossier, delaiMs = DELAI_OUVERTURE_MS }: { dossier?: DossierFichier; delaiMs?: number } = {},
+): Promise<LectureVerifiee> {
+  const octets = await readFile(storagePath);
+  if (!controleOuvertureActif()) return { etat: "ok", octets };
+
+  // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
+  let minuteur: NodeJS.Timeout | undefined;
+  const verdict = await Promise.race<VerdictAntivirus>([
+    analyserOctets(octets, delaiMs, { circuit: origine, ...(dossier ? { dossier } : {}) }),
+    new Promise((resolve) => {
+      minuteur = setTimeout(
+        () => resolve({ issue: "indisponible", raison: "délai dépassé" }),
+        delaiMs,
+      );
+    }),
+  ]).catch((): VerdictAntivirus => ({ issue: "indisponible", raison: "erreur" }));
+  clearTimeout(minuteur);
+
+  if (verdict.issue === "sain") return { etat: "ok", octets };
+  return { etat: verdict.issue === "infecte" ? "infecte" : "muet" };
 }
 
 /** Supprime un CV du disque (droit à l'effacement RGPD). Best-effort, idempotent. */

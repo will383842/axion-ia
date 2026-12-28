@@ -150,10 +150,10 @@ async function dupliquer(sources: Source[], mois: number, auteur: string): Promi
   const lignes: LigneImport[] = [];
   for (const s of sources) {
     const base = { id: s.c.id, titre: s.c.titre };
-    // Le texte généré ne sait dire que « la même période pour tous » et « vos Journées ».
+    // Ses dates ne se décalent pas d'un bloc : dernière signature, départ, jour de la publication.
     if (!["mensuel", "temps_fort", "annuel"].includes(niveauDe(s.c)) || !s.c.paiementJusquAu) {
       const motif = s.c.paiementJusquAu
-        ? "Le règlement de ce type de challenge s'écrit à la main : il ne se duplique pas."
+        ? "Ce type de challenge ne se duplique pas : créez-le depuis « Nouveau challenge »."
         : "Ce challenge n'a pas de date limite de paiement.";
       lignes.push({ ...base, etat: "refuse", motif });
       continue;

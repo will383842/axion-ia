@@ -413,3 +413,38 @@ describe("🔴 la réception en `plusAnciensDabord` (L5b3, boîtes denses)", () 
     expect(r.messages[0]!.messageId).toBe("m0");
   });
 });
+
+describe("e-mails non rangés (2026-12) : destinataires et nom affiché, Spam du plus ancien au plus récent", () => {
+  const client = (type: string, lignes: string[]) =>
+    creerClientZohoMail({ ...CONFIG, accountId: "42" }, (async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "900", folderType: type }] });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    }) as unknown as typeof fetch);
+
+  it("la réception rend `toAddress`, `ccAddress` et `sender` s'ils existent, sinon les omet", async () => {
+    const avec = `{"messageId":"1","folderId":"900","fromAddress":"a@exemple.fr","sender":"Alice","toAddress":"dpo@axion-ia.com","ccAddress":"b@exemple.fr","subject":"s","summary":"","receivedTime":"3000000"}`;
+    const { messages } = await client("Inbox", [
+      avec,
+      ligneMessage("2", 2_000_000),
+    ]).listerMessagesRecus(new Date(1));
+    expect(messages[0]).toMatchObject({
+      sender: "Alice",
+      toAddress: "dpo@axion-ia.com",
+      ccAddress: "b@exemple.fr",
+    });
+    for (const cle of ["sender", "toAddress", "ccAddress"])
+      expect(messages[1]).not.toHaveProperty(cle);
+  });
+
+  it("le Spam se lit du plus ancien au plus récent à la demande ; sans option, rien ne change", async () => {
+    const c = client("Spam", [ligneMessage("2", 2_000_000), ligneMessage("1", 1_000_000)]);
+    const ids = (r: { messages: readonly { messageId: string }[] }) =>
+      r.messages.map((m) => m.messageId);
+    expect(ids(await c.listerMessagesIndesirables(new Date(1)))).toEqual(["2", "1"]);
+    expect(
+      ids(await c.listerMessagesIndesirables(new Date(1), { plusAnciensDabord: true })),
+    ).toEqual(["1", "2"]);
+  });
+});

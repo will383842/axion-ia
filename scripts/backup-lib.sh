@@ -249,3 +249,17 @@ report_restore_drill() {
     -H "X-Idempotency-Key: $(_uuid_v4)" \
     --data "${body}" >/dev/null 2>&1 || true
 }
+
+# ─── Lignes attendues d'une table ClickHouse ─────────────────────────────────
+# requete_compte_clickhouse <moteur> <base.table> → la requête, ou rien pour un dictionnaire ou une vue.
+# Une seule définition pour la sauvegarde (compte attendu) et le test de restauration (compte relu).
+# ClickHouse fusionne des lignes en arrière-plan : un `count()` simple baisserait entre le compte et
+# l'export. On prend ce qu'une fusion ne change pas : la somme des signes (Collapsing), les lignes une
+# fois fusionnées (Summing et autres), le nombre de lignes ailleurs.
+requete_compte_clickhouse() {
+  case "${1#Replicated}" in
+    *CollapsingMergeTree) echo "SELECT sum(sign) FROM $2" ;;
+    MergeTree | *Log) echo "SELECT count() FROM $2" ;;
+    *MergeTree) echo "SELECT count() FROM $2 FINAL" ;;
+  esac
+}
