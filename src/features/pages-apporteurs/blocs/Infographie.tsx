@@ -7,8 +7,8 @@ export function Infographie({ slug }: { slug: string }) {
   const image = imageDuGuide(slug);
   if (!image) return null;
   return (
-    <figure className="aa-infographie">
-      <div className="p27-in">
+    <div className="p27-in">
+      <figure className="aa-infographie">
         {/* eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère */}
         <img
           src={image.chemin}
@@ -19,7 +19,7 @@ export function Infographie({ slug }: { slug: string }) {
           decoding="async"
         />
         <figcaption>{avecEspacesInsecables(image.legende)}</figcaption>
-      </div>
-    </figure>
+      </figure>
+    </div>
   );
 }

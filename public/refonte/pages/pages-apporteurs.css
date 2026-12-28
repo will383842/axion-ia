@@ -4,6 +4,7 @@
  * aucun autre `font-size` dans les feuilles de ces pages (test bloquant).
  */
 .p27 .aa {
+  --aa-trait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
   --aa-t-h1: clamp(2.25rem, 1.87rem + 1.91vw, 3.5rem);
   --aa-t-h2: clamp(1.75rem, 1.44rem + 1.53vw, 2.75rem);
   --aa-t-h3: clamp(1.25rem, 1rem + 1vw, 1.75rem);
@@ -71,6 +72,23 @@
     "opsz" 144,
     "SOFT" 100;
   color: var(--color-terracotta);
+}
+/* Trait de feutre D1 de la charte : sous un seul mot du H1. Le tracé sert de masque, la couleur reste un jeton. */
+.p27 .aa .aa-trait {
+  position: relative;
+  white-space: nowrap;
+}
+.p27 .aa .aa-trait::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 0.16em;
+  background: var(--color-pep-braise);
+  -webkit-mask: var(--aa-trait) no-repeat 0 100% / 100% 100%;
+  mask: var(--aa-trait) no-repeat 0 100% / 100% 100%;
+  pointer-events: none;
 }
 .p27 .aa .aa-sec--mocha .aa-acc {
   color: var(--color-terracotta-on-mocha);

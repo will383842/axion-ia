@@ -16,7 +16,7 @@
     "points": [
       "Prévenir avant de transmettre",
       "Une case à cocher dans le formulaire",
-      "Elle peut refuser la prospection"
+      "Il peut s'opposer à la prospection"
     ],
     "alt": "Une personne, une flèche puis un immeuble à étages : le dirigeant est prévenu avant que ses coordonnées soient transmises.",
     "legende": "Prévenir le dirigeant, puis lui demander s'il accepte : ces deux gestes protègent la confiance qui vous a valu son numéro professionnel."
@@ -257,7 +257,7 @@
       "Aucune compétence technique demandée"
     ],
     "alt": "Le portrait d'une personne sur une fiche, près de quatre pièces empilées : un nom recommandé et le contrat qui permet d'être payé.",
-    "legende": "Un conseil donné autour d'un café devient une recommandation enregistrée dès que le contrat est signé et que la personne a donné son accord."
+    "legende": "Un conseil donné autour d'un café devient une recommandation enregistrée une fois le contrat signé, l'accord obtenu et le formulaire de déclaration rempli."
   },
   "comparer-les-offres-d-apporteur-d-affaires": {
     "titre": "Comparer deux offres d'apporteur d'affaires",
@@ -385,7 +385,7 @@
     "accent": "réservation",
     "points": [
       "60 jours dès votre déclaration",
-      "6 mois après le rendez-vous réservé",
+      "6 mois dès la réservation du rendez-vous",
       "Prolongation possible de trois mois"
     ],
     "alt": "Des marches montent l'une après l'autre, une silhouette sur la première : de la déclaration à l'attribution d'une entreprise.",

@@ -14,6 +14,17 @@ export function insecable(texte: string) {
   );
 }
 
+/** Trait de feutre D1 de la charte : sous un seul mot, le dernier du passage en couleur du H1. */
+function souligne(accent: string) {
+  const debut = accent.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {accent.slice(0, debut)}
+      <span className="aa-trait">{insecable(accent.slice(debut))}</span>
+    </>
+  );
+}
+
 /** Titre avec, au plus, un mot entier en italique de couleur (charte § 7). */
 export function Titre({
   niveau,
@@ -35,7 +46,7 @@ export function Titre({
       ) : (
         <>
           {insecable(texte.slice(0, i))}
-          <em className="aa-acc">{insecable(accent)}</em>
+          <em className="aa-acc">{niveau === 1 ? souligne(accent) : insecable(accent)}</em>
           {insecable(texte.slice(i + accent.length))}
         </>
       )}
