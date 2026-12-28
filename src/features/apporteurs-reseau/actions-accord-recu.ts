@@ -20,12 +20,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function accordRecuAction(fd: FormData): Promise<void> {
   const challengeId = String(fd.get("challengeId") ?? "");
   const apporteurId = String(fd.get("apporteurId") ?? "");
-  if (!UUID.test(challengeId) || !UUID.test(apporteurId)) return;
   const { auth } = await import("@/auth");
   const session = await auth();
   const role = (session?.user as { role?: string } | undefined)?.role;
   const adminId = session?.user?.id;
   if (!adminId || !peutEngager(role, "valider_prime")) return;
+  if (!UUID.test(challengeId) || !UUID.test(apporteurId))
+    redirect(`${adminPath("fr", "apporteurs/challenges")}?erreur=accord_recu`);
   const page = adminPath("fr", `apporteurs/challenges/${challengeId}/primes`);
   let ok = false;
   try {
