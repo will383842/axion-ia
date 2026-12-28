@@ -63,12 +63,16 @@ describe("encadré de fin marqué sur les pages 2027", () => {
   });
 
   it.each([
-    ["méthode", "methodologie/_v2027/Corps.tsx", "t-final"],
-    ["transparence", "transparence/_v2027/Corps.tsx", "t-final"],
-  ])("%s : la dernière section, et elle seule", (_page, fichier, etiquette) => {
-    const sections = balises(lire(`${PAGES}/${fichier}`), "Section");
-    expect(sections.filter((s) => /\sappelFinal\b/.test(s))).toEqual([sections.at(-1)]);
-    expect(sections.at(-1)).toContain(`etiquette="${etiquette}"`);
+    ["méthode", "methodologie/_v2027/Corps.tsx"],
+    ["transparence", "transparence/_v2027/Corps.tsx"],
+  ])("%s : le bandeau de nuit commun, après la dernière section, et lui seul", (_page, fichier) => {
+    const source = lire(`${PAGES}/${fichier}`);
+    expect(balises(source, "BandeauNuit")).toHaveLength(1);
+    expect(balises(source, "Section").filter((s) => /\sappelFinal\b/.test(s))).toEqual([]);
+    expect(source.indexOf("<BandeauNuit")).toBeGreaterThan(source.lastIndexOf("<Section"));
+    // Le bandeau porte la classe que la règle CSS reconnaît, et son bouton mène à l'appel.
+    expect(source.slice(source.indexOf("<BandeauNuit"))).toContain("<BoutonAppel ");
+    expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
   it.each([
