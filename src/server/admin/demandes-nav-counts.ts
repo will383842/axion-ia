@@ -163,7 +163,9 @@ export async function compterDemandesNav(
   if (etats[CLES_EQUIPE.consoleAppels].actif) {
     try {
       return await compteFileAppelsEnCache(maintenant, db);
-    } catch {
+    } catch (e) {
+      // L'ancien calcul rend un autre nombre : l'écran qui sait dire « indisponible » le dit.
+      if (options.propagerPanne) throw e;
       return compterDemandesARappeler(maintenant, db, options);
     }
   }

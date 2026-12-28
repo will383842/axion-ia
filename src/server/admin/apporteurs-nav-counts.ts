@@ -17,7 +17,6 @@ import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
 import { lireComplementATraiter, totalDeLEcran } from "./apporteurs-complement-a-traiter";
 import { compteursATraiter } from "./apporteurs-compteurs-a-traiter";
-import { candidatsAAppeler } from "./apporteurs-files-oubliees";
 
 export interface ApporteursNavCounts {
   presentations: number;
@@ -63,13 +62,40 @@ export async function compterApporteursNav(
     virementsAFaire().catch(() => 0),
   ]);
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
-  const [aAppeler, aTraiter] = await Promise.all([
-    candidatsAAppeler(retires, maintenant).catch(() => 0),
-    Promise.all([compteursATraiter(maintenant), lireComplementATraiter("", maintenant, options)])
-      .then(([compteurs, { ajouts }]) => totalDeLEcran(compteurs, ajouts))
-      .catch(() => 0),
+  const lourds = await compteATraiterEnCache(maintenant, options);
+  return { presentations, propositions, pieces, virements, ...lourds };
+}
+
+/** Comme la file d'appels : les lectures lourdes ne sont pas refaites à chaque page de la console. */
+export const DUREE_CACHE_A_TRAITER_MS = 30_000;
+type ComptesLourds = { aAppeler: number; aTraiter: number };
+/** Une entrée par droits : un rôle ne reçoit jamais le total calculé pour un autre. */
+const cacheATraiter = new Map<string, { at: number; valeur: ComptesLourds }>();
+
+/** Vide le cache de la pastille (tests). */
+export function viderCachePastilleATraiter(): void {
+  cacheATraiter.clear();
+}
+
+async function compteATraiterEnCache(
+  maintenant: Date,
+  options: { contrats?: boolean; origines?: boolean },
+): Promise<ComptesLourds> {
+  const cle = `${options.contrats === true}|${options.origines === true}`;
+  const t = maintenant.getTime();
+  const garde = cacheATraiter.get(cle);
+  if (garde && Math.abs(t - garde.at) < DUREE_CACHE_A_TRAITER_MS) return garde.valeur;
+  const [compteurs, complement] = await Promise.all([
+    compteursATraiter(maintenant).catch(() => null),
+    lireComplementATraiter("", maintenant, options).catch(() => null),
   ]);
-  return { presentations, propositions, pieces, virements, aAppeler, aTraiter };
+  // « Candidats à appeler » : lu une seule fois, dans les lignes de l'écran.
+  const candidats = complement?.ajouts.find((a) => a.cle === "candidats-a-appeler")?.nombre ?? null;
+  const total = compteurs && complement ? totalDeLEcran(compteurs, complement.ajouts) : null;
+  const valeur = { aAppeler: candidats ?? 0, aTraiter: total ?? 0 };
+  // Une panne n'est pas gardée : la page suivante relit.
+  if (candidats !== null && total !== null) cacheATraiter.set(cle, { at: t, valeur });
+  return valeur;
 }
 
 async function virementsAFaire(): Promise<number> {

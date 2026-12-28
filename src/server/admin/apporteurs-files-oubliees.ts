@@ -5,7 +5,12 @@
  */
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { MOTIF_OPPOSITION_SANS_RETOUR } from "@/features/apporteurs-reseau/changement-email-regles";
+import {
+  OBJET_HISTORIQUE_ORIGINE,
+  ORIGINES_VENTE,
+} from "@/features/apporteurs-reseau/origine-vente";
 import { PREFIXE_MOTIF_SOLDE_NEGATIF } from "@/features/apporteurs-reseau/etat-commission";
+import { ACTIVITE_PRIME_CHALLENGE } from "@/features/apporteurs-reseau/prime-challenge";
 import { origineEnBaseGroupee } from "@/features/apporteurs-reseau/expiration-lien";
 import { lireAppelsListe } from "@/features/commercial-application/appels-relance-lecture";
 import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler";
@@ -148,4 +153,62 @@ export async function compterVirementsGeles(maintenant: Date): Promise<number> {
     },
   });
   return virements.length;
+}
+
+/**
+ * Le nombre de ventes dont l'origine reste à dire, sans lire l'écran entier (ni devis, ni avoirs, ni
+ * noms déchiffrés). Même règle que `lireVentes` : une commande (le devis, ou la facture sans devis)
+ * est dite quand toutes ses lignes portent la même origine connue ET qu'une personne l'a écrite.
+ */
+export async function compterVentesSansOrigineDite(): Promise<number> {
+  const commissions = await prisma.commissionApporteur.findMany({
+    where: {
+      parrainage: false,
+      activite: { not: ACTIVITE_PRIME_CHALLENGE },
+      statut: { notIn: ["annulee"] },
+    },
+    select: { factureId: true },
+  });
+  if (commissions.length === 0) return 0;
+  const select = { id: true, devisId: true } as const;
+  const factures = await prisma.factureFormation.findMany({
+    where: { id: { in: [...new Set(commissions.map((c) => c.factureId))] } },
+    select,
+  });
+  const devisIds = [...new Set(factures.flatMap((f) => (f.devisId ? [f.devisId] : [])))];
+  const soeurs = devisIds.length
+    ? await prisma.factureFormation.findMany({ where: { devisId: { in: devisIds } }, select })
+    : [];
+  // Commande → ses factures, pour les seules commandes qui portent une commission.
+  const toutes = new Map([...soeurs, ...factures].map((x) => [x.id, x]));
+  const cleDe = (f: { id: string; devisId: string | null }) => f.devisId ?? f.id;
+  const commandes = new Map<string, string[]>();
+  for (const c of commissions) {
+    const f = toutes.get(c.factureId);
+    if (f) commandes.set(cleDe(f), []);
+  }
+  for (const f of toutes.values()) commandes.get(cleDe(f))?.push(f.id);
+  const ids = [...commandes.values()].flat();
+  const [lignes, historique] = await Promise.all([
+    prisma.venteOrigine.findMany({
+      where: { factureId: { in: ids } },
+      select: { factureId: true, origine: true },
+    }),
+    prisma.challengeHistorique.findMany({
+      where: { objetType: OBJET_HISTORIQUE_ORIGINE, objetId: { in: ids } },
+      select: { objetId: true, motif: true },
+    }),
+  ]);
+  const ecrites = new Set(
+    historique.filter((h) => h.motif === "pose" || h.motif === "correction").map((h) => h.objetId),
+  );
+  const origines = new Map(lignes.map((l) => [l.factureId, l.origine]));
+  const connues: ReadonlyArray<string> = ORIGINES_VENTE;
+  return [...commandes.values()].filter((factureIds) => {
+    const lues = new Set(factureIds.flatMap((i) => origines.get(i) ?? []));
+    const [seule] = lues;
+    const dite =
+      lues.size === 1 && connues.includes(seule!) && factureIds.some((i) => ecrites.has(i));
+    return !dite;
+  }).length;
 }

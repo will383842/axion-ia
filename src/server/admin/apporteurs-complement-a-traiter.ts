@@ -33,6 +33,7 @@ import {
 import {
   FILE_AVENANTS_A_ENREGISTRER,
   candidatsAAppeler,
+  compterVentesSansOrigineDite,
   compterVirementsGeles,
   lireAdressesContestees,
   lireAutofacturesBloquees,
@@ -59,6 +60,8 @@ export interface AjoutATraiter {
   href: string;
   /** `null` : la lecture a échoué. */
   nombre: number | null;
+  /** La lecture est plafonnée et le plafond est atteint : « 100 ou plus ». */
+  ouPlus?: boolean;
   plusAncien: Date | null;
   /** Délai propre à ce geste, en jours (défaut : `JOURS_AVANT_RETARD`). */
   delaiJours?: number;
@@ -66,6 +69,7 @@ export interface AjoutATraiter {
 
 interface Mesure {
   nombre: number;
+  ouPlus?: boolean;
   plusAncien: Date | null;
 }
 
@@ -239,6 +243,7 @@ export async function lireComplementATraiter(
     nombre: m?.nombre ?? null,
     plusAncien: m?.plusAncien ?? null,
     ...(delaiJours === undefined ? {} : { delaiJours }),
+    ...(m?.ouPlus ? { ouPlus: true } : {}),
   });
 
   const ajouts: AjoutATraiter[] = [
@@ -421,9 +426,10 @@ async function filesOubliees(
       // En retard à partir du 15e jour.
       delai: 14,
       lire: async () => {
-        const { lireCommandesAAttribuer } =
+        const { lireCommandesAAttribuer, PLAFOND_COMMANDES_A_ATTRIBUER } =
           await import("@/features/apporteurs-reseau/commandes-a-attribuer");
-        return mesurer((await lireCommandesAAttribuer()).map((c) => c.creeAt));
+        const m = mesurer((await lireCommandesAAttribuer()).map((c) => c.creeAt));
+        return { ...m, ouPlus: m.nombre >= PLAFOND_COMMANDES_A_ATTRIBUER };
       },
     },
     {
@@ -497,11 +503,7 @@ async function filesOubliees(
         "L'origine décide de ce qui compte pour une prime.",
         "/apporteurs/ventes-origine",
       ],
-      lire: async () => {
-        const { lireVentes } =
-          await import("@/app/[locale]/(admin)/[adminPrefix]/apporteurs/ventes-origine/lecture");
-        return sans((await lireVentes()).filter((v) => v.raisons.length > 0).length);
-      },
+      lire: async () => sans(await compterVentesSansOrigineDite()),
     },
   ];
   return Promise.all(
@@ -511,10 +513,26 @@ async function filesOubliees(
   );
 }
 
-/** Le total de l'écran, et de la pastille du menu : toutes les lignes, une lecture en panne ignorée. */
+/**
+ * Les lignes qui détaillent des commissions dues : « Commissions à verser » les compte déjà. Elles
+ * gardent leur ligne et leur nombre, mais n'entrent pas une seconde fois dans le total.
+ */
+const FILES_DEJA_DANS_A_VERSER: ReadonlySet<string> = new Set([
+  "autofactures-bloquees",
+  "virements-geles",
+  "virements-en-examen",
+]);
+
+/** Le total de la pastille du menu : chaque virement une seule fois, une lecture en panne ignorée. */
 export function totalDeLEcran(
   compteurs: CompteursATraiter,
-  ajouts: ReadonlyArray<Pick<AjoutATraiter, "nombre">>,
+  ajouts: ReadonlyArray<Pick<AjoutATraiter, "nombre"> & Partial<Pick<AjoutATraiter, "cle">>>,
 ): number {
-  return totalATraiter(compteurs) + ajouts.reduce((n, a) => n + (a.nombre ?? 0), 0);
+  return (
+    totalATraiter(compteurs) +
+    ajouts.reduce(
+      (n, a) => n + (FILES_DEJA_DANS_A_VERSER.has(a.cle ?? "") ? 0 : (a.nombre ?? 0)),
+      0,
+    )
+  );
 }

@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   contestees: vi.fn(),
   factures: vi.fn(),
   commissions: vi.fn(),
+  changements: vi.fn(),
+  virements: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -25,8 +27,12 @@ vi.mock("@/lib/prisma", () => ({
     challengePrimeVersement: { findMany: h.versements },
     apporteurChangementEmail: { findMany: h.contestees },
     apporteurFactureRecue: { findMany: h.factures },
-    commissionApporteur: { findMany: h.commissions, findFirst: async () => null },
-    apporteurChangementIban: { findMany: async () => [] },
+    commissionApporteur: {
+      findMany: h.commissions,
+      findFirst: async () => null,
+      groupBy: h.virements,
+    },
+    apporteurChangementIban: { findMany: h.changements },
     apporteurControleRegistre: { findMany: async () => [] },
     releveMensuelApporteur: { count: async () => 0 },
     pieceApporteur: { findMany: async () => [] },
@@ -44,13 +50,17 @@ vi.mock("@/features/apporteurs-reseau/requetes-changements-iban", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
   lireCommandesAAttribuer: h.commandes,
+  PLAFOND_COMMANDES_A_ATTRIBUER: 100,
 }));
 vi.mock("@/features/apporteurs-reseau/versements-en-examen", () => ({
   lireVersementsEnExamen: async () => [],
 }));
 
 import { ListeATraiter } from "@/components/admin/apporteurs/v10/ListeATraiter";
-import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
+import {
+  lireComplementATraiter,
+  totalDeLEcran,
+} from "@/server/admin/apporteurs-complement-a-traiter";
 import {
   CLES_FILES_A_TRAITER,
   type CompteursATraiter,
@@ -152,5 +162,58 @@ describe("files ajoutées", () => {
       { primeId: "pas-validee", creeAt: ilYA(9) },
     ]);
     expect(await ligne("primes-a-valider")).toMatchObject({ nombre: 2, plusAncien: ilYA(8) });
+  });
+});
+
+/** Une demande de changement de compte ouverte : les virements de la personne attendent. */
+const gel = () =>
+  h.changements.mockResolvedValue([
+    {
+      id: "g1",
+      apporteurId: "a",
+      statut: "confirmee",
+      demandeeAt: ilYA(2),
+      confirmeeAt: ilYA(1),
+    },
+  ]);
+
+describe("virements gelés et total du menu", () => {
+  it("virements gelés : un par autofacture retenue", async () => {
+    gel();
+    h.virements.mockResolvedValue([{ autofactureNumero: "N1" }, { autofactureNumero: "N2" }]);
+    expect((await ligne("virements-geles"))?.nombre).toBe(2);
+  });
+
+  it("aucun virement compté deux fois : bloqués, gelés et en examen restent hors du total", async () => {
+    gel();
+    h.virements.mockResolvedValue([{ autofactureNumero: "N1" }]);
+    h.commissions.mockResolvedValue([
+      { autofactureAttenteMotif: "le SIRET", autofactureAttenteDepuis: ilYA(2) },
+    ]);
+    const ajouts = await lire();
+    expect((await ligne("autofactures-bloquees"))?.nombre).toBe(1);
+    expect((await ligne("virements-geles"))?.nombre).toBe(1);
+    // Les deux commissions dues, comptées une fois par « Commissions à verser ».
+    const deux = { ...compteurs, "a-verser": { cle: "a-verser" as const, compte: 2, filtre: "" } };
+    expect(totalDeLEcran(deux, ajouts)).toBe(2);
+    expect(totalDeLEcran(deux, [{ cle: "virements-en-examen", nombre: 1 }])).toBe(2);
+    expect(totalDeLEcran(deux, [{ cle: "releves-prepares", nombre: 1 }])).toBe(3);
+  });
+
+  it("commandes à attribuer : au plafond de la lecture, « 100 ou plus »", async () => {
+    const html = async () =>
+      renderToStaticMarkup(
+        <ListeATraiter
+          base="/fr/p"
+          compteurs={compteurs}
+          active={null}
+          ajouts={await lire()}
+          maintenant={MAINTENANT}
+        />,
+      );
+    h.commandes.mockResolvedValue(Array.from({ length: 99 }, () => ({ creeAt: ilYA(1) })));
+    expect(await html()).not.toContain("ou plus");
+    h.commandes.mockResolvedValue(Array.from({ length: 100 }, () => ({ creeAt: ilYA(1) })));
+    expect(await html()).toContain('aria-label="100 ou plus à traiter"');
   });
 });

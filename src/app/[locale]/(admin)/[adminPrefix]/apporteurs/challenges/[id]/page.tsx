@@ -170,7 +170,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         lireComplementsAValider(c.id),
       ])
         .then(([primes, complements]) => primes + complements.length)
-        .catch(() => 0)
+        // Une panne n'est pas un zéro : des primes peuvent attendre.
+        .catch(() => null)
     : 0;
 
   // Un brouillon à niveaux ne se modifie pas avec le formulaire à un seuil, qui n'en montre qu'un.
@@ -248,7 +249,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         actions={
           lienPrimes ? (
             <Link href={`${retour}/${c.id}/primes`} className="admin-button-secondary">
-              {nbPrimes > 0 ? `Primes à valider (${nbPrimes})` : "Primes"}
+              {nbPrimes === null
+                ? "Primes (nombre indisponible)"
+                : nbPrimes > 0
+                  ? `Primes à valider (${nbPrimes})`
+                  : "Primes"}
             </Link>
           ) : null
         }

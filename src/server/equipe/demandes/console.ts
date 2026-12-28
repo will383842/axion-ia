@@ -448,7 +448,11 @@ async function lignesDesDemandes(
           : null,
       issue,
       issueModifiable: true,
-      pastille: pastilleDemandeNonRappelee(recueAt, d.rappelAxionAt, maintenant),
+      // Comme le menu : une demande close, ou déjà appelée par la personne, n'attend plus de rappel.
+      pastille:
+        issue === "en_cours" &&
+        !d.rappelPersonneAt &&
+        pastilleDemandeNonRappelee(recueAt, d.rappelAxionAt, maintenant),
       affectation: null,
     });
   }
