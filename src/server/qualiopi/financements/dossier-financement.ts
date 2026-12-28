@@ -85,19 +85,29 @@ type SessionPourPayeurs = Prisma.TrainingSessionGetPayload<{
 }>;
 
 /** Ce qu'il faut lire d'une facture pour savoir si elle engage encore sa créance. */
-const SELECT_FACTURE_ENGAGEANTE = {
+export const SELECT_FACTURE_ENGAGEANTE = {
   statut: true,
   montantHtCents: true,
   avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
 } satisfies Prisma.FactureFormationSelect;
 
+type FactureEngageante = Prisma.FactureFormationGetPayload<{
+  select: typeof SELECT_FACTURE_ENGAGEANTE;
+}>;
+
 /** Une créance facturée est engagée tant que sa facture vit ; facture non lue = engagée. */
-function estEngagee(creance: {
-  factureFormation?: Prisma.FactureFormationGetPayload<{
-    select: typeof SELECT_FACTURE_ENGAGEANTE;
-  }> | null;
-}): boolean {
+export function estEngagee(creance: { factureFormation?: FactureEngageante | null }): boolean {
   return !creance.factureFormation || factureVivante(creance.factureFormation);
+}
+
+/** Montant qu'une créance facturée engage encore : un avoir partiel libère ce qu'il rend. */
+export function montantEngageCents(creance: {
+  montantAttenduCents: number;
+  factureFormation?: FactureEngageante | null;
+}): number {
+  return creance.factureFormation
+    ? htFactureNetCents(creance.factureFormation)
+    : creance.montantAttenduCents;
 }
 
 /** Traduit la session lue en contexte de ventilation. */
@@ -461,13 +471,10 @@ async function ecrireVentilation(
 
   const aReecrire = plafonnerParts(
     lignes,
-    // Un avoir partiel libère ce qu'il rend : seul le montant encore facturé est engagé.
     engagees.map((c) => ({
       payeurType: c.payeurType,
       payeurNom: c.payeurNom,
-      montantAttenduCents: c.factureFormation
-        ? htFactureNetCents(c.factureFormation)
-        : c.montantAttenduCents,
+      montantAttenduCents: montantEngageCents(c),
     })),
     session.interEntreprises ? null : session.montantHtCents,
   );
@@ -534,6 +541,9 @@ const STATUTS_REVENTILABLES_SUBROGATION: ReadonlyArray<DossierFinancementStatut>
   "refuse",
 ];
 
+/** Statuts d'après facturation : seule une facture encore vivante y engage le dossier. */
+const STATUTS_FACTURES: ReadonlyArray<DossierFinancementStatut> = ["facture", "paiement_recu"];
+
 /**
  * Lot A8c — la subrogation de la session vient de changer : les dossiers OPCO
  * ouverts suivent (drapeau `subrogation`, lu par la relance, et créances).
@@ -543,10 +553,14 @@ const STATUTS_REVENTILABLES_SUBROGATION: ReadonlyArray<DossierFinancementStatut>
  * alors refusée, ou une créance OPCO survivait au passage en remboursement.
  *
  * À appeler APRÈS l'écriture de la session : `reventilerPayeurs` relit la
- * subrogation sur la session. Un dossier déjà facturé (ou au-delà) n'est pas
- * touché — ses créances sont engagées — et il est rendu dans `engages` pour
- * que l'écran le dise. Un dossier dont le recalcul a échoué est rendu dans
- * `nonRecalcules`, jamais dans `alignes`.
+ * subrogation sur la session. Un dossier dont une créance est engagée n'est pas
+ * touché : il est rendu dans `engages` pour que l'écran le dise. Un dossier dont
+ * le recalcul a échoué est rendu dans `nonRecalcules`, jamais dans `alignes`.
+ *
+ * Dossier `facture` ou `paiement_recu` : il suit si toutes ses factures connues
+ * sont éteintes par avoir et que le montant accordé est connu. Montant absent :
+ * `nonRecalcules`, rien n'est écrit. Aucune facture connue (émise hors du
+ * dossier, depuis un devis par exemple) : dans le doute, `engages`.
  */
 export async function alignerDossiersSurSubrogation(
   sessionId: string,
@@ -566,6 +580,9 @@ export async function alignerDossiersSurSubrogation(
       id: true,
       statut: true,
       subrogation: true,
+      montantAccordeCents: true,
+      // Une facture reste rattachée au dossier même quand sa créance ne la porte plus.
+      factures: { where: { avoirDeId: null }, select: SELECT_FACTURE_ENGAGEANTE },
       // Relecture A8c : une créance déjà FACTURÉE engage le dossier, quel que soit
       // son statut (ex. `accord_recu` avec une facture émise) — sinon la
       // reventilation recréerait une créance du total à côté de la facturée.
@@ -580,15 +597,34 @@ export async function alignerDossiersSurSubrogation(
   const engages: Array<{ id: string; statut: DossierFinancementStatut }> = [];
   const nonRecalcules: string[] = [];
   for (const d of dossiers) {
-    if (!STATUTS_REVENTILABLES_SUBROGATION.includes(d.statut) || d.payeurs.some(estEngagee)) {
+    const dejaFacture = STATUTS_FACTURES.includes(d.statut);
+    const facturesEteintes =
+      d.factures.length + d.payeurs.length > 0 && !d.factures.some(factureVivante);
+    const reventilable = dejaFacture
+      ? facturesEteintes
+      : STATUTS_REVENTILABLES_SUBROGATION.includes(d.statut);
+    if (!reventilable || d.payeurs.some(estEngagee)) {
       engages.push({ id: d.id, statut: d.statut });
       continue;
     }
-    if (d.subrogation !== subrogation) {
-      await prisma.dossierFinancement.update({ where: { id: d.id }, data: { subrogation } });
+    if (dejaFacture && d.montantAccordeCents === null) {
+      nonRecalcules.push(d.id);
+      continue;
     }
-    const recalcule = await reventilerPayeurs(d.id, d.statut === "refuse" ? 0 : null);
-    (recalcule ? alignes : nonRecalcules).push(d.id);
+    try {
+      if (d.subrogation !== subrogation) {
+        await prisma.dossierFinancement.update({ where: { id: d.id }, data: { subrogation } });
+      }
+      const recalcule = await reventilerPayeurs(d.id, d.statut === "refuse" ? 0 : null);
+      (recalcule ? alignes : nonRecalcules).push(d.id);
+    } catch (err) {
+      // Un dossier en échec n'empêche pas les autres de suivre, et il est nommé à l'appelant.
+      console.error("[dossier-financement] alignement sur la subrogation impossible", {
+        dossierId: d.id,
+        err: err instanceof Error ? err.message : String(err),
+      });
+      nonRecalcules.push(d.id);
+    }
   }
   return { alignes, engages, nonRecalcules };
 }

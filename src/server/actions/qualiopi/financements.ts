@@ -394,11 +394,14 @@ export async function setFinancementSessionAction(input: {
   let avertissementCreances: string | undefined;
   const subrogationApres = updateData.opcoSubrogation;
   if (typeof subrogationApres === "boolean" && avant?.opcoSubrogation !== subrogationApres) {
+    // `null` : l'alignement a abouti. Sinon, les dossiers connus dont les parts sont à vérifier.
+    let partsAVerifier: string[] | null = null;
     try {
       const { engages, nonRecalcules } = await alignerDossiersSurSubrogation(
         sessionId,
         subrogationApres,
       );
+      if (nonRecalcules.length > 0) partsAVerifier = nonRecalcules;
       avertissementCreances =
         [
           engages.length > 0
@@ -411,10 +414,32 @@ export async function setFinancementSessionAction(input: {
           .join(" ") || undefined;
     } catch (err) {
       avertissementCreances = AVERTISSEMENT_PARTS_NON_RECALCULEES;
+      partsAVerifier = [];
       console.error("[financements] alignement des créances sur la subrogation impossible", {
         sessionId,
         err: err instanceof Error ? err.message : String(err),
       });
+    }
+    if (partsAVerifier !== null) {
+      try {
+        await logQualiopiActivity({
+          action: "qualiopi.dossier_financement.parts_non_recalculees",
+          targetType: "TrainingSession",
+          targetId: sessionId,
+          changes: {
+            sessionId,
+            opcoSubrogation: subrogationApres,
+            partsAJour: false,
+            dossierIds: partsAVerifier,
+          },
+          session,
+        });
+      } catch (err) {
+        console.error("[financements] journal « parts non recalculées » non écrit", {
+          sessionId,
+          err: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
   }
 

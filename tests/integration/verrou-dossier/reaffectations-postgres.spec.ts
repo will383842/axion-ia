@@ -1504,6 +1504,89 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         nonRecalcules: [],
       });
     });
+
+    describe.each(["facture", "paiement_recu"] as const)(
+      "dossier « %s » (600 € accordés), puis subrogation décochée",
+      (statut) => {
+        /** Accord, passage au statut, avoir éventuel par la console, puis changement de circuit. */
+        async function decocher(p: { avoirHtCents?: number | "total"; accorde?: number | null }) {
+          const { e, dossierId, factureId } = await factureAvantDecision([]);
+          await decider(dossierId, 60_000);
+          await transitionnerDossier({ dossierId, vers: "facture" });
+          if (statut === "paiement_recu") await transitionnerDossier({ dossierId, vers: statut });
+          if (p.accorde === null) {
+            await prisma.dossierFinancement.update({
+              where: { id: dossierId },
+              data: { montantAccordeCents: null },
+            });
+          }
+          if (p.avoirHtCents !== undefined) {
+            const r = await genererAvoirAction({
+              factureId,
+              motif: "Changement de circuit (essai)",
+              ...(p.avoirHtCents === "total" ? {} : { montantPartielHtCents: p.avoirHtCents }),
+            });
+            expect(r).toHaveProperty("data");
+          }
+          const avant = await parts(dossierId);
+          await prisma.trainingSession.update({
+            where: { id: e.sessionId },
+            data: { opcoSubrogation: false },
+          });
+          const resultat = await alignerDossiersSurSubrogation(e.sessionId, false);
+          const { subrogation } = await prisma.dossierFinancement.findUniqueOrThrow({
+            where: { id: dossierId },
+          });
+          return { e, dossierId, avant, apres: await parts(dossierId), subrogation, resultat };
+        }
+
+        it("avoir total : 1 000 € à l'entreprise, qui se facturent", async () => {
+          const r = await decocher({ avoirHtCents: "total" });
+          expect(r.resultat).toEqual({ alignes: [r.dossierId], engages: [], nonRecalcules: [] });
+          expect(r.apres).toEqual([["entreprise", 100_000, null]]);
+          expect(r.subrogation).toBe(false);
+          expect(await facturerA(r.e.sessionId, "entreprise")).toMatchObject({
+            data: { totalHtCents: 100_000 },
+          });
+        });
+
+        it.each([
+          ["facture vivante", {}],
+          ["avoir partiel", { avoirHtCents: 40_000 }],
+        ])("%s : engagé, rien n'est écrit", async (_n, p) => {
+          const r = await decocher(p);
+          expect(r.resultat).toEqual({
+            alignes: [],
+            engages: [{ id: r.dossierId, statut }],
+            nonRecalcules: [],
+          });
+          expect(r.apres).toEqual(r.avant);
+          expect(r.subrogation).toBe(true);
+        });
+
+        it("avoir total, montant accordé absent : à vérifier, rien n'est écrit", async () => {
+          const r = await decocher({ avoirHtCents: "total", accorde: null });
+          expect(r.resultat).toEqual({ alignes: [], engages: [], nonRecalcules: [r.dossierId] });
+          expect(r.apres).toEqual(r.avant);
+          expect(r.subrogation).toBe(true);
+        });
+      },
+    );
+
+    it("dossier clos, avoir total : jamais touché", async () => {
+      const { e, dossierId } = await factureAvantDecision(TOTAL);
+      await prisma.dossierFinancement.update({
+        where: { id: dossierId },
+        data: { statut: "clos", montantAccordeCents: 60_000 },
+      });
+      const avant = await parts(dossierId);
+      expect(await alignerDossiersSurSubrogation(e.sessionId, false)).toEqual({
+        alignes: [],
+        engages: [],
+        nonRecalcules: [],
+      });
+      expect(await parts(dossierId)).toEqual(avant);
+    });
   });
 
   describe("facturer un devis dont des places sont déjà facturées", () => {
