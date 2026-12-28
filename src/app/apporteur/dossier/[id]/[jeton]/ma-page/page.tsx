@@ -37,6 +37,8 @@ import { EspaceCadre } from "../EspaceCadre";
 import { VueMaPageV10 } from "../_v10/ma-page/VueMaPageV10";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
+import { LienAvenantPage } from "../_communs/LienAvenantPage";
+import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { FormulairePage } from "./FormulairePage";
 import { lienPageExemple } from "@/lib/equipe/page-exemple";
 import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
@@ -103,6 +105,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     );
   }
   const vue = await lireVuePageEquipe(dossier);
+  const avenantPage = await avenantPageEnAttente(dossier.id);
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   if (!vue.eligible) {
     return (
@@ -136,6 +139,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       return (
         <Vue
           {...(nouvelEspace ? { demandesContact: await accesDemandesContactAllume() } : {})}
+          avenantPage={avenantPage}
           dossier={dossier}
           jeton={jeton}
           vue={vueV2}
@@ -175,6 +179,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     ) {
       return (
         <Vue
+          avenantPage={avenantPage}
           dossier={dossier}
           jeton={jeton}
           vue={vueV2}
@@ -213,7 +218,15 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       sousTitre={mapageSousTitre}
     >
       {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
-      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      {/* Sans avenant en attente, le rendu reste exactement celui d'avant. */}
+      {avenantPage ? (
+        <div>
+          <LienAvenantPage base={base} />
+          <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+        </div>
+      ) : (
+        <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      )}
       <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{T.seulContact}</p>
 
       {phrase ? (

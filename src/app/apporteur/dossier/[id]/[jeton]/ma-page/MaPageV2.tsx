@@ -6,6 +6,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
+import { LienAvenantPage } from "../_communs/LienAvenantPage";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
@@ -61,6 +62,7 @@ function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
 }
 
 export function MaPageV2({
+  avenantPage = false,
   dossier,
   jeton,
   vue,
@@ -71,6 +73,8 @@ export function MaPageV2({
   choixRedaction = false,
   reprisePhoto = false,
 }: {
+  /** Un avenant de la page web attend une réponse. */
+  avenantPage?: boolean;
   dossier: DossierVue;
   jeton: string;
   vue: VuePageEquipeV2;
@@ -110,6 +114,7 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        {avenantPage ? <LienAvenantPage base={base} /> : null}
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
           <p className="text-[18px] font-bold">
             {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
@@ -144,6 +149,7 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        {avenantPage ? <LienAvenantPage base={base} /> : null}
         <EtapesMaPage etat="en-ligne" />
         <p role="status" className="bg-sage-soft mt-5 rounded-xl p-3 text-[18px] font-semibold">
           {L.titre}
@@ -220,6 +226,7 @@ export function MaPageV2({
         prenom={dossier.prenom}
         titre={T1.titre}
       >
+        {avenantPage ? <LienAvenantPage base={base} /> : null}
         <EtapesMaPage etat={etatAffiche(vue.etat, false)} />
         {vue.etat === "preparation" ? (
           <>
@@ -325,6 +332,7 @@ export function MaPageV2({
       prenom={dossier.prenom}
       titre={T1.titre}
     >
+      {avenantPage ? <LienAvenantPage base={base} /> : null}
       {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <EtapesMaPage etat="a-faire" />
       <p className="text-fg-soft mt-5 text-[18px] leading-relaxed">{T.intro}</p>

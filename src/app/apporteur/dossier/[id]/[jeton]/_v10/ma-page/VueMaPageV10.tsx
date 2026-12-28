@@ -7,6 +7,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
+import { LienAvenantPage } from "../../_communs/LienAvenantPage";
 import { EspaceCadre } from "../../EspaceCadre";
 import {
   annulerRefusAction,
@@ -112,6 +113,7 @@ function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
 const PILE = "mt-5 flex max-w-[860px] flex-col gap-4";
 
 export function VueMaPageV10({
+  avenantPage = false,
   dossier,
   jeton,
   vue,
@@ -123,6 +125,8 @@ export function VueMaPageV10({
   reprisePhoto = false,
   demandesContact = false,
 }: {
+  /** Un avenant de la page web attend une réponse. */
+  avenantPage?: boolean;
   dossier: DossierVue;
   jeton: string;
   vue: VuePageEquipeV2;
@@ -153,6 +157,11 @@ export function VueMaPageV10({
     </>
   );
   const commun = { base, id: dossier.id, jeton, prenom: dossier.prenom, titre: T1.titre };
+  const lienAvenant = avenantPage ? (
+    <div className="sb-plancher">
+      <LienAvenantPage base={base} />
+    </div>
+  ) : null;
   const retour = (
     <a href={base} className={`${LIEN} self-start`}>
       {T1.retour}
@@ -163,6 +172,7 @@ export function VueMaPageV10({
     return (
       <EspaceCadre actif="mapage" {...commun}>
         <div className={PILE}>
+          {lienAvenant}
           <Bloc fond="sable" decor={<Vitrine />}>
             <p aria-live="polite" className="max-w-[46ch] font-bold">
               {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
@@ -185,6 +195,7 @@ export function VueMaPageV10({
     return (
       <EspaceCadre actif="mapage" {...commun}>
         <div className={PILE}>
+          {lienAvenant}
           <Bloc fond="vert" decor={<Pieces />} className="sb-tete">
             <p role="status" className="sb-titre-page font-extrabold">
               {L.titre}
@@ -281,6 +292,7 @@ export function VueMaPageV10({
     return (
       <EspaceCadre actif="accueil" {...commun}>
         <div className={PILE}>
+          {lienAvenant}
           {vue.etat === "preparation" ? (
             <>
               <meta httpEquiv="refresh" content="6" />
@@ -372,6 +384,7 @@ export function VueMaPageV10({
     <EspaceCadre actif="mapage" {...commun}>
       {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
       <div className={PILE}>
+        {lienAvenant}
         <Tete etat="a-faire">
           <p className="w-full leading-relaxed">{T.intro}</p>
         </Tete>
