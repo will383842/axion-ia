@@ -35,9 +35,10 @@ vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
 }));
 
 import { etatAvantReponse } from "@/features/apporteurs-reseau/declaration-regles";
+import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 
 import { lireCompteV10 } from "../compte/lireCompteV10";
-import { lireDeclarables, lirePreremplissage } from "../declarer/lire";
+import { lirePreremplissage } from "../declarer/lire";
 import { texteEtatAvecResteV10, texteEtatV10 } from "../textes-v10/etats";
 
 const DEMANDE = "11111111-1111-4111-8111-111111111111";

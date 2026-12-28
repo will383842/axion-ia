@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
+import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -24,7 +25,6 @@ import {
   EncartAvenantAppel,
   lireEtatEncartAvenantAppel,
 } from "../avenant-appel/EncartAvenantAppel";
-import { lireDeclarables } from "../_v10/declarer/lire";
 import { VueDemandesV10 } from "../_v10/VueDemandesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";

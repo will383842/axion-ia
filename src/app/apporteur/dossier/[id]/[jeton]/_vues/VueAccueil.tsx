@@ -81,7 +81,6 @@ import { prisma } from "@/lib/prisma";
 import { lirePourDemarrer, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
-import { AvenantsDuResilie, lireAvenantsDuResilie } from "../_v10/compte/AvenantsDuResilie";
 import { ActionReservee } from "./ActionReservee";
 import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
@@ -437,11 +436,14 @@ export async function VueAccueil({
   dossier,
   contexte,
   codeEmail,
+  avenantsResilie,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
   codeEmail?: string;
+  /** AC-B11 : les avenants d'un contrat terminé, rendus par le nouvel espace (construits par la page). */
+  avenantsResilie?: React.ReactNode;
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -451,10 +453,6 @@ export async function VueAccueil({
     // Contrat résilié : seule la vigilance reste admise, comme côté serveur (`depotAutorise`).
     // Retiré du réseau (dossier signé) : les deux pièces, comme avant.
     const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(dossier.statut, t));
-    const avenantsResilie =
-      dossier.statut === "resilie" && espaceV10Pour(dossier.id) && contexte.mode === "apporteur"
-        ? await lireAvenantsDuResilie(dossier.id, contexte.base)
-        : [];
     return (
       <Enveloppe contexte={contexte} titre={TEXTES.bonjour(dossier.prenom)}>
         <EcranEtat
@@ -491,7 +489,7 @@ export async function VueAccueil({
             </a>
           </p>
         ) : null}
-        <AvenantsDuResilie items={avenantsResilie} />
+        {avenantsResilie}
         {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
         {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
           <p className="mt-4">

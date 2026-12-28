@@ -4,16 +4,13 @@
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
-import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
-import { lireAvenantsV10, type AvenantsCompte } from "./lireAvenantsV10";
+import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
+import { lireAvenantsV10, type AvenantsCompte } from "./compte/lireAvenantsV10";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
-export async function lireAvenantsDuResilie(
-  dossierId: string,
-  espace: string,
-): Promise<AvenantsCompte["items"]> {
+async function lire(dossierId: string, espace: string): Promise<AvenantsCompte["items"]> {
   try {
     const actif = await avenantActif(dossierId);
     const lus = await lireAvenantsV10(dossierId, {
@@ -28,7 +25,14 @@ export async function lireAvenantsDuResilie(
   }
 }
 
-export function AvenantsDuResilie({ items }: { items: AvenantsCompte["items"] }) {
+export async function VueAvenantsResilieV10({
+  dossierId,
+  espace,
+}: {
+  dossierId: string;
+  espace: string;
+}) {
+  const items = await lire(dossierId, espace);
   if (items.length === 0) return null;
   return (
     <ul className="mt-3 grid gap-2" data-avenants-resilie="">
