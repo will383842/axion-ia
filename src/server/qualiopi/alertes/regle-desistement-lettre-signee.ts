@@ -15,11 +15,10 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
 import type { AlerteCandidate } from "./evaluateur";
-
-const PLAFOND_MISSIONS = 200;
 
 interface MissionDesistee {
   readonly sessionId: string;
@@ -55,33 +54,37 @@ export function candidatsDesistementLettreSignee(
 
 export async function regleDesistementLettreSignee(now: Date): Promise<AlerteCandidate[]> {
   if (!(await envoiAllume("lettre_auto"))) return [];
-  const lues = await prisma.missionFormateur.findMany({
-    where: {
-      statut: "desistee",
-      role: "principal",
-      session: { is: { dateFin: { gt: now } } },
-      // La lettre de CE formateur sur CETTE session : vivante et signée par lui.
-      lettreMission: {
-        is: { annuleeAt: null, signatures: { some: { revokedAt: null, partie: "formateur" } } },
-      },
-    },
-    orderBy: { desisteAt: "desc" },
-    take: PLAFOND_MISSIONS,
-    select: {
-      trainerId: true,
-      session: {
-        select: {
-          id: true,
-          numero: true,
-          titreSession: true,
-          dateDebut: true,
-          incidents: { select: { trainerId: true } },
+  const lues = await lireParPages(({ apres, bornes }) =>
+    prisma.missionFormateur.findMany({
+      where: {
+        ...apres,
+        statut: "desistee",
+        role: "principal",
+        session: { is: { dateFin: { gt: now } } },
+        // La lettre de CE formateur sur CETTE session : vivante et signée par lui.
+        lettreMission: {
+          is: { annuleeAt: null, signatures: { some: { revokedAt: null, partie: "formateur" } } },
         },
       },
-    },
-  });
+      select: {
+        id: true,
+        desisteAt: true,
+        trainerId: true,
+        session: {
+          select: {
+            id: true,
+            numero: true,
+            titreSession: true,
+            dateDebut: true,
+            incidents: { select: { trainerId: true } },
+          },
+        },
+      },
+      ...bornes,
+    }),
+  );
   return candidatsDesistementLettreSignee(
-    lues
+    trierParDate(lues, (m) => m.desisteAt, "decroissant")
       // Constaté : un incident visant CE formateur est consigné sur la session.
       .filter((m) => !m.session.incidents.some((i) => i.trainerId === m.trainerId))
       .map((m) => ({

@@ -14,6 +14,7 @@
 
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import {
   dateLimiteFacturation,
   opcoDuClient,
@@ -30,7 +31,6 @@ const JOUR_MS = 24 * 60 * 60 * 1000;
  * (relecture A09) ; trois ans couvrent la prescription des créances courantes.
  */
 const FENETRE_JOURS = 3 * 365;
-const PLAFOND_SESSIONS = 500;
 
 type SessionLue = {
   id: string;
@@ -75,24 +75,29 @@ export function candidatsDelaiFacturationOpco(
 }
 
 export async function regleDelaiFacturationOpco(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["en_cours", "realisee"] },
-      financementType: { in: ["opco", "mixte"] },
-      opcoSubrogation: true,
-      dateFin: { lte: now, gte: new Date(now.getTime() - FENETRE_JOURS * JOUR_MS) },
-      facturesFormation: {
-        none: { destinataire: "opco", statut: { notIn: ["brouillon", "annulee"] } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["en_cours", "realisee"] },
+        financementType: { in: ["opco", "mixte"] },
+        opcoSubrogation: true,
+        dateFin: { lte: now, gte: new Date(now.getTime() - FENETRE_JOURS * JOUR_MS) },
+        facturesFormation: {
+          none: { destinataire: "opco", statut: { notIn: ["brouillon", "annulee"] } },
+        },
       },
-    },
-    orderBy: { dateFin: "asc" },
-    take: PLAFOND_SESSIONS,
-    select: {
-      id: true,
-      numero: true,
-      dateFin: true,
-      client: { select: { opco: true, opcoIdentifie: true } },
-    },
-  });
-  return candidatsDelaiFacturationOpco(sessions, now);
+      select: {
+        id: true,
+        numero: true,
+        dateFin: true,
+        client: { select: { opco: true, opcoIdentifie: true } },
+      },
+      ...bornes,
+    }),
+  );
+  return candidatsDelaiFacturationOpco(
+    trierParDate(sessions, (s) => s.dateFin),
+    now,
+  );
 }

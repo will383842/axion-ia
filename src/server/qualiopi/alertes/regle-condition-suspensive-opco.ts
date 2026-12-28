@@ -25,6 +25,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { evenementsDepuisDossiers } from "@/server/qualiopi/financements/condition-suspensive-service";
 import {
   RAPPEL_CONDITION_SUSPENSIVE_JOURS,
@@ -37,8 +38,6 @@ import {
   type ConditionSuspensive,
 } from "@/server/qualiopi/financements/condition-suspensive";
 import type { AlerteCandidate } from "./evaluateur";
-
-const PLAFOND_CONVENTIONS = 500;
 
 export interface ConventionSousCondition {
   id: string;
@@ -138,40 +137,45 @@ export function candidatsConditionSuspensiveOpco(
 }
 
 export async function regleConditionSuspensiveOpco(now: Date): Promise<AlerteCandidate[]> {
-  const conventions = await prisma.documentGenere.findMany({
-    where: {
-      type: { in: ["convention", "convention_tripartite"] },
-      conditionSuspensiveOpco: true,
-      etatConditionSuspensive: "en_attente",
-      annuleeAt: null,
-    },
-    orderBy: { dateLimiteCondition: "asc" },
-    take: PLAFOND_CONVENTIONS,
-    select: {
-      id: true,
-      numero: true,
-      clientId: true,
-      seuilConditionBps: true,
-      seuilConditionCents: true,
-      dateLimiteCondition: true,
-      metadata: true,
-      session: {
-        select: {
-          id: true,
-          numero: true,
-          dateDebut: true,
-          dossiersFinancement: {
-            where: { type: { in: ["opco", "mixte"] } },
-            select: {
-              clientId: true,
-              accordEcritLe: true,
-              montantAccordeCents: true,
-              refuseAt: true,
+  const conventions = await lireParPages(({ apres, bornes }) =>
+    prisma.documentGenere.findMany({
+      where: {
+        ...apres,
+        type: { in: ["convention", "convention_tripartite"] },
+        conditionSuspensiveOpco: true,
+        etatConditionSuspensive: "en_attente",
+        annuleeAt: null,
+      },
+      select: {
+        id: true,
+        numero: true,
+        clientId: true,
+        seuilConditionBps: true,
+        seuilConditionCents: true,
+        dateLimiteCondition: true,
+        metadata: true,
+        session: {
+          select: {
+            id: true,
+            numero: true,
+            dateDebut: true,
+            dossiersFinancement: {
+              where: { type: { in: ["opco", "mixte"] } },
+              select: {
+                clientId: true,
+                accordEcritLe: true,
+                montantAccordeCents: true,
+                refuseAt: true,
+              },
             },
           },
         },
       },
-    },
-  });
-  return candidatsConditionSuspensiveOpco(conventions, now);
+      ...bornes,
+    }),
+  );
+  return candidatsConditionSuspensiveOpco(
+    trierParDate(conventions, (c) => c.dateLimiteCondition),
+    now,
+  );
 }

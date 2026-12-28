@@ -23,6 +23,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { nomOpcoDuClient } from "@/server/qualiopi/financements/opco-referentiel";
 import { nomTiersLisible } from "./nom-organisme-tiers";
 import { regimePaiementOpco } from "@/server/qualiopi/financements/regime-paiement-opco";
@@ -33,7 +34,6 @@ import type { AlerteCandidate } from "./evaluateur";
 const JOUR_MS = 24 * 60 * 60 * 1000;
 /** Même fenêtre que `delai_facturation_opco` : trois ans, la prescription courante. */
 const FENETRE_JOURS = 3 * 365;
-const PLAFOND_SESSIONS = 500;
 /**
  * Jour d'entrée en vigueur de la réforme (même date que `regime-paiement-opco.ts`).
  * Relecture A7c : une session qui commence AVANT, sans accord daté après, relève de
@@ -85,38 +85,43 @@ export function candidatsSubrogationIncompatibleRegime(
 }
 
 export async function regleSubrogationIncompatibleRegime(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      opcoSubrogation: true,
-      statut: { in: ["planifiee", "en_cours", "realisee"] },
-      dateFin: { gte: new Date(now.getTime() - FENETRE_JOURS * JOUR_MS) },
-      // Non encore facturée : aucune facture émise (ni brouillon, ni annulée).
-      facturesFormation: { none: { statut: { notIn: ["brouillon", "annulee"] } } },
-    },
-    orderBy: { dateDebut: "asc" },
-    take: PLAFOND_SESSIONS,
-    select: {
-      id: true,
-      numero: true,
-      dateDebut: true,
-      // Même lecture que `regimePaiementDeSession` : les deux champs OPCO,
-      // l'effectif, et le dossier OPCO ouvert le plus récent.
-      client: { select: { opco: true, opcoIdentifie: true, effectif: true } },
-      dossiersFinancement: {
-        where: { type: { in: ["opco", "mixte"] }, statut: { not: "clos" } },
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: {
-          id: true,
-          type: true,
-          accordAt: true,
-          accordEcritLe: true,
-          depotFaitLe: true,
-          subrogationConfirmeeParAccord: true,
-          payeurs: { select: { payeurType: true } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        opcoSubrogation: true,
+        statut: { in: ["planifiee", "en_cours", "realisee"] },
+        dateFin: { gte: new Date(now.getTime() - FENETRE_JOURS * JOUR_MS) },
+        // Non encore facturée : aucune facture émise (ni brouillon, ni annulée).
+        facturesFormation: { none: { statut: { notIn: ["brouillon", "annulee"] } } },
+      },
+      select: {
+        id: true,
+        numero: true,
+        dateDebut: true,
+        // Même lecture que `regimePaiementDeSession` : les deux champs OPCO,
+        // l'effectif, et le dossier OPCO ouvert le plus récent.
+        client: { select: { opco: true, opcoIdentifie: true, effectif: true } },
+        dossiersFinancement: {
+          where: { type: { in: ["opco", "mixte"] }, statut: { not: "clos" } },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            id: true,
+            type: true,
+            accordAt: true,
+            accordEcritLe: true,
+            depotFaitLe: true,
+            subrogationConfirmeeParAccord: true,
+            payeurs: { select: { payeurType: true } },
+          },
         },
       },
-    },
-  });
-  return candidatsSubrogationIncompatibleRegime(sessions, now);
+      ...bornes,
+    }),
+  );
+  return candidatsSubrogationIncompatibleRegime(
+    trierParDate(sessions, (s) => s.dateDebut),
+    now,
+  );
 }

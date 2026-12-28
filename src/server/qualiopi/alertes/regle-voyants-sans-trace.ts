@@ -18,6 +18,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { SESSION_REELLE } from "../essai/perimetre";
 import { chargerTracesVoyants } from "../parcours/charger-traces-voyants";
 import {
@@ -31,7 +32,6 @@ import type { AlerteCandidate } from "./evaluateur";
 const MS_JOUR = 24 * 60 * 60 * 1000;
 /** Même fenêtre arrière que « À traiter » : au-delà, plus rien n'est ni rattrapable ni utile. */
 const FENETRE_ARRIERE_JOURS = 45;
-const PLAFOND_SESSIONS = 300;
 
 /** Voyants qui portent sur l'organisme et non sur une session. */
 const VOYANTS_ORGANISME: ReadonlySet<IndicateurAVoyant> = new Set<IndicateurAVoyant>([23, 26]);
@@ -62,17 +62,20 @@ export { LOT_VOYANTS };
 export async function regleVoyantsSansTrace(now: Date): Promise<AlerteCandidate[]> {
   // Éteint : aucune alerte (ni lecture de session). Un lot livré éteint ne parle pas.
   if (!estActifPour(await lireInterrupteurQualiopi(LOT_VOYANTS), null)) return [];
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      ...SESSION_REELLE,
-      statut: { in: ["planifiee", "en_cours", "realisee"] },
-      dateFin: { gte: new Date(now.getTime() - FENETRE_ARRIERE_JOURS * MS_JOUR) },
-    },
-    orderBy: { dateDebut: "asc" },
-    take: PLAFOND_SESSIONS,
-    select: { id: true, numero: true, dateDebut: true, dateFin: true, estTestInterne: true },
-  });
-  if (sessions.length === 0) return [];
+  const lues = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        ...SESSION_REELLE,
+        statut: { in: ["planifiee", "en_cours", "realisee"] },
+        dateFin: { gte: new Date(now.getTime() - FENETRE_ARRIERE_JOURS * MS_JOUR) },
+      },
+      select: { id: true, numero: true, dateDebut: true, dateFin: true, estTestInterne: true },
+      ...bornes,
+    }),
+  );
+  if (lues.length === 0) return [];
+  const sessions = trierParDate(lues, (s) => s.dateDebut);
   const traces = await chargerTracesVoyants(
     sessions.map((s) => s.id),
     now,

@@ -40,6 +40,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages } from "@/server/qualiopi/socle/lire-par-pages";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import { demiJourneesDuJour } from "@/server/qualiopi/presence/repartition-distanciel";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
@@ -88,24 +89,27 @@ export async function sessionsAvecJourneesSansCreneaux(
 ): Promise<SessionAvecJourneesSansCreneaux[]> {
   const depuis = new Date(now.getTime() - FENETRE_CONSTAT_JOURS * 24 * 60 * 60 * 1000);
 
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours", "realisee"] },
-      dateDebut: { gte: depuis },
-      enrollments: { some: { ...inscriptionsActives() } },
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      jours: { select: { date: true, heureDebut: true, heureFin: true } },
-      enrollments: {
-        where: { ...inscriptionsActives() },
-        select: { presences: { select: { date: true, demiJournee: true } } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours", "realisee"] },
+        dateDebut: { gte: depuis },
+        enrollments: { some: { ...inscriptionsActives() } },
       },
-    },
-    take: 100,
-  });
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        jours: { select: { date: true, heureDebut: true, heureFin: true } },
+        enrollments: {
+          where: { ...inscriptionsActives() },
+          select: { presences: { select: { date: true, demiJournee: true } } },
+        },
+      },
+      ...bornes,
+    }),
+  );
 
   const resultats: SessionAvecJourneesSansCreneaux[] = [];
 

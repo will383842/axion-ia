@@ -20,6 +20,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { nomTiersLisible } from "./nom-organisme-tiers";
 import {
   SELECT_DOSSIER_SUIVI,
@@ -39,7 +40,6 @@ import type { AlerteCandidate } from "./evaluateur";
 const JOUR_MS = 24 * 60 * 60 * 1000;
 /** Une session commencée depuis plus de 60 jours sort du suivi. */
 const RETARD_MAX_JOURS = 60;
-const PLAFOND_DOSSIERS = 500;
 
 /**
  * Les trois codes, écrits en LITTÉRAUX : la garde `routage.spec.ts` lit les
@@ -109,16 +109,22 @@ export function candidatsSuiviEntreprise(
 
 export async function regleSuiviEntrepriseOpco(now: Date): Promise<AlerteCandidate[]> {
   if (!(await tablesSuiviDisponibles())) return [];
-  const bruts = await prisma.dossierFinancement.findMany({
-    where: {
-      statut: { not: "clos" },
-      suiviEntreprise: { isNot: null },
-      trainingSession: { dateDebut: { gte: new Date(now.getTime() - RETARD_MAX_JOURS * JOUR_MS) } },
-    },
-    orderBy: { createdAt: "asc" },
-    take: PLAFOND_DOSSIERS,
-    select: SELECT_DOSSIER_SUIVI,
-  });
-  const contextes = bruts.map(contexteSuivi).filter((c): c is ContexteSuivi => c !== null);
+  const bruts = await lireParPages(({ apres, bornes }) =>
+    prisma.dossierFinancement.findMany({
+      where: {
+        ...apres,
+        statut: { not: "clos" },
+        suiviEntreprise: { isNot: null },
+        trainingSession: {
+          dateDebut: { gte: new Date(now.getTime() - RETARD_MAX_JOURS * JOUR_MS) },
+        },
+      },
+      select: { ...SELECT_DOSSIER_SUIVI, createdAt: true },
+      ...bornes,
+    }),
+  );
+  const contextes = trierParDate(bruts, (d) => d.createdAt)
+    .map(contexteSuivi)
+    .filter((c): c is ContexteSuivi => c !== null);
   return candidatsSuiviEntreprise(contextes, now);
 }

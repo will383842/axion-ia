@@ -28,6 +28,7 @@ import {
   STATUTS_ACCORD_DONNE,
 } from "@/server/qualiopi/trainers/mission-formateur";
 import { instantRelance } from "@/server/qualiopi/trainers/delai-reponse-mission";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { listIndisposEntre } from "@/server/qualiopi/trainers/availability-queries";
 import {
   conflitIndisponibilite,
@@ -519,39 +520,42 @@ async function regleEmargementManquant(now: Date): Promise<AlerteCandidate[]> {
  * automatique, pour ne pas doublonner avec elle sur un simple décalage de cron.
  */
 async function regleSessionBloqueeEnCours(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: "en_cours",
-      // Fenêtre GLISSANTE, pas seulement un plancher : sans borne haute, le
-      // premier passage du cron remonterait d'un coup TOUTES les sessions jamais
-      // clôturées depuis la mise en service — une salve d'alertes critiques qui
-      // noierait les vraies (chaque alerte critique déclenche un e-mail).
-      dateFin: { lte: daysAgo(3, now), gte: daysAgo(365, now) },
-      // Le motif est VÉRIFIÉ, pas supposé : aucun inscrit ne porte de trace de
-      // présence. Sans cette clause, une session restée « en cours » pour une
-      // autre raison (clôture refusée sur le financement, dateFin non mise à
-      // jour, session de démo) déclencherait une alerte qui MENT sur son
-      // diagnostic, et l'administrateur chercherait un émargement qui existe.
-      enrollments: {
-        none: {
-          OR: [{ emargementSigneAt: { not: null } }, { tauxPresencePct: { not: null } }],
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: "en_cours",
+        // Fenêtre GLISSANTE, pas seulement un plancher : sans borne haute, le
+        // premier passage du cron remonterait d'un coup TOUTES les sessions jamais
+        // clôturées depuis la mise en service — une salve d'alertes critiques qui
+        // noierait les vraies (chaque alerte critique déclenche un e-mail).
+        dateFin: { lte: daysAgo(3, now), gte: daysAgo(365, now) },
+        // Le motif est VÉRIFIÉ, pas supposé : aucun inscrit ne porte de trace de
+        // présence. Sans cette clause, une session restée « en cours » pour une
+        // autre raison (clôture refusée sur le financement, dateFin non mise à
+        // jour, session de démo) déclencherait une alerte qui MENT sur son
+        // diagnostic, et l'administrateur chercherait un émargement qui existe.
+        enrollments: {
+          none: {
+            OR: [{ emargementSigneAt: { not: null } }, { tauxPresencePct: { not: null } }],
+          },
         },
+        // ⚠️ Une session SANS AUCUN inscrit satisfait aussi `enrollments: { none }`.
+        // Elle n'a pourtant rien à émarger — le worker la clôture sans garde.
+        // Prisma ne sait pas filtrer sur un `_count` dans le `where` : le tri se
+        // fait après lecture (voir le `.filter` ci-dessous), sinon le message
+        // afficherait « aucun émargement pour ses 0 inscrit(s) ».
       },
-      // ⚠️ Une session SANS AUCUN inscrit satisfait aussi `enrollments: { none }`.
-      // Elle n'a pourtant rien à émarger — le worker la clôture sans garde.
-      // Prisma ne sait pas filtrer sur un `_count` dans le `where` : le tri se
-      // fait après lecture (voir le `.filter` ci-dessous), sinon le message
-      // afficherait « aucun émargement pour ses 0 inscrit(s) ».
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      client: { select: { raisonSociale: true } },
-      _count: { select: { enrollments: true } },
-    },
-    take: 50,
-  });
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        client: { select: { raisonSociale: true } },
+        _count: { select: { enrollments: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   return sessions
     .filter((s) => s._count.enrollments > 0)
@@ -633,41 +637,44 @@ function designerSession(s: {
  */
 async function regleEmargementAucuneSignature(now: Date): Promise<AlerteCandidate[]> {
   const finJetons = new Date(now.getTime() - 48 * 60 * 60 * 1000);
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      dateDebut: { lte: now },
-      // Fenêtre encore rattrapable : les jetons vivent 48 h après la fin.
-      dateFin: { gte: finJetons },
-      AND: [
-        // Il y a bien quelqu'un à faire signer.
-        { enrollments: { some: { ...inscriptionsActives() } } },
-        // Le dispositif EST en place — c'est ce qui distingue cette règle de
-        // `session_sans_dispositif_emargement`, sa jumelle en négatif.
-        {
-          enrollments: {
-            some: { emargementTokens: { some: { revokedAt: null, expiresAt: { gt: now } } } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        dateDebut: { lte: now },
+        // Fenêtre encore rattrapable : les jetons vivent 48 h après la fin.
+        dateFin: { gte: finJetons },
+        AND: [
+          // Il y a bien quelqu'un à faire signer.
+          { enrollments: { some: { ...inscriptionsActives() } } },
+          // Le dispositif EST en place — c'est ce qui distingue cette règle de
+          // `session_sans_dispositif_emargement`, sa jumelle en négatif.
+          {
+            enrollments: {
+              some: { emargementTokens: { some: { revokedAt: null, expiresAt: { gt: now } } } },
+            },
           },
-        },
-        // Et personne ne porte la moindre trace de présence.
-        //
-        // 🔴 `D2-3-C2` — on lisait ici `emargementSigneAt` SEUL. Ce champ n'est
-        // posé que par la grille présentielle ; l'import d'un relevé de connexion
-        // ne l'écrit pas. Une session distancielle dont le relevé était importé
-        // restait donc « sans aucune signature » aux yeux de cette règle, et
-        // criait en critique jusqu'à l'expiration des jetons.
-        //
-        // ⚠️ Fenêtre résiduelle ASSUMÉE : entre la fin d'une session distancielle
-        // et l'import de son relevé, aucune trace n'existe encore — l'alerte se
-        // lève, et elle a raison de le faire : à cet instant, rien ne prouve que
-        // la session a eu lieu. Elle s'éteint d'elle-même dès l'import
-        // (`resolutionAuto`).
-        { enrollments: { none: porteUneTraceDePresence() } },
-      ],
-    },
-    select: { id: true, numero: true, titreSession: true, dateDebut: true, dateFin: true },
-    take: 100,
-  });
+          // Et personne ne porte la moindre trace de présence.
+          //
+          // 🔴 `D2-3-C2` — on lisait ici `emargementSigneAt` SEUL. Ce champ n'est
+          // posé que par la grille présentielle ; l'import d'un relevé de connexion
+          // ne l'écrit pas. Une session distancielle dont le relevé était importé
+          // restait donc « sans aucune signature » aux yeux de cette règle, et
+          // criait en critique jusqu'à l'expiration des jetons.
+          //
+          // ⚠️ Fenêtre résiduelle ASSUMÉE : entre la fin d'une session distancielle
+          // et l'import de son relevé, aucune trace n'existe encore — l'alerte se
+          // lève, et elle a raison de le faire : à cet instant, rien ne prouve que
+          // la session a eu lieu. Elle s'éteint d'elle-même dès l'import
+          // (`resolutionAuto`).
+          { enrollments: { none: porteUneTraceDePresence() } },
+        ],
+      },
+      select: { id: true, numero: true, titreSession: true, dateDebut: true, dateFin: true },
+      ...bornes,
+    }),
+  );
 
   return sessions.map((s) => ({
     code: "emargement_aucune_signature" as const,
@@ -755,38 +762,41 @@ async function regleRappelJ7NonEnvoye(now: Date): Promise<AlerteCandidate[]> {
 }
 
 async function regleSessionSansDispositifEmargement(now: Date): Promise<AlerteCandidate[]> {
-  const sessionsCandidates = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      // Elle a commencé, et pas il y a un mois : fenêtre glissante de 7 jours,
-      // pour la même raison que R03ter — sans borne haute, le premier passage
-      // remonterait toutes les sessions jamais émargées de l'historique.
-      dateDebut: { lte: now, gte: daysAgo(7, now) },
-      AND: [
-        // Il y a bien quelqu'un à faire signer.
-        { enrollments: { some: { ...inscriptionsActives() } } },
-        // Et personne n'a de lien vivant.
-        {
-          enrollments: {
-            none: {
-              emargementTokens: { some: { revokedAt: null, expiresAt: { gt: now } } },
+  const sessionsCandidates = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        // Elle a commencé, et pas il y a un mois : fenêtre glissante de 7 jours,
+        // pour la même raison que R03ter — sans borne haute, le premier passage
+        // remonterait toutes les sessions jamais émargées de l'historique.
+        dateDebut: { lte: now, gte: daysAgo(7, now) },
+        AND: [
+          // Il y a bien quelqu'un à faire signer.
+          { enrollments: { some: { ...inscriptionsActives() } } },
+          // Et personne n'a de lien vivant.
+          {
+            enrollments: {
+              none: {
+                emargementTokens: { some: { revokedAt: null, expiresAt: { gt: now } } },
+              },
             },
           },
-        },
-      ],
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateDebut: true,
-      // QNC L06 — sert le filtre de l'émargement par demi-journée, plus bas.
-      estTestInterne: true,
-      client: { select: { raisonSociale: true } },
-      _count: { select: { enrollments: true, jours: true } },
-    },
-    take: 50,
-  });
+        ],
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateDebut: true,
+        // QNC L06 — sert le filtre de l'émargement par demi-journée, plus bas.
+        estTestInterne: true,
+        client: { select: { raisonSociale: true } },
+        _count: { select: { enrollments: true, jours: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   // 🔴 QNC L06 — sous `qualiopi.emargement.actif`, un lien expire à la fin de
   // SA demi-journée : entre deux demi-journées (pause, soir), « aucun lien
@@ -904,35 +914,44 @@ async function regleSessionSansFormateur(now: Date): Promise<AlerteCandidate[]> 
  */
 async function regleSortiesKitNonPretes(now: Date): Promise<AlerteCandidate[]> {
   const horizon = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      // Borne basse comme les règles voisines : sans elle, la première
-      // exécution remonterait tout l'historique d'un coup.
-      dateDebut: { lte: horizon, gte: daysAgo(365, now) },
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateDebut: true,
-      formationId: true,
-      client: { select: { raisonSociale: true } },
-      kitSorties: { select: { sorties: true, valideLe: true } },
-    },
-    take: 50,
-  });
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        // Borne basse comme les règles voisines : sans elle, la première
+        // exécution remonterait tout l'historique d'un coup.
+        dateDebut: { lte: horizon, gte: daysAgo(365, now) },
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateDebut: true,
+        formationId: true,
+        client: { select: { raisonSociale: true } },
+        kitSorties: { select: { sorties: true, valideLe: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   const candidates: AlerteCandidate[] = [];
+  // Une lecture par formation, pas par session : toutes les sessions sont lues.
+  const kitsPublies = new Map<string, boolean>();
   for (const s of sessions) {
-    const kitPublie =
-      (await prisma.supportFormation.count({
-        where: {
-          formationId: s.formationId,
-          type: "kit_formateur_imprime",
-          pdfKey: { not: null },
-        },
-      })) > 0;
+    let kitPublie = kitsPublies.get(s.formationId);
+    if (kitPublie === undefined) {
+      kitPublie =
+        (await prisma.supportFormation.count({
+          where: {
+            formationId: s.formationId,
+            type: "kit_formateur_imprime",
+            pdfKey: { not: null },
+          },
+        })) > 0;
+      kitsPublies.set(s.formationId, kitPublie);
+    }
     if (!kitPublie) continue;
 
     const nbSorties = Array.isArray(s.kitSorties?.sorties) ? s.kitSorties.sorties.length : 0;
@@ -3909,42 +3928,45 @@ async function regleFormateurNonHabiliteAssigne(now: Date): Promise<AlerteCandid
  * de la reconduction, pas de l'urgence.
  */
 async function regleFormateurDesisteSession(now: Date): Promise<AlerteCandidate[]> {
-  const incidents = await prisma.incident.findMany({
-    where: {
-      faitIntervenant: { in: ["desistement", "annulation_tardive"] },
-      sessionId: { not: null },
-      dateIncident: { gte: daysAgo(365, now) },
-      session: {
-        statut: { in: ["planifiee", "en_cours"] },
-        dateFin: { gte: daysAgo(2, now) },
+  const incidents = await lireParPages(({ apres, bornes }) =>
+    prisma.incident.findMany({
+      where: {
+        ...apres,
+        faitIntervenant: { in: ["desistement", "annulation_tardive"] },
+        sessionId: { not: null },
+        dateIncident: { gte: daysAgo(365, now) },
+        session: {
+          statut: { in: ["planifiee", "en_cours"] },
+          dateFin: { gte: daysAgo(2, now) },
+        },
       },
-    },
-    select: {
-      id: true,
-      dateIncident: true,
-      faitIntervenant: true,
-      trainerId: true,
-      trainer: { select: { prenom: true, nom: true } },
-      sousTraitant: { select: { nom: true } },
-      session: {
-        select: {
-          id: true,
-          numero: true,
-          titreSession: true,
-          statut: true,
-          dateDebut: true,
-          dateFin: true,
-          formateurPrincipalId: true,
-          client: { select: { raisonSociale: true } },
-          missionsFormateur: {
-            where: { statut: { in: ["acceptee", "accord_hors_outil"] } },
-            select: { trainerId: true },
+      select: {
+        id: true,
+        dateIncident: true,
+        faitIntervenant: true,
+        trainerId: true,
+        trainer: { select: { prenom: true, nom: true } },
+        sousTraitant: { select: { nom: true } },
+        session: {
+          select: {
+            id: true,
+            numero: true,
+            titreSession: true,
+            statut: true,
+            dateDebut: true,
+            dateFin: true,
+            formateurPrincipalId: true,
+            client: { select: { raisonSociale: true } },
+            missionsFormateur: {
+              where: { statut: { in: ["acceptee", "accord_hors_outil"] } },
+              select: { trainerId: true },
+            },
           },
         },
       },
-    },
-    take: 100,
-  });
+      ...bornes,
+    }),
+  );
 
   // Une alerte par SESSION : c'est la session qu'il faut sauver, pas chaque
   // ligne du registre. Même choix que `regleMissionFormateurExpiree`.
@@ -4025,20 +4047,23 @@ async function regleFormateurDesisteSession(now: Date): Promise<AlerteCandidate[
  */
 async function regleConvocationStagiaireManquante(now: Date): Promise<AlerteCandidate[]> {
   const dansDeuxJours = daysFromNow(2, now);
-  const enrollments = await prisma.enrollment.findMany({
-    where: {
-      session: { statut: "planifiee", dateDebut: { lte: dansDeuxJours, gte: now } },
-      ...inscriptionsActives(),
-      convocationEnvoyeeAt: null,
-    },
-    select: {
-      id: true,
-      convocationEnvoyeeAt: true,
-      trainee: { select: { nom: true, prenom: true } },
-      session: { select: { numero: true, dateDebut: true } },
-    },
-    take: 200,
-  });
+  const enrollments = await lireParPages(({ apres, bornes }) =>
+    prisma.enrollment.findMany({
+      where: {
+        ...apres,
+        session: { statut: "planifiee", dateDebut: { lte: dansDeuxJours, gte: now } },
+        ...inscriptionsActives(),
+        convocationEnvoyeeAt: null,
+      },
+      select: {
+        id: true,
+        convocationEnvoyeeAt: true,
+        trainee: { select: { nom: true, prenom: true } },
+        session: { select: { numero: true, dateDebut: true } },
+      },
+      ...bornes,
+    }),
+  );
   return (
     enrollments
       // Garde applicative doublant le `where` : les mocks ignorent le SQL, et
@@ -4082,26 +4107,29 @@ async function regleConvocationStagiaireManquante(now: Date): Promise<AlerteCand
  * crier le plus fort, pas se taire.
  */
 async function regleSessionDistancielSansLien(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      lieuType: "distanciel",
-      dateDebut: { lte: daysFromNow(2, now) },
-      // Tant que la session n'est pas finie depuis deux jours : après, le lien
-      // ne sert plus à rien et l'écart se consigne.
-      dateFin: { gte: daysAgo(2, now) },
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateDebut: true,
-      lieuType: true,
-      lieuVisioUrl: true,
-      client: { select: { raisonSociale: true } },
-    },
-    take: 100,
-  });
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        lieuType: "distanciel",
+        dateDebut: { lte: daysFromNow(2, now) },
+        // Tant que la session n'est pas finie depuis deux jours : après, le lien
+        // ne sert plus à rien et l'écart se consigne.
+        dateFin: { gte: daysAgo(2, now) },
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateDebut: true,
+        lieuType: true,
+        lieuVisioUrl: true,
+        client: { select: { raisonSociale: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   return (
     sessions
@@ -4336,37 +4364,40 @@ async function regleSessionSansLieu(now: Date): Promise<AlerteCandidate[]> {
  */
 async function regleEmargementPartiel(now: Date): Promise<AlerteCandidate[]> {
   const finJetons = new Date(now.getTime() - 48 * 60 * 60 * 1000);
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      dateDebut: { lte: now },
-      dateFin: { gte: finJetons },
-      AND: [
-        // Au moins un inscrit actif PORTE une trace — c'est ce qui distingue le
-        // partiel du zéro, et ce qui garantit qu'on ne double aucune des trois
-        // règles du dossier vide.
-        { enrollments: { some: { ...inscriptionsActives(), ...porteUneTraceDePresence() } } },
-        // …et au moins un n'en porte aucune.
-        { enrollments: { some: { ...inscriptionsActives(), ...sansAucuneTraceDePresence() } } },
-      ],
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateFin: true,
-      client: { select: { raisonSociale: true } },
-      enrollments: {
-        where: inscriptionsActives(),
-        select: {
-          emargementSigneAt: true,
-          tauxPresencePct: true,
-          trainee: { select: { nom: true, prenom: true } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        dateDebut: { lte: now },
+        dateFin: { gte: finJetons },
+        AND: [
+          // Au moins un inscrit actif PORTE une trace — c'est ce qui distingue le
+          // partiel du zéro, et ce qui garantit qu'on ne double aucune des trois
+          // règles du dossier vide.
+          { enrollments: { some: { ...inscriptionsActives(), ...porteUneTraceDePresence() } } },
+          // …et au moins un n'en porte aucune.
+          { enrollments: { some: { ...inscriptionsActives(), ...sansAucuneTraceDePresence() } } },
+        ],
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateFin: true,
+        client: { select: { raisonSociale: true } },
+        enrollments: {
+          where: inscriptionsActives(),
+          select: {
+            emargementSigneAt: true,
+            tauxPresencePct: true,
+            trainee: { select: { nom: true, prenom: true } },
+          },
         },
       },
-    },
-    take: 50,
-  });
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   for (const s of sessions) {
@@ -4421,25 +4452,28 @@ async function regleEmargementPartiel(now: Date): Promise<AlerteCandidate[]> {
  * et que le BPF — trois chiffres qui doivent coïncider.
  */
 async function regleEffectifDepasse(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: { in: ["planifiee", "en_cours"] },
-      // Fenêtre glissante : sans borne, le premier passage remonterait tout
-      // l'historique des sessions jamais rectifiées.
-      dateFin: { gte: daysAgo(30, now) },
-      dateDebut: { lte: daysFromNow(365, now) },
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateDebut: true,
-      nbParticipantsPrevus: true,
-      client: { select: { raisonSociale: true } },
-      enrollments: { where: inscriptionsActives(), select: { id: true } },
-    },
-    take: 100,
-  });
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: { in: ["planifiee", "en_cours"] },
+        // Fenêtre glissante : sans borne, le premier passage remonterait tout
+        // l'historique des sessions jamais rectifiées.
+        dateFin: { gte: daysAgo(30, now) },
+        dateDebut: { lte: daysFromNow(365, now) },
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateDebut: true,
+        nbParticipantsPrevus: true,
+        client: { select: { raisonSociale: true } },
+        enrollments: { where: inscriptionsActives(), select: { id: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   return sessions
     .filter((s) => s.nbParticipantsPrevus > 0 && s.enrollments.length > s.nbParticipantsPrevus)
@@ -4482,32 +4516,35 @@ async function regleEffectifDepasse(now: Date): Promise<AlerteCandidate[]> {
  * fait se fait ignorer.
  */
 async function regleSessionRealiseeNonFacturee(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await prisma.trainingSession.findMany({
-    where: {
-      statut: "realisee",
-      // 🔑 Le relais de `facture_auto_non_emise`, qui parle de J+1 à J+14 : la
-      // MÊME constante, pour que les deux alertes ne se chevauchent jamais.
-      dateFin: { lte: daysAgo(DELAI_SESSION_NON_FACTUREE_JOURS, now), gte: daysAgo(365, now) },
-      montantHtCents: { gt: 0 },
-    },
-    select: {
-      id: true,
-      numero: true,
-      titreSession: true,
-      dateFin: true,
-      montantHtCents: true,
-      client: { select: { raisonSociale: true } },
-      facturesFormation: {
-        where: { avoirDeId: null },
-        select: {
-          statut: true,
-          montantHtCents: true,
-          avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        statut: "realisee",
+        // 🔑 Le relais de `facture_auto_non_emise`, qui parle de J+1 à J+14 : la
+        // MÊME constante, pour que les deux alertes ne se chevauchent jamais.
+        dateFin: { lte: daysAgo(DELAI_SESSION_NON_FACTUREE_JOURS, now), gte: daysAgo(365, now) },
+        montantHtCents: { gt: 0 },
+      },
+      select: {
+        id: true,
+        numero: true,
+        titreSession: true,
+        dateFin: true,
+        montantHtCents: true,
+        client: { select: { raisonSociale: true } },
+        facturesFormation: {
+          where: { avoirDeId: null },
+          select: {
+            statut: true,
+            montantHtCents: true,
+            avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+          },
         },
       },
-    },
-    take: 100,
-  });
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   for (const s of sessions) {
@@ -4605,42 +4642,45 @@ async function regleFactureAutoNonEmise(now: Date): Promise<AlerteCandidate[]> {
  * « Ce qu'on doit », qui montre les deux états.
  */
 async function regleAutofactureAEmettre(now: Date): Promise<AlerteCandidate[]> {
-  const releves = await prisma.trainerStatement.findMany({
-    where: {
-      statut: "valide",
-      autofactureAt: null,
-      numeroFacture: null,
-      // Un AVOIR (paiement par mission) n'a pas d'autofacture à émettre : même
-      // filtre que le rattrapage horaire (`autofacture-rattrapage.ts`).
-      avoirDeId: null,
-      // ⛔ Indépendants SEULEMENT. Un salarié n'est pas payé sur facture :
-      // l'alerter reviendrait à lui réclamer un SIRET qu'il n'a pas, chaque
-      // jour, sans qu'aucun geste puisse la fermer.
-      trainer: { statut: "sous_traitant" },
-    },
-    select: {
-      id: true,
-      statut: true,
-      tvaRegime: true,
-      totalTtcCents: true,
-      numeroFacture: true,
-      autofactureAt: true,
-      periodeYear: true,
-      periodeMonth: true,
-      trainer: {
-        select: {
-          nom: true,
-          prenom: true,
-          siret: true,
-          numeroTvaIntracom: true,
-          adresseProfessionnelle: true,
-          mandatAutofacturationSigneAt: true,
-          mandatAutofacturationRevoqueAt: true,
+  const releves = await lireParPages(({ apres, bornes }) =>
+    prisma.trainerStatement.findMany({
+      where: {
+        ...apres,
+        statut: "valide",
+        autofactureAt: null,
+        numeroFacture: null,
+        // Un AVOIR (paiement par mission) n'a pas d'autofacture à émettre : même
+        // filtre que le rattrapage horaire (`autofacture-rattrapage.ts`).
+        avoirDeId: null,
+        // ⛔ Indépendants SEULEMENT. Un salarié n'est pas payé sur facture :
+        // l'alerter reviendrait à lui réclamer un SIRET qu'il n'a pas, chaque
+        // jour, sans qu'aucun geste puisse la fermer.
+        trainer: { statut: "sous_traitant" },
+      },
+      select: {
+        id: true,
+        statut: true,
+        tvaRegime: true,
+        totalTtcCents: true,
+        numeroFacture: true,
+        autofactureAt: true,
+        periodeYear: true,
+        periodeMonth: true,
+        trainer: {
+          select: {
+            nom: true,
+            prenom: true,
+            siret: true,
+            numeroTvaIntracom: true,
+            adresseProfessionnelle: true,
+            mandatAutofacturationSigneAt: true,
+            mandatAutofacturationRevoqueAt: true,
+          },
         },
       },
-    },
-    take: 200,
-  });
+      ...bornes,
+    }),
+  );
 
   // 🔴 L'ÉCHEC RÉPÉTÉ DU RATTRAPAGE (2026-09-15). Un relevé ÉLIGIBLE que le
   // cron horaire ne parvient pas à facturer — panne de PDF, numéro, écriture,
@@ -4770,31 +4810,34 @@ async function regleAutofactureAEmettre(now: Date): Promise<AlerteCandidate[]> {
  * finiraient par se contredire sur le même salarié.
  */
 async function regleContratCddNonRemis(now: Date): Promise<AlerteCandidate[]> {
-  const salaries = await prisma.trainer.findMany({
-    where: {
-      statut: "salarie",
-      actif: true,
-      contratType: "cdd",
-      contratRemisAt: null,
-      dateEmbauche: { not: null, lte: now },
-    },
-    select: {
-      id: true,
-      nom: true,
-      prenom: true,
-      statut: true,
-      contratType: true,
-      dateEmbauche: true,
-      contratRemisAt: true,
-      // La pièce EXISTE-t-elle ? Une seule suffit — on ne compte pas, on constate.
-      documentsGeneres: {
-        where: { type: "contrat_travail", annuleeAt: null },
-        select: { id: true },
-        take: 1,
+  const salaries = await lireParPages(({ apres, bornes }) =>
+    prisma.trainer.findMany({
+      where: {
+        ...apres,
+        statut: "salarie",
+        actif: true,
+        contratType: "cdd",
+        contratRemisAt: null,
+        dateEmbauche: { not: null, lte: now },
       },
-    },
-    take: 200,
-  });
+      select: {
+        id: true,
+        nom: true,
+        prenom: true,
+        statut: true,
+        contratType: true,
+        dateEmbauche: true,
+        contratRemisAt: true,
+        // La pièce EXISTE-t-elle ? Une seule suffit — on ne compte pas, on constate.
+        documentsGeneres: {
+          where: { type: "contrat_travail", annuleeAt: null },
+          select: { id: true },
+          take: 1,
+        },
+      },
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   for (const t of salaries) {
@@ -4824,24 +4867,26 @@ async function regleContratCddNonRemis(now: Date): Promise<AlerteCandidate[]> {
 }
 
 async function regleReleveFormateurEchu(now: Date): Promise<AlerteCandidate[]> {
-  const releves = await prisma.trainerStatement.findMany({
-    where: { statut: { in: [...STATUTS_RELEVE_DU] }, payeAt: null },
-    select: {
-      id: true,
-      trainerId: true,
-      origine: true,
-      statut: true,
-      dateFacture: true,
-      echeanceAt: true,
-      payeAt: true,
-      numeroFacture: true,
-      periodeYear: true,
-      periodeMonth: true,
-      totalTtcCents: true,
-      trainer: { select: { nom: true, prenom: true } },
-    },
-    take: 200,
-  });
+  const releves = await lireParPages(({ apres, bornes }) =>
+    prisma.trainerStatement.findMany({
+      where: { ...apres, statut: { in: [...STATUTS_RELEVE_DU] }, payeAt: null },
+      select: {
+        id: true,
+        trainerId: true,
+        origine: true,
+        statut: true,
+        dateFacture: true,
+        echeanceAt: true,
+        payeAt: true,
+        numeroFacture: true,
+        periodeYear: true,
+        periodeMonth: true,
+        totalTtcCents: true,
+        trainer: { select: { nom: true, prenom: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   // Vérification 2, V2-A-6 — un relevé de MISSION dont le virement est SUSPENDU faute
   // d'attestation URSSAF (seuil de vigilance atteint) : aucun retard ne court pendant
@@ -4918,35 +4963,38 @@ async function regleReleveFormateurEchu(now: Date): Promise<AlerteCandidate[]> {
 async function regleHonorairesOrganismeATraiter(_now: Date): Promise<AlerteCandidate[]> {
   const bascule = await lireDateBascule(prisma);
   if (bascule === null) return [];
-  const intervenants = await prisma.trainer.findMany({
-    where: {
-      organismeSousTraitantId: { not: null },
-      emargementContresignatures: {
-        some: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
-      },
-    },
-    select: {
-      id: true,
-      organismeSousTraitant: { select: { nom: true } },
-      emargementContresignatures: {
-        where: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
-        select: {
-          sessionId: true,
-          session: {
-            select: { numero: true, dateDebut: true, jours: { select: { date: true } } },
-          },
+  const intervenants = await lireParPages(({ apres, bornes }) =>
+    prisma.trainer.findMany({
+      where: {
+        ...apres,
+        organismeSousTraitantId: { not: null },
+        emargementContresignatures: {
+          some: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
         },
       },
-      // Pour le critère du passage (`appartientAuPassage`) : revendication et prix figé.
-      revendicationsPaiement: { where: { regime: "par_mission" }, select: { sessionId: true } },
-      missionsFormateur: {
-        where: { statut: { in: [...STATUTS_ACCORD_DONNE, "desistee"] } },
-        orderBy: { solliciteAt: "desc" },
-        select: { sessionId: true, tarifHtCents: true, regimeTvaFige: true },
+      select: {
+        id: true,
+        organismeSousTraitant: { select: { nom: true } },
+        emargementContresignatures: {
+          where: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
+          select: {
+            sessionId: true,
+            session: {
+              select: { numero: true, dateDebut: true, jours: { select: { date: true } } },
+            },
+          },
+        },
+        // Pour le critère du passage (`appartientAuPassage`) : revendication et prix figé.
+        revendicationsPaiement: { where: { regime: "par_mission" }, select: { sessionId: true } },
+        missionsFormateur: {
+          where: { statut: { in: [...STATUTS_ACCORD_DONNE, "desistee"] } },
+          orderBy: { solliciteAt: "desc" },
+          select: { sessionId: true, tarifHtCents: true, regimeTvaFige: true },
+        },
       },
-    },
-    take: 200,
-  });
+      ...bornes,
+    }),
+  );
   const parSession = new Map<
     string,
     { numero: string; organismes: Set<string>; demiJournees: number }
@@ -5034,19 +5082,21 @@ async function regleHonorairesOrganismeATraiter(_now: Date): Promise<AlerteCandi
  * état. Le paramètre reste pour la signature commune de `RegleFn`.
  */
 async function regleAutofactureNonTransmise(_now: Date): Promise<AlerteCandidate[]> {
-  const releves = await prisma.trainerStatement.findMany({
-    where: { autofactureAt: { not: null }, autofactureTransmiseAt: null, payeAt: null },
-    select: {
-      id: true,
-      numeroFacture: true,
-      autofactureAt: true,
-      totalTtcCents: true,
-      periodeYear: true,
-      periodeMonth: true,
-      trainer: { select: { nom: true, prenom: true, email: true } },
-    },
-    take: 200,
-  });
+  const releves = await lireParPages(({ apres, bornes }) =>
+    prisma.trainerStatement.findMany({
+      where: { ...apres, autofactureAt: { not: null }, autofactureTransmiseAt: null, payeAt: null },
+      select: {
+        id: true,
+        numeroFacture: true,
+        autofactureAt: true,
+        totalTtcCents: true,
+        periodeYear: true,
+        periodeMonth: true,
+        trainer: { select: { nom: true, prenom: true, email: true } },
+      },
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   for (const r of releves) {
@@ -5188,23 +5238,24 @@ async function regleRcProFormateurHorsSousTraitance(now: Date): Promise<AlerteCa
  * avec un formateur depuis désactivé n'appelle aucun geste : elle a été animée.
  */
 async function regleFormateurDesactiveEncoreAffecte(_now: Date): Promise<AlerteCandidate[]> {
-  const liens = await prisma.sessionFormateur.findMany({
-    where: {
-      trainer: { actif: false },
-      session: { statut: { in: ["planifiee", "en_cours"] } },
-    },
-    select: {
-      role: true,
-      trainer: { select: { id: true, prenom: true, nom: true } },
-      session: {
-        select: { id: true, numero: true, titreSession: true, dateDebut: true, statut: true },
+  const liens = await lireParPages(({ apres, bornes }) =>
+    prisma.sessionFormateur.findMany({
+      where: {
+        ...apres,
+        trainer: { actif: false },
+        session: { statut: { in: ["planifiee", "en_cours"] } },
       },
-    },
-    // Plafond aligné sur les règles voisines (50). Ce qui déborde est repris au
-    // passage suivant : la sélection est un ÉTAT, pas une fenêtre — rien ne se
-    // perd, le débit est simplement borné.
-    take: 50,
-  });
+      select: {
+        id: true,
+        role: true,
+        trainer: { select: { id: true, prenom: true, nom: true } },
+        session: {
+          select: { id: true, numero: true, titreSession: true, dateDebut: true, statut: true },
+        },
+      },
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   // Une session peut porter plusieurs liens désactivés (principal + co-animant) :
@@ -5272,37 +5323,41 @@ async function regleFormateurDesactiveEncoreAffecte(_now: Date): Promise<AlerteC
 async function regleStagiairesNonPrevenusChangementFormateur(
   now: Date,
 ): Promise<AlerteCandidate[]> {
-  const retraits = await prisma.sessionFormateurRetire.findMany({
-    where: {
-      retireAt: { gte: daysAgo(30, now) },
-      role: "principal",
-      session: {
-        statut: "planifiee",
-        dateDebut: { gt: now },
-        enrollments: { some: { ...inscriptionsActives() } },
-      },
-    },
-    select: {
-      retireAt: true,
-      trainer: { select: { prenom: true, nom: true } },
-      session: {
-        select: {
-          id: true,
-          numero: true,
-          titreSession: true,
-          dateDebut: true,
-          formateurPrincipalId: true,
-          _count: { select: { enrollments: true } },
+  const retraits = await lireParPages(({ apres, bornes }) =>
+    prisma.sessionFormateurRetire.findMany({
+      where: {
+        ...apres,
+        retireAt: { gte: daysAgo(30, now) },
+        role: "principal",
+        session: {
+          statut: "planifiee",
+          dateDebut: { gt: now },
+          enrollments: { some: { ...inscriptionsActives() } },
         },
       },
-    },
-    orderBy: { retireAt: "desc" },
-    take: 50,
-  });
+      select: {
+        id: true,
+        retireAt: true,
+        trainer: { select: { prenom: true, nom: true } },
+        session: {
+          select: {
+            id: true,
+            numero: true,
+            titreSession: true,
+            dateDebut: true,
+            formateurPrincipalId: true,
+            _count: { select: { enrollments: true } },
+          },
+        },
+      },
+      ...bornes,
+    }),
+  );
 
   const out: AlerteCandidate[] = [];
   const vues = new Set<string>();
-  for (const r of retraits) {
+  // Le retrait le plus récent d'une session fait foi.
+  for (const r of trierParDate(retraits, (l) => l.retireAt, "decroissant")) {
     const s = r.session;
     if (vues.has(s.id)) continue;
     vues.add(s.id);
@@ -5531,8 +5586,9 @@ export const PLAFOND_CANDIDATES_PAR_REGLE = 200;
  *
  * ⚠️ CE QUE T3a NE FAIT DÉLIBÉRÉMENT PAS, et pourquoi c'est écrit ici.
  *
- * Les 31 `findMany` des règles restent SANS `take`. Le plan (T3a, 3ᵉ puce)
- * demandait de les borner ; ce n'est pas un oubli, c'est un refus motivé :
+ * Aucune règle ne lit « les N premières » lignes : soit sa requête n'est pas bornée,
+ * soit elle passe par `lireParPages`, qui borne chaque page et lit jusqu'au bout.
+ * Le plan (T3a, 3ᵉ puce) demandait un `take` partout ; c'est un refus motivé :
  *
  * - plusieurs règles **agrègent** (compter des présences, comparer un seuil de
  *   satisfaction, recouper deux listes). Poser un `take` dessus ne les rendrait
