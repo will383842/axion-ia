@@ -4,7 +4,8 @@
  * est lancé, puis le premier reprend.
  *
  * Exige une base PostgreSQL JETABLE, toutes migrations appliquées ; le test y
- * laisse ses lignes.
+ * efface ses lignes : `volumetrie:seed`, joué ensuite en CI, refuse une base où
+ * il reste des clients.
  */
 
 import { randomUUID } from "node:crypto";
@@ -25,8 +26,41 @@ const db = new PrismaClient();
 const ADMIN = randomUUID();
 const MOTIF = "Même client, saisi deux fois par erreur.";
 
+const clients: string[] = [];
+const rencontres: string[] = [];
+
+/** `replica`, le temps des journaux en ajout seul ; le reste s'efface contraintes actives. */
 afterAll(async () => {
-  await db.$disconnect();
+  try {
+    await db.$transaction(async (tx) => {
+      const deLaFiche = { where: { clientId: { in: clients } } };
+      const faits = await tx.fait.findMany({ ...deLaFiche, select: { id: true } });
+      const projets = await tx.projet.findMany({ ...deLaFiche, select: { id: true } });
+      const desProjets = { where: { projetId: { in: projets.map((p) => p.id) } } };
+      const fusions = { absorbeId: { in: clients } };
+
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+      await tx.faitEvenement.deleteMany({ where: { faitId: { in: faits.map((f) => f.id) } } });
+      await tx.rencontreRattachementEvenement.deleteMany({
+        where: { rencontreId: { in: rencontres } },
+      });
+      await tx.projetEvenement.deleteMany(desProjets);
+      await tx.clientFusionElement.deleteMany({ where: { fusion: fusions } });
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = origin");
+
+      await tx.fait.deleteMany(deLaFiche);
+      await tx.rencontre.deleteMany({ where: { id: { in: rencontres } } });
+      await tx.projetSuivi.deleteMany(desProjets);
+      await tx.projetContact.deleteMany(deLaFiche);
+      await tx.projet.deleteMany(deLaFiche);
+      await tx.clientFusion.deleteMany({ where: fusions });
+      await tx.clientContact.deleteMany(deLaFiche);
+      await tx.client.deleteMany({ where: { id: { in: clients } } });
+    });
+    expect(await db.client.count({ where: { id: { in: clients } } })).toBe(0);
+  } finally {
+    await db.$disconnect();
+  }
 });
 
 async function fiche(): Promise<string> {
@@ -34,6 +68,7 @@ async function fiche(): Promise<string> {
     data: { numero: `T390-${randomUUID().slice(0, 12)}`, raisonSociale: "Fiche de test" },
     select: { id: true },
   });
+  clients.push(c.id);
   return c.id;
 }
 
@@ -50,6 +85,7 @@ async function rencontre(clientId: string): Promise<string> {
     },
     select: { id: true },
   });
+  rencontres.push(r.id);
   return r.id;
 }
 
