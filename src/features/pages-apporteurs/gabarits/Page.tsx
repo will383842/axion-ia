@@ -95,6 +95,7 @@ export async function PageApporteurs({
     <div className="p27" data-refonte="2027" data-page={CLE_FEUILLE} data-gabarit={entree.famille}>
       <FeuillePages2027 />
       <FeuillePage2027 cle={CLE_FEUILLE} />
+      <FeuillePage2027 cle="pages-apporteurs-v1" />
       {feuille ? <FeuillePage2027 cle={feuille} /> : null}
       <div className={`aa aa--${entree.famille}`}>
         <Gabarit ctx={ctx} entree={entree} />

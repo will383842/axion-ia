@@ -1,9 +1,10 @@
 {
   "slug": "ou-devenir-apporteur-d-affaires-en-france",
-  "titre": "Où devenir apporteur d'affaires en France ? Les régions",
+  "titre": "Devenir apporteur d'affaires partout en France",
   "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com.",
   "h1": "Où devenir apporteur d'affaires en France ? Les régions",
   "h1Accent": "France",
+  "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs, sans appui sur place.",
   "reponse": "Partout en France métropolitaine, aux mêmes conditions. Vous pouvez aussi présenter une entreprise d'une autre région que la vôtre.",
   "fil": "Où exercer",
   "misAJour": "2026-12-27",
@@ -278,6 +279,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment travailler depuis votre propre région ?",
+    "accent": "votre propre région",
+    "espace": "Depuis un bourg comme depuis une grande ville, l'espace personnel sert à déclarer les entreprises que vous connaissez.",
+    "pageWeb": "Envoyez votre page web à un dirigeant d'une autre région : la distance n'empêche pas la première lecture.",
+    "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page près de chez vous."
+  },
   "liens": [
     {
       "type": "site",

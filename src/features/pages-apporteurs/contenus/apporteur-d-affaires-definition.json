@@ -1,9 +1,10 @@
 {
   "slug": "apporteur-d-affaires-definition",
-  "titre": "Qu'est-ce qu'un apporteur d'affaires ?",
+  "titre": "Apporteur d'affaires : définition en mots simples",
   "description": "La définition en mots courants : ce que fait un apporteur d'affaires, ce qu'il ne fait pas et les mots voisins à ne pas confondre.",
   "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Le terme paraît flou et beaucoup n'osent pas se lancer : il s'agit simplement d'ouvrir une porte à quelqu'un.",
   "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
   "fil": "La définition",
   "misAJour": "2026-12-27",
@@ -273,6 +274,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "À quoi ressemble ce rôle en pratique ?",
+    "accent": "en pratique",
+    "espace": "Voici la définition en action : un espace pour déclarer un établissement, puis suivre son avancement et la commission correspondante.",
+    "pageWeb": "La page web à votre nom explique à un interlocuteur que vous l'introduisez, tandis que la société conclut et facture.",
+    "carte": "Sur la carte à imprimer, votre nom accompagne celui d'Axion-IA.com, et le code QR mène vers votre présentation."
+  },
   "premierClient": {
     "intertitre": "Comment un apporteur trouve-t-il un client ?",
     "accent": "trouve-t-il",

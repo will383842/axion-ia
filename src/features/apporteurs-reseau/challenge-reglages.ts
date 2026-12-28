@@ -24,6 +24,11 @@ export const REGLAGES_LUS: readonly CleReglage[] = [
   "prix_net_minimum_cents",
   "carence_jours",
   "marches_max",
+  "plafond_annuel_cents",
+  "cout_production_journee_cents",
+  "seuil_primes_sur_ca_pourcent",
+  "seuil_verse_sur_ca_pourcent",
+  "alerte_enveloppe_pourcent",
 ];
 
 export function estCleReglage(cle: string): cle is CleReglage {
@@ -115,33 +120,40 @@ export async function ecrireReglageChallenge(e: {
 }): Promise<{ change: boolean }> {
   const motif = e.motif.trim();
   if (!motif || motif.length > MOTIF_MAX) throw new Error("réglage : motif obligatoire");
-  return prisma.$transaction(
-    async (tx) => {
-      const avant = await tx.challengeReglage.findUnique({
-        where: { cle: e.cle },
-        select: { valeur: true },
-      });
-      if (avant && avant.valeur === e.valeur) return { change: false };
-      const donnees = { valeur: e.valeur, modifiePar: e.auteur, modifieLe: new Date(), motif };
-      await tx.challengeReglage.upsert({
-        where: { cle: e.cle },
-        create: { cle: e.cle, ...donnees },
-        update: donnees,
-      });
-      await tx.challengeHistorique.create({
-        data: {
-          objetType: "reglage",
-          objetId: e.cle,
-          avant: avant ? { valeur: avant.valeur } : Prisma.JsonNull,
-          apres: { valeur: e.valeur },
-          auteur: e.auteur,
-          motif,
-        },
-      });
-      return { change: true };
-    },
-    { isolationLevel: "Serializable" },
-  );
+  const ecrire = () =>
+    prisma.$transaction(
+      async (tx) => {
+        const avant = await tx.challengeReglage.findUnique({
+          where: { cle: e.cle },
+          select: { valeur: true },
+        });
+        if (avant && avant.valeur === e.valeur) return { change: false };
+        const donnees = { valeur: e.valeur, modifiePar: e.auteur, modifieLe: new Date(), motif };
+        await tx.challengeReglage.upsert({
+          where: { cle: e.cle },
+          create: { cle: e.cle, ...donnees },
+          update: donnees,
+        });
+        await tx.challengeHistorique.create({
+          data: {
+            objetType: "reglage",
+            objetId: e.cle,
+            avant: avant ? { valeur: avant.valeur } : Prisma.JsonNull,
+            apres: { valeur: e.valeur },
+            auteur: e.auteur,
+            motif,
+          },
+        });
+        return { change: true };
+      },
+      { isolationLevel: "Serializable" },
+    );
+  // Double clic ou deux personnes : le conflit d'écriture est rejoué une fois, qui lit la valeur posée.
+  return ecrire().catch((err: unknown) => {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code === "P2034" || code === "P2002") return ecrire();
+    throw err;
+  });
 }
 
 /** La valeur telle que la console l'affiche. */

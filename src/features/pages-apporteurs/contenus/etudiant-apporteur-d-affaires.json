@@ -1,10 +1,11 @@
 {
   "slug": "etudiant-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Un étudiant peut-il être apporteur d'affaires ?",
+  "titre": "Étudiant : peut-on être apporteur d'affaires ?",
   "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de commencer.",
   "h1": "Un étudiant peut-il être apporteur d'affaires ?",
   "h1Accent": "étudiant",
+  "accroche": "Étudiant, vous manquez de moyens pour paraître crédible devant un dirigeant rencontré en stage ou en soirée d'école.",
   "reponse": "Oui si vous êtes majeur et que vous avez un numéro SIREN actif, demandé pour signer chez Axion-IA.com. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance si vous en avez un.",
   "chapo": "Un stage, une alternance ou votre famille vous ont déjà fait croiser des dirigeants. Voici ce qu'il faut regarder avant d'en présenter un.",
   "fil": "Étudiant et apport d'affaires",
@@ -275,6 +276,13 @@
       "accent": "entreprises"
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment paraître sérieux dès vos études ?",
+    "accent": "sérieux",
+    "espace": "Entre deux cours, consultez votre espace personnel pour déclarer une entreprise repérée pendant un stage, après accord du responsable.",
+    "pageWeb": "Sans budget pour un site, vous disposez d'une page web à votre nom à montrer aux dirigeants rencontrés.",
+    "carte": "Au forum de votre école, une carte à imprimer avec QR renvoie vers votre page mieux qu'un numéro griffonné."
+  },
   "premierClient": {
     "intertitre": "Où un étudiant croise-t-il des dirigeants ?",
     "accent": "croise-t-il",

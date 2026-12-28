@@ -100,10 +100,18 @@ describe("annuaire : aucun mot d'ordre, compteur ni seuil", () => {
     expect('from "@/features/apporteurs-reseau/carnet/service"').toMatch(import_);
     // Seul l'envoi d'un contact transmis exprès par l'apporteur (lot 10-E2) lit le module des copies figées.
     const ENVOI = "src/server/crm-sync/reseau-transmission.ts";
-    const sansEnvoi = (f: string) =>
-      f.replaceAll("\\", "/") === ENVOI
-        ? code(f).replaceAll('"@/features/apporteurs-reseau/carnet/transmission"', "")
+    // Et les gestes de la console sur les carnets (effacer à la demande, fin de contrat, relance).
+    const GESTES: Record<string, string> = {
+      [ENVOI]: "transmission",
+      "src/components/admin/apporteurs/fiche/BlocCarnet.tsx": "console",
+      "src/server/rgpd/ecarter-au-lieu-d-effacer.ts": "comptage",
+    };
+    const sansEnvoi = (f: string) => {
+      const permis = GESTES[f.replaceAll("\\", "/")];
+      return permis
+        ? code(f).replaceAll(`"@/features/apporteurs-reseau/carnet/${permis}"`, "")
         : code(f);
+    };
     expect(code(ENVOI)).toMatch(import_);
     expect(fermes.filter((f) => import_.test(sansEnvoi(f)))).toEqual([]);
   });

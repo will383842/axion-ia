@@ -132,7 +132,7 @@ describe("publication", () => {
     expect(h.updateMany).not.toHaveBeenCalled();
   });
   it.each(["demarrage", "cooptation"])(
-    "🔴 %s : refusé tant que le calcul ne sait pas le compter comme promis",
+    "🔴 %s, réglage éteint : refusé, rien n'est écrit",
     async (niveau) => {
       h.ligne = { ...brouillon(), niveau } as never;
       const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);

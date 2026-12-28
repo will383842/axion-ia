@@ -29,6 +29,14 @@ const m = vi.hoisted(() => ({
   notify: vi.fn(),
   revalider: vi.fn(),
   sendEmail: vi.fn(),
+  photos: vi.fn(
+    async (): Promise<Array<{ jeton: string | null; originalPath: string | null }>> => [],
+  ),
+}));
+// Historique « Ma photo » : l'effacement compte ce qui reste, sans rien effacer.
+vi.mock("../../photo-auto/fichiers", () => ({
+  originalLisible: async (c: string | null) => c !== null,
+  ecartees: async () => false,
 }));
 // La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
 vi.mock("@/server/email-manuel/trace-effacement", () => ({
@@ -48,6 +56,7 @@ vi.mock("@/lib/prisma", () => {
     teamMemberRedirection: m.red,
     apporteurPageProvisoireAccord: m.accord,
     teamPageRefus: m.refus,
+    teamMemberPhoto: { findMany: m.photos },
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -390,7 +399,7 @@ describe("effacement RÉEL", () => {
 
   it("supprime fiche, réponses, invitations, journal, preuves et fichiers", async () => {
     const r = await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
-    expect(r).toEqual({ ok: true, photosNonSupprimees: 0 });
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 0, photosGardees: 0 });
     // originaux privés + variantes publiques de la fiche, et photo de chaque réponse
     expect(m.purger).toHaveBeenCalledTimes(2);
     expect(m.sub.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
@@ -425,11 +434,30 @@ describe("effacement RÉEL", () => {
     expect(trace.details.demandeLe).toBe("2026-11-01T08:00:00.000Z");
   });
 
+  it("dit combien d'anciennes photos restent gardées, sans en effacer aucune", async () => {
+    m.photos.mockResolvedValueOnce([
+      { jeton: null, originalPath: "/prive/a.jpg" },
+      { jeton: null, originalPath: "/prive/b.jpg" },
+      { jeton: null, originalPath: null },
+    ]);
+    const r = await effacerDefinitivement(demande());
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 0, photosGardees: 2 });
+    expect(m.purger).toHaveBeenCalledTimes(2);
+  });
+
+  it("historique illisible : l'effacement reste fait, le nombre est « inconnu »", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.photos.mockRejectedValueOnce(new Error("panne"));
+    const r = await effacerDefinitivement(demande());
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 0, photosGardees: null });
+    consoleError.mockRestore();
+  });
+
   it("un fichier qui résiste : l'effacement continue et le chemin est remonté, journalisé", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     m.purger.mockResolvedValueOnce(["/public/x-256.webp"]);
     const r = await effacerDefinitivement(demande());
-    expect(r).toEqual({ ok: true, photosNonSupprimees: 1 });
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 1, photosGardees: 0 });
     // Les données sont bien supprimées en base.
     expect(m.tm.delete).toHaveBeenCalled();
     expect(m.sub.deleteMany).toHaveBeenCalled();

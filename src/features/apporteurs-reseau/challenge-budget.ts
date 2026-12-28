@@ -467,41 +467,48 @@ export async function ecrireEnveloppe(e: {
 }): Promise<{ change: boolean }> {
   const motif = e.motif.trim();
   if (!motif || motif.length > MOTIF_ENVELOPPE_MAX) throw new Error("enveloppe : motif");
-  return prisma.$transaction(
-    async (tx) => {
-      const cle = { annee_bloc: { annee: e.annee, bloc: e.bloc } };
-      const avant = await tx.challengeEnveloppe.findUnique({
-        where: cle,
-        select: { montantHtCents: true },
-      });
-      if (avant && avant.montantHtCents === e.montantHtCents) return { change: false };
-      const donnees = {
-        montantHtCents: e.montantHtCents,
-        modifiePar: e.auteur,
-        modifieLe: new Date(),
-        motif,
-      };
-      const monte = !!avant && e.montantHtCents > avant.montantHtCents;
-      const ligne = await tx.challengeEnveloppe.upsert({
-        where: cle,
-        create: { annee: e.annee, bloc: e.bloc, ...donnees },
-        update: { ...donnees, ...(monte ? { alertePct: null, alerteLe: null } : {}) },
-        select: { id: true },
-      });
-      await tx.challengeHistorique.create({
-        data: {
-          objetType: "enveloppe",
-          objetId: ligne.id,
-          avant: avant ? { montantHtCents: avant.montantHtCents } : Prisma.JsonNull,
-          apres: { annee: e.annee, bloc: e.bloc, montantHtCents: e.montantHtCents },
-          auteur: e.auteur,
+  const ecrire = () =>
+    prisma.$transaction(
+      async (tx) => {
+        const cle = { annee_bloc: { annee: e.annee, bloc: e.bloc } };
+        const avant = await tx.challengeEnveloppe.findUnique({
+          where: cle,
+          select: { montantHtCents: true },
+        });
+        if (avant && avant.montantHtCents === e.montantHtCents) return { change: false };
+        const donnees = {
+          montantHtCents: e.montantHtCents,
+          modifiePar: e.auteur,
+          modifieLe: new Date(),
           motif,
-        },
-      });
-      return { change: true };
-    },
-    { isolationLevel: "Serializable" },
-  );
+        };
+        const monte = !!avant && e.montantHtCents > avant.montantHtCents;
+        const ligne = await tx.challengeEnveloppe.upsert({
+          where: cle,
+          create: { annee: e.annee, bloc: e.bloc, ...donnees },
+          update: { ...donnees, ...(monte ? { alertePct: null, alerteLe: null } : {}) },
+          select: { id: true },
+        });
+        await tx.challengeHistorique.create({
+          data: {
+            objetType: "enveloppe",
+            objetId: ligne.id,
+            avant: avant ? { montantHtCents: avant.montantHtCents } : Prisma.JsonNull,
+            apres: { annee: e.annee, bloc: e.bloc, montantHtCents: e.montantHtCents },
+            auteur: e.auteur,
+            motif,
+          },
+        });
+        return { change: true };
+      },
+      { isolationLevel: "Serializable" },
+    );
+  // Double clic ou deux personnes : le conflit d'écriture est rejoué une fois, qui lit le montant posé.
+  return ecrire().catch((err: unknown) => {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code === "P2034" || code === "P2002") return ecrire();
+    throw err;
+  });
 }
 
 /**

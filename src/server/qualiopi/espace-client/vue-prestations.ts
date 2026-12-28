@@ -30,6 +30,7 @@ import {
   appartientAuPerimetre,
   devisEstVisible,
   inscriptionEstVisible,
+  sessionAuxNomsOuverts,
   type InscriptionLue,
   type PerimetreClient,
 } from "./perimetre-espace-client";
@@ -122,8 +123,13 @@ interface ExecutionVue {
 }
 
 export interface SessionVue extends ExecutionVue {
-  /** Les inscrits de l'entreprise seulement. */
-  readonly nbInscrits: number;
+  /**
+   * Ses pièces au nom des stagiaires peuvent sortir : elle a commencé depuis leur information. Sinon, ni
+   * pièce, ni effectif, ni chiffre.
+   */
+  readonly nomsOuverts: boolean;
+  /** Les inscrits de l'entreprise seulement. `null` : session fermée. */
+  readonly nbInscrits: number | null;
   readonly presence: PresenceRestituee | null;
   /** Sur 5. Absente : rien de publié. `null` : publiée, mais masquée sous 5 personnes. */
   readonly satisfaction?: MesureFigee | null | undefined;
@@ -275,9 +281,11 @@ export function assemblerPrestations(
           ? g.devis.map((d) => ({ id: d.id, numero: d.numero, statut: d.statut }))
           : [],
         sessions: g.sessions.map((s) => {
-          const vue = { ...executionVue(s), nbInscrits: s.inscriptions.length };
+          const nomsOuverts = sessionAuxNomsOuverts(s.dateDebut);
+          const nbInscrits = nomsOuverts ? s.inscriptions.length : null;
+          const vue = { ...executionVue(s), nomsOuverts, nbInscrits };
           if (!peutVoir(role, "agregats")) return { ...vue, presence: null };
-          const ligne = ligneMontree(perimetre, s.restitutions);
+          const ligne = nomsOuverts ? ligneMontree(perimetre, s.restitutions) : null;
           return {
             ...vue,
             presence: restituerPresence(s.statut, ligne),

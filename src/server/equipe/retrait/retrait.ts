@@ -49,6 +49,7 @@ import { aEteEnLigne, noterRedirection } from "@/lib/equipe/redirections";
 import { viderBrouillon } from "@/features/apporteurs-reseau/page-equipe-brouillon-vidage";
 import { ficheAEteSignalee, signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { idSchema } from "@/lib/equipe/console/schemas";
+import { ecartees, originalLisible } from "../photo-auto/fichiers";
 import { purgerFichiers, retirerPhotoCollaborateur } from "../photo-collaborateur";
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../questionnaire/jeton";
 
@@ -294,7 +295,7 @@ async function journaliserRetrait(memberId: string, portee: PorteeRetrait): Prom
 
 /** Une ligne « optout » du registre de preuve, quand la personne a une clé (empreinte d'e-mail). */
 async function tracerRetraitConsentement(
-  m: { contactEmailHash: string | null },
+  m: { contactEmailHash: string | null; photoConsentVersion?: string | null },
   portee: PorteeRetrait,
   quand: Date,
   ip?: string,
@@ -306,7 +307,8 @@ async function tracerRetraitConsentement(
       : [portee === "photo" ? "team-profile-photo" : "team-profile-linkedin"];
   const versions: Record<string, string> = {
     "team-profile-publication": "team-publication-v1",
-    "team-profile-photo": "team-photo-v1",
+    // La version que la personne avait acceptée (le circuit « Ma photo » écrit la v2).
+    "team-profile-photo": m.photoConsentVersion ?? "team-photo-v1",
     "team-profile-linkedin": "team-linkedin-v1",
   };
   await prisma.consentEvent
@@ -397,7 +399,7 @@ export async function effacerDefinitivement(entree: {
   acteur: string;
   /** Date de réception de la demande (ISO) ; à défaut, la date de la fiche ou aujourd'hui. */
   demandeLe?: string | null;
-}): Promise<ResultatConsole<{ photosNonSupprimees: number }>> {
+}): Promise<ResultatConsole<{ photosNonSupprimees: number; photosGardees: number | null }>> {
   if (entree.confirmation !== MOT_DE_CONFIRMATION) {
     return { ok: false, erreur: `Tapez « ${MOT_DE_CONFIRMATION} » pour confirmer.` };
   }
@@ -580,7 +582,32 @@ export async function effacerDefinitivement(entree: {
       console.error("[equipe-effacement] brouillon « Ma page » non vidé");
     }
   }
-  return { ok: true, photosNonSupprimees: fichiersRestants.length };
+  return {
+    ok: true,
+    photosNonSupprimees: fichiersRestants.length,
+    photosGardees: await compterPhotosGardees(m.id),
+  };
+}
+
+/**
+ * Photos de l'historique du circuit « Ma photo » encore sur le disque après l'effacement. COMPTE seulement :
+ * rien n'est effacé ici. `null` : compte impossible, à vérifier à la main.
+ */
+async function compterPhotosGardees(memberId: string): Promise<number | null> {
+  try {
+    const lignes = await prisma.teamMemberPhoto.findMany({
+      where: { memberId },
+      select: { jeton: true, originalPath: true },
+    });
+    let n = 0;
+    for (const l of lignes) {
+      if ((await originalLisible(l.originalPath)) || (l.jeton && (await ecartees(l.jeton)))) n += 1;
+    }
+    return n;
+  } catch {
+    console.error("[equipe-effacement] photos gardées non comptées");
+    return null;
+  }
 }
 
 /** Une erreur d'invalidation ne casse jamais l'action de retrait. */
