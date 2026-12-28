@@ -1299,6 +1299,27 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "entreprises/echanges",
+    v10: true,
+    charger: () => {
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/echanges/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "entreprises/trouver",
+    v10: true,
+    charger: () => {
+      // Annuaire allumé pour ces cas ; sans cookie de recherche, rien n'est demandé au CRM.
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/trouver/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "photo",
     v10: true,
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
@@ -1694,6 +1715,25 @@ describe("isolation A/B : layout du journal des connexions", () => {
 
 const D = "@/app/apporteur/dossier/[id]/[jeton]";
 
+/** Un geste de « Mon carnet » (lot 10-D3), interrupteur allumé le temps de l'appel. */
+async function gesteCarnet(cible: Cible, action: string, champs: Record<string, string>) {
+  const actions = (await import(`${D}/_v10/carnet/actions`)) as unknown as Record<
+    string,
+    (fd: FormData) => Promise<void>
+  >;
+  process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+  // Le carnet exige un contrat en vigueur 2.13 : version posée le temps de l'appel.
+  const version = (v: string) =>
+    prisma.$executeRaw`UPDATE apporteurs_reseau SET signature_apporteur = jsonb_set(signature_apporteur::jsonb, '{version}', to_jsonb(${v}::text)) WHERE signature_apporteur IS NOT NULL`;
+  await version("2.13");
+  try {
+    return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, ...champs }));
+  } finally {
+    await version("2.6");
+    delete process.env["APPORTEUR_CARNET_ENABLED"];
+  }
+}
+
 type Action = {
   nom: string;
   /** Sujet attaqué : « signe » (A/B) ou « en_cours » (AE/BE, complet pour signer). */
@@ -1879,6 +1919,47 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── _v10/annuaire/actions.ts (lot 10-F3) ───────────────────────────────────
+  {
+    nom: "chercherEntreprisesAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { chercherEntreprisesAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await chercherEntreprisesAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver#resultats",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "voirFicheAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { voirFicheAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await voirFicheAction(formulaire({ id: c.id, jeton: c.jeton, siret: "123" }));
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver?vue=fiche",
+      ),
+    ecrit: false,
+  },
   // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
   {
     nom: "verifierEntrepriseAction",
@@ -1901,6 +1982,112 @@ const ACTIONS: Action[] = [
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
       ),
     ecrit: false,
+  },
+  // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────
+  {
+    nom: "ajouterContactAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterContactAction", { entreprise: "Atelier inventé" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "modifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "modifierEntrepriseAction", { ligne: "ligne-inexistante", entreprise: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "ajouterPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterPersonneAction", { ligne: "ligne-inexistante", nom: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "modifierPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "modifierPersonneAction", { personne: "fiche-inexistante", nom: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerPersonneAction", { personne: "fiche-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "retirerEntrepriseAction", { ligne: "ligne-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "transmettreContactAction",
+    v10: true,
+    famille: "signe",
+    // Lot 10-E2 : la fiche d'un autre reste introuvable, rien n'est figé.
+    appel: async (c) => {
+      process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"] = "true";
+      process.env["SITE_SYNC_HMAC_SECRET"] = "z".repeat(40);
+      process.env["CRM_INBOUND_RESEAU_ENABLED"] = "true";
+      try {
+        return await gesteCarnet(c, "transmettreContactAction", {
+          personne: "fiche-inexistante",
+          informee: "oui",
+        });
+      } finally {
+        delete process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"];
+        delete process.env["SITE_SYNC_HMAC_SECRET"];
+        delete process.env["CRM_INBOUND_RESEAU_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerCarnetAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerCarnetAction", { confirme: "oui" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=toutEfface",
+      ),
+    ecrit: true,
   },
   // ── _v10/entreprises/completer-action.ts (lot 10-C3) ───────────────────────
   {

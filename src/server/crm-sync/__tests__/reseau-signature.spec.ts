@@ -100,6 +100,7 @@ describe("un seul appelant (V2-23, ouvert par V2-24)", () => {
       path.join(RACINE, "src/server/crm-sync/reseau-declaration.ts"),
       path.join(RACINE, "src/server/crm-sync/reseau-dementi.ts"),
       path.join(RACINE, "src/server/crm-sync/reseau-indicateurs.ts"),
+      path.join(RACINE, "src/server/crm-sync/reseau-transmission.ts"),
     ]);
   });
 });

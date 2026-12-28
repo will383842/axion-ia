@@ -6,6 +6,9 @@
  * - 30 demandes par apporteur et par minute, 400 sur 24 h (réglable) : le CRM a un quota commun à
  *   tous.
  *
+ * - La disponibilité MONTRÉE d'un établissement ne change pas pendant 24 h (`figerDisponibilites`) :
+ *   rouvrir la page ne dit pas à quel moment elle a changé.
+ *
  * Mémoire injoignable ou lente : refus, rien n'est montré.
  * Le numéro de l'entreprise n'entre jamais dans la mémoire : seulement une empreinte.
  */
@@ -16,6 +19,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { redis } from "@/lib/redis";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
+import type { Disponibilite } from "../verifier-disponibilite";
 import { plafondDemandesAnnuaire } from "../interrupteur-annuaire";
 
 export const PLAFOND_FICHES_PAR_JOUR = 300;
@@ -96,4 +100,37 @@ export async function compterFiches(
   } catch {
     return "indisponible";
   }
+}
+
+const empreinteEtablissement = (siret: string) =>
+  createHmac("sha256", secretEmpreinte() ?? "dev-sans-secret")
+    .update(`apporteur-annuaire-dispo|${siret}`)
+    .digest("hex");
+
+/**
+ * Rend la première réponse donnée à CET apporteur sur 24 h (fixes, jamais prolongées) pour chaque
+ * établissement. « Déjà à vous » est son propre état : jamais gardé, toujours rendu à jour.
+ * Mémoire muette : erreur, l'appelant ne montre rien.
+ */
+export async function figerDisponibilites(
+  apporteurId: string,
+  calculees: ReadonlyMap<string, Disponibilite>,
+): Promise<Map<string, Disponibilite>> {
+  const rendues = new Map(calculees);
+  const autres = [...calculees].filter(([, d]) => d !== "deja_a_vous");
+  if (autres.length === 0) return rendues;
+  const pipe = redis.pipeline();
+  for (const [siret, d] of autres) {
+    const cle = `apporteur-annuaire:dispo:${apporteurId}:${empreinteEtablissement(siret)}`;
+    pipe.set(cle, d, "PX", JOUR_MS, "NX");
+    pipe.get(cle);
+  }
+  const resultats = await bornee(pipe.exec());
+  autres.forEach(([siret], i) => {
+    const [erreur, gardee] = resultats?.[2 * i + 1] ?? [new Error("vide"), null];
+    if (erreur || (gardee !== "disponible" && gardee !== "non_disponible"))
+      throw new Error("annuaire: mémoire muette");
+    rendues.set(siret, gardee);
+  });
+  return rendues;
 }

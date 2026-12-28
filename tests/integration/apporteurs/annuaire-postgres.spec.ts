@@ -27,17 +27,24 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async () => ({ allowed: true, panne: false }),
 }));
 const vus = vi.hoisted(() => [] as string[]);
+const gardees = vi.hoisted(() => new Map<string, string>());
 vi.mock("@/lib/redis", () => ({
   redis: {
     zrem: async () => 0,
     pipeline: () => {
-      let n = 0;
+      const ops: (() => unknown)[] = [];
+      const un = () => (ops.push(() => 1), p);
       const p = {
-        zremrangebyscore: () => (n++, p),
-        zadd: (cle: string) => (n++, vus.push(cle), p),
-        zcard: () => (n++, p),
-        pexpire: () => (n++, p),
-        exec: async () => Array.from({ length: n }, () => [null, 1]),
+        zremrangebyscore: un,
+        zadd: (cle: string) => (vus.push(cle), un()),
+        zcard: un,
+        pexpire: un,
+        set: (c: string, v: string) => (
+          ops.push(() => (gardees.has(c) ? null : gardees.set(c, v) && "OK")),
+          p
+        ),
+        get: (c: string) => (ops.push(() => gardees.get(c)), p),
+        exec: async () => ops.map((op) => [null, op()]),
       };
       return p;
     },

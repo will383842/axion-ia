@@ -8,13 +8,22 @@ export type OngletSouligne = { href: string | null; libelle: string; actif?: boo
 export function OngletsSoulignes({
   onglets,
   etiquette,
+  passeALaLigne = false,
 }: {
   onglets: OngletSouligne[];
   etiquette: string;
+  /** Trop d'onglets pour une ligne : ils passent à la ligne à toute largeur, sans élargir la page. */
+  passeALaLigne?: boolean;
 }) {
   return (
     <nav aria-label={etiquette} className="border-border relative border-b">
-      <ul className="flex snap-x [scrollbar-width:none] flex-wrap gap-x-6 md:flex-nowrap md:gap-6 md:overflow-x-auto [&::-webkit-scrollbar]:hidden">
+      <ul
+        className={
+          passeALaLigne
+            ? "flex flex-wrap gap-x-6"
+            : "flex snap-x [scrollbar-width:none] flex-wrap gap-x-6 md:flex-nowrap md:gap-6 md:overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        }
+      >
         {onglets.map((o) => (
           <li key={o.libelle} className="shrink-0 snap-start">
             {o.href === null ? (

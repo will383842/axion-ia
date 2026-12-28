@@ -1,0 +1,306 @@
+/**
+ * « Trouver des entreprises » et la fiche (V4-06, V4-07). Serveur, formulaires ordinaires, aucun
+ * JavaScript client. La lecture, les plafonds et la disponibilité sont dans
+ * `annuaire/lecture.ts` ; ici on ne montre jamais un nombre de résultats ni une distance.
+ *
+ * `carnet` : l'emplacement de « Ajouter à mon carnet ». Absent, aucun bouton n'est rendu.
+ */
+
+import type { ReactNode } from "react";
+
+import type { EntrepriseAnnuaire } from "@/features/apporteurs-reseau/annuaire/format";
+import {
+  lireFicheEntreprise,
+  rechercherEntreprises,
+  type Refus,
+} from "@/features/apporteurs-reseau/annuaire/lecture";
+import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
+import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/departements";
+
+import { EspaceCadre } from "../../EspaceCadre";
+import type { ContexteEspace } from "../../_vues/contexte";
+import { Carte } from "../blocs/Carte";
+import { lireOnglets } from "../entreprises/lire-onglets";
+import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
+import { chercherEntreprisesAction, voirFicheAction } from "./actions";
+import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
+import { libelleEffectif } from "./effectif";
+import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
+import { TEXTES_TROUVER as T } from "./textes";
+
+type Carnet = (entreprise: EntrepriseAnnuaire) => ReactNode;
+
+const ANNEAU =
+  "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+const PLEIN = `bg-terracotta-deep text-paper min-h-[56px] w-full rounded-full px-6 text-[19px] font-bold ${ANNEAU}`;
+const CONTOUR = `border-terracotta-deep text-terracotta-deep min-h-[56px] w-full rounded-full border-2 px-6 text-[19px] font-bold ${ANNEAU}`;
+const CHAMP = `border-border-strong bg-paper mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
+
+const DEPARTEMENTS = Object.keys(NOMS_DEPARTEMENTS)
+  .sort()
+  .map((code) => ({ code, nom: nomDepartementSansArticle(code) }));
+
+type Lien = { id: string; jeton: string };
+
+function Caches({ id, jeton }: Lien) {
+  return (
+    <>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="jeton" value={jeton} />
+    </>
+  );
+}
+
+function Message({ etat }: { etat: Refus }) {
+  if (etat === "eteint") return null;
+  return (
+    <p role="status" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
+      {T.messages[etat]}
+    </p>
+  );
+}
+
+function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null }) {
+  return (
+    <Carte>
+      <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
+        <Caches {...lien} />
+        <label className="block">
+          <span className="block font-bold">{T.departement}</span>
+          <select name="departement" defaultValue={recherche?.departement ?? ""} className={CHAMP}>
+            <option value="">{T.touteLaFrance}</option>
+            {DEPARTEMENTS.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.code} · {d.nom}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="block font-bold">{T.texte}</span>
+          <input
+            name="texte"
+            maxLength={80}
+            autoComplete="off"
+            placeholder={T.exemple}
+            defaultValue={recherche?.texte ?? ""}
+            className={CHAMP}
+          />
+        </label>
+        <button type="submit" className={PLEIN}>
+          {T.chercher}
+        </button>
+        <p className="text-fg-soft">{T.note}</p>
+      </form>
+    </Carte>
+  );
+}
+
+function AutrePage({
+  recherche,
+  page,
+  libelle,
+  ...lien
+}: Lien & { recherche: Recherche; page: number; libelle: string }) {
+  return (
+    <form action={chercherEntreprisesAction}>
+      <Caches {...lien} />
+      <input type="hidden" name="departement" value={recherche.departement} />
+      <input type="hidden" name="texte" value={recherche.texte} />
+      <input type="hidden" name="page" value={page} />
+      <button type="submit" className={CONTOUR}>
+        {libelle}
+      </button>
+    </form>
+  );
+}
+
+async function Resultats({
+  dossier,
+  jeton,
+  recherche,
+  carnet,
+}: {
+  dossier: DossierVue;
+  jeton: string;
+  recherche: Recherche;
+  carnet?: Carnet | undefined;
+}) {
+  const reference = departementDepuisAdresse(dossier.adresse);
+  const r = await rechercherEntreprises(dossier.id, {
+    departementReference: reference,
+    ...(recherche.departement && { departements: [recherche.departement] }),
+    texte: recherche.texte,
+    page: recherche.page,
+  });
+  if (r.etat !== "ok") return <Message etat={r.etat} />;
+  const lien = { id: dossier.id, jeton };
+  return (
+    <>
+      {reference && !recherche.departement ? (
+        <p className="text-fg-soft text-[18px]">{T.depuisChezVous}</p>
+      ) : null}
+      {r.tropLarge ? <p className="text-fg text-[18px] font-bold">{T.large}</p> : null}
+      {r.entreprises.length === 0 ? <p className="text-fg text-[18px]">{T.vide}</p> : null}
+      <ul className="space-y-3">
+        {r.entreprises.map((e) => (
+          <li key={e.siren}>
+            <CarteResultat
+              entreprise={e}
+              disponibilite={e.disponibilite}
+              actions={
+                <div className="mt-3 space-y-2">
+                  {e.siret ? (
+                    <form action={voirFicheAction}>
+                      <Caches {...lien} />
+                      <input type="hidden" name="siret" value={e.siret} />
+                      <button type="submit" className={CONTOUR}>
+                        {T.voirFiche}
+                        <span className="sr-only"> : {e.denomination}</span>
+                      </button>
+                    </form>
+                  ) : null}
+                  {carnet?.(e)}
+                </div>
+              }
+            />
+          </li>
+        ))}
+      </ul>
+      {r.suite ? (
+        <AutrePage
+          {...lien}
+          recherche={recherche}
+          page={recherche.page + 1}
+          libelle={T.suivantes}
+        />
+      ) : null}
+      {recherche.page > 1 ? (
+        <AutrePage
+          {...lien}
+          recherche={recherche}
+          page={recherche.page - 1}
+          libelle={T.precedentes}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** « 2015-03-09 » → « 9 mars 2015 ». */
+const dateLisible = (iso: string) =>
+  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
+
+async function Fiche({
+  dossier,
+  siret,
+  carnet,
+}: {
+  dossier: DossierVue;
+  siret: string;
+  carnet?: Carnet | undefined;
+}) {
+  const r = await lireFicheEntreprise(dossier.id, siret);
+  if (r.etat !== "ok") return <Message etat={r.etat} />;
+  const f = r.fiche;
+  const lignes: [string, string | null][] = [
+    [T.activite, activiteDe(f)],
+    [T.codeNaf, f.naf],
+    [T.ville, f.commune],
+    [T.departementFiche, departementDe(f)],
+    [T.effectif, libelleEffectif(f.trancheEffectif)],
+    [T.creation, f.dateCreation && dateLisible(f.dateCreation)],
+    [T.siret, f.siret && f.siret.replace(/^(\d{3})(\d{3})(\d{3})/, "$1 $2 $3 ")],
+  ];
+  return (
+    <Carte className="[overflow-wrap:anywhere]">
+      <h2 className="text-fg text-[24px] leading-tight font-extrabold">{f.denomination}</h2>
+      {f.enseigne ? <p className="text-fg-soft text-[18px]">{f.enseigne}</p> : null}
+      <Etat valeur={f.disponibilite} />
+      <dl className="mt-4 space-y-3 text-[18px]">
+        {lignes.map(([terme, valeur]) =>
+          valeur ? (
+            <div key={terme}>
+              <dt className="text-fg-soft">{terme}</dt>
+              <dd className="text-fg font-bold">{valeur}</dd>
+            </div>
+          ) : null,
+        )}
+        {f.siteWeb ? (
+          <div>
+            <dt className="text-fg-soft">{T.site}</dt>
+            <dd>
+              <a
+                href={/^https?:/i.test(f.siteWeb) ? f.siteWeb : `https://${f.siteWeb}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4 ${ANNEAU}`}
+              >
+                {f.siteWeb} {T.nouvelOnglet}
+              </a>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      {carnet ? <div className="mt-4">{carnet(f)}</div> : null}
+    </Carte>
+  );
+}
+
+export async function VueTrouver({
+  dossier,
+  contexte,
+  jeton,
+  recherche,
+  fiche,
+  carnet,
+}: {
+  dossier: DossierVue;
+  contexte: ContexteEspace;
+  jeton: string;
+  /** La recherche en cours, lue du cookie par la page ; `null` : rien n'est lu dans l'annuaire. */
+  recherche: Recherche | null;
+  /** Le SIRET de la fiche ouverte, lu du cookie ; `null` : la liste. */
+  fiche: string | null;
+  carnet?: Carnet;
+}): Promise<React.JSX.Element> {
+  const chemin = cheminTrouver(dossier.id, jeton);
+  const onglets = await lireOnglets(dossier, contexte);
+  const ancre = ancreResultats(recherche?.page ?? 1);
+  // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
+  const corps =
+    fiche !== null
+      ? await Fiche({ dossier, siret: fiche, carnet })
+      : recherche
+        ? await Resultats({ dossier, jeton, recherche, carnet })
+        : null;
+  return (
+    <EspaceCadre
+      actif="entreprises"
+      base={contexte.base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={T.titre}
+      sousTitre={T.sousTitre}
+    >
+      <div className="mt-4 space-y-4">
+        <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
+        {fiche === null ? (
+          <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
+        ) : (
+          <a
+            href={`${chemin}#${ancre}`}
+            className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
+          >
+            {T.retour}
+          </a>
+        )}
+        <section id={ancre} aria-label={T.resultats} className="space-y-3">
+          {corps}
+        </section>
+      </div>
+    </EspaceCadre>
+  );
+}

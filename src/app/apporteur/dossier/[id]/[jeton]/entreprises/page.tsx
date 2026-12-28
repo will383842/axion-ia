@@ -41,7 +41,7 @@ export default async function EntreprisesPage({
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ etat?: string; verification?: string }>;
+  searchParams?: Promise<{ etat?: string; verification?: string; vue?: string; carnet?: string }>;
 }) {
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
@@ -92,6 +92,8 @@ export default async function EntreprisesPage({
       },
       ...liens,
       verification: (await searchParams)?.verification,
+      vue: (await searchParams)?.vue,
+      carnet: (await searchParams)?.carnet,
       declaration: (l) => (
         <DeclarationEntreprise
           id={dossier.id}
