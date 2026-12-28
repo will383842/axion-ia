@@ -1,0 +1,146 @@
+// Récapitulatif avant de lancer un brouillon ou de reprendre une campagne en pause : composant
+// serveur, aucun JavaScript propre hors `SubmitButton`. Il n'est QU'UN AFFICHAGE : la confirmation
+// relit et recalcule tout sous le verrou.
+
+import { randomUUID } from "node:crypto";
+import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
+import { lienConsole } from "../liens";
+import { confirmerLancement } from "./lancer-actions";
+import type { PlanLancement } from "./lancer-pure";
+
+const FR_JOUR = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const jourFr = (jour: string): string => FR_JOUR.format(new Date(`${jour}T12:00:00.000Z`));
+const usd = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")} $`;
+
+export function Lancer({
+  adminPrefix,
+  plan,
+  peutLancer,
+  erreur,
+}: {
+  adminPrefix: string;
+  plan: PlanLancement;
+  /** Lancer est réservé aux administrateurs et aux éditeurs. */
+  peutLancer: boolean;
+  erreur?: string | undefined;
+}) {
+  const annuler = lienConsole(adminPrefix, "campagnes");
+  const reprise = plan.ok && plan.recap.statut === "paused";
+  return (
+    <section className="cc-nv-recap" id="lancer" aria-labelledby="lancer-titre">
+      <h2 id="lancer-titre" tabIndex={-1}>
+        {plan.ok
+          ? `${reprise ? "Reprendre" : "Lancer"} « ${plan.recap.nom} »`
+          : "Lancer une campagne"}
+      </h2>
+      {erreur ? (
+        <p role="alert" className="cc-camp-erreur">
+          <strong>Action non faite.</strong> {erreur}
+        </p>
+      ) : null}
+      {!plan.ok ? (
+        <>
+          <p role="alert" className="cc-camp-erreur">
+            <strong>Lancement impossible.</strong> {plan.message}
+          </p>
+          <div className="cc-camp-actions">
+            <a className="cc-btn cc-btn-s" href={annuler}>
+              Annuler
+            </a>
+          </div>
+        </>
+      ) : (
+        <Detail recap={plan.recap} annuler={annuler} peutLancer={peutLancer} />
+      )}
+    </section>
+  );
+}
+
+function Detail({
+  recap: r,
+  annuler,
+  peutLancer,
+}: {
+  recap: Extract<PlanLancement, { ok: true }>["recap"];
+  annuler: string;
+  peutLancer: boolean;
+}) {
+  const reprise = r.statut === "paused";
+  return (
+    <>
+      {r.restant === null ? (
+        <p>
+          Campagne sans limite : elle écrit jusqu&apos;à ce que vous l&apos;arrêtiez. Dépense au
+          plus {usd(r.rythmeReel * r.coutMaxParContenuUsd)} par jour.
+        </p>
+      ) : (
+        <>
+          <p>
+            <strong>
+              {r.restant} article{r.restant > 1 ? "s" : ""} à écrire.
+            </strong>
+          </p>
+          <dl className="cc-nv-couts">
+            <dt>Coût estimé</dt>
+            <dd>{usd(r.coutEstimeUsd!)}</dd>
+            <dt>Maximum possible</dt>
+            <dd>
+              {usd(r.coutMaxUsd!)} ({r.restant} × {usd(r.coutMaxParContenuUsd)})
+            </dd>
+          </dl>
+        </>
+      )}
+      <p>Le coût d&apos;écriture est payé même si vous refusez l&apos;article ensuite.</p>
+      <p>
+        Rythme réel : {r.rythmeReel} par jour (plafond commun {r.plafond} par jour, déjà {r.autres}{" "}
+        utilisé{r.autres > 1 ? "s" : ""} par les autres campagnes).
+      </p>
+      {r.rythmeReel < r.rythmeDemande ? (
+        <p>
+          Rythme demandé : {r.rythmeDemande} par jour. Il sera réduit à {r.rythmeReel} par jour.
+        </p>
+      ) : null}
+      <p>
+        {r.departImmediat ? "Début : tout de suite." : `Début : ${jourFr(r.debutJour)}.`}
+        {r.finEstimeeJour ? ` Fin estimée au plus tôt : ${jourFr(r.finEstimeeJour)}.` : ""}
+      </p>
+      {r.relectureObligatoire ? (
+        <p>Rien n&apos;est publié sans votre approbation.</p>
+      ) : (
+        <p role="alert" className="cc-nv-alerte">
+          <strong>Attention.</strong> Publication automatique possible : la relecture n&apos;est pas
+          obligatoire, des articles peuvent être publiés sans votre approbation.
+        </p>
+      )}
+      <div className="cc-camp-actions">
+        {peutLancer ? (
+          <form action={confirmerLancement}>
+            <input type="hidden" name="id" value={r.id} />
+            <input type="hidden" name="statut" value={r.statut} />
+            <input type="hidden" name="rythmeAffiche" value={r.rythmeReel} />
+            <input type="hidden" name="restantAffiche" value={r.restant ?? ""} />
+            <input type="hidden" name="maxAffiche" value={r.coutMaxUsd ?? ""} />
+            <input type="hidden" name="jeton" value={randomUUID()} />
+            <SubmitButton
+              className="cc-btn cc-btn-p"
+              pendingLabel={reprise ? "Reprise…" : "Lancement…"}
+            >
+              {reprise ? "Confirmer et reprendre" : "Confirmer et lancer"}
+            </SubmitButton>
+          </form>
+        ) : (
+          <p className="cc-camp-note">Votre rôle permet de lire, pas de lancer une campagne.</p>
+        )}
+        <a className="cc-btn cc-btn-s" href={annuler}>
+          Annuler
+        </a>
+      </div>
+    </>
+  );
+}

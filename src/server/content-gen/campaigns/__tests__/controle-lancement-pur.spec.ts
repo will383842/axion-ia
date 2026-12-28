@@ -97,3 +97,22 @@ describe("controlerActivation", () => {
     expect(controlerActivation(brouillon(0), ctx())).toEqual({ ok: true, rythme: 1 });
   });
 });
+
+describe("relectures du 28/12", () => {
+  it("programmée à 0 par jour : rien n'est retranché (plafond 5, déjà 5, refus)", () => {
+    const r = controlerActivation(
+      { status: "scheduled", dailyArticles: 0 },
+      ctx({ dejaUtiliseJour: 5 }),
+    );
+    expect(r.ok).toBe(false);
+  });
+
+  it("la campagne dépasse seule le plafond : dire de baisser son rythme", () => {
+    for (const dejaUtiliseJour of [0, 2]) {
+      const m = message(controlerActivation(brouillon(8), ctx({ dejaUtiliseJour })));
+      expect(m).toContain("plus que le plafond commun de 5");
+      expect(m).toContain("Baissez son rythme");
+      expect(m).not.toContain("autre campagne en pause");
+    }
+  });
+});

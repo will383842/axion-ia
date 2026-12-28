@@ -255,7 +255,7 @@ describe("scheduleCampaign", () => {
     expect(campaignUpdateManyMock).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const callArg: any = campaignUpdateManyMock.mock.calls[0]?.[0];
-    expect(callArg?.where).toEqual({ id: "campaign-1", status: "draft" });
+    expect(callArg?.where).toEqual({ id: "campaign-1", status: "draft", archivedAt: null });
     expect(callArg?.data?.status).toBe("scheduled");
     expect(callArg?.data?.startDate).toBe(FUTURE_DATE);
   });
@@ -336,7 +336,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
     const { data, where } = dernierUpdate(campaignUpdateManyMock);
     expect(data.status).toBe("scheduled");
     expect(data.startedAt).toBeUndefined();
-    expect(where).toEqual({ id: "campaign-1", status: "draft" });
+    expect(where).toEqual({ id: "campaign-1", status: "draft", archivedAt: null });
   });
 
   it("brouillon sans date de début : démarre tout de suite (running + startedAt)", async () => {
@@ -361,7 +361,7 @@ describe("launchCampaign / resumeCampaign — date de début", () => {
     const { data, where } = dernierUpdate(campaignUpdateManyMock);
     expect(data.status).toBe("running");
     expect(data.startedAt).toBeInstanceOf(Date);
-    expect(where).toEqual({ id: "campaign-1", status: "scheduled" });
+    expect(where).toEqual({ id: "campaign-1", status: "scheduled", archivedAt: null });
   });
 
   it("deux envois depuis « brouillon » : le second est refusé, la campagne reste programmée", async () => {
@@ -494,7 +494,7 @@ describe("lot F2 — resumeCampaign gardée sur le statut lu", () => {
     expect(await resumeCampaign("campaign-1")).toEqual({ ok: true });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const arg: any = campaignUpdateManyMock.mock.calls.at(-1)![0];
-    expect(arg.where).toEqual({ id: "campaign-1", status: "paused" });
+    expect(arg.where).toEqual({ id: "campaign-1", status: "paused", archivedAt: null });
   });
 
   it("0 ligne modifiée (annulée entre-temps) : refus renvoyé, aucun journal", async () => {
@@ -678,4 +678,55 @@ describe("contrôle de budget sur toutes les voies", () => {
       expect(logActivity).toHaveBeenCalledWith(expect.objectContaining({ action }));
     },
   );
+});
+
+describe("relectures du 28/12 : statut avant budget, archivée, file hors transaction", () => {
+  const plein = () => ({
+    plafondGenerationJour: 3,
+    dejaUtiliseJour: 3,
+    budgetJour: { valeur: 100, brideur: "t" },
+  });
+  const brouillon = {
+    status: "draft",
+    dailyArticles: 3,
+    startDate: null,
+    recurringSchedule: null as string | null,
+    archivedAt: null,
+  };
+
+  it("launchCampaign sur une campagne déjà en cours, plafond épuisé : « la campagne a changé »", async () => {
+    contexteMock.mockImplementation(plein);
+    campaignFindUniqueMock.mockResolvedValue({ ...brouillon, status: "running" });
+    await expect(launchCampaign("campaign-1", "draft")).rejects.toThrow("campaign_changed");
+  });
+
+  it("scheduleCampaign sur une campagne en cours, plafond épuisé : refus de statut", async () => {
+    contexteMock.mockImplementation(plein);
+    campaignFindUniqueMock.mockResolvedValue({ ...brouillon, status: "running" });
+    const r = await scheduleCampaign("campaign-1", FUTURE_DATE);
+    expect(r.ok ? "" : r.message).toContain("Seul un brouillon");
+  });
+
+  it("scheduleCampaign : écriture gardée sur une campagne non archivée", async () => {
+    campaignFindUniqueMock.mockResolvedValue(brouillon);
+    await scheduleCampaign("campaign-1", FUTURE_DATE);
+    expect(campaignUpdateManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "campaign-1", status: "draft", archivedAt: null } }),
+    );
+  });
+
+  it("launchCampaign : l'ancien répétable est retiré APRÈS la transaction", async () => {
+    const ordre: string[] = [];
+    transactionMock.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => {
+      const r = await transactionSimulee(fn);
+      ordre.push("transaction fermée");
+      return r;
+    });
+    queueRemoveRepeatableMock.mockImplementation(async () => {
+      ordre.push("file");
+    });
+    campaignFindUniqueMock.mockResolvedValue({ ...brouillon, recurringSchedule: "0 9 * * 1" });
+    await launchCampaign("campaign-1", "draft");
+    expect(ordre).toEqual(["transaction fermée", "file"]);
+  });
 });

@@ -284,13 +284,15 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 </button>
               </FormulaireAction>
             ) : null}
-            {campaign.status === "paused" ? (
-              <FormulaireAction action={resume}>
+            {/* Toujours monté : après la reprise le bouton disparaît, le message (rythme
+                réduit) doit rester lisible. */}
+            <FormulaireAction action={resume} afficherMessageRetour className="contents">
+              {campaign.status === "paused" ? (
                 <button type="submit" className="admin-button">
                   Reprendre
                 </button>
-              </FormulaireAction>
-            ) : null}
+              ) : null}
+            </FormulaireAction>
             {(campaign.status === "running" || campaign.status === "paused") && (
               <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">
                 <input

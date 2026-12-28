@@ -26,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: (a: unknown) => findUnique(a),
       updateMany: (a: unknown) => updateMany(a),
     },
+    contentGenConfig: { findUnique: (a: unknown) => lireHistorique(a) },
     $transaction: (fn: (t: unknown) => unknown, o: unknown) => {
       transaction(o);
       return fn(tx);
@@ -38,13 +39,25 @@ vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
     return contexte();
   },
 }));
-vi.mock("bullmq", () => ({ Queue: vi.fn() }));
+const retirer = vi.fn();
+const ecrireConfig = vi.fn();
+const lireHistorique = vi.fn();
+vi.mock("bullmq", () => ({
+  Queue: vi
+    .fn()
+    .mockImplementation(() => ({ removeRepeatable: (...a: unknown[]) => retirer(...a) })),
+}));
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  writeContentGenConfig: (...a: unknown[]) => ecrireConfig(...a),
+}));
 
 import {
   avecVerrouLancement,
   basculerLancement,
   basculerReprise,
   controlerSousVerrou,
+  noterReprise,
+  retirerAncienRepetable,
 } from "../lancement";
 
 const CAMPAGNE = {
@@ -103,7 +116,7 @@ describe("basculerLancement", () => {
     const r = await basculerLancement("c1", "draft");
     expect(r).toEqual({ statut: "running", recurringSchedule: null });
     expect(updateMany.mock.calls[0]![0]).toMatchObject({
-      where: { id: "c1", status: "draft" },
+      where: { id: "c1", status: "draft", archivedAt: null },
       data: { status: "running" },
     });
     expect(updateMany.mock.calls[0]![0].data).not.toHaveProperty("dailyArticles");
@@ -131,7 +144,7 @@ describe("basculerReprise", () => {
     const r = await basculerReprise("c1", { rythme: 4 });
     expect(r).toEqual({ ok: true, statut: "running", pausedAt: null });
     expect(updateMany.mock.calls[0]![0]).toEqual({
-      where: { id: "c1", status: "paused" },
+      where: { id: "c1", status: "paused", archivedAt: null },
       data: { status: "running", pausedAt: null, dailyArticles: 4 },
     });
   });
@@ -140,5 +153,53 @@ describe("basculerReprise", () => {
     findUnique.mockResolvedValue({ ...pause, status: "cancelled" });
     expect((await basculerReprise("c1")).ok).toBe(false);
     expect(updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("répétable hérité : hors de la transaction", () => {
+  it("la bascule ne touche pas à la file ; retirerAncienRepetable le fait", async () => {
+    process.env.REDIS_URL = "redis://test.invalid:6379";
+    findUnique.mockResolvedValue({
+      status: "draft",
+      startDate: null,
+      recurringSchedule: "0 9 * * 1",
+    });
+    const r = await basculerLancement("c1", "draft");
+    expect(retirer).not.toHaveBeenCalled();
+    await retirerAncienRepetable("c1", r.recurringSchedule);
+    expect(retirer).toHaveBeenCalledWith(
+      "campaign-c1-recurring",
+      { pattern: "0 9 * * 1", tz: "Europe/Paris" },
+      "campaign-c1-recurring",
+    );
+  });
+
+  it("sans récurrence : rien", async () => {
+    retirer.mockReset();
+    await retirerAncienRepetable("c1", null);
+    expect(retirer).not.toHaveBeenCalled();
+  });
+});
+
+describe("noterReprise", () => {
+  it("ajoute en tête de campaign_pause_history, par le chemin audité", async () => {
+    lireHistorique.mockResolvedValue({ value: [{ campaignId: "ancienne" }] });
+    ecrireConfig.mockReset().mockResolvedValue(undefined);
+    await noterReprise("c1", new Date("2026-12-01T10:00:00Z"), "a@exemple.test");
+    const [cle, valeur, auteur] = ecrireConfig.mock.calls[0]!;
+    expect([cle, auteur]).toEqual(["campaign_pause_history", "a@exemple.test"]);
+    expect(valeur).toMatchObject([
+      { campaignId: "c1", pausedAt: "2026-12-01T10:00:00.000Z" },
+      { campaignId: "ancienne" },
+    ]);
+  });
+
+  it("échec d'écriture : ne bloque pas la reprise ; sans date de pause : rien", async () => {
+    lireHistorique.mockResolvedValue(null);
+    ecrireConfig.mockReset().mockRejectedValue(new Error("rate_limited"));
+    await expect(noterReprise("c1", new Date(), "a@exemple.test")).resolves.toBeUndefined();
+    ecrireConfig.mockReset();
+    await noterReprise("c1", null, "a@exemple.test");
+    expect(ecrireConfig).not.toHaveBeenCalled();
   });
 });

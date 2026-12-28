@@ -29,7 +29,9 @@ export function controlerActivation(
   options: { readonly reduire?: boolean } = {},
 ): Controle {
   const demande = c.dailyArticles >= 1 ? c.dailyArticles : 1;
-  const propre = c.status === "scheduled" || c.status === "running" ? demande : 0;
+  // Le rythme RÉEL de la campagne (celui que la somme du contexte compte), 0 compris.
+  const propre =
+    c.status === "scheduled" || c.status === "running" ? Math.max(0, c.dailyArticles || 0) : 0;
   const autres = Math.max(0, ctx.dejaUtiliseJour - propre);
   const plafond = ctx.plafondGenerationJour;
   const reste = plafond - autres;
@@ -48,6 +50,12 @@ export function controlerActivation(
       if (parBudget >= 1) rythme = Math.min(rythme, parBudget);
     }
   } else if (demande > reste) {
+    if (demande > plafond) {
+      return {
+        ok: false,
+        message: `Cette campagne demande ${demande} articles par jour, plus que le plafond commun de ${plafond}. Baissez son rythme, puis réessayez.`,
+      };
+    }
     return {
       ok: false,
       message: `Cette campagne demande ${demande} articles par jour, mais il n'en reste que ${reste} sur le plafond commun de ${plafond}. Mettez une autre campagne en pause, puis réessayez.`,

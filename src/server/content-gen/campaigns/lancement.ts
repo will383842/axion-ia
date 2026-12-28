@@ -10,6 +10,7 @@ import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import { writeContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { controlerActivation, type Controle } from "./controle-lancement-pur";
 
 export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -30,7 +31,11 @@ export async function controlerSousVerrou(
   tx: Tx,
   id: string,
   maintenant: Date,
-  options: { readonly reduire?: boolean } = {},
+  options: {
+    readonly reduire?: boolean;
+    /** Statut montré à l'écran : s'il a changé, `campaign_changed` AVANT tout calcul de budget. */
+    readonly statutAttendu?: string;
+  } = {},
 ): Promise<Controle> {
   const campagne = await tx.coverageCampaign.findUnique({
     where: { id },
@@ -43,6 +48,9 @@ export async function controlerSousVerrou(
     },
   });
   if (!campagne) return { ok: false, message: "Cette campagne n'existe plus." };
+  if (options.statutAttendu !== undefined && campagne.status !== options.statutAttendu) {
+    throw new Error("campaign_changed");
+  }
   if (campagne.archivedAt) {
     return { ok: false, message: "Cette campagne est archivée : elle ne peut plus être lancée." };
   }
@@ -59,6 +67,57 @@ function getContentGenQueue(): Queue | null {
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
   });
   return contentGenQueue;
+}
+
+/**
+ * Retire un ancien répétable `recurring-tick` (Redis). À appeler APRÈS la transaction du verrou :
+ * une file lente ou en panne ne doit ni garder le verrou global, ni faire expirer la transaction.
+ * Plus aucun travail de ce type n'est posé (l'orchestrateur fait avancer les campagnes).
+ */
+export async function retirerAncienRepetable(
+  id: string,
+  recurringSchedule: string | null,
+): Promise<void> {
+  if (!recurringSchedule) return;
+  const queue = getContentGenQueue();
+  if (!queue) return;
+  try {
+    await queue.removeRepeatable(
+      `campaign-${id}-recurring`,
+      { pattern: recurringSchedule, tz: "Europe/Paris" },
+      // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+      `campaign-${id}-recurring`,
+    );
+  } catch (err) {
+    console.warn(`[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`, err);
+  }
+}
+
+/** Historique des pauses (`campaign_pause_history`), à appeler après une reprise. */
+export async function noterReprise(
+  id: string,
+  pausedAt: Date | null,
+  auteur: string,
+): Promise<void> {
+  if (!pausedAt) return;
+  // Chemin audité `writeContentGenConfig` : limite de débit + journal (ancienne → nouvelle valeur).
+  try {
+    const existing = await prisma.contentGenConfig.findUnique({
+      where: { key: "campaign_pause_history" },
+    });
+    const prev = (existing?.value as Array<Record<string, unknown>> | null | undefined) ?? [];
+    const next = [
+      {
+        campaignId: id,
+        pausedAt: pausedAt.toISOString(),
+        resumedAt: new Date().toISOString(),
+      },
+      ...prev,
+    ].slice(0, 200);
+    await writeContentGenConfig("campaign_pause_history", next, auteur, `Resume campagne ${id}`);
+  } catch {
+    // Un échec de limite de débit ou de journal ne doit pas bloquer la reprise.
+  }
 }
 
 /** Brouillon ou programmée → en cours (ou programmée si la date de début est future). */
@@ -85,7 +144,7 @@ export async function basculerLancement(
     campaign.startDate.getTime() > Date.now();
   // Écriture gardée sur le statut lu : si la campagne a changé entre-temps, 0 ligne.
   const ecrit = await prisma.coverageCampaign.updateMany({
-    where: { id, status: campaign.status },
+    where: { id, status: campaign.status, archivedAt: null },
     data: {
       ...(programmer
         ? { status: "scheduled" as const }
@@ -95,27 +154,6 @@ export async function basculerLancement(
   });
   if (ecrit.count === 0) throw new Error("campaign_changed");
 
-  // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
-  // (l'orchestrateur fait déjà avancer les campagnes en cours). On retire seulement un
-  // ancien répétable éventuel, posé avant ce correctif, pour qu'il ne tourne plus à vide.
-  if (campaign.recurringSchedule) {
-    const queue = getContentGenQueue();
-    if (queue) {
-      try {
-        await queue.removeRepeatable(
-          `campaign-${id}-recurring`,
-          { pattern: campaign.recurringSchedule, tz: "Europe/Paris" },
-          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
-          `campaign-${id}-recurring`,
-        );
-      } catch (err) {
-        console.warn(
-          `[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`,
-          err,
-        );
-      }
-    }
-  }
   return {
     statut: programmer ? "scheduled" : "running",
     recurringSchedule: campaign.recurringSchedule ?? null,
@@ -152,7 +190,7 @@ export async function basculerReprise(
   const statut = reprogrammer ? ("scheduled" as const) : ("running" as const);
   // Gardé sur le statut lu : une campagne annulée ou déjà reprise entre-temps n'est pas relancée.
   const reprise = await prisma.coverageCampaign.updateMany({
-    where: { id, status: "paused" },
+    where: { id, status: "paused", archivedAt: null },
     data: {
       status: statut,
       pausedAt: null,

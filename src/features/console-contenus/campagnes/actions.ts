@@ -16,13 +16,19 @@ import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
   avecVerrouLancement,
   basculerLancement,
+  retirerAncienRepetable,
   type Tx,
 } from "@/server/content-gen/campaigns/lancement";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienCampagneAxion, lienConsole } from "../liens";
-import { campagneDejaCreee, consommerJeton } from "./garde-envoi";
+import {
+  campagneDejaCreee,
+  consommerJeton,
+  MESSAGE_JETON_DEJA_PRIS,
+  MESSAGE_PANNE_JETON,
+} from "./garde-envoi";
 import { lireContexteNouvelle } from "./lire-nouvelle";
 import {
   assainirChamps,
@@ -114,6 +120,7 @@ async function ecrireNouvelle(
   prefixe: string,
   maintenant: Date,
   ecrites: string[],
+  repetables: Array<readonly [string, string | null]>,
   admin: AdminSession | null,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
@@ -127,13 +134,10 @@ async function ecrireNouvelle(
   }
   const etatJeton = await consommerJeton(jeton);
   if (etatJeton === "panne" && mode === "lancer") {
-    return { erreur: "Service momentané indisponible, réessayez." };
+    return { erreur: MESSAGE_PANNE_JETON };
   }
   if (etatJeton === "absent" || etatJeton === "deja") {
-    return {
-      erreur:
-        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.",
-    };
+    return { erreur: MESSAGE_JETON_DEJA_PRIS };
   }
   if (
     await campagneDejaCreee(
@@ -183,6 +187,7 @@ async function ecrireNouvelle(
       if (!admin) throw new Error("forbidden");
       const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
+      repetables.push([id, bascule.recurringSchedule]);
       await logActivity({
         session: admin,
         action: "content-gen.campaign.launch",
@@ -254,6 +259,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let ouvrir: string | undefined;
   let revoirRecap = false;
   const ecrites: string[] = [];
+  const repetables: Array<readonly [string, string | null]> = [];
   try {
     // Lancer est réservé aux administrateurs (plus étroit que `peutEcrire`) : vérifié avant toute
     // écriture.
@@ -283,6 +289,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
           prefixe,
           maintenant,
           ecrites,
+          repetables,
           admin,
         );
         return faite;
@@ -301,6 +308,8 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     // on relit l'état réel des campagnes créées avant de l'écrire à l'écran.
     if (ecrites.length > 0) erreur = `${erreur} ${await etatReel(ecrites)}`;
   }
+  // Hors transaction : la file ne doit pas tenir le verrou.
+  for (const [id, recurrence] of repetables) await retirerAncienRepetable(id, recurrence);
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
   if (erreur) versFormulaire(prefixe, champs, erreur, revoirRecap);

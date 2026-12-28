@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../lancer-actions", () => ({ confirmerLancement: vi.fn() }));
+
+import { Lancer } from "../Lancer";
+import type { PlanLancement, RecapLancement } from "../lancer-pure";
+
+afterEach(cleanup);
+
+const RECAP: RecapLancement = {
+  id: "cabc0000000000000000000001",
+  nom: "Comptabilité",
+  statut: "draft",
+  restant: 6,
+  coutEstimeUsd: 9,
+  coutMaxUsd: 18,
+  coutMaxParContenuUsd: 3,
+  rythmeDemande: 10,
+  rythmeReel: 5,
+  plafond: 20,
+  autres: 1,
+  departImmediat: true,
+  debutJour: "2026-12-20",
+  finEstimeeJour: "2026-12-21",
+  relectureObligatoire: true,
+};
+
+function rendre(plan: PlanLancement, peutLancer = true, erreur?: string) {
+  return render(
+    <Lancer adminPrefix="pfx-essai" plan={plan} peutLancer={peutLancer} erreur={erreur} />,
+  );
+}
+const ok = (extra: Partial<RecapLancement> = {}): PlanLancement => ({
+  ok: true,
+  recap: { ...RECAP, ...extra },
+});
+
+describe("bloc « Lancer »", () => {
+  it("titre, chiffres, rythme réduit, champs cachés et bouton", () => {
+    const { container } = rendre(ok());
+    const titre = screen.getByRole("heading", { name: "Lancer « Comptabilité »" });
+    expect(titre.getAttribute("tabindex")).toBe("-1");
+    const texte = container.textContent ?? "";
+    expect(texte).toContain("6 articles à écrire.");
+    expect(texte).toContain("9 $");
+    expect(texte).toContain("18 $ (6 × 3 $)");
+    expect(texte).toContain("Le coût d'écriture est payé même si vous refusez l'article ensuite.");
+    expect(texte).toContain(
+      "Rythme réel : 5 par jour (plafond commun 20 par jour, déjà 1 utilisé par les autres campagnes).",
+    );
+    expect(texte).toContain("Rythme demandé : 10 par jour. Il sera réduit à 5 par jour.");
+    expect(texte).toContain("Début : tout de suite.");
+    expect(texte).toContain("Rien n'est publié sans votre approbation.");
+    const champs = new FormData(container.querySelector("form")!);
+    expect(champs.get("id")).toBe(RECAP.id);
+    expect(champs.get("statut")).toBe("draft");
+    expect(champs.get("rythmeAffiche")).toBe("5");
+    expect(champs.get("restantAffiche")).toBe("6");
+    expect(champs.get("maxAffiche")).toBe("18");
+    expect(String(champs.get("jeton"))).toMatch(/^[0-9a-f-]{36}$/);
+    expect(screen.getByRole("button", { name: "Confirmer et lancer" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Annuler" })).toBeTruthy();
+  });
+
+  it("reprise et campagne sans limite", () => {
+    const { container } = rendre(
+      ok({ statut: "paused", restant: null, coutEstimeUsd: null, coutMaxUsd: null }),
+    );
+    expect(screen.getByRole("heading", { name: "Reprendre « Comptabilité »" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Confirmer et reprendre" })).toBeTruthy();
+    expect(container.textContent).toContain("Dépense au plus 15 $ par jour.");
+    const champs = new FormData(container.querySelector("form")!);
+    expect([champs.get("restantAffiche"), champs.get("maxAffiche")]).toEqual(["", ""]);
+  });
+
+  it("refus : alerte, aucun bouton de confirmation", () => {
+    const { container } = rendre({ ok: false, message: "Budget du jour trop petit." });
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Lancement impossible. Budget du jour trop petit.",
+    );
+    expect(container.querySelector("form")).toBeNull();
+  });
+
+  it("rôle qui ne lance pas : aucun formulaire ; erreur d'action annoncée", () => {
+    const { container } = rendre(ok(), false, "Les chiffres ont changé.");
+    expect(container.querySelector("form")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain("Les chiffres ont changé.");
+  });
+});

@@ -126,7 +126,12 @@ describe("cartes", () => {
     expect(c.textContent).not.toContain("En cours");
     expect(c.closest("section")?.getAttribute("aria-labelledby")).toBe("camp-brouillons");
     expect(within(c).getByRole("link", { name: /Modifier la campagne/ })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
+    // Un LIEN vers le récapitulatif (GET), jamais un formulaire : il ne lance rien.
+    const lancer = within(c).getByRole("link", {
+      name: "Lancer Camp d : voir le coût avant de confirmer",
+    });
+    expect(lancer.getAttribute("href")).toContain("?lancer=d#lancer");
+    expect(within(c).queryByRole("button", { name: /Lancer/ })).toBeNull();
   });
 
   it("brouillon sans date ou à date dépassée", () => {
@@ -247,6 +252,17 @@ describe("cartes", () => {
     expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
     // Une carte « Ouvrir » ou « Modifier » par campagne non terminée.
     expect(screen.getAllByRole("link", { name: /Ouvrir|Modifier/ })).toHaveLength(4);
+  });
+
+  it("en pause : « Reprendre » reste, plus un lien « Voir le coût de la reprise »", () => {
+    rendre(true);
+    const lien = screen.getByRole("link", { name: /Voir le coût de la reprise/ });
+    expect(lien.getAttribute("href")).toContain("?lancer=p#lancer");
+  });
+
+  it("lecteur sans droit : ni « Lancer » ni coût de la reprise", () => {
+    rendre(false);
+    expect(screen.queryByRole("link", { name: /Voir le coût/ })).toBeNull();
   });
 
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {

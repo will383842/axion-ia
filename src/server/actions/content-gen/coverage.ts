@@ -35,15 +35,13 @@ import {
   TERMINAL_CAMPAIGN_STATUSES,
   type CampaignListView,
 } from "./coverage-status-groups";
-// Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — chokepoint settings
-// avec rate-limit (60/min/admin/key) + audit log SOC2 diff (oldValue → newValue).
-// Avant : `prisma.contentGenConfig.upsert(...)` direct → bypass rate-limit + audit.
-import { writeContentGenConfig } from "./_settings";
 import {
   avecVerrouLancement,
   basculerLancement,
   basculerReprise,
   controlerSousVerrou,
+  noterReprise,
+  retirerAncienRepetable,
 } from "@/server/content-gen/campaigns/lancement";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -509,7 +507,10 @@ export async function launchCampaign(
     let bascule: Awaited<ReturnType<typeof basculerLancement>> | undefined;
     try {
       const refus = await avecVerrouLancement(async (tx) => {
-        const controle = await controlerSousVerrou(tx, id, new Date());
+        // Le statut AVANT le budget : une campagne changée entre-temps répond « a changé ».
+        const controle = await controlerSousVerrou(tx, id, new Date(), {
+          statutAttendu: statutAffiche,
+        });
         if (!controle.ok) return controle.message;
         bascule = await basculerLancement(id, statutAffiche);
         return null;
@@ -520,6 +521,7 @@ export async function launchCampaign(
       if (!bascule) throw e;
       Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
     }
+    await retirerAncienRepetable(id, bascule?.recurringSchedule ?? null);
 
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${id}`);
@@ -679,44 +681,8 @@ export async function resumeCampaign(id: string): Promise<ResultatAction> {
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
   }
-  const pausedAt = reprise?.pausedAt ?? null;
-  // P2-9 fix audit opérationnel 2026-05-14 — archiver l'historique pausedAt
-  // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
-  if (pausedAt) {
-    // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
-    // l'historique `campaign_pause_history` passe désormais par le chokepoint
-    // `writeContentGenConfig` qui empile rate-limit (60/min/admin/key) + audit
-    // log SOC2 (diff oldValue → newValue + actorUserId/email/ip/ua tracés).
-    // Avant : `prisma.contentGenConfig.upsert(...)` direct → 0 trace SOC2 + 0
-    // protection abus loop (un admin malveillant pouvait spammer resume sur N
-    // campagnes pour pourrir l'historique). La lecture-merge reste côté caller
-    // pour éviter d'introduire un pattern read-modify-write dans le chokepoint.
-    try {
-      const existing = await prisma.contentGenConfig.findUnique({
-        where: { key: "campaign_pause_history" },
-      });
-      const prev = (existing?.value as Array<Record<string, unknown>> | null | undefined) ?? [];
-      const next = [
-        {
-          campaignId: id,
-          pausedAt: pausedAt.toISOString(),
-          resumedAt: new Date().toISOString(),
-        },
-        ...prev,
-      ].slice(0, 200);
-      // `updatedBy` = email admin réel (vs ancien "system:resume-campaign"
-      // anonymisé) — cohérence audit log + traçabilité SOC2.
-      await writeContentGenConfig(
-        "campaign_pause_history",
-        next,
-        session.email,
-        `Resume campagne ${id}`,
-      );
-    } catch {
-      // best-effort — un échec rate-limit ou audit log ne doit pas bloquer le
-      // resume de la campagne (priorité métier : reprendre la prod).
-    }
-  }
+  // Trace de la pause (audit), au lieu d'un `pausedAt` effacé en silence.
+  await noterReprise(id, reprise?.pausedAt ?? null, session.email);
   revalidatePath(adminBase());
   await logActivity({
     session,
@@ -1046,7 +1012,7 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<Res
       const controle = await controlerSousVerrou(tx, id, now);
       if (!controle.ok) return controle.message;
       const r = await prisma.coverageCampaign.updateMany({
-        where: { id, status: avant.status },
+        where: { id, status: avant.status, archivedAt: null },
         data: { status: "scheduled", startDate },
       });
       if (r.count === 0) {

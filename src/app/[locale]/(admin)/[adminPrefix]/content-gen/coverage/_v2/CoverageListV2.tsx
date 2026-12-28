@@ -6,6 +6,7 @@
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Pause, Play, PlayCircle, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import {
   AdminPageShell,
@@ -108,6 +109,16 @@ async function resumeRow(id: string) {
   }
 }
 
+// Onglet « En pause » : la ligne disparaît dès la reprise, et son message avec elle. Il passe alors
+// par l'adresse (deux nombres seulement, jamais un texte libre).
+async function resumeRowDepuisPause(base: string, id: string) {
+  "use server";
+  const r = await resumeRow(id);
+  const rythmes = r.ok ? /à (\d+) articles par jour au lieu de (\d+)/.exec(r.message ?? "") : null;
+  if (rythmes) redirect(`${base}?view=paused&reprise=${rythmes[1]}-${rythmes[2]}`);
+  return r;
+}
+
 async function launchRow(id: string, statutAffiche: "draft" | "scheduled") {
   "use server";
   try {
@@ -177,6 +188,7 @@ export async function CoverageListV2({
   });
   const base = `/fr/${adminPrefix}/content-gen/coverage`;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const reprise = /^(\d{1,4})-(\d{1,4})$/.exec(sp["reprise"] ?? "");
 
   // Construit une URL de la liste en préservant les filtres courants. Les
   // valeurs par défaut (view=active, page=1) sont omises → URL propre.
@@ -319,6 +331,13 @@ export async function CoverageListV2({
         </form>
       </AdminCard>
 
+      {reprise ? (
+        <p role="status" className="admin-meta-small">
+          Reprise à {reprise[1]} articles par jour au lieu de {reprise[2]}, pour tenir dans le
+          plafond et le budget.
+        </p>
+      ) : null}
+
       {rows.length === 0 && total > 0 ? (
         <AdminEmptyState
           title="Cette page n'existe pas."
@@ -390,7 +409,15 @@ export async function CoverageListV2({
                         </button>
                       </FormulaireAction>
                     ) : r.status === "paused" ? (
-                      <FormulaireAction action={resumeRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction
+                        action={
+                          view === "paused"
+                            ? resumeRowDepuisPause.bind(null, base, r.id)
+                            : resumeRow.bind(null, r.id)
+                        }
+                        afficherMessageRetour
+                        className="inline"
+                      >
                         <button
                           type="submit"
                           title="Reprendre"
