@@ -62,6 +62,7 @@ import {
   alertCityEquityImbalance,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { verifierCoupeCircuitPorte } from "@/server/content-gen/porte-qualite-coupe-circuit-io";
+import { surveillerSauvegardes } from "@/server/backups/surveillance";
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { redis as sharedRedis } from "@/lib/redis";
 import {
@@ -700,6 +701,7 @@ async function processJob(job: Job<{ readonly trigger: string }>): Promise<void>
           ["anomalies", checkAnomalies()],
           ["cityEquity", checkCityEquity()],
           ["costCapBannerStale", checkCostCapBannerStale()],
+          ["sauvegardesArretees", surveillerSauvegardes()],
         ];
   const results = await Promise.allSettled(checks.map(([, p]) => p));
   results.forEach((result, i) => {

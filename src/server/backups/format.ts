@@ -2,6 +2,8 @@
  * Backups & DR (ADR 0032) — helpers de formatage (server-only, FR).
  */
 
+import { CADENCES, type EtatTache } from "./taches";
+
 export function formatBytes(bytes: bigint | number | null): string {
   if (bytes == null) return "—";
   const n = typeof bytes === "bigint" ? Number(bytes) : bytes;
@@ -31,12 +33,31 @@ export function formatDateFr(d: Date | null): string {
   return d.toLocaleString("fr-FR");
 }
 
-/** Libellé court "âge vs RPO" : à l'heure / en retard de X. */
-export function ageVsRpoLabel(ageVsRpoMin: number | null): string {
-  if (ageVsRpoMin == null) return "jamais sauvegardé";
-  if (ageVsRpoMin <= 0) return "dans la cible RPO";
-  if (ageVsRpoMin < 60) return `en retard de ${ageVsRpoMin} min`;
-  const h = Math.floor(ageVsRpoMin / 60);
-  if (h < 24) return `en retard de ${h} h`;
-  return `en retard de ${Math.floor(h / 24)} j`;
+function dureeCourte(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  return h < 48 ? `${h} h` : `${Math.floor(h / 24)} j`;
+}
+
+/** Une ligne par tâche : « Quotidienne : à l'heure », « … : à l'arrêt, 5 h de retard ». */
+export function libelleTache(t: EtatTache): string {
+  const { nom, attendu } = CADENCES[t.cadence];
+  switch (t.situation) {
+    case "a_l_heure":
+      return `${nom} : à l'heure`;
+    case "arretee":
+      return `${nom} : à l'arrêt, ${dureeCourte(t.retardMin)} de retard (${attendu} attendu)`;
+    case "suspendue":
+      return `${nom} : suspendue exprès`;
+    case "jamais_vue":
+      return `${nom} : aucun compte rendu reçu`;
+  }
+}
+
+/** Les seules tâches à l'arrêt d'un composant, en une phrase. */
+export function resumeArrets(taches: readonly EtatTache[]): string {
+  return taches
+    .filter((t) => t.situation === "arretee")
+    .map(libelleTache)
+    .join(" ; ");
 }
