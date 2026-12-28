@@ -152,3 +152,20 @@ describe("ApplicationsV2 — cœur de favori sur toutes les candidatures", () =>
     expect(rendre()).not.toContain("formulaire-favori");
   });
 });
+
+it("la marque « Anti-spam non vérifié » se voit sur la ligne concernée, et sur elle seule", () => {
+  const html = renderToStaticMarkup(
+    <ApplicationsV2
+      adminPrefix="console-abc123"
+      searchParams={{}}
+      offres={OFFRES}
+      items={[{ ...ITEMS[0]!, antispamNonVerifie: true }, ITEMS[1]!]}
+      total={2}
+      page={1}
+      totalPages={1}
+      balayageTronque={false}
+      plusAncienJamaisRepondu={null}
+    />,
+  );
+  expect(html.split("Anti-spam non vérifié")).toHaveLength(2);
+});
