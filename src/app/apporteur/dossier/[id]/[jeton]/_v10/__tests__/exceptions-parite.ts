@@ -268,4 +268,25 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     dossiers: ["resilie"],
     note: "La grille est réservée aux apporteurs du réseau : le résilié n'y est plus envoyé (recette R4).",
   },
+  {
+    manque: "accueil | information | page sur le site (mention)",
+    ligne: "FORME",
+    depuis: "2026-12-28",
+    dossiers: ["signe"],
+    note: "M-07 : « Pour démarrer » se replie (page en ligne et entreprise déclarée) ; le lien est dans l'Aide.",
+  },
+  {
+    manque: "accueil | lien | ~/supports",
+    ligne: "FORME",
+    depuis: "2026-12-28",
+    dossiers: ["signe"],
+    note: "M-07 : « Pour démarrer » se replie (page en ligne et entreprise déclarée) ; le lien est dans l'Aide.",
+  },
+  {
+    manque: "accueil | lien | ~/supports/kit-reseaux",
+    ligne: "FORME",
+    depuis: "2026-12-28",
+    dossiers: ["signe"],
+    note: "M-07 : « Pour démarrer » se replie (page en ligne et entreprise déclarée) ; le lien est dans l'Aide.",
+  },
 ];

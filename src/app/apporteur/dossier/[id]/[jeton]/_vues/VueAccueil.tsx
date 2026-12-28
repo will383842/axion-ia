@@ -81,6 +81,7 @@ import { prisma } from "@/lib/prisma";
 import { lirePourDemarrer, type EtapeEtat } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
+import { AvenantsDuResilie, lireAvenantsDuResilie } from "../_v10/compte/AvenantsDuResilie";
 import { ActionReservee } from "./ActionReservee";
 import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
@@ -450,6 +451,10 @@ export async function VueAccueil({
     // Contrat résilié : seule la vigilance reste admise, comme côté serveur (`depotAutorise`).
     // Retiré du réseau (dossier signé) : les deux pièces, comme avant.
     const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(dossier.statut, t));
+    const avenantsResilie =
+      dossier.statut === "resilie" && espaceV10Pour(dossier.id) && contexte.mode === "apporteur"
+        ? await lireAvenantsDuResilie(dossier.id, contexte.base)
+        : [];
     return (
       <Enveloppe contexte={contexte} titre={TEXTES.bonjour(dossier.prenom)}>
         <EcranEtat
@@ -486,6 +491,7 @@ export async function VueAccueil({
             </a>
           </p>
         ) : null}
+        <AvenantsDuResilie items={avenantsResilie} />
         {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
         {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
           <p className="mt-4">
