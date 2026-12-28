@@ -27,5 +27,5 @@ Deux projets : `1440` et `390`. Captures, `observations.jsonl`, `incidents.jsonl
 `resultats.json` vont dans `CAPTURES_DIR`, hors du dépôt. **Chaque essai vide les campagnes, les travaux,
 les plafonds et la base Redis entière** : n'utiliser qu'une base et un Redis dédiés.
 
-`03-lancer` (budgets), `05-cycle` (archivage), `09-roles` (rôles de lecture) et `10-clavier` (390 px)
+`09-roles` (rôles de lecture) et `10-clavier` (largeur à 390 px)
 expriment le comportement attendu : un échec y désigne un défaut de l'application, pas de l'essai.

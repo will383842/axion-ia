@@ -78,6 +78,17 @@ test("assistant complet : lancer, Annuler puis accepter", async ({ page }) => {
     url: new URL(page.url()).pathname.replace(/\/fr\/[^/]+/, ""),
   });
   await capture(page, "08-apres-lancement");
+  // Dépense au-dessus du budget restant : l'assistant avertit, on coche puis on relance.
+  const caseDep = page.getByLabel("Je confirme cette dépense");
+  if (await caseDep.count()) {
+    noter("08.debordement-avertissement", await debordement(page));
+    expect(await prisma.coverageCampaign.count()).toBe(0);
+    await caseDep.check();
+    page.once("dialog", (d) => void d.accept());
+    await page.getByRole("button", { name: "Lancer la campagne" }).click();
+    await page.waitForURL(/coverage\/[a-z0-9]{10,}/, { timeout: 180_000 });
+    await capture(page, "08-apres-confirmation");
+  }
   const c = await prisma.coverageCampaign.findFirst();
   noter(
     "08.campagne",

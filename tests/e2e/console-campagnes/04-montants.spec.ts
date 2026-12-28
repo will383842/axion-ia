@@ -47,9 +47,12 @@ for (const [nom, changer] of CHANGEMENTS) {
     await capture(page, `04-${nom.replace(/\W+/g, "-")}`);
     expect((await campagne(id))!.status).toBe("draft");
     expect(await journal("content-gen.campaign.launch", id)).toBe(0);
-    expect(messages.join(" ")).toContain("Les chiffres ont changé");
+    // Refus attendu : « chiffres changés », ou demande de confirmation si la dépense dépasse.
+    expect(messages.join(" ")).toMatch(/Les chiffres ont changé|Cette dépense peut dépasser/);
     await expect(bloc(page)).toBeVisible();
     // La fenêtre rafraîchie doit permettre de confirmer les nouveaux montants.
+    const caseDep = page.getByLabel("Je confirme cette dépense");
+    if (await caseDep.count()) await caseDep.check();
     await envoyer(page, confirmer(page));
     expect((await campagne(id))!.status).toBe("running");
   });

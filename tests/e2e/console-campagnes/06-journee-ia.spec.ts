@@ -126,3 +126,19 @@ test("saisie conservée quand la correction est refusée (plus de 50 titres)", a
     lignesApres: (await page.locator("#titres-campagne").inputValue()).split("\n").length,
   });
 });
+
+test("titres réécrits mais non enregistrés, puis « Confirmer et lancer »", async ({ page }) => {
+  await proposer(page, 3);
+  await page.getByRole("button", { name: "Enregistrer en brouillon" }).click();
+  await page.waitForURL(/lancer=/, { timeout: 180_000 });
+  await pageStable(page);
+  const saisis = [1, 2, 3].map((n) => `Journée IA : titre réécrit à l'écran, version numéro ${n}`);
+  await page.locator("#titres-campagne").fill(saisis.join("\n"));
+  await confirmer(page).click();
+  await page.waitForTimeout(8000);
+  const { c, titres } = await lire();
+  noter("06.non-enregistres", { statut: c!.status, titres, messages: await alertes(page) });
+  await capture(page, "06-titres-non-enregistres");
+  // Attendu : soit rien n'est lancé, soit ce sont les titres saisis qui partent.
+  if (c!.status !== "draft") expect(titres).toEqual(saisis);
+});
