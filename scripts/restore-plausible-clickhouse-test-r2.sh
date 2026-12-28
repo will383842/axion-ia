@@ -8,7 +8,7 @@
 # ⚠️ La sauvegarde tolère l'échec d'un SELECT (`|| true`) : une table vide dans la copie ne se distingue
 # pas d'une table non lue, et un export interrompu garde une partie des lignes. D'où trois contrôles : au
 # moins un événement ET une session, les derniers à moins de 72 h de la copie, et le nombre de tables vides
-# affiché. Une coupure qui n'emporterait que des lignes anciennes resterait invisible.
+# affiché.
 #
 # Variables : R2_*, BACKUP_ENCRYPTION_PASSPHRASE. Demande docker et jq.
 set -euo pipefail
