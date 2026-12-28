@@ -656,7 +656,7 @@ export async function analyserFichierPartage(fichierId: string): Promise<void> {
     if (f.tailleOctets !== null && Number(f.tailleOctets) > SEUIL_ANTIVIRUS_EQUIPE_OCTETS) return;
     const flux = await fluxObjetR2(c.valeur, f.r2Cle);
     if (!flux) return;
-    const verdict = await analyserFlux(flux);
+    const verdict = await analyserFlux(flux, undefined, "bibliothèque de fichiers");
     if (verdict.issue === "indisponible") {
       console.warn(
         `[partages] antivirus indisponible pour ${f.id} : ${verdict.raison} — reprise plus tard`,
