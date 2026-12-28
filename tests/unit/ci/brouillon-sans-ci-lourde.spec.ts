@@ -179,7 +179,11 @@ describe("CI-LOT1 — brouillon sans CI lourde, typecheck unique, pas de push", 
       "utf8",
     );
     expect(code(deploiement)).toMatch(/^\s+SKIP_NEXT_TYPECHECK=true\s*$/m);
-    // Contrepartie : aucune condition ne doit pouvoir sauter le contrôle des types de Gate A.
+    // Contrepartie : aucune condition ne doit pouvoir sauter le contrôle des types de Gate A,
+    // ni sur l'étape, ni sur le job (seul le brouillon de PR est sauté).
+    expect(conditionDuJob(job("gate-a"))).toBe(
+      "github.event_name != 'pull_request' || github.event.pull_request.draft == false",
+    );
     const etape = /- name: TypeScript strict\n[\s\S]*?(?=\n {6}- )/.exec(job("gate-a"));
     expect(etape, "étape « TypeScript strict » de Gate A introuvable").not.toBeNull();
     expect(code(etape![0])).toMatch(/^\s+run: pnpm typecheck\s*$/m);

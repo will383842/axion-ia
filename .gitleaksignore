@@ -154,7 +154,7 @@ e8ac31a378f4ae9d4ad1d89e46f496ebf20b51a5:scripts/cas-concrets/repetition-ouvertu
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte.spec.ts:generic-api-key:120
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte-rendu.spec.ts:generic-api-key:106
 
-# Faux positifs du passage quotidien du 27/12/2026 (run 52135932173), relus un par un.
+# Faux positifs du passage quotidien de décembre 2026, relus un par un.
 # Noms de réglage en base écrits dans un script de répétition locale, aucune valeur.
 04d7db03616ed8c28f1fa52a9c72cf5c009ce893:scripts/cas-concrets/repetition-ouverture.mjs:generic-api-key:296
 # Secrets de test en mots clairs (« secret … fictif / de test … »), posés par vi.stubEnv.
