@@ -17,6 +17,7 @@ import { TEMPLATES_REGLABLES } from "@/server/email/templates-reglables";
 import { lienEspaceClientValide } from "../../lien-espace-client";
 import { HEURES_VALIDITE_LIEN, JOURS_VALIDITE_INVITATION } from "../espace-client-noms";
 import { EMAIL_TEMPLATE_NAMES, estGabaritConnu, renderEmailTemplate } from "../index";
+import { horsOutlook } from "./hors-outlook";
 
 const INVITATION = "espace-client-invitation";
 const LIEN = "espace-client-lien";
@@ -153,11 +154,20 @@ describe("habillage 2027", () => {
     }
   });
 
-  it("lien redemandé et autres gabarits : pied inchangé", async () => {
+  it("accès ouvert par l'organisme (qualiopi-portail-acces) : le stagiaire n'a rien demandé, pied neutre", async () => {
+    const t = await texte2027("qualiopi-portail-acces", { ouvertParOrganisme: true });
+    expect(t).toContain(
+      "Cet e-mail vous a été envoyé automatiquement. Une question ? Écrivez-nous :",
+    );
+    expect(t).not.toContain(ACTION);
+    expect(t).not.toContain(ORIGINE);
+  });
+
+  it("lien demandé par la personne : le pied parle bien de sa demande", async () => {
     for (const plat of [
       await texte2027(LIEN),
       await texte2027("ressources-magic-link"),
-      await texte2027("qualiopi-portail-acces", { ouvertParOrganisme: true }),
+      await texte2027("qualiopi-portail-acces", { ouvertParOrganisme: false }),
     ]) {
       expect(plat).toContain(ACTION);
       expect(plat).toContain(ORIGINE);
@@ -168,7 +178,7 @@ describe("habillage 2027", () => {
 describe("le lien", () => {
   it.each(NOMS)("%s : dans le bouton seulement, jamais recopié en clair", async (nom) => {
     const { html } = await rendre(nom);
-    expect(html.split(JETON).length - 1).toBe(1);
+    expect(horsOutlook(html).split(JETON).length - 1).toBe(1);
     expect(html).toContain(`href="${ADRESSE}"`);
     expect(html).not.toContain("Copiez cette adresse");
   });

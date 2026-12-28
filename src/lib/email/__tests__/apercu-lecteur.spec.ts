@@ -25,6 +25,19 @@ describe("rendreLiensInertes", () => {
     expect(sortie).toContain('title="https://axion-ia.com/opposition');
   });
 
+  it("bouton 2027 : la version Outlook (commentaire) disparaît, le bouton visible reste, inerte", async () => {
+    const { html } = await renderEmailTemplate("apporteur-lien-espace", "fr", {
+      prenom: "Claire",
+      lien: `https://axion-ia.com/apporteur/dossier/${JETON}`,
+    });
+    expect(html).toContain("<!--[if mso]><v:roundrect"); // témoin
+    const sortie = rendreLiensInertes(html);
+    expect(sortie).not.toContain("v:roundrect");
+    expect(sortie).not.toMatch(/\shref\s*=/i);
+    expect(sortie).not.toContain(JETON);
+    expect(sortie).toMatch(/<a class="ax-cta"/);
+  });
+
   it("neutralise <area href> et <form action> / formaction", () => {
     const html =
       `<map><area href="https://x.example/p/${JETON}" shape="rect"></map>` +

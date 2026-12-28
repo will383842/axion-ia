@@ -23,6 +23,7 @@ const DESTINATAIRE = "camille@exemple.fr";
 
 function texte(h: string): string {
   return h
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;|&apos;/g, "'")
     .replace(/&nbsp;| /g, " ")
