@@ -15,6 +15,8 @@ const h = vi.hoisted(() => {
     ouvertes: [] as Array<{ code: string; cibleId: string | null }>,
     config: new Map<string, unknown>(),
     configEnPanne: false,
+    sessionsDEssai: new Set<string>(),
+    drapeauEnPanne: false,
   };
   const prisma = {
     setting: {
@@ -32,8 +34,19 @@ const h = vi.hoisted(() => {
     },
     trainingSession: {
       findMany: vi.fn(
-        async ({ where }: { where: { OR: Array<{ formateurPrincipalId?: string }> } }) =>
-          etat.sessions.get(where.OR[0]!.formateurPrincipalId!) ?? [],
+        async ({
+          where,
+        }: {
+          where: { OR?: Array<{ formateurPrincipalId?: string }>; id?: { in: string[] } };
+        }) => {
+          if (where.OR) return etat.sessions.get(where.OR[0]!.formateurPrincipalId!) ?? [];
+          // Lecture du drapeau d'essai (`essai/cibles-essai.ts`).
+          if (etat.drapeauEnPanne) throw new Error("base injoignable");
+          return (where.id?.in ?? []).map((id) => ({
+            id,
+            estTestInterne: etat.sessionsDEssai.has(id),
+          }));
+        },
       ),
     },
     alerteSysteme: { findMany: vi.fn(async () => etat.ouvertes) },
@@ -93,6 +106,8 @@ beforeEach(() => {
   h.etat.ouvertes = [];
   h.etat.config.clear();
   h.etat.configEnPanne = false;
+  h.etat.sessionsDEssai.clear();
+  h.etat.drapeauEnPanne = false;
 });
 
 const codes = (xs: Array<{ code: string }>) => xs.map((x) => x.code).sort();
@@ -234,6 +249,51 @@ describe("alertes du suivi qualité", () => {
       action: "qualiopi.formateur.suivi_qualite_alerte",
       targetType: "Trainer",
       targetId: B,
+    });
+  });
+
+  describe("🔴 une session d'essai ne laisse aucune ligne au journal", () => {
+    const J7 = new Date("2026-11-13T10:00:00Z");
+
+    /** Une synchronisation : l'alerte d'un essai n'est jamais ouverte, une réelle le reste. */
+    const passage = async () => {
+      const r = await regleSuiviQualiteFormateurs(J7);
+      h.etat.ouvertes = r
+        .filter((c) => !h.etat.sessionsDEssai.has(c.cibleId ?? ""))
+        .map((c) => ({ code: c.code, cibleId: c.cibleId ?? null }));
+      return r;
+    };
+    const lignesDeSession = () =>
+      (
+        h.prisma.activityLog.create.mock.calls as unknown as Array<
+          [{ data: { targetType: string; targetId: string } }]
+        >
+      )
+        .map(([a]) => a.data)
+        .filter((d) => d.targetType === "TrainingSession")
+        .map((d) => d.targetId);
+
+    it("deux passages sur un essai : aucune ligne, aucune candidate de session", async () => {
+      h.etat.sessionsDEssai.add(S1);
+      const r = [...(await passage()), ...(await passage())];
+      expect(lignesDeSession()).toEqual([]);
+      expect(r.filter((c) => c.cibleType === "TrainingSession")).toEqual([]);
+    });
+
+    it("deux passages sur la même session, réelle : une seule ligne", async () => {
+      await passage();
+      await passage();
+      expect(lignesDeSession()).toEqual([S1]);
+    });
+
+    it("drapeau illisible : dans le doute, l'alerte reste et sa trace aussi", async () => {
+      h.etat.sessionsDEssai.add(S1);
+      h.etat.drapeauEnPanne = true;
+      const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const r = await regleSuiviQualiteFormateurs(J7);
+      expect(codes(r)).toContain("fi_evaluation_mission_manquante");
+      expect(lignesDeSession()).toEqual([S1]);
+      erreur.mockRestore();
     });
   });
 });

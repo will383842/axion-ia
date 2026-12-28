@@ -65,6 +65,11 @@ vi.mock("./catalogue", () => ({
       titre: "Satisfaction manquante",
       resolutionAuto: false,
     },
+    evaluation_acquis_manquante: {
+      niveau: "critique",
+      titre: "Évaluation finale des acquis manquante",
+      resolutionAuto: false,
+    },
     opco_sans_accord: {
       niveau: "important",
       titre: "Sans accord de paiement par un tiers",
@@ -1127,6 +1132,7 @@ describe("🔴 synchroniserAlertes ferme les alertes ouvertes d'un essai", () =>
       { id: ESSAI, estTestInterne: true },
     ]);
     mp.enrollment.findMany.mockResolvedValue([
+      { id: REELLE, estTestInterne: false, session: { estTestInterne: false } },
       { id: ESSAI, estTestInterne: true, session: { estTestInterne: true } },
     ]);
   });
@@ -1139,9 +1145,13 @@ describe("🔴 synchroniserAlertes ferme les alertes ouvertes d'un essai", () =>
     );
 
   it("code à fermeture humaine : fermée sur l'essai, intacte sur la session réelle", async () => {
+    // Lu dans le VRAI catalogue (celui de ce fichier est un double) : un code
+    // automatique ne prouverait rien ici.
+    const { ALERTE_CATALOGUE } = await vi.importActual<typeof import("./catalogue")>("./catalogue");
+    expect(ALERTE_CATALOGUE["evaluation_acquis_manquante"]?.resolutionAuto).toBe(false);
     ouvertes = [
-      alerte("a-essai", "satisfaction_manquante", "TrainingSession", ESSAI),
-      alerte("a-reelle", "satisfaction_manquante", "TrainingSession", REELLE),
+      alerte("a-essai", "evaluation_acquis_manquante", "Enrollment", ESSAI),
+      alerte("a-reelle", "evaluation_acquis_manquante", "Enrollment", REELLE),
     ];
     const r = await synchroniserAlertes();
     expect(fermees()).toEqual(["a-essai"]);
@@ -1178,8 +1188,8 @@ describe("🔴 synchroniserAlertes ferme les alertes ouvertes d'un essai", () =>
   });
 
   it("🔴 lecture du drapeau en panne : aucune alerte ne se ferme, la synchronisation aboutit", async () => {
-    mp.trainingSession.findMany.mockRejectedValue(new Error("base indisponible"));
-    ouvertes = [alerte("a-essai", "satisfaction_manquante", "TrainingSession", ESSAI)];
+    mp.enrollment.findMany.mockRejectedValue(new Error("base indisponible"));
+    ouvertes = [alerte("a-essai", "evaluation_acquis_manquante", "Enrollment", ESSAI)];
     const r = await synchroniserAlertes();
     expect(fermees()).toEqual([]);
     expect(r.resolues).toBe(0);
