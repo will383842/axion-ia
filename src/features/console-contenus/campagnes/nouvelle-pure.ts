@@ -185,6 +185,8 @@ export interface ChampsBruts {
   readonly rythmeAffiche?: string | undefined;
   /** Relecture obligatoire affichée au récapitulatif, « 1 » ou « 0 » (champ caché de contrôle). */
   readonly relectureAffiche?: string | undefined;
+  /** Montant maximal affiché au récapitulatif (champ caché de contrôle). */
+  readonly maxAffiche?: string | undefined;
   /** Jeton à usage unique du récapitulatif. */
   readonly jeton?: string | undefined;
 }
@@ -250,6 +252,7 @@ export function champsDepuisPaires(paires: Iterable<readonly [string, unknown]>)
     debut: un["debut"],
     rythmeAffiche: un["rythmeAffiche"],
     relectureAffiche: un["relectureAffiche"],
+    maxAffiche: un["maxAffiche"],
     jeton: un["jeton"],
   };
 }

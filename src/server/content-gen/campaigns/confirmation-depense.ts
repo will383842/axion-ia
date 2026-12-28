@@ -17,6 +17,8 @@ export interface AvertissementDepense {
   readonly montants: string;
   /** Phrases à afficher telles quelles. */
   readonly phrases: ReadonlyArray<string>;
+  /** Titre de l'encadré quand le budget restant n'est pas en cause. */
+  readonly titre?: string;
 }
 
 /** Ce que l'écran renvoie : la case, et les montants qu'il montrait. */
@@ -62,6 +64,23 @@ function dejaMontre(montres: string, actuels: string): boolean {
   );
 }
 
+const TOTAL_EN_HAUSSE = "total-en-hausse";
+
+/**
+ * Vrai si le montant maximal d'aujourd'hui dépasse celui que l'écran montrait, même quand
+ * l'avertissement a disparu. Reste vrai tant que cette hausse attend sa case.
+ */
+export function totalEnHausse(
+  reponse: ReponseConfirmation | undefined,
+  maxUsd: number | null,
+): boolean {
+  const vu = lireEmpreinte(reponse?.montants ?? "");
+  if (!vu) return false;
+  if (vu.natures.includes(TOTAL_EN_HAUSSE)) return true;
+  if (vu.max === "?") return false;
+  return maxUsd === null || Number(montant(maxUsd)) > Number(vu.max);
+}
+
 export function evaluerDepense(d: {
   readonly estimeUsd: number | null;
   readonly maxUsd: number | null;
@@ -69,6 +88,8 @@ export function evaluerDepense(d: {
   readonly resteMoisUsd: number | null;
   /** Alerte « les campagnes actives réservent plus que le budget du jour », sinon `null`. */
   readonly alerteReservation: string | null;
+  /** Le montant maximal dépasse celui que l'écran avait montré : à reconfirmer, quoi qu'il en soit. */
+  readonly totalEnHausse?: boolean;
 }): AvertissementDepense | null {
   const { estimeUsd, maxUsd, resteJourUsd, resteMoisUsd, alerteReservation } = d;
   const natures = [
@@ -78,6 +99,8 @@ export function evaluerDepense(d: {
     maxUsd !== null && resteJourUsd !== null && maxUsd > resteJourUsd ? "depasse-jour" : null,
     maxUsd !== null && resteMoisUsd !== null && maxUsd > resteMoisUsd ? "depasse-mois" : null,
   ].filter((n) => n !== null);
+  const seuleHausse = d.totalEnHausse === true && natures.length === 0;
+  if (d.totalEnHausse) natures.push(TOTAL_EN_HAUSSE);
   if (natures.length === 0) return null;
   // Affiché « non connu » sans être à lui seul un motif de confirmation.
   if (resteMoisUsd === null) natures.push("mois-inconnu");
@@ -86,6 +109,7 @@ export function evaluerDepense(d: {
     maxUsd,
     resteJourUsd,
     resteMoisUsd,
+    ...(seuleHausse ? { titre: "Le montant maximal a augmenté depuis votre lecture." } : {}),
     montants: [
       montant(estimeUsd),
       montant(maxUsd),
@@ -110,6 +134,42 @@ export function evaluerDepense(d: {
         : `Budget restant ce mois : ${usd(resteMoisUsd)}.`,
       ...(alerteReservation === null ? [] : [alerteReservation]),
       ...SUITE_APRES_CONFIRMATION,
+    ],
+  };
+}
+
+/**
+ * Ce qu'il faut confirmer pour ajouter des articles. L'empreinte porte le nombre ajouté et le total
+ * d'avant : après un premier ajout, le même écran ne peut pas en faire un second (double clic).
+ */
+export function confirmationAjout(d: {
+  readonly nombre: number;
+  readonly totalAvant: number;
+  readonly estimeUsd: number;
+  readonly maxUsd: number;
+  /** Avertissement sur tout ce qui restera à écrire ; `null` si le budget suffit. */
+  readonly budget: AvertissementDepense | null;
+}): AvertissementDepense {
+  const { nombre, totalAvant, estimeUsd, maxUsd, budget } = d;
+  const vu = budget ? lireEmpreinte(budget.montants) : null;
+  return {
+    estimeUsd,
+    maxUsd,
+    resteJourUsd: budget?.resteJourUsd ?? null,
+    resteMoisUsd: budget?.resteMoisUsd ?? null,
+    montants: [
+      `${nombre}+${totalAvant}:${montant(estimeUsd)}`,
+      montant(maxUsd),
+      (vu?.natures ?? []).join(","),
+      vu?.reservation ?? "",
+    ]
+      .join("|")
+      .slice(0, 200),
+    phrases: [
+      `Articles ajoutés : ${nombre} (la campagne passe de ${totalAvant} à ${totalAvant + nombre}).`,
+      `Coût estimé de l'ajout : ${usd(estimeUsd)}.`,
+      `Coût maximal de l'ajout : ${usd(maxUsd)}.`,
+      ...(budget ? ["Avec cet ajout, pour tout ce qui reste à écrire :", ...budget.phrases] : []),
     ],
   };
 }

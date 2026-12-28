@@ -415,6 +415,34 @@ describe("nouvelle campagne : dépense au-dessus du budget", () => {
     expect(lancer).toHaveBeenCalledTimes(1);
   });
 
+  const cher = () => ({ ...contexteParDefaut(), coutMaxParContenuUsd: 6 });
+
+  it.each([
+    ["avant le verrou", 0],
+    ["sous le verrou", 1],
+  ])(
+    "total plus élevé que celui affiché, sans avertissement (%s) : redemandé",
+    async (_n, avant) => {
+      contexte.mockReset();
+      for (let i = 0; i < avant; i += 1) contexte.mockImplementationOnce(contexteParDefaut);
+      contexte.mockImplementation(cher);
+      const vers = await destination(
+        lancerNouvelleCampagne(
+          formulaire({ confirmeDepense: "oui", montantsAffiches: montants(), maxAffiche: "60" }),
+        ),
+      );
+      expect(decode(vers)).toContain("Les chiffres ont changé");
+      expect(vers).toContain("recap=1");
+      expect(creer).not.toHaveBeenCalled();
+      expect(lancer).not.toHaveBeenCalled();
+    },
+  );
+
+  it("total affiché inchangé : lancé", async () => {
+    await destination(lancerNouvelleCampagne(formulaire({ maxAffiche: "60" })));
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
   it("budget non réglé : à confirmer, pas bloqué", async () => {
     contexte.mockImplementation(() => ({ ...contexteParDefaut(), budgetJour: null }));
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
