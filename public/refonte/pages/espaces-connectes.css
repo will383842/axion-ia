@@ -294,9 +294,9 @@ html:has(.p27[data-page="espace-client"]){scroll-padding-bottom:5rem !important}
 .esp .reprise fieldset .flex-wrap>button{min-height:44px}
 .esp .reprise .text-xs{font-size:.875rem;line-height:1.5}
 /* Boutons et choix retenus des anciens formulaires : orange brique, jamais le noir bleuté. */
-.esp .reprise .bg-gray-900{background:var(--tc);border-color:var(--tc)}
-.esp .reprise .border-gray-900{border-color:var(--tc)}
-.esp .reprise .bg-gray-50{background:var(--bg)}
+.esp .reprise .bg-terracotta,.esp .reprise .bg-mocha{background:var(--tc);border-color:var(--tc)}
+.esp .reprise .border-mocha{border-color:var(--tc)}
+.esp .reprise .bg-sand{background:var(--bg)}
 .esp .reprise button.bg-terracotta{min-height:52px;padding:0 24px;border-radius:var(--r);font:800 1.0625rem/1.2 var(--sans)}
 /* Tableau du devis : en-têtes et montants d'un seul tenant, seule la désignation passe à la ligne. */
 .esp .reprise :is(th,td:not(:first-child),dd){white-space:nowrap;overflow-wrap:normal}
