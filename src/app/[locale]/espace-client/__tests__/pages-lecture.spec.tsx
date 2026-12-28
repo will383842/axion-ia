@@ -568,24 +568,55 @@ describe("prestation", () => {
     expect(texte(await html(Prestation as Page))).not.toContain("2099");
   });
 
-  it("présence : la phrase, jamais un taux même s'il arrivait, ni un nombre d'inscrits", async () => {
-    const s = prestation().sessions[0]!;
-    maPrestation({
-      prestation: prestation(1, {
-        etape: "terminee",
-        sessions: [
-          {
-            ...s,
-            statut: "realisee",
-            nbInscrits: 37,
-            presence: { phrase: "Formation réalisée", tauxPct: 93 },
-          },
-        ],
-      }),
-    });
+  const realisee = (plus: Partial<Prestation["sessions"][number]> = {}) => ({
+    ...prestation().sessions[0]!,
+    statut: "realisee",
+    nbInscrits: 37,
+    presence: { phrase: "Formation réalisée", taux: null },
+    ...plus,
+  });
+  const terminee = (...sessions: ReturnType<typeof realisee>[]) =>
+    maPrestation({ prestation: prestation(1, { etape: "terminee", sessions }) });
+
+  it("rien de publié : la phrase seule, ni taux, ni satisfaction, ni nombre d'inscrits", async () => {
+    terminee(realisee());
     const t = texte(await html(Prestation as Page));
     expect(t).toContain("Formation réalisée");
-    expect(t).not.toMatch(/93|37|%/);
+    expect(t).not.toMatch(/37|%|Satisfaction/);
+  });
+
+  it("publié : les deux moyennes, jamais un effectif", async () => {
+    terminee(
+      realisee({
+        presence: { phrase: "Formation réalisée", taux: { valeur: 87, effectif: 23 } },
+        satisfaction: { valeur: 4.3, effectif: 19 },
+      }),
+    );
+    const t = texte(await html(Prestation as Page));
+    expect(t).toMatch(/Formation réalisée\s+87.% de présence en moyenne/);
+    expect(t).toMatch(/4,3\s+sur 5 en moyenne/);
+    expect(t).not.toMatch(/37|23|19 (?!janvier)/);
+  });
+
+  it("deux sessions : chacune ses dates et ses chiffres, dans l'ordre, jamais de moyenne", async () => {
+    const taux = (valeur: number) => ({
+      phrase: "Formation réalisée",
+      taux: { valeur, effectif: 6 },
+    });
+    const dates = (jour: string) => ({
+      dateDebut: new Date(`${jour}T08:00:00Z`),
+      dateFin: new Date(`${jour}T16:00:00Z`),
+    });
+    terminee(
+      realisee({ id: "s2", ...dates("2027-03-08"), presence: taux(60), satisfaction: null }),
+      realisee({ id: "s1", ...dates("2027-02-01"), presence: taux(80) }),
+    );
+    const t = texte(await html(Prestation as Page));
+    const bloc = t.slice(t.indexOf("En résumé"));
+    expect(bloc).toMatch(
+      /1 février 2027.*80.%.*8 mars 2027.*60.%.*Effectif insuffisant pour restituer/s,
+    );
+    expect(bloc).not.toMatch(/70.%/);
   });
 
   it("à signer : la tâche, et l'étiquette « À faire »", async () => {

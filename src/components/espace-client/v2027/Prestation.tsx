@@ -7,7 +7,7 @@ import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
 import { phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
-import { Restitution, type RestitutionFormation } from "./Restitution";
+import { Restitution, type RestitutionSession } from "./Restitution";
 import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
 
 export interface EtapeFrise {
@@ -30,7 +30,8 @@ export interface PrestationProps {
   tache?: { readonly titre: string; readonly texte?: string; readonly action?: Lien };
   ensuite?: readonly string[];
   documentsFinaux?: readonly DocumentClient[];
-  restitution?: RestitutionFormation;
+  /** Une par session réalisée, dans l’ordre des dates. */
+  restitutions?: readonly RestitutionSession[];
   /** Aucune source vérifiée en V1 : absent, la page propose seulement « Nous écrire ». */
   contact?: { readonly nom: string; readonly initiales: string };
   documents: readonly DocumentClient[];
@@ -123,7 +124,7 @@ export function Prestation({
   tache,
   ensuite = [],
   documentsFinaux = [],
-  restitution,
+  restitutions = [],
   contact,
   documents,
   tronque = false,
@@ -169,7 +170,9 @@ export function Prestation({
               </ul>
             </Bloc>
           ) : null}
-          {avecRestitution && restitution ? <Restitution {...restitution} /> : null}
+          {avecRestitution && restitutions.length > 0 ? (
+            <Restitution sessions={restitutions} />
+          ) : null}
           {terminee ? (
             <>
               {documentsFinaux.length > 0 ? (

@@ -2,7 +2,7 @@
  * Espace client (ADR 0086, lot L7) : « Mes prestations ». Lit les objets par les clauses du périmètre, puis
  * laisse le module pur les assembler et les revérifier.
  *
- * Le taux de présence d'un inscrit n'est PAS lu : la V1 dit « Formation réalisée », sans chiffre.
+ * Le taux de présence d'un inscrit n'est PAS lu : seuls les chiffres figés d'un groupe le sont (lot L8).
  */
 import { cache } from "react";
 
@@ -18,6 +18,7 @@ import {
   sessionsVisiblesPar,
   type PerimetreClient,
 } from "@/server/qualiopi/espace-client/perimetre-espace-client";
+import { peutVoir } from "@/server/qualiopi/espace-client/pieces-visibles";
 import {
   assemblerPrestations,
   type PrestationVue,
@@ -25,6 +26,7 @@ import {
 } from "@/server/qualiopi/espace-client/vue-prestations";
 
 import { lirePerimetre } from "./perimetre";
+import { lireRestitutions } from "./restitutions";
 import { MAX_AFFICHES, type LireMesPrestations, type MesPrestations } from "./types";
 
 const PAGE = {
@@ -85,6 +87,7 @@ async function lireRattachementsHerites(
 
 async function lireSources(
   perimetre: PerimetreClient,
+  role: RoleEspaceClient,
 ): Promise<{ readonly sources: SourcesPrestations; readonly tronque: boolean }> {
   const [devis, sessionsLues, missions, contratsCoaching] = await Promise.all([
     prisma.devis.findMany({
@@ -130,6 +133,12 @@ async function lireSources(
     ...herites.get(s.id),
   }));
 
+  // Un rôle qui n'a pas droit aux chiffres n'interroge même pas la table.
+  const restitutions = await lireRestitutions(
+    perimetre.fiches.map((f) => f.clientId),
+    peutVoir(role, "agregats") ? sessions.map((s) => s.id) : [],
+  );
+
   // Les seuls projets lus sont ceux d'un devis ou d'une session visibles : un projet nu reste interne.
   const rattachements = await prisma.projetDevis.findMany({
     where: { devisId: { in: devis.map((d) => d.id) } },
@@ -159,7 +168,8 @@ async function lireSources(
       devis: devis.map((d) => ({ ...d, projetId: projetDuDevis.get(d.id) ?? null })),
       sessions: sessions.map(({ enrollments, ...s }) => ({
         ...s,
-        inscriptions: enrollments.map((i) => ({ ...i, tauxPresencePct: null })),
+        inscriptions: enrollments,
+        restitutions: restitutions.get(s.id) ?? [],
       })),
       missions,
       contratsCoaching,
@@ -186,7 +196,7 @@ export function estMontree(p: PrestationVue): boolean {
 
 export const chargerPrestations = cache(
   async (perimetre: PerimetreClient, role: RoleEspaceClient): Promise<MesPrestations> => {
-    const { sources, tronque } = await lireSources(perimetre);
+    const { sources, tronque } = await lireSources(perimetre, role);
     // Le tri se fait sur la vue du Responsable : celle d'un autre rôle ne porte pas les devis.
     const montrees = new Set(
       assemblerPrestations(perimetre, "responsable", sources)

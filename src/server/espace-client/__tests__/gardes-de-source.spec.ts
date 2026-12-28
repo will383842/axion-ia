@@ -312,6 +312,8 @@ describe("cloisonnement des services", () => {
     "documentSignatureToken",
     "enrollment",
     "espaceClientMembre",
+    // L8 : deux moyennes figées, d'au moins 5 personnes chacune, sans aucune personne.
+    "espaceClientRestitution",
     "factureFormation",
     "projet",
     "projetDevis",
