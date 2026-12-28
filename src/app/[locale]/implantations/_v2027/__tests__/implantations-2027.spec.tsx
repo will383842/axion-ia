@@ -506,10 +506,10 @@ describe("rien de perdu par rapport à l'ancienne page (27/12/2026)", () => {
 });
 
 describe("interrupteur, poids, feuille", () => {
-  it("le hub est allumé (lot 8) ; région et ville restent à « ancienne »", () => {
+  it("le hub, les régions et les villes sont allumés", () => {
     expect(REFONTE.pages.implantations).toBe("nouvelle");
-    expect(REFONTE.pages.region).toBe("ancienne");
-    expect(REFONTE.pages.ville).toBe("ancienne");
+    expect(REFONTE.pages.region).toBe("nouvelle");
+    expect(REFONTE.pages.ville).toBe("nouvelle");
   });
 
   it("aucun « use client », aucun import statique de _v2027 dans les pages, nouveau corps chargé à la demande", () => {
