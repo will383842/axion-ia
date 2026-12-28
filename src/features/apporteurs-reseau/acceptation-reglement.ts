@@ -122,6 +122,7 @@ export async function reglementsAAccepter(
       reglement: true,
       finLe: true,
       paiementJusquAu: true,
+      suspenduLe: true,
     },
     take: 100,
   });
@@ -147,7 +148,8 @@ export async function reglementsAAccepter(
     if (!acceptationDemandee(c) || acceptes.has(c.id)) continue;
     // Demandé jusqu'à la date limite de paiement du client, puis à celui qui a une prime ou un complément.
     const jusquAu = (c.paiementJusquAu ?? c.finLe).toISOString().slice(0, 10);
-    if (jusquAu < aujourdhui && !enAttente.has(c.id)) continue;
+    // Suspendu : demandé seulement à celui dont une prime attend.
+    if ((jusquAu < aujourdhui || c.suspenduLe) && !enAttente.has(c.id)) continue;
     // Même règle de lecture que la page : jamais un challenge pas encore annoncé ou jamais en vigueur.
     const vue = await lireReglementChallenge(c.id, aujourdhui);
     if (vue) liste.push({ id: c.id, titre: vue.titre });

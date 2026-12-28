@@ -546,6 +546,7 @@ describe("ventes réseau : mêmes filtres que le constat des challenges", () => 
         paiementJusquAu: null,
         seuil: 1,
         reglement: "",
+        suspenduLe: null,
         produit: "journee-ia",
         produitsEligibles: null,
       },

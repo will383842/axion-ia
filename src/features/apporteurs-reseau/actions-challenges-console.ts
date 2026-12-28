@@ -32,6 +32,11 @@ import {
   type ResultatGeste,
 } from "./challenge-donnees";
 import { MESSAGES_GESTE } from "./challenge-etat";
+import {
+  reprendreChallenge,
+  suspendreChallenge,
+  type ResultatSuspension,
+} from "./challenge-suspension";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { periodesSeChevauchent, validerSaisie } from "./challenge-regles";
@@ -480,6 +485,8 @@ export async function ecarterBrouillonAction(fd: FormData): Promise<void> {
 
 export type EtatGesteChallenge = { etat: "initial" } | { etat: "erreur"; message: string };
 
+const CONFIRMEZ = "Cochez la case pour confirmer.";
+
 const erreurGeste = (message: string): EtatGesteChallenge => ({ etat: "erreur", message });
 
 /** Les deux réglages (console et niveaux) et le rôle qui publie. */
@@ -589,6 +596,7 @@ export async function modifierChallengePublieAction(
 ): Promise<EtatGesteChallenge> {
   const g = await gardeGeste(fd);
   if (!g.ok) return erreurGeste(g.message);
+  if (texte(fd, "confirmer") !== "oui") return erreurGeste(CONFIRMEZ);
   let saisie: Awaited<ReturnType<typeof lireChangement>>;
   try {
     saisie = await lireChangement(fd);
@@ -607,7 +615,7 @@ export async function modifierChallengePublieAction(
     }),
   );
   if (!r.ok) return erreurGeste(r.message);
-  redirect(`${liste()}/${r.cible}`);
+  redirect(`${liste()}/${r.cible}?retour=modifie`);
 }
 
 export async function depublierChallengeAction(
@@ -616,11 +624,12 @@ export async function depublierChallengeAction(
 ): Promise<EtatGesteChallenge> {
   const g = await gardeGeste(fd);
   if (!g.ok) return erreurGeste(g.message);
+  if (texte(fd, "confirmer") !== "oui") return erreurGeste(CONFIRMEZ);
   const r = await executerGeste("depublie", g.id, g.adminId, () =>
     depublierChallenge(g.id, g.adminId, texte(fd, "version")),
   );
   if (!r.ok) return erreurGeste(r.message);
-  redirect(`${liste()}/${r.cible}`);
+  redirect(`${liste()}/${r.cible}?retour=depublie`);
 }
 
 export async function remplacerChallengeAction(
@@ -629,9 +638,46 @@ export async function remplacerChallengeAction(
 ): Promise<EtatGesteChallenge> {
   const g = await gardeGeste(fd);
   if (!g.ok) return erreurGeste(g.message);
+  if (texte(fd, "confirmer") !== "oui") return erreurGeste(CONFIRMEZ);
   const r = await executerGeste("remplace", g.id, g.adminId, () =>
     remplacerChallenge(g.id, g.adminId, texte(fd, "version")),
   );
   if (!r.ok) return erreurGeste(r.message);
-  redirect(`${liste()}/${r.cible}`);
+  redirect(`${liste()}/${r.cible}?retour=remplace`);
+}
+
+/* ── Suspendre et reprendre un challenge annoncé (fiche CH-03) ───────────────────────────────── */
+
+async function gesteSuspension(
+  fd: FormData,
+  action: "suspendu" | "repris",
+  geste: (id: string, adminId: string) => Promise<ResultatSuspension>,
+): Promise<EtatGesteChallenge> {
+  const g = await gardeGeste(fd);
+  if (!g.ok) return erreurGeste(g.message);
+  if (texte(fd, "confirmer") !== "oui") return erreurGeste(CONFIRMEZ);
+  const r = await executerGeste(action, g.id, g.adminId, async () => {
+    const s = await geste(g.id, g.adminId);
+    return s.ok ? s : { ok: false, code: "echec", message: s.message };
+  });
+  if (!r.ok) return erreurGeste(r.message);
+  redirect(`${liste()}/${g.id}?retour=${action}`);
+}
+
+export async function suspendreChallengeAction(
+  _prev: EtatGesteChallenge,
+  fd: FormData,
+): Promise<EtatGesteChallenge> {
+  return gesteSuspension(fd, "suspendu", (id, adminId) =>
+    suspendreChallenge(id, adminId, texte(fd, "version"), texte(fd, "raison")),
+  );
+}
+
+export async function reprendreChallengeAction(
+  _prev: EtatGesteChallenge,
+  fd: FormData,
+): Promise<EtatGesteChallenge> {
+  return gesteSuspension(fd, "repris", (id, adminId) =>
+    reprendreChallenge(id, adminId, texte(fd, "version")),
+  );
 }

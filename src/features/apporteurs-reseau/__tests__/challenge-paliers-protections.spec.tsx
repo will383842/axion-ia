@@ -29,6 +29,8 @@ vi.mock("@/auth", () => ({ auth: async () => null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: {
+      // Aucun état à montrer : la fiche reste celle que ce test regarde.
+      findUnique: async () => null,
       findFirst: async () => ({
         ...BASE,
         debutLe: new Date("2031-03-01T00:00:00Z"),

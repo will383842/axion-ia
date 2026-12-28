@@ -164,6 +164,7 @@ export const TEXTES_COMMISSIONS_V10 = {
       commission_annulee: "vente annulée ou remboursée",
       pas_payee: "pas encore payée en entier",
       payee_trop_tard: "payée après la date limite",
+      apres_suspension: "facturée ou payée après la suspension du challenge",
       case_non_cochee: "à vérifier par Axion-IA.com",
       sans_devis: "à vérifier par Axion-IA.com",
     } satisfies Record<MotifEcart, string>,
