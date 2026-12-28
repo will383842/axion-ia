@@ -961,7 +961,10 @@ export async function incrementCampaignTarget(
           archivedAt: null,
           totalTargetCount: plan.totalAvant,
         },
-        data: { totalTargetCount: { increment: delta } },
+        data: {
+          totalTargetCount: { increment: delta },
+          ...(plan.villeParVille ? { currentCityIndex: 0 } : {}),
+        },
       });
       if (r.count === 0) {
         return {

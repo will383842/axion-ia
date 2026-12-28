@@ -13,7 +13,7 @@ import {
   evaluerDepense,
   type AvertissementDepense,
 } from "./confirmation-depense";
-import { chiffresDepense } from "./controle-lancement-pur";
+import { chiffresDepense, refusSansProduction } from "./controle-lancement-pur";
 import type { Tx } from "./lancement";
 
 export type PlanAjout =
@@ -21,6 +21,8 @@ export type PlanAjout =
       readonly ok: true;
       readonly nombre: number;
       readonly totalAvant: number;
+      /** Mode ville par ville : le parcours repart de la première ville, pour servir les quotas. */
+      readonly villeParVille: boolean;
       /** Vrai s'il y a un avertissement de budget. */
       readonly depassement: boolean;
       /** Toujours présent : un ajout se confirme même quand le budget suffit. */
@@ -48,6 +50,8 @@ export async function lireAjout(
       totalTargetCount: true,
       generatedCount: true,
       durationMode: true,
+      endDate: true,
+      cityProcessingMode: true,
     },
   });
   if (!c) return refus("Cette campagne n'existe plus.");
@@ -56,6 +60,22 @@ export async function lireAjout(
   if (c.status !== "running" && c.status !== "paused") {
     return refus("Seule une campagne en cours ou en pause peut recevoir des articles.");
   }
+  // L'ajout doit pouvoir donner au moins un article : sinon on montrerait un coût pour rien.
+  if (c.durationMode === "unlimited") {
+    return refus("Cette campagne n'a pas de limite : elle écrit déjà jusqu'à son arrêt.");
+  }
+  const total = c.totalTargetCount + nombre;
+  if (total <= c.generatedCount) {
+    return refus(
+      `Plus d'articles ont déjà été mis en file que ce nouveau total : ajoutez-en au moins ${c.generatedCount - c.totalTargetCount + 1}.`,
+    );
+  }
+  const sansProduction = refusSansProduction(
+    { ...c, totalTargetCount: total, nonEcrits: 0 },
+    maintenant,
+    maintenant,
+  );
+  if (sansProduction !== null) return refus(sansProduction);
   const nonEcrits = await db.contentGenJob.count({
     where: { campaignId: id, status: { in: [...STATUTS_NON_ECRITS] } },
   });
@@ -65,7 +85,7 @@ export async function lireAjout(
   // L'avertissement porte sur tout ce que la campagne pourra encore dépenser, ajout compris.
   const budget = evaluerDepense(
     chiffresDepense(
-      { ...c, totalTargetCount: c.totalTargetCount + nombre, nonEcrits },
+      { ...c, totalTargetCount: total, nonEcrits },
       ctx,
       Math.max(0, ctx.dejaUtiliseJour - propre),
       Math.max(1, rythme),
@@ -75,6 +95,7 @@ export async function lireAjout(
     ok: true,
     nombre,
     totalAvant: c.totalTargetCount,
+    villeParVille: c.cityProcessingMode === "sequential",
     depassement: budget !== null,
     avertissement: confirmationAjout({
       nombre,

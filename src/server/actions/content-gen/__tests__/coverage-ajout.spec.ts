@@ -19,6 +19,8 @@ interface Campagne {
   generatedCount: number;
   durationMode: string;
   archivedAt: Date | null;
+  endDate?: Date | null;
+  cityProcessingMode?: string;
 }
 let campagne: Campagne | null;
 let verrou: Promise<void> = Promise.resolve();
@@ -207,6 +209,39 @@ describe("incrementCampaignTarget", () => {
     expect(r.ok ? "" : r.message).toContain(mot);
     expect(ecritures).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["sans limite", { durationMode: "unlimited" }, "pas de limite"],
+    [
+      "date de fin passée, en pause",
+      { status: "paused", endDate: new Date("2020-01-01") },
+      "passée",
+    ],
+    ["date de fin passée, en cours", { endDate: new Date("2020-01-01") }, "passée"],
+    ["total déjà dépassé", { totalTargetCount: 9, generatedCount: 40 }, "au moins 32"],
+    ["0 article par jour", { dailyArticles: 0 }, "0 article par jour"],
+  ])("%s : aucun article possible, refus sans montant", async (_n, champs, mot) => {
+    Object.assign(campagne!, champs);
+    const r = await incrementCampaignTarget("c1", 10, { confirmee: true, montants: "x" });
+    expect(r.ok ? "" : r.message).toContain(mot);
+    expect(r.ok ? null : r.confirmation).toBeUndefined();
+    expect(ecritures).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["sequential", { currentCityIndex: 0 }],
+    ["parallel", {}],
+  ])(
+    "mode %s : le parcours des villes repart au début seulement ville par ville",
+    async (m, plus) => {
+      campagne!.cityProcessingMode = m;
+      await incrementCampaignTarget("c1", 50, await coche(50));
+      expect(ecritures.mock.calls[0]![0].data).toEqual({
+        totalTargetCount: { increment: 50 },
+        ...plus,
+      });
+    },
+  );
 
   it("rôle refusé : rien n'est lu ni écrit", async () => {
     authMock.mockResolvedValue({ user: { id: "u2", email: "b@x.test", role: "reader" } });

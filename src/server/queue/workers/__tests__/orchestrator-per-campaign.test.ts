@@ -15,6 +15,7 @@ import type { Job } from "bullmq";
 
 const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
+const campaignUpdateManyMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
 const contentGenJobFindManyMock = vi.fn();
 const sweepStuckJobsMock = vi.fn();
@@ -37,6 +38,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: (args: unknown) => campaignFindManyMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateManyMock(args),
     },
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),
@@ -219,6 +221,7 @@ beforeEach(() => {
     return {};
   });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
+  campaignUpdateManyMock.mockResolvedValue({ count: 1 });
   contentGenJobCreateMock.mockResolvedValue({
     id: "job-new",
     contentType: "landing_ville",
@@ -416,6 +419,28 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBe(balayage);
       expect(sweepStuckJobsMock.mock.calls[0]?.[3]).toMatchObject({ place: gardes });
       expect(drainFailedJobsMock.mock.calls[0]?.[2]).toBe(echecs);
+    },
+  );
+
+  it.each([
+    [1, 1],
+    [0, 0],
+  ])(
+    "cible atteinte, clôture écrite sur %i ligne : %i alerte (un ajout simultané n'est pas perdu)",
+    async (count, alertes) => {
+      campaignFindManyMock.mockResolvedValue([
+        makeCampaign({ totalTargetCount: 10, generatedCount: 10 }),
+      ]);
+      campaignUpdateManyMock.mockResolvedValue({ count });
+
+      await getProcessor()(MOCK_JOB);
+
+      expect(campaignUpdateManyMock).toHaveBeenCalledWith({
+        where: { id: "campaign-1", status: "running", totalTargetCount: 10 },
+        data: { status: "completed", completedAt: expect.any(Date) },
+      });
+      expect(campaignUpdateMock).not.toHaveBeenCalled();
+      expect(alertCampaignDoneMock).toHaveBeenCalledTimes(alertes);
     },
   );
 

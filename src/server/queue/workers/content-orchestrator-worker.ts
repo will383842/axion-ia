@@ -1177,10 +1177,16 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         );
         continue;
       }
-      await prisma.coverageCampaign.update({
-        where: { id: campaign.id },
+      // Conditionnelle : un ajout d'articles ou une pause arrivés depuis la lecture l'emportent.
+      const { count: close } = await prisma.coverageCampaign.updateMany({
+        where: {
+          id: campaign.id,
+          status: "running",
+          totalTargetCount: campaign.totalTargetCount,
+        },
         data: { status: "completed", completedAt: new Date() },
       });
+      if (close === 0) continue;
       // P1-17 fix audit opérationnel — alerte Telegram "Campagne terminée".
       try {
         const stats = await prisma.contentGenJob.aggregate({
