@@ -51,6 +51,7 @@ import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
 import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
+import { JOB_HORS_CAMPAGNE_ARRETEE, MOTIF_CAMPAGNE_ARRETEE } from "../campaigns/campagne-arretee";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -518,7 +519,9 @@ export async function drainFailedJobs(
     retryCount: { lt: settings.maxRetries },
     createdAt: { gte: creeApres },
     NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
-  } as const;
+    // Campagne en pause, archivée ou annulée : écartée ICI, pas après lecture (famine de fenêtre).
+    ...JOB_HORS_CAMPAGNE_ARRETEE,
+  } satisfies Prisma.ContentGenJobWhereInput;
   const candidatesSelect = {
     id: true,
     contentType: true,
@@ -775,11 +778,14 @@ export async function sweepStuckJobs(
     where: {
       status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
       updatedAt: { lt: threshold },
+      // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
+      ...JOB_HORS_CAMPAGNE_ARRETEE,
     },
     orderBy: { updatedAt: "asc" },
     take: Math.max(1, settings.maxPerTick) * 4,
     select: {
       id: true,
+      errorMessage: true,
       contentType: true,
       targetSearchIntent: true,
       inputPayload: true,
@@ -857,7 +863,12 @@ export async function sweepStuckJobs(
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre
     //    se re-remplir des mêmes cadavres au tick suivant.
-    const closure = resolveStuckClosure(job, settings);
+    //    Un job mis de côté par le worker (campagne arrêtée) n'a pas tourné : ses tentatives
+    //    passées ne le closent pas à la reprise.
+    const closure = resolveStuckClosure(
+      job.errorMessage === MOTIF_CAMPAGNE_ARRETEE ? { ...job, retryCount: 0 } : job,
+      settings,
+    );
     if (closure) {
       try {
         if (await closeStuckJob(queue, job.id, closure, job.status)) {

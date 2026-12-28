@@ -37,6 +37,10 @@ import {
   messageDelaiDepasse,
 } from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import {
+  campagneArretee,
+  MOTIF_CAMPAGNE_ARRETEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
   NOM_TACHE_RELECTURE,
@@ -905,6 +909,25 @@ async function processJobInterne(
       { issue: "entree_orpheline", statut: dbJob.status },
     );
     return;
+  }
+  // Campagne en pause, archivée ou annulée : statut relu AVANT tout appel payant (et à chaque
+  // nouvel essai ou report). Le job reste `queued`, sans essai compté ni échec ; le balayage le
+  // reprendra quand la campagne ne sera plus arrêtée. Un article déjà en cours d'écriture finit.
+  if (dbJob.campaignId) {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id: dbJob.campaignId },
+      select: { status: true, archivedAt: true },
+    });
+    if (campagne && campagneArretee(campagne)) {
+      await prisma.contentGenJob.updateMany({
+        where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
+        data: { status: "queued", errorMessage: MOTIF_CAMPAGNE_ARRETEE, completedAt: null },
+      });
+      await logStep(contentGenJobId, "validation", "Campagne arrêtée : article mis en attente", {
+        issue: "campagne_arretee",
+      });
+      return;
+    }
   }
   // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
   // Placé APRÈS la sortie des jobs déjà sortis de la génération (un job published/needs_review ne

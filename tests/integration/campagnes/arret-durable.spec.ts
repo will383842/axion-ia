@@ -120,6 +120,19 @@ describe("balayage des jobs figés", () => {
     expect(await ligne(epuise)).toMatchObject({ status: "queued", retryCount: 3 });
   });
 
+  it("pause puis reprise : l'article resté en base repart, une seule fois", async () => {
+    const c = await campagne("pause");
+    const id = await job(c);
+    expect((await sweepStuckJobs(queue, REGLAGES)).requeued).toBe(0);
+
+    await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
+
+    expect((await sweepStuckJobs(queue, REGLAGES)).requeued).toBe(1);
+    expect((await sweepStuckJobs(queue, REGLAGES)).requeued).toBe(0);
+    expect(await enFile(id)).toBe(true);
+    expect(await ligne(id)).toMatchObject({ status: "queued", retryCount: 1 });
+  });
+
   it("sans campagne, campagne en cours ou terminée : comportement inchangé", async () => {
     const ids = [
       await job(null),
