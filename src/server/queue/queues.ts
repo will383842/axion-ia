@@ -325,6 +325,11 @@ export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
  */
 export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
 /**
+ * Relevé des e-mails « non rangés » (2026-12) : toutes les 15 minutes, APRÈS les autres relevés de la même
+ * boîte (:00, :04, :07, :11), qui rangent d'abord ce qui leur revient.
+ */
+export const PATTERN_EMAILS_NON_RANGES = "13,28,43,58 * * * *";
+/**
  * Lot L4e : sonde de livraison, une fois par jour. 06:17 UTC envoie le message de contrôle ; 06:27,
  * 06:37 et 06:52 le cherchent dans la boîte (le dernier passage conclut « non reçu »). Hors des
  * minutes des autres relevés Zoho (:00, :04, :07 et leurs pas de 15 minutes). Posée MÊME
@@ -2050,6 +2055,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "contacts-reponses-entrantes" as const,
         pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
         jobId: "apporteur-contacts-reponses-entrantes-cron",
+      },
+      // E-mails non rangés : posée MÊME interrupteur éteint — le passage sort alors sans appel réseau ni
+      // lecture de base. La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "emails-non-ranges" as const,
+        pattern: PATTERN_EMAILS_NON_RANGES,
+        jobId: "apporteur-emails-non-ranges-cron",
       },
       // L4e : posée MÊME interrupteur éteint (`SONDE_LIVRAISON_ENABLED`) — rien n'est envoyé ni lu.
       {

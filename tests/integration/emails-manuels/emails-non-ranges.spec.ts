@@ -140,10 +140,11 @@ describe("valeurs permises", () => {
 });
 
 describe("rejeu après restauration, personnes sans fiche", () => {
-  it("la marque et la trace non levée écartent ; opposition simple, trace levée et tiers : non", async () => {
-    const quand = new Date("2026-12-10T00:00:00Z");
-    const qui = ["marquee", "tracee", "opposee", "levee", "tierce"].map(adresse);
-    const [marquee, tracee, opposee, levee, tierce] = qui as [
+  it("la marque et la trace d'une demande écartent ce qui les précède ; le reste, non", async () => {
+    const quand = new Date("2026-12-25T00:00:00Z");
+    const qui = ["marquee", "tracee", "opposee", "levee", "tierce", "candidate"].map(adresse);
+    const [marquee, tracee, opposee, levee, tierce, candidate] = qui as [
+      string,
       string,
       string,
       string,
@@ -156,21 +157,33 @@ describe("rejeu après restauration, personnes sans fiche", () => {
         { emailHash: hash(opposee), source: PREFIXE },
       ],
     });
-    const trace = { nature: "effacement", origine: "test", cibleId: PREFIXE };
+    const trace = {
+      nature: "effacement",
+      origine: "cible_adresses",
+      cibleId: PREFIXE,
+      creeLe: quand,
+    };
     await db.empreinteInterdite.createMany({
       data: [
         { ...trace, empreinte: hash(tracee) },
         { ...trace, empreinte: hash(levee), leveeLe: quand },
+        { ...trace, empreinte: hash(candidate), origine: "candidature" },
       ],
     });
     // Autres fichiers de test : ce qu'ils ont laissé à rejouer ne doit pas fausser le compte.
     await rejouerEffacements({ appliquer: true });
     for (const a of qui) await db.emailNonRange.create({ data: donnees(a) });
+    const recuLe = new Date("2026-12-26T00:00:00Z");
+    const tardifs = [];
+    for (const a of [marquee, tracee]) {
+      tardifs.push(await db.emailNonRange.create({ data: donnees(a, { recuLe }) }));
+    }
     const total = await db.emailNonRange.count();
 
     expect(await rejouerEffacements()).toMatchObject({
       reappliquees: 2,
       emailsNonRangesAEcarter: 2,
+      emailsNonRangesAVerifier: 3,
     });
     await rejouerEffacements({ appliquer: true });
     const ecarte = async (a: string): Promise<boolean> => (await lignes(a))[0]!.ecarteLe !== null;
@@ -180,7 +193,13 @@ describe("rejeu après restauration, personnes sans fiche", () => {
       await ecarte(opposee),
       await ecarte(levee),
       await ecarte(tierce),
-    ]).toEqual([true, true, false, false, false]);
+      await ecarte(candidate),
+    ]).toEqual([true, true, false, false, false, false]);
+    expect(
+      await db.emailNonRange.count({
+        where: { id: { in: tardifs.map((l) => l.id) }, ecarteLe: null },
+      }),
+    ).toBe(2);
     expect(await db.emailNonRange.count()).toBe(total);
     expect((await rejouerEffacements()).reappliquees).toBe(0);
   });

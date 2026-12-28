@@ -147,6 +147,17 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
         regimeTva: "assujetti",
       },
     });
+    // Une facture « payée » a son encaissement : sans lui, la prime attend comme la commission.
+    await prisma.payment.create({
+      data: {
+        factureFormationId: facture.id,
+        provider: "manual_check",
+        type: "balance",
+        status: "succeeded",
+        amountCents: 120_000 * journees,
+        paidAt: new Date("2020-01-20T10:00:00Z"),
+      },
+    });
     const c = await prisma.commissionApporteur.create({
       data: {
         apporteurId,
@@ -274,6 +285,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await tx.$executeRaw`DELETE FROM pieces_autofacture_apporteur WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
     });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.payment.deleteMany({ where: { factureFormation: { clientId } } });
     await prisma.factureFormation.deleteMany({ where: { clientId } });
     await prisma.devis.deleteMany({ where: { clientId } });
     await prisma.client.deleteMany({ where: { id: clientId } });
@@ -408,6 +420,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
       where: { id: seconde },
     });
+    await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
     const paiement = await prisma.payment.create({
       data: {
         factureFormationId: factureId,
@@ -1370,6 +1383,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
         where: { id: seconde },
       });
+      await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
       const paiement = await prisma.payment.create({
         data: {
           factureFormationId: factureId,

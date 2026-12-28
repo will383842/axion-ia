@@ -55,7 +55,7 @@ export async function GET(
   const clientId = brut.toLowerCase();
 
   const r = await lireSiteAudit(prisma, { clientId, parAdminId: userId }, (o) =>
-    analyserOctets(o, 30_000),
+    analyserOctets(o, 30_000, "pièce du site d'audit"),
   );
   if (r === null || r.issue === "introuvable") return refus(404, "Introuvable.");
   if (r.issue === "infecte") {

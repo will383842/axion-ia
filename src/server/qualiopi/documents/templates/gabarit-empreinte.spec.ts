@@ -402,6 +402,8 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // (programme, convocation, attestations, certificat : pièces non signables, v1 archivées).
   "programme-formation.v1.tsx": "b069b4582c5e5d697ffcc9e495a465a013aeb6cbfe0ca058710a66cfa07583c5",
   "convocation.v1.tsx": "bd97002b7b8f1133a50451bb28b7e2b91466b808e942f29fde694210c06ce0b6",
+  // 28/12/2026 : copie conforme de la convocation d'avant l'information sur l'espace client (v3).
+  "convocation.v2.tsx": "ac314a8db9c0fdc7550a22a05519ee202a92d304f98acc0414220991eb85bf66",
   "attestation.v1.tsx": "e4ea5ce69f7bd3e7dddd13df615544fd638c97202dd945dac5ec50c78de76e56",
   "attestation-partielle.v1.tsx":
     "1835ed08d7fda3ff9a19754ea6efcdafb9cae18302f81333a7bb45aca8c74aa8",

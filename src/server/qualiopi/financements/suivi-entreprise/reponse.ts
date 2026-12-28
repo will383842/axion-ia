@@ -260,7 +260,8 @@ export async function enregistrerReponse(
     fichier?: Uint8Array | null;
   },
   now: Date = new Date(),
-  analyser: (o: Uint8Array) => Promise<VerdictAntivirus> = analyserOctets,
+  analyser: (o: Uint8Array) => Promise<VerdictAntivirus> = (o) =>
+    analyserOctets(o, undefined, "accord de financement"),
 ): Promise<IssueReponse> {
   const lu = await lireJeton(input.jeton, "reponse", now);
   if (lu.etat !== "valide") return { issue: "neutre" };

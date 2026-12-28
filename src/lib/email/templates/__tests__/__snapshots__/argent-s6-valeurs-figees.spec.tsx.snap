@@ -7,6 +7,8 @@ exports[`S6 — montants, numéros, échéances et liens figés > avoir (\`estAv
   "valeurs": [
     "AXI-FACT-2026-042",
     "2 345,67 € TTC",
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
   ],
 }
 `;
@@ -16,6 +18,8 @@ exports[`S6 — montants, numéros, échéances et liens figés > avoir (\`estAv
   "liens": [],
   "objet": "Votre avoir AXI-FACT-2026-042",
   "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
     "AXI-FACT-2026-042",
     "2 345,67 € TTC",
   ],
@@ -53,6 +57,7 @@ exports[`S6 — montants, numéros, échéances et liens figés > convention-env
   "objet": "Convention à signer : Formation témoin",
   "valeurs": [
     "AXI-FACT-2026-042",
+    "AXI-FACT-2026-042",
   ],
 }
 `;
@@ -65,6 +70,7 @@ exports[`S6 — montants, numéros, échéances et liens figés > convention-env
   "objet": "Agreement to sign: Formation témoin",
   "valeurs": [
     "AXI-FACT-2026-042",
+    "AXI-FACT-2026-042",
   ],
 }
 `;
@@ -74,6 +80,10 @@ exports[`S6 — montants, numéros, échéances et liens figés > devis-commande
   "liens": [],
   "objet": "Commande confirmée : AXI-FACT-2026-042",
   "valeurs": [
+    "AXI-FACT-2026-042",
+    "4 000,00 €",
+    "800,00 €",
+    "4 800,00 €",
     "AXI-FACT-2026-042",
     "4 000,00 € HT",
     "800,00 €",
@@ -91,6 +101,10 @@ exports[`S6 — montants, numéros, échéances et liens figés > devis-commande
     "4 000,00 €",
     "800,00 €",
     "4 800,00 €",
+    "AXI-FACT-2026-042",
+    "4 000,00 €",
+    "800,00 €",
+    "4 800,00 €",
   ],
 }
 `;
@@ -103,6 +117,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > facture-envoi 
     "AXI-FACT-2026-042",
     "2 345,67 € TTC",
     "11/08/2026",
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+    "11/08/2026",
   ],
 }
 `;
@@ -112,6 +129,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > facture-envoi 
   "liens": [],
   "objet": "Your invoice AXI-FACT-2026-042",
   "valeurs": [
+    "AXI-FACT-2026-042",
+    "2 345,67 € TTC",
+    "11/08/2026",
     "AXI-FACT-2026-042",
     "2 345,67 € TTC",
     "11/08/2026",
@@ -237,6 +257,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > qualiopi-relan
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",
     "12/09/2026",
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
     "17 jours",
     "45,12 €",
   ],
@@ -250,6 +273,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > qualiopi-relan
   ],
   "objet": "Invoice AXI-FACT-2026-099: payment overdue",
   "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",
     "12/09/2026",
@@ -272,6 +298,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > relance — to
   "valeurs": [
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",
+    "12/09/2026",
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
     "17 jours",
     "12/09/2026",
     "45,12 €",
@@ -289,6 +318,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > relance — to
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",
     "12/09/2026",
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
     "17 jours",
     "45,12 €",
   ],
@@ -302,6 +334,9 @@ exports[`S6 — montants, numéros, échéances et liens figés > relance — to
   ],
   "objet": "MISE EN DEMEURE : solde de la facture AXI-FACT-2026-099 impayé",
   "valeurs": [
+    "AXI-FACT-2026-099",
+    "3 456,78 € TTC",
+    "12/09/2026",
     "AXI-FACT-2026-099",
     "3 456,78 € TTC",
     "12/09/2026",

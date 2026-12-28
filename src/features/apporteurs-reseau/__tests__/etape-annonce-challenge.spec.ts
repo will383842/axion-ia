@@ -495,6 +495,16 @@ describe("la forme de l'envoi", () => {
     expect(p["lien"]).toBe(`https://exemple.test/dossier/${id(1)}`);
     expect(p["prenom"]).toBe("Prenom1");
   });
+  it("G5 : accord demandé par le règlement, niveaux allumés : la charge le dit ; sinon, absent", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    challenge({
+      reglement: "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.",
+    });
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois[0]!["payload"]).toMatchObject({ accordDemande: true });
+    vi.unstubAllEnvs();
+  });
   it("31 destinataires : 30 envois et une alerte ; le dernier au passage suivant, sans doublon", async () => {
     challenge();
     for (let n = 1; n <= 31; n++) h.apporteurs.push(apporteur(n));
