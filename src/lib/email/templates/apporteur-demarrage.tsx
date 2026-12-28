@@ -37,7 +37,7 @@ import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
-import { IDENTITE_LEGALE, adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
+import { IDENTITE_LEGALE, adresseSiegeSansComplement } from "@/lib/identite-legale-ssot";
 import { SITE_URL as SITE_URL_BRUT } from "@/lib/site-url";
 import type { Locale } from "../../../../prisma/generated/client";
 
@@ -842,7 +842,7 @@ export function EntrepriseConfirmationApporteurEmail({ locale, payload }: Props)
           color: emailStyles.COLORS.textMuted,
         }}
       >
-        {t.info(IDENTITE_LEGALE.legalName, adresseSiegeUneLigne())}
+        {t.info(IDENTITE_LEGALE.legalName, adresseSiegeSansComplement())}
         <a href={LIEN_POLITIQUE} style={{ color: emailStyles.COLORS.terracotta }}>
           {t.infoLien}
         </a>

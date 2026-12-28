@@ -9,17 +9,19 @@ export function CaseDuLot({
   id,
   nom,
   nbJournees,
+  montantCents,
 }: {
   id: string;
   nom: string;
   nbJournees: number;
+  montantCents?: number | null;
 }) {
   return (
     <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
       <input
         type="checkbox"
         name="prime"
-        value={`${id}:${nbJournees}`}
+        value={`${id}:${nbJournees}:${montantCents ?? ""}`}
         form={FORMULAIRE_DU_LOT}
         onKeyDown={(e) => {
           if (e.key === "Enter") e.preventDefault();

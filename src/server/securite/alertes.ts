@@ -28,7 +28,7 @@ const APPAREILS_PAR_HEURE = 10;
 
 const PREFIXE = "securite:connexion:";
 
-function actives(): boolean {
+export function actives(): boolean {
   return process.env.SECURITE_ALERTES_ENABLED !== "false";
 }
 
@@ -44,7 +44,7 @@ function heureDeParis(): string {
  * Vrai si le message est parti. `gravite` absente : celle de la catégorie. `warn` envoie le même
  * message Telegram, avec le son ; seul le signalement d'incident à Sentry n'a pas lieu.
  */
-async function envoyer(
+export async function envoyer(
   kind: string,
   reseau: string | null,
   details: Record<string, unknown>,

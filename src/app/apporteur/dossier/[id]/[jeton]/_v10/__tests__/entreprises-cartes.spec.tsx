@@ -190,6 +190,16 @@ describe("groupes par état, avec intertitres", () => {
 });
 
 describe("la carte", () => {
+  it("commission due mais suspendue : le mot, jamais le montant", async () => {
+    h.commissions = new Map([
+      ["f", [commission({ id: "k9", montantCents: 70_000, statut: "due", suspendue: true })]],
+    ]);
+    const t = texte(groupe(await vue(), "Terminées"));
+    expect(t).toContain("Commission suspendue");
+    expect(t).not.toContain("Commission due");
+    expect(t).not.toContain("700");
+  });
+
   it("pastille d'initiales (décorative), nom de l'entreprise, état en mot ET en forme", async () => {
     const html = await vue();
     const carte = groupe(html, "Terminées");

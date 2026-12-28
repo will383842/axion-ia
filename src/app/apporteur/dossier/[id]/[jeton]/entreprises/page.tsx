@@ -41,7 +41,14 @@ export default async function EntreprisesPage({
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ etat?: string; verification?: string; vue?: string; carnet?: string }>;
+  searchParams?: Promise<{
+    etat?: string;
+    verification?: string;
+    vue?: string;
+    carnet?: string;
+    ligne?: string;
+    declarer?: string;
+  }>;
 }) {
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
@@ -94,12 +101,15 @@ export default async function EntreprisesPage({
       verification: (await searchParams)?.verification,
       vue: (await searchParams)?.vue,
       carnet: (await searchParams)?.carnet,
-      declaration: (l) => (
+      ligne: (await searchParams)?.ligne,
+      declarer: (await searchParams)?.declarer,
+      declaration: (l, depuisCarnet) => (
         <DeclarationEntreprise
           id={dossier.id}
           jeton={jeton}
           lignesComment={l}
           confirmation={TEXTES_ENTREPRISES_V10.confirmationDeclaration}
+          {...(depuisCarnet ? { depuisCarnet } : {})}
         />
       ),
     }); // V10 : interrupteur éteint = ce fichier tel quel

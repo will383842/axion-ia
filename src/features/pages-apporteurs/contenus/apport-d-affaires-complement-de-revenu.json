@@ -1,9 +1,10 @@
 {
   "slug": "apport-d-affaires-complement-de-revenu",
-  "titre": "L'apport d'affaires peut-il compléter un revenu ?",
+  "titre": "Apporteur d'affaires : un complément de revenu ?",
   "description": "Tenir une activité d'apporteur à côté d'une autre : la place qu'elle prend dans une semaine, ce que vaut une vente et comment s'arrêter.",
   "h1": "L'apport d'affaires peut-il compléter un revenu ?",
   "h1Accent": "compléter",
+  "accroche": "Un revenu qui varie d'une saison à l'autre inquiète : présenter vos contacts peut s'ajouter à votre activité déclarée.",
   "reponse": "Oui, à côté d'une activité déjà déclarée, sans volume demandé. Chaque entreprise présentée qui achète puis paie toute sa facture vous ouvre une commission.",
   "fil": "En complément",
   "misAJour": "2026-12-27",
@@ -272,6 +273,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment ajouter une activité sans alourdir vos journées ?",
+    "accent": "alourdir",
+    "espace": "Votre espace garde la trace de vos déclarations, pour reprendre où vous en étiez quand une occasion se présente à nouveau.",
+    "pageWeb": "Pendant que vous faites autre chose, votre page web à votre nom reste consultable par les personnes que vous avez rencontrées.",
+    "carte": "Glissée dans votre portefeuille, la carte à imprimer attend la conversation imprévue où un dirigeant parle de ses tâches répétées."
+  },
   "premierClient": {
     "intertitre": "Comment trouver un client sur son temps libre ?",
     "accent": "temps libre",

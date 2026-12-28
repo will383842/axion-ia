@@ -114,7 +114,8 @@ export function HeroDonnees2027({
               ))}
             </ul>
           ) : null}
-          {actions ? <div className="l-act">{actions}</div> : null}
+          {/* Pas `l-act` : cette classe est masquée sous 768 px, le bouton doit rester visible. */}
+          {actions ? <div className="l-gestes">{actions}</div> : null}
         </div>
         <div className="l-vis">{scene ? <SceneUsage nom={scene} /> : <Bouclier />}</div>
       </div>

@@ -116,12 +116,14 @@ import { HeaderV2027 as Header } from "../HeaderV2027";
 import { FooterV2027 as Footer } from "../FooterV2027";
 import {
   GROUPES_PIED,
+  POUR_QUI,
   LEGAL,
   PRESTATIONS,
   RESSOURCES_MENU,
   filtrer,
   tousLesLiens,
 } from "../nav-registre";
+import { SLUGS_POUR } from "@/app/[locale]/pour/[public]/cles";
 
 let enTete = "";
 let pied = "";
@@ -407,6 +409,7 @@ function enfants(dir: string): string[] {
 const DYNAMIQUES_VERIFIES: Readonly<Record<string, string>> = {
   faq: "[slug]", // `/faq/ai-act-2026` — entrée vérifiée dans `transversal.ts` ci-dessous
   equipe: "[slug]", // `/equipe/williams` — fiche statique vérifiée ci-dessous
+  pour: "[public]", // `/pour/<public>` — chaque public vérifié dans `SLUGS_POUR` ci-dessous
 };
 
 function routeExiste(dir: string, segments: string[], parent = ""): boolean {
@@ -514,6 +517,12 @@ describe("chaque lien mène à une route qui existe", () => {
     expect(page).toContain('slug === "williams"');
   });
 
+  it("« Pour qui » : exactement les publics servis, en français seulement", () => {
+    expect(POUR_QUI.map((l) => l.href)).toEqual(SLUGS_POUR.map((p) => `/pour/${p}`));
+    expect(filtrer(POUR_QUI, { isFr: true, avis: true, cas: true })).toHaveLength(5);
+    expect(filtrer(POUR_QUI, { isFr: false, avis: true, cas: true })).toEqual([]);
+  });
+
   it("TÉMOIN : une route inventée est bien refusée", () => {
     expect(resoudre("/fr/page-qui-n-existe-pas")).toBe(false);
     expect(resoudre("/fr/journee-ia")).toBe(true);
@@ -521,7 +530,7 @@ describe("chaque lien mène à une route qui existe", () => {
 });
 
 describe("pied de page — maquette v2027", () => {
-  it("les quatre groupes, dans l'ordre exact du registre", () => {
+  it("les cinq groupes : « Pour qui » sous « Prestations », puis l'ordre du registre", () => {
     const doc = analyser(pied);
     const groupes = [...doc.querySelectorAll(".pd-grp")].map((g) => ({
       titre: g.querySelector(".pd-grp-t")?.textContent?.trim(),
@@ -540,6 +549,10 @@ describe("pied de page — maquette v2027", () => {
           "Mise en place de l’IA",
           "Tarifs",
         ],
+      },
+      {
+        titre: "Pour qui",
+        liens: ["TPE", "PME", "Associations", "Administrations", "Fédérations et chambres"],
       },
       {
         titre: "Ressources",
@@ -580,7 +593,7 @@ describe("pied de page — maquette v2027", () => {
         ],
       },
     ]);
-    expect(GROUPES_PIED).toHaveLength(4);
+    expect(GROUPES_PIED).toHaveLength(5);
   });
 
   it("la carte d'appel : un seul bouton plein « Réserver un appel » vers /fr/appel, « Nous écrire » vers /fr/contact", () => {

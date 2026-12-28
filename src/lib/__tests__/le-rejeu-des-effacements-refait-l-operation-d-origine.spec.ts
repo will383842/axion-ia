@@ -38,7 +38,7 @@ const etat = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => {
-  /** Filtre minimal : égalité, `in`, `not`, `NOT`, `OR` — ce que le rejeu emploie. */
+  /** Filtre minimal : égalité, `in`, `not`, `lt`, `NOT`, `OR` — ce que le rejeu emploie. */
   const correspond = (ligne: Record<string, unknown>, where: Record<string, unknown>): boolean =>
     Object.entries(where ?? {}).every(([cle, cond]) => {
       if (cle === "OR") {
@@ -49,6 +49,7 @@ vi.mock("@/lib/prisma", () => {
       if (cond !== null && typeof cond === "object" && !(cond instanceof Date)) {
         const c = cond as Record<string, unknown>;
         if ("in" in c) return (c["in"] as unknown[]).includes(v);
+        if ("lt" in c) return v instanceof Date && v < (c["lt"] as Date);
         if ("not" in c) return v !== c["not"] && !(c["not"] === null && v === undefined);
         return true;
       }
@@ -147,10 +148,15 @@ import {
   rejouerEffacements,
 } from "../rgpd-erase";
 
+const EFFACE_LE = new Date("2026-12-12T00:00:00Z");
+const AVANT = new Date("2026-12-05T00:00:00Z");
+const APRES = new Date("2026-12-20T00:00:00Z");
+
 const journal = (tableCible: string, ligneId: string, motif: string): Ligne => ({
   tableCible,
   ligneId,
   motif,
+  le: EFFACE_LE,
 });
 
 /** Base RESTAURÉE depuis un dump antérieur aux effacements journalisés. */
@@ -282,17 +288,21 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     const avant = (await rejouerEffacements()).reappliquees;
     const premier = new Date("2026-12-01T00:00:00Z");
     etat.tables["emailNonRange"] = [
-      { id: "n1", fromEmailHash: "h:alice", ecarteLe: null },
-      { id: "n2", fromEmailHash: "h:alice-perso", ecarteLe: premier },
-      { id: "n3", fromEmailHash: "h:autre", ecarteLe: null },
+      { id: "n1", fromEmailHash: "h:alice", ecarteLe: null, recuLe: AVANT },
+      { id: "n4", fromEmailHash: "h:alice", ecarteLe: null, recuLe: APRES },
+      { id: "n2", fromEmailHash: "h:alice-perso", ecarteLe: premier, recuLe: AVANT },
+      { id: "n3", fromEmailHash: "h:autre", ecarteLe: null, recuLe: AVANT },
     ];
-    expect((await rejouerEffacements()).reappliquees).toBe(avant + 1);
+    expect(await rejouerEffacements()).toMatchObject({
+      reappliquees: avant + 1,
+      emailsNonRangesAVerifier: 1,
+    });
     await rejouerEffacements({ appliquer: true });
-    const lignes = etat.tables["emailNonRange"]!;
-    expect(lignes).toHaveLength(3);
-    expect(lignes[0]!["ecarteLe"]).toBeInstanceOf(Date);
-    expect(lignes[1]!["ecarteLe"]).toBe(premier);
-    expect(lignes[2]!["ecarteLe"]).toBeNull();
+    const ecarteLe = new Map(etat.tables["emailNonRange"]!.map((l) => [l["id"], l["ecarteLe"]]));
+    expect(ecarteLe.size).toBe(4);
+    expect(ecarteLe.get("n1")).toBeInstanceOf(Date);
+    expect(ecarteLe.get("n2")).toBe(premier);
+    expect([ecarteLe.get("n3"), ecarteLe.get("n4")]).toEqual([null, null]);
   });
 
   describe("🔴 e-mails non rangés d'une demande SANS fiche", () => {
@@ -301,20 +311,22 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
       id: hash,
       fromEmailHash: hash,
       objetChiffre: "enc:v1:x",
+      recuLe: AVANT,
       ecarteLe: null,
     });
+    const TRACE = { nature: "effacement", origine: "cible_adresses", creeLe: QUAND, leveeLe: null };
     const poser = (): void => {
       etat.tables["emailOpposition"] = [
         { id: "o1", emailHash: "h:demande", effacementDemandeLe: QUAND },
         { id: "o2", emailHash: "h:oppose", effacementDemandeLe: null },
       ];
       etat.tables["empreinteInterdite"] = [
-        { id: "e1", empreinte: "h:trace", nature: "effacement", leveeLe: null },
-        { id: "e2", empreinte: "h:levee", nature: "effacement", leveeLe: QUAND },
-        { id: "e3", empreinte: "h:trace-opposition", nature: "opposition", leveeLe: null },
+        { ...TRACE, id: "e1", empreinte: "h:trace" },
+        { ...TRACE, id: "e2", empreinte: "h:levee", leveeLe: QUAND },
+        { ...TRACE, id: "e3", empreinte: "h:trace-opposition", nature: "opposition" },
         // La même personne par deux sources, et une personne qui a aussi une fiche.
-        { id: "e4", empreinte: "h:demande", nature: "effacement", leveeLe: null },
-        { id: "e5", empreinte: "h:alice", nature: "effacement", leveeLe: null },
+        { ...TRACE, id: "e4", empreinte: "h:demande" },
+        { ...TRACE, id: "e5", empreinte: "h:alice" },
       ];
       etat.tables["emailNonRange"] = [
         "h:demande",
@@ -368,6 +380,53 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
       expect(ecartes()).toEqual(["h:demande", "h:trace", "h:alice"]);
       expect((await rejouerEffacements()).reappliquees).toBe(0);
     });
+
+    it("reçu APRÈS la demande : jamais écarté, dit à part ; la demande la plus récente fait foi", async () => {
+      poser();
+      etat.tables["effacementJournal"] = [];
+      etat.tables["empreinteInterdite"]!.push({
+        ...TRACE,
+        id: "e6",
+        empreinte: "h:demande",
+        creeLe: new Date("2026-12-15T00:00:00Z"),
+      });
+      const le = (hash: string, id: string, recuLe: string): Ligne => ({
+        ...mail(hash),
+        id,
+        recuLe: new Date(recuLe),
+      });
+      etat.tables["emailNonRange"] = [
+        le("h:demande", "entre", "2026-12-14T00:00:00Z"),
+        le("h:demande", "apres", "2026-12-16T00:00:00Z"),
+        le("h:trace", "avant", "2026-12-09T23:59:59Z"),
+        le("h:trace", "pile", "2026-12-10T00:00:00Z"),
+      ];
+      expect(await rejouerEffacements({ appliquer: true })).toMatchObject({
+        emailsNonRangesAEcarter: 2,
+        emailsNonRangesAVerifier: 2,
+      });
+      expect(ecartes()).toEqual(["entre", "avant"]);
+      expect(await rejouerEffacements()).toMatchObject({
+        emailsNonRangesAEcarter: 0,
+        emailsNonRangesAVerifier: 2,
+      });
+    });
+
+    it.each(["candidature", "purge_candidature", "stagiaire", "demande", "origine-a-venir"])(
+      "trace d'origine « %s » : ce geste n'écarte pas ces e-mails, le rejeu non plus ; il le dit",
+      async (origine) => {
+        etat.tables["effacementJournal"] = [];
+        etat.tables["empreinteInterdite"] = [{ ...TRACE, id: "e1", empreinte: "h:x", origine }];
+        etat.tables["emailNonRange"] = [mail("h:x")];
+        expect(await rejouerEffacements({ appliquer: true })).toMatchObject({
+          reappliquees: 0,
+          emailsNonRangesAEcarter: 0,
+          emailsNonRangesAVerifier: 1,
+          empreintesEffacementLues: 1,
+        });
+        expect(ecartes()).toEqual([]);
+      },
+    );
 
     it("les sources ne sont que LUES : ni marque ni trace modifiée", async () => {
       poser();

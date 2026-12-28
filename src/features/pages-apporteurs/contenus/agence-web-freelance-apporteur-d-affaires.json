@@ -5,6 +5,7 @@
   "description": "Agence web ou freelance du numérique : présenter à La Journée IA un client qui vous consulte sur l'IA, sans l'ajouter à votre catalogue.",
   "h1": "Agence web ou freelance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Vos clients vous interrogent sur l'IA et vous n'avez rien à leur répondre : vous pouvez enfin les orienter.",
   "reponse": "Oui, une agence web ou un freelance peut le faire, avec un SIREN actif. Vous présentez le client qui vous questionne sur l'IA, sans ajouter de prestation à votre catalogue.",
   "chapo": "Pour les créateurs de sites, les agences de communication et les indépendants du numérique.",
   "fil": "Agence web et freelance",
@@ -254,6 +255,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que faire d'une demande hors de votre catalogue ?",
+    "accent": "catalogue",
+    "espace": "Votre espace réunit les entreprises que vous déclarez et les fiches à transmettre, sans ajouter un devis à votre charge.",
+    "pageWeb": "Votre page web à votre nom complète votre activité numérique et donne au client curieux un endroit où vous écrire.",
+    "carte": "La carte à imprimer, avec son code QR, se glisse dans un dossier client à la fin d'une réunion de projet."
+  },
   "premierClient": {
     "intertitre": "Quel client du web contacter d'abord ?",
     "accent": "d'abord",

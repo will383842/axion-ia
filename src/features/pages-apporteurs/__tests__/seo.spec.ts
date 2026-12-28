@@ -29,6 +29,8 @@ describe("données structurées", () => {
     expect(w["datePublished"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(w["dateModified"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect((w["author"] as { url: string }).url).toBe(`${SITE_URL}/fr/equipe/williams`);
+    expect(w["breadcrumb"]).toEqual({ "@id": noeud("BreadcrumbList")["@id"] });
+    expect(w["isPartOf"]).toMatchObject({ "@id": `${SITE_URL}/#website` });
   });
 
   it("à l'écran, le dernier niveau reste un texte marqué comme page courante", () => {
@@ -78,6 +80,7 @@ describe("données structurées", () => {
     expect(m.title).toEqual({ absolute: page.titre });
     expect(String(m.alternates?.canonical)).toContain(`/fr/devenir-commercial-ia/guide/${TEMOIN}`);
     expect(m.robots).toMatchObject({ index: true, follow: true });
+    expect(m.openGraph).toMatchObject({ type: "article" });
     expect((await metadonnees(page, true)).robots).toEqual({ index: false, follow: false });
   });
 });

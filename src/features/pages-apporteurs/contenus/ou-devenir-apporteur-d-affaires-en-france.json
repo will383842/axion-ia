@@ -1,12 +1,13 @@
 {
   "slug": "ou-devenir-apporteur-d-affaires-en-france",
-  "titre": "Où devenir apporteur d'affaires en France ? Les régions",
+  "titre": "Devenir apporteur d'affaires partout en France",
   "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com.",
   "h1": "Où devenir apporteur d'affaires en France ? Les régions",
   "h1Accent": "France",
+  "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs, sans appui sur place.",
   "reponse": "Partout en France métropolitaine, aux mêmes conditions. Vous pouvez aussi présenter une entreprise d'une autre région que la vôtre.",
   "fil": "Où exercer",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-28",
   "illustration": {
     "nom": "reperes",
     "mots": ["Métropole", "Vos relations", "Aucune zone réservée"],
@@ -68,8 +69,8 @@
     },
     {
       "id": "cartes",
-      "intertitre": "Qu'a chaque région de particulier ?",
-      "accent": "région",
+      "intertitre": "À qui en parler dans chaque région ?",
+      "accent": "chaque région",
       "fond": "peche",
       "chapo": "Voici les régions de métropole, avec un trait de leur économie pour repérer vos contacts.",
       "bloc": {
@@ -144,55 +145,55 @@
         "cartes": [
           {
             "titre": "Île-de-France",
-            "texte": "Pensez aux PME technologiques et aux professions libérales."
+            "texte": "Paris, Boulogne-Billancourt, Saint-Denis, Versailles. À qui en parler : une entreprise de la tech, un commerce, une profession libérale."
           },
           {
             "titre": "Auvergne-Rhône-Alpes",
-            "texte": "La mécanique et la plasturgie y côtoient le conseil et le commerce en ligne."
+            "texte": "Lyon, Grenoble, Saint-Étienne, Clermont-Ferrand, Annecy. À qui en parler : un atelier de mécanique, un hôtel de montagne, un cabinet de conseil."
           },
           {
             "titre": "Provence-Alpes-Côte d'Azur",
-            "texte": "Le tourisme, le maritime et l'aéronautique marquent son tissu économique."
+            "texte": "Marseille, Nice, Toulon, Avignon. À qui en parler : un hôtelier, une entreprise maritime, une agence immobilière."
           },
           {
             "titre": "Occitanie",
-            "texte": "L'aéronautique, la santé et l'agroalimentaire y pèsent fortement."
+            "texte": "Toulouse, Montpellier, Nîmes, Perpignan. À qui en parler : un sous-traitant de l'aéronautique, un cabinet médical, un domaine viticole."
           },
           {
             "titre": "Nouvelle-Aquitaine",
-            "texte": "Les domaines viticoles y voisinent avec la filière du bois des Landes."
+            "texte": "Bordeaux, Limoges, Poitiers, La Rochelle. À qui en parler : un domaine viticole, une entreprise du bois, un hôtel du littoral."
           },
           {
             "titre": "Hauts-de-France",
-            "texte": "La logistique, l'industrie automobile et la distribution y sont très présentes."
+            "texte": "Lille, Amiens, Dunkerque, Valenciennes. À qui en parler : un logisticien, un distributeur, un sous-traitant de l'automobile."
           },
           {
             "titre": "Grand Est",
-            "texte": "Des frontières avec plusieurs pays : le négoce transfrontalier y compte."
+            "texte": "Strasbourg, Reims, Metz, Nancy. À qui en parler : un négociant qui travaille avec l'étranger, une maison de champagne, un industriel."
           },
           {
             "titre": "Pays de la Loire",
-            "texte": "Des industries familiales et la construction navale."
+            "texte": "Nantes, Angers, Le Mans, Cholet. À qui en parler : une industrie familiale, un sous-traitant naval, un hôtel de la côte vendéenne."
           },
           {
             "titre": "Bretagne",
-            "texte": "L'agroalimentaire et les activités de la mer y occupent une grande place."
+            "texte": "Rennes, Brest, Quimper, Vannes. À qui en parler : une entreprise agroalimentaire, une entreprise maritime, une coopérative agricole."
           },
           {
             "titre": "Normandie",
-            "texte": "La pétrochimie, l'automobile et l'élevage y structurent l'activité."
+            "texte": "Rouen, Caen, Le Havre, Cherbourg. À qui en parler : un éleveur, un négociant du port du Havre, une agence immobilière."
           },
           {
             "titre": "Bourgogne-Franche-Comté",
-            "texte": "La microtechnique du Doubs y accompagne le vignoble."
+            "texte": "Dijon, Besançon, Belfort, Chalon-sur-Saône. À qui en parler : un domaine viticole, un atelier de microtechnique, un négociant en fromages."
           },
           {
             "titre": "Centre-Val de Loire",
-            "texte": "La cosmétique, la pharmacie et la logistique y sont des filières connues."
+            "texte": "Tours, Orléans, Blois, Chartres. À qui en parler : un sous-traitant de la cosmétique, un logisticien, un négociant en produits du terroir."
           },
           {
             "titre": "Corse",
-            "texte": "Le tourisme et les produits du terroir, comme la clémentine et la charcuterie."
+            "texte": "Ajaccio, Bastia, Porto-Vecchio, Corte. À qui en parler : un hôtel, un producteur du terroir, une agence immobilière."
           }
         ]
       }
@@ -278,6 +279,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment travailler depuis votre propre région ?",
+    "accent": "votre propre région",
+    "espace": "Depuis un bourg comme depuis une grande ville, l'espace personnel sert à déclarer les entreprises que vous connaissez.",
+    "pageWeb": "Envoyez votre page web à un dirigeant d'une autre région : la distance n'empêche pas la première lecture.",
+    "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page près de chez vous."
+  },
   "liens": [
     {
       "type": "site",

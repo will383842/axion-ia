@@ -14,6 +14,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 import { EspaceCadre } from "../../EspaceCadre";
 
@@ -42,7 +43,8 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
   let lignes: LigneReglementPasse[] = [];
   try {
     lignes = await listerReglementsPasses(jourParis(new Date()));
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("challenge : lecture des règlements passés", err);
     notFound();
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;

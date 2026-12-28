@@ -28,6 +28,8 @@ interface Payload {
   regle?: string;
   /** La phrase de rassurance de l'encart (`phrasesDeLEncart(c).rassurance`). */
   rassurance?: string;
+  /** Le règlement demande un accord avant le versement. */
+  accordDemande?: boolean;
   /** Lien personnel de l'espace, posé par l'émetteur (`envoyer()`), jamais par l'appelant. */
   lienEspace?: string;
 }
@@ -41,6 +43,9 @@ export const COPY_CHALLENGE_ANNONCE = {
   rassurance:
     "Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
   sansInscription: "Aucune inscription n'est demandée.",
+  rassuranceAccord:
+    "Participer reste libre : ne pas obtenir la prime ne change rien à votre contrat ni à vos commissions.",
+  accordDemande: "Avant tout versement, votre accord du règlement est demandé, dans votre espace.",
   reglement:
     "Le règlement complet est dans votre espace, à l'onglet « Challenge ». Seul le règlement fait foi.",
   reglementDansEspace: "Le règlement est dans votre espace.",
@@ -94,7 +99,11 @@ export function ApporteurChallengeAnnonceEmail({
       {avecRegle ? (
         <>
           <Text style={para}>{regle}</Text>
-          <Text style={para}>{`${rassurance || c.rassurance} ${c.sansInscription}`}</Text>
+          <Text style={para}>
+            {p.accordDemande === true
+              ? `${c.rassuranceAccord} ${c.accordDemande}`
+              : `${rassurance || c.rassurance} ${c.sansInscription}`}
+          </Text>
           <Text style={para}>{c.reglement}</Text>
           <Text style={para}>{c.unSeulMessage}</Text>
         </>
