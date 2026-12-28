@@ -23,6 +23,31 @@ export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
   page_linkedin: "Page LinkedIn de l'entreprise",
 };
 
+/**
+ * L'adresse, le code postal, la ville et le téléphone décrivent un ÉTABLISSEMENT : jamais rabattus
+ * sur le siren. Tant que le site ne sait pas si l'établissement présenté est celui d'une fiche du CRM,
+ * ils ne partent pas. La page LinkedIn est celle de l'entreprise.
+ */
+export const resteAuSite = (type: string, aUnEtablissement: boolean): boolean =>
+  aUnEtablissement && type !== "page_linkedin";
+
+/** Seule réponse du CRM qui dit que la valeur est rangée dans une fiche. */
+export const estRange = (resultat: string | null): boolean =>
+  resultat?.startsWith("entreprise_rapprochee:") ?? false;
+
+/** Longueur maximale de l'adresse de page envoyée au CRM, une fois encodée. */
+export const PAGE_LINKEDIN_MAX = 150;
+
+/** « Aucune fiche » mémorisé par le CRM : motif et numéro de l'essai (`motif`, `motif:2`, `motif:3`). */
+export function lireSansFiche(
+  resultat: string | null,
+): { motif: "entreprise_inconnue" | "fiche_a_la_corbeille"; essai: number } | null {
+  const m = /^(entreprise_inconnue|fiche_a_la_corbeille)(?::([23]))?$/.exec(resultat ?? "");
+  return m
+    ? { motif: m[1] as "entreprise_inconnue" | "fiche_a_la_corbeille", essai: Number(m[2] ?? 1) }
+    : null;
+}
+
 export type Complement =
   { ok: true; type: TypeComplement; valeur: string } | { ok: false; message: string };
 
@@ -131,8 +156,16 @@ export function normaliserComplement(type: string, brut: string): Complement {
           valeur,
         );
       const page = m ? pageEntreprise(m[1]!) : null;
-      return page
-        ? ok(`https://www.linkedin.com/company/${encodeURIComponent(page)}`)
+      // `encodeURIComponent` laisse l'apostrophe telle quelle.
+      const url = page
+        ? `https://www.linkedin.com/company/${encodeURIComponent(page).replace(/'/g, "%27")}`
+        : null;
+      if (url && url.length > PAGE_LINKEDIN_MAX)
+        return refus(
+          `Cette adresse de page est trop longue (${PAGE_LINKEDIN_MAX} signes au plus une fois encodée).`,
+        );
+      return url
+        ? ok(url)
         : refus(
             "Indiquez la page de l'entreprise (https://www.linkedin.com/company/…), pas celle d'une personne.",
           );
