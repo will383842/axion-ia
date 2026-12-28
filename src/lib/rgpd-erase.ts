@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
 import {
   viderOriginesVentes,
   viderOriginesVentesClients,
@@ -402,13 +403,19 @@ export interface EraseSignatureTokensResult {
 export async function eraseSignatureTokensForEmail(
   email: string,
 ): Promise<EraseSignatureTokensResult> {
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { revoques: 0, pseudonymises: 0 };
+  // Le seul émetteur (`creerTokenDocument`) écrit l'adresse élaguée et en minuscules : égalité
+  // exacte sur ces formes, jamais `mode: "insensitive"` (ILIKE, `_` et `%` non échappés).
+  const formes = [...new Set([email, cible])];
+
   const revocation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email, revokedAt: null, usedAt: null },
+    where: { signataireEmail: { in: formes }, revokedAt: null, usedAt: null },
     data: { revokedAt: new Date(), revokedMotif: "Effacement RGPD (art. 17)" },
   });
 
   const pseudonymisation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email },
+    where: { signataireEmail: { in: formes } },
     data: {
       signataireEmail: `erased:${hashEmail(email)}@erased.local`,
       destinataireEmailSha256: null,
@@ -1376,8 +1383,20 @@ export async function eraseCoachingSignaturesForEmail(
 ): Promise<EraseCoachingSignaturesResult> {
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
+  // Ici l'adresse était écrite telle que saisie sur la fiche. `contains` ne fait que présélectionner
+  // (ILIKE : `_` et `%` y sont des jokers) ; l'égalité se décide dans le code, l'écriture par id.
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { anonymises: 0 };
+  const candidats = await prisma.coachingSeanceSignature.findMany({
+    where: { signataireEmail: { contains: cible, mode: "insensitive" } },
+    select: { id: true, signataireEmail: true },
+  });
+  const ids = candidats
+    .filter((c) => c.signataireEmail?.trim().toLowerCase() === cible)
+    .map((c) => c.id);
+
   const maj = await prisma.coachingSeanceSignature.updateMany({
-    where: { signataireEmail: email },
+    where: { id: { in: ids } },
     data: { signataireEmail: hashedEmail, signataireNom: "Personne effacée" },
   });
 
@@ -4194,6 +4213,37 @@ export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]
 }
 
 /**
+ * Effacement par ADRESSE : la même personne peut être notée ailleurs avec son seul numéro. Une fois ses
+ * fiches vidées, plus rien ne relierait ce numéro à sa demande, et le contact partirait au CRM. Ces
+ * autres fiches sont donc DATÉES « bloquées » avant : rien n'y est effacé, rien n'en partira.
+ */
+async function bloquerAuMemeNumero(
+  fiches: readonly {
+    id: string;
+    nom: string | null;
+    prenom: string | null;
+    phoneHash: string | null;
+    effaceLe: Date | null;
+  }[],
+  bloqueLe: Date,
+): Promise<void> {
+  for (const f of fiches) {
+    if (!f.phoneHash || f.effaceLe) continue;
+    const autres = await prisma.apporteurListeInterlocuteur.findMany({
+      where: { phoneHash: f.phoneHash, id: { not: f.id }, bloqueLe: null, effaceLe: null },
+      select: { id: true, nom: true, prenom: true, modifieLe: true },
+    });
+    for (const a of autres.filter((x) => peutEtreLaMeme(f, x))) {
+      // `modifieLe` ne dit que les saisies de l'apporteur : le blocage ne le déplace pas.
+      await prisma.apporteurListeInterlocuteur.updateMany({
+        where: { id: a.id, bloqueLe: null, effaceLe: null },
+        data: { bloqueLe, modifieLe: a.modifieLe },
+      });
+    }
+  }
+}
+
+/**
  * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
  * s'appuie dessus, les garder ne servirait qu'à reconnaître la personne. La transmission passe à
@@ -4222,9 +4272,10 @@ export async function viderListeEtCarnet(
       "emailHash" in cible || "phoneHash" in cible
         ? await prisma.apporteurListeInterlocuteur.findMany({
             where: cible,
-            select: { id: true },
+            select: { id: true, nom: true, prenom: true, phoneHash: true, effaceLe: true },
           })
         : null;
+    if ("emailHash" in cible) await bloquerAuMemeNumero(fiches ?? [], effaceLe);
     // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
     const transmissions =
       "emailHash" in cible || "phoneHash" in cible

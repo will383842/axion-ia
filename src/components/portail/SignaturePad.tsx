@@ -142,7 +142,7 @@ export function SignaturePad({
         height={HAUTEUR}
         role="img"
         aria-label={label}
-        className="w-full touch-none rounded-md border border-neutral-400 bg-white"
+        className="border-border-field w-full touch-none rounded-md border bg-white"
         style={{ aspectRatio: `${LARGEUR} / ${HAUTEUR}` }}
         onPointerDown={commencer}
         onPointerMove={tracer}
@@ -172,7 +172,7 @@ export function SignaturePad({
         )}
       </div>
 
-      <p className="text-xs text-neutral-600">
+      <p className="text-fg-soft text-xs">
         Seule l&apos;image de votre signature est enregistrée. Ni la pression, ni la vitesse, ni la
         durée de votre tracé ne sont mesurées ou transmises.
       </p>

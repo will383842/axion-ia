@@ -107,3 +107,8 @@
 .p27 .x-deux h3 { margin: 0; font-weight: 800; font-size: 1.25rem; }
 .p27 .x-deux ul { display: grid; gap: 10px; margin: 0; padding-left: 1.2rem; list-style: disc; }
 @media (min-width: 900px) { .p27 .x-deux { grid-template-columns: repeat(2, 1fr); } }
+
+/* Impression : un bouton imprimé ne sert à rien. Désabonnement seulement (la feuille sert aussi à « mes données »). */
+@media print {
+  .p27[data-page="desabonnement"] :is(.l-gestes, .x-actions) { display: none; }
+}

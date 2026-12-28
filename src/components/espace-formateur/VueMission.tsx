@@ -196,14 +196,14 @@ export async function VueMission({
           </p>
         ) : null}
         {sp.erreur === "reponse" ? (
-          <p role="alert" className="text-sm font-semibold text-red-700">
+          <p role="alert" className="text-error text-sm font-semibold">
             {refusLibre
               ? "Votre réponse n'a pas pu être enregistrée : rechargez la page."
               : `Votre réponse n'a pas pu être enregistrée. Si vous refusez, indiquez le motif (${MOTIF_REFUS_MIN} caractères au moins).`}
           </p>
         ) : null}
         {sp.erreur === "1" ? (
-          <p role="alert" className="text-sm font-semibold text-red-700">
+          <p role="alert" className="text-error text-sm font-semibold">
             Votre réponse n&apos;a pas pu être enregistrée : appelez-nous ou écrivez-nous.
           </p>
         ) : null}

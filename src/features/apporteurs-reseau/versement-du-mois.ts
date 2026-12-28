@@ -34,6 +34,7 @@ import {
   type MoisCivil,
 } from "./versement-mensuel-regles";
 import { enrichirVirements, type SaisieCompte } from "./virement-compte";
+import { lireComplementsAValider } from "./complements-a-valider";
 
 export const MESSAGE_LISTE_CHANGEE = "Le montant a changé, rechargez la page.";
 
@@ -252,7 +253,10 @@ export async function lireVersementDuMois(
     enrichirVirements(virements, maintenant),
     lireReprisesEnAttente([...new Set(virements.map((v) => v.apporteurId))]),
     lireDejaVire(maintenant),
-    prisma.challengePrime.count({ where: { statut: "a_valider" } }),
+    Promise.all([
+      prisma.challengePrime.count({ where: { statut: "a_valider" } }),
+      lireComplementsAValider(),
+    ]).then(([primes, complements]) => primes + complements.length),
   ]);
   const mois = moisPrecedent(moisDuPaiement(maintenant));
   const personnes = new Map<string, PersonneDuMois>();

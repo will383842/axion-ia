@@ -9,6 +9,7 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
@@ -118,6 +119,12 @@ async function demandesDAppel(apporteurId: string, maintenant: Date) {
   }
 }
 
+/** La page de l'avenant qui attend une réponse (contrat d'abord), ou `null`. */
+async function avenantAOuvrir(apporteurId: string): Promise<"/avenant" | "/avenant-page" | null> {
+  if (await avenantAttend(apporteurId)) return "/avenant";
+  return (await avenantPageEnAttente(apporteurId)) ? "/avenant-page" : null;
+}
+
 /** Un avenant « proposé » attend l'accord (une erreur de lecture : rien). */
 async function avenantAttend(apporteurId: string): Promise<boolean> {
   try {
@@ -223,7 +230,7 @@ export async function VueAccueilV10({
         )
       : Promise.resolve(null),
     commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-    enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
+    enConsole ? Promise.resolve(null) : avenantAOuvrir(dossier.id),
     enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
     etatReelDeLaPage(dossier),
     // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
@@ -257,7 +264,7 @@ export async function VueAccueilV10({
       texte: ACCUEIL.demandeAppel,
       href: `${lienDocument(contexte, "/demandes")}${demandesAppel.ancre}`,
     });
-  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
+  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   if (demandes?.fenetreOuverte && !enConsole)

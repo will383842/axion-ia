@@ -32,8 +32,5 @@ export async function retirerParLienAction(
   if (r.motif === "limite") {
     return { etat: "erreur", message: "Trop de tentatives. Réessayez dans une heure." };
   }
-  if (r.motif === "turnstile") {
-    return { etat: "erreur", message: "La vérification anti-robot a échoué. Réessayez." };
-  }
   return { etat: "erreur", message: "Cette demande n'a pas pu être traitée." };
 }

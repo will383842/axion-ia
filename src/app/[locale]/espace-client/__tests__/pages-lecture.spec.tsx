@@ -507,7 +507,9 @@ describe("documents", () => {
 
   it("à signer : « envoyé » seulement si un lien valide existe", async () => {
     mesPieces([aSigner(true)]);
-    expect(texte(await html(Documents as Page))).toContain("Le lien vous a été envoyé par e-mail");
+    expect(texte(await html(Documents as Page))).toContain(
+      "Le lien de signature a été envoyé par e-mail",
+    );
     mesPieces([aSigner(false)]);
     expect(texte(await html(Documents as Page))).not.toContain("envoyé");
   });

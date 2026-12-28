@@ -20,6 +20,9 @@ docker run --rm \
   -e R2_ENDPOINT="$(docker exec $APP_CT printenv R2_ENDPOINT)" \
   -e BACKUP_REPORT_URL="https://axion-ia.com" \
   -e BACKUP_INGEST_SECRET="$(docker exec $APP_CT printenv BACKUP_INGEST_SECRET)" \
+  -e TELEGRAM_BOT_TOKEN="$(docker exec $APP_CT printenv TELEGRAM_BOT_TOKEN)" \
+  -e TELEGRAM_CHAT_ID="$(docker exec $APP_CT printenv TELEGRAM_CHAT_ID)" \
+  -e TELEGRAM_SUCCES=non \
   -e PLAUSIBLE_PG_CONTAINER=plausible_db-vl41qwmhr6l26bmrjzet9h02 \
   -e PLAUSIBLE_PG_USER=plausible \
   -e PLAUSIBLE_PG_DB=plausible_db \
@@ -28,10 +31,17 @@ docker run --rm \
   postgres:16-alpine \
   bash -c '
     set -e
+    # Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+    demarrage_rate() {
+      code=$?
+      [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Sauvegarde Plausible : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+    }
+    trap demarrage_rate EXIT
     apk add --no-cache aws-cli openssl curl docker-cli bash >/dev/null
     export HOSTNAME_TAG=vps
     mkdir -p /tmp/scripts
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh      -o /tmp/scripts/backup-lib.sh
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-plausible.sh -o /tmp/scripts/backup-plausible.sh
+    trap - EXIT # le script prend le relais
     bash /tmp/scripts/backup-plausible.sh --type "$BACKUP_TYPE"
   '

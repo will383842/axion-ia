@@ -16,7 +16,7 @@ import { Check, FileUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
-import { AIDE_ANTI_SPAM_FR, NON_PARTIE_FR } from "@/components/forms/aide-anti-spam";
+import { AIDE_ANTI_SPAM_FR } from "@/components/forms/aide-anti-spam";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { nouvelIdentifiantEnvoi } from "@/lib/forms/identifiant-envoi";
 
@@ -49,6 +49,9 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
+  const [sansCv, setSansCv] = React.useState(false);
+  // Anti-spam non vérifié : aucune invitation automatique ne part, on n'en promet pas.
+  const [invitationSuit, setInvitationSuit] = React.useState(false);
   const {
     widget: turnstileWidget,
     reset: resetTurnstile,
@@ -79,11 +82,9 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
       fd.set("consentVivier", consentVivier ? "true" : "false");
       // APRÈS la lecture des champs : désactivés pendant l'attente, ils
       // n'entreraient plus dans le `FormData`.
+      // Sans jeton au bout de l'attente, la candidature part quand même : le serveur
+      // l'enregistre et la marque « anti-spam non vérifié ».
       const jeton = await attendreJeton();
-      if (jeton === null) {
-        setError(NON_PARTIE_FR + AIDE_ANTI_SPAM_FR);
-        return;
-      }
       if (jeton) fd.set("cf-turnstile-response", jeton);
       const result = await submitJobApplicationAction({ ok: false, error: "" }, fd);
       if (!result.ok) {
@@ -91,6 +92,8 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
         setError(result.error || "Envoi impossible pour l'instant.");
         return;
       }
+      setInvitationSuit(invitationAuto && !result.antispamNonVerifie);
+      setSansCv(result.fichiersNonEnregistres === true);
       setDone(true);
     } catch (err) {
       // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
@@ -113,10 +116,15 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
         </div>
         <p className="font-serif text-2xl font-semibold">C&apos;est noté</p>
         <p className="text-fg mt-3 text-lg">
-          {invitationAuto
+          {invitationSuit
             ? "Nous vous écrivons dans quelques minutes pour vous proposer un échange."
-            : "Nous revenons vers vous pour vous proposer un échange."}
+            : "Nous avons bien reçu votre candidature et revenons vers vous pour vous proposer un échange."}
         </p>
+        {sansCv ? (
+          <p className="text-fg mt-3 font-semibold">
+            Votre CV n&apos;a pas pu être joint : envoyez-le à contact@axion-ia.com.
+          </p>
+        ) : null}
         <p className="text-fg-muted mt-2 text-sm">Vous pouvez fermer cette page.</p>
       </div>
     );
@@ -385,12 +393,12 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
       <div className="space-y-2">
         {turnstileWidget}
         {turnstileBlocked && !error ? (
-          <p className="text-sm text-amber-700">{AIDE_ANTI_SPAM_FR}</p>
+          <p className="text-ochre-deep text-sm">{AIDE_ANTI_SPAM_FR}</p>
         ) : null}
       </div>
 
       {error ? (
-        <p role="alert" className="text-base text-red-600">
+        <p role="alert" className="text-error text-base">
           {error}
         </p>
       ) : null}

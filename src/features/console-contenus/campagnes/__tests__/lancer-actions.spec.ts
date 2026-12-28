@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.fn();
 const redisSet = vi.fn();
+const temoins = new Map<string, string>();
+let temoinsImpossibles = false;
 const contexte = vi.fn();
 const journal = vi.fn();
 const noter = vi.fn();
@@ -21,6 +23,15 @@ vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx-essai" }
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
+  },
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => {
+    if (temoinsImpossibles) throw new Error("pas de témoin");
+    return {
+      set: (nom: string, valeur: string) => void temoins.set(nom, valeur),
+      get: (nom: string) => (temoins.has(nom) ? { value: temoins.get(nom) } : undefined),
+    };
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -79,6 +90,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
 }));
 
 import { aujourdhuiParis } from "../../dates-paris";
+import { lireSaisieNavigateur } from "../garde-saisie";
 import { confirmerLancement } from "../lancer-actions";
 import { lireLancement } from "../lire-lancer";
 import { empreinteTitres } from "../titres-pure";
@@ -141,6 +153,8 @@ beforeEach(() => {
   cleTitres = null;
   expiration = false;
   panneApresEcriture = false;
+  temoins.clear();
+  temoinsImpossibles = false;
   relire.mockImplementation(async () => campagne);
   session.mockReturnValue(utilisateur("admin"));
   redisSet.mockResolvedValue("OK");
@@ -192,7 +206,7 @@ describe("confirmerLancement — refus sans écriture", () => {
 
   it("Redis en panne", async () => {
     redisSet.mockRejectedValue(new Error("panne"));
-    await sansEcriture(/Service momentané indisponible/);
+    await sansEcriture(/Le lancement ne répond pas pour le moment : rien n'a été lancé/);
   });
 
   it.each([
@@ -499,6 +513,27 @@ describe("titres tapés mais non enregistrés", () => {
     // La zone tapée est gardée et l'adresse le signale.
     expect(u.searchParams.get("saisie")).toBe("1");
     expect(redisSet).toHaveBeenCalledWith(`f156:saisie:u1:${ID}`, zone, "EX", 600);
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("Redis en panne : message clair, saisie gardée dans le navigateur et relue", async () => {
+    redisSet.mockRejectedValue(new Error("panne"));
+    const zone = "Un tout autre sujet, tapé mais jamais enregistré ici";
+    const u = await envoyer(formulaire({ ...champs(), titres: zone }));
+    expect(erreur(u)).toBe("Enregistrez d'abord vos titres : rien n'a été lancé.");
+    expect(u.searchParams.get("saisie")).toBe("navigateur");
+    expect(await lireSaisieNavigateur("u1", ID)).toBe(zone);
+    expect(await lireSaisieNavigateur("u2", ID)).toBeUndefined();
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("Redis en panne et témoin impossible : la perte est dite", async () => {
+    redisSet.mockRejectedValue(new Error("panne"));
+    temoinsImpossibles = true;
+    const u = await envoyer(formulaire({ ...champs(), titres: `${titres[0]}` }));
+    expect(erreur(u)).toContain("Le lancement ne répond pas pour le moment");
+    expect(erreur(u)).toContain("n'ont pas pu être gardés");
+    expect(u.searchParams.get("saisie")).toBeNull();
     expect(ecrire).not.toHaveBeenCalled();
   });
 

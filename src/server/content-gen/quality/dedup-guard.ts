@@ -114,6 +114,7 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
     const cutoff = new Date(Date.now() - windowDays * 24 * 3600 * 1000);
 
     // Couche A.1 — Levenshtein 0.85 vs 5000 derniers
+    // `quality_improving` comparé aussi : un article renvoyé en correction est toujours écrit.
     // `queued` / `running` / `needs_review` comparés aussi : deux jobs créés
     // à la même minute (rafale RSS de minuit) ne se voyaient pas, chacun ne
     // regardant que ce qui était déjà publié.
@@ -121,7 +122,15 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
       where: {
         createdAt: { gte: cutoff },
         status: {
-          in: ["published", "approved", "publishing", "needs_review", "queued", "running"],
+          in: [
+            "published",
+            "approved",
+            "publishing",
+            "needs_review",
+            "quality_improving",
+            "queued",
+            "running",
+          ],
         },
         ...(input.excludeJobId ? { id: { not: input.excludeJobId } } : {}),
       },

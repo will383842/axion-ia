@@ -19,6 +19,12 @@ docker run --rm \
   postgres:16-alpine \
   bash -c '
     set -e
+    # Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+    demarrage_rate() {
+      code=$?
+      [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Bilan des sauvegardes : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+    }
+    trap demarrage_rate EXIT
     apk add --no-cache aws-cli curl bash coreutils >/dev/null
     MSGF=/tmp/digest-msg.txt
     BODY=/tmp/digest-body.txt
@@ -76,11 +82,14 @@ docker run --rm \
 
     { printf "%s\n\n" "$HEAD"; cat "$BODY"; } > "$MSGF"
 
+    trap - EXIT
+    ENVOYE=0
     if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
       curl -fsS -m 15 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
         -d "chat_id=${TELEGRAM_CHAT_ID}" -d "parse_mode=HTML" \
-        --data-urlencode "text@${MSGF}" >/dev/null 2>&1 || true
+        --data-urlencode "text@${MSGF}" >/dev/null 2>&1 && ENVOYE=1
     fi
-    echo "digest envoyé : ok=${NB_OK} warn=${NB_WARN} ko=${NB_KO}"
     cat "$MSGF"
+    if [ "$ENVOYE" -ne 1 ]; then echo "❌ digest NON envoyé : message Telegram refusé ou réglages absents"; exit 1; fi
+    echo "digest envoyé : ok=${NB_OK} warn=${NB_WARN} ko=${NB_KO}"
   '

@@ -250,6 +250,43 @@ describe("createCampaignFromWizard — contrôle au lancement", () => {
     );
   });
 
+  it("total plus élevé que celui affiché, avertissement disparu : redemandé", async () => {
+    contexteMock.mockReturnValue({
+      plafondGenerationJour: 1000,
+      dejaUtiliseJour: 0,
+      budgetJour: { valeur: 2, brideur: "test" },
+    });
+    const vu = await createCampaignFromWizard({ ...BASE });
+    if (vu.ok || !vu.confirmation) throw new Error("confirmation attendue");
+    // Le coût par contenu double ET le budget est relevé : plus aucun avertissement.
+    contexteMock.mockReturnValue({
+      plafondGenerationJour: 1000,
+      dejaUtiliseJour: 0,
+      budgetJour: { valeur: 100_000, brideur: "test" },
+      coutMaxParContenuUsd: 6,
+    });
+    const r = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants: vu.confirmation.montants },
+    });
+    if (r.ok || !r.confirmation) throw new Error("nouvelle confirmation attendue");
+    expect(r.message).toContain("Les chiffres ont changé");
+    expect(r.confirmation.phrases).toContain("Montant maximal : 900 $.");
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+
+    const sansCase = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: false, montants: r.confirmation.montants },
+    });
+    expect(sansCase.ok).toBe(false);
+    const fait = await createCampaignFromWizard({
+      ...BASE,
+      confirmationDepense: { confirmee: true, montants: r.confirmation.montants },
+    });
+    expect(fait.ok).toBe(true);
+    expect(campaignCreateMock).toHaveBeenCalledTimes(1);
+  });
+
   it("brouillon : aucun verrou", async () => {
     await createCampaignFromWizard({ ...BASE, action: "draft" });
     expect(transactionMock).not.toHaveBeenCalled();
@@ -320,6 +357,24 @@ describe("createCampaignFromWizard — liste de titres (Journée IA)", () => {
   it("liste non écrite : l'action échoue (la transaction annule la campagne)", async () => {
     upsert.mockRejectedValue(new Error("base"));
     await expect(createCampaignFromWizard(AVEC_TITRES)).rejects.toThrow("base");
+  });
+
+  it("liste de titres avec « lancer » : refusée par la validation, rien n'est créé", async () => {
+    // Base simulée complète : seul le refus de la liste peut arrêter la demande.
+    transactionMock.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $executeRaw: async () => 1,
+        coverageCampaign: {
+          findFirst: async () => null,
+          create: (a: unknown) => campaignCreateMock(a),
+        },
+        contentGenConfig: { upsert: (a: unknown) => upsert(a) },
+      }),
+    );
+    await expect(createCampaignFromWizard({ ...AVEC_TITRES, action: "launch" })).rejects.toThrow(
+      /une liste de titres exige un brouillon/,
+    );
+    expect(campaignCreateMock).not.toHaveBeenCalled();
   });
 
   it.each([

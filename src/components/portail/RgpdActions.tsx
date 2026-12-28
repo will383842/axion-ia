@@ -65,8 +65,8 @@ export function RgpdActions({
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
-      <p className="mb-4 text-sm text-gray-700">
+    <div className="border-border rounded-lg border bg-white p-4">
+      <p className="text-fg-soft mb-4 text-sm">
         Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez
         d&apos;un droit d&apos;accès à vos données personnelles et d&apos;un droit à
         l&apos;effacement. Toute demande sera traitée dans un délai maximum de 30 jours.
@@ -76,7 +76,7 @@ export function RgpdActions({
         {/* Export */}
         <div>
           {exportDone ? (
-            <p className="text-sm text-green-700">
+            <p className="text-success text-sm">
               Votre demande d&apos;accès à vos données a bien été enregistrée. Vous serez contacté
               dans les 30 jours.
             </p>
@@ -86,12 +86,12 @@ export function RgpdActions({
                 type="button"
                 onClick={handleExport}
                 disabled={isPendingExport || isPendingSuppression}
-                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="border-border-field text-fg-soft hover:bg-sand rounded-md border bg-white px-4 py-2 text-sm disabled:opacity-50"
               >
                 {isPendingExport ? "Envoi..." : "Demander l’accès à mes données"}
               </button>
               {errorExport && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="text-error mt-1 text-xs">
                   {errorExport}
                 </p>
               )}
@@ -102,7 +102,7 @@ export function RgpdActions({
         {/* Suppression */}
         <div>
           {suppressionDone ? (
-            <p className="text-sm text-green-700">
+            <p className="text-success text-sm">
               Votre demande de suppression a bien été enregistrée. Elle sera traitée dans les 30
               jours, dans le respect des obligations légales de conservation.
             </p>
@@ -112,12 +112,12 @@ export function RgpdActions({
                 type="button"
                 onClick={handleSuppression}
                 disabled={isPendingExport || isPendingSuppression}
-                className="rounded-md border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="border-error text-error hover:bg-terracotta-soft rounded-md border bg-white px-4 py-2 text-sm disabled:opacity-50"
               >
                 {isPendingSuppression ? "Envoi..." : "Demander la suppression de mes données"}
               </button>
               {errorSuppression && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="text-error mt-1 text-xs">
                   {errorSuppression}
                 </p>
               )}

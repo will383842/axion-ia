@@ -1,9 +1,17 @@
 // Titres tapés puis refusés : gardés 10 minutes pour revenir dans la zone (ils ne tiennent pas dans
 // l'adresse). Une entrée par personne et par formulaire.
+// Redis en panne au lancement : la saisie passe par un témoin du navigateur, lui aussi de 10 minutes.
+import { gunzipSync, gzipSync } from "node:zlib";
+import { cookies } from "next/headers";
 import { redis } from "@/lib/redis";
 
 const DUREE_S = 600;
 const LONGUEUR_MAX = 20000;
+
+/** Un témoin de navigateur plafonne à 4 096 octets, nom et options compris. */
+const TEMOIN_MAX = 3800;
+
+const temoin = (cible: string): string => `f156_saisie_${cible}`;
 
 const cle = (auteur: string, cible: string): string => `f156:saisie:${auteur}:${cible}`;
 
@@ -20,6 +28,49 @@ export async function garderSaisie(auteur: string, cible: string, texte: string)
 export async function lireSaisie(auteur: string, cible: string): Promise<string | undefined> {
   try {
     return (await redis.get(cle(auteur, cible))) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Secours sans Redis. `false` : saisie trop longue ou témoin impossible à poser. */
+export async function garderSaisieNavigateur(
+  auteur: string,
+  cible: string,
+  texte: string,
+): Promise<boolean> {
+  try {
+    const valeur = gzipSync(JSON.stringify([auteur, texte.slice(0, LONGUEUR_MAX)])).toString(
+      "base64url",
+    );
+    if (valeur.length > TEMOIN_MAX) return false;
+    (await cookies()).set(temoin(cible), valeur, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: DUREE_S,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Rendue à la seule personne qui l'a tapée. */
+export async function lireSaisieNavigateur(
+  auteur: string,
+  cible: string,
+): Promise<string | undefined> {
+  try {
+    const valeur = (await cookies()).get(temoin(cible))?.value;
+    if (!valeur) return undefined;
+    const lu: unknown = JSON.parse(
+      gunzipSync(Buffer.from(valeur, "base64url"), {
+        maxOutputLength: 8 * LONGUEUR_MAX,
+      }).toString("utf8"),
+    );
+    return Array.isArray(lu) && lu[0] === auteur && typeof lu[1] === "string" ? lu[1] : undefined;
   } catch {
     return undefined;
   }

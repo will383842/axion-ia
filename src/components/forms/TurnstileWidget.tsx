@@ -251,8 +251,8 @@ export function useTurnstileToken(action?: string): {
   blocked: boolean;
   /**
    * À appeler AVANT l'envoi : attend le jeton (8 s au plus), en relançant le
-   * chargement du script s'il avait échoué. `null` : aucun jeton, il ne faut pas
-   * envoyer. Chaîne vide : Turnstile n'est pas configuré (développement).
+   * chargement du script s'il avait échoué. `null` : aucun jeton ; l'appelant envoie
+   * quand même si son serveur l'accepte. Chaîne vide : Turnstile n'est pas configuré (développement).
    */
   attendreJeton: () => Promise<string | null>;
 } {
@@ -309,7 +309,7 @@ export function useTurnstileToken(action?: string): {
       await new Promise((r) => setTimeout(r, 100));
     }
     if (jetonRef.current) return jetonRef.current;
-    // L'envoi ne part pas : sans cette mesure, personne ne verrait ces blocages.
+    // Sans cette mesure, personne ne verrait ces blocages.
     // Le code et le nom du formulaire, rien sur la personne.
     trackEvent("Turnstile Sans Jeton", {
       props: { formulaire: action ?? "submit", motif: motifRef.current || "sans-reponse" },

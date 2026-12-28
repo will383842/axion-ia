@@ -10,7 +10,10 @@ import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
 import { TitresNouvelle } from "@/features/console-contenus/campagnes/Titres";
 import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
-import { lireSaisie } from "@/features/console-contenus/campagnes/garde-saisie";
+import {
+  lireSaisie,
+  lireSaisieNavigateur,
+} from "@/features/console-contenus/campagnes/garde-saisie";
 import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
@@ -128,8 +131,13 @@ export default async function PageCampagnes({
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
   const peutLancer = peutLancerCampagne(session?.user?.role);
   // Après un refus : les titres tapés reviennent dans leur zone.
-  const auteur = premier(requete["saisie"]) === "1" ? session?.user?.id : undefined;
-  const saisieLancer = auteur && aLancer ? await lireSaisie(auteur, aLancer) : undefined;
+  const garde = premier(requete["saisie"]);
+  const auteur = garde === "1" ? session?.user?.id : undefined;
+  // « navigateur » : Redis était en panne au lancement refusé.
+  const lireGardee = garde === "navigateur" ? lireSaisieNavigateur : lireSaisie;
+  const auteurLancer = garde === "navigateur" ? session?.user?.id : auteur;
+  const saisieLancer =
+    auteurLancer && aLancer ? await lireGardee(auteurLancer, aLancer) : undefined;
   const saisieNouvelle = auteur && ouvert ? await lireSaisie(auteur, "nouvelle") : undefined;
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">

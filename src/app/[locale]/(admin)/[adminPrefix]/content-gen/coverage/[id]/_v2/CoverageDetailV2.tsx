@@ -32,6 +32,8 @@ import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 import { SERVICE_SECTOR_LABELS } from "@/server/content-gen/shared/editorial-mix-rules";
 import { montantUsd } from "@/lib/montant-usd";
+import { lireReponseConfirmation } from "@/server/content-gen/campaigns/confirmation-depense";
+import type { PlanAjout } from "@/server/content-gen/campaigns/ajout";
 
 type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
 
@@ -88,6 +90,10 @@ interface CampaignData {
 interface Props {
   campaign: CampaignData;
   adminPrefix?: string;
+  /** Montants de l'ajout demandé (`?ajouter=`), sinon `null`. */
+  ajout?: PlanAjout | null;
+  /** Nombre qui vient d'être ajouté (`?ajoute=`). */
+  ajoutes?: number | null;
 }
 
 /**
@@ -157,8 +163,16 @@ function libelleIntention(cle: string): string {
   return WIZARD_SEARCH_INTENTS.find((x) => x.value === cle)?.labelFr ?? `« ${cle} »`;
 }
 
-export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactElement {
+export function CoverageDetailV2({
+  campaign,
+  adminPrefix,
+  ajout,
+  ajoutes,
+}: Props): React.ReactElement {
   const id = campaign.id;
+  const fiche = `/fr/${adminPrefix ?? "admin"}/content-gen/coverage/${id}`;
+  const peutRecevoir =
+    !campaign.archivedAt && (campaign.status === "running" || campaign.status === "paused");
 
   // Le statut passé est celui que cet écran montre : si la campagne a changé entre-temps,
   // l'action refuse au lieu de la démarrer (« rechargez la page »).
@@ -219,13 +233,13 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   }
   async function addSlots(formData: FormData) {
     "use server";
-    const delta = Number(formData.get("delta") ?? 50);
-    try {
-      await incrementCampaignTarget(id, delta);
-      return { ok: true as const };
-    } catch (e) {
-      return { ok: false as const, message: traduireErreurAction(e) };
-    }
+    const delta = Number(formData.get("delta"));
+    const r = await incrementCampaignTarget(id, delta, lireReponseConfirmation(formData)).catch(
+      (e: unknown) => ({ ok: false as const, message: traduireErreurAction(e) }),
+    );
+    if (!r.ok) return { ok: false as const, message: r.message };
+    // Retour à la fiche sans la demande : le même ajout ne se renvoie pas.
+    redirect(`${fiche}?ajoute=${delta}`);
   }
   async function archive() {
     "use server";
@@ -306,26 +320,27 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 </button>
               ) : null}
             </FormulaireAction>
-            {(campaign.status === "running" || campaign.status === "paused") && (
-              <FormulaireAction
-                action={addSlots}
-                className="flex items-center gap-[var(--space-admin-2)]"
-              >
-                <input
-                  aria-label="Nombre de villes à ajouter"
-                  type="number"
-                  name="delta"
-                  defaultValue={50}
-                  min={1}
-                  max={1000}
-                  className="admin-input"
-                  style={{ width: 70 }}
-                />
+            {peutRecevoir ? (
+              // Simple lecture : affiche les montants, n'écrit rien.
+              <form method="get" className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <label className="flex items-center gap-[var(--space-admin-2)]">
+                  Articles à ajouter
+                  <input
+                    type="number"
+                    name="ajouter"
+                    defaultValue={ajout?.ok ? ajout.nombre : 50}
+                    min={1}
+                    max={1000}
+                    required
+                    className="admin-input"
+                    style={{ width: 90 }}
+                  />
+                </label>
                 <button type="submit" className="admin-button-ghost">
-                  + Ajouter des villes
+                  Voir le coût
                 </button>
-              </FormulaireAction>
-            )}
+              </form>
+            ) : null}
             {!campaign.archivedAt &&
             !TERMINAL_CAMPAIGN_STATUSES.some((s) => s === campaign.status) ? (
               <>
@@ -384,6 +399,54 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
           </div>
         }
       />
+
+      {ajoutes ? (
+        <p role="status" className="admin-meta-block mb-[var(--space-admin-5)]">
+          {ajoutes} article{ajoutes > 1 ? "s" : ""} ajouté{ajoutes > 1 ? "s" : ""}.
+        </p>
+      ) : null}
+
+      {ajout ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <h2 className="admin-h2">Ajouter des articles</h2>
+          {ajout.ok ? (
+            <FormulaireAction action={addSlots}>
+              {ajout.depassement ? (
+                <p role="alert">
+                  <strong>Cette dépense peut dépasser le budget restant.</strong>
+                </p>
+              ) : null}
+              <ul className="admin-inline-list">
+                {ajout.avertissement.phrases.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+              <input type="hidden" name="delta" value={ajout.nombre} />
+              <input type="hidden" name="montantsAffiches" value={ajout.avertissement.montants} />
+              {/* La clé décoche la case dès que les montants changent. */}
+              <label
+                key={ajout.avertissement.montants}
+                className="my-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-2)]"
+              >
+                <input type="checkbox" name="confirmeDepense" value="oui" required />
+                Je confirme cette dépense
+              </label>
+              <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+                <button type="submit" className="admin-button">
+                  Ajouter {ajout.nombre} article{ajout.nombre > 1 ? "s" : ""}
+                </button>
+                <Link href={fiche} className="admin-link">
+                  Annuler
+                </Link>
+              </div>
+            </FormulaireAction>
+          ) : (
+            <p role="alert" className="admin-meta-block">
+              {ajout.message}
+            </p>
+          )}
+        </AdminCard>
+      ) : null}
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Avancement</h2>

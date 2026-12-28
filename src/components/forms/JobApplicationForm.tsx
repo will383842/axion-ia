@@ -24,12 +24,7 @@ import { Check, FileUp, ImageUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
-import {
-  AIDE_ANTI_SPAM_EN,
-  AIDE_ANTI_SPAM_FR,
-  NON_PARTIE_EN,
-  NON_PARTIE_FR,
-} from "@/components/forms/aide-anti-spam";
+import { AIDE_ANTI_SPAM_EN, AIDE_ANTI_SPAM_FR } from "@/components/forms/aide-anti-spam";
 import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { nouvelIdentifiantEnvoi } from "@/lib/forms/identifiant-envoi";
@@ -68,6 +63,20 @@ const STALE_EN =
  * toute la page hors de l'écran.
  */
 const FIELDSET = "min-w-0 space-y-4";
+
+/** Ce que l'écran dit quand le serveur n'a pas gardé un fichier joint. */
+const PERDUS_FR = {
+  cv: "Votre CV n'a pas pu être joint : envoyez-le à contact@axion-ia.com en indiquant la référence ci-dessous.",
+  photo:
+    "Votre photo n'a pas pu être jointe : envoyez-la à contact@axion-ia.com en indiquant la référence ci-dessous.",
+  deux: "Votre CV et votre photo n'ont pas pu être joints : envoyez-les à contact@axion-ia.com en indiquant la référence ci-dessous.",
+};
+const PERDUS_EN = {
+  cv: "Your CV could not be attached: please send it to contact@axion-ia.com with the reference below.",
+  photo:
+    "Your photo could not be attached: please send it to contact@axion-ia.com with the reference below.",
+  deux: "Your CV and photo could not be attached: please send them to contact@axion-ia.com with the reference below.",
+};
 
 /**
  * Déclencheur de sélection de fichier — patron repris À L'IDENTIQUE de
@@ -152,6 +161,7 @@ export function JobApplicationForm({
   const [domaineSuspect, setDomaineSuspect] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
+  const [perdus, setPerdus] = React.useState<"cv" | "photo" | "deux" | null>(null);
   const {
     widget: turnstileWidget,
     reset: resetTurnstile,
@@ -206,11 +216,9 @@ export function JobApplicationForm({
       fd.set("consentVivier", consentVivier ? "true" : "false");
       // APRÈS la lecture des champs : ils sont désactivés pendant l'attente, et
       // un champ désactivé n'entre pas dans un `FormData`.
+      // Sans jeton au bout de l'attente, la candidature part quand même : le serveur
+      // l'enregistre et la marque « anti-spam non vérifié ».
       const jeton = await attendreJeton();
-      if (jeton === null) {
-        setError(isFr ? NON_PARTIE_FR + AIDE_ANTI_SPAM_FR : NON_PARTIE_EN + AIDE_ANTI_SPAM_EN);
-        return;
-      }
       if (jeton) fd.set("cf-turnstile-response", jeton);
 
       const result = await submitJobApplicationAction({ ok: false, error: "" }, fd);
@@ -219,6 +227,15 @@ export function JobApplicationForm({
         setError(result.error || (isFr ? "Une erreur est survenue." : "Something went wrong."));
         return;
       }
+      setPerdus(
+        result.fichiersNonEnregistres !== true
+          ? null
+          : cvFile && photoFile
+            ? "deux"
+            : photoFile
+              ? "photo"
+              : "cv",
+      );
       setDone(result.applicationId || "");
     } catch (err) {
       // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
@@ -260,6 +277,9 @@ export function JobApplicationForm({
             ? "Merci ! Nous avons bien reçu votre candidature et revenons vers vous rapidement."
             : "Thanks! We've received your application and will get back to you shortly."}
         </p>
+        {perdus ? (
+          <p className="text-fg mt-3 font-semibold">{(isFr ? PERDUS_FR : PERDUS_EN)[perdus]}</p>
+        ) : null}
         {done ? <p className="text-fg-muted mt-2 font-mono text-xs">Réf. {done}</p> : null}
       </div>
     );
@@ -292,7 +312,7 @@ export function JobApplicationForm({
               className={FIELD}
               placeholder={isFr ? "Monteur vidéo, formateur…" : "Video editor, trainer…"}
             />
-            <p className="text-fg-muted mt-1.5 text-xs">
+            <p className="text-fg-muted mt-1.5 text-[16px]">
               {isFr
                 ? "Aucune offre ouverte ne correspond ? Dites-nous ce que vous cherchez, on garde votre dossier."
                 : "No open role matches? Tell us what you're looking for, we keep your file."}
@@ -671,7 +691,7 @@ export function JobApplicationForm({
                 onChange={(ev) => setCvName(ev.target.files?.[0]?.name ?? "")}
               />
               {cvName ? (
-                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-xs">
+                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-[16px]">
                   <Check
                     aria-hidden="true"
                     className="text-sage h-3.5 w-3.5 shrink-0"
@@ -731,13 +751,13 @@ export function JobApplicationForm({
                 disabled={submitting}
                 onChange={(ev) => setPhotoName(ev.target.files?.[0]?.name ?? "")}
               />
-              <p className="text-fg-muted mt-2 text-xs">
+              <p className="text-fg-muted mt-2 text-[16px]">
                 {isFr
                   ? "Totalement facultative : ne pas en mettre ne vous pénalise pas."
                   : "Entirely optional: leaving it out won't penalise you."}
               </p>
               {photoName ? (
-                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-xs">
+                <p className="text-fg-soft mt-2 flex items-center gap-1.5 text-[16px]">
                   <Check
                     aria-hidden="true"
                     className="text-sage h-3.5 w-3.5 shrink-0"
@@ -836,7 +856,7 @@ export function JobApplicationForm({
             (`CANDIDATURES_MOIS`) et de la notice — les trois bougent ensemble.
             Ce n'est PAS un texte de case : la version `careers-v2-2026-08-13`
             n'est pas touchée. */}
-        <p className="text-fg-muted mt-3 text-xs">
+        <p className="text-fg-muted mt-3 text-[16px]">
           Votre candidature, votre CV et votre photo sont conservés 2 ans après notre dernier
           échange, puis effacés. Vous pouvez en demander l&apos;effacement plus tôt à
           contact@axion-ia.com.

@@ -3,14 +3,15 @@
  *
  * HTML statique, SANS script : la page marche sur n'importe quel poste
  * d'entreprise, et sa CSP peut tout interdire sauf le style en ligne et le
- * formulaire vers elle-même. Charte du site : terracotta pour les boutons,
- * bleu pour les liens seulement, ivoire en fond. Vouvoiement.
+ * formulaire vers elle-même. Charte du site : orange brique pour les boutons,
+ * brique foncé pour les liens, ivoire en fond. Vouvoiement.
  *
  * ⚠️ Le jeton est dans l'adresse : aucun lien vers un autre site ne figure sur
  * la page (pas même le portail de l'OPCO, qui est dans l'e-mail) — le
  * `Referer` ne peut donc pas l'emporter ailleurs.
  */
 
+import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 import type { IssueFichier } from "./reponse";
 import type { QuestionMessage, ReponseEntreprise } from "./planning";
 
@@ -44,18 +45,18 @@ const STYLE = `
 *{box-sizing:border-box}
 body{margin:0;background:#faf8f3;color:#2a2520;font:17px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{border-bottom:1px solid #e7e1d6;padding:18px 20px;font-weight:700;font-size:20px}
-header span{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c24a1b;margin-right:10px}
+header span{display:inline-block;width:10px;height:10px;border-radius:50%;background:${COULEURS_MARQUE.terracotta};margin-right:10px}
 main{max-width:640px;margin:0 auto;padding:28px 20px 56px}
 .carte{background:#fff;border:1px solid #e7e1d6;border-radius:18px;padding:26px}
 h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:30px;line-height:1.2;margin:0 0 12px}
 p{margin:0 0 14px}
 .muted{color:#6b625a;font-size:15px}
 .bouton{display:inline-block;border:0;border-radius:999px;padding:14px 26px;font:700 17px Manrope,system-ui,sans-serif;cursor:pointer;margin:0 10px 10px 0;text-decoration:none}
-.principal{background:#c24a1b;color:#fff}
-.secondaire{background:#fff;color:#c24a1b;border:2px solid #c24a1b}
-a{color:#1a4dd9}
+.principal{background:${COULEURS_MARQUE.terracotta};color:#fff}
+.secondaire{background:#fff;color:${COULEURS_MARQUE.terracotta};border:2px solid ${COULEURS_MARQUE.terracotta}}
+a{color:${COULEURS_MARQUE["terracotta-deep"]}}
 a.bouton{color:#fff}
-a.bouton.secondaire{color:#c24a1b}
+a.bouton.secondaire{color:${COULEURS_MARQUE.terracotta}}
 label{display:block;font-weight:600;margin:14px 0 6px}
 input[type=date],input[type=file]{font:inherit;padding:10px;border:1px solid #cfc6b8;border-radius:10px;background:#fff;max-width:100%}
 .erreur{color:#a12b0c;font-weight:600}
@@ -68,8 +69,8 @@ function page(titre: string, corps: string): string {
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="robots" content="noindex, nofollow">' +
-    `<title>${echapper(titre)} — Axion-IA</title><style>${STYLE}</style></head>` +
-    `<body><header><span aria-hidden="true"></span>Axion-IA</header><main><div class="carte">${corps}</div></main></body></html>`
+    `<title>${echapper(titre)} — Axion-IA.com</title><style>${STYLE}</style></head>` +
+    `<body><header><span aria-hidden="true"></span>Axion-IA.com</header><main><div class="carte">${corps}</div></main></body></html>`
   );
 }
 

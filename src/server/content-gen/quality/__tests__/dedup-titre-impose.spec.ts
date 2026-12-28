@@ -35,6 +35,14 @@ describe("titre imposé par une campagne : l'exception de public ne joue pas", (
     expect((await checkDedup({ ...entree, excludeJobId: "j2" })).passed).toBe(false);
   });
 
+  it("même titre renvoyé en correction dans une autre campagne : refusé", async () => {
+    trouver.mockImplementation(async (a: { where: { status: { in: string[] } } }) =>
+      a.where.status.in.includes("quality_improving") ? [autrePublic] : [],
+    );
+    lire.mockResolvedValue({ inputPayload: { title: titre, offre: "Journée IA" } });
+    expect((await checkDedup({ ...entree, excludeJobId: "j2" })).passed).toBe(false);
+  });
+
   it("sans titre imposé : comportement inchangé", async () => {
     trouver.mockResolvedValue([autrePublic]);
     lire.mockResolvedValue({ inputPayload: { title: titre } });

@@ -78,7 +78,7 @@ export function FormulaireAide({
           <option value="" disabled>
             {T.choisir}
           </option>
-          {SUJETS_AIDE.map((s) => (
+          {SUJETS_AIDE.filter((s) => corps18 || s.cle !== "contestation").map((s) => (
             <option key={s.cle} value={s.cle}>
               {s.libelle}
             </option>

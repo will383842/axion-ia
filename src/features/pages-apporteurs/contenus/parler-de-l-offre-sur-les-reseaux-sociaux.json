@@ -220,7 +220,7 @@
             "dessin": "reunion"
           },
           {
-            "titre": "Un gestionnaire indépendant prudent",
+            "titre": "Un assistant administratif à son compte",
             "texte": "Avant de publier, il retire de son brouillon tout gain chiffré et renvoie simplement vers la page de La Journée IA.",
             "taille": "petite",
             "dessin": "fiche"
@@ -394,6 +394,6 @@
   "challenges": {
     "intertitre": "Publier peut-il rapporter des primes ?",
     "accent": "primes",
-    "texte": "Une entreprise venue grâce à votre publication, puis déclarée, peut acheter une Journée IA ; une fois facturée et payée, elle compte pour un challenge, dont la prime s'ajoute à la commission."
+    "texte": "Une entreprise venue grâce à votre publication, puis déclarée, peut acheter une Journée IA ; une fois facturée et payée, elle compte pour un challenge, dont une prime peut s'ajouter à la commission."
   }
 }
