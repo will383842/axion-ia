@@ -67,28 +67,50 @@ echo "→ Export ClickHouse (${PLAUSIBLE_CH_CONTAINER}/${PLAUSIBLE_CH_DB})"
 CH_AUTH=""
 [ -n "${PLAUSIBLE_CH_USER:-}" ] && CH_AUTH="--user ${PLAUSIBLE_CH_USER}"
 [ -n "${PLAUSIBLE_CH_PASSWORD:-}" ] && CH_AUTH="${CH_AUTH} --password ${PLAUSIBLE_CH_PASSWORD}"
-# Dump logique de toutes les tables du schéma events (TabSeparated + CREATE).
-if docker exec "${PLAUSIBLE_CH_CONTAINER}" sh -c \
-     "clickhouse-client ${CH_AUTH} --query \"SHOW TABLES FROM ${PLAUSIBLE_CH_DB}\"" 2>/dev/null > "${WORK_DIR}/ch_tables.txt"; then
-  {
-    while IFS= read -r tbl; do
-      [ -z "${tbl}" ] && continue
-      docker exec "${PLAUSIBLE_CH_CONTAINER}" sh -c \
-        "clickhouse-client ${CH_AUTH} --query \"SHOW CREATE TABLE ${PLAUSIBLE_CH_DB}.${tbl}\" --format TSVRaw" 2>/dev/null
-      echo ";"
-      docker exec "${PLAUSIBLE_CH_CONTAINER}" sh -c \
-        "clickhouse-client ${CH_AUTH} --query \"SELECT * FROM ${PLAUSIBLE_CH_DB}.${tbl} FORMAT Native\"" 2>/dev/null \
-        | base64 > "${WORK_DIR}/ch_${tbl}.native.b64" || true
-    done < "${WORK_DIR}/ch_tables.txt"
-  } > "${WORK_DIR}/ch_schema.sql"
-  tar -C "${WORK_DIR}" -cf - ch_schema.sql ch_tables.txt $(cd "${WORK_DIR}" && ls ch_*.native.b64 2>/dev/null) \
+ch_requete() {
+  docker exec "${PLAUSIBLE_CH_CONTAINER}" sh -c "clickhouse-client ${CH_AUTH} --query \"$1\"" 2>/dev/null
+}
+# Export logique : un CREATE par objet, ses données au format Native, et `ch_lignes.tsv`
+# (table, moteur, lignes attendues) que le test de restauration compare à ce qu'il a relu.
+# ⚠️ ClickHouse masque le mot de passe des dictionnaires dans les CREATE : voir
+# `docs/runbooks/R33-disaster-recovery-cold-start.md`, étape 4, avant toute restauration.
+if ch_requete "SHOW TABLES FROM ${PLAUSIBLE_CH_DB}" > "${WORK_DIR}/ch_tables.txt"; then
+  CH_INCOMPLETES=0
+  ch_requete "SELECT name, engine FROM system.tables WHERE database = '${PLAUSIBLE_CH_DB}'" \
+    > "${WORK_DIR}/ch_moteurs.tsv" || true
+  : > "${WORK_DIR}/ch_lignes.tsv"
+  while IFS= read -r tbl; do
+    [ -z "${tbl}" ] && continue
+    ch_requete "SHOW CREATE TABLE ${PLAUSIBLE_CH_DB}.${tbl} FORMAT TSVRaw" >> "${WORK_DIR}/ch_schema.sql"
+    echo ";" >> "${WORK_DIR}/ch_schema.sql"
+    moteur="$(awk -F'\t' -v t="${tbl}" '$1 == t {print $2}' "${WORK_DIR}/ch_moteurs.tsv")"
+    # Un dictionnaire et une vue se remplissent tout seuls : rien à compter, rien à perdre.
+    case "${moteur}" in Dictionary | *View) donnees=0 ;; *) donnees=1 ;; esac
+    # Compté AVANT l'export : le trafic ne peut qu'ajouter des lignes entre les deux.
+    if [ "${donnees}" -eq 1 ]; then
+      requete="$(requete_compte_clickhouse "${moteur}" "${PLAUSIBLE_CH_DB}.${tbl}")"
+      lignes=""
+      [ -n "${requete}" ] && lignes="$(ch_requete "${requete}" || true)"
+      printf '%s\t%s\t%s\n' "${tbl}" "${moteur}" "${lignes:-inconnu}" >> "${WORK_DIR}/ch_lignes.tsv"
+    fi
+    if ! ch_requete "SELECT * FROM ${PLAUSIBLE_CH_DB}.${tbl} FORMAT Native" \
+      | base64 > "${WORK_DIR}/ch_${tbl}.native.b64" && [ "${donnees}" -eq 1 ]; then
+      CH_INCOMPLETES=$((CH_INCOMPLETES + 1))
+    fi
+  done < "${WORK_DIR}/ch_tables.txt"
+  tar -C "${WORK_DIR}" -cf - ch_schema.sql ch_tables.txt ch_lignes.tsv $(cd "${WORK_DIR}" && ls ch_*.native.b64 2>/dev/null) \
     | gzip -9 | encrypt_aes > "${WORK_DIR}/${CH_NAME}"
+  # Une table non lue ne jette pas les autres, mais ne passe plus pour une réussite.
+  CH_STATUT="success" CH_RAISON="" CH_SIGNE="✅"
+  if [ "${CH_INCOMPLETES}" -gt 0 ]; then
+    CH_STATUT="warning" CH_RAISON="export_incomplet_${CH_INCOMPLETES}_table" CH_SIGNE="⚠️ export incomplet (${CH_INCOMPLETES} table) :"
+  fi
   CH_BYTES=$(stat -c%s "${WORK_DIR}/${CH_NAME}")
   CH_KEY="plausible/ch/${BACKUP_TYPE}/${CH_NAME}"
   upload_r2 "${WORK_DIR}/${CH_NAME}" "${R2_BUCKET_NAME}" "${CH_KEY}" \
     && prune_r2 "${R2_BUCKET_NAME}" "plausible/ch/${BACKUP_TYPE}/" "${RETENTION_COUNT}" \
-    && report_backup_run "success" "${CH_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${CH_KEY}" \
-    && echo "  ✅ ClickHouse OK ($(du -h "${WORK_DIR}/${CH_NAME}" | cut -f1))" \
+    && report_backup_run "${CH_STATUT}" "${CH_BYTES}" "$(( $(date +%s) - START_TS ))" "r2" "${CH_KEY}" "${CH_RAISON}" \
+    && echo "  ${CH_SIGNE} ClickHouse ($(du -h "${WORK_DIR}/${CH_NAME}" | cut -f1))" \
     || record_fail "ch_r2_upload"
 else
   record_fail "plausible_ch_export_failed"

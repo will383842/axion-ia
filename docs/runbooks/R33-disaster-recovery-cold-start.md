@@ -255,7 +255,17 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
 - **Fichiers utilisateurs** : `files/daily/*.tar.gz.enc` → détar dans les volumes `cv-storage`,
   `console-docs` et le bind `/var/data/reviews-media`.
 - **Docuseal** (signatures) : `docuseal/daily/*.tar.gz.enc` → détar dans le volume docuseal.
-- **Plausible** (non bloquant) : `plausible/pg/*` + `plausible/ch/*`.
+- **Plausible** (non bloquant) : `plausible/pg/*` + `plausible/ch/*`. Trois points, vérifiés le 2026-12-28 :
+  - Postgres : utiliser le `pg_restore` de l'image `postgres:16-alpine`. Une version 17 ou plus récente
+    affiche une erreur `transaction_timeout` sur un serveur 16 (sans perte de données).
+  - ClickHouse : dans `ch_schema.sql`, le mot de passe des trois dictionnaires est masqué par ClickHouse.
+    **Avant** de créer les objets, remplacer `PASSWORD '[HIDDEN]'` par le mot de passe du nouveau serveur
+    (coffre de secrets). Sinon `events_v2` et `sessions_v2` refusent toute ligne (code 516), restaurées ou
+    nouvelles. Suivre l'ordre de `ch_tables.txt` : `scripts/restore-plausible-clickhouse-test-r2.sh`
+    montre les gestes exacts.
+  - ClickHouse : les fonctions SQL créées par Plausible (`acquisition_channel*`,
+    `createCustomEventArray`) ne sont pas dans la copie. Elles ne contiennent aucune donnée et la
+    restauration s'en passe, mais une future migration de Plausible peut les attendre.
 - **Redis** : non sauvegardé (files reconstructibles) — rien à restaurer.
 
 ### Étape 5 — DNS + vérifs

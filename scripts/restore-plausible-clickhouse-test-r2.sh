@@ -5,10 +5,16 @@
 # tar : `ch_tables.txt` (noms), `ch_schema.sql` (un CREATE par table, dans le même ordre, séparés par
 # une ligne « ; ») et `ch_<table>.native.b64` (données au format Native, en base64).
 #
-# ⚠️ La sauvegarde tolère l'échec d'un SELECT (`|| true`) : une table vide dans la copie ne se distingue
-# pas d'une table non lue, et un export interrompu garde une partie des lignes. D'où trois contrôles : au
-# moins un événement ET une session, les derniers à moins de 72 h de la copie, et le nombre de tables vides
-# affiché.
+# Depuis le 2026-12-28, `ch_lignes.tsv` donne en plus les lignes attendues par table : chaque table relue
+# doit en avoir AU MOINS autant (le trafic en ajoute pendant la sauvegarde). Une copie plus ancienne ne l'a
+# pas : une table vide ne s'y distingue pas d'une table non lue. D'où trois contrôles gardés pour toutes :
+# au moins un événement ET une session, les derniers à moins de 72 h de la copie, et le nombre de tables
+# vides affiché.
+#
+# ⚠️ ClickHouse masque le mot de passe des dictionnaires dans la copie (`PASSWORD '[HIDDEN]'`). Laissé tel
+# quel, il fait refuser les données de `events_v2` et `sessions_v2`, dont une colonne calculée lit ces
+# dictionnaires (code 516, échec du 2026-12-28). On fait donc ici le geste d'une vraie reprise : le
+# remplacer par le mot de passe du nouveau serveur.
 #
 # Variables : R2_*, BACKUP_ENCRYPTION_PASSPHRASE. Demande docker et jq.
 set -euo pipefail
@@ -49,10 +55,23 @@ for i in "${!TABLES[@]}"; do
 done
 
 echo "── 3/4 · restauration dans un ClickHouse jetable, sans réseau"
-docker run -d --name "${CONTENEUR}" --network none "${IMAGE}" >/dev/null 2>&1 ||
+# Hexadécimal : sans danger dans `sed`. Le client du conteneur lit la même variable.
+MOT_DE_PASSE="$(openssl rand -hex 16)"
+sed -i "/^CREATE DICTIONARY /,\$ s/ PASSWORD '\[HIDDEN\]'/ PASSWORD '${MOT_DE_PASSE}'/" "${WORK}"/ordres/*.sql
+docker run -d --name "${CONTENEUR}" --network none -e CLICKHOUSE_USER=default \
+  -e CLICKHOUSE_PASSWORD="${MOT_DE_PASSE}" "${IMAGE}" >/dev/null 2>&1 ||
   echec clickhouse_indisponible "Le ClickHouse jetable n'a pas démarré"
-# Aucun message brut de ClickHouse : il peut citer des données.
-ch() { docker exec -i "${CONTENEUR}" clickhouse-client "$@" 2>/dev/null; }
+# Aucun message brut de ClickHouse : il peut citer des données. `cause_clickhouse` n'en lit que le numéro.
+ch() { docker exec -i "${CONTENEUR}" clickhouse-client "$@" 2>"${WORK}/ch.err"; }
+cause_clickhouse() { # « code ClickHouse 516 (AUTHENTICATION_FAILED) » ; le nom vient du serveur, pas du message
+  local code nom
+  code="$(sed -nE 's/^(Error on processing query: )?Code: ([0-9]{1,4})\. DB::.*/\2/p' "${WORK}/ch.err" | head -1)"
+  [ -n "${code}" ] || { echo "sans code ClickHouse"; return 0; }
+  nom="$(ch --query "SELECT errorCodeToName(${code})" </dev/null || true)"
+  [[ "${nom}" =~ ^[A-Z0-9_]+$ ]] || nom="nom inconnu"
+  echo "code ClickHouse ${code} (${nom})"
+}
+objet() { objet_public "$(sed -nE '1s/^CREATE ([A-Z ]+) .*/\1/p' "${WORK}/ordres/$1.sql")" "${TABLES[$1]}"; }
 pret=0
 for _ in $(seq 1 60); do
   if ch --query "SELECT 1" >/dev/null; then pret=1; break; fi
@@ -65,21 +84,25 @@ ch --query "CREATE DATABASE IF NOT EXISTS ${BASE}" ||
 # creer <genre…> : crée les objets de ces genres. Plusieurs passages, car une colonne peut lire un
 # dictionnaire créé plus loin dans l'ordre alphabétique.
 creer() {
-  local reste=() suivant=() i
+  local reste=() suivant=() i cause
   for i in "${!TABLES[@]}"; do
     if grep -qE "^CREATE ($1) " < <(head -1 "${WORK}/ordres/${i}.sql"); then reste+=("$i"); fi
   done
   while [ "${#reste[@]}" -gt 0 ]; do
-    suivant=()
+    suivant=() cause=""
     for i in "${reste[@]}"; do
-      ch --multiquery <"${WORK}/ordres/${i}.sql" >/dev/null || suivant+=("$i")
+      ch --multiquery <"${WORK}/ordres/${i}.sql" >/dev/null && continue
+      suivant+=("$i")
+      [ -n "${cause}" ] || cause="$(objet "$i") : $(cause_clickhouse)"
     done
     [ "${#suivant[@]}" -lt "${#reste[@]}" ] ||
-      echec restauration_en_erreur "${#suivant[@]} table(s) n'ont pas pu être recréées"
+      echec restauration_en_erreur "${#suivant[@]} objet(s) non recréé(s) ; premier : ${cause}"
     reste=("${suivant[@]}")
   done
 }
 creer "TABLE|DICTIONARY"
+# Sans fusion, chaque table garde exactement les lignes de la copie : les comptes sont comparables.
+ch --query "SYSTEM STOP MERGES" || echec clickhouse_indisponible "Réglage refusé : $(cause_clickhouse)"
 # Les données ne vont que dans les vraies tables : un dictionnaire se remplit tout seul.
 CHARGEES=0
 for i in "${!TABLES[@]}"; do
@@ -87,8 +110,8 @@ for i in "${!TABLES[@]}"; do
   t="${TABLES[$i]}"
   [ -s "${WORK}/copie/ch_${t}.native.b64" ] || continue
   base64 -d "${WORK}/copie/ch_${t}.native.b64" |
-    ch --max_partitions_per_insert_block 0 --query "INSERT INTO ${BASE}.${t} FORMAT Native" ||
-    echec restauration_en_erreur "Les données d'une table ont été refusées"
+    ch --max_partitions_per_insert_block 0 --optimize_on_insert 0 --query "INSERT INTO ${BASE}.${t} FORMAT Native" ||
+    echec restauration_en_erreur "Données refusées, $(objet "$i") : $(cause_clickhouse)"
   CHARGEES=$((CHARGEES + 1))
 done
 # Après les données : une vue matérialisée posée avant les compterait deux fois.
@@ -98,6 +121,29 @@ echo "   ${CHARGEES} table(s) rechargée(s)"
 echo "── 4/4 · contenu"
 VIDES="$(ch --query "SELECT count() FROM system.tables WHERE database = '${BASE}' AND total_rows = 0" || true)"
 echo "   ${VIDES:-?} table(s) vide(s)"
+if [ -f "${WORK}/copie/ch_lignes.tsv" ]; then
+  COMPAREES=0
+  INCONNUES=0
+  while IFS=$'\t' read -r t moteur attendu; do
+    [[ "${t}" =~ ^[A-Za-z0-9_]+$ && "${moteur}" =~ ^[A-Za-z]*$ ]] ||
+      echec copie_incomplete "Liste des lignes attendues illisible"
+    if ! [[ "${attendu}" =~ ^-?[0-9]+$ ]]; then
+      INCONNUES=$((INCONNUES + 1))
+      continue
+    fi
+    n="$(ch --query "$(requete_compte_clickhouse "${moteur}" "${BASE}.${t}")" </dev/null || true)"
+    [[ "${n}" =~ ^-?[0-9]+$ ]] ||
+      echec table_absente "Comptage impossible, $(objet_public TABLE "${t}") : $(cause_clickhouse)"
+    [ "${n}" -ge "${attendu}" ] ||
+      echec lignes_manquantes "$(objet_public TABLE "${t}") : ${n} ligne(s) relue(s), ${attendu} attendue(s)"
+    COMPAREES=$((COMPAREES + 1))
+  done <"${WORK}/copie/ch_lignes.tsv"
+  echo "   ${COMPAREES} table(s) au complet"
+  [ "${INCONNUES}" -eq 0 ] ||
+    echo "::warning::${INCONNUES} table(s) dont la sauvegarde n'a pas pu compter les lignes"
+else
+  echo "   copie sans nombre de lignes attendu : comparaison impossible"
+fi
 TOTAL=0
 # <table>:<colonne de date>
 for paire in events_v2:timestamp sessions_v2:start; do
