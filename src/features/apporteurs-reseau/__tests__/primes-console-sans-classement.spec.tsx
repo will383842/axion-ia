@@ -26,7 +26,6 @@ vi.mock("@/features/dossier-client/acces", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   creerPrimeManuelleAction: vi.fn(),
-  enregistrerAccordRecuAction: vi.fn(),
   corrigerMontantPrimeAction: vi.fn(),
   deciderJourneeAction: vi.fn(),
   ramenerAuNiveauAction: vi.fn(),

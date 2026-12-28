@@ -29,7 +29,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
-import { acceptationSuffisante, enregistrerAccordRecu } from "./acceptation-reglement";
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
@@ -3017,39 +3017,4 @@ export async function appliquerAmeliorationAction(fd: FormData): Promise<void> {
     );
   revalidatePath(fiche);
   redirect(`${fiche}?retour=ameliore`);
-}
-
-/** Accord au règlement reçu par e-mail, pour la personne d'une prime de ce challenge. */
-export async function enregistrerAccordRecuAction(fd: FormData): Promise<void> {
-  const challengeId = texte(fd, "challengeId");
-  const retour = primesListe(challengeId);
-  const s = await sessionPrime();
-  if (!s.ok) return redirect(`${retour}?erreur=${s.code}`);
-  const id = texte(fd, "id");
-  if (!UUID.test(id) || !UUID.test(challengeId)) return redirect(`${retour}?erreur=inconnu`);
-  if (texte(fd, "confirmer") !== "oui") return redirect(`${retour}?erreur=accord_non_confirme`);
-  let ok = false;
-  try {
-    const prime = await prisma.challengePrime.findUnique({
-      where: { id },
-      select: { challengeId: true, apporteurId: true },
-    });
-    if (prime && prime.challengeId === challengeId) {
-      ok = (
-        await enregistrerAccordRecu({
-          challengeId,
-          apporteurId: prime.apporteurId,
-          adminId: s.adminId,
-        })
-      ).ok;
-      if (ok) await tracer("challenge.accord_recu", id, s.adminId, { challengeId });
-    }
-  } catch (err) {
-    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
-      tags: { action: "apporteurs-challenge-accord-recu" },
-    });
-  }
-  if (!ok) return redirect(`${retour}?erreur=accord_indisponible`);
-  revalidatePath(retour);
-  redirect(`${retour}?retour=accord_recu`);
 }

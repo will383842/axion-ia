@@ -196,12 +196,12 @@ export const IMPLEMENTATION_EXPERTISES: ReadonlyArray<ExpertiseDomain> = [
     title: "RH & recrutement",
     intro: "Recruter plus vite, mieux onboarder, libérer les RH.",
     items: [
-      "Tri, présélection et matching de CV",
-      "Réponses automatiques et suivi des candidats",
+      "Résumé des CV selon votre grille",
+      "Réponses préparées et suivi des candidats",
       "Onboarding et offboarding automatisés",
       "Assistant RH interne (questions, procédures, congés)",
       "Formation interne et montée en compétences",
-      "Critères de tri explicites, traçables et révisables par vos RH",
+      "Grille de lecture écrite et révisable par vos RH",
     ],
   },
   {

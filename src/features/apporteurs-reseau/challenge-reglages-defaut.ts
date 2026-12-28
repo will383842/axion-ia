@@ -112,7 +112,7 @@ export const DEFINITIONS_REGLAGES = {
     defaut: 60,
   },
   marches_max: {
-    libelle: "Nombre maximum de marches d'un challenge",
+    libelle: "Nombre maximum de niveaux d'un challenge",
     aide: "De 1 à 10.",
     type: "entier",
     min: 1,

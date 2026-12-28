@@ -311,13 +311,13 @@
     "intertitre": "Et après le passage des agents ?",
     "accent": "agents",
     "espace": "Factures, contrats, plannings : le sujet a pris ? Déclarez la société de nettoyage depuis votre espace personnel.",
-    "pageWeb": "Le gérant toujours sur la route consulte votre page web depuis son téléphone et vous écrit de là.",
+    "pageWeb": "Le gérant, toujours sur la route, consulte votre page web depuis son téléphone et vous écrit de là.",
     "carte": "Une carte à imprimer passe facilement de la main à la main à l'entrée d'un chantier de nettoyage."
   },
   "challenges": {
     "intertitre": "Un challenge dans le monde de la propreté ?",
     "accent": "propreté",
-    "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et la prime s'ajoute."
+    "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et une prime peut s'ajouter."
   },
   "premierClient": {
     "intertitre": "Où trouver le dirigeant d'une entreprise de nettoyage ?",
@@ -325,7 +325,7 @@
     "connaissances": "L'entreprise qui entretient vos bureaux a un responsable que vous croisez déjà. Demandez-lui de transmettre un flyer à sa direction.",
     "visites": "Ces entreprises ont un siège, souvent en zone d'activités. Passez en milieu de matinée, quand les équipes du matin sont rentrées, et laissez un flyer."
   },
-  "questionsIntertitre": "Quelles réponses avant de présenter la propreté ?",
+  "questionsIntertitre": "Que vérifier avant de parler à une société de propreté ?",
   "questions": [
     {
       "question": "Comment présenter une formation à l'IA à une société de nettoyage ?",
@@ -409,7 +409,7 @@
     },
     {
       "question": "Une entreprise de propreté à plusieurs agences intéresse-t-elle Axion-IA.com ?",
-      "reponse": "Oui, les structures jusqu'à plusieurs agences sont concernées. Indiquez dans la déclaration l'établissement où vous avez rencontré votre contact. Demandez aussi qui décide.",
+      "reponse": "Oui, une entreprise à plusieurs agences est concernée. Indiquez dans la déclaration l'établissement où vous avez rencontré votre contact, puis demandez qui décide.",
       "sources": [
         {
           "type": "site",

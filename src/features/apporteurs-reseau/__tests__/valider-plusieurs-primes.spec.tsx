@@ -38,7 +38,6 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   retablirPrimeAction: vi.fn(),
   retirerCorrectionAction: vi.fn(),
   creerPrimeManuelleAction: vi.fn(),
-  enregistrerAccordRecuAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
   accordsManquants: async () => new Set<string>(),

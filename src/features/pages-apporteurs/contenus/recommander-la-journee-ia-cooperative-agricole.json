@@ -279,14 +279,14 @@
   "vitrine": {
     "intertitre": "Comment présenter la coopérative à votre tour ?",
     "accent": "coopérative",
-    "espace": "La direction partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
+    "espace": "Quand la direction est partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
     "pageWeb": "Avant le prochain conseil, la direction peut partager votre page web pour dire qui propose ce contact.",
     "carte": "Au dépôt comme au champ, une carte à imprimer évite de dicter vos coordonnées entre deux livraisons."
   },
   "challenges": {
     "intertitre": "Quel challenge autour des coopératives agricoles ?",
     "accent": "coopératives",
-    "texte": "Conseillers, fournisseurs ou voisins d'une coopérative : un challenge se suit à votre rythme. Les Journées IA facturées puis payées comptent, la prime complète la commission, et le règlement figure dans votre espace."
+    "texte": "Conseillers, fournisseurs ou voisins d'une coopérative : un challenge se suit à votre rythme. Les Journées IA facturées puis payées comptent, une prime peut compléter la commission, et le règlement figure dans votre espace."
   },
   "premierClient": {
     "intertitre": "Qui rencontrer dans une coopérative ?",
@@ -394,7 +394,7 @@
     },
     {
       "question": "Que faire quand le directeur d'une coopérative céréalière est intéressé ?",
-      "reponse": "Demandez-lui qui doit consulter le conseil, puis obtenez son accord pour transmettre ses coordonnées à Axion-IA.com. Axion-IA.com prend la suite.",
+      "reponse": "Demandez-lui qui doit consulter le conseil, puis obtenez son accord pour transmettre ses coordonnées à Axion-IA.com. La société prend la suite.",
       "sources": [
         {
           "type": "plan12A",

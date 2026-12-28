@@ -89,15 +89,15 @@
         ],
         "bulles": [
           {
-            "question": "Bonjour Madame, nous avions travaillé ensemble sur vos plannings. Une équipe propose une journée sur l'IA dans les entreprises. Puis-je lui transmettre vos coordonnées ?",
+            "question": "Bonjour Madame, nous avions travaillé ensemble sur vos plannings. Axion-IA.com propose une journée sur l'IA dans les entreprises. Puis-je lui transmettre vos coordonnées ?",
             "origine": "piste"
           },
           {
-            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez des heures passées en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
+            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez des heures passées en saisie. Puis-je donner votre nom à Axion-IA.com, qui forme les équipes sur place ?",
             "origine": "piste"
           },
           {
-            "question": "Bonjour, nous sommes voisins de zone. Si le sujet de l'IA vous intéresse, je vous propose de vous présenter à Axion-IA.com. Êtes-vous d'accord ?",
+            "question": "Bonjour, nous sommes dans la même zone d'activité. Si le sujet de l'IA vous intéresse, je vous propose de vous présenter à Axion-IA.com. Êtes-vous d'accord ?",
             "origine": "piste"
           }
         ]
@@ -267,7 +267,7 @@
   "challenges": {
     "intertitre": "Votre message peut-il mener à une prime ?",
     "accent": "prime",
-    "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : sa prime s'ajoute à votre commission, selon le règlement publié dans votre espace."
+    "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : une prime peut s'ajouter à votre commission, selon le règlement publié dans votre espace."
   },
   "premierClient": {
     "intertitre": "Et si vous remettiez le message en main propre ?",
@@ -288,7 +288,7 @@
       ]
     },
     {
-      "question": "Quel objet mettre à un e-mail qui présente un dirigeant à Axion-IA.com ?",
+      "question": "Quel objet mettre à un e-mail qui demande son accord à un dirigeant ?",
       "reponse": "Un objet qui reprend votre lien, comme « Suite à notre discussion au club ». Il rappelle qui écrit et pourquoi, sans ressembler à une publicité.",
       "sources": [
         {

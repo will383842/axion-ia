@@ -295,7 +295,7 @@
     "intertitre": "Quel matériel faut-il pour débuter ?",
     "accent": "pour débuter",
     "connaissances": "Pas de stock ni de démonstration à préparer. Un flyer donné à un dirigeant de votre entourage suffit pour ouvrir la discussion.",
-    "visites": "Un revendeur installe un logiciel ; vous, vous présentez un document. La visite est courte et le dirigeant le lit à son rythme."
+    "visites": "Un revendeur installe un logiciel ; vous, vous laissez un flyer. La visite est courte et le dirigeant le lit à son rythme."
   },
   "questionsIntertitre": "Peut-on tenir les deux rôles à la fois ?",
   "questions": [
@@ -420,6 +420,6 @@
   "challenges": {
     "intertitre": "Un challenge sans rien avoir à revendre ?",
     "accent": "challenge",
-    "texte": "Un revendeur gagne sur sa marge ; vous, sur votre commission et, si le règlement du challenge est rempli, sur une prime en plus. Rien à acheter ni à stocker : seules les Journées IA payées comptent."
+    "texte": "Un revendeur gagne sur sa marge ; vous, sur votre commission et, si les conditions du challenge sont remplies, sur une prime en plus. Rien à acheter ni à stocker : seules les Journées IA payées comptent."
   }
 }

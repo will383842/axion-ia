@@ -16,7 +16,7 @@
   "sections": [
     {
       "id": "sens",
-      "intertitre": "Qu'appelle-t-on ici aller chercher des clients ?",
+      "intertitre": "Que veut dire, ici, aller chercher des clients ?",
       "accent": "clients",
       "fond": "sable",
       "bloc": {
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "question": "Un apporteur d'affaires discret peut-il rester inactif plusieurs mois ?",
+      "question": "Un apporteur d'affaires peut-il rester inactif plusieurs mois ?",
       "reponse": "Oui, l'absence d'activité, quelle qu'en soit la durée, n'est pas un manquement. Vous reprenez quand une occasion se présente, sans justification.",
       "sources": [
         {

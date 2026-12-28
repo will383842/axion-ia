@@ -34,15 +34,21 @@ export interface CompteDemandes {
 
 const ZERO: CompteDemandes = { maintenant: 0, nonRecontactes: 0 };
 
+/** `propagerPanne` : un écran qui doit dire « indisponible » reçoit l'erreur au lieu d'un zéro. */
+export interface OptionsCompte {
+  propagerPanne?: boolean;
+}
+
 export async function compterDemandesARappeler(
   maintenant: Date,
   db: Db = prisma,
+  options: OptionsCompte = {},
 ): Promise<CompteDemandes> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return ZERO;
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel, db))) {
       return {
-        maintenant: await compterPastilleDemandes(maintenant, db as never),
+        maintenant: await compterPastilleDemandes(maintenant, db as never, options),
         nonRecontactes: 0,
       };
     }
@@ -108,7 +114,8 @@ export async function compterDemandesARappeler(
       }
     }
     return { maintenant: aRappeler, nonRecontactes };
-  } catch {
+  } catch (e) {
+    if (options.propagerPanne) throw e;
     return ZERO;
   }
 }
@@ -139,6 +146,7 @@ async function compteFileAppelsEnCache(maintenant: Date, db: Db): Promise<Compte
 export async function compterDemandesNav(
   maintenant: Date,
   db: Db = prisma,
+  options: OptionsCompte = {},
 ): Promise<CompteDemandes> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return ZERO;
   // Une seule lecture d'interrupteurs, comme avant : `console_appels` y est ajouté. Allumé, la pastille compte les
@@ -150,17 +158,19 @@ export async function compterDemandesNav(
       db,
     );
   } catch {
-    return compterDemandesARappeler(maintenant, db);
+    return compterDemandesARappeler(maintenant, db, options);
   }
   if (etats[CLES_EQUIPE.consoleAppels].actif) {
     try {
       return await compteFileAppelsEnCache(maintenant, db);
-    } catch {
-      return compterDemandesARappeler(maintenant, db);
+    } catch (e) {
+      // L'ancien calcul rend un autre nombre : l'écran qui sait dire « indisponible » le dit.
+      if (options.propagerPanne) throw e;
+      return compterDemandesARappeler(maintenant, db, options);
     }
   }
   // Calcul de `base` hors de tout `try` : un échec plus bas ne le rejoue pas (`compterDemandesARappeler` se protège seul).
-  const base = await compterDemandesARappeler(maintenant, db);
+  const base = await compterDemandesARappeler(maintenant, db, options);
   if (!etats[CLES_EQUIPE.gardeDemandes].actif) return base;
   try {
     const g = await compterGardesAFaire(db);
@@ -168,7 +178,8 @@ export async function compterDemandesNav(
       maintenant: base.maintenant + g.aAppeler,
       nonRecontactes: base.nonRecontactes + g.aAppeler,
     };
-  } catch {
+  } catch (e) {
+    if (options.propagerPanne) throw e;
     return base;
   }
 }
