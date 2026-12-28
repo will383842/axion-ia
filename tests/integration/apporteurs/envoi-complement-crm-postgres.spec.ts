@@ -151,4 +151,26 @@ describe("envoi des compléments sur PostgreSQL", () => {
     const lues = await lireComplementsNonTransmis();
     expect(lues.find((c) => c.id === l.id)).toMatchObject({ motif: "etablissement" });
   });
+
+  it("effacement demandé par la personne présentée : close, rien d'envoyé, valeur gardée", async () => {
+    const hash = hashEmailForLookup(`efface-${essai}@exemple.test`)!;
+    await prisma.presentationEntreprise.update({
+      where: { id: presentationId },
+      data: { personneEmailHash: hash },
+    });
+    await prisma.emailOpposition.create({
+      data: { emailHash: hash, source: "essai", effacementDemandeLe: new Date() },
+    });
+    const l = await complement("page_linkedin", "https://www.linkedin.com/company/autre");
+    const t = await complement("telephone", "01 23 45 67 89");
+    corps.length = 0;
+    await balayerComplementsReseau(new Date());
+    expect(corps).toHaveLength(0);
+    for (const { id } of [l, t]) {
+      const lue = await prisma.presentationComplement.findUniqueOrThrow({ where: { id } });
+      expect(lue).toMatchObject({ dernierCode: "effacement" });
+      expect(lue.refuseLe).not.toBeNull();
+      expect(lue.valeur).not.toBeNull();
+    }
+  });
 });
