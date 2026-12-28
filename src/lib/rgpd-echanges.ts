@@ -101,6 +101,10 @@ const AVERTISSEMENT_ILLISIBLE =
   "reponsesRecues : le texte d'une ou plusieurs de vos réponses est illisible au moment de l'export — " +
   "cette rubrique est incomplète. Écrivez à contact@axion-ia.com pour une vérification manuelle.";
 
+const AVERTISSEMENT_NON_RANGE_ILLISIBLE =
+  "emailsNonRanges : le texte d'un ou plusieurs messages est illisible au moment de l'export ; " +
+  "cette rubrique est incomplète. Demandez une vérification manuelle (adresse : `notice.contactDpo`).";
+
 function lireTexte(chiffre: string | null): { texte: string | null; illisible: boolean } {
   if (chiffre == null || chiffre === "") return { texte: null, illisible: false };
   try {
@@ -212,4 +216,64 @@ export function exporterReponsesRecues(
     ...(autreAdresse ? [AVERTISSEMENT_AUTRE_ADRESSE] : []),
   ];
   return { reponses, avertissements };
+}
+
+/** Ligne de `emails_non_ranges` telle que lue pour l'export (jamais d'identifiant technique). */
+export type EmailNonRangeLu = {
+  recuLe: Date;
+  dossier: string;
+  adresseChiffree: string;
+  nomChiffre: string | null;
+  objetChiffre: string | null;
+  extraitChiffre: string | null;
+  categorie: string;
+  destinataire: string;
+  aPieceJointe: boolean;
+  traiteLe: Date | null;
+  ecarteLe: Date | null;
+};
+
+export type EmailNonRangeExporte = {
+  recuLe: Date;
+  dossier: string;
+  adresse: string | null;
+  nom: string | null;
+  /** `null` si rien n'est gardé (boîtes dpo et handicap, code de connexion) ou si le texte est illisible. */
+  objet: string | null;
+  extrait: string | null;
+  categorie: string;
+  destinataire: string;
+  pieceJointe: boolean;
+  traiteLe: Date | null;
+  misALEcartLe: Date | null;
+};
+
+/**
+ * Messages de la personne gardés sans fiche (« e-mails non rangés »). Une ligne mise à l'écart est rendue
+ * aussi : ses textes sont toujours détenus.
+ */
+export function exporterEmailsNonRanges(lignes: readonly EmailNonRangeLu[]): {
+  emails: EmailNonRangeExporte[];
+  avertissements: string[];
+} {
+  let illisible = false;
+  const lire = (chiffre: string | null): string | null => {
+    const lu = lireTexte(chiffre);
+    if (lu.illisible) illisible = true;
+    return lu.texte;
+  };
+  const emails = lignes.map((l): EmailNonRangeExporte => ({
+    recuLe: l.recuLe,
+    dossier: l.dossier,
+    adresse: lire(l.adresseChiffree),
+    nom: lire(l.nomChiffre),
+    objet: lire(l.objetChiffre),
+    extrait: lire(l.extraitChiffre),
+    categorie: l.categorie,
+    destinataire: l.destinataire,
+    pieceJointe: l.aPieceJointe,
+    traiteLe: l.traiteLe,
+    misALEcartLe: l.ecarteLe,
+  }));
+  return { emails, avertissements: illisible ? [AVERTISSEMENT_NON_RANGE_ILLISIBLE] : [] };
 }

@@ -706,6 +706,53 @@ model EmailZohoEnvoye {
   @@map("emails_zoho_envoyes")
 }
 
+/// E-mail reçu dans la boîte Zoho et absent des quatre tables de réponses (lot « e-mails non rangés »,
+/// 2026-12-28), même si l'expéditeur a une fiche. Le corps n'est JAMAIS lu ni gardé. Les colonnes
+/// `…Chiffre(e)` passent par `encryptPii` ; la base refuse une valeur en clair (CHECK). Aucune ligne n'est
+/// supprimée : un effacement pose `ecarteLe`. PR 1 : aucun code n'y écrit encore.
+/// rgpd: dossier-client
+model EmailNonRange {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Identifiant du message DANS Zoho — clé d'idempotence.
+  zohoMessageId     String    @unique @map("zoho_message_id") @db.VarChar(64)
+  zohoFolderId      String?   @map("zoho_folder_id") @db.VarChar(64)
+  /// En-tête `Message-ID` : second contrôle si l'identifiant Zoho change de dossier.
+  internetMessageId String?   @map("internet_message_id") @db.VarChar(500)
+  /// `reception` ou `spam`.
+  dossier           String    @db.VarChar(20)
+  recuLe            DateTime  @map("recu_le") @db.Timestamptz(3)
+  /// `hashEmailForLookup` de l'expéditeur.
+  fromEmailHash     String    @map("from_email_hash") @db.VarChar(64)
+  adresseChiffree   String    @map("adresse_chiffree") @db.Text
+  nomChiffre        String?   @map("nom_chiffre") @db.Text
+  /// Vide pour les boîtes dpo et handicap (possible donnée de santé) et pour un code de connexion.
+  objetChiffre      String?   @map("objet_chiffre") @db.Text
+  /// 300 caractères au plus avant chiffrement ; vide dans les mêmes cas que l'objet.
+  extraitChiffre    String?   @map("extrait_chiffre") @db.Text
+  /// `dpo-handicap`, `candidature`, `partenaire-presse`, `client-prospect` ou `autre`.
+  categorie         String    @db.VarChar(40)
+  /// Adresse d'Axion qui a reçu le message (boîte de l'entreprise).
+  destinataire      String    @db.VarChar(320)
+  /// `inconnu` ou `connu` : l'expéditeur avait-il une fiche à l'enregistrement ?
+  situation         String    @db.VarChar(20)
+  aPieceJointe      Boolean   @default(false) @map("a_piece_jointe")
+  traiteLe          DateTime? @map("traite_le") @db.Timestamptz(3)
+  /// Compte de la console (sans clé étrangère).
+  traitePar         String?   @map("traite_par") @db.Uuid
+  /// Retrait automatique : `message-range` ou `fiche-creee`.
+  rangeLe           DateTime? @map("range_le") @db.Timestamptz(3)
+  rangeMotif        String?   @map("range_motif") @db.VarChar(40)
+  /// Effacement RGPD : la ligne quitte les écrans et les compteurs, elle n'est jamais supprimée.
+  ecarteLe          DateTime? @map("ecarte_le") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([internetMessageId])
+  @@index([fromEmailHash])
+  @@index([traiteLe, rangeLe, ecarteLe, recuLe], map: "emails_non_ranges_a_traiter_idx")
+  @@map("emails_non_ranges")
+}
+
 // ============================================================
 // 1c. submission_inbound_replies (2026-09-27, décision Will)
 // ============================================================

@@ -194,7 +194,8 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
    de nouveau si l'effacement d'origine était une suppression, vidés sinon), personnes, leurs
    participations, les questions qu'on leur a adressées, leurs e-mails de suivi, leurs rôles
    dans les projets, les envois Zoho écrits à la main restant à neutraliser (`emails_zoho_envoyes`,
-   par l'empreinte des adresses de la personne effacée), et les données du pilote.
+   par l'empreinte des adresses de la personne effacée), les e-mails reçus « non rangés » à remettre à
+   l'écart (`emails_non_ranges`, mêmes empreintes), et les données du pilote.
 6. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
    échéances de conservation sur les dates restaurées et ré-efface ce qui était échu, y compris
    les questions et e-mails de suivi des dossiers échus, que le journal ne liste pas ligne à ligne.
@@ -208,6 +209,9 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
   sa seule empreinte d'adresse) n'est pas journalisée comme personne : son **nom affiché** dans la
   participation revient. Ses paroles et ses faits, journalisés, repartent. À refaire à la main
   depuis la demande d'effacement reçue ;
+- un e-mail reçu **« non rangé »** (`emails_non_ranges`) mis à l'écart pour une personne **sans fiche**
+  n'est pas journalisé : il revient dans la liste après la restauration. À remettre à l'écart depuis la
+  demande reçue (Conformité RGPD › « Mettre une adresse à l'écart ») ;
 - une **purge du pilote** qui n'avait trouvé ni rencontre, ni projet, ni personne n'a laissé
   aucune ligne au journal : les faits et questionnaires de la fiche de test ne sont pas rejoués.
   Ce sont des données de test : relancer la purge du pilote suffit ;

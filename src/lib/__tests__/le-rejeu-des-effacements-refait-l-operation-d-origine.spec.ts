@@ -103,6 +103,8 @@ vi.mock("@/lib/prisma", () => {
     "emailManuelPieceJointe",
     // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
     "emailZohoEnvoye",
+    // E-mails reçus « non rangés » : remis à l'écart par les mêmes empreintes.
+    "emailNonRange",
     // Corbeille d'envoi (39-3) : neutralisée au rejeu par identifiant journalisé.
     "emailOutbox",
   ];
@@ -271,6 +273,23 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     const avec = (await rejouerEffacements()).reappliquees;
     expect(avec - sans).toBe(2);
     expect(etat.ecritures).toBe(0);
+  });
+
+  it("🔴 e-mails non rangés : revenus avec la sauvegarde, ils sont comptés puis remis à l'écart, jamais supprimés", async () => {
+    const avant = (await rejouerEffacements()).reappliquees;
+    const premier = new Date("2026-12-01T00:00:00Z");
+    etat.tables["emailNonRange"] = [
+      { id: "n1", fromEmailHash: "h:alice", ecarteLe: null },
+      { id: "n2", fromEmailHash: "h:alice-perso", ecarteLe: premier },
+      { id: "n3", fromEmailHash: "h:autre", ecarteLe: null },
+    ];
+    expect((await rejouerEffacements()).reappliquees).toBe(avant + 1);
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailNonRange"]!;
+    expect(lignes).toHaveLength(3);
+    expect(lignes[0]!["ecarteLe"]).toBeInstanceOf(Date);
+    expect(lignes[1]!["ecarteLe"]).toBe(premier);
+    expect(lignes[2]!["ecarteLe"]).toBeNull();
   });
 
   it("🔴 contact à deux adresses : la neutralisation Zoho reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {

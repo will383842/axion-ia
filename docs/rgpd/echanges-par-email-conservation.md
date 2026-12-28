@@ -34,3 +34,22 @@ aucun nom, aucun texte. Durée : 30 jours, puis l'entrée est purgée. Ces valeu
 `src/server/rgpd/revue-echanges-trois-ans.ts` (`demandesARevoir`) liste, en lecture seule, les
 demandes dont le dernier échange a plus de 3 ans. Will décide pour chacune : garder, ou « Supprimer
 définitivement ». Le branchement de ce signalement sur une alerte mensuelle de la console reste à faire.
+
+## E-mails reçus « non rangés » (`emails_non_ranges`, lot du 28/12/2026)
+
+Fiche à ajouter au registre en ligne **avant l'allumage du relevé** (PR 2). La table existe depuis la PR 1 ;
+aucun code n'y écrit encore.
+
+| Rubrique               | Contenu                                                                                                                                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Traitement             | Liste des e-mails reçus dans la boîte de l'entreprise et rattachés à aucun dossier                                                                                                                                                              |
+| Finalité               | Ne laisser aucun message sans réponse                                                                                                                                                                                                           |
+| Base légale            | 6.1.f (répondre aux personnes qui nous écrivent) ; 6.1.b quand le message prépare un contrat ; 6.1.c pour une demande RGPD                                                                                                                      |
+| Personnes              | Toute personne qui écrit à l'entreprise : prospects, clients, candidats, partenaires, presse                                                                                                                                                    |
+| Données                | Adresse, nom affiché, objet, extrait (300 caractères au plus) ; empreinte de l'adresse ; date, dossier (réception ou spam), boîte destinataire, catégorie, présence d'une pièce jointe ; dates de traitement, de rangement et de mise à l'écart |
+| Jamais gardé           | Le corps du message, les pièces jointes ; ni objet ni extrait pour les boîtes dpo et handicap (possible donnée de santé) ni pour un code de connexion                                                                                           |
+| Table                  | `emails_non_ranges` (classée `rgpd: dossier-client`)                                                                                                                                                                                            |
+| Sécurité               | Adresse, nom, objet et extrait chiffrés (`encryptPii`) ; la base refuse une valeur en clair (CHECK) ; colonnes au registre de rotation de la clé                                                                                                |
+| Durée                  | Revue au plus tard 3 ans après la réception ; aucune suppression automatique                                                                                                                                                                    |
+| Droit d'accès (art.15) | `/api/gdpr-export`, rubrique `emailsNonRanges`, lignes mises à l'écart comprises                                                                                                                                                                |
+| Effacement (art. 17)   | Mise à l'écart (`ecarte_le`) par l'empreinte : la ligne quitte les écrans et les compteurs ; ses textes restent chiffrés en base, rien n'est supprimé                                                                                           |

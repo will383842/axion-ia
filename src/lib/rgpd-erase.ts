@@ -631,6 +631,58 @@ export async function neutraliserEnvoisZohoParEmpreintes(
   return prisma.$transaction((tx) => neutraliser(tx));
 }
 
+/** Même contrôle que `tableEnvoisZohoPresente`, pour `emails_non_ranges`. */
+async function tableEmailsNonRangesPresente(
+  db: Pick<Prisma.TransactionClient, "$queryRaw">,
+): Promise<boolean> {
+  const r = await db.$queryRaw<Array<{ ok: boolean | null }>>`
+    SELECT to_regclass('public.emails_non_ranges') IS NOT NULL AS ok`;
+  return r[0]?.ok === true;
+}
+
+/**
+ * E-mails reçus « non rangés » (`emails_non_ranges`, 2026-12-28) : MIS À L'ÉCART par l'empreinte de
+ * l'expéditeur, JAMAIS supprimés ni vidés. La ligne quitte les écrans et les compteurs ; ses textes restent
+ * chiffrés. `ecarteLe: null` : la date du premier écart est gardée (idempotent). Table absente : rien.
+ */
+export async function ecarterEmailsNonRangesParEmpreintes(
+  empreintes: readonly string[],
+  tx: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw"> = prisma,
+  maintenant: Date = new Date(),
+): Promise<{ readonly ecartes: number }> {
+  const liste = [...new Set(empreintes.filter((h) => h !== ""))];
+  if (liste.length === 0 || !(await tableEmailsNonRangesPresente(tx))) return { ecartes: 0 };
+  const r = await tx.emailNonRange.updateMany({
+    where: { fromEmailHash: { in: liste }, ecarteLe: null },
+    data: { ecarteLe: maintenant },
+  });
+  return { ecartes: r.count };
+}
+
+/** Par l'adresse : appelée par la demande d'effacement (`ecarter-au-lieu-d-effacer.ts`). */
+export async function ecarterEmailsNonRangesPour(
+  email: string,
+  maintenant: Date = new Date(),
+): Promise<{ readonly ecartes: number }> {
+  const empreinte = hashEmailForLookup(email);
+  return ecarterEmailsNonRangesParEmpreintes(empreinte ? [empreinte] : [], prisma, maintenant);
+}
+
+/** Rejeu : lignes `emails_non_ranges` encore à écarter pour les personnes effacées. */
+async function compterEmailsNonRangesAEcarter(
+  db: Pick<Prisma.TransactionClient, "clientContactAdresse" | "emailNonRange" | "$queryRaw">,
+  contactsEffaces: readonly string[],
+): Promise<number> {
+  if (contactsEffaces.length === 0) return 0;
+  const adresses = await db.clientContactAdresse.findMany({
+    where: { contactId: { in: [...contactsEffaces] } },
+    select: { emailHash: true },
+  });
+  const empreintes = [...new Set(adresses.map((a) => a.emailHash).filter((h) => h !== ""))];
+  if (empreintes.length === 0 || !(await tableEmailsNonRangesPresente(db))) return 0;
+  return db.emailNonRange.count({ where: { fromEmailHash: { in: empreintes }, ecarteLe: null } });
+}
+
 /**
  * Rejeu : lignes `emails_zoho_envoyes` encore à neutraliser pour les personnes effacées (adresses
  * lues avant leur retrait ; une fois retirées, plus rien à compter — idempotent).
@@ -822,6 +874,8 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
     }),
     // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
     neutraliserEnvoisZohoPour(email),
+    // 2026-12-28 : ses messages « non rangés » (mis à l'écart, jamais supprimés).
+    ecarterEmailsNonRangesPour(email),
   ]);
 
   return {
@@ -2235,6 +2289,8 @@ export async function effacerCibleParAdresses(
   // Envois Zoho écrits à la main : neutralisés (jamais supprimés) AUSSI quand l'adresse n'a ni fiche
   // ni participation (sortie à vide plus bas) — ils se retrouvent par l'empreinte seule.
   await neutraliserEnvoisZohoParEmpreintes(empreintes, prisma, { motif });
+  // E-mails reçus « non rangés » : mis à l'écart, même raison (la plupart n'ont aucune fiche).
+  await ecarterEmailsNonRangesParEmpreintes(empreintes);
 
   // La personne, puis TOUTES ses adresses (une adresse pro, une perso…).
   const trouvees = await prisma.clientContactAdresse.findMany({
@@ -2397,6 +2453,7 @@ export async function effacerCibleParAdresses(
   // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
+  await ecarterEmailsNonRangesParEmpreintes(toutesEmpreintes);
 
   return resultat;
 }
@@ -3532,6 +3589,8 @@ const MOTIFS_SUPPRESSION_COMPTE_RENDU: ReadonlySet<MotifEffacement> = new Set<Mo
  *     fiche `client_notes`, intitulé d'une tâche qui n'est pas rattachée à
  *     elle) n'est pas réécrit : une note ou un intitulé de tâche, Will le
  *     corrige à la main ;
+ *   · un e-mail « non rangé » (`emails_non_ranges`) mis à l'écart pour une personne SANS fiche n'est pas
+ *     journalisé : il revient dans la liste, à remettre à l'écart depuis la demande reçue ;
  *   · une participation SANS fiche personne (rendez-vous « à classer »,
  *     retrouvée à l'origine par sa seule empreinte d'adresse) n'est pas
  *     journalisée : son nom affiché revient. Ses segments et ses faits, eux,
@@ -3626,6 +3685,7 @@ export async function rejouerEffacements(
     | "espaceClientMembre"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
+    | "emailNonRange"
     | "emailOutbox"
     | "effacementJournal"
     | "$queryRaw"
@@ -3722,6 +3782,7 @@ export async function rejouerEffacements(
       contactsEffaces,
       envoisZohoJournalises,
     );
+    const emailsNonRanges = await compterEmailsNonRangesAEcarter(db, contactsEffaces);
     const nombres = await Promise.all([
       db.fait.count({ where: { id: { in: faits }, statut: { not: "efface" } } }),
       db.fait.count({
@@ -3785,7 +3846,8 @@ export async function rejouerEffacements(
       nombres.reduce((a, b) => a + b, 0) +
       emails.destinataire.length +
       emails.contenu.length +
-      envoisZoho
+      envoisZoho +
+      emailsNonRanges
     );
   };
 
@@ -3853,6 +3915,11 @@ export async function rejouerEffacements(
         data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
       });
     }
+    // E-mails reçus « non rangés » : remis à l'écart par les mêmes empreintes.
+    await ecarterEmailsNonRangesParEmpreintes(
+      adressesEffacees.map((a) => a.emailHash),
+      tx,
+    );
     // Corbeille d'envoi (39-3) : lignes journalisées rejouées (fonction hors section conservation).
     await rejouerNeutralisationCorbeille(tx, outboxJournalises);
     await neutraliserAdressesDe(tx, contactsEffaces);
