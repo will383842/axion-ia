@@ -969,7 +969,8 @@ export async function updateClientAction(
     // null. Une écriture non tracée est un angle mort pour l'auditeur.
     changes: {
       ...fields,
-      // Identité de salutation : une donnée personnelle, jamais écrite en clair au journal.
+      // Identité du contact : une donnée personnelle, jamais écrite en clair au journal.
+      ...(fields.contactNom !== undefined ? { contactNom: { modifie: true } } : {}),
       ...(fields.contactCivilite !== undefined ? { contactCivilite: { modifie: true } } : {}),
       ...(fields.contactPrenom !== undefined ? { contactPrenom: { modifie: true } } : {}),
       ...(fields.contactNomFamille !== undefined ? { contactNomFamille: { modifie: true } } : {}),
