@@ -153,6 +153,21 @@ export function ligneDansAFaire(de: OngletEtape, etape: EtapeSuivi, c: ContexteL
   return joursDepuis(depuis, c.maintenant) < JOURS_A_NOTER_DANS_A_FAIRE;
 }
 
+/**
+ * La personne a répondu par e-mail et rien n'a suivi : ni invitation, ni rappel, ni décision, ni contrat,
+ * ni réponse écrite depuis la console, ni appel noté. Elle entre alors dans « À faire ».
+ */
+export function reponseEnAttente(
+  de: OngletEtape,
+  c: ContexteLigne,
+  gestes: ReadonlyArray<Date | null | undefined>,
+): boolean {
+  const reponse = c.suivi?.reponse;
+  if (!reponse || de === "clos" || de === "signes") return false;
+  const suites = [derniereAction(c.suivi, c.dossier), ...gestes];
+  return suites.every((g) => !g || g.getTime() <= reponse.getTime());
+}
+
 // ── La date utile ──────────────────────────────────────────────────────────
 
 const JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -334,13 +349,22 @@ export function prochaineAction(
  */
 /** « À appeler » s'intercale entre « Contrat à envoyer » (1) et « À noter » (2), sans renuméroter. */
 const RANG_A_APPELER = 1.5;
+/** Une réponse reçue passe après le contrat à envoyer et avant les appels. */
+const RANG_A_REPONDU = 1.25;
 
 export function comparerAFaire(
-  a: { readonly onglet: OngletEtape; readonly depuis: Date; readonly aAppeler?: boolean },
-  b: { readonly onglet: OngletEtape; readonly depuis: Date; readonly aAppeler?: boolean },
+  a: {
+    readonly onglet: OngletEtape;
+    readonly depuis: Date;
+    readonly aAppeler?: boolean;
+    readonly aRepondu?: boolean;
+  },
+  b: typeof a,
 ): number {
-  const rang = (x: typeof a): number =>
-    x.aAppeler ? RANG_A_APPELER : (rangUrgence(x.onglet) ?? Number.MAX_SAFE_INTEGER);
+  const rang = (x: typeof a): number => {
+    const etape = x.aAppeler ? RANG_A_APPELER : (rangUrgence(x.onglet) ?? Number.MAX_SAFE_INTEGER);
+    return x.aRepondu ? Math.min(etape, RANG_A_REPONDU) : etape;
+  };
   const ra = rang(a);
   const rb = rang(b);
   return ra - rb || a.depuis.getTime() - b.depuis.getTime();

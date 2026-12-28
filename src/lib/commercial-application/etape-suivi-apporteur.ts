@@ -394,6 +394,8 @@ export function doitArchiverAutomatiquement(
 ): boolean {
   if (l.archivedAt !== null || l.deletedAt !== null || l.status === "archived") return false;
   if (!estApporteur(l.details)) return false;
+  // Un contrat demandé attend un geste de Williams : jamais rangé tout seul.
+  if (contratDemandeLeDe(l.details)) return false;
   const details = l.details as Record<string, unknown>;
   if (details[MARQUE_ARCHIVAGE_AUTO] === undefined) return true;
   return (
