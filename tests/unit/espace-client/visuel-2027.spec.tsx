@@ -183,9 +183,12 @@ describe("ce que chaque rôle voit", () => {
         {...compte.props}
         cadre={cadre(role)}
         confirmation={{ genre: "retrait", nom: "Prénom2 N." }}
+        avis={{ ton: "err", titre: "AVIS-RESERVE" }}
+        actionRevue={<button type="submit">La liste est à jour</button>}
       />,
     );
     expect(texte).not.toMatch(/Prénom2|prenom3@|Dernière connexion|Inviter un collègue|Garder/);
+    expect(texte).not.toMatch(/AVIS-RESERVE|La liste est à jour/);
     expect(texte).toContain(LIBELLE_ROLE[role]);
   });
 
@@ -227,6 +230,20 @@ describe("feuilles et documents", () => {
     );
     expect(html.match(/checked=""/g)).toHaveLength(1);
     expect(html).toContain('aria-describedby="ec-email-erreur"');
+  });
+
+  it("quitter soi-même : la feuille parle à la personne ; un seul Responsable déjà entré ne suffit pas", () => {
+    const partir = lu(etat("compte-partir"));
+    expect(partir).toContain("Quitter cet espace\u00a0?");
+    expect(partir).toContain("Votre lien cesse de fonctionner");
+    expect(partir).not.toMatch(/Retirer Prénom|Son lien|Ses signatures/);
+  });
+
+  it("invitation à renvoyer : un mot et un picto, pas la couleur seule ; le refus propose d'écrire", () => {
+    const html = corps(etat("compte-a-renvoyer"));
+    expect(lu(etat("compte-a-renvoyer"))).toContain("Invitation à renvoyer");
+    expect(html).toMatch(/role="alert"[\s\S]*?L’invitation n’a pas pu partir\.[\s\S]*?Nous écrire/);
+    expect(lu(etat("compte-contact-parti"))).toContain("L’accès est retiré.");
   });
 
   it("facture adressée à l'OPCO : la ligne, sans fichier ; pièce annulée : barrée et remplacée", () => {
@@ -358,7 +375,8 @@ describe("code et feuille de style", () => {
     const fautives = pages
       .filter((f) => /\.tsx?$/.test(f))
       .filter((f) => lire(`src/app/${f}`).includes("components/espace-client/"));
-    expect(fautives.map((f) => f.split("\\").join("/"))).toEqual([
+    expect(fautives.map((f) => f.split("\\").join("/")).sort()).toEqual([
+      "[locale]/espace-client/_v2027/CompteEspace.tsx",
       "[locale]/espace-client/_v2027/Espace.tsx",
     ]);
   });

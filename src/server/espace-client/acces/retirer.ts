@@ -8,10 +8,29 @@ import {
 } from "@/features/dossier-client/couper-acces-espace-client";
 import { prisma } from "@/lib/prisma";
 
-import { acteurConsole, tracerAcces } from "./journal";
-import { estLeDernierResponsable, verrouillerFichePourRetirer, verrouillerMembre } from "./membre";
+import { acteurConsole, tracerAcces, type ActeurAcces } from "./journal";
+import {
+  estLeDernierResponsable,
+  verrouillerFichePourRetirer,
+  verrouillerMembre,
+  type Tx,
+} from "./membre";
 
 export type ResultatRetrait = "retire" | "introuvable" | "dernier_responsable";
+
+/** Le retrait, DANS la transaction de l'appelant. `clientId` borne le geste, comme ci-dessous. */
+export async function retirerDansTransaction(
+  tx: Tx,
+  e: { readonly clientId: string; readonly membreId: string; readonly acteur: ActeurAcces },
+): Promise<ResultatRetrait> {
+  const vise = await verrouillerMembre(tx, e.clientId, e.membreId, verrouillerFichePourRetirer);
+  if (!vise || vise.retireLe !== null) return "introuvable";
+  if (await estLeDernierResponsable(tx, vise)) return "dernier_responsable";
+  // Ce retrait écrit lui-même sa trace.
+  const membre = { clientId: e.clientId, id: vise.id };
+  await retirerMembresEspaceClient(tx, membre, "retrait", e.acteur);
+  return "retire";
+}
 
 /** `clientId` borne le geste : le membre d'une autre fiche est « introuvable ». */
 export async function retirerMembre(e: {
@@ -20,15 +39,9 @@ export async function retirerMembre(e: {
   /** Le compte de la console qui retire l'accès. */
   readonly acteurId: string;
 }): Promise<ResultatRetrait> {
-  return prisma.$transaction(async (tx) => {
-    const vise = await verrouillerMembre(tx, e.clientId, e.membreId, verrouillerFichePourRetirer);
-    if (!vise || vise.retireLe !== null) return "introuvable";
-    if (await estLeDernierResponsable(tx, vise)) return "dernier_responsable";
-    // Ce retrait écrit lui-même sa trace.
-    const membre = { clientId: e.clientId, id: vise.id };
-    await retirerMembresEspaceClient(tx, membre, "retrait", e.acteurId);
-    return "retire";
-  });
+  const { clientId, membreId } = e;
+  const acteur = acteurConsole(e.acteurId);
+  return prisma.$transaction((tx) => retirerDansTransaction(tx, { clientId, membreId, acteur }));
 }
 
 /**

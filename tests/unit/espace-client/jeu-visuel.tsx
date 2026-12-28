@@ -333,9 +333,11 @@ const compteV1 = (role: RoleEspace): ReactElement => (
 );
 const feuilleInviter = (erreurEmail?: string): FeuilleCompte => ({
   genre: "inviter",
-  contenu: (
+  formulaire: (
     <>
-      <ChampsInvitation {...(erreurEmail ? { erreurEmail } : {})} />
+      <ChampsInvitation
+        {...(erreurEmail ? { erreur: { champ: "email" as const, texte: erreurEmail } } : {})}
+      />
       <div className="fin">
         <BoutonAction large>Envoyer l’invitation</BoutonAction>
       </div>
@@ -604,7 +606,23 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
   }),
   "compte-contact-parti": compte({
     personnes: [vous, invite],
-    confirmation: { genre: "retrait", nom: "Prénom2 N." },
+    confirmation: { genre: "retrait" },
+  }),
+  "compte-a-renvoyer": compte({
+    personnes: [vous, { ...invite, aRenvoyer: true }],
+    avis: { ton: "err", titre: "L’invitation n’a pas pu partir.", ecrire: true },
+  }),
+  "compte-revue": compte({ actionRevue: <BoutonAction>La liste est à jour</BoutonAction> }),
+  "compte-partir": compte({
+    feuille: {
+      genre: "retirer",
+      personne: vous,
+      actionRetirer: (
+        <BoutonAction allure="contour" large>
+          Quitter cet espace
+        </BoutonAction>
+      ),
+    },
   }),
   "compte-dernier": compte({ feuille: { genre: "dernier_responsable" } }),
 };

@@ -201,6 +201,10 @@ describe("les formulaires de l'espace", () => {
   /** Ce que chaque POST fait, une fois l'origine contrôlée. Un POST de plus se déclare ici. */
   const GESTES: Readonly<Record<string, string>> = {
     [`${ROUTES}/acces/valider/route.ts`]: "entrerParLien(",
+    [`${ROUTES}/compte/acces/confirmer/route.ts`]: "confirmerListe(",
+    [`${ROUTES}/compte/acces/inviter/route.ts`]: "inviterCollegue(",
+    [`${ROUTES}/compte/acces/renvoyer/route.ts`]: "renvoyerInvitation(",
+    [`${ROUTES}/compte/acces/retirer/route.ts`]: "retirerCollegue(",
     [`${ROUTES}/demander-acces/envoi/route.ts`]: "traiterDemandeDeLien(",
     [`${ROUTES}/quitter/partout/route.ts`]: "fermerSessionsDuMembre(",
     [`${ROUTES}/quitter/route.ts`]: "fermerSession(",
@@ -234,6 +238,26 @@ describe("les formulaires de l'espace", () => {
         `${SERVICES}/acces/session.ts`,
       ]);
     }
+  });
+
+  it("les gestes du Responsable ne partent que de leur route, qui limite le débit avant de lire", () => {
+    const gestes = Object.entries(GESTES).filter(([f]) => f.includes("/compte/acces/"));
+    expect(gestes).toHaveLength(4);
+    // `_retour.ts` n'en prend que des types.
+    expect(appelants(/espace-client\/acces\/responsable["']|from "\.\/responsable"/)).toEqual(
+      [`${ROUTES}/compte/acces/_retour.ts`, ...gestes.map(([f]) => f)].sort(),
+    );
+    for (const [route, geste] of gestes) {
+      expect(code(route).split(geste)).toHaveLength(2);
+      // Le retrait a son propre compteur : il ferme une porte, une panne ne l'empêche pas.
+      const limite = route.includes("/retirer/") ? "limiterRetrait(" : 'limiterParIp("gestion"';
+      const rangs = ["vientDuSite(req", limite, "lireFormulaire(req", geste].map((a) =>
+        code(route).indexOf(a),
+      );
+      expect(rangs.every((r, i) => r > (rangs[i - 1] ?? 0))).toBe(true);
+    }
+    // La suite commune ne fabrique pas de réponse non plus.
+    expect(code(`${ROUTES}/compte/acces/_retour.ts`)).not.toMatch(FABRIQUE);
   });
 
   it("contre-témoins : origine absente ou contrôlée après, réponse fabriquée sur place", () => {
@@ -351,6 +375,10 @@ describe("l'interrupteur", () => {
       "acces/[jeton]/route.ts",
       "acces/entrer/page.tsx",
       "acces/valider/route.ts",
+      "compte/acces/confirmer/route.ts",
+      "compte/acces/inviter/route.ts",
+      "compte/acces/renvoyer/route.ts",
+      "compte/acces/retirer/route.ts",
       "compte/page.tsx",
       "demander-acces/envoi/route.ts",
       "demander-acces/page.tsx",
