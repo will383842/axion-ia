@@ -16,6 +16,7 @@ import type { Job } from "bullmq";
 const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
+const contentGenJobFindManyMock = vi.fn();
 const contentGenJobCountMock = vi.fn();
 const contentGenJobGroupByMock = vi.fn();
 const contentGenJobAggregateMock = vi.fn();
@@ -38,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),
       count: (args: unknown) => contentGenJobCountMock(args),
+      findMany: (args: unknown) => contentGenJobFindManyMock(args),
       groupBy: () => contentGenJobGroupByMock(),
       aggregate: () => contentGenJobAggregateMock(),
     },
@@ -222,6 +224,7 @@ beforeEach(() => {
     inputPayload: {},
   });
   contentGenJobCountMock.mockResolvedValue(0);
+  contentGenJobFindManyMock.mockResolvedValue([]);
   contentGenJobGroupByMock.mockResolvedValue([]);
   contentGenJobAggregateMock.mockResolvedValue({ _sum: { costUsd: 0 }, _avg: { qualityScore: 0 } });
   cityGenerationOrderFindManyMock.mockResolvedValue([]);
@@ -339,6 +342,26 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     await fn(MOCK_JOB);
 
     expect(contentGenJobCreateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("10 reportés pour budget et plafond 15 : 5 créations au plus, même en fin de journée", async () => {
+    const jour = await import("@/server/content-gen/plan-365/jour");
+    vi.mocked(jour.msDepuisDebutJourParis).mockReturnValueOnce(24 * 3_600_000);
+    campaignFindManyMock.mockResolvedValue([
+      makeCampaign({ dailyArticles: 96 * 20, customVilleSlugs: ["paris"] }),
+    ]);
+    readConfigMock.mockImplementation(async (key: string) => {
+      if (key === "daily_generation_cap") return { maxPerDay: 15 };
+      if (key === "policies") return { publicationSansRelectureAutorisee: true };
+      return {};
+    });
+    contentGenJobFindManyMock.mockResolvedValue(
+      Array.from({ length: 10 }, () => ({ contentType: "landing_ville" })),
+    );
+
+    await getProcessor()(MOCK_JOB);
+
+    expect(contentGenJobCreateMock).toHaveBeenCalledTimes(5);
   });
 
   it("P1: dailyArticles=96 → ceil(96/96)=1 job enqueued per tick", async () => {

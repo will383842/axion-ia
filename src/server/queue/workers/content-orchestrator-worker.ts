@@ -54,6 +54,7 @@ import {
   typeBloqueParVivierVide,
 } from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
+import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { alerterSujetsEnErreur } from "@/server/content-gen/plan-365/erreur-sujet";
 import { redis } from "@/lib/redis";
@@ -897,8 +898,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // `createdAt` exclut du second comptage les jobs déjà comptés au premier ;
   // `requeuedTodayWhere` en exclut les jobs seulement CLOS ce jour (fantôme du
   // 2026-09-02 : un job clos à la main comptait comme une relance).
-  const { requeuedToday: requeuedTodayAll, consumedToday } =
+  const { requeuedToday: requeuedTodayAll, consumedToday: consommes } =
     await countConsumedToday(startOfDayParisGlobal);
+  // Les articles d'avant aujourd'hui en attente de budget passent avant la production neuve.
+  const reportes = await lireReportesBudget(startOfDayParisGlobal);
+  const consumedToday = consommes + reportes.total;
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
   const capPerDay = plafondGenerationEffectif(
@@ -1090,9 +1094,10 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       where: { createdAt: { gte: startOfDayParis }, status: { not: "cancelled" } },
       _count: { _all: true },
     });
-    const createdTodayByType: Partial<Record<ContentType, number>> = {};
+    const createdTodayByType: Partial<Record<ContentType, number>> = { ...reportes.parType };
     for (const row of createdTodayRaw) {
-      createdTodayByType[row.contentType as ContentType] = row._count._all;
+      const type = row.contentType as ContentType;
+      createdTodayByType[type] = (createdTodayByType[type] ?? 0) + row._count._all;
     }
     perTypeDecisions = computeAntiBurstSchedule({
       targetByType: perTypeTargets,
