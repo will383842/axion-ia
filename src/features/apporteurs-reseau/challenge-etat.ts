@@ -42,7 +42,7 @@ export const MESSAGES_GESTE = {
   inconnu: "Challenge inconnu.",
   eteint: "Les challenges à plusieurs niveaux sont éteints.",
   annonce:
-    "Ce challenge a déjà pu être vu : il ne peut plus être modifié, dépublié ni remplacé. Seule une amélioration pour tous reste possible.",
+    "Ce challenge a déjà pu être vu : il ne peut plus être modifié, dépublié ni remplacé. En cas d'erreur, suspendez-le.",
   pas_publie: "Ce geste ne concerne qu'un challenge publié.",
   archive: "Ce challenge est archivé : il ne se modifie plus.",
   modifie: "Ce challenge vient d'être modifié : rechargez la page et relisez-le.",

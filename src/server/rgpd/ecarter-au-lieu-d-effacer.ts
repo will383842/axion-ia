@@ -14,9 +14,12 @@
  *      soit le gabarit (`verdict-envoi.ts`, à l'enfilage ET au départ). Posée une fois, jamais
  *      retirée ;
  *   3. l'abonné à la lettre passe « désabonné » (mise à jour, jeton de réinscription retiré) ;
- *   4. les contacts de la page guide passent « écartés », les rapports avant audit aussi ;
+ *   4. les contacts de la page guide passent « écartés », les rapports avant audit et les e-mails
+ *      reçus « non rangés » aussi ;
+ *      l'accès à l'espace client est retiré, liens et sessions révoqués (ADR 0086) ;
  *   5. (retiré) le site n'envoie PLUS de demande `erase` au CRM : l'opposition (étape 1) le prévient
  *      déjà, et une suppression côté CRM serait contraire à la décision « aucune suppression » ;
+ *      (les carnets des apporteurs ne sont que COMPTÉS : la cloche le dit, le geste est en console) ;
  *   6. la PREUVE de la demande est gardée au journal (`gdpr.*`, empreintes seulement) ;
  *   7. Williams reçoit une alerte dans la CLOCHE de la console, niveau `critique` (« à traiter »),
  *      avec l'ÉCHÉANCE à un mois calendaire dans le texte (RGPD art. 12.3), SANS l'adresse ni le
@@ -33,8 +36,10 @@ import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { mettreContactsAEcart } from "@/server/guides-reseau/mise-a-l-ecart";
-import { ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
+import { ecarterEmailsNonRangesPour, ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
+import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
 import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
+import { fermerEspaceClientPourEmail } from "@/features/dossier-client/couper-acces-espace-client";
 
 import {
   ACTION_DEMANDE_EFFACEMENT,
@@ -80,9 +85,11 @@ export type EtapeEcart =
   | "opposition"
   | "marque"
   | "presentations"
+  | "espace-client"
   | "lettre"
   | "contacts-guide"
   | "rapports-avant-audit"
+  | "emails-non-ranges"
   | "journal"
   | "alerte";
 
@@ -93,6 +100,10 @@ export interface ResultatEcart {
   readonly abonnesEcartes: number;
   readonly contactsGuideEcartes: number;
   readonly rapportsEcartes: number;
+  /** E-mails reçus « non rangés » mis à l'écart (adresse prouvée seulement). */
+  readonly emailsNonRangesEcartes: number;
+  /** Accès à l'espace client retirés (adresse prouvée seulement). */
+  readonly accesEspaceClientRetires: number;
   readonly journalId: string | null;
   readonly etapesEnEchec: readonly EtapeEcart[];
 }
@@ -186,12 +197,21 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
 
   // 3 et 4. Mises à l'écart, en parallèle : aucune ne dépend des autres.
   // 🔴 Adresse NON prouvée (message privé) : on ne lance QUE les contacts de la page guide, comme
-  // avant. Désabonner la lettre et annuler les rapports avant audit sur la seule parole d'un tiers
-  // permettrait de nuire à une autre personne. Ces deux étapes se font à la vérification (console).
+  // avant. Désabonner la lettre, annuler les rapports avant audit ou cacher des e-mails non rangés sur la
+  // seule parole d'un tiers permettrait de nuire à une autre personne. Ces étapes se font à la vérification (console).
   const prouvee = !ORIGINES_SANS_MARQUE.has(d.origine);
   // « Présenté par » : le lien entre deux personnes est coupé (rien n'est vidé).
   if (prouvee) await couperPresentationsPourEmail(d.email).catch(echec("presentations"));
-  const [lettre, contacts, rapports] = await Promise.all([
+  // Espace client (ADR 0086) : après la marque, qui interdit déjà une nouvelle invitation.
+  let accesEspaceClientRetires = 0;
+  if (prouvee) {
+    try {
+      accesEspaceClientRetires = await fermerEspaceClientPourEmail(prisma, email);
+    } catch (e) {
+      echec("espace-client")(e);
+    }
+  }
+  const [lettre, contacts, rapports, emailsNonRangesEcartes] = await Promise.all([
     prouvee
       ? prisma.newsletterSubscriber
           .updateMany({
@@ -220,7 +240,24 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
             return 0;
           })
       : Promise.resolve(0),
+    prouvee
+      ? ecarterEmailsNonRangesPour(email, quand)
+          .then((r) => r.ecartes)
+          .catch((e: unknown) => {
+            echec("emails-non-ranges")(e);
+            return 0;
+          })
+      : Promise.resolve(0),
   ]);
+
+  // Carnets des apporteurs : seulement COMPTÉS. L'effacement est un clic (« Effacer des carnets »).
+  const carnets = await apporteursDontLeCarnetContient({ emailHash: empreinte }).then(
+    (ids) => ids.length,
+    (e: unknown) => {
+      console.error(`[rgpd] carnets non comptés : ${nomErreur(e)}`);
+      return null;
+    },
+  );
 
   // 6. Preuve de la demande (aucune adresse en clair).
   const reference = d.cible?.id ?? d.jti ?? null;
@@ -250,6 +287,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
           abonnesEcartes: lettre,
           contactsGuideEcartes: contacts,
           rapportsAvantAuditEcartes: rapports,
+          emailsNonRangesEcartes,
+          accesEspaceClientRetires,
           etapesEnEchec: [...enEchec],
         },
         ipAddress: d.ip ?? null,
@@ -279,6 +318,13 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     // jamais être confondue avec une NOUVELLE demande du même jour, même origine, même motif.
     const refAlerte = journalId ?? quand.toISOString();
     const echeance = echeanceUnMois(quand);
+    const geste = "Conformité RGPD › Demandes › « Effacer des carnets »";
+    const dansLesCarnets =
+      carnets === null
+        ? ` Les carnets des apporteurs n'ont pas pu être vérifiés : voir ${geste}.`
+        : carnets > 0
+          ? ` La personne figure dans ${carnets} carnet(s) d'apporteur : voir ${geste}.`
+          : ` Aucun carnet d'apporteur ne porte cette adresse ; à vérifier aussi par téléphone : ${geste}.`;
     // 🔴 Ni l'adresse ni le motif libre : une alerte `critique` part par e-mail
     // (`alertes/envoi-groupe.ts`), et ce texte serait copié dans l'e-mail et la file d'envoi.
     // La personne se retrouve par la référence de la trace (`journalId`) et l'empreinte de
@@ -286,7 +332,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     const message =
       `Demande reçue le ${jourParis(quand)} par ${LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
       "Rien n'a été supprimé. À faire : décider ce qui doit être effacé (art. 17 RGPD) et " +
-      `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.${pannes}`;
+      `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.` +
+      `${dansLesCarnets} Le CRM est à traiter à part.${pannes}`;
     const creee = await creerOuDedup({
       code: CODE_ALERTE_EFFACEMENT,
       niveau: "critique",
@@ -334,6 +381,8 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     abonnesEcartes: lettre,
     contactsGuideEcartes: contacts,
     rapportsEcartes: rapports,
+    emailsNonRangesEcartes,
+    accesEspaceClientRetires,
     journalId,
     etapesEnEchec: enEchec,
   };

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const pause = vi.fn();
@@ -27,6 +27,8 @@ vi.mock("next/cache", () => ({
 }));
 vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const lancement = vi.fn();
+vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
   lireContexteNouvelle: async () => ({
@@ -49,6 +51,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
 }));
 
 import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
+import type { StatsCampagne } from "../lire-stats";
 import { mettreEnPause, reprendre } from "../actions";
 import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
 
@@ -76,14 +79,21 @@ const TOUTES = [
 ];
 
 describe("tri des campagnes", () => {
-  it("trois groupes selon le statut et la date de début", () => {
+  it("quatre groupes selon le statut et la date de début", () => {
     const g = trierEnGroupes(TOUTES, MAINTENANT);
     expect(g.en_cours.map((c) => c.id)).toEqual(["r", "p"]);
-    expect(g.a_venir.map((c) => c.id)).toEqual(["s", "d"]);
+    expect(g.a_venir.map((c) => c.id)).toEqual(["s"]);
+    expect(g.brouillons.map((c) => c.id)).toEqual(["d"]);
     expect(g.terminees.map((c) => c.id)).toEqual(["c", "f", "x"]);
   });
-  it("une programmée dont la date est passée est en cours", () => {
-    expect(groupeDe(camp("z", "scheduled", new Date("2026-12-01")), MAINTENANT)).toBe("en_cours");
+  it("une programmée reste « à venir », même si sa date est passée", () => {
+    expect(groupeDe(camp("z", "scheduled", new Date("2026-12-01")), MAINTENANT)).toBe("a_venir");
+    expect(groupeDe(camp("z", "scheduled"), MAINTENANT)).toBe("a_venir");
+  });
+  it("un brouillon est toujours un brouillon, avec ou sans date", () => {
+    for (const d of [null, new Date("2026-12-01"), FUTUR]) {
+      expect(groupeDe(camp("z", "draft", d), MAINTENANT)).toBe("brouillons");
+    }
   });
 });
 
@@ -91,12 +101,138 @@ describe("cartes", () => {
   const P = "pfx-essai";
   function rendre(ecriture: boolean) {
     return render(
-      <Cartes campagnes={TOUTES} adminPrefix={P} ecriture={ecriture} maintenant={MAINTENANT} />,
+      <Cartes
+        campagnes={TOUTES}
+        adminPrefix={P}
+        ecriture={ecriture}
+        maintenant={MAINTENANT}
+        stats={new Map()}
+      />,
     );
   }
 
-  it("affiche les trois titres, un seul niveau h2 sous le h1 attendu, et la barre", () => {
+  const carte = (nom: string) =>
+    screen.getByRole("heading", { level: 3, name: nom }).closest("li") as HTMLElement;
+  function seule(c: Campagne, stats: ReadonlyMap<string, StatsCampagne> | null = new Map()) {
+    return render(
+      <Cartes campagnes={[c]} adminPrefix={P} ecriture maintenant={MAINTENANT} stats={stats} />,
+    );
+  }
+
+  it("brouillon à date future : « Brouillon », jamais « Démarre le » ni « En cours »", () => {
+    seule(camp("d", "draft", FUTUR));
+    const c = carte("Camp d");
+    expect(within(c).getByText("Brouillon")).toBeTruthy();
+    expect(within(c).getByText("non lancée, début prévu le 10 janv.")).toBeTruthy();
+    expect(c.textContent).not.toContain("Démarre le");
+    expect(c.textContent).not.toContain("En cours");
+    expect(c.closest("section")?.getAttribute("aria-labelledby")).toBe("camp-brouillons");
+    expect(within(c).getByRole("link", { name: /Modifier la campagne/ })).toBeTruthy();
+    // Un LIEN vers le récapitulatif (GET), jamais un formulaire : il ne lance rien.
+    const lancer = within(c).getByRole("link", {
+      name: "Lancer Camp d : voir le coût avant de confirmer",
+    });
+    expect(lancer.getAttribute("href")).toContain("?lancer=d#lancer");
+    expect(within(c).queryByRole("button", { name: /Lancer/ })).toBeNull();
+  });
+
+  it("brouillon sans date ou à date dépassée", () => {
+    seule(camp("d", "draft"));
+    expect(within(carte("Camp d")).getByText("non lancée")).toBeTruthy();
+    expect(carte("Camp d").closest("section")?.getAttribute("aria-labelledby")).toBe(
+      "camp-brouillons",
+    );
+    cleanup();
+    seule(camp("e", "draft", new Date("2026-12-01")));
+    expect(within(carte("Camp e")).getByText("non lancée, début prévu dépassé")).toBeTruthy();
+  });
+
+  it("programmée dont la date est passée : « Démarre dans quelques minutes »", () => {
+    seule(camp("s", "scheduled", new Date("2026-12-20T09:58:00Z")));
+    expect(within(carte("Camp s")).getByText("Démarre dans quelques minutes")).toBeTruthy();
+  });
+
+  it("encarts vides : « Nouvelle campagne » ouvre le panneau, aucun bouton chez les brouillons", () => {
+    render(
+      <Cartes campagnes={[]} adminPrefix={P} ecriture maintenant={MAINTENANT} stats={new Map()} />,
+    );
+    const liens = screen.getAllByRole("link", { name: "+ Nouvelle campagne" });
+    expect(liens).toHaveLength(2);
+    for (const l of liens) {
+      expect(l.getAttribute("href")).toBe(`/fr/${P}/contenus/campagnes?nouvelle=1#nouvelle`);
+    }
+    expect(screen.getByText("Aucun brouillon")).toBeTruthy();
+  });
+
+  it("chiffres par carte : dépense, échecs, à relire (lien), bloqués et annulés si > 0", () => {
+    seule(
+      camp("r", "running"),
+      new Map([["r", { depenseUsd: 12.5, echecs: 1, bloques: 2, annules: 3, aRelire: 4 }]]),
+    );
+    const c = carte("Camp r");
+    expect(c.textContent).toContain("Dépensé : 12,50 $");
+    expect(c.textContent).toContain("1 échec");
+    expect(c.textContent).toContain("2 bloqués");
+    expect(c.textContent).toContain("3 annulés");
+    expect(
+      within(c)
+        .getByRole("link", { name: /4 à relire/ })
+        .getAttribute("href"),
+    ).toBe(`/fr/${P}/contenus/relire`);
+  });
+
+  it("aucun travail : zéros, sans bloqués ni annulés, « à relire » sans lien", () => {
+    seule(camp("r", "running"));
+    const c = carte("Camp r");
+    expect(c.textContent).toContain("Dépensé : 0,00 $");
+    expect(c.textContent).toContain("0 échec");
+    expect(c.textContent).toContain("0 à relire");
+    expect(c.textContent).not.toContain("bloqué");
+    expect(c.textContent).not.toContain("annulé");
+    expect(within(c).queryByRole("link", { name: /à relire/ })).toBeNull();
+  });
+
+  it("brouillon : « Rien dépensé », sauf dépense réelle", () => {
+    seule(camp("d", "draft"));
+    expect(within(carte("Camp d")).getByText("Rien dépensé")).toBeTruthy();
+    expect(carte("Camp d").textContent).not.toContain("échec");
+    cleanup();
+    seule(
+      camp("e", "draft"),
+      new Map([["e", { depenseUsd: 1.5, echecs: 0, bloques: 0, annules: 0, aRelire: 0 }]]),
+    );
+    expect(carte("Camp e").textContent).toContain("Dépensé : 1,50 $");
+  });
+
+  it("statistiques en panne : c'est écrit, jamais des zéros", () => {
+    seule(camp("r", "running"), null);
+    const c = carte("Camp r");
+    expect(within(c).getByText("Chiffres indisponibles pour le moment")).toBeTruthy();
+    expect(c.textContent).not.toContain("Dépensé");
+  });
+
+  it("« Voir les résultats » : filtré par campagne, terminées et cartes avec des articles publiés", () => {
+    seule(camp("r", "running"));
+    expect(screen.getByRole("link", { name: /Voir les résultats/ }).getAttribute("href")).toBe(
+      `/fr/${P}/contenus/publies?campagne=r`,
+    );
+    expect(screen.getByRole("link", { name: /Ouvrir la campagne/ })).toBeTruthy();
+    cleanup();
+    seule({ ...camp("n", "running"), publishedCount: 0 });
+    expect(screen.queryByRole("link", { name: /Voir les résultats/ })).toBeNull();
+    cleanup();
+    seule({ ...camp("t", "completed"), publishedCount: 0 });
+    expect(screen.getByRole("link", { name: /Voir les résultats/ })).toBeTruthy();
+  });
+
+  it("affiche les quatre titres h2 dans l'ordre, et la barre", () => {
     rendre(true);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "En cours",
+      "À venir",
+      "Brouillons",
+      "Terminées",
+    ]);
     expect(screen.getByRole("heading", { level: 2, name: "En cours" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "À venir" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Terminées" })).toBeTruthy();
@@ -115,9 +251,20 @@ describe("cartes", () => {
   it("aucun bouton d'écriture pour un rôle sans écriture, mais « Ouvrir » reste", () => {
     rendre(false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(
-      screen.getAllByRole("link", { name: /Ouvrir|Modifier|Voir les résultats/ }),
-    ).toHaveLength(TOUTES.length);
+    expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
+    // Une carte « Ouvrir » ou « Modifier » par campagne non terminée.
+    expect(screen.getAllByRole("link", { name: /Ouvrir|Modifier/ })).toHaveLength(4);
+  });
+
+  it("en pause : « Reprendre » reste, plus un lien « Voir le coût de la reprise »", () => {
+    rendre(true);
+    const lien = screen.getByRole("link", { name: /Voir le coût de la reprise/ });
+    expect(lien.getAttribute("href")).toContain("?lancer=p#lancer");
+  });
+
+  it("lecteur sans droit : ni « Lancer » ni coût de la reprise", () => {
+    rendre(false);
+    expect(screen.queryByRole("link", { name: /Voir le coût/ })).toBeNull();
   });
 
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
@@ -179,6 +326,14 @@ describe("actions serveur", () => {
     expect(reprise).toHaveBeenCalledWith("abc");
   });
 
+  it("reprise avec une dépense à confirmer : renvoi vers le récapitulatif", async () => {
+    role.mockReturnValue("admin");
+    reprise.mockResolvedValue({ ok: false, message: "x", confirmation: { montants: "1" } });
+    expect(await destination(reprendre(formulaire("abc")))).toBe(
+      "/fr/pfx-essai/contenus/campagnes?lancer=abc#lancer",
+    );
+  });
+
   it("refus de l'action (ok:false) : le message revient dans ?erreur=", async () => {
     role.mockReturnValue("admin");
     pause.mockResolvedValue({ ok: false, message: "Cette campagne n'est pas en cours." });
@@ -195,12 +350,12 @@ describe("actions serveur", () => {
     expect(vers).toContain("?erreur=");
   });
 
-  it("rôle sans écriture : rien n'est appelé, message affiché", async () => {
+  it("rôle sans écriture : rien n'est appelé, aucune redirection", async () => {
     role.mockReturnValue("lecteur");
     const vers = await destination(mettreEnPause(formulaire("abc")));
     expect(pause).not.toHaveBeenCalled();
     expect(rafraichirCompteurs).not.toHaveBeenCalled();
-    expect(vers).toContain("?erreur=");
+    expect(vers).toBe("");
   });
 });
 
@@ -210,7 +365,7 @@ describe("page", () => {
   it("« + Nouvelle campagne » ouvre le panneau de la même page, un seul h1, panneau fermé par défaut", async () => {
     role.mockReturnValue("admin");
     render(await PageCampagnes({ params }));
-    // Le lien de l'en-tête ouvre le panneau ; les cartes vides (F161) mènent à l'assistant complet.
+    // Le lien de l'en-tête ouvre le panneau.
     const lien = screen.getAllByRole("link", { name: "+ Nouvelle campagne" })[0]!;
     expect(lien.getAttribute("href")).toBe("/fr/pfx-essai/contenus/campagnes?nouvelle=1#nouvelle");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -284,6 +439,8 @@ describe("page", () => {
     const rythmes = document.querySelectorAll('input[name="rythmeAffiche"]');
     expect(rythmes.length).toBe(3);
     expect(rythmes[0]!.getAttribute("value")).toBe("1");
+    const relus = [...document.querySelectorAll('input[name="relectureAffiche"]')];
+    expect(relus.map((i) => i.getAttribute("value"))).toEqual(["1", "1", "1"]);
     const jetons = [...document.querySelectorAll('input[name="jeton"]')].map((i) =>
       i.getAttribute("value"),
     );
@@ -319,6 +476,46 @@ describe("page", () => {
       screen.getAllByRole("alert").some((a) => a.textContent?.includes("Publication automatique")),
     ).toBe(true);
     relecture.mockReturnValue(true);
+  });
+
+  it.each(["secretaire", "responsable_qualite"])(
+    "M7 : %s lit le récapitulatif sans aucun bouton d'action",
+    async (r) => {
+      role.mockReturnValue(r);
+      render(
+        await PageCampagnes({
+          params,
+          searchParams: Promise.resolve({
+            nouvelle: "1",
+            recap: "1",
+            theme: "activite:audits",
+            famille: "guides",
+            debut: "2026-12-28",
+          }),
+        }),
+      );
+      expect(screen.getByRole("heading", { name: "Récapitulatif" })).toBeTruthy();
+      for (const nom of [/Lancer la campagne/, /Garder en brouillon/, /Affiner/]) {
+        expect(screen.queryByRole("button", { name: nom })).toBeNull();
+      }
+      expect(screen.getByText(/Votre rôle permet de lire, pas de créer/)).toBeTruthy();
+    },
+  );
+
+  it("M8 : ?lancer= et erreur= sur un plan non lançable : l'erreur reste affichée", async () => {
+    role.mockReturnValue("admin");
+    lancement.mockResolvedValue({ ok: false, message: "Plafond épuisé." });
+    const { container } = render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          lancer: "cabc0000000000000000000001",
+          erreur: "Les chiffres ont changé.",
+        }),
+      }),
+    );
+    expect(container.textContent).toContain("Action non faite. Les chiffres ont changé.");
+    expect(container.textContent).toContain("Lancement impossible. Plafond épuisé.");
   });
 
   it("rôle sans écriture : récapitulatif sans bouton de lancement", async () => {

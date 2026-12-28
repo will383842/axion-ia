@@ -106,6 +106,16 @@ async function toutRemplirSaufCode() {
   fireEvent.click(pouvoir());
 }
 
+/**
+ * Le libellé « Recevoir un nouveau code » s'affiche avant la fin de l'envoi, bouton encore désactivé :
+ * un clic à cet instant est perdu (rouge en CI sur machine chargée). On attend qu'il soit actif.
+ */
+async function redemanderUnCode() {
+  const bouton = await screen.findByRole("button", { name: /recevoir un nouveau code/i });
+  await waitFor(() => expect(bouton).toHaveProperty("disabled", false));
+  fireEvent.click(bouton);
+}
+
 describe("signature renforcée — l'écran", () => {
   it("demande nom et fonction À SAISIR (jamais préremplis), la case du pouvoir et le code", () => {
     monter();
@@ -161,6 +171,48 @@ describe("signature renforcée — l'écran", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Trop d'essais/));
+  });
+
+  it("renvoi en échec : l'erreur s'affiche et « Code envoyé » disparaît", async () => {
+    const message = "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.";
+    monter({
+      demander: vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, destinataireMasque: "c***@client.test" })
+        .mockResolvedValueOnce({ ok: false, raison: "code_indisponible", message }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    await redemanderUnCode();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
+    expect(screen.queryByText(/Code envoyé à/)).toBeNull();
+  });
+
+  it("second clic refusé « trop tôt » : le refus s'affiche, « Code envoyé » et le champ restent", async () => {
+    const message =
+      "Une demande de code vient d'être faite. Patientez une minute avant d'en demander un autre.";
+    monter({
+      demander: vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, destinataireMasque: "c***@client.test" })
+        // `trop_tot` de l'envoi arrive à l'écran sous la raison `trop_de_tentatives`.
+        .mockResolvedValueOnce({ ok: false, raison: "trop_de_tentatives", message }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    await redemanderUnCode();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
+    expect(screen.getByText(/Code envoyé à c\*\*\*@client\.test/)).toBeTruthy();
+    expect(code()).toBeTruthy();
+  });
+
+  it("demande interrompue (exception) : message simple, aucun détail technique", async () => {
+    monter({ demander: vi.fn().mockRejectedValue(new Error("ECONNREFUSED smtp")) });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Nous n'avons pas pu confirmer l'envoi du code. Vérifiez votre messagerie ou réessayez dans quelques minutes.",
+      ),
+    );
+    expect(screen.queryByText(/Code envoyé à/)).toBeNull();
   });
 
   it("signe avec la déclaration saisie, la case du pouvoir cochée et le code", async () => {

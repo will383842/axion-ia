@@ -11,6 +11,12 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurListeInterlocuteur: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     submission: { findMany: async () => [] },
     apporteurReseauSiret: { findUnique: async () => null },
@@ -47,6 +53,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: async () => [] },
+    challengeDecisionJournee: { findMany: async () => [] },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },

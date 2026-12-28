@@ -1,9 +1,10 @@
 {
   "slug": "agent-commercial-ou-apporteur-d-affaires",
-  "titre": "Agent commercial, apporteur d'affaires : quelle différence ?",
+  "titre": "Agent commercial ou apporteur d'affaires ?",
   "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter.",
   "h1": "Agent commercial, apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Entre deux statuts aux noms voisins, le doute freine : ici, vous signalez une entreprise, sans jamais négocier la vente.",
   "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
   "fil": "Agent ou apporteur",
   "misAJour": "2026-12-26",
@@ -18,7 +19,7 @@
       "intertitre": "Qu'est-ce qui distingue les deux positions ?",
       "accent": "distingue",
       "fond": "ivoire",
-      "chapo": "La dernière colonne résume la fiche publique citée plus bas. Votre propre contrat peut préciser ces points.",
+      "chapo": "La dernière colonne résume la fiche publique citée plus bas. Vos mandats peuvent préciser ces points.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -108,8 +109,50 @@
           }
         ],
         "paragraphes": [
-          "Vous disposez sans doute déjà d'un numéro SIREN et vous rencontrez des décideurs chaque semaine. Avant de vous engager, relisez chacun de vos mandats en cours.",
-          "Une clause d'exclusivité ou de non-concurrence signée ailleurs peut vous en empêcher, même si notre texte n'en prévoit pas. Information générale, pas un conseil."
+          "Vous avez sans doute un numéro SIREN et des décideurs en face de vous chaque semaine : un très bon départ.",
+          "Relisez chacun de vos mandats : une clause d'exclusivité ou de non-concurrence signée ailleurs peut s'appliquer. Information générale, pas un conseil."
+        ],
+        "dessin": "contrat"
+      }
+    },
+    {
+      "id": "atouts",
+      "intertitre": "Qu'est-ce qu'un agent commercial y gagne ?",
+      "accent": "gagne",
+      "fond": "mocha",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Une offre à prix public",
+            "texte": "La Journée IA se présente en une phrase, et l'équipe l'explique à votre place.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Aucun frais d'entrée",
+            "texte": "Vous ajoutez cette activité sans payer de droit et sans exclusivité.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Un espace personnel",
+            "texte": "Vos entreprises déclarées, vos commissions et vos factures au même endroit.",
+            "dessin": "ecran"
+          }
         ]
       }
     },
@@ -205,30 +248,6 @@
       }
     },
     {
-      "id": "avantages",
-      "intertitre": "Qu'apporte cette activité en complément ?",
-      "accent": "complément",
-      "fond": "peche",
-      "bloc": {
-        "type": "avantages",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
-          },
-          {
-            "type": "plan12A",
-            "ref": "B.2"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
-          }
-        ]
-      }
-    },
-    {
       "id": "publics",
       "intertitre": "Quels portefeuilles se prêtent à l'exercice ?",
       "accent": "portefeuilles",
@@ -244,38 +263,62 @@
         "exemples": [
           {
             "titre": "Des acheteurs de l'industrie agroalimentaire",
-            "texte": "Vous y passez pour vos gammes : la direction cherche aussi à alléger sa paperasse.",
-            "taille": "pme"
+            "texte": "Vous les voyez pour vos gammes, et leur direction cherche aussi à alléger sa paperasse.",
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un loueur de matériel de chantier",
             "texte": "Réservations, états des lieux et litiges : plusieurs services se renvoient les dossiers.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Des mairies et leurs services",
             "texte": "Courriers, marchés et comptes rendus occupent les agents.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un bureau de géomètre à deux",
             "texte": "Plans, dossiers et relances se font après les visites de terrain.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quel rôle choisir sans vous engager à vendre ?",
+    "accent": "vous engager",
+    "espace": "Le suivi de chaque entreprise signalée reste lisible dans votre espace, pendant que la négociation appartient à Axion-IA.com.",
+    "pageWeb": "Sur la page web à votre nom, les dirigeants découvrent qui vous êtes, sans confusion avec un représentant de la société.",
+    "carte": "Une carte à imprimer porte votre nom et la mention de collaboration, avec un code QR vers votre présentation."
+  },
+  "premierClient": {
+    "intertitre": "Quel statut pour décrocher un premier client ?",
+    "accent": "premier client",
+    "connaissances": "Apporteur, vous n'avez aucun tarif à négocier. Remettez un flyer à un dirigeant de confiance, puis Axion-IA.com mène l'échange.",
+    "visites": "Une tournée d'entreprises suffit pour essayer : quelques flyers, une phrase de présentation, et aucune commande à faire signer sur place."
+  },
   "questionsIntertitre": "Que vérifier avant de cumuler les deux ?",
   "questions": [
     {
-      "question": "Puis-je déclarer une entreprise qui est aussi dans mon portefeuille d'agent ?",
-      "reponse": "Vérifiez d'abord que votre mandant le permet et prévenez la personne concernée. Sans son accord, abstenez-vous.",
+      "question": "Un agent commercial peut-il être aussi apporteur d'affaires ?",
+      "reponse": "Oui, les deux rôles cohabitent bien : Axion-IA.com ne vous réclame pas l'exclusivité. Gardez un œil sur vos mandats en cours, dont les clauses continuent de s'appliquer.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.8"
-        },
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je déclarer une entreprise de mon portefeuille d'agent commercial ?",
+      "reponse": "Oui, si votre mandant le permet et si la personne rencontrée est prévenue et d'accord. Commencez par relire la clause de votre mandat sur vos autres activités.",
+      "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
@@ -290,11 +333,64 @@
     },
     {
       "question": "La commission d'apport remplace-t-elle mes commissions d'agent ?",
-      "reponse": "Non, les deux contrats restent séparés. Le nôtre porte sur des ventes d'Axion-IA.com, selon ses propres règles.",
+      "reponse": "Non, les deux contrats restent séparés. Celui d'Axion-IA.com porte sur ses propres ventes, et votre mandat continue de suivre ses règles à lui.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je négocier La Journée IA comme les produits de mes mandants ?",
+      "reponse": "Non, la négociation ne vous revient pas ici. Vous faites les présentations ; tarif, devis et signature se règlent directement avec le dirigeant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires a-t-il un secteur réservé comme un agent ?",
+      "reponse": "Non, la réservation porte sur chaque établissement déclaré : 60 jours, puis 6 mois s'il réserve un rendez-vous dans ce délai. Aucun territoire n'est attribué.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.4 — Durée de l'attribution définitive.**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un second SIREN quand on est déjà agent commercial ?",
+      "reponse": "Votre SIREN d'agent commercial peut convenir s'il est actif. Voyez avec votre comptable si votre activité déclarée englobe aussi cette mission.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "numéro SIREN valide et actif"
+        }
+      ]
+    },
+    {
+      "question": "Que faire si un mandant propose déjà des prestations d'intelligence artificielle ?",
+      "reponse": "Relisez d'abord votre mandat : représenter un concurrent demande souvent son accord. En cas de doute, posez-lui la question par écrit avant de déclarer une entreprise.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }
@@ -321,9 +417,9 @@
   "appel": {
     "intertitre": "Vos mandats vous laissent-ils cette place ?",
     "accent": "place",
-    "texte": "Une fois vos clauses relues, choisissez un rendez-vous pour parler du cumul."
+    "texte": "Relisez vos clauses, puis prenez rendez-vous : nous parlons ensemble du cumul avant toute signature."
   },
-  "avantages": ["espace-personnel", "paiement", "pas-technicien"],
+  "avantages": [],
   "droit": [
     {
       "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
@@ -331,5 +427,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un agent commercial vise-t-il les challenges ?",
+    "accent": "challenges",
+    "texte": "Vos tournées vous mènent déjà chez des décideurs. Lors d'un challenge, les Journées IA que vos présentations ont fait naître, une fois réglées, ouvrent droit à une prime en complément. Libre à vous d'y entrer."
+  }
 }

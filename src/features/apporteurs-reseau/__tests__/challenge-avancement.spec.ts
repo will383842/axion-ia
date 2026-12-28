@@ -54,6 +54,7 @@ vi.mock("../primes-contrat-en-vigueur", () => ({
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
+import { genererReglement } from "../challenge-reglement-genere";
 import {
   avancementChallenge,
   type LigneAvancement,
@@ -312,6 +313,34 @@ describe("les deux dates (R73)", () => {
     h.delai = 5;
     expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
   });
+
+  it.each([
+    ["court, rapport tôt", "2027-01-31", "2027-01-20", "2027-04-10"],
+    ["court, vérification finie en avril", "2027-01-31", "2027-03-05", "2027-05-10"],
+    ["long", "2027-12-31", "2027-01-20", "2027-04-10"],
+  ])(
+    "règlement généré (%s) : le 10 du mois, jamais 35 jours ni le réglage",
+    async (_n, finDuTexte, rapport, attendu) => {
+      const reglement = genererReglement({
+        debutLe: "2027-01-01",
+        finLe: finDuTexte,
+        paiementJusquAu: "2027-03-17",
+        marches: PALIERS.map(([, seuil, montantHtCents]) => ({
+          seuil,
+          montantHtCents,
+          typeRecompense: "argent" as const,
+          libelleRecompense: null,
+        })),
+        prixNetMinimumCents: null,
+        carenceJours: 30,
+      });
+      h.e.challenges = [janvier({ reglement })];
+      h.delai = 40;
+      journees(A1, 2, rapport);
+      await constater("2027-03-10");
+      expect((await ligne(A1, "2027-03-10")).marches[0]!.verseeAuPlusTard).toBe(attendu);
+    },
+  );
 
   it("règlement sans attente du rapport : aucune date de versement n'est inventée", () => {
     expect(
@@ -681,6 +710,20 @@ describe("rien n'est promis que la validation refuserait", () => {
     });
   });
 
+  it("règlement à accepter avant le versement : aucune date tant que l'accord manque", async () => {
+    const accord = "Vous acceptez ce règlement dans votre espace avant le versement.";
+    h.e.challenges = [janvier({ reglement: `${ATTENTE} ${accord}`, acceptationRequise: true })];
+    journees(A1, 2);
+    await constater("2027-02-21");
+    const sans = await ligne();
+    expect(sans.prime).toEqual({ etat: "enregistree", montantHtCents: 10_000 });
+    expect(sans.marches[0]!.verseeAuPlusTard).toBeNull();
+    h.e.acceptations = [
+      { challengeId: CH, apporteurId: A1, versionReglement: 1, accepteLe: new Date() },
+    ];
+    expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+  });
+
   it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
     journees(A1, 2);
     await constater("2027-02-21");
@@ -720,4 +763,95 @@ describe("rien n'est promis que la validation refuserait", () => {
 it("aucun décompte : une seule définition, accents décomposés et espaces insécables compris", () => {
   expect(reglementExclutToutDecompte("Aucun\u00a0de\u0301compte de votre activité.")).toBe(true);
   expect(reglementExclutToutDecompte("Un décompte vous est remis.")).toBe(false);
+});
+
+describe("versement mensuel : la même date que le règlement généré", () => {
+  it.each([
+    ["2031-05-02", "2031-04-20", "2031-06-10"],
+    ["2031-04-17", "2031-04-15", "2031-05-10"],
+    ["2031-05-02", "2031-05-09", "2031-06-10"],
+    ["2031-05-02", "2031-06-03", "2031-07-10"],
+    ["2031-12-15", "2031-12-01", "2032-01-10"],
+  ])(
+    "client au plus tard le %s, validable le %s : le %s",
+    (paiementJusquAu, validable, attendu) => {
+      expect(
+        verseeAuPlusTard({
+          attenteAuReglement: true,
+          paiementJusquAu,
+          validableAPartirDe: validable,
+          delaiJours: 35,
+          auDixDuMoisSuivant: true,
+        }),
+      ).toBe(attendu);
+    },
+  );
+});
+
+describe("ce que la carte doit pouvoir dire (recette 5-H1)", () => {
+  const prime = () => h.e.primes[0]!;
+  const commissionPrime = (o: Record<string, unknown>) => {
+    h.e.commissions.push({
+      id: "com-prime",
+      apporteurId: A1,
+      activite: "prime_challenge",
+      montantCents: 9_000,
+      statut: "due",
+      ...o,
+    });
+    Object.assign(prime(), {
+      statut: "validee",
+      palierRang: 1,
+      montantHtCents: 9_000,
+      commissionId: "com-prime",
+    });
+  };
+
+  it("sans rien de particulier : aucun champ neuf", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    const l = await ligne();
+    for (const champ of ["avenantRequis", "surSaFacture", "corrigee", "suspendue", "versement"])
+      expect(l).not.toHaveProperty(champ);
+  });
+
+  it("avenant refusé : dit ; contrat sans avenant : la facture de la personne", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    h.voie = "ferme";
+    expect((await ligne()).avenantRequis).toBe(true);
+    h.voie = "facture_apporteur";
+    const l = await ligne();
+    expect([l.avenantRequis, l.surSaFacture]).toEqual([undefined, true]);
+  });
+
+  it("montant corrigé, sous le premier niveau : dit, et la prime garde sa date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({});
+    prime()["montantCorrigeHtCents"] = 9_000;
+    const l = await ligne();
+    expect(l.corrigee).toBe(true);
+    expect(l.totalEnregistreHtCents).toBe(9_000);
+    expect(l.marches.every((m) => m.etat === "neutre")).toBe(true);
+    expect(l.versement).toEqual({ verseeLe: null, verseeAuPlusTard: "2027-04-26" });
+  });
+
+  it("corrigée puis virée : le jour du virement", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({ statut: "versee", verseeAt: new Date("2027-04-02T10:00:00Z") });
+    prime()["montantCorrigeHtCents"] = 9_000;
+    expect((await ligne(A1, "2027-04-03")).versement).toEqual({
+      verseeLe: "2027-04-02",
+      verseeAuPlusTard: null,
+    });
+  });
+
+  it("commission suspendue : dite, sans date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    commissionPrime({ litigeDepuis: new Date("2027-02-22T10:00:00Z") });
+    expect((await ligne()).suspendue).toBe(true);
+  });
 });

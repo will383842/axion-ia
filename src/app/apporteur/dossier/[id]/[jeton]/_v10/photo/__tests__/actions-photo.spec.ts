@@ -83,14 +83,42 @@ describe("accès refusé", () => {
     expect(m.retirer).not.toHaveBeenCalled();
   });
 
-  it("dossier non signé, restreint ou V10 éteint : refus", async () => {
-    m.dossier.mockResolvedValueOnce({ ...DOSSIER, statut: "en_cours" });
-    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toContain("retrouver");
-    m.dossier.mockResolvedValueOnce({ ...DOSSIER, restreint: true });
-    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toContain("retrouver");
-    m.v10.mockReturnValue(false);
-    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toContain("retrouver");
+  it("dossier non signé ou restreint : refus", async () => {
+    for (const action of [changerPhotoAction, revenirPhotoAction, retirerPhotoAction]) {
+      for (const ferme of [{ statut: "en_cours" }, { restreint: true }]) {
+        m.dossier.mockResolvedValueOnce({ ...DOSSIER, ...ferme });
+        expect(await va(action(fd(ID_A, "jeton-a", { photo: photo() })))).toContain("retrouver");
+      }
+    }
+    expect(m.changer).not.toHaveBeenCalled();
+    expect(m.revenir).not.toHaveBeenCalled();
     expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it("nouvel espace éteint, page restée ouverte (Q7) : retour à l'accueil, rien n'est écrit", async () => {
+    m.v10.mockReturnValue(false);
+    for (const action of [changerPhotoAction, revenirPhotoAction])
+      expect(await va(action(fd(ID_A, "jeton-a", { photo: photo() })))).toBe(
+        `REDIRECT:/apporteur/dossier/${ID_A}/jeton-a`,
+      );
+    expect(m.changer).not.toHaveBeenCalled();
+    expect(m.revenir).not.toHaveBeenCalled();
+  });
+
+  it("nouvel espace éteint, lien faux : toujours la page neutre", async () => {
+    m.v10.mockReturnValue(false);
+    expect(await va(changerPhotoAction(fd(ID_A, "jeton-de-b", { photo: photo() })))).toBe(
+      "REDIRECT:/apporteur/dossier/retrouver",
+    );
+  });
+
+  it("nouvel espace éteint : retirer sa photo reste possible", async () => {
+    m.v10.mockReturnValue(false);
+    m.retirer.mockResolvedValue({ etat: "retiree_par_moi", message: "" });
+    expect(await va(retirerPhotoAction(fd(ID_A, "jeton-a")))).toBe(
+      `REDIRECT:/apporteur/dossier/${ID_A}/jeton-a/documents`,
+    );
+    expect(m.retirer).toHaveBeenCalledTimes(1);
   });
 
   it("le dossier passé au circuit vient du lien, jamais du formulaire", async () => {

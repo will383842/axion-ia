@@ -16,6 +16,7 @@ import {
 import { REGIONS } from "@/content/regions";
 import { VILLES, getVille } from "@/content/villes";
 import { estOutreMer } from "@/content/villes/journee-ia-locale";
+import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
 import { REFONTE } from "@/lib/refonte/pages";
 
 const apercu = vi.hoisted(() => ({ nouvelle: false }));
@@ -29,6 +30,11 @@ import { CorpsPrestationVille2027 } from "../CorpsPrestationVille";
 import { metaPrestationVille } from "../meta";
 import { FAMILLES, type FamillePrestation } from "../contenu";
 import { copieDeLaFamille, localReel } from "../donnees";
+import {
+  SECTEURS_INSEE,
+  VILLES_INSEE,
+  etablissementsInsee,
+} from "@/content/villes/insee-etablissements";
 
 const DOSSIER = resolve(__dirname, "..");
 const RACINE = resolve(DOSSIER, "../../..");
@@ -208,15 +214,71 @@ describe("prestation × ville v2027 : faits locaux sourcés", () => {
   });
 
   it("aucun tiret long ni nombre de personnes dans les textes locaux, sur toutes les villes", () => {
-    const textes = VILLES.flatMap((ville) => {
-      const l = localReel(ville, "audit");
-      return [...l.raisons.map((f) => f.texte), ...l.faq.flatMap((x) => [x.q, x.r])];
-    });
+    const textes = VILLES.flatMap((ville) =>
+      FAMILLES_CLES.flatMap((famille) => {
+        const l = localReel(ville, famille);
+        return [...l.raisons.map((f) => f.texte), ...l.faq.flatMap((x) => [x.q, x.r])];
+      }),
+    );
     expect(textes.length).toBeGreaterThan(50);
     for (const t of textes) {
       expect(t).not.toMatch(/[—–]/);
       expect(t).not.toMatch(/\d\s*(?:étudiants|élèves|salariés|personnes|employés|emplois)/i);
     }
+  });
+
+  it("chaque ville publiable a son tableau INSEE 2024, et aucun secteur n'est répété entre ses cinq pages", () => {
+    for (const slug of VILLES_PUBLIABLES_CAP) {
+      const ville = getVille(slug)!;
+      const insee = etablissementsInsee(slug);
+      expect([slug, insee?.source]).toEqual([
+        slug,
+        expect.stringMatching(
+          /^https:\/\/www\.insee\.fr\/fr\/statistiques\/2011101\?geo=COM-\d{5}$/,
+        ),
+      ]);
+      const questions = FAMILLES_CLES.map((f) =>
+        localReel(ville, f)
+          .faq.map((x) => x.q)
+          .join(),
+      );
+      expect([slug, new Set(questions).size]).toEqual([slug, FAMILLES_CLES.length]);
+      const secteursVus: string[] = [];
+      for (const f of FAMILLES_CLES) {
+        const { raisons, faq } = localReel(ville, f);
+        const deLInsee = raisons.filter((x) => x.source === insee!.source);
+        expect(deLInsee.length).toBeGreaterThan(0);
+        for (const x of deLInsee) {
+          // Le tableau exclut l'agriculture et le public : le mot « marchands » est obligatoire.
+          expect(x.texte).toContain("établissements marchands");
+          secteursVus.push(x.texte.split("\u00a0:")[0]!);
+        }
+        expect(faq[0]!.q).toContain("établissements marchands");
+        expect(faq[0]!.r).toContain("marchands non agricoles");
+      }
+      // Aucun secteur, donc aucun chiffre, répété d'une prestation à l'autre.
+      expect([slug, new Set(secteursVus).size]).toEqual([slug, secteursVus.length]);
+    }
+  });
+
+  it("pôle de compétitivité : seuls les domaines, sans adresse, effectif ni date du dépôt", () => {
+    const poles = VILLES.flatMap((v) => localReel(v, "audit").raisons)
+      .map((x) => x.texte)
+      .filter((t) => t.startsWith("Pôle de compétitivité"));
+    expect(poles.length).toBeGreaterThan(5);
+    for (const t of poles) expect(t).not.toMatch(/\d{3,}|adhérents|\([^)]*\(/);
+  });
+
+  it("tableau INSEE : la somme des secteurs retombe sur le total (arrondis de l'INSEE admis)", () => {
+    expect(VILLES_INSEE.length).toBeGreaterThanOrEqual(40);
+    for (const slug of VILLES_INSEE) {
+      expect(getVille(slug), slug).toBeDefined();
+      const v = etablissementsInsee(slug)!;
+      const somme = SECTEURS_INSEE.reduce((n, s) => n + v.de(s), 0);
+      expect(Math.abs(somme - v.total), slug).toBeLessThanOrEqual(2);
+    }
+    expect(etablissementsInsee("ville-inconnue")).toBeUndefined();
+    expect(etablissementsInsee("constructor")).toBeUndefined();
   });
 
   it("la copie écrite à la main (entreprises, sites, promesses sans source) n'est jamais rendue", () => {
@@ -238,12 +300,14 @@ describe("prestation × ville v2027 : indexation", () => {
     }
   });
 
-  it("ancien index mais aucun contenu local réel => noindex", async () => {
-    const sansCopie = triees.find((v) => !v.economicData)!;
-    const m = await metaPrestationVille(sansCopie, "audit", {
-      robots: { index: true, follow: true },
-    });
-    expect(m.robots).toEqual({ index: false, follow: true });
+  it("ancien index => index, même sans fait local sourcé (la porte de qualité décide seule, comme le plan)", async () => {
+    const sansFait = triees.find((v) => !v.economicData)!;
+    for (const famille of FAMILLES_CLES) {
+      const m = await metaPrestationVille(sansFait, famille, {
+        robots: { index: true, follow: true },
+      });
+      expect(m.robots).toEqual({ index: true, follow: true });
+    }
   });
 
   it("titre unique par couple ville × famille, canonique vers elle-même", async () => {
@@ -264,8 +328,8 @@ describe("prestation × ville v2027 : indexation", () => {
 describe("prestation × ville v2027 : garde des sources", () => {
   const lire = (f: string) => readFileSync(resolve(DOSSIER, f), "utf8");
 
-  it("interrupteur éteint : la clé « prestation-ville » vaut « ancienne »", () => {
-    expect(REFONTE.pages["prestation-ville"]).toBe("ancienne");
+  it("interrupteur allumé : la clé « prestation-ville » vaut « nouvelle »", () => {
+    expect(REFONTE.pages["prestation-ville"]).toBe("nouvelle");
   });
 
   it("aucun import statique du nouveau corps dans le gabarit existant (chargé à la demande)", () => {

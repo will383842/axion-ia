@@ -65,3 +65,20 @@
     padding: 12px 0;
   }
 }
+
+/* Bandeau du filtre par campagne. */
+.cc-app .cc-pub-campagne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-pub-campagne a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cc-brique-f);
+  text-decoration: underline;
+}

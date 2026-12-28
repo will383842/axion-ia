@@ -2,10 +2,11 @@
   "slug": "consultant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
-  "titre": "Consultant : recommander La Journée IA à vos clients ?",
-  "description": "Consultant indépendant : recommander La Journée IA à un client, dire votre commission et vérifier les règles de votre activité.",
+  "titre": "Consultant : devenir apporteur d'affaires en IA ?",
+  "description": "Consultant indépendant : recommandez La Journée IA à vos clients, annoncez votre commission, sans exclusivité. Les règles de votre activité à vérifier.",
   "h1": "Consultant : recommander La Journée IA à vos clients ?",
   "h1Accent": "clients",
+  "accroche": "Vos clients demandent quoi faire avec l'IA et vous craignez de sortir de votre rôle : orientez-les clairement.",
   "reponse": "Un consultant indépendant peut recommander La Journée IA à un client si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et informe Axion-IA.com du lien qui les unit.",
   "chapo": "Cette page donne une information générale, pas un conseil.",
   "fil": "Consultant",
@@ -42,11 +43,11 @@
     },
     {
       "id": "transparence",
-      "intertitre": "Dois-je dire au dirigeant que je reçois une commission ?",
+      "intertitre": "Comment dire votre commission au dirigeant ?",
       "accent": "commission",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -63,10 +64,22 @@
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Dites-le simplement : votre conseil reste lisible, et le client juge en connaissance de cause.",
-          "Vous ne recevez rien de votre client pour cette recommandation. Le contrat l'écarte expressément.",
-          "Signalez à Axion-IA.com toute relation d'affaires ou d'intérêt avec l'entreprise que vous déclarez."
+        "cartes": [
+          {
+            "titre": "Dites-le",
+            "texte": "Une phrase suffit : vous êtes rémunéré par Axion-IA.com si la journée est vendue. Votre conseil reste lisible.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Une seule source",
+            "texte": "Le contrat écarte toute somme reçue de votre client pour cette recommandation.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Signalez le lien",
+            "texte": "Indiquez à Axion-IA.com toute relation d'affaires ou d'intérêt avec l'entreprise déclarée.",
+            "dessin": "message"
+          }
         ]
       }
     },
@@ -143,7 +156,7 @@
       "accent": "vérifier",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -151,9 +164,10 @@
             "citation": "ni à un statut ou à une réglementation professionnelle"
           }
         ],
-        "paragraphes": [
-          "Le contrat vous demande de déclarer que rien ne s'y oppose : loyauté, non-concurrence, exclusivité ou réglementation professionnelle.",
-          "Si votre métier a un ordre, interrogez-le. Si vous êtes aussi salarié, demandez à votre employeur.",
+        "points": [
+          "Vos clauses de loyauté, de non-concurrence ou d'exclusivité.",
+          "Les règles de votre ordre, si votre métier en a un.",
+          "L'avis de votre employeur, si vous êtes aussi salarié.",
           "Ceci est une information générale, pas un conseil. Le site officiel ci-dessous aide à savoir si une activité est réglementée."
         ]
       }
@@ -202,17 +216,20 @@
           {
             "titre": "Un équipementier automobile",
             "texte": "Vous revoyez son organisation ; méthodes et achats croulent sous les tableaux.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un cabinet d'architectes à plusieurs associés",
             "texte": "Vous accompagnez sa croissance ; les comptes rendus de chantier mangent les soirées.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "table"
           },
           {
             "titre": "Un centre de gestion",
             "texte": "Vous y menez une étude, et les services préparent beaucoup de courriers.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           }
         ]
       }
@@ -267,11 +284,52 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment répondre à vos clients sur l'IA ?",
+    "accent": "vos clients",
+    "espace": "Après avoir informé votre client de ce lien, déclarez son entreprise dans votre espace et suivez la réponse donnée.",
+    "pageWeb": "Transparente, la page web à votre nom indique que vous recommandez Axion-IA.com, à distinguer de vos missions de conseil.",
+    "carte": "Lors d'un comité de direction, la carte à imprimer désigne un interlocuteur sans que la journée entre dans votre devis."
+  },
+  "premierClient": {
+    "intertitre": "Quel client en mission pourrait dire oui ?",
+    "accent": "en mission",
+    "connaissances": "En fin de mission, vos recommandations touchent souvent à l'organisation. Le flyer de l'audit IA propose une suite que vous n'avez pas à réaliser.",
+    "visites": "Allez voir les entreprises rencontrées en salon ou en avant-vente. Une mission perdue peut devenir une présentation, avec le bon flyer."
+  },
   "questionsIntertitre": "Que se demande un consultant avant de signer ?",
   "questions": [
     {
+      "question": "Un consultant indépendant peut-il toucher une commission d'apporteur d'affaires ?",
+      "reponse": "Oui, si ses engagements le permettent : il signe avec son SIREN actif et touche une commission quand l'entreprise présentée a payé sa Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment proposer La Journée IA à un client en pleine mission de conseil ?",
+      "reponse": "Attendez que le sujet vienne, par exemple les tâches répétées qui pèsent sur l'équipe, puis signalez qu'une équipe peut intervenir une journée sur place.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
       "question": "Puis-je facturer à mon client le temps passé à cette recommandation ?",
-      "reponse": "Le contrat exclut toute rémunération ou avantage reçu de l'entreprise au titre de cette recommandation auprès d'Axion-IA.com.",
+      "reponse": "Non : le contrat écarte toute rémunération ou avantage reçu de l'entreprise pour cette recommandation. Vos honoraires de mission restent, eux, inchangés.",
       "sources": [
         {
           "type": "site",
@@ -281,8 +339,8 @@
       ]
     },
     {
-      "question": "Les informations de mes missions doivent-elles remonter ?",
-      "reponse": "Non. La fiche se limite à l'identité de l'établissement, à la personne rencontrée, à ses coordonnées et à la date.",
+      "question": "Les informations confidentielles de mes missions doivent-elles remonter à Axion-IA.com ?",
+      "reponse": "Non. La fiche se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date de votre échange.",
       "sources": [
         {
           "type": "site",
@@ -292,13 +350,23 @@
       ]
     },
     {
-      "question": "Mon client saura-t-il que ses coordonnées viennent de moi ?",
-      "reponse": "Oui. Le premier message qu'il reçoit cite vos prénom et nom comme source.",
+      "question": "Mon client de conseil saura-t-il que ses coordonnées viennent de moi ?",
+      "reponse": "Oui, et c'est un atout : le premier message qu'il reçoit cite vos prénom et nom. Demandez-lui son accord avant de le déclarer.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "ses prénom et nom sont communiqués à la personne qu'il déclare"
+        }
+      ]
+    },
+    {
+      "question": "Un consultant doit-il maîtriser l'intelligence artificielle pour recommander cette journée ?",
+      "reponse": "Non. Vous signalez qu'une équipe peut venir ; Axion-IA.com porte le contenu, répond aux questions techniques et anime la journée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
         }
       ]
     }
@@ -329,9 +397,9 @@
   "appel": {
     "intertitre": "Un doute sur votre situation de consultant ?",
     "accent": "doute",
-    "texte": "Venez en rendez-vous avec vos questions, puis lisez le contrat à tête reposée."
+    "texte": "Prenez rendez-vous avec vos questions, puis lisez le contrat à tête reposée."
   },
-  "avantages": ["contrat-lisible", "liberte", "entreprise-reservee"],
+  "avantages": ["contrat-lisible", "entreprise-reservee"],
   "droit": [
     {
       "phrase": "Le site officiel ci-dessous aide à savoir si une activité est réglementée.",
@@ -339,5 +407,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un consultant peut-il viser une prime ?",
+    "accent": "prime",
+    "texte": "Vos missions ouvrent des portes : quand une Journée IA chez un client que vous avez déclaré est facturée puis payée, elle compte pour le challenge publié, dont le règlement et les dates précisent la prime."
+  }
 }

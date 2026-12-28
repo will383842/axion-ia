@@ -1,10 +1,11 @@
 // Page « Publiés » (lot L6) : articles en ligne, vues, filtre par famille, pagination.
-// Server Component, lecture seule : filtre et page viennent de l'adresse.
+// Server Component, lecture seule : filtre, page et campagne viennent de l'adresse.
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { LIBELLE_FAMILLE, lienConsole } from "@/features/console-contenus/contrat";
 import { Tableau } from "@/features/console-contenus/publies/Tableau";
 import {
   FILTRES_PUBLIES,
+  lireCampagne,
   lireFiltre,
   lirePage,
   lirePublies,
@@ -33,10 +34,13 @@ export default async function PagePublies({
   const { adminPrefix } = await params;
   const sp = await searchParams;
   const filtre = lireFiltre(sp.filtre);
-  const d = await lirePublies(filtre, lirePage(sp.page), new Date());
+  const campagneId = lireCampagne(sp.campagne);
+  const d = await lirePublies(filtre, lirePage(sp.page), new Date(), campagneId);
+  const inconnue = d.campagne !== null && d.campagne.nom === null;
   const q = (f: FiltrePublies, page?: number) => ({
     filtre: f === "tout" ? undefined : f,
     page: page && page > 1 ? page : undefined,
+    campagne: campagneId,
   });
 
   return (
@@ -52,7 +56,21 @@ export default async function PagePublies({
         </p>
       ) : null}
 
-      {d.indisponible ? null : (
+      {inconnue ? (
+        <p role="alert" className="cc-info">
+          Cette campagne n&apos;existe plus.
+        </p>
+      ) : null}
+      {d.campagne ? (
+        <p className="cc-pub-campagne">
+          {d.campagne.nom !== null ? (
+            <span>Articles de la campagne « {d.campagne.nom} ».</span>
+          ) : null}
+          <a href={lienConsole(adminPrefix, "publies")}>Voir tous les articles publiés</a>
+        </p>
+      ) : null}
+
+      {d.indisponible || inconnue ? null : (
         <section aria-label="Chiffres" className="cc-chiffres">
           <div className="cc-encart cc-safran">
             <span className="cc-gros">{NOMBRE.format(d.enLigne)}</span>
@@ -81,20 +99,32 @@ export default async function PagePublies({
         </section>
       )}
 
-      <nav aria-label="Filtrer par type" className="cc-filtres">
-        {FILTRES_PUBLIES.map((f) => (
-          <a
-            key={f}
-            className="cc-filtre"
-            href={lienConsole(adminPrefix, "publies", q(f))}
-            aria-current={f === filtre ? "page" : undefined}
-          >
-            {LIBELLE_FILTRE[f]}
-          </a>
-        ))}
-      </nav>
+      {inconnue ? null : (
+        <nav aria-label="Filtrer par type" className="cc-filtres">
+          {FILTRES_PUBLIES.map((f) => (
+            <a
+              key={f}
+              className="cc-filtre"
+              href={lienConsole(adminPrefix, "publies", q(f))}
+              aria-current={f === filtre ? "page" : undefined}
+            >
+              {LIBELLE_FILTRE[f]}
+            </a>
+          ))}
+        </nav>
+      )}
 
-      {d.indisponible ? null : <Tableau adminPrefix={adminPrefix} lignes={d.lignes} />}
+      {d.indisponible || inconnue ? null : (
+        <Tableau
+          adminPrefix={adminPrefix}
+          lignes={d.lignes}
+          vide={
+            d.campagne && d.enLigne === 0
+              ? "Aucun article de cette campagne n'est encore en ligne."
+              : undefined
+          }
+        />
+      )}
       {d.limite ? <p className="cc-info">Résultats limités aux 1 000 plus récents.</p> : null}
 
       {d.pages > 1 ? (

@@ -33,8 +33,23 @@ const queueRemoveRepeatableMock = vi.fn();
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
+vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
+  lireContexteNouvelle: async () => ({
+    plafondGenerationJour: 1000,
+    dejaUtiliseJour: 0,
+    budgetJour: { valeur: 100_000, brideur: "test" },
+  }),
+}));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $executeRaw: async () => 1,
+        contentGenJob: { count: async () => 0 },
+        // Lecture de contrôle : distincte de celle de la bascule.
+        coverageCampaign: { findUnique: async () => ({ status: "draft", dailyArticles: 1 }) },
+      }),
     coverageCampaign: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       findUnique: (args: any) => campaignFindUniqueMock(args),

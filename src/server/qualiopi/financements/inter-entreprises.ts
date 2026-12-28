@@ -24,6 +24,8 @@ export interface EnrollmentFinancementFields {
 }
 
 export interface SessionFinancementFallback {
+  /** Inter : une inscription sans employeur n'est JAMAIS rattachée au client de la session. */
+  interEntreprises?: boolean;
   financementType: FinancementType | null;
   clientId: string | null;
   numeroDossierOpco: string | null;
@@ -57,6 +59,24 @@ export function financementTypeEffectif<T>(
 }
 
 /**
+ * Le prix HT d'UN siège, en inter-entreprises : le montant de l'inscription s'il est saisi, sinon
+ * celui de la session, qui est lui aussi un prix de SIÈGE (`bpf/service.ts`, ① INTER). Un siège à
+ * 0 € saisi reste à 0 €.
+ */
+export function prixDeSiegeCents(
+  session: { readonly montantHtCents: number },
+  inscription: { readonly montantHtCents: number | null },
+): number {
+  return inscription.montantHtCents ?? session.montantHtCents;
+}
+
+/** Refus de la facture de SESSION en inter : écran et émission disent la même phrase. */
+export const REFUS_FACTURE_SESSION_INTER =
+  "Cette session réunit plusieurs entreprises : elle se facture par participant, pas en une seule " +
+  "facture. Sur la fiche de la session, partie « Inter-entreprises », utilisez « Générer facture » " +
+  "sur la ligne de chaque inscrit.";
+
+/**
  * Financement EFFECTIF d'une inscription : l'override porté par l'inscription
  * prime ; à défaut, on retombe sur le financement de la session (intra).
  * Le montant retombe sur le prix session si l'inscription n'a pas de prix de siège.
@@ -67,11 +87,11 @@ export function resolveEnrollmentFinancement(
 ): ResolvedFinancement {
   return {
     financementType: financementTypeEffectif(enrollment.financementType, session.financementType),
-    clientId: enrollment.clientId ?? session.clientId,
+    clientId: enrollment.clientId ?? (session.interEntreprises === true ? null : session.clientId),
     numeroDossierOpco: enrollment.numeroDossierOpco ?? session.numeroDossierOpco,
     edofVerifieAt: enrollment.edofVerifieAt ?? session.edofVerifieAt,
     ftDispositif: enrollment.ftDispositif ?? session.ftDispositif,
-    montantHtCents: enrollment.montantHtCents ?? session.montantHtCents,
+    montantHtCents: prixDeSiegeCents(session, enrollment),
   };
 }
 

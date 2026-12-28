@@ -23,7 +23,9 @@
  * Français, apostrophes JSX échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
+
+import { useErreurChamp } from "./useErreurChamp";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -48,8 +50,7 @@ export function DeclarationBesoinAdaptationForm({
   const [showForm, setShowForm] = useState(false);
   const [nature, setNature] = useState<Nature | null>(null);
   const [besoin, setBesoin] = useState("");
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
   const [declaree, setDeclaree] = useState(situationDeclaree);
 
   function handleSubmit(e: React.FormEvent) {
@@ -58,17 +59,17 @@ export function DeclarationBesoinAdaptationForm({
     // défaut « handicap » recréerait exactement le défaut corrigé ici, et un
     // défaut « aménagement » perdrait une situation de handicap réelle.
     if (nature === null) {
-      setError("Indiquez d’abord de quoi il s’agit.");
+      signaler("Indiquez d’abord de quoi il s’agit.", "nature");
       return;
     }
     if (!besoin.trim()) return;
-    setError(null);
+    signaler();
 
     const action = nature === "handicap" ? declarerHandicapAction : declarerBesoinAmenagementAction;
-    startTransition(async () => {
+    demarrer(async () => {
       const result = await action({ besoin: besoin.trim() });
       if ("error" in result) {
-        setError(result.error);
+        signaler(result.error);
       } else {
         setDeclaree(true);
         setShowForm(false);
@@ -101,13 +102,13 @@ export function DeclarationBesoinAdaptationForm({
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          className="text-primary focus-visible:ring-primary mt-3 rounded-sm text-sm underline hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="text-terracotta-deep focus-visible:ring-terracotta mt-3 rounded-sm text-sm underline hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           Signaler un besoin d&apos;aménagement
         </button>
       ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <fieldset>
+          <fieldset {...lier("nature")}>
             {/* Le texte DIT ce qui sera enregistré dans chaque cas : c'est tout
                 l'objet de ce correctif. Sans jargon, et sans le mot
                 « handicap » sur l'option qui n'en est pas un. */}
@@ -168,7 +169,7 @@ export function DeclarationBesoinAdaptationForm({
               rows={4}
               maxLength={2000}
               required
-              className="border-border bg-paper text-fg placeholder:text-fg-muted focus-visible:border-border-strong focus-visible:ring-primary w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              className="border-border bg-paper text-fg placeholder:text-fg-muted focus-visible:border-border-strong focus-visible:ring-terracotta w-full rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
               placeholder="Ex. : une pause plus longue, une place près de la porte, un support agrandi, un accès sans marche..."
             />
             {/* `text-fg-muted` et non un gris clair : cette ligne porte la
@@ -180,17 +181,13 @@ export function DeclarationBesoinAdaptationForm({
             </p>
           </div>
 
-          {error && (
-            <p role="alert" className="text-error text-sm">
-              {error}
-            </p>
-          )}
+          {alerte("text-error text-sm")}
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <button
               type="submit"
               disabled={isPending || !besoin.trim() || nature === null}
-              className="bg-primary text-primary-fg hover:bg-primary-hover focus-visible:ring-primary rounded-md px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+              className="bg-terracotta text-paper hover:bg-terracotta-deep focus-visible:ring-terracotta rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
               {isPending ? "Envoi..." : "Transmettre"}
             </button>
@@ -198,7 +195,7 @@ export function DeclarationBesoinAdaptationForm({
               type="button"
               onClick={() => setShowForm(false)}
               disabled={isPending}
-              className="border-border text-fg-soft hover:bg-sand focus-visible:ring-primary rounded-md border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="border-border text-fg-soft hover:bg-sand focus-visible:ring-terracotta rounded-md border px-4 py-2 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Annuler
             </button>

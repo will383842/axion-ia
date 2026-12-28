@@ -91,6 +91,74 @@ const verif = (statut: "annule" | "remplace" | "valide") => ({
   stagiaire: "Prénom N.",
 });
 
+describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", () => {
+  const css = lire("public/refonte/pages/espaces-connectes.css");
+  // Une règle par page : jsdom ne sait pas lire un `:is()` imbriqué dans `:has()` et fait échouer les tests d'écran.
+  const regles = ["espace-ressources", "verifier-attestation"].map(
+    (page) =>
+      css
+        .split("\n")
+        .find((l) => l.startsWith(`body:has(.p27[data-page="${page}"]) :is(`))
+        ?.match(/ :is\(([^{]*)\)\{display:none !important\}$/)?.[1] ?? "",
+  );
+
+  it("l'en-tête, le menu du téléphone et le pied du site sont masqués sur l'espace ressources et la vérification", () => {
+    for (const regle of regles) {
+      expect(regle.split(",")).toEqual([
+        '[data-chrome="entete-public"]',
+        '[data-chrome="pied-public"]',
+        ".nv-drawer",
+        ".nv-scrim",
+      ]);
+    }
+    expect(lire("src/components/nav/v2027/HeaderV2027.tsx")).toContain(
+      'data-chrome="entete-public"',
+    );
+    expect(lire("src/components/nav/v2027/FooterV2027.tsx")).toContain('data-chrome="pied-public"');
+  });
+
+  it("chaque page porte le repère, un seul logo, et ce logo ramène à l'accueil", () => {
+    const vues = pages().filter(([nom]) =>
+      /^(documents|connexion|ressources|valide|annule|remplace)/.test(nom),
+    );
+    expect(vues.length).toBeGreaterThanOrEqual(8);
+    for (const [nom, complet] of vues) {
+      // Sans les feuilles écrites dans la page : la règle ci-dessus contient elle-même le repère.
+      const html = complet.replace(/<style[\s\S]*?<\/style>/g, "");
+      expect(html, nom).toMatch(/data-page="(espace-ressources|verifier-attestation)"/);
+      expect(html.match(/class="logo-img"/g), nom).toHaveLength(1);
+      const lien = /<a[^>]*class="logo"[^>]*>/.exec(html)?.[0] ?? "";
+      expect(lien, nom).toContain('href="/fr"');
+      expect(lien, nom).toContain('aria-label="Axion-IA.com, accueil"');
+      // Le pied du site est masqué : le retrait du consentement passe dans celui de l'espace.
+      expect(html.match(/href="\/fr\/preferences-cookies"/g), nom).toHaveLength(1);
+      if (/^(valide|annule|remplace)/.test(nom)) {
+        expect(html, nom).toContain('href="/fr/mentions-legales"');
+      }
+    }
+  });
+
+  it("« Mes ressources » : « Quitter » ferme la session, et les deux entrées sont au téléphone", () => {
+    const html = renderToStaticMarkup(
+      <MesRessources2027 personne="a@b.fr" ressources={[]} quitter={async () => {}} />,
+    ).replace(/<style[\s\S]*?<\/style>/g, "");
+    expect(html).toMatch(
+      /<form[^>]*><button type="submit" class="quit" aria-label="Quitter l’espace"/,
+    );
+    expect(html).toContain('href="/fr/espace-ressources"');
+    expect(css).toMatch(
+      /@media \(max-width:767px\)\{[^@]*\.nav-d\.n2:has\(\.ni \+ \.ni\)\{display:flex/,
+    );
+    expect(lire("src/app/[locale]/mes-ressources/page.tsx")).toContain("quitter={signOutAction}");
+  });
+
+  it("le questionnaire à jeton garde un logo sans lien vers le site", () => {
+    const [, html] = pages().find(([nom]) => nom === "merci") ?? ["", ""];
+    expect(html).toContain('class="logo-img"');
+    expect(html).not.toContain('class="logo"');
+  });
+});
+
 function pages(): Array<[string, string]> {
   return [
     ["documents", renderToStaticMarkup(<MesDocuments2027 documents={[DOC]} personne="a@b.fr" />)],
@@ -237,6 +305,13 @@ describe("technique", () => {
         expect(lire(`${d}/${f}`), `${d}/${f}`).not.toMatch(/["']use client["']/);
     for (const css of ["ressources-attestation"])
       expect(lire(`public/refonte/pages/${css}.css`)).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+  });
+
+  it("aucune feuille ne cache le logo : c'est le seul en-tête de ces pages", () => {
+    for (const css of ["ressources-attestation", "espaces-connectes"])
+      expect(lire(`public/refonte/pages/${css}.css`), css).not.toMatch(
+        /\.logo(?:-img)?\b[^{}]*\{[^}]*(?:display:\s*none|visibility:\s*hidden)/,
+      );
   });
 
   it("les pages restent noindex", () => {

@@ -192,17 +192,26 @@ describe("listRendezVousAFaireLePoint", () => {
     findMany.mockResolvedValue([ligne]);
 
     expect(
-      await listRendezVousAFaireLePoint({ maintenant: new Date("2026-09-28T14:40:00Z") }),
+      await listRendezVousAFaireLePoint({
+        voitCandidats: true,
+        maintenant: new Date("2026-09-28T14:40:00Z"),
+      }),
     ).toHaveLength(0);
     expect(
-      await listRendezVousAFaireLePoint({ maintenant: new Date("2026-09-28T14:46:00Z") }),
+      await listRendezVousAFaireLePoint({
+        voitCandidats: true,
+        maintenant: new Date("2026-09-28T14:46:00Z"),
+      }),
     ).toHaveLength(1);
   });
 
   it("ne demande que les rendez-vous programmés, sans point, des 30 derniers jours", async () => {
     findMany.mockResolvedValue([]);
 
-    await listRendezVousAFaireLePoint({ maintenant: new Date("2026-09-28T16:00:00Z") });
+    await listRendezVousAFaireLePoint({
+      voitCandidats: true,
+      maintenant: new Date("2026-09-28T16:00:00Z"),
+    });
 
     const arg = findMany.mock.calls[0]?.[0] as {
       where: { status: string; suivi: null; startTime: { gte: Date } };

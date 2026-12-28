@@ -15,12 +15,20 @@ const h = vi.hoisted(() => ({
   examen: [] as unknown[],
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
+  echeanceFigee: null as Date | null,
+  motifGel: null as string | null,
+  prime: false,
+  palier: "",
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: h.role }),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    factureFormation: { findMany: async () => [{ id: "fiche-9", numero: "F-2099-1" }] },
+  },
+}));
 vi.mock("@/features/apporteurs-reseau/actions-commissions", () => {
   const f = async () => undefined;
   return {
@@ -88,6 +96,7 @@ vi.mock("@/features/apporteurs-reseau/facturation", () => ({
       emissionAt: new Date("2026-11-20"),
       paiementIntegralAt: new Date("2026-11-18"),
       ...(h.nonCouvertes ? { facturesNonCouvertes: h.nonCouvertes } : {}),
+      ...(h.echeanceFigee ? { echeanceFigee: h.echeanceFigee } : {}),
     },
   ],
 }));
@@ -126,8 +135,17 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         encaisseeAt: new Date("2026-11-18"),
         prestationRealiseeAt: new Date("2026-11-19"),
         prestationRealiseePar: null,
-        litigeDepuis: null,
-        litigeMotif: null,
+        litigeDepuis: h.motifGel ? new Date("2026-11-22") : null,
+        litigeMotif: h.motifGel,
+        ...(h.prime
+          ? {
+              activite: "prime_challenge",
+              palier: h.palier,
+              parrainage: false,
+              autofactureNumero: null,
+              prestationRealiseeAt: null,
+            }
+          : {}),
       },
     ];
   },
@@ -138,13 +156,15 @@ vi.mock("@/features/apporteurs-reseau/versements-en-examen", async (importOrigin
   lireVersementsEnExamen: async () => h.examen,
 }));
 
+import { requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
+
 import PageCommissions from "../page";
 
-async function rendre(role: string, statut = "due") {
+async function rendre(role: string, statut = "due", requete: Record<string, string> = {}) {
   h.role = role;
   const el = await PageCommissions({
     params: Promise.resolve({ adminPrefix: "admin-x" }),
-    searchParams: Promise.resolve({ statut }),
+    searchParams: Promise.resolve({ statut, ...requete }),
   });
   return renderToStaticMarkup(el);
 }
@@ -154,9 +174,20 @@ beforeEach(() => {
   h.gel = false;
   h.examen = [];
   h.attente = null;
+  h.motifGel = null;
+  h.prime = false;
+  h.palier = "challenge:22222222-2222-4222-8222-222222222222";
 });
 
 describe("page des commissions", () => {
+  it("message d'adresse : affiché scellé, jamais sans sceau (recette 99, N2)", async () => {
+    const texte = "Appelez ce numero";
+    const sans = await rendre("super_admin", "due", { erreur: texte, retour: texte });
+    expect(sans).not.toContain(texte);
+    const scelle = Object.fromEntries(new URLSearchParams(requeteScellee("retour", texte)));
+    expect(await rendre("super_admin", "due", scelle)).toContain(texte);
+  });
+
   it("rôle secretaire : aucun lien vers /export ni /autofacture, mais le numéro reste lisible", async () => {
     const html = await rendre("secretaire");
     expect(html).not.toMatch(/href="[^"]*\/export/);
@@ -177,6 +208,14 @@ describe("page des commissions", () => {
     expect(html).toContain("Virement fait");
   });
 
+  it("échéance figée sur la pièce : l'écran dit d'où vient la date", async () => {
+    expect(await rendre("super_admin")).not.toContain("date écrite sur la facture");
+    h.echeanceFigee = new Date("2027-01-10T00:00:00.000Z");
+    const html = await rendre("super_admin");
+    h.echeanceFigee = null;
+    expect(html).toContain("date écrite sur la facture");
+  });
+
   it("encaissement non enregistré : la raison est affichée, plus de RIB ni de « Virement fait »", async () => {
     h.nonCouvertes = ["F-2099-1"];
     const html = await rendre("super_admin");
@@ -184,6 +223,7 @@ describe("page des commissions", () => {
     expect(html).toContain("Ne pas virer");
     expect(html).toContain("F-2099-1");
     expect(html).not.toContain("Ouvrir le RIB à virer");
+    expect(html).toMatch(/href="\/fr\/admin-x\/qualiopi\/facturation\/fiche-9"[^>]*>F-2099-1</);
   });
 
   it("un virement entièrement en attente d'examen est listé DANS « Virements à faire », même avec des commandes à attribuer", async () => {
@@ -206,6 +246,31 @@ describe("page des commissions", () => {
     expect(virements).toBeGreaterThan(attribuer);
     expect(nom).toBeGreaterThan(virements);
     expect(html).toContain("Voir la demande");
+  });
+
+  it.each([
+    ["admin", false],
+    ["super_admin", true],
+  ])("prime de challenge, rôle %s : aucune décision ici, un lien vers sa page", async (r, sup) => {
+    h.prime = true;
+    const html = await rendre(r);
+    expect(html).not.toContain("Réduire ou annuler");
+    expect(html).not.toContain("Marquer la prestation réalisée");
+    expect(html.includes("Suspendre la commission")).toBe(sup);
+    expect(html).toContain("/apporteurs/challenges/22222222-2222-4222-8222-222222222222/primes");
+  });
+
+  it("commission de test de 1 € (même activité, sans challenge) : elle se réduit et s'annule ici", async () => {
+    h.prime = true;
+    h.palier = "TEST 1 €";
+    const html = await rendre("admin");
+    expect(html).toContain("Réduire ou annuler");
+    expect(html).not.toContain("page des primes");
+  });
+
+  it("prime de challenge, rôle sans décision d'argent : aucun lien vers la page des primes", async () => {
+    h.prime = true;
+    expect(await rendre("secretaire")).not.toContain("/primes");
   });
 
   it("le journal est atteignable pour tous les rôles", async () => {
@@ -281,5 +346,22 @@ describe("prime sans autofacture", () => {
   it("un autre motif garde sa phrase", async () => {
     h.attente = "le SIRET";
     expect(await rendre("super_admin")).not.toContain("Prime sans autofacture");
+  });
+});
+
+describe("pourquoi une commission est gelée (M5)", () => {
+  it.each([
+    ["[prime à reprendre] seuil non atteint", "la prime est à reprendre"],
+    ["[niveau à vérifier] niveau 1", "le niveau atteint a baissé"],
+  ])("gel posé par l'outil « %s » : aucune contestation du client", async (motif, phrase) => {
+    h.motifGel = motif;
+    const html = await rendre("super_admin");
+    expect(html).toContain(phrase);
+    expect(html).not.toContain("contestation écrite du client");
+    expect(html).toContain("Pas versée.");
+  });
+  it("contestation du client : dite avec son motif", async () => {
+    h.motifGel = "courrier reçu";
+    expect(await rendre("super_admin")).toContain("contestation écrite du client (courrier reçu)");
   });
 });

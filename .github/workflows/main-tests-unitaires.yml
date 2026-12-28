@@ -5,6 +5,8 @@ name: Main · tests unitaires
 # morceaux de « Gate A · couverture »), SANS couverture ni seuils, sur le dernier commit de main.
 # Contrôle NON exigé : il ne bloque aucune PR, il alerte.
 # Verrouillé par `tests/unit/ci/main-tests-unitaires.spec.ts`.
+# 2026-12-27 : à la fusion, on ne rejoue pas un ARBRE git dont les cinq morceaux de couverture ont
+# déjà réussi dans la CI d'une PR (job `deja-teste`). Au moindre doute, on teste.
 # 2026-12-23 : GitHub déclenche très mal les `schedule` de ce dépôt. Le passage part donc aussi à
 # chaque fusion sur main (sauf documentation seule) ; le cron reste un filet.
 on:
@@ -39,28 +41,84 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
+      pull-requests: read
     outputs:
       a_tester: ${{ steps.lire.outputs.a_tester }}
     steps:
-      - name: Chercher un passage vert sur ce commit
+      - name: Chercher un passage vert sur ce commit, ou une couverture verte sur le même arbre
         id: lire
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -u
-          # API muette ou illisible : on teste (jamais de saut dans le doute).
-          verts=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/main-tests-unitaires.yml/runs?head_sha=${GITHUB_SHA}&status=success&per_page=1" --jq '.total_count') || verts=""
-          if [[ "${verts}" =~ ^[1-9][0-9]*$ ]]; then
+          depot="repos/${GITHUB_REPOSITORY}"
+          hexa='^[0-9a-f]{40}$'
+          saute() {
             echo "a_tester=false" >> "$GITHUB_OUTPUT"
-            echo "Commit ${GITHUB_SHA} déjà testé vert : rien à faire."
-          else
-            echo "a_tester=true" >> "$GITHUB_OUTPUT"
+            echo "$1"
+            echo "$1" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          # Valeur par défaut : on teste. Le shell est en `-e` : chaque appel est gardé par `||`,
+          # pour qu'une API muette ne fasse jamais tomber le job (et donc sauter les tests).
+          # Chaque appel est aussi borné (`timeout 30`) : un `gh` figé vaut un appel en échec.
+          echo "a_tester=true" >> "$GITHUB_OUTPUT"
+          verts=$(timeout 30 gh api "${depot}/actions/workflows/main-tests-unitaires.yml/runs?head_sha=${GITHUB_SHA}&status=success&per_page=1" --jq '.total_count') || verts=""
+          if [[ "${verts}" =~ ^[1-9][0-9]*$ ]]; then
+            saute "Commit ${GITHUB_SHA} déjà testé vert : rien à faire."
           fi
+          # Preuve par l'ARBRE : à la fusion seulement (cron et manuel gardent la règle ci-dessus).
+          [ "${GITHUB_EVENT_NAME}" = "push" ] || exit 0
+          arbre=$(timeout 30 gh api "${depot}/git/commits/${GITHUB_SHA}" --jq '.tree.sha') || arbre=""
+          [[ "${arbre}" =~ ${hexa} ]] || { echo "Arbre du commit illisible : on teste."; exit 0; }
+          # Les PR de ce commit ne servent qu'à TROUVER des runs candidats ; la preuve est l'arbre.
+          tetes=$(timeout 30 gh api "${depot}/commits/${GITHUB_SHA}/pulls?per_page=3" --jq '.[].head.sha') || tetes=""
+          journal=$(mktemp) || exit 0
+          for tete in ${tetes}; do
+            [[ "${tete}" =~ ${hexa} ]] || continue
+            runs=$(timeout 30 gh api "${depot}/actions/workflows/ci.yml/runs?head_sha=${tete}&event=pull_request&per_page=5" \
+              --jq '.workflow_runs[] | select(.status == "completed") | .id') || runs=""
+            for run in ${runs}; do
+              [[ "${run}" =~ ^[0-9]+$ ]] || continue
+              # Les cinq morceaux, réellement lancés (étape Vitest réussie), et le verdict vert.
+              jobs=$(timeout 30 gh api "${depot}/actions/runs/${run}/jobs?per_page=100" --jq '
+                ([.jobs[] | select(.conclusion == "success")
+                  | select(.name | test("^Gate A · couverture \\(morceau [1-5]/5\\)$"))
+                  | select(any(.steps[]?; .name == "Vitest (with coverage) — morceau" and .conclusion == "success"))]
+                 | unique_by(.name)) as $m
+                | if ($m | length) == 5 and any(.jobs[]; .name == "Gate A · couverture" and .conclusion == "success")
+                  then $m[].id else empty end') || jobs=""
+              [ -n "${jobs}" ] || continue
+              prouves=0
+              vu=""
+              for job in ${jobs}; do
+                # La CI d'une PR teste le commit de FUSION, que l'API des runs ne donne pas : on le lit
+                # dans le journal du checkout (PREMIER `git log -1`, avant tout code du dépôt).
+                # Par un fichier : dans un tube, l'échec ou le délai de `gh` passerait inaperçu.
+                timeout 30 gh api "${depot}/actions/jobs/${job}/logs" > "${journal}" 2>/dev/null || break
+                commit=$(tr -d '\r' < "${journal}" \
+                  | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
+                [[ "${commit}" =~ ${hexa} ]] || break
+                if [ "${commit}" != "${vu}" ]; then
+                  teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
+                  [ "${teste}" = "${arbre}" ] || break
+                  vu="${commit}"
+                fi
+                prouves=$((prouves + 1))
+              done
+              if [ "${prouves}" -eq "$(wc -w <<< "${jobs}")" ]; then
+                saute "Arbre ${arbre} déjà couvert vert (5 morceaux) : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
+              fi
+            done
+          done
+          echo "Aucune couverture verte prouvée sur l'arbre ${arbre} : on teste."
 
   morceau:
     name: Tests unitaires de main (morceau ${{ matrix.shard }}/5)
     needs: deja-teste
-    if: needs.deja-teste.outputs.a_tester == 'true'
+    # Seul un « false » écrit fait sauter : si `deja-teste` échoue ou expire, on teste.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.deja-teste.outputs.a_tester != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:

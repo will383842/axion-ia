@@ -33,6 +33,7 @@ import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { refusPreVol } from "./pre-vol-reponse";
 import { delaiRenvoiAtteint } from "./libelles-renvoi";
 import { peutClasserMessage } from "./roles-gestes";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } from "./transitions";
 import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
@@ -44,12 +45,31 @@ import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
 import { analyserCorps, corpsEstVide, type CorpsReponse } from "@/lib/email/corps-reponse";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
 
-async function requireAdminWriteSession() {
+/** Ce que l'action touche : des fiches, ou une réponse (on remonte à sa fiche). */
+type CibleGeste = { fiches: ReadonlyArray<string> } | { reponse: string };
+
+async function requireAdminWriteSession(cible: CibleGeste) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role;
   if (!peutClasserMessage(role)) {
     throw new Error("forbidden");
+  }
+  // Un candidat apporteur suit le droit de la rubrique, pour les gestes comme pour la lecture.
+  // Un lot qui en contient un seul est refusé en entier. Lecture faite pour les rôles fermés seulement.
+  if (!peutOuvrirRubriqueApporteurs(role)) {
+    const lignes = await prisma.submission
+      .findMany({
+        where:
+          "fiches" in cible
+            ? { id: { in: [...cible.fiches] } }
+            : { replies: { some: { id: cible.reponse } } },
+        select: { details: true },
+      })
+      .catch(() => {
+        throw new Error("forbidden");
+      });
+    if (lignes.some((l) => estApporteur(l.details))) throw new Error("forbidden");
   }
   const name = (session.user as { name?: string }).name ?? session.user.id;
   return { userId: session.user.id, role, name };
@@ -130,7 +150,7 @@ export async function replyToSubmissionAction(
 ): Promise<ReplyToSubmissionState> {
   let session: { userId: string; role: string; name: string };
   try {
-    session = await requireAdminWriteSession();
+    session = await requireAdminWriteSession({ fiches: [input.submissionId] });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "unauthorized";
     return { ok: false, error: msg };
@@ -312,7 +332,7 @@ export async function apercuReponseAction(
   input: z.input<typeof apercuSchema>,
 ): Promise<ApercuReponse> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ fiches: [input.submissionId] });
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -374,7 +394,7 @@ async function geste(
 ): Promise<ResultatGeste> {
   let session: { userId: string };
   try {
-    session = await requireAdminWriteSession();
+    session = await requireAdminWriteSession({ fiches: [id] });
   } catch {
     return { ok: false };
   }
@@ -453,7 +473,7 @@ export async function classerSansSuiteAction(id: string): Promise<ResultatGeste>
 export async function marquerPretASignerAction(id: string): Promise<ResultatPretASigner> {
   let session: { userId: string };
   try {
-    session = await requireAdminWriteSession();
+    session = await requireAdminWriteSession({ fiches: [id] });
   } catch {
     return { ok: false, erreur: "interdit" };
   }
@@ -496,7 +516,7 @@ export async function enregistrerOppositionDepuisFicheAction(
   id: string,
 ): Promise<{ ok: boolean; dejaOpposee?: boolean; erreur?: "introuvable" | "sans-adresse" }> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ fiches: [id] });
   } catch {
     return { ok: false };
   }
@@ -527,7 +547,7 @@ export async function enregistrerOppositionDepuisFicheAction(
 
 export async function bulkArchiveSubmissionsAction(ids: string[]): Promise<{ archived: number }> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ fiches: ids });
   } catch {
     return { archived: 0 };
   }
@@ -573,7 +593,7 @@ export async function bulkUnarchiveSubmissionsAction(
   ids: string[],
 ): Promise<{ unarchived: number }> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ fiches: ids });
   } catch {
     return { unarchived: 0 };
   }
@@ -662,7 +682,7 @@ function rafraichirApresCorbeille(): void {
 export async function softDeleteSubmissionAction(id: string): Promise<ResultatCorbeille> {
   let userId: string;
   try {
-    userId = (await requireAdminWriteSession()).userId;
+    userId = (await requireAdminWriteSession({ fiches: [id] })).userId;
   } catch {
     return { ok: false };
   }
@@ -680,7 +700,7 @@ export async function bulkCorbeilleCandidatsAction(ids: string[]): Promise<{
 }> {
   let userId: string;
   try {
-    userId = (await requireAdminWriteSession()).userId;
+    userId = (await requireAdminWriteSession({ fiches: ids })).userId;
   } catch {
     return {
       ok: false,
@@ -719,7 +739,7 @@ export async function restoreSubmissionAction(
 ): Promise<{ ok: boolean; message?: string }> {
   let userId: string;
   try {
-    userId = (await requireAdminWriteSession()).userId;
+    userId = (await requireAdminWriteSession({ fiches: [id] })).userId;
   } catch {
     return { ok: false };
   }
@@ -757,7 +777,7 @@ export async function markNeedsAttentionAction(
   value: boolean,
 ): Promise<{ ok: boolean }> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ fiches: [id] });
   } catch {
     return { ok: false };
   }
@@ -782,7 +802,7 @@ export async function retryFailedReplyAction(
   options?: { confirmeVerification?: boolean },
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ reponse: replyId });
   } catch {
     return { ok: false, error: "unauthorized" };
   }
@@ -894,7 +914,7 @@ export async function renvoyerReponseAction(
 ): Promise<RenvoiReponseState> {
   let session: { userId: string; role: string; name: string };
   try {
-    session = await requireAdminWriteSession();
+    session = await requireAdminWriteSession({ reponse: input.replyId });
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
   }
@@ -1086,7 +1106,7 @@ export async function getReplyDeliveryStatusAction(replyId: string): Promise<{
   retryCount: number;
 } | null> {
   try {
-    await requireAdminWriteSession();
+    await requireAdminWriteSession({ reponse: replyId });
   } catch {
     return null;
   }
@@ -1119,7 +1139,7 @@ export async function marquerReponseEnvoyeeAction(
 ): Promise<{ ok: boolean; error?: string }> {
   let session: { userId: string };
   try {
-    session = await requireAdminWriteSession();
+    session = await requireAdminWriteSession({ reponse: replyId });
   } catch {
     return { ok: false, error: "unauthorized" };
   }

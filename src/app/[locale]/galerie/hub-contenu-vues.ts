@@ -83,14 +83,14 @@ export const HUB_PAR_THEME_FR: Readonly<Record<string, ContenuHub>> = {
   "recrutement-arrivee-salarie": {
     h1: "Recrutement et arrivée d'un salarié : les images",
     titre: "Recruter et accueillir avec l'IA, en images",
-    meta: "Trier des candidatures et accueillir un nouveau salarié : parcourez les visuels sur le recrutement avec l'IA, à créditer, hors images à droits réservés.",
+    meta: "Répondre aux candidats et accueillir un nouveau salarié : parcourez les visuels sur le recrutement avec l'IA, à créditer, hors images à droits réservés.",
     intro:
-      "Vous recevez des candidatures et vous manquez de temps pour toutes les lire ? Cette page rassemble les visuels sur le recrutement et sur l'arrivée d'un nouveau salarié. Ils montrent comment un outil peut aider à classer des candidatures et à préparer l'accueil, pendant que vous gardez le choix final. La décision d'embaucher reste humaine. Ces images aident à expliquer la démarche à votre équipe, avec des mots simples. Vous pouvez les reprendre dans une présentation ou un article, sous licence Creative Commons CC BY, avec le crédit affiché sur chaque page. Font exception les images à droits réservés et celles faites par IA, sans licence annoncée.",
+      "Vous recevez des candidatures et vous manquez de temps pour toutes les lire ? Cette page rassemble les visuels sur le recrutement et sur l'arrivée d'un nouveau salarié. Ils montrent comment un outil peut aider à préparer les réponses aux candidats et l'accueil, pendant que vous gardez le choix final. La décision d'embaucher reste humaine. Ces images aident à expliquer la démarche à votre équipe, avec des mots simples. Vous pouvez les reprendre dans une présentation ou un article, sous licence Creative Commons CC BY, avec le crédit affiché sur chaque page. Font exception les images à droits réservés et celles faites par IA, sans licence annoncée.",
     faq: [
       {
         question: "Qui décide d'embaucher ?",
         answer:
-          "Vous. L'outil aide à trier et à préparer, la décision reste celle du dirigeant et de son équipe.",
+          "Vous. L'outil aide à préparer, la décision reste celle du dirigeant et de son équipe.",
       },
       {
         question: "Les données des candidats sont-elles protégées ?",

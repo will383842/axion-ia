@@ -61,9 +61,19 @@ export interface QualiopiNavCounts {
    * et une pastille qui ne descend pas à zéro cesse d'être regardée.
    */
   sessions: number;
-  /** Somme — la pastille de « À traiter » et du pôle. */
+  /** Somme sans double compte — la pastille de « À traiter » et du pôle. */
   total: number;
 }
+
+/**
+ * Alertes qui redisent un autre compteur du même total : les pièces déjà comptées dans `signatures`,
+ * les e-mails déjà comptés dans `emails`. Elles restent dans la pastille « Alertes ».
+ */
+const ALERTES_DEJA_COMPTEES = [
+  "signature_en_attente",
+  "signature_contreseing_du",
+  "emails_en_attente_validation",
+] as const;
 
 export const COMPTEURS_VIDES: QualiopiNavCounts = {
   signatures: 0,
@@ -81,7 +91,7 @@ export const COMPTEURS_VIDES: QualiopiNavCounts = {
  */
 export async function compterQualiopiNav(): Promise<QualiopiNavCounts> {
   const now = new Date();
-  const [signatures, emails, alertes, relances, sessions] = await Promise.all([
+  const [signatures, emails, alertes, relances, sessions, alertesPropres] = await Promise.all([
     // 🔴 C'ÉTAIT UN `prisma.count` BRUT, ET IL MENTAIT. La page « À traiter »
     // retire les pièces REMPLACÉES (une convention non signée alors qu'une
     // autre, du même type et sur la même session, l'est intégralement) ; ce
@@ -109,6 +119,7 @@ export async function compterQualiopiNav(): Promise<QualiopiNavCounts> {
     // autre chiffre pour la même chose, et c'est la promesse écrite en tête de
     // ce fichier.
     compterEcheancesDepassees({ maintenant: now }).catch(() => 0),
+    countNonLues({ sauf: ALERTES_DEJA_COMPTEES }).catch(() => null),
   ]);
   return {
     signatures,
@@ -116,6 +127,7 @@ export async function compterQualiopiNav(): Promise<QualiopiNavCounts> {
     alertes,
     relances,
     sessions,
-    total: signatures + emails + alertes + relances + sessions,
+    // Compte illisible : on garde le total complet, jamais moins que le travail réel.
+    total: signatures + emails + (alertesPropres ?? alertes) + relances + sessions,
   };
 }

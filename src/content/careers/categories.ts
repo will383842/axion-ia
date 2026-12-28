@@ -123,8 +123,8 @@ export const CAREER_CATEGORIES: ReadonlyArray<CareerCategory> = [
     en: "Other",
     service: {
       href: "/a-propos",
-      fr: "À propos d'Axion-IA",
-      en: "About Axion-IA",
+      fr: "À propos d'Axion-IA.com",
+      en: "About Axion-IA.com",
     },
   },
 ];

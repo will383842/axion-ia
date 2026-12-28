@@ -103,7 +103,8 @@ export async function ajouterDocumentFormAction(formData: FormData): Promise<voi
   let ajoute: { id: string };
   try {
     const c = champsSchema.parse({
-      cote: texte(formData, "cote") || "envoye_au_client",
+      // Aucun repli : une valeur absente est refusée, jamais prise pour un envoi au client.
+      cote: texte(formData, "cote"),
       nature: texte(formData, "nature") || "deviner",
       titre: texte(formData, "titre"),
       envoyeLe: texte(formData, "envoyeLe"),
@@ -128,7 +129,7 @@ export async function ajouterDocumentFormAction(formData: FormData): Promise<voi
       verifierTailleAnnoncee(fichier.size);
       const octets = new Uint8Array(await fichier.arrayBuffer());
       ajoute = await ajouterFichier(prisma, { ...commun, nom: fichier.name, octets }, (o) =>
-        analyserOctets(o, DELAI_ANTIVIRUS_MS),
+        analyserOctets(o, DELAI_ANTIVIRUS_MS, "document de projet"),
       );
     } else {
       ajoute = await ajouterLien(prisma, { ...commun, lien });

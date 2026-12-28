@@ -22,7 +22,9 @@
  * Sobre (charte publique — PAS de tokens admin). Français, apostrophes JSX échappées.
  */
 
-import { lazy, Suspense, useState, useTransition } from "react";
+import { lazy, Suspense, useState } from "react";
+
+import { useErreurChamp } from "./useErreurChamp";
 
 /**
  * Chantier QNC, L04 — la déclaration structurée ne se charge qu'après un « oui »,
@@ -152,19 +154,19 @@ export function PositionnementPortailForm({
   const [consentement, setConsentement] = useState(false);
   const [choix, setChoix] = useState<ChoixAdaptation | null>(null);
 
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    signaler();
 
     // Le besoin d'adaptation se répond, il ne se suppose pas : ni « non » par
     // défaut, ni envoi sans réponse.
     if (besoinAdaptation === null) {
-      setError(
+      signaler(
         "Indiquez si vous avez besoin d'un aménagement pour suivre la formation (oui ou non).",
+        "besoin",
       );
       return;
     }
@@ -173,7 +175,7 @@ export function PositionnementPortailForm({
 
     // Un positionnement ne se note pas : on n'envoie JAMAIS de noteGlobale ici.
     // C'est ce qui distingue cette réponse d'une satisfaction dans les indicateurs.
-    startTransition(async () => {
+    demarrer(async () => {
       // Sans accord, aucune précision ne quitte le navigateur : la règle vit
       // avec le bloc, dans son module — déjà chargé, puisqu'il est affiché.
       let declaration: Record<string, unknown> = {};
@@ -187,7 +189,7 @@ export function PositionnementPortailForm({
           choix,
         });
         if ("erreur" in lue) {
-          setError(lue.erreur);
+          signaler(lue.erreur, lue.champ);
           return;
         }
         declaration = lue.reponses;
@@ -220,26 +222,26 @@ export function PositionnementPortailForm({
         },
       });
 
-      if ("error" in result) setError(result.error);
+      if ("error" in result) signaler(result.error);
       else setSuccess(true);
     });
   }
 
   if (success) {
     return (
-      <p className="text-sm text-green-700">
+      <p className="text-success text-sm">
         Merci. Vos réponses nous permettent d&apos;adapter la formation à votre situation.
       </p>
     );
   }
 
   const champ =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none";
-  const libelle = "mb-1 block text-sm font-medium text-gray-900";
+    "w-full rounded-md border border-border-field px-3 py-2 text-sm focus:border-terracotta focus:ring-terracotta focus:ring-1 focus:outline-none";
+  const libelle = "mb-1 block text-sm font-medium text-fg";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <p className="text-sm text-gray-600">
+      <p className="text-fg-soft text-sm">
         Ces questions nous servent à adapter le contenu à votre niveau et à vos besoins. Il n&apos;y
         a pas de bonne ou de mauvaise réponse.
       </p>
@@ -316,8 +318,8 @@ export function PositionnementPortailForm({
           </legend>
           <ul className="mt-2 space-y-3">
             {objectifs.map((objectif, i) => (
-              <li key={objectif} className="rounded-md bg-gray-50 p-3">
-                <p className="mb-2 text-sm text-gray-900">{objectif}</p>
+              <li key={objectif} className="bg-sand rounded-md p-3">
+                <p className="text-fg mb-2 text-sm">{objectif}</p>
                 <div className="flex flex-wrap gap-2">
                   {NIVEAUX.map((n) => (
                     <button
@@ -328,8 +330,8 @@ export function PositionnementPortailForm({
                       aria-pressed={niveaux[i] === n.valeur}
                       className={`rounded-full border px-3 py-1 text-xs transition ${
                         niveaux[i] === n.valeur
-                          ? "border-gray-900 bg-gray-900 text-white"
-                          : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                          ? "border-mocha bg-mocha text-mocha-fg"
+                          : "border-border-field text-fg-soft hover:border-mocha bg-white"
                       }`}
                     >
                       {n.label}
@@ -372,18 +374,18 @@ export function PositionnementPortailForm({
         />
       </div>
 
-      <fieldset className="rounded-md border border-gray-200 p-3">
-        <legend className="px-1 text-sm font-medium text-gray-900">
+      <fieldset className="border-border rounded-md border p-3" {...lier("besoin")}>
+        <legend className="text-fg px-1 text-sm font-medium">
           Avez-vous besoin d&apos;un aménagement pour suivre cette formation, en raison d&apos;un
           handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès ?
         </legend>
-        <p id="pos-besoin-aide" className="mt-1 text-xs text-gray-600">
+        <p id="pos-besoin-aide" className="text-fg-soft mt-1 text-xs">
           Par exemple : accès à la salle, supports agrandis, sous-titrage, pauses supplémentaires.
           Vos attentes sur le contenu ou le niveau se précisent plus haut, dans «
           Qu&apos;attendez-vous concrètement de cette formation ? ».
         </p>
         <div className="mt-2 flex flex-wrap gap-4" aria-describedby="pos-besoin-aide">
-          <label className="flex items-center gap-2 text-sm text-gray-900">
+          <label className="text-fg flex items-center gap-2 text-sm">
             <input
               type="radio"
               name="pos-besoin-adaptation"
@@ -395,7 +397,7 @@ export function PositionnementPortailForm({
             />
             Non, aucun aménagement
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-900">
+          <label className="text-fg flex items-center gap-2 text-sm">
             <input
               type="radio"
               name="pos-besoin-adaptation"
@@ -424,6 +426,7 @@ export function PositionnementPortailForm({
               setChoix={setChoix}
               disabled={isPending}
               champ={champ}
+              lier={lier}
             />
           </Suspense>
         )}
@@ -441,16 +444,12 @@ export function PositionnementPortailForm({
         )}
       </fieldset>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-error")}
 
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="bg-terracotta rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Envoi…" : "Envoyer mes réponses"}
       </button>

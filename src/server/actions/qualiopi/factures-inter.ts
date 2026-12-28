@@ -43,14 +43,33 @@ import {
   destinataireFacture,
   checkFactureParInscription,
 } from "@/server/qualiopi/financements/inter-entreprises";
+import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { refusEntrepriseManquante } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
 import { NOM_ENTREPRISE_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
 import {
   emettreFaitFacture,
   transactionFaitFacturation,
 } from "@/server/partners-sync/producteurs/facturation";
+import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  SELECT_REMPLACANTE,
+  facturesVivantesDeLaPlace,
+  refusFactureGlobale,
+  refusSessionReportee,
+  retenirSession,
+  verrouillerInscription,
+} from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
+
+/** Relu sous verrou, l'état ne permet plus l'émission. Le message est affiché tel quel. */
+class EmissionRefusee extends Error {}
+
+const refusDejaFacturee = (vivantes: ReadonlyArray<{ numero: string }>): string =>
+  `Cette inscription est déjà facturée (${vivantes.map((f) => f.numero).join(", ")}). ` +
+  "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).";
 
 const schema = z.object({ enrollmentId: z.string().uuid() });
 
@@ -81,6 +100,7 @@ export async function genererFactureParInscriptionAction(
     select: {
       id: true,
       estTestInterne: true,
+      statut: true,
       financementType: true,
       clientId: true,
       numeroDossierOpco: true,
@@ -102,6 +122,8 @@ export async function genererFactureParInscriptionAction(
       session: {
         select: {
           id: true,
+          statut: true,
+          sessionRemplacement: SELECT_REMPLACANTE,
           estTestInterne: true,
           interEntreprises: true,
           financementType: true,
@@ -134,10 +156,39 @@ export async function genererFactureParInscriptionAction(
     };
   }
 
+  const reportee = refusSessionReportee(enrollment.session);
+  if (reportee !== null) return { error: reportee };
+
+  // Sans employeur, la facture serait adressée au client de la SESSION, donc à une autre entreprise.
+  // CPF et France Travail n'en ont pas besoin. Un particulier qui paie lui-même (constat #5, plus
+  // bas) porte sa propre fiche client : seule l'ABSENCE de fiche est refusée, jamais une fiche sans
+  // raison sociale.
+  const refusEmployeur = refusEntrepriseManquante(enrollment.session, [enrollment], {
+    memeSortis: true,
+  });
+  if (refusEmployeur !== null) {
+    return {
+      error: `${refusEmployeur.motif} Si la personne paie elle-même, choisissez sa propre fiche client comme payeur.`,
+    };
+  }
+
+  // Le n° de dossier et l'OPCO de la session sont ceux de SON client : ils ne valent que pour lui
+  // (fiches fusionnées comprises), jamais pour un salarié d'une autre entreprise.
+  const fiches = await avecFichesSurvivantes({
+    interEntreprises: true,
+    clientId: enrollment.session.clientId,
+    enrollments: [{ clientId: enrollment.clientId }],
+  });
+  if (!fiches.ok) return { error: fiches.motif };
+  const payeurEstLeClient =
+    fiches.session.clientId !== null &&
+    fiches.session.enrollments[0]?.clientId === fiches.session.clientId;
+
   const resolved = resolveEnrollmentFinancement(enrollment, {
+    interEntreprises: true,
     financementType: enrollment.session.financementType,
     clientId: enrollment.session.clientId,
-    numeroDossierOpco: enrollment.session.numeroDossierOpco,
+    numeroDossierOpco: payeurEstLeClient ? enrollment.session.numeroDossierOpco : null,
     edofVerifieAt: enrollment.session.edofVerifieAt,
     ftDispositif: enrollment.session.ftDispositif,
     montantHtCents: enrollment.session.montantHtCents,
@@ -148,31 +199,21 @@ export async function genererFactureParInscriptionAction(
   });
   if (!readiness.ok) return { error: `Facture impossible : ${readiness.raison}` };
 
-  // 🔴 Anti-DOUBLE ÉMISSION : une inscription déjà facturée (facture non annulée)
-  // ne doit pas en générer une seconde — chacune consomme un NUMÉRO LÉGAL et
-  // facturerait le participant deux fois. Une facture annulée autorise une réémission.
-  // ⚠️ LIMITE : cette garde applicative (lecture puis écriture, hors transaction)
-  // ferme le DOUBLE-CLIC séquentiel mais PAS une course concurrente stricte (deux
-  // requêtes simultanées lisent `null` avant que l'une commite). La fermeture
-  // complète exige un INDEX UNIQUE PARTIEL Postgres sur `enrollment_id WHERE statut
-  // <> 'annulee'` — migration + confirmation métier (une inscription a-t-elle
-  // toujours au plus UNE facture active ?). Voir _AUDIT/QUALIOPI-RESTE-WILL-2026-07-24.md.
-  const dejaFacturee = await prisma.factureFormation.findFirst({
-    where: { enrollmentId: enrollment.id, statut: { not: "annulee" } },
-    select: { numero: true },
-  });
-  if (dejaFacturee !== null) {
-    return {
-      error: `Cette inscription est déjà facturée (${dejaFacturee.numero}). Annulez la facture existante avant d'en émettre une nouvelle.`,
-    };
-  }
+  // 🔴 Anti-DOUBLE ÉMISSION : une place qui porte une facture vivante n'en reçoit pas une seconde
+  // (chacune consomme un NUMÉRO LÉGAL et facturerait le participant deux fois). Annulée, ou
+  // couverte par un avoir d'annulation total, elle laisse la place refacturable.
+  // Ce premier contrôle évite un travail inutile ; celui qui FAIT FOI est refait plus bas, dans la
+  // transaction et sous le verrou de l'inscription : deux clics simultanés y passent un par un.
+  const dejaFacturee = await facturesVivantesDeLaPlace(prisma, enrollment.id);
+  if (dejaFacturee.length > 0) return { error: refusDejaFacturee(dejaFacturee) };
 
   // 🔴 La subrogation décide de QUI est facturé, pas seulement de qui paie.
   // Sans elle, l'OPCO rembourse son adhérent : la facture va à l'entreprise.
   const destinataire = destinataireFacture(resolved.financementType, {
     opcoSubrogation: enrollment.session.opcoSubrogation,
   });
-  const payeur = enrollment.client ?? enrollment.session.client;
+  // Jamais de repli sur le client de la session : c'est une autre entreprise.
+  const payeur = enrollment.client;
   const traineeNom = `${enrollment.trainee.prenom} ${enrollment.trainee.nom}`;
 
   let destinataireNom = "À compléter";
@@ -181,9 +222,18 @@ export async function genererFactureParInscriptionAction(
   if (destinataire === "opco") {
     // Libellé, pas slug : c'est le nom du destinataire imprimé sur la facture.
     // Cette branche est déjà gardée par `destinataire === "opco"` juste au-dessus.
-    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord.
-    const porteurOpco =
-      [payeur, enrollment.session.client].find((c) => referenceOpcoDuClient(c) !== null) ?? null;
+    // Règle unique (lot A7a) : le premier client qui NOMME un OPCO, payeur d'abord. Le client de la
+    // session ne sert de repli que s'il est l'employeur ; sinon, l'OPCO d'un autre serait facturé.
+    const porteurOpco = [payeur, payeurEstLeClient ? enrollment.session.client : null].find(
+      (c) => referenceOpcoDuClient(c) !== null,
+    );
+    if (!porteurOpco) {
+      return {
+        error:
+          `Facture impossible : l'OPCO de ${payeur?.raisonSociale ?? "l'entreprise"} n'est pas ` +
+          "renseigné. Indiquez-le sur sa fiche client, puis recommencez.",
+      };
+    }
     destinataireNom = nomOpcoDuClient(porteurOpco);
   } else if (destinataire === "stagiaire") {
     destinataireNom = traineeNom;
@@ -260,37 +310,79 @@ export async function genererFactureParInscriptionAction(
         ? await genererNumeroFacture(annee)
         : numeroEssai("facture");
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble.
-      return transactionFaitFacturation(prisma, async (tx) => {
-        const creee = await tx.factureFormation.create({
-          data: {
-            numero,
-            sessionId: enrollment.session.id,
-            enrollmentId: enrollment.id,
+      return transactionFaitFacturation(
+        prisma,
+        async (tx) => {
+          // Jamais pendant une émission GLOBALE de la même session : chacune lirait « rien d'émis ».
+          if (!(await retenirFacturationSession(tx, enrollment.session.id))) {
+            throw new EmissionRefusee(REFUS_EMISSION_EN_COURS);
+          }
+          // La session AVANT l'inscription : même ordre que le retour en intra, sinon les deux
+          // s'interbloquent (la clé étrangère de la facture demande aussi la session).
+          const sessionActuelle = await retenirSession(tx, enrollment.session.id);
+          const actuelle = await verrouillerInscription(tx, enrollment.id);
+          // La facture est écrite d'après une lecture faite plus haut : place, session et employeur
+          // doivent être toujours les mêmes, sinon la facture de l'un suivrait la place de l'autre.
+          if (actuelle === null || actuelle.sessionId !== enrollment.session.id) {
+            throw new EmissionRefusee(
+              "Cette place vient de changer de session. Rechargez la page, puis relancez la facture.",
+            );
+          }
+          if (sessionActuelle?.interEntreprises !== true) {
+            throw new EmissionRefusee(
+              "Cette session vient de repasser en intra-entreprise : utilisez la facturation au niveau session.",
+            );
+          }
+          const reporteeDepuis = refusSessionReportee(sessionActuelle);
+          if (reporteeDepuis !== null) throw new EmissionRefusee(reporteeDepuis);
+          if (actuelle.clientId !== enrollment.clientId) {
+            throw new EmissionRefusee(
+              "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
+            );
+          }
+          // Le numéro alloué plus haut n'est qu'un « prochain numéro » lu : refuser ici n'en
+          // consomme aucun et ne laisse pas de trou dans la série.
+          const vivantes = await facturesVivantesDeLaPlace(tx, enrollment.id);
+          if (vivantes.length > 0) throw new EmissionRefusee(refusDejaFacturee(vivantes));
+          const globale = await refusFactureGlobale(tx, enrollment.session.id, {
+            employeur: actuelle.clientId,
             destinataire,
-            destinataireNom,
-            ...(destinataireSiret !== undefined ? { destinataireSiret } : {}),
-            ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
-            montantHtCents: resolved.montantHtCents,
-            tvaExoneree: totaux.totalTvaCents === 0,
-            regimeTva,
-            montantTvaCents: totaux.totalTvaCents,
-            montantTtcCents: totaux.totalTtcCents,
-            lignes: lignes as never,
-            subrogation: resolved.financementType === "opco" && enrollment.session.opcoSubrogation,
-            ...(resolved.numeroDossierOpco !== null
-              ? { numeroDossierOpco: resolved.numeroDossierOpco }
-              : {}),
-            statut: "emise",
-            emiseAt,
-            echeanceAt,
-          },
-          select: { id: true, numero: true },
-        });
-        await emettreFaitFacture(tx, creee.id);
-        return creee;
-      });
+          });
+          if (globale !== null) throw new EmissionRefusee(globale);
+          const creee = await tx.factureFormation.create({
+            data: {
+              numero,
+              sessionId: enrollment.session.id,
+              enrollmentId: enrollment.id,
+              destinataire,
+              destinataireNom,
+              ...(destinataireSiret !== undefined ? { destinataireSiret } : {}),
+              ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
+              montantHtCents: resolved.montantHtCents,
+              tvaExoneree: totaux.totalTvaCents === 0,
+              regimeTva,
+              montantTvaCents: totaux.totalTvaCents,
+              montantTtcCents: totaux.totalTtcCents,
+              lignes: lignes as never,
+              subrogation:
+                resolved.financementType === "opco" && enrollment.session.opcoSubrogation,
+              ...(resolved.numeroDossierOpco !== null
+                ? { numeroDossierOpco: resolved.numeroDossierOpco }
+                : {}),
+              statut: "emise",
+              emiseAt,
+              echeanceAt,
+            },
+            select: { id: true, numero: true },
+          });
+          await emettreFaitFacture(tx, creee.id);
+          return creee;
+        },
+        { toujours: true },
+      );
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof EmissionRefusee) return { error: err.message };
     return { error: "Erreur lors de la création de la facture." };
   }
 

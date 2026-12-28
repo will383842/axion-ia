@@ -259,7 +259,9 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
       <SectionPersonne id="zone" titre={ZONE_WILLIAMS.titre} fond="fond" grille="zg">
         <div className="rv">
           <CarteFranceUnique
-            titre="Là où nous intervenons : partout en France. Le siège d’Axion-IA.com est à Grenoble."
+            titre={
+              "Là où nous intervenons\u00a0: partout en France. Le siège d’Axion-IA.com est à Grenoble."
+            }
             taille="moyenne"
             reperes={[]}
             ici={GRENOBLE ? { x: GRENOBLE.x, y: GRENOBLE.y, etiquette: "Siège · Grenoble" } : null}
@@ -362,7 +364,7 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
                   <PortraitCollaborateur fiche={fiche} carre decoratif sizes="64px" />
                 </span>
                 <div>
-                  <b>Une autre question ?</b>
+                  <b>{"Une autre question\u00a0?"}</b>
                   <Link href={hrefContact as never} className="lt">
                     Écrire à {prenom}
                     <Fleche />

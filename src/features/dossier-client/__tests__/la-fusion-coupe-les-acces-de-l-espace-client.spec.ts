@@ -5,7 +5,9 @@
  *      déplacement des personnes. Une table ajoutée et oubliée fait échouer la PR.
  *   2. Comportement, sur la base en mémoire. Les clés et la cascade sont prouvées sur Postgres :
  *      `tests/integration/emails-manuels/espace-client-et-fusion.spec.ts`.
- *   3. Aucun code ne crée encore d'accès, et seule une liste fermée de fichiers nomme ces tables.
+ *      Exceptions nommées, en ajout seul : le journal, qui ne se met pas à jour mais s'écrit (lot L6), et
+ *      les restitutions figées, qui restent à la fiche où elles ont été publiées (lot L8).
+ *   3. Seuls les services d'accès (lot L4) créent un accès ; une liste fermée de fichiers nomme ces tables.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -108,10 +110,35 @@ const PORTES = [
   ["defaire-fusion.ts", "couperAccesAvantDefusion"],
 ] as const;
 
+/**
+ * Les seules tables que la fusion ne met PAS à jour : au journal, elle ajoute des lignes (`tracerAcces`) ;
+ * les restitutions sont figées et se lisent par toutes les fiches du périmètre. Chacune n'est admise que si
+ * un déclencheur refuse vraiment de la réécrire.
+ */
+const AJOUT_SEUL = ["espace_client_journal", "espace_client_restitutions"];
+const refuseDeReecrire = (sql: string, table: string): boolean =>
+  new RegExp(
+    `CREATE TRIGGER "\\w+"\\s+BEFORE UPDATE OR DELETE\\s+ON "${table}"\\s+FOR EACH ROW`,
+  ).test(sql.replace(/--.*$/gm, ""));
+const TOUTES_LES_MIGRATIONS = readdirSync(path.join(RACINE, "prisma/migrations"), {
+  withFileTypes: true,
+})
+  .filter((x) => x.isDirectory())
+  .map((x) => lire(`prisma/migrations/${x.name}/migration.sql`))
+  .join("\n");
+
 const oubliees = (schema: string, coupe: string, fonction: string): string[] => {
   const traites = modelesTraites(coupe, fonction);
-  return [...tablesDuSchema(schema)].filter(([, modele]) => !traites.has(modele)).map(([t]) => t);
+  return [...tablesDuSchema(schema)]
+    .filter(([table, modele]) => !traites.has(modele) && !AJOUT_SEUL.includes(table))
+    .map(([t]) => t);
 };
+/** La fonction, ou celles qu'elle appelle, écrit-elle au journal ? */
+const trace = (coupe: string, fonction: string): boolean =>
+  modelesTraites(
+    coupe.replaceAll("await tracerAcces(", "await tx.trace.updateMany("),
+    fonction,
+  ).has("trace");
 
 describe("garde : aucune table espace_client_* n'est oubliée par la fusion", () => {
   const schema = lire("prisma/schema.prisma");
@@ -124,6 +151,24 @@ describe("garde : aucune table espace_client_* n'est oubliée par la fusion", ()
   it.each(PORTES)("%s traite toutes les tables, avant de déplacer les personnes", (f, fonction) => {
     expect(oubliees(schema, COUPE, fonction)).toEqual([]);
     expect(coupeAvantDeDeplacer(lire(DOSSIER + f), fonction)).toBe(true);
+  });
+
+  it.each(AJOUT_SEUL)("%s : exception admise, un déclencheur refuse de la réécrire", (table) => {
+    expect(tablesDuSchema(schema).has(table)).toBe(true);
+    expect(refuseDeReecrire(TOUTES_LES_MIGRATIONS, table)).toBe(true);
+    // Contre-témoin : le déclencheur en commentaire.
+    const sans = TOUTES_LES_MIGRATIONS.replaceAll(`CREATE TRIGGER "${table}`, "-- $&");
+    expect(sans).not.toBe(TOUTES_LES_MIGRATIONS);
+    expect(refuseDeReecrire(sans, table)).toBe(false);
+  });
+
+  it("contre-témoin : une table que la fusion met à jour n'est pas en ajout seul", () => {
+    expect(refuseDeReecrire(TOUTES_LES_MIGRATIONS, "espace_client_liens")).toBe(false);
+  });
+
+  it.each(PORTES)("%s écrit au journal", (_f, fonction) => {
+    expect(trace(COUPE, fonction)).toBe(true);
+    expect(trace(COUPE.replace("await tracerAcces(", "void ("), fonction)).toBe(false);
   });
 
   it.each(PORTES)("contre-témoins : %s", (f, fonction) => {
@@ -349,27 +394,56 @@ describe("un interblocage est rejoué, sans effet double", () => {
   });
 });
 
-// ── 3. Aucun créateur d'accès ────────────────────────────────────────────────
+// ── 3. Les seuls créateurs d'accès ───────────────────────────────────────────
 
 const CREE_UN_ACCES =
-  /\.\s*espaceClient(?:Membre|Lien|Session)\s*\.\s*(?:create|upsert)|\bespaceClientMembres\s*:\s*\{\s*(?:create|connect|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_/i;
+  /\.\s*espaceClient(?:Membre|Lien|Session|Journal)\s*\.\s*(?:create|upsert)|\bespaceClientMembres\s*:\s*\{\s*(?:create|connect|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_/i;
 
-/** Toute mention d'une des trois tables : accesseur, type, relation ou nom SQL. */
-const NOMME_UN_ACCES = /espace_?client_?(?:membre|lien|session)/i;
+/** Toute mention d'une des quatre tables : accesseur, type, relation ou nom SQL. */
+const NOMME_UN_ACCES = /espace_?client_?(?:membre|lien|session|journal)/i;
 
 /** Les SEULS fichiers qui peuvent nommer ces tables. Un ajout se justifie en relecture. */
+const SERVICES = "src/server/espace-client/";
+const CREATEURS = ["entrer.ts", "inviter.ts", "journal.ts", "liens.ts"].map(
+  (f) => `${SERVICES}acces/${f}`,
+);
 const FICHIERS_PERMIS = [
   `${DOSSIER}couper-acces-espace-client.ts`,
   "src/lib/rgpd-dossier-client.ts",
   "src/lib/rgpd-erase.ts",
+  // L5 : `console.ts` et `rouvrir.ts` lisent les listes de la fiche ; `modifier.ts` change rôle et adresse,
+  // crée via `liens.ts`.
+  ...[
+    "console.ts",
+    "demander.ts",
+    "membre.ts",
+    "modifier.ts",
+    // L10 : relit la session et le membre sous verrou ; crée par `inviter.ts` et `liens.ts`.
+    "responsable.ts",
+    "retirer.ts",
+    "rouvrir.ts",
+    "session.ts",
+  ].map((f) => `${SERVICES}acces/${f}`),
+  ...CREATEURS,
+  // L7, en LECTURE : « Mon compte » relit l'adresse invitée ; le téléchargement relit le rôle avant de servir.
+  `${SERVICES}lecture/compte.ts`,
+  // L10, en LECTURE : les personnes de l'espace, pour le Responsable.
+  `${SERVICES}lecture/personnes.ts`,
+  `${SERVICES}pieces/servir.ts`,
+  // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
+  `${DOSSIER}suppression-manuelle.ts`,
+  // Une rencontre ne se montre qu’au membre qui y est invité : relit son accès.
+  `${SERVICES}lecture/rencontres.ts`,
   // Le NOM du gabarit d'e-mail « espace-client-lien », pas la table.
   "src/lib/email/templates/espace-client-acces.tsx",
   "src/lib/email/templates/espace-client-noms.ts",
   "src/lib/email/templates/index.tsx",
   "src/server/email/outbox-policy.ts",
+  // Le nom du cookie de session, pas la table.
+  `${SERVICES}routes.ts`,
 ].sort();
 
-describe("aucun code ne crée encore d'accès", () => {
+describe("un accès ne se crée que dans les services de l'espace client", () => {
   const sources = ["src", "scripts"].flatMap((racine) =>
     readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
       .map((f) => `${racine}/${f.replaceAll("\\", "/")}`)
@@ -382,8 +456,25 @@ describe("aucun code ne crée encore d'accès", () => {
     expect(sources.sort()).toEqual(FICHIERS_PERMIS);
   });
 
-  it("le premier créateur (lot L4) branche d'abord l'export et l'effacement RGPD", () => {
-    expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual([]);
+  it("un créateur par table, et l'effacement comme l'export sont branchés", () => {
+    expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual(CREATEURS);
+    expect(lire("src/lib/rgpd-erase.ts")).toContain("retirerPersonnesEspaceClient(");
+    for (const modele of ["espaceClientMembre", "espaceClientLien", "espaceClientSession"]) {
+      expect(lire(`${DOSSIER}couper-acces-espace-client.ts`)).toContain(`.${modele}.updateMany(`);
+      expect(lire("src/lib/rgpd-dossier-client.ts")).toContain(`.${modele}.findMany(`);
+    }
+    // L'export ne LIT que les lignes des accès de la personne, sans se fier au seul tri qui suit.
+    expect(lire("src/lib/rgpd-dossier-client.ts")).toMatch(
+      /\.espaceClientJournal\.findMany\(\{\s*where: desAcces,/,
+    );
+  });
+
+  it("personne ne réécrit ni ne supprime une ligne du journal : aucune purge", () => {
+    const efface =
+      /espaceClientJournal\s*\.\s*(?:update|delete|upsert)|(?:update|delete\s+from|truncate(?:\s+table)?)\s+(?:"?public"?\.)?"?espace_client_journal/i;
+    expect(sources.filter((f) => efface.test(lire(f)))).toEqual([]);
+    expect(efface.test("tx.espaceClientJournal.deleteMany({})")).toBe(true);
+    expect(efface.test('DELETE FROM "espace_client_journal"')).toBe(true);
   });
 
   it.each([
@@ -392,6 +483,7 @@ describe("aucun code ne crée encore d'accès", () => {
     "import type { EspaceClientSession } from './x';",
     "include: { espaceClientMembres: true }",
     'COPY "espace_client_sessions" FROM STDIN',
+    "tx.espaceClientJournal.findMany()",
   ])("contre-témoin, une simple mention suffit : %s", (code) => {
     expect(NOMME_UN_ACCES.test(code)).toBe(true);
   });
@@ -406,6 +498,7 @@ describe("aucun code ne crée encore d'accès", () => {
     "prisma\n  .espaceClientLien\n  .createMany({ data })",
     "data: { espaceClientMembres: { create: { role } } }",
     'INSERT INTO "espace_client_sessions" ("id")',
+    "tx.espaceClientJournal.createMany({ data })",
   ])("contre-témoin : %s", (code) => {
     expect(CREE_UN_ACCES.test(code)).toBe(true);
   });

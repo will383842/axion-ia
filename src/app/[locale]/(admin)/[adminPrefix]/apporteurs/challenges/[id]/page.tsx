@@ -1,14 +1,17 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
 // (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApercu";
+import { EtatEtGestesChallenge } from "@/components/admin/apporteurs/challenges/EtatEtGestesChallenge";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { acceptationDemandee } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { ajouterCartesAfficheAction } from "@/features/apporteurs-reseau/actions-cartes-affiche-console";
 import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
@@ -18,6 +21,7 @@ import {
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { verifierAjoutCartes } from "@/features/apporteurs-reseau/challenge-affiche-ajout";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { lireEtatConsoleChallenge } from "@/features/apporteurs-reseau/challenge-suspension";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
 import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
@@ -30,6 +34,8 @@ import {
   montantEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { phraseDeMarche } from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { regleProprePourChacun } from "@/features/apporteurs-reseau/challenge-niveaux";
+import { lirePaliers } from "@/features/apporteurs-reseau/challenge-paliers";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
@@ -51,6 +57,43 @@ interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
+/** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
+async function lireApercuAccueil(c: {
+  id: string;
+  seuil: number;
+  primeHtCents: number;
+  reglement: string;
+}) {
+  const l = await prisma.challengeApporteur.findUnique({
+    where: { id: c.id },
+    select: {
+      version: true,
+      niveau: true,
+      acceptationRequise: true,
+      typeLigne: true,
+      cumulMention: true,
+    },
+  });
+  if (!l) return null;
+  const paliers = await lirePaliers([
+    {
+      id: c.id,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+      version: l.version,
+      niveau: l.niveau,
+    },
+  ]);
+  return {
+    paliers: paliers.get(c.id) ?? null,
+    acceptationDemandee: acceptationDemandee({ ...l, id: c.id, reglement: c.reglement }),
+    reglement: c.reglement,
+    niveau: l.niveau,
+    typeLigne: l.typeLigne,
+    cumulMention: l.cumulMention === true,
+  };
+}
+
 export default async function ChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
@@ -70,7 +113,6 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
-  const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
   const maintenant = new Date();
   const aAnnoncer = {
     id: c.id,
@@ -83,7 +125,16 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     primeHtCents: c.primeHtCents,
     annonceDecideeAt: null,
   };
+  // Réglage des niveaux éteint : aucune lecture de plus, l'écran reste celui d'avant.
+  const etat = challengesPaliersActifs() ? await lireEtatConsoleChallenge(c.id, maintenant) : null;
+  const suspendu = etat?.suspendu ?? null;
+  // Une règle propre à chacun (Premiers pas, Présenter un contact) ne s'annonce pas par e-mail.
+  const propre = etat !== null && regleProprePourChacun(etat);
+  const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs() && !propre;
+  // Déjà vu et pas fini : il ne se retire pas, il se suspend.
+  const retraitRefuse = etat?.etat === "annonce" && aujourdhui <= c.finLe;
   const peutDeciderAnnonce =
+    !suspendu &&
     annonceActive &&
     c.statut === "publie" &&
     !c.annonceDecision &&
@@ -125,51 +176,62 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .findMany({ where: { challengeId: c.id }, orderBy: { rang: "asc" } })
           .catch(() => [])
       : [];
-  const vue = vueDeChallenge(c);
+  const vue = { ...vueDeChallenge(c), ...(suspendu ? { suspendu: true as const } : {}) };
+  // Aperçu « comme l'apporteur » (5-D11) : réglage des paliers allumé seulement. Panne : pas d'aperçu.
+  const accueil =
+    c.statut === "brouillon" && peutPublier && challengesPaliersActifs()
+      ? await lireApercuAccueil(c).catch(() => null)
+      : null;
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
-  const apercuAffiche = vue.aTaire ? null : (
-    <section aria-label="Aperçu de l'affiche">
-      <AfficheChallenge
-        modele={modeleAffiche(vue)}
-        liens={{ reglement: null, a4: null }}
-        idTitre="titre-apercu-affiche"
-      />
-      <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
-        <a
-          href={`${retour}/${c.id}/affiche/pdf`}
-          className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
-          target="_blank"
-          rel="noopener"
-        >
-          Ouvrir le PDF
-        </a>
-        <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
-          Télécharger
-        </a>
-        <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
-          Version page web (A4, secours)
-        </a>
-        {vue.niveaux ? (
-          <>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
-              className="underline"
-              target="_blank"
-              rel="noopener"
-            >
-              Fiche de challenge (A4)
-            </a>
-            <a
-              href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
-              className="underline"
-            >
-              Fiche pour l&apos;imprimeur (fond perdu 3 mm)
-            </a>
-          </>
-        ) : null}
-      </p>
-    </section>
-  );
+  const apercuAffiche =
+    vue.aTaire || suspendu ? null : (
+      <section aria-label="Aperçu de l'affiche">
+        <AfficheChallenge
+          modele={modeleAffiche(vue)}
+          liens={{ reglement: null, a4: null }}
+          idTitre="titre-apercu-affiche"
+        />
+        <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
+          <a
+            href={`${retour}/${c.id}/affiche/pdf`}
+            className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
+            target="_blank"
+            rel="noopener"
+          >
+            Ouvrir le PDF
+          </a>
+          <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
+            Télécharger
+          </a>
+          <a
+            href={`${retour}/${c.id}/affiche`}
+            className="underline"
+            target="_blank"
+            rel="noopener"
+          >
+            Version page web (A4, secours)
+          </a>
+          {vue.niveaux ? (
+            <>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche`}
+                className="underline"
+                target="_blank"
+                rel="noopener"
+              >
+                Fiche de challenge (A4)
+              </a>
+              <a
+                href={`${retour}/${c.id}/affiche/pdf?doc=fiche&sortie=imprimeur&dl=1`}
+                className="underline"
+              >
+                Fiche pour l&apos;imprimeur (fond perdu 3 mm)
+              </a>
+            </>
+          ) : null}
+        </p>
+      </section>
+    );
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -198,16 +260,20 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         </p>
       ) : null}
 
+      {etat ? <EtatEtGestesChallenge c={c} e={etat} peutPublier={peutPublier} /> : null}
+
       {c.statut === "brouillon" && peutEcrire ? (
         <>
           <AdminCard as="section">
             <h2 className="mb-[var(--space-admin-3)] font-semibold">Brouillon</h2>
-            {niveaux.length > 0 ? (
+            {etat?.aNiveaux && peutPublier ? (
+              <p>Ce challenge a des niveaux : modifiez-le avec le formulaire ci-dessus.</p>
+            ) : (etat ? etat.aNiveaux : niveaux.length > 0) ? (
               <>
                 <p>Ce challenge a des niveaux : ils ne se modifient pas ici.</p>
                 <ul className="list-disc pl-5">
-                  {niveaux.map((p) => (
-                    <li key={p.rang}>
+                  {(etat ? etat.paliers : niveaux).map((p) => (
+                    <li key={p.seuilJournees}>
                       {phraseDeMarche({
                         seuil: p.seuilJournees,
                         montantHtCents: p.montantHtCents,
@@ -258,7 +324,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </p>
               ) : null}
               {apercuAffiche}
-              <EncartApercu vue={vue} />
+              <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} />
               <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
                 {c.reglement}
               </pre>
@@ -274,7 +340,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </label>
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case2" value="oui" required />
-                  <span>Je sais qu&apos;ils ne pourront plus être modifiés.</span>
+                  <span>
+                    {etat
+                      ? "Je sais qu'une fois vus, ils ne pourront plus être modifiés."
+                      : "Je sais qu'ils ne pourront plus être modifiés."}
+                  </span>
                 </label>
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case3" value="oui" required />
@@ -323,9 +393,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                   <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
                 )}
                 <div>
-                  <button type="submit" className="admin-button">
-                    Publier le challenge
-                  </button>
+                  <BoutonEnvoi className="admin-button">Publier le challenge</BoutonEnvoi>
                 </div>
               </form>
             </AdminCard>
@@ -337,7 +405,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         <AdminCard as="section">
           <p>
             {c.statut === "publie"
-              ? "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
+              ? etat
+                ? "Ce challenge est publié."
+                : "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
               : c.statut === "archive"
                 ? c.publieAt === null
                   ? "Brouillon mis à l'écart : il n'a jamais été publié, aucune prime n'est due."
@@ -387,7 +457,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           {c.statut !== "brouillon" ? (
             <>
               {apercuAffiche}
-              <EncartApercu vue={vue} />
+              <EncartApercu vue={vue} regleDeChacun={propre} />
             </>
           ) : null}
         </AdminCard>
@@ -414,9 +484,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
+              <BoutonEnvoi className="admin-button">
                 Ajouter les cartes à l&apos;affiche
-              </button>
+              </BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
@@ -445,14 +515,12 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
-                Annoncer ce challenge
-              </button>
+              <BoutonEnvoi className="admin-button">Annoncer ce challenge</BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
       ) : null}
-      {c.statut === "publie" && peutPublier ? (
+      {c.statut === "publie" && peutPublier && !retraitRefuse ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold text-[color:var(--color-admin-accent)]">
             Zone sensible
@@ -462,7 +530,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             className="flex flex-col gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="id" value={c.id} />
-            <label className="flex items-start gap-2">
+            <label
+              className={etat ? "flex min-h-[44px] items-center gap-3" : "flex items-start gap-2"}
+            >
               <input type="checkbox" name="confirmer" value="oui" required />
               <span>
                 Je confirme l&apos;archivage : le challenge disparaît de l&apos;espace des
@@ -470,9 +540,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button-danger">
+              <BoutonEnvoi
+                className={etat ? "admin-button-danger min-h-[44px]" : "admin-button-danger"}
+              >
                 Archiver le challenge
-              </button>
+              </BoutonEnvoi>
             </div>
           </form>
         </AdminCard>

@@ -1,9 +1,10 @@
 {
   "slug": "situations-types-apporteur-d-affaires",
-  "titre": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
+  "titre": "Apporteur d'affaires : six situations types",
   "description": "Six situations écrites comme des exemples : qui la personne connaît, ce qu'elle fait, ce qui suit. Un aperçu concret de l'apport d'affaires.",
   "h1": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
   "h1Accent": "ressemble",
+  "accroche": "Vous hésitez faute d'imaginer vos journées : comparez des scénarios types et repérez celui qui ressemble à la vôtre.",
   "reponse": "Elle part d'une relation que vous avez déjà et d'un souci que ce contact vous confie. Six scénarios montrent ce chemin depuis des points de départ différents.",
   "fil": "Situations types",
   "misAJour": "2026-12-27",
@@ -62,11 +63,10 @@
             ]
           },
           {
-            "titre": "Ce qu'ils ne montrent pas",
-            "croix": true,
+            "titre": "Ce qu'ils vous laissent choisir",
             "points": [
-              "Un gain réellement obtenu par quelqu'un.",
-              "Une durée ou un taux de réussite qu'on pourrait attendre."
+              "Les personnes que vous contactez, et à quel rythme.",
+              "La façon d'aborder le sujet avec vos propres mots."
             ]
           }
         ]
@@ -107,8 +107,40 @@
             "texte": "Axion-IA.com prend la suite : contenu, conditions et réponses aux objections."
           },
           {
-            "titre": "Attendre le règlement",
-            "texte": "La commission n'est acquise qu'après le paiement complet de la facture par le client."
+            "titre": "Recevoir la commission",
+            "texte": "La commission est due quand le client a payé toute sa facture."
+          }
+        ]
+      }
+    },
+    {
+      "id": "reseau",
+      "intertitre": "Où trouver votre premier contact ?",
+      "accent": "premier contact",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Au travail",
+            "texte": "D'anciens collègues devenus dirigeants. Indépendant, aussi vos clients et fournisseurs. Salarié, jamais ceux que vous suivez pour votre employeur.",
+            "dessin": "atelier"
+          },
+          {
+            "titre": "Dans vos réunions",
+            "texte": "Un membre de club, d'association ou de fédération qui parle de ses dossiers.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Dans vos relations",
+            "texte": "Un ancien confrère ou un voisin d'activité que vous revoyez volontiers.",
+            "dessin": "table"
           }
         ]
       }
@@ -127,11 +159,20 @@
           }
         ],
         "paragraphes": [
-          "En tête de fiche figure la formule « exemple type, ce n'est pas un témoignage ». Personne n'y est nommé et aucun résultat n'y est annoncé. Quel que soit votre profil, il faut un SIREN actif pour signer."
-        ]
+          "Ces récits sont imaginés pour montrer les gestes, d'où la mention « exemple type, ce n'est pas un témoignage ».",
+          "Quel que soit votre profil, un SIREN actif est demandé pour signer."
+        ],
+        "dessin": "contrat"
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quels supports pour chaque scénario ?",
+    "accent": "supports",
+    "espace": "Commercial, consultant ou retraité, chacun déclare ses contacts et consulte ses commissions dans un espace personnel.",
+    "pageWeb": "Quel que soit votre scénario, une page porte votre nom et permet à la personne rencontrée de vous écrire.",
+    "carte": "Entre réunion, travail et voisinage, la carte à imprimer accompagne la première question posée à un dirigeant."
+  },
   "liens": [
     {
       "type": "page",
@@ -151,5 +192,104 @@
     "intertitre": "Et votre propre scénario, à quoi ressemble-t-il ?",
     "accent": "propre",
     "texte": "Racontez-le lors d'un rendez-vous : vous saurez ensuite si l'activité s'ajoute simplement à vos journées."
-  }
+  },
+  "challenges": {
+    "intertitre": "Quels challenges derrière chaque scénario ?",
+    "accent": "challenges",
+    "texte": "Quel que soit le scénario qui vous ressemble, un challenge se suit librement : règlement et dates sont publiés dans l'espace, et la prime sur les Journées IA payées s'ajoute à la commission."
+  },
+  "premierClient": {
+    "intertitre": "Quelle situation ressemble à la vôtre ?",
+    "accent": "la vôtre",
+    "connaissances": "Un repas, une livraison, une réunion de club : chaque rencontre avec un dirigeant est une occasion de montrer un flyer.",
+    "visites": "Certains préfèrent partir en visite, une entreprise après l'autre. Les deux façons se mélangent très bien au fil des semaines."
+  },
+  "questionsIntertitre": "Quelles questions viennent devant ces scénarios ?",
+  "questions": [
+    {
+      "question": "Comment savoir quel exemple d'apporteur d'affaires me correspond ?",
+      "reponse": "Regardez d'où viennent vos contacts : clientèle, mission de conseil ou réseau. Le scénario le plus proche vous montre les premiers gestes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un exemple d'apporteur d'affaires dans l'IA, à quoi ressemble-t-il ?",
+      "reponse": "Vous écoutez un dirigeant parler d'une tâche répétitive, demandez son accord, puis l'enregistrez : Axion-IA.com propose ensuite La Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il copier un scénario pour débuter comme apporteur ?",
+      "reponse": "Non. Ces scénarios illustrent un enchaînement : vos mots, vos contacts et votre rythme restent les vôtres, sans objectif imposé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Un commercial, un VDI et un retraité suivent-ils les mêmes règles ?",
+      "reponse": "Chez Axion-IA.com, oui : même contrat, SIREN actif, contact réel et aucune exclusivité. Les règles propres à votre statut restent à vérifier.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Que se passe-t-il après la saisie d'une entreprise dans un scénario ?",
+      "reponse": "La déclaration réserve l'établissement ; Axion-IA.com contacte ensuite le dirigeant, présente l'offre, établit le devis, réalise la prestation et la facture.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on en suivant un scénario d'apport d'affaires jusqu'au bout ?",
+      "reponse": "Une commission fixe par Journée IA et un pourcentage sur la mise en service, montants écrits au contrat, dus après paiement complet.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }

@@ -2,9 +2,17 @@
 export type OngletSouligne = { href: string | null; libelle: string; actif?: boolean };
 
 /**
- * Onglets soulignés : de simples liens, sans JavaScript. Sur téléphone ils passent à la ligne (l'onglet
- * ouvert reste à l'écran) ; à partir de 768 px, une seule ligne. Seul l'actif porte `aria-current`. Serveur.
+ * Les onglets d'une rubrique : de simples liens, sans JavaScript. Téléphone : des pilules, toutes visibles, l'ouverte
+ * sur mocha ; dès 768 px : soulignés. Ils passent à la ligne à toute largeur, aucun n'est caché. Seul l'actif porte
+ * `aria-current`. Serveur.
  */
+const BASE =
+  "inline-flex min-h-[48px] items-center text-[18px] font-bold whitespace-nowrap max-[767px]:rounded-full max-[767px]:border max-[767px]:px-[13px] max-[239px]:py-2 max-[239px]:whitespace-normal md:-mb-px md:border-b-[3px] md:px-1";
+const REPOS =
+  "text-fg-soft max-[767px]:border-border-strong max-[767px]:bg-paper md:border-transparent";
+const OUVERT =
+  "max-[767px]:border-mocha max-[767px]:bg-mocha max-[767px]:text-white md:border-terracotta md:text-terracotta-deep";
+
 export function OngletsSoulignes({
   onglets,
   etiquette,
@@ -13,22 +21,18 @@ export function OngletsSoulignes({
   etiquette: string;
 }) {
   return (
-    <nav aria-label={etiquette} className="border-border relative border-b">
-      <ul className="flex snap-x [scrollbar-width:none] flex-wrap gap-x-6 md:flex-nowrap md:gap-6 md:overflow-x-auto [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={etiquette} className="border-border relative md:border-b">
+      <ul className="flex flex-wrap gap-2 md:gap-x-6 md:gap-y-0">
         {onglets.map((o) => (
-          <li key={o.libelle} className="shrink-0 snap-start">
+          <li key={o.libelle} className="max-w-full">
             {o.href === null ? (
-              <span className="text-fg-soft inline-flex min-h-[48px] items-center px-1 text-[19px] font-bold whitespace-nowrap opacity-60">
-                {o.libelle}
-              </span>
+              <span className={`${BASE} ${REPOS} opacity-60`}>{o.libelle}</span>
             ) : (
               <a
                 href={o.href}
                 aria-current={o.actif ? "page" : undefined}
-                className={`focus-visible:outline-terracotta -mb-px inline-flex min-h-[48px] items-center border-b-[3px] px-1 text-[19px] font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
-                  o.actif
-                    ? "border-terracotta text-terracotta-deep"
-                    : "text-fg-soft hover:text-fg border-transparent"
+                className={`${BASE} focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
+                  o.actif ? OUVERT : `${REPOS} hover:text-fg`
                 }`}
               >
                 {o.libelle}

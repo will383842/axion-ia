@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 /**
- * Portail stagiaire v2027 (B4) : interrupteur éteint, branchement APRÈS `pageNouvelle`, un seul h1 par écran,
+ * Portail stagiaire v2027 (B4) : interrupteur allumé, branchement APRÈS `pageNouvelle`, un seul h1 par écran,
  * garde des valeurs interdites, aucun JavaScript client ajouté (présentation serveur seulement).
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -277,8 +277,8 @@ function ecrans(): Array<[string, string]> {
 }
 
 describe("interrupteur", () => {
-  it("la clé « portail » est posée et éteinte", () => {
-    expect(REFONTE.pages.portail).toBe("ancienne");
+  it("la clé « portail » est posée et allumée", () => {
+    expect(REFONTE.pages.portail).toBe("nouvelle");
   });
 
   it("chaque page branche le nouveau corps APRÈS pageNouvelle (ancien code gardé)", () => {
@@ -299,6 +299,16 @@ describe("interrupteur", () => {
     ]) {
       expect(lire(`${P}/${f}`), f).toContain('pageNouvelle("portail"');
     }
+  });
+
+  it("l'accueil 2027 dit le délai de réponse aux réclamations, lu dans la source unique", () => {
+    // `{" "}` : coupure de ligne posée par Prettier, sans effet sur le texte rendu.
+    const page = lire(`${P}/mon-espace/page.tsx`)
+      .replace(/\{" "\}/g, " ")
+      .replace(/\s+/g, " ");
+    expect(page).toContain(
+      "Déposez-la ici : réponse écrite sous {DELAI_REPONSE_JOURS_OUVRES} jours ouvrés.",
+    );
   });
 
   it("les pages restent noindex (métadonnées d'origine conservées)", () => {
@@ -353,6 +363,7 @@ describe("défauts de la recette", () => {
     formateurNom: "Formateur Exemple",
     etat: "signable" as const,
     mentions: ["Mention."],
+    mentionVersion: "v3",
   });
   const emarger = (n: number) =>
     renderToStaticMarkup(

@@ -5,6 +5,7 @@
   "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com.",
   "h1": "Assistante indépendante : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Vous voyez de près les tâches qui débordent chez vos clients, sans pouvoir leur proposer de vraie solution jusqu'ici.",
   "reponse": "Oui, avec un SIREN actif. Vous voyez de près les tâches qui reviennent chaque semaine : c'est un bon point de départ pour présenter une entreprise.",
   "chapo": "La page s'adresse à vous, assistante ou assistant, secrétaire externalisée, office manager en mission.",
   "fil": "Assistante indépendante",
@@ -58,9 +59,10 @@
           }
         ],
         "paragraphes": [
-          "Partez d'une tâche précise et de ce qu'elle vous prend, pas d'un jugement sur son équipe. Une phrase suffit : il existe une journée pour regarder cela avec des spécialistes.",
-          "Vous n'avez pas à défendre l'offre. S'il veut savoir, la page de La Journée IA et l'équipe d'Axion-IA.com s'en chargent."
-        ]
+          "Partez d'une tâche précise et du temps qu'elle vous prend. Une phrase suffit : une journée existe pour regarder cela avec des spécialistes.",
+          "L'offre se défend sans vous : la page de La Journée IA et l'équipe d'Axion-IA.com répondent."
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -69,7 +71,7 @@
       "accent": "missions",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -81,9 +83,10 @@
             "citation": "y compris auprès d'entreprises concurrentes"
           }
         ],
-        "paragraphes": [
-          "Personne ne peut le dire à l'avance : le dirigeant reste seul à décider ce qu'il confie et à qui. Présentez la journée comme un moyen de mieux travailler, sans rien annoncer sur vos heures.",
-          "Votre contrat avec lui reste inchangé. La société ne vous interdit aucune activité, et vous pouvez continuer à intervenir chez lui comme avant."
+        "points": [
+          "Le dirigeant reste libre de ce qu'il vous confie : présentez la journée comme un moyen de mieux travailler.",
+          "Votre contrat avec lui reste le même.",
+          "Aucune activité ne vous est interdite : vous continuez d'intervenir chez lui."
         ]
       }
     },
@@ -175,17 +178,20 @@
           {
             "titre": "Une entreprise de charpente",
             "texte": "Vous préparez ses dossiers de chantier et recopiez les mêmes mentions sur chaque devis.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un service associatif de portage de repas",
             "texte": "Vous tenez le planning des tournées, refait à chaque absence.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "route"
           },
           {
             "titre": "Une agence de paysage à deux",
             "texte": "Vous gérez la boîte commune et classez les photos de fin de chantier.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -221,43 +227,113 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si vos observations ouvraient une porte ?",
+    "accent": "une porte",
+    "espace": "Entre deux comptes rendus, votre espace permet de déclarer le dirigeant d'accord, avec l'établissement que vous connaissez de près.",
+    "pageWeb": "Avec une page web à votre nom, cette recommandation se distingue clairement de vos prestations d'assistance facturées au même dirigeant.",
+    "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter cette journée dédiée."
+  },
+  "premierClient": {
+    "intertitre": "Lequel de vos clients choisir d'abord ?",
+    "accent": "vos clients",
+    "connaissances": "Pensez au dirigeant qui vous confie ses comptes rendus et ses tableaux. Le flyer des formations IA prolonge une conversation que vous avez déjà.",
+    "visites": "Dans un centre d'affaires ou un espace partagé, les bureaux se suivent. Présentez-vous comme voisine d'activité et laissez un flyer à chaque dirigeant."
+  },
   "questionsIntertitre": "Que demande souvent une assistante indépendante ?",
   "questions": [
     {
+      "question": "Une assistante administrative indépendante peut-elle toucher une commission ?",
+      "reponse": "Oui, quand une entreprise qu'elle présente achète et paie toute sa facture. La commission est prévue au contrat, avec un SIREN actif pour signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "numéro SIREN valide et actif"
+        }
+      ]
+    },
+    {
+      "question": "Comment proposer La Journée IA à son client quand on est office manager ?",
+      "reponse": "Partez d'une tâche que vous faites pour lui, dites qu'une journée existe pour la regarder chez lui, puis demandez son accord avant de transmettre son contact.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
       "question": "Puis-je déclarer un dirigeant pour qui je travaille seulement à distance ?",
-      "reponse": "Oui, si vous l'avez réellement rencontré ou joint. La déclaration suppose un contact personnel avec l'entreprise.",
+      "reponse": "Oui, si vous l'avez réellement rencontré ou joint. La déclaration suppose un contact personnel avec l'entreprise, et la personne doit être prévenue.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "a effectivement rencontré ou joint un"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
         }
       ]
     },
     {
       "question": "Le dirigeant peut-il me payer en plus pour cette présentation ?",
-      "reponse": "Non. Vous ne recevez rien de l'entreprise déclarée au titre de cette recommandation.",
+      "reponse": "Non, votre commission vient d'Axion-IA.com seule. Signalez aussi à la société votre relation d'affaires avec cette entreprise, qui est votre cliente.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il "
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'aff"
+        }
+      ]
+    },
+    {
+      "question": "Une secrétaire externalisée peut-elle déclarer chacun de ses clients ?",
+      "reponse": "Oui, chacun de ceux qu'elle rencontre ou joint, avec leur accord. Chaque établissement se déclare séparément, avec son SIRET et la personne rencontrée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.1 — Clé d'attribution.**"
         }
       ]
     },
     {
       "question": "Je suis aussi salariée à mi-temps : puis-je déclarer mon employeur ?",
-      "reponse": "Non. Le contrat exclut votre employeur, comme votre propre entreprise. Vérifiez aussi vos obligations de salariée avant de vous lancer.",
+      "reponse": "Non, le contrat exclut votre employeur, comme votre propre entreprise. Vérifiez aussi vos obligations de salariée avant de vous lancer.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          "citation": "la propre entreprise de l'Apporteur, au sens "
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "ni à un statut ou à une réglementation professionnelle"
+          "citation": "ni à un statut ou à une réglementation profes"
         }
       ]
     }
@@ -284,7 +360,12 @@
   "appel": {
     "intertitre": "Une tâche vous vient déjà en tête ?",
     "accent": "tête",
-    "texte": "Prenez rendez-vous et racontez-la-nous avant de parler à votre client."
+    "texte": "Prenez rendez-vous et racontez-nous cette tâche avant d'en parler à votre client."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Vos missions mènent-elles à des primes ?",
+    "accent": "primes",
+    "texte": "Ce que vous voyez chaque semaine peut conduire à une prime. Une cliente ou un client qui règle sa Journée IA alimente le challenge en cours, dont le règlement daté vous attend en ligne. Concourez à votre guise."
+  }
 }

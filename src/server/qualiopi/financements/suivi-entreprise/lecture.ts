@@ -17,6 +17,7 @@ import {
   opcoDuClient,
   type OpcoId,
 } from "../opco-referentiel";
+import type { SessionPerimetre } from "../perimetre-entreprise";
 import type {
   DossierPourRelance,
   EtapeMessage,
@@ -55,6 +56,7 @@ export const SELECT_DOSSIER_SUIVI = {
       numero: true,
       titreSession: true,
       dateDebut: true,
+      interEntreprises: true,
       client: { select: SELECT_CLIENT },
     },
   },
@@ -169,6 +171,13 @@ export function contexteSuivi(brut: DossierSuiviBrut): ContexteSuivi | null {
         }
       : null,
   };
+}
+
+/** L'entreprise et le caractère inter d'une session lue avec son client. */
+export function sessionPerimetre(
+  s: { interEntreprises: boolean; client: { id: string } | null } | null,
+): SessionPerimetre | null {
+  return s && { clientId: s.client?.id ?? null, interEntreprises: s.interEntreprises };
 }
 
 export async function lireContexteSuivi(dossierId: string): Promise<ContexteSuivi | null> {

@@ -137,6 +137,12 @@ describe("piecesApresEchange", () => {
     expect(r.ids).toContain("rejoindre-le-reseau");
   });
 
+  it("challenge suspendu : pas d'affiche", async () => {
+    challenge.vue = { ...VUE, suspendu: true };
+    const r = await piecesApresEchange({ pourEnvoi: true, maintenant: MAINTENANT });
+    expect(r.ids).not.toContain("affiche-challenge");
+  });
+
   it("interrupteur des challenges éteint : pas d'affiche", async () => {
     challenge.actif = false;
     const r = await piecesApresEchange({ pourEnvoi: true, maintenant: MAINTENANT });

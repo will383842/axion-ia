@@ -13,7 +13,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 
 import { Coquille } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
-import { TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commissions/textes";
+import { COMMENT_AU_DIX, TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commissions/textes";
 import {
   texteEtat as texteEtatSeul,
   texteEtatAvecReste as texteEtatDeclaration,
@@ -54,6 +54,7 @@ function Ligne({ c }: { c: CommissionVue }) {
     verseeLe: c.verseeLe ? date(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
+    piecesAttendues: c.piecesAttendues,
   });
   if (!texte) return null;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
@@ -61,9 +62,14 @@ function Ligne({ c }: { c: CommissionVue }) {
     <li className="mt-2 text-[16px]">
       {c.nature ? <p className="text-fg-soft">{c.nature}</p> : null}
       {c.montantCents !== null && !reprise ? (
-        <p className="font-bold">{T.commission(euros(c.montantCents))}</p>
+        <p className="font-bold">
+          {c.prime && c.numeroFacture === null
+            ? T.prime(euros(c.montantCents))
+            : T.commission(euros(c.montantCents))}
+        </p>
       ) : null}
       <p>{texte}</p>
+      {c.piecesAttendues ? <p>{T.piecesAussi}</p> : null}
       {c.verification ? <p>{texteVerification(c.verification, date)}</p> : null}
     </li>
   );
@@ -85,7 +91,8 @@ function Virement({ v, ctx }: { v: VirementAVenirVue; ctx: ContexteEspace }) {
       )}
       <p className="text-fg-soft">{T.netApresAvoirs}</p>
       <p>{T.echeance(date(v.echeanceLe))}</p>
-      {lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
+      {v.versement ? <p>{v.versement}</p> : null}
+      {v.factureRecue ? null : lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
     </div>
   );
 }
@@ -117,6 +124,11 @@ export function VueMesCommissions({
           <h2 id="virement" className="font-serif text-[22px] font-medium">
             {T.virementTitre}
           </h2>
+          {vue.versementMensuel?.resume.map((l) => (
+            <p key={l} className="mt-2 text-[17px] font-bold">
+              {l}
+            </p>
+          ))}
           {vue.virements.map((v) => (
             <Virement key={v.numero} v={v} ctx={contexte} />
           ))}
@@ -138,7 +150,13 @@ export function VueMesCommissions({
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
                   {e.etat === "reservee"
-                    ? texteEtatDeclaration(e.etat, e.jusquAu, e.joursRestants, date)
+                    ? texteEtatDeclaration(
+                        e.etat,
+                        e.jusquAu,
+                        e.joursRestants,
+                        date,
+                        e.rendezVousPris,
+                      )
                     : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (
@@ -214,7 +232,7 @@ export function VueMesCommissions({
         <h2 id="comment" className="font-serif text-[22px] font-medium">
           {T.commentTitre}
         </h2>
-        {T.comment.map((l) => (
+        {(vue.versementMensuel?.auDix ? COMMENT_AU_DIX : T.comment).map((l) => (
           <p key={l} className="mt-1 text-[16px]">
             {l}
           </p>

@@ -13,6 +13,7 @@
 // métriques manuels (`globals.css`, « Fraunces Fallback », « Manrope Fallback »).
 // Fraunces 500 est PRÉCHARGÉE : c'est la police du H1, donc du LCP.
 
+import { AideMailto } from "@/components/aide-mailto/AideMailto";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
@@ -76,6 +77,7 @@ export default function TourLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="bg-bg text-fg min-h-screen overflow-x-clip font-sans antialiased">
         {children}
+        <AideMailto />
       </body>
     </html>
   );

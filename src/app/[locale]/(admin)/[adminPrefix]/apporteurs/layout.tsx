@@ -24,6 +24,8 @@ import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilotage/interrupteur";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import {
   peutEngager,
@@ -47,6 +49,9 @@ export default async function ApporteursLayout({
     const role = ((await auth())?.user as { role?: string | null } | undefined)?.role ?? null;
     const sections = sectionsConsoleV10({
       challengesActifs: challengesConsoleActifs(),
+      paliersActifs: challengesPaliersActifs(),
+      natureActive: challengesNatureActifs(),
+      peutValiderPrime: peutEngager(role, "valider_prime"),
       pilotageActif: pilotageConsoleActif(),
       annee: new Date().getFullYear(),
       peutFacturer: peutEngager(role, "facturer"),

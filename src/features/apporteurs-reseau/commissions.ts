@@ -13,6 +13,8 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
+import { echeanceContratPiece, echeancesContratParPiece } from "./echeance-contrat";
+import { departsEcheance, echeancesPrimes } from "./echeance-prime";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
@@ -22,6 +24,8 @@ import {
   titresDesPrimes,
 } from "./prime-challenge";
 import {
+  dateEmissionDeLaPiece,
+  echeancesFigees,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -769,6 +773,10 @@ export interface CommissionVue {
    * et l'alerte « à virer ») : le délai de 30 jours en part. Lu pour les lignes facturées.
    */
   paiementIntegralAt: Date | null;
+  /** Contrat 2.13 : l'échéance de la pièce, qui remplace le calcul à 30 jours. */
+  echeanceContrat?: Date;
+  /** Échéance figée sur la pièce (art. 5.4), sinon `null`. */
+  echeanceFigee?: Date | null;
   /** Date d'émission de l'autofacture (`autofactureEmiseAt`, repli sur la dernière écriture). */
   emissionAt: Date;
 }
@@ -800,17 +808,34 @@ export async function lireCommissions(
   const paye = new Map(factures.map((f) => [f.id, f.paidAt]));
   // Une seule source pour l'échéance de 30 jours : le paiement intégral de la commande.
   // IMP-20b : UNE lecture pour toute la page (c'était une requête par ligne : N+1).
-  const aIntegrer = [
-    ...new Set(
-      lignes
-        .filter((l) => !estPrimeChallenge(l) && l.statut === "due" && l.autofactureNumero)
-        .map((l) => l.factureId),
-    ),
-  ];
+  const aIntegrer = lignes.filter((l) => l.statut === "due" && l.autofactureNumero);
   const integral = aIntegrer.length
-    ? await paiementsIntegrauxParFacture(aIntegrer)
+    ? await departsEcheance(aIntegrer)
     : new Map<string, Date | null>();
+  // Une pièce peut déborder de la page : ses lignes sont relues en entier.
+  const facturees = aIntegrer.length
+    ? await prisma.commissionApporteur.findMany({
+        where: { autofactureNumero: { in: aIntegrer.map((l) => l.autofactureNumero!) } },
+      })
+    : [];
+  const echeances = await echeancesContratParPiece(
+    [...new Set(aIntegrer.map((l) => l.autofactureNumero!))].map((n) => {
+      const piece = facturees.filter((l) => l.autofactureNumero === n);
+      return {
+        numero: n,
+        apporteurId: aIntegrer.find((l) => l.autofactureNumero === n)!.apporteurId,
+        lignes: piece,
+        emission: dateEmissionDeLaPiece(piece),
+      };
+    }),
+  );
+  const figees = await echeancesFigees(
+    lignes.map((l) => l.autofactureNumero).filter((n): n is string => !!n),
+  );
   return lignes.map((l) => ({
+    ...(l.autofactureNumero && echeances.has(l.autofactureNumero)
+      ? { echeanceContrat: echeances.get(l.autofactureNumero)! }
+      : {}),
     id: l.id,
     apporteurId: l.apporteurId,
     apporteur: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
@@ -839,6 +864,9 @@ export async function lireCommissions(
     creeAt: l.creeAt,
     encaisseeAt: paye.get(l.factureId) ?? l.creeAt,
     paiementIntegralAt: integral.get(l.factureId) ?? null,
+    ...(figees.has(l.autofactureNumero ?? "")
+      ? { echeanceFigee: figees.get(l.autofactureNumero ?? "")! }
+      : {}),
     emissionAt: l.autofactureEmiseAt ?? l.majAt,
   }));
 }
@@ -1033,6 +1061,13 @@ export async function genererPdfAutofacture(e: {
    * PDF du vainqueur (PR 2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
    */
   tentative?: string;
+  /**
+   * Échéance du contrat DÉJÀ lue par l'émission (`null` : 30 jours) : le PDF imprime la même valeur que
+   * l'e-mail. Absente (régénération) : lue ici.
+   */
+  echeanceContrat?: Date | null;
+  /** Échéance figée d'une facture retardée (art. 5.4) ; absente : calcul habituel. */
+  echeanceFigee?: Date | null;
 }): Promise<{
   r2Key: string;
   /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
@@ -1081,10 +1116,13 @@ export async function genererPdfAutofacture(e: {
     if (!apporteur) throw new Error("apporteur introuvable");
     const regime = e.regime ?? (await regimeDeLaPiece(e));
     const origines = await originesDesReprises(commissions);
-    // Une prime de challenge n'a pas de facture client : ni date de paiement, ni échéance à en tirer.
+    // Une prime de challenge n'a pas de facture client : son échéance suit la date de son règlement.
     const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(commissions));
+    const primes = await echeancesPrimes(commissions, e.maintenant ?? new Date());
     const titres = await titresDesPrimes(commissions);
-    const dates = [...paiements.values()].filter((d): d is Date => d !== null);
+    const dates = [...paiements.values(), ...primes.map((p) => p.depart)].filter(
+      (d): d is Date => d !== null,
+    );
     const [
       { getOrganismeIdentite },
       { renderPdfToBuffer, storeAndSignPdf },
@@ -1096,12 +1134,19 @@ export async function genererPdfAutofacture(e: {
       import("@/server/qualiopi/documents/templates/autofacture-honoraires"),
       import("react"),
     ]);
+    // Contrat 2.13 : la même date que l'e-mail, la console et le relevé ; sinon `null`.
+    const echeanceContrat =
+      e.echeanceContrat !== undefined
+        ? e.echeanceContrat
+        : await echeanceContratPiece(e.apporteurId, commissions, e.maintenant ?? new Date());
     const construit = construireDonneesAutofacture({
+      echeanceContrat,
       numero: e.numero,
       periodeLibelle: e.periodeLibelle,
       dateEmission: e.maintenant ?? new Date(),
       // L'échéance part du paiement intégral le plus ancien ; la date de prestation, de chaque commande.
       paiementIntegral: dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null,
+      ...(e.echeanceFigee ? { echeanceFigee: e.echeanceFigee } : {}),
       apporteur: {
         nom: [decryptPii(apporteur.prenom), decryptPii(apporteur.nom)].filter(Boolean).join(" "),
         denomination: apporteur.denomination,

@@ -3,7 +3,8 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
-import { texteEtat as texteEtatDeclaration } from "../../textes-declaration";
+import { texteEtat as texteEtatDeclaration, texteEtatAvecReste } from "../../textes-declaration";
+import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -17,6 +18,7 @@ import {
   TEXTES_ANCIENS,
   TEXTES_COMMISSIONS_V10 as T,
 } from "../textes-v10/commissions";
+import type { PrimeExpliquee } from "./lecture-challenges";
 import { TiroirPourquoi } from "./TiroirPourquoi";
 
 const LIEN =
@@ -24,12 +26,15 @@ const LIEN =
 
 type EntrepriseLigne = Pick<
   EntrepriseVue,
-  "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe"
+  "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe" | "rendezVousPris"
 >;
 
 /** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (sans compte à rebours). */
 export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
-  const phrase = texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
+  const phrase =
+    e.etat === "reservee" && e.rendezVousPris
+      ? texteEtatAvecReste(e.etat, e.jusquAu, null, dateLongue, true)
+      : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
   return e.valideeLe && e.etat !== "validee"
     ? `${TEXTES_ANCIENS.validee(dateLongue(e.valideeLe))} · ${phrase}`
     : phrase;
@@ -52,6 +57,9 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
       return { mot: T.pastille.aDeduire, fini: false };
     case "facturee":
       return { mot: T.pastille.facturee, fini: false };
+    case "facture_a_envoyer":
+    case "facture_a_controler":
+      return { mot: T.pastille.primeValidee, fini: false };
     case "due":
       return { mot: c.prime ? T.pastille.primeDue : T.pastille.due, fini: false };
     case "suspendue":
@@ -73,9 +81,16 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
 export function texteDeLaLigne(c: CommissionVue): string | null {
   // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
   // Une prime tient sa date du règlement du challenge : jamais celle de la facture à côté.
+  // Facture reçue : l'échéance fixée au contrôle part de la réception, pas de la date écrite par la personne.
   const sansDate =
-    Boolean(c.prime) || c.versementSansDate === true || c.verification?.phase === "en_cours";
-  const echeance = sansDate ? null : dateAffichable(c.echeanceLe, c.factureLe);
+    (Boolean(c.prime) && !c.factureRecue) ||
+    c.versementSansDate === true ||
+    c.verification?.phase === "en_cours";
+  const echeance = sansDate
+    ? null
+    : c.factureRecue
+      ? c.echeanceLe
+      : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
@@ -83,6 +98,7 @@ export function texteDeLaLigne(c: CommissionVue): string | null {
     verseeLe: c.verseeLe ? dateLongue(c.verseeLe) : null,
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
+    piecesAttendues: c.piecesAttendues,
   });
 }
 
@@ -94,10 +110,19 @@ export function LigneCommission({
   c,
   entreprise,
   contexte,
+  auDix = false,
+  origine,
+  prime,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
   contexte: ContexteEspace;
+  /** Versement mensuel, contrat 2.13. */
+  auDix?: boolean;
+  /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
+  origine?: OrigineAffichee | undefined;
+  /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
+  prime?: PrimeExpliquee | null | undefined;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const texteCommun = texteDeLaLigne(c);
@@ -149,10 +174,12 @@ export function LigneCommission({
       <div className="mt-2 text-[18px] md:mt-0">
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
+        {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
+        {c.piecesAttendues ? <p className="mt-1">{TEXTES_ANCIENS.piecesAussi}</p> : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}
-        {c.numeroFacture && (c.etat === "facturee" || c.etat === "versee") ? (
+        {c.numeroFacture && !c.factureRecue && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (
             <LienInerte texte={`↓ ${libelleFacture}`} />
           ) : (
@@ -162,7 +189,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} />
+      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} origine={origine} prime={prime} />
     </li>
   );
 }

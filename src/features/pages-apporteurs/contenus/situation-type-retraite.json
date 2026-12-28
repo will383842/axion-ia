@@ -1,11 +1,12 @@
 {
   "slug": "situation-type-retraite",
-  "titre": "Que fait un retraité de son réseau de dirigeants ?",
+  "titre": "Apporteur d'affaires : l'exemple d'un retraité",
   "description": "Exemple type : un retraité reste en contact avec d'anciens confrères dirigeants et en présente un à Axion-IA.com, à son rythme.",
   "h1": "Que fait un retraité de son réseau de dirigeants ?",
   "h1Accent": "réseau",
+  "accroche": "Les anciens confrères vous parlent encore de leurs tracas ; sans rien à proposer, la conversation s'arrête là.",
   "reponse": "Il peut reprendre des nouvelles, écouter les préoccupations et, avec l'accord du dirigeant, déclarer son entreprise. Rien ne l'oblige ensuite à assister aux rendez-vous ni à tenir un calendrier de relances.",
-  "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage, et il ne traite que de la présentation.",
+  "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage. Avant de commencer, vérifiez auprès de votre caisse de retraite les règles de cumul.",
   "fil": "Un retraité et son réseau",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -31,22 +32,26 @@
           {
             "titre": "Une usine dirigée par un ancien confrère",
             "texte": "Maintenance, qualité, expéditions : chaque service tient ses propres tableaux.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une société de négoce reprise par un proche",
             "texte": "Catalogues épais, offres à préparer et stocks à suivre de près.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une association d'aide à domicile",
             "texte": "Des intervenants dispersés, des tournées à réorganiser et beaucoup de papier.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Une librairie de centre-ville",
             "texte": "Une personne pour les commandes, l'accueil et les courriels.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -139,7 +144,7 @@
       "intertitre": "Que rapporte cette présentation si le devis est signé ?",
       "accent": "signé",
       "fond": "mocha",
-      "chapo": "La somme naît d'une commande réglée, jamais du déjeuner lui-même.",
+      "chapo": "Votre ancien confrère règle sa facture en entier : la commission vous revient alors. Le contrat en détaille chaque condition.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -183,11 +188,40 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que faire une fois rentré chez vous ?",
+    "accent": "chez vous",
+    "espace": "Chez vous, au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
+    "pageWeb": "Si la réponse tarde, votre ancien confrère garde une page à votre nom pour revenir vers vous quand il veut.",
+    "carte": "Lors d'un déjeuner entre anciens, la carte à imprimer évite de griffonner vos coordonnées sur la nappe."
+  },
+  "premierClient": {
+    "intertitre": "Comment renouer autour d'un flyer ?",
+    "accent": "renouer",
+    "connaissances": "Un ancien partenaire fête un départ, un confrère inaugure ses locaux : vous êtes invité. Glissez un flyer dans la conversation.",
+    "visites": "Les entreprises que vous visiez jadis ont changé de dirigeant. Repassez vous présenter : votre histoire commune intéresse souvent le successeur."
+  },
   "questionsIntertitre": "Quelles précautions avant d'appeler un ancien confrère ?",
   "questions": [
     {
-      "question": "Et si cette entreprise est déjà cliente d'Axion-IA.com ?",
-      "reponse": "La fiche est alors écartée avec un motif, et aucune commission nouvelle n'est due pour cet établissement.",
+      "question": "Un retraité peut-il présenter un ancien confrère dirigeant à Axion-IA.com ?",
+      "reponse": "Oui, si cet ancien confrère dit oui et que vous avez un SIREN actif : vous inscrivez son entreprise dans l'espace en notant quand vous lui avez parlé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "Comment vérifier que l'entreprise d'un ancien confrère est disponible ?",
+      "reponse": "Saisissez-la : l'écran signale avec un motif les établissements qu'Axion-IA.com suit déjà ou qu'un autre apporteur a réservés avant vous.",
       "sources": [
         {
           "type": "plan12A",
@@ -196,12 +230,53 @@
       ]
     },
     {
-      "question": "Peut-il arrêter l'activité après une seule présentation ?",
-      "reponse": "Oui, par courriel, avec 30 jours de préavis et sans avoir à donner de raison.",
+      "question": "Un retraité peut-il arrêter après une seule présentation ?",
+      "reponse": "Oui, par courriel, avec 30 jours de préavis et sans avoir à donner de raison : chacune des deux parties dispose de cette même liberté.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître l'IA quand on a quitté la vie active ?",
+      "reponse": "Non. Votre carrière vous a donné des contacts, cela suffit pour ouvrir la porte ; notre équipe explique ensuite l'IA et prépare le devis.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Comment aborder un ancien collègue au sujet de l'IA sans paraître commercial ?",
+      "reponse": "Prenez de ses nouvelles, écoutez ce qui lui pèse, puis demandez s'il accepte d'être contacté. Dites-lui que vous pouvez y gagner une commission.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Les retraités doivent-ils payer quelque chose pour devenir apporteurs d'affaires ?",
+      "reponse": "Aucun ticket d'entrée, à la retraite comme à tout âge. Seuls vos trajets, votre téléphone et vos autres frais courants restent à votre charge.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur supporte seul ses frais"
         }
       ]
     }
@@ -230,5 +305,10 @@
     "accent": "confrère",
     "texte": "Avant de l'appeler, venez regarder le contrat avec nous lors d'un rendez-vous."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Challenges et primes : à votre rythme ?",
+    "accent": "rythme",
+    "texte": "Un retraité suit un challenge seulement s'il en a envie : son règlement et ses dates figurent dans l'espace apporteur, et la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

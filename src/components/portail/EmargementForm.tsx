@@ -16,9 +16,10 @@
  * essayer.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SignaturePad } from "./SignaturePad";
+import { useErreurChamp } from "./useErreurChamp";
 // 🔴 2026-08-24 — la phrase d'attestation était codée en dur ici. Ce que le
 //    stagiaire coche fait partie de ce qu'il atteste, donc du texte que
 //    `mentionVersion` identifie : elle doit vivre dans le module versionné,
@@ -37,6 +38,8 @@ export interface CreneauAffiche {
   horairesDemiJournee?: string;
   /** Mentions propres À CE créneau — jamais celles d'un autre. */
   mentions: string[];
+  /** Version de `mentions`, transmise avec la signature : le serveur refuse une page périmée. */
+  mentionVersion: string;
   /** Habillage 2027 : dessinées par la page (`EtiquetteEmargement2027.tsx`), affichage seulement. */
   etiquette?: React.ReactNode;
   precision?: React.ReactNode;
@@ -65,6 +68,7 @@ export interface EmargementFormProps {
     methode: "canvas" | "confirmation_accessible";
     imageDataUrl?: string;
     nomConfirme?: string;
+    mentionVersionAffichee: string;
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
 }
 
@@ -89,14 +93,13 @@ export function EmargementForm({
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
   const [atteste, setAtteste] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   function reinitialiser() {
     setImage(null);
     setNom("");
     setAtteste(false);
-    setErreur(null);
+    signaler();
   }
 
   function ouvrir(id: string) {
@@ -107,17 +110,18 @@ export function EmargementForm({
 
   const pretASigner = accessible ? atteste && nom.trim() !== "" : image !== null;
 
-  function envoyer(creneauId: string) {
-    setErreur(null);
-    startTransition(async () => {
+  function envoyer(creneau: CreneauAffiche) {
+    signaler();
+    demarrer(async () => {
       const r = await signerAction({
         token,
-        creneauId,
+        creneauId: creneau.id,
         methode: accessible ? "confirmation_accessible" : "canvas",
         ...(accessible ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
+        mentionVersionAffichee: creneau.mentionVersion,
       });
       if (!r.ok) {
-        setErreur(r.message);
+        signaler(r.message, r.raison);
         return;
       }
       setOuvert(null);
@@ -131,16 +135,16 @@ export function EmargementForm({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">
+        <h1 className="text-fg text-xl font-semibold">
           Feuille d&apos;<em className="not-italic">émargement</em>
         </h1>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="text-fg-soft mt-1 text-sm">
           {stagiaireNom} · {formationIntitule}
         </p>
-        <p className="mt-1 text-sm text-gray-600">{organisme}</p>
+        <p className="text-fg-soft mt-1 text-sm">{organisme}</p>
       </header>
 
-      <p className="mb-6 text-sm text-gray-700" role="status">
+      <p className="text-fg-soft mb-6 text-sm" role="status">
         {restants === 0
           ? "Aucune demi-journée à signer pour le moment."
           : `${restants} demi-journée${restants > 1 ? "s" : ""} à signer.`}
@@ -150,12 +154,12 @@ export function EmargementForm({
         {creneaux.map((c) => (
           <li
             key={c.id}
-            className="rounded-lg border border-gray-200 bg-white p-4"
+            className="border-border rounded-lg border bg-white p-4"
             {...(v2027 && ouvert === c.id ? { "data-ouvert": "" } : {})}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="font-medium text-gray-900">
+                <p className="text-fg font-medium">
                   {c.jourLisible}, <span className="whitespace-nowrap">{c.demiJourneeLisible}</span>
                 </p>
                 {/*
@@ -164,12 +168,12 @@ export function EmargementForm({
                   au-dessus. Affichés nus, les deux demi-journées d'un même jour
                   portaient la même plage sans que rien ne l'explique.
                 */}
-                <p className="text-sm text-gray-600">
+                <p className="text-fg-soft text-sm">
                   Journée : {c.horaires}
                   {c.formateurNom !== "" && ` · ${c.formateurNom}`}
                 </p>
                 {c.horairesDemiJournee !== undefined && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-fg-soft text-sm">
                     Signature ouverte pendant la demi-journée : {c.horairesDemiJournee}
                   </p>
                 )}
@@ -178,13 +182,13 @@ export function EmargementForm({
 
               {c.etiquette}
               {!v2027 && c.etat === "deja_signe" && (
-                <span className="text-sm font-medium text-green-700">Signé</span>
+                <span className="text-success text-sm font-medium">Signé</span>
               )}
               {!v2027 && c.etat === "pas_encore_commence" && (
-                <span className="text-sm text-gray-500">Pas encore commencé</span>
+                <span className="text-fg-muted text-sm">Pas encore commencé</span>
               )}
               {!v2027 && c.etat === "clos" && (
-                <span className="text-sm text-gray-500">
+                <span className="text-fg-muted text-sm">
                   Terminée, signature fermée. Prévenez votre organisme.
                 </span>
               )}
@@ -200,8 +204,8 @@ export function EmargementForm({
             </div>
 
             {ouvert === c.id && (
-              <div className="mt-4 border-t border-gray-200 pt-4">
-                <div className="mb-4 flex flex-col gap-2 text-xs text-gray-700">
+              <div className="border-border mt-4 border-t pt-4">
+                <div className="text-fg-soft mb-4 flex flex-col gap-2 text-xs">
                   {c.mentions.map((m) => (
                     <p key={m.slice(0, 40)}>{m}</p>
                   ))}
@@ -226,7 +230,8 @@ export function EmargementForm({
                         value={nom}
                         onChange={(e) => setNom(e.target.value)}
                         autoComplete="name"
-                        className="rounded-md border border-gray-400 px-3 py-2"
+                        className="border-border-field rounded-md border px-3 py-2"
+                        {...lier("nom_requis", "nom_non_concordant")}
                       />
                     </label>
 
@@ -257,11 +262,7 @@ export function EmargementForm({
                   />
                 )}
 
-                {erreur !== null && (
-                  <p role="alert" className="mt-3 text-sm text-red-700">
-                    {erreur}
-                  </p>
-                )}
+                {alerte("mt-3 text-sm text-error")}
 
                 {!pretASigner && (
                   <p id={`aide-valider-${c.id}`} className="text-fg-muted mt-3 text-sm">
@@ -274,7 +275,7 @@ export function EmargementForm({
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => envoyer(c.id)}
+                    onClick={() => envoyer(c)}
                     disabled={!pretASigner || isPending}
                     aria-describedby={!pretASigner ? `aide-valider-${c.id}` : undefined}
                     className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"

@@ -8,6 +8,12 @@ const dementiFindMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurListeInterlocuteur: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     submission: { findMany: async () => [] },
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.

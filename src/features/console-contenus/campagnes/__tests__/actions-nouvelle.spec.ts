@@ -10,6 +10,10 @@ const redisSet = vi.fn();
 const dejaCree = vi.fn();
 const contexte = vi.fn();
 const prefixe = vi.fn((): string | null => "pfx-essai");
+const exigerAdmin = vi.fn();
+const journal = vi.fn();
+const transactions = vi.fn();
+let expiration = false;
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
 vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => prefixe() }));
@@ -28,6 +32,7 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
       $transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+        transactions();
         const precedent = verrou;
         let liberer: () => void = () => undefined;
         verrou = new Promise<void>((r) => {
@@ -35,10 +40,12 @@ vi.mock("@/lib/prisma", () => {
         });
         await precedent;
         try {
-          return await fn({
+          const sortie = await fn({
             $executeRaw: async () => 1,
             coverageCampaign: { findFirst: (...a: unknown[]) => dejaCree(...a) },
           });
+          if (expiration) throw new Error("Transaction already closed");
+          return sortie;
         } finally {
           liberer();
         }
@@ -58,16 +65,27 @@ const contexteParDefaut = () => ({
   ],
   plafondGenerationJour: 3,
   dejaUtiliseJour: 0,
-  budgetJour: { valeur: 15, brideur: "la valeur par défaut" },
+  budgetJour: { valeur: 1000, brideur: "la valeur par défaut" },
   relectureObligatoire: true,
 });
 vi.mock("@/server/actions/content-gen/campaign-wizard", () => ({
   createCampaignFromWizard: (...a: unknown[]) => creer(...a),
 }));
 vi.mock("@/server/actions/content-gen/coverage", () => ({
-  launchCampaign: (...a: unknown[]) => lancer(...a),
   pauseCampaign: (...a: unknown[]) => pause(...a),
   resumeCampaign: vi.fn(),
+}));
+
+vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
+  ...((await reel()) as object),
+  basculerLancement: async (...a: unknown[]) => {
+    await lancer(...a);
+    return { statut: "running", recurringSchedule: null };
+  },
+}));
+vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => exigerAdmin() }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({
+  logActivity: (...a: unknown[]) => journal(...a),
 }));
 
 import {
@@ -75,6 +93,7 @@ import {
   brouillonNouvelleCampagne,
   lancerNouvelleCampagne,
 } from "../actions";
+import { champsDepuisPaires, lireEntrees, planifierNouvelle } from "../nouvelle-pure";
 
 const DEBUT = (() => {
   const d = new Date(Date.now() + 3 * 86_400_000);
@@ -120,6 +139,10 @@ beforeEach(() => {
   revalidatePath.mockReset();
   rafraichirCompteurs.mockReset();
   prefixe.mockReset().mockReturnValue("pfx-essai");
+  exigerAdmin.mockReset().mockResolvedValue({ userId: "u1", email: "a@x.test", role: "admin" });
+  journal.mockReset();
+  transactions.mockReset();
+  expiration = false;
   let n = 0;
   creer.mockImplementation(async () => ({ ok: true, campaignId: `c${++n}`, status: "draft" }));
 });
@@ -128,7 +151,7 @@ describe("nouvelle campagne : droits et valeurs forgées", () => {
   it("rôle lecteur refusé : rien n'est créé ni lancé", async () => {
     role.mockReturnValue("lecteur");
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(vers).toContain("?erreur=");
+    expect(vers).toBe("");
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
   });
@@ -323,34 +346,111 @@ describe("nouvelle campagne : idempotence (double envoi)", () => {
   });
 });
 
-describe("nouvelle campagne : budget du jour", () => {
-  it("lancer refusé si le rythme réel × 3 $ dépasse le budget : rien créé", async () => {
-    contexte.mockImplementation(() => ({
-      ...contexteParDefaut(),
-      budgetJour: { valeur: 2, brideur: "test" },
-    }));
-    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+describe("nouvelle campagne : dépense au-dessus du budget", () => {
+  const decode = (v: string): string => decodeURIComponent(v).replace(/\+/g, " ");
+  const serre = () => ({
+    ...contexteParDefaut(),
+    budgetJour: { valeur: 2, brideur: "test" },
+  });
+  const montants = (contexteVu = serre()): string => {
+    const champs = champsDepuisPaires(formulaire().entries());
+    const lecture = lireEntrees(champs, new Date());
+    if (!lecture.ok) throw new Error("entrées");
+    const plan = planifierNouvelle(lecture.entrees, contexteVu);
+    if (!plan.ok || !plan.recap.avertissement) throw new Error("pas d'avertissement");
+    return plan.recap.avertissement.montants;
+  };
+
+  it("sans la case : redemandé sur le récapitulatif, rien n'est créé", async () => {
+    contexte.mockImplementation(serre);
+    const vers = await destination(
+      lancerNouvelleCampagne(formulaire({ montantsAffiches: montants() })),
+    );
+    expect(decode(vers)).toContain("Je confirme cette dépense");
+    expect(vers).toContain("recap=1");
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
-    expect(decodeURIComponent(vers).replace(/\+/g, " ")).toContain("Budget du jour");
+    expect(redisSet).not.toHaveBeenCalled();
   });
-  it("brouillon : accepté même au-dessus du budget", async () => {
-    contexte.mockImplementation(() => ({
-      ...contexteParDefaut(),
-      budgetJour: { valeur: 2, brideur: "test" },
-    }));
-    await destination(brouillonNouvelleCampagne(formulaire()));
-    expect(creer).toHaveBeenCalledTimes(1);
+
+  it("avec la case : créé, lancé, montants au journal", async () => {
+    contexte.mockImplementation(serre);
+    await destination(
+      lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: montants() })),
+    );
+    expect(lancer).toHaveBeenCalledTimes(1);
+    expect(journal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({
+          confirmationDepense: expect.objectContaining({ maxUsd: 60, resteJourUsd: 2 }),
+        }),
+      }),
+    );
   });
-  it("budget relu SOUS LE VERROU, avant toute création : une autre campagne a pris la place, rien n'est créé ni lancé", async () => {
+
+  it("montants changés sous le verrou : rien n'est créé, récapitulatif réaffiché", async () => {
+    const vus = montants();
     contexte
       .mockReset()
-      .mockImplementationOnce(contexteParDefaut)
-      .mockImplementation(() => ({ ...contexteParDefaut(), dejaUtiliseJour: 5 }));
-    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+      .mockImplementationOnce(serre)
+      .mockImplementation(() => ({ ...serre(), resteMoisUsd: 5 }));
+    const vers = await destination(
+      lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
+    );
+    expect(decode(vers)).toContain("Les chiffres ont changé");
+    expect(vers).toContain("recap=1");
     expect(creer).not.toHaveBeenCalled();
     expect(lancer).not.toHaveBeenCalled();
-    expect(decodeURIComponent(vers).replace(/\+/g, " ")).toMatch(/Budget du jour|déjà épuisé/);
+  });
+
+  it("seul le reste du jour a bougé sous le verrou : créé et lancé", async () => {
+    const vus = montants();
+    contexte
+      .mockReset()
+      .mockImplementationOnce(serre)
+      .mockImplementation(() => ({ ...serre(), depenseJourUsd: 1 }));
+    await destination(
+      lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
+    );
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
+  it("budget non réglé : à confirmer, pas bloqué", async () => {
+    contexte.mockImplementation(() => ({ ...contexteParDefaut(), budgetJour: null }));
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(decode(vers)).toContain("Je confirme cette dépense");
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("rôle refusé même avec la case", async () => {
+    contexte.mockImplementation(serre);
+    role.mockReturnValue("lecteur");
+    await destination(
+      lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: montants() })),
+    );
+    expect(creer).not.toHaveBeenCalled();
+    expect(lancer).not.toHaveBeenCalled();
+  });
+
+  it("double clic avec la case : un seul lancement", async () => {
+    contexte.mockImplementation(serre);
+    const envoi = {
+      confirmeDepense: "oui",
+      montantsAffiches: montants(),
+      jeton: "jeton-double-clic-abcdefgh",
+    };
+    redisSet.mockReset().mockResolvedValueOnce("OK").mockResolvedValue(null);
+    await Promise.all([
+      destination(lancerNouvelleCampagne(formulaire(envoi))),
+      destination(lancerNouvelleCampagne(formulaire(envoi))),
+    ]);
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
+  it("brouillon : accepté sans confirmation", async () => {
+    contexte.mockImplementation(serre);
+    await destination(brouillonNouvelleCampagne(formulaire()));
+    expect(creer).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -463,69 +563,15 @@ describe("nouvelle campagne : consignes de relecture argent (verrou, Redis, budg
     expect(lancer).toHaveBeenCalledTimes(1);
   });
 
-  it("budget contrôlé UNE seule fois, sur le rythme SIMULTANÉ du plan (suite : 1, pas 1 + 1)", async () => {
+  it("Guides puis Villes à la suite : le contexte est lu une fois à l'écran, une fois sous le verrou", async () => {
     let lectures = 0;
     contexte.mockImplementation(() => {
       lectures += 1;
-      return { ...contexteParDefaut(), budgetJour: { valeur: 3, brideur: "votre réglage" } };
+      return contexteParDefaut();
     });
-    // Guides puis Villes au rythme 1 : jamais ensemble, 1 par jour = 3 $ ≤ 3 $ : les deux sont lancées.
     await destination(lancerNouvelleCampagne(formulaire(deux)));
     expect(lancer).toHaveBeenCalledTimes(2);
-    // 1 lecture pour le plan montré + 1 sous le verrou : pas une par campagne lancée.
     expect(lectures).toBe(2);
-  });
-
-  it("cas limite : budget = (déjà engagé + 1) × 3 $ passe, un cent de moins refuse", async () => {
-    contexte.mockImplementation(() => ({
-      ...contexteParDefaut(),
-      dejaUtiliseJour: 1,
-      budgetJour: { valeur: 6, brideur: "votre réglage" },
-    }));
-    await destination(lancerNouvelleCampagne(formulaire()));
-    expect(lancer).toHaveBeenCalledTimes(1);
-    lancer.mockClear();
-    creer.mockClear();
-    contexte.mockImplementation(() => ({
-      ...contexteParDefaut(),
-      dejaUtiliseJour: 1,
-      budgetJour: { valeur: 5.99, brideur: "votre réglage" },
-    }));
-    const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(lancer).not.toHaveBeenCalled();
-    expect(decode(vers)).toContain("Budget du jour");
-  });
-
-  it("Guides + Villes en parallèle (rythme 2) : 2 × 3 $ = 6 $ au-dessus d'un budget de 5 $ : rien n'est lancé", async () => {
-    contexte.mockImplementation(() => ({
-      ...contexteParDefaut(),
-      budgetJour: { valeur: 5, brideur: "votre réglage" },
-    }));
-    const vers = await destination(
-      lancerNouvelleCampagne(formulaire({ ...deux, rythme: "2", rythme_affiche: "2" })),
-    );
-    expect(lancer).not.toHaveBeenCalled();
-    expect(creer).not.toHaveBeenCalled();
-    expect(decode(vers)).toContain("Budget du jour");
-  });
-
-  it("budget absent, nul ou négatif : le lancement est bloqué « Budget du jour non réglé »", async () => {
-    for (const valeur of [null, 0, -3]) {
-      creer.mockClear();
-      contexte.mockImplementation(() => ({
-        ...contexteParDefaut(),
-        budgetJour: { valeur, brideur: "le serveur" },
-      }));
-      const vers = await destination(lancerNouvelleCampagne(formulaire()));
-      expect(decode(vers)).toContain("Budget du jour non réglé");
-      expect(creer).not.toHaveBeenCalled();
-    }
-    contexte.mockImplementation(() => ({ ...contexteParDefaut(), budgetJour: null }));
-    const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(decode(vers)).toContain("Budget du jour non réglé");
-    // Un brouillon reste permis.
-    await destination(brouillonNouvelleCampagne(formulaire()));
-    expect(creer).toHaveBeenCalledTimes(1);
   });
 
   it("plafond commun déjà épuisé : lancer est refusé (plutôt que dépasser de 1), brouillon permis", async () => {
@@ -571,21 +617,6 @@ describe("nouvelle campagne : contexte relu sous le verrou, état réel après e
     expect(decode(vers)).toContain("Les chiffres ont changé");
   });
 
-  it("budget revu sous le verrou : un lancement concurrent a pris le budget, rien n'est lancé", async () => {
-    let appel = 0;
-    contexte.mockImplementation(() => {
-      appel += 1;
-      return {
-        ...contexteParDefaut(),
-        dejaUtiliseJour: appel === 1 ? 0 : 1,
-        budgetJour: { valeur: 3, brideur: "votre réglage" },
-      };
-    });
-    const vers = await destination(lancerNouvelleCampagne(formulaire()));
-    expect(lancer).not.toHaveBeenCalled();
-    expect(decode(vers)).toContain("Budget du jour");
-  });
-
   it("erreur inattendue APRÈS des écritures : l'état réel des campagnes est relu et écrit", async () => {
     lancer.mockImplementation(async () => {
       throw new Error("connexion perdue");
@@ -593,5 +624,83 @@ describe("nouvelle campagne : contexte relu sous le verrou, état réel après e
     const vers = await destination(lancerNouvelleCampagne(formulaire()));
     expect(decode(vers)).toContain("Aucune campagne lancée");
     expect(decode(vers)).toContain("brouillons sont dans Campagnes");
+  });
+});
+
+describe("nouvelle campagne : verrou unique, journal, garde administrateur", () => {
+  it("le verrou n'est pris qu'une fois", async () => {
+    await destination(lancerNouvelleCampagne(formulaire()));
+    expect(transactions).toHaveBeenCalledTimes(1);
+  });
+
+  it("le journal de lancement est écrit", async () => {
+    await destination(lancerNouvelleCampagne(formulaire()));
+    expect(journal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "content-gen.campaign.launch",
+        targetType: "CoverageCampaign",
+        targetId: "c1",
+        changes: { recurringSchedule: null, statut: "running" },
+      }),
+    );
+  });
+
+  it("rôle refusé par requireAdmin : rien n'est lancé, et le refus est dit", async () => {
+    exigerAdmin.mockRejectedValue(new Error("forbidden"));
+    role.mockReturnValue("secretaire");
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(creer).not.toHaveBeenCalled();
+    expect(lancer).not.toHaveBeenCalled();
+    expect(vers).toContain("/fr/pfx-essai/contenus/campagnes?nouvelle=1");
+    expect(new URL(vers, "https://x.test").searchParams.get("erreur")).toBe(
+      "Réservé aux administrateurs.",
+    );
+  });
+
+  it("transaction qui expire après le lancement : succès, journal une fois", async () => {
+    expiration = true;
+    const vers = await destination(lancerNouvelleCampagne(formulaire()));
+    expect(vers).toContain("fait=");
+    expect(journal).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("nouvelle campagne : requireAdmin avant toute lecture", () => {
+  it.each([
+    ["lancer", lancerNouvelleCampagne],
+    ["brouillon", brouillonNouvelleCampagne],
+    ["affiner", affinerNouvelleCampagne],
+  ])("%s : refusé sans lecture, avec un message", async (_n, agir) => {
+    exigerAdmin.mockRejectedValue(new Error("forbidden"));
+    expect(await destination(agir(formulaire()))).toContain("erreur=");
+    expect(contexte).not.toHaveBeenCalled();
+    expect(transactions).not.toHaveBeenCalled();
+    expect(creer).not.toHaveBeenCalled();
+  });
+});
+
+describe("M5 : la relecture obligatoire est comparée à la création, comme au lancement", () => {
+  const sans = () => ({ ...contexteParDefaut(), relectureObligatoire: false });
+
+  it("relecture devenue facultative depuis l'écran : rien n'est créé", async () => {
+    contexte.mockImplementation(sans);
+    const vers = await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(new URL(vers, "https://x.test").searchParams.get("erreur")).toContain(
+      "Les chiffres ont changé",
+    );
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("elle change entre le plan et le verrou : rien n'est créé", async () => {
+    let appel = 0;
+    contexte.mockImplementation(() => (++appel === 1 ? contexteParDefaut() : sans()));
+    await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(appel).toBe(2);
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("inchangée : lancé", async () => {
+    await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
+    expect(lancer).toHaveBeenCalledTimes(1);
   });
 });

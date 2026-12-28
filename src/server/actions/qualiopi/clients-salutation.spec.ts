@@ -111,7 +111,24 @@ describe("updateClientAction — identité de salutation du contact", () => {
     await updateClientAction({ id: ID, contactNom: "Bruno Martin" });
     const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
     expect(changes["identiteContactVidee"]).toBe(true);
-    expect(JSON.stringify(changes)).not.toMatch(/Léa|Dupont|madame/);
+    // Le nom complet du contact non plus : seul le changement se trace.
+    expect(changes["contactNom"]).toEqual({ modifie: true });
+    expect(JSON.stringify(changes)).not.toMatch(/Bruno|Martin|Léa|Dupont|madame/);
+  });
+
+  it("🔴 particulier renommé : le journal dit que le nom a changé, sans le recopier", async () => {
+    m.update.mockResolvedValue({ id: ID, type: "particulier" });
+    await updateClientAction({ id: ID, raisonSociale: "Bruno Martin" });
+    const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
+    expect(changes["raisonSociale"]).toEqual({ modifie: true });
+    expect(JSON.stringify(changes)).not.toMatch(/Bruno|Martin/);
+  });
+
+  it("entreprise renommée : la raison sociale, publique, reste au journal", async () => {
+    m.update.mockResolvedValue({ id: ID, type: "entreprise" });
+    await updateClientAction({ id: ID, raisonSociale: "Société Test" });
+    const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
+    expect(changes["raisonSociale"]).toBe("Société Test");
   });
 
   it("identité conservée : le journal n'en dit rien", async () => {

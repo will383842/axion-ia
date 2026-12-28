@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import { renderEmailTemplate } from "../index";
 import { qualiopiAlerteInterneSubject } from "../qualiopi-alerte-interne";
+import { horsOutlook } from "./hors-outlook";
 
 const AVANT = process.env["ADMIN_URL_PREFIX"];
 afterEach(() => {
@@ -43,7 +44,7 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
     expect(html).toContain("/fr/console-prod-zz91/apporteurs/abc123");
     expect(html).not.toContain("/qualiopi/alertes");
     // ctaSecret gardé : l'adresse n'est pas recopiée en clair dans le corps.
-    expect(html.split("/fr/console-prod-zz91/apporteurs/abc123").length - 1).toBe(1);
+    expect(horsOutlook(html).split("/fr/console-prod-zz91/apporteurs/abc123").length - 1).toBe(1);
   });
 
   it("🔴 un code sans le mot « apporteur » : la rubrique seule suffit à l'objet", () => {
@@ -95,7 +96,7 @@ describe("qualiopi-alerte-interne — rubrique apporteurs", () => {
 describe("les émetteurs d'alertes d'argent des apporteurs posent la rubrique", () => {
   const racine = join(process.cwd(), "src/features/apporteurs-reseau");
   const comptes: Array<[string, number]> = [
-    ["facturation.ts", 4], // + mandat d'autofacturation non signé (#2464, point 34)
+    ["facturation.ts", 5], // + mandat non signé (#2464, point 34), + échéance de prime à vérifier
     ["alerte-vigilance.ts", 1],
     ["attribution-annonce.ts", 1],
   ];

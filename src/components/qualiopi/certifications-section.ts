@@ -68,8 +68,8 @@ export async function buildDeclarationActiviteSection(
 
   const parts = [
     isFr
-      ? `Axion-IA est un organisme de formation déclaré. Numéro de déclaration d'activité (NDA) : ${nda}.`
-      : `Axion-IA is a registered training provider. Activity registration number (NDA): ${nda}.`,
+      ? `Axion-IA.com est un organisme de formation déclaré. Numéro de déclaration d'activité (NDA) : ${nda}.`
+      : `Axion-IA.com is a registered training provider. Activity registration number (NDA): ${nda}.`,
     // Mention légale française verbatim, dans les deux langues : c'est un texte
     // réglementaire opposable, pas une phrase d'agrément traduisible.
     formatMentionDeclarationActivite(nda),
@@ -146,8 +146,8 @@ export async function buildQualiopiCertificationsSection(
   }
 
   let phraseQualiopi = isFr
-    ? "Axion-IA est un organisme de formation certifié Qualiopi"
-    : "Axion-IA is a Qualiopi-certified training provider";
+    ? "Axion-IA.com est un organisme de formation certifié Qualiopi"
+    : "Axion-IA.com is a Qualiopi-certified training provider";
   if (details.length > 0) phraseQualiopi += ` (${details.join(", ")})`;
   phraseQualiopi += ".";
   parts.push(phraseQualiopi);

@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-etude-notariale",
-  "titre": "Comment présenter La Journée IA à une étude notariale ?",
+  "titre": "Apporteur d'affaires : La Journée IA en étude notariale",
   "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
   "h1": "Comment présenter La Journée IA à une étude notariale ?",
   "h1Accent": "notariale",
+  "accroche": "Des actes à préparer, des pièces à relancer : vous voyez l'étude saturée, mais aucune offre simple à citer.",
   "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
   "fil": "Auprès d'une étude notariale",
   "misAJour": "2026-12-27",
@@ -30,7 +31,7 @@
       "accent": "précaution",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,11 +42,22 @@
             "ref": "B.4"
           }
         ],
-        "paragraphes": [
-          "Le notaire est un officier public et ministériel, soumis au secret professionnel. Le ministère de la Justice publie une fiche sur ce métier : ceci reste une information générale, pas un conseil.",
-          "Pour vous, la conséquence est simple : aucun nom de client de l'étude, aucun projet d'acte, aucune pièce ne passe entre vos mains.",
-          "C'est l'étude qui jugera de ce qu'elle peut confier à un outil. Vous n'avez pas à la rassurer sur ce point, ni à répondre à sa place.",
-          "Votre sujet tient en deux moments : avant la signature, quand il manque un papier, et après, quand une démarche reste sans retour."
+        "cartes": [
+          {
+            "titre": "Le cadre",
+            "texte": "Le notaire est un officier public et ministériel, soumis au secret professionnel. Le ministère de la Justice publie une fiche : ceci reste une information générale, pas un conseil.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Pour vous",
+            "texte": "Les noms de clients, les projets d'actes et les pièces restent à l'étude.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Votre sujet",
+            "texte": "Le papier qui manque avant la signature, puis la démarche restée sans retour.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -143,17 +155,20 @@
           {
             "titre": "Une étude à plusieurs notaires associés",
             "texte": "Les associés décident ensemble des achats. Un responsable administratif prépare souvent le terrain : commencez par lui.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un office avec un bureau annexe",
             "texte": "Les dossiers circulent entre deux adresses et deux équipes. Demandez qui répond du suivi à chaque endroit.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Un notaire installé seul avec une assistante",
             "texte": "Le titulaire tranche seul, entre deux rendez-vous. Une phrase sur les pièces manquantes vaut mieux qu'un long exposé.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -179,12 +194,11 @@
             "ref": "B.4"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Aucun avis sur un acte, une clause ou une succession.",
-          "Aucune anecdote tirée de votre propre dossier chez ce notaire.",
-          "Aucune idée qu'un outil relirait ou authentifierait à la place du notaire.",
-          "Vous travaillez dans cette étude ? Le contrat refuse que vous la déclariez."
+          "Laissez les actes, les clauses et les successions au notaire.",
+          "Gardez votre propre dossier chez ce notaire hors de la conversation.",
+          "Parlez d'organisation : le notaire reste seul à relire et à authentifier.",
+          "Présentez une étude autre que celle qui vous emploie : le contrat le demande."
         ]
       }
     },
@@ -232,8 +246,8 @@
           }
         ],
         "paragraphes": [
-          "Déclarez l'office dans votre espace. La réservation court soixante jours ; si l'étude prend elle-même rendez-vous durant cette période, elle vous est attribuée six mois.",
-          "La suite appartient à Axion-IA.com : expliquer La Journée IA et ce qu'elle demande à l'étude. Vous ne négociez rien."
+          "Déclarez l'office dans votre espace. La réservation court soixante jours ; dès que l'étude réserve un rendez-vous dans ce délai, elle vous est attribuée six mois.",
+          "Axion-IA.com explique ensuite La Journée IA et ce qu'elle demande à l'étude, puis la réalise."
         ]
       }
     },
@@ -260,6 +274,138 @@
         ],
         "forme": "courte"
       }
+    }
+  ],
+  "vitrine": {
+    "intertitre": "Comment approcher une étude notariale ?",
+    "accent": "étude notariale",
+    "espace": "Votre espace personnel garde la seule trace utile de l'étude, sans aucun élément tiré d'un acte ou d'un dossier.",
+    "pageWeb": "Un notaire aime savoir à qui il parle : votre page web expose votre lien avec Axion-IA.com.",
+    "carte": "Remise après une signature, la carte à imprimer laisse le notaire revenir vers vous en toute liberté."
+  },
+  "challenges": {
+    "intertitre": "Un challenge pour les proches du notariat ?",
+    "accent": "notariat",
+    "texte": "Qui côtoie des notaires ou leurs clercs peut suivre un challenge quand il le souhaite. Le règlement et ses dates sont publiés ; des Journées IA facturées et payées ouvrent droit à une prime, en plus de la commission."
+  },
+  "premierClient": {
+    "intertitre": "Comment remettre un flyer à un notaire ?",
+    "accent": "à un notaire",
+    "connaissances": "Vous avez signé un acte récemment ? Profitez d'un échange avec l'étude pour parler d'organisation et donner le document.",
+    "visites": "À l'accueil de l'étude, demandez le notaire associé ou le responsable administratif. Restez bref, le flyer donne les détails."
+  },
+  "questionsIntertitre": "Comment aborder une étude notariale ?",
+  "questions": [
+    {
+      "question": "Comment proposer une journée sur l'IA à un office notarial ?",
+      "reponse": "Parlez des pièces attendues et des formalités à suivre, jamais du contenu d'un acte. Si l'étude s'y intéresse, présentez-la à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les formalités après signature suivies jusqu'à leur aboutissement"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les délais de procédure et les audiences suivis sans angoisse"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Retrouvez le bon document pendant que le client est au téléphone"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission quand une étude notariale achète La Journée IA ?",
+      "reponse": "La somme est de {{commission}} HT par Journée IA réglée en totalité par l'étude, à titre indicatif et selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Un clerc de notaire peut-il recommander La Journée IA ?",
+      "reponse": "Un clerc présente une autre étude que la sienne, jamais son employeur. Il vérifie aussi son contrat de travail et les règles de sa profession.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il transmettre des actes pour présenter un notaire à Axion-IA.com ?",
+      "reponse": "Aucun acte ni nom de client ne passe par vous. La déclaration identifie seulement l'office et la personne que vous avez rencontrée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Qui contacter dans une étude notariale à plusieurs associés ?",
+      "reponse": "Un responsable administratif prépare souvent le terrain avant la décision des associés. Commencez par la personne que vous connaissez réellement.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "service des formalités d'un office"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "l'office ne reprend plus un travail déjà payé une fois"
+        }
+      ]
+    },
+    {
+      "question": "Un géomètre ou un diagnostiqueur peut-il présenter les études avec qui il travaille ?",
+      "reponse": "Oui, avec un SIREN actif, un contrat signé et l'accord de l'étude. Aucune exclusivité n'est demandée à côté de votre métier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que fait Axion-IA.com après la déclaration d'une étude notariale ?",
+      "reponse": "Axion-IA.com explique La Journée IA à l'étude, répond à ses questions et la réalise dans ses locaux si elle commande.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
     }
   ],
   "liens": [
@@ -293,7 +439,7 @@
   "appel": {
     "intertitre": "Un office proche de vous attend-il toujours des papiers ?",
     "accent": "papiers",
-    "texte": "Parlez-en avec nous à un rendez-vous, sans citer de dossier. Nous regarderons ensemble comment aborder l'étude."
+    "texte": "Prenez rendez-vous avec nous, sans citer de dossier. Nous regarderons ensemble comment aborder l'étude."
   },
   "droit": [
     {

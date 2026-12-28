@@ -19,20 +19,23 @@ export function QuestionAmenagementsUtiles({
   valeur,
   onChange,
   desactive,
+  lien,
 }: {
   questionnaireId: string;
   valeur: boolean | null;
   onChange: (v: boolean) => void;
   desactive: boolean;
+  /** Attributs d'erreur (`useErreurChamp`), sur le groupe. */
+  lien?: object | undefined;
 }): React.ReactElement {
   return (
-    <fieldset className="rounded-md border border-gray-200 p-3">
-      <legend className="px-1 text-sm text-gray-700">
+    <fieldset className="border-border rounded-md border p-3" {...lien}>
+      <legend className="text-fg-soft px-1 text-sm">
         Les aménagements prévus pour vous vous ont-ils été utiles ?
       </legend>
       <div className="mt-2 flex flex-wrap gap-4">
         {[true, false].map((oui) => (
-          <label key={String(oui)} className="flex items-center gap-2 text-sm text-gray-900">
+          <label key={String(oui)} className="text-fg flex items-center gap-2 text-sm">
             <input
               type="radio"
               name={`amenagements-${questionnaireId}`}

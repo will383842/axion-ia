@@ -5,8 +5,9 @@
   "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
   "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "h1Accent": "réaliste",
-  "reponse": "Sans diplôme et sans expérience de vente, oui. Sans connaître aucun dirigeant, non : c'est la seule chose vraiment nécessaire.",
-  "chapo": "Trois manques reviennent souvent. Ils ne pèsent pas le même poids.",
+  "accroche": "Vous n'avez jamais vendu et cela vous retient : écouter un dirigeant puis le présenter suffit pour commencer.",
+  "reponse": "Sans diplôme et sans expérience de vente, oui. Il faut connaître au moins un dirigeant, puis disposer d'un SIREN actif pour signer le contrat.",
+  "chapo": "Vous débutez ? Aucun droit d'entrée, et une offre claire à prix public que l'équipe explique à votre place.",
   "fil": "Sans expérience",
   "illustration": {
     "nom": "marches",
@@ -20,7 +21,7 @@
       "accent": "diplôme",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -33,9 +34,10 @@
             "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
           }
         ],
-        "paragraphes": [
-          "Aucun. Le premier échange se réserve en ligne, sans curriculum vitae à envoyer.",
-          "La signature dépend d'un statut d'entreprise en règle, pas d'un parcours scolaire. Personne ne vous demande un titre pour présenter un dirigeant que vous connaissez."
+        "points": [
+          "Aucun diplôme : le premier échange se réserve en ligne, sans curriculum vitae.",
+          "La signature dépend d'un statut d'entreprise en règle, pas d'un parcours scolaire.",
+          "Personne ne demande un titre pour présenter un dirigeant que vous connaissez."
         ]
       }
     },
@@ -59,9 +61,10 @@
           }
         ],
         "paragraphes": [
-          "Non, et il ne faut pas essayer. L'apporteur ne discute ni le prix ni le contenu, et ne participe pas aux entretiens de vente.",
-          "Savoir écouter un responsable qui décrit sa journée est plus utile qu'un argumentaire appris. Vous notez, vous demandez son accord, vous transmettez."
-        ]
+          "Non. Le prix, le contenu et les entretiens de vente reviennent à Axion-IA.com.",
+          "Votre atout : écouter un responsable décrire sa journée. Vous notez, vous demandez son accord, vous transmettez."
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -70,17 +73,50 @@
       "accent": "IA",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Pas davantage. Les explications, la démonstration et la journée reviennent à l'équipe d'Axion-IA.com.",
-          "Si un contact pose une question technique, répondez que vous ne savez pas et orientez-le vers la page de l'offre."
+        "cartes": [
+          {
+            "titre": "Vous écoutez",
+            "texte": "Un responsable parle d'une tâche qui revient.",
+            "dessin": "message"
+          },
+          {
+            "titre": "Vous orientez",
+            "texte": "Une question technique ? Vous indiquez la page de l'offre.",
+            "dessin": "relais"
+          },
+          {
+            "titre": "L'équipe explique",
+            "texte": "Démonstration et journée relèvent d'Axion-IA.com.",
+            "dessin": "ecran"
+          }
         ]
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Que gagne un débutant sur une vente ?",
+      "accent": "gagne",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
@@ -113,7 +149,7 @@
           ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
           [
             "Des dirigeants à contacter",
-            "Bloquant",
+            "À construire",
             "Une déclaration suppose un échange réel avec l'entreprise."
           ]
         ]
@@ -121,11 +157,11 @@
     },
     {
       "id": "reseau",
-      "intertitre": "Et sans réseau ?",
+      "intertitre": "Et si vous n'avez pas encore de réseau ?",
       "accent": "réseau",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -138,10 +174,12 @@
             "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
           }
         ],
-        "paragraphes": [
-          "C'est le vrai mur. Une liste achetée ou une adresse trouvée sur un site ne remplace pas une personne que vous avez rencontrée ou jointe.",
-          "Avant de conclure que vous ne connaissez personne, pensez à votre commune, à vos loisirs, à vos anciens stages et aux commerces où l'on vous salue."
-        ]
+        "points": [
+          "Votre commune, vos loisirs et vos anciens stages cachent souvent des dirigeants.",
+          "Les commerces où l'on vous salue comptent aussi.",
+          "Une vraie rencontre est nécessaire : une liste achetée ne remplace personne."
+        ],
+        "croixDes": 2
       }
     },
     {
@@ -150,7 +188,7 @@
       "accent": "rencontrer",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -168,9 +206,22 @@
             "citation": "L'Apporteur supporte seul ses frais"
           }
         ],
-        "paragraphes": [
-          "Allez là où ils se parlent : associations d'entrepreneurs, forums locaux, bénévolat, clubs sportifs qui cherchent des partenaires.",
-          "Présentez-vous tel que vous êtes, sans laisser croire que vous appartenez à Axion-IA.com. Les frais de ces sorties restent à votre charge."
+        "cartes": [
+          {
+            "titre": "Associations d'entrepreneurs",
+            "texte": "Des dirigeants s'y parlent entre eux, et un nouveau venu s'y présente facilement.",
+            "dessin": "table"
+          },
+          {
+            "titre": "Forums locaux",
+            "texte": "Venez tel que vous êtes, sans laisser croire que vous appartenez à Axion-IA.com.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Clubs sportifs",
+            "texte": "Ceux qui cherchent des partenaires ouvrent souvent des portes. Ces sorties restent à vos frais.",
+            "dessin": "route"
+          }
         ]
       }
     },
@@ -228,59 +279,138 @@
           {
             "titre": "Un négoce de pièces détachées",
             "texte": "Un ancien maître de stage y gère les références et les retours.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une association d'insertion",
             "texte": "Vous y êtes bénévole et connaissez la personne qui la dirige.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "accord"
           },
           {
             "titre": "Votre salon de coiffure habituel",
             "texte": "Plusieurs fauteuils, un agenda chargé et une gérante ou un gérant qui vous connaît.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "siege"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Que demandent ceux qui débutent ?",
+  "vitrine": {
+    "intertitre": "Peut-on débuter sans avoir jamais vendu ?",
+    "accent": "jamais vendu",
+    "espace": "Pour un premier pas, votre espace propose de déclarer une entreprise, de prendre une fiche ou de consulter vos commissions.",
+    "pageWeb": "Sans discours à inventer, la page web à votre nom présente votre démarche aux dirigeants que vous croisez près de chez vous.",
+    "carte": "Proposez la carte à imprimer au commerçant qui vous salue : elle parle pour vous quand les mots manquent encore."
+  },
+  "premierClient": {
+    "intertitre": "Comment réussir sa première présentation ?",
+    "accent": "première présentation",
+    "connaissances": "Entraînez-vous avec un dirigeant bienveillant : un ancien collègue, un voisin, un ami. Lisez le flyer ensemble et notez ses questions.",
+    "visites": "Préparez une seule phrase : « Je vous laisse ce document sur l'IA en entreprise. » Le flyer explique le reste, vous écoutez."
+  },
+  "questionsIntertitre": "Comment débuter quand on part de zéro ?",
   "questions": [
     {
-      "question": "Quand une première commission peut-elle arriver ?",
-      "reponse": "Seulement après qu'une entreprise présentée a commandé puis payé toute sa facture. Aucune date ne peut vous être annoncée.",
+      "question": "Comment devenir apporteur d'affaires quand on n'a jamais travaillé dans la vente ?",
+      "reponse": "En présentant des dirigeants que vous connaissez, sans rien vendre. Axion-IA.com se charge du prix, des rendez-vous, de la signature et de la réalisation de la prestation.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.3"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "la commission ne naît que dans les conditions de l'article 4"
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
         }
       ]
     },
     {
-      "question": "Qu'arrive-t-il si l'entreprise ne prend pas de rendez-vous ?",
-      "reponse": "La réservation s'éteint à son terme, sans reproche ni pénalité pour vous.",
+      "question": "Faut-il un diplôme pour devenir apporteur d'affaires ?",
+      "reponse": "Non, aucun diplôme n'est demandé. Il faut un SIREN valide et actif pour signer, et rien dans votre situation ne doit s'opposer à cette activité.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence**"
+          "citation": "numéro SIREN valide et actif"
         }
       ]
     },
     {
-      "question": "Dois-je suivre des réunions pour rester inscrit ?",
-      "reponse": "Non. Les outils et réunions d'information proposés sont d'usage libre.",
+      "question": "Peut-on commencer sans argent comme apporteur d'affaires débutant ?",
+      "reponse": "Oui, aucun droit d'entrée ni contribution n'est demandé. Vos propres frais, comme les déplacements, restent à votre charge et sous votre contrôle.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "leur utilisation n'est pas une condition du contrat"
+          "citation": "n'est redevable d'aucun droit d'entrée"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.5** L'Apporteur supporte seul ses frais."
+        }
+      ]
+    },
+    {
+      "question": "Quand un débutant peut-il recevoir sa première commission ?",
+      "reponse": "Quand l'entreprise présentée a commandé puis payé toute sa facture. Le paiement intervient ensuite dans le délai écrit dans votre contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Que se passe-t-il si mon premier contact ne réserve pas de rendez-vous ?",
+      "reponse": "La réservation s'éteint à son terme, sans reproche ni pénalité. Vous pourrez redéclarer l'entreprise après un nouvel échange avec l'un de ses représentants.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Cette fin n'est jamais un manquement et n'e"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.4 bis — Absence de reconduction.**"
+        }
+      ]
+    },
+    {
+      "question": "Un débutant doit-il suivre une formation avant de commencer ?",
+      "reponse": "Non, les outils et réunions d'information proposés sont d'usage libre. Vous pouvez commencer par lire la page de La Journée IA pour savoir de quoi il s'agit.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Sans expérience, comment expliquer l'offre à un premier dirigeant ?",
+      "reponse": "Dites qu'elle se tient dans ses locaux, avec un audit le matin et la formation des équipes l'après-midi. Pour le reste, Axion-IA.com lui répond.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
         }
       ]
     }
@@ -311,7 +441,12 @@
   "appel": {
     "intertitre": "Vous avez au moins un dirigeant en tête ?",
     "accent": "dirigeant",
-    "texte": "Un rendez-vous permet de voir si ce premier contact peut être déclaré, et comment."
+    "texte": "Prenez rendez-vous pour voir si ce premier contact peut être déclaré, et comment l'aborder."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un débutant peut-il viser une prime ?",
+    "accent": "prime",
+    "texte": "Oui : aucun parcours n'est exigé pour entrer dans un challenge. Votre première entreprise qui règle sa Journée IA peut déjà peser vers une prime, ajoutée à la commission. Les règles et les dates sont écrites dans votre espace."
+  }
 }

@@ -51,6 +51,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { CATALOGUE, DORMANTS, gabaritEteintParInterrupteur } from "./catalogue";
+import {
+  NOM_ESPACE_CLIENT_INVITATION,
+  NOM_ESPACE_CLIENT_LIEN,
+} from "@/lib/email/templates/espace-client-noms";
 import type { EmailJobName } from "@/server/queue/types";
 
 const RACINE = join(process.cwd(), "src");
@@ -88,6 +92,7 @@ const FICHIERS = fichiersSource(RACINE);
  * pour pourquoi ce n'est pas l'appel littéral qui est cherché.
  */
 const APPELANTS = new Map<string, Set<string>>();
+const NOMS_PAR_CONSTANTE = { NOM_ESPACE_CLIENT_INVITATION, NOM_ESPACE_CLIENT_LIEN };
 for (const f of FICHIERS) {
   // 🔴 Le catalogue lui-meme nomme les 44 gabarits ET cite `enqueueEmail` dans
   // sa documentation : sans cette exclusion, il se compte comme leur emetteur,
@@ -105,6 +110,11 @@ for (const f of FICHIERS) {
     const set = APPELANTS.get(nom) ?? new Set<string>();
     set.add(relatif);
     APPELANTS.set(nom, set);
+  }
+  // Espace client (ADR 0086) : l'émetteur nomme ses gabarits par ces constantes, jamais en toutes lettres.
+  for (const [constante, nom] of Object.entries(NOMS_PAR_CONSTANTE)) {
+    if (!source.includes(constante)) continue;
+    APPELANTS.set(nom, (APPELANTS.get(nom) ?? new Set<string>()).add(relatif));
   }
 }
 
@@ -184,9 +194,6 @@ describe("le catalogue décrit le code réel", () => {
       "cancellation-confirmed-by-user",
       // En sommeil tant que `EMAIL_MANUEL_ACTIF` est éteint.
       "email-manuel",
-      // Espace client entreprise (ADR 0086, lot L3) : sans émetteur avant le lot L4.
-      "espace-client-invitation",
-      "espace-client-lien",
       // En sommeil tant que la certification n'est pas obtenue (`sommeil.ts`).
       ENDORMIS[1],
       "force-majeure-notice",

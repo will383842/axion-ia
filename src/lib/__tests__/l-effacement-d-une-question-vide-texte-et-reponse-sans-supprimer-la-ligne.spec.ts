@@ -48,6 +48,7 @@ vi.mock("@/lib/prisma", () => {
     // n'est ni une écriture du dossier client ni sous le drapeau d'effacement).
     contactGuideReseau: { updateMany: async () => ({ count: 0 }) },
     emailZohoEnvoye: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    emailNonRange: { updateMany: async () => ({ count: 0 }) },
     // `SELECT to_regclass(...)` : la table des envois Zoho existe.
     $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: modele("clientContactAdresse", [
@@ -66,6 +67,9 @@ vi.mock("@/lib/prisma", () => {
     questionnaireQuestion: modele("questionnaireQuestion"),
     emailSuivi: modele("emailSuivi"),
     projetContact: modele("projetContact"),
+    espaceClientMembre: modele("espaceClientMembre"),
+    espaceClientLien: modele("espaceClientLien"),
+    espaceClientSession: modele("espaceClientSession"),
     clientTache: modele("clientTache"),
     effacementJournal: modele("effacementJournal"),
   };

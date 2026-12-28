@@ -1,6 +1,10 @@
 // Les textes de « Mon kit réseaux ». Phrases courtes, aucun point d'exclamation, « Axion-IA.com » en entier,
 // « collaborateur / collaboratrice » seulement. Le descriptif est le MÊME sur tous les réseaux.
 
+/** À l'affichage seulement : un guillemet ou un « ? » ne reste jamais seul à la ligne. */
+export const insecable = (texte: string): string =>
+  texte.replace(/« /g, "«\u00a0").replace(/ (?=[»?])/g, "\u00a0");
+
 export const KIT_RESEAUX = {
   famille: {
     titre: "Mon kit réseaux sociaux",

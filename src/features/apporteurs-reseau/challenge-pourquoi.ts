@@ -4,7 +4,8 @@
  *
  * Les Journées COMPTÉES viennent de la photographie du constat (`preuves`) : ce qui a été retenu à
  * l'époque. Les Journées ÉCARTÉES ne sont pas photographiées : elles sont relues MAINTENANT, avec la
- * règle du constat, et l'écart avec la photographie est signalé.
+ * règle du constat (`recompterPrime` : décisions à la main comprises), et l'écart avec la photographie
+ * est signalé.
  *
  * Deux portes :
  * - `expliquerPrime` : CONSOLE seulement (décision, auteur, motif libre). Aucun contrôle d'accès ici :
@@ -14,12 +15,25 @@
 import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
-import { compterParApporteur, type JourneeLue, type PreuveJournee } from "./challenge-constat";
-import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
 import {
+  acquisesALaSuspension,
+  journeesTenuesAilleurs,
+  recompterPrime,
+  type JourneeLue,
+  type PreuveJournee,
+} from "./challenge-constat";
+import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
+import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
+import {
+  estPrimeRetablie,
+  fenetreDeLaPrime,
+  fenetreIndividuelle,
   jourParisDe,
   journeesAuPrixMinimum,
+  reglementExclutLAutoAchat,
   reglementExclutToutDecompte,
+  reglesFenetreDe,
+  reunirFenetres,
 } from "./challenge-regles";
 import {
   explicationsActives,
@@ -50,8 +64,11 @@ export type MotifEcart =
   | "commission_annulee"
   | "pas_payee"
   | "payee_trop_tard"
+  | "apres_suspension"
   | "case_non_cochee"
-  | "sans_devis";
+  | "sans_devis"
+  | "ecartee_a_la_main"
+  | "hors_contrat";
 
 export interface OrigineExpliquee {
   origine: OrigineVente;
@@ -79,6 +96,20 @@ export interface JourneeEcartee {
   journees: number | null;
   payeeLe: string | null;
   motif: MotifEcart;
+  /** Vrai : elle est dans la photographie du constat. Comptée à l'époque, elle ne l'est plus. */
+  etaitComptee: boolean;
+}
+
+/** Une Journée comptée ou écartée à la main (lot 5-D12). Le motif et l'auteur restent à la console. */
+export interface DecisionManuelle {
+  factureId: string;
+  numero: string | null;
+  decision: "compter" | "ecarter";
+  /** Nombre de Journées visées ; `null` : toutes. */
+  journees: number | null;
+  motif: string;
+  par: string;
+  le: Date;
 }
 
 export interface ExplicationPrime {
@@ -105,12 +136,21 @@ export interface ExplicationPrime {
   comparaison: {
     ecartees: JourneeEcartee[];
     /** Comptées aujourd'hui, absentes de la photographie (ce qui fonde un complément à valider). */
-    nouvelles: Array<Omit<JourneeEcartee, "motif">>;
+    nouvelles: Array<Omit<JourneeEcartee, "motif" | "etaitComptee">>;
     nbJourneesAujourdhui: number;
     /** Vrai si le compte d'aujourd'hui diffère de la photographie. */
     ecart: boolean;
   } | null;
   decision: { par: string | null; le: Date | null; motif: string | null };
+  decisionsJournees: DecisionManuelle[];
+  /** Montant corrigé à la main ; `null` : le montant vient du constat. */
+  correction: {
+    montantHtCents: number;
+    code: string | null;
+    motif: string | null;
+    par: string | null;
+    le: Date | null;
+  } | null;
   versements: Array<{
     palierRang: number;
     montantHtCents: number;
@@ -130,6 +170,19 @@ export interface ExplicationPrime {
 export type ResultatExplication =
   | { ok: true; explication: ExplicationPrime }
   | { ok: false; code: "eteint" | "inconnue" | "presentation" };
+
+export type LectureDesVentes = typeof lireVentesDuChallenge;
+
+/** Une page qui explique plusieurs primes lit les ventes UNE fois (la lecture porte sur tout le réseau). */
+export function lectureDesVentesPartagee(): LectureDesVentes {
+  const lectures = new Map<boolean, ReturnType<LectureDesVentes>>();
+  return (c) => {
+    const avecAutoAchat = reglementExclutLAutoAchat(c.reglement);
+    const lecture = lectures.get(avecAutoAchat) ?? lireVentesDuChallenge(c);
+    lectures.set(avecAutoAchat, lecture);
+    return lecture;
+  };
+}
 
 type Reperes = { factureId: string; factureCleId?: string };
 /** Même commande ? Une preuve ancienne n'a que `factureId`. */
@@ -228,7 +281,7 @@ async function originesDe(ids: string[]): Promise<Map<string, OrigineExpliquee>>
 async function nonReconnuesDe(
   apporteurId: string,
   nonReconnues: ReadonlyArray<{ motif: MotifEcart; cibleId: string; jourFacture: string }>,
-): Promise<JourneeEcartee[]> {
+): Promise<Array<Omit<JourneeEcartee, "etaitComptee">>> {
   if (nonReconnues.length === 0) return [];
   const commissions = await prisma.commissionApporteur.findMany({
     where: { apporteurId, parrainage: false },
@@ -264,7 +317,7 @@ async function nonReconnuesDe(
 async function annuleesDe(
   apporteurId: string,
   dejaLues: readonly JourneeLue[],
-): Promise<JourneeEcartee[]> {
+): Promise<Array<Omit<JourneeEcartee, "etaitComptee">>> {
   const commissions = (
     await prisma.commissionApporteur.findMany({
       where: {
@@ -307,61 +360,147 @@ async function annuleesDe(
   });
 }
 
+/** La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. */
+async function periodeDeLaPersonne(
+  c: ChallengeLu,
+  prime: { apporteurId: string } & Parameters<typeof fenetreDeLaPrime>[0],
+  commune: Periode,
+): Promise<Periode> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: prime.apporteurId },
+    select: { signeParSocieteAt: true },
+  });
+  const signeLe = a?.signeParSocieteAt ? jourParisDe(a.signeParSocieteAt) : null;
+  const f = reunirFenetres(
+    fenetreDeLaPrime(prime),
+    fenetreIndividuelle(reglesFenetreDe(c), signeLe),
+  );
+  if (!f) return commune;
+  const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
+  return { ...commune, ...f, finLe: arret !== null && arret < f.finLe ? arret : f.finLe };
+}
+
 async function comparer(
   c: ChallengeLu,
-  prime: { apporteurId: string; motif: string | null },
+  prime: { apporteurId: string; motif: string | null; statut: string } & Parameters<
+    typeof fenetreDeLaPrime
+  >[0],
   seuil: number,
   photo: readonly PreuveJournee[],
   nbPhoto: number,
+  decisions: readonly DecisionManuelle[],
+  lireVentes: LectureDesVentes,
 ): Promise<ExplicationPrime["comparaison"]> {
   const { apporteurId } = prime;
-  const periode = periodeDuChallenge(c, seuil);
-  if (!periode) return null;
+  const commune = periodeDuChallenge(c, seuil);
+  if (!commune) return null;
+  let periode: Periode;
+  let tenues: ReadonlyMap<string, number>;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
+  let aujourdhui: Awaited<ReturnType<typeof recompterPrime>>;
+  let sans: Awaited<ReturnType<typeof recompterPrime>>;
+  let avantContrat: readonly PreuveJournee[];
   try {
-    lu = await lireVentesDuChallenge(c);
-    lu = { ...lu, lues: ventesDesRetablies(lu.lues, [prime]) };
+    const brut = await lireVentes(c);
+    // Le recompte du clic de la console : une seule définition du compte d'UNE prime.
+    const recompter = (suspenduLe: Date | null) =>
+      recompterPrime(
+        { ...c, seuil, suspenduLe, fenetreEnregistree: fenetreDeLaPrime(prime) },
+        apporteurId,
+        estPrimeRetablie(prime.motif),
+        async () => brut.lues,
+      );
+    aujourdhui = await recompter(c.suspenduLe);
+    sans = c.suspenduLe ? await recompter(null) : aujourdhui;
+    avantContrat = aujourdhui.preuves;
+    // Prime validée : le même compte qu'au constat (contrat au jour de la commande).
+    if (prime.statut === "validee" || prime.statut === "a_reprendre")
+      aujourdhui = await recompteDeLaPrimeValidee(aujourdhui, apporteurId, c.reglement, seuil);
+    lu = { ...brut, lues: ventesDesRetablies(brut.lues, [prime]) };
+    periode = await periodeDeLaPersonne(c, prime, commune);
+    tenues = await journeesTenuesAilleurs(prisma, c, apporteurId);
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
     return null;
   }
-  const aujourdhui = compterParApporteur(lu.lues, periode).get(apporteurId);
-  const comptees = aujourdhui?.preuves ?? [];
+  // Comptée sans la suspension : c'est elle qui l'écarte.
+  const sansSuspension = new Set(sans.preuves.map(cle));
+  // Comptée sans regarder le contrat : c'est lui qui l'écarte.
+  const sansContrat = new Set(avantContrat.map(cle));
+  const suspendues = new Set(acquisesALaSuspension(lu.lues, c.suspenduLe).map(cle));
+  /** Écartée en entier par une personne. */
+  const ecarteeALaMain = (l: JourneeLue): boolean =>
+    decisions.some(
+      (d) =>
+        d.decision === "ecarter" &&
+        (d.factureId === cle(l) || d.factureId === l.factureId) &&
+        // Remboursée en partie : écarter ce qui reste écarte toute la commande (même règle qu'`appliquerDecisions`).
+        (d.journees === null ||
+          (l.netHtCents > 0 && d.journees >= Math.min(l.journees, l.journeesDevis ?? l.journees))),
+    );
+  const comptees = aujourdhui.preuves;
   const retenues = new Set(comptees.map(cle));
   const nouvelles = comptees.filter((r) => !photo.some((p) => memeJournee(p, r)));
   const proche = (j: string): boolean =>
     j >= decale(periode.debutLe, -JOURS_AUTOUR_DE_LA_PERIODE) &&
     j <= decale(periode.finLe, JOURS_AUTOUR_DE_LA_PERIODE);
+  const photographiees = new Set(photo.map(cle));
+  /** Comptée pour une AUTRE prime : ni « comptée depuis » ni « non comptée » ici. */
+  const compteAilleurs = (l: JourneeLue): boolean =>
+    tenues.has(l.factureId) && !photographiees.has(cle(l));
+  /** Déjà comptée : elle garde le jour et le numéro de la photographie (une commande a plusieurs factures). */
+  const commeALEpoque = <T extends Omit<JourneeEcartee, "etaitComptee">>(l: T) => {
+    const p = photo.find((x) => cle(x) === l.factureId);
+    return p
+      ? { ...l, numero: p.numero, jourFacture: p.jourFacture, etaitComptee: true }
+      : { ...l, etaitComptee: false };
+  };
   const ecartees: JourneeEcartee[] = lu.lues
-    .filter((l) => l.apporteurId === apporteurId && !retenues.has(cle(l)) && proche(l.jourFacture))
+    .filter(
+      (l) =>
+        l.apporteurId === apporteurId &&
+        !retenues.has(cle(l)) &&
+        !compteAilleurs(l) &&
+        proche(l.jourFacture),
+    )
     .map((l) => ({
       factureId: l.factureId,
       numero: l.numero,
       jourFacture: l.jourFacture,
       journees: l.journeesDevis ?? l.journees,
       payeeLe: l.payeeIntegralementLe,
-      motif: motifDe(l, periode),
+      motif: ecarteeALaMain(l)
+        ? ("ecartee_a_la_main" as const)
+        : !suspendues.has(cle(l)) && sansSuspension.has(cle(l))
+          ? ("apres_suspension" as const)
+          : sansContrat.has(cle(l))
+            ? ("hors_contrat" as const)
+            : motifDe(l, periode),
+      etaitComptee: photographiees.has(cle(l)),
     }));
   ecartees.push(
     ...(await annuleesDe(apporteurId, lu.lues))
-      .filter((l) => proche(l.jourFacture))
+      .map(commeALEpoque)
+      .filter((l) => l.etaitComptee || proche(l.jourFacture))
       .map((l) =>
-        l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe
+        !l.etaitComptee && (l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
           ? { ...l, motif: "hors_periode" as const }
           : l,
       ),
-    ...(await nonReconnuesDe(
-      apporteurId,
-      // Hors période, cocher la case n'y changerait rien : pas de motif trompeur (même règle que l'alerte).
-      lu.nonReconnues.filter(
-        (n) => n.jourFacture >= periode.debutLe && n.jourFacture <= periode.finLe,
-      ),
-    )),
+    ...(
+      await nonReconnuesDe(
+        apporteurId,
+        // Hors période, cocher la case n'y changerait rien : pas de motif trompeur (même règle que l'alerte).
+        lu.nonReconnues.filter(
+          (n) => n.jourFacture >= periode.debutLe && n.jourFacture <= periode.finLe,
+        ),
+      )
+    ).map((l) => ({ ...l, etaitComptee: photographiees.has(l.factureId) })),
   );
   ecartees.sort(
     (a, b) => a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
   );
-  const nb = aujourdhui?.nbJournees ?? 0;
+  const nb = aujourdhui.nbJournees;
   return {
     ecartees,
     nouvelles: nouvelles.map((p) => ({
@@ -376,9 +515,41 @@ async function comparer(
   };
 }
 
+/** Les décisions à la main qui valent pour cette personne sur ce challenge. */
+async function decisionsDe(
+  c: ChallengeLu,
+  apporteurId: string,
+  photo: readonly PreuveJournee[],
+  lireVentes: LectureDesVentes = lireVentesDuChallenge,
+): Promise<DecisionManuelle[]> {
+  const lignes = await prisma.challengeDecisionJournee.findMany({
+    where: { challengeId: c.id, apporteurId, annuleeLe: null },
+  });
+  if (lignes.length === 0) return [];
+  let lues: readonly JourneeLue[] = [];
+  try {
+    lues = (await lireVentes(c)).lues;
+  } catch (err) {
+    signalerErreurReseau("challenges : numéro d'une décision à la main", err);
+  }
+  return lignes.map((d) => ({
+    factureId: d.factureId,
+    numero:
+      (
+        photo.find((p) => p.factureId === d.factureId || cle(p) === d.factureId) ??
+        lues.find((l) => l.factureId === d.factureId || cle(l) === d.factureId)
+      )?.numero ?? null,
+    decision: d.decision as DecisionManuelle["decision"],
+    journees: d.journees,
+    motif: d.motif,
+    par: d.decideePar,
+    le: d.decideeAt,
+  }));
+}
+
 export async function expliquerPrime(
   primeId: string,
-  options: { apporteurId?: string } = {},
+  options: { apporteurId?: string; lireVentes?: LectureDesVentes } = {},
 ): Promise<ResultatExplication> {
   if (!explicationsActives()) return { ok: false, code: "eteint" };
   // Une adresse modifiée répond « inconnue », pas une erreur de la base.
@@ -404,6 +575,7 @@ export async function expliquerPrime(
     : []) as unknown as readonly PreuveJournee[];
   const manuelle = !!prime.creeePar;
   const origines = await originesDe(photo.map(cle));
+  const decisions = await decisionsDe(c, prime.apporteurId, photo, options.lireVentes);
   const versements = await prisma.challengePrimeVersement.findMany({ where: { primeId } });
   const commissions = await commissionsDeLaPrime(prisma, prime);
 
@@ -420,7 +592,7 @@ export async function expliquerPrime(
       palier: palier
         ? { marche: palier.marche, seuil: palier.seuil, montantHtCents: palier.montantHtCents }
         : null,
-      montantHtCents: prime.montantHtCents ?? c.primeHtCents,
+      montantHtCents: prime.montantCorrigeHtCents ?? prime.montantHtCents ?? c.primeHtCents,
       nbJournees: prime.nbJournees,
       atteintLe: prime.atteintLe,
       regle: {
@@ -443,8 +615,27 @@ export async function expliquerPrime(
       comparaison:
         manuelle || !memeVersion
           ? null
-          : await comparer(c, prime, paliers?.[0]?.seuil ?? c.seuil, photo, prime.nbJournees),
+          : await comparer(
+              c,
+              prime,
+              paliers?.[0]?.seuil ?? c.seuil,
+              photo,
+              prime.nbJournees,
+              decisions,
+              options.lireVentes ?? lireVentesDuChallenge,
+            ),
       decision: { par: prime.decideePar, le: prime.decideeAt, motif: prime.motif },
+      decisionsJournees: decisions,
+      correction:
+        prime.montantCorrigeHtCents != null
+          ? {
+              montantHtCents: prime.montantCorrigeHtCents,
+              code: prime.correctionCode,
+              motif: prime.correctionMotif,
+              par: prime.corrigeePar,
+              le: prime.corrigeeAt,
+            }
+          : null,
       versements: versements
         .map((v) => ({
           palierRang: v.palierRang,
@@ -486,6 +677,13 @@ export interface ExplicationPrimeEspace {
     }
   >;
   comparaison?: ExplicationPrime["comparaison"];
+  /** Comptées ou écartées à la main : la mention seule, jamais le motif libre ni l'auteur. Absent : aucune. */
+  journeesALaMain?: Array<{
+    factureId: string;
+    numero: string | null;
+    geste: DecisionManuelle["decision"];
+    journees: number | null;
+  }>;
   versements: Array<{ palierRang: number; montantHtCents: number; statut: string }>;
   commissions: Array<Omit<ExplicationPrime["commissions"][number], "id">>;
 }
@@ -515,6 +713,7 @@ const comparaisonEspace = (c: NonNullable<ExplicationPrime["comparaison"]>) => (
     journees: e.journees,
     payeeLe: e.payeeLe,
     motif: e.motif,
+    etaitComptee: e.etaitComptee,
   })),
   nouvelles: c.nouvelles.map((n) => ({
     factureId: n.factureId,
@@ -534,10 +733,12 @@ const comparaisonEspace = (c: NonNullable<ExplicationPrime["comparaison"]>) => (
 export async function expliquerPrimePourApporteur(
   primeId: string,
   apporteurId: string,
+  /** Une même page explique plusieurs primes : elle partage UNE lecture des ventes. */
+  lireVentes: LectureDesVentes = lireVentesDuChallenge,
 ): Promise<ResultatExplicationEspace> {
   if (!explicationsActives()) return { ok: false, code: "eteint" };
   if (!apporteurId || !estUuid(apporteurId)) return { ok: false, code: "inconnue" };
-  const r = await expliquerPrime(primeId, { apporteurId });
+  const r = await expliquerPrime(primeId, { apporteurId, lireVentes });
   if (!r.ok) return r;
   const x = r.explication;
   if (!STATUTS_MONTRES_A_L_APPORTEUR.includes(x.statut)) return { ok: false, code: "inconnue" };
@@ -573,6 +774,16 @@ export async function expliquerPrimePourApporteur(
             nbJournees: x.nbJournees,
             comptees: x.comptees.map(comptee),
             comparaison: x.comparaison && comparaisonEspace(x.comparaison),
+            ...(x.decisionsJournees.length > 0
+              ? {
+                  journeesALaMain: x.decisionsJournees.map((d) => ({
+                    factureId: d.factureId,
+                    numero: d.numero,
+                    geste: d.decision,
+                    journees: d.journees,
+                  })),
+                }
+              : {}),
           }),
       versements: x.versements
         .filter((v) => STATUTS_MONTRES_A_L_APPORTEUR.includes(v.statut))

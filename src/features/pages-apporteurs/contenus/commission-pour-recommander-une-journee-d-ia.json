@@ -1,10 +1,11 @@
 {
   "slug": "commission-pour-recommander-une-journee-d-ia",
-  "titre": "Une commission pour recommander une journée d'IA ?",
+  "titre": "Apporteur d'affaires : recommander une journée d'IA",
   "description": "Recommander une journée d'IA à une entreprise contre une commission porte un nom : l'apport d'affaires. Ce que cela suppose et quand c'est payé.",
   "h1": "Une commission pour recommander une journée d'IA ?",
   "h1Accent": "recommander",
-  "reponse": "Oui, et cette activité a un nom : l'apport d'affaires. Elle demande un contrat signé avec un SIREN actif, avant de toucher quoi que ce soit.",
+  "accroche": "Vous avez conseillé une journée d'IA autour d'un café sans savoir qu'une commission pouvait suivre : c'est l'apport d'affaires.",
+  "reponse": "Oui, et cette activité a un nom : l'apport d'affaires. Elle commence par un contrat signé avec un SIREN actif, puis une entreprise déclarée.",
   "fil": "Commission de recommandation",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -37,11 +38,12 @@
     },
     {
       "id": "geste",
-      "intertitre": "Vous avez parlé d'une journée d'IA à quelqu'un : est-ce suffisant ?",
-      "accent": "suffisant",
+      "intertitre": "Vous avez parlé d'une journée d'IA : et ensuite ?",
+      "accent": "ensuite",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "relais",
         "sources": [
           {
             "type": "plan12A",
@@ -59,8 +61,8 @@
           }
         ],
         "paragraphes": [
-          "Non. Un conseil donné autour d'un café n'ouvre aucun droit. La commission suppose un contrat, puis la déclaration de l'entreprise au formulaire prévu.",
-          "Un message envoyé par courrier électronique ne remplace pas ce formulaire. Si votre ami a déjà pris contact de lui-même, demandez à Axion-IA.com avant d'espérer quelque chose."
+          "Signez d'abord le contrat, avec votre numéro SIREN actif, puis obtenez l'accord de la personne.",
+          "Le formulaire de déclaration transforme alors un conseil autour d'un café en recommandation enregistrée."
         ]
       }
     },
@@ -102,6 +104,7 @@
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "reunion",
         "sources": [
           {
             "type": "plan12A",
@@ -115,7 +118,7 @@
         ],
         "paragraphes": [
           "La Journée IA d'Axion-IA.com : dans les locaux de la structure, un audit le matin et la formation des équipes l'après-midi.",
-          "Le tarif et les conditions sont présentés par Axion-IA.com. Vous ne les commentez pas, même à un proche qui vous le demande."
+          "Le tarif et les conditions sont présentés par Axion-IA.com : vous pouvez simplement inviter à les découvrir."
         ]
       }
     },
@@ -170,12 +173,14 @@
           {
             "titre": "Une imprimerie",
             "texte": "Le gérant, ami de longue date, se plaint des devis refaits à la main pour chaque client.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une agence immobilière",
             "texte": "La directrice de l'agence de votre quartier rédige seule ses annonces et ses comptes rendus de visite.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "siege"
           }
         ]
       }
@@ -187,6 +192,7 @@
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "agenda",
         "sources": [
           {
             "type": "plan12A",
@@ -198,17 +204,30 @@
           }
         ],
         "paragraphes": [
-          "Lisez d'abord la définition du rôle, puis la description de la journée. Réservez ensuite un premier échange, où le contrat vous est présenté avant toute signature.",
-          "Aucun frais d'entrée n'est demandé, et aucun résultat ne vous est imposé. Vous supportez vos propres frais : il n'y a pas de fixe."
+          "Lisez la description de la journée, puis réservez un premier échange où le contrat vous est présenté.",
+          "Aucun frais d'entrée n'est demandé, et vous avancez à votre rythme."
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si votre conseil devenait une activité ?",
+    "accent": "une activité",
+    "espace": "Ce qui n'était qu'un avis devient une déclaration enregistrée dans votre espace, avec l'accord de la personne concernée.",
+    "pageWeb": "À la curiosité d'un proche dirigeant, répondez par l'adresse de votre page web, qui dit qui vous êtes.",
+    "carte": "La prochaine fois que le sujet surgit, sortez votre carte à imprimer au lieu de chercher un bout de papier."
+  },
+  "premierClient": {
+    "intertitre": "À qui recommander votre première journée ?",
+    "accent": "première journée",
+    "connaissances": "À un dirigeant qui vous fait confiance et qui se demande par où commencer avec l'IA. Le flyer montre ce que contient la journée.",
+    "visites": "Aux PME de votre secteur, une par une. Demandez au dirigeant ce qu'il aimerait simplifier, puis laissez-lui le flyer."
+  },
   "questionsIntertitre": "Que demande-t-on quand on découvre ce rôle ?",
   "questions": [
     {
-      "question": "Puis-je aussi recevoir un cadeau de l'entreprise que je présente ?",
-      "reponse": "Non. Le contrat écarte toute rémunération ou tout avantage reçu d'elle pour cette présentation.",
+      "question": "Puis-je recevoir un cadeau de l'entreprise à qui je recommande une journée d'IA ?",
+      "reponse": "Non, le contrat écarte toute rémunération ou tout avantage reçu d'elle pour cette présentation. Votre commission vient d'Axion-IA.com, qui la paie selon le contrat.",
       "sources": [
         {
           "type": "site",
@@ -218,12 +237,74 @@
       ]
     },
     {
-      "question": "La commission est-elle due dès la signature du devis ?",
-      "reponse": "Non, seulement quand le client a réglé toute sa facture.",
+      "question": "Une recommandation de journée d'IA est-elle payée dès la signature du devis ?",
+      "reponse": "Non, elle est due quand le client a payé toute sa facture. La signature du devis ouvre la suite, le paiement complet la déclenche.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        }
+      ]
+    },
+    {
+      "question": "Comment s'appelle le métier qui consiste à recommander contre une commission ?",
+      "reponse": "C'est l'apport d'affaires, et vous êtes alors apporteur d'affaires. Votre rôle s'arrête à la présentation : Axion-IA.com mène la suite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je recommander une journée d'IA à l'entreprise d'un ami ?",
+      "reponse": "Oui, avec son accord et si elle n'est pas déjà suivie par Axion-IA.com. Signalez votre lien avant de la déclarer, comme le contrat le demande.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche-t-on en recommandant une journée d'IA à une PME ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il être expert en IA pour recommander une journée à un dirigeant ?",
+      "reponse": "Non, vous présentez une structure qui pourrait en profiter, et Axion-IA.com explique le contenu, le prix et le déroulé au dirigeant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
         }
       ]
     }
@@ -245,6 +326,11 @@
   "appel": {
     "intertitre": "Voulez-vous savoir si votre recommandation peut compter ?",
     "accent": "recommandation",
-    "texte": "Prenez rendez-vous avant d'en dire davantage à votre contact : nous verrons la marche à suivre."
+    "texte": "Prenez rendez-vous avant d'en dire davantage à votre contact : nous voyons ensemble la marche à suivre."
+  },
+  "challenges": {
+    "intertitre": "Recommander la journée ouvre-t-il des primes ?",
+    "accent": "primes",
+    "texte": "Oui, quand un challenge est ouvert : son règlement et ses dates sont publiés dans votre espace, et les Journées IA facturées puis payées peuvent ajouter une prime à la commission. Vous participez si vous voulez."
   }
 }

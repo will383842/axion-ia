@@ -94,6 +94,12 @@ const env = vi.hoisted(() => {
 });
 
 vi.mock("server-only", () => ({}));
+// Lot 5-G2 : le module des récompenses en nature est fermé par une constante ; un seul cas l'ouvre.
+const nature = vi.hoisted(() => ({ ouverte: false }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-nature", () => ({
+  CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET: false,
+  challengesNatureActifs: () => nature.ouverte,
+}));
 
 const h = vi.hoisted(() => ({
   appelsR2: [] as string[],
@@ -123,9 +129,11 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: () => {} }),
+  // Rendu complet d'une page (accueil V10) : les composants clients les demandent.
+  useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined }),
   useParams: () => ({}),
   RedirectType: { push: "push", replace: "replace" },
+  usePathname: () => "/",
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
     throw Object.assign(new Error(`NEXT_REDIRECT:${url}`), { digest: `NEXT_REDIRECT;${url}` });
@@ -195,6 +203,7 @@ import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
 import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
+import { empreinteChallenge } from "../../../src/features/apporteurs-reseau/challenge-regles";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
   CLES_ACCEPTATIONS,
@@ -232,6 +241,8 @@ const INTERRUPTEURS = [
   "APPORTEUR_KIT_RESEAUX_ENABLED",
   "APPORTEUR_CARTE_VISITE_ENABLED",
   "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+  // Niveaux allumés : éteints, un challenge à accord demandé est tu (affiche non servie).
+  "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
 ] as const;
 
 /** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
@@ -1296,6 +1307,27 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "entreprises/echanges",
+    v10: true,
+    charger: () => {
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/echanges/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
+    nom: "entreprises/trouver",
+    v10: true,
+    charger: () => {
+      // Annuaire allumé pour ces cas ; sans cookie de recherche, rien n'est demandé au CRM.
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/trouver/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "photo",
     v10: true,
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/photo/page") as never,
@@ -1338,7 +1370,8 @@ const PAGES: PageDef[] = [
   {
     nom: "ma-page/retirer",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/retirer/page") as never,
-    temoin: "rend",
+    // A n'a aucune page à retirer : « Ma page web » dit où elle en est.
+    temoin: { redirige: "/ma-page" },
     neutre: "invalide",
   },
   {
@@ -1690,6 +1723,25 @@ describe("isolation A/B : layout du journal des connexions", () => {
 
 const D = "@/app/apporteur/dossier/[id]/[jeton]";
 
+/** Un geste de « Mon carnet » (lot 10-D3), interrupteur allumé le temps de l'appel. */
+async function gesteCarnet(cible: Cible, action: string, champs: Record<string, string>) {
+  const actions = (await import(`${D}/_v10/carnet/actions`)) as unknown as Record<
+    string,
+    (fd: FormData) => Promise<void>
+  >;
+  process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+  // Le carnet exige un contrat en vigueur 2.13 : version posée le temps de l'appel.
+  const version = (v: string) =>
+    prisma.$executeRaw`UPDATE apporteurs_reseau SET signature_apporteur = jsonb_set(signature_apporteur::jsonb, '{version}', to_jsonb(${v}::text)) WHERE signature_apporteur IS NOT NULL`;
+  await version("2.13");
+  try {
+    return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, ...champs }));
+  } finally {
+    await version("2.6");
+    delete process.env["APPORTEUR_CARNET_ENABLED"];
+  }
+}
+
 type Action = {
   nom: string;
   /** Sujet attaqué : « signe » (A/B) ou « en_cours » (AE/BE, complet pour signer). */
@@ -1875,6 +1927,47 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── _v10/annuaire/actions.ts (lot 10-F3) ───────────────────────────────────
+  {
+    nom: "chercherEntreprisesAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { chercherEntreprisesAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await chercherEntreprisesAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver#resultats",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "voirFicheAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { voirFicheAction } = await import(`${D}/_v10/annuaire/actions`);
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      try {
+        return await voirFicheAction(formulaire({ id: c.id, jeton: c.jeton, siret: "123" }));
+      } finally {
+        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver?vue=fiche",
+      ),
+    ecrit: false,
+  },
   // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
   {
     nom: "verifierEntrepriseAction",
@@ -1895,6 +1988,152 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
+      ),
+    ecrit: false,
+  },
+  // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────
+  {
+    nom: "ajouterContactAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterContactAction", { entreprise: "Atelier inventé" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "ajouterDepuisAnnuaireAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterDepuisAnnuaireAction", { entreprise: "Atelier annuaire" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=ajoutee",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "modifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "modifierEntrepriseAction", { ligne: "ligne-inexistante", entreprise: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "ajouterPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "ajouterPersonneAction", { ligne: "ligne-inexistante", nom: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "modifierPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) =>
+      gesteCarnet(c, "modifierPersonneAction", { personne: "fiche-inexistante", nom: "X" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerPersonneAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerPersonneAction", { personne: "fiche-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "retirerEntrepriseAction", { ligne: "ligne-inexistante" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "transmettreContactAction",
+    v10: true,
+    famille: "signe",
+    // Lot 10-E2 : la fiche d'un autre reste introuvable, rien n'est figé.
+    appel: async (c) => {
+      process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"] = "true";
+      process.env["SITE_SYNC_HMAC_SECRET"] = "z".repeat(40);
+      process.env["CRM_INBOUND_RESEAU_ENABLED"] = "true";
+      try {
+        return await gesteCarnet(c, "transmettreContactAction", {
+          personne: "fiche-inexistante",
+          informee: "oui",
+        });
+      } finally {
+        delete process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"];
+        delete process.env["SITE_SYNC_HMAC_SECRET"];
+        delete process.env["CRM_INBOUND_RESEAU_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "effacerCarnetAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteCarnet(c, "effacerCarnetAction", { confirme: "oui" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=toutEfface",
+      ),
+    ecrit: true,
+  },
+  // ── _v10/entreprises/completer-action.ts (lot 10-C3) ───────────────────────
+  {
+    nom: "proposerComplementAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { proposerComplementAction } = await import(`${D}/_v10/entreprises/completer-action`);
+      process.env["APPORTEUR_COMPLETER_ENABLED"] = "true";
+      try {
+        // Valeur refusée par la règle : le lien est contrôlé AVANT, rien n'est écrit.
+        return await proposerComplementAction(
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            presentation: "00000000-0000-4000-8000-000000000000",
+            type: "code_postal",
+            valeur: "123",
+          }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_COMPLETER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/entreprises#completer-/,
       ),
     ecrit: false,
   },
@@ -2823,5 +3062,338 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
 
     await eraseReseauApporteurForEmail(adresse);
     expect((await lire(moi.id)).ipVideeLe).toEqual(efface.ipVideeLe);
+  });
+});
+
+describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, un accord et une Journée chacun", () => {
+  const REGLAGES = [
+    "APPORTEUR_ESPACE_V10_ENABLED",
+    "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+    "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+  ] as const;
+  const factures: string[] = [];
+  const miennes: string[] = [];
+  const devisCrees: string[] = [];
+  const clientsCrees: string[] = [];
+  let avant: Array<string | undefined> = [];
+
+  beforeAll(() => {
+    avant = REGLAGES.map((r) => process.env[r]);
+    for (const r of REGLAGES) process.env[r] = "true";
+  });
+  afterAll(async () => {
+    REGLAGES.forEach((r, i) => {
+      if (avant[i] === undefined) delete process.env[r];
+      else process.env[r] = avant[i];
+    });
+    await prisma.commissionApporteur.deleteMany({ where: { factureId: { in: miennes } } });
+    await prisma.factureFormation.deleteMany({ where: { id: { in: factures } } });
+    await prisma.devis.deleteMany({ where: { id: { in: devisCrees } } });
+    await prisma.client.deleteMany({ where: { id: { in: clientsCrees } } });
+  });
+
+  // Les lots sont en ajout seul (déclencheur) : rien à nettoyer sur cette base jetable.
+  afterAll(() => {
+    nature.ouverte = false;
+  });
+
+  it("chacun voit sa Journée, son accord à donner et son lot, rien de l'autre", async () => {
+    const moi = await semer("accueil-moi");
+    const autre = await semer("accueil-autre");
+    const reglement =
+      "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+    const challenge = await prisma.challengeApporteur.create({
+      data: {
+        titre: `${PREFIXE_SOCIETE}accueil`,
+        niveau: "temps_fort",
+        debutLe: new Date("2026-12-01"),
+        finLe: new Date("2099-12-31"),
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 11100,
+        reglement,
+        // L'empreinte de publication : sans elle, l'avancement est « indisponible ».
+        reglementSha256: empreinteChallenge({
+          titre: `${PREFIXE_SOCIETE}accueil`,
+          debutLe: "2026-12-01",
+          finLe: "2099-12-31",
+          paiementJusquAu: null,
+          produit: "journee-ia",
+          critere: "facturees_dans_la_periode",
+          seuil: 1,
+          primeHtCents: 11100,
+          reglement,
+        }),
+        statut: "publie",
+        publieAt: new Date("2026-11-25T00:00:00Z"),
+        acceptationRequise: true,
+      },
+      select: { id: true },
+    });
+    challengesCrees.push(challenge.id);
+    await prisma.challengePalier.create({
+      data: {
+        challengeId: challenge.id,
+        rang: 1,
+        seuilJournees: 1,
+        montantHtCents: 11100,
+        libelle: "Niveau d'essai",
+      },
+    });
+    // Le recompte lit toutes les commissions de la base : celles semées plus haut avec une facture
+    // fictive en reçoivent une le temps de ce cas (sinon : « paiements incomplets », carte indisponible).
+    const toutes = await prisma.commissionApporteur.findMany({ select: { factureId: true } });
+    const connues = await prisma.factureFormation.findMany({ select: { id: true } });
+    const avecFacture = new Set(connues.map((x) => x.id));
+    const orphelines = [...new Set(toutes.map((x) => x.factureId))].filter(
+      (x): x is string => !!x && !avecFacture.has(x),
+    );
+    for (const id of orphelines) {
+      const clientId = randomUUID();
+      clientsCrees.push(clientId);
+      factures.push(id);
+      await prisma.client.create({
+        data: { id: clientId, numero: `CLI-${clientId.slice(0, 8)}`, raisonSociale: "Essai" },
+      });
+      await prisma.factureFormation.create({
+        data: {
+          id,
+          numero: `FAC-${randomUUID().slice(0, 12)}`,
+          clientId,
+          destinataire: "entreprise",
+          destinataireNom: "Essai",
+          montantHtCents: 100,
+          statut: "emise",
+        },
+      });
+    }
+    const noms = new Map<string, string>();
+    for (const a of [moi, autre]) {
+      const [clientId, devisId, factureId] = [randomUUID(), randomUUID(), randomUUID()];
+      const nom = `Client-Accueil-${a.marque}`;
+      noms.set(a.id, nom);
+      clientsCrees.push(clientId);
+      devisCrees.push(devisId);
+      factures.push(factureId);
+      miennes.push(factureId);
+      await prisma.apporteurReseau.update({
+        where: { id: a.id },
+        data: { signeParSocieteAt: new Date("2026-01-02T10:00:00Z") },
+      });
+      // Une entreprise déclarée : sans elle, l'Accueil est celui du premier jour (aucun challenge).
+      await prisma.presentationEntreprise.create({
+        data: {
+          apporteurId: a.id,
+          siren: SIREN_ESSAI,
+          denomination: `Declaree-${a.marque}`,
+          personneNom: "x",
+          personneEmail: "x",
+          recueAt: new Date("2026-11-02T10:00:00Z"),
+        },
+      });
+      await prisma.client.create({
+        data: { id: clientId, numero: `CLI-${clientId.slice(0, 8)}`, raisonSociale: nom },
+      });
+      await prisma.devis.create({
+        data: {
+          id: devisId,
+          numero: `DEV-${devisId.slice(0, 8)}`,
+          clientId,
+          journeeIa: true,
+          montantTotalHtCents: 298_000,
+          lignes: [{ designation: "Journée IA", quantite: 2, prixUnitaireHtCents: 149_000 }],
+          mentionTva: "essai",
+          dateValidite: new Date("2026-12-31T00:00:00Z"),
+        },
+      });
+      await prisma.factureFormation.create({
+        data: {
+          id: factureId,
+          numero: `FAC-${factureId.slice(0, 8)}`,
+          clientId,
+          destinataire: "entreprise",
+          destinataireNom: nom,
+          montantHtCents: 298_000,
+          statut: "payee",
+          devisId,
+          emiseAt: new Date("2026-12-02T10:00:00Z"),
+          paidAt: new Date("2026-12-03T10:00:00Z"),
+        },
+      });
+      await prisma.commissionApporteur.create({
+        data: {
+          apporteurId: a.id,
+          factureId,
+          activite: "journee-ia",
+          factureHtCents: 298_000,
+          statut: "due",
+        },
+      });
+    }
+
+    // Lot 5-G2 : une prime validée par apporteur, réglée par un lot à son nom.
+    nature.ouverte = true;
+    for (const a of [moi, autre]) {
+      const commission = await prisma.commissionApporteur.update({
+        where: {
+          id: (
+            await prisma.commissionApporteur.findFirstOrThrow({
+              where: { apporteurId: a.id, factureId: { in: miennes } },
+              select: { id: true },
+            })
+          ).id,
+        },
+        data: { montantCents: 11100 },
+        select: { id: true },
+      });
+      const prime = await prisma.challengePrime.create({
+        data: {
+          challengeId: challenge.id,
+          apporteurId: a.id,
+          statut: "validee",
+          commissionId: commission.id,
+          montantHtCents: 11100,
+          palierRang: 1,
+          atteintLe: new Date("2026-12-03"),
+          nbJournees: 2,
+          preuves: [],
+        },
+        select: { id: true },
+      });
+      await prisma.challengeRemiseLot.create({
+        data: {
+          primeId: prime.id,
+          palierRang: 1,
+          typeRecompense: "coffret",
+          libelle: `Lot-Accueil-${a.marque}`,
+          valeurHtCents: 11100,
+        },
+      });
+    }
+
+    const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    for (const [a, b] of [
+      [moi, autre],
+      [autre, moi],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        (await Page({
+          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
+        })) as React.ReactElement,
+      );
+      const carte = html.split(`data-challenge="${challenge.id}"`)[1]!.split("</section>")[0]!;
+      expect(carte).toContain(noms.get(a.id)!);
+      expect(carte).toContain("Accepter le règlement");
+      expect(html).not.toContain(noms.get(b.id)!);
+      expect(html).not.toContain(b.id);
+      expect(carte).toContain(`Lot-Accueil-${a.marque}`);
+      expect(html).not.toContain(`Lot-Accueil-${b.marque}`);
+    }
+  });
+});
+
+describe("« Mes commissions » V10 à paliers allumés (lot 5-E8) : des primes facturées, deux apporteurs", () => {
+  const REGLAGES = [
+    "APPORTEUR_ESPACE_V10_ENABLED",
+    "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
+    "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+    // L'explication d'une prime (lot 5-C5) exige aussi la console des challenges.
+    "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
+  ] as const;
+  let avant: Array<string | undefined> = [];
+
+  beforeAll(() => {
+    avant = REGLAGES.map((r) => process.env[r]);
+    for (const r of REGLAGES) process.env[r] = "true";
+  });
+  afterAll(() => {
+    REGLAGES.forEach((r, i) => {
+      if (avant[i] === undefined) delete process.env[r];
+      else process.env[r] = avant[i];
+    });
+  });
+
+  it("chacun lit le titre de ses challenges, même groupés sur une facture, rien de l'autre", async () => {
+    const moi = await semer("primes-moi");
+    const autre = await semer("primes-autre");
+    const titres = new Map<string, string[]>();
+    // Deux primes pour `moi` sur UNE facture (la facturation groupe tout ce qui est dû), une pour l'autre.
+    for (const [a, combien] of [
+      [moi, 2],
+      [autre, 1],
+    ] as const) {
+      const numero = await numeroLibre("AXI-APP-2027-", 100000, 400000, async (n) =>
+        Boolean(await prisma.commissionApporteur.findFirst({ where: { autofactureNumero: n } })),
+      );
+      for (let i = 0; i < combien; i++) {
+        const titre = `${PREFIXE_SOCIETE}prime-${a.court}-${i}`;
+        titres.set(a.id, [...(titres.get(a.id) ?? []), titre]);
+        const reglement = `Règlement d'essai ${titre}.`;
+        const challenge = await prisma.challengeApporteur.create({
+          data: {
+            titre,
+            niveau: "temps_fort",
+            // Une seule prime par apporteur et par période : un mois par challenge.
+            debutLe: new Date(`2027-0${i + 2}-01`),
+            finLe: new Date(`2027-0${i + 2}-28`),
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: 1,
+            primeHtCents: 11100,
+            reglement,
+            reglementSha256: sha256(reglement),
+            statut: "publie",
+            publieAt: new Date("2027-01-25T00:00:00Z"),
+            acceptationRequise: true,
+          },
+          select: { id: true },
+        });
+        challengesCrees.push(challenge.id);
+        const commission = await prisma.commissionApporteur.create({
+          data: {
+            apporteurId: a.id,
+            factureId: randomUUID(),
+            activite: "prime_challenge",
+            factureHtCents: 0,
+            montantCents: 11100,
+            statut: "due",
+            autofactureNumero: numero,
+            autofactureEmiseAt: new Date("2027-03-10T10:00:00Z"),
+          },
+          select: { id: true },
+        });
+        await prisma.challengePrime.create({
+          data: {
+            challengeId: challenge.id,
+            apporteurId: a.id,
+            statut: "validee",
+            atteintLe: new Date(`2027-0${i + 2}-03`),
+            nbJournees: 1,
+            preuves: [],
+            montantHtCents: 11100,
+            commissionId: commission.id,
+          },
+        });
+      }
+    }
+
+    const { default: Page } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/mes-commissions/page");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    for (const [a, b] of [
+      [moi, autre],
+      [autre, moi],
+    ] as const) {
+      const html = renderToStaticMarkup(
+        (await Page({
+          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
+        })) as React.ReactElement,
+      );
+      for (const titre of titres.get(a.id)!) expect(html).toContain(titre);
+      for (const titre of titres.get(b.id)!) expect(html).not.toContain(titre);
+      expect(html).not.toContain(b.id);
+    }
   });
 });

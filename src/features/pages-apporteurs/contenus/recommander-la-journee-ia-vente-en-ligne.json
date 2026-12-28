@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-vente-en-ligne",
-  "titre": "Présenter La Journée IA à un vendeur en ligne",
+  "titre": "Apporteur d'affaires : La Journée IA et la vente en ligne",
   "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : de quoi aborder qui dirige une boutique en ligne ou une marque en vente directe.",
   "h1": "Présenter La Journée IA à un vendeur en ligne",
   "h1Accent": "ligne",
+  "accroche": "Présenter l'IA à un vendeur en ligne intimide ; parlez plutôt colis, retours et ressaisies, sans rien avoir à vendre.",
   "reponse": "Demandez ce qui se passe après le clic de l'acheteur : saisies, colis, retours, relevés des plateformes. Si le dirigeant y perd du temps, proposez de l'introduire auprès d'Axion-IA.com.",
   "fil": "Auprès d'un vendeur en ligne",
   "misAJour": "2026-12-27",
@@ -107,7 +108,7 @@
       "accent": "fabricant",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -120,10 +121,22 @@
             "citation": "Les avis sont lus et regroupés par sujet pour chaque produit"
           }
         ],
-        "paragraphes": [
-          "Il cumule deux métiers : produire, puis expédier à des particuliers. Les commandes à l'unité s'ajoutent à celles des distributeurs, avec leurs réclamations et leurs relevés.",
-          "Les avis d'acheteurs l'intéressent souvent : une notice confuse ou un emballage fragile se corrigent à l'atelier.",
-          "La vente à distance sur catalogue spécialisé porte le code d'activité 47.91B. Un fabricant qui vend aussi en direct peut être classé ailleurs."
+        "cartes": [
+          {
+            "titre": "Deux métiers à la fois",
+            "texte": "Produire puis expédier à des particuliers : commandes à l'unité, réclamations et relevés s'ajoutent à ceux des distributeurs.",
+            "dessin": "atelier"
+          },
+          {
+            "titre": "Les avis d'acheteurs",
+            "texte": "Une notice confuse ou un emballage fragile se repèrent dans les avis, puis se corrigent à l'atelier.",
+            "dessin": "ecran"
+          },
+          {
+            "titre": "Le code d'activité",
+            "texte": "La vente à distance sur catalogue spécialisé porte le code 47.91B ; un fabricant peut être classé ailleurs.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -150,25 +163,28 @@
           {
             "titre": "Un fabricant de linge de maison",
             "texte": "Son site envoie des paquets à des particuliers pendant que l'atelier sert les magasins.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un distributeur de pièces détachées",
             "texte": "Références nombreuses, retours pour erreur de modèle et stock à tenir à jour partout.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Une créatrice de bougies",
             "texte": "Elle fabrique, emballe et répond elle-même aux messages, le soir.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "table"
           }
         ]
       }
     },
     {
       "id": "phrase",
-      "intertitre": "Comment résumer votre proposition sans rien promettre ?",
+      "intertitre": "Comment résumer votre proposition ?",
       "accent": "proposition",
       "fond": "sable",
       "bloc": {
@@ -248,6 +264,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment suivre ce vendeur après l'échange ?",
+    "accent": "suivre",
+    "espace": "Notez la boutique dans votre espace une fois que la personne qui la dirige accepte d'être contactée.",
+    "pageWeb": "Habitué aux sites marchands, ce dirigeant découvre en ligne votre page et le bouton pour vous écrire directement.",
+    "carte": "Sur un salon ou chez un fabricant, une carte à imprimer prolonge la conversation au-delà du stand et des cartons."
+  },
   "liens": [
     {
       "type": "cas",
@@ -290,6 +313,88 @@
   "appel": {
     "intertitre": "Un marchand en ligne vous raconte-t-il ses soirées de colis ?",
     "accent": "colis",
-    "texte": "Un rendez-vous suffit pour parler de sa boutique et savoir comment la déclarer."
-  }
+    "texte": "Prenez rendez-vous pour parler de sa boutique et savoir comment la déclarer."
+  },
+  "challenges": {
+    "intertitre": "Les boutiques en ligne comptent pour un challenge ?",
+    "accent": "challenge",
+    "texte": "Vos connaissances du commerce en ligne peuvent vous rapporter une prime en plus : un challenge publie son règlement, retient des Journées IA facturées puis réglées, et vous laisse libre d'y prendre part."
+  },
+  "premierClient": {
+    "intertitre": "Où rencontrer un vendeur en ligne ?",
+    "accent": "en ligne",
+    "connaissances": "Une boutique en ligne de votre région vous a marqué ? Un proche qui connaît son fondateur peut lui remettre le flyer.",
+    "visites": "Derrière un site, il y a un entrepôt ou un bureau. Allez-y en personne et parlez fiches produits et service client, flyer en main."
+  },
+  "questionsIntertitre": "Que demander à un vendeur en ligne ?",
+  "questions": [
+    {
+      "question": "Comment proposer une aide sur l'IA à un e-commerçant ?",
+      "reponse": "Demandez ce qui lui prend le plus de temps après une commande, comme les retours ou les saisies, puis proposez de le présenter à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Une agence marketing peut-elle devenir apporteur d'affaires pour ses clients boutiques en ligne ?",
+      "reponse": "Oui : aucune exclusivité n'est demandée. Obtenez l'accord du client, signalez votre relation d'affaires à Axion-IA.com et gardez votre prestation à part.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quelle somme pour une boutique en ligne qui prend La Journée IA sur ma recommandation ?",
+      "reponse": "{{formuleCourte}} La somme est due une fois la facture entièrement payée par la boutique.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA s'adresse-t-elle à une petite marque qui vend sur internet ?",
+      "reponse": "Oui, elle convient à une marque avec une équipe comme à une structure plus petite : la journée se tient dans ses locaux, avec les personnes concernées.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il être développeur web pour recommander La Journée IA à un marchand ?",
+      "reponse": "Non. Vous n'installez rien et ne réparez rien : vous signalez un dirigeant qui accepte d'être contacté, et Axion-IA.com traite l'offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un préparateur de commandes indépendant peut-il présenter ses clients en ligne ?",
+      "reponse": "Oui avec un SIREN actif et l'accord du client. Déclarez l'entreprise depuis votre espace : elle vous est alors réservée 60 jours.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }

@@ -33,6 +33,8 @@ vi.mock("@/lib/prisma", () => ({
           (c) => c["statut"] === "publie" && c["annonceDecision"] === "a_envoyer",
         );
       },
+      findUnique: async (a: { where: { id: string } }) =>
+        h.challenges.find((c) => c["id"] === a.where.id) ?? null,
       updateMany: async (a: { where: Ligne; data: Ligne }) => {
         let count = 0;
         for (const c of h.challenges)
@@ -274,6 +276,18 @@ describe("jamais d'annonce sans décision", () => {
   });
 });
 
+describe("suspension pendant la vague", () => {
+  it("suspendu pendant le passage : plus aucun envoi", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.pendantLePassage = () => {
+      h.challenges[0]!["suspenduLe"] = new Date();
+    };
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toHaveLength(0);
+  });
+});
+
 describe("la date", () => {
   it("la veille du jour d'annonce : rien, et la décision reste « a_envoyer »", async () => {
     challenge();
@@ -480,6 +494,16 @@ describe("la forme de l'envoi", () => {
     expect(p["origine"]).toBe("console");
     expect(p["lien"]).toBe(`https://exemple.test/dossier/${id(1)}`);
     expect(p["prenom"]).toBe("Prenom1");
+  });
+  it("G5 : accord demandé par le règlement, niveaux allumés : la charge le dit ; sinon, absent", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    challenge({
+      reglement: "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.",
+    });
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois[0]!["payload"]).toMatchObject({ accordDemande: true });
+    vi.unstubAllEnvs();
   });
   it("31 destinataires : 30 envois et une alerte ; le dernier au passage suivant, sans doublon", async () => {
     challenge();

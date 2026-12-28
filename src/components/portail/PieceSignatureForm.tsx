@@ -30,8 +30,9 @@
  */
 
 import { estEmailSimple } from "@/lib/email-simple";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
+import { useErreurChamp } from "@/components/portail/useErreurChamp";
 
 export interface LigneAffichee {
   designation: string;
@@ -118,15 +119,12 @@ function avecDependances(
   autos: OffreAffichee["automatisations"],
   courant: readonly string[],
 ): string[] {
-  const parCode = new Map(autos.map((a) => [a.code, a]));
   const res = new Set(courant);
-  const pile = [code];
-  while (pile.length > 0) {
-    const c = pile.pop()!;
-    if (res.has(c) && c !== code) continue;
+  const ajouter = (c: string): void => {
     res.add(c);
-    for (const d of parCode.get(c)?.dependDe ?? []) if (!res.has(d)) pile.push(d);
-  }
+    autos.find((a) => a.code === c)?.dependDe.forEach((d) => res.has(d) || ajouter(d));
+  };
+  ajouter(code);
   return [...res];
 }
 
@@ -138,16 +136,9 @@ function sansDependants(
 ): string[] {
   const res = new Set(courant);
   res.delete(code);
-  let change = true;
-  while (change) {
-    change = false;
-    for (const a of autos) {
-      if (res.has(a.code) && a.dependDe.some((d) => !res.has(d))) {
-        res.delete(a.code);
-        change = true;
-      }
-    }
-  }
+  // Une passe par automatisation suffit : chacune retire au moins un dépendant, ou plus rien.
+  for (const _ of autos)
+    for (const a of autos) if (a.dependDe.some((d) => !res.has(d))) res.delete(a.code);
   return [...res];
 }
 
@@ -262,7 +253,9 @@ export interface PieceSignatureFormProps {
     choix?: ChoixFormules;
     declaration?: { nom: string; fonction: string; pouvoirEngager: boolean };
   }) => Promise<
-    { ok: true; signatureId: string; statutSignature: string } | { ok: false; message: string }
+    | { ok: true; signatureId: string; statutSignature: string }
+    /** `champ` ou, à défaut, `raison` désigne le champ à corriger, quand il y en a un. */
+    | { ok: false; message: string; raison?: string; champ?: string }
   >;
   /**
    * Présente = la pièce se signe avec un code à usage unique reçu par e-mail
@@ -270,7 +263,9 @@ export interface PieceSignatureFormProps {
    */
   demanderCodeAction?: (input: {
     token: string;
-  }) => Promise<{ ok: true; destinataireMasque: string } | { ok: false; message: string }>;
+  }) => Promise<
+    { ok: true; destinataireMasque: string } | { ok: false; raison: string; message: string }
+  >;
 }
 
 /** Cellule chiffrée en mode carte : étiquette à gauche (attribut `data-label`), valeur à droite. */
@@ -315,9 +310,8 @@ export function PieceSignatureForm({
   const [modeAccessible, setModeAccessible] = useState(false);
   const [consent, setConsent] = useState(false);
   const [cgvOk, setCgvOk] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [signe, setSigne] = useState(false);
-  const [enCours, startTransition] = useTransition();
+  const { enCours, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   // 🔴 Le bouton reste inactif tant que le consentement n'est pas donné ET que
   // la modalité choisie n'a pas produit ce qu'elle doit produire. Sans le second
@@ -353,26 +347,17 @@ export function PieceSignatureForm({
   const maintenanceEffective =
     formule !== "achat" ? false : maintenanceObligatoire ? true : maintenance;
 
-  const choix: ChoixFormules | null = useMemo(() => {
-    if (formule === null) return null;
-    if (formule === "abonnement") {
-      if (periode === null) return null;
-      return {
-        formule,
-        automatisationsRetenues: autos,
-        maintenanceRetenue: null,
-        periodiciteMois: periode,
-      };
-    }
-    if (maintenanceEffective === null) return null;
-    if (maintenanceEffective && periode === null) return null;
-    return {
-      formule,
-      automatisationsRetenues: autos,
-      maintenanceRetenue: maintenanceEffective,
-      periodiciteMois: maintenanceEffective ? periode : null,
-    };
-  }, [formule, autos, periode, maintenanceEffective]);
+  // Abonnement ou maintenance retenue : la durée payée d'avance est à choisir.
+  const avecPeriode = formule === "abonnement" || maintenanceEffective === true;
+  const choix: ChoixFormules | null =
+    formule === null || maintenanceEffective === null || (avecPeriode && periode === null)
+      ? null
+      : {
+          formule,
+          automatisationsRetenues: autos,
+          maintenanceRetenue: formule === "abonnement" ? null : maintenanceEffective,
+          periodiciteMois: avecPeriode ? periode : null,
+        };
   const cleChoix = choix === null ? null : JSON.stringify(choix);
 
   const apercuAction = formules?.apercuAction;
@@ -383,10 +368,10 @@ export function PieceSignatureForm({
       if (annule) return;
       if (res.ok) {
         setRecap({ cle: cleChoix, valeur: res.recap });
-        setErreur(null);
+        signaler();
       } else {
         setRecap(null);
-        setErreur(res.message);
+        signaler(res.message);
       }
     });
     return () => {
@@ -409,17 +394,29 @@ export function PieceSignatureForm({
 
   function demanderCode() {
     if (demanderCodeAction === undefined) return;
-    setErreur(null);
+    signaler();
     startEnvoiCode(async () => {
-      const res = await demanderCodeAction({ token });
+      // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
+      // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
+      // le serveur traduit `envoi_impossible` en `code_indisponible`.
+      // Réponse perdue en route : le code est peut-être parti, on ne dit donc pas le contraire.
+      const res = await demanderCodeAction({ token }).catch(() => ({
+        ok: false as const,
+        raison: "code_indisponible",
+        message:
+          "Nous n'avons pas pu confirmer l'envoi du code. Vérifiez votre messagerie ou réessayez dans quelques minutes.",
+      }));
       if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
-      else setErreur(res.message);
+      else {
+        if (res.raison === "code_indisponible") setCodeEnvoyeA(null);
+        signaler(res.message);
+      }
     });
   }
 
   function soumettre() {
-    setErreur(null);
-    startTransition(async () => {
+    signaler();
+    demarrer(async () => {
       const res = await signerAction({
         token,
         methode: modeAccessible ? "confirmation_accessible" : "trace",
@@ -444,7 +441,7 @@ export function PieceSignatureForm({
         ...(formules !== undefined && choix !== null ? { choix } : {}),
       });
       if (res.ok) setSigne(true);
-      else setErreur(res.message);
+      else signaler(res.message, res.champ ?? res.raison);
     });
   }
 
@@ -777,7 +774,7 @@ export function PieceSignatureForm({
             </fieldset>
           )}
 
-          {(formule === "abonnement" || (formule === "achat" && maintenanceEffective === true)) && (
+          {avecPeriode && (
             <fieldset className="mt-5">
               <legend className="text-fg-soft text-sm">Durée payée d&apos;avance</legend>
               <div className="text-fg mt-2 space-y-2 text-sm">
@@ -918,6 +915,7 @@ export function PieceSignatureForm({
                 type="checkbox"
                 checked={cgvOk}
                 onChange={(e) => setCgvOk(e.target.checked)}
+                {...lier("cgv_non_acceptees")}
                 disabled={enCours}
                 className="mt-1"
               />
@@ -992,6 +990,7 @@ export function PieceSignatureForm({
               maxLength={200}
               value={nomSaisi}
               onChange={(e) => setNomSaisi(e.target.value)}
+              {...lier("nom_invalide")}
               className="border-border-field mt-1 min-h-12 w-full rounded border px-3 text-sm"
             />
             <label className="text-fg mt-3 block text-sm" htmlFor="declaration-fonction">
@@ -1004,6 +1003,7 @@ export function PieceSignatureForm({
               maxLength={200}
               value={fonctionSaisie}
               onChange={(e) => setFonctionSaisie(e.target.value)}
+              {...lier("fonction_invalide")}
               className="border-border-field mt-1 min-h-12 w-full rounded border px-3 text-sm"
             />
             <label className="text-fg mt-4 flex items-start gap-3 text-sm">
@@ -1011,6 +1011,7 @@ export function PieceSignatureForm({
                 type="checkbox"
                 checked={pouvoirOk}
                 onChange={(e) => setPouvoirOk(e.target.checked)}
+                {...lier("pouvoir_non_declare")}
                 className="mt-1"
               />
               <span>Je déclare avoir le pouvoir d&apos;engager la société</span>
@@ -1049,17 +1050,14 @@ export function PieceSignatureForm({
               maxLength={6}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              {...lier("code_requis", "code_refuse")}
               disabled={enCours}
               className="border-border-field mt-1 min-h-12 w-40 rounded border px-3 text-lg tracking-widest tabular-nums"
             />
           </div>
         )}
 
-        {erreur !== null && (
-          <p role="alert" className="mt-4 text-sm text-red-700">
-            {erreur}
-          </p>
-        )}
+        {alerte("mt-4 text-sm text-error")}
 
         <button
           type="button"

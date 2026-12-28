@@ -26,8 +26,20 @@
  * - **Aucun arrondi flatteur** : la moyenne est TRONQUÉE au dixième (4,96 → 4,9,
  *   jamais 5,0). L'assiduité s'écrit en effectifs (« 1 stagiaire sur 1 »), pas
  *   en pourcentage.
+ * - **La note d'une personne n'est jamais publiée, ni déductible** (2026-12-27,
+ *   ADR 0087). La moyenne ne porte que sur des groupes COMPLETS de
+ *   `SEUIL_FIABILITE` (5) réponses : on les prend dans l'ordre stable
+ *   (`reponduAt` croissant, puis `id`), on garde les 5 × floor(n/5) premières et
+ *   on affiche ce nombre-là. Avant, elle paraissait dès la première réponse
+ *   (c'était la note d'une personne), et le passage de 5 à 6 réponses donnait la
+ *   sixième par différence. Sous 5 réponses, `satisfaction` vaut `null` et la
+ *   fiche dit simplement quand la note s'affichera. Un seul endroit décide :
+ *   `./moyenne-publique`, lu aussi par la synthèse de la page Qualiopi
+ *   (`./indicateurs-publics`). Il dit aussi quand une session restituée à une
+ *   entreprise peut entrer dans la moyenne (ADR 0086).
  * - **L'échantillon est toujours écrit**, et déclaré faible sous le même seuil
- *   de fiabilité que la console (`SEUIL_FIABILITE`, 5 observations).
+ *   de fiabilité que la console (`SEUIL_FIABILITE`). Il se lit sur les
+ *   stagiaires : une moyenne publiée repose toujours sur au moins 5 réponses.
  * - **Rien sinon** : sans accord de publication, sans session réalisée ou sans
  *   stagiaire, la fonction rend `null` et la fiche n'affiche aucun bloc.
  *
@@ -56,6 +68,14 @@
 
 import { getFormationV2 } from "@/content/formations/catalog-v2";
 import { SEUIL_FIABILITE } from "./calcul";
+import {
+  notesRetenues,
+  unitesDeLaFormation,
+  type ContexteRestitutions,
+  type ReponseNotee,
+} from "./moyenne-publique";
+
+export type { ReponseNotee };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -68,8 +88,10 @@ export interface DonneesResultatsFormation {
   readonly sessions: ReadonlyArray<{ dateDebut: Date; dateFin: Date }>;
   /** Inscriptions actives de ces sessions. */
   readonly inscriptions: ReadonlyArray<{ tauxPresencePct: number | null }>;
-  /** Notes globales /5 des questionnaires de satisfaction à chaud répondus. */
-  readonly notes: ReadonlyArray<number>;
+  /** Questionnaires de satisfaction à chaud répondus et notés (note globale /5). */
+  readonly reponses: ReadonlyArray<ReponseNotee>;
+  /** Sessions restituées à une entreprise (ADR 0086). `null` ou absent : aucune. */
+  readonly restitutions?: ContexteRestitutions | null;
   /** Seuil de présence (configuration `seuil_presence_pct`). */
   readonly seuilPresencePct: number;
   /** Instant du calcul — affiché comme date de mise à jour. */
@@ -81,7 +103,11 @@ export interface ResultatsPublicsFormation {
   /** Stagiaires ACCUEILLIS (inscrits non sortis) — jamais « formés ». */
   readonly nbStagiaires: number;
   readonly periode: { readonly debut: Date; readonly fin: Date };
-  /** `null` tant qu'aucun questionnaire noté n'est revenu. */
+  /**
+   * `null` sous `SEUIL_FIABILITE` réponses. `nbReponses` est le nombre de
+   * réponses RETENUES, pas le nombre de réponses reçues. Multiple de 5, sauf
+   * si des sessions restituées à une entreprise y entrent, entières (ADR 0086).
+   */
   readonly satisfaction: { readonly moyenneSur5: number; readonly nbReponses: number } | null;
   /**
    * `null` si un taux de présence manque : on ne publie pas une assiduité
@@ -100,6 +126,14 @@ export interface ResultatsPublicsFormation {
 /** Tronque au dixième, vers le bas : jamais d'arrondi qui embellit. */
 export function tronquerAuDixieme(x: number): number {
   return Math.floor(x * 10 + 1e-9) / 10;
+}
+
+/** Les notes de la moyenne d'UNE formation (règle : `./moyenne-publique`). Vide : aucune moyenne. */
+export function notesPubliables(
+  reponses: ReadonlyArray<ReponseNotee>,
+  restitutions: ContexteRestitutions | null = null,
+): number[] {
+  return notesRetenues(unitesDeLaFormation(reponses, restitutions), restitutions);
 }
 
 /**
@@ -159,7 +193,7 @@ export function construireResultatsPublics(
   const debut = new Date(Math.min(...d.sessions.map((s) => s.dateDebut.getTime())));
   const fin = new Date(Math.max(...d.sessions.map((s) => s.dateFin.getTime())));
 
-  const notes = d.notes.filter((n) => Number.isFinite(n) && n >= 1 && n <= 5);
+  const notes = notesPubliables(d.reponses, d.restitutions);
   const satisfaction =
     notes.length === 0
       ? null
@@ -184,9 +218,9 @@ export function construireResultatsPublics(
     periode: { debut, fin },
     satisfaction,
     assiduite,
-    echantillonFaible:
-      d.inscriptions.length < SEUIL_FIABILITE ||
-      (satisfaction !== null && satisfaction.nbReponses < SEUIL_FIABILITE),
+    // Une satisfaction publiée porte toujours sur au moins 5 réponses : seul le
+    // nombre de stagiaires peut encore rendre l'échantillon trop faible.
+    echantillonFaible: d.inscriptions.length < SEUIL_FIABILITE,
     calculeLe: d.calculeLe,
   };
 }

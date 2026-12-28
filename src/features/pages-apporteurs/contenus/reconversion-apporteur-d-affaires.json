@@ -1,12 +1,13 @@
 {
   "slug": "reconversion-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Reconversion : l'apport d'affaires, un bon début ?",
-  "description": "Vous changez de métier : ce que l'apport d'affaires peut être à côté de votre projet, son point faible, et ce que le contrat demande.",
+  "titre": "Reconversion : devenir apporteur d'affaires",
+  "description": "Vous changez de métier : comment l'apport d'affaires accompagne votre projet, ce que votre passé apporte, et les premiers pas avec Axion-IA.com.",
   "h1": "Reconversion : l'apport d'affaires, un bon début ?",
   "h1Accent": "Reconversion",
-  "reponse": "C'est un premier pas possible à côté d'un projet, pas un nouveau métier tout trouvé. Le point faible est connu : il faut connaître des dirigeants.",
-  "chapo": "Autant le dire tout de suite : sans personne à appeler, cette activité reste une fiche vide.",
+  "accroche": "Changer de métier laisse souvent sans repère ni support : votre ancien réseau redevient un point de départ concret.",
+  "reponse": "C'est un premier pas possible à côté d'un projet, sans frais d'entrée ni exclusivité. Votre ancien métier vous a donné des contacts : c'est par eux que vous commencez.",
+  "chapo": "Un carnet d'adresses, du temps choisi et une offre simple à citer : voilà votre point de départ.",
   "fil": "Reconversion",
   "illustration": {
     "nom": "table",
@@ -35,17 +36,17 @@
         "points": [
           "Des clients, fournisseurs ou confrères dont vous avez gardé la confiance.",
           "Un vocabulaire de terrain qui permet de comprendre une difficulté à demi-mot.",
-          "Une idée juste du temps perdu en ressaisies dans votre ancien secteur."
+          "Une idée juste du poids des ressaisies dans votre ancien secteur."
         ]
       }
     },
     {
       "id": "faible",
-      "intertitre": "Quel est le point faible ?",
-      "accent": "faible",
+      "intertitre": "Quel atout pèse le plus ?",
+      "accent": "atout",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -62,9 +63,17 @@
             "ref": "A.3"
           }
         ],
-        "paragraphes": [
-          "Le carnet. Si vous ne connaissez aucun responsable capable de décider, personne ne sera inscrit et aucune commission ne naîtra.",
-          "Le contrat n'impose pas de résultat, ce qui ne vous en apporte aucun. Ne bâtissez pas votre budget sur cette activité."
+        "cartes": [
+          {
+            "titre": "Votre carnet",
+            "texte": "Les responsables capables de décider que vous connaissez déjà : voilà la première ressource de cette activité.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Votre rythme",
+            "texte": "Le contrat ne fixe ni objectif ni horaires : vous avancez à côté de votre formation ou de votre recherche.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -74,7 +83,7 @@
       "accent": "50",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -86,9 +95,17 @@
             "citation": "a effectivement rencontré ou joint un"
           }
         ],
-        "paragraphes": [
-          "La question utile n'est pas l'âge : qui vous ouvre encore sa porte ? Une longue carrière laisse souvent des relations que les débuts ne donnent pas.",
-          "Personne ne vous promet que ces relations achèteront. Listez-les avant de vous engager dans des démarches."
+        "cartes": [
+          {
+            "titre": "Après 50 ans",
+            "texte": "Une longue carrière laisse souvent des relations que les débuts ne donnent pas : qui vous ouvre encore sa porte ?",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Votre liste",
+            "texte": "Notez ces personnes avant toute démarche : elles sont votre point de départ.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -166,7 +183,7 @@
       "accent": "structure",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -179,9 +196,17 @@
             "citation": "L'Apporteur supporte seul ses frais"
           }
         ],
-        "paragraphes": [
-          "Oui pour signer : un SIREN actif est demandé. Aucun droit d'entrée ne s'ajoute, mais vos frais restent à votre charge.",
-          "Si votre projet principal prévoit déjà une immatriculation, voyez si elle peut porter cette activité avant d'en créer une autre."
+        "cartes": [
+          {
+            "titre": "Un SIREN actif",
+            "texte": "Il est demandé pour signer avec Axion-IA.com. Aucun droit d'entrée ne s'ajoute.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Une immatriculation prévue",
+            "texte": "Si votre projet principal en prévoit une, voyez si elle peut porter cette activité.",
+            "dessin": "relais"
+          }
         ]
       }
     },
@@ -230,12 +255,14 @@
           {
             "titre": "Une entreprise de conditionnement",
             "texte": "Lots, étiquettes et bons à préparer pour plusieurs donneurs d'ordre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une régie de quartier",
             "texte": "Chantiers d'entretien, habitants à informer et comptes à rendre aux financeurs.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -271,8 +298,59 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quels outils pour ce nouveau départ ?",
+    "accent": "départ",
+    "espace": "Retrouvez dans un même espace personnel les fiches à remettre et les entreprises issues de votre ancien métier.",
+    "pageWeb": "Pendant votre reconversion, une page à votre nom explique votre nouvelle activité aux anciens clients et confrères.",
+    "carte": "Reprenez contact avec une carte à imprimer : elle évite de raconter tout votre virage à chaque retrouvaille."
+  },
+  "premierClient": {
+    "intertitre": "Qui, de votre ancien métier, peut vous écouter ?",
+    "accent": "ancien métier",
+    "connaissances": "Vos anciens clients et confrères connaissent votre sérieux. Dites-leur ce que vous faites maintenant et montrez un flyer.",
+    "visites": "Visitez les entreprises du secteur que vous quittez : vous parlez leur langue. C'est votre meilleur atout pour présenter un flyer."
+  },
   "questionsIntertitre": "Que se demande-t-on en changeant de voie ?",
   "questions": [
+    {
+      "question": "Peut-on se reconvertir comme apporteur d'affaires sans diplôme commercial ?",
+      "reponse": "Oui. Aucun diplôme n'est demandé par le contrat : il faut un SIREN actif, et des responsables que vous avez rencontrés ou joints.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que puis-je recommander pendant ma reconversion professionnelle ?",
+      "reponse": "La Journée IA d'Axion-IA.com : une journée chez l'entreprise, avec audit le matin et formation de l'équipe l'après-midi, à un prix public.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne une personne en reconversion quand son contact achète ?",
+      "reponse": "{{formuleCourte}} La commission est due quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
     {
       "question": "Puis-je mettre l'activité en pause pendant une formation ?",
       "reponse": "Oui. Une absence d'activité, quelle que soit sa durée, n'est pas un manquement au contrat.",
@@ -285,13 +363,32 @@
       ]
     },
     {
-      "question": "Et si mon nouveau projet prend toute la place ?",
-      "reponse": "Chaque partie peut arrêter le contrat sans donner de motif, par courriel, avec un préavis.",
+      "question": "Puis-je arrêter si ma reconversion prend toute la place ?",
+      "reponse": "Oui : chaque partie peut mettre fin au contrat sans donner de motif, par courriel, avec 30 jours de préavis.",
       "sources": [
         {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment démarrer l'apport d'affaires pendant un bilan de compétences ?",
+      "reponse": "Listez vos anciens contacts dirigeants, prenez rendez-vous avec Axion-IA.com, lisez le contrat, puis choisissez à qui demander des nouvelles en premier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un demandeur d'emploi qui se reconvertit doit-il prévenir France Travail ?",
+      "reponse": "Demandez à France Travail l'effet de ce projet sur vos droits avant de signer : votre situation est personnelle. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -316,9 +413,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Envie de tester votre carnet avant de vous lancer ?",
+    "intertitre": "Envie de tester votre carnet avec nous ?",
     "accent": "tester",
-    "texte": "Un rendez-vous sert à comparer votre liste de contacts avec ce que le contrat attend."
+    "texte": "Prenez rendez-vous : nous comparons ensemble votre liste de contacts avec ce que le contrat attend."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un challenge pour lancer votre nouveau départ ?",
+    "accent": "challenge",
+    "texte": "Changer de métier demande de l'élan. Les challenges en donnent : une période datée, des Journées IA payées à atteindre et une prime au bout, si vous choisissez d'y participer."
+  }
 }

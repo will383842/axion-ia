@@ -1,10 +1,11 @@
 {
   "slug": "situation-type-agent",
-  "titre": "Comment glisser une présentation dans sa tournée ?",
-  "description": "Exemple type : un représentant qui fait sa tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
+  "titre": "Apporteur d'affaires : présenter entre deux visites",
+  "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
   "h1": "Comment glisser une présentation dans sa tournée ?",
   "h1Accent": "tournée",
-  "reponse": "Le représentant pose une question au responsable qu'il visite, puis déclare l'entreprise si la réponse est oui. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
+  "accroche": "Votre tournée vous mène chez des responsables, mais ajouter une offre vous encombre : posez simplement une question.",
+  "reponse": "L'agent indépendant pose une question au responsable visité, puis déclare l'entreprise si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
   "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
   "fil": "La présentation en tournée",
   "misAJour": "2026-12-27",
@@ -57,7 +58,7 @@
           },
           {
             "titre": "Le rendez-vous convenu",
-            "texte": "Il suffit que la rencontre soit fixée pendant la réservation, même si elle a lieu plus tard.",
+            "texte": "L'entreprise fixe elle-même la rencontre pendant la réservation, même pour plus tard.",
             "origine": "page-du-site",
             "dessin": "agenda"
           }
@@ -81,22 +82,26 @@
           {
             "titre": "Un site de production agroalimentaire",
             "texte": "Traçabilité, fiches de lot et consignes à diffuser à plusieurs équipes.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une plateforme de distribution",
             "texte": "Réceptions, préparations et réclamations suivies par des responsables différents.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une mairie et ses services",
             "texte": "Courriers, délibérations à préparer et agents qui découvrent ces outils.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un artisan boulanger",
             "texte": "Des commandes de fêtes notées à la main et des messages en attente.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -141,7 +146,7 @@
       "intertitre": "Qu'ajoute cette question à ses revenus de tournée ?",
       "accent": "question",
       "fond": "mocha",
-      "chapo": "La somme vient en plus, seulement pour une entreprise qui commande et règle.",
+      "chapo": "La somme s'ajoute à ce que la tournée rapporte déjà.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -163,7 +168,7 @@
       "accent": "plus tard",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -171,18 +176,39 @@
             "citation": "peut déclarer à nouveau la même entreprise en indiquant un **nouveau contact**"
           }
         ],
-        "paragraphes": [
-          "Si la réservation arrive à son terme sans rendez-vous, il peut déclarer de nouveau cet établissement, à condition d'indiquer un nouveau contact postérieur à cette fin.",
-          "Une entreprise devenue cliente, elle, ne peut plus être déclarée une seconde fois : la société la connaît désormais."
+        "cartes": [
+          {
+            "titre": "Sans rendez-vous",
+            "texte": "Si la réservation arrive à son terme, il peut redéclarer l'établissement après un nouveau contact.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Devenue cliente",
+            "texte": "Ses autres commandes prévues à la grille comptent aussi, pendant la durée écrite au contrat.",
+            "dessin": "accord"
+          }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Qu'est-ce qui inquiète un représentant ?",
+  "vitrine": {
+    "intertitre": "Qu'emporter dans la prochaine tournée ?",
+    "accent": "tournée",
+    "espace": "Entre deux adresses, ouvrez votre espace et inscrivez le responsable qui accepte d'être contacté au sujet de l'IA.",
+    "pageWeb": "Après votre passage, le chef d'atelier transmet votre page à sa direction, qui sait ainsi d'où vient l'idée.",
+    "carte": "La commande prise, laissez une carte à imprimer à côté de vos références habituelles, sans alourdir la visite."
+  },
+  "premierClient": {
+    "intertitre": "Que laisser à chaque étape de la tournée ?",
+    "accent": "la tournée",
+    "connaissances": "Le client qui vous offre toujours un café a du temps pour vous. Après sa commande, montrez-lui le flyer de La Journée IA.",
+    "visites": "Entre deux clients, arrêtez-vous dans une entreprise voisine. Vous êtes déjà sur la route : ce flyer ne vous coûte aucun détour."
+  },
+  "questionsIntertitre": "Qu'est-ce qui inquiète un agent en tournée ?",
   "questions": [
     {
       "question": "Le client risque-t-il de mêler cette offre à ma gamme ?",
-      "reponse": "Le représentant ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
+      "reponse": "L'agent ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
       "sources": [
         {
           "type": "site",
@@ -193,12 +219,56 @@
     },
     {
       "question": "Que faire si le chef d'atelier n'est pas le décideur ?",
-      "reponse": "La fiche désigne la personne rencontrée. Un autre représentant de l'établissement peut ensuite tenir le rendez-vous.",
+      "reponse": "La fiche désigne la personne rencontrée. Une autre personne de l'établissement peut ensuite tenir le rendez-vous.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "la personne déclarée ou toute autre personne agissant pour cet établissement"
+        }
+      ]
+    },
+    {
+      "question": "Un agent multicartes peut-il ajouter une carte d'apporteur d'affaires ?",
+      "reponse": "Oui, notre contrat n'exige aucune exclusivité. Vérifiez vos mandats ; si vous êtes VRP salarié, demandez l'accord de l'employeur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA à un acheteur pendant une visite commerciale ?",
+      "reponse": "Une fois la commande prise, demandez si sa direction réfléchit à l'IA et si elle accepterait qu'Axion-IA.com la contacte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien une présentation faite en tournée rapporte-t-elle ?",
+      "reponse": "{{formuleCourte}} Le suivi se lit dans l'espace apporteur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un second SIREN pour devenir apporteur quand on est déjà indépendant ?",
+      "reponse": "Pas forcément : il faut un SIREN actif. Vérifiez que votre activité déclarée peut porter cet apport avant d'en créer une autre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -223,9 +293,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Votre prochaine étape emploie plusieurs équipes ?",
+    "intertitre": "Votre prochain client visité a plusieurs équipes ?",
     "accent": "équipes",
-    "texte": "Réservez un rendez-vous, puis étudiez le contrat avant d'en dire un mot en tournée."
+    "texte": "Prenez rendez-vous, puis lisez le contrat avant d'en dire un mot en tournée."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un challenge glissé entre deux visites ?",
+    "accent": "challenge",
+    "texte": "Sur sa tournée, cet agent peut viser aussi la prime d'un challenge, selon son règlement : il lit les dates dans son espace, puis présente les entreprises qu'il visite déjà."
+  }
 }

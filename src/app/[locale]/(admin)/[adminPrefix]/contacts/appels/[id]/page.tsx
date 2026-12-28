@@ -13,7 +13,15 @@ import { markInboxRead } from "@/features/admin-inbox/reads";
 import { auth } from "@/auth";
 import { AdminPageHeader, AdminButton, AdminBadge } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
+import {
+  gardeLectureAppels,
+  masqueLesCandidats,
+  peutInterdireReservation,
+} from "@/features/admin-calendly/acces";
+import {
+  LIBELLE_CRENEAU_MASQUE,
+  reservationsDeCandidats,
+} from "@/features/admin-calendly/candidats";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
 import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
@@ -55,6 +63,7 @@ import { lireContratEnvoyeLeUn } from "@/features/apporteurs-reseau/contrat-envo
 // usages AFFICHÉS sont concernés — la `key` React et les valeurs passées en
 // `initial` à CalendlyEventEditor restent en ISO (attendu par le formulaire).
 import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
+import { timeInParis } from "@/lib/calendar-grid";
 // Lot L5b (2026-10-04) : le type, le bouton d'origine et les réponses lisibles.
 import {
   BoutonTrameEchange,
@@ -107,7 +116,31 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
   // await-bloquant sur l'affichage : `markInboxRead` ne throw pas, et une
   // demande client doit s'afficher même si l'accusé de lecture échoue.
   await markInboxRead(session?.user?.id, "calendly_event", event.id);
-
+  // Créneau d'un candidat, rôle sans la rubrique apporteurs : ce qui dit QUAND, rien qui dise QUI.
+  // Avant toute autre lecture. L'accusé ci-dessus ne montre rien de la personne : sans lui, la
+  // ligne resterait « non lue » pour toujours.
+  if (masqueLesCandidats(acces.role) && (await reservationsDeCandidats([event])).has(event.id)) {
+    return (
+      <>
+        <AdminPageHeader
+          title={LIBELLE_CRENEAU_MASQUE}
+          description={
+            event.startTime
+              ? `Le ${formatDateFr(event.startTime)} à ${timeInParis(event.startTime)}`
+              : "Heure à confirmer"
+          }
+          breadcrumbs={
+            <Link href={`/fr/${adminPrefix}/contacts/appels`} className="admin-link admin-back">
+              ← Toutes les réservations (Calendly)
+            </Link>
+          }
+        />
+        <p className="mt-[var(--space-admin-4)]">
+          Statut : {STATUS_LABEL[event.status] ?? event.status}
+        </p>
+      </>
+    );
+  }
   const backHref = `/fr/${adminPrefix}/contacts/appels`;
   // Seulement sur un rendez-vous encore programmé : sur un appel annulé, le
   // bouton inviterait dans une salle que Calendly a déjà libérée.
@@ -158,6 +191,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
       inviteeName: event.inviteeName,
       linkedSubmissionId: event.linkedSubmissionId,
       estEchangeApporteur: estAppelApporteur(event.eventTypeName),
+      voitCandidats: !masqueLesCandidats(acces.role),
     });
   } catch (err) {
     Sentry.captureException(err, { tags: { ecran: "fiche-appel", etape: "fiches-rattachables" } });

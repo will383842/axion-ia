@@ -1,9 +1,10 @@
 {
   "slug": "revendeur-ia-ou-apporteur-d-affaires",
-  "titre": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
+  "titre": "Revendeur IA ou apporteur d'affaires ?",
   "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client.",
   "h1": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Revendre suppose de porter une offre complexe et ses risques ; apporter demande seulement de présenter une organisation.",
   "reponse": "En général, un revendeur vend en son nom et porte le service auprès du client. L'apporteur présente une organisation, puis la société qui vend fait le reste.",
   "fil": "Revendeur ou apporteur",
   "misAJour": "2026-12-27",
@@ -38,7 +39,7 @@
       "accent": "apporteur",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -55,9 +56,17 @@
             "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.**"
           }
         ],
-        "paragraphes": [
-          "Il signale une organisation susceptible d'être intéressée. Il n'achète rien, ne revend rien et n'a aucun mandat pour parler au nom de la société.",
-          "La société étudie la demande, propose, négocie, signe, facture et encaisse. L'apporteur touche une commission si la vente aboutit et que le client règle."
+        "cartes": [
+          {
+            "titre": "Vous signalez",
+            "texte": "Une organisation susceptible d'être intéressée, avec l'accord de la personne. Vous n'achetez rien et ne revendez rien.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Axion-IA.com fait le reste",
+            "texte": "La société étudie la demande, propose, signe, facture et réalise. Vous touchez la commission quand le client a payé.",
+            "dessin": "accord"
+          }
         ]
       }
     },
@@ -90,7 +99,11 @@
         ],
         "entetes": ["Sujet", "Revendeur, en général", "Apporteur chez Axion-IA.com"],
         "lignes": [
-          ["Le prix", "Il le fixe ou l'encadre selon son contrat", "Il n'en parle pas"],
+          [
+            "Le prix",
+            "Il le fixe ou l'encadre selon son contrat",
+            "Il ne le fixe pas et ne le négocie pas"
+          ],
           ["La vente", "Il la conclut lui-même", "La société la conclut"],
           ["La facture au client", "À son nom", "Au nom d'Axion-IA.com"],
           ["La livraison", "Souvent à sa charge, en tout ou partie", "À la charge d'Axion-IA.com"],
@@ -101,8 +114,8 @@
     },
     {
       "id": "limites",
-      "intertitre": "Quelles limites respecter comme apporteur ?",
-      "accent": "limites",
+      "intertitre": "Quels repères suivre comme apporteur ?",
+      "accent": "repères",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -123,10 +136,10 @@
           }
         ],
         "points": [
-          "Ne pas vous dire représentant, mandataire ou salarié de la société.",
-          "Ne promettre ni tarif, ni délai, ni effet attendu des prestations.",
-          "Renvoyer vers nous toute question sur le contenu de l'offre.",
-          "Rester hors des entretiens de vente, sauf invitation écrite que vous pouvez refuser."
+          "Vous vous présentez en votre nom, comme apporteur indépendant.",
+          "Le tarif, le délai et les effets attendus se discutent avec Axion-IA.com.",
+          "Les questions sur le contenu de l'offre nous sont renvoyées.",
+          "Les entretiens de vente sont menés par la société, sauf invitation écrite que vous restez libre de refuser."
         ]
       }
     },
@@ -183,7 +196,7 @@
       "accent": "l'affiliation",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -200,9 +213,17 @@
             "citation": "Aucun droit n'est acquis du seul fait d'une démarche non déclarée."
           }
         ],
-        "paragraphes": [
-          "L'affiliation repose d'ordinaire sur un lien suivi : un visiteur clique, commande en ligne, et le site qui l'a envoyé touche une part. Personne ne se rencontre.",
-          "L'apport d'affaires part d'une personne présentée : vous avez rencontré ou joint un responsable, puis vous déclarez son établissement. Un clic sur un lien ne vaut pas déclaration, et rien n'est acquis sans elle."
+        "cartes": [
+          {
+            "titre": "L'affiliation",
+            "texte": "Elle repose d'ordinaire sur un lien suivi : un visiteur clique et commande en ligne, sans rencontre.",
+            "dessin": "ecran"
+          },
+          {
+            "titre": "L'apport d'affaires",
+            "texte": "Il part d'une personne rencontrée ou jointe, puis d'une déclaration de son établissement dans votre espace.",
+            "dessin": "relais"
+          }
         ]
       }
     },
@@ -250,17 +271,32 @@
           {
             "titre": "Un intégrateur de logiciels de paie",
             "texte": "Il revend ses modules et garde son support, tout en signalant à part un client intéressé par l'IA.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "contrat"
           },
           {
             "titre": "Un revendeur de matériel de bureau",
             "texte": "Son catalogue ne change pas : il ajoute une simple présentation, sans acheter ni facturer nos prestations.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que reçoit l'apporteur pour travailler ?",
+    "accent": "apporteur",
+    "espace": "L'espace personnel sert à signaler des organisations et suivre vos commissions, sans catalogue ni facture client à gérer.",
+    "pageWeb": "Votre page vous présente en votre nom, comme indépendant, et non comme un revendeur chargé de chiffrer quoi que ce soit.",
+    "carte": "La carte à imprimer annonce qui vous êtes ; le prix et le contrat client restent chez Axion-IA.com."
+  },
+  "premierClient": {
+    "intertitre": "Quel matériel faut-il pour débuter ?",
+    "accent": "pour débuter",
+    "connaissances": "Pas de stock ni de démonstration à préparer. Un flyer donné à un dirigeant de votre entourage suffit pour ouvrir la discussion.",
+    "visites": "Un revendeur installe un logiciel ; vous, vous présentez un document. La visite est courte et le dirigeant le lit à son rythme."
+  },
   "questionsIntertitre": "Peut-on tenir les deux rôles à la fois ?",
   "questions": [
     {
@@ -285,17 +321,73 @@
     },
     {
       "question": "Puis-je refacturer vos prestations à mon client avec une marge ?",
-      "reponse": "Non. La société facture et encaisse seule : l'apporteur ne perçoit du client déclaré aucune rémunération.",
+      "reponse": "Non : Axion-IA.com facture elle-même le client. Votre rémunération est la commission que la société vous paie quand le client a réglé toute sa facture.",
       "sources": [
         {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "conclut, facture et encaisse seule"
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il avancer de l'argent pour recommander une offre d'IA au lieu de la revendre ?",
+      "reponse": "Non. Vous n'achetez ni licence ni stock et aucun frais d'entrée n'est demandé ; il faut seulement un SIREN actif pour signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         },
         {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Qui assure le support après la vente d'une prestation d'IA présentée par un apporteur ?",
+      "reponse": "Axion-IA.com, qui vend et réalise. L'apporteur ne porte ni installation ni dépannage et garde sa relation avec l'organisation présentée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un apporteur d'affaires en IA comparé à la marge d'un revendeur ?",
+      "reponse": "La marge dépend du contrat de revente. Chez Axion-IA.com : {{formuleCourte}}",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un intégrateur ou revendeur informatique peut-il signaler ses clients à Axion-IA.com ?",
+      "reponse": "Oui, avec l'accord du client et si vos contrats le permettent. Signalez votre relation d'affaires et gardez cette recommandation hors de votre catalogue.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quel statut choisir pour présenter des entreprises sans devenir revendeur ?",
+      "reponse": "Le contrat demande un SIREN actif, sans imposer de forme juridique. Voyez avec un conseil celle qui convient.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -322,7 +414,12 @@
   "appel": {
     "intertitre": "Hésitez-vous entre vendre et présenter ?",
     "accent": "présenter",
-    "texte": "Décrivez-nous ce que vous vendez déjà à vos clients : nous verrons ensemble quelle place l'apport peut prendre."
+    "texte": "Prenez rendez-vous et décrivez ce que vous vendez déjà : nous verrons quelle place l'apport peut prendre."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un challenge sans rien avoir à revendre ?",
+    "accent": "challenge",
+    "texte": "Un revendeur gagne sur sa marge ; vous, sur votre commission et, si le règlement du challenge est rempli, sur une prime en plus. Rien à acheter ni à stocker : seules les Journées IA payées comptent."
+  }
 }

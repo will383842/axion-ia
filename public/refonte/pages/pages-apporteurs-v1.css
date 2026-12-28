@@ -1,0 +1,325 @@
+/*
+ * Aperçus des pages de recrutement d'apporteurs (espace, page web, carte, montage). Toutes les règles sous `.p27 .aa`,
+ * aucune couleur écrite, aucune taille de caractères hors `--aa-t-*`.
+ */
+.p27 .aa .aa-ap {
+  margin: 0;
+  min-width: 0;
+  line-height: 1.3;
+}
+.p27 .aa .aa-ap p {
+  margin: 0;
+}
+.p27 .aa .aa-ap em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+.p27 .aa .aa-ap-leg {
+  font-size: var(--aa-t-petit);
+  margin-top: 12px;
+}
+.p27 .aa .aa-ap-barre {
+  display: inline-block;
+  width: 70%;
+  height: 0.5em;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+/* Espace personnel */
+.p27 .aa .aa-ap-fen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--aa-t-etiquette);
+  box-shadow: 0 14px 30px -14px var(--color-mocha);
+}
+.p27 .aa .aa-ap-haut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--color-sand);
+}
+.p27 .aa .aa-ap-haut i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-sand-deep);
+}
+.p27 .aa .aa-ap-url {
+  width: 40%;
+  height: 12px;
+  margin-left: 8px;
+  border-radius: 99px;
+  background: var(--color-paper);
+}
+.p27 .aa .aa-ap-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .aa .aa-ap-menu b {
+  width: 100%;
+}
+.p27 .aa .aa-ap-menu > span {
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* Au téléphone, une rangée de points : le mot n'est pas rendu, rien ne déborde. */
+.p27 .aa .aa-ap-mot {
+  display: none;
+}
+.p27 .aa .aa-ap-menu .aa-ap-ici {
+  background: var(--color-terracotta-on-mocha);
+}
+.p27 .aa .aa-ap-zone {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+}
+.p27 .aa .aa-ap-salut {
+  font-size: var(--aa-t-h3);
+  font-weight: 700;
+}
+.p27 .aa .aa-ap-tuiles {
+  display: grid;
+  gap: 8px;
+}
+.p27 .aa .aa-ap-tuiles p {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--color-sand);
+}
+.p27 .aa .aa-ap-ic {
+  width: 22px;
+  height: 22px;
+  color: var(--color-terracotta);
+}
+.p27 .aa .aa-ap .aa-ap-fictif {
+  margin-top: 8px;
+  font-size: var(--aa-t-etiquette);
+  text-align: right;
+}
+
+/* Page web dans un téléphone */
+.p27 .aa .aa-ap-tel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 250px);
+  min-height: 420px;
+  margin-inline: auto;
+  padding: 20px 14px;
+  border: 8px solid var(--color-mocha);
+  border-radius: 36px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--aa-t-etiquette);
+  text-align: center;
+  box-shadow: 0 14px 30px -14px var(--color-mocha);
+}
+.p27 .aa .aa-ap-tel .aa-ap-adresse {
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--color-sand);
+  overflow-wrap: anywhere;
+}
+.p27 .aa .aa-ap-tel .aa-ap-rond {
+  display: grid;
+  place-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: var(--aa-t-h3);
+  font-weight: 700;
+}
+.p27 .aa .aa-ap-titre {
+  font-weight: 800;
+  font-size: var(--aa-t-corps);
+}
+.p27 .aa .aa-ap-lignes {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.p27 .aa .aa-ap-lignes span {
+  width: 100%;
+}
+.p27 .aa .aa-ap-tel .aa-ap-bouton {
+  width: 100%;
+  margin-top: auto;
+  padding: 10px;
+  border-radius: 99px;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+
+/* Carte de visite : 85 x 55 */
+.p27 .aa .aa-ap--carte .aa-ap-cadre {
+  display: grid;
+  justify-items: center;
+  padding-block: 12px;
+}
+.p27 .aa .aa-ap-recto,
+.p27 .aa .aa-ap-verso {
+  width: min(92%, 320px);
+  aspect-ratio: 85 / 55;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: var(--aa-t-etiquette);
+  box-shadow: 0 14px 30px -14px var(--color-mocha);
+}
+.p27 .aa .aa-ap-recto {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  transform: rotate(-4deg);
+}
+.p27 .aa .aa-ap-recto b,
+.p27 .aa .aa-ap-recto b + span {
+  display: block;
+}
+.p27 .aa .aa-ap-marque {
+  font-weight: 800;
+}
+.p27 .aa .aa-ap-verso {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  transform: rotate(3deg);
+}
+.p27 .aa .aa-ap-qr {
+  display: grid;
+  grid-template-columns: repeat(7, 9px);
+  grid-auto-rows: 9px;
+}
+.p27 .aa .aa-ap-qr .aa-ap-plein {
+  background: var(--color-mocha);
+}
+.p27 .aa .aa-ap-verso p {
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--color-sand);
+}
+
+/* Montage du haut de page */
+.p27 .aa .aa-montage {
+  position: relative;
+  isolation: isolate;
+  height: 240px;
+  overflow: hidden;
+  min-width: 0;
+}
+.p27 .aa .aa-montage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 4%;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pep-or-light);
+}
+.p27 .aa .aa-montage .aa-ap--espace {
+  width: 88%;
+  margin: 12px auto 0;
+}
+.p27 .aa .aa-montage-fiche {
+  position: absolute;
+  bottom: 4px;
+  left: 2%;
+  width: 34%;
+  max-width: 200px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 14px 30px -14px var(--color-mocha);
+  transform: rotate(-5deg);
+}
+.p27 .aa .aa-montage .aa-ap--carte {
+  position: absolute;
+  right: 3%;
+  bottom: 14px;
+  width: 42%;
+}
+
+/* Les deux commissions : un filet entre les cartes, aucun signe */
+.p27 .aa .aa-filet {
+  align-self: stretch;
+  border-left: 1px solid var(--color-border);
+}
+
+@media (min-width: 900px) {
+  .p27 .aa .aa-ap--espace .aa-ap-fen {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 760px) {
+  .p27 .aa .aa-ap-corps {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    min-height: 0;
+  }
+  .p27 .aa .aa-ap-menu {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .p27 .aa .aa-ap-menu b {
+    margin-bottom: 8px;
+  }
+  .p27 .aa .aa-ap-menu > span {
+    width: auto;
+    height: auto;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+  }
+  .p27 .aa .aa-ap-mot {
+    display: contents;
+  }
+  .p27 .aa .aa-ap-menu .aa-ap-ici {
+    background: var(--color-terracotta-on-mocha);
+    color: var(--color-mocha);
+  }
+  .p27 .aa .aa-ap-tuiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .p27 .aa .aa-montage {
+    height: 420px;
+  }
+}

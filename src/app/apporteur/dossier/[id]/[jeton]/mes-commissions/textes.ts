@@ -4,6 +4,8 @@
 
 import type { EtatAffiche } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import { ADRESSE_CONTACT } from "../textes";
+
 export const TEXTES_COMMISSIONS = {
   titre: "Mes commissions",
   sousTitre: "L'état de vos présentations et de vos commissions.",
@@ -35,6 +37,9 @@ export const TEXTES_COMMISSIONS = {
   presentee: (d: string) => `Présentée le ${d}`,
   validee: (d: string) => `Validée le ${d}`,
   commission: (m: string) => `Commission : ${m} hors taxes`,
+  prime: (m: string) => `Prime : ${m} hors taxes`,
+  piecesAussi:
+    "Nous attendons aussi votre attestation de vigilance et votre justificatif d'immatriculation. Vous pouvez les déposer depuis votre espace.",
   factureDu: (n: string, d: string) => `Facture n° ${n} du ${d}`,
   avoirDu: (n: string) => `Avoir n° ${n}`,
   echeance: (d: string) => `Échéance indiquée sur la facture : ${d}`,
@@ -50,6 +55,14 @@ export const TEXTES_COMMISSIONS = {
     `Parrainage · facture n° ${n}${m ? ` · ${m} hors taxes` : ""} · ${etat}`,
 } as const;
 
+/** Versement mensuel, contrat 2.13 : « Comment lire cette page » dit la date du contrat. */
+export const COMMENT_AU_DIX: readonly string[] = TEXTES_COMMISSIONS.comment.map((l) =>
+  l.replace(
+    "nous faisons le virement au plus tard 30 jours après ce paiement.",
+    "nous faisons un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+  ),
+);
+
 export interface DonneesEtat {
   facture: string | null;
   factureLe: string | null;
@@ -58,6 +71,8 @@ export interface DonneesEtat {
   avoir: string | null;
   montant: string | null;
   motifManquant?: string | null;
+  /** La prime attend aussi des pièces : aucun délai n'est promis. */
+  piecesAttendues?: true | undefined;
 }
 
 export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
@@ -92,6 +107,14 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
       return "Annulée";
     case "retenue":
       return `Retenue.${d.avoir ? ` Un avoir n° ${d.avoir} l'annule.` : ""} Nous vous avons écrit à ce sujet.`;
+    case "facture_a_envoyer":
+      return d.piecesAttendues
+        ? `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}. Nous ferons le virement quand nous aurons aussi vos pièces.`
+        : `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT} : nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.`;
+    case "facture_a_controler":
+      return d.piecesAttendues
+        ? "Prime validée. Nous avons reçu votre facture. Nous ferons le virement quand nous aurons aussi vos pièces."
+        : "Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.";
     case "masquee":
       return null;
   }

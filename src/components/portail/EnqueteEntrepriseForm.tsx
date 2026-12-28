@@ -8,8 +8,9 @@
  * le reste facultatif — deux minutes, c'est la promesse de l'email.
  */
 
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
+import { useErreurChamp } from "./useErreurChamp";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
   { valeur: 1, libelle: "1 : Très insatisfait" },
@@ -31,18 +32,17 @@ export function EnqueteEntrepriseForm({
   const [commentaire, setCommentaire] = useState("");
   const [repondantNom, setRepondantNom] = useState("");
   const [repondantFonction, setRepondantFonction] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (note === null) {
-      setErreur("Merci de choisir une note.");
+      signaler("Merci de choisir une note.", "note");
       return;
     }
-    setErreur(null);
-    startTransition(async () => {
+    signaler();
+    demarrer(async () => {
       const result = await soumettreEnqueteEntrepriseAction({
         token,
         noteGlobale: note,
@@ -51,7 +51,7 @@ export function EnqueteEntrepriseForm({
         ...(repondantFonction.trim() !== "" ? { repondantFonction: repondantFonction.trim() } : {}),
       });
       if ("error" in result) {
-        setErreur(result.error);
+        signaler(result.error);
         return;
       }
       setEnvoye(true);
@@ -60,9 +60,9 @@ export function EnqueteEntrepriseForm({
 
   if (envoye) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-gray-900">Merci !</h2>
-        <p className="mt-2 text-sm text-gray-600">
+      <div className="border-border rounded-lg border bg-white p-6">
+        <h2 className="text-fg text-lg font-semibold">Merci !</h2>
+        <p className="text-fg-soft mt-2 text-sm">
           Votre avis est enregistré. Il alimente directement notre démarche qualité.
         </p>
       </div>
@@ -71,9 +71,9 @@ export function EnqueteEntrepriseForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-900">
-          Globalement, votre entreprise est… <span aria-hidden="true">*</span>
+      <fieldset {...lier("note")}>
+        <legend className="text-fg mb-2 text-sm font-medium">
+          Globalement, votre entreprise est…&nbsp;<span aria-hidden="true">*</span>
         </legend>
         <div className={v2027 ? "note-r" : "flex flex-col gap-2"}>
           {NOTES.map((n) => (
@@ -84,8 +84,8 @@ export function EnqueteEntrepriseForm({
                   ? undefined
                   : `flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
                       note === n.valeur
-                        ? "border-gray-900 bg-gray-50 font-medium text-gray-900"
-                        : "border-gray-200 text-gray-700 hover:border-gray-400"
+                        ? "border-mocha bg-sand text-fg font-medium"
+                        : "border-border text-fg-soft hover:border-mocha"
                     }`
               }
             >
@@ -118,52 +118,48 @@ export function EnqueteEntrepriseForm({
       </fieldset>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-gray-900">Commentaire (facultatif)</span>
+        <span className="text-fg font-medium">Commentaire (facultatif)</span>
         <textarea
           value={commentaire}
           onChange={(e) => setCommentaire(e.target.value)}
           rows={4}
           maxLength={2000}
           placeholder="La formation a-t-elle produit les effets attendus dans votre activité ?"
-          className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-gray-900 focus:outline-none"
+          className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
         />
       </label>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-900">Votre nom (facultatif)</span>
+          <span className="text-fg font-medium">Votre nom (facultatif)</span>
           <input
             type="text"
             value={repondantNom}
             onChange={(e) => setRepondantNom(e.target.value)}
             maxLength={200}
             autoComplete="name"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-gray-900 focus:outline-none"
+            className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-900">Votre fonction (facultatif)</span>
+          <span className="text-fg font-medium">Votre fonction (facultatif)</span>
           <input
             type="text"
             value={repondantFonction}
             onChange={(e) => setRepondantFonction(e.target.value)}
             maxLength={150}
             autoComplete="organization-title"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-gray-900 focus:outline-none"
+            className="border-border-field text-fg focus:border-terracotta focus:ring-terracotta rounded-lg border px-3 py-2 focus:ring-1 focus:outline-none"
           />
         </label>
       </div>
 
-      {erreur !== null && (
-        <p role="alert" className="text-sm text-red-700">
-          {erreur}
-        </p>
-      )}
+      {alerte("text-sm text-error")}
 
       <button
         type="submit"
         disabled={isPending || note === null}
-        className="rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+        className="bg-terracotta hover:bg-terracotta-deep rounded-lg px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Envoi…" : "Envoyer notre avis"}
       </button>

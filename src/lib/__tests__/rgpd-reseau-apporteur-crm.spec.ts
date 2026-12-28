@@ -8,6 +8,12 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ fiche: vi.fn(), crm: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurListeInterlocuteur: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     submission: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: h.crm },
@@ -25,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
     challengePrime: { findMany: async () => [] },
+    challengeDecisionJournee: { findMany: async () => [] },
     apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAvenant: { findMany: async () => [] },
     teamPageAvenant: { findMany: async () => [] },

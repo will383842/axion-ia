@@ -1,8 +1,8 @@
 /**
  * Télécharger un document de projet depuis la console (ADR 0063, D7 et D8).
  *
- * 🔑 L'UN DES DEUX SEULS LECTEURS DES OCTETS (`documentProjetContenu`), avec
- * `page-publique.ts` — garde
+ * 🔑 L'UN DES TROIS SEULS LECTEURS DES OCTETS (`documentProjetContenu`), avec
+ * `page-publique.ts` et `src/server/espace-client/pieces/servir.ts` — garde
  * `tests/unit/ci/les-octets-d-un-document-ne-sortent-que-par-le-telechargement.spec.ts`.
  *
  *   1. métadonnées par le TRIPLET (id, projetId, clientId) : hors triplet, ou un

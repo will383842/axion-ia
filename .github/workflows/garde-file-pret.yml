@@ -38,6 +38,14 @@
 # 2026-12-22 (CI-GARDE-3) : la reprise relançait la PR prête la plus ANCIENNE, donc une PR
 # Dependabot du 03/12 repartait avant un correctif urgent. Elle trie maintenant en trois rangs
 # (1 `prioritaire`, 2 autres, 3 Dependabot/robots/`dependencies`), puis par date croissante.
+#
+# 2026-12-27 (CI-GARDE-4) : (1) le run d'une PR en BROUILLON (1 ou 2 jobs) ne compte plus comme
+# « CI lourde » (un seul appel `pulls?state=open` ; API muette : on compte comme avant) ;
+# (2) la reprise applique le même seuil de jobs en file que le garde, MAIS seulement tant qu'une CI
+# lourde est EN COURS : sa fin (workflow_run) relancera la reprise. Sans CI en cours, aucun événement
+# sûr ne suivrait : la reprise relance alors sans regarder la file, pour ne bloquer personne.
+# 2026-12-28 : un run de brouillon `in_progress` depuis plus de 10 min compte (PR remise en brouillon
+# pendant sa CI). Dans ses 10 premières minutes, il n'est pas encore compté.
 name: Garde de file (PR prête)
 
 on:
@@ -71,8 +79,8 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SEUIL: '8'
-          MAX_CI_LOURDES: '8'
+          SEUIL: "8"
+          MAX_CI_LOURDES: "8"
         run: |
           set -uo pipefail
           # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
@@ -105,10 +113,22 @@ jobs:
           done
 
           # Mesure 2 : runs de CI lourde en file ou en cours, d'un autre commit.
+          # Brouillons : leur run ne lance qu'un ou deux jobs, ce n'est pas une CI lourde. Un seul appel.
+          # API muette : liste vide, donc tout compte (comportement d'avant).
+          BROUILLONS=$(gh api "repos/$REPO/pulls?state=open&per_page=100" \
+               -q '([.[] | select(.draft == false) | .head.sha]) as $pretes
+                   | ([.[] | select(.draft) | .head.sha] - $pretes) | join(" ")') || BROUILLONS=""
+          export BROUILLONS
+          # Une PR remise en brouillon pendant sa CI : son run lourd continue. Un run né en brouillon
+          # s'annule en quelques minutes : au-delà de 10 min en cours, c'est un run lourd (sans appel de plus).
+          DEPUIS=$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          export DEPUIS
           lourdes=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)] | length'); then
+                 -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)
+                      | select((.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)
+                               or (.status == "in_progress" and (.run_started_at // .created_at) < $ENV.DEPUIS))] | length'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
@@ -156,21 +176,37 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          MAX_CI_LOURDES: '8'
+          SEUIL: "8"
+          MAX_CI_LOURDES: "8"
+          FINI: ${{ github.event.workflow_run.id }}
         run: |
           set -uo pipefail
           # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
           LIMITE=$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)
           export LIMITE
+          # Brouillons : leur run ne lance qu'un ou deux jobs, ce n'est pas une CI lourde. Un seul appel.
+          # API muette : liste vide, donc tout compte (comportement d'avant).
+          BROUILLONS=$(gh api "repos/$REPO/pulls?state=open&per_page=100" \
+               -q '([.[] | select(.draft == false) | .head.sha]) as $pretes
+                   | ([.[] | select(.draft) | .head.sha] - $pretes) | join(" ")') || BROUILLONS=""
+          export BROUILLONS
+          # Une PR remise en brouillon pendant sa CI : son run lourd continue. Un run né en brouillon
+          # s'annule en quelques minutes : au-delà de 10 min en cours, c'est un run lourd (sans appel de plus).
+          DEPUIS=$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          export DEPUIS
           lourdes=0
+          en_cours=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
-                 -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE)] | length'); then
+                 -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE and (.id | tostring) != $ENV.FINI)
+                      | select((.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)
+                               or (.status == "in_progress" and (.run_started_at // .created_at) < $ENV.DEPUIS))] | length'); then
               echo "Mesure impossible : on ne relance rien."
               exit 0
             fi
             [[ "$n" =~ ^[0-9]+$ ]] || { echo "Mesure illisible."; exit 0; }
             lourdes=$((lourdes + n))
+            if [ "$etat" = "in_progress" ]; then en_cours=$n; fi
           done
           echo "$lourdes CI lourdes en cours ou en file (plafond $MAX_CI_LOURDES)."
           if [ "$lourdes" -ge "$MAX_CI_LOURDES" ]; then
@@ -192,6 +228,32 @@ jobs:
                      | sort_by([.r, .c]) | .[].n'); then
             echo "Liste impossible : on ne relance rien."
             exit 0
+          fi
+          # Même seuil de jobs en file que le garde, SEULEMENT si une CI lourde est en cours : sa fin
+          # relancera cette reprise. Sinon plus rien ne la relancerait : on ne bloque jamais sur la file.
+          # Mesure impossible : on relance comme avant.
+          if [ -n "$numeros" ] && [ "$en_cours" -gt 0 ]; then
+            taches=0
+            for etat in queued in_progress; do
+              if ! ids=$(gh api "repos/$REPO/actions/runs?status=$etat&per_page=100" \
+                   -q '.workflow_runs[] | select(.created_at > $ENV.LIMITE and (.id | tostring) != $ENV.FINI) | .id'); then
+                taches=0
+                break
+              fi
+              for id in $ids; do
+                n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+                    -q '[.jobs[] | select(.status == "queued")] | length' 2>/dev/null) || n=1
+                [[ "$n" =~ ^[0-9]+$ ]] || n=1
+                taches=$((taches + n))
+                # Seuil atteint : la décision est prise, inutile d'interroger les runs suivants.
+                [ "$taches" -lt "$SEUIL" ] || break 2
+              done
+            done
+            echo "$taches jobs en file d'attente GitHub (seuil $SEUIL)."
+            if [ "$taches" -ge "$SEUIL" ]; then
+              echo "File chargée : pas de reprise, la fin d'une CI lourde en cours la relancera."
+              exit 0
+            fi
           fi
           for pr in $numeros; do
             [ "$relances" -lt "$places" ] || break

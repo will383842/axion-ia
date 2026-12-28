@@ -23,6 +23,7 @@ const page = (o: Partial<PageEquipeDeLApporteur> = {}): PageEquipeDeLApporteur =
   slug: "awa",
   photo: "a_valider",
   photoAffichee: true,
+  photoVue: "0123456789abcdef",
   motifPhoto: null,
   accordLe: null,
   accordVersion: null,
@@ -71,14 +72,34 @@ describe("photo de la page équipe sur la fiche", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.queryByRole("button", { name: /Retirer la photo/ })).toBeNull();
   });
-  it("« Retirer la photo » demande confirmation puis appelle l'action", async () => {
+  it("« Retirer la photo » demande un motif et une confirmation, puis appelle l'action", async () => {
     retirer.mockResolvedValue({ ok: true });
     rendre(page());
     fireEvent.click(screen.getByRole("button", { name: "Retirer la photo" }));
     expect(retirer).not.toHaveBeenCalled();
-    expect(screen.getByText(/aucun fichier n'est supprimé/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Oui, retirer de l'affichage" }));
-    expect(retirer).toHaveBeenCalledWith({ apporteurId: "a1" });
+    expect(screen.getByText(/rien n'est effacé/i)).toBeTruthy();
+    const oui = screen.getByRole("button", { name: "Oui, retirer de l'affichage" });
+    expect((oui as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "pas_la_personne" } });
+    fireEvent.click(oui);
+    expect(retirer).toHaveBeenCalledWith({
+      apporteurId: "a1",
+      motif: "pas_la_personne",
+      photoVue: "0123456789abcdef",
+    });
+  });
+  it("lien « Historique des photos » : seulement console V10 allumée et avec le droit", () => {
+    const nom = { name: "Historique des photos" };
+    rendre(page());
+    expect(screen.queryByRole("link", nom)).toBeNull();
+    cleanup();
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    rendre(page({ photo: "aucune", photoAffichee: false }));
+    expect(screen.getByRole("link", nom).getAttribute("href")).toBe("/fr/x/apporteurs/photos/a1");
+    cleanup();
+    rendre(page(), false);
+    expect(screen.queryByRole("link", nom)).toBeNull();
+    vi.unstubAllEnvs();
   });
 });
 

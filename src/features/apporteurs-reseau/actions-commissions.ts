@@ -19,9 +19,16 @@ import { annulerCommission, reduireCommission } from "./ajustement";
 import { constaterNonCommissionne, marquerHorsGrille } from "./hors-grille";
 import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
+import { confirmerVersementDuMois } from "./versement-du-mois";
 import { parseMontantCents } from "./montant-vire";
 import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
-import { estPrimeChallenge } from "./prime-challenge";
+import {
+  MESSAGE_PRIME_SUR_SA_PAGE,
+  MESSAGE_PRIME_SUSPENSION,
+  estCommissionDePrime,
+  estPrimeChallenge,
+} from "./prime-challenge";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
@@ -33,6 +40,7 @@ import {
 } from "./resiliation";
 import { euros } from "./regles";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { requeteScellee } from "./message-scelle";
 
 export type EtatActionCommission =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -87,8 +95,17 @@ export async function marquerVerseAction(
   if (texte(fd, "confirmer") !== "oui")
     return { etat: "erreur", message: "Confirme d'abord le virement." };
   const numero = texte(fd, "numero");
-  if (numero && !/^AXI-APP-\d{4}-\d{4,}$/.test(numero))
+  if (numero && !/^AXI-(APP|FRA)-\d{4}-\d{4,}$/.test(numero))
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
+  // Versement du mois : la liste exacte affichée (factures et avoirs), jamais « tout ».
+  const numeros = texte(fd, "numeros").split(",").filter(Boolean);
+  const avoirs = texte(fd, "avoirs").split(",").filter(Boolean);
+  if (numeros.length > 0) {
+    if (!versementMensuelActif())
+      return { etat: "erreur", message: "Le versement du mois est éteint : rechargez la page." };
+    if ([...numeros, ...avoirs].some((n) => !/^AXI-(APP|FRA)-\d{4}-\d{4,}$/.test(n)))
+      return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
+  }
   const compte = texte(fd, "compte");
   // IMP-22 : le montant viré saisi doit égaler le montant dû affiché ; le serveur recalcule ensuite
   // le total et refuse s'il a changé (`montantAttenduCents`).
@@ -99,12 +116,18 @@ export async function marquerVerseAction(
     return { etat: "erreur", message: "Le montant viré doit être égal au montant dû." };
   try {
     const acteurId = (await auth())?.user?.id;
-    const r = await marquerVerse(apporteurId, new Date(), numero || undefined, {
-      montantAttenduCents: attenduCents,
+    const saisie = {
       fin4Lue: texte(fd, "fin4"),
       compte: compte === "actuel" || compte === "precedent" ? compte : null,
       acteurId,
-    });
+    } as const;
+    const r =
+      numeros.length > 0
+        ? await confirmerVersementDuMois({ apporteurId, numeros, avoirs, attenduCents, saisie })
+        : await marquerVerse(apporteurId, new Date(), numero || undefined, {
+            montantAttenduCents: attenduCents,
+            ...saisie,
+          });
     if (!r.ok) return { etat: "erreur", message: r.message };
     // Suivi Telegram (best effort) : « payé via la console » et message d'annonce mis à jour.
     try {
@@ -154,7 +177,7 @@ export async function ouvrirRibAVirerAction(fd: FormData): Promise<void> {
 function versFiche(apporteurId: string, cle: "retour" | "erreur", message: string): never {
   // `onglet=fin` : c'est l'onglet qui porte le message ; l'ancre le remonte à l'écran.
   redirect(
-    `${adminPath("fr", `apporteurs/${apporteurId}`)}?onglet=fin&${cle}=${encodeURIComponent(message)}#retour-fin-de-vie`,
+    `${adminPath("fr", `apporteurs/${apporteurId}`)}?onglet=fin&${requeteScellee(cle, message)}#retour-fin-de-vie`,
   );
 }
 
@@ -302,7 +325,14 @@ export async function classerActiviteAction(fd: FormData): Promise<void> {
 // Formulaires sans JavaScript client : retour à la page des commissions.
 
 function versCommissions(cle: "retour" | "erreur", message: string): never {
-  redirect(`${adminPath("fr", "apporteurs/commissions")}?${cle}=${encodeURIComponent(message)}`);
+  redirect(`${adminPath("fr", "apporteurs/commissions")}?${requeteScellee(cle, message)}`);
+}
+
+/** Suspendre et lever une prime restent ouverts au super administrateur : sa page n'a pas ces gestes. */
+async function primeReservee(id: string): Promise<boolean> {
+  const role = ((await auth())?.user as { role?: string } | undefined)?.role;
+  if (peutEngager(role, "valider_prime")) return false;
+  return estCommissionDePrime(id);
 }
 
 async function acteur(): Promise<string | null> {
@@ -317,7 +347,9 @@ export async function suspendreCommissionAction(fd: FormData): Promise<void> {
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await suspendreCommission(id, texte(fd, "motif"), new Date(), await acteur());
+    r = (await primeReservee(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUSPENSION }
+      : await suspendreCommission(id, texte(fd, "motif"), new Date(), await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-suspendre" },
@@ -336,7 +368,9 @@ export async function leverSuspensionAction(fd: FormData): Promise<void> {
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await leverSuspension(id, await acteur());
+    r = (await primeReservee(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUSPENSION }
+      : await leverSuspension(id, await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-lever" },
@@ -361,7 +395,9 @@ export async function marquerRealiseeAction(fd: FormData): Promise<void> {
     : new Date(NaN);
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await marquerPrestationRealisee(id, realiseeLe, new Date(), await acteur());
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await marquerPrestationRealisee(id, realiseeLe, new Date(), await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-realisee" },
@@ -382,7 +418,9 @@ export async function annulerRealisationAction(fd: FormData): Promise<void> {
   const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, motif, await acteur());
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await annulerRealisation(id, motif, await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-realisation-annulee" },
@@ -408,7 +446,9 @@ export async function ajusterCommissionAction(fd: FormData): Promise<void> {
   const motif = texte(fd, "motif");
   let r: Awaited<ReturnType<typeof reduireCommission>>;
   try {
-    if (mode === "annuler") {
+    if (await estCommissionDePrime(id)) {
+      r = { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE };
+    } else if (mode === "annuler") {
       r = await annulerCommission(id, motif, await acteur());
     } else {
       // Le PRIX HT net conservé est saisi ; la commission est recalculée par la règle du contrat.

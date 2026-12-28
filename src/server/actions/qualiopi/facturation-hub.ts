@@ -32,10 +32,12 @@ import {
   enregistrerPaiementFacture,
 } from "@/server/qualiopi/financements/facture-libre";
 import {
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   transitionnerDossier,
   creerDossierDepuisSession,
   enregistrerAccordEcrit,
   enregistrerDepotDossier,
+  enregistrerMontantAccorde,
 } from "@/server/qualiopi/financements/dossier-financement";
 import {
   dateDepartDansLePasse,
@@ -66,9 +68,20 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import {
   factureEteinteParAvoir,
   factureEteinteSansPaiement,
+  htCompteSurDevisCents,
+  factureVivante,
+  htFactureNetCents,
   SELECT_FACTURE_LIEE_DEVIS,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
+import { reserverFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  refusDevisPlacesFacturees,
+  facturesDesSessions,
+  refusDevisSessionsFacturees,
+  sessionsDuDevis,
+} from "@/server/qualiopi/sessions/reaffectation";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
@@ -342,12 +355,19 @@ export async function genererFactureDepuisDevisAction(
   }
 
   // Taux effectivement facturé sur chaque facture liée (le régime a pu évoluer).
-  const facturesLiees = comptees.map((f) => ({
-    numero: f.numero,
-    montantHtCents: f.montantHtCents,
-    tauxEffectifPercent:
-      f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0,
-  }));
+  const tauxFacture = (f: { montantHtCents: number; montantTvaCents: number }): number =>
+    f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0;
+  const facturesLiees = comptees.map((f) => {
+    const montantHtCents = htCompteSurDevisCents(f);
+    return {
+      numero: f.numero,
+      montantHtCents,
+      tauxEffectifPercent: tauxFacture(f),
+      ...(montantHtCents !== f.montantHtCents
+        ? { libelle: `Déjà facturé, net d'avoir, facture ${f.numero}` }
+        : {}),
+    };
+  });
 
   // ── Art. L6353-6 — plafond de l'acompte demandé à un PARTICULIER ──
   //
@@ -419,40 +439,46 @@ export async function genererFactureDepuisDevisAction(
     }
   }
 
-  if (parsed.data.acomptePercent !== undefined && devis.client.type === "particulier") {
-    const totalHtCents = lignesParsed.data.reduce((acc, l) => acc + htLigneCents(l), 0);
-    const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
-    const plafondHtCents = Math.floor((totalHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
+  /** Refus L6353-6 si l'acompte demandé, ajouté à ce qui est déjà appelé, dépasse le plafond. */
+  const refusPlafondParticulier = (dejaFactureHtCents: number): string | null => {
+    if (parsed.data.acomptePercent === undefined || devis.client.type !== "particulier")
+      return null;
+    const plafondHtCents = Math.floor((totalLignesHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
     const demandeHtCents =
-      montantAcompteHtCents ?? Math.round((totalHtCents * parsed.data.acomptePercent) / 100);
-    if (dejaFactureHtCents + demandeHtCents > plafondHtCents) {
-      const eur = (c: number): string => (c / 100).toFixed(2);
-      return {
-        error: `Acompte refusé : l'article L6353-6 plafonne à ${PLAFOND_ACOMPTE_PARTICULIER_PCT} % du prix convenu la somme appelée à un particulier (déjà facturé ${eur(dejaFactureHtCents)} € HT + ${eur(demandeHtCents)} € HT demandés > plafond ${eur(plafondHtCents)} € HT). Le solde s'échelonne au fur et à mesure du déroulement de l'action.`,
-      };
-    }
-  }
+      montantAcompteHtCents ?? Math.round((totalLignesHtCents * parsed.data.acomptePercent) / 100);
+    if (dejaFactureHtCents + demandeHtCents <= plafondHtCents) return null;
+    const eur = (c: number): string => (c / 100).toFixed(2);
+    return `Acompte refusé : l'article L6353-6 plafonne à ${PLAFOND_ACOMPTE_PARTICULIER_PCT} % du prix convenu la somme appelée à un particulier (déjà facturé ${eur(dejaFactureHtCents)} € HT + ${eur(demandeHtCents)} € HT demandés > plafond ${eur(plafondHtCents)} € HT). Le solde s'échelonne au fur et à mesure du déroulement de l'action.`;
+  };
+  // Refus rapide, sur les seules factures du devis ; le contrôle complet est rejoué dans `avant`.
+  const dejaSurDevisHtCents = comptees.reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
+  const plafondDepasse = refusPlafondParticulier(dejaSurDevisHtCents);
+  if (plafondDepasse !== null) return { error: plafondDepasse };
 
-  const plan = planifierFacturationDevis({
-    lignesDevis: lignesParsed.data as LigneFacture[],
-    facturesLiees,
-    devisNumero: devis.numero,
-    ...(parsed.data.acomptePercent !== undefined
-      ? { acomptePercent: parsed.data.acomptePercent }
-      : {}),
-    ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
-  });
+  /** `parts` : ce qui est déjà facturé depuis les sessions du devis (solde seulement). */
+  const planifier = (parts: typeof facturesLiees) =>
+    planifierFacturationDevis({
+      lignesDevis: lignesParsed.data as LigneFacture[],
+      facturesLiees: [...facturesLiees, ...parts],
+      devisNumero: devis.numero,
+      ...(parsed.data.acomptePercent !== undefined
+        ? { acomptePercent: parsed.data.acomptePercent }
+        : {}),
+      ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
+    });
+  const plan = planifier([]);
   if (!plan.ok) return { error: plan.erreur };
 
   // Le calcul ci-dessus a lu les factures hors transaction : on les reverrouille et on les relit
   // juste avant de créer, pour que deux demandes simultanées ne facturent pas deux fois.
-  const empreinte = (factures: ReadonlyArray<{ id: string; montantHtCents: number }>): string =>
+  // Au montant compté : un avoir partiel ou un encaissement survenu entre-temps se voit aussi.
+  const empreinte = (factures: typeof devis.facturesFormation): string =>
     factures
-      .map((f) => `${f.id}:${f.montantHtCents}`)
+      .map((f) => `${f.id}:${htCompteSurDevisCents(f)}`)
       .sort()
       .join("|");
   const vues = empreinte(comptees);
-  const avant = async (tx: Prisma.TransactionClient): Promise<void> => {
+  const avant = async (tx: Prisma.TransactionClient): Promise<LigneFacture[]> => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
     await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
     const relues = await tx.factureFormation.findMany({
@@ -467,6 +493,47 @@ export async function genererFactureDepuisDevisAction(
     }
     const rompuDepuis = echeancierRompu(relues);
     if (rompuDepuis !== null) throw new Error(rompuDepuis);
+    // Places déjà facturées une par une. Le verrou exclusif écarte l'émission d'une place (qui tient
+    // le même, partagé) ; il n'attend jamais, donc aucun interblocage avec les verrous ci-dessus.
+    const sessions = await sessionsDuDevis(tx, devis.id);
+    for (const id of sessions) {
+      if (!(await reserverFacturationSession(tx, id))) throw new Error(REFUS_EMISSION_EN_COURS);
+    }
+    const places = await refusDevisPlacesFacturees(tx, sessions, devis.clientId);
+    if (places !== null) throw new Error(places);
+    // Lu ici, sous les verrous ci-dessus : aucune part ne peut s'y ajouter avant la création.
+    const deSession = await facturesDesSessions(tx, sessions);
+    // Le solde déduit ce qui est déjà facturé depuis les sessions, pour son montant net d'avoirs.
+    const parts = plan.estAcompte
+      ? []
+      : deSession.filter(factureVivante).map((f) => ({
+          numero: f.numero,
+          montantHtCents: htFactureNetCents(f),
+          tauxEffectifPercent: tauxFacture(f),
+          libelle: `Part déjà facturée, facture ${f.numero}`,
+        }));
+    const aEmettreHtCents =
+      plan.lignes.reduce((acc, l) => acc + htLigneCents(l), 0) -
+      parts.reduce((acc, p) => acc + p.montantHtCents, 0);
+    const globales = await refusDevisSessionsFacturees(tx, sessions, {
+      totalHtCents: totalLignesHtCents,
+      dejaSurDevisHtCents,
+      // Au moins un centime : un solde nul est refusé comme « il ne reste rien ».
+      aEmettreHtCents: Math.max(1, aEmettreHtCents),
+    });
+    if (globales !== null) throw new Error(globales);
+    // Le plafond vise ce que paie la personne : la part d'un financeur n'y compte pas. Une part
+    // encaissée y compte au brut, même remboursée depuis.
+    const dejaDepuisSessionHtCents = deSession
+      .filter((f) => f.destinataire !== "opco" && f.destinataire !== "france_travail")
+      .reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
+    const plafondSousVerrou = refusPlafondParticulier(
+      dejaSurDevisHtCents + dejaDepuisSessionHtCents,
+    );
+    if (plafondSousVerrou !== null) throw new Error(plafondSousVerrou);
+    const definitif = planifier(parts);
+    if (!definitif.ok) throw new Error(definitif.erreur);
+    return definitif.lignes;
   };
 
   try {
@@ -520,7 +587,8 @@ const GenererAvoirSchema = z.object({
 export async function genererAvoirAction(
   rawInput: unknown,
 ): Promise<
-  { data: { avoirId: string; numero: string } } | { error: string; confirmationRequise?: true }
+  | { data: { avoirId: string; numero: string; avertissement?: string } }
+  | { error: string; confirmationRequise?: true }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
@@ -562,10 +630,17 @@ export async function genererAvoirAction(
         confirmerReprise: parsed.data.confirmerReprise === true,
         gesteCommercial: parsed.data.gesteCommercial === true,
         soldeeParAvoir: result.soldeeParAvoir,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { avoirId: result.avoirId, numero: result.numero } };
+    return {
+      data: {
+        avoirId: result.avoirId,
+        numero: result.numero,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Avoir impossible." };
   }
@@ -728,10 +803,13 @@ export async function creerDossierFinancementAction(
   }
 }
 
+/** Une colonne de montant est un entier 32 bits : au-delà, l'écriture échouerait en base. */
+const MONTANT_MAX_CENTS = 2_147_483_647;
+
 const TransitionDossierSchema = z.object({
   dossierId: z.string().uuid(),
   vers: z.enum(["a_monter", "envoye", "accord_recu", "refuse", "facture", "paiement_recu", "clos"]),
-  montantAccordeCents: z.number().int().positive().optional(),
+  montantAccordeCents: z.number().int().positive().max(MONTANT_MAX_CENTS).optional(),
   echeanceFinanceurAt: z.coerce.date().optional(),
   /** Date écrite sur l'accord, AAAA-MM-JJ (colonne `@db.Date`). */
   accordEcritLe: z
@@ -753,7 +831,7 @@ function jourSaisiVersDate(jour: string): Date | null {
 
 export async function transitionnerDossierAction(
   rawInput: unknown,
-): Promise<{ data: { statut: string } } | { error: string }> {
+): Promise<{ data: { statut: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -786,10 +864,16 @@ export async function transitionnerDossierAction(
         vers: input.vers,
         montantAccordeCents: input.montantAccordeCents ?? null,
         accordEcritLe: input.accordEcritLe ?? null,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { statut: result.statut } };
+    return {
+      data: {
+        statut: result.statut,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Transition impossible." };
   }
@@ -866,7 +950,7 @@ const AccordEcritSchema = z.object({
  */
 export async function enregistrerAccordEcritAction(
   rawInput: unknown,
-): Promise<{ data: { dossierId: string } } | { error: string }> {
+): Promise<{ data: { dossierId: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -882,7 +966,7 @@ export async function enregistrerAccordEcritAction(
   }
 
   try {
-    const { trainingSessionId, transitions } = await enregistrerAccordEcrit({
+    const { trainingSessionId, transitions, partsAJour } = await enregistrerAccordEcrit({
       dossierId: input.dossierId,
       accordEcritLe,
     });
@@ -890,12 +974,58 @@ export async function enregistrerAccordEcritAction(
       action: "facturation.dossier.accord_ecrit_saisi",
       targetType: "DossierFinancement",
       targetId: input.dossierId,
-      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId },
+      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId, partsAJour },
       session,
     });
-    return { data: { dossierId: input.dossierId } };
+    return {
+      data: {
+        dossierId: input.dossierId,
+        ...(partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Saisie de l'accord impossible." };
+  }
+}
+
+const MontantAccordeSchema = z.object({
+  dossierId: z.string().uuid(),
+  montantAccordeCents: z.number().int().positive().max(MONTANT_MAX_CENTS),
+});
+
+/**
+ * Saisit le montant accordé d'un dossier dont l'accord a été enregistré sans lui. Même habilitation
+ * que les transitions du dossier. Un montant déjà saisi n'est jamais remplacé ; le même montant relance
+ * le recalcul des parts.
+ */
+export async function enregistrerMontantAccordeAction(
+  rawInput: unknown,
+): Promise<{ data: { dossierId: string; avertissement?: string } } | { error: string }> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
+    return { error: "Indisponible au build." };
+  }
+  const session = await requireHabilitation("deposer_demande_financeur");
+  const parsed = MontantAccordeSchema.safeParse(rawInput);
+  if (!parsed.success) return { error: "Montant accordé invalide." };
+  const input = parsed.data;
+
+  try {
+    const { partsAJour } = await enregistrerMontantAccorde(input);
+    await logQualiopiActivity({
+      action: "facturation.dossier.montant_accorde_saisi",
+      targetType: "DossierFinancement",
+      targetId: input.dossierId,
+      changes: { montantAccordeCents: input.montantAccordeCents, partsAJour },
+      session,
+    });
+    return {
+      data: {
+        dossierId: input.dossierId,
+        ...(partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Saisie du montant impossible." };
   }
 }
 

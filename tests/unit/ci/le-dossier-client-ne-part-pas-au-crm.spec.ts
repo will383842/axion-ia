@@ -381,6 +381,115 @@ const FICHIER_DU_RETOUR_RESEAU = "src/server/crm-sync/retour-reseau.ts";
 const LECTURE_DU_RETOUR_RESEAU =
   /\.apporteurReseau\.findUnique\(\{\s*where: \{ id: m\.apporteurId \},\s*select: \{ id: true \},\s*\}\)/;
 
+/**
+ * NEUVIÈME EXCEPTION : l'envoi des compléments validés en console (« Compléter », éteint par
+ * défaut). Il n'envoie qu'une information sur l'ENTREPRISE (type fermé) et son SIREN. UN
+ * fichier, sept lectures sous leur forme ENTIÈRE, une fois chacune. De la personne présentée, seul
+ * le téléphone est lu, pour le comparer (effacement demandé), jamais envoyé ; le nom ne sert que de
+ * filtre, jamais lu. Ni besoin, ni note.
+ */
+const FICHIER_DES_COMPLEMENTS = "src/server/crm-sync/reseau-complement.ts";
+const LECTURES_DES_COMPLEMENTS = [
+  `.presentationComplement.findMany({
+    where: {
+      statut: "valide",
+      valeur: { not: null },
+      refuseLe: null,
+      OR: [
+        { acquitteLe: null },
+        { resultat: { startsWith: "corps:" } },
+        { resultat: { in: A_REESSAYER } },
+      ],
+      ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
+    },
+    select: SELECTION,
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { siren: { in: sirens } },
+    select: { id: true, siren: true },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: {
+      siren: { in: sirens },
+      statut: { in: ["reservee", "confirmee"] },
+      personneNom: { not: EFFACE },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+    },
+    select: { id: true, apporteurId: true },
+  })`,
+  `.presentationComplement.findMany({
+    where: {
+      statut: "valide",
+      valeur: { not: null },
+      presentationId: { in: presentations.map((p) => p.id) },
+    },
+    select: { id: true, presentationId: true, type: true, acquitteLe: true, refuseLe: true, resultat: true },
+    orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
+  })`,
+  `.presentationEntreprise.findMany({
+    where: {
+      id: { in: lignes.map((l) => l.presentationId) },
+      statut: { in: ["reservee", "confirmee"] },
+      personneNom: { not: EFFACE },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+    },
+    select: { id: true, apporteurId: true, siren: true },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { id: { in: lignes.map((l) => l.presentationId) } },
+    select: {
+      id: true,
+      personneEmailHash: true,
+      apporteur: { select: { statut: true, resilieAt: true, effaceLe: true } },
+    },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { personneEmailHash: { in: [...marquees] } },
+    select: { personneTelephone: true },
+  })`,
+];
+const COLONNES_DES_COMPLEMENTS = `const SELECTION = {
+  id: true,
+  presentationId: true,
+  apporteurId: true,
+  type: true,
+  valeur: true,
+  emisLe: true,
+  acquitteLe: true,
+  dernierEssaiLe: true,
+  dernierCode: true,
+  resultat: true,
+  essais: true,
+} as const;`;
+
+/** Ce qui sort de la neuvième exception (vide = conforme). */
+function horsExceptionComplements(texte: string): string[] {
+  const code = compacter(texte);
+  const source = LECTURES_DES_COMPLEMENTS.reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    code,
+  );
+  const fautes = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
+  if (code.split(compacter(COLONNES_DES_COMPLEMENTS)).length !== 2) fautes.push("colonnes");
+  return fautes;
+}
+
 const IMPORT_CRM =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*server\/crm-sync(?:\/[^"'`]*)?["'`]/;
 
@@ -414,6 +523,23 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fautifs, "le dossier client ne part pas au CRM (PA-12) :").toEqual([]);
   });
 
+  it("l'exception des compléments : sept lectures, sous leur forme entière", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_COMPLEMENTS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionComplements(source)).toEqual([]);
+    for (const faute of [
+      source.replace("essais: true,", "essais: true, decideParId: true,"),
+      source.replaceAll("personneNom: { not: EFFACE },", ""),
+      source.replace(
+        "select: { id: true, apporteurId: true, siren: true },",
+        "select: { id: true, apporteurId: true, siren: true, personneNom: true },",
+      ),
+      `${source}\nawait prisma.presentationCoordonnees.findMany({});`,
+    ])
+      expect(horsExceptionComplements(faute), faute.slice(-200)).not.toEqual([]);
+    expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
+  });
+
   it("aucun module de la synchro CRM ne lit le dossier client", () => {
     const fichiers = sourcesSous(["src/server/crm-sync"]);
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
@@ -429,7 +555,8 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DU_RETOUR_RESEAU &&
           f !== FICHIER_DES_DEMENTIS &&
           f !== FICHIER_DES_ABSTENTIONS &&
-          f !== FICHIER_DE_L_HISTORIQUE,
+          f !== FICHIER_DE_L_HISTORIQUE &&
+          f !== FICHIER_DES_COMPLEMENTS,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);

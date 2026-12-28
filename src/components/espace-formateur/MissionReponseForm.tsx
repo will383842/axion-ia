@@ -110,7 +110,7 @@ export function MissionReponseForm({
       <p className="text-mocha efb-t text-sm">{resume}</p>
 
       {erreur !== null ? (
-        <p role="alert" className="efb-t text-sm font-semibold text-red-700">
+        <p role="alert" className="efb-t text-error text-sm font-semibold">
           {erreur}
         </p>
       ) : null}

@@ -12,8 +12,17 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ alertes: [] as string[] }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
+const h = vi.hoisted(() => ({
+  alertes: [] as string[],
+  role: "super_admin",
+  sansAvenant: new Set<string>(),
+}));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(decodeURIComponent(url));
+  },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/avoir-client")>()),
@@ -32,7 +41,8 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
-  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
+  voiesDesPrimes: async (a: Array<{ id: string }>) =>
+    new Map(a.map((x) => [x.id, h.sansAvenant.has(x.id) ? "facture_apporteur" : "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 
@@ -95,6 +105,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   };
 
   /** Une commande de Journées IA, facturée le 15 janvier et payée. Rend l'identifiant de sa commission. */
+  let rangFacture = 0;
   const commande = async (apporteurId: string, journees: number) => {
     const lignes = [
       {
@@ -118,7 +129,8 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     });
     const facture = await prisma.factureFormation.create({
       data: {
-        numero: `ESSAI-F-${suffixe}`,
+        // Numéros qui se suivent, comme les vrais : ils rangent les factures d'un même jour.
+        numero: `ESSAI-F-${String(++rangFacture).padStart(4, "0")}-${suffixe}`,
         clientId,
         devisId: devis.id,
         lignes,
@@ -133,6 +145,17 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
         montantTtcCents: 120_000 * journees,
         tvaExoneree: false,
         regimeTva: "assujetti",
+      },
+    });
+    // Une facture « payée » a son encaissement : sans lui, la prime attend comme la commission.
+    await prisma.payment.create({
+      data: {
+        factureFormationId: facture.id,
+        provider: "manual_check",
+        type: "balance",
+        status: "succeeded",
+        amountCents: 120_000 * journees,
+        paidAt: new Date("2020-01-20T10:00:00Z"),
       },
     });
     const c = await prisma.commissionApporteur.create({
@@ -182,6 +205,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
 
   beforeEach(async () => {
     h.alertes.length = 0;
+    h.role = "super_admin";
     // Même période pour chaque essai : les Journées des essais d'avant ne comptent plus.
     await prisma.commissionApporteur.updateMany({
       where: { apporteurId: { in: apporteurs } },
@@ -261,6 +285,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await tx.$executeRaw`DELETE FROM pieces_autofacture_apporteur WHERE apporteur_id = ANY(${apporteurs}::uuid[])`;
     });
     await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.payment.deleteMany({ where: { factureFormation: { clientId } } });
     await prisma.factureFormation.deleteMany({ where: { clientId } });
     await prisma.devis.deleteMany({ where: { clientId } });
     await prisma.client.deleteMany({ where: { id: clientId } });
@@ -285,6 +310,103 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect((await versements()).map((v) => v.statut)).toEqual(["validee", "validee", "validee"]);
   });
 
+  it("page Commissions : une prime ne s'y décide pas, et la reprise marche toujours", async () => {
+    const commissions = await import("@/features/apporteurs-reseau/actions-commissions");
+    const fiche = await import("@/features/apporteurs-reseau/actions-prestation-fiche");
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    const [prime] = await sommes();
+    const lire = () =>
+      prisma.commissionApporteur.findUniqueOrThrow({
+        where: { id: prime!.id },
+        select: {
+          statut: true,
+          montantCents: true,
+          prestationRealiseeAt: true,
+          litigeDepuis: true,
+        },
+      });
+    const avant = await lire();
+    const geste = async (
+      action: (fd: FormData) => Promise<void>,
+      champs: Record<string, string>,
+    ) => {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries({ id: prime!.id, ...champs })) fd.set(k, v);
+      return action(fd).then(
+        () => "",
+        (e: Error) => e.message,
+      );
+    };
+    for (const role of ["admin", "super_admin"]) {
+      h.role = role;
+      const ajuster = commissions.ajusterCommissionAction;
+      const commun = { confirmer: "oui", motif: "Essai" };
+      expect(await geste(ajuster, { ...commun, mode: "annuler" })).toContain("page des primes");
+      expect(await geste(ajuster, { ...commun, mode: "reduire", prix: "10" })).toContain(
+        "page des primes",
+      );
+      const realisee = { realiseeLe: "2020-01-31" };
+      expect(await geste(commissions.marquerRealiseeAction, realisee)).toContain("page des primes");
+      expect(await geste(fiche.marquerRealiseeFicheAction, realisee)).toContain("page+des+primes");
+      expect(await geste(commissions.annulerRealisationAction, { motif: "Essai" })).toContain(
+        "page des primes",
+      );
+    }
+    h.role = "admin";
+    expect(await geste(commissions.suspendreCommissionAction, { motif: "Essai" })).toContain(
+      "super administrateur",
+    );
+    expect(await geste(commissions.leverSuspensionAction, {})).toContain("super administrateur");
+    expect(await lire()).toEqual(avant);
+    // Le super administrateur garde la suspension et sa levée : la page des primes ne les a pas.
+    h.role = "super_admin";
+    await geste(commissions.suspendreCommissionAction, { motif: "Contestation d'essai" });
+    expect((await lire()).litigeDepuis).not.toBeNull();
+    await geste(commissions.leverSuspensionAction, {});
+    expect((await lire()).litigeDepuis).toBeNull();
+    // La reprise d'une prime non versée, depuis sa page : la commande tombe, le constat la passe « à
+    // reprendre », la confirmation annule bien sa commission.
+    await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "formation" },
+      data: { statut: "annulee" },
+    });
+    await constater();
+    const { id: primeId, statut } = await primeDe(a1);
+    expect(statut).toBe("a_reprendre");
+    expect(await actions.confirmerReprisePrime(primeId, "Essai")).toMatchObject({ ok: true });
+    expect((await lire()).statut).toBe("annulee");
+  });
+
+  it("page Commissions : la commission de test de 1 € s'annule toujours", async () => {
+    const commissions = await import("@/features/apporteurs-reseau/actions-commissions");
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    const [prime] = await sommes();
+    // La forme écrite par `commission-test.ts` : même activité qu'une prime, sans challenge.
+    await prisma.commissionApporteur.update({
+      where: { id: prime!.id },
+      data: { palier: "TEST 1 €" },
+    });
+    h.role = "admin";
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({
+      id: prime!.id,
+      confirmer: "oui",
+      motif: "Essai",
+      mode: "annuler",
+    }))
+      fd.set(k, v);
+    await commissions.ajusterCommissionAction(fd).catch(() => undefined);
+    const apres = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id: prime!.id },
+      select: { statut: true },
+    });
+    expect(apres.statut).toBe("annulee");
+  });
+
   it("encaissement rejeté : le complément est suspendu aussi, et sa levée regarde son niveau", async () => {
     vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
     const { rejeterEncaissement } = await import("@/features/apporteurs-reseau/facturation");
@@ -298,6 +420,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
       where: { id: seconde },
     });
+    await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
     const paiement = await prisma.payment.create({
       data: {
         factureFormationId: factureId,
@@ -562,6 +685,49 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await geste).toEqual({ ok: false, code: "commission" });
   });
 
+  it("validation pendant un rejet en cours : le complément n'est pas payé sur un client impayé", async () => {
+    vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    const seconde = await commande(a1, 4);
+    await constater();
+    const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id: seconde },
+    });
+    let validation!: ReturnType<typeof valider>;
+    // Un rejet en cours : son verrou sur la facture, son écriture pas encore validée.
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${factureId}::uuid FOR UPDATE`;
+        await tx.factureFormation.update({
+          where: { id: factureId },
+          data: { statut: "en_retard", paidAt: null },
+        });
+        validation = valider();
+        await new Promise((r) => setTimeout(r, 700));
+      },
+      { timeout: 10_000 },
+    );
+    expect(await validation).toMatchObject({ ok: false, code: "compte_baisse" });
+    expect(await montants()).toEqual([11_100]);
+  }, 30_000);
+
+  it("liste des produits changée après la publication : validation refusée, rien n'est versé", async () => {
+    await commande(a1, 2);
+    await constater();
+    // Règle figée par la base à la publication : levée pour ce seul essai.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+      await tx.challengeApporteur.update({
+        where: { id: challengeId },
+        data: { produitsEligibles: ["journee-ia", "formation"] },
+      });
+    });
+    expect(await valider()).toMatchObject({ ok: false, code: "niveaux_modifies" });
+    expect(await montants()).toEqual([]);
+  });
+
   it("deux clics et deux constats en même temps : jamais deux versements", async () => {
     await commande(a1, 2);
     await constater();
@@ -665,6 +831,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   /** Constat au niveau regagné : une alerte, aucune somme créée. */
   const regagne = async () => {
     h.alertes.length = 0;
+    h.role = "super_admin";
     const avant = await montants();
     expect((await constater()).interrompu).toBeNull();
     expect(h.alertes).toContain("challenge_niveau_regagne");
@@ -696,10 +863,57 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     await gagner(4);
     await sommeDe(11_100, { statut: "annulee" });
     h.alertes.length = 0;
+    h.role = "super_admin";
     await constater();
     expect(h.alertes).not.toContain("challenge_niveau_regagne");
     await commande(a1, 4);
     await regagne();
+  });
+
+  it("contrat fini entre les commandes et leurs factures : le constat ne baisse pas la somme validée", async () => {
+    const c = await commande(a1, 2);
+    await commande(a1, 8);
+    const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({ where: { id: c } });
+    await prisma.factureFormation.update({
+      where: { id: factureId },
+      data: { emiseAt: new Date("2020-01-08T10:00:00Z") },
+    });
+    await prisma.devis.updateMany({
+      where: { clientId },
+      data: { acceptedAt: new Date("2020-01-05T10:00:00Z") },
+    });
+    const reglement = "Le contrat doit être en cours le jour où le client signe la commande.";
+    const fiche = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: challengeId } });
+    const reglementSha256 = (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+      {
+        titre: fiche.titre,
+        debutLe: "2020-01-01",
+        finLe: "2020-01-31",
+        paiementJusquAu: "2020-03-31",
+        produit: fiche.produit,
+        critere: fiche.critere,
+        seuil: fiche.seuil,
+        primeHtCents: fiche.primeHtCents,
+        reglement,
+      },
+      NIVEAUX.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+    );
+    // Règlement figé par la base à la publication : levé pour ce seul essai.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+      await tx.challengeApporteur.update({
+        where: { id: challengeId },
+        data: { reglement, reglementSha256 },
+      });
+    });
+    await prisma.apporteurReseau.update({
+      where: { id: a1 },
+      data: { resilieAt: new Date("2020-01-12T10:00:00Z") },
+    });
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    await constater();
+    expect(await montants()).toEqual([77_700]);
   });
 
   it("prime gardée : gel levé et versements de nouveau validés", async () => {
@@ -747,6 +961,187 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await valider(a1)).toEqual({ ok: true });
   });
 
+  describe("factures attendues : chaque versement dit son challenge, son montant et sa date", () => {
+    // Sans phrase sur l'ordre des Journées : les deux lectures (paiements, factures) doivent s'accorder.
+    const REGLE =
+      "Chaque niveau est versé au plus tard 30 jours après le paiement en entier de la Journée qui le fait atteindre.";
+    const attendues = async () => {
+      const { lirePrimesAttendues } = await import("@/features/apporteurs-reseau/facture-recue");
+      return (await lirePrimesAttendues({ apporteurId: a1 }))
+        .sort((a, b) => a.montantCents - b.montantCents)
+        .map((p) => [p.montantCents, p.challengeTitre, p.complement, p.datePromise]);
+    };
+    /** Une commande payée le jour dit : chaque niveau a alors sa propre date promise. */
+    const payee = async (journees: number, jour: string) => {
+      const id = await commande(a1, journees);
+      const c = await prisma.commissionApporteur.findUniqueOrThrow({ where: { id } });
+      await prisma.factureFormation.update({
+        where: { id: c.factureId },
+        data: { paidAt: new Date(`${jour}T10:00:00Z`) },
+      });
+    };
+    const monter = async () => {
+      // Le règlement n'entre pas dans le calcul des montants : seule la date promise s'y lit.
+      const { reglement } = await prisma.challengeApporteur.findUniqueOrThrow({
+        where: { id: challengeId },
+      });
+      const dater = (texte: string) =>
+        prisma.challengeApporteur.update({
+          where: { id: challengeId },
+          data: { reglement: texte },
+        });
+      const etape = async (journees: number, jour: string) => {
+        await dater(reglement);
+        await payee(journees, jour);
+        await constater();
+        expect(await valider()).toEqual({ ok: true });
+        await dater(REGLE);
+      };
+      return etape;
+    };
+    const P1 = [11_100, "Challenge d'essai", false, "2020-02-19"];
+    const C1 = [22_200, "Challenge d'essai", true, "2020-03-02"];
+    const C2 = [44_400, "Challenge d'essai", true, "2020-03-12"];
+
+    beforeEach(() => h.sansAvenant.clear());
+
+    it("sans avenant : prime seule, puis un et deux compléments", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      expect(await attendues()).toEqual([P1]);
+      await etape(4, "2020-02-01");
+      expect(await attendues()).toEqual([P1, C1]);
+      await etape(4, "2020-02-11");
+      expect(await attendues()).toEqual([P1, C1, C2]);
+    });
+
+    it("facture reçue pour le complément et pas pour la prime : sa date, et seul lui sort", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await etape(4, "2020-02-01");
+      const { declarerConforme, lirePrimesAttendues } =
+        await import("@/features/apporteurs-reseau/facture-recue");
+      const complement = (await lirePrimesAttendues({ apporteurId: a1 })).find(
+        (p) => p.complement,
+      )!;
+      const id = randomUUID();
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          id,
+          apporteurId: a1,
+          numeroFournisseur: "F-C",
+          numeroNorme: `FC${id}`,
+          dateFacture: new Date("2020-02-12"),
+          recueLe: new Date("2020-02-12"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 22_200,
+          totalTvaCents: 0,
+          totalTtcCents: 22_200,
+          commissionIds: [complement.commissionId],
+          cleR2: `essai-${id}`,
+          sha256: "0".repeat(64),
+          taille: 1,
+          saisiePar: "adm-2",
+        },
+      });
+      const { CASES_CONTROLE } = await import("@/features/apporteurs-reseau/facture-recue-regles");
+      expect(
+        await declarerConforme({ id, cases: Object.keys(CASES_CONTROLE), adminId: "adm-1" }),
+      ).toMatchObject({ ok: true });
+      expect(await attendues()).toEqual([P1]);
+      const f = await prisma.apporteurFactureRecue.findUniqueOrThrow({ where: { id } });
+      expect(f.echeanceLe?.toISOString().slice(0, 10)).toBe("2020-03-02");
+    });
+
+    it("avec l'avenant : aucune facture attendue, prime et compléments", async () => {
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await etape(4, "2020-02-01");
+      await etape(4, "2020-02-11");
+      expect(await attendues()).toEqual([]);
+    });
+
+    it("une facture pour la prime et son complément : la date du complément tient encore", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await etape(4, "2020-02-01");
+      const { declarerConforme, lirePrimesAttendues } =
+        await import("@/features/apporteurs-reseau/facture-recue");
+      const { CASES_CONTROLE } = await import("@/features/apporteurs-reseau/facture-recue-regles");
+      const id = randomUUID();
+      // Reçue le 20/02 : trop tard pour le 19/02 (prime), à temps pour le 02/03 (complément).
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          id,
+          apporteurId: a1,
+          numeroFournisseur: "F-2",
+          numeroNorme: `F2${id}`,
+          dateFacture: new Date("2020-02-20"),
+          recueLe: new Date("2020-02-20"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 33_300,
+          totalTvaCents: 0,
+          totalTtcCents: 33_300,
+          commissionIds: (await lirePrimesAttendues({ apporteurId: a1 })).map(
+            (p) => p.commissionId,
+          ),
+          cleR2: `essai-${id}`,
+          sha256: "0".repeat(64),
+          taille: 1,
+          saisiePar: "adm-2",
+        },
+      });
+      expect(
+        await declarerConforme({ id, cases: Object.keys(CASES_CONTROLE), adminId: "adm-1" }),
+      ).toMatchObject({ ok: true });
+      const f = await prisma.apporteurFactureRecue.findUniqueOrThrow({ where: { id } });
+      expect(f.echeanceLe?.toISOString().slice(0, 10)).toBe("2020-03-02");
+    });
+
+    it("niveau 2 sauté : le complément unique garde la date du niveau 2, puis celle du 3", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await payee(4, "2020-02-01");
+      await prisma.challengeApporteur.update({
+        where: { id: challengeId },
+        data: { reglement: "Règlement d'essai." },
+      });
+      await etape(4, "2020-02-11");
+      expect(await attendues()).toEqual([P1, [66_600, "Challenge d'essai", true, "2020-03-02"]]);
+      const { lirePrimesAttendues } = await import("@/features/apporteurs-reseau/facture-recue");
+      const c = (await lirePrimesAttendues({ apporteurId: a1 })).find((p) => p.complement);
+      expect(c?.datesPromises).toEqual(["2020-03-02", "2020-03-12"]);
+    });
+
+    it("prime gelée : la console ne propose plus d'envoyer le détail", async () => {
+      h.sansAvenant.add(a1);
+      const etape = await monter();
+      await etape(2, "2020-01-20");
+      await prisma.apporteurReseau.update({
+        where: { id: a1 },
+        data: { regimeTva: "franchise_293b" },
+      });
+      const { BlocFacturesRecues } =
+        await import("@/components/admin/apporteurs/commissions/BlocFacturesRecues");
+      const { renderToStaticMarkup } = await import("react-dom/server");
+      const bloc = async () =>
+        renderToStaticMarkup((await BlocFacturesRecues({ base: "/x", peutFacturer: true }))!);
+      expect(await bloc()).toContain("Envoyez le détail du calcul");
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: a1, activite: "prime_challenge" },
+        data: { litigeDepuis: new Date(), litigeMotif: "Essai" },
+      });
+      const html = await bloc();
+      expect(html).toContain("Prime suspendue");
+      expect(html).not.toContain("Envoyez le détail du calcul");
+      expect(html).not.toContain("Voir le texte à envoyer");
+    });
+  });
+
   describe("ramener au niveau atteint", () => {
     const vives = async () =>
       (await sommes())
@@ -792,6 +1187,109 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await constater();
       expect(await valider()).toEqual({ ok: true });
       expect(await vives()).toEqual([11_100, 22_200]);
+    });
+
+    it("payée sur la facture de la personne : aucun avoir, et la ligne neuve attend SA facture", async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      const { id } = (await sommes())[0]!;
+      const reference = `AXI-FRA-2020-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+      await prisma.commissionApporteur.update({
+        where: { id },
+        data: {
+          autofactureNumero: reference,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          apporteurId: a1,
+          numeroFournisseur: "F-1",
+          numeroNorme: "F-1",
+          dateFacture: new Date("2020-02-04"),
+          recueLe: new Date("2020-02-05"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 33_300,
+          totalTvaCents: 0,
+          totalTtcCents: 33_300,
+          commissionIds: [id],
+          cleR2: `essai/${id}.pdf`,
+          sha256: "a".repeat(64),
+          taille: 10,
+          saisiePar: "adm-1",
+          statut: "conforme",
+          reference,
+          echeanceLe: new Date("2020-03-06"),
+          mentions: ["personne", "societe", "numero_date", "objet", "montants", "paiement"],
+          decideePar: "adm-1",
+          decideeAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await annuler(c);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      const lignes = await sommes();
+      expect(lignes.filter((l) => l.avoirNumero !== null)).toEqual([]);
+      expect(await vives()).toEqual([11_100]);
+      const neuve = lignes.find((l) => l.statut === "due")!;
+      expect(neuve.autofactureAttenteMotif).toBe("la facture à établir par l'apporteur");
+    });
+
+    it("une seule facture de la personne pour trois versements : un clic suffit", async () => {
+      await commande(a1, 2);
+      await constater();
+      await valider();
+      const c2 = await commande(a1, 4);
+      await constater();
+      await valider();
+      const c3 = await commande(a1, 4);
+      await constater();
+      await valider();
+      const ids = (await sommes()).map((l) => l.id);
+      const reference = `AXI-FRA-2020-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+      await prisma.commissionApporteur.updateMany({
+        where: { id: { in: ids } },
+        data: {
+          autofactureNumero: reference,
+          autofactureEmiseAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await prisma.apporteurFactureRecue.create({
+        data: {
+          apporteurId: a1,
+          numeroFournisseur: "F-3",
+          numeroNorme: "F-3",
+          dateFacture: new Date("2020-02-04"),
+          recueLe: new Date("2020-02-05"),
+          regimeTva: "franchise_293b",
+          totalHtCents: 77_700,
+          totalTvaCents: 0,
+          totalTtcCents: 77_700,
+          commissionIds: ids,
+          cleR2: "essai/F-3.pdf",
+          sha256: "c".repeat(64),
+          taille: 10,
+          saisiePar: "adm-1",
+          statut: "conforme",
+          reference,
+          echeanceLe: new Date("2020-03-06"),
+          mentions: ["personne", "societe", "numero_date", "objet", "montants", "paiement"],
+          decideePar: "adm-1",
+          decideeAt: new Date("2020-02-05T10:00:00Z"),
+        },
+      });
+      await annuler(c2);
+      await annuler(c3);
+      await constater();
+      const { prevenirAjustement } = await import("@/features/apporteurs-reseau/avoir-client");
+      vi.mocked(prevenirAjustement).mockClear();
+      expect(await ramener()).toEqual({ ok: true });
+      // Facture retirée : la console demande de prévenir la personne, aucun e-mail partiel.
+      expect(prevenirAjustement).not.toHaveBeenCalled();
+      expect(await vives()).toEqual([11_100]);
+      expect((await sommes()).filter((l) => l.avoirNumero !== null)).toEqual([]);
     });
 
     it("complément facturé après une somme virée : la somme virée reste, le manque seul repart", async () => {
@@ -885,6 +1383,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       const { factureId } = await prisma.commissionApporteur.findUniqueOrThrow({
         where: { id: seconde },
       });
+      await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
       const paiement = await prisma.payment.create({
         data: {
           factureFormationId: factureId,
@@ -908,6 +1407,128 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       expect(await ramener()).toEqual({ ok: true });
       expect(await vives()).toEqual([11_100]);
       await prisma.payment.deleteMany({ where: { factureFormationId: factureId } });
+    });
+
+    it.each(["true", "false"])(
+      "constat en panne pendant la levée, réglage du rejet à %s : la somme n'est jamais libre",
+      async (reglage) => {
+        const { leverSuspension } = await import("@/features/apporteurs-reseau/litige");
+        await commande(a1, 2);
+        const c = await commande(a1, 4);
+        await constater();
+        await valider();
+        await facturer(33_300);
+        const { id } = (await sommes())[0]!;
+        await prisma.commissionApporteur.update({
+          where: { id },
+          data: { litigeDepuis: APRES, litigeMotif: "[encaissement rejeté] essai" },
+        });
+        await annuler(c);
+        vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", reglage);
+        const table = prisma.challengeApporteur as unknown as { findMany: unknown };
+        const lire = table.findMany;
+        table.findMany = async () => {
+          throw new Error("panne d'essai");
+        };
+        try {
+          await leverSuspension(id, null, APRES);
+        } finally {
+          table.findMany = lire;
+        }
+        expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+        expect(await ramener()).toEqual({ ok: true });
+        expect(await vives()).toEqual([11_100]);
+      },
+    );
+
+    it("lot commandé sur la ligne à ramener : refusé, aucune ligne touchée", async () => {
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      await facturer(11_100 * 3);
+      await annuler(c);
+      await constater();
+      const { id: primeId } = await primeDe(a1);
+      await prisma.challengeRemiseLot.create({
+        data: {
+          primeId,
+          palierRang: 2,
+          typeRecompense: "coffret",
+          libelle: "Coffret d'essai",
+          valeurHtCents: 33_300,
+          statut: "commande",
+          fournisseur: "Maison",
+          commandeLe: new Date(),
+        },
+      });
+      const avant = await sommes();
+      expect(await ramener()).toMatchObject({ ok: false, code: "lot_commande" });
+      expect(await sommes()).toEqual(avant);
+    });
+
+    it("contrat fini entre la commande et la facture : ramené au niveau commandé, 333", async () => {
+      await commande(a1, 6);
+      const c = await commande(a1, 4);
+      await prisma.devis.updateMany({
+        where: { clientId },
+        data: { acceptedAt: new Date("2020-01-05T10:00:00Z") },
+      });
+      await prisma.apporteurReseau.update({
+        where: { id: a1 },
+        data: { resilieAt: new Date("2020-01-12T10:00:00Z") },
+      });
+      await constater();
+      expect(await valider()).toEqual({ ok: true });
+      await facturer(77_700);
+      await annuler(c);
+      await constater();
+      expect(await ramener()).toEqual({ ok: true });
+      expect(await vives()).toEqual([33_300]);
+    });
+
+    it.each([
+      ["commandé, ligne pas encore facturée : le constat la suspend, sans la baisser", true],
+      ["choisi, puis prime ramenée : la commande à l'ancienne valeur est refusée", false],
+    ])("lot %s", async (_, commandeAvant) => {
+      const lots = await import("@/features/apporteurs-reseau/challenge-recompenses");
+      await prisma.challengePalier.updateMany({
+        where: { challengeId, rang: 2 },
+        data: { typeRecompense: "coffret", libelleRecompense: "Coffret", valeurHtCents: 33_300 },
+      });
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      const { id: primeId } = await primeDe(a1);
+      const choix = await lots.choisirLot({ primeId, apporteurId: a1, index: 0 });
+      const id = (choix as { id: string }).id;
+      const commander = () =>
+        lots.marquerLotCommande(id, "adm-1", {
+          fournisseur: "Maison",
+          commandeLe: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
+            new Date(),
+          ),
+          montantTtcCents: 33_300,
+        });
+      if (commandeAvant) expect(await commander()).toMatchObject({ ok: true });
+      await annuler(c);
+      await constater();
+      if (!commandeAvant) {
+        expect(await vives()).toEqual([11_100]);
+        expect(await commander()).toEqual({ ok: false, code: "valeur" });
+        return;
+      }
+      expect(await vives()).toEqual([33_300]);
+      expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+      expect(await ramener()).toMatchObject({ ok: false, code: "lot_commande" });
+      // Commande annulée et remboursée : le constat suivant baisse la ligne et la libère.
+      expect(await lots.refuserLot(id, "adm-1", "commande annulée", true)).toMatchObject({
+        ok: true,
+      });
+      await constater();
+      expect(await vives()).toEqual([11_100]);
+      expect((await sommes())[0]!.litigeDepuis).toBeNull();
     });
 
     it("suspendue à la main avant la baisse, puis levée : rien de virable, puis 111", async () => {

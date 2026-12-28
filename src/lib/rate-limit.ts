@@ -50,7 +50,7 @@ class AttenteDepassee extends Error {}
  * ⚠️ A l'echeance, on laisse un tour de boucle avant de rejeter : si le processus etait occupe,
  * une reponse deja arrivee est lue d'abord.
  */
-async function attenteBornee<T>(operation: Promise<T>): Promise<T> {
+export async function attenteBornee<T>(operation: Promise<T>): Promise<T> {
   let minuterie: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([

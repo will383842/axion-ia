@@ -63,6 +63,56 @@ describe("dns / connexion / redirections / propriété", () => {
       motif: "statut",
     });
   });
+  describe("http://www : un passage par https://www est admis (HSTS), rien d'autre", () => {
+    const APEX = "https://axion-ia.com/fr";
+    const WWW = "https://www.axion-ia.com/fr";
+    const lire = (sauts: Record<string, [number, string | null]>) => async (u: string) => {
+      const [statut, location] = sauts[u] ?? [301, APEX];
+      return { statut, location };
+    };
+    const etat = async (sauts: Record<string, [number, string | null]>) =>
+      (await verifierRedirections("axion-ia.com", lire(sauts))).httpWwwVersApex;
+    const HTTP_WWW = "http://www.axion-ia.com/fr";
+    it.each([
+      ["un seul 301 vers le domaine nu", { [HTTP_WWW]: [301, APEX] }],
+      ["301 vers https://www, puis 301", { [HTTP_WWW]: [301, WWW], [WWW]: [301, APEX] }],
+    ] as Array<[string, Record<string, [number, string]>]>)("ok : %s", async (_n, sauts) => {
+      expect(await etat(sauts)).toEqual({ etat: "ok" });
+    });
+    it.each([
+      ["302 au premier saut", { [HTTP_WWW]: [302, WWW] }, "statut"],
+      ["302 au second", { [HTTP_WWW]: [301, WWW], [WWW]: [302, APEX] }, "statut"],
+      ["https://www sert la page", { [HTTP_WWW]: [301, WWW], [WWW]: [200, null] }, "statut"],
+      ["boucle", { [HTTP_WWW]: [301, WWW], [WWW]: [301, HTTP_WWW] }, "destination"],
+      ["boucle sur soi", { [HTTP_WWW]: [301, HTTP_WWW] }, "destination"],
+      [
+        "un saut de plus",
+        { [HTTP_WWW]: [301, WWW], [WWW]: [301, "http://axion-ia.com/fr"] },
+        "destination",
+      ],
+      ["mauvaise page", { [HTTP_WWW]: [301, "https://www.axion-ia.com/"] }, "destination"],
+      ["autre domaine", { [HTTP_WWW]: [301, "https://ailleurs.example/fr"] }, "destination"],
+    ] as Array<[string, Record<string, [number, string | null]>, string]>)(
+      "écart : %s",
+      async (_n, sauts, motif) => {
+        expect(await etat(sauts)).toEqual({ etat: "ecart", motif });
+      },
+    );
+    it("second saut injoignable : indisponible, jamais un écart", async () => {
+      const r = await verifierRedirections("axion-ia.com", async (u) => {
+        if (u === WWW) throw new Error("réseau");
+        return { statut: 301, location: u === HTTP_WWW ? WWW : APEX };
+      });
+      expect(r.httpWwwVersApex).toEqual({ etat: "indisponible" });
+    });
+    it("http://domaine nu : le passage par www reste refusé", async () => {
+      const r = await verifierRedirections(
+        "axion-ia.com",
+        lire({ "http://axion-ia.com/fr": [301, WWW] }),
+      );
+      expect(r.httpVersHttps).toEqual({ etat: "ecart", motif: "destination" });
+    });
+  });
   it("propriété : droit lu, propriété absente = écart, jeton refusé = indisponible", async () => {
     const env = {
       GSC_PROPERTY_URL: "sc-domain:axion-ia.com",

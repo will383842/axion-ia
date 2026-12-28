@@ -147,6 +147,16 @@ describe("commission de la PROPRE présentation de l'apporteur", () => {
     expect(dire(jour)).toBe("En cours de vérification. Nous revenons vers vous.");
   });
 
+  it("pièce qui porte aussi une prime : la date de l'examen suit le paiement du client seul", () => {
+    const numero = "AXI-APP-2026-0001";
+    const c = vue([facturee()], {
+      ...examen(["p1"], [], ouverte("2026-12-05")),
+      paiementsIntegraux: new Map([[numero, new Date("2026-11-01T12:00:00Z")]]),
+      paiementsClient: new Map([[numero, new Date("2026-12-01T08:00:00Z")]]),
+    }).entreprises[0]!.commissions[0]!;
+    expect(dire(c)).toBe("Votre virement attend la fin d'un examen, au plus tard le 2026-12-20.");
+  });
+
   it("une commission versée ne porte plus de phrase", () => {
     const v = vue(
       [lig({ statut: "versee", verseeAt: NOW, autofactureNumero: "AXI-APP-2026-0001" })],

@@ -8,32 +8,46 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { peutEcrire } from "@/server/auth/habilitations";
+import { pauseCampaign, resumeCampaign } from "@/server/actions/content-gen/coverage";
+import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_auth";
+import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
-  launchCampaign,
-  pauseCampaign,
-  resumeCampaign,
-} from "@/server/actions/content-gen/coverage";
+  avecVerrouLancement,
+  basculerLancement,
+  retirerAncienRepetable,
+  type Tx,
+} from "@/server/content-gen/campaigns/lancement";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  lireReponseConfirmation,
+  messageConfirmation,
+  type ReponseConfirmation,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienCampagneAxion, lienConsole } from "../liens";
+import {
+  campagneDejaCreee,
+  consommerJeton,
+  MESSAGE_JETON_DEJA_PRIS,
+  MESSAGE_PANNE_JETON,
+} from "./garde-envoi";
 import { lireContexteNouvelle } from "./lire-nouvelle";
 import {
   assainirChamps,
   champsDepuisPaires,
   lireEntrees,
   planifierNouvelle,
-  refusBudget,
-  rythmeSimultaneDuPlan,
   type ChampsBruts,
   type EntreesNouvelle,
   type Plan,
 } from "./nouvelle-pure";
 
-type Retour = { ok: boolean; message?: string };
+type Retour = { ok: boolean; message?: string; confirmation?: unknown };
 
 async function appliquer(
   formData: FormData,
@@ -43,23 +57,27 @@ async function appliquer(
   if (prefixe === null) return;
   const page = lienConsole(prefixe, "campagnes");
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
-  }
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
+  if (!peutEcrire(session?.user?.role ?? null)) return;
   const id = formData.get("id");
   if (typeof id !== "string" || id === "") return;
   let erreur: string | undefined;
+  let fait: string | undefined;
+  let aConfirmer = false;
   try {
     const r = await action(id);
+    aConfirmer = !r.ok && r.confirmation != null;
     if (!r.ok) erreur = r.message ?? "L'action n'a pas abouti.";
+    else fait = r.message;
   } catch (e) {
     erreur = traduireErreurAction(e);
   }
   revalidatePath(page);
   rafraichirCompteurs();
-  redirect(erreur ? lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }) : page);
+  // Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
+  if (aConfirmer) redirect(lienConsole(prefixe, "campagnes", { lancer: id }, "lancer"));
+  if (erreur) redirect(lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }));
+  redirect(fait ? lienConsole(prefixe, "campagnes", { fait }) : page);
 }
 
 export async function mettreEnPause(formData: FormData): Promise<void> {
@@ -78,27 +96,6 @@ export async function reprendre(formData: FormData): Promise<void> {
 
 type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 
-const DUREE_JETON_S = 600;
-const FENETRE_DOUBLON_MS = 10 * 60_000;
-
-/**
- * Consomme le jeton du récapitulatif (Redis SET NX, 10 min) : un second envoi du même récapitulatif
- * (double clic, rechargement, « Affiner » répété) est refusé. Redis en panne : refus en mode
- * « lancer », le contrôle de doublon en base suffit pour un brouillon.
- */
-async function consommerJeton(
-  jeton: string | undefined,
-): Promise<"ok" | "absent" | "deja" | "panne"> {
-  if (jeton === undefined || !/^[A-Za-z0-9-]{16,64}$/.test(jeton)) return "absent";
-  try {
-    const r = await redis.set(`f159:jeton:${jeton}`, "1", "EX", DUREE_JETON_S, "NX");
-    return r === "OK" ? "ok" : "deja";
-  } catch {
-    // Redis en panne : un lancement est refusé (jamais deux fois la dépense) ; un brouillon passe.
-    return "panne";
-  }
-}
-
 function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap = false): never {
   // Valeurs recopiées dans l'URL : bornées et revalidées par liste blanche (jamais le brut).
   const sur = assainirChamps(c);
@@ -113,37 +110,16 @@ function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap =
   redirect(`${lienConsole(prefixe, "campagnes")}?${q.toString()}#nouvelle`);
 }
 
-/** Vrai si une campagne de même nom et même début, brouillon/programmée/en cours, date de moins de 10 min. */
-async function campagneDejaCreee(
-  db: Pick<typeof prisma, "coverageCampaign">,
-  inputs: ReadonlyArray<{ name: string; startDate?: string | undefined }>,
-  maintenant: Date,
-): Promise<boolean> {
-  const depuis = new Date(maintenant.getTime() - FENETRE_DOUBLON_MS);
-  for (const i of inputs) {
-    const trouvee = await db.coverageCampaign.findFirst({
-      where: {
-        name: i.name,
-        ...(i.startDate ? { startDate: new Date(i.startDate) } : {}),
-        status: { in: ["draft", "scheduled", "running"] },
-        createdAt: { gte: depuis },
-      },
-      select: { id: true },
-    });
-    if (trouvee) return true;
-  }
-  return false;
-}
-
 interface SortieEcriture {
   erreur?: string | undefined;
   message?: string | undefined;
   ouvrir?: string | undefined;
+  revoirRecap?: boolean;
 }
 
 /** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
 async function ecrireNouvelle(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  tx: Tx,
   entrees: EntreesNouvelle,
   planVu: Extract<Plan, { ok: true }>,
   mode: ModeNouvelle,
@@ -151,6 +127,9 @@ async function ecrireNouvelle(
   prefixe: string,
   maintenant: Date,
   ecrites: string[],
+  repetables: Array<readonly [string, string | null]>,
+  admin: AdminSession,
+  reponse: ReponseConfirmation,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -158,18 +137,22 @@ async function ecrireNouvelle(
   const ctxFrais = await lireContexteNouvelle(maintenant, tx);
   const plan = planifierNouvelle(entrees, ctxFrais, { lancer: mode === "lancer" });
   if (!plan.ok) return { erreur: plan.message };
-  if (plan.recap.rythmeReel !== planVu.recap.rythmeReel) {
+  if (
+    plan.recap.rythmeReel !== planVu.recap.rythmeReel ||
+    plan.recap.relectureObligatoire !== planVu.recap.relectureObligatoire
+  ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
+  }
+  if (mode === "lancer") {
+    const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+    if (verdict !== "ok") return { erreur: messageConfirmation(verdict), revoirRecap: true };
   }
   const etatJeton = await consommerJeton(jeton);
   if (etatJeton === "panne" && mode === "lancer") {
-    return { erreur: "Service momentané indisponible, réessayez." };
+    return { erreur: MESSAGE_PANNE_JETON };
   }
   if (etatJeton === "absent" || etatJeton === "deja") {
-    return {
-      erreur:
-        "Ce récapitulatif a déjà été envoyé (ou a expiré) : rien n'a été recréé. Vérifiez la liste des campagnes, ou recommencez depuis le formulaire.",
-    };
+    return { erreur: MESSAGE_JETON_DEJA_PRIS };
   }
   if (
     await campagneDejaCreee(
@@ -205,17 +188,25 @@ async function ecrireNouvelle(
       message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
     };
   }
-  // Budget : le contexte relu sous le verrou (ci-dessus), UNE fois, sur le rythme SIMULTANÉ maximal du
-  // plan (Guides puis Villes à la suite ne comptent qu'un rythme ; en parallèle, la somme).
-  const refus = refusBudget(ctxFrais, rythmeSimultaneDuPlan(plan.campagnes));
-  if (refus !== null) {
-    return { erreur: `Aucune campagne lancée : ${refus} Les brouillons sont dans Campagnes.` };
-  }
   const lancees: string[] = [];
   for (const id of ids) {
     try {
-      await launchCampaign(id, "draft");
+      // Déjà sous verrou et déjà contrôlé : le cœur, pas `launchCampaign` (qui reprendrait le
+      // verrou). La garde de rôle de `launchCampaign` est faite par l'appelant (`admin`).
+      const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
+      repetables.push([id, bascule.recurringSchedule]);
+      await logActivity({
+        session: admin,
+        action: "content-gen.campaign.launch",
+        targetType: "CoverageCampaign",
+        targetId: id,
+        changes: {
+          recurringSchedule: bascule.recurringSchedule,
+          statut: bascule.statut,
+          ...journalConfirmation(plan.recap.avertissement),
+        },
+      });
     } catch (e) {
       const raison = traduireErreurAction(e);
       // Lancement partiel : ce qui est parti est remis en pause, et on le dit.
@@ -260,20 +251,22 @@ async function etatReel(ids: ReadonlyArray<string>): Promise<string> {
   }
 }
 
-// LIMITE CONNUE : le verrou `f159-lancement` et le contrôle de budget ne couvrent QUE ce formulaire.
-// `launchCampaign` et `resumeCampaign` (coverage.ts, assistant complet, boutons Pause / Reprendre)
-// ne prennent pas ce verrou et n'appliquent pas `refusBudget` : trop risqué à modifier dans cette PR
-// (écrans partagés). Le budget du jour reste borné à l'exécution par le plafond de dépense.
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
+  // Droits AVANT toute lecture, pour les trois boutons (créer un brouillon exige déjà ce rôle).
+  // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!peutEcrire(session?.user?.role ?? null)) {
-    redirect(
-      lienConsole(prefixe, "campagnes", { erreur: "Votre rôle ne permet pas cette action." }),
-    );
-  }
+  if (!peutEcrire(session?.user?.role ?? null)) return;
   const champs = champsDepuisPaires(formData.entries());
+  let admin: AdminSession;
+  try {
+    admin = await requireAdmin();
+  } catch (e) {
+    // Compte de la console (il a passé `peutEcrire`) : le refus est dit, rien n'est lu ni écrit.
+    versFormulaire(prefixe, champs, traduireErreurAction(e));
+  }
+  const reponse = lireReponseConfirmation(formData);
   const maintenant = new Date();
   const lecture = lireEntrees(champs, maintenant);
   if (!lecture.ok) versFormulaire(prefixe, champs, lecture.erreurs.join(" "));
@@ -284,6 +277,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let ouvrir: string | undefined;
   let revoirRecap = false;
   const ecrites: string[] = [];
+  const repetables: Array<readonly [string, string | null]> = [];
   try {
     const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
       lancer: mode === "lancer",
@@ -291,30 +285,42 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     if (!plan.ok) {
       erreur = plan.message;
     } else if (
-      champs.rythmeAffiche !== undefined &&
-      champs.rythmeAffiche !== String(plan.recap.rythmeReel)
+      (champs.rythmeAffiche !== undefined &&
+        champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
+      (champs.relectureAffiche !== undefined &&
+        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0"))
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
+      revoirRecap = true;
+    } else if (mode === "lancer" && jugerConfirmation(plan.recap.avertissement, reponse) !== "ok") {
+      const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+      erreur = messageConfirmation(verdict === "changee" ? "changee" : "manquante");
       revoirRecap = true;
     } else {
       // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par
       // un. Les lectures se font dans la transaction (même connexion que le verrou).
-      const sortie = await prisma.$transaction(
-        async (tx) => {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))`;
-          return ecrireNouvelle(
-            tx,
-            entrees,
-            plan,
-            mode,
-            champs.jeton,
-            prefixe,
-            maintenant,
-            ecrites,
-          );
-        },
-        { timeout: 120_000, maxWait: 15_000 },
-      );
+      let faite: SortieEcriture | undefined;
+      const sortie = await avecVerrouLancement(async (tx) => {
+        faite = await ecrireNouvelle(
+          tx,
+          entrees,
+          plan,
+          mode,
+          champs.jeton,
+          prefixe,
+          maintenant,
+          ecrites,
+          repetables,
+          admin,
+          reponse,
+        );
+        return faite;
+      }).catch((e: unknown) => {
+        // Les écritures passent hors transaction : si tout est fait et réussi, on le dit.
+        if (faite && !faite.erreur) return faite;
+        throw e;
+      });
+      revoirRecap = sortie.revoirRecap ?? false;
       erreur = sortie.erreur;
       message = sortie.message;
       ouvrir = sortie.ouvrir;
@@ -325,6 +331,8 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     // on relit l'état réel des campagnes créées avant de l'écrire à l'écran.
     if (ecrites.length > 0) erreur = `${erreur} ${await etatReel(ecrites)}`;
   }
+  // Hors transaction : la file ne doit pas tenir le verrou.
+  for (const [id, recurrence] of repetables) await retirerAncienRepetable(id, recurrence);
   revalidatePath(lienConsole(prefixe, "campagnes"));
   rafraichirCompteurs();
   if (erreur) versFormulaire(prefixe, champs, erreur, revoirRecap);

@@ -28,7 +28,11 @@ vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
 import { constaterChallengesAvecEtat, recompterPrime } from "../challenge-constat";
 import { prixMinimumJourneeCents } from "../challenge-reglages-defaut";
-import { lireConditionDePrix, prixCiteSansEtreLu } from "../challenge-regles";
+import {
+  lireConditionDePrix,
+  primeAbsenteDuReglement,
+  prixCiteSansEtreLu,
+} from "../challenge-regles";
 
 const APRES = new Date("2027-01-01T08:00:00Z");
 const MINI = 70_000;
@@ -136,6 +140,7 @@ describe("réglage absent ou illisible", () => {
           paiementJusquAu: null,
           seuil: 1,
           reglement: AVEC,
+          suspenduLe: null,
           produit: "journee-ia",
           produitsEligibles: null,
         },
@@ -360,5 +365,17 @@ describe("auto-achat, au constat", () => {
     Object.assign(prisma, { client: { findMany: async () => [{ id: "C1", siren, siret: null }] } });
     await constaterChallengesAvecEtat(APRES);
     expect(h.e.primes[0]?.["nbJournees"] ?? 0).toBe(attendu);
+  });
+});
+
+describe("M8 : le message dit ce qui ne va pas", () => {
+  it("le règlement écrit 111 €, la prime saisie vaut 112 €", () => {
+    expect(primeAbsenteDuReglement("Une prime de 111 € HT est versée.", [11_200])).toBe(true);
+  });
+  it("une phrase de prix seule ne parle pas de la prime", () => {
+    expect(
+      primeAbsenteDuReglement("Prime de 111 € HT. Son prix est d'au moins 700 € HT.", [11_100]),
+    ).toBe(false);
+    expect(primeAbsenteDuReglement("Son prix est d'au moins 700 € HT.", [11_100])).toBe(false);
   });
 });

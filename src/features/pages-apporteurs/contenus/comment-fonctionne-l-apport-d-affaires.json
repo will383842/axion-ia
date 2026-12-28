@@ -1,9 +1,10 @@
 {
   "slug": "comment-fonctionne-l-apport-d-affaires",
-  "titre": "Comment fonctionne l'apport d'affaires chez Axion-IA.com ?",
-  "description": "Le déroulé complet : déclarer une entreprise, laisser mener le rendez-vous, suivre la signature, puis recevoir la commission.",
+  "titre": "Comment devenir apporteur d'affaires : les 4 étapes",
+  "description": "Déclarer une entreprise, laisser Axion-IA.com mener le rendez-vous, suivre la signature, recevoir la commission. Partout en France, sans frais d'entrée.",
   "h1": "Comment fonctionne l'apport d'affaires, étape par étape ?",
   "h1Accent": "fonctionne",
+  "accroche": "Ne pas voir les étapes empêche de se projeter : déclarer, laisser la société mener, puis suivre le règlement.",
   "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
   "fil": "Le déroulé de l'apport",
   "publieLe": "2026-12-27",
@@ -51,7 +52,7 @@
           },
           {
             "titre": "Le règlement",
-            "texte": "Les commandes signées dans cette période comptent ; votre commission est payée après encaissement."
+            "texte": "Les commandes signées dans cette période comptent ; votre commission suit leur paiement complet."
           }
         ]
       }
@@ -104,7 +105,7 @@
       "accent": "signe",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -116,9 +117,17 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
           }
         ],
-        "paragraphes": [
-          "La structure signe avec Axion-IA.com. Vous ne signez rien avec elle et vous ne la représentez pas.",
-          "Les questions de tarif, de délai ou de financement nous reviennent. Vous n'avez qu'à les transmettre."
+        "cartes": [
+          {
+            "titre": "La structure signe",
+            "texte": "Le devis et le contrat se passent entre elle et Axion-IA.com. Vous ne la représentez pas.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Les questions arrivent chez nous",
+            "texte": "Tarif, délai ou financement : vous transmettez, et notre équipe répond.",
+            "dessin": "message"
+          }
         ]
       }
     },
@@ -141,9 +150,9 @@
           }
         ],
         "paragraphes": [
-          "Non. Les entretiens de vente se tiennent sans vous, sauf invitation écrite que vous pouvez décliner.",
-          "Même invité, votre rôle s'arrête à présenter les personnes les unes aux autres."
-        ]
+          "Non, notre équipe mène les entretiens. Une invitation écrite peut vous y convier, et vous restez libre de la décliner."
+        ],
+        "dessin": "table"
       }
     },
     {
@@ -165,15 +174,15 @@
           }
         ],
         "paragraphes": [
-          "La signature sert à calculer votre part, une seule fois. Le paiement de toute la facture la rend due.",
-          "Le virement suit au plus tard 30 jours après cet encaissement si vos pièces sont à jour, sans paiement anticipé sur un acompte."
+          "La signature sert à calculer votre part, une seule fois. Le paiement de la facture entière la rend due.",
+          "Le virement part ensuite, dans le délai écrit dans votre contrat."
         ]
       }
     },
     {
       "id": "vigilance",
-      "intertitre": "Qu'est-ce qui empêche ou arrête une réservation ?",
-      "accent": "arrête",
+      "intertitre": "Comment sécuriser votre réservation ?",
+      "accent": "sécuriser",
       "fond": "peche",
       "bloc": {
         "type": "coches",
@@ -193,13 +202,11 @@
           }
         ],
         "points": [
-          "Aucun rendez-vous pris ni commande signée pendant les 60 jours",
-          "Un rendez-vous fixé avant l'enregistrement de votre fiche : il ne valide pas l'attribution",
-          "Un rendez-vous réservé par vous : seule l'entreprise peut le réserver",
-          "Une structure déjà cliente ou déjà réservée par un autre apporteur",
-          "Une déclaration envoyée par courriel au lieu du formulaire"
-        ],
-        "croixDes": 0
+          "Déclarez par le formulaire de votre lien personnel",
+          "Laissez l'entreprise réserver elle-même son rendez-vous",
+          "Déclarez avant que le rendez-vous soit pris",
+          "Visez une structure qui n'est ni déjà cliente ni déjà réservée"
+        ]
       }
     },
     {
@@ -223,22 +230,26 @@
           {
             "titre": "Un bureau d'études",
             "texte": "Ingénieurs, dessinateurs et assistantes : des dossiers techniques à monter et à relire.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une entreprise du bâtiment à plusieurs chantiers",
             "texte": "Conducteurs de travaux et service administratif jonglent avec devis, plannings et situations.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une communauté de communes",
             "texte": "Des services qui rédigent des actes et répondent aux habitants toute l'année.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un magasin indépendant",
             "texte": "Une petite équipe où le gérant fait lui-même les commandes et les réponses.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -260,12 +271,12 @@
             "ref": "A.8"
           }
         ],
-        "intro": "Quelques repères vous évitent de chercher où en est chaque affaire."
+        "intro": "Quelques repères vous montrent où en est chaque affaire."
       }
     },
     {
       "id": "suite",
-      "intertitre": "Que recommandez-vous au bout de ce parcours ?",
+      "intertitre": "Quelle offre recommandez-vous ?",
       "accent": "recommandez",
       "fond": "ivoire",
       "bloc": {
@@ -282,8 +293,62 @@
       }
     }
   ],
-  "questionsIntertitre": "Quels cas particuliers se présentent en route ?",
+  "vitrine": {
+    "intertitre": "Que se passe-t-il après votre déclaration ?",
+    "accent": "déclaration",
+    "espace": "La fiche, la réservation de l'établissement et la suite du dossier apparaissent au même endroit dans votre espace personnel.",
+    "pageWeb": "Un dirigeant peut vous écrire depuis votre page web, avant que la société conduise le rendez-vous.",
+    "carte": "Point de départ du parcours, la carte à imprimer met entre les mains du responsable votre nom et un code QR."
+  },
+  "premierClient": {
+    "intertitre": "Et concrètement, le premier jour ?",
+    "accent": "premier jour",
+    "connaissances": "Imprimez une petite série de flyers, puis écrivez trois noms de dirigeants. Vous avez déjà votre programme de la semaine.",
+    "visites": "Ajoutez deux ou trois entreprises situées sur votre trajet habituel. Vous entrez, vous vous présentez, vous laissez le document."
+  },
+  "questionsIntertitre": "Que vérifie-t-on avant sa première déclaration ?",
   "questions": [
+    {
+      "question": "Comment devenir apporteur d'affaires et déclarer sa première entreprise ?",
+      "reponse": "Prenez rendez-vous, signez le contrat avec un SIREN actif, puis remplissez le formulaire de votre lien personnel avec l'accord de la personne rencontrée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "Quelles informations faut-il pour déclarer une entreprise à Axion-IA.com ?",
+      "reponse": "Son numéro SIRET, l'identité et le poste de votre interlocuteur, de quoi le joindre, et le jour où vous vous êtes parlé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**numéro SIRET de l'établissement** visité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "la **date du contact**"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps dure la réservation d'une entreprise déclarée ?",
+      "reponse": "60 jours, comptés depuis votre déclaration. Le rendez-vous pris par l'entreprise pendant cette période prolonge vos droits de 6 mois.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
     {
       "question": "Que se passe-t-il si le rendez-vous a lieu après les soixante jours ?",
       "reponse": "Rien ne change : l'attribution est acquise dès que l'entreprise réserve son rendez-vous pendant les soixante jours, même s'il se tient plus tard.",
@@ -295,22 +360,38 @@
       ]
     },
     {
-      "question": "Dois-je relancer l'entreprise après ma déclaration ?",
-      "reponse": "Non. Aucune démarche ne vous est imposée une fois la fiche enregistrée.",
+      "question": "Faut-il relancer l'entreprise après l'avoir déclarée ?",
+      "reponse": "Aucune relance ne vous est demandée. Une fois la fiche enregistrée, Axion-IA.com prend le relais, du premier échange jusqu'à la facture.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun compte rendu d'activité ne lui est demandé"
         }
       ]
     },
     {
-      "question": "Une commande signée une fois l'attribution terminée me rapporte-t-elle quelque chose ?",
-      "reponse": "Non. Seules les commandes signées pendant la réservation ou l'attribution ouvrent un droit, même payées plus tard.",
+      "question": "Une commande signée plus tard par l'entreprise présentée compte-t-elle ?",
+      "reponse": "Oui, si elle est signée pendant la réservation ou l'attribution, même lorsque son paiement intervient après. La commission suit alors ce paiement.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Qui signe le devis avec l'entreprise que vous avez présentée ?",
+      "reponse": "L'entreprise traite directement avec Axion-IA.com, qui propose, négocie, facture et encaisse seule. Vous n'avez ni devis à rédiger ni argent à recevoir du client.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "conclut, facture et encaisse seule"
         }
       ]
     }
@@ -344,9 +425,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Un point du déroulé reste-t-il flou ?",
+    "intertitre": "Un point du parcours reste-t-il flou ?",
     "accent": "flou",
-    "texte": "Posez votre question en direct, avec un cas de votre réseau si vous en avez un en tête."
+    "texte": "Prenez rendez-vous et posez votre question avec un cas réel de votre entourage."
   },
-  "avantages": ["espace-personnel", "paiement", "contrat-lisible", "challenges"]
+  "avantages": ["espace-personnel", "contrat-lisible"],
+  "challenges": {
+    "intertitre": "Où les challenges entrent-ils dans le parcours ?",
+    "accent": "challenges",
+    "texte": "Rien ne change dans vos gestes pendant un challenge : chaque Journée IA réglée par son client compte, suivant les règles affichées dans votre espace, et une prime complète votre commission."
+  }
 }

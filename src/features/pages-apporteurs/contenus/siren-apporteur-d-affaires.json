@@ -1,9 +1,10 @@
 {
   "slug": "siren-apporteur-d-affaires",
   "titre": "Faut-il un SIREN pour être apporteur d'affaires ?",
-  "description": "Chez Axion-IA.com, la signature demande un SIREN actif. Ce que vous pouvez faire sans numéro, et où vous renseigner.",
+  "description": "Oui, chez Axion-IA.com la signature demande un SIREN actif. Ce que vous pouvez déjà faire sans numéro, micro-entreprise ou société, et où vous renseigner.",
   "h1": "Faut-il un SIREN pour être apporteur d'affaires ?",
   "h1Accent": "SIREN",
+  "accroche": "Sans numéro SIREN, se lancer paraît flou : un premier rendez-vous permet déjà de savoir quoi préparer.",
   "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
@@ -33,14 +34,16 @@
           }
         ],
         "paragraphes": [
-          "Votre commission est réglée à une activité déclarée, et non à un particulier. Le numéro permet de l'identifier sur les documents de facturation.",
-          "Vous avez déjà un numéro actif ? Apportez-le à la signature. Pour être payé, ajoutez votre régime de TVA et vos coordonnées bancaires. À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
-        ]
+          "Axion-IA.com paie la commission à une activité déclarée. Le numéro l'identifie sur les documents de facturation.",
+          "Pour être payé, ajoutez votre régime de TVA et vos coordonnées bancaires.",
+          "À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
+        ],
+        "dessin": "fiche"
       }
     },
     {
       "id": "sans",
-      "intertitre": "Peut-on être apporteur d'affaires sans SIRET ?",
+      "intertitre": "Que faire avant d'avoir un SIRET ?",
       "accent": "SIRET",
       "fond": "ivoire",
       "bloc": {
@@ -61,13 +64,12 @@
           }
         ],
         "points": [
-          "Possible : lire les pages publiques et préparer vos questions",
-          "Possible : réserver un premier échange, sans fournir de CV",
-          "Possible : faire la liste des dirigeants que vous connaissez",
-          "Impossible : signer le contrat",
-          "Impossible : déclarer une structure à votre nom et recevoir une commission"
-        ],
-        "croixDes": 3
+          "Lire les pages publiques et préparer vos questions",
+          "Réserver un premier échange, sans fournir de CV",
+          "Lister les dirigeants que vous connaissez",
+          "Après immatriculation : signer le contrat",
+          "Après signature : déclarer une entreprise et toucher une commission"
+        ]
       }
     },
     {
@@ -76,7 +78,7 @@
       "accent": "parle",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -88,9 +90,17 @@
             "citation": "numéro SIRET de l'établissement"
           }
         ],
-        "paragraphes": [
-          "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée. Les fiches officielles détaillent leur composition.",
-          "Vous rencontrerez aussi le SIRET en déclarant une structure : c'est celui de l'établissement que vous avez visité."
+        "cartes": [
+          {
+            "titre": "Deux numéros",
+            "texte": "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Pour vos déclarations",
+            "texte": "Vous indiquez aussi le SIRET de l'établissement visité quand vous présentez une entreprise.",
+            "dessin": "route"
+          }
         ]
       }
     },
@@ -128,8 +138,8 @@
     },
     {
       "id": "limites",
-      "intertitre": "Qu'est-ce que cette page ne tranche pas ?",
-      "accent": "tranche",
+      "intertitre": "Qui peut confirmer votre statut ?",
+      "accent": "statut",
       "fond": "mocha",
       "bloc": {
         "type": "paragraphes",
@@ -140,9 +150,10 @@
           }
         ],
         "paragraphes": [
-          "Elle ne dit pas quel statut vous convient, ni si votre situation permet cette activité. Seuls les organismes compétents peuvent le préciser.",
+          "Pour choisir un statut ou vérifier votre situation, adressez-vous aux organismes compétents.",
           "Cette page donne une information générale, pas un conseil."
-        ]
+        ],
+        "dessin": "telephone"
       }
     },
     {
@@ -166,22 +177,26 @@
           {
             "titre": "Une société de nettoyage industriel",
             "texte": "Des chefs d'équipe sur plusieurs sites et un siège qui gère les contrats et les absences.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un office de tourisme associatif",
             "texte": "Des salariés qui informent les visiteurs, répondent aux messages et préparent des programmes.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           },
           {
             "titre": "Une entreprise d'imprimerie",
             "texte": "Devis sur mesure, fichiers à contrôler et livraisons à organiser entre plusieurs services.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une praticienne installée seule",
             "texte": "Une activité modeste où la gestion prend les soirées.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -203,15 +218,52 @@
             "ref": "B.2"
           }
         ],
-        "intro": "Le numéro ouvre la signature, et la signature ouvre ces repères."
+        "intro": "Une fois signé, vous retrouvez ces repères."
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Une fois immatriculé, que trouvez-vous ?",
+    "accent": "immatriculé",
+    "espace": "Au moment de déclarer une entreprise, votre espace demande l'établissement visité, identifié par son propre numéro SIRET.",
+    "pageWeb": "La page à votre nom accompagne une activité déclarée, avec laquelle vous vous présentez aux dirigeants en indépendant.",
+    "carte": "Une carte à imprimer donne à votre jeune activité un premier support concret, sans maquette à concevoir vous-même."
+  },
+  "premierClient": {
+    "intertitre": "SIREN en poche, quel premier geste ?",
+    "accent": "premier geste",
+    "connaissances": "Imprimez vos flyers et donnez le premier à une personne qui vous soutient. Si elle dirige une entreprise, demandez-lui son avis franc.",
+    "visites": "Dessinez un petit parcours autour de votre domicile. En une matinée, vous pouvez vous présenter à plusieurs entreprises et laisser un document."
+  },
   "questionsIntertitre": "Quelles hésitations reviennent à propos du numéro ?",
   "questions": [
     {
-      "question": "Mon numéro existe mais mon activité est arrêtée, est-ce suffisant ?",
-      "reponse": "Non. Le contrat demande un numéro valide et actif, donc une entreprise qui n'a pas cessé.",
+      "question": "Comment obtenir un SIREN pour devenir apporteur d'affaires ?",
+      "reponse": "En déclarant le début de votre activité sur le guichet officiel des formalités. Le numéro arrive après l'immatriculation, sans demande séparée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    },
+    {
+      "question": "Une micro-entreprise suffit-elle pour signer le contrat d'apporteur d'affaires ?",
+      "reponse": "Le contrat demande un SIREN valide et actif. Pour choisir la forme adaptée à votre cas, consultez les organismes officiels.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    },
+    {
+      "question": "Mon numéro SIREN existe mais mon activité est arrêtée, puis-je signer ?",
+      "reponse": "Il faut une entreprise qui n'a pas cessé : reprenez une activité déclarée, puis présentez votre numéro actif à la signature.",
       "sources": [
         {
           "type": "plan12A",
@@ -220,12 +272,38 @@
       ]
     },
     {
-      "question": "Le premier rendez-vous est-il refusé à une personne sans numéro ?",
-      "reponse": "Non. L'échange sert justement à voir où vous en êtes avant toute signature.",
+      "question": "Puis-je prendre un premier rendez-vous sans numéro SIREN ?",
+      "reponse": "Oui, l'échange sert justement à voir où vous en êtes. Vous apportez votre numéro au moment de signer le contrat.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un SIRET pour chaque entreprise présentée à Axion-IA.com ?",
+      "reponse": "Oui, votre déclaration porte le SIRET de l'établissement que vous avez visité. Demandez-le à votre interlocuteur au moment où il accepte la présentation.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**numéro SIRET de l'établissement** visité"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on facturer ses commissions d'apporteur d'affaires avec un SIREN actif ?",
+      "reponse": "Oui : le numéro, votre régime de TVA et vos coordonnées bancaires permettent le paiement. Axion-IA.com prépare l'autofacture sous mandat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Mandat donné à la Société aux fins d'autofacturation"
         }
       ]
     }
@@ -252,9 +330,9 @@
   "appel": {
     "intertitre": "Où en êtes-vous avec votre numéro ?",
     "accent": "numéro",
-    "texte": "Venez avec ou sans lui : nous regardons ensemble ce qui vient avant et après."
+    "texte": "Prenez rendez-vous avec ou sans lui : nous voyons ce qui vient avant et après."
   },
-  "avantages": ["liberte", "pas-de-frais", "contrat-lisible"],
+  "avantages": ["pas-de-frais", "contrat-lisible"],
   "droit": [
     {
       "phrase": "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée.",
@@ -262,5 +340,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Avec un SIREN actif, quels challenges ?",
+    "accent": "challenges",
+    "texte": "Numéro enregistré et contrat signé, les challenges vous sont ouverts : règlement et dates dans l'espace apporteur, Journées IA facturées puis payées, prime ajoutée à la commission, participation libre."
+  }
 }

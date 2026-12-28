@@ -7,15 +7,20 @@
  * recrutement (jamais sur un support vu par un client).
  */
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
-import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
+import {
+  JOURNEES_CARTE_DIX,
+  chiffresApporteurs,
+  commissionPourJournees,
+  tauxMiseEnService,
+} from "@/components/recrutement/landings/chiffres";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 export const CLE_PAGE = "landing-apporteurs" as const;
 export const CHEMIN = "/devenir-commercial-ia";
 export const RESERVATION = "/fr/appel/apporteur";
 export const LIBELLE_BOUTON = "Devenir collaborateur Axion-IA.com";
-export const DATE_MAJ_ISO = "2026-12-17";
-export const DATE_MAJ_LISIBLE = "17 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-28";
+export const DATE_MAJ_LISIBLE = "28 décembre 2026";
 
 const c = chiffresApporteurs();
 /** Vrai tant que la commission de la Journée IA peut s'afficher chiffrée (interrupteur R7). */
@@ -41,6 +46,77 @@ export const HERO = {
   prudence:
     "Le montant perçu dépend uniquement des Journées IA réellement payées : aucun revenu n’est promis.",
   secondaire: "Comment ça marche",
+};
+
+/** Ce que montre une carte : sa condition est DANS la carte, jamais en note. */
+export interface CarteUnOuDix {
+  id: "un" | "dix";
+  titre: string;
+  /** `null` : interrupteur R7 éteint, aucun montant. */
+  montant: string | null;
+  condition: string;
+  mention: string;
+}
+
+/** Toujours affichée avec la mention qui suit, sous le même montant. */
+const PAR_JOURNEE = "par Journée IA payée par le client";
+const MENTION_CARTE = COMMISSION_VISIBLE
+  ? "À titre indicatif, selon votre contrat"
+  : "Montant détaillé dans votre contrat";
+
+/** Taux des frais de mise en service ; `null` : éteint, ou absent de `pricing.ts`. */
+export const TAUX_MISE_EN_SERVICE = COMMISSION_VISIBLE ? tauxMiseEnService() : null;
+
+export const UN_OU_DIX = {
+  titre: { avant: "Et autour de ", accent: "vous", apres: "\u00a0?" } as TexteAccent,
+  cartes: [
+    {
+      id: "un",
+      titre: "Vous connaissez un dirigeant\u00a0?",
+      montant: COMMISSION_VISIBLE ? COMMISSION : null,
+      condition: COMMISSION_VISIBLE ? PAR_JOURNEE : `Une commission ${PAR_JOURNEE}`,
+      mention: MENTION_CARTE,
+    },
+    {
+      id: "dix",
+      titre: "Vous en connaissez dix\u00a0?",
+      montant: COMMISSION_VISIBLE ? commissionPourJournees(JOURNEES_CARTE_DIX) : null,
+      condition: COMMISSION_VISIBLE
+        ? "pour dix Journées IA payées par les clients"
+        : "Dix commissions pour dix Journées IA payées par les clients",
+      mention: MENTION_CARTE,
+    },
+  ] satisfies CarteUnOuDix[] as ReadonlyArray<CarteUnOuDix>,
+  /** À part des deux cartes : une autre prestation, un autre calcul. */
+  miseEnService: {
+    titre: "Une mise en service ensuite\u00a0?",
+    condition: "du montant HT des frais de mise en service, une fois payés par le client",
+  },
+  regle:
+    "Connaître un dirigeant ne suffit pas\u00a0: sans vente payée par le client, pas de commission.",
+  rythme: {
+    avant: "Une fois par an ou ",
+    fort: "500 fois",
+    apres: "\u00a0: c’est vous qui choisissez.",
+  },
+};
+
+export const PROFILS = {
+  titre: { avant: "Trois ", accent: "profils", apres: ", et le vôtre\u00a0?" } as TexteAccent,
+  cartes: [
+    { titre: "Commerçants", texte: "Des dirigeants poussent la porte de votre commerce." },
+    {
+      titre: "Chefs d’entreprise",
+      texte: "Vos fournisseurs et vos confrères dirigent aussi une entreprise.",
+    },
+    {
+      titre: "Entreprises qui travaillent déjà avec des entreprises",
+      texte: "Vos propres clients peuvent accueillir une Journée IA.",
+    },
+  ],
+  /** Le lien n'est rendu que si le guide est ouvert (`liensComprendre`). */
+  guide: "qui-peut-devenir-apporteur-d-affaires",
+  lien: "Un autre métier\u00a0? Voir à qui cela convient",
 };
 
 export const COMMENT = {
@@ -116,7 +192,7 @@ export const COMMISSIONS = {
   libelle: "sur chaque Journée IA payée, à titre indicatif",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
-    "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
+    "Elle vous est due quand l’entreprise a réglé sa facture, selon les règles écrites dans votre contrat.",
 };
 
 export const COMMENCER = {
@@ -141,7 +217,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Quand suis-je payé ?",
-    r: "Quand l’entreprise a réglé la totalité de sa facture, la commission vous est due et elle est versée par virement. En cas de remise accordée à l’entreprise, elle est réduite au prorata ; en cas d’avoir total, elle est annulée ; en cas d’avoir partiel, elle est réduite au prorata.",
+    r: "Quand l’entreprise a réglé la totalité de sa facture, la commission vous est due et elle est versée par virement. Toutes les règles sont écrites dans votre contrat, à lire avant de signer.",
   },
   {
     q: "Les primes concernent-elles toutes les prestations ?",
@@ -172,6 +248,41 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Puis-je en parler sur mes réseaux ?",
     r: "Oui, en vous présentant comme apporteur d’affaires indépendant, sans annoncer de prix ni de promesse, sans utiliser notre logo comme avatar et sans envoi en masse. Le prix et les conditions, c’est nous qui les présentons.",
+  },
+];
+
+/**
+ * Questions de `/apporteur-affaires` (annexe `facebook`, indexable) : AUCUNE n'est commune avec la page principale,
+ * pour que les deux pages ne se fassent pas concurrence. Aucun montant ici.
+ */
+export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
+  {
+    q: "Par quelle entreprise commencer ?",
+    r: "Par un dirigeant que vous connaissez déjà : un client, un fournisseur, un confrère. La Journée IA s’adresse aux TPE et aux PME, au bureau comme à l’atelier.",
+  },
+  {
+    q: "Que dire au dirigeant ?",
+    r: "Une phrase suffit : une équipe vient passer une journée dans l’entreprise pour repérer où l’IA lui sera utile et former ses collaborateurs. Si le sujet l’intéresse, demandez-lui son accord pour nous transmettre ses coordonnées.",
+  },
+  {
+    q: "Que se passe-t-il pendant la Journée IA ?",
+    r: "Un audit le matin, une formation l’après-midi, dans les locaux de l’entreprise. C’est l’équipe d’Axion-IA.com qui l’anime.",
+  },
+  {
+    q: "Dois-je vendre, négocier ou établir un devis ?",
+    r: "Non. Votre rôle est de présenter. Axion-IA.com présente le prix et les conditions, établit le devis et envoie la facture.",
+  },
+  {
+    q: "Qu’est-ce que je reçois pour en parler autour de moi ?",
+    r: "Une page web à votre nom, prête à partager par message ou carte de visite, et un espace apporteur.",
+  },
+  {
+    q: "Comment suivre les entreprises que j’ai présentées ?",
+    r: "Dans l’espace apporteur : vos entreprises, vos commissions et vos primes y sont réunies au même endroit.",
+  },
+  {
+    q: "Puis-je garder mon métier actuel ?",
+    r: "Oui. Vous intervenez comme indépendant (micro-entreprise ou société), à votre rythme et sans horaires imposés. Si vous êtes salarié, vérifiez d’abord ce que votre contrat de travail prévoit pour une seconde activité.",
   },
 ];
 

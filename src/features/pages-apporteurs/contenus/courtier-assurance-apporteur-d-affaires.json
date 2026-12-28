@@ -4,6 +4,7 @@
   "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
+  "accroche": "Vos clients professionnels vous parlent de leurs équipes débordées, et vos contrats habituels ne répondent pas à ce sujet.",
   "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
   "fil": "Courtier en assurance",
@@ -65,8 +66,9 @@
         ],
         "paragraphes": [
           "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
-          "Interrogez aussi la compagnie ou le courtier grossiste dont vous dépendez. Une réponse écrite vaut mieux qu'un accord donné à l'oral."
-        ]
+          "Interrogez aussi votre compagnie ou courtier grossiste, de préférence par écrit."
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -94,9 +96,10 @@
         ],
         "paragraphes": [
           "L'Orias indique que son registre couvre aussi les intermédiaires en opérations de banque et en services de paiement, et que l'immatriculation y est obligatoire.",
-          "Signaler une entreprise pour La Journée IA est une activité distincte de votre métier réglementé : aucun prêt n'y est proposé, comparé ni monté.",
-          "Vos règles professionnelles gardent pourtant la main. Demandez à votre association professionnelle si elles admettent cette activité à côté du crédit."
-        ]
+          "Signaler une entreprise reste distinct de votre métier : aucun prêt n'y est proposé.",
+          "Demandez à votre association professionnelle si elle admet cette activité."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -124,9 +127,10 @@
         ],
         "paragraphes": [
           "D'après l'Orias, les conseillers en investissements financiers font partie des professionnels immatriculés sur son registre.",
-          "Indiquer le nom d'un dirigeant à Axion-IA.com n'est ni un conseil en placement ni une recommandation financière. C'est une autre activité, séparée de vos missions patrimoniales.",
-          "Selon vos habilitations, plusieurs corps de règles peuvent s'appliquer à vous. Faites confirmer par écrit, par votre association professionnelle, que rien ne s'y oppose."
-        ]
+          "Indiquer le nom d'un dirigeant à Axion-IA.com n'est ni un conseil en placement ni une recommandation financière.",
+          "Faites confirmer par écrit que vos habilitations le permettent."
+        ],
+        "dessin": "siege"
       }
     },
     {
@@ -160,7 +164,7 @@
         "etapes": [
           {
             "titre": "Obtenir la réponse",
-            "texte": "Tant que votre profession ou vos compagnies n'ont pas répondu, ne signez rien chez nous."
+            "texte": "Faites d'abord confirmer par votre profession et vos compagnies, puis passez à la signature."
           },
           {
             "titre": "Lire puis signer",
@@ -172,7 +176,7 @@
           },
           {
             "titre": "Le laisser réserver",
-            "texte": "C'est le dirigeant qui réserve son premier rendez-vous. Une réservation faite par vous ne compte pas."
+            "texte": "Le dirigeant réserve lui-même son premier rendez-vous avec Axion-IA.com."
           }
         ]
       }
@@ -252,12 +256,14 @@
           {
             "titre": "Un transporteur de marchandises",
             "texte": "Vous assurez sa flotte. Entre deux échéances, il vous parle des tournées replanifiées à la main et des lettres de voiture ressaisies.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une association gestionnaire d'établissements",
             "texte": "Vous suivez ses contrats site par site. Sa direction décrit des plannings, des admissions et des courriers qui s'empilent.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -308,11 +314,11 @@
     },
     {
       "id": "limites",
-      "intertitre": "Sur quoi cette page ne se prononce-t-elle pas ?",
-      "accent": "ne se prononce-t-elle pas",
+      "intertitre": "Que reste-t-il à vérifier de votre côté ?",
+      "accent": "vérifier",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -324,10 +330,11 @@
             "citation": "ni à un statut ou à une réglementation professionnelle"
           }
         ],
-        "paragraphes": [
-          "Nous ne disons pas si votre catégorie d'intermédiaire peut exercer une autre activité, ni à quelles conditions. Cette réponse appartient à votre profession, pas à Axion-IA.com.",
-          "Ce texte est une information générale, pas un conseil. Il décrit notre contrat et indique où chercher ; il ne remplace ni l'avis de votre association professionnelle ni celui d'un professionnel du droit.",
-          "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation. Cette déclaration vous engage : faites la vérification avant, pas après."
+        "points": [
+          "Votre profession seule dit si votre catégorie d'intermédiaire peut exercer une autre activité.",
+          "Ce texte est une information générale, pas un conseil.",
+          "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation.",
+          "Faites cette vérification avant de signer."
         ]
       }
     },
@@ -359,6 +366,19 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Quoi ajouter à côté de vos mandats ?",
+    "accent": "mandats",
+    "espace": "Vérification faite de vos mandats, l'espace personnel garde à part les dirigeants présentés et les commissions de cette seconde activité.",
+    "pageWeb": "Une page web distincte à votre nom évite de mêler votre cabinet et les offres d'Axion-IA.com auprès des dirigeants.",
+    "carte": "Gardez cette carte à imprimer séparée de celle du cabinet : son QR ouvre votre page, sans confusion des rôles."
+  },
+  "premierClient": {
+    "intertitre": "Quel client professionnel rencontrer d'abord ?",
+    "accent": "rencontrer d'abord",
+    "connaissances": "Le rendez-vous annuel d'un client professionnel fait le tour de son activité. Terminez-le avec le flyer de La Journée IA.",
+    "visites": "Les entreprises visitées pour un devis ont aussi des tâches à alléger. Même sans contrat signé avec elles, vous pouvez laisser un flyer."
+  },
   "questionsIntertitre": "Quelles réserves entend-on chez les courtiers ?",
   "questions": [
     {
@@ -373,8 +393,8 @@
       ]
     },
     {
-      "question": "Puis-je signaler une entreprise que j'assure déjà ?",
-      "reponse": "Oui, avec son accord et si Axion-IA.com ne la connaît pas déjà. Dites-nous aussi que vous l'assurez : le contrat le demande (article 8.4), et taire cette relation peut faire perdre la commission.",
+      "question": "Puis-je signaler à Axion-IA.com une entreprise que j'assure déjà ?",
+      "reponse": "Oui, avec son accord et si la société ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
       "sources": [
         {
           "type": "site",
@@ -390,6 +410,69 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**3.3 — Antériorité de la Société.**"
+        }
+      ]
+    },
+    {
+      "question": "Un courtier en assurance peut-il toucher une commission d'apporteur d'affaires ?",
+      "reponse": "Oui, si vos mandats et les règles de votre profession le permettent. Côté Axion-IA.com, un SIREN actif suffit pour signer et aucune exclusivité n'est demandée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à un statut ou à une réglementation professionnelle"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        }
+      ]
+    },
+    {
+      "question": "Combien rapporte à un assureur une Journée IA commandée par un client ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Comment un assureur aborde-t-il l'IA avec le dirigeant qu'il assure ?",
+      "reponse": "Partez de ce qu'il raconte à l'échéance : saisies, plannings, courriers. Proposez alors de transmettre ses coordonnées à Axion-IA.com, avec son accord.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Un agent général d'assurance doit-il demander à sa compagnie avant de signer ?",
+      "reponse": "Relisez votre traité ou mandat et demandez une réponse écrite à la compagnie. En signant chez nous, vous déclarez que rien ne s'y oppose.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité"
         }
       ]
     }
@@ -416,7 +499,7 @@
   "appel": {
     "intertitre": "Votre profession vous a répondu oui ?",
     "accent": "profession",
-    "texte": "Réservez alors un rendez-vous : nous regardons ensemble le contrat et la place qu'il laisse à votre cabinet."
+    "texte": "Réservez un rendez-vous : nous regardons le contrat et la place qu'il laisse à votre cabinet."
   },
   "avantages": [],
   "droit": [
@@ -438,5 +521,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Assureurs : les challenges respectent-ils vos clients ?",
+    "accent": "challenges",
+    "texte": "Vous choisissez qui vous présentez, avec son accord. Un challenge compte les Journées IA facturées puis payées ; selon son règlement, une prime peut s'ajouter à la commission, sans toucher à vos contrats d'assurance."
+  }
 }

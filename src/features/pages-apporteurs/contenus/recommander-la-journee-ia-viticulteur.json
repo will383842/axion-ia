@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-viticulteur",
-  "titre": "Comment présenter La Journée IA à un viticulteur ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un viticulteur",
   "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année.",
   "h1": "Comment présenter La Journée IA à un viticulteur ?",
   "h1Accent": "viticulteur",
+  "accroche": "Vous connaissez des vignerons, mais aborder l'IA au chai semble délicat : entrez par les papiers qui s'accumulent.",
   "reponse": "Entre la vigne et la cave, il reste peu de temps pour suivre les commandes, réunir l'équipe et lire ses chiffres. Entrez par ce travail de bureau, à une période où le domaine respire.",
   "fil": "Auprès d'un viticulteur",
   "misAJour": "2026-12-27",
@@ -30,7 +31,7 @@
       "accent": "moment",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -43,10 +44,22 @@
             "citation": "Chaque jour de retard, les fruits perdent de leur valeur."
           }
         ],
-        "paragraphes": [
-          "Évitez les vendanges et les jours qui les précèdent : personne n'écoute quand il manque des bras et que le raisin n'attend pas.",
-          "Un salon passé, un chai calme ou une soirée d'hiver conviennent mieux. Demandez au vigneron quand il fait ses papiers, et revenez à ce moment.",
-          "Service-Public a ses pages sur les déclarations des viticulteurs, non traitées ici : ceci est une information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "Après les vendanges",
+            "texte": "Laissez passer la préparation et la récolte : la personne aura le temps de vous écouter.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Au calme",
+            "texte": "Un salon passé, un chai tranquille ou une soirée d'hiver conviennent. Demandez au vigneron quand il fait ses papiers.",
+            "dessin": "table"
+          },
+          {
+            "titre": "Les déclarations",
+            "texte": "Les déclarations de récolte ont leurs pages sur Service-Public ; ceci est une information générale, pas un conseil.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -144,30 +157,34 @@
           {
             "titre": "Une cave coopérative",
             "texte": "Demandez qui suit les apports des adhérents et qui répond aux acheteurs : la direction et le bureau sont vos premiers interlocuteurs.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Un domaine familial avec des salariés",
             "texte": "Une personne tient souvent le bureau pendant que les autres sont aux rangs. C'est elle qui sait ce qui déborde.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un syndicat d'appellation",
             "texte": "Convocations, adhésions et questions des membres occupent une petite équipe. Parlez à la personne qui anime le syndicat.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "relais"
           },
           {
             "titre": "Un vigneron qui travaille seul",
             "texte": "Il passe de la vigne à la comptabilité dans la même journée. Soyez bref et laissez-le choisir l'heure.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
     },
     {
       "id": "jamais",
-      "intertitre": "Sur quels sujets rester muet ?",
-      "accent": "muet",
+      "intertitre": "Qu'est-ce qu'Axion-IA.com répond à votre place ?",
+      "accent": "répond",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -186,12 +203,10 @@
           }
         ],
         "points": [
-          "Rien sur les aides, les registres à tenir ou les règles de vente du vin.",
-          "Aucune bouteille vendue en plus, aucun rendement amélioré : ce serait inventé.",
-          "Pas de conseil sur la conduite des vignes ni sur la vinification.",
-          "Vous lui achetez du vin ou vous lui vendez ses étiquettes ? Ne liez pas la suggestion à vos commandes, et parlez-nous de ce lien : notre contrat le demande."
-        ],
-        "croixDes": 0
+          "Les effets à attendre sur les ventes ou le travail.",
+          "Le contenu, le prix et les conditions de la journée.",
+          "Le choix de la date, selon le travail de la vigne."
+        ]
       }
     },
     {
@@ -246,6 +261,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que préparer avant de pousser le caveau ?",
+    "accent": "caveau",
+    "espace": "Votre espace conserve les domaines et les caves que vous déclarez, avec l'accord de la personne rencontrée.",
+    "pageWeb": "Le vigneron consultera votre page à une heure calme, loin des vendanges, avant de décider s'il vous répond.",
+    "carte": "Glissez près des bouteilles dégustées une carte à imprimer qui renvoie, par son code QR, à votre présentation."
+  },
   "liens": [
     {
       "type": "cas",
@@ -272,11 +294,93 @@
   "appel": {
     "intertitre": "Un vigneron vous a-t-il confié qu'il court partout ?",
     "accent": "vigneron",
-    "texte": "Racontez-nous ce qui le déborde, lors d'un rendez-vous. Nous vous dirons si La Journée IA peut lui être proposée."
+    "texte": "Prenez rendez-vous pour nous raconter ce qui le déborde. Nous verrons si La Journée IA peut lui être proposée."
   },
+  "challenges": {
+    "intertitre": "Des vignerons pour viser une prime ?",
+    "accent": "prime",
+    "texte": "Entre deux saisons, un challenge donne une bonne raison de reparler aux domaines que vous connaissez : leurs Journées IA payées comptent, et une prime complète vos commissions."
+  },
+  "premierClient": {
+    "intertitre": "Comment parler d'IA au caveau ?",
+    "accent": "au caveau",
+    "connaissances": "Achetez-vous toujours vos bouteilles au même domaine ? Le vigneron aura plaisir à discuter et prendra le flyer sans gêne.",
+    "visites": "Évitez les vendanges. En saison calme, visitez les domaines et les caves d'une même route, et laissez un flyer à ceux qui ont une équipe commerciale."
+  },
+  "questionsIntertitre": "Que demander avant d'aller au domaine ?",
+  "questions": [
+    {
+      "question": "Comment présenter une solution d'IA à un vigneron ?",
+      "reponse": "Choisissez une période calme, parlez d'une tâche de bureau comme la relance des cavistes, puis demandez s'il accepte d'être contacté par Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un caviste peut-il recommander La Journée IA aux domaines qu'il distribue ?",
+      "reponse": "Oui, avec l'accord du domaine. Signalez à Axion-IA.com que vous lui achetez du vin et ne liez jamais cette recommandation à vos commandes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que rapporte la présentation d'une cave coopérative à Axion-IA.com ?",
+      "reponse": "{{formuleCourte}} La commission est virée après le paiement complet de la cave, dans le délai écrit dans votre contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un courtier en vins peut-il devenir apporteur d'affaires en plus de son métier ?",
+      "reponse": "Le contrat d'Axion-IA.com n'impose aucune exclusivité. Vérifiez que les règles de votre métier et vos propres contrats le permettent aussi.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA est-elle utile à un domaine viticole ?",
+      "reponse": "Oui, elle part de ses propres tâches : l'audit du matin les regarde sur place, puis l'équipe est formée l'après-midi à se servir de l'IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il s'y connaître en vigne pour présenter un domaine à Axion-IA.com ?",
+      "reponse": "Non. Il faut avoir rencontré ou joint une personne du domaine qui accepte d'être contactée ; le reste de la discussion revient à la société.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
   "droit": [
     {
-      "phrase": "Service-Public a ses pages sur les déclarations des viticulteurs, non traitées ici : ceci est une information générale, pas un conseil.",
+      "phrase": "Les déclarations de récolte ont leurs pages sur Service-Public ; ceci est une information générale, pas un conseil.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/R33065",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

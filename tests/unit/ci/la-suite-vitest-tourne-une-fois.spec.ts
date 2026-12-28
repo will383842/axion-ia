@@ -104,8 +104,7 @@ describe("la suite Vitest tourne une fois, en 5 morceaux fusionnés par « Gate 
   // CONTRÔLE ALLÉGÉ (2026-12-17) : job `tests-cibles`, PR « pages seulement » seulement. Sans
   // couverture : le verdict exige son succès, et la couverture globale reste celle du quotidien.
   const LANCES_CIBLES = [
-    "LISTE_FICHIERS_DE_TEST=/tmp/liste-tests.txt pnpm exec vitest run --reporter=default",
-    "pnpm exec vitest run --reporter=default",
+    'LISTE_FICHIERS_DE_TEST="parts/partie-${PART}.txt" pnpm exec vitest run --reporter=default',
   ];
 
   it("le job gate-a-couverture existe, sous le nom exact attendu par la protection de main", () => {
@@ -262,6 +261,11 @@ describe("la répartition des fichiers de test entre les 5 morceaux (scripts/ci/
     expect(repartition.morceaux).toHaveLength(5);
     expect(morceaux).toHaveLength(5);
     for (const m of morceaux) expect(m.length).toBeGreaterThan(0);
+  });
+
+  it("retirer un fichier d'un morceau se voit : l'union n'est plus la liste entière", () => {
+    const ampute = morceaux.map((m, i) => (i === 0 ? m.slice(1) : m));
+    expect([...ampute.flat()].sort()).not.toEqual([...existants].sort());
   });
 
   it("chaque fichier de test est dans UN seul morceau : ni oubli, ni doublon", () => {

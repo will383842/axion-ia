@@ -29,7 +29,9 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "envoye") }));
 vi.mock("../jeton", () => ({ urlDossier: () => null }));
 vi.mock("../tva-pieces", () => ({
+  dateEmissionDeLaPiece: () => new Date("2026-10-06T09:00:00Z"),
   regimesDesPieces: async () => new Map(),
+  echeancesFigees: async () => new Map(),
   piecesFigees: async () => new Map(),
   piecesFigeesDisponible: async () => false,
   regimeApplicableAu: async () => ({ regimeTva: "franchise_293b", numeroTva: null }),
@@ -39,6 +41,8 @@ vi.mock("@/lib/prisma", () => ({
     $queryRaw: async () => [],
     emailLog: { count: async () => 0 },
     activityLog: { create: async () => ({}) },
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
     factureFormation: {
       findMany: vi.fn(async (a: { where: Record<string, unknown> }) => {
         if ("avoirDeId" in a.where && !("id" in a.where))

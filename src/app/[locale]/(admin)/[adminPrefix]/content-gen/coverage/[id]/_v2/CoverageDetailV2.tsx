@@ -6,6 +6,7 @@
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { lienConsole } from "@/features/console-contenus/liens";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   cancelCampaign,
@@ -163,12 +164,15 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   // l'action refuse au lieu de la démarrer (« rechargez la page »).
   async function launch(statutAffiche: "draft" | "scheduled") {
     "use server";
-    try {
-      await launchCampaign(id, statutAffiche);
-      return { ok: true as const };
-    } catch (e) {
-      return { ok: false as const, message: traduireErreurAction(e) };
+    const r = await launchCampaign(id, statutAffiche).catch((e: unknown) => ({
+      ok: false as const,
+      message: traduireErreurAction(e),
+    }));
+    // Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
+    if ("confirmation" in r && r.confirmation) {
+      redirect(lienConsole(adminPrefix ?? "admin", "campagnes", { lancer: id }, "lancer"));
     }
+    return r;
   }
   // Le refus (campagne changée entre-temps) est renvoyé et affiché, jamais levé.
   async function pause() {
@@ -181,11 +185,14 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   }
   async function resume() {
     "use server";
-    try {
-      return await resumeCampaign(id);
-    } catch (e) {
-      return { ok: false as const, message: traduireErreurAction(e) };
+    const r = await resumeCampaign(id).catch((e: unknown) => ({
+      ok: false as const,
+      message: traduireErreurAction(e),
+    }));
+    if ("confirmation" in r && r.confirmation) {
+      redirect(lienConsole(adminPrefix ?? "admin", "campagnes", { lancer: id }, "lancer"));
     }
+    return r;
   }
   // Le refus (campagne déjà terminée ou archivée) est renvoyé et affiché, jamais avalé.
   async function cancelRunningOnly() {
@@ -285,13 +292,15 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
                 </button>
               </FormulaireAction>
             ) : null}
-            {campaign.status === "paused" ? (
-              <FormulaireAction action={resume}>
+            {/* Toujours monté : après la reprise le bouton disparaît, le message (rythme
+                réduit) doit rester lisible. */}
+            <FormulaireAction action={resume} afficherMessageRetour className="contents">
+              {campaign.status === "paused" ? (
                 <button type="submit" className="admin-button">
                   Reprendre
                 </button>
-              </FormulaireAction>
-            ) : null}
+              ) : null}
+            </FormulaireAction>
             {(campaign.status === "running" || campaign.status === "paused") && (
               <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">
                 <input

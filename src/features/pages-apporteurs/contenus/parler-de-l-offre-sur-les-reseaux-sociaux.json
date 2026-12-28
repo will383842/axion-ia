@@ -1,11 +1,12 @@
 {
   "slug": "parler-de-l-offre-sur-les-reseaux-sociaux",
-  "titre": "Peut-on parler de l'offre sur les réseaux sociaux ?",
+  "titre": "Apporteur d'affaires : parler de l'offre en ligne",
   "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
-  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Vous n'annoncez ni prix, ni remise, ni délai, ni résultat, et n'ouvrez aucun compte au nom d'Axion-IA.com.",
-  "chapo": "Un profil professionnel est souvent le premier endroit où un dirigeant de votre entourage vous lit. Voici la frontière entre ce qui se publie et ce qui reste hors ligne.",
+  "accroche": "Publier sans support donne l'impression de bricoler, avec la crainte d'écrire un mot que vous n'auriez pas dû.",
+  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
+  "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
   "fil": "Publier sur les réseaux",
   "illustration": {
     "nom": "affiche",
@@ -33,10 +34,11 @@
           }
         ],
         "paragraphes": [
-          "Le contrat vous laisse choisir le support, le moment et le rythme. Vous pouvez publier une fois, chaque mois ou jamais, sans soumettre votre texte à quiconque.",
-          "Le contrat pose quelques limites, détaillées plus bas. La loi du 9 juin 2023 encadre l'influence commerciale sur les réseaux sociaux. Ses règles peuvent s'appliquer à une publication rémunérée : renseignez-vous avant de mettre la vôtre en ligne.",
-          "Information générale, pas un conseil."
-        ]
+          "Le contrat vous laisse choisir le support, le moment et le rythme, sans soumettre votre texte à quiconque.",
+          "La loi du 9 juin 2023 encadre l'influence commerciale sur les réseaux sociaux.",
+          "Ses règles peuvent s'appliquer à une publication rémunérée : renseignez-vous avant de publier. Information générale, pas un conseil."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -70,7 +72,7 @@
         ],
         "croixDes": 0,
         "points": [
-          "Un tarif, une réduction, une échéance, un gain ou un mode de financement.",
+          "Un commentaire sur le prix, une réduction, une échéance, un gain ou un mode de financement.",
           "Une page ou un compte créé sous le nom d'Axion-IA.com.",
           "Une annonce payée sur un moteur de recherche qui reprend ce nom.",
           "Une salve d'envois automatiques à des gens qui n'ont rien demandé.",
@@ -94,9 +96,10 @@
           }
         ],
         "paragraphes": [
-          "Écrivez en toutes lettres que vous êtes apporteur d'affaires indépendant. Ne vous donnez ni titre de salarié, ni fonction de représentant.",
-          "Nous vous recommandons d'indiquer, dans chaque publication, que vous touchez une commission si une entreprise présentée devient cliente. Taire cet intérêt peut tromper le lecteur."
-        ]
+          "Écrivez en toutes lettres que vous êtes apporteur d'affaires indépendant.",
+          "Indiquez aussi, dans chaque publication, que vous touchez une commission si une entreprise présentée devient cliente : le lecteur sait à qui il parle."
+        ],
+        "dessin": "message"
       }
     },
     {
@@ -174,7 +177,7 @@
           },
           {
             "titre": "Ouvrir la discussion",
-            "texte": "Quelles tâches répétées vous prennent le plus de temps ? Parlons-en, je peux vous présenter à Axion-IA.com, qui me commissionne si vous commandez."
+            "texte": "Quelles tâches répétées vous prennent le plus de temps ? Parlons-en, je peux vous présenter à Axion-IA.com, qui me rémunère si vous commandez et réglez votre facture."
           }
         ]
       }
@@ -207,25 +210,28 @@
           {
             "titre": "Un consultant en organisation suivi par des directeurs d'usine",
             "texte": "Il explique sa nouvelle activité sur son profil et dit clairement son intérêt financier. Il renvoie vers la page de La Journée IA pour le reste.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "La responsable d'un réseau d'entrepreneurs d'une zone d'activité",
             "texte": "Elle relaie la page dans le groupe de ses membres, en précisant qu'elle agit pour son propre compte et non au nom du réseau.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
-            "titre": "Un gestionnaire indépendant qui avait écrit un gain chiffré",
-            "texte": "La société lui retire alors, par un écrit motivé, l'usage de notre nom et de notre logo pour ce message. Il cesse de les y employer dans les meilleurs délais, sept jours au plus.",
-            "taille": "petite"
+            "titre": "Un gestionnaire indépendant prudent",
+            "texte": "Avant de publier, il retire de son brouillon tout gain chiffré et renvoie simplement vers la page de La Journée IA.",
+            "taille": "petite",
+            "dessin": "fiche"
           }
         ]
       }
     },
     {
       "id": "retrait",
-      "intertitre": "Que se passe-t-il si une publication pose problème ?",
-      "accent": "problème",
+      "intertitre": "Et si un message doit être corrigé ?",
+      "accent": "corrigé",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -242,17 +248,91 @@
           }
         ],
         "paragraphes": [
-          "La société peut retirer, par un écrit motivé, le droit d'employer son nom et son logo pour la communication en cause, ou pour l'avenir. Aucune indemnité n'est due.",
-          "Ce retrait n'est ni un avertissement ni une mesure disciplinaire. Il porte seulement sur les signes : votre liberté de parler de votre métier demeure."
-        ]
+          "La société peut demander, par écrit et en donnant le motif, de retirer son nom et son logo d'un message.",
+          "Ce retrait porte seulement sur ces signes : votre liberté de parler de votre métier demeure."
+        ],
+        "dessin": "contrat"
       }
     }
   ],
-  "questionsIntertitre": "Et si vous préférez ne rien publier ?",
+  "vitrine": {
+    "intertitre": "Vers quoi renvoyer depuis vos publications ?",
+    "accent": "publications",
+    "espace": "Quand un lecteur vous répond et souhaite avancer, déclarez son entreprise dans l'espace personnel avec son accord.",
+    "pageWeb": "Placez le lien de votre page web sous un message sobre, en vous annonçant comme apporteur indépendant.",
+    "carte": "Hors écran, prolongez vos publications avec une carte à imprimer dont le QR dirige vers la même page."
+  },
+  "premierClient": {
+    "intertitre": "Et hors des réseaux, comment faire ?",
+    "accent": "hors des réseaux",
+    "connaissances": "Un commentaire sympathique mérite une vraie rencontre. Proposez un café à ce contact et apportez le flyer.",
+    "visites": "Votre fil touche ceux qui vous suivent déjà. Une visite d'entreprise avec un flyer touche ceux qui ne vous connaissent pas encore."
+  },
+  "questionsIntertitre": "Vous hésitez avant de publier ?",
   "questions": [
     {
-      "question": "Suis-je obligé d'avoir une présence en ligne ?",
-      "reponse": "Non, rien dans le contrat ne vous demande de publier. Un échange direct avec un dirigeant que vous connaissez convient tout autant.",
+      "question": "Peut-on faire la promotion de La Journée IA sur LinkedIn quand on est apporteur ?",
+      "reponse": "Oui, sans accord préalable, à condition de vous présenter comme apporteur d'affaires indépendant et de n'annoncer ni prix, ni remise, ni délai, ni résultat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur fait connaître les prestations de la Société s'il le souhaite, par les moyens, sur les supports et au rythme de son choix"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société"
+        }
+      ]
+    },
+    {
+      "question": "Que mettre dans une publication LinkedIn pour annoncer son activité d'apporteur d'affaires ?",
+      "reponse": "Dites que vous êtes apporteur indépendant, que vous présentez des entreprises à Axion-IA.com, que vous touchez une commission, et renvoyez vers la page de La Journée IA.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur fait connaître les prestations de la Société s'il le souhaite, par les moyens, sur les supports et au rythme de son choix"
+        }
+      ]
+    },
+    {
+      "question": "Ai-je le droit d'utiliser le logo d'Axion-IA.com sur mon profil Facebook ?",
+      "reponse": "Oui, dans les formes prévues par la charte remise, sans le retoucher ni créer de page au nom d'Axion-IA.com. Votre profil reste le vôtre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "un droit d'usage personnel, non exclusif, gratuit et révocable de sa dénomination et de son logo"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on payer une publicité Google qui contient le nom d'Axion-IA.com ?",
+      "reponse": "Non, l'achat de mots-clés reprenant ce nom est interdit. Une publication ordinaire sur votre profil reste libre, au rythme que vous voulez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Restent interdits en toutes circonstances l'achat de mots-clés ou de référencement reprenant le nom de la Société"
+        }
+      ]
+    },
+    {
+      "question": "Comment trouver des entreprises en publiant sur les réseaux sans démarcher en masse ?",
+      "reponse": "Posez une question sur une tâche répétée, puis répondez une à une aux dirigeants qui réagissent. Les envois en masse ou automatisés non sollicités sont interdits.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "les envois de messages en masse ou automatisés non sollicités, et toute communication relative au compte personnel de formation"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un site ou une large audience pour être apporteur d'affaires ?",
+      "reponse": "Non. Rien ne vous oblige à publier : un échange direct avec un dirigeant que vous connaissez suffit pour présenter une entreprise.",
       "sources": [
         {
           "type": "site",
@@ -262,13 +342,13 @@
       ]
     },
     {
-      "question": "Puis-je envoyer le même texte à tout mon carnet d'adresses ?",
-      "reponse": "Les envois en masse ou automatisés non sollicités sont interdits. Écrivez plutôt à une personne que vous connaissez, avec une raison précise de la contacter.",
+      "question": "Que répondre à un dirigeant qui commente ma publication en demandant le tarif ?",
+      "reponse": "Renvoyez-le vers la page de La Journée IA, où le prix est public, puis proposez-lui qu'Axion-IA.com le contacte pour répondre à ses questions.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "les envois de messages en masse ou automatisés non sollicités, et toute communication relative au compte personnel de formation"
+          "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
         }
       ]
     }
@@ -310,5 +390,10 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-27",
+  "challenges": {
+    "intertitre": "Publier peut-il rapporter des primes ?",
+    "accent": "primes",
+    "texte": "Une entreprise venue grâce à votre publication, puis déclarée, peut acheter une Journée IA ; une fois facturée et payée, elle compte pour un challenge, dont la prime s'ajoute à la commission."
+  }
 }

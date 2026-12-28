@@ -40,7 +40,10 @@ vi.mock("@/lib/prisma", () => {
   };
   return {
     prisma: {
-      submission: { findUnique: (...a: unknown[]) => submissionFind(...a) },
+      submission: {
+        findUnique: (...a: unknown[]) => submissionFind(...a),
+        findMany: async () => [],
+      },
       submissionReply: {
         findUnique: (...a: unknown[]) => replyFind(...a),
         update: (...a: unknown[]) => replyUpdate(...a),

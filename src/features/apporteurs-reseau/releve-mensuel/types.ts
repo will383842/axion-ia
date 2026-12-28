@@ -95,6 +95,10 @@ export interface CommissionLue {
   /** Posé au calcul de la commission (lot R) ; `null` avant. */
   readonly regleAppliquee: string | null;
   readonly versionContrat: string | null;
+  /** Payée sur la facture de la personne : son numéro et l'échéance fixée au contrôle. */
+  readonly recue?: { readonly numero: string; readonly echeanceLe: Date | null };
+  /** Contrat 2.13 : l'échéance de la pièce ; absent, calcul à 30 jours. */
+  readonly echeanceContrat?: Date;
   /** Prime de challenge seulement ; absent : la ligne s'écrit comme avant les niveaux. */
   readonly prime?: PrimeExpliquee;
 }
@@ -111,6 +115,8 @@ export interface PieceLue {
   /** Avoir : l'autofacture rectifiée. */
   readonly factureRectifiee: string | null;
   readonly emiseAt: Date;
+  /** Échéance figée sur la pièce (art. 5.4) ; absente : calcul habituel. */
+  readonly echeanceAt?: Date;
 }
 
 export interface EntreeReleve {
@@ -127,6 +133,8 @@ export interface EntreeReleve {
   readonly commissions: readonly CommissionLue[];
   /** Toutes les pièces AXI-APP de l'apporteur. */
   readonly pieces: readonly PieceLue[];
+  /** Versement mensuel allumé : le total de la liste du mois pour cette personne. */
+  readonly aVerser?: AVerserReleve;
 }
 
 // ── Contenu figé ───────────────────────────────────────────────────────────────────────────────
@@ -180,6 +188,8 @@ export interface VirementReleve {
   readonly montantTtcCents: number;
   /** Net nul : « réglé par compensation (art. 12.4) ». */
   readonly compensation: boolean;
+  /** Posé seulement pour une facture reçue de la personne. */
+  readonly recue?: true;
 }
 
 export interface ReportFactureNonViree {
@@ -190,6 +200,8 @@ export interface ReportFactureNonViree {
   readonly htCents: number;
   /** Posé seulement si les régimes de TVA de la facture et de ses avoirs diffèrent. */
   readonly resteTtcCents?: number;
+  /** Posé seulement pour une facture reçue de la personne. */
+  readonly recue?: true;
 }
 
 export interface ReportEnAttenteAutofacture {
@@ -211,6 +223,15 @@ export interface ReportIndicatif {
   }>;
 }
 
+/** « À verser début … » : lu sur la liste du mois à la préparation, TVA comprise le cas échéant. */
+export interface AVerserReleve {
+  /** Mois du versement, « AAAA-MM ». */
+  readonly moisVersement: string;
+  readonly totalTtcCents: number;
+  /** Trop-perçu en attente, HT, pas encore déduit de la somme. Absent : aucun. */
+  readonly repriseEnAttenteCents?: number;
+}
+
 export interface ContenuReleveV1 {
   readonly formatVersion: 1;
   readonly periode: string;
@@ -227,6 +248,8 @@ export interface ContenuReleveV1 {
     readonly pieces: PieceReleve[];
   };
   readonly virements: VirementReleve[];
+  /** Absente versement mensuel éteint (l'empreinte des relevés ne change pas). */
+  readonly aVerser?: AVerserReleve;
   readonly sousTotaux: {
     readonly facturees: { readonly nb: number; readonly htCents: number };
     readonly versees: { readonly nb: number; readonly htCents: number };

@@ -325,6 +325,11 @@ export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
  */
 export const PATTERN_CONTACTS_REPONSES_ENTRANTES = "11,26,41,56 * * * *";
 /**
+ * Relevé des e-mails « non rangés » (2026-12) : toutes les 15 minutes, APRÈS les autres relevés de la même
+ * boîte (:00, :04, :07, :11), qui rangent d'abord ce qui leur revient.
+ */
+export const PATTERN_EMAILS_NON_RANGES = "13,28,43,58 * * * *";
+/**
  * Lot L4e : sonde de livraison, une fois par jour. 06:17 UTC envoie le message de contrôle ; 06:27,
  * 06:37 et 06:52 le cherchent dans la boîte (le dernier passage conclut « non reçu »). Hors des
  * minutes des autres relevés Zoho (:00, :04, :07 et leurs pas de 15 minutes). Posée MÊME
@@ -1441,6 +1446,13 @@ export async function enqueueEmail(
      * un ajout sans réponse à temps lève `MiseEnFileIncertaine` (l'issue est inconnue).
      */
     cleOutbox?: string;
+    /**
+     * Retirer la tâche dès qu'elle finit (ADR 0086, espace client) : une charge qui porte un lien d'accès
+     * ne reste pas dans Redis. `true` SEULEMENT : BullMQ appliquerait un âge ou un nombre à toute la file.
+     * Absentes = `defaultJobOptions`, comme pour tous les autres envois.
+     */
+    removeOnComplete?: true;
+    removeOnFail?: true;
   },
 ): Promise<{
   enqueued: boolean;
@@ -1568,6 +1580,8 @@ export async function enqueueEmail(
   if (options?.delayMs) addOptions["delay"] = options.delayMs;
   if (jobId) addOptions["jobId"] = jobId;
   if (options?.priority && options.priority > 0) addOptions["priority"] = options.priority;
+  if (options?.removeOnComplete === true) addOptions["removeOnComplete"] = true;
+  if (options?.removeOnFail === true) addOptions["removeOnFail"] = true;
 
   // 🔴 Audit du 2026-08-16 — la ligne « en attente » qui manquait.
   //
@@ -2041,6 +2055,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "contacts-reponses-entrantes" as const,
         pattern: PATTERN_CONTACTS_REPONSES_ENTRANTES,
         jobId: "apporteur-contacts-reponses-entrantes-cron",
+      },
+      // E-mails non rangés : posée MÊME interrupteur éteint — le passage sort alors sans appel réseau ni
+      // lecture de base. La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "emails-non-ranges" as const,
+        pattern: PATTERN_EMAILS_NON_RANGES,
+        jobId: "apporteur-emails-non-ranges-cron",
       },
       // L4e : posée MÊME interrupteur éteint (`SONDE_LIVRAISON_ENABLED`) — rien n'est envoyé ni lu.
       {
@@ -3286,6 +3307,14 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "formation-crons.registre-sous-traitants",
         pattern: "50 8 * * *",
         jobId: "formation-crons-registre-sous-traitants-cron",
+      },
+      // Espace client (ADR 0086, L8) — présence et satisfaction moyennes, publiées une fois.
+      // 09:30 UTC, APRÈS les attestations de 09:00 dont dépend la clôture du dossier. Arrêté
+      // tant que l'espace est éteint ou que `RESTITUTION_DEPUIS` est vide.
+      {
+        type: "formation-crons.restitutions-client",
+        pattern: "30 9 * * *",
+        jobId: "formation-crons-restitutions-client-cron",
       },
       // QNC L07 — test du lien de visio la veille du début. 07:10 et 14:10 UTC
       // (08:10/09:10 et 15:10/16:10 à Paris) : le second passage retente un lien

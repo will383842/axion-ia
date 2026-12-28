@@ -130,7 +130,8 @@ describe("route des guides apporteurs", () => {
       expect(html, e.slug).not.toMatch(/\{\{|undefined|\[object/);
     }
     expect(ecrites).toBeGreaterThanOrEqual(27);
-  });
+    // Une centaine de pages dessinées à la suite : le délai par défaut est trop court sur un PC chargé.
+  }, 60_000);
 
   it("la page hérite de la mise en page du site, sans redéclarer ni en-tête ni pied", async () => {
     const r = await route(true);

@@ -29,6 +29,8 @@
 
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { estNumeroEssai } from "@/server/qualiopi/essai/numerotation";
+import { estSessionReelle } from "@/server/qualiopi/essai/perimetre";
 import { estContresignable } from "./contresignables";
 import type { DocumentType, DocumentStatutSignature } from "../../../../../prisma/generated/client";
 
@@ -60,6 +62,22 @@ export function enAttente(): {
   // et dans la pastille, à réclamer indéfiniment la signature d'un document
   // qu'on vient précisément de déclarer sans valeur.
   return { statutSignature: { in: ["partielle", "en_attente"] }, annuleeAt: null };
+}
+
+/**
+ * Un devis refusé, ou périmé sans signature du client, n'attend plus rien : il ne se signe ni ne se
+ * relance. Vrai seulement si TOUS les devis liés sont réglés : un seul à traiter garde la pièce.
+ */
+export function devisPorteClos(p: {
+  readonly type: DocumentType;
+  readonly signatures?: ReadonlyArray<{ readonly partie: string }>;
+  readonly devisPortes?: ReadonlyArray<{ readonly statut: string }>;
+}): boolean {
+  if (p.type !== "devis") return false;
+  const lies = p.devisPortes ?? [];
+  if (lies.length === 0) return false;
+  const aSigneClient = (p.signatures ?? []).some((s) => s.partie === "client");
+  return lies.every((d) => d.statut === "refuse" || (d.statut === "expire" && !aSigneClient));
 }
 
 /**
@@ -130,7 +148,7 @@ const lireEnAttente = cache(async () => {
         updatedAt: true,
         sessionId: true,
         trainerId: true,
-        session: { select: { titreSession: true, numero: true } },
+        session: { select: { titreSession: true, numero: true, estTestInterne: true } },
         // Parties DÉJÀ signataires (signatures non révoquées) : c'est ce qui
         // permet à `partieARelancer` de viser la PROCHAINE partie du circuit.
         signatures: { where: { revokedAt: null }, select: { partie: true } },
@@ -138,7 +156,7 @@ const lireEnAttente = cache(async () => {
         // jamais une requête par ligne.
         // Même tri que le moteur de signature (document-signature-service.ts) : déterministe.
         devisPortes: {
-          select: { id: true, statut: true },
+          select: { id: true, numero: true, statut: true },
           orderBy: [{ createdAt: "asc" }, { id: "asc" }],
           take: 2,
         },
@@ -147,25 +165,20 @@ const lireEnAttente = cache(async () => {
   } catch {
     return [];
   }
-  // Un devis refusé, ou périmé sans signature du client, n'attend plus rien : il ne se
-  // signe ni ne se relance. Même ensemble pour la liste et la pastille.
+  // Même ensemble pour la liste et la pastille.
   const vivantes = brutes.filter((p) => {
-    if (p.type !== "devis") return true;
-    const lies = p.devisPortes ?? [];
-    if (lies.length === 0) return true;
-    // Écartée seulement si TOUS les devis liés sont réglés : un seul devis à traiter la garde.
-    const aSigneClient = p.signatures.some((s) => s.partie === "client");
-    const tousClos = lies.every(
-      (d) => d.statut === "refuse" || (d.statut === "expire" && !aSigneClient),
-    );
-    if (tousClos) return false;
-    return true;
+    // Une pièce d'essai n'attend la signature de personne : même ensemble pour la
+    // liste et la pastille. Sans session et hors numéro d'essai, elle reste réelle.
+    if (!estSessionReelle(p.session) || estNumeroEssai(p.numero)) return false;
+    return !devisPorteClos(p);
   });
   const gardees = await retirerPiecesRemplacees(vivantes);
   return gardees.map((p) => ({
     ...p,
     // Pour un devis : id de SA fiche (une seule fiche liée, sinon `null`).
     devisId: p.type === "devis" && p.devisPortes?.length === 1 ? p.devisPortes[0]!.id : null,
+    // Numéro du devis, celui que la mention de signature désigne.
+    numeroDevis: p.type === "devis" ? (p.devisPortes?.[0]?.numero ?? null) : null,
   }));
 });
 

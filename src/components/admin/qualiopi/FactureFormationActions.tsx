@@ -155,10 +155,13 @@ export function FactureFormationActions({
         setError(res.error);
         return;
       }
+      // Déjà « Payée » : le serveur garde son statut et rend un reste nul, même pour un paiement partiel.
+      const reste =
+        res.data.statut === "payee" ? Math.max(0, resteDuCents - cents) : res.data.resteACents;
       setSuccess(
-        res.data.statut === "payee"
+        reste === 0
           ? "Paiement enregistré — facture soldée."
-          : `Paiement enregistré — reste dû ${eur(res.data.resteACents)}.`,
+          : `Paiement enregistré — reste dû ${eur(reste)}.`,
       );
       setPanel(null);
       router.refresh();
@@ -198,7 +201,10 @@ export function FactureFormationActions({
         setError(res.error);
         return;
       }
-      setSuccess(`Avoir ${res.data.numero} émis.`);
+      if (res.data.avertissement) setTonEnvoi("attention");
+      setSuccess(
+        [`Avoir ${res.data.numero} émis.`, res.data.avertissement].filter(Boolean).join(" "),
+      );
       setPanel(null);
       router.refresh();
     });
@@ -258,6 +264,8 @@ export function FactureFormationActions({
   const estBrouillon = statut === "brouillon";
   const estOuverte =
     statut === "emise" || statut === "partiellement_payee" || statut === "en_retard";
+  // « Payée » sans encaissement qui la couvre : l'enregistrer reste possible (le serveur l'accepte).
+  const peutEncaisser = estOuverte || (statut === "payee" && resteDuCents > 0);
   const peutAvoir = estOuverte || statut === "payee";
   const peutEnvoyer = estOuverte || statut === "payee";
 
@@ -282,7 +290,7 @@ export function FactureFormationActions({
             {isPending ? "…" : "Émettre la facture"}
           </button>
         )}
-        {estOuverte && !eteinteParAvoir && !rienAReclamer && (
+        {peutEncaisser && !eteinteParAvoir && !rienAReclamer && (
           <button
             type="button"
             onClick={() => togglePanel("paiement")}

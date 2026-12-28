@@ -43,10 +43,17 @@ import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
 import { ACTION_RETENUE_APPEL_NON_RETENU } from "./trace-appel-non-retenu";
+import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
+import { litigeDisponible } from "./litige";
+import { etatExamenPresentations, examenDisponible } from "./examen-commission";
 
 export const FAITS_MIN = 10;
 export const FAITS_MAX = 1500;
 const ACTION = "presentation_entreprise.manquement";
+/** Trace écrite avec chaque avoir qui RÉDUIT une ligne facturée pas encore versée. */
+const AVOIR_PARTIEL = "commission_apporteur.avoir_partiel";
+const DESIGNATION_PARTIELLE = "Réduction d'une commission d'apport avant son versement (art. 4.5)";
+const imputationPartielle = (numero: string) => `déduit du virement de l'autofacture N° ${numero}`;
 /** Libellé de période d'un avoir issu de la suite d'un appel non retenu : neutre, il ne dit pas pourquoi. */
 export const libelleAvoirNeutre = (jour: Date): string =>
   `régularisation de l'autofacture au ${dateFr(jour)}`;
@@ -118,6 +125,9 @@ export async function retenir(
   /** Vrai : la trace de libération d'une reprise ne cite aucun manquement (retenue née d'un appel non retenu). */
   traceNeutre = false,
 ): Promise<{ ok: boolean; avoir?: Piece; avertissement?: string; numero?: string }> {
+  // Facture reçue de la personne : c'est à elle d'établir l'avoir, jamais à nous.
+  if (estFactureRecue(l.autofactureNumero))
+    return { ok: false, avertissement: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
   const montant = l.montantCents ?? 0;
   // L'avoir de neutralisation prend le régime de l'AUTOFACTURE qu'il rectifie (figé sur sa pièce),
   // jamais celui de la fiche : un apporteur passé en franchise depuis garde un avoir AVEC TVA.
@@ -142,6 +152,9 @@ export async function retenir(
   // Relecture de a1 (09/10) : le numéro de l'avoir est pris DANS la transaction gagnante, après le
   // verrou de la série et la prise de la ligne — un passage concurrent perdant n'en réserve aucun.
   let numeroAvoir: string | undefined;
+  // Ce que des avoirs partiels ont déjà retiré de la ligne n'est pas neutralisé une seconde fois.
+  let reste = montant;
+  let dejaDeduit = false;
   const repriseId = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('serie-autofacture-apporteur'))`;
     const r = await tx.commissionApporteur.updateMany({
@@ -149,6 +162,31 @@ export async function retenir(
       data: { statut: "retenue" },
     });
     if (r.count !== 1) return null;
+    const partiels = l.autofactureNumero
+      ? await tx.commissionApporteur.findMany({
+          where: {
+            apporteurId: l.apporteurId,
+            palier: `${PREFIXE_PALIER_REPRISE}${l.id}`,
+            statut: "reprise",
+            avoirNumero: { not: null },
+          },
+          select: { id: true, montantCents: true, verseeAt: true },
+        })
+      : [];
+    reste = montant - partiels.reduce((s, x) => s + Math.abs(x.montantCents ?? 0), 0);
+    dejaDeduit = partiels.some((x) => x.verseeAt !== null);
+    // Pas encore déduits : soldés avec la ligne retenue, qui sort entière du virement.
+    const aSolder = partiels.filter((x) => x.verseeAt === null).map((x) => x.id);
+    if (aSolder.length > 0)
+      await tx.commissionApporteur.updateMany({
+        where: { id: { in: aSolder }, verseeAt: null },
+        data: {
+          activite: ACTIVITE_NEUTRALISATION,
+          autofactureNumero: l.autofactureNumero,
+          releveMois: moisParis(maintenant),
+          verseeAt: maintenant,
+        },
+      });
     [numeroAvoir] = await allouerNumerosAutofacture(Number(moisParis(maintenant).slice(0, 4)), 1);
     await verrouillerSerieAutofacture(tx, [numeroAvoir!]);
     const rep = await tx.commissionApporteur.create({
@@ -160,7 +198,7 @@ export async function retenir(
         activite: ACTIVITE_NEUTRALISATION,
         palier: `${PREFIXE_PALIER_REPRISE}${l.id}`,
         factureHtCents: 0,
-        montantCents: -montant,
+        montantCents: -reste,
         statut: "reprise",
         releveMois: moisParis(maintenant),
         autofactureNumero: l.autofactureNumero,
@@ -174,15 +212,15 @@ export async function retenir(
       select: { id: true },
     });
     if (regimeAvoir.regimeTva) {
-      const ttc = totalTtcPieceCents(regimeAvoir.regimeTva, [Math.abs(montant)]);
+      const ttc = totalTtcPieceCents(regimeAvoir.regimeTva, [reste]);
       await figerPiece(tx, {
         numero: numeroAvoir!,
         apporteurId: l.apporteurId,
         genre: "avoir",
         regimeTva: regimeAvoir.regimeTva,
         numeroTva: regimeAvoir.numeroTva,
-        totalHtCents: Math.abs(montant),
-        totalTvaCents: ttc - Math.abs(montant),
+        totalHtCents: reste,
+        totalTvaCents: ttc - reste,
         totalTtcCents: ttc,
         factureRectifiee: l.autofactureNumero,
         emiseAt: maintenant,
@@ -197,7 +235,7 @@ export async function retenir(
     numero: numeroAvoir!,
     periodeLibelle,
     commissionIds: [repriseId],
-    totalCents: montant,
+    totalCents: reste,
     maintenant,
     regime: regimeAvoir,
     avoir: {
@@ -213,6 +251,167 @@ export async function retenir(
       numero: numeroAvoir!,
       avertissement: `L'avoir ${numeroAvoir} est enregistré mais son PDF n'a pas pu être établi : à régénérer.`,
     };
+  }
+  await tracer(PIECE_VERIFIEE, "commission_apporteur", repriseId, null, { avoir: numeroAvoir });
+  return {
+    ok: true,
+    numero: numeroAvoir!,
+    avoir: { r2Key: pdf.r2Key, filename: pdf.filename },
+    // Un avoir partiel déjà déduit d'un autre virement, sur une ligne retenue : à vérifier.
+    ...(dejaDeduit
+      ? {
+          avertissement: `Avoir ${numeroAvoir} : une réduction avait déjà été déduite, à vérifier.`,
+        }
+      : {}),
+  };
+}
+
+/**
+ * RÉDUCTION avant versement (art. 4.5) : une partie d'une ligne facturée, pas encore versée, est
+ * retirée par un AVOIR rattaché à sa facture, donc déduit du MÊME virement. La ligne reste due.
+ * `dejaCents` : ce que l'appelant a vu déjà retiré (deux passages simultanés : un seul écrit).
+ * Rend `ok: false` sans rien écrire quand il faut attendre (ligne suspendue, appel en examen,
+ * virement qui ne resterait pas positif) : la reprise suivra alors le versement.
+ */
+export async function reduireAvantVirement(
+  l: LigneAffaire,
+  partCents: number,
+  dejaCents: number,
+  maintenant: Date,
+  periodeLibelle: string,
+): Promise<{ ok: boolean; avoir?: Piece; numero?: string }> {
+  const numero = l.autofactureNumero;
+  if (!numero || estFactureRecue(numero) || partCents <= 0) return { ok: false };
+  if (!(await piecesFigeesDisponible())) return { ok: false };
+  const origine = (await piecesFigees([numero])).get(numero);
+  const regime = origine
+    ? { regimeTva: origine.regimeTva, numeroTva: origine.numeroTva }
+    : await regimeApplicableAu(l.apporteurId, jourParis(maintenant));
+  const litige = await litigeDisponible();
+  const examen = (await examenDisponible()) ? await etatExamenPresentations(prisma) : null;
+  const attend = (p: string | null) =>
+    p !== null && !!examen && (examen.enExamen.has(p) || examen.nonRetenues.has(p));
+
+  let numeroAvoir: string | undefined;
+  const repriseId = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('serie-autofacture-apporteur'))`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`reprise:${l.id}`}))`;
+    // Écriture sans effet : elle prend le verrou de la ligne face au « Virement fait ».
+    const prise = await tx.commissionApporteur.updateMany({
+      where: {
+        id: l.id,
+        statut: "due",
+        autofactureNumero: numero,
+        verseeAt: null,
+        montantCents: l.montantCents,
+        ...(litige ? { litigeDepuis: null } : {}),
+      },
+      data: { statut: "due" },
+    });
+    if (prise.count !== 1) return null;
+    const reprises = await tx.commissionApporteur.findMany({
+      where: { apporteurId: l.apporteurId, palier: `${PREFIXE_PALIER_REPRISE}${l.id}` },
+      select: { montantCents: true },
+    });
+    const deja = reprises.reduce((s, x) => s + Math.abs(x.montantCents ?? 0), 0);
+    if (deja !== dejaCents || partCents >= (l.montantCents ?? 0) - deja) return null;
+    const piece = await tx.commissionApporteur.findMany({
+      where: { apporteurId: l.apporteurId, autofactureNumero: numero, verseeAt: null },
+      select: {
+        id: true,
+        palier: true,
+        statut: true,
+        montantCents: true,
+        presentationId: true,
+        ...(litige ? { litigeDepuis: true } : {}),
+      },
+    });
+    const enAttente = (x: (typeof piece)[number]) =>
+      !!(x as { litigeDepuis?: Date | null }).litigeDepuis || attend(x.presentationId);
+    // L'avoir d'une ligne en attente n'est pas déduit de ce virement (même règle qu'au versement).
+    const attendent = new Set(
+      piece
+        .filter((x) => x.statut === "due" && enAttente(x))
+        .map((x) => `${PREFIXE_PALIER_REPRISE}${x.id}`),
+    );
+    const resteAVirer = piece.reduce((s, x) => {
+      if (x.statut === "reprise")
+        return x.palier && attendent.has(x.palier) ? s : s - Math.abs(x.montantCents ?? 0);
+      return x.statut === "due" && !enAttente(x) ? s + (x.montantCents ?? 0) : s;
+    }, 0);
+    const ligne = await tx.commissionApporteur.findUnique({
+      where: { id: l.id },
+      select: { presentationId: true, activite: true },
+    });
+    if (!ligne || attend(ligne.presentationId) || resteAVirer - partCents <= 0) return null;
+    [numeroAvoir] = await allouerNumerosAutofacture(Number(moisParis(maintenant).slice(0, 4)), 1);
+    await verrouillerSerieAutofacture(tx, [numeroAvoir!]);
+    const rep = await tx.commissionApporteur.create({
+      data: {
+        apporteurId: l.apporteurId,
+        factureId: randomUUID(),
+        parrainage: l.parrainage,
+        // L'activité d'origine : la DAS2 déduit cette reprise du montant de la ligne versée.
+        activite: ligne.activite,
+        palier: `${PREFIXE_PALIER_REPRISE}${l.id}`,
+        factureHtCents: 0,
+        montantCents: -partCents,
+        statut: "reprise",
+        releveMois: moisParis(maintenant),
+        autofactureNumero: numero,
+        autofactureEmiseAt: maintenant,
+        avoirNumero: numeroAvoir!,
+        regleAppliquee: l.regleAppliquee ?? null,
+        versionContrat: l.versionContrat ?? null,
+      },
+      select: { id: true },
+    });
+    if (regime.regimeTva) {
+      const ttc = totalTtcPieceCents(regime.regimeTva, [partCents]);
+      await figerPiece(tx, {
+        numero: numeroAvoir!,
+        apporteurId: l.apporteurId,
+        genre: "avoir",
+        regimeTva: regime.regimeTva,
+        numeroTva: regime.numeroTva,
+        totalHtCents: partCents,
+        totalTvaCents: ttc - partCents,
+        totalTtcCents: ttc,
+        factureRectifiee: numero,
+        emiseAt: maintenant,
+      });
+    }
+    await tx.activityLog.create({
+      data: {
+        adminUserId: null,
+        action: AVOIR_PARTIEL,
+        targetType: "commission_apporteur",
+        targetId: rep.id,
+        changes: { avoir: numeroAvoir!, ligne: l.id, partCents },
+      },
+    });
+    return rep.id;
+  });
+  if (!repriseId) return { ok: false };
+  const avoir = {
+    factureInitiale: numero,
+    dateFactureInitiale: l.autofactureEmiseAt ? dateFr(l.autofactureEmiseAt) : null,
+    imputation: imputationPartielle(numero),
+    designation: DESIGNATION_PARTIELLE,
+  };
+  const pdf = await genererPdfAutofacture({
+    apporteurId: l.apporteurId,
+    numero: numeroAvoir!,
+    periodeLibelle,
+    commissionIds: [repriseId],
+    totalCents: partCents,
+    maintenant,
+    regime,
+    avoir,
+  });
+  if (!pdf) {
+    signalerErreurReseau("avoir partiel : pièce non établie", new Error(numeroAvoir));
+    return { ok: true, numero: numeroAvoir! };
   }
   await tracer(PIECE_VERIFIEE, "commission_apporteur", repriseId, null, { avoir: numeroAvoir });
   return { ok: true, numero: numeroAvoir!, avoir: { r2Key: pdf.r2Key, filename: pdf.filename } };
@@ -266,6 +465,7 @@ async function libererReprisesBloquees(
 }
 
 async function reprendre(l: LigneAffaire, motif: string, maintenant: Date): Promise<boolean> {
+  if (estFactureRecue(l.autofactureNumero)) return false;
   const deja = await prisma.commissionApporteur.findMany({
     where: { apporteurId: l.apporteurId, palier: `${PREFIXE_PALIER_REPRISE}${l.id}` },
     select: { montantCents: true },
@@ -475,8 +675,8 @@ const PIECE_VERIFIEE = "commission_apporteur.avoir_piece_verifiee";
  * Rend le nombre d'avoirs régénérés.
  */
 export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): Promise<number> {
-  const lignes = await prisma.commissionApporteur.findMany({
-    where: { statut: "reprise", activite: ACTIVITE_NEUTRALISATION, avoirNumero: { not: null } },
+  const candidates = await prisma.commissionApporteur.findMany({
+    where: { statut: "reprise", avoirNumero: { not: null } },
     select: {
       id: true,
       apporteurId: true,
@@ -486,8 +686,22 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
       autofactureEmiseAt: true,
       presentationId: true,
       palier: true,
+      activite: true,
     },
   });
+  if (candidates.length === 0) return 0;
+  // Parmi les autres avoirs, seuls ceux qui réduisent une ligne avant versement se rattrapent ici.
+  const partiels = new Set<string | null>(
+    (
+      await prisma.activityLog.findMany({
+        where: { action: AVOIR_PARTIEL, targetId: { in: candidates.map((l) => l.id) } },
+        select: { targetId: true },
+      })
+    ).map((x) => x.targetId),
+  );
+  const lignes = candidates.filter(
+    (l) => l.activite === ACTIVITE_NEUTRALISATION || partiels.has(l.id),
+  );
   if (lignes.length === 0) return 0;
   const verifiees = new Set(
     (
@@ -519,15 +733,18 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
       // Un avoir né d'un appel non retenu garde son libellé NEUTRE à la régénération : l'origine est lue sur la trace
       // écrite à l'émission, jamais re-déduite d'un état qui a pu changer depuis. Lecture impossible : l'avoir est
       // sauté pour ce passage (repris au suivant), jamais refait avec le libellé du manquement.
-      const neutre = origineId ? await avoirNeDeAppelNonRetenu(origineId) : false;
+      const partiel = partiels.has(l.id);
+      const neutre = origineId && !partiel ? await avoirNeDeAppelNonRetenu(origineId) : false;
       if (neutre === null) continue;
       const jourAvoir = l.autofactureEmiseAt ?? maintenant;
       const pdf = await genererPdfAutofacture({
         apporteurId: l.apporteurId,
         numero,
-        periodeLibelle: neutre
-          ? libelleAvoirNeutre(jourAvoir)
-          : `annulation pour manquement au ${dateFr(jourAvoir)} (art. 4.5 bis)`,
+        periodeLibelle: partiel
+          ? `réduction après l'avoir du client au ${dateFr(jourAvoir)} (art. 4.5)`
+          : neutre
+            ? libelleAvoirNeutre(jourAvoir)
+            : `annulation pour manquement au ${dateFr(jourAvoir)} (art. 4.5 bis)`,
         commissionIds: [l.id],
         totalCents: Math.abs(l.montantCents ?? 0),
         maintenant: l.autofactureEmiseAt ?? maintenant,
@@ -536,7 +753,14 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
           dateFactureInitiale: origine?.autofactureEmiseAt
             ? dateFr(origine.autofactureEmiseAt)
             : null,
-          imputation: `annule la ligne retenue de l'autofacture N° ${l.autofactureNumero ?? ""}`,
+          ...(partiel
+            ? {
+                imputation: imputationPartielle(l.autofactureNumero ?? ""),
+                designation: DESIGNATION_PARTIELLE,
+              }
+            : {
+                imputation: `annule la ligne retenue de l'autofacture N° ${l.autofactureNumero ?? ""}`,
+              }),
         },
       });
       if (!pdf) {
@@ -547,7 +771,7 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
       await tracer(PIECE_VERIFIEE, "commission_apporteur", l.id, null, { avoir: numero });
       // Un avoir d'appel non retenu n'envoie aucun e-mail, comme à l'émission : le gabarit du manquement parlerait d'un
       // manquement qui n'a pas eu lieu.
-      if (!neutre)
+      if (!neutre && !partiel)
         await prevenir(
           l.apporteurId,
           l.presentationId ?? l.apporteurId,

@@ -15,7 +15,10 @@
 
 import { prisma } from "@/lib/prisma";
 import { luhnValid } from "@/lib/siret";
-import { factureEteinteSansPaiement } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEteinteSansPaiement,
+  htCompteSurDevisCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { ajouterMois } from "./regles";
@@ -246,8 +249,9 @@ export async function exclusionsDeLExtension(
       }),
     ]);
     type Signe = (typeof devisSignes)[number];
+    // Montant compté comme sur la console des devis : net d'un avoir partiel si rien n'est encaissé.
     const sousTotal = (d: Signe, factures: Signe["facturesFormation"]) =>
-      factures.reduce((s, f) => s + f.montantHtCents, 0) < d.montantTotalHtCents;
+      factures.reduce((s, f) => s + htCompteSurDevisCents(f), 0) < d.montantTotalHtCents;
     const nonFacture = devisSignes.some((d) => sousTotal(d, d.facturesFormation));
     // Même règle que les signalements : un solde annulé par avoir reste à facturer.
     const soldeAnnule = devisSignes.some((d) =>

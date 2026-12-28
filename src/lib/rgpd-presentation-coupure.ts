@@ -53,7 +53,11 @@ export async function couperPresentations(
       where: { AND: [ou, { coupeLe: null }] },
       data: { coupeLe: new Date(), coupeMotif: "effacement RGPD" },
     });
-    await prisma.presentationContact.updateMany({ where: ou, data: vides });
+    // Motif posé aussi sur un lien DÉJÀ coupé : une « auto-présentation » laisserait le nom affiché en console.
+    await prisma.presentationContact.updateMany({
+      where: ou,
+      data: { coupeMotif: "effacement RGPD", ...vides },
+    });
   } catch (e) {
     if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
   }

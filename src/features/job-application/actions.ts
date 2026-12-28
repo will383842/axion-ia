@@ -27,6 +27,7 @@ import { provenanceDepuisLeTunnel } from "@/lib/careers/provenance";
 import { notify } from "@/server/notifications";
 import { isVideoFamilyOffer, isVideoFreelanceOffer } from "@/lib/careers/video-editor-offer";
 import { lienComplement } from "@/features/job-application/complement";
+import { identiteDeLEnvoi } from "@/features/job-application/identite-envoi";
 import {
   collectAnswers,
   labeledAnswers,
@@ -38,6 +39,7 @@ import { CONSENT_FORM_REFS, recordConsentEvent } from "@/lib/consents";
 import { enqueueEmail } from "@/server/queue/queues";
 import { adminPath } from "@/lib/admin-path";
 import {
+  deleteCv,
   storeCv,
   CV_MAX_BYTES,
   CV_ALLOWED_EXTENSIONS,
@@ -208,7 +210,11 @@ export async function submitJobApplicationAction(
   // 3. Turnstile
   const turnstileToken = formData.get("cf-turnstile-response") as string | null;
   if (!(await verifyTurnstile(turnstileToken, ip))) {
-    return { ok: false, error: "Captcha échoué." };
+    return {
+      ok: false,
+      error:
+        "La vérification anti-spam n'a pas été acceptée. Votre saisie est gardée : patientez quelques secondes, puis renvoyez. Si cela recommence, désactivez votre bloqueur de publicité ou votre VPN pour ce site.",
+    };
   }
 
   // 4. Consentement RGPD obligatoire
@@ -250,6 +256,18 @@ export async function submitJobApplicationAction(
     };
   const d = parsed.data;
   const locale = parseLocale(formData.get("locale") ?? "fr");
+
+  // 5bis. Renvoi d'un envoi DÉJÀ enregistré (la réponse s'était perdue) : même
+  // réponse que la première fois, et rien d'autre. Avant le contrôle de l'offre
+  // et le compteur d'envois aboutis : elle a pu fermer entre-temps, et un renvoi
+  // n'est pas une candidature de plus. Lecture en panne : on continue.
+  const identite = identiteDeLEnvoi(formData);
+  if (identite) {
+    const deja = await prisma.jobApplication
+      .findUnique({ where: { id: identite }, select: { id: true } })
+      .catch(() => null);
+    if (deja) return { ok: true, applicationId: deja.id };
+  }
 
   // ── 6. L'OFFRE CIBLE, OU LE POSTE VISÉ ────────────────────────────────────
   //
@@ -427,8 +445,15 @@ export async function submitJobApplicationAction(
 
   // 7quater. Écriture disque, maintenant qu'aucun refus ne peut plus survenir
   // avant la création de la ligne.
-  const cvStoragePath = cvBuffer ? await storeCv(cvBuffer, cvRawName) : null;
-  const photoStoragePath = photoBuffer ? await storeCv(photoBuffer, photoRawName) : null;
+  let candidatureId: string | null = null;
+  const dossier = () =>
+    candidatureId ? { type: "JobApplication" as const, id: candidatureId } : null;
+  const cvStoragePath = cvBuffer
+    ? await storeCv(cvBuffer, cvRawName, "candidature", dossier)
+    : null;
+  const photoStoragePath = photoBuffer
+    ? await storeCv(photoBuffer, photoRawName, "candidature", dossier)
+    : null;
 
   // 8. Réponses aux questions de l'offre : collectées et vérifiées au §6bis.
 
@@ -453,9 +478,11 @@ export async function submitJobApplicationAction(
       : null,
   );
 
+  let app: { id: string; submittedAt: Date };
   try {
-    const app = await prisma.jobApplication.create({
+    app = await prisma.jobApplication.create({
       data: {
+        ...(identite ? { id: identite } : {}),
         // `null` pour une spontanée : la colonne est nullable depuis la
         // migration `20260904010000_candidature_sans_offre`.
         offerId: offer?.id ?? null,
@@ -516,7 +543,30 @@ export async function submitJobApplicationAction(
         ...(Object.keys(answers).length > 0 ? { answers: answers as Prisma.InputJsonValue } : {}),
       },
     });
+  } catch (err) {
+    // Le même envoi, arrivé deux fois en même temps : l'autre l'a enregistré.
+    // Les fichiers de CET essai-ci ne sont référencés par rien.
+    if (identite && (err as { code?: unknown } | null)?.code === "P2002") {
+      await deleteCv(cvStoragePath);
+      await deleteCv(photoStoragePath);
+      return { ok: true, applicationId: identite };
+    }
+    Sentry.captureException(err, {
+      tags: { action: "submitJobApplicationAction", locale },
+    });
+    return { ok: false, error: "Une erreur est survenue. Réessayez." };
+  }
 
+  candidatureId = app.id;
+
+  // La candidature est enregistrée : plus rien ne doit répondre « réessayez »,
+  // le renvoi serait reconnu et ne referait rien. Un incident est signalé.
+  const signaler = (err: unknown) => {
+    Sentry.captureException(err, {
+      tags: { action: "submitJobApplicationAction", etape: "apres-enregistrement", locale },
+    });
+  };
+  try {
     // 8 ter. REGISTRE DE PREUVE (lot L4) — une ligne par consentement recueilli,
     // best-effort : il ne fait jamais échouer une candidature. Les deux accords
     // sont consignés SÉPARÉMENT parce qu'ils ont deux finalités distinctes ;
@@ -578,7 +628,7 @@ export async function submitJobApplicationAction(
         locale,
       },
       dedupKey: app.id,
-    });
+    }).catch(signaler);
 
     // 10. Accusé de réception au candidat.
     // 🔴 Gabarit DÉDIÉ depuis le 2026-08-13. Avant, on réutilisait
@@ -642,13 +692,10 @@ export async function submitJobApplicationAction(
     );
 
     revalidatePath(adminPath("fr", "contacts/candidatures"));
-    return { ok: true, applicationId: app.id };
   } catch (err) {
-    Sentry.captureException(err, {
-      tags: { action: "submitJobApplicationAction", locale },
-    });
-    return { ok: false, error: "Une erreur est survenue. Réessayez." };
+    signaler(err);
   }
+  return { ok: true, applicationId: app.id };
 }
 
 /** Fenêtre pendant laquelle un second dépôt identique ne redonne pas d'accusé. */

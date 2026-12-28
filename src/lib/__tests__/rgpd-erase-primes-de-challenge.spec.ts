@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   primes: [] as Array<Record<string, unknown>>,
   versements: [] as Array<Record<string, unknown>>,
   lots: [] as Array<Record<string, unknown>>,
+  decisions: [] as Array<Record<string, unknown>>,
 }));
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -27,11 +28,13 @@ const apporteur = {
   _count: { commissions: 0 },
 };
 
-/** Une table en mémoire : égalité, `in`, et nul. */
+/** Une table en mémoire : égalité, `in`, `not` et nul. */
 const table = vi.hoisted(() => (lignes: () => Array<Record<string, unknown>>) => {
   const trouver = (w: Record<string, unknown> = {}) =>
     lignes().filter((l) =>
       Object.entries(w).every(([k, c]) => {
+        const sauf = c as { not?: unknown } | null;
+        if (sauf && typeof sauf === "object" && "not" in sauf) return (l[k] ?? null) !== sauf.not;
         const dans = (c as { in?: unknown[] } | null)?.in;
         return dans ? dans.includes(l[k]) : (l[k] ?? null) === c;
       }),
@@ -48,6 +51,12 @@ const table = vi.hoisted(() => (lignes: () => Array<Record<string, unknown>>) =>
 
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
+    apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurListeInterlocuteur: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
@@ -62,6 +71,7 @@ vi.mock("@/lib/prisma", () => {
     challengePrime: table(() => h.primes),
     challengePrimeVersement: table(() => h.versements),
     challengeRemiseLot: table(() => h.lots),
+    challengeDecisionJournee: table(() => h.decisions),
     $executeRaw: async () => 0,
     apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAvenant: { findMany: async () => [] },
@@ -119,6 +129,10 @@ vi.mock("@/server/partners-sync/producteurs/client", () => ({
 import { eraseReseauApporteurForEmail } from "../rgpd-erase";
 
 beforeEach(() => {
+  h.decisions = [
+    { id: "d1", apporteurId: ID, decision: "ecarter", motif: "texte libre" },
+    { id: "d2", apporteurId: "autre", decision: "compter", motif: "autre texte" },
+  ];
   const lot = { adresseLivraison: "enc:x", adresseVideeLe: null, motif: null };
   h.lots = [
     { ...lot, id: "l1", primeId: "p1", statut: "remis" },
@@ -174,6 +188,26 @@ describe("effacement d'un apporteur qui a une prime à plusieurs niveaux", () =>
       ["validee", "[reprise abandonnée] essai (effacement RGPD)"],
       ["refusee", "effacement RGPD"],
       ["validee", null],
+    ]);
+  });
+});
+
+describe("effacement : correction d'une prime et décisions sur les Journées (lot 5-D12)", () => {
+  it("le motif de correction est remplacé, le montant reste", async () => {
+    Object.assign(h.primes[0]!, { montantCorrigeHtCents: 15_000, correctionMotif: "texte libre" });
+    await eraseReseauApporteurForEmail("c@e.fr");
+    expect(h.primes[0]).toMatchObject({
+      montantCorrigeHtCents: 15_000,
+      correctionMotif: "effacement RGPD",
+    });
+    expect(h.primes[1]!["correctionMotif"] ?? null).toBeNull();
+  });
+
+  it("le motif d'une décision est remplacé, la décision reste ; l'autre personne est intacte", async () => {
+    await eraseReseauApporteurForEmail("c@e.fr");
+    expect(h.decisions).toMatchObject([
+      { decision: "ecarter", motif: "effacement RGPD" },
+      { decision: "compter", motif: "autre texte" },
     ]);
   });
 });

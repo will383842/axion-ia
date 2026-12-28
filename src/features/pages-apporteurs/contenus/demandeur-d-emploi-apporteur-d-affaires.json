@@ -2,12 +2,13 @@
   "avantages": [],
   "misAJour": "2026-12-27",
   "slug": "demandeur-d-emploi-apporteur-d-affaires",
-  "titre": "Un demandeur d'emploi peut-il devenir apporteur d'affaires ?",
-  "description": "Inscrit à France Travail et intéressé par l'apport d'affaires : déclaration mensuelle, SIREN actif, et une commission seulement après paiement du client.",
+  "titre": "Demandeur d'emploi : devenir apporteur d'affaires ?",
+  "description": "Inscrit à France Travail : comment devenir apporteur d'affaires, déclarer l'activité, créer un SIREN actif et présenter vos premiers contacts.",
   "h1": "Un demandeur d'emploi peut-il devenir apporteur d'affaires ?",
   "h1Accent": "demandeur",
-  "reponse": "Oui, sous conditions : il faut une structure avec un SIREN actif, et déclarer l'activité à France Travail. Ce n'est pas un revenu rapide, car une commission n'arrive qu'après le paiement du client.",
-  "chapo": "Avant de commencer, posez vos questions à votre conseiller : votre dossier est le seul qui compte pour vos droits.",
+  "accroche": "Entre deux emplois, les revenus deviennent incertains et vos contacts professionnels dorment, faute de quelque chose de clair à proposer.",
+  "reponse": "Oui, sous conditions : il faut une structure avec un SIREN actif, et déclarer l'activité à France Travail. Vous démarrez sans frais d'entrée, avec les contacts que vous avez déjà.",
+  "chapo": "Vous avez déjà rencontré des dirigeants. Parlez d'abord à votre conseiller, puis présentez ceux qui sont d'accord.",
   "fil": "En recherche d'emploi",
   "illustration": {
     "nom": "table",
@@ -17,8 +18,7 @@
   "sections": [
     {
       "id": "declarer",
-      "intertitre": "Que faut-il déclarer à France Travail ?",
-      "accent": "déclarer",
+      "intertitre": "Comment démarrer en étant inscrit à France Travail ?",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -36,18 +36,17 @@
         "points": [
           "Cumuler des allocations et une activité indépendante est possible sous conditions.",
           "Les revenus de cette activité se déclarent en principe chaque mois à France Travail.",
-          "Parlez-en à votre conseiller avant de créer quoi que ce soit, et notez sa réponse.",
-          "Demandez quel effet une activité indépendante aurait sur votre propre situation.",
-          "Créez ensuite une structure : le contrat ne se signe pas sans SIREN actif."
+          "Parlez-en d'abord à votre conseiller, et notez sa réponse.",
+          "Créez ensuite votre structure : un SIREN actif permet de signer.",
+          "Vous démarrez sans frais d'entrée ni exclusivité."
         ]
-      }
+      },
+      "accent": "démarrer"
     },
     {
       "id": "chemin",
-      "intertitre": "Quand arrive une première commission ?",
-      "accent": "commission",
+      "intertitre": "De la conversation à la commission, quelles étapes ?",
       "fond": "sable",
-      "chapo": "Plusieurs étapes séparent votre conversation d'une somme reçue, et aucune n'est entre vos seules mains.",
       "bloc": {
         "type": "frise",
         "sources": [
@@ -64,27 +63,27 @@
         "etapes": [
           {
             "titre": "Un échange",
-            "texte": "Vous parlez à un responsable que vous connaissez, et vous lui demandez s'il souhaite être recontacté."
+            "texte": "Vous demandez à un responsable que vous connaissez s'il souhaite être recontacté."
           },
           {
-            "titre": "Une commande",
-            "texte": "S'il y donne suite, il commande sa journée auprès d'Axion-IA.com, à son propre rythme."
+            "titre": "Une déclaration",
+            "texte": "Avec son accord, vous inscrivez son entreprise, qui vous est alors réservée."
           },
           {
-            "titre": "Une réalisation",
-            "texte": "La prestation a lieu puis fait l'objet d'une facture, sans que vous ayez à intervenir."
+            "titre": "Une journée",
+            "texte": "Axion-IA.com rencontre l'entreprise, chiffre, puis réalise la prestation chez elle."
           },
           {
-            "titre": "Un paiement complet",
-            "texte": "La commission est due quand le client a payé toute sa facture, et pas avant."
+            "titre": "Une commission",
+            "texte": "Votre commission est acquise dès que l'entreprise a réglé la totalité de sa facture."
           }
         ]
-      }
+      },
+      "accent": "commission"
     },
     {
       "id": "offre",
-      "intertitre": "Qu'avez-vous à proposer à vos contacts ?",
-      "accent": "contacts",
+      "intertitre": "Qu'avez-vous à proposer pendant votre recherche ?",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -100,17 +99,17 @@
           }
         ],
         "paragraphes": [
-          "Vous signalez La Journée IA, une journée tenue dans l'entreprise. Vous n'avez rien à vendre : Axion-IA.com échange ensuite avec la direction.",
-          "Il n'y a ni droit d'entrée ni objectif à tenir. En contrepartie, aucune somme fixe ne vous est payée, et vos dépenses restent à votre charge."
+          "Vous signalez La Journée IA, une journée tenue dans l'entreprise, avec audit le matin et équipes formées l'après-midi.",
+          "Votre rôle s'arrête à la rencontre : devis, réalisation et facture restent l'affaire de l'équipe."
         ]
-      }
+      },
+      "accent": "proposer"
     },
     {
       "id": "montant",
-      "intertitre": "Combien prévoit le contrat ?",
-      "accent": "prévoit",
+      "intertitre": "Combien vaut une entreprise présentée ?",
       "fond": "ivoire",
-      "chapo": "Ces montants ne sont pas un salaire : ils dépendent entièrement des commandes payées.",
+      "chapo": "Une offre à prix public, et une commission écrite dans votre contrat.",
       "bloc": {
         "type": "formule",
         "sources": [
@@ -129,15 +128,15 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "vaut"
     },
     {
       "id": "urgence",
-      "intertitre": "Pourquoi ce n'est pas une réponse à un besoin urgent ?",
-      "accent": "urgent",
+      "intertitre": "Comment l'ajouter à vos recherches ?",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -149,18 +148,31 @@
             "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
           }
         ],
-        "paragraphes": [
-          "Une facture à payer ce mois-ci ne peut pas reposer sur cette activité : aucune date ne peut vous être annoncée d'avance, et rien ne dit qu'une entreprise commandera.",
-          "Traitez-la comme un complément possible, à côté de vos recherches, et non à leur place. Ceci est une information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "Vos anciens contacts",
+            "texte": "Relisez d'abord vos clauses de départ. Si rien ne s'y oppose, un message simple suffit pour reprendre contact.",
+            "dessin": "message"
+          },
+          {
+            "titre": "Vos entretiens",
+            "texte": "Une conversation sur les tâches qui débordent peut surgir à tout moment. Gardez la recherche d'emploi à part.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Votre agenda",
+            "texte": "Vous choisissez vos jours et vos heures : ni objectif, ni compte rendu. Ceci est une information générale, pas un conseil.",
+            "dessin": "agenda"
+          }
         ]
-      }
+      },
+      "accent": "recherches"
     },
     {
       "id": "cas",
       "intertitre": "Qui connaissez-vous à présenter ?",
-      "accent": "présenter",
       "fond": "ivoire",
-      "chapo": "Partez des personnes que vous avez réellement rencontrées, pas d'un fichier acheté ou recopié.",
+      "chapo": "Partez des personnes que vous avez réellement rencontrées.",
       "bloc": {
         "type": "exemples",
         "sources": [
@@ -178,27 +190,30 @@
         "exemples": [
           {
             "titre": "Un fabricant de pièces plastiques",
-            "texte": "Ancien responsable commercial entre deux postes, vous y avez gardé un contact au service achats.",
-            "taille": "pme"
+            "texte": "Vous avez rencontré sa direction lors d'un salon, et elle accepte d'être recontactée.",
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une société de transport frigorifique",
             "texte": "Son dirigeant vous a rencontré au club de sport, hors de toute activité professionnelle.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une petite menuiserie",
             "texte": "Un proche la gère et passe ses soirées à chiffrer des chantiers.",
             "taille": "petite",
+            "dessin": "table",
             "artisan": true
           }
         ]
-      }
+      },
+      "accent": "présenter"
     },
     {
       "id": "sources",
-      "intertitre": "Où poser vos questions, et quoi lire ?",
-      "accent": "lire",
+      "intertitre": "Où lire les règles officielles ?",
       "fond": "peche",
       "bloc": {
         "type": "sites-officiels",
@@ -220,29 +235,131 @@
             "texte": "La rubrique de l'organisme pour les créateurs inscrits."
           }
         ]
-      }
+      },
+      "accent": "officielles"
     }
   ],
-  "questionsIntertitre": "Quelles questions se poser avant de se lancer ?",
+  "vitrine": {
+    "intertitre": "Comment avancer pendant votre recherche d'emploi ?",
+    "accent": "recherche d'emploi",
+    "espace": "Organisez vos démarches depuis l'espace personnel, où chaque entreprise présentée reste visible à côté de vos propres candidatures.",
+    "pageWeb": "Pendant que vous cherchez un poste, cette page web à votre nom montre une activité concrète à vos anciens contacts.",
+    "carte": "Emportez votre carte à imprimer aux salons de recrutement : son QR dirige les dirigeants intéressés vers votre page."
+  },
+  "premierClient": {
+    "intertitre": "Comment relancer son réseau professionnel ?",
+    "accent": "son réseau",
+    "connaissances": "Anciens responsables, fournisseurs, partenaires : reprendre contact est plus simple avec un sujet utile. Le flyer vous donne une bonne raison d'écrire.",
+    "visites": "Aller voir des entreprises élargit aussi votre réseau. Présentez-vous, remettez un flyer et demandez comment l'équipe aborde l'IA."
+  },
+  "questionsIntertitre": "Demandeur d'emploi : quelles questions se posent ?",
   "questions": [
     {
-      "question": "Mes allocations seront-elles modifiées ?",
-      "reponse": "Seul votre conseiller peut le dire pour votre dossier. Ne supposez rien et ne comptez pas sur un calcul trouvé en ligne : demandez-lui avant de commencer.",
+      "question": "Puis-je devenir apporteur d'affaires en touchant le chômage ?",
+      "reponse": "Oui, sous conditions : interrogez votre conseiller France Travail, déclarez vos revenus, et obtenez un SIREN actif avant de signer le contrat d'apporteur.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         }
       ]
     },
     {
-      "question": "Faut-il payer pour entrer dans le réseau ?",
-      "reponse": "Non, aucun droit d'entrée n'est demandé. Vos frais personnels, eux, restent entièrement les vôtres.",
+      "question": "Comment annoncer cette activité à mon conseiller France Travail ?",
+      "reponse": "Décrivez-la en une phrase : vous présentez des entreprises à Axion-IA.com et touchez une commission quand elles paient. Demandez une réponse écrite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        }
+      ]
+    },
+    {
+      "question": "Un demandeur d'emploi paie-t-il pour rejoindre Axion-IA.com ?",
+      "reponse": "Non, aucun droit d'entrée n'est demandé. Vous gardez vos frais personnels à votre charge et vous démarrez sans exclusivité ni objectif.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Que se passe-t-il si je retrouve un emploi salarié ?",
+      "reponse": "Vous pouvez continuer si votre nouveau contrat de travail le permet, sans présenter votre employeur. Vous pouvez aussi arrêter par courriel, avec un préavis.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "moyennant un préavis de **30 jours**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il de l'expérience en vente quand on cherche un emploi ?",
+      "reponse": "Non. Vous ne vendez rien : vous repérez un dirigeant que le sujet concerne, avec son accord, et Axion-IA.com mène la suite.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "Mon ancien employeur compte-t-il comme une entreprise présentable ?",
+      "reponse": "Seul votre employeur actuel est exclu par le contrat. Pour un ancien, relisez vos clauses de départ, puis présentez l'entreprise si l'un de ses responsables l'accepte.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Mes allocations changent-elles avec des commissions d'apporteur ?",
+      "reponse": "Cela dépend de votre dossier : seul votre conseiller peut répondre. Demandez-lui avant de commencer, puis déclarez chaque mois ce qu'il vous indique.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -262,9 +379,9 @@
     }
   ],
   "appel": {
-    "intertitre": "Envie de comprendre avant de vous engager ?",
-    "accent": "comprendre",
-    "texte": "Lors d'un rendez-vous, nous lisons le contrat avec vous, sans rien vous faire signer."
+    "intertitre": "Prêt à parler de vos contacts ?",
+    "accent": "contacts",
+    "texte": "Prenez un rendez-vous : nous lisons le contrat avec vous et regardons qui présenter d'abord."
   },
   "droit": [
     {
@@ -279,5 +396,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Que gagner en plus, sans emploi ?",
+    "accent": "en plus",
+    "texte": "Entre deux candidatures, un challenge peut compter : ses dates et son règlement sont affichés dans l'espace, et une Journée IA réglée par le client peut ajouter une prime, après facturation. Libre à vous d'y prendre part."
+  }
 }

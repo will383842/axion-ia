@@ -71,7 +71,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Quelles tâches l’IA peut-elle prendre en charge\u202f?",
-    r: "L’IA peut prendre en charge beaucoup de tâches répétitives, dans chaque service, de la direction au terrain\u202f: par exemple les dossiers de subventions. L’IA part de vos documents et de vos habitudes, et vous relisez avant chaque envoi. La Journée IA mesure d’abord, chez vous, le temps réellement passé sur chaque tâche, pour savoir si cela vaut la peine.",
+    r: "L’IA peut prendre en charge beaucoup de tâches répétitives, dans chaque service, de la direction au terrain\u202f: par exemple les dossiers de subventions. L’IA part de vos documents et de vos habitudes, et vous relisez avant chaque envoi. Lors d’un premier échange, gratuit et sans engagement, nous voyons avec vous par quelle tâche commencer et si cela vaut la peine.",
   },
   {
     q: "Nous avons déjà ChatGPT\u202f: qu’est-ce que ça change\u202f?",

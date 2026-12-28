@@ -1,9 +1,10 @@
 {
   "slug": "message-pour-presenter-un-dirigeant",
-  "titre": "Quel message envoyer pour présenter un dirigeant ?",
+  "titre": "Apporteur d'affaires : quel message au dirigeant ?",
   "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
   "h1": "Quel message envoyer pour présenter un dirigeant ?",
   "h1Accent": "message",
+  "accroche": "Vous ouvrez la messagerie, cherchez vos mots, craignez de paraître intéressé, puis le message ne part jamais.",
   "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
   "fil": "Le message au dirigeant",
   "misAJour": "2026-12-27",
@@ -32,10 +33,11 @@
           }
         ],
         "paragraphes": [
-          "Trois éléments : la raison pour laquelle vous pensez à cette personne, une phrase sur La Journée IA, puis une question claire sur la transmission de ses coordonnées.",
-          "La phrase sur la journée peut rester simple : une journée dans ses locaux, les tâches regardées le matin, les équipes formées l'après-midi.",
-          "Écrivez à une personne à la fois, avec vos mots. Un envoi identique à tout un carnet d'adresses n'a pas sa place ici."
-        ]
+          "Trois éléments : pourquoi vous pensez à cette personne, une phrase sur La Journée IA, puis une question claire sur la transmission de ses coordonnées.",
+          "La phrase sur la journée reste simple : une journée dans ses locaux, les tâches regardées le matin, les équipes formées l'après-midi.",
+          "Écrivez à une personne à la fois, avec vos mots. Votre lien avec elle fait tout l'intérêt du message."
+        ],
+        "dessin": "message"
       }
     },
     {
@@ -58,7 +60,7 @@
           }
         ],
         "points": [
-          "Un tarif, une remise ou un remboursement annoncé par vous.",
+          "Un commentaire sur le tarif ou une remise annoncée par vous.",
           "Un résultat promis, en temps comme en argent.",
           "Une signature qui laisserait croire que vous êtes salarié d'Axion-IA.com.",
           "Une pièce jointe de votre fabrication sur l'offre."
@@ -91,7 +93,7 @@
             "origine": "piste"
           },
           {
-            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez du temps perdu en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
+            "question": "Bonjour Monsieur, à la dernière réunion du club, vous parliez des heures passées en saisie. Puis-je donner votre nom à une équipe qui forme sur place ?",
             "origine": "piste"
           },
           {
@@ -116,9 +118,10 @@
           }
         ],
         "paragraphes": [
-          "Une phrase suffit, et mieux vaut l'écrire que la laisser deviner : « Si cela aboutit, Axion-IA.com me rémunère ; vous ne me payez rien. »",
+          "Une phrase suffit, et mieux vaut l'écrire : « Si cela aboutit, Axion-IA.com me rémunère ; vous ne me payez rien. »",
           "Votre interlocuteur sait ainsi ce que vous faites et peut répondre librement."
-        ]
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -161,11 +164,11 @@
     },
     {
       "id": "silence",
-      "intertitre": "Que faire sans réponse ?",
-      "accent": "réponse",
+      "intertitre": "Réponse positive ou silence : que faire ?",
+      "accent": "silence",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "site",
@@ -173,9 +176,23 @@
             "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
           }
         ],
-        "paragraphes": [
-          "Un seul rappel, quelques jours après, en laissant la porte ouverte. S'il reste muet, n'insistez pas : votre relation vaut mieux qu'une présentation forcée.",
-          "S'il dit oui, confirmez-lui que quelqu'un d'Axion-IA.com va lui écrire, pour que le message ne le surprenne pas."
+        "colonnes": [
+          {
+            "titre": "Il dit oui",
+            "points": [
+              "Confirmez qu'Axion-IA.com va lui écrire.",
+              "Déclarez son entreprise depuis votre espace.",
+              "Laissez l'équipe répondre à ses questions."
+            ]
+          },
+          {
+            "titre": "Il ne répond pas",
+            "points": [
+              "Un seul rappel, quelques jours après.",
+              "Laissez la porte ouverte, sans insister.",
+              "Gardez votre relation : elle peut servir plus tard."
+            ]
+          }
         ]
       }
     },
@@ -196,23 +213,33 @@
           {
             "titre": "Une entreprise de maintenance d'ascenseurs",
             "texte": "La directrice d'agence vous a parlé des comptes rendus d'intervention à recopier.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un grossiste en fournitures de bureau",
             "texte": "Son responsable commercial, que vous croisez souvent, se plaint des devis à refaire.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un artisan couvreur",
             "texte": "Vous le connaissez depuis un chantier : un message bref, sans formalité, lui convient.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "route"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que joindre à votre premier message ?",
+    "accent": "message",
+    "espace": "Dès sa réponse positive, reportez le nom et l'entreprise dans votre espace personnel avant que le fil ne se perde.",
+    "pageWeb": "Ajoutez au message l'adresse de votre page web : vos quelques lignes restent courtes et le reste s'y lit.",
+    "carte": "Et si vous le voyez en personne, la carte à imprimer remplace le texte grâce au QR vers votre page."
+  },
   "liens": [
     {
       "type": "page",
@@ -233,8 +260,103 @@
     }
   ],
   "appel": {
-    "intertitre": "Un doute sur la formulation de votre message ?",
+    "intertitre": "Voulez-vous relire votre message avec nous ?",
     "accent": "message",
-    "texte": "Réservez un créneau et lisez-le-nous : nous vous dirons ce qui relève d'Axion-IA.com."
-  }
+    "texte": "Prenez rendez-vous : nous préparons votre première phrase et nous vous montrons comment déclarer le dirigeant."
+  },
+  "challenges": {
+    "intertitre": "Votre message peut-il mener à une prime ?",
+    "accent": "prime",
+    "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : sa prime s'ajoute à votre commission, selon le règlement publié dans votre espace."
+  },
+  "premierClient": {
+    "intertitre": "Et si vous remettiez le message en main propre ?",
+    "accent": "main propre",
+    "connaissances": "Un message se perd, un papier reste sur le bureau. Écrivez deux lignes à la main sur le flyer avant de le donner.",
+    "visites": "Pour une entreprise inconnue, la visite remplace le message écrit : une phrase, un flyer, et votre nom pour la suite."
+  },
+  "questionsIntertitre": "Une question avant d'envoyer votre message ?",
+  "questions": [
+    {
+      "question": "Comment écrire un message à un dirigeant pour lui parler d'une journée sur l'IA ?",
+      "reponse": "En quelques lignes : dites pourquoi vous pensez à lui, décrivez la journée en une phrase, puis demandez si vous pouvez transmettre ses coordonnées à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Quel objet mettre à un e-mail qui présente un dirigeant à Axion-IA.com ?",
+      "reponse": "Un objet qui reprend votre lien, comme « Suite à notre discussion au club ». Il rappelle qui écrit et pourquoi, sans ressembler à une publicité.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Vaut-il mieux envoyer un SMS ou un e-mail pour demander l'accord d'un dirigeant ?",
+      "reponse": "Choisissez le canal que vous utilisez déjà avec cette personne. L'essentiel est d'obtenir un accord clair avant de transmettre ses coordonnées, et de garder sa réponse.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que répondre si le dirigeant demande le prix en retour de mon message ?",
+      "reponse": "Renvoyez-le vers la page de La Journée IA, où le prix est public. Axion-IA.com explique ensuite l'offre et ses conditions : ce n'est pas à vous de les commenter.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il mentionner ma rémunération dans le message de présentation ?",
+      "reponse": "Oui, c'est conseillé : une phrase franche suffit, par exemple qu'Axion-IA.com vous rémunère si la présentation aboutit et que le dirigeant ne vous paie rien.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps une entreprise présentée par message me reste-t-elle réservée ?",
+      "reponse": "Elle est réservée 60 jours après votre déclaration. Si le dirigeant réserve un rendez-vous dans ce délai, l'entreprise vous est attribuée pendant 6 mois.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "6 mois à compter du jour de la réservation du rendez-vous"
+        }
+      ]
+    },
+    {
+      "question": "Comment débuter l'apport d'affaires avec un simple message à un contact ?",
+      "reponse": "Réservez un créneau avec Axion-IA.com, lisez le contrat et signez-le avec un SIREN actif. Écrivez ensuite à un dirigeant que vous connaissez.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ]
 }

@@ -19,6 +19,10 @@ const AIGUILLAGE = new Set([
     "demandes",
     "documents",
     "entreprises",
+    // Lot 10-F4 : page neuve, 404 tant que l'annuaire est éteint.
+    "entreprises/echanges",
+    // Lot 10-F3 : page neuve, 404 tant que l'annuaire est éteint.
+    "entreprises/trouver",
     "factures",
     "mes-commissions",
     "photo",
@@ -29,7 +33,22 @@ const AIGUILLAGE = new Set([
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
-const PERMIS = /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|journee-ia|photo|textes-v10)\/[\w-]+)$/;
+const PERMIS =
+  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|journee-ia|photo|textes-v10)\/[\w-]+)$/;
+
+/**
+ * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
+ * avant publication. Ce n'est pas l'espace actuel : aucune page servie à un apporteur n'est concernée.
+ */
+const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.tsx";
+/**
+ * Lot 5-F4 : la page « Challenge » porte « Présenter un contact ». La section ne se rend que pour une
+ * personne passée au nouvel espace (`espaceV10Pour`), réglage cooptation allumé ; sinon rien.
+ */
+const EXCEPTIONS = new Set([
+  ...["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
+  `${J}/challenge/page.tsx|challenge/SectionPresenterUnContact`,
+]);
 
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
 function ciblesV10(chemin: string, source: string): string[] {
@@ -47,6 +66,7 @@ function fautes(chemin: string, source: string): string[] {
   if (chemin.startsWith(`${V10}/`)) return [];
   return ciblesV10(chemin, source)
     .filter((c) => !(AIGUILLAGE.has(chemin) && PERMIS.test(c)))
+    .filter((c) => !EXCEPTIONS.has(`${chemin}|${c}`))
     .map((c) => `${chemin} importe _v10/${c}`);
 }
 
@@ -67,9 +87,16 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 14 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(14);
+  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(16);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
+  });
+
+  it("chaque exception est encore utile (sinon la retirer)", () => {
+    for (const e of EXCEPTIONS) {
+      const [f, cible] = e.split("|");
+      expect(ciblesV10(f!, lire(f!)), f).toContain(cible);
+    }
   });
 
   it("rougit sur un import interdit (sources factices)", () => {

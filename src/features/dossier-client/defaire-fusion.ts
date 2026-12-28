@@ -352,7 +352,11 @@ async function defaireDansUneTransaction(
     const aRendre = await elementsARendre(tx, f, enAmont, restees);
     const { contacts, projets } = aRendre;
     const rencontres = aRendre.rencontres.map((r) => r.id);
-    await couperAccesAvantDefusion(tx, { ...fiches, contactsRendus: contacts });
+    await couperAccesAvantDefusion(tx, {
+      ...fiches,
+      contactsRendus: contacts,
+      parAdminId: e.parAdminId,
+    });
 
     const rendues = new Set(rencontres);
     const projetsRendus = new Set(projets);

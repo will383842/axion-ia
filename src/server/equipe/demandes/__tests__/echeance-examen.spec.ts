@@ -37,6 +37,16 @@ describe("échéance d'un virement en attente d'examen", () => {
     expect(jour(r)).toBe("2026-12-01");
   });
 
+  it("la date figée sur la pièce passe avant celle du contrat", () => {
+    const r = echeanceExamen({
+      ouvertAt: new Date("2027-03-25T09:00:00Z"),
+      emissionAutofacture: new Date("2027-03-20T09:00:00Z"),
+      echeancePiece: new Date("2027-02-10T12:00:00Z"),
+      echeanceFigee: new Date("2027-04-08T12:00:00Z"),
+    });
+    expect(jour(r)).toBe("2027-04-08");
+  });
+
   it("les deux dates égales : cette date", () => {
     const r = echeanceExamen({
       ouvertAt: new Date("2026-12-05T09:00:00Z"),

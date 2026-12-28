@@ -11,10 +11,13 @@ import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-a
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 
 import {
@@ -78,7 +81,8 @@ export default async function DemandesPage({
   let demandes: DemandeEspace[] | null = null;
   try {
     demandes = await avecGardes(await lireDemandesPourEspace(dossier.id, maintenant));
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("demandes : lecture des demandes reçues", err);
     demandes = null;
   }
   if (!fenetreAllumee && !gardeEstAllumee) {
@@ -111,6 +115,7 @@ export default async function DemandesPage({
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         rappelCoche={rappelCoche}
         avecCaseRappel={avecRappel}
+        avecCarnet={jeton !== JETON_EMPRUNT && (await carnetOuvertPour(dossier.id))}
         encartAppel={encartAppel}
         refus={refus}
         resultat={resultat}

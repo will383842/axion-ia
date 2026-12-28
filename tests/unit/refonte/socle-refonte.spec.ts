@@ -130,6 +130,7 @@ describe("interrupteur", () => {
       "landing-annonce",
       "retrouvez",
       "espace-ressources",
+      "espace-client",
       "verifier-attestation",
       "questionnaire-client",
       "desabonnement",
@@ -202,6 +203,8 @@ describe("interrupteur", () => {
       "porte-apporteur",
       // Lot 12 :
       "landing-qr",
+      // Lot 13 :
+      "portail",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
@@ -219,6 +222,10 @@ describe("interrupteur", () => {
       // Lot 6 :
       "interventions",
       "actualites",
+      // Dernier allumage : régions, villes et prestations par ville.
+      "region",
+      "ville",
+      "prestation-ville",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

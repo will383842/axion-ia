@@ -89,6 +89,16 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           <Link href={`${base}/reglages`} className="underline">
             Réglages
           </Link>
+          {peutEcrire ? (
+            <Link href={`${base}/budget`} className="underline">
+              Budget des primes
+            </Link>
+          ) : null}
+          {peutEngager(acces.role, "valider_prime") ? (
+            <Link href={`/fr/${adminPrefix}/apporteurs/ventes-origine`} className="underline">
+              Origine des ventes
+            </Link>
+          ) : null}
         </p>
       ) : null}
       {messageRetour(sp.retour) ? (
@@ -131,6 +141,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {c.statut === "brouillon" ? (
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
+                  {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
                 </li>
               ))}
             </ul>

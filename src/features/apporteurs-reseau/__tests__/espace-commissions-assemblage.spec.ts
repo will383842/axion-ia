@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   assemblerEspaceCommissions,
@@ -374,5 +374,77 @@ describe("virement à venir : une prime est signalée", () => {
   it("prime : marquée ; commission : non", () => {
     expect(piece("prime_challenge").prime).toBe(true);
     expect(piece("implementation").prime).toBeUndefined();
+  });
+});
+
+describe("prime avec mandat en attente des pièces", () => {
+  it("elle se voit, avec son montant ; aucune facture ni virement annoncés", () => {
+    const v = vue([
+      lig({
+        activite: "prime_challenge" as never,
+        presentationId: null,
+        statut: "en_attente_vigilance",
+        autofactureAttenteMotif: null,
+      }),
+    ]);
+    expect(v.horsEntreprise).toEqual([
+      expect.objectContaining({
+        etat: "en_attente_pieces",
+        montantCents: 50_000,
+        prime: true,
+        numeroFacture: null,
+      }),
+    ]);
+    expect(v.virements).toEqual([]);
+    expect(JSON.stringify(v)).not.toContain("SECRET-MOTIF");
+  });
+
+  it("une information manque pour la facture : elle se voit aussi, sans dire le motif", () => {
+    const v = vue([
+      lig({
+        activite: "prime_challenge" as never,
+        presentationId: null,
+        statut: "due",
+        autofactureAttenteMotif: "SECRET-MOTIF",
+      }),
+    ]);
+    expect(v.horsEntreprise).toEqual([
+      expect.objectContaining({ etat: "en_attente_fiche", montantCents: 50_000, prime: true }),
+    ]);
+    expect(v.virements).toEqual([]);
+    expect(JSON.stringify(v)).not.toContain("SECRET-MOTIF");
+  });
+});
+
+describe("virement à venir avec l'avoir d'une ligne suspendue (versement mensuel)", () => {
+  const e = new Date("2026-11-18T09:00:00Z");
+  const facturee = (o: Partial<CommissionLue>) =>
+    lig({
+      autofactureNumero: "AXI-APP-2026-0014",
+      autofactureAttenteMotif: null,
+      autofactureEmiseAt: e,
+      ...o,
+    });
+  const lignes = () => [
+    facturee({ id: "a", montantCents: 50_000 }),
+    facturee({ id: "b", montantCents: 20_000, litigeDepuis: e }),
+    facturee({
+      id: "c",
+      montantCents: -5_000,
+      statut: "reprise",
+      palier: "reprise-de:b",
+      avoirNumero: "AXI-APP-2026-0015",
+    }),
+  ];
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("allumé : l'avoir attend avec sa ligne", () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    expect(vue(lignes()).virements[0]!.montants!.htCents).toBe(50_000);
+  });
+  it("éteint : comme avant", () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "false");
+    expect(vue(lignes()).virements[0]!.montants!.htCents).toBe(45_000);
   });
 });

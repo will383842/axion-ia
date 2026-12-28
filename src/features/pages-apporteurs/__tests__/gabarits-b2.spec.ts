@@ -17,6 +17,7 @@ import { blocagesOuverture } from "../publication";
 import { entreeParSlug } from "../registre";
 import { pageSchema } from "../types";
 import { essaiMetier, essaiProfil, essaiSituation } from "./essais/gabarits-b2";
+import pageModele from "../contenus/qui-peut-devenir-apporteur-d-affaires.json";
 import { DOSSIER, OPTIONS, RACINE } from "./essais";
 
 const rendre = async (brut: { slug: string }) => {
@@ -39,14 +40,50 @@ function communs(html: string, depuis: string) {
   expect(html).not.toMatch(/<text[\s>]/);
 }
 
+/** Les essais portent leur gabarit ; challenges, premier client et questions, exigés partout, viennent d'une vraie page. */
+const complet = <T extends object>(brut: T) => ({
+  ...brut,
+  chapo:
+    "Une relation de travail suffit pour ouvrir la conversation : vous posez une question simple, vous écoutez, puis vous laissez au responsable le temps de réfléchir avant de transmettre ses coordonnées.",
+  challenges: pageModele.challenges,
+  premierClient: pageModele.premierClient,
+  questionsIntertitre: pageModele.questionsIntertitre,
+  questions: pageModele.questions,
+});
+
 describe("contenus d'essai", () => {
   it.each([essaiProfil(), essaiMetier(), essaiSituation()])("$slug passe le contrôle", (brut) => {
-    const [r] = controler([{ slug: brut.slug, brut }], OPTIONS);
+    const [r] = controler([{ slug: brut.slug, brut: complet(brut) }], OPTIONS);
     expect(r!.erreurs).toEqual([]);
   });
 
   it("le fait du métier, que le contrôle ne lit pas encore, ne porte rien d'interdit", () => {
     expect(tournuresInterditesApporteurs(essaiMetier().faitMetier.texte)).toEqual([]);
+  });
+
+  it("Grenoble est permis parmi d'autres villes, jamais seul ni en tête", () => {
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble, Saint-Étienne et Annecy.")).toEqual([]);
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble et Annecy.")).toEqual([]);
+    expect(tournuresInterditesApporteurs("Notre siège est à Grenoble.")).toContain("Grenoble");
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble, Annecy. Venez à Grenoble.")).toContain(
+      "Grenoble",
+    );
+    // Deux listes dans le même texte : les deux sont permises.
+    expect(
+      tournuresInterditesApporteurs("Lyon, Grenoble, Annecy. Puis Lyon, Grenoble et Nancy."),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "Bref, Grenoble, Lyon et Annecy.",
+    "Ici, Grenoble et Axion-IA.com.",
+    "Chez nous, Grenoble et Lyon.",
+    "Lyon, Grenoble.",
+    "Lyon, Grenoble vous attend.",
+    "Lyon, Grenoble, Nous y sommes.",
+    "Lyon, Grenoble et Nicéphore.",
+  ])("Grenoble reste refusé hors d'une vraie liste de villes : %s", (texte) => {
+    expect(tournuresInterditesApporteurs(texte)).toContain("Grenoble");
   });
 });
 
@@ -136,7 +173,7 @@ describe("gabarit Situation", () => {
     communs(html, "aa-situation-commercial");
     expect(html).toContain(ETIQUETTE_SITUATION.replace("'", "&#x27;"));
     expect(html.indexOf('class="aa-bandeau"')).toBeLessThan(html.indexOf('class="aa-hero"'));
-    expect(compter(html, /data-scene="/g)).toBe(3);
+    expect(compter(html, /data-scene="/g)).toBe(5);
     expect(html).toContain('data-stations="3"');
     expect(html).toContain('class="aa-formule"');
   });

@@ -6,23 +6,45 @@ import type { ReactNode } from "react";
 
 import { ChassisClient } from "./ChassisClient";
 import { Bandeau, Etiquette, LienAction } from "./Elements";
-import { LigneDocument } from "./LigneDocument";
+import { LigneDocument, TitreDocument } from "./LigneDocument";
 import { Picto } from "./Pictos";
-import type { CadreEspace, DocumentClient, FamilleDocument, Lien } from "./types";
+import {
+  LIBELLE_ROLE,
+  MAX_AFFICHES,
+  type CadreEspace,
+  type DocumentClient,
+  type FamilleDocument,
+  type Lien,
+} from "./types";
 
-const FILTRES: Readonly<Record<FamilleDocument, { libelle: string; vide: string }>> = {
-  devis: { libelle: "Devis", vide: "Aucun devis pour l’instant." },
-  conventions: { libelle: "Conventions", vide: "Aucune convention pour l’instant." },
-  factures: { libelle: "Factures", vide: "Aucune facture pour l’instant." },
-  attestations: { libelle: "Attestations", vide: "Aucune attestation pour l’instant." },
-  livrables: { libelle: "Livrables", vide: "Aucun livrable pour l’instant." },
+/** `attestations` : en V1, la famille ne contient que des certificats de réalisation. */
+const FILTRES: Readonly<Record<FamilleDocument, { libelle: string; aucun: string }>> = {
+  devis: { libelle: "Devis", aucun: "Aucun devis" },
+  conventions: { libelle: "Conventions", aucun: "Aucune convention" },
+  factures: { libelle: "Factures", aucun: "Aucune facture" },
+  attestations: { libelle: "Certificats de réalisation", aucun: "Aucun certificat de réalisation" },
+  livrables: { libelle: "Livrables", aucun: "Aucun livrable" },
 };
+
+/** Liste tronquée : « aucun » ne vaut que pour ce qui a été lu. */
+export const phraseVide = (aucun: string, tronque: boolean): string =>
+  tronque
+    ? `${aucun} parmi les ${MAX_AFFICHES} documents les plus récents.`
+    : `${aucun} pour l’instant.`;
+
+export const PHRASE_LIEN_ENVOYE =
+  "Le lien vous a été envoyé par e-mail, à la personne désignée pour signer.";
+
+/** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
+export const PHRASE_REMIS_AUTREMENT =
+  "Certains documents de session, comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
 
 export interface DocumentASigner {
   readonly cle: string;
   readonly titre: string;
-  readonly prestation: string;
-  readonly signataire: string;
+  readonly prestation?: string;
+  /** Un lien de signature encore valable existe. Sinon, l'écran ne dit pas qu'il a été envoyé. */
+  readonly lienEnvoye: boolean;
   /** Emplacement : « Renvoyer le lien de signature » (lot ultérieur). Montré au Responsable seulement. */
   readonly actionRenvoi?: ReactNode;
 }
@@ -36,6 +58,10 @@ export interface DocumentsProps {
   familles: ReadonlyArray<{ readonly famille: FamilleDocument; readonly href: string }>;
   /** `null` : toutes les familles. */
   filtre: FamilleDocument | null;
+  /** Plus de documents que `MAX_AFFICHES` : le dire, et n'écrire aucun total. */
+  tronque?: boolean;
+  /** Des documents de session ne sont pas dans l'espace : le dire. */
+  remisAutrement?: boolean;
   /** L'espace n'a encore aucun document, quel que soit le filtre. */
   aucunDocument?: boolean;
   /** Personne qui n'a plus accès. Montrée au Responsable seulement : lui seul voit qui a accès. */
@@ -47,13 +73,17 @@ export interface DocumentsProps {
 function ASigner({
   documents,
   responsable,
+  ecrire,
+  tronque,
 }: {
   documents: readonly DocumentASigner[];
   responsable: boolean;
+  ecrire: string;
+  tronque: boolean;
 }) {
   return (
     <section className="card asign" aria-labelledby="ec-a-signer">
-      <h2 id="ec-a-signer">{`À signer (${documents.length})`}</h2>
+      <h2 id="ec-a-signer">{tronque ? "À signer" : `À signer (${documents.length})`}</h2>
       {documents.map((d) => (
         <div key={d.cle} className="asign-d">
           <div className="row">
@@ -64,20 +94,23 @@ function ASigner({
               <Etiquette ton="att" picto="pen">
                 À signer
               </Etiquette>
-              <h3>{d.titre}</h3>
-              <p className="m">{d.prestation}</p>
+              <h3>
+                <TitreDocument titre={d.titre} />
+              </h3>
+              {d.prestation ? <p className="m">{d.prestation}</p> : null}
             </div>
           </div>
           <p className="who">
-            {responsable ? (
-              <>
-                <b>Signataire</b>
-                {`\u00a0: ${d.signataire}`}
-                <br />
-                Le lien de signature lui est envoyé par e-mail.
-              </>
+            {d.lienEnvoye ? (
+              PHRASE_LIEN_ENVOYE
             ) : (
-              "Le lien de signature est envoyé par e-mail au signataire désigné."
+              <>
+                Pour recevoir le lien de signature,{" "}
+                <a className="lnk" href={ecrire}>
+                  écrivez-nous
+                </a>
+                .
+              </>
             )}
           </p>
           {responsable && d.actionRenvoi ? <div className="fin">{d.actionRenvoi}</div> : null}
@@ -93,6 +126,8 @@ export function Documents({
   documents,
   familles,
   filtre,
+  tronque = false,
+  remisAutrement = false,
   aucunDocument = false,
   contactParti,
   echecTelechargement,
@@ -131,19 +166,47 @@ export function Documents({
           <p>Ses signatures passées restent valables.</p>
         </Bandeau>
       ) : null}
-      {aucunDocument ? (
+      {familles.length === 0 ? (
+        <div className="etat">
+          <div className="ico">
+            <Picto nom="shield" />
+          </div>
+          <h2 className="et-t">Votre rôle ne donne pas accès aux documents.</h2>
+          <p className="et-l">{`Votre rôle\u00a0: ${LIBELLE_ROLE[cadre.role]}. Il donne accès aux prestations.`}</p>
+          <div className="et-a">
+            <LienAction lien={{ libelle: "Voir mes prestations", href: cadre.liens.accueil }} />
+            <LienAction
+              lien={{ libelle: "Nous écrire", href: cadre.liens.ecrire }}
+              allure="texte"
+            />
+          </div>
+        </div>
+      ) : aucunDocument ? (
         <div className="etat">
           <div className="ico">
             <Picto nom="folder" />
           </div>
           <h2 className="et-t">Vos documents arrivent ici.</h2>
-          <p className="et-l">Le devis d’abord, puis les documents de chaque prestation.</p>
+          <p className="et-l">
+            Aucun document à afficher pour l’instant. Il en manque un&nbsp;? Écrivez-nous.
+          </p>
+          {remisAutrement ? <p className="et-l">{PHRASE_REMIS_AUTREMENT}</p> : null}
+          <div className="et-a">
+            <LienAction
+              lien={{ libelle: "Nous écrire", href: cadre.liens.ecrire, picto: "mail" }}
+            />
+          </div>
         </div>
       ) : (
         <div className="gcol">
           {aSigner.length > 0 ? (
             <div className="col-d">
-              <ASigner documents={aSigner} responsable={responsable} />
+              <ASigner
+                documents={aSigner}
+                responsable={responsable}
+                ecrire={cadre.liens.ecrire}
+                tronque={tronque}
+              />
             </div>
           ) : null}
           <div className="cartes-liste">
@@ -163,7 +226,11 @@ export function Documents({
             {documents.length > 0 ? (
               <>
                 <p className="nb">
-                  {`${documents.length} ${documents.length > 1 ? "documents" : "document"}`}
+                  {tronque
+                    ? filtre
+                      ? `Parmi les ${MAX_AFFICHES} documents les plus récents.`
+                      : `Les ${MAX_AFFICHES} plus récents sont affichés.`
+                    : `${documents.length} ${documents.length > 1 ? "documents" : "document"}`}
                 </p>
                 <ul className="docs">
                   {documents.map((d) => (
@@ -173,7 +240,7 @@ export function Documents({
               </>
             ) : (
               <div className="vide">
-                <p>{filtre ? FILTRES[filtre].vide : "Aucun document pour l’instant."}</p>
+                <p>{phraseVide(filtre ? FILTRES[filtre].aucun : "Aucun document", tronque)}</p>
                 {filtre ? (
                   <a className="lnk" href={tous}>
                     Voir tous les documents
@@ -181,6 +248,13 @@ export function Documents({
                 ) : null}
               </div>
             )}
+            {remisAutrement ? <p className="ressources m">{PHRASE_REMIS_AUTREMENT}</p> : null}
+            <p className="ressources m">
+              Un document manque&nbsp;?{" "}
+              <a className="lnk" href={cadre.liens.ecrire}>
+                Nous écrire
+              </a>
+            </p>
             {ressources ? (
               <p className="ressources">
                 <LienAction lien={{ picto: "link", ...ressources }} allure="texte" />

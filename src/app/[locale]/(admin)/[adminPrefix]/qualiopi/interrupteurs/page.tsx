@@ -5,6 +5,8 @@
  * Cet écran liste les lots connus, lit leur état en base et permet de le changer
  * (eteint / essai / actif) ; chaque bascule est journalisée. Les interrupteurs
  * `formateurs.*` ont leur propre écran et ne sont pas ici.
+ *
+ * L'espace client (ADR 0086) a sa carte à part : ses états et ses règles ne sont pas ceux d'un lot.
  */
 
 import type { Metadata } from "next";
@@ -15,9 +17,12 @@ import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { InterrupteurQualiopiSelecteur } from "@/components/admin/qualiopi/InterrupteurQualiopiSelecteur";
+import { CarteEspaceClient } from "@/components/admin/qualiopi/CarteEspaceClient";
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { basculerInterrupteurQualiopiAction } from "@/server/actions/qualiopi/interrupteurs-qualiopi";
+import { basculerEspaceClientAction } from "@/server/actions/qualiopi/interrupteur-espace-client";
+import { lireInterrupteur } from "@/server/espace-client/interrupteur";
 import { lireLignesInterrupteurs } from "@/server/qualiopi/socle/lire-interrupteurs";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +44,7 @@ export default async function QualiopiInterrupteursPage({ params }: PageProps) {
   const accesEcriture = await gardePage("ecriture", `/${locale}/${adminPrefix}/login`);
   const peutPiloter =
     accesEcriture.autorise && peutEngager(accesEcriture.role, "piloter_interrupteurs");
-  const lignes = await lireLignesInterrupteurs();
+  const [lignes, espaceClient] = await Promise.all([lireLignesInterrupteurs(), lireInterrupteur()]);
 
   return (
     <AdminPageShell>
@@ -100,6 +105,11 @@ export default async function QualiopiInterrupteursPage({ params }: PageProps) {
           </tbody>
         </table>
       </AdminCard>
+      <CarteEspaceClient
+        etat={espaceClient}
+        action={basculerEspaceClientAction}
+        desactive={!peutPiloter}
+      />
     </AdminPageShell>
   );
 }

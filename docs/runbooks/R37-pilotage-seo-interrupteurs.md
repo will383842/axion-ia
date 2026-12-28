@@ -192,8 +192,9 @@ gh workflow run coolify-poser-variable.yml -f variable=CLARITY_EXPORT_TOKEN -f c
 - « n'est posée ici que sur le site » : la clé existe aussi sur le worker, qui garde sa valeur.
 - `CLOUDFLARE_ZONE_ID` se pose **avec** `CLOUDFLARE_ANALYTICS_TOKEN` (relevé horaire) et
   `CLOUDFLARE_LECTURE_TOKEN` (dérive des réglages) : sans la zone sur le worker, ces deux jetons ne servent à rien.
-- `SENTRY_READ_TOKEN` va sur le site et sur le worker. Il ne sert qu'avec `SENTRY_ORG_SLUG`, que ce workflow ne
-  pose pas : à mettre à la main sur les deux.
+- `SENTRY_READ_TOKEN` et `SENTRY_ORG_SLUG` vont sur le site et sur le worker : ce workflow les crée sur les deux, un
+  lancement par variable. L'un ne sert pas sans l'autre : poser les deux. Chacun est porté par le secret GitHub du
+  même nom.
 - Rien n'est pris en compte avant le prochain déploiement de l'application visée.
 
 ## Ordre d'allumage conseillé

@@ -12,6 +12,7 @@ import { AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ListeATraiter } from "@/components/admin/apporteurs/v10/ListeATraiter";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { cleDeFile, compteursATraiter } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
@@ -40,6 +41,7 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
     compteursATraiter(),
     lireComplementATraiter(base, new Date(), {
       contrats: peutAgirSurLesApporteurs(acces.role),
+      ...(versementMensuelActif() ? { echeances: true } : {}),
     }),
   ]);
   return (
@@ -53,6 +55,7 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
         compteurs={compteurs}
         {...complement}
         active={cleDeFile(sp["file"])}
+        sansLiensReserves={!peutAgirSurLesApporteurs(acces.role)}
       />
     </div>
   );

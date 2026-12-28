@@ -12,6 +12,9 @@
  * changer d'avis entre deux cas.
  */
 
+import { envoiCompleterActif } from "@/features/apporteurs-reseau/interrupteur-completer";
+import { transmissionPossible } from "@/features/apporteurs-reseau/interrupteur-carnet";
+
 /** Le drapeau MAÎTRE. Tout passe par lui. */
 export function isCrmSyncEnabled(): boolean {
   return process.env.CRM_SYNC_ENABLED === "true";
@@ -178,6 +181,37 @@ export function configReseauDementi(): ConfigReseau | null {
  */
 export function isCrmSyncReseauAbstentionEnabled(): boolean {
   return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_ABSTENTION_ENABLED === "true";
+}
+
+/**
+ * L'envoi des COMPLÉMENTS validés (`reseau-complement.ts`). FERMÉ par défaut. Soumis au drapeau
+ * MAÎTRE, à celui du réseau apporteurs et à `APPORTEUR_COMPLETER_ENVOI_ENABLED`.
+ */
+export function isCrmSyncReseauComplementsEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && envoiCompleterActif();
+}
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauComplement(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, "reseau-complement-entreprise") };
+}
+
+/**
+ * L'envoi des CONTACTS TRANSMIS par les apporteurs (`reseau-transmission.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE, à celui du réseau apporteurs et à `transmissionPossible` (réglage du
+ * carnet, réglage de transmission, réception des retours).
+ */
+export function isCrmSyncReseauTransmissionsEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && transmissionPossible();
+}
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauTransmission(): ConfigReseau | null {
+  const config = configReseau();
+  return (
+    config && { ...config, url: config.url.replace(/[^/]+$/, "reseau-enrichissement-contact") }
+  );
 }
 
 /** Type d'événement de l'historique d'attribution (file d'envoi `site-sync`). */

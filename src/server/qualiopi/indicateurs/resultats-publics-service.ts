@@ -8,6 +8,7 @@ import { HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { prisma } from "@/lib/prisma";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import { lireContexteRestitutions } from "./moyenne-publique-service";
 import {
   aDesResultatsSurSaFichePublique,
   construireResultatsPublics,
@@ -61,7 +62,9 @@ export async function getResultatsPublicsFormation(
           noteGlobale: { not: null },
           enrollment: { ...HORS_ESSAI, session: sessionRealisee },
         },
-        select: { noteGlobale: true },
+        select: { id: true, reponduAt: true, noteGlobale: true },
+        // Même ordre que `notesPubliables`, qui le refait et en reste le garant.
+        orderBy: [{ reponduAt: "asc" }, { id: "asc" }],
       }),
       getQualiopiConfig("seuil_presence_pct"),
     ]);
@@ -70,9 +73,8 @@ export async function getResultatsPublicsFormation(
       indicateursPubliesAt: formation.indicateursPubliesAt,
       sessions,
       inscriptions,
-      notes: questionnaires
-        .map((q) => q.noteGlobale)
-        .filter((n): n is number => typeof n === "number"),
+      reponses: questionnaires,
+      restitutions: await lireContexteRestitutions(questionnaires),
       seuilPresencePct: Number(seuilPresencePct),
       calculeLe: maintenant,
     });

@@ -27,13 +27,16 @@ import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { analyserOctets, type VerdictAntivirus } from "@/server/careers/clamav";
 import {
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   enregistrerAccordEcrit,
   enregistrerDepotDossier,
   transitionnerDossier,
 } from "../dossier-financement";
 import { nomOpcoDuClient } from "../opco-referentiel";
+import { zipRemisable } from "../perimetre-entreprise-lecture";
 import { suiviEntrepriseActif } from "./drapeau";
 import { empreinteSiValide } from "./jeton";
+import { sessionPerimetre } from "./lecture";
 import {
   REPONSES_PAR_QUESTION,
   jourDeDate,
@@ -51,7 +54,10 @@ export interface JetonLu {
   question: QuestionMessage;
   intituleFormation: string;
   nomOpco: string;
-  /** Le dossier peut être téléchargé (ZIP au stockage, phase de dépôt). */
+  /**
+   * Le dossier peut être téléchargé MAINTENANT : ZIP au stockage, contenu toujours propre à cette
+   * entreprise. Relu à chaque demande. Reste vrai après le dépôt : le financeur peut redemander des pièces.
+   */
   dossierTelechargeable: boolean;
   zipKey: string | null;
   zipNom: string | null;
@@ -90,11 +96,12 @@ export async function lireJeton(
             select: {
               id: true,
               depotFaitLe: true,
-              client: { select: { opco: true, opcoIdentifie: true } },
+              client: { select: { id: true, opco: true, opcoIdentifie: true } },
               trainingSession: {
                 select: {
                   titreSession: true,
-                  client: { select: { opco: true, opcoIdentifie: true } },
+                  interEntreprises: true,
+                  client: { select: { id: true, opco: true, opcoIdentifie: true } },
                 },
               },
             },
@@ -106,6 +113,22 @@ export async function lireJeton(
   if (!m || m.jetonExpireLe.getTime() <= now.getTime()) return NEUTRE;
   if (usage === "reponse" && m.reponse !== null) return NEUTRE;
   const dossier = m.suivi.dossier;
+  let dossierTelechargeable = false;
+  if (m.suivi.zipKey !== null) {
+    try {
+      dossierTelechargeable = await zipRemisable({
+        zipKey: m.suivi.zipKey,
+        clientDossierId: dossier.client?.id ?? null,
+        session: sessionPerimetre(dossier.trainingSession),
+      });
+    } catch (err) {
+      // Contrôle impossible : pas de téléchargement, mais la réponse reste possible.
+      console.error(
+        "[suivi-entreprise-opco] périmètre du dossier illisible :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+  }
   return {
     etat: "valide",
     messageId: m.id,
@@ -114,7 +137,7 @@ export async function lireJeton(
     question: m.question as QuestionMessage,
     intituleFormation: dossier.trainingSession?.titreSession ?? "",
     nomOpco: nomOpcoDuClient(dossier.client ?? dossier.trainingSession?.client ?? null),
-    dossierTelechargeable: m.suivi.zipKey !== null && dossier.depotFaitLe === null,
+    dossierTelechargeable,
     zipKey: m.suivi.zipKey,
     zipNom: m.suivi.zipNom,
   };
@@ -175,6 +198,30 @@ async function ajouterNote(dossierId: string, ligne: string): Promise<void> {
   });
 }
 
+/**
+ * La décision est enregistrée, mais les parts du dossier n'ont pas suivi : note sur le dossier et
+ * journal, pour la console. Jamais rendu à l'appelant : la page publique n'en dit rien. Ne lève
+ * pas : la transition est faite, l'échec d'une note ne doit pas la faire passer pour refusée.
+ */
+async function signalerPartsNonRecalculees(
+  dossierId: string,
+  now: Date,
+  effets: Record<string, unknown>,
+): Promise<void> {
+  effets["partsAJour"] = false;
+  try {
+    await ajouterNote(
+      dossierId,
+      `[${jourParis(now).split("-").reverse().join("/")}] ${AVERTISSEMENT_PARTS_NON_RECALCULEES}`,
+    );
+  } catch (err) {
+    console.error("[suivi-entreprise] note « parts non recalculées » impossible", {
+      dossierId,
+      err: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 async function conserverAccord(
   dossierId: string,
   messageId: string,
@@ -213,7 +260,8 @@ export async function enregistrerReponse(
     fichier?: Uint8Array | null;
   },
   now: Date = new Date(),
-  analyser: (o: Uint8Array) => Promise<VerdictAntivirus> = analyserOctets,
+  analyser: (o: Uint8Array) => Promise<VerdictAntivirus> = (o) =>
+    analyserOctets(o, undefined, "accord de financement"),
 ): Promise<IssueReponse> {
   const lu = await lireJeton(input.jeton, "reponse", now);
   if (lu.etat !== "valide") return { issue: "neutre" };
@@ -274,6 +322,7 @@ export async function enregistrerReponse(
       });
       effets["accordEcritLe"] = jourDeDate(dateAccord);
       effets["transitions"] = r.transitions;
+      if (!r.partsAJour) await signalerPartsNonRecalculees(lu.dossierId, now, effets);
     } catch (err) {
       // Statut qui ne permet pas d'acter l'accord (dossier refusé, clos…) : la
       // réponse est gardée, les relances s'arrêtent, l'admin tranche.
@@ -303,8 +352,13 @@ export async function enregistrerReponse(
           ? ["envoye", "refuse"]
           : [];
     try {
-      for (const vers of chemin) await transitionnerDossier({ dossierId: lu.dossierId, vers });
+      let partsAJour = true;
+      for (const vers of chemin) {
+        const r = await transitionnerDossier({ dossierId: lu.dossierId, vers });
+        if (!r.partsAJour) partsAJour = false;
+      }
       effets["transitions"] = chemin;
+      if (!partsAJour) await signalerPartsNonRecalculees(lu.dossierId, now, effets);
     } catch (err) {
       effets["transitionImpossible"] = err instanceof Error ? err.message : String(err);
     }

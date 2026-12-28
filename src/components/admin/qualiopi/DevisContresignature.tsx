@@ -20,16 +20,21 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { MentionAvantSignature } from "@/components/admin/qualiopi/MentionAvantSignature";
 import { SignaturePad } from "@/components/portail/SignaturePad";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 
 export interface DevisContresignatureProps {
   documentGenereId: string;
   /** Nom affiché du signataire — lu de la session côté serveur, jamais saisi. */
   organismeNom: string;
+  /** Mention que la contresignature scelle, affichée juste avant le bouton. */
+  mention: MentionASigner | null;
   contresignerAction: (input: {
     documentGenereId: string;
     methode: "trace" | "confirmation_accessible";
     imageDataUrl?: string;
+    mentionVersionAffichee?: string;
   }) => Promise<
     { ok: true; signatureId: string; statutSignature: string } | { ok: false; message: string }
   >;
@@ -38,6 +43,7 @@ export interface DevisContresignatureProps {
 export function DevisContresignature({
   documentGenereId,
   organismeNom,
+  mention,
   contresignerAction,
 }: DevisContresignatureProps): React.ReactElement {
   const router = useRouter();
@@ -59,6 +65,7 @@ export function DevisContresignature({
         // transmettre un tracé présenterait comme manuscrite une signature qui
         // ne l'est pas.
         ...(modeAccessible || trace === null ? {} : { imageDataUrl: trace }),
+        ...(mention === null ? {} : { mentionVersionAffichee: mention.version }),
       });
       if (res.ok) {
         setOuvert(false);
@@ -115,6 +122,8 @@ export function DevisContresignature({
           </button>
         </div>
       )}
+
+      <MentionAvantSignature mention={mention} />
 
       {erreur !== null && (
         <p

@@ -1,15 +1,30 @@
 import { AdminCard } from "@/components/admin/ui";
 import {
   LIMITE_COMPLEMENTS,
+  type ComplementNonTransmis,
   type ComplementsATraiter,
 } from "@/features/apporteurs-reseau/completer/complements";
 import { LIBELLE_TYPE_COMPLEMENT } from "@/features/apporteurs-reseau/completer/regles";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
+import { isCrmSyncReseauComplementsEnabled } from "@/server/crm-sync/config";
 
 import { DecisionComplement } from "./DecisionComplement";
 
+const MOTIF_NON_TRANSMIS: Record<ComplementNonTransmis["motif"], string> = {
+  etablissement: "établissement non reconnu dans le CRM : rien n'est envoyé",
+  entreprise_inconnue: "le CRM ne l'a pas trouvée (entreprise absente, ou fiche sans SIRET)",
+  fiche_a_la_corbeille: "la fiche du CRM est à la corbeille",
+  fige: "refusé par le CRM, valeur non acceptée ou contrat terminé : plus aucun envoi",
+};
+
 /** Compléments proposés par les apporteurs. Rendue pour les administrateurs seulement. */
-export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter }) {
+export function SectionComplements({
+  aTraiter,
+  nonTransmis,
+}: {
+  aTraiter: ComplementsATraiter;
+  nonTransmis: ComplementNonTransmis[];
+}) {
   const { lignes: complements, illisibles } = aTraiter;
   const discret = "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]";
   return (
@@ -18,8 +33,10 @@ export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter
         <h2 className="text-[length:var(--text-admin-lg)] font-semibold">Compléments proposés</h2>
         <p className={discret}>
           Vérifiez qu&apos;il s&apos;agit de l&apos;entreprise et qu&apos;aucun nom de personne
-          n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle). La
-          validation n&apos;envoie encore rien au CRM.
+          n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle).{" "}
+          {isCrmSyncReseauComplementsEnabled()
+            ? "Un complément validé est ensuite envoyé au CRM."
+            : "La validation n'envoie encore rien au CRM."}
         </p>
         {complements.length + illisibles.length >= LIMITE_COMPLEMENTS ? (
           <p role="status" className="text-[length:var(--text-admin-sm)]">
@@ -64,6 +81,25 @@ export function SectionComplements({ aTraiter }: { aTraiter: ComplementsATraiter
             ))}
           </ul>
         )}
+        {nonTransmis.length > 0 ? (
+          <div className="flex flex-col gap-[var(--space-admin-2)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
+            <h3 className="font-semibold">
+              Validés, non rangés dans le CRM ({nonTransmis.length})
+            </h3>
+            <p className={discret}>
+              La valeur reste ici. Si elle est utile, reportez-la à la main dans le CRM.
+            </p>
+            <ul className="flex flex-col gap-[var(--space-admin-2)]">
+              {nonTransmis.map((c) => (
+                <li key={c.id} className="text-[length:var(--text-admin-sm)] break-words">
+                  <strong>{c.entreprise}</strong> ({c.siren}) · {LIBELLE_TYPE_COMPLEMENT[c.type]} :{" "}
+                  {c.valeur ?? "illisible"} · {MOTIF_NON_TRANSMIS[c.motif]}
+                  {c.abandon ? " (trois essais, plus aucun envoi)" : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </AdminCard>
   );

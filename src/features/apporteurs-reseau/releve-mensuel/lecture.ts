@@ -10,13 +10,18 @@
  * (le worker l'atteint par `tsx`).
  */
 import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
+import { lireEcheancesRecues } from "../facture-recue-lecture";
 import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
-import { paiementsIntegrauxParFacture } from "../paiement-integral";
-import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
+import { dateEmissionDeLaPiece, echeancesFigees } from "../tva-pieces";
+import { echeancesContratParPiece } from "../echeance-contrat";
+import { departsEcheance } from "../echeance-prime";
+import { versementMensuelActif } from "../interrupteur-versement-mensuel";
+import { lireVersementDuMois } from "../versement-du-mois";
+import { bornesPeriode, debutAnnee, exigerPeriodeClose, moisPrecedent } from "./periode";
 import { conditionsCommissionQ4b } from "./statistiques";
-import type { CommissionLue, EntreeReleve, PieceLue } from "./types";
+import type { AVerserReleve, CommissionLue, EntreeReleve, PieceLue } from "./types";
 
 import type { Prisma } from "../../../../prisma/generated/client";
 
@@ -82,6 +87,31 @@ export function conditionsLecture(
 }
 
 type LigneBrute = Prisma.CommissionApporteurGetPayload<{ select: typeof SELECT_COMMISSION }>;
+
+/**
+ * Le total de la personne sur la LISTE DU MOIS (la même fonction que la console). Seulement quand le
+ * relevé porte sur le mois que la liste verse : au-delà, la liste parle d'un autre mois.
+ */
+async function lireAVerser(
+  apporteurId: string,
+  periode: string,
+  maintenant: Date,
+): Promise<AVerserReleve | null> {
+  if (!versementMensuelActif() || periode !== moisPrecedent(maintenant)) return null;
+  const lu = await lireVersementDuMois(maintenant);
+  const p = lu.personnes.find((x) => x.apporteurId === apporteurId);
+  if (!p) return null;
+  const totalTtcCents =
+    p.totalGroupeCents +
+    p.autres.reduce((s, a) => s + (a.facturesNonCouvertes ? 0 : a.totalCents), 0);
+  if (totalTtcCents <= 0) return null;
+  const { repriseEnAttenteCents } = p;
+  return {
+    moisVersement: lu.moisVersement,
+    totalTtcCents,
+    ...(repriseEnAttenteCents > 0 ? { repriseEnAttenteCents } : {}),
+  };
+}
 
 export async function lireEntreeReleve(
   apporteurId: string,
@@ -150,9 +180,22 @@ export async function lireEntreeReleve(
           select: { id: true, numero: true, emiseAt: true },
         })
       : Promise.resolve([]),
-    paiementsIntegrauxParFacture(factureIds),
+    departsEcheance(brutes),
   ]);
   const parFacture = new Map(factures.map((f) => [f.id, f]));
+
+  // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
+  const recues = await lireEcheancesRecues(
+    brutes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
+    true,
+  );
+
+  const duContrat = await echeancesContratParPiece(
+    numeros.map((numero) => {
+      const lignes = brutes.filter((c) => c.autofactureNumero === numero);
+      return { numero, apporteurId, lignes, emission: dateEmissionDeLaPiece(lignes) };
+    }),
+  );
 
   const commissions: CommissionLue[] = brutes.map((c) => {
     const f = parFacture.get(c.factureId);
@@ -182,9 +225,19 @@ export async function lireEntreeReleve(
       majAt: c.majAt,
       regleAppliquee: c.regleAppliquee,
       versionContrat: c.versionContrat,
+      ...(c.autofactureNumero && duContrat.has(c.autofactureNumero)
+        ? { echeanceContrat: duContrat.get(c.autofactureNumero)! }
+        : {}),
+      ...(c.autofactureNumero && recues.has(c.autofactureNumero)
+        ? { recue: recues.get(c.autofactureNumero)! }
+        : {}),
       ...(primes.has(c.id) ? { prime: primes.get(c.id)! } : {}),
     };
   });
+  const figees = await echeancesFigees(
+    piecesBrutes.map((p) => p.numero),
+    apporteurId,
+  );
   const pieces: PieceLue[] = piecesBrutes.map((p) => ({
     numero: p.numero,
     genre: p.genre,
@@ -194,6 +247,8 @@ export async function lireEntreeReleve(
     totalTtcCents: p.totalTtcCents,
     factureRectifiee: p.factureRectifiee,
     emiseAt: p.emiseAt,
+    ...(figees.has(p.numero) ? { echeanceAt: figees.get(p.numero)! } : {}),
   }));
-  return { periode, preparationAt, commissions, pieces };
+  const aVerser = await lireAVerser(apporteurId, periode, preparationAt);
+  return { periode, preparationAt, commissions, pieces, ...(aVerser ? { aVerser } : {}) };
 }

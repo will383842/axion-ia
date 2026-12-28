@@ -25,7 +25,9 @@ vi.mock("@/i18n/navigation", () => ({
 const Mesure = ({ landing }: { landing: string }) => <i data-vue={landing} />;
 
 import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
-import { DESCRIPTION_META, TITRE_META } from "../contenu-2027";
+import { DESCRIPTION_META, FAQ, FAQ_FACEBOOK, TITRE_META } from "../contenu-2027";
+import { jsonLdAnnexeFacebook2027, jsonLdLandingApporteurs2027 } from "../jsonld-2027";
+import { FAQ_REJOINDRE } from "@/components/recrutement/rejoindre/contenu";
 import { metaAnnexeApporteurs2027 } from "../meta-2027";
 import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
 import robots from "@/app/robots";
@@ -197,6 +199,53 @@ describe("poids des lots JavaScript publics (Gate B, somme des page chunks publi
         Coquille: TunnelFacebookShell,
       }),
     ).toThrow(/en trop/);
+  });
+});
+
+describe("questions des deux pages indexables", () => {
+  const cle = (q: string) =>
+    q
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+
+  it("aucune question ni réponse commune entre la page des apporteurs et la page principale", () => {
+    const principale = [
+      ...FAQ.flatMap((f) => [f.q, f.r]),
+      ...FAQ_REJOINDRE.flatMap((f) => [f.question, f.reponse]),
+    ].map(cle);
+    const facebook = FAQ_FACEBOOK.flatMap((f) => [f.q, f.r]).map(cle);
+    expect(FAQ_FACEBOOK.length).toBeGreaterThanOrEqual(6);
+    expect(FAQ_FACEBOOK.length).toBeLessThanOrEqual(8);
+    expect(new Set(facebook).size).toBe(facebook.length);
+    expect(facebook.filter((t) => principale.includes(t))).toEqual([]);
+  });
+
+  it("chaque page affiche ses propres questions, et le balisage dit la même chose", () => {
+    const facebook = texteDe(rendu("facebook"));
+    const independant = texteDe(rendu("independant"));
+    const balise = JSON.stringify(jsonLdAnnexeFacebook2027());
+    for (const f of FAQ_FACEBOOK) {
+      expect(facebook).toContain(f.q);
+      expect(balise).toContain(f.q);
+      expect(independant).not.toContain(f.q);
+    }
+    for (const f of FAQ) {
+      expect(facebook).not.toContain(f.q);
+      expect(balise).not.toContain(f.q);
+      expect(independant).toContain(f.q);
+    }
+  });
+
+  it("aucune page ne parle de commission réduite, reprise ou annulée (dirigeant, 27/12/2026)", () => {
+    const textes = [
+      ...NOMS.map((a) => texteDe(rendu(a))),
+      JSON.stringify(jsonLdLandingApporteurs2027()),
+      JSON.stringify(jsonLdAnnexeFacebook2027()),
+      JSON.stringify(FAQ_REJOINDRE),
+    ];
+    for (const t of textes)
+      expect(t).not.toMatch(/prorata|réduite|en cas d’avoir|en cas de remise/i);
   });
 });
 

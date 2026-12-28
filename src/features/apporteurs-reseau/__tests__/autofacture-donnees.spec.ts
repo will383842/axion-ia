@@ -112,7 +112,9 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
     });
     expect(d).toMatch(/prix public 1\s900,00 € HT/);
     expect(d).toMatch(/prix facturé 1\s520,00 € HT/);
-    expect(d).toContain("palier formation-generale-1j");
+    // Le libellé de la grille, jamais l'identifiant technique (R1).
+    expect(d).toContain("palier Formation générale, 1 jour");
+    expect(d).not.toContain("formation-generale-1j");
   });
   it("sans prix public (audit, intégration) : seul le prix facturé est cité", () => {
     const d = designationCommission({
@@ -131,6 +133,19 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
     const r = construireDonneesAutofacture({ ...base, apporteur });
     expect(r.ok && r.data.dateEcheance).toContain("4 novembre 2026");
     expect(r.ok && r.data.dateEcheance !== r.data.dateEmission).toBe(true);
+  });
+  it("la date figée passe avant celle du contrat, qui passe avant les 30 jours", () => {
+    const echeanceContrat = new Date("2026-11-10T12:00:00Z");
+    const echeanceFigee = new Date("2026-12-10T12:00:00Z");
+    const deux = construireDonneesAutofacture({
+      ...base,
+      apporteur,
+      echeanceContrat,
+      echeanceFigee,
+    });
+    expect(deux.ok && deux.data.dateEcheance).toContain("10 décembre 2026");
+    const contrat = construireDonneesAutofacture({ ...base, apporteur, echeanceContrat });
+    expect(contrat.ok && contrat.data.dateEcheance).toContain("10 novembre 2026");
   });
   it("une reprise est une ligne négative qui vient en déduction du total", () => {
     const avecReprise = [

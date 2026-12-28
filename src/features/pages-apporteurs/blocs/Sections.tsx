@@ -1,9 +1,12 @@
 /** Les sections d'une page, dans l'ordre du contenu, sur des fonds alternés. */
-import { Titre } from "./Titre";
-import { Bloc, type Contexte } from "./Bloc";
+import type { ReactNode } from "react";
 
-export function Sections({ ctx }: { ctx: Contexte }) {
-  return ctx.page.sections.map((s) => (
+import { Bloc, type Contexte } from "./Bloc";
+import { Tete } from "./Tete";
+
+/** Une liste, pour que la trame y intercale ses blocs. */
+export function sectionsDe(ctx: Contexte, visuel?: ReactNode): ReactNode[] {
+  return ctx.page.sections.map((s, i) => (
     <section
       key={s.id}
       id={s.id}
@@ -11,10 +14,7 @@ export function Sections({ ctx }: { ctx: Contexte }) {
       aria-labelledby={`${s.id}-titre`}
     >
       <div className="p27-in">
-        <div className="aa-tete">
-          <Titre niveau={2} id={`${s.id}-titre`} texte={s.intertitre} accent={s.accent} />
-          {s.chapo ? <p className="aa-chapo">{s.chapo}</p> : null}
-        </div>
+        <Tete section={s} visuel={i === 0 ? visuel : undefined} />
         <Bloc bloc={s.bloc} ctx={ctx} />
       </div>
     </section>

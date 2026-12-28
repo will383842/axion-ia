@@ -59,6 +59,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // formateur au domaine qualiopi serait plus large que nécessaire.
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
+  // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
+  // du domaine la règle unique des rôles et l'empreinte des jetons. La lecture et les pièces (L7) sont
+  // nommées une par une dans `CONSOMMATEURS_ASSUMES`. Aucune PAGE de l'espace n'y figure : elles ne
+  // connaissent que le contrat de lecture.
+  /^src\/server\/espace-client\/acces\//,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,
@@ -146,6 +151,30 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Créneaux des candidats hors de la page « Appels » : le test lit la vraie liste de l'assistant de
+  // devis (`listerSourcesPourQuiAction`) pour vérifier ce qu'un rédacteur y voit.
+  "src/app/[locale]/(admin)/[adminPrefix]/contacts/appels/__tests__/creneaux-des-candidats-autres-surfaces.spec.ts",
+  // Espace client entreprise, lecture et pièces (ADR 0086, lot L7) : le périmètre, la matrice des rôles et
+  // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
+  // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.
+  "src/server/espace-client/lecture/alerte-perimetre.ts",
+  "src/server/espace-client/lecture/perimetre.ts",
+  "src/server/espace-client/lecture/pieces.ts",
+  "src/server/espace-client/lecture/presentation.ts",
+  "src/server/espace-client/lecture/prestations.ts",
+  // Types seuls : le rôle et la vue des prestations.
+  "src/server/espace-client/lecture/types.ts",
+  // Type seul : la vue des prestations, d'où viennent les dates à venir (lot L9), et son test.
+  "src/server/espace-client/lecture/dates.ts",
+  "src/server/espace-client/__tests__/dates.spec.ts",
+  // La date sûre de la trace borne aussi les projets : une seule constante, tenue par le périmètre (lot L9).
+  "src/server/espace-client/lecture/passage.ts",
+  // Les personnes ayant accès : la règle « qui est membre » et le nom à compléter ne se recopient pas (lot L10).
+  "src/server/espace-client/lecture/personnes.ts",
+  // Le nom du fichier servi suit la règle du domaine (`documents/nom-fichier`).
+  "src/server/espace-client/pieces/servir.ts",
+  // Le test des écrans parcourt tous les rôles du domaine.
+  "src/server/espace-client/__tests__/presentation.spec.ts",
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",
@@ -229,6 +258,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // applique `TAUX_TVA_STANDARD` (SSOT de la TVA), jamais un taux recopié. Rien d'autre du domaine. Nommés seuls.
   "src/components/admin/dossier-client/fiche/OngletDevisFactures.tsx",
   "src/components/admin/dossier-client/fiche/montants.ts",
+  // Espace client, lot L5 (ADR 0086, 27/12/2026) — l'onglet « Espace client » montre deux rapports en lecture
+  // seule sur les inscriptions, factures et conventions (`crm/rapports-espace-client`) : ils appliquent la
+  // clause du périmètre de l'espace, donc vivent dans le domaine. Rien d'autre n'en est importé. Nommé seul.
+  "src/components/admin/dossier-client/fiche/OngletEspaceClient.tsx",
   // Fiche client, lot B5 (29/10/2026) — AJOUT À LA LISTE PARTAGÉE (d'autres lots y ajoutent aussi des
   // lignes) : nécessaire, ces deux fichiers lisent le domaine par les règles communes. La carte « Qui décide » dit « Financement : <OPCO> » avec la
   // MÊME règle que le reste de la console (`opcoDuClient`, `nomOpcoDuClient` : opco-referentiel), jamais
@@ -334,10 +367,17 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    (même pièce, vendeur et acheteur inversés) plutôt que d'en écrire une seconde. Nommés un par un.
   "src/features/apporteurs-reseau/autofacture-donnees.ts",
   "src/features/apporteurs-reseau/commissions.ts",
+  // Primes payées sur la facture de la personne (2026-12-27, PR #5213) — la console affiche l'identité à
+  //    écrire sur cette facture, lue à la source UNIQUE (`getOrganismeIdentite`, lecture seule), comme
+  //    l'autofacture ci-dessus. Rien d'autre n'en est importé. Nommé seul.
+  "src/components/admin/apporteurs/commissions/BlocFacturesRecues.tsx",
   // Encaissement rejeté (3-G3, PR #5184) — avant un versement, les encaissements de la facture client sont
   //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
   //    secondes. Rien n'y est écrit. Nommé seul.
   "src/features/apporteurs-reseau/facturation.ts",
+  // Primes d'apporteurs : « vente encaissée ? » relit le même dû TTC (`ttcCents`) que la facturation
+  // des commissions, sans le recopier.
+  "src/features/apporteurs-reseau/encaissement-des-primes.ts",
   // Signalements de présentation (2026-12-26, PR #5179) — un devis signé dont la facture non payée a été
   //    annulée par avoir est de nouveau « à facturer » : même règle que la console des devis
   //    (`factureEteinteSansPaiement`, lecture seule), pour ne pas en écrire une seconde. Rien d'autre
@@ -970,10 +1010,22 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
   // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
+  // Même garde de rôle, sur la fiche de l’équipe (train 99) : l’action n’emprunte au domaine que
+  // `requireHabilitation`. Elle ne lit ni n’écrit aucune donnée du domaine.
+  "src/server/actions/equipe/apporteur-fiche-equipe.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Réaffectation d'une inscription et retour d'une session en intra : les verrous et les courses
+  // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
+  // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
+  "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
+  // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
+  // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
+  // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que
+  // Gate D le joue en entier. Nommé seul.
+  "tests/integration/partners-sync/changement-type-client-trace.spec.ts",
   // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
   // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
   // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.

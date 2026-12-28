@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   suite: false,
   role: "admin",
   complements: vi.fn(),
+  nonTransmis: vi.fn(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({
@@ -110,6 +111,7 @@ vi.mock("@/components/admin/apporteurs/entreprises/NouvellePresentationForm", ()
 vi.mock("@/features/apporteurs-reseau/completer/complements", () => ({
   LIMITE_COMPLEMENTS: 50,
   lireComplementsATraiter: h.complements,
+  lireComplementsNonTransmis: h.nonTransmis,
 }));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page";
@@ -140,6 +142,7 @@ beforeEach(() => {
     ],
     illisibles: [],
   });
+  h.nonTransmis.mockReset().mockResolvedValue([]);
   vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
 });
 
@@ -171,10 +174,48 @@ describe("console : compléments proposés", () => {
     expect(html.match(/>Refuser</g)).toHaveLength(3);
   });
 
+  it("validés non rangés dans le CRM : montrés avec leur motif", async () => {
+    expect(await rendre()).not.toContain("non rangés dans le CRM");
+    const commun = { entreprise: "Entreprise Test", siren: "123456789", abandon: false };
+    h.nonTransmis.mockResolvedValue([
+      { ...commun, id: "n1", type: "ville", valeur: "Voiron-témoin", motif: "etablissement" },
+      {
+        ...commun,
+        id: "n2",
+        type: "page_linkedin",
+        valeur: null,
+        motif: "entreprise_inconnue",
+        abandon: true,
+      },
+    ]);
+    const html = await rendre();
+    expect(html).toContain("non rangés dans le CRM (2)");
+    expect(html).toContain("Voiron-témoin");
+    expect(html).toContain("établissement non reconnu");
+    expect(html).toContain("trois essais, plus aucun envoi");
+  });
+
   it.each(["editor", "reader", "viewer"])("rôle « %s » : rien, aucune lecture", async (role) => {
     h.role = role;
     expect(await rendre()).not.toContain("Compléments proposés");
     expect(h.complements).not.toHaveBeenCalled();
+  });
+
+  it("la phrase sur l'envoi au CRM ne change qu'avec l'envoi allumé", async () => {
+    expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
+    vi.stubEnv("APPORTEUR_COMPLETER_ENVOI_ENABLED", "true");
+    // Envoi allumé mais synchronisation éteinte : rien ne part, la phrase ne change pas.
+    for (const eteint of ["CRM_SYNC_ENABLED", "CRM_SYNC_RESEAU_ENABLED"]) {
+      vi.stubEnv("CRM_SYNC_ENABLED", "true");
+      vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+      vi.stubEnv(eteint, "");
+      expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
+    }
+    vi.stubEnv("CRM_SYNC_ENABLED", "true");
+    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+    const html = await rendre();
+    expect(html).not.toContain("encore rien au CRM");
+    expect(html).toContain("ensuite envoyé au CRM");
   });
 
   it("éteint : rien, aucune lecture", async () => {

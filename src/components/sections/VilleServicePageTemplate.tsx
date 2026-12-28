@@ -208,7 +208,7 @@ export function buildStaticParams(): Array<{ ville: string }> {
 }
 
 /**
- * Refonte 2027 (interrupteur `prestation-ville`, ÉTEINT) : version nouvelle seulement si la clé vaut « nouvelle », ou en
+ * Refonte 2027 (interrupteur `prestation-ville`, allumé) : version nouvelle seulement si la clé vaut « nouvelle », ou en
  * aperçu admin. Jamais pour une ville hors maillage (sa page reste telle quelle). L'aperçu ne doit jamais casser la page
  * publique : s'il ne peut pas être lu, on sert l'ancienne page.
  */

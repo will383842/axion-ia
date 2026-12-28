@@ -47,7 +47,10 @@ import { resolveRibFacture } from "@/lib/legal-identity";
 import { destinataireEstPersonnePhysique } from "./destinataire-facture";
 import { resoudreConditions } from "./conditions-client";
 import { factureEteinteParAvoir, ttcCents } from "./facture-vivante";
-import { marquerPaiementRecuSiSoldee } from "@/server/qualiopi/financements/dossier-financement";
+import {
+  marquerPaiementRecuSiSoldee,
+  reventilerApresAvoir,
+} from "@/server/qualiopi/financements/dossier-financement";
 import { preparerTransmissionRemboursementOpco } from "./transmission-remboursement-opco";
 import {
   emettreFaitFacture,
@@ -131,7 +134,10 @@ function adresseClient(client: {
  */
 export async function genererFactureLibre(
   input: GenererFactureLibreInput,
-  options: { avant?: (tx: Prisma.TransactionClient) => Promise<void> } = {},
+  options: {
+    /** Dans la transaction de création, juste avant l'écriture. Des lignes rendues REMPLACENT celles de `input`. */
+    avant?: (tx: Prisma.TransactionClient) => Promise<LigneFacture[] | void>;
+  } = {},
 ): Promise<GenererFactureLibreResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return {
@@ -169,13 +175,8 @@ export async function genererFactureLibre(
   const regimeTvaConfig = await getQualiopiConfig("regime_tva");
   const regimeTva: RegimeTva = regimeTvaDepuisConfig(regimeTvaConfig);
   const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
-  const lignes = normaliserLignesPourActivite(
-    input.lignes,
-    input.activite,
-    regimeTva,
-    tauxStandard,
-  );
-  const totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+  let lignes = normaliserLignesPourActivite(input.lignes, input.activite, regimeTva, tauxStandard);
+  let totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
 
   // Échéance (délai client — une facture libre n'est pas subrogée) + RIB.
   //
@@ -223,7 +224,11 @@ export async function genererFactureLibre(
         ? prisma
         : { $transaction: (f) => transactionFaitFacturation(prisma, f) };
       const facture = await executeur.$transaction(async (tx) => {
-        await options.avant?.(tx);
+        const relues = await options.avant?.(tx);
+        if (relues) {
+          lignes = normaliserLignesPourActivite(relues, input.activite, regimeTva, tauxStandard);
+          totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+        }
         const creee = await tx.factureFormation.create({
           data: {
             numero,
@@ -358,6 +363,16 @@ export interface GenererAvoirResult {
   montantTtcCents: number;
   /** Vrai quand cet avoir a fait passer la facture d'origine `payee`. */
   soldeeParAvoir: boolean;
+  /**
+   * `false` : l'avoir est émis, mais les parts du dossier de financement n'ont pas pu être
+   * recalculées. À dire à l'écran (`AVERTISSEMENT_PARTS_NON_RECALCULEES`).
+   */
+  partsAJour: boolean;
+  /**
+   * Présent seulement avec `options.tx` : recalcule les parts du dossier de financement une fois la
+   * transaction validée. Même sens que `partsAJour`, qui vaut `true` en attendant.
+   */
+  recalculerParts?: () => Promise<boolean>;
   /** Présent seulement avec `options.tx` : produit le PDF (fail-soft) une fois la transaction validée. */
   produirePdf?: () => Promise<string | null>;
 }
@@ -380,7 +395,8 @@ export interface OptionsAvoir {
    * facture, tous ou aucun). L'avoir y est créé sans transaction propre ; le numéro est lu dans cette
    * transaction (les avoirs non validés y sont visibles) ; pas de nouvel essai sur conflit de numéro
    * (la transaction est déjà abandonnée par la base : l'erreur remonte, tout est annulé) ; le PDF n'est
-   * PAS produit ici (rien n'est validé) : l'appelant appelle `produirePdf()` du résultat APRÈS commit.
+   * PAS produit ici (rien n'est validé) : l'appelant appelle `produirePdf()` et `recalculerParts()` du
+   * résultat APRÈS commit.
    */
   tx?: Prisma.TransactionClient;
   avant?: (tx: Prisma.TransactionClient) => Promise<void>;
@@ -473,8 +489,8 @@ async function solderParAvoir(
  *
  * Si l'avoir éteint le reste dû d'une facture déjà en partie encaissée, elle passe `payee`
  * (`solderParAvoir`). Jamais avec `options.tx` : l'appelant rembourse de l'argent (garantie).
- * Le pont vers le dossier de financement ne joue qu'après notre commit, et aucune transmission
- * OPCO n'est lancée ici.
+ * Le pont vers le dossier de financement ne joue qu'après notre commit et le recalcul des parts,
+ * et aucune transmission OPCO n'est lancée ici.
  */
 export async function genererAvoirFacture(
   input: GenererAvoirInput,
@@ -488,6 +504,7 @@ export async function genererAvoirFacture(
       montantHtCents: 0,
       montantTtcCents: 0,
       soldeeParAvoir: false,
+      partsAJour: true,
     };
   }
   if (input.montantTtcCents !== undefined && input.montantPartielHtCents !== undefined) {
@@ -760,8 +777,16 @@ export async function genererAvoirFacture(
     );
   }
 
-  // Pont dossier de financement (best-effort), après NOTRE commit seulement.
-  if (soldeeParAvoir && origine.dossierFinancementId !== null) {
+  // Facture annulée, en tout ou en partie : ce qu'elle n'engage plus se repartage. Jamais pour un
+  // geste commercial.
+  const recalculerParts = async (): Promise<boolean> =>
+    input.gesteCommercial === true ? true : reventilerApresAvoir(origine.id);
+  const partsAJour = options.tx ? true : await recalculerParts();
+
+  // Pont dossier de financement (best-effort), après NOTRE commit seulement. Après le recalcul des
+  // parts : une part libérée par cet avoir retient le dossier. Lui seul décide s'il est soldé. Recalcul
+  // en échec : la part libérée n'est portée par aucune créance, le dossier ne bouge pas.
+  if (!options.tx && partsAJour && origine.dossierFinancementId != null) {
     await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
   }
 
@@ -822,6 +847,8 @@ export async function genererAvoirFacture(
       montantHtCents: avoirCree.montantHtCents,
       montantTtcCents: avoirCree.montantTtcCents,
       soldeeParAvoir,
+      partsAJour,
+      recalculerParts,
       produirePdf,
     };
   }
@@ -834,6 +861,7 @@ export async function genererAvoirFacture(
     montantHtCents: avoirCree.montantHtCents,
     montantTtcCents: avoirCree.montantTtcCents,
     soldeeParAvoir,
+    partsAJour,
   };
 }
 

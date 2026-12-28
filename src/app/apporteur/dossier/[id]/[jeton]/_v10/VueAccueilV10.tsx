@@ -80,6 +80,9 @@ import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClient
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Carte } from "./blocs/Carte";
+import { lireVosChallenges } from "./challenge/lecture";
+import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
+import { VosChallenges } from "./challenge/VosChallenges";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
 
@@ -196,6 +199,7 @@ export async function VueAccueilV10({
     page,
     pourDemarrer,
     encartChallenge,
+    vosChallenges,
     annonceChallenge,
     surLeSite,
     provisoireEnLigne,
@@ -227,6 +231,8 @@ export async function VueAccueilV10({
     // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
     // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
     lireEncartPourEspace(),
+    // « Vos challenges » (5-E5, 5-E6) : `null` sans rien lire tant que les paliers sont éteints.
+    lireVosChallenges(dossier.id, maintenant),
     // Dès le 20, l'annonce du mois suivant s'AJOUTE à la prime en cours. Même interrupteur.
     lireAnnoncePourEspace(),
     // « Votre page sur le site » et « Retirer ma page » : seulement pour la personne elle-même.
@@ -271,6 +277,8 @@ export async function VueAccueilV10({
       : ([...espaceCommissions.virements].sort(
           (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
         )[0] ?? null);
+  // Versement mensuel allumé : le montant du prochain groupe et le moment, selon le contrat.
+  const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
   // La date suit la règle de « Mes commissions » (`ChiffreProchainVersement`) : une prime tient sa date du
   // règlement ; sinon « au plus tard », et rien de daté au-delà de la limite.
   const quandVirement = (v: NonNullable<typeof prochain>): string => {
@@ -279,7 +287,7 @@ export async function VueAccueilV10({
     if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
     return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
   };
-  const chiffre: ChiffreVersement | null = !commissions
+  const chiffreLu: ChiffreVersement | null = !commissions
     ? null
     : prochain === null
       ? {
@@ -293,6 +301,13 @@ export async function VueAccueilV10({
             montant: `${euros(prochain.montants.htCents)} HT`,
             quand: quandVirement(prochain),
           };
+
+  const chiffre: ChiffreVersement | null =
+    chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
+      ? chiffreLu
+      : annonce.htCents === null
+        ? { genre: "verification", quand: annonce.quand }
+        : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -443,6 +458,7 @@ export async function VueAccueilV10({
             fiche={fiche !== null}
             affiche={afficheAllumee}
             carte={carteVisiteActive()}
+            premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
           />
         ) : null}
 
@@ -490,7 +506,13 @@ export async function VueAccueilV10({
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis),
+              etat: texteEtatAvecReste(
+                d.etat,
+                d.jusquAu,
+                d.joursRestants,
+                jourParis,
+                d.rendezVousPris,
+              ),
             }))}
             hrefToutes={lienOnglet(contexte, "/entreprises")}
           />
@@ -511,8 +533,22 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {premierJour ? null : <PrimeDuMois vue={encartChallenge} contexte={contexte} />}
-        <AnnonceEtReglements annonce={annonceChallenge} contexte={contexte} />
+        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
+        {!premierJour && vosChallenges ? (
+          <VosChallenges challenges={vosChallenges} contexte={contexte} />
+        ) : (
+          // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
+          <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
+        )}
+        {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
+        <AnnonceEtReglements
+          annonce={
+            !premierJour && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
+              ? null
+              : annonceChallenge
+          }
+          contexte={contexte}
+        />
         <Nouveautes items={[]} />
 
         <section className="mt-8">
@@ -524,7 +560,12 @@ export async function VueAccueilV10({
 
         {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}
         {vigilance ? (
-          <section id="depot" className="mt-8 grid scroll-mt-20 gap-3">
+          <section
+            id="depot"
+            aria-labelledby="titre-depot"
+            className="mt-8 grid scroll-mt-20 gap-3"
+          >
+            <EnTeteSection id="titre-depot" titre={TEXTES.piecesDemandeesTitre} />
             <ul className="grid gap-3">
               {PIECES_VIGILANCE.map((t) => {
                 const p = dossier.pieces.find((x) => x.type === t) ?? null;

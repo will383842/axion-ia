@@ -2,10 +2,11 @@
   "avantages": [],
   "misAJour": "2026-12-27",
   "slug": "accord-du-dirigeant-avant-de-donner-son-contact",
-  "titre": "Faut-il l'accord du dirigeant pour donner son contact ?",
+  "titre": "Apporteur d'affaires : faut-il l'accord du dirigeant ?",
   "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, et où lire les règles.",
   "h1": "Faut-il l'accord du dirigeant pour donner son contact ?",
   "h1Accent": "accord",
+  "accroche": "Un nom donné trop vite peut gêner tout le monde : prévenir le dirigeant d'abord protège votre relation avec lui.",
   "reponse": "Prévenez-le avant, toujours : le contrat le demande et le formulaire vous le fait confirmer. Lui demander au même moment s'il est d'accord évite une mauvaise surprise à tout le monde.",
   "chapo": "Une coordonnée confiée de vive voix n'est pas un fichier. La personne doit savoir qu'elle circule, et vers qui.",
   "fil": "Accord du dirigeant",
@@ -35,10 +36,31 @@
           }
         ],
         "paragraphes": [
-          "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom. Si elle l'ignore, ce message tombe mal et votre relation en souffre.",
-          "Prévenue, elle reconnaît l'expéditeur et lit avec un autre regard. Vous protégez la confiance qui vous a valu son numéro, et vous lui laissez le choix.",
-          "Selon l'article sept du contrat, vous confirmez avoir donné cette information. Il porte sur des coordonnées professionnelles, celles d'une personne dans son rôle au travail."
-        ]
+          "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom.",
+          "Prévenue, elle reconnaît l'expéditeur et lit d'un autre regard. Vous protégez la confiance qui vous a valu son numéro.",
+          "Selon l'article sept du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
+        ],
+        "dessin": "message"
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Que gagnez-vous avec un dirigeant bien prévenu ?",
+      "accent": "prévenu",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
@@ -136,17 +158,20 @@
           {
             "titre": "Une entreprise de génie climatique",
             "texte": "Le responsable des travaux préfère y réfléchir. Vous ne saisissez rien, et vous reparlez du sujet le jour où il le relance.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un cabinet d'architectes",
             "texte": "L'associé accepte et précise son adresse directe. Vous la reprenez telle quelle, sans ajouter un numéro trouvé ailleurs.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "table"
           },
           {
             "titre": "Une petite agence de communication",
-            "texte": "La gérante préfère prendre contact elle-même : donnez-lui votre lien personnel et laissez-la réserver quand elle veut.",
-            "taille": "petite"
+            "texte": "La gérante préfère prendre contact elle-même : avec son accord, déclarez d'abord son entreprise, puis laissez-la réserver son rendez-vous quand elle veut.",
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -193,33 +218,101 @@
         ],
         "paragraphes": [
           "La CNIL indique qu'un professionnel peut recevoir un courriel de prospection en rapport avec sa profession s'il en est informé et peut s'y opposer, alors qu'un particulier donne son accord au préalable.",
-          "Ce résumé ne remplace pas la page officielle, qui fait foi et précise les cas. Ceci est une information générale, pas un conseil.",
-          "Lorsque vous prévenez quelqu'un, restez vous-même : vous n'êtes ni son salarié ni notre représentant. Une phrase simple suffit, comme à un ami."
-        ]
+          "Ce résumé ne remplace pas la page officielle, qui fait foi. Ceci est une information générale, pas un conseil.",
+          "Au moment de prévenir, restez vous-même, ni salarié ni représentant d'Axion-IA.com. Une phrase simple suffit."
+        ],
+        "dessin": "accord"
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment présenter un dirigeant sans le surprendre ?",
+    "accent": "surprendre",
+    "espace": "Depuis votre espace, le formulaire de déclaration vous demande de confirmer que la personne a bien été prévenue avant l'envoi.",
+    "pageWeb": "Une page à votre nom montre au dirigeant prévenu qui le recommande, avant qu'il réponde à notre premier message.",
+    "carte": "Remettre votre carte à imprimer au moment de demander son accord lui laisse un repère concret et votre nom."
+  },
+  "premierClient": {
+    "intertitre": "Comment obtenir un premier oui ?",
+    "accent": "premier oui",
+    "connaissances": "Donnez le flyer, puis posez la question : « Voulez-vous que je vous présente ? » Le dirigeant a le document sous les yeux et répond en connaissance de cause.",
+    "visites": "À l'accueil, laissez un flyer à votre nom et revenez quelques jours plus tard. Vous ne déclarez l'entreprise qu'après l'accord du dirigeant."
+  },
   "questionsIntertitre": "Quelles questions reviennent sur ce consentement ?",
   "questions": [
     {
-      "question": "Un accord oral suffit-il avant de déclarer ?",
-      "reponse": "Aucun écrit n'est demandé par le formulaire : vous cochez une case. Gardez tout de même une trace personnelle de la conversation, avec sa date, pour vous souvenir de ce qui a été dit.",
-      "sources": [
-        {
-          "type": "site",
-          "fichier": "src/app/apporteur/dossier/[id]/[jeton]/textes-declaration.ts",
-          "citation": "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part"
-        }
-      ]
-    },
-    {
-      "question": "Puis-je envoyer la carte de visite d'une personne croisée une fois ?",
-      "reponse": "Seulement si vous l'avez prévenue et si une vraie rencontre a eu lieu. Une carte ramassée sur un présentoir ne compte pas.",
+      "question": "Comment demander à un dirigeant s'il accepte que je donne son numéro ?",
+      "reponse": "Dites-le simplement : « Puis-je transmettre vos coordonnées à Axion-IA.com, qui vous écrira de ma part ? » La personne sait alors qui va la contacter et pourquoi.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
+      "question": "Un accord oral suffit-il avant de déclarer un contact ?",
+      "reponse": "Oui, le formulaire demande de cocher une case, sans document signé. Gardez une note personnelle de la conversation, avec sa date, pour vous souvenir de ce qui a été dit.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je envoyer la carte de visite d'un dirigeant croisé une fois ?",
+      "reponse": "Oui, si une vraie rencontre a eu lieu et si vous l'avez prévenu de la transmission. Une carte ramassée sur un présentoir ne permet pas de déclarer son entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
+      "question": "La personne saura-t-elle que ses coordonnées viennent de moi ?",
+      "reponse": "Oui, le premier message d'Axion-IA.com la désigne par vos prénom et nom comme source. Vos propres coordonnées ne lui sont pas communiquées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**L'Apporteur est informé que ses prénom et nom sont communiqués à la personne qu'il déclare**"
+        }
+      ]
+    },
+    {
+      "question": "Le dirigeant contacté peut-il demander l'effacement de ses données ?",
+      "reponse": "Oui, à tout moment, comme il peut refuser la prospection. Le premier message d'Axion-IA.com lui indique ces droits et la façon de les exercer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**7.2** La Société est responsable du traitement de ces données."
+        }
+      ]
+    },
+    {
+      "question": "Quelles coordonnées d'un dirigeant faut-il donner à Axion-IA.com ?",
+      "reponse": "Son nom, sa fonction, son adresse électronique et son numéro, avec le SIRET de l'établissement visité et la date du contact. Ni santé, ni opinions, ni autre donnée sensible.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La déclaration comporte l'identification de l"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**7.3** L'Apporteur ne collecte ni ne transmet aucune donnée"
         }
       ]
     }
@@ -245,7 +338,7 @@
   "appel": {
     "intertitre": "Vous hésitez avant d'en parler à quelqu'un ?",
     "accent": "hésitez",
-    "texte": "Lors d'un rendez-vous, voyez avec nous comment amener le sujet sans gêne pour personne."
+    "texte": "Prenez rendez-vous : nous préparons avec vous la phrase qui amène le sujet sans gêne pour personne."
   },
   "droit": [
     {
@@ -254,5 +347,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Où lire les dates des challenges ?",
+    "accent": "challenges",
+    "texte": "Le dirigeant prévenu avec soin peut aussi vous mener à une prime. Consultez dans votre espace le règlement et les dates du challenge : il retient les Journées IA réglées après facture, sans obliger personne à concourir."
+  }
 }

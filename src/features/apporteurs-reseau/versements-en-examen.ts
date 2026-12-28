@@ -10,8 +10,9 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 
-import { dateEmissionDeLaPiece } from "./tva-pieces";
+import { dateEmissionDeLaPiece, echeancesFigees } from "./tva-pieces";
 import { dateFr, etatEcheances, jourParis } from "./autofacture-donnees";
+import { echeancesContratParPiece } from "./echeance-contrat";
 import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
 import { delaiDepasse } from "@/server/equipe/demandes/examen-appel-delai";
 
@@ -23,7 +24,7 @@ import {
   detailExamenPresentations,
 } from "./examen-commission";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 
 /** À partir de ce nombre de jours (ou moins) avant la date limite de virement, l'équipe en est prévenue. */
 export const JOURS_AVANT_LIMITE_VIREMENT = 7;
@@ -113,12 +114,26 @@ export async function lireVersementsEnExamen(
       autofactureNumero: true,
       activite: true,
       factureId: true,
+      statut: true,
       autofactureEmiseAt: true,
       majAt: true,
     },
   });
   const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
+  const duContrat = await echeancesContratParPiece(
+    numeros.map((n) => {
+      const piece = toutes.filter((l) => l.autofactureNumero === n);
+      return {
+        numero: n,
+        apporteurId: tenues.find((l) => l.autofactureNumero === n)!.apporteurId,
+        // La date d'une prime de la même pièce n'écourte pas l'examen de la commission.
+        lignes: piece.filter((l) => !estPrimeChallenge(l)),
+        emission: dateEmissionDeLaPiece(piece),
+      };
+    }),
+  );
 
+  const figees = await echeancesFigees(numeros);
   const out: VersementEnExamen[] = [];
   for (const numero of numeros) {
     const ls = tenues.filter((l) => l.autofactureNumero === numero);
@@ -129,7 +144,12 @@ export async function lireVersementsEnExamen(
       return d ? [d] : [];
     });
     const paiement = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
-    const limiteLe = etatEcheances(dateEmissionDeLaPiece(piece), maintenant, paiement).echeance;
+    const limiteLe = etatEcheances(
+      dateEmissionDeLaPiece(piece),
+      maintenant,
+      paiement,
+      figees.get(numero) ?? duContrat.get(numero),
+    ).echeance;
     out.push({
       numero,
       apporteurId: premiere.apporteurId,
@@ -201,7 +221,7 @@ export async function passerBornesVersementsEnExamen(
         litigeDepuis: null,
         presentationId: { in: [...examen.enExamen] },
       },
-      select: { presentationId: true, autofactureNumero: true },
+      select: { apporteurId: true, presentationId: true, autofactureNumero: true },
     });
     if (tenues.length === 0) return res;
     const numeros = [...new Set(tenues.map((l) => l.autofactureNumero!))];
@@ -211,11 +231,25 @@ export async function passerBornesVersementsEnExamen(
         autofactureNumero: true,
         activite: true,
         factureId: true,
+        statut: true,
         autofactureEmiseAt: true,
         majAt: true,
       },
     });
     const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(toutes));
+    const duContrat = await echeancesContratParPiece(
+      numeros.map((n) => {
+        const piece = toutes.filter((x) => x.autofactureNumero === n);
+        return {
+          numero: n,
+          apporteurId: tenues.find((x) => x.autofactureNumero === n)!.apporteurId,
+          lignes: piece.filter((x) => !estPrimeChallenge(x)),
+          emission: dateEmissionDeLaPiece(piece),
+        };
+      }),
+    );
+
+    const figees = await echeancesFigees(numeros);
 
     // Une présentation est libérée à la première borne atteinte de TOUTES les pièces qui la portent.
     const aLiberer = new Map<string, string>(); // présentation → demande
@@ -234,6 +268,8 @@ export async function passerBornesVersementsEnExamen(
         ouvertAt,
         emissionAutofacture: dateEmissionDeLaPiece(piece),
         paiementIntegral: paiement,
+        echeancePiece: duContrat.get(l.autofactureNumero!),
+        echeanceFigee: figees.get(l.autofactureNumero!),
       });
       // Une date manquante : la seule borne connue est le 15e jour.
       if (borne ? borneAtteinte(borne, maintenant) : delaiDepasse(ouvertAt, maintenant)) {

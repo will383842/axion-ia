@@ -101,7 +101,7 @@ const jobEnEchec = () => ({ getState: async () => "failed", retry: vi.fn(async (
 
 beforeEach(() => {
   vi.clearAllMocks();
-  d.requireAdminWrite.mockResolvedValue({ userId: "u1" });
+  d.requireAdminWrite.mockResolvedValue({ userId: "u1", role: "admin" });
   d.logActivity.mockResolvedValue(undefined);
   d.updateMany.mockResolvedValue({ count: 1 });
   d.update.mockResolvedValue({});
@@ -546,7 +546,7 @@ describe("lien de signature refusé : jamais dans le lot", () => {
 
   it("le nombre annoncé à l'écran applique le même filtre", async () => {
     d.findMany.mockResolvedValue([]);
-    await resumerEchecsRenvoyables();
+    await resumerEchecsRenvoyables("admin");
     const [premier] = d.findMany.mock.calls[0] as [{ where: { OR?: Clause[] } }];
     expect(premier.where.OR).toEqual([
       { error: null },

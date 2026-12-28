@@ -1,6 +1,6 @@
 // Landing « Organisme de formation IA certifié Qualiopi » (2026-07-05).
 //
-// But : réassurance — mettre en avant l'agrément Qualiopi d'Axion-IA, la qualité
+// But : réassurance — mettre en avant l'agrément Qualiopi d'Axion-IA.com, la qualité
 // et le sérieux des formations IA, et tout ce que la certification apporte. Server
 // Component pur (Web Vitals) ; seul StickyMobileCta porte du JS. Parité image/texte
 // forte, mots-clés sémantiques (organisme certifié, Référentiel National Qualité,
@@ -50,7 +50,7 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { ClientLogosMarqueeBand } from "@/components/services/audit/ClientLogosMarqueeBand";
 import { FinancingBadges } from "@/components/qualiopi/FinancingBadges";
 import { IndicateursResultatsPublic } from "@/components/qualiopi/IndicateursResultatsPublic";
-import { getIndicateurs } from "@/server/qualiopi/indicateurs/service";
+import { getIndicateursPublics } from "@/server/qualiopi/indicateurs/indicateurs-publics";
 import {
   isQualiopiPublicDisclosureEnabled,
   isQualiopiCertificationObtenue,
@@ -86,11 +86,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue()) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "Organisme de formation IA certifié Qualiopi | Axion-IA"
-    : "Qualiopi-certified AI training provider | Axion-IA";
+    ? "Organisme de formation IA certifié Qualiopi | Axion-IA.com"
+    : "Qualiopi-certified AI training provider | Axion-IA.com";
   const description = isFr
-    ? "Axion-IA est un organisme de formation certifié Qualiopi au titre des actions de formation. Découvrez ce que la certification garantit : qualité, sérieux, conformité au Référentiel National Qualité et formations IA finançables (OPCO, France Travail selon votre situation)."
-    : "Axion-IA is a Qualiopi-certified training provider for training actions. Discover what the certification guarantees: quality, seriousness, compliance with the National Quality Framework and AI trainings that can be funded (OPCO, France Travail depending on your situation).";
+    ? "Axion-IA.com est un organisme de formation certifié Qualiopi au titre des actions de formation. Découvrez ce que la certification garantit : qualité, sérieux, conformité au Référentiel National Qualité et formations IA finançables (OPCO, France Travail selon votre situation)."
+    : "Axion-IA.com is a Qualiopi-certified training provider for training actions. Discover what the certification guarantees: quality, seriousness, compliance with the National Quality Framework and AI trainings that can be funded (OPCO, France Travail depending on your situation).";
   return {
     ...(await buildProductMetadata({
       locale,
@@ -123,7 +123,7 @@ export default async function CertificationQualiopiPage({ params }: Props) {
 
   // Indicateur RNQ 2 : diffusion publique des indicateurs de résultats.
   //   Stub-aware (build) → « en cours de constitution » ; repeuplé à l'ISR.
-  const indicateursResultats = await getIndicateurs(new Date().getFullYear());
+  const indicateursResultats = await getIndicateursPublics(new Date().getFullYear());
 
   // Mention de marque OBLIGATOIRE (règles d'usage officielles). Catégorie par défaut
   // du registre : « Actions de formation ».
@@ -139,11 +139,11 @@ export default async function CertificationQualiopiPage({ params }: Props) {
     locale: loc,
     path: PATH,
     name: isFr
-      ? "Axion-IA, organisme de formation IA certifié Qualiopi"
-      : "Axion-IA, Qualiopi-certified AI training provider",
+      ? "Axion-IA.com, organisme de formation IA certifié Qualiopi"
+      : "Axion-IA.com, Qualiopi-certified AI training provider",
     description: isFr
-      ? "Ce que garantit la certification Qualiopi d'Axion-IA : qualité des formations IA, sérieux, conformité au Référentiel National Qualité et financement facilité."
-      : "What Axion-IA's Qualiopi certification guarantees: AI training quality, seriousness, compliance with the National Quality Framework and easier funding.",
+      ? "Ce que garantit la certification Qualiopi d'Axion-IA.com : qualité des formations IA, sérieux, conformité au Référentiel National Qualité et financement facilité."
+      : "What Axion-IA.com's Qualiopi certification guarantees: AI training quality, seriousness, compliance with the National Quality Framework and easier funding.",
     speakable: true,
     extra: {
       // Rattache la page à l'entité #organization (site-wide) qui porte déjà le
@@ -313,8 +313,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         },
         {
           id: "axion-ia-certifie",
-          question: "Axion-IA est-il réellement certifié Qualiopi ?",
-          answer: `Oui. Axion-IA est un organisme de formation dont le processus est certifié Qualiopi au titre des actions de formation. ${mentionMarque}`,
+          question: "Axion-IA.com est-il réellement certifié Qualiopi ?",
+          answer: `Oui. Axion-IA.com est un organisme de formation dont le processus est certifié Qualiopi au titre des actions de formation. ${mentionMarque}`,
         },
         {
           id: "qualite",
@@ -350,8 +350,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         },
         {
           id: "axion-ia-certifie",
-          question: "Is Axion-IA really Qualiopi-certified?",
-          answer: `Yes. Axion-IA is a training provider whose process is Qualiopi-certified for training actions. ${mentionMarque}`,
+          question: "Is Axion-IA.com really Qualiopi-certified?",
+          answer: `Yes. Axion-IA.com is a training provider whose process is Qualiopi-certified for training actions. ${mentionMarque}`,
         },
         {
           id: "qualite",
@@ -415,8 +415,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         titleEm={isFr ? "certifiée Qualiopi" : "certified by Qualiopi"}
         description={
           isFr
-            ? "Axion-IA est un organisme de formation certifié Qualiopi au titre des actions de formation. Un gage de sérieux, de conformité et de qualité — et l'assurance de formations IA finançables pour vos équipes, partout en France."
-            : "Axion-IA is a Qualiopi-certified training provider for training actions. A mark of seriousness, compliance and quality — and the assurance of fundable AI trainings for your teams, across France."
+            ? "Axion-IA.com est un organisme de formation certifié Qualiopi au titre des actions de formation. Un gage de sérieux, de conformité et de qualité — et l'assurance de formations IA finançables pour vos équipes, partout en France."
+            : "Axion-IA.com is a Qualiopi-certified training provider for training actions. A mark of seriousness, compliance and quality — and the assurance of fundable AI trainings for your teams, across France."
         }
         media={
           heroImage ? (
@@ -641,8 +641,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         titleEm={isFr ? "chaque étape" : "every step"}
         description={
           isFr
-            ? "Du cadrage au bilan, chaque formation IA Axion-IA applique les exigences du Référentiel National Qualité."
-            : "From scoping to review, every Axion-IA AI training applies the requirements of the National Quality Framework."
+            ? "Du cadrage au bilan, chaque formation IA Axion-IA.com applique les exigences du Référentiel National Qualité."
+            : "From scoping to review, every Axion-IA.com AI training applies the requirements of the National Quality Framework."
         }
       >
         <ul role="list" className="xs:grid-cols-2 grid grid-cols-1 gap-4 lg:grid-cols-4">
@@ -678,8 +678,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         titleEm={isFr ? "résultats" : "indicators"}
         description={
           isFr
-            ? "Conformément au Référentiel National Qualité (indicateur 2), nous publions nos indicateurs de résultats avec leur méthode de calcul. Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 réponses, ils sont signalés comme non représentatifs. Les résultats de chaque formation figurent sur sa fiche."
-            : "In line with the National Quality Framework (indicator 2), we publish our results indicators and their calculation method. We publish our results from the very first session, always with the sample size; below 5 responses, they are flagged as not representative. Each course’s results appear on its page."
+            ? "Conformément au Référentiel National Qualité (indicateur 2), nous publions nos indicateurs de résultats avec leur méthode de calcul. Nous publions nos résultats dès la première session, toujours avec la taille de l’échantillon ; sous 5 stagiaires, ils sont signalés comme non représentatifs. La note moyenne porte sur des groupes complets de 5 réponses, pour que personne ne puisse en déduire une réponse individuelle. Les résultats de chaque formation figurent sur sa fiche."
+            : "In line with the National Quality Framework (indicator 2), we publish our results indicators and their calculation method. We publish our results from the very first session, always with the sample size; below 5 learners, they are flagged as not representative. The average rating covers complete groups of 5 responses, so that no individual response can be inferred. Each course’s results appear on its page."
         }
       >
         <IndicateursResultatsPublic result={indicateursResultats} isFr={isFr} />
@@ -710,8 +710,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
               </blockquote>
               <figcaption className="text-mocha-fg/80 text-sm">
                 {isFr
-                  ? "Williams — Fondateur d'Axion-IA, organisme certifié Qualiopi"
-                  : "Williams — Founder of Axion-IA, Qualiopi-certified provider"}
+                  ? "Williams — Fondateur d'Axion-IA.com, organisme certifié Qualiopi"
+                  : "Williams — Founder of Axion-IA.com, Qualiopi-certified provider"}
               </figcaption>
             </figure>
           </div>
@@ -745,8 +745,8 @@ export default async function CertificationQualiopiPage({ params }: Props) {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `Formation IA certifiée Qualiopi pour ${s.fullFr} — Axion-IA`
-                        : `Qualiopi-certified AI training for ${s.fullFr} — Axion-IA`
+                        ? `Formation IA certifiée Qualiopi pour ${s.fullFr} — Axion-IA.com`
+                        : `Qualiopi-certified AI training for ${s.fullFr} — Axion-IA.com`
                     }
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"

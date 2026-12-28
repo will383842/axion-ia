@@ -1,10 +1,11 @@
 {
   "slug": "travailler-a-la-commission-sans-fixe",
-  "titre": "Travailler à la commission, sans fixe : comment faire ?",
-  "description": "Le quotidien d'un indépendant payé à la commission : les temps morts, les frais qui restent, la liberté gardée et les cas d'annulation.",
+  "titre": "Apporteur d'affaires à la commission, sans fixe",
+  "description": "Le quotidien d'un indépendant payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat.",
   "h1": "Travailler à la commission, sans fixe : comment faire ?",
   "h1Accent": "commission",
-  "reponse": "En acceptant que rien ne soit dû tant qu'un client présenté n'a pas réglé sa facture. Entre-temps, vous payez vos propres frais et vous organisez vos journées comme vous l'entendez.",
+  "accroche": "Des rentrées irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
+  "reponse": "En travaillant à votre rythme : votre commission naît quand le client présenté a payé toute sa facture. Entre-temps, vous gardez vos horaires, vos autres activités et le choix de vos contacts.",
   "fil": "Sans fixe",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -37,10 +38,9 @@
           }
         ],
         "paragraphes": [
-          "Aucune somme ne tombe à date régulière. Il n'y a ni salaire, ni avance, ni remboursement de vos déplacements.",
-          "C'est le contraire d'un emploi : personne ne vous donne d'horaires, et personne ne couvre une période creuse.",
-          "La franchise est d'une autre nature : le franchisé exploite en général sa propre affaire sous l'enseigne d'un réseau et vend à ses clients. Ici, vous ne vendez rien et ne payez aucun droit d'entrée."
-        ]
+          "Vous n'avez ni horaires à tenir ni objectif imposé. Votre commission récompense les commandes payées des entreprises que vous avez présentées."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -76,24 +76,24 @@
             "texte": "Avec l'accord du dirigeant, vous inscrivez son entreprise. Puis vous pouvez retourner à vos autres affaires."
           },
           {
-            "titre": "Vous patientez",
-            "texte": "L'entreprise choisit son moment : elle a 60 jours pour réserver son rendez-vous."
+            "titre": "Le rendez-vous se prend",
+            "texte": "Votre réservation dure 60 jours : le rendez-vous de l'entreprise se prend pendant ce délai."
           },
           {
             "titre": "La vente se construit",
-            "texte": "Devis, réflexion, signature : cette partie se déroule sans vous, et sa durée n'est écrite nulle part."
+            "texte": "Devis, réflexion, signature : Axion-IA.com mène cette partie, et vous avancez sur vos autres affaires."
           },
           {
             "titre": "La facture est soldée",
-            "texte": "Alors seulement la commission vous est due, et le paiement suit au plus tard 30 jours après."
+            "texte": "La commission est due quand le client a payé toute sa facture, et le paiement suit dans le délai écrit dans votre contrat."
           }
         ]
       }
     },
     {
       "id": "partage",
-      "intertitre": "Qu'est-ce que vous gardez, et qu'est-ce que vous portez ?",
-      "accent": "portez",
+      "intertitre": "Qu'est-ce que vous gardez avec ce fonctionnement ?",
+      "accent": "gardez",
       "fond": "peche",
       "bloc": {
         "type": "colonnes",
@@ -128,13 +128,11 @@
             ]
           },
           {
-            "titre": "Ce qui reste à votre charge",
-            "croix": true,
+            "titre": "Ce qui vous est fourni",
             "points": [
-              "Vos repas et vos trajets pour voir un dirigeant",
-              "Votre téléphone et vos outils",
-              "Vos cotisations et votre impôt",
-              "Les semaines sans encaissement"
+              "Un espace personnel pour suivre vos déclarations",
+              "Une offre claire à prix public à montrer",
+              "Une société qui réalise toute la prestation"
             ]
           }
         ]
@@ -164,52 +162,16 @@
           }
         ],
         "paragraphes": [
-          "Rien. Aucun nombre de présentations à atteindre, aucun rapport à rendre, et une pause, même longue, n'est pas une faute.",
-          "Cette liberté a un revers honnête : sans rythme imposé, c'est à vous de vous en donner un."
-        ]
-      }
-    },
-    {
-      "id": "reprise",
-      "intertitre": "Dans quels cas une somme attendue disparaît-elle ?",
-      "accent": "disparaît",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
-          }
+          "Aucun nombre de présentations à atteindre, aucun rapport à rendre, et une pause, même longue, n'est pas une faute.",
+          "Vos frais de repas, de trajet et de téléphone restent les vôtres : donnez-vous un rythme qui vous convient."
         ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "La facture est soldée",
-            "texte": "Votre droit est acquis, même si le travail chez le client n'est pas terminé."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Le client est entièrement remboursé",
-            "texte": "La somme s'annule. Déjà touchée, elle est retenue sur les commissions suivantes. Si aucune ne suffit pendant douze mois, son remboursement peut vous être demandé."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Le client obtient un geste partiel",
-            "texte": "Votre part est recalculée sur ce que la société conserve."
-          }
-        ]
+        "dessin": "route"
       }
     },
     {
       "id": "offre",
-      "intertitre": "Quelle offre présenter quand on débute sans filet ?",
-      "accent": "filet",
+      "intertitre": "Quelle offre présenter pour débuter ?",
+      "accent": "débuter",
       "fond": "sable",
       "bloc": {
         "type": "offre",
@@ -226,8 +188,8 @@
     },
     {
       "id": "cas",
-      "intertitre": "Chez qui ces temps d'attente se vivent-ils ?",
-      "accent": "attente",
+      "intertitre": "Chez qui présenter La Journée IA ?",
+      "accent": "Journée IA",
       "fond": "ivoire",
       "bloc": {
         "type": "exemples",
@@ -245,26 +207,88 @@
           {
             "titre": "Une société de nettoyage industriel",
             "texte": "La direction veut alléger ses plannings, mais tranche après sa période la plus chargée.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un hôtel-restaurant",
             "texte": "Le gérant s'intéresse au sujet en basse saison et remet le reste à plus tard.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "atelier"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Comment tenir sans rentrée régulière ?",
+  "vitrine": {
+    "intertitre": "Comment suivre vos présentations en attente ?",
+    "accent": "attente",
+    "espace": "Devis, réflexion, paiement : consultez votre espace pour situer vos entreprises pendant que vous menez vos autres affaires.",
+    "pageWeb": "Même quand vous êtes occupé ailleurs, votre page reste consultable par un dirigeant qui repense à votre échange.",
+    "carte": "Aux périodes calmes, distribuez à votre rythme la carte à imprimer auprès des relations que vous choisissez."
+  },
+  "premierClient": {
+    "intertitre": "Comment lancer la machine rapidement ?",
+    "accent": "lancer la machine",
+    "connaissances": "Appuyez-vous d'abord sur les dirigeants qui vous connaissent. Un flyer remis à une personne de confiance reçoit une réponse plus franche.",
+    "visites": "Tenez un rythme régulier de visites, les mêmes jours si possible. Préparez un parcours, prenez une poignée de flyers et notez chaque échange."
+  },
+  "questionsIntertitre": "Comment s'organiser quand on est payé à la commission ?",
   "questions": [
     {
-      "question": "Peut-on demander une avance sur une vente signée ?",
-      "reponse": "Non. Aucune avance n'existe, et un acompte du client ne déclenche rien pour vous.",
+      "question": "Comment commencer à travailler à la commission sans fixe chez Axion-IA.com ?",
+      "reponse": "D'abord un SIREN actif, ensuite un rendez-vous pour éplucher le contrat, puis un premier dirigeant de votre connaissance à qui demander son feu vert.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Combien peut rapporter un travail à la commission sur La Journée IA ?",
+      "reponse": "Chaque journée réglée ouvre un forfait et chaque mise en service un pourcentage ; votre total grandit avec le nombre de dossiers menés au bout.",
       "sources": [
         {
           "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer des frais d'inscription pour travailler à la commission ?",
+      "reponse": "Aucun ticket d'entrée ni cotisation au réseau : vous ne dépensez que pour vos propres déplacements, votre matériel et vos charges d'indépendant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur supporte seul ses frais"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on cumuler ce travail à la commission avec un autre métier ?",
+      "reponse": "Aucune exclusivité n'est demandée par Axion-IA.com. Si vous avez un employeur, relisez votre contrat de travail avant de présenter une première entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
         },
         {
           "type": "plan12A",
@@ -273,12 +297,42 @@
       ]
     },
     {
-      "question": "Comment arrêter si le rythme ne convient pas ?",
-      "reponse": "Par courriel, à tout moment et sans motif, avec 30 jours de préavis.",
+      "question": "Comment arrêter si le travail à la commission ne vous convient plus ?",
+      "reponse": "Par courriel, à tout moment et sans motif à donner, avec 30 jours de préavis : Axion-IA.com dispose de la même faculté que vous.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quels horaires impose un contrat à la commission chez Axion-IA.com ?",
+      "reponse": "Aucun : vous organisez librement vos journées, sans compte rendu d'activité à rendre ni volume de présentations à respecter, même après une longue pause.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+        }
+      ]
+    },
+    {
+      "question": "À la commission, qui fait le devis et encaisse le client ?",
+      "reponse": "La partie administrative et technique revient à Axion-IA.com, du premier rendez-vous à l'encaissement : votre temps reste consacré aux relations.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -298,9 +352,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Ce fonctionnement vous paraît-il tenable ?",
-    "accent": "tenable",
-    "texte": "Posez en rendez-vous vos questions sur les temps d'attente, avant de signer."
+    "intertitre": "Ce fonctionnement vous paraît-il fait pour vous ?",
+    "accent": "vous",
+    "texte": "Prenez rendez-vous pour parler de votre rythme et lire le contrat avant de signer."
   },
-  "avantages": ["liberte", "paiement", "arret-libre"]
+  "avantages": ["liberte", "paiement", "arret-libre"],
+  "challenges": {
+    "intertitre": "Sans fixe, que peuvent ajouter les challenges ?",
+    "accent": "challenges",
+    "texte": "Payé au résultat, vous pouvez ajouter une prime à vos commissions : choisissez un challenge, lisez son règlement et ses dates dans l'espace, puis participez à votre rythme."
+  }
 }

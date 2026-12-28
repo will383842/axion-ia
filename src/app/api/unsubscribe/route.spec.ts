@@ -147,7 +147,9 @@ describe("jeton d'opposition (lot 1b) — même porte, autre registre", () => {
     enregistrerOpposition.mockResolvedValue({ ok: true, email: "x@y.fr", dejaOpposee: true });
     const res = await POST(post("token=op1.abc.def"));
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${BASE}/fr/desabonnement?status=ok&already=1`);
+    expect(res.headers.get("location")).toBe(
+      `${BASE}/fr/desabonnement?status=ok&already=1&objet=opposition`,
+    );
   });
 
   it("un jeton d'opposition forgé rend 400 en un clic", async () => {

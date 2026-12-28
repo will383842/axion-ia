@@ -9,6 +9,7 @@
  * Les textes « ce que ça change » des `equipe.*` viennent de `LIBELLES_INTERRUPTEURS` (une seule source).
  * Pur : aucun accès base, aucun import Next.
  */
+import { CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
 import {
   CLES_EQUIPE,
   CLE_AUTORISES_FORCAGE,
@@ -215,16 +216,43 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CARNET_ENABLED",
+    libelle: "Ma liste et carnet",
+    effet:
+      "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+  },
+  {
+    nom: "APPORTEUR_CARNET_TRANSMISSION_ENABLED",
+    libelle: "Carnet : transmettre un contact",
+    effet:
+      "L'apporteur transmet un contact de son carnet ; la copie est envoyée au CRM. Demande aussi le carnet et la synchronisation du réseau d'apporteurs vers le CRM.",
+    risque: "envois",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_COMPLETER_ENABLED",
     libelle: "Compléter une entreprise",
     effet:
       "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
   },
   {
+    nom: "APPORTEUR_COMPLETER_ENVOI_ENABLED",
+    libelle: "Compléter une entreprise : envoi au CRM",
+    effet:
+      "Les compléments validés en console sont envoyés au CRM. Demande aussi la synchronisation du réseau d'apporteurs vers le CRM.",
+    risque: "envois",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
       "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Le contrat attache un effet à cette vérification, qui n'est pas encore enregistrée : ne pas allumer avant.",
+  },
+  {
+    nom: "APPORTEUR_ANNUAIRE_ENABLED",
+    libelle: "Annuaire des entreprises",
+    effet: "L'espace peut lire l'annuaire des entreprises ; aucun écran ne l'utilise encore.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
@@ -244,14 +272,30 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_PRIMES_SUR_FACTURE_ENABLED",
+    libelle: "Challenges : primes payées sur la facture de la personne",
+    effet: "Les factures reçues des apporteurs peuvent être enregistrées, contrôlées puis virées.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
     libelle: "Challenges : présenter un contact",
     effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED",
+    libelle: "Challenges : publication programmée",
+    effet:
+      "Un challenge peut être publié tout seul à la date d'un accord enregistré pour lui, ce règlement et cette date.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -264,7 +308,10 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_CHALLENGES_NATURE_ENABLED",
     libelle: "Challenges : récompenses en nature",
-    effet: "Une prime peut être réglée par un lot acheté au nom de l'apporteur.",
+    // Recette 99, N4 : tant que le virement ne sait pas déduire un lot, le code les garde fermées.
+    effet: CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET
+      ? "Une prime peut être réglée par un lot acheté au nom de l'apporteur."
+      : "Rien pour l'instant : les lots restent fermés tant que le virement ne sait pas les déduire.",
     risque: "argent",
   },
   {
@@ -302,7 +349,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
-    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
+    effet:
+      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

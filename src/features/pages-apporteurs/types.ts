@@ -48,6 +48,8 @@ export const sourceSchema = z.discriminatedUnion("type", [
 export type Source = z.infer<typeof sourceSchema>;
 const sources = z.array(sourceSchema).optional();
 
+/** Scène dessinée montrée à côté du texte (« illustrations/Scenes.tsx »). Absente : choisie par le rang. */
+const dessin = z.enum(SCENES).optional();
 const carte = z.object({ titre: texte, texte }).strict();
 const etape = z.object({ titre: texte, texte, origine: z.enum(ORIGINES).optional() }).strict();
 
@@ -59,6 +61,12 @@ export const blocSchema = z.discriminatedUnion("type", [
   bloc("formule", { forme: z.enum(["longue", "courte"]) }),
   bloc("tableau-commission", { legende: texte, notes: textes }),
   bloc("simulateur", { etiquette: texte, notes: textes }),
+  /** Un montant calculé par nombre de Journées IA payées (« Vous connaissez un dirigeant ? »). */
+  bloc("paliers", {
+    paliers: z
+      .array(z.object({ question: texte, nombre: z.number().int().min(1).max(10) }).strict())
+      .length(2),
+  }),
   bloc("exemple-contrat", {
     etiquette: texte,
     paragraphes: textes,
@@ -66,15 +74,7 @@ export const blocSchema = z.discriminatedUnion("type", [
     sansCalcul: z.boolean().optional(),
   }),
   bloc("frise", { etapes: z.array(etape).min(2) }),
-  bloc("cas-commission", {
-    cas: z
-      .array(
-        z.object({ etat: z.enum(["due", "annulee", "reduite"]), titre: texte, texte }).strict(),
-      )
-      .length(3),
-  }),
-  bloc("exclusions", { lignes: textes, notes: z.array(texte).optional() }),
-  bloc("paragraphes", { paragraphes: textes }),
+  bloc("paragraphes", { paragraphes: textes, dessin }),
   /** `croix` : les points de la colonne portent une croix, pas une coche. */
   bloc("colonnes", {
     colonnes: z
@@ -83,13 +83,21 @@ export const blocSchema = z.discriminatedUnion("type", [
   }),
   /** `croixDes` : les points à partir de ce rang (0 = tous) portent une croix, pas une coche. */
   bloc("coches", { points: textes, croixDes: z.number().int().min(0).optional() }),
-  bloc("cartes", { cartes: z.array(carte.extend({ lien: texte.optional() }).strict()).min(2) }),
+  bloc("cartes", {
+    cartes: z.array(carte.extend({ lien: texte.optional(), dessin }).strict()).min(2),
+  }),
   bloc("tableau", { entetes: textes, lignes: z.array(textes).min(1) }),
   bloc("exemples", {
     exemples: z
       .array(
         z
-          .object({ titre: texte, texte, taille: z.enum(TAILLES), artisan: z.boolean().optional() })
+          .object({
+            titre: texte,
+            texte,
+            taille: z.enum(TAILLES),
+            artisan: z.boolean().optional(),
+            dessin,
+          })
           .strict(),
       )
       .min(2)
@@ -110,7 +118,7 @@ export const blocSchema = z.discriminatedUnion("type", [
             titre: texte,
             texte,
             origine: z.enum(ORIGINES),
-            dessin: z.enum(SCENES).optional(),
+            dessin,
           })
           .strict(),
       )
@@ -157,6 +165,8 @@ export const pageSchema = z
     description: texte,
     h1: texte,
     h1Accent: texte.optional(),
+    /** Accroche du haut de page (8 à 24 mots). Absente tant que le lot de textes n'est pas passé. */
+    accroche: z.string().optional(),
     /** Exactement deux phrases, sous le titre. */
     reponse: texte,
     chapo: texte.optional(),
@@ -174,6 +184,30 @@ export const pageSchema = z
       })
       .strict(),
     sections: z.array(sectionSchema).min(2),
+    /**
+     * Les challenges et les primes, mis en avant juste après la première section. Le texte est propre à la page
+     * (à qui elle parle, son sujet) ; le contrôle l'exige sur toutes les pages.
+     */
+    challenges: z
+      .object({ intertitre: texte, accent: texte.optional(), texte })
+      .strict()
+      .optional(),
+    /** Le premier client : à qui remettre un flyer, parmi ses connaissances puis en visite. Propre à la page. */
+    premierClient: z
+      .object({ intertitre: texte, accent: texte.optional(), connaissances: texte, visites: texte })
+      .strict()
+      .optional(),
+    /** Les trois aperçus : titre et légendes propres à la page (16 à 30 mots). */
+    vitrine: z
+      .object({
+        intertitre: texte,
+        accent: texte.optional(),
+        espace: texte,
+        pageWeb: texte,
+        carte: texte,
+      })
+      .strict()
+      .optional(),
     questionsIntertitre: texte.optional(),
     questions: z.array(z.object({ question: texte, reponse: texte, sources }).strict()).default([]),
     liens: z.array(lienSchema).default([]),

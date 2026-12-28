@@ -1,9 +1,10 @@
 {
   "slug": "glossaire-apporteur-d-affaires",
-  "titre": "Glossaire de l'apporteur d'affaires : quels mots ?",
+  "titre": "Glossaire de l'apporteur d'affaires : les mots utiles",
   "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille.",
   "h1": "Glossaire de l'apporteur d'affaires : quels mots ?",
   "h1Accent": "Glossaire",
+  "accroche": "Autofacture, réservation, attribution : ce vocabulaire rebute et fait croire que l'activité serait réservée aux initiés.",
   "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
   "chapo": "Ces définitions suivent le contrat d'Axion-IA.com : ailleurs, un mot peut recouvrir autre chose. Information générale, pas un conseil.",
   "fil": "Glossaire",
@@ -33,9 +34,10 @@
           }
         ],
         "paragraphes": [
-          "Les mots sont rangés par sujet : ce qui touche à la somme, au contrat, à votre propre activité, puis aux noms que l'on confond. Allez droit à celui qui vous arrête.",
-          "Une définition courte ne remplace pas la clause : en cas d'écart, le texte signé l'emporte sur cette page."
-        ]
+          "Les mots sont rangés par sujet : la somme, le contrat, votre activité, puis les noms que l'on confond.",
+          "En cas d'écart, le texte signé l'emporte sur cette page."
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -62,7 +64,7 @@
           }
         ],
         "terme": "Commission",
-        "definition": "La somme due à l'apporteur sur une commande de l'entreprise qui lui est attribuée. Elle devient exigible quand le client a payé toute sa facture ; un avoir la réduit ou l'annule."
+        "definition": "La somme due à l'apporteur sur une commande de l'entreprise qui lui est attribuée. La commission est due quand le client a payé toute sa facture."
       }
     },
     {
@@ -133,7 +135,7 @@
           }
         ],
         "terme": "Mandat de facturation",
-        "definition": "L'autorisation que vous donnez à la société d'établir en votre nom vos factures de commission et leurs avoirs. Elle s'arrête à ces documents et ne vous permet pas de représenter la société."
+        "definition": "L'autorisation que vous donnez à la société d'établir en votre nom vos factures de commission. Elle s'arrête à ces documents et ne vous permet pas de représenter la société."
       }
     },
     {
@@ -179,13 +181,15 @@
         "cartes": [
           {
             "titre": "La commission",
-            "texte": "Son montant et les cas où elle est annulée.",
-            "lien": "combien-gagne-un-apporteur-d-affaires"
+            "texte": "Son montant et le moment où elle est due.",
+            "lien": "combien-gagne-un-apporteur-d-affaires",
+            "dessin": "accord"
           },
           {
             "titre": "La facturation",
             "texte": "Le circuit complet du document au virement.",
-            "lien": "facturer-une-commission-d-apporteur-d-affaires"
+            "lien": "facturer-une-commission-d-apporteur-d-affaires",
+            "dessin": "contrat"
           }
         ]
       }
@@ -373,7 +377,7 @@
           }
         ],
         "terme": "Micro-entreprise",
-        "definition": "Une manière d'exercer à son compte que beaucoup choisissent pour démarrer. Notre contrat ne l'impose pas : il demande un SIREN actif et le régime de taxe sur la valeur ajoutée."
+        "definition": "Une manière d'exercer à son compte, souvent choisie pour démarrer. Notre contrat ne l'impose pas : il demande un SIREN actif et l'indication de votre régime de TVA."
       }
     },
     {
@@ -439,7 +443,7 @@
           }
         ],
         "terme": "Cumul emploi-retraite",
-        "definition": "Une pension et un revenu d'activité, ensemble. Service-Public indique que le cumul d'une pension de l'Assurance retraite et d'un revenu d'activité obéit à des conditions, qui varient selon la date de départ."
+        "definition": "Le fait de travailler en touchant sa retraite. Service-Public indique que le cumul d'une pension de l'Assurance retraite et d'un revenu d'activité obéit à des conditions, qui varient selon la date de départ."
       }
     },
     {
@@ -686,7 +690,7 @@
           },
           {
             "titre": "Apporteur d'affaires",
-            "texte": "Le mot central, défini en long.",
+            "texte": "Le mot central, défini en détail.",
             "lien": "apporteur-d-affaires-definition"
           }
         ]
@@ -787,22 +791,32 @@
           {
             "titre": "Un transporteur sanitaire",
             "texte": "Vous le déclarez : la réservation commence. Son dirigeant prend rendez-vous : on parle alors d'attribution.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un comité social interentreprises",
             "texte": "Le mot autofacture y surprend un trésorier devenu apporteur : la société rédige le document à sa place.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un relieur travaillant seul",
             "texte": "Le mot SIREN surgit quand il lit ce qu'il faut pour signer.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "atelier"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Où retrouver ces mots en pratique ?",
+    "accent": "en pratique",
+    "espace": "Plusieurs termes du lexique prennent corps dans l'espace personnel, à travers vos entreprises déclarées et vos commissions.",
+    "pageWeb": "Le mot prescripteur devient concret dès que votre page web dit clairement qui vous êtes auprès des dirigeants.",
+    "carte": "Même sans maîtriser tout le jargon, une carte à imprimer avec QR amène votre contact sur votre page."
+  },
   "liens": [
     {
       "type": "page",
@@ -864,6 +878,105 @@
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ],
+  "challenges": {
+    "intertitre": "Que veut dire « challenge » chez nous ?",
+    "accent": "challenge",
+    "texte": "Un challenge est une période avec ses dates et son règlement, publiés dans l'espace apporteur. Selon ce règlement, des Journées IA facturées puis payées peuvent ajouter une prime à la commission. Participer reste libre."
+  },
+  "premierClient": {
+    "intertitre": "Et « premier client », en pratique ?",
+    "accent": "en pratique",
+    "connaissances": "C'est le premier dirigeant qui lit votre flyer, accepte d'être présenté, puis commande. Il fait souvent déjà partie de vos relations.",
+    "visites": "« Visite » veut dire ici : entrer, se présenter, remettre un document. Aucune vente sur place, aucun bon de commande."
+  },
+  "questionsIntertitre": "Vocabulaire de l'apport d'affaires : que demande-t-on ?",
+  "questions": [
+    {
+      "question": "Que signifie apporteur d'affaires en quelques mots simples ?",
+      "reponse": "C'est une personne qui présente une entreprise à une société et touche une commission si une commande payée en découle, sans signer ni vendre à sa place.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        }
+      ]
+    },
+    {
+      "question": "Quelle différence entre réservation et attribution d'une entreprise ?",
+      "reponse": "La réservation dure 60 jours après votre déclaration. L'attribution de 6 mois commence quand l'entreprise réserve un rendez-vous ou commande pendant ce délai.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "pour une durée de **60 jours**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "6 mois à compter du jour de la réservation du rendez-vous"
+        }
+      ]
+    },
+    {
+      "question": "Qu'est-ce qu'un SIREN pour un apporteur d'affaires ?",
+      "reponse": "Le numéro à neuf chiffres qui désigne votre entreprise. Chez Axion-IA.com, il doit être actif pour signer le contrat et être payé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Autofacture et facture de commission, est-ce la même chose ?",
+      "reponse": "Chez Axion-IA.com, oui : la société établit la facture à votre nom quand le client a payé, et c'est ce document appelé autofacture.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**5.1 — Autofacture.** Le jour de l'encaissement intégral qui rend une commission acquise"
+        }
+      ]
+    },
+    {
+      "question": "Que veut dire « sans exclusivité » dans un contrat d'apporteur ?",
+      "reponse": "Vous restez libre d'exercer une autre activité, même concurrente, sans révéler les informations confidentielles. Aucun territoire ne vous est réservé non plus.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires est-il un mandataire de la société ?",
+      "reponse": "Non : il n'a aucun mandat, ne négocie rien et ne signe rien pour elle. Il se présente comme apporteur indépendant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant"
+        }
+      ]
     }
   ]
 }

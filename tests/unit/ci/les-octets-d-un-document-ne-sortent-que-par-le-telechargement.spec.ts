@@ -6,8 +6,10 @@
  * de 60 Ko à 100 Mo. La table est À PART pour que l'oubli d'un `select` ne
  * charge rien ; ce test interdit la seconde porte : la LECTURE explicite.
  *
- * Seuls `telecharger.ts` (route de la console) et `page-publique.ts` (lien
- * public d'une page) lisent `documentProjetContenu` ; personne n'écrit
+ * Seuls trois fichiers lisent `documentProjetContenu`, chacun par l'identifiant
+ * d'UN document : `telecharger.ts` (route de la console), `page-publique.ts` (lien
+ * public d'une page) et `espace-client/pieces/servir.ts` (téléchargement par un
+ * membre de l'entreprise, ADR 0086, lot L9) ; personne n'écrit
  * `contenu: true` ni `include: { contenu`. La liste de la rubrique
  * (`SELECT_DOCUMENT_LISTE`) ne nomme pas `contenu`.
  *
@@ -24,6 +26,7 @@ import { SELECT_DOCUMENT_LISTE } from "@/features/dossier-client/documents/queri
 const AUTORISES = new Set([
   "src/features/dossier-client/documents/telecharger.ts",
   "src/features/dossier-client/documents/page-publique.ts",
+  "src/server/espace-client/pieces/servir.ts",
 ]);
 
 function sansCommentaires(source: string): string {
@@ -59,7 +62,7 @@ function fichiersSource(): string[] {
 }
 
 describe("les octets d'un document ne sortent que par le téléchargement", () => {
-  it("aucun fichier de src/ hors des deux routes ne lit les octets", () => {
+  it("aucun fichier de src/ hors des trois routes ne lit les octets", () => {
     const fichiers = fichiersSource();
     expect(fichiers.length).toBeGreaterThan(500);
     const fautes = fichiers
@@ -68,7 +71,7 @@ describe("les octets d'un document ne sortent que par le téléchargement", () =
     expect(fautes).toEqual([]);
   });
 
-  it("les deux lecteurs autorisés existent et lisent bien par documentId", () => {
+  it("les trois lecteurs autorisés existent et lisent bien par documentId", () => {
     for (const f of AUTORISES) {
       expect(readFileSync(f, "utf8"), f).toMatch(
         /documentProjetContenu\.findUnique\(\{\s*where: \{ documentId/,

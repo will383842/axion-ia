@@ -58,15 +58,16 @@ export function AjouterDocument({
         <input type="hidden" name="clientId" value={clientId} />
         <input type="hidden" name="projetId" value={projetId} />
 
+        {/* « Interne » par défaut : dire qu'un document a été envoyé au client est un geste voulu. */}
         <fieldset className="md:col-span-2">
           <legend className={libelleCls}>Ce document a été…</legend>
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
             <label className={choixCls}>
-              <input type="radio" name="cote" value="envoye_au_client" defaultChecked />
+              <input type="radio" name="cote" value="envoye_au_client" />
               {"Envoyé au client"}
             </label>
             <label className={choixCls}>
-              <input type="radio" name="cote" value="interne" />
+              <input type="radio" name="cote" value="interne" defaultChecked />
               {"Gardé en interne"}
             </label>
           </div>
@@ -145,6 +146,7 @@ export function AjouterDocument({
             name="envoyeLe"
             type="date"
             defaultValue={aujourdhui}
+            max={aujourdhui}
             className={champCls}
             aria-describedby="document-date-aide"
           />

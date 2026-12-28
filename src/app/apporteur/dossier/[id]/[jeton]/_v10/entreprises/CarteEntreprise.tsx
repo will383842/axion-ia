@@ -48,19 +48,27 @@ export function CarteEntreprise({
   commissions,
   lienReservation,
   prenomApporteur,
+  completer,
+  ouverte = false,
 }: {
   declaration: DeclarationVue;
   contratDepuis2_8: boolean;
   /** Les commissions ENREGISTRÉES de cette déclaration (groupe « Terminées » seulement). */
-  commissions?: ReadonlyArray<Pick<CommissionDeLaPresentation, "montantCents" | "statut">>;
+  commissions?: ReadonlyArray<
+    Pick<CommissionDeLaPresentation, "montantCents" | "statut" | "suspendue">
+  >;
   /** Lien personnel de réservation (déclaration réservée, interrupteur allumé) : bloc réemployé tel quel. */
   lienReservation?: string | undefined;
   prenomApporteur: string;
+  /** Le bloc « Compléter », pour une entreprise qui peut l'être (interrupteur allumé). */
+  completer?: React.ReactNode;
+  /** Dépliée au rendu : on revient d'un envoi « Compléter ». */
+  ouverte?: boolean;
 }) {
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date);
+  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&
@@ -68,6 +76,7 @@ export function CarteEntreprise({
   // Un montant n'est écrit que pour « due » et « versée », distinguées ; tout autre statut est écrit
   // en toutes lettres, sans montant.
   const lignesCommission = (commissions ?? []).flatMap((c) => {
+    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false }];
     if (c.statut === "due" || c.statut === "versee") {
       if (c.montantCents === null) return [];
       const m = euros(c.montantCents);
@@ -81,6 +90,7 @@ export function CarteEntreprise({
   return (
     <li data-carte={d.id} className="list-none">
       <details
+        {...(ouverte ? { open: true } : {})}
         className={`group border-border rounded-2xl border ${indisponible ? "bg-bg text-fg-soft" : "bg-paper text-fg"}`}
       >
         <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-nowrap [&::-webkit-details-marker]:hidden">
@@ -135,6 +145,7 @@ export function CarteEntreprise({
               />
             </div>
           ) : null}
+          {completer}
         </div>
       </details>
     </li>

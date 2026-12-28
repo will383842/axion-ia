@@ -32,7 +32,7 @@ const capturedProcessor: { fn: ((job: Job) => Promise<void>) | null } = { fn: nu
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     coverageCampaign: {
-      findMany: () => campaignFindManyMock(),
+      findMany: (args: unknown) => campaignFindManyMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenJob: {
@@ -449,5 +449,16 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
     expect(createArg?.data?.anchorVilleSlug ?? null).toBeNull();
+  });
+});
+
+describe("campagne archivée", () => {
+  it("l'orchestrateur ne lit que les campagnes en cours NON archivées (aucun travail payant)", async () => {
+    campaignFindManyMock.mockResolvedValue([]);
+    startOrchestratorWorker();
+    await capturedProcessor.fn!(MOCK_JOB);
+    expect(campaignFindManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { status: "running", archivedAt: null } }),
+    );
   });
 });

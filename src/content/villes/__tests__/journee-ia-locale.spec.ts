@@ -124,6 +124,25 @@ describe("titles et descriptions des villes", () => {
     expect(h1Ville(brest)).toBe("La Journée IA à Brest : vos gains chiffrés, dans vos locaux");
   });
 
+  it("ville du siège : le siège est dit, jamais « pas de bureau » ; les autres villes ne changent pas", () => {
+    const textes = (slug: string) => {
+      const v = VILLES_CORE.find((x) => x.slug === slug)!;
+      const r = { slug: v.region, nameFr: "Région" };
+      return [...enBrefVille(v, r, []), ...faqVille(v).map((f) => f.a)].join(" ");
+    };
+    const siege = textes("grenoble");
+    expect(siege).not.toMatch(/pas de bureau/);
+    expect(siege).toContain(
+      "Notre siège est à Grenoble : nos équipes viennent dans votre entreprise",
+    );
+    expect(siege).toContain("Notre siège est à Grenoble, et la journée se déroule chez vous");
+    for (const v of VILLES_CORE.filter((x) => x.slug !== "grenoble")) {
+      const t = textes(v.slug);
+      expect(t, v.slug).toContain("Nous n’avons pas de bureau sur place : la journée");
+      expect(t, v.slug).not.toMatch(/Notre siège/);
+    }
+  });
+
   it("Grenoble (sans page de référence) : rien n'a bougé", () => {
     const grenoble = VILLES_CORE.find((v) => v.slug === "grenoble")!;
     expect(titreVille(grenoble)).toBe("Formation IA à Grenoble : gains chiffrés · Axion-IA.com");

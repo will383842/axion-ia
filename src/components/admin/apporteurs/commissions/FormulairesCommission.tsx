@@ -1,7 +1,7 @@
 "use client";
 // use-client: qualification (choix du palier) et versement confirmé, avec retour sans recharger.
 
-import { useActionState, useState } from "react";
+import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
 
 import {
   marquerVerseAction,
@@ -25,6 +25,31 @@ function Retour({ etat }: { etat: EtatActionCommission }) {
     >
       {etat.message}
     </span>
+  );
+}
+
+const Annonce = createContext<(message: string | null) => void>(() => {});
+
+/**
+ * La réussite d'un virement se dit AU-DESSUS de la liste (recette console M3) : la ligne confirmée
+ * quitte la liste, et un message rangé dans son formulaire disparaîtrait avec elle.
+ */
+export function ZoneVirements({ children }: { children: React.ReactNode }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const zone = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    // La ligne confirmée peut être loin sous le message : on l'amène à l'écran.
+    if (message) zone.current?.scrollIntoView?.({ block: "center" });
+  }, [message]);
+  return (
+    <Annonce.Provider value={setMessage}>
+      {message ? (
+        <p ref={zone} role="status" className="admin-alert admin-alert-success">
+          {message}
+        </p>
+      ) : null}
+      {children}
+    </Annonce.Provider>
   );
 }
 
@@ -83,10 +108,12 @@ export function VerserForm({
   attenduCents,
   echeance,
   echeanceDepassee = false,
+  origineEcheance = "30 jours après l'encaissement",
   siren,
   fin4Exigee = false,
   compteFin4 = null,
   precedentFin4 = null,
+  groupe,
 }: {
   apporteurId: string;
   numero: string;
@@ -96,6 +123,8 @@ export function VerserForm({
   /** IMP-22 : date limite déjà formatée (30 jours après l'encaissement). */
   echeance: string;
   echeanceDepassee?: boolean;
+  /** D'où vient la date limite (une facture reçue part de sa réception). */
+  origineEcheance?: string;
   /** IMP-22 : SIREN de la fiche (null = aucun virement). */
   siren: string | null;
   /** Lot 7 : les quatre derniers caractères lus sur le RIB ouvert sont demandés (interrupteur allumé ou choix du compte). */
@@ -103,8 +132,18 @@ export function VerserForm({
   compteFin4?: string | null;
   /** Lot 7 : 10 jours après une validation, le compte précédent est proposé. */
   precedentFin4?: string | null;
+  /** Versement du mois : la liste exacte des factures et des avoirs affichés (`numero` vide). */
+  groupe?: { numeros: readonly string[]; avoirs: readonly string[] };
 }) {
-  const [etat, action, enCours] = useActionState(marquerVerseAction, INITIAL);
+  const annoncer = useContext(Annonce);
+  const [etat, action, enCours] = useActionState(
+    async (avant: EtatActionCommission, fd: FormData) => {
+      const r = await marquerVerseAction(avant, fd);
+      annoncer(r.etat === "ok" ? r.message : null);
+      return r;
+    },
+    INITIAL,
+  );
   const [fin4, setFin4] = useState("");
   const [compte, setCompte] = useState("");
   const [coche, setCoche] = useState(false);
@@ -120,11 +159,17 @@ export function VerserForm({
     <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
       <input type="hidden" name="apporteurId" value={apporteurId} />
       <input type="hidden" name="numero" value={numero} />
+      {groupe ? (
+        <>
+          <input type="hidden" name="numeros" value={groupe.numeros.join(",")} />
+          <input type="hidden" name="avoirs" value={groupe.avoirs.join(",")} />
+        </>
+      ) : null}
       <input type="hidden" name="attenduCents" value={attenduCents} />
       <h4 className="font-medium">Virement fait ?</h4>
       <p className="text-[length:var(--text-admin-sm)]">
-        Montant dû : <strong>{montant}</strong> · à verser avant le {echeance} (30 jours après
-        l&apos;encaissement){echeanceDepassee ? " (dépassée)" : ""}
+        Montant dû : <strong>{montant}</strong> · à verser avant le {echeance} ({origineEcheance})
+        {echeanceDepassee ? " (dépassée)" : ""}
       </p>
       <p
         className="text-[length:var(--text-admin-sm)]"

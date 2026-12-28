@@ -9,7 +9,7 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       pieceApporteur: { findFirst: boom },
-      apporteurReseau: { findUnique: boom, update: boom },
+      apporteurReseau: { findUnique: boom, update: boom, updateMany: boom },
       submission: { findMany: boom },
       activityLog: { create: boom },
     },
@@ -37,7 +37,7 @@ describe("actions de la console des apporteurs : une panne rend un message exact
       actions.jugerPieceAction({ apporteurId: ID, pieceId: ID2, verdict: "conforme", motif: null }),
     ));
   it("enregistrerNoteAction", () =>
-    sansFuite(actions.enregistrerNoteAction({ apporteurId: ID, note: "x" })));
+    sansFuite(actions.enregistrerNoteAction({ apporteurId: ID, note: "x", noteLue: null })));
   it("rattacherParrainAction", () =>
     sansFuite(actions.rattacherParrainAction({ apporteurId: ID, parrainId: ID2 })));
   it("rechercherCandidatsApporteursAction", () =>

@@ -208,6 +208,8 @@ vi.mock("../../actions-deconnexion", () => ({
 vi.mock("../../DepotPiece", () => ({ DepotPiece: () => <div id="depot-mock" /> }));
 vi.mock("../../DossierEnLigne", () => ({ DossierEnLigne: () => <div id="dossier-mock" /> }));
 vi.mock("../../ContratLisible", () => ({ ContratLisible: () => null }));
+const vos = vi.hoisted(() => ({ lire: vi.fn() }));
+vi.mock("../challenge/lecture", () => ({ lireVosChallenges: vos.lire }));
 vi.mock("../../MonCompteBancaire", () => ({
   MonCompteBancaire: (p: { aConfirmer?: { titre: string } }) => (
     <div id="compte-mock">{p.aConfirmer?.titre}</div>
@@ -321,6 +323,7 @@ beforeEach(() => {
   h.email = null;
   h.lecturesDe = [];
   h.verse = { net: 120000, brut: 120000, reprises: 0 };
+  vos.lire.mockResolvedValue(null);
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
@@ -360,6 +363,25 @@ describe("aiguillage de l'Accueil V10", () => {
       h.dossier = d;
       expect(await rendre()).not.toContain("data-accueil-v10");
     }
+  });
+});
+
+describe("résilié à qui l'on doit de l'argent : son contrat", () => {
+  const lien = `href="${BASE}/contrat?dl=1"`;
+  it.each([
+    ["contrat signé en fichier", { statut: "resilie" }, "true", true],
+    [
+      "contrat signé sans fichier : pas de lien mort",
+      { statut: "resilie", aContratSigne: false },
+      "true",
+      false,
+    ],
+    ["retiré du réseau", { statut: "signe" }, "true", false],
+    ["nouvel espace éteint", { statut: "resilie" }, "", false],
+  ])("%s", async (_n, plus, allume, attendu) => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = allume;
+    h.dossier = { ...SIGNE, restreint: true, ...plus };
+    expect((await rendre()).includes(lien)).toBe(attendu);
   });
 });
 
@@ -740,8 +762,15 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(await rendre()).not.toContain("data-prime-du-mois");
   });
 
-  it("premier jour : rien, même allumé", async () => {
+  it("premier jour : la prime et son règlement restent visibles (P4)", async () => {
     process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.declarations = [];
+    const html = await rendre();
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
+  });
+
+  it("premier jour, interrupteur éteint : aucun montant", async () => {
     h.declarations = [];
     const html = await rendre();
     expect(html).not.toContain("data-prime-du-mois");
@@ -777,6 +806,72 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).not.toContain("/challenge/reglement");
     expect(html).not.toContain("jeton");
     expect(texte(html)).toContain("Lire le règlement");
+  });
+});
+
+describe("Accueil V10 : « Vos challenges » (lots 5-E5 et 5-E6)", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.encart = {
+      id: "c-encart",
+      titre: "Challenge essai",
+      produit: "journee-ia",
+      seuil: 1,
+      primeHtCents: 11100,
+      debutLe: "2027-01-01",
+      finLe: "2027-01-31",
+      paiementJusquAu: null,
+      affiche: null,
+    };
+  });
+
+  it("niveaux allumés : la section remplace « Prime du mois », lue pour le dossier ouvert", async () => {
+    vos.lire.mockResolvedValue([]);
+    const html = principal(await rendre());
+    expect(html).toContain("data-vos-challenges");
+    expect(html).not.toContain("Challenge essai");
+    expect(vos.lire.mock.calls.map((c) => c[0])).toEqual([ID]);
+  });
+
+  it("niveaux éteints : « Prime du mois », aucune section", async () => {
+    const html = principal(await rendre());
+    expect(html).not.toContain("data-vos-challenges");
+    expect(html).toContain("Challenge essai");
+  });
+
+  it("premier jour, paliers allumés : la carte de la prime reste", async () => {
+    h.declarations = [];
+    vos.lire.mockResolvedValue([]);
+    const html = principal(await rendre());
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).toContain("Challenge essai");
+    expect(html).not.toContain("data-vos-challenges");
+  });
+
+  it("le challenge à venir déjà en carte n'est pas annoncé une seconde fois", async () => {
+    h.annonce = {
+      ...(h.encart as object),
+      id: "c-suivant",
+      titre: "Mois suivant essai",
+    } as never;
+    vos.lire.mockResolvedValue([]);
+    expect(texte(principal(await rendre()))).toContain("À venir : Mois suivant essai");
+    vos.lire.mockResolvedValue([
+      {
+        vue: { ...(h.annonce as object), id: "c-suivant" },
+        moment: "a_venir",
+        arreteLe: null,
+        aujourdhui: "2026-12-26",
+        paliers: null,
+        acceptation: { demandee: false },
+        accordAttendu: false,
+        avancement: "indisponible",
+        recompenses: [],
+      },
+    ] as never);
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("À venir : Mois suivant essai");
   });
 });
 

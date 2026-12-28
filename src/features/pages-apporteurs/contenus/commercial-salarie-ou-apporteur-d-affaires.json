@@ -1,11 +1,12 @@
 {
   "slug": "commercial-salarie-ou-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Commercial salarié ou apporteur d'affaires : que choisir ?",
-  "description": "Deux cadres comparés : salaire et employeur d'un côté, commission sans fixe de l'autre. Objectifs, frais et liberté, ligne par ligne.",
+  "titre": "Commercial salarié ou apporteur d'affaires ?",
+  "description": "Deux cadres comparés : salaire et employeur d'un côté, commission et liberté d'organisation de l'autre. Objectifs, frais et rythme, ligne par ligne.",
   "h1": "Commercial salarié ou apporteur d'affaires : que choisir ?",
   "h1Accent": "choisir",
-  "reponse": "Ce sont deux cadres différents : un salaire et un employeur d'un côté, une commission et aucun revenu promis de l'autre. Le choix dépend de ce que vous voulez conserver.",
+  "accroche": "Un salaire rassure, mais l'envie d'indépendance grandit : ce cadre permet de tester une autre façon de travailler.",
+  "reponse": "Ce sont deux cadres différents : un salaire et un employeur d'un côté, une commission et une grande liberté d'organisation de l'autre. Le choix dépend de ce que vous voulez conserver.",
   "fil": "Salarié ou apporteur",
   "illustration": {
     "nom": "balance",
@@ -64,6 +65,7 @@
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
+        "dessin": "agenda",
         "sources": [
           {
             "type": "plan12A",
@@ -86,8 +88,8 @@
           }
         ],
         "paragraphes": [
-          "Comme apporteur, personne ne vous fixe d'agenda. Vous décidez si vous signalez une entreprise cette semaine, ce trimestre ou jamais.",
-          "Cette liberté a une contrepartie : aucune présence payée, aucune paie régulière, aucun congé rémunéré par Axion-IA.com. Ce cadre ne remplace pas un salaire du jour au lendemain.",
+          "Comme apporteur, personne ne fixe votre agenda : vous signalez une entreprise quand vous le souhaitez.",
+          "Ce cadre complète un salaire sans le remplacer d'emblée. La commission suit les ventes payées par les entreprises que vous présentez.",
           "Si vous gardez votre poste en parallèle, votre contrat de travail reste à relire. Information générale, pas un conseil."
         ]
       }
@@ -120,7 +122,7 @@
             "titre": "Apporteur chez Axion-IA.com",
             "points": [
               "La commission naît du paiement complet du client.",
-              "Aucun montant n'est promis : sans vente, rien n'est dû.",
+              "Elle suit les ventes des entreprises que vous présentez.",
               "La société établit la facture à votre nom."
             ]
           },
@@ -137,11 +139,11 @@
     },
     {
       "id": "perte",
-      "intertitre": "Que perd-on en quittant le salariat ?",
-      "accent": "perd",
+      "intertitre": "Comment préparer le passage vers l'indépendance ?",
+      "accent": "passage",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -157,9 +159,11 @@
             "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
           }
         ],
-        "paragraphes": [
-          "Un salaire régulier, d'abord : la commission seule ne le remplace pas. Un départ se prépare à tête reposée, en comptant tout ce que votre emploi vous apporte.",
-          "Regardez aussi vos droits sociaux et votre couverture : les organismes publics les détaillent. Commencer à côté de son poste, quand le contrat de travail le permet, évite un saut sans filet."
+        "points": [
+          "Comptez tout ce que votre emploi vous apporte avant de décider.",
+          "Vérifiez vos droits sociaux et votre couverture auprès des organismes publics.",
+          "Commencez à côté de votre poste, si votre contrat de travail le permet.",
+          "Lisez le contrat d'apporteur et relisez le vôtre."
         ]
       }
     },
@@ -192,8 +196,8 @@
     },
     {
       "id": "structures",
-      "intertitre": "Quels contacts un ancien du terrain garde-t-il ?",
-      "accent": "contacts",
+      "intertitre": "Quelles entreprises un ancien du terrain peut-il présenter ?",
+      "accent": "ancien du terrain",
       "fond": "sable",
       "bloc": {
         "type": "exemples",
@@ -206,18 +210,39 @@
         "exemples": [
           {
             "titre": "Un distributeur de matériel médical",
-            "texte": "Tournées, commandes et suivi après-vente : des informations à ressaisir souvent.",
-            "taille": "pme"
+            "texte": "Ses tournées, ses commandes et son suivi après-vente demandent souvent de ressaisir les mêmes informations, du carnet du visiteur jusqu'au logiciel.",
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une société d'économie mixte",
-            "texte": "Dossiers d'aménagement et réunions à préparer, portés par une petite équipe.",
-            "taille": "association-collectivite"
+            "texte": "Une petite équipe y prépare les dossiers d'aménagement, les réunions avec les élus et les comptes rendus qui suivent.",
+            "taille": "association-collectivite",
+            "dessin": "relais"
+          },
+          {
+            "titre": "Une entreprise d'installation frigorifique",
+            "texte": "Le chargé d'affaires y rassemble plans, relevés et prix fournisseurs avant chaque chiffrage, puis relance les clients un par un.",
+            "taille": "pme",
+            "dessin": "atelier"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Faut-il quitter votre poste pour essayer ?",
+    "accent": "essayer",
+    "espace": "Si votre contrat de travail le permet, l'espace accueille vos déclarations à votre rythme, sans objectif ni agenda imposé.",
+    "pageWeb": "Sur une page web à votre nom, cette activité personnelle reste nettement séparée de la marque de votre employeur.",
+    "carte": "Réservez la carte à imprimer aux contacts que vos engagements salariés vous autorisent à présenter, et à eux seuls."
+  },
+  "premierClient": {
+    "intertitre": "Comment débuter hors de son emploi ?",
+    "accent": "hors de son emploi",
+    "connaissances": "Tournez-vous vers vos relations privées : anciens camarades, amis dirigeants, voisins. Les clients de votre employeur restent en dehors.",
+    "visites": "Sur votre temps personnel, visitez des entreprises sans lien avec votre poste. Votre aisance commerciale et un flyer suffisent pour engager la conversation."
+  },
   "questionsIntertitre": "Que se demande un commercial avant de trancher ?",
   "questions": [
     {
@@ -246,6 +271,69 @@
           "citation": "ni à une clause de non-concurrence ou d'exclusivité"
         }
       ]
+    },
+    {
+      "question": "Un commercial salarié peut-il aussi être apporteur d'affaires à côté ?",
+      "reponse": "Cela dépend de votre contrat de travail et de ses clauses. Relisez-les et demandez un accord écrit si besoin ; votre employeur et ses clients restent hors de vos présentations.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un apporteur d'affaires comparé à un commercial salarié ?",
+      "reponse": "Le salaire est fixé par contrat de travail ; l'apporteur touche, à titre indicatif, selon le contrat, {{commission}} HT par Journée IA payée et {{taux}} des mises en service payées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Quel statut faut-il à un ancien commercial pour devenir apporteur ?",
+      "reponse": "Un numéro SIREN valide et actif pour signer le contrat, quelle que soit la forme choisie. Un comptable ou une chambre consulaire peut vous aider à la choisir.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un commercial expérimenté apporte-t-il des affaires sans vendre lui-même ?",
+      "reponse": "Oui, vous présentez l'entreprise et Axion-IA.com chiffre, négocie et réalise. Votre expérience sert à repérer le bon interlocuteur et à obtenir son accord.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
     }
   ],
   "liens": [
@@ -270,7 +358,7 @@
   "appel": {
     "intertitre": "Vous pesez les deux cadres ?",
     "accent": "pesez",
-    "texte": "Posez vos questions au rendez-vous, avec notre contrat sous les yeux."
+    "texte": "Prenez rendez-vous et comparez les deux cadres, notre contrat sous les yeux."
   },
   "avantages": [],
   "droit": [
@@ -280,5 +368,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un salarié peut-il jouer les challenges ?",
+    "accent": "challenges",
+    "texte": "Devenu apporteur, vous jouez librement chaque challenge ouvert, selon son règlement. Des Journées IA facturées puis payées par le client peuvent alors vous donner une prime en plus de la commission, sans objectif à tenir."
+  }
 }

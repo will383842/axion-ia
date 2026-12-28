@@ -186,6 +186,11 @@ export function creerPrisma(e: Etat) {
     challengeApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.challenges, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const l = filtre(e.challenges, a.where);
+        for (const r of l) Object.assign(r, a.data);
+        return { count: l.length };
+      },
     },
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
@@ -247,6 +252,8 @@ export function creerPrisma(e: Etat) {
         return a.data;
       },
     },
+    // Lot 5-D12 : aucune décision à la main dans ces scénarios.
+    challengeDecisionJournee: { findMany: async () => [] },
     venteOrigine: {
       updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const l = filtre(e.origines ?? [], a.where);

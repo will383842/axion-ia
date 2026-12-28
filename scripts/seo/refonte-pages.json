@@ -161,7 +161,7 @@
       "motif": "^/fr/implantations/[^/]+/[^/]+$"
     },
     "prestation-ville": {
-      "exclu": "pages service × ville en noindex (décision du 18/11)"
+      "motif": "^/fr/audit/par-ville/[^/]+$"
     },
     "legal": {
       "chemin": "/fr/conditions-generales"
@@ -308,6 +308,9 @@
       "exclu": "espace connecté, noindex voulu"
     },
     "espace-ressources": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "espace-client": {
       "exclu": "espace connecté, noindex voulu"
     },
     "verifier-attestation": {

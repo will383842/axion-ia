@@ -10,6 +10,8 @@ export const TEXTES_ENTREPRISES = {
   etiquetteOnglets: "Dans cette rubrique",
   ongletDeclarations: "Vos déclarations",
   ongletDemandes: "Demandes reçues",
+  ongletTrouver: "Trouver",
+  ongletEchanges: "Mes échanges",
 
   declarer: "Déclarer une entreprise",
   etiquetteResume: "Résumé de mes entreprises",
@@ -33,6 +35,7 @@ export const TEXTES_ENTREPRISES = {
   commission: "Commission",
   commissionDue: (montant: string) => `Commission due ${montant}`,
   commissionVersee: (montant: string) => `Commission versée ${montant}`,
+  commissionSuspendue: "Commission suspendue",
   /** Statuts sans montant : le statut en toutes lettres, jamais un chiffre. */
   commissionSansMontant: {
     annulee: "Commission annulée",

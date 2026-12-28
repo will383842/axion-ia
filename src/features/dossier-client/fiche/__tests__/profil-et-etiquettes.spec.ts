@@ -8,6 +8,9 @@ vi.mock("@/features/dossier-client/message-affichable", () => ({
   MessagePourWill: class extends Error {},
 }));
 
+const retirer = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock("../../couper-acces-espace-client", () => ({ retirerMembresEspaceClient: retirer }));
+
 import { ajouterEtiquette, retirerEtiquette } from "../etiquettes";
 import { archiver, definirResponsable, desarchiver, lireProfil } from "../profil";
 
@@ -74,10 +77,12 @@ function fausseBase() {
       }),
     },
   };
+  Object.assign(db, { $transaction: async (f: (tx: unknown) => unknown) => f(db) });
   return { db: db as never, profils, etiquettes, brut: db };
 }
 
 beforeEach(() => {
+  retirer.mockClear();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-30T10:00:00Z"));
 });
@@ -107,6 +112,9 @@ describe("archivage", () => {
         acteur: SUPER,
       }),
     ).toBe("fait");
+    expect(retirer.mock.calls).toEqual([
+      [expect.anything(), { clientId: CLIENT }, "fiche_archivee", SUPER.userId],
+    ]);
     expect(profils.get(CLIENT)).toEqual({
       responsableLabel: "Camille",
       archiveLe: new Date("2026-10-30T10:00:00Z"),

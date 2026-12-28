@@ -43,11 +43,22 @@ import {
   LIBELLE_BOUTON,
   PAGE_WEB,
   PRIMES,
+  PROFILS,
   RESERVATION,
   STATUT_PIED,
   SURTITRE,
+  TAUX_MISE_EN_SERVICE,
+  UN_OU_DIX,
+  type QuestionApporteur,
 } from "./contenu-2027";
-import { ICONES_COMMENCER, IllustrationHero, SCENES_ETAPES } from "./visuels";
+import {
+  ICONE_MISE_EN_SERVICE,
+  ICONES_COMMENCER,
+  IllustrationHero,
+  SCENES_ETAPES,
+  SCENES_PROFILS,
+  SCENES_UN_OU_DIX,
+} from "./visuels";
 
 /** Emplacement d'un bouton de réservation dans la page. */
 export type Place = "haut" | "bas" | "mobile";
@@ -61,6 +72,8 @@ export interface ReglagesCorpsApporteurs {
   depuis: Readonly<Record<Place, string>>;
   /** Données structurées de la page : la principale seulement (une annexe n'en émet pas). */
   donnees?: ReactNode;
+  /** Questions affichées ; absentes : celles de la page principale. */
+  questions?: ReadonlyArray<QuestionApporteur>;
   /** Fil d'Ariane : la principale seulement. */
   fil?: ReactNode;
 }
@@ -148,6 +161,7 @@ function Duo({
 export function CorpsCommunApporteurs2027({
   depuis,
   donnees = null,
+  questions = FAQ,
   fil = null,
 }: ReglagesCorpsApporteurs) {
   return (
@@ -192,36 +206,44 @@ export function CorpsCommunApporteurs2027({
         </div>
       </section>
 
-      {/* 2. Comment ça marche */}
-      <Section fond="mocha" id="comment" etiquette="lap-t-comment">
-        <Titre niveau={2} id="lap-t-comment" texte={COMMENT.titre} />
-        <ol className="lap-etapes">
-          {COMMENT.etapes.map((e, i) => (
-            <li key={e.titre}>
-              {SCENES_ETAPES[i]}
-              <span className="lap-num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <div>
-                <h3>{e.titre}</h3>
-                <p className="lap-d">{e.texte}</p>
-              </div>
-            </li>
+      {/* 2. Une ou dix Journées IA payées : la condition est DANS chaque carte (exception charte : B3 à deux chiffres,
+          plus un taux posé à part) */}
+      <Section fond="sable" id="un-ou-dix" etiquette="lap-t-un-ou-dix">
+        <Titre niveau={2} id="lap-t-un-ou-dix" texte={UN_OU_DIX.titre} />
+        <div className="lap-ud">
+          {UN_OU_DIX.cartes.map((c) => (
+            <article key={c.id} className={`lap-ud-c lap-ud-c--${c.id}`} data-carte={c.id}>
+              {SCENES_UN_OU_DIX[c.id]}
+              <h3>{c.titre}</h3>
+              {c.montant ? (
+                <p className="lap-ud-n">
+                  {c.montant}
+                  <small> HT</small>
+                </p>
+              ) : null}
+              <p className="lap-ud-cond">{c.condition}</p>
+              <p className="lap-ud-mention">{c.mention}</p>
+            </article>
           ))}
-        </ol>
-      </Section>
-
-      {/* 3. Votre page web */}
-      <Section fond="peche" id="page-web" etiquette="lap-t-page">
-        <Titre niveau={2} id="lap-t-page" texte={PAGE_WEB.titre} />
-        <p className="lap-lead2">
-          <span className="lap-m">{PAGE_WEB.court}</span>
-          <span className="lap-d">{PAGE_WEB.long}</span>
+          {TAUX_MISE_EN_SERVICE ? (
+            <aside className="lap-ud-c lap-ud-c--part" data-carte="mise-en-service">
+              {ICONE_MISE_EN_SERVICE}
+              <h3>{UN_OU_DIX.miseEnService.titre}</h3>
+              <p className="lap-ud-n">{TAUX_MISE_EN_SERVICE}</p>
+              <p className="lap-ud-cond">{UN_OU_DIX.miseEnService.condition}</p>
+              <p className="lap-ud-mention">{UN_OU_DIX.cartes[0]!.mention}</p>
+            </aside>
+          ) : null}
+        </div>
+        <p className="lap-detail">{UN_OU_DIX.regle}</p>
+        <p className="lap-rythme">
+          {UN_OU_DIX.rythme.avant}
+          <b>{UN_OU_DIX.rythme.fort}</b>
+          {UN_OU_DIX.rythme.apres}
         </p>
-        <Duo tel={CAPTURES.pageTel} pc={CAPTURES.pageBureau} legende={PAGE_WEB.legende} />
       </Section>
 
-      {/* 4. Les primes */}
+      {/* 3. Les primes et les challenges, sans montant ni palier */}
       <Section fond="safran" id="primes" etiquette="lap-t-primes">
         <Titre niveau={2} id="lap-t-primes" texte={PRIMES.titre} />
         <p className="lap-lead2">
@@ -248,7 +270,59 @@ export function CorpsCommunApporteurs2027({
         <Duo tel={CAPTURES.primesTel} pc={CAPTURES.primesBureau} legende={PRIMES.legende} inverse />
       </Section>
 
-      {/* 5. Votre espace */}
+      {/* 4. Trois profils */}
+      <Section id="profils" etiquette="lap-t-profils">
+        <Titre niveau={2} id="lap-t-profils" texte={PROFILS.titre} />
+        <ul className="lap-cartes lap-profils">
+          {PROFILS.cartes.map((c, i) => (
+            <li key={c.titre} className="lap-carte">
+              {SCENES_PROFILS[i]}
+              <h3>{c.titre}</h3>
+              <p className="lap-ct">{c.texte}</p>
+            </li>
+          ))}
+        </ul>
+        {liensComprendre()
+          .filter((l) => l.href.endsWith(`/${PROFILS.guide}`))
+          .map((l) => (
+            <p key={l.href} className="lap-lien">
+              <Link href={l.href} prefetch={false}>
+                {PROFILS.lien}
+              </Link>
+            </p>
+          ))}
+      </Section>
+
+      {/* 5. Comment ça marche */}
+      <Section fond="mocha" id="comment" etiquette="lap-t-comment">
+        <Titre niveau={2} id="lap-t-comment" texte={COMMENT.titre} />
+        <ol className="lap-etapes">
+          {COMMENT.etapes.map((e, i) => (
+            <li key={e.titre}>
+              {SCENES_ETAPES[i]}
+              <span className="lap-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3>{e.titre}</h3>
+                <p className="lap-d">{e.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {/* 6. Votre page web */}
+      <Section fond="peche" id="page-web" etiquette="lap-t-page">
+        <Titre niveau={2} id="lap-t-page" texte={PAGE_WEB.titre} />
+        <p className="lap-lead2">
+          <span className="lap-m">{PAGE_WEB.court}</span>
+          <span className="lap-d">{PAGE_WEB.long}</span>
+        </p>
+        <Duo tel={CAPTURES.pageTel} pc={CAPTURES.pageBureau} legende={PAGE_WEB.legende} />
+      </Section>
+
+      {/* 7. Votre espace */}
       <Section fond="sable" id="espace" etiquette="lap-t-espace">
         <Titre niveau={2} id="lap-t-espace" texte={ESPACE.titre} />
         <p className="lap-lead2">
@@ -258,7 +332,7 @@ export function CorpsCommunApporteurs2027({
         <Duo tel={CAPTURES.espaceTel} pc={CAPTURES.espaceBureau} legende={ESPACE.legende} />
       </Section>
 
-      {/* 6. La commission (montant public seulement si l'interrupteur R7 le permet) */}
+      {/* 8. La commission (montant public seulement si l'interrupteur R7 le permet) */}
       <Section fond="brique" id="commission" etiquette="lap-t-commission">
         <Titre niveau={2} id="lap-t-commission" texte={COMMISSIONS.titre} />
         {COMMISSION_VISIBLE ? (
@@ -282,7 +356,7 @@ export function CorpsCommunApporteurs2027({
         ))}
       </Section>
 
-      {/* 7. Pour commencer, questions */}
+      {/* 9. Pour commencer, questions */}
       <Section id="commencer" etiquette="lap-t-commencer">
         <Titre niveau={2} id="lap-t-commencer" texte={COMMENCER.titre} />
         <ul className="lap-trois">
@@ -296,7 +370,7 @@ export function CorpsCommunApporteurs2027({
         <p className="lap-detail lap-detail--sombre">{COMMENCER.statut}</p>
         <div className="lap-faq">
           <h3 className="lap-faq-t">{FAQ_TITRE}</h3>
-          <FaqListe id="faq-apporteurs" questions={FAQ} />
+          <FaqListe id="faq-apporteurs" questions={questions} />
         </div>
         {liensComprendre().map((l) => (
           <p key={l.href} className="lap-lien">
@@ -307,7 +381,7 @@ export function CorpsCommunApporteurs2027({
         ))}
       </Section>
 
-      {/* 8. Appel final */}
+      {/* 10. Appel final */}
       <Section fond="mocha" id="devenir" etiquette="lap-t-fin">
         <div className="lap-final">
           <Titre niveau={2} id="lap-t-fin" texte={APPEL_FINAL.titre} />

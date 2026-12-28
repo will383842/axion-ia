@@ -11,13 +11,14 @@
  * - aucune donnée personnelle dans le contenu, aucun identifiant interne.
  */
 
+import { versementMensuelActif } from "../interrupteur-versement-mensuel";
 import {
   LIBELLE_PARRAINAGE,
   aVirerPartielCents,
   echeancePaiement,
   jourParis,
 } from "../autofacture-donnees";
-import { precisionDePrime } from "../prime-challenge";
+import { estPrimeChallenge, precisionDePrime } from "../prime-challenge";
 import { PALIERS_FORMATION } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
@@ -282,7 +283,10 @@ function ligneDe(
             date: c.factureClientDate ? jour(c.factureClientDate) : null,
           },
     encaissementIntegralLe:
-      sansCommande || !c.encaissementIntegralAt ? null : jour(c.encaissementIntegralAt),
+      // Pour une prime, cette date ne sert qu'à l'échéance : aucun client n'a payé « ce jour-là ».
+      sansCommande || estPrimeChallenge(c) || !c.encaissementIntegralAt
+        ? null
+        : jour(c.encaissementIntegralAt),
     baseHtCents: sansCommande ? null : c.factureHtCents,
     prixPublicHtCents: sansCommande ? null : c.prixPublicHtCents,
     regle,
@@ -290,6 +294,19 @@ function ligneDe(
     versionContrat: anomalies && c.versionContrat ? `Contrat v${c.versionContrat}` : null,
     parrainage: parrain,
   };
+}
+
+/**
+ * L'échéance fixée au contrôle d'une facture reçue ; sinon celle figée sur la pièce (art. 5.4) ;
+ * sinon celle du contrat ; sinon celle de l'autofacture.
+ */
+function echeanceDe(ctx: Contexte, c: CommissionLue): Date {
+  return (
+    c.recue?.echeanceLe ??
+    ctx.pieces.get(c.autofactureNumero ?? "")?.echeanceAt ??
+    c.echeanceContrat ??
+    echeancePaiement(emission(c), c.encaissementIntegralAt)
+  );
 }
 
 /** A : commissions facturées (autofacture émise) dans `[debut, fin[`. */
@@ -321,7 +338,7 @@ function facturees(ctx: Contexte, debut: Date, fin: Date) {
           ? { code: "versee", verseeLe: jour(c.verseeAt!) }
           : {
               code: "facturee",
-              echeanceLe: jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt)),
+              echeanceLe: jourEcheance(echeanceDe(ctx, c)),
             },
       },
       ctx.anomalies,
@@ -423,10 +440,15 @@ function cumulVire(ctx: Contexte, numero: string, t: Date): number {
   const suspendues = payables.filter((c) => !(c.verseeAt !== null && c.verseeAt < t));
   // La neutralisation d'une ligne retenue n'est pas une reprise à déduire : la ligne retenue est
   // déjà dans `suspendues` (la déduire aussi ici la retirerait deux fois du viré).
+  // Versement mensuel : l'avoir d'une ligne pas encore virée n'a pas été déduit du virement.
+  const attendent = new Set(
+    versementMensuelActif() ? suspendues.map((c) => `${PREFIXE_PALIER_REPRISE}${c.id}`) : [],
+  );
   const reprises = toutes.filter(
     (c) =>
       c.avoirNumero !== null &&
       !estNeutralisation(c) &&
+      !(c.palier && attendent.has(c.palier) && !(c.verseeAt !== null && c.verseeAt < t)) &&
       (ctx.pieces.get(c.avoirNumero) === undefined || ctx.pieces.get(c.avoirNumero)!.emiseAt < t),
   );
   const facture = ctx.pieces.get(numero);
@@ -486,8 +508,8 @@ function virements(ctx: Contexte, debut: Date, fin: Date): VirementReleve[] {
 
 // ── Report à la coupure ─────────────────────────────────────────────────────────────────────────
 
-function minEcheance(courante: string, c: CommissionLue): string {
-  const e = jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt));
+function minEcheance(ctx: Contexte, courante: string, c: CommissionLue): string {
+  const e = jourEcheance(echeanceDe(ctx, c));
   return e < courante ? e : courante;
 }
 
@@ -529,7 +551,10 @@ function report(ctx: Contexte, preparationAt: Date) {
   for (const c of ctx.commissions) {
     if (c.autofactureNumero === null || c.avoirNumero === null || c.statut === "annulee") continue;
     if (!((ctx.pieces.get(c.avoirNumero)?.emiseAt ?? emission(c)) < coupure)) continue;
-    if (estNeutralisation(c)) {
+    // Versement mensuel : un avoir partiel émis avant la coupure et soldé APRÈS (le reste annulé
+    // ensuite) était encore, à la coupure, une réduction à déduire et non une neutralisation.
+    const soldeeApres = versementMensuelActif() && c.verseeAt !== null && c.verseeAt >= coupure;
+    if (estNeutralisation(c) && !soldeeApres) {
       neutralisees.add(c.palier!.slice(PREFIXE_PALIER_REPRISE.length));
     } else if (!(c.verseeAt !== null && c.verseeAt < coupure)) {
       reprisesImputees.set(c.autofactureNumero, [
@@ -559,7 +584,7 @@ function report(ctx: Contexte, preparationAt: Date) {
       sortieD1.set(c.autofactureNumero, {
         ...cur,
         emiseLe: jourEmission < cur.emiseLe ? jourEmission : cur.emiseLe,
-        echeanceLe: minEcheance(cur.echeanceLe, c),
+        echeanceLe: minEcheance(ctx, cur.echeanceLe, c),
         nbLignes: cur.nbLignes + 1,
         htCents: cur.htCents + (c.montantCents ?? 0),
       });
@@ -567,7 +592,7 @@ function report(ctx: Contexte, preparationAt: Date) {
       sortieD1.set(c.autofactureNumero, {
         pieceNumero: c.autofactureNumero,
         emiseLe: jour(emission(c)),
-        echeanceLe: jourEcheance(echeancePaiement(emission(c), c.encaissementIntegralAt)),
+        echeanceLe: jourEcheance(echeanceDe(ctx, c)),
         nbLignes: 1,
         htCents: c.montantCents ?? 0,
       });
@@ -690,6 +715,7 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
     facturees: a,
     avoirs: b,
     virements: c,
+    ...(entree.aVerser ? { aVerser: entree.aVerser } : {}),
     sousTotaux: {
       facturees: { nb: enCours.length, htCents: somme(enCours.map((l) => l.montantHtCents)) },
       versees: { nb: versees.length, htCents: somme(versees.map((l) => l.montantHtCents)) },
@@ -713,7 +739,49 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
       vireTtcCents: somme(cAn.map((v) => v.montantTtcCents)),
     },
   };
-  return { contenu, anomalies };
+  return { contenu: avecNumerosRecus(contenu, commissions), anomalies };
+}
+
+/**
+ * Facture reçue de la personne : le relevé porte SON numéro, jamais notre référence. Le calcul reste fait sur
+ * la référence ; sans facture reçue, le contenu est identique au champ près (empreinte comprise).
+ */
+function avecNumerosRecus(
+  contenu: ContenuReleveV1,
+  commissions: readonly CommissionLue[],
+): ContenuReleveV1 {
+  const numeros = new Map(
+    commissions.flatMap((c) =>
+      c.recue && c.autofactureNumero ? [[c.autofactureNumero, c.recue.numero] as const] : [],
+    ),
+  );
+  if (numeros.size === 0) return contenu;
+  const de = (n: string) => numeros.get(n) ?? n;
+  const recue = (n: string) => (numeros.has(n) ? { recue: true as const } : {});
+  return {
+    ...contenu,
+    facturees: {
+      lignes: contenu.facturees.lignes.map((l) => ({
+        ...l,
+        pieceNumero: de(l.pieceNumero),
+        renvoiDecompte: l.renvoiDecompte && de(l.renvoiDecompte),
+      })),
+      pieces: contenu.facturees.pieces.map((p) => ({ ...p, numero: de(p.numero) })),
+    },
+    virements: contenu.virements.map((v) => ({
+      ...v,
+      reference: de(v.reference),
+      ...recue(v.reference),
+    })),
+    report: {
+      ...contenu.report,
+      facturesNonVirees: contenu.report.facturesNonVirees.map((f) => ({
+        ...f,
+        pieceNumero: de(f.pieceNumero),
+        ...recue(f.pieceNumero),
+      })),
+    },
+  };
 }
 
 /** Totaux dénormalisés pour les statistiques (lus sur le contenu, jamais pour réémettre). */

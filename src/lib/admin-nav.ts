@@ -615,7 +615,8 @@ function apporteursEnSeptEntrees(
   if (o.rubriqueOuverte === false) {
     const ouvertes = nouveau.filter((i) => i.href === H.pilotage || i.href === H.challenges);
     // Un autre groupe peut pointer vers la rubrique : ces lignes sortent aussi.
-    const dehors = (i: AdminNavItem) => !i.href.startsWith(H.apporteurs);
+    const dehors = (i: AdminNavItem) =>
+      !i.href.startsWith(H.apporteurs) && i.href !== `${base}/tunnels/apporteurs`;
     return [
       ...sans.slice(0, premier).filter(dehors),
       ...ouvertes,
@@ -626,7 +627,10 @@ function apporteursEnSeptEntrees(
   // Ce qui sort du rail : rattaché à l'entrée qui le contient (Relevés → Argent, le reste → Candidats).
   const rattaches = socle
     .filter((i) => i.group === "apporteurs" && !dansLeRail.has(i.href) && i.href !== H.challenges)
-    .filter((i) => o.trameOuverte !== false || i.href !== `${base}/imprimes/trame-apporteur`)
+    .filter(
+      (i) =>
+        o.trameOuverte !== false || i.href !== `${base}/imprimes/${ID_TRAME_ECHANGE_APPORTEUR}`,
+    )
     .map((i) => ({ ...i, parent: i.href === H.releves ? H.argent : H.candidats }));
   return [...sans.slice(0, premier), ...nouveau, ...rattaches, ...sans.slice(premier)];
 }

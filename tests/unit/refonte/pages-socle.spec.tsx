@@ -80,6 +80,7 @@ describe("interrupteur des pages", () => {
       "landing-annonce",
       "retrouvez",
       "espace-ressources",
+      "espace-client",
       "verifier-attestation",
       "questionnaire-client",
       "desabonnement",
@@ -152,6 +153,8 @@ describe("interrupteur des pages", () => {
       "porte-apporteur",
       // Lot 12 :
       "landing-qr",
+      // Lot 13 :
+      "portail",
       // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
       "carrieres",
       "carriere-offre",
@@ -169,6 +172,10 @@ describe("interrupteur des pages", () => {
       // Lot 6 :
       "interventions",
       "actualites",
+      // Dernier allumage : régions, villes et prestations par ville.
+      "region",
+      "ville",
+      "prestation-ville",
     ];
     // Les clés « ancienne » ne sont pas figées ici : elles se dérivent de pages.ts (toute clé hors liste).
     const cles = Object.keys(REFONTE.pages);

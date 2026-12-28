@@ -42,6 +42,7 @@ import {
 import { etatConfirmationCommande } from "@/server/qualiopi/devis/confirmation-commande";
 import { signatureClientDuDevis } from "@/server/qualiopi/devis/signature-client-du-devis";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignature } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { DevisSuiviLivraison } from "@/components/admin/qualiopi/DevisSuiviLivraison";
 import { peutDemarrerLivraison, peutMarquerLivre } from "@/server/qualiopi/devis/suivi-livraison";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -72,6 +73,7 @@ import { libelleReglementDevis } from "@/server/qualiopi/devis/libelles-reglemen
 import { prisma } from "@/lib/prisma";
 import {
   factureEteinteSansPaiement,
+  htCompteSurDevisCents,
   SELECT_FACTURE_LIEE_DEVIS,
 } from "@/server/qualiopi/financements/facture-vivante";
 import { lireCanalEmission } from "@/server/qualiopi/devis/canal-emission";
@@ -248,7 +250,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   });
   // Même filtre que l'action : une facture non payée annulée par avoir ne compte plus.
   const comptees = facturesLiees.filter((f) => !factureEteinteSansPaiement(f));
-  const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
+  const dejaFactureHtCents = comptees.reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
 
   // Devis à formules : palier d'échéancier suivant (pré-remplit le bloc de facturation).
   // Inerte interrupteur éteint ou sans offre/formule retenue : le bloc reste celui d'avant.
@@ -1004,6 +1006,10 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           <DevisContresignature
             documentGenereId={devis.documentGenereId}
             organismeNom={identiteOrganisme.raisonSociale}
+            mention={mentionContresignature(
+              { type: "devis", numero: devis.numero, numeroDevis: devis.numero },
+              identiteOrganisme.raisonSociale,
+            )}
             contresignerAction={contresignerPieceAction}
           />
         )}
@@ -1244,7 +1250,11 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
                 <li key={f.numero}>
                   {f.numero} — <span className="tabular-nums">{formatEur(f.montantHtCents)}</span>{" "}
                   HT
-                  {factureEteinteSansPaiement(f) ? " — annulée par avoir" : ""}
+                  {factureEteinteSansPaiement(f)
+                    ? " — annulée par avoir"
+                    : htCompteSurDevisCents(f) !== f.montantHtCents
+                      ? ` — compte pour ${formatEur(htCompteSurDevisCents(f))} HT après avoir`
+                      : ""}
                 </li>
               ))}
             </ul>

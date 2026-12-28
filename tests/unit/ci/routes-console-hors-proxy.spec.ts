@@ -35,6 +35,24 @@ const publiques = toutes.filter((p) => !estConsole(p));
 
 /** Routes publiques qui ont leur propre contrôle d'accès (jeton, cookie, locale dans la requête). */
 const EXCEPTIONS_PUBLIQUES: Record<string, string> = {
+  // Espace client (ADR 0086) : `refuserSiFerme(locale)`, en tête, n'admet que « fr » (404 sinon). Garde :
+  // `src/server/espace-client/__tests__/gardes-de-source.spec.ts`.
+  "src/app/[locale]/espace-client/acces/[jeton]/route.ts": "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/acces/valider/route.ts": "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/compte/acces/confirmer/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis Responsable relu sous verrou",
+  "src/app/[locale]/espace-client/compte/acces/inviter/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis Responsable relu sous verrou",
+  "src/app/[locale]/espace-client/compte/acces/renvoyer/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis Responsable relu sous verrou",
+  "src/app/[locale]/espace-client/compte/acces/retirer/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis Responsable relu sous verrou",
+  "src/app/[locale]/espace-client/demander-acces/envoi/route.ts":
+    "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/pieces/[genre]/[id]/route.ts":
+    "locale « fr » seule, refuserSiFerme, puis session et périmètre relus en base",
+  "src/app/[locale]/espace-client/quitter/route.ts": "locale « fr » seule, refuserSiFerme",
+  "src/app/[locale]/espace-client/quitter/partout/route.ts": "locale « fr » seule, refuserSiFerme",
   "src/app/[locale]/espace-ressources/telecharger/[versionId]/route.ts":
     "session destinataire (signature + base) puis périmètre",
   "src/app/[locale]/galerie/[slug]/telecharger/route.ts":

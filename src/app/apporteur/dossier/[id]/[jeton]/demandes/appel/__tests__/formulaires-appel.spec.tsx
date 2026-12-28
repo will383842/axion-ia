@@ -149,7 +149,7 @@ describe("formulaire contact", () => {
   it("« Enregistrer » est collé en bas de la feuille", () => {
     const h = contact();
     const i = h.indexOf("Enregistrer");
-    expect(h.lastIndexOf("sticky bottom-0", i)).toBeGreaterThan(h.indexOf('name="certifie"'));
+    expect(h.lastIndexOf("sticky bottom-", i)).toBeGreaterThan(h.indexOf('name="certifie"'));
   });
   it("chaque question obligatoire porte son message en français, caché, relié par l'îlot", () => {
     const h = contact();

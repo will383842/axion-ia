@@ -39,7 +39,15 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTraces } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { dechiffrerParole } from "@/lib/chiffrer-parole";
 
 import type { Tx } from "./base";
@@ -103,6 +111,8 @@ const NOMS_TABLES: Readonly<Record<string, string>> = {
   audit_terrain_rapports: "rapport(s) d'audit sur place",
   emails_manuels: "e-mail(s) écrit(s) à la main",
   emails_manuels_pieces_jointes: "pièce(s) jointe(s) d'e-mail(s) écrit(s) à la main",
+  // ADR 0086 : la trace de qui avait accès se garde 12 mois ; elle bloque aussi le retrait d'une personne.
+  espace_client_membres: "accès, en cours ou retiré(s), à l'espace client",
 };
 
 const nomTable = (t: string) => NOMS_TABLES[t.replace(/"/g, "")] ?? `table ${t}`;
@@ -634,25 +644,43 @@ export async function supprimerManuellement(
       motif: "Cette validation ne vaut pas pour cette suppression : recommencez.",
     };
   }
-  // Client retiré : une trace par contact, seulement s'il est déjà opposé ou effacé.
-  const traces =
-    args.type === "client"
-      ? await preparerTraces(
-          (
-            await base.$transaction(async (t) =>
-              (t as Tx).clientContact.findMany({
-                where: { clientId: args.id },
-                select: { id: true },
-              }),
-            )
-          ).map((c) => ({
-            depart: { contactId: c.id },
-            regle: "si_interdite" as const,
-            origine: "retrait_client",
-            cibleId: c.id,
-          })),
-        )
-      : [];
+  // Client ou rencontre retirés : une trace par contact, seulement s'il est déjà opposé ou effacé.
+  // La participation d'une rencontre peut être le seul lien vers une ancienne adresse.
+  const contacts =
+    args.type === "questionnaire"
+      ? []
+      : await base.$transaction(async (t) =>
+          args.type === "client"
+            ? (
+                await (t as Tx).clientContact.findMany({
+                  where: { clientId: args.id },
+                  select: { id: true },
+                })
+              ).map((c) => c.id)
+            : (
+                await (t as Tx).rencontreParticipant.findMany({
+                  where: { rencontreId: args.id, contactId: { not: null } },
+                  select: { contactId: true },
+                })
+              ).flatMap((p) => p.contactId ?? []),
+        );
+  let traces: LigneTrace[][] = [];
+  if (args.type !== "questionnaire") {
+    try {
+      traces = await preparerTraces(
+        [...new Set(contacts)].map((id) => ({
+          depart: { contactId: id },
+          regle: "si_interdite" as const,
+          origine: args.type === "client" ? "retrait_client" : "retrait_rencontre",
+          cibleId: id,
+          sansSuivi: "refuser" as const,
+        })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("suppression à la main", err);
+      return { ok: false, motif: MESSAGE_MENAGE_REFUSE };
+    }
+  }
   return base.$transaction(
     async (t): Promise<ResultatSuppression> => {
       const tx = t as Tx;
@@ -694,6 +722,7 @@ export async function supprimerManuellement(
         });
         compter(await tx.questionnaireAvantAudit.deleteMany({ where: { id: { in: qids } } }));
       }
+      await ecrireTrace(tx, traces.flat());
       const rids = p.rencontreIds;
       if (rids.length > 0) {
         // Participants et suivi de rendez-vous suivent par la cascade de la base (liste blanche).
@@ -706,7 +735,6 @@ export async function supprimerManuellement(
             where: { id: { in: p.outboxRefuseIds }, clientId: args.id, statut: "refuse" },
           });
         }
-        await ecrireTrace(tx, traces.flat());
         if (p.contactIds.length > 0) {
           await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: p.contactIds } } });
         }

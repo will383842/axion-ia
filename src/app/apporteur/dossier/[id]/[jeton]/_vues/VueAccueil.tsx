@@ -247,6 +247,7 @@ function AccueilSimple({
   rubriqueDemandes,
   commissions,
   prochainVirement,
+  annonce = null,
   virementIndisponible,
   declarations,
   pourDemarrer,
@@ -267,6 +268,8 @@ function AccueilSimple({
     echeanceLe: Date;
     montants: { htCents: number } | null;
   } | null;
+  /** Versement mensuel allumé seulement. */
+  annonce?: { htCents: number | null; quand: string } | null;
   /** La lecture des virements a échoué ou est incomplète : ne rien affirmer. */
   virementIndisponible: boolean;
   declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
@@ -294,16 +297,21 @@ function AccueilSimple({
   const aCommander = carteVisiteActive() || aDesFiches;
   const virementTexte = !commissions
     ? null
-    : prochainVirement
-      ? prochainVirement.montants === null
-        ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
-        : ACCUEIL.virement(
-            euros(prochainVirement.montants.htCents),
-            jourParis(prochainVirement.echeanceLe),
-          )
-      : virementIndisponible
-        ? ACCUEIL.virementIndisponible
-        : ACCUEIL.aucunVirement;
+    : annonce
+      ? ACCUEIL.virementAnnonce(
+          annonce.htCents === null ? null : euros(annonce.htCents),
+          annonce.quand,
+        )
+      : prochainVirement
+        ? prochainVirement.montants === null
+          ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
+          : ACCUEIL.virement(
+              euros(prochainVirement.montants.htCents),
+              jourParis(prochainVirement.echeanceLe),
+            )
+        : virementIndisponible
+          ? ACCUEIL.virementIndisponible
+          : ACCUEIL.aucunVirement;
   const dernieres = declarations.slice(0, 3);
 
   return (
@@ -396,7 +404,13 @@ function AccueilSimple({
               >
                 <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
                 <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                  {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
+                  {texteEtatAvecReste(
+                    d.etat,
+                    d.jusquAu,
+                    d.joursRestants,
+                    jourParis,
+                    d.rendezVousPris,
+                  )}
                 </span>
               </li>
             ))}
@@ -456,10 +470,22 @@ export async function VueAccueil({
                 piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
                 motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
                 avecDate={t === "vigilance"}
+                attenteLisible
               />
             );
           })}
         </ul>
+        {/* Un résilié relit son contrat signé, s'il a un fichier (sinon la route répond 404). */}
+        {dossier.statut === "resilie" &&
+        dossier.aContratSigne &&
+        espaceV10Pour(dossier.id) &&
+        contexte.mode === "apporteur" ? (
+          <p className="mt-4">
+            <a href={`${contexte.base}/contrat?dl=1`} className={`${LIEN} text-[18px]`}>
+              {TEXTES.restreintContrat}
+            </a>
+          </p>
+        ) : null}
         {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
         {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
           <p className="mt-4">
@@ -605,6 +631,7 @@ export async function VueAccueil({
         )
       : [];
     const prochainVirement = virements[0] ?? null;
+    const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
     const virementIndisponible =
       commissions && (espaceCommissions === null || !!espaceCommissions.virementsIndisponibles);
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
@@ -645,6 +672,7 @@ export async function VueAccueil({
             rubriqueDemandes={!!accueilAppel?.rubrique}
             commissions={commissions}
             prochainVirement={prochainVirement}
+            annonce={annonce}
             virementIndisponible={virementIndisponible}
             declarations={declarations}
             pourDemarrer={pourDemarrer}
@@ -872,12 +900,13 @@ export async function VueAccueil({
               {prochainVirement ? (
                 <>
                   <p>
-                    {prochainVirement.montants === null
+                    {(annonce ? annonce.htCents : (prochainVirement.montants?.htCents ?? null)) ===
+                    null
                       ? "En vérification"
-                      : `${euros(prochainVirement.montants.htCents)} HT`}
+                      : `${euros(annonce ? annonce.htCents! : prochainVirement.montants!.htCents)} HT`}
                   </p>
                   <p className="text-[14px] font-semibold">
-                    {jourParis(prochainVirement.echeanceLe)}
+                    {annonce ? annonce.quand : jourParis(prochainVirement.echeanceLe)}
                   </p>
                 </>
               ) : virementIndisponible ? (
@@ -935,7 +964,13 @@ export async function VueAccueil({
                 >
                   <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
                   <span className="text-fg-soft min-w-0 text-right text-[18px] font-semibold">
-                    {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, jourParis)}
+                    {texteEtatAvecReste(
+                      d.etat,
+                      d.jusquAu,
+                      d.joursRestants,
+                      jourParis,
+                      d.rendezVousPris,
+                    )}
                   </span>
                 </li>
               ))}

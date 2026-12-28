@@ -19,7 +19,7 @@ const clesPosables = [...poser.matchAll(/^ {10}- ([A-Z][A-Z0-9_]+)$/gm)].map((m)
 
 // Familles posables qui ne relèvent PAS du SEO. Un nouveau nom hors de ces familles doit être lisible.
 const HORS_SEO =
-  /^(RESERVATION_|EN_LOCALE_|DOSSIER_|ENREGISTREMENT_VISIO_|QUESTIONNAIRE_|RAPPORT_AVANT_AUDIT_|TELEGRAM_|CRM_|REPONSES_|OPPOSITIONS_|GUIDES_|PAGE_GUIDE_|CONFIRMATIONS_|CAS_|CONTENT_(EQUIPE|PLAN|GEN|CHAINE)_|CONTENT_PLAN_365$|CONTACTS_|SONDE_LIVRAISON_)/;
+  /^(RESERVATION_|EN_LOCALE_|DOSSIER_|ENREGISTREMENT_VISIO_|QUESTIONNAIRE_|RAPPORT_AVANT_AUDIT_|TELEGRAM_|CRM_|REPONSES_|OPPOSITIONS_|GUIDES_|PAGE_GUIDE_|CONFIRMATIONS_|CAS_|CONTENT_(EQUIPE|PLAN|GEN|CHAINE)_|CONTENT_PLAN_365$|CONTACTS_|EMAILS_NON_RANGES_|SONDE_LIVRAISON_)/;
 const CLES_SEO =
   /^(CLOUDFLARE_|GSC_|INDEXING_|PANEL_GEO_|PLAUSIBLE_|CLARITY_|SENTRY_|SEO_|GOOGLE_|BING_)/;
 
@@ -49,8 +49,13 @@ const WORKER_SEULEMENT = [
   "GSC_BOITE_ZOHO_ACCOUNT_ID",
 ];
 // Lues par la console (visites venues des IA) et par le worker (sources du site).
-// SENTRY_READ_TOKEN : la console et la tâche `sources-site` du worker le lisent (`sources-site/sentry.ts`).
-const SITE_ET_WORKER = ["PLAUSIBLE_API_KEY", "PLAUSIBLE_SITE_ID", "SENTRY_READ_TOKEN"];
+// SENTRY_READ_TOKEN et SENTRY_ORG_SLUG : la console et la tâche `sources-site` du worker le lisent (`sources-site/sentry.ts`).
+const SITE_ET_WORKER = [
+  "PLAUSIBLE_API_KEY",
+  "PLAUSIBLE_SITE_ID",
+  "SENTRY_READ_TOKEN",
+  "SENTRY_ORG_SLUG",
+];
 const NOUVELLES_CLES = [...WORKER_SEULEMENT, ...SITE_ET_WORKER];
 
 function script(source: string, etape: string): string {

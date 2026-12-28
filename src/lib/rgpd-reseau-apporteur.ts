@@ -98,6 +98,10 @@ export interface ExportReseauApporteur {
     }>;
     /** Preuve de sa signature : sans le texte complet du contrat (seulement son empreinte). */
     readonly preuveSignature: PreuveSignatureExport | null;
+    /** « Ma liste » : ses entreprises et ses notes ; absent si la liste est vide. */
+    readonly maListe?: ReadonlyArray<LigneListeExport>;
+    /** Son carnet : entreprise et dates, sans la personne notée ; absent si vide. */
+    readonly carnet?: Awaited<ReturnType<typeof carnetDe>>;
     /** « Compléter » : ses propositions ; absent sans proposition. */
     readonly complementsProposes?: ReadonlyArray<ComplementExport>;
     readonly commissions: ReadonlyArray<{
@@ -119,9 +123,12 @@ export interface ExportReseauApporteur {
     /** Primes de challenge qui le concernent (statut, jour où le seuil est atteint, nombre de Journées). */
     readonly primesChallenge?: ReadonlyArray<{
       readonly statut: string;
-      readonly atteintLe: Date;
-      readonly nbJournees: number;
+      /** Absents quand la prime vient des Journées d'une personne présentée : son activité ne sort pas. */
+      readonly atteintLe?: Date;
+      readonly nbJournees?: number;
       readonly creeLe: Date;
+      /** Prime née d'une présentation. L'autre personne n'est jamais désignée. */
+      readonly nature?: "prime de présentation";
       readonly palierRang?: number;
       readonly montantHtCents?: number;
       readonly versionReglement?: number;
@@ -129,6 +136,10 @@ export interface ExportReseauApporteur {
       readonly fenetreDebutLe?: Date;
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
+      readonly montantCorrigeHtCents?: number;
+      readonly correctionCode?: string | null;
+      readonly correctionMotif?: string | null;
+      readonly corrigeeLe?: Date | null;
     }>;
     /** Règlements de challenge qu'il a acceptés (version, empreinte du texte, date, voie). */
     readonly reglementsAcceptes?: ReadonlyArray<{
@@ -155,6 +166,8 @@ export interface ExportReseauApporteur {
     }>;
     /** Lots reçus à la place du virement d'une prime, adresse et preuve de remise comprises. */
     readonly lotsChallenge?: Awaited<ReturnType<typeof lireLotsDe>>;
+    /** Journées comptées ou écartées à la main pour ses primes : décision, motif écrit, dates. */
+    readonly decisionsJourneesChallenge?: Awaited<ReturnType<typeof lireDecisionsDeJournees>>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
       readonly palierRang: number;
@@ -303,6 +316,8 @@ export interface ExportReseauApporteur {
   } | null;
   /** Refus de page, avec sa date d'annulation éventuelle. */
   readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
+  /** La personne notée dans le carnet d'un apporteur ; absent sans fiche. */
+  readonly fichesCarnet?: ReadonlyArray<FicheCarnetExport>;
   /** La personne PRÉSENTÉE à la candidature : qui l'a présentée (origine des données) et quand. */
   readonly presentateurs?: ReadonlyArray<{
     readonly nom: string;
@@ -330,6 +345,134 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** Une ligne de « Ma liste », retirées comprises (leur note est alors vide). */
+export interface LigneListeExport {
+  readonly entreprise: string;
+  readonly ville: string | null;
+  readonly codePostal: string | null;
+  readonly siren: string | null;
+  readonly siret: string | null;
+  readonly siteWeb: string | null;
+  readonly note: string | null;
+  readonly ajouteeLe: Date;
+  readonly retireeLe: Date | null;
+}
+
+/** La personne inscrite dans le carnet d'un apporteur : ce qui a été saisi sur elle, et par qui. */
+export interface FicheCarnetExport {
+  readonly saisiePar: string | null;
+  readonly entreprise: string | null;
+  readonly prenom: string | null;
+  readonly nom: string | null;
+  readonly fonction: string | null;
+  readonly email: string | null;
+  readonly telephone: string | null;
+  readonly saisieLe: Date;
+  readonly transmissions: ReadonlyArray<{
+    readonly le: Date;
+    readonly etat: string;
+    readonly contenu: string | null;
+  }>;
+}
+
+async function listeDe(apporteurId: string): Promise<LigneListeExport[]> {
+  const lignes = await lireSiPresente(() =>
+    prisma.apporteurListe.findMany({
+      where: { apporteurId, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+    }),
+  );
+  return lignes.map((l) => ({
+    entreprise: l.denomination ?? "",
+    ville: l.ville,
+    codePostal: l.codePostal,
+    siren: l.siren,
+    siret: l.siret,
+    siteWeb: l.siteWeb,
+    note: decryptPii(l.note),
+    ajouteeLe: l.creeLe,
+    retireeLe: l.retireeLe,
+  }));
+}
+
+/**
+ * Son carnet, côté apporteur : quelle entreprise, quand, et s'il a transmis. Comme pour les entreprises
+ * présentées, SANS les coordonnées de la personne notée, qui sont celles d'un tiers.
+ */
+async function carnetDe(
+  apporteurId: string,
+): Promise<Array<{ entreprise: string | null; saisiLe: Date; transmisLe: Date[] }>> {
+  const fiches = await lireSiPresente(() =>
+    prisma.apporteurListeInterlocuteur.findMany({
+      where: { apporteurId, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+      select: { id: true, listeId: true, creeLe: true },
+    }),
+  );
+  if (fiches.length === 0) return [];
+  const lignes = await prisma.apporteurListe.findMany({
+    where: { apporteurId, id: { in: fiches.map((f) => f.listeId) } },
+    select: { id: true, denomination: true },
+  });
+  const transmissions = await lireSiPresente(() =>
+    prisma.apporteurTransmission.findMany({
+      where: { apporteurId, effaceLe: null },
+      select: { interlocuteurId: true, creeLe: true },
+    }),
+  );
+  return fiches.map((f) => ({
+    entreprise: lignes.find((l) => l.id === f.listeId)?.denomination ?? null,
+    saisiLe: f.creeLe,
+    transmisLe: transmissions.filter((t) => t.interlocuteurId === f.id).map((t) => t.creeLe),
+  }));
+}
+
+/** Les fiches de carnet qui portent l'adresse de la personne qui demande ses données. */
+async function fichesDeCarnetSur(empreinte: string): Promise<FicheCarnetExport[]> {
+  const fiches = await lireSiPresente(() =>
+    prisma.apporteurListeInterlocuteur.findMany({
+      where: { emailHash: empreinte, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+    }),
+  );
+  if (fiches.length === 0) return [];
+  const lignes = await prisma.apporteurListe.findMany({
+    where: { id: { in: fiches.map((f) => f.listeId) } },
+    select: { id: true, denomination: true },
+  });
+  const apporteurs = await prisma.apporteurReseau.findMany({
+    where: { id: { in: fiches.map((f) => f.apporteurId) } },
+    select: { id: true, prenom: true, nom: true },
+  });
+  const transmissions = await lireSiPresente(() =>
+    prisma.apporteurTransmission.findMany({
+      where: { interlocuteurId: { in: fiches.map((f) => f.id) }, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+      select: { interlocuteurId: true, creeLe: true, etat: true, chargeChiffree: true },
+    }),
+  );
+  return fiches.map((f) => {
+    const par = apporteurs.find((a) => a.id === f.apporteurId);
+    return {
+      saisiePar: par ? `${decryptPii(par.prenom) ?? ""} ${decryptPii(par.nom) ?? ""}`.trim() : null,
+      entreprise: lignes.find((l) => l.id === f.listeId)?.denomination ?? null,
+      prenom: decryptPii(f.prenom),
+      nom: decryptPii(f.nom),
+      fonction: decryptPii(f.fonction),
+      email: decryptPii(f.emailChiffre),
+      telephone: decryptPii(f.telephoneChiffre),
+      saisieLe: f.creeLe,
+      transmissions: transmissions
+        .filter((t) => t.interlocuteurId === f.id)
+        .map((t) => ({
+          le: t.creeLe,
+          etat: t.etat,
+          contenu: decryptPii(t.chargeChiffree),
+        })),
+    };
+  });
 }
 
 /** « Compléter » : ce qui a été proposé sur une entreprise, sans jamais dire par qui. */
@@ -526,6 +669,20 @@ async function lireVersementsDeChallenge(apporteurId: string) {
   }
 }
 
+/** Les décisions à la main sur ses Journées. Table pas encore migrée : liste vide. */
+async function lireDecisionsDeJournees(apporteurId: string) {
+  try {
+    return await prisma.challengeDecisionJournee.findMany({
+      where: { apporteurId },
+      orderBy: { decideeAt: "asc" },
+      select: { decision: true, journees: true, motif: true, decideeAt: true, annuleeLe: true },
+    });
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return [];
+    throw e;
+  }
+}
+
 /**
  * Ses primes de challenge. Table pas encore migrée (fenêtre app/worker) : liste vide ; colonnes des
  * paliers pas encore migrées : les primes sans elles.
@@ -541,6 +698,7 @@ async function lirePrimesDeChallenge(apporteurId: string) {
   try {
     return await lire({
       ...base,
+      presenteId: true,
       palierRang: true,
       montantHtCents: true,
       versionReglement: true,
@@ -548,6 +706,10 @@ async function lirePrimesDeChallenge(apporteurId: string) {
       fenetreDebutLe: true,
       fenetreFinLe: true,
       fenetrePaiementJusquAu: true,
+      montantCorrigeHtCents: true,
+      correctionCode: true,
+      correctionMotif: true,
+      corrigeeAt: true,
     });
   } catch (e) {
     if (estTableAbsente(e)) return [];
@@ -555,6 +717,7 @@ async function lirePrimesDeChallenge(apporteurId: string) {
     const anciennes = await lire(base);
     return anciennes.map((p) => ({
       ...p,
+      presenteId: null,
       palierRang: null,
       montantHtCents: null,
       versionReglement: null,
@@ -562,6 +725,10 @@ async function lirePrimesDeChallenge(apporteurId: string) {
       fenetreDebutLe: null,
       fenetreFinLe: null,
       fenetrePaiementJusquAu: null,
+      montantCorrigeHtCents: null,
+      correctionCode: null,
+      correctionMotif: null,
+      corrigeeAt: null,
     }));
   }
 }
@@ -871,8 +1038,34 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         ).map((c) => [c.id, c.titre]),
   );
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
+  // Factures reçues de la personne (lot 4-F1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  // Sans commission de prime, aucune facture ne peut exister : rien n'est lu.
+  const facturesRecues =
+    a && commissions.some((c) => c.activite === "prime_challenge")
+      ? await Promise.resolve(
+          prisma.apporteurFactureRecue.findMany({
+            where: { apporteurId: a.id },
+            orderBy: { saisieAt: "asc" },
+            select: {
+              numeroFournisseur: true,
+              dateFacture: true,
+              recueLe: true,
+              statut: true,
+              totalHtCents: true,
+              totalTvaCents: true,
+              totalTtcCents: true,
+              motifCode: true,
+              motif: true,
+            },
+          }),
+        ).catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+      : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const lots = a ? await lireLotsDe(a.id) : [];
+  const decisions = a ? await lireDecisionsDeJournees(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -990,7 +1183,11 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       )
     : [];
   const presentateurs = await presentateursDe(empreinte, a?.id ?? null);
+  const maListe = a ? await listeDe(a.id) : [];
+  const carnet = a ? await carnetDe(a.id) : [];
+  const fichesCarnet = await fichesDeCarnetSur(empreinte);
   return {
+    ...(fichesCarnet.length > 0 ? { fichesCarnet } : {}),
     presentateurs,
     pageBrouillon: brouillon
       ? {
@@ -1025,6 +1222,8 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             annuleeLe: x.annuleeAt,
           })),
           contactsPresentes,
+          ...(maListe.length > 0 ? { maListe } : {}),
+          ...(carnet.length > 0 ? { carnet } : {}),
           ...(complementsProposes.length > 0
             ? {
                 complementsProposes: complementsProposes.map((c) => ({
@@ -1087,21 +1286,35 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
               }
             : {}),
           ...(lots.length ? { lotsChallenge: lots } : {}),
+          ...(decisions.length ? { decisionsJourneesChallenge: decisions } : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
-            atteintLe: p.atteintLe,
-            nbJournees: p.nbJournees,
+            ...(p.presenteId == null || p.presenteId === a.id
+              ? { atteintLe: p.atteintLe, nbJournees: p.nbJournees }
+              : {}),
             creeLe: p.creeAt,
+            ...(p.presenteId != null ? { nature: "prime de présentation" as const } : {}),
             // Colonnes des paliers : rendues quand elles sont remplies.
             ...(p.palierRang != null ? { palierRang: p.palierRang } : {}),
             ...(p.montantHtCents != null ? { montantHtCents: p.montantHtCents } : {}),
             ...(p.versionReglement != null ? { versionReglement: p.versionReglement } : {}),
-            ...(p.payableLe != null ? { payableLe: p.payableLe } : {}),
+            ...(p.payableLe != null && (p.presenteId == null || p.presenteId === a.id)
+              ? { payableLe: p.payableLe }
+              : {}),
             ...(p.fenetreDebutLe != null ? { fenetreDebutLe: p.fenetreDebutLe } : {}),
             ...(p.fenetreFinLe != null ? { fenetreFinLe: p.fenetreFinLe } : {}),
             ...(p.fenetrePaiementJusquAu != null
               ? { fenetrePaiementJusquAu: p.fenetrePaiementJusquAu }
+              : {}),
+            // Montant corrigé à la main avant le versement.
+            ...(p.montantCorrigeHtCents != null
+              ? {
+                  montantCorrigeHtCents: p.montantCorrigeHtCents,
+                  correctionCode: p.correctionCode,
+                  correctionMotif: p.correctionMotif,
+                  corrigeeLe: p.corrigeeAt,
+                }
               : {}),
           })),
           prenom: decryptPii(a.prenom) ?? "",
@@ -1124,6 +1337,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             autofacture: c.autofactureNumero,
             avoir: c.avoirNumero,
           })),
+          ...(facturesRecues.length > 0 ? { facturesRecues } : {}),
           siren: a.siren,
           siret:
             (

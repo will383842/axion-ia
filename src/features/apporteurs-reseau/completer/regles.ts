@@ -23,6 +23,31 @@ export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
   page_linkedin: "Page LinkedIn de l'entreprise",
 };
 
+/**
+ * L'adresse, le code postal, la ville et le téléphone décrivent un ÉTABLISSEMENT : jamais rabattus
+ * sur le siren. Tant que le site ne sait pas si l'établissement présenté est celui d'une fiche du CRM,
+ * ils ne partent pas. La page LinkedIn est celle de l'entreprise.
+ */
+export const resteAuSite = (type: string, aUnEtablissement: boolean): boolean =>
+  aUnEtablissement && type !== "page_linkedin";
+
+/** Seule réponse du CRM qui dit que la valeur est rangée dans une fiche. */
+export const estRange = (resultat: string | null): boolean =>
+  resultat?.startsWith("entreprise_rapprochee:") ?? false;
+
+/** Longueur maximale de l'adresse de page envoyée au CRM, une fois encodée. */
+export const PAGE_LINKEDIN_MAX = 150;
+
+/** « Aucune fiche » mémorisé par le CRM : motif et numéro de l'essai (`motif`, `motif:2`, `motif:3`). */
+export function lireSansFiche(
+  resultat: string | null,
+): { motif: "entreprise_inconnue" | "fiche_a_la_corbeille"; essai: number } | null {
+  const m = /^(entreprise_inconnue|fiche_a_la_corbeille)(?::([23]))?$/.exec(resultat ?? "");
+  return m
+    ? { motif: m[1] as "entreprise_inconnue" | "fiche_a_la_corbeille", essai: Number(m[2] ?? 1) }
+    : null;
+}
+
 export type Complement =
   { ok: true; type: TypeComplement; valeur: string } | { ok: false; message: string };
 
@@ -34,10 +59,10 @@ const DEBUT = "(?:^|[^\\p{L}])";
 const FIN = "(?![\\p{L}'’])";
 /** Titre porté par une personne. Admis seulement dans un nom de voie (« rue du Docteur Roux »). */
 const TITRE =
-  "(?:mm?|mr|mrs|mmes?|mlles?|messieurs|mesdames|mesdemoiselles|monsieur|madame|mademoiselle|dr|docteur|pr|professeur|me|ma[iî]tre)";
+  "(?:mm?|mr|mrs|mmes?|mlles?|messieurs|mesdames|mesdemoiselles|monsieur|madame|mademoiselle|dr|docteur|pr|professeur|me|ma[iî]tre|pr[ée]sident(?:e)?)";
 /** Ce qui introduit un destinataire ou une fonction. */
 const DESTINATAIRE =
-  "(?:c[/ ]o|a[/ ]s|s[/ ]c|chez|att|attn|[àa] l['’ ]?(?:attention|att)|contact|g[ée]rant(?:e)?|directeur|directrice|pr[ée]sident(?:e)?|responsable|dirigeant(?:e)?)";
+  "(?:c[/ ]o|a[/ ]s|s[/ ]c|chez|att|attn|[àa] l['’ ]?(?:attention|att)|contact|g[ée]rant(?:e)?|directeur|directrice|responsable|dirigeant(?:e)?)";
 const TYPE_DE_VOIE =
   "(?:rue|ruelle|avenue|av|boulevard|bd|bld|blvd|chemin|ch|route|rte|place|pl|all[ée]es?|impasse|cours?|quai|square|passage|parvis|esplanade|faubourg|fbg|mont[ée]e|sentier|voie|promenade|rond[- ]point|villa|cit[ée]|porte|pont|lotissement|domaine|ferme|lieu[- ]dit|hameau|le bourg|zone|za|zac|zi|zae|parc|p[ôo]le|technop[ôo]le|r[ée]sidence|immeuble|b[âa]t(?:iment)?|centre|espace|bp|cs|rn|rd)";
 const PERSONNE = new RegExp(`${DEBUT}(?:${TITRE}|${DESTINATAIRE})${FIN}`, "iu");
@@ -47,19 +72,36 @@ const DEBUT_DE_PARTIE = new RegExp(
   `^(?:\\d|(?:grande?|petite?|ancienne?|vieille|vieux) |${TYPE_DE_VOIE}${FIN}|[ée]tage|[ée]tg|rdc|rez|porte|esc|escalier|entr[ée]e|bureau \\d|local \\d|lot \\d)`,
   "iu",
 );
+/** Les voies qui portent un nom de personne ; ni « porte », ni « résidence », ni « BP ». */
+const VOIE_NOMMEE =
+  "(?:rue|ruelle|avenue|av|boulevard|bd|bld|blvd|chemin|ch|route|rte|place|pl|all[ée]es?|impasse|cours|quai|square|passage|esplanade|promenade|rond[- ]point)";
 const TITRE_DANS_LA_VOIE = new RegExp(
-  `(${DEBUT}${TYPE_DE_VOIE}\\.? (?:du |de la |des |de )?)${TITRE}${FIN}`,
+  `(${DEBUT}${VOIE_NOMMEE}\\.? (?:du |de la |des |de )?)${TITRE}${FIN}`,
   "giu",
 );
 /** Un numéro de téléphone ou une adresse de page n'a rien à faire dans une adresse postale. */
-const SUITE_DE_CHIFFRES = /(?:\d[ .\-/]?){9,}/;
+const TELEPHONE = /(?:0|33)[^\p{L}\d]*[1-9](?:[^\p{L}\d]*\d){8}(?!\d)/u;
+/** Abréviations et initiales : le point qui les suit ne sépare rien (« av. Foch », « rue J. Moulin »). */
+const ABREGE =
+  "(?:\\p{L}|av|bd|bld|blvd|ch|rte|pl|fbg|b[âa]t|bt|st|ste|r[ée]s|imm|esc|[ée]t|apt|imp|all|sq|prom|mte|fg|dr|pr|prof|gal|g[ée]n|mal|mar[ée]chal|cdt|cne|col|cap|lt|sgt|abb[ée]|chan|alex|cl|fr|jos|ph|vict|lieut|mar|mgr|pdt|pr[ée]s|pt|act|art|comm|ind|z[ai]|zac|zae)";
+/**
+ * Tout ce qui sépare deux parties : ponctuation, barre, parenthèse, puce, « + », un tiret précédé
+ * d'une espace, un point suivi d'une espace hors abréviation.
+ */
+const SEPARATEUR = new RegExp(
+  `[,;:/|()+\\\\•·]| [-–—] | [-–—](?=\\p{L})|(?<!(?:^|[^\\p{L}])${ABREGE})\\. `,
+  "iu",
+);
 const LIEN = /https?:|www\.|linkedin|\/in\/|\.(?:com|fr|net|org|eu)(?![\p{L}])/iu;
 
 const adresseSansPersonne = (v: string): boolean =>
   VOIE.test(v) &&
-  v.split(/[,;]/).every((partie) => DEBUT_DE_PARTIE.test(partie.trim())) &&
+  v
+    .split(SEPARATEUR)
+    .map((partie) => partie.trim())
+    .every((partie) => partie === "" || DEBUT_DE_PARTIE.test(partie)) &&
   !PERSONNE.test(v.replace(TITRE_DANS_LA_VOIE, "$1")) &&
-  !SUITE_DE_CHIFFRES.test(v) &&
+  !TELEPHONE.test(v) &&
   !LIEN.test(v);
 
 /** Le nom de la page dans l'adresse LinkedIn, décodé : ni « / », ni « .. » (retour vers une page personnelle). */
@@ -79,7 +121,11 @@ export function normaliserComplement(type: string, brut: string): Complement {
   if (!t) return refus("Ce type d'information n'est pas accepté.");
   const texte = brut.normalize("NFKC").trim();
   if (!texte) return refus("La valeur est vide.");
-  if (texte.length > 300 || CARACTERE_INTERDIT.test(texte) || LETTRE_NON_LATINE.test(texte))
+  if (
+    texte.length > (t === "page_linkedin" ? 1000 : 300) ||
+    CARACTERE_INTERDIT.test(texte) ||
+    LETTRE_NON_LATINE.test(texte)
+  )
     return refus("La valeur contient des caractères non acceptés.");
   const valeur = texte.replace(/\s+/g, " ");
   const ok = (v: string): Complement => ({ ok: true, type: t, valeur: v });
@@ -106,12 +152,20 @@ export function normaliserComplement(type: string, brut: string): Complement {
         : refus("Indiquez seulement l'adresse de l'entreprise (rue, avenue, zone…), sans nom.");
     case "page_linkedin": {
       const m =
-        /^https:\/\/(?:www\.|fr\.)?linkedin\.com\/company\/([\p{L}\p{N}_%.-]{1,100})\/?$/iu.exec(
+        /^https:\/\/(?:www\.|fr\.)?linkedin\.com\/company\/([\p{L}\p{N}_%&'’.-]{1,900})\/?$/iu.exec(
           valeur,
         );
       const page = m ? pageEntreprise(m[1]!) : null;
-      return page
-        ? ok(`https://www.linkedin.com/company/${encodeURIComponent(page)}`)
+      // `encodeURIComponent` laisse l'apostrophe telle quelle.
+      const url = page
+        ? `https://www.linkedin.com/company/${encodeURIComponent(page).replace(/'/g, "%27")}`
+        : null;
+      if (url && url.length > PAGE_LINKEDIN_MAX)
+        return refus(
+          `Cette adresse de page est trop longue (${PAGE_LINKEDIN_MAX} signes au plus une fois encodée).`,
+        );
+      return url
+        ? ok(url)
         : refus(
             "Indiquez la page de l'entreprise (https://www.linkedin.com/company/…), pas celle d'une personne.",
           );

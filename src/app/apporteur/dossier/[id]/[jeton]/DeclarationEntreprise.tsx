@@ -9,7 +9,16 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -27,6 +36,9 @@ const champ =
 const etiquette = "text-fg-soft block text-[18px] font-semibold";
 const bouton =
   "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid disabled:bg-sand-deep disabled:text-fg-soft disabled:cursor-not-allowed";
+
+/** Le champ refusé à la saisie et son message : dits SOUS le champ (recette A3). */
+const Faute = createContext<{ champ: string; message: string } | null>(null);
 
 function Champ({
   uid,
@@ -46,6 +58,8 @@ function Champ({
   mode?: "numeric" | "email" | "tel";
   obligatoire?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type" | "maxLength">) {
+  const faute = useContext(Faute);
+  const faux = faute?.champ === nom;
   return (
     <div>
       <label htmlFor={`${uid}-${nom}`} className={etiquette}>
@@ -60,11 +74,29 @@ function Champ({
         required={obligatoire}
         maxLength={longueur}
         className={champ}
+        {...(faux ? { "aria-invalid": true, "aria-describedby": `${uid}-${nom}-faute` } : {})}
         {...reste}
       />
+      {faux ? (
+        <p
+          id={`${uid}-${nom}-faute`}
+          role="alert"
+          className="text-error mt-1 text-[18px] font-semibold"
+        >
+          {faute.message}
+        </p>
+      ) : null}
     </div>
   );
 }
+
+/**
+ * La dernière déclaration reçue, gardée hors du composant : si `router.refresh()` rend un AUTRE arbre (nouvel
+ * espace éteint pendant la saisie), le nouveau formulaire se monte AVANT que l'ancien parte et la relit ; le
+ * démontage l'efface.
+ */
+let derniereRecue: { id: string; prenomContact: string | null } | null = null;
+const recueDe = (id: string) => (derniereRecue?.id === id ? derniereRecue : null);
 
 /** [E9c] Ce qu'une demande venue de la page donne déjà ; la date du contact reste à saisir. */
 export interface Prerempli {
@@ -76,11 +108,19 @@ export interface Prerempli {
   personneTelephone: string;
 }
 
+/** Ce que la ligne du carnet donne déjà, quand « Déclarer » est pris depuis « Mon carnet ». */
+export interface DepuisCarnet {
+  siret: string;
+  denomination: string;
+  ville: string;
+}
+
 export function DeclarationEntreprise({
   id,
   jeton,
   lignesComment,
   prerempli,
+  depuisCarnet,
   replie = false,
   confirmation,
   sansTitre = false,
@@ -96,12 +136,25 @@ export function DeclarationEntreprise({
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
   lignesComment: readonly string[];
   prerempli?: Prerempli;
+  depuisCarnet?: DepuisCarnet;
 }) {
   const router = useRouter();
   const uid = useId();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
-  const [recue, setRecue] = useState(false);
+  const [recue, setRecue] = useState(() => recueDe(id) !== null);
+  const [faute, setFaute] = useState<{ champ: string; message: string } | null>(null);
+  const confirmationRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Confirmation reprise dans un autre arbre : la page est revenue en haut, on y ramène la personne.
+    confirmationRef.current?.focus();
+    return () => {
+      derniereRecue = null;
+    };
+  }, []);
+  // Refus du serveur : le bouton désactivé pendant l'envoi a perdu le focus, le message le reprend (sinon
+  // Tab part dans la page cachée derrière la feuille).
+  const aFocaliser = useRef(false);
   // Avant l'hydratation, le bouton est déjà dans le HTML du serveur : un clic à ce moment ferait une navigation
   // native GET (saisie dans l'adresse, aucune déclaration). Il ne s'active qu'une fois ce formulaire prêt.
   // (Instantané serveur faux, instantané navigateur vrai : faux dans le HTML du serveur, vrai dès l'hydratation.)
@@ -112,7 +165,7 @@ export function DeclarationEntreprise({
   );
   const [caseManquante, setCaseManquante] = useState(false);
   // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
-  const [prenomContact, setPrenomContact] = useState<string | null>(null);
+  const [prenomContact, setPrenomContact] = useState(() => recueDe(id)?.prenomContact ?? null);
   // Nom et adresse sont NON contrôlés (`defaultValue`) : un champ contrôlé (`value={état}` à "") réécrit
   // à l'hydratation ce qui a été tapé avant elle, et l'envoi était refusé « Indiquez le nom de
   // l'entreprise » champ rempli. La valeur vit dans le DOM ; on la lit à l'envoi (FormData).
@@ -150,6 +203,8 @@ export function DeclarationEntreprise({
     const s = siret.replace(/\s+/g, "");
     if (!/^\d{14}$/.test(s)) return;
     const r = await rechercherEntrepriseDeclarationAction(id, jeton, s);
+    // Le SIRET a changé pendant la recherche : la réponse n'est plus la sienne.
+    if (lire("siret")?.value.replace(/\s+/g, "") !== s) return;
     if (!r.ok) {
       setRegistreMuet(true);
       return;
@@ -159,10 +214,12 @@ export function DeclarationEntreprise({
     if (r.adresse) {
       const a = r.adresse;
       setRegistreMuet(false);
+      // La ville reprise du carnet, restée telle quelle, n'est pas une saisie (EN-B6).
+      const ville = lire("adresseVille")?.value;
       if (
         !lire("adresseRue")?.value &&
         !lire("adresseCodePostal")?.value &&
-        !lire("adresseVille")?.value
+        (!ville || ville === depuisCarnet?.ville)
       ) {
         ecrire("adresseRue", a.rue);
         ecrire("adresseCodePostal", a.codePostal);
@@ -172,6 +229,15 @@ export function DeclarationEntreprise({
       }
     } else setRegistreMuet(true);
   }
+
+  // Un SIRET prérempli n'attend pas que l'on quitte le champ : la recherche part à l'ouverture.
+  useEffect(() => {
+    const siret = prerempli?.siret ?? depuisCarnet?.siret;
+    if (!siret) return;
+    const t = setTimeout(() => void completerNom(siret).catch(() => setRegistreMuet(true)), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
+  }, []);
 
   function envoyer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -183,8 +249,17 @@ export function DeclarationEntreprise({
     if (prerempli) fd.set("demandeId", prerempli.demandeId);
     // Même schéma que le serveur : la première faute est dite tout de suite, sans aller-retour.
     const controle = validerDeclaration(Object.fromEntries(fd.entries()), new Date());
+    setFaute(null);
     if (!controle.ok) {
-      setErreur(controle.message);
+      const fautif = controle.champ
+        ? formulaire.querySelector<HTMLInputElement>(`input[name="${controle.champ}"]`)
+        : null;
+      if (controle.champ && fautif) {
+        setErreur(null);
+        setFaute({ champ: controle.champ, message: controle.message });
+        fautif.focus();
+        fautif.scrollIntoView?.({ block: "center" });
+      } else setErreur(controle.message);
       return;
     }
     if (fd.get("prevenue") !== "on") {
@@ -200,9 +275,11 @@ export function DeclarationEntreprise({
       try {
         const r = await declarerEntrepriseAction(fd);
         if (r.ok) {
-          setPrenomContact(
-            r.contactAuto ? String(fd.get("personnePrenom") ?? "").trim() || null : null,
-          );
+          const prenom = r.contactAuto
+            ? String(fd.get("personnePrenom") ?? "").trim() || null
+            : null;
+          derniereRecue = { id, prenomContact: prenom };
+          setPrenomContact(prenom);
           formulaire.reset();
           for (const nom of ["denomination", "adresseRue", "adresseCodePostal", "adresseVille"])
             ecrire(nom, "");
@@ -211,10 +288,12 @@ export function DeclarationEntreprise({
           setRecue(true);
           router.refresh();
         } else {
+          aFocaliser.current = true;
           setErreur(r.message);
         }
       } catch {
         // Connexion perdue : la saisie reste à l'écran (le formulaire n'est pas réinitialisé).
+        aFocaliser.current = true;
         setErreur(TEXTES.connexionPerdue);
       }
     });
@@ -244,7 +323,12 @@ export function DeclarationEntreprise({
 
   if (recue) {
     return (
-      <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
+      <section
+        ref={confirmationRef}
+        tabIndex={-1}
+        className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5"
+        aria-live="polite"
+      >
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
         <p className="text-fg-soft mt-1 text-[18px]">
           {confirmation ?? (replie ? T.confirmationLigneListeDessus : T.confirmationLigne)}
@@ -252,22 +336,34 @@ export function DeclarationEntreprise({
         {prenomContact ? (
           <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
         ) : null}
-        <button type="button" className={`${bouton} mt-4`} onClick={() => setRecue(false)}>
+        <button
+          type="button"
+          className={`${bouton} mt-4`}
+          onClick={() => {
+            derniereRecue = null;
+            setRecue(false);
+          }}
+        >
           {T.autre}
         </button>
       </section>
     );
   }
 
-  return (
+  const page = (
     <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-busy={enCours}>
       {sansTitre ? null : (
         <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
       )}
+      <noscript>
+        <p className="bg-terracotta-soft text-error mt-3 rounded-xl p-3 text-[18px] font-semibold">
+          {T.sansScript}
+        </p>
+      </noscript>
       {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form ref={formRef} noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.entreprise}</legend>
           <Champ
             uid={uid}
@@ -275,7 +371,7 @@ export function DeclarationEntreprise({
             libelle={T.siret}
             longueur={20}
             mode="numeric"
-            defaultValue={prerempli?.siret}
+            defaultValue={prerempli?.siret ?? depuisCarnet?.siret}
             onChange={(e) => {
               if (e.target.value.replace(/\s+/g, "") !== siretDuRegistre) setDuRegistre(null);
             }}
@@ -286,10 +382,10 @@ export function DeclarationEntreprise({
             nom="denomination"
             libelle={T.denomination}
             longueur={250}
-            defaultValue={prerempli?.denomination ?? ""}
+            defaultValue={prerempli?.denomination ?? depuisCarnet?.denomination ?? ""}
           />
         </fieldset>
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.adresseTitre}</legend>
           <p className="text-fg-soft text-[18px]">
             {duRegistre && !registreMuet ? T.adresseAideRegistre : T.adresseAideSaisie}
@@ -309,9 +405,15 @@ export function DeclarationEntreprise({
             mode="numeric"
             pattern="[0-9]{5}"
           />
-          <Champ uid={uid} nom="adresseVille" libelle={T.adresseVille} longueur={100} />
+          <Champ
+            uid={uid}
+            nom="adresseVille"
+            libelle={T.adresseVille}
+            longueur={100}
+            defaultValue={depuisCarnet?.ville}
+          />
         </fieldset>
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>
           <Champ uid={uid} nom="personnePrenom" libelle={T.prenom} longueur={75} />
           <Champ uid={uid} nom="personneNomFamille" libelle={T.nomFamille} longueur={75} />
@@ -374,6 +476,13 @@ export function DeclarationEntreprise({
         {erreur ? (
           <p
             role="alert"
+            tabIndex={-1}
+            ref={(el) => {
+              if (el && aFocaliser.current) {
+                aFocaliser.current = false;
+                el.focus();
+              }
+            }}
             className="bg-terracotta-soft text-error rounded-xl p-3 text-[18px] font-semibold"
           >
             {erreur}
@@ -386,4 +495,5 @@ export function DeclarationEntreprise({
       {replie ? aide : null}
     </section>
   );
+  return <Faute.Provider value={faute}>{page}</Faute.Provider>;
 }

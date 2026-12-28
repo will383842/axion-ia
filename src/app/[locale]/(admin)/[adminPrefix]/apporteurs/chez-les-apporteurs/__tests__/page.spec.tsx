@@ -100,7 +100,7 @@ describe("page Chez les apporteurs", () => {
 
   it("le tableau défile dans sa zone, au doigt comme au clavier", async () => {
     expect(await rendre()).toContain(
-      '<div class="relative mt-[var(--space-admin-4)] overflow-x-auto" tabindex="0" role="region" aria-label="Apporteurs signés">',
+      '<div class="admin-table-cartes relative mt-[var(--space-admin-4)] overflow-x-auto" tabindex="0" role="region" aria-label="Apporteurs signés">',
     );
   });
 

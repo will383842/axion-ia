@@ -1,9 +1,10 @@
 {
   "slug": "dirigeant-pense-que-l-ia-n-est-pas-pour-lui",
-  "titre": "« L'IA, ce n'est pas pour nous » : que répondre ?",
+  "titre": "Apporteur d'affaires : « L'IA, pas pour nous »",
   "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter.",
   "h1": "« L'IA, ce n'est pas pour nous » : que répondre ?",
   "h1Accent": "nous",
+  "accroche": "Un refus net au premier mot d'IA coupe court, et vous craignez ensuite de passer pour un vendeur insistant.",
   "reponse": "Ne cherchez pas à le faire changer d'avis : citez une tâche courante de son métier et proposez un premier échange. S'il maintient son refus, laissez le sujet de côté.",
   "fil": "Pas pour nous",
   "misAJour": "2026-12-27",
@@ -16,7 +17,6 @@
     {
       "id": "sens",
       "intertitre": "Que veut dire un dirigeant par cette phrase ?",
-      "accent": "phrase",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -32,16 +32,16 @@
           }
         ],
         "paragraphes": [
-          "La formule recouvre plusieurs choses. Certains imaginent un outil réservé aux éditeurs de logiciels. D'autres craignent un chantier long, ou ne voient aucun rapport avec leurs journées.",
-          "Avant de répondre, demandez-lui ce qu'il a en tête. Une crainte sur le budget, sur ses salariés ou sur ses données n'appelle pas les mêmes mots.",
-          "Vous n'avez pas à lever ces doutes vous-même. Les questions sur l'offre reviennent à Axion-IA.com."
-        ]
-      }
+          "Certains imaginent un logiciel réservé aux informaticiens. D'autres redoutent un projet qui mobiliserait l'équipe pendant des mois.",
+          "Budget, salariés ou données : demandez-lui ce qu'il a en tête. Les réponses reviennent à Axion-IA.com."
+        ],
+        "dessin": "conversation"
+      },
+      "accent": "phrase"
     },
     {
       "id": "reponses",
       "intertitre": "Que répondre sans vendre ?",
-      "accent": "vendre",
       "fond": "sable",
       "bloc": {
         "type": "tableau",
@@ -79,12 +79,12 @@
             "« C'est une vraie question. Posez-la directement à ceux qui viendraient chez vous. »"
           ]
         ]
-      }
+      },
+      "accent": "vendre"
     },
     {
       "id": "metiers",
       "intertitre": "Quel exemple citer selon son métier ?",
-      "accent": "métier",
       "fond": "peche",
       "bloc": {
         "type": "cartes",
@@ -115,12 +115,12 @@
             "lien": "recommander-la-journee-ia-association"
           }
         ]
-      }
+      },
+      "accent": "métier"
     },
     {
       "id": "eviter",
       "intertitre": "Quels réflexes laisser de côté face à un sceptique ?",
-      "accent": "sceptique",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -148,12 +148,12 @@
           "Revenir à la charge à chaque rencontre."
         ],
         "croixDes": 1
-      }
+      },
+      "accent": "sceptique"
     },
     {
       "id": "limite",
       "intertitre": "Quand vaut-il mieux ne pas insister ?",
-      "accent": "insister",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -170,16 +170,15 @@
           }
         ],
         "paragraphes": [
-          "S'il répond deux fois non, ou change de sujet, arrêtez là. Votre relation compte davantage qu'une présentation, et une porte forcée se referme pour longtemps.",
-          "Inutile aussi de poursuivre si son activité s'arrête, s'il traverse une période difficile à titre personnel, ou s'il vous demande clairement de ne plus en parler.",
-          "Un entrepreneur peut avoir raison de ne pas s'y intéresser maintenant. Ne déclarez jamais une entreprise qui n'a rien accepté."
-        ]
-      }
+          "Après deux refus ou un changement de sujet, arrêtez là : votre relation reste intacte, et la porte pourra se rouvrir plus tard."
+        ],
+        "dessin": "accord"
+      },
+      "accent": "insister"
     },
     {
       "id": "exemples",
       "intertitre": "Comment l'objection se présente-t-elle chez différents contacts ?",
-      "accent": "objection",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -197,25 +196,28 @@
           {
             "titre": "Une entreprise de chaudronnerie",
             "texte": "Son gérant parle tôle et soudure. Demandez-lui plutôt qui prépare les offres de prix.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une association d'insertion",
             "texte": "Sa directrice invoque les moyens. Laissez Axion-IA.com répondre sur le coût, et parlez des bilans à rédiger.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un petit négoce de fournitures",
             "texte": "Le gérant cite son logiciel de gestion. Demandez ce qui continue de passer par des feuilles à côté.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "fiche"
           }
         ]
-      }
+      },
+      "accent": "objection"
     },
     {
       "id": "suite",
       "intertitre": "Que se passe-t-il s'il accepte un rendez-vous ?",
-      "accent": "accepte",
       "fond": "ivoire",
       "bloc": {
         "type": "frise",
@@ -254,12 +256,12 @@
             "texte": "La Journée IA lui est expliquée : audit le matin, équipes formées l'après-midi, dans ses locaux."
           }
         ]
-      }
+      },
+      "accent": "accepte"
     },
     {
       "id": "commission",
       "intertitre": "Et pour vous, si sa réticence tombe ?",
-      "accent": "réticence",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -278,34 +280,111 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "réticence"
     }
   ],
-  "questionsIntertitre": "Quelles hésitations reviennent encore ?",
+  "vitrine": {
+    "intertitre": "Que laisser à un dirigeant sceptique ?",
+    "accent": "sceptique",
+    "espace": "S'il accepte finalement un échange, inscrivez son entreprise dans votre espace personnel, avec son accord clairement donné.",
+    "pageWeb": "Proposez-lui simplement de parcourir votre page web à tête reposée, sans argumenter ni relancer sur le moment.",
+    "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
+  },
+  "premierClient": {
+    "intertitre": "Que laisser à un dirigeant sceptique ?",
+    "accent": "sceptique",
+    "connaissances": "Ne cherchez pas à le convaincre. Laissez le flyer et demandez-lui, la prochaine fois, quelle ligne a retenu son attention.",
+    "visites": "Un premier refus en visite n'a rien de grave. Remerciez, laissez le document s'il l'accepte, et passez à l'entreprise suivante."
+  },
+  "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
   "questions": [
     {
-      "question": "Faut-il lui prouver que ses confrères s'y sont mis ?",
-      "reponse": "Non. Aucun chiffre sur son secteur n'est nécessaire, et une affirmation invérifiable affaiblit votre parole.",
+      "question": "Comment convaincre le dirigeant d'une PME que l'IA le concerne ?",
+      "reponse": "Ne cherchez pas à convaincre : citez une tâche répétitive de son métier, comme les devis ou les relances, puis proposez un premier échange.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un artisan qui juge l'IA faite pour les informaticiens ?",
+      "reponse": "Dites que La Journée IA se tient dans ses locaux et part de ses tâches à lui. Laissez ensuite Axion-IA.com répondre sur le prix.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "Un dirigeant craint pour les emplois, que lui répondre ?",
+      "reponse": "Écoutez sa crainte et ne promettez rien. Proposez-lui de la poser directement à l'équipe d'Axion-IA.com, qui viendrait chez lui avec ses salariés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je promettre un gain de temps à un dirigeant réticent ?",
+      "reponse": "Laissez ce sujet à Axion-IA.com : vous décrivez ce que fait la journée, et la société parle résultats avec lui après le rendez-vous.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "promesse sur les prix, les délais, les résultats"
-        }
-      ]
-    },
-    {
-      "question": "Puis-je lui montrer un exemple publié sur le site ?",
-      "reponse": "Oui, en lui donnant le lien tel quel. Ces exemples décrivent des situations types, pas des résultats obtenus chez quelqu'un.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.9"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps attendre avant de reparler d'IA à un contact ?",
+      "reponse": "Aucune durée n'est fixée : attendez un fait nouveau, comme un recrutement ou un chantier, puis demandez s'il souhaite en rediscuter. Après deux refus, arrêtez-vous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Comment présenter la Journée IA à un dirigeant qui doute ?",
+      "reponse": "En une phrase : audit le matin, équipes formées l'après-midi, chez lui. Il jugera sur pièces après le rendez-vous avec Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
         }
       ]
     }
@@ -338,8 +417,13 @@
     }
   ],
   "appel": {
-    "intertitre": "Un de vos contacts balaie le sujet d'un geste ?",
-    "accent": "sujet",
-    "texte": "Parlez-nous de son activité lors d'un rendez-vous. Vous saurez comment l'aborder sans le brusquer."
+    "intertitre": "Un de vos contacts hésite encore ?",
+    "accent": "hésite",
+    "texte": "Prenez un rendez-vous et parlez-nous de son activité : vous saurez comment l'aborder sans le brusquer."
+  },
+  "challenges": {
+    "intertitre": "Un sceptique convaincu compte-t-il au challenge ?",
+    "accent": "challenge",
+    "texte": "Oui, un dirigeant d'abord réticent compte comme les autres. Si l'entreprise règle sa Journée IA pendant le challenge, une prime peut compléter votre commission : le règlement de la période le précise."
   }
 }

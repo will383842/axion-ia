@@ -5,9 +5,12 @@
  */
 import { SOUS_ONGLETS } from "../../textes-espace";
 
+import type { MotifEcart } from "@/features/apporteurs-reseau/challenge-pourquoi";
+
 import {
   LIBELLE_COMMISSION_DUE,
   LIBELLE_VERSEMENT,
+  LIBELLE_VERSEMENT_AU_DIX,
   PART_PARRAINAGE_AFFICHEE,
   PIECES_DEMANDEES_LIBELLE,
   VERSEMENT_BLOQUE_LIBELLE,
@@ -58,6 +61,15 @@ export const TEXTES_ANCIENS = {
   ],
 } as const;
 
+/** Versement mensuel, contrat 2.13 : les trois phrases qui disaient « 30 jours ». */
+export const TEXTES_VERSEMENT_AU_DIX = {
+  comment: TEXTES_ANCIENS.comment.map((l) =>
+    l.replace(LIBELLE_VERSEMENT, LIBELLE_VERSEMENT_AU_DIX),
+  ),
+  versementAVenir: `À venir, ${LIBELLE_VERSEMENT_AU_DIX}.`,
+  versementGrille: `Le versement se fait ${LIBELLE_VERSEMENT_AU_DIX}.`,
+} as const;
+
 export const TEXTES_COMMISSIONS_V10 = {
   titre: "Mes commissions",
   sousTitre: "Ce que vous allez recevoir, et quand.",
@@ -87,6 +99,7 @@ export const TEXTES_COMMISSIONS_V10 = {
     facturee: "Facture émise",
     due: "Commission due",
     primeDue: "Prime due",
+    primeValidee: "Prime validée",
     autre: "En cours",
     deduite: "Déjà déduite",
     aDeduire: "À déduire",
@@ -123,6 +136,54 @@ export const TEXTES_COMMISSIONS_V10 = {
   virementGroupe: `Versement ${LIBELLE_VERSEMENT}.`,
   /** Une date n'est montrée que si elle ne dépasse pas l'encaissement + 30 jours (voir `dateAffichable`). */
   auPlusTardLe: (le: string) => `Au plus tard le ${le}.`,
+  /** Étiquette d'origine d'une Journée IA (lot 5-E8, challenges 2027). Aucun pourcentage, aucune promesse. */
+  etiquetteOrigine: {
+    trouvee_par_apporteur:
+      "Apportée par vous : elle compte pour les challenges 2027 si les conditions du règlement sont réunies.",
+    trouvee_par_axion:
+      "Trouvée par Axion-IA.com : payée selon votre contrat, elle ne compte pas pour les challenges 2027.",
+    a_verifier: "Origine de cette vente : à vérifier.",
+  },
+  venteAxion: "Cette vente-ci a été trouvée par Axion-IA.com.",
+  /** « Pourquoi ce montant ? » d'une prime de challenge (lot 5-E8). */
+  prime: {
+    challenge: "Challenge",
+    niveau: "Niveau atteint",
+    niveauDe: (n: number, montant: string) =>
+      `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"} : ${montant} hors taxes en tout.`,
+    total: "Prime en tout",
+    montant: (montant: string) => `${montant} hors taxes.`,
+    comptees: (n: number) => `Journées IA comptées : ${n}`,
+    facture: (le: string, n: number) =>
+      `Facture du ${le} : ${n} ${n > 1 ? "Journées IA" : "Journée IA"}`,
+    cetteLigne: "Cette ligne",
+    part: (montant: string) => `${montant} hors taxes, une partie de cette prime.`,
+    retirees: "Comptées alors, plus maintenant",
+    ajoutees: "Comptées depuis",
+    ecartees: "Non comptées",
+    ecartee: (le: string, motif: string) => `Facture du ${le} : ${motif}`,
+    sansTitre: "Prime de challenge",
+    regle: "Règle",
+    presentation:
+      "Prime pour une personne que vous avez présentée, aux conditions du règlement du challenge.",
+    motifs: {
+      hors_periode: "hors de la période du challenge",
+      auto_achat: "commandée par vous ou votre propre entreprise",
+      trouvee_par_axion: "trouvée par Axion-IA.com",
+      prix_sous_minimum: "prix sous le minimum du règlement",
+      prix_illisible: "à vérifier par Axion-IA.com",
+      remboursee: "annulée ou remboursée",
+      remboursee_en_partie: "remboursée en partie",
+      commission_annulee: "vente annulée ou remboursée",
+      pas_payee: "pas encore payée en entier",
+      payee_trop_tard: "payée après la date limite",
+      apres_suspension: "facturée ou payée après la suspension du challenge",
+      case_non_cochee: "à vérifier par Axion-IA.com",
+      sans_devis: "à vérifier par Axion-IA.com",
+      ecartee_a_la_main: "écartée par décision manuelle d'Axion-IA.com",
+      hors_contrat: "commandée alors que votre contrat n'était pas en cours",
+    } satisfies Record<MotifEcart, string>,
+  },
   videTitre: "Aucune commission pour le moment",
   videPhrase:
     "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",

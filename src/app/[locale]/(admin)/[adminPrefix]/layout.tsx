@@ -20,6 +20,8 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { LIBELLE_ROLE } from "@/server/auth/garde-page";
+import type { RoleAdmin } from "@/server/auth/habilitations";
 import { compterMenu } from "@/features/console-contenus/compteurs";
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
 import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
@@ -51,7 +53,7 @@ import {
 } from "@/components/admin/ui";
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
@@ -279,6 +281,12 @@ async function logoutAction(): Promise<void> {
   redirect(`/fr/${prefix}/login`);
 }
 
+/** « Responsable qualité », « Lecteur »… : le libellé unique des rôles, avec une capitale. */
+function libelleDeRole(role: string | null): string {
+  const l = LIBELLE_ROLE[role as RoleAdmin] ?? "";
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
+
 export default async function AdminLayout({ children, params }: AdminLayoutProps) {
   const { locale, adminPrefix } = await params;
   const expectedPrefix = prefixeAdminAttendu();
@@ -441,7 +449,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         .count({ where: { severity: "high", resolvedAt: null } })
         .catch(() => 0),
       getUnreadContactsCount(),
-      getInboxActionCounts(),
+      getInboxActionCounts(masqueLesCandidats(roleSession)),
       compterQualiopiNav().catch(() => COMPTEURS_VIDES),
       getStaleJobPostingsCount().catch(() => 0),
       peutVoirLesAppels(roleSession) ? getRendezVousAFaireCount().catch(() => 0) : 0,
@@ -649,6 +657,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             collaborateursCounts={{ aValider: collaborateursAValider }}
             demandesCounts={demandesARappeler}
             userEmail={session.user.email ?? null}
+            roleLibelle={libelleDeRole(roleSession)}
             accountHref={adminBase}
             logoutAction={logoutAction}
           />

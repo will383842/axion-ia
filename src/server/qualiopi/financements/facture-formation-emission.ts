@@ -51,10 +51,15 @@ import {
   CLIENT_FACTURABLE_SELECT,
 } from "@/server/qualiopi/financements/destinataire-facture";
 import { DELAI_PAIEMENT_DEFAUT_JOURS } from "@/server/qualiopi/financements/conditions-client";
-import { choisirCreancePourFacture } from "@/server/qualiopi/financements/facture-par-creance";
+import {
+  choisirCreancePourFacture,
+  imputerFacturesAvantReport,
+  messageFactureDuDevis,
+} from "@/server/qualiopi/financements/facture-par-creance";
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
 import { gabaritArchive } from "@/server/qualiopi/documents/templates/archives";
@@ -64,6 +69,11 @@ import type { FactureData } from "@/server/qualiopi/documents/templates/facture"
 import { lireAvoirOrigine } from "@/server/qualiopi/financements/avoir-instantane-origine";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  SELECT_REMPLACANTE,
+  facturesAvantReport,
+  refusSessionReportee,
+} from "@/server/qualiopi/sessions/reaffectation";
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 import {
   emettreFaitFacture,
@@ -228,6 +238,8 @@ async function emettreSansVerrou(
   const trainingSession = await prisma.trainingSession.findUnique({
     where: { id: sessionId },
     select: {
+      statut: true,
+      sessionRemplacement: SELECT_REMPLACANTE,
       estTestInterne: true,
       financementType: true,
       opcoStatut: true,
@@ -249,6 +261,10 @@ async function emettreSansVerrou(
       dateDebut: true,
       dateFin: true,
       clientId: true,
+      // Session de remplacement : les factures d'avant le report sont restées sur l'ancienne.
+      sessionReporteeId: true,
+      // Une facture émise depuis le devis ne porte pas de session.
+      devisId: true,
       // 🔴 2026-09-30 — de quoi DÉSIGNER la prestation sur la facture : durée
       // catalogue en repli de la durée réelle, et les stagiaires formés (cf.
       // `designation-facture.ts`). AXI-FACT-2026-001 ne disait que « forfait ».
@@ -257,6 +273,7 @@ async function emettreSansVerrou(
         orderBy: { createdAt: "asc" },
         select: { trainee: { select: { nom: true, prenom: true } } },
       },
+      interEntreprises: true,
       // 🔴 Les créances du dossier — c'est elles qui disent QUI doit et COMBIEN.
       // Sans ce `select`, le destinataire était écrasé à « opco » en subrogation
       // et le reste à charge n'était facturable à personne.
@@ -275,6 +292,13 @@ async function emettreSansVerrou(
               payeurNom: true,
               montantAttenduCents: true,
               factureFormationId: true,
+              factureFormation: {
+                select: {
+                  statut: true,
+                  montantHtCents: true,
+                  avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+                },
+              },
             },
           },
         },
@@ -295,7 +319,7 @@ async function emettreSansVerrou(
           numero: true,
           statut: true,
           montantHtCents: true,
-          avoirs: { select: { statut: true, montantHtCents: true } },
+          avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
         },
       },
     },
@@ -303,6 +327,13 @@ async function emettreSansVerrou(
   if (!trainingSession) return { error: "Session introuvable" };
 
   // ── Validations bloquantes ────────────────────────────────────────────────
+
+  const reportee = refusSessionReportee(trainingSession);
+  if (reportee !== null) return { error: reportee };
+
+  // Inter : `montantHtCents` est un prix de SIÈGE et chaque inscrit a son payeur. L'automate écarte
+  // déjà ces sessions (`facture-auto-regles.ts`, `inter_entreprises`).
+  if (trainingSession.interEntreprises) return { error: REFUS_FACTURE_SESSION_INTER };
 
   // OPCO accord BLOQUANT
   if (
@@ -442,7 +473,19 @@ async function emettreSansVerrou(
   // `?? []` sur le TABLEAU lui-même : une session lue par un chemin qui ne
   // sélectionne pas la relation rendrait `undefined`, et l'indexation lèverait.
   const dossier = (trainingSession.dossiersFinancement ?? [])[0];
-  const creances = dossier?.payeurs ?? [];
+  // Un report laisse les factures sur l'ancienne session, et celles du devis ne portent pas de session :
+  // elles couvrent toujours la prestation.
+  const avantReport = await facturesAvantReport(
+    prisma,
+    trainingSession.sessionReporteeId ?? null,
+    trainingSession.devisId ?? null,
+  );
+  // Une créance garde le lien vers sa facture même annulée par un avoir total : elle est alors de
+  // nouveau à facturer, et `rattacherCreance` la liera à la nouvelle facture.
+  const payeurs = (dossier?.payeurs ?? []).map(({ factureFormation, ...c }) =>
+    factureFormation && !factureVivante(factureFormation) ? { ...c, factureFormationId: null } : c,
+  );
+  const { creances, imputees } = imputerFacturesAvantReport(payeurs, avantReport);
   const dossierId = dossier?.id ?? null;
   const choix = choisirCreancePourFacture(creances, destinataire);
 
@@ -474,6 +517,17 @@ async function emettreSansVerrou(
   const couvrantes = (trainingSession.facturesFormation ?? []).filter(
     (f) => factureVivante(f) && !(choix.ok && rattacheesAUneCreance.has(f.id)),
   );
+  const couvrantesAvantReport = avantReport.filter((f) => !(choix.ok && imputees.has(f.id)));
+  if (couvrantesAvantReport.length > 0) {
+    const numeros = couvrantesAvantReport.map((f) => f.numero);
+    return {
+      error: couvrantesAvantReport.every((f) => f.sessionId === null)
+        ? messageFactureDuDevis(numeros)
+        : `Cette session en remplace une autre, déjà facturée : ${numeros.join(", ")}. ` +
+          "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).",
+      code: "deja_facturee",
+    };
+  }
   if (couvrantes.length > 0) {
     const numeros = couvrantes.map((f) => f.numero).join(", ");
     return {

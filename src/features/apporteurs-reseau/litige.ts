@@ -13,6 +13,7 @@
 
 import {
   estPrimeRetablie,
+  fenetreDeLaPrime,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
@@ -58,6 +59,7 @@ async function prevenir(
   apporteurId: string,
   commissionId: string,
   etat: "suspendue" | "levee",
+  prime = false,
 ): Promise<void> {
   try {
     const [{ decryptPii }, { envoyerEmailArgent }] = await Promise.all([
@@ -74,7 +76,11 @@ async function prevenir(
       {
         gabarit: "apporteur-commission-suspension",
         destinataire,
-        payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
+        payload: {
+          contactName: decryptPii(a!.prenom) ?? "",
+          etat,
+          ...(prime ? { prime: true } : {}),
+        },
         entityType: "ApporteurReseau",
         entityId: apporteurId,
         jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
@@ -161,7 +167,7 @@ export async function suspendreCommission(
     motif: m,
   });
   // (a) L'apporteur est PRÉVENU de la suspension (art. 4.2 bis) ; jamais bloquant.
-  if (ligne) await prevenir(ligne.apporteurId, id, "suspendue");
+  if (ligne) await prevenir(ligne.apporteurId, id, "suspendue", estPrimeChallenge(ligne));
   return { ok: true };
 }
 
@@ -214,6 +220,9 @@ async function encaissementRejete(factureId: string): Promise<boolean> {
 
 const NIVEAU_BAISSE = "niveau_baisse";
 
+const COMPTE_NON_ATTEINT =
+  "Le compte du challenge n'est plus atteint : enregistrez le nouvel encaissement, ou attendez le prochain constat pour décider de la prime.";
+
 /**
  * Une prime suspendue par un rejet ne se libère que si le compte, refait maintenant, tient encore,
  * ou si le dirigeant a choisi de la garder. `null` : libre ; sinon la raison du refus.
@@ -234,8 +243,30 @@ async function refusDeLiberer(commissionId: string): Promise<string | null> {
     const challenge = await prisma.challengeApporteur.findUniqueOrThrow({
       where: { id: prime.challengeId },
     });
+    // Prime de présentation : ce sont les Journées de la personne présentée qui comptent.
+    if (prime.presenteId) {
+      const { presentationEncoreDue } = await import("./challenge-cooptation");
+      return (await presentationEncoreDue(
+        challenge,
+        prime.presenteId,
+        estPrimeRetablie(prime.motif),
+      ))
+        ? null
+        : COMPTE_NON_ATTEINT;
+    }
     const { nbJournees } = await recompterPrime(
-      challenge,
+      {
+        ...challenge,
+        // La fenêtre de la prime et, créée à la main, ses seules pièces : comme au constat et au clic.
+        fenetreEnregistree: fenetreDeLaPrime(prime),
+        ...(prime.creeePar
+          ? {
+              pieces: (Array.isArray(prime.preuves) ? prime.preuves : []).map((p) =>
+                String((p as { numero?: unknown }).numero),
+              ),
+            }
+          : {}),
+      },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -261,7 +292,7 @@ async function refusDeLiberer(commissionId: string): Promise<string | null> {
       });
       if (ligne?.autofactureNumero) return NIVEAU_BAISSE;
     }
-    return "Le compte du challenge n'est plus atteint : enregistrez le nouvel encaissement, ou attendez le prochain constat pour décider de la prime.";
+    return COMPTE_NON_ATTEINT;
   } catch (err) {
     signalerErreurReseau("litige : compte du challenge non refait", err);
     return "Le compte du challenge n'a pas pu être refait : réessayez dans un moment.";
@@ -330,7 +361,10 @@ export async function leverSuspension(
     where: { id, litigeDepuis: depuis },
     data: { litigeDepuis: null, litigeMotif: null },
   };
-  if (estPrimeChallenge(avant) && process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true") {
+  if (
+    estPrimeChallenge(avant) &&
+    (parRejet || process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true")
+  ) {
     // Un rejet peut arriver pendant la levée : même verrou que lui (les factures qui comptent), puis
     // le compte est refait une dernière fois. Le rejet passe avant (levée refusée) ou après (il suspend).
     const refus = await prisma.$transaction(
@@ -412,7 +446,7 @@ export async function leverSuspension(
   }
   // L'e-mail de levée dit « la contestation du client est close » : faux après un rejet, qui n'a
   // d'ailleurs été annoncé à personne. L'espace, lui, est à jour.
-  if (!parRejet) await prevenir(avant.apporteurId, id, "levee");
+  if (!parRejet) await prevenir(avant.apporteurId, id, "levee", estPrimeChallenge(avant));
   await tracer("commission_apporteur.suspension_levee", id, acteurId, {
     suspendueDepuis: depuis.toISOString(),
     leveeLe: maintenant.toISOString(),

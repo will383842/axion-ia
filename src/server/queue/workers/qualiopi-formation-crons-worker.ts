@@ -227,6 +227,10 @@ export type FormationCronJobType =
   // indépendants au contrat-cadre signé ou actifs). QUOTIDIEN ; arrêté tant que
   // `formateurs.registre_sous_traitants` est coupé.
   | "formation-crons.registre-sous-traitants"
+  // Espace client (ADR 0086, L8) — présence et satisfaction moyennes, publiées une fois par
+  // session et par entreprise. QUOTIDIEN ; arrêté tant que l'espace est éteint ou que
+  // `RESTITUTION_DEPUIS` est vide. Type NEUF, consommé par le seul worker.
+  | "formation-crons.restitutions-client"
   // QNC L07 — test du lien de visio à J-1 (éteint tant que `qualiopi.moyens.actif` l'est)
   | "formation-crons.moyens-test-lien-j1"
   // 🔴 2026-09-12 — RATTRAPAGE DES AUTOFACTURES QUI NE SONT PAS PARTIES.
@@ -2897,6 +2901,7 @@ const HANDLERS: Record<FormationCronJobType, () => Promise<void>> = {
   "formation-crons.invitations-formateurs": handleInvitationsFormateurs,
   "formation-crons.controle-registre-periodique": handleControleRegistrePeriodique,
   "formation-crons.registre-sous-traitants": handleRegistreSousTraitants,
+  "formation-crons.restitutions-client": handleRestitutionsClient,
   "formation-crons.moyens-test-lien-j1": handleMoyensTestLienJ1,
 };
 
@@ -2921,6 +2926,36 @@ async function handleRegistreSousTraitants(): Promise<void> {
   } catch (err) {
     console.error(
       "[formation-crons] registre-sous-traitants: erreur:",
+      err instanceof Error ? err.name : "erreur",
+    );
+  }
+}
+
+/**
+ * Espace client (ADR 0086, L8) — publication des restitutions. Corps dans
+ * `restitution-client/publier.ts` (constante puis interrupteur lus AVANT toute autre requête,
+ * une seule publication par session) ; ici on déclenche et on trace des compteurs, aucune
+ * donnée personnelle. Import PARESSEUX ; ne lève jamais.
+ */
+async function handleRestitutionsClient(): Promise<void> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return;
+  try {
+    const { publierRestitutions } = await import("@/server/qualiopi/restitution-client/publier");
+    const b = await publierRestitutions({ maintenant: new Date() });
+    if (b.etat === "eteint") return;
+    if (b.etat === "table_absente") {
+      console.log("[formation-crons] restitutions-client: table absente, passage suivant");
+      return;
+    }
+    const ligne =
+      `[formation-crons] restitutions-client: ${b.publiees} session(s) publiée(s), ` +
+      `${b.enAttente} en attente dont ${b.perimetresRefuses} périmètre(s) refusé(s), ` +
+      `${b.erreurs} erreur(s)`;
+    if (b.erreurs > 0 || b.perimetresRefuses > 0) console.error(ligne);
+    else console.log(ligne);
+  } catch (err) {
+    console.error(
+      "[formation-crons] restitutions-client: erreur:",
       err instanceof Error ? err.name : "erreur",
     );
   }

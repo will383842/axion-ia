@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 import {
   compteAuxChallenges,
+  DELAIS,
   historique,
   OBJET_HISTORIQUE_ORIGINE,
   verrouOrigine,
@@ -129,7 +130,7 @@ export async function reprendreOrigines(adminId: string, maintenant: Date): Prom
         });
       }
       return true;
-    });
+    }, DELAIS);
     bilan[ecrite ? "posees" : "dejaPosees"] += factureIds.length;
   }
   return bilan;

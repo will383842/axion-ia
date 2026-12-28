@@ -4,6 +4,7 @@
   "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
   "h1": "VDI ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Vendre à des particuliers vous pèse : ici, vous cherchez un complément en signalant seulement une organisation.",
   "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
   "fil": "VDI ou apporteur",
   "misAJour": "2026-12-26",
@@ -108,9 +109,10 @@
           }
         ],
         "paragraphes": [
-          "De notre côté, le contrat n'impose aucune exclusivité. La différence pratique : vos clientes et clients particuliers ne comptent pas ici, seules des structures sont recherchées.",
-          "Pour signer, il faut un SIREN actif. Ce que votre statut permet à ce sujet se vérifie auprès des organismes publics. Information générale, pas un conseil."
-        ]
+          "Le contrat n'impose aucune exclusivité. La différence pratique : ici, on recherche des structures, pas des particuliers.",
+          "Un SIREN actif est nécessaire à la signature. Ce que votre statut permet à ce sujet se vérifie auprès des organismes publics. Information générale, pas un conseil."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -244,26 +246,42 @@
           {
             "titre": "Une société de menuiserie et d'agencement",
             "texte": "Atelier, pose et bureau : trois équipes qui se transmettent des informations.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un centre social associatif",
             "texte": "Des inscriptions, des financements et des comptes rendus à produire.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Une fleuriste installée seule",
             "texte": "Ses commandes arrivent par messages, à toute heure.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Côté apporteur, quels supports au juste ?",
+    "accent": "supports",
+    "espace": "Sans stock ni bon de commande à gérer, sans réunion de vente à organiser chez des particuliers, l'espace personnel rassemble les structures signalées et vos commissions.",
+    "pageWeb": "Votre page web s'adresse aux responsables d'entreprises, d'associations et de collectivités, et non à une clientèle d'acheteurs venue passer commande pour elle-même.",
+    "carte": "Remise à un décideur, la carte à imprimer parle de transformation de son organisation, jamais d'un catalogue."
+  },
+  "premierClient": {
+    "intertitre": "Quelle première démarche côté entreprises ?",
+    "accent": "côté entreprises",
+    "connaissances": "Vos acheteurs habituels ont un métier. Ceux qui dirigent une PME peuvent recevoir un flyer, en dehors de votre vente du jour.",
+    "visites": "La vente à domicile s'adresse aux particuliers ; ici, vous allez dans des locaux professionnels. Une tenue simple et un flyer suffisent."
+  },
   "questionsIntertitre": "Que se demandent les vendeurs à domicile ?",
   "questions": [
     {
-      "question": "Mes réunions chez des particuliers peuvent-elles servir ?",
+      "question": "Mes réunions de vente à domicile peuvent-elles mener à une entreprise à présenter ?",
       "reponse": "Seulement si une personne présente dirige une structure et accepte que vous transmettiez son nom. Le foyer n'est pas un public visé.",
       "sources": [
         {
@@ -284,6 +302,78 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Quelle est la différence entre un VDI et un apporteur d'affaires ?",
+      "reponse": "D'un côté, on vend des articles auprès de foyers ; de l'autre, on signale à Axion-IA.com une organisation dont le dirigeant a dit oui.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**L'Apporteur n'est investi d'aucun mandat.**"
+        }
+      ]
+    },
+    {
+      "question": "Un VDI est-il obligé de vendre quand il devient apporteur ?",
+      "reponse": "Aucune vente n'est attendue : votre seule démarche est d'obtenir l'accord d'un dirigeant, puis d'inscrire sa structure dans votre espace personnel.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un SIREN à un VDI qui devient apporteur ?",
+      "reponse": "Oui, un SIREN actif est demandé pour signer. Vérifiez auprès des organismes publics si votre situation actuelle en comporte un et couvre cette activité.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission un VDI reconverti en apporteur peut-il toucher ?",
+      "reponse": "Le barème du contrat associe un forfait à chaque journée réglée et un pourcentage aux mises en service : lisez-le avec vos chiffres actuels.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment passer du VDI à l'apport d'affaires sans tout arrêter ?",
+      "reponse": "Conservez vos ventes à domicile, relisez leurs clauses, obtenez un SIREN actif si besoin, puis essayez avec une structure de vos connaissances.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         }
       ]
     }
@@ -325,5 +415,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Challenges : VDI et apporteur se ressemblent-ils ?",
+    "accent": "Challenges",
+    "texte": "Chez Axion-IA.com, chaque challenge a son propre règlement, avec des dates publiées dans l'espace apporteur, et la prime s'ajoute à la commission sur les Journées IA facturées puis payées."
+  }
 }

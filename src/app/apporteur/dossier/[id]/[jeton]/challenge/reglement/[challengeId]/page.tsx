@@ -13,11 +13,15 @@ import {
 } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { MENTION_SUSPENDU } from "@/features/apporteurs-reseau/challenge-encart";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
+import { prisma } from "@/lib/prisma";
 
+import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
 
@@ -48,13 +52,32 @@ const jourFr = (j: string): string => {
   return `${d}/${m}/${a}`;
 };
 
+async function aUnePrime(apporteurId: string, challengeId: string): Promise<boolean> {
+  if (!challengesPaliersActifs()) return false;
+  try {
+    const p = await prisma.challengePrime.findFirst({
+      where: { apporteurId, challengeId, statut: { in: ["a_valider", "validee", "a_reprendre"] } },
+      select: { id: true },
+    });
+    return p !== null;
+  } catch {
+    return false;
+  }
+}
+
 export default async function ReglementChallengePage({ params, searchParams }: PageProps) {
   const { id, jeton, challengeId } = await params;
   if (!challengesEspaceActifs()) notFound();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   if (!UUID.test(challengeId)) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier) notFound();
+  // Contrat fini avec une prime à lui sur CE challenge : le texte qui la fonde reste lisible, sans rien d'autre.
+  const enLecture =
+    dossier.restreint === true &&
+    dossier.statut === "resilie" &&
+    (await aUnePrime(dossier.id, challengeId));
+  if (!enLecture && (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")) notFound();
   let vue = null;
   try {
     vue = await lireReglementChallenge(challengeId, jourParis(new Date()));
@@ -62,23 +85,23 @@ export default async function ReglementChallengePage({ params, searchParams }: P
     notFound();
   }
   if (!vue) notFound();
-  // Une panne de cette lecture ne masque jamais le règlement.
-  const acceptation: EtatAcceptation = await etatAcceptation(challengeId, dossier.id).catch(
-    () => ({ demandee: false }) as const,
-  );
+  // Une panne de cette lecture ne masque jamais le règlement. Contrat fini : aucun accord en ligne.
+  const acceptation: EtatAcceptation = enLecture
+    ? { demandee: false }
+    : await etatAcceptation(challengeId, dossier.id).catch(() => ({ demandee: false }) as const);
   const refus = acceptation.demandee ? REFUS[(await searchParams)?.refus ?? ""] : undefined;
-  return (
-    <EspaceCadre
-      actif="challenge"
-      base={`/apporteur/dossier/${dossier.id}/${jeton}`}
-      id={dossier.id}
-      jeton={jeton}
-      prenom={dossier.prenom}
-      titre={vue.titre}
-    >
-      {vue.arreteLe ? (
+  // Un challenge archivé APRÈS son dernier jour (rangement) n'a pas été arrêté : sa période est
+  // terminée. Corrigé derrière le réglage des challenges 2027 ; éteint, rien ne change.
+  const rangeApresLaFin =
+    challengesPaliersActifs() && vue.arreteLe !== null && vue.arreteLe > vue.finLe;
+  const contenu = (
+    <>
+      {rangeApresLaFin ? (
+        <p className="text-fg-soft mt-3 text-[17px]">Période terminée le {jourFr(vue.finLe)}</p>
+      ) : vue.arreteLe ? (
         <p className="text-fg-soft mt-3 text-[17px]">Challenge arrêté le {jourFr(vue.arreteLe)}</p>
       ) : null}
+      {vue.suspendu ? <p className="text-fg-soft mt-3 text-[17px]">{MENTION_SUSPENDU}</p> : null}
       <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
         {vue.reglement}
       </div>
@@ -126,6 +149,26 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       >
         ← Retour à mon espace
       </a>
+    </>
+  );
+  // Sans le menu de l'espace : ses pages sont fermées à un contrat fini.
+  if (enLecture)
+    return (
+      <Coquille>
+        <h1 className="font-serif text-[26px] font-medium">{vue.titre}</h1>
+        {contenu}
+      </Coquille>
+    );
+  return (
+    <EspaceCadre
+      actif="challenge"
+      base={`/apporteur/dossier/${dossier.id}/${jeton}`}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={vue.titre}
+    >
+      {contenu}
     </EspaceCadre>
   );
 }

@@ -5,7 +5,8 @@
 //
 // Ce que la garde tient : une liste FERMÉE d'émetteurs (la photo, `crm-sync/reseau-apporteur.ts` ;
 // les déclarations d'entreprise, `crm-sync/reseau-declaration.ts` ; les indicateurs,
-// `crm-sync/reseau-indicateurs.ts` ; les démentis, `crm-sync/reseau-dementi.ts`). La photo n'est
+// `crm-sync/reseau-indicateurs.ts` ; les démentis, `crm-sync/reseau-dementi.ts` ; les compléments,
+// `crm-sync/reseau-complement.ts`). La photo n'est
 // importée que par le premier, la signature par les quatre ; chacun ne lit que les contresignés, et
 // rien d'autre du
 // tunnel apporteur ne s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
@@ -20,6 +21,10 @@ const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
 const DEMENTI = "src/server/crm-sync/reseau-dementi.ts";
 const ABSTENTION = "src/server/crm-sync/reseau-abstention.ts";
 const HISTORIQUE = "src/server/crm-sync/reseau-historique.ts";
+const COMPLEMENT = "src/server/crm-sync/reseau-complement.ts";
+// Contacts transmis (10-E2) : la copie figée par le geste, pour un apporteur contresigné seulement
+// (filtre dans `carnet/transmission`, éprouvé sur PostgreSQL).
+const TRANSMISSION = "src/server/crm-sync/reseau-transmission.ts";
 const CORPS_DEMENTI = "src/server/crm-sync/corps-dementi.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
@@ -162,9 +167,11 @@ describe("seul l'apporteur contresigné part au CRM", () => {
   it("seuls les émetteurs importent la photo et la signature", () => {
     expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([
       EMETTEUR,
+      COMPLEMENT,
       DECLARATION,
       DEMENTI,
       INDICATEURS,
+      TRANSMISSION,
     ]);
     expect(tous.filter((f) => DEMENTI_IMPORTE.test(lire(f)))).toEqual([DEMENTI]);
     expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);

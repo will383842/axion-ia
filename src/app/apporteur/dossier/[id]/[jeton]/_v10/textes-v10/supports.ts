@@ -29,7 +29,7 @@ export const TEXTES_SUPPORTS = {
   fichesPhrase: "Les fiches à remettre : choisissez la fiche, regardez l'aperçu, ouvrez le PDF.",
   ouvrirPdf: "Ouvrir le PDF",
   vide: (q: string) =>
-    `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,
+    `Aucune fiche ne correspond à «\u00a0${q}\u00a0». Essayez «\u00a0journée\u00a0», «\u00a0formation\u00a0» ou «\u00a0audit\u00a0».`,
   voirToutes: "Voir toutes les fiches",
   aucuneFiche: "Aucune fiche n'est encore disponible. Revenez dans quelques jours.",
   // Mêmes mots que l'espace actuel : repris d'une seule source, jamais recopiés.
@@ -69,7 +69,7 @@ export const TEXTES_SUPPORTS = {
     complet_pdf: "Recto et verso",
     guide: "Faire imprimer mes cartes",
     guideEtapes: [
-      "Téléchargez le PDF « recto et verso ».",
+      "Téléchargez le PDF «\u00a0recto et verso\u00a0».",
       "Ouvrez le site de l'imprimeur de votre choix.",
       "Choisissez le format carte de visite, 85 × 55 mm, recto verso.",
       "Déposez le PDF sans le modifier.",

@@ -11,7 +11,7 @@
  * Sobre (charte publique — PAS de tokens admin). Français, apostrophes échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import {
   CONTENUS_QUESTIONNAIRE,
@@ -24,6 +24,7 @@ import {
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
   QuestionAmenagementsUtiles,
 } from "./QuestionAmenagementsUtiles";
+import { useErreurChamp } from "./useErreurChamp";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -55,15 +56,18 @@ function Etoiles({
   onChange,
   desactive,
   libelle,
+  lien,
 }: {
   valeur: number | null;
   onChange: (v: number) => void;
   desactive: boolean;
   libelle: string;
+  /** Attributs d'erreur (`useErreurChamp`), sur le groupe des cinq notes. */
+  lien?: object | undefined;
 }): React.ReactElement {
   return (
     <>
-      <div role="group" aria-label={libelle} className="note-r flex gap-1">
+      <div role="group" aria-label={libelle} className="note-r flex gap-1" {...lien}>
         {[1, 2, 3, 4, 5].map((v) => (
           <button
             key={v}
@@ -75,8 +79,8 @@ function Etoiles({
             className={
               "h-8 w-8 rounded text-xl transition-colors " +
               (valeur !== null && v <= valeur
-                ? "text-amber-500"
-                : "text-border-field hover:text-amber-400")
+                ? "text-terracotta-deep"
+                : "text-border-field hover:text-terracotta-deep [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.5]")
             }
           >
             <SigneNote valeur={v} />
@@ -105,22 +109,21 @@ export function SatisfactionV2PortailForm({
   const [frein, setFrein] = useState("");
   const [commentaire, setCommentaire] = useState("");
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    signaler();
     if (note === null) {
-      setError("Indiquez votre satisfaction globale.");
+      signaler("Indiquez votre satisfaction globale.", "note");
       return;
     }
     if (questionAmenagements && amenagementsUtiles === null) {
-      setError(MESSAGE_AMENAGEMENTS_SANS_REPONSE);
+      signaler(MESSAGE_AMENAGEMENTS_SANS_REPONSE, "amenagements");
       return;
     }
-    startTransition(async () => {
+    demarrer(async () => {
       const result = await soumettreAction({
         questionnaireId,
         noteGlobale: note,
@@ -137,36 +140,40 @@ export function SatisfactionV2PortailForm({
             : {}),
         },
       });
-      if ("error" in result) setError(result.error);
+      if ("error" in result) signaler(result.error);
       else setSuccess(true);
     });
   }
 
   if (success) {
     return (
-      <p className="text-sm text-green-700">Merci pour votre retour. Il a bien été enregistré.</p>
+      <p className="text-success text-sm">Merci pour votre retour. Il a bien été enregistré.</p>
     );
   }
 
   const champ =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-gray-400 focus:outline-none";
+    "w-full rounded-md border border-border-field px-3 py-2 text-sm text-fg focus:border-terracotta focus:ring-terracotta focus:ring-1 focus:outline-none";
   const aspects = questions.filter((q) => q.type === "note5");
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <p className="mb-2 text-sm text-gray-700">{aQuestion("noteGlobale")?.libelle}</p>
+        <p className="text-fg-soft mb-2 text-sm">{aQuestion("noteGlobale")?.libelle}</p>
         <Etoiles
           valeur={note}
-          onChange={setNote}
+          onChange={(v) => {
+            setNote(v);
+            signaler();
+          }}
           desactive={isPending}
           libelle="Satisfaction globale"
+          lien={lier("note")}
         />
       </div>
 
       {aspects.map((q) => (
         <div key={q.id}>
-          <p className="mb-2 text-sm text-gray-700">{q.libelle}</p>
+          <p className="text-fg-soft mb-2 text-sm">{q.libelle}</p>
           <Etoiles
             valeur={notes[q.id] ?? null}
             onChange={(v) => setNotes((n) => ({ ...n, [q.id]: v }))}
@@ -180,7 +187,7 @@ export function SatisfactionV2PortailForm({
         <div>
           <label
             htmlFor={`pratique-${questionnaireId}`}
-            className="mb-1 block text-sm text-gray-700"
+            className="text-fg-soft mb-1 block text-sm"
           >
             {aQuestion("miseEnPratique")?.libelle}
           </label>
@@ -203,15 +210,13 @@ export function SatisfactionV2PortailForm({
 
       {objectifs.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-sm font-medium text-gray-900">
-            {aQuestion("acquisParObjectif")?.libelle}
-          </p>
+          <p className="text-fg text-sm font-medium">{aQuestion("acquisParObjectif")?.libelle}</p>
           {objectifs.map((objectif, i) => (
             <fieldset key={objectif} className="space-y-1">
-              <legend className="text-sm text-gray-700">{objectif}</legend>
+              <legend className="text-fg-soft text-sm">{objectif}</legend>
               <div className="flex flex-wrap gap-2">
                 {NIVEAUX.map((n) => (
-                  <label key={n.valeur} className="cursor-pointer text-sm text-gray-700">
+                  <label key={n.valeur} className="text-fg-soft cursor-pointer text-sm">
                     <input
                       type="radio"
                       name={`niveau-${i}`}
@@ -232,7 +237,7 @@ export function SatisfactionV2PortailForm({
 
       {type === "satisfaction_froid" ? (
         <div>
-          <label htmlFor={`frein-${questionnaireId}`} className="mb-1 block text-sm text-gray-700">
+          <label htmlFor={`frein-${questionnaireId}`} className="text-fg-soft mb-1 block text-sm">
             {aQuestion("frein")?.libelle} (facultatif)
           </label>
           <textarea
@@ -253,13 +258,14 @@ export function SatisfactionV2PortailForm({
           valeur={amenagementsUtiles}
           onChange={setAmenagementsUtiles}
           desactive={isPending}
+          lien={lier("amenagements")}
         />
       )}
 
       <div>
         <label
           htmlFor={`commentaire-${questionnaireId}`}
-          className="mb-1 block text-sm text-gray-700"
+          className="text-fg-soft mb-1 block text-sm"
         >
           Commentaire (facultatif)
         </label>
@@ -274,16 +280,12 @@ export function SatisfactionV2PortailForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-error")}
 
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+        className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Envoi en cours..." : "Envoyer mon évaluation"}
       </button>

@@ -125,6 +125,21 @@ describe("publication", () => {
     expect(r).toMatchObject({ ok: false, code: "sans_date_limite" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it("🔴 annuel, réglage des niveaux éteint : refusé, rien n'est écrit", async () => {
+    h.ligne = { ...brouillon(), niveau: "annuel" } as never;
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toMatchObject({ ok: false, code: "paliers_eteints" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it.each(["demarrage", "cooptation"])(
+    "🔴 %s, réglage éteint : refusé, rien n'est écrit",
+    async (niveau) => {
+      h.ligne = { ...brouillon(), niveau } as never;
+      const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+      expect(r).toMatchObject({ ok: false, code: "niveau_pas_pret" });
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
   it("avec une date limite : publié", async () => {
     expect(await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS)).toEqual({ ok: true });
   });
@@ -134,6 +149,11 @@ describe("publication", () => {
   it("un prix que le calcul ne sait pas lire : refus « prix_non_lu », rien n'est écrit", async () => {
     h.ligne = { ...brouillon(), reglement: "Son prix est d'au moins 700 € HT." };
     expect(await publier()).toMatchObject({ ok: false, code: "prix_non_lu" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("prime saisie différente de celle du règlement : le refus le dit (M8)", async () => {
+    h.ligne = { ...brouillon(), reglement: "Une prime de 111 € HT est versée." };
+    expect(await publier()).toMatchObject({ ok: false, code: "montant_prime" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
   it.each(["", "700", "80000"])(
@@ -534,7 +554,7 @@ describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
     h.findUnique.mockResolvedValueOnce(publie());
     expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toEqual({ ok: true });
     const a = h.updateMany.mock.calls[0]![0];
-    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null });
+    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null, suspenduLe: null });
     expect(a.data).toMatchObject({ annonceDecision: "a_envoyer", annonceDecideePar: "adm-1" });
     expect(a.data.annonceDecideeAt).toBeInstanceOf(Date);
   });

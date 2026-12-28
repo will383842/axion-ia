@@ -77,7 +77,11 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { LIBELLE_ROLE, type ResultatAcces } from "@/server/auth/garde-page";
-import { peutConsulter, type RoleAdmin } from "@/server/auth/habilitations";
+import {
+  peutConsulter,
+  peutOuvrirRubriqueApporteurs,
+  type RoleAdmin,
+} from "@/server/auth/habilitations";
 
 /**
  * Les rôles admis sur le domaine « appels réservés », en lecture comme en
@@ -112,6 +116,22 @@ export const ROLES_INTERDICTION_RESERVATION = [
 
 export function peutInterdireReservation(role: string | null | undefined): boolean {
   return (ROLES_INTERDICTION_RESERVATION as ReadonlyArray<string>).includes(role ?? "");
+}
+
+/**
+ * Qui peut LIRE la liste des adresses interdites et en afficher une en clair : les rôles qui voient
+ * les appels ET à qui la rubrique « Apporteurs d'affaires » est ouverte. `ROLES_APPELS` ne bouge pas.
+ */
+export function peutLireAdressesInterdites(role: string | null | undefined): boolean {
+  return peutVoirLesAppels(role) && peutOuvrirRubriqueApporteurs(role);
+}
+
+/**
+ * Ce rôle voit les appels mais la rubrique « Apporteurs d'affaires » lui est fermée : les
+ * réservations liées à un candidat apporteur lui sont rendues neutres (`candidats.ts`).
+ */
+export function masqueLesCandidats(role: string | null | undefined): boolean {
+  return peutVoirLesAppels(role) && !peutOuvrirRubriqueApporteurs(role);
 }
 
 /**

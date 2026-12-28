@@ -57,6 +57,17 @@ export interface DefinitionReglement {
   carenceJours: number | null;
   /** Vrai quand le règlement doit être accepté avant le versement (lot à venir). */
   acceptationExigee?: boolean;
+  /** « Premiers pas » : chacun a sa période, à partir de sa signature. Absent : la même pour tous. */
+  deChacun?: PeriodeDeChacun;
+}
+
+/** Les trois réglages d'un challenge de démarrage. */
+export interface PeriodeDeChacun {
+  dureeJours: number;
+  /** Départ au plus tôt : celui des contrats déjà signés. */
+  departLe: string;
+  /** Dernier jour de signature d'un contrat qui participe. */
+  derniereSignatureLe: string;
 }
 
 const journees = (n: number): string => (n === 1 ? "1 Journée" : `${n} Journées`);
@@ -67,17 +78,43 @@ const JOURS_POUR_PAYER = 30;
 /** Au-delà de deux mois, le contrat demande une date de versement par niveau. */
 const JOURS_PERIODE_LONGUE = 62;
 
+export const joursEntre = (de: string, a: string): number =>
+  Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+
 const NOMBRE_DE_NIVEAUX = ["", "un", "deux", "trois", "quatre", "cinq", "six"];
 
 export function phraseDeMarche(m: Pick<Marche, "seuil" | "montantHtCents">): string {
   return `À partir de ${journees(m.seuil)} : ${euros(m.montantHtCents)} en tout.`;
 }
 
+export const plusJours = (jour: string, n: number): string => {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
 /** Le 10 du mois qui suit ce jour, en lettres (contrat 2.13, article 4.8.5). */
 const dixDuMoisSuivant = (jour: string): string =>
   jourEnLettres(dateLimite(jour.slice(0, 7)).jour, true);
 /** « mars 2027 ». */
 const moisEnLettres = (jour: string): string => jourEnLettres(jour, true).replace(/^\S+ /, "");
+
+/** Un contrat signé quelques jours après le départ : le second exemple du règlement de démarrage. */
+const signatureExemple = (p: PeriodeDeChacun): string => plusJours(p.departLe, 9);
+
+function phraseDeLaPeriode(p: PeriodeDeChacun): string {
+  const n = p.dureeJours;
+  const depart = jourEnLettres(p.departLe, true);
+  const signe = signatureExemple(p);
+  const periode = (du: string) =>
+    `période du ${jourEnLettres(du, false)} au ${jourEnLettres(plusJours(du, n), true)}`;
+  return `Vos ${n} jours : ils partent du jour où Axion-IA.com signe à son tour votre contrat, ou du ${depart} si votre contrat est plus ancien. Ce jour de départ est compris dans la période ; elle se termine le ${n}e jour qui le suit, ce jour compris. Un avenant ou une nouvelle version de votre contrat ne les fait pas repartir. Exemples : contrat signé avant le ${depart}, ${periode(p.departLe)} ; contrat signé le ${jourEnLettres(signe, true)}, ${periode(signe)}.`;
+}
+
+function exemplesDePaiement(p: PeriodeDeChacun, jours: number): string {
+  const limite = (du: string) => jourEnLettres(plusJours(du, p.dureeJours + jours), true);
+  return `Dans les deux exemples, le client paie au plus tard le ${limite(p.departLe)} et le ${limite(signatureExemple(p))}.`;
+}
 
 /**
  * Le règlement, clause par clause sur le modèle validé des challenges 2027. Changer une phrase ici
@@ -88,9 +125,8 @@ export function genererReglement(d: DefinitionReglement): string {
   const [premiere, ...suite] = d.marches as [Marche, ...Marche[]];
   const derniere = d.marches.at(-1)!;
   const carence = d.carenceJours ?? 0;
-  const longue =
-    (Date.parse(`${d.finLe}T00:00:00Z`) - Date.parse(`${d.debutLe}T00:00:00Z`)) / 86_400_000 >=
-    JOURS_PERIODE_LONGUE;
+  const chacun = d.deChacun;
+  const longue = chacun !== undefined || joursEntre(d.debutLe, d.finLe) >= JOURS_PERIODE_LONGUE;
   const prix = d.prixNetMinimumCents;
   // L'exemple montre un nombre de Journées entre deux niveaux quand il y en a un.
   const [avant, apres] = d.marches.slice(-2);
@@ -98,13 +134,25 @@ export function genererReglement(d: DefinitionReglement): string {
     avant && apres ? (avant.seuil + 1 < apres.seuil ? avant.seuil + 1 : avant.seuil) : null;
   const paye = exemple === null ? null : d.marches.filter((m) => m.seuil <= exemple).at(-1)!;
 
+  const annonce = suite.length
+    ? `une prime à ${NOMBRE_DE_NIVEAUX[d.marches.length] ?? d.marches.length} niveaux, de ${euros(premiere.montantHtCents).replace(/ HT$/, "")} à ${euros(derniere.montantHtCents)} en tout, aux conditions ci-dessous.`
+    : `une prime de ${euros(premiere.montantHtCents)} en tout, aux conditions ci-dessous.`;
+  const quiParticipe = chacun
+    ? `tous les apporteurs dont le contrat est signé par les deux parties au plus tard le ${jourEnLettres(chacun.derniereSignatureLe, true)}`
+    : "tous les apporteurs sous contrat";
+  const finAvenant = chacun ? `dernier de vos ${chacun.dureeJours} jours` : fin;
+  const compte = chacun
+    ? `facturées au client pendant vos ${chacun.dureeJours} jours et payées en entier au plus tard ${joursEntre(d.finLe, d.paiementJusquAu)} jours après le dernier d’entre eux. ${exemplesDePaiement(chacun, joursEntre(d.finLe, d.paiementJusquAu))}`
+    : `facturées au client ${periodeEnLettres(d.debutLe, d.finLe)} et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}.`;
+
   const blocs: string[] = [
-    suite.length
-      ? `Une prime à ${NOMBRE_DE_NIVEAUX[d.marches.length] ?? d.marches.length} niveaux, de ${euros(premiere.montantHtCents).replace(/ HT$/, "")} à ${euros(derniere.montantHtCents)} en tout, aux conditions ci-dessous.`
-      : `Une prime de ${euros(premiere.montantHtCents)} en tout, aux conditions ci-dessous.`,
+    chacun
+      ? `Premiers pas : pendant vos ${chacun.dureeJours} premiers jours, ${annonce}`
+      : annonce.replace(/^u/, "U"),
     `Participation libre et gratuite, ${d.acceptationExigee ? "" : "sans inscription, "}sans objectif et sans classement. ${d.acceptationExigee ? "Vous acceptez ce règlement dans votre espace avant le versement d’une prime. " : ""}Cette prime s’ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions. Ne pas l’obtenir ne change rien à votre contrat ni à vos commissions.`,
-    `Qui participe : tous les apporteurs sous contrat. Votre contrat doit être en cours le jour où le client signe la commande de chaque Journée comptée. S’il prend fin ensuite, vous gardez la prime si les autres conditions sont remplies. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat qui prévoit ces primes, ce challenge s’ouvre à vous dès que vous l’acceptez, au plus tard le ${fin}. Demandez-le-nous : nous vous le proposons de nouveau. Toutes vos Journées de la période comptent alors.`,
-    `Ce qui compte : les Journées IA que vous avez apportées vous-même, facturées au client ${periodeEnLettres(d.debutLe, d.finLe)} et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}. La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
+    `Qui participe : ${quiParticipe}. Votre contrat doit être en cours le jour où le client signe la commande de chaque Journée comptée. S’il prend fin ensuite, vous gardez la prime si les autres conditions sont remplies. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat qui prévoit ces primes, ce challenge s’ouvre à vous dès que vous l’acceptez, au plus tard le ${finAvenant}. Demandez-le-nous : nous vous le proposons de nouveau. Toutes vos Journées de la période comptent alors.`,
+    ...(chacun ? [phraseDeLaPeriode(chacun)] : []),
+    `Ce qui compte : les Journées IA que vous avez apportées vous-même, ${compte} La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
   ];
   if (prix !== null)
     blocs.push(
@@ -149,7 +197,7 @@ export function genererReglement(d: DefinitionReglement): string {
   return blocs.join("\n\n");
 }
 
-const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
+export const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
 
 /** Les niveaux écrits dans un règlement (« À partir de N Journées : X € HT »), dans l'ordre du texte. */
 export function niveauxDuReglement(reglement: string): Pick<Marche, "seuil" | "montantHtCents">[] {
@@ -172,6 +220,8 @@ export function ecartsAvecLaSaisie(
     paiementJusquAu: string;
     prixNetMinimumCents: number | null;
     carenceJours: number | null;
+    /** Chacun a sa période : le texte dit la durée, pas les dates de l'enveloppe. */
+    periodeDeChacun?: boolean;
   },
 ): string[] {
   const erreurs: string[] = [];
@@ -192,10 +242,10 @@ export function ecartsAvecLaSaisie(
     s.debutLe.slice(0, 4) === s.finLe.slice(0, 4)
       ? `entre le ${jourEnLettres(s.debutLe, false)} et le ${jourEnLettres(s.finLe, true)}`
       : periode;
-  if (!texte.includes(periode) && !texte.includes(courte))
+  if (!s.periodeDeChacun && !texte.includes(periode) && !texte.includes(courte))
     erreurs.push(`Le règlement ne porte pas la période saisie (« ${periode} »).`);
   const limite = `au plus tard le ${jourEnLettres(s.paiementJusquAu, true)}`;
-  if (!texte.includes(`payées en entier ${limite}`))
+  if (!s.periodeDeChacun && !texte.includes(`payées en entier ${limite}`))
     erreurs.push(`Le règlement ne porte pas la date limite de paiement saisie (« ${limite} »).`);
   // Aucune AUTRE période ni date limite : le calcul ne connaît que celles de la saisie.
   const jourEcrit = String.raw`(?:1er|\d{1,2}) [a-zéû]+ \d{4}`;
@@ -256,8 +306,17 @@ export const NIVEAUX_CREABLES = {
   mensuel: "Mensuel",
   temps_fort: "Temps fort",
   annuel: "Annuel",
+  demarrage: "Premiers pas",
+  cooptation: "Présenter un contact",
 } as const;
 export type NiveauCreable = keyof typeof NIVEAUX_CREABLES;
+
+/** La liste du formulaire. « Présenter un contact » n'y est que réglage allumé. */
+export function niveauxAProposer(cooptation: boolean): { value: string; label: string }[] {
+  return Object.entries(NIVEAUX_CREABLES)
+    .filter(([value]) => cooptation || value !== "cooptation")
+    .map(([value, label]) => ({ value, label }));
+}
 
 export interface MarcheBrute {
   seuil: string;
@@ -291,7 +350,26 @@ export const CLES_TEXTE: readonly CleTexte[] = [
   "reglement",
 ];
 
-export type TextesSaisis = Record<CleTexte, string>;
+/** Champs propres à « Premiers pas » et à « Présenter un contact ». */
+export const CLES_PROPRES = [
+  "dureeIndividuelleJours",
+  "departAuPlusTotLe",
+  "entrantsJusquAu",
+  "fenetreMois",
+  "plafondBeneficiaires",
+] as const;
+export type ClePropre = (typeof CLES_PROPRES)[number];
+
+export type TextesSaisis = Record<CleTexte, string> & Partial<Record<ClePropre, string>>;
+
+/** Les règles qu'un seul type de challenge porte ; nul = sans objet pour ce type. */
+export interface ReglesPropres {
+  dureeIndividuelleJours: number | null;
+  departAuPlusTotLe: string | null;
+  entrantsJusquAu: string | null;
+  fenetreMois: number | null;
+  plafondBeneficiaires: number | null;
+}
 
 export interface ChallengePaliersSaisi {
   titre: string;
@@ -304,6 +382,7 @@ export interface ChallengePaliersSaisi {
   couleurFamille: string | null;
   accrocheEmail: string | null;
   marches: Marche[];
+  propres: ReglesPropres;
 }
 
 const LONGUEURS = {
@@ -318,6 +397,8 @@ export function validerDefinition(
   textes: TextesSaisis,
   brutes: readonly MarcheBrute[],
   marchesMax: number,
+  /** Réglage de « Présenter un contact » : éteint, ce type est refusé. */
+  cooptation = false,
 ): { ok: true; valeur: ChallengePaliersSaisi } | { ok: false; erreurs: string[] } {
   const erreurs: string[] = [];
   const t = (k: CleTexte) => textes[k].trim();
@@ -326,7 +407,7 @@ export function validerDefinition(
   if (!titre) erreurs.push("Le titre est obligatoire.");
   else if (titre.length > 120) erreurs.push("Le titre fait 120 caractères au plus.");
   const niveau = t("niveau");
-  if (!Object.hasOwn(NIVEAUX_CREABLES, niveau))
+  if (!niveauxAProposer(cooptation).some((n) => n.value === niveau))
     erreurs.push("Choisissez un type de challenge de la liste.");
 
   const debutLe = t("debutLe");
@@ -378,10 +459,24 @@ export function validerDefinition(
       });
     });
 
+  // Un champ d'un autre type, resté dans la page, est ignoré.
+  const propre = (type: NiveauCreable, k: ClePropre) =>
+    niveau === type ? (textes[k] ?? "").trim() : "";
+  const entier = (v: string) => (/^\d{1,4}$/.test(v) ? Number(v) : null);
+  const jour = (v: string) => (jourValide(v) ? v : null);
+  const propres: ReglesPropres = {
+    dureeIndividuelleJours: entier(propre("demarrage", "dureeIndividuelleJours")),
+    departAuPlusTotLe: jour(propre("demarrage", "departAuPlusTotLe")),
+    entrantsJusquAu: jour(propre("demarrage", "entrantsJusquAu")),
+    fenetreMois: entier(propre("cooptation", "fenetreMois")),
+    plafondBeneficiaires: entier(propre("cooptation", "plafondBeneficiaires")),
+  };
+
   if (erreurs.length) return { ok: false, erreurs };
   return {
     ok: true,
     valeur: {
+      propres,
       titre,
       niveau: niveau as NiveauCreable,
       debutLe,
@@ -402,8 +497,13 @@ export function validerReglementPaliers(
   reglement: string,
   saisie: Parameters<typeof ecartsAvecLaSaisie>[1],
 ): string[] {
-  const erreurs: string[] = [];
   if (!reglement) return ["Le règlement est obligatoire."];
+  return [...erreursDeTexte(titre, reglement), ...ecartsAvecLaSaisie(reglement, saisie)];
+}
+
+/** Longueur et formules interdites, pour tous les types de challenge. */
+export function erreursDeTexte(titre: string, reglement: string): string[] {
+  const erreurs: string[] = [];
   if (reglement.length > 20_000) erreurs.push("Le règlement est trop long (20 000 caractères).");
   for (const [nom, texte] of [
     ["titre", titre],
@@ -415,6 +515,5 @@ export function validerReglementPaliers(
         `Le ${nom} contient une formule de pression ou interdite : ${trouvees.join(", ")}. Un challenge est une invitation libre.`,
       );
   }
-  erreurs.push(...ecartsAvecLaSaisie(reglement, saisie));
   return erreurs;
 }

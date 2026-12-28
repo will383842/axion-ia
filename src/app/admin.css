@@ -1774,6 +1774,84 @@
 .admin-table tbody tr:last-child :is(td, th) {
   border-bottom: 0;
 }
+/* Tableaux en cartes sous 1024 px (recette console R4 et R9) : au téléphone, une ligne large
+   cachait les boutons et le nom de la personne concernée. Une carte par ligne, l'en-tête devant
+   chaque valeur. Les sélecteurs passent par le conteneur, pour battre `.admin-table`. */
+@media (min-width: 1024px) {
+  .admin-table-cartes th {
+    white-space: normal;
+  }
+}
+@media (max-width: 1023px) {
+  .admin-table-cartes table,
+  .admin-table-cartes tbody,
+  .admin-table-cartes tbody tr,
+  .admin-table-cartes tbody :is(th, td) {
+    display: block;
+  }
+  .admin-table-cartes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-table-cartes tbody tr {
+    padding: 8px 0;
+    border-bottom: 2px solid var(--color-admin-border);
+  }
+  .admin-table-cartes tbody tr :is(th, td) {
+    padding: 4px 12px;
+    border-bottom: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Recette console : « Relevés mensuels des appo… » au téléphone, le titre passe à la ligne. */
+  .admin-ton-apporteurs h1.truncate {
+    white-space: normal;
+  }
+  /* « Entreprises présentées » : une adresse longue ne pousse plus la carte hors de l'écran. */
+  .admin-ton-apporteurs .grid > :is(article, section) {
+    min-width: 0;
+  }
+  .admin-ton-apporteurs article dl {
+    grid-template-columns: auto minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .admin-table-cartes tbody td[data-libelle]::before {
+    content: attr(data-libelle) " : ";
+    color: var(--color-admin-fg-muted);
+  }
+  .admin-table-cartes tbody td div {
+    justify-content: flex-start;
+  }
+  .admin-table-cartes :is(select, input:not([type="checkbox"], [type="radio"])) {
+    max-width: 100%;
+  }
+}
+
+/* Recette console R8 : les douze mois du graphique des relevés débordaient au téléphone. Un mois
+   sur trois est écrit (le dernier compris), les autres gardent leur place. Posé en CSS : le balisage
+   ne change pas. */
+@media (max-width: 639px) {
+  figure:has([data-barre]) > div {
+    gap: 1px;
+  }
+  figure:has([data-barre]) > div > * {
+    min-width: 0;
+  }
+  figure:has([data-barre]) > div + div > span {
+    display: flex;
+    justify-content: center;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  figure:has([data-barre]) > div + div > span:nth-child(3n) {
+    visibility: visible;
+  }
+}
+
 .admin-table-empty {
   text-align: center;
   padding: 32px;
@@ -3591,6 +3669,28 @@ a.admin-card-inline {
 @layer admin-dossier {
   /* Fonds de sections alternés : ivoire, sable, blanc, pour les <section> posées directement
      dans la peau (jamais un fond sur un élément de formulaire ou de tableau). */
+  /* Recette 99, N8 : l'ambré d'avertissement ne tient pas le contraste sur le fond terracotta. */
+  .admin-ton-apporteurs-v10 .admin-bloc--terracotta {
+    --color-admin-warning: var(--color-admin-bloc-ambre-accent);
+  }
+
+  /* Recette 99, N7 : un nom sans espace passe à la ligne au lieu d'élargir la page. */
+  .admin-ton-apporteurs-v10 article {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .admin-ton-apporteurs-v10 article h2,
+  .admin-ton-apporteurs-v10 article h2 + p {
+    overflow-wrap: anywhere;
+  }
+  /* Le contact et l'adresse e-mail, dans la grille de la carte. */
+  .admin-ton-apporteurs-v10 article dl > * {
+    min-width: 0;
+  }
+  .admin-ton-apporteurs-v10 article dd {
+    overflow-wrap: anywhere;
+  }
+
   .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
     background-color: var(--fond-section-ivoire);
   }

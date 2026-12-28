@@ -27,6 +27,7 @@ import {
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
+import { accordAffiche } from "./accord-affiche";
 import { lireNiveauxMontres } from "./challenge-niveaux";
 import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
@@ -274,7 +275,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
   let challenges: Array<ChallengeAAnnoncer & { statut: string; reglement: string }>;
   try {
     challenges = (await prisma.challengeApporteur.findMany({
-      where: { statut: "publie", annonceDecision: "a_envoyer" },
+      where: { statut: "publie", annonceDecision: "a_envoyer", suspenduLe: null },
       orderBy: { id: "asc" },
     })) as unknown as typeof challenges;
   } catch (err) {
@@ -416,6 +417,12 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     const compteurs: Record<string, number> = {};
     let indisponibles = 0;
     for (const a of lot) {
+      // Suspendu pendant la vague : plus rien ne part.
+      const encore = await prisma.challengeApporteur.findUnique({
+        where: { id: c.id },
+        select: { suspenduLe: true },
+      });
+      if (encore?.suspenduLe) break;
       const jobId = `apporteur-challenge-annonce-${c.id}-${a.id}`;
       let issue: string;
       if (await dejaEnvoye(jobId)) {
@@ -434,6 +441,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
             titre: c.titre,
             regle: regle.principale,
             rassurance: regle.rassurance,
+            ...(accordAffiche(c.reglement).acceptationRequise ? { accordDemande: true } : {}),
             gabaritRepli: "apporteur-lien-espace",
             ...(lien ? { lien } : {}),
             origine: "console",

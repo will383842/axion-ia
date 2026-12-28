@@ -17,6 +17,20 @@ const FEUILLE_CHASSIS = "espaces-connectes";
 /** Scènes d'illustration : écrite en dernier. */
 const FEUILLE_USAGE = "pages-usage";
 
+/** Logo vectoriel de la marque, comme le pied v2027. `alt` vide quand le lien qui l'entoure porte déjà le nom. */
+function logo(alt: string) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- fichier vectoriel, rien à optimiser
+    <img
+      className="logo-img"
+      src="/images/axion-ia-logo-vectoriel-couleur.svg"
+      width={88}
+      height={37}
+      alt={alt}
+    />
+  );
+}
+
 function initiales(texte: string): string {
   const base = texte.split("@")[0] ?? texte;
   const mots = base.split(/[\s._-]+/).filter(Boolean);
@@ -70,6 +84,11 @@ export function Chassis({
   children: ReactNode;
 }) {
   const avecNav = courant !== null;
+  // L'en-tête et le pied du site sont masqués sur ces pages (`espaces-connectes.css`, repère `data-page`) : le logo de
+  // l'espace est alors le seul retour à l'accueil. Ailleurs (questionnaire à jeton), il reste une image.
+  const seulEnTete =
+    (cle === "espace-ressources" || cle === "espace-client" || cle === "verifier-attestation") &&
+    !courrierSeulement;
   // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
   // châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes, sans répétition.
   const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus, FEUILLE_USAGE])];
@@ -82,16 +101,25 @@ export function Chassis({
         <div
           className={`sh ${classe ?? (avecNav ? "sh-res" : "sh-jeton")} ${large ? "large" : ""}`}
         >
+          {seulEnTete ? (
+            <a className="skip" href="#contenu">
+              Aller au contenu
+            </a>
+          ) : null}
           <header className="hd">
             <div className="hd-in">
-              {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}
-              <img
-                className="logo-img"
-                src="/images/axion-ia-logo-vectoriel-couleur.svg"
-                width={88}
-                height={37}
-                alt="Axion-IA.com"
-              />
+              {seulEnTete ? (
+                <Link
+                  prefetch={false}
+                  className="logo"
+                  href="/fr"
+                  aria-label="Axion-IA.com, accueil"
+                >
+                  {logo("")}
+                </Link>
+              ) : (
+                logo("Axion-IA.com")
+              )}
               <span className="hd-lbl">{libelle}</span>
               {avecNav ? (
                 <nav className="nav-d n2" aria-label="Mon espace">
@@ -129,7 +157,7 @@ export function Chassis({
           </header>
           {scene && !avecNav ? (
             <div className="us-duo">
-              <div className="mn" id="contenu">
+              <div className="mn" id="contenu" {...(seulEnTete ? { tabIndex: -1 } : {})}>
                 {children}
               </div>
               <div className="us-vis">
@@ -137,7 +165,7 @@ export function Chassis({
               </div>
             </div>
           ) : (
-            <div className="mn" id="contenu">
+            <div className="mn" id="contenu" {...(seulEnTete ? { tabIndex: -1 } : {})}>
               {children}
             </div>
           )}
@@ -185,6 +213,17 @@ export function Chassis({
                     {pied === "long" ? (
                       <Link prefetch={false} href="/fr/accessibilite">
                         Accessibilité
+                      </Link>
+                    ) : null}
+                    {/* Le pied du site est masqué ici : revenir sur son choix de cookies reste possible (RGPD, art. 7.3).
+                        Un lien vers la page dédiée, pas `BoutonCookies` : il ajoute 5 ko de script à ces pages. */}
+                    {seulEnTete ? (
+                      <Link
+                        prefetch={false}
+                        href="/fr/preferences-cookies"
+                        aria-label="Cookies : choisir mes préférences"
+                      >
+                        Cookies
                       </Link>
                     ) : null}
                   </nav>

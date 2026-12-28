@@ -34,6 +34,7 @@ import {
   estLienRefuse,
   peutEtreReprise,
 } from "./query";
+import { destinatairesFermes, reconnaitreProtegees } from "./destinataires-proteges";
 import { codeDuMotif } from "./motif-trace";
 import { estMotifIssueDouteuse, horsIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 
@@ -55,6 +56,8 @@ const MESSAGE_LIEN_REFUSE =
 const MESSAGE_ISSUE_INCONNUE =
   "Issue inconnue : ce message est peut-être déjà arrivé, il n'est pas renvoyé. Vérifiez auprès du destinataire.";
 
+const MESSAGE_PROTEGE = "Cet e-mail ne se renvoie pas avec votre rôle.";
+
 const schema = z.object({ id: z.string().uuid() });
 
 export type ResultatRenvoi = { ok: true; jobId: string } | { ok: false; error: string };
@@ -75,9 +78,16 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
       createdAt: true,
       error: true,
       attempts: true,
+      recipient: true,
+      entityType: true,
+      entityId: true,
     },
   });
   if (!ligne) return { ok: false, error: "Ligne introuvable." };
+  // Avant tout autre refus : aucun message ne doit dire quoi que ce soit de cette ligne.
+  if (destinatairesFermes(session.role) && (await reconnaitreProtegees([ligne]))(ligne)) {
+    return { ok: false, error: MESSAGE_PROTEGE };
+  }
   // Une ligne restée « en attente » (coupure entre la réservation et la reprise du job) se
   // reprend aussi, passé le délai ; l'état réel du job est vérifié plus bas.
   const reprise = ligne.status === "pending";
@@ -302,6 +312,8 @@ export async function renvoyerEchecsEnLotAction(input: {
 
   const depuis = new Date(Date.now() - FENETRE_RENVOI_JOURS * 24 * 3600_000);
 
+  const ferme = destinatairesFermes(session.role);
+
   const revendiquees = await prisma.$transaction(async (tx) => {
     // ⚠️ Postgres n'expose `pg_try_advisory_xact_lock` qu'en `(bigint)` ou
     // `(int4, int4)` ; Prisma binde les nombres JS en bigint, d'où le cast.
@@ -310,7 +322,7 @@ export async function renvoyerEchecsEnLotAction(input: {
     `;
     if (!verrou?.locked) return null;
 
-    const candidates = await tx.emailLog.findMany({
+    const lues = await tx.emailLog.findMany({
       where: {
         status: "failed",
         jobId: { not: null },
@@ -322,7 +334,8 @@ export async function renvoyerEchecsEnLotAction(input: {
         AND: [horsIssueDouteuse()],
       },
       orderBy: { failedAt: "desc" },
-      take: parsed.data.attendus,
+      // Rôle fermé : candidats et apporteurs sont écartés en mémoire, puis on coupe.
+      take: ferme ? PLAFOND_RENVOI_LOT * 10 : parsed.data.attendus,
       // ⚠️ `error` et `failedAt` sont RELUS pour être CONSERVÉS : ce sont les
       // seules pièces de diagnostic de l'incident, et la version précédente les
       // écrasait au retour d'échec.
@@ -334,8 +347,15 @@ export async function renvoyerEchecsEnLotAction(input: {
         marketing: true,
         error: true,
         failedAt: true,
+        entityType: true,
+        entityId: true,
       },
     });
+    let candidates = lues;
+    if (ferme) {
+      const protegee = await reconnaitreProtegees(lues);
+      candidates = lues.filter((l) => !protegee(l)).slice(0, parsed.data.attendus);
+    }
     // La réservation efface les motifs : une seule entrée en garde la trace (codes seuls), écrite
     // hors transaction AVANT le commit, pour survivre à un arrêt du conteneur. Au mieux : si cette
     // écriture échoue, `logQualiopiActivity` avale l'erreur et le renvoi continue.

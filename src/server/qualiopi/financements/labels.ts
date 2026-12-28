@@ -13,6 +13,16 @@
  * en étant simplement absente là où elle manquait le plus.
  */
 
+import type { TypePayeur } from "./dossier-payeurs";
+
+/** Qui paie une part du dossier de financement (`enum DossierPayeurType`). */
+export const PAYEUR_LABELS: Record<TypePayeur, string> = {
+  entreprise: "Entreprise",
+  opco_subroge: "OPCO",
+  france_travail: "France Travail",
+  stagiaire: "Stagiaire",
+};
+
 /** Statuts du dossier OPCO (`enum OpcoStatut`, schema.prisma). */
 export const OPCO_STATUT_LABELS: Record<string, string> = {
   non_demande: "Non demandé",

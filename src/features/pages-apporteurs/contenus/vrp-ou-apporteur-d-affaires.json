@@ -6,6 +6,7 @@
   "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
   "h1": "VRP ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
+  "accroche": "Défendre un tarif devant un client vous inquiète : l'apporteur ouvre la porte, puis laisse Axion-IA.com discuter.",
   "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
   "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
   "fil": "VRP ou apporteur",
@@ -57,7 +58,7 @@
           ["Secteur", "Aucun territoire réservé", "Un secteur ou des clients fixés au contrat"],
           [
             "Paie",
-            "Une commission quand le client a payé",
+            "Une commission due quand le client a payé toute sa facture",
             "Un taux de rémunération fixé au contrat"
           ]
         ]
@@ -86,7 +87,8 @@
           "Celui qui apporte une affaire n'obtient pas de commande. Il nomme une personne, lui demande son accord pour le contact, puis laisse Axion-IA.com discuter du prix et du contenu.",
           "L'un défend une offre devant un client. L'autre ouvre seulement la porte, ce qui ne demande pas les mêmes compétences.",
           "Ces définitions sont une information générale, pas un conseil sur votre contrat."
-        ]
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -113,10 +115,11 @@
           }
         ],
         "paragraphes": [
-          "La réponse se trouve dans votre contrat de travail, pas ici. La définition du métier parle d'une activité exclusive et constante : relisez-la avec vos clauses avant toute démarche.",
+          "La définition légale exclut les opérations commerciales pour votre propre compte. Avant de signer, relisez votre contrat de travail et demandez l'accord écrit de votre employeur. Un juriste peut aussi vous éclairer.",
           "Et l'entreprise qui vous emploie ne se présente jamais chez nous. En cas d'hésitation sur un contact, interrogez votre employeur par écrit avant de le citer.",
           "L'activité indépendante demande en plus un SIREN actif, que le salariat ne fournit pas à lui seul."
-        ]
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -142,17 +145,20 @@
           {
             "titre": "Un distributeur de matériel médical",
             "texte": "Un ancien collègue en dirige l'équipe administrative, sans lien avec ce que vous vendez aujourd'hui.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un fabricant de mobilier de bureau",
             "texte": "Votre cousine y gère les achats et cherche à gagner du temps sur ses relevés.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une petite société de bricolage à domicile",
             "texte": "Un voisin la mène et rédige seul ses devis, le soir venu.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -180,22 +186,34 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Sans secteur imposé, quels appuis concrets ?",
+    "accent": "appuis",
+    "espace": "Aucune tournée fixée par avance : vous déclarez dans votre espace les contacts que vous choisissez d'approcher.",
+    "pageWeb": "Là où un représentant porte la marque de son employeur, votre page indique votre nom et votre qualité d'indépendant.",
+    "carte": "Demandez l'accord, puis laissez une carte à imprimer : la négociation du prix ne vous revient pas."
+  },
+  "premierClient": {
+    "intertitre": "Où un VRP peut-il commencer ?",
+    "accent": "commencer",
+    "connaissances": "Pensez à vos relations privées, sans lien avec votre employeur. Un ami d'enfance qui dirige une entreprise peut lire votre flyer.",
+    "visites": "En dehors de vos heures de travail, choisissez des entreprises sans aucun lien avec votre employeur, ses clients ou ses prospects, et laissez un flyer."
+  },
   "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
   "questions": [
     {
-      "question": "Quand l'apporteur touche-t-il sa part ?",
-      "reponse": "Quand le client a payé toute sa facture. Aucun acompte ne déclenche de commission partielle, et un avoir la réduit ou l'annule.",
+      "question": "Quand un apporteur est-il payé, et quand un VRP ?",
+      "reponse": "Le VRP est payé comme salarié, selon son contrat de travail. L'apporteur touche sa commission quand le client a payé toute sa facture, dans le délai écrit au contrat.",
       "sources": [
         {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },
     {
       "question": "Un apporteur a-t-il un objectif comme un représentant ?",
-      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, et aucun compte rendu d'activité n'est demandé.",
+      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, aucun compte rendu d'activité n'est demandé, et les pauses sont permises.",
       "sources": [
         {
           "type": "site",
@@ -206,6 +224,58 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Aucun compte rendu d'activité ne lui est demandé"
+        }
+      ]
+    },
+    {
+      "question": "VRP et apporteur d'affaires : qui signe la commande avec le client ?",
+      "reponse": "Chez Axion-IA.com, l'apporteur ne signe rien : la société établit le devis et la facture. Le VRP, lui, vend pour son employeur.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**L'Apporteur n'est investi d'aucun mandat.**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un ancien VRP peut-il devenir apporteur d'affaires en indépendant ?",
+      "reponse": "Oui, avec un SIREN actif, en vérifiant d'abord toute clause de non-concurrence de son ancien contrat de travail avant de déclarer une entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur a-t-il un secteur réservé comme un représentant ?",
+      "reponse": "Non. Aucune exclusivité n'est consentie, ni sur un territoire ni sur un secteur : vous présentez des structures de vos relations.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Un VRP en poste peut-il présenter les clients qu'il suit ?",
+      "reponse": "Non, pas ceux qu'il suit pour son employeur. Cette clientèle relève de son contrat de travail, et la loyauté envers l'entreprise qui l'emploie passe avant toute autre activité.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "qui lui serait applicable, et qu'il a vérifié sa situation, le cas échéant, auprès de son employeur, de son"
         }
       ]
     }
@@ -236,5 +306,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Des challenges aussi pour les apporteurs ?",
+    "accent": "challenges",
+    "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

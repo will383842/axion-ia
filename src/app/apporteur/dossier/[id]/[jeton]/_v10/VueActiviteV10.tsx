@@ -31,7 +31,7 @@ const PARIS = "Europe/Paris";
 const nombre = (n: number) => n.toLocaleString("fr-FR");
 /** Un montant en euros : entier s'il est rond, sinon deux décimales. */
 const euros = (cents: number) =>
-  `${(cents / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
+  `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
 const eurosHT = (cents: number) => montantSigne(cents, (abs) => `${euros(abs)} HT`);
 const lettre = (libelle: string) => (libelle[0] ?? "").toUpperCase();
 
@@ -60,6 +60,7 @@ export function VueActiviteV10({
   periode,
   avant,
   arriveeLe,
+  jamaisRien = false,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
@@ -69,6 +70,8 @@ export function VueActiviteV10({
   periode: PeriodeActivite;
   avant: boolean;
   arriveeLe: Date | null;
+  /** Vrai : aucune activité depuis l'arrivée ; l'état vide complet, quelle que soit la période. */
+  jamaisRien?: boolean;
 }): React.JSX.Element {
   const n = vue.periode;
   const lecture = estConsole(contexte);
@@ -215,7 +218,7 @@ export function VueActiviteV10({
 
       {vue.vide ? (
         <section className="mt-6">
-          {periode === "tout" ? (
+          {periode === "tout" || jamaisRien ? (
             <EtatVide
               icone="activite"
               phrase={`${T.videTitre}. ${T.videPhrase}`}
@@ -298,12 +301,10 @@ export function VueActiviteV10({
           <section className="mt-6" aria-labelledby="act-chemin">
             <Carte>
               <EnTeteSection
+                id="act-chemin"
                 titre={T.cheminTitre}
                 phrase={T.cheminPhrase(periode === "tout" ? "tout" : String(n))}
               />
-              <h2 id="act-chemin" className="sr-only">
-                {T.cheminTitre}
-              </h2>
               <div className="mt-4">
                 <Entonnoir id="act-chemin-g" titre={T.cheminTitre} etapes={etapes} />
               </div>
@@ -362,10 +363,7 @@ export function VueActiviteV10({
       {arriveeLe ? (
         <section className="mt-6" aria-labelledby="act-jalons">
           <Carte>
-            <h2 id="act-jalons" className="sr-only">
-              {T.jalonsTitre}
-            </h2>
-            <EnTeteSection titre={T.jalonsTitre} phrase={T.jalonsPhrase} />
+            <EnTeteSection id="act-jalons" titre={T.jalonsTitre} phrase={T.jalonsPhrase} />
             <div className="mt-4">
               <Jalons
                 titre={T.jalonsTitre}

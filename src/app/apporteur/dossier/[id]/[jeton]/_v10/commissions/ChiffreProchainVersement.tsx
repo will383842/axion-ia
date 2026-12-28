@@ -50,8 +50,13 @@ export function ChiffreProchainVersement({
       )}
       <p className="mt-1 text-[18px]">{A.factureDu(v.numero, dateLongue(v.factureLe))}</p>
       <p className="text-fg-soft text-[18px]">{A.netApresAvoirs}</p>
-      {v.prime ? (
-        <p className="text-[18px]">{T.virementPrime}</p>
+      {v.versement ? (
+        <p className="text-[18px]">{v.versement}</p>
+      ) : v.prime ? (
+        <>
+          <p className="text-[18px]">{T.virementPrime}</p>
+          <p className="text-[18px]">{A.echeance(dateLongue(v.echeanceLe))}</p>
+        </>
       ) : dateMax && echeancePassee(dateMax) ? (
         <p className="text-[18px]">{T.sansDateDeVersement}</p>
       ) : (
@@ -60,7 +65,7 @@ export function ChiffreProchainVersement({
           {dateMax ? <p className="text-[18px]">{T.auPlusTardLe(dateLongue(dateMax))}</p> : null}
         </>
       )}
-      {href === null ? (
+      {v.factureRecue ? null : href === null ? (
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
         <a

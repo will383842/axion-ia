@@ -1,4 +1,4 @@
-// Campagnes (lot L4 de F156) : trois groupes de cartes. Le cadre (menu + garde) vient du layout.
+// Campagnes (lot L4 de F156) : quatre groupes de cartes. Le cadre (menu + garde) vient du layout.
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
@@ -6,6 +6,9 @@ import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
+import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
+import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
+import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
   lireContexteNouvelle,
   regionsAvecVilles,
@@ -31,6 +34,16 @@ async function lireCampagnes(): Promise<Campagne[]> {
     listCampaigns({ view: "terminated", pageSize: 200 }),
   ]);
   return [...actives.rows, ...finies.rows];
+}
+
+/** En panne, les cartes restent affichées et le disent. */
+async function lireStats(campagnes: ReadonlyArray<Campagne>) {
+  try {
+    return await lireStatsCampagnes(campagnes.map((c) => c.id));
+  } catch (erreur) {
+    console.error("[campagnes] chiffres indisponibles", erreur);
+    return null;
+  }
 }
 
 type Requete = Record<string, string | string[] | undefined>;
@@ -74,11 +87,18 @@ export default async function PageCampagnes({
   const erreur = premier(requete["erreur"])?.slice(0, 300);
   const fait = premier(requete["fait"])?.slice(0, 300);
   const ouvert = premier(requete["nouvelle"]) === "1";
+  // `?lancer=` est un GET qui n'écrit rien : la confirmation est un formulaire à part.
+  const demande = premier(requete["lancer"]);
+  const aLancer = demande && /^[A-Za-z0-9_-]{10,64}$/.test(demande) ? demande : null;
   const maintenant = new Date();
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
+  const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
+  const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
+  // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
+  const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
@@ -100,10 +120,19 @@ export default async function PageCampagnes({
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
-      {erreur ? (
+      {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
+      {erreur && !lancement ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
+      ) : null}
+      {lancement ? (
+        <Lancer
+          adminPrefix={adminPrefix}
+          plan={lancement}
+          peutLancer={peutLancer}
+          erreur={erreur}
+        />
       ) : null}
       <div id="nouvelle">
         {nouvelle ? (
@@ -120,7 +149,7 @@ export default async function PageCampagnes({
                 adminPrefix={adminPrefix}
                 entrees={nouvelle.entrees}
                 plan={nouvelle.plan}
-                ecriture={ecriture}
+                peutLancer={peutLancer}
               />
             ) : null}
           </>
@@ -131,6 +160,7 @@ export default async function PageCampagnes({
         adminPrefix={adminPrefix}
         ecriture={ecriture}
         maintenant={maintenant}
+        stats={stats}
       />
     </Cadre>
   );

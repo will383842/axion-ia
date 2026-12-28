@@ -34,10 +34,17 @@ import type {
 } from "@/lib/email/templates/opco-suivi-entreprise";
 import { chargerDossierPretADeposer } from "../dossier-pret-a-deposer-lecture";
 import { construireZipPretADeposer } from "../dossier-pret-a-deposer-zip";
+import { cleZipDossier, type SessionPerimetre } from "../perimetre-entreprise";
+import {
+  memeEntrepriseQueLaSession,
+  motifsHorsPerimetre,
+  piecesRemisables,
+  zipRemisable,
+} from "../perimetre-entreprise-lecture";
 import { emailsFinancementTiersActifs, REFUS_EN_SOMMEIL } from "../sommeil";
 import { suiviEntrepriseActif } from "./drapeau";
 import { nouveauJeton } from "./jeton";
-import { lireContexteSuivi, type ContexteSuivi } from "./lecture";
+import { lireContexteSuivi, sessionPerimetre, type ContexteSuivi } from "./lecture";
 import {
   DUREE_JETON_JOURS,
   eligibiliteEnvoi,
@@ -94,26 +101,56 @@ async function journal(
   }
 }
 
+type KitPourEnvoi =
+  | { ok: true; kit: { type: "kit_opco"; numero: string; createdAt: Date } }
+  /** `motif` : pour l'écran, peut nommer des personnes. `motifJournal` : jamais. */
+  | { ok: false; motif: string; motifJournal: string };
+
+const REFUS_ENTREPRISE_DIFFERENTE =
+  "Le dossier de financement et la session ne désignent pas la même entreprise : rien n'est envoyé. " +
+  "Vérifiez le client de la session.";
+const REFUS_PIECES_HORS_PERIMETRE =
+  "Une pièce du dossier n'est pas propre à cette entreprise : rien n'est envoyé. Vérifiez " +
+  "l'entreprise de chaque inscrit, puis relancez.";
+const KIT_NON_EMIS = "Le kit OPCO n'a pas pu être émis.";
+
 /** Kit OPCO à remettre : émis maintenant, ou le dernier en vigueur si le dossier est verrouillé. */
-async function kitPourEnvoi(
-  sessionId: string,
-): Promise<{ type: "kit_opco"; numero: string; createdAt: Date } | null> {
+async function kitPourEnvoi(sessionId: string, session: SessionPerimetre): Promise<KitPourEnvoi> {
+  const absent = { ok: false, motif: KIT_NON_EMIS, motifJournal: "kit OPCO absent" } as const;
   const verrou = await assertDossierOuvertSiRegeneration({ sessionId }, "kit_opco");
   if (verrou.ok) {
     const r = await produireKitOpco(sessionId, { metadata: { genereParSuiviEntreprise: true } });
-    if (!r.ok) return null;
+    if (!r.ok) {
+      return {
+        ok: false,
+        motif: `${KIT_NON_EMIS} ${r.motif}`,
+        motifJournal: r.motifJournal ?? "kit OPCO refusé",
+      };
+    }
     const doc = await prisma.documentGenere.findUnique({
       where: { id: r.documentId },
       select: { numero: true, createdAt: true },
     });
-    return doc ? { type: "kit_opco", ...doc } : null;
+    return doc ? { ok: true, kit: { type: "kit_opco", ...doc } } : absent;
   }
   const dernier = await prisma.documentGenere.findFirst({
     where: { sessionId, type: "kit_opco", annuleeAt: null },
     orderBy: { createdAt: "desc" },
-    select: { numero: true, createdAt: true },
+    select: { type: true, clientId: true, numero: true, createdAt: true, metadata: true },
   });
-  return dernier ? { type: "kit_opco", ...dernier } : null;
+  if (!dernier) return absent;
+  const [ecart] = await motifsHorsPerimetre(session, [dernier]);
+  if (ecart) {
+    return {
+      ok: false,
+      motif:
+        `Le kit OPCO ${dernier.numero} ne peut pas être remis à cette entreprise (${ecart}). ` +
+        "Rouvrez le dossier de la session, régénérez le kit, puis renvoyez le dossier.",
+      motifJournal: `kit OPCO hors périmètre : ${ecart}`,
+    };
+  }
+  const { numero, createdAt } = dernier;
+  return { ok: true, kit: { type: "kit_opco", numero, createdAt } };
 }
 
 function payloadDe(
@@ -244,6 +281,13 @@ export async function envoyerDossierEntreprise(input: {
   const c = await lireContexteSuivi(input.dossierId);
   if (!c) return { ok: false, motif: "introuvable", message: "Dossier introuvable." };
 
+  // Les pièces sont celles du client de la SESSION, l'e-mail part au client du DOSSIER.
+  const session = sessionPerimetre(c.brut.trainingSession);
+  if (!session) return { ok: false, motif: "introuvable", message: "Session introuvable." };
+  if (!(await memeEntrepriseQueLaSession(c.brut.client?.id ?? null, session.clientId))) {
+    return { ok: false, motif: "perimetre", message: REFUS_ENTREPRISE_DIFFERENTE };
+  }
+
   const pret = await chargerDossierPretADeposer(c.sessionId);
   if (!pret) return { ok: false, motif: "introuvable", message: "Session introuvable." };
   const convention = pret.pieces.find((p) => p.cle === "convention");
@@ -262,17 +306,31 @@ export async function envoyerDossierEntreprise(input: {
     input.mode,
     now,
   );
-  if (!elig.ok) return elig;
+  if (!elig.ok) {
+    return elig.motif === "convention" && convention?.raisonEquipe
+      ? { ...elig, message: `Dossier incomplet. ${convention.raisonEquipe}.` }
+      : elig;
+  }
   if (!isR2Configured()) {
     return { ok: false, motif: "stockage", message: "Stockage indisponible : dossier non déposé." };
   }
 
-  const kit = await kitPourEnvoi(c.sessionId);
-  if (!kit) return { ok: false, motif: "kit", message: "Le kit OPCO n'a pas pu être émis." };
+  const issueKit = await kitPourEnvoi(c.sessionId, session);
+  if (!issueKit.ok) {
+    if (input.mode === "manuel") return { ok: false, motif: "kit", message: issueKit.motif };
+    // Passage automatique : ni le journal ni le résultat ne portent de nom de personne.
+    console.warn(`[suivi-entreprise-opco] kit refusé (${c.brut.id}) : ${issueKit.motifJournal}`);
+    return { ok: false, motif: "kit", message: issueKit.motifJournal };
+  }
+  const { kit } = issueKit;
   // Relu APRÈS l'émission du kit : le ZIP et le kit disent la même chose.
   const dossierZip = (await chargerDossierPretADeposer(c.sessionId)) ?? pret;
   const zip = await construireZipPretADeposer({ kit, dossier: dossierZip });
-  const zipKey = `opco-suivi/${c.brut.id}/${now.getTime()}.zip`;
+  // Même contrôle qu'au téléchargement : on n'envoie jamais un lien qui serait refusé.
+  if (!(await piecesRemisables(session, zip.joints))) {
+    return { ok: false, motif: "perimetre", message: REFUS_PIECES_HORS_PERIMETRE };
+  }
+  const zipKey = cleZipDossier(c.brut.id, now, zip.joints);
   await uploadToR2(zipKey, Buffer.from(zip.base64, "base64"), "application/zip");
 
   // Le suivi : créé au premier envoi (clé unique sur le dossier), le ZIP
@@ -362,6 +420,21 @@ export async function envoyerRelance(
   const email = c.entreprise?.contactEmail?.trim();
   if (!email) return "sans_contact";
   const question: QuestionMessage = relance.etape === "relance_depot" ? "depot" : "reponse";
+  const dossierAProposer =
+    relance.etape === "relance_depot" && c.brut.suiviEntreprise?.zipKey != null;
+  const avecDossier =
+    dossierAProposer &&
+    (await zipRemisable({
+      zipKey: c.brut.suiviEntreprise?.zipKey ?? null,
+      clientDossierId: c.brut.client?.id ?? null,
+      session: sessionPerimetre(c.brut.trainingSession),
+    }));
+  if (dossierAProposer && !avecDossier) {
+    console.warn(
+      `[suivi-entreprise-opco] relance sans lien (${c.brut.id}) : le fichier déposé ` +
+        "n'est plus propre à l'entreprise, à renvoyer depuis la console",
+    );
+  }
   const pose = await poserEtEnfiler({
     c,
     suiviId: c.suivi.id,
@@ -370,7 +443,7 @@ export async function envoyerRelance(
     question,
     variante: relance.etape,
     // Le dossier reste téléchargeable tant que le dépôt n'est pas fait.
-    avecDossier: relance.etape === "relance_depot" && c.brut.suiviEntreprise?.zipKey != null,
+    avecDossier,
     portailUrl: null,
     now,
   });

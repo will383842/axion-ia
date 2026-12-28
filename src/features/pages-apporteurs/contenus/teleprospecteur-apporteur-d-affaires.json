@@ -5,6 +5,7 @@
   "description": "Téléprospecteur salarié ou indépendant : ce qui vous est ouvert chez Axion-IA.com, sans campagne d'appels et sans les fichiers de votre employeur.",
   "h1": "Téléprospecteur : devenir apporteur d'affaires ?",
   "h1Accent": "Téléprospecteur",
+  "accroche": "Les listes froides et les refus usent vite : ici, seuls comptent vos contacts personnels réellement rencontrés.",
   "reponse": "Oui, avec un SIREN actif, et si votre contrat de travail le permet quand vous êtes salarié. Aucune campagne d'appels pour Axion-IA.com, aucun contact tiré des fichiers de votre employeur.",
   "chapo": "Vous savez ouvrir une conversation avec un dirigeant. Ici, ce savoir-faire sert autrement : peu de contacts, choisis, et chacun d'accord.",
   "fil": "Téléprospecteur et apport d'affaires",
@@ -80,7 +81,8 @@
           "Les listes que vous appelez au travail appartiennent à votre employeur ou à ses donneurs d'ordre. Ne les copiez pas et ne les réutilisez pas, même de mémoire.",
           "Votre activité d'apporteur se tient en dehors de vos heures de travail, avec votre propre matériel. Relisez votre contrat : une clause d'exclusivité ou une demande d'accord préalable peut y figurer.",
           "Information générale, pas un conseil : Axion-IA.com ne lit pas votre contrat de travail à votre place."
-        ]
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -111,7 +113,8 @@
           "D'après la CNIL, la prospection vers un professionnel repose sur son information et sur un droit de refus simple et gratuit, quand l'objet de l'appel touche à son métier.",
           "La CNIL demande aussi que chaque appel dise qui appelle et laisse la personne refuser la suite. Vous parlez en votre nom, jamais comme salarié ou représentant d'Axion-IA.com.",
           "Le contrat ajoute un point : vous informez la personne quand vous recueillez ses coordonnées pour nous les transmettre."
-        ]
+        ],
+        "dessin": "telephone"
       }
     },
     {
@@ -143,7 +146,7 @@
           },
           {
             "titre": "Déclarer",
-            "texte": "Vous la déclarez avec la date de votre échange ; si elle est disponible, elle vous est réservée."
+            "texte": "Vous déclarez son entreprise avec la date de votre échange ; si elle est disponible, elle vous est réservée."
           },
           {
             "titre": "Laisser faire",
@@ -244,27 +247,43 @@
           {
             "titre": "Une société de négoce de matériaux",
             "texte": "Son gérant est un ancien collègue : commandes et relances de devis y occupent le bureau.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une entreprise de transport régional",
             "texte": "Dirigée par un voisin : les documents de tournée s'y recopient d'un outil à l'autre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un centre de formation d'apprentis",
             "texte": "Vous y avez étudié : dossiers d'inscription et plannings y demandent beaucoup de saisie.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "atelier"
           }
         ]
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Loin du casque, que vous reste-t-il ?",
+    "accent": "casque",
+    "espace": "Avec votre matériel, hors temps de travail, déclarez dans votre espace un responsable que vous connaissez personnellement.",
+    "pageWeb": "Au lieu d'un argumentaire récité, partagez une page à votre nom qu'une relation lit quand elle le souhaite.",
+    "carte": "Glissée de main à main, votre carte à imprimer reste loin des campagnes d'envoi et des fichiers d'un donneur d'ordre."
+  },
+  "premierClient": {
+    "intertitre": "Comment avancer sans passer d'appels ?",
+    "accent": "sans passer d'appels",
+    "connaissances": "Vous savez accrocher en une phrase. Servez-vous-en avec vos connaissances, de vive voix, avant de leur donner un flyer.",
+    "visites": "Quittez le casque pour le terrain : en face à face, votre écoute devient un vrai atout et le flyer soutient votre discours."
+  },
   "questionsIntertitre": "Et pour vos fichiers, vos listes et vos contacts ?",
   "questions": [
     {
       "question": "Puis-je présenter un dirigeant appelé pour mon employeur ?",
-      "reponse": "Non, si vous le connaissez seulement par les fichiers de votre employeur. La fiche officielle rappelle la discrétion sur ses informations secrètes. Information générale, pas un conseil.",
+      "reponse": "Non. Un dirigeant appelé pour votre employeur reste un contact de ce travail. Présentez les responsables que vous connaissez en dehors de lui.",
       "sources": [
         {
           "type": "site",
@@ -275,7 +294,7 @@
     },
     {
       "question": "Axion-IA.com fournit-elle des listes à appeler ?",
-      "reponse": "Non. Aucune liste, aucun script et aucun objectif d'appels ne sont prévus. Vous choisissez vos contacts et votre rythme.",
+      "reponse": "Non. Aucune liste, aucun script et aucun objectif d'appels ne sont prévus. Vous choisissez vos contacts, votre façon d'en parler et votre rythme.",
       "sources": [
         {
           "type": "site",
@@ -285,13 +304,56 @@
       ]
     },
     {
-      "question": "Et si le dirigeant dit n'avoir jamais échangé avec moi ?",
-      "reponse": "S'il l'indique expressément à Axion-IA.com, la réservation s'éteint et l'entreprise peut de nouveau être déclarée. Un simple oubli ne suffit pas.",
+      "question": "Comment un téléprospecteur devient-il apporteur d'affaires chez Axion-IA.com ?",
+      "reponse": "Obtenez un SIREN actif, relisez votre contrat de travail s'il y en a un, prenez rendez-vous et lisez le contrat avant de signer.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "indique expressément n'avoir eu aucun échange avec l'Apporteur"
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un téléprospecteur indépendant peut-il garder ses autres clients ?",
+      "reponse": "Oui, le contrat d'apporteur n'impose aucune exclusivité. Vérifiez seulement que les engagements pris avec vos autres clients vous permettent de présenter leurs contacts.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un téléprospecteur quand l'entreprise présentée achète ?",
+      "reponse": "Un forfait par Journée IA et un pourcentage sur la mise en service, prévus au contrat, dus quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on garder son poste en centre d'appels et recommander une entreprise ?",
+      "reponse": "Oui si votre contrat de travail le permet : relisez-le, travaillez hors de vos heures, avec votre matériel et vos seuls contacts personnels.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }
@@ -350,5 +412,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Challenges et primes sans appels en série ?",
+    "accent": "primes",
+    "texte": "Un téléprospecteur garde ici la main sur son rythme : participer à un challenge est libre, son règlement figure dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

@@ -58,6 +58,7 @@ beforeEach(() => {
     emailLog: table([]),
     emailLogContent: table([]),
     emailZohoEnvoye: table([]),
+    emailNonRange: table([]),
     $queryRaw: (async () => [{ ok: true }]) as unknown as Table,
     effacementJournal: {
       createMany: async (a: { data: Array<Record<string, unknown>> }) => {

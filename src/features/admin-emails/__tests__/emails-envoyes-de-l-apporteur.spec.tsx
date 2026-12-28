@@ -150,7 +150,7 @@ describe("filtre `apporteur` du journal (chargerEmails)", () => {
 
   it("apporteurId fourni : chaque lecture porte la clause OR du rattachement", async () => {
     bd.membre = "t1";
-    await chargerEmails(filtres({ apporteurId: "a1" }));
+    await chargerEmails(filtres({ apporteurId: "a1" }), "admin");
     expect(bd.wheres.length).toBeGreaterThan(0);
     for (const w of bd.wheres) {
       expect(w.OR).toContainEqual({ entityType: "ApporteurReseau", entityId: "a1" });
@@ -159,7 +159,7 @@ describe("filtre `apporteur` du journal (chargerEmails)", () => {
   });
 
   it("sans apporteurId : aucune clause OR (sinon « Voir tout » ne filtrerait rien sans que rien ne rougisse)", async () => {
-    await chargerEmails(filtres());
+    await chargerEmails(filtres(), "admin");
     expect(bd.wheres.length).toBeGreaterThan(0);
     for (const w of bd.wheres) expect(w.OR).toBeUndefined();
   });

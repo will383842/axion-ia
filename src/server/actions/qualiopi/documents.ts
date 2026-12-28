@@ -104,6 +104,12 @@ import { buildCvFormateurData } from "@/server/qualiopi/documents/cv-formateur-d
 // Templates — seuls restent ceux des actions dont la construction vit encore
 // ici ; les gabarits des 12 pièces extraites sont importés par
 // `production/producteurs.ts`.
+import { chargerFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import {
+  refusAucunSalarie,
+  refusEntrepriseManquante,
+} from "@/server/qualiopi/inscriptions/inscriptions-du-client";
+import { payeurDe } from "@/server/qualiopi/notifications/champs-convocation";
 import { chargerDossierPretADeposer } from "@/server/qualiopi/financements/dossier-pret-a-deposer-lecture";
 import { construireZipPretADeposer } from "@/server/qualiopi/financements/dossier-pret-a-deposer-zip";
 import { KitCpfPdf } from "@/server/qualiopi/documents/templates/kit-cpf";
@@ -1024,6 +1030,9 @@ export async function genererMandatOpcoAction(input: {
     select: {
       id: true,
       clientId: true,
+      interEntreprises: true,
+      financementType: true,
+      client: { select: { raisonSociale: true } },
       titreSession: true,
       dateDebut: true,
       dateFin: true,
@@ -1032,7 +1041,9 @@ export async function genererMandatOpcoAction(input: {
       enrollments: {
         where: { ...inscriptionsActives() },
         select: {
+          statut: true,
           clientId: true,
+          financementType: true,
           trainee: { select: { nom: true, prenom: true } },
         },
       },
@@ -1040,14 +1051,40 @@ export async function genererMandatOpcoAction(input: {
   });
   if (!session) return { error: "Session introuvable" };
 
-  // Un stagiaire relève du client que porte son inscription (inter-entreprises),
-  // à défaut du client de la session.
-  const stagiairesDuClient = session.enrollments.filter(
-    (e) => (e.clientId ?? session.clientId) === clientId,
+  // Un stagiaire relève du client que porte son inscription ; à défaut, du client de la session,
+  // mais seulement en intra : en inter, sans entreprise renseignée, il n'est rattaché à personne.
+  // En inter, deux fiches fusionnées sont une seule entreprise : on compare les survivantes.
+  const fiches = session.interEntreprises
+    ? await chargerFichesSurvivantes([
+        clientId,
+        session.clientId,
+        ...session.enrollments.map((e) => e.clientId),
+      ])
+    : { ok: true as const, de: (id: string) => id };
+  if (!fiches.ok) return { error: fiches.motif };
+  const estLeMandant = (id: string | null): boolean =>
+    id !== null && fiches.de(id) === fiches.de(clientId);
+  const stagiairesDuClient = session.enrollments.filter((e) =>
+    estLeMandant(payeurDe({ clientId: e.clientId, session })),
   );
-  if (session.clientId !== clientId && stagiairesDuClient.length === 0) {
+  if (!estLeMandant(session.clientId) && stagiairesDuClient.length === 0) {
     return { error: "Ce client n'est pas partie à cette session : aucun mandat à établir." };
   }
+  const refus = refusEntrepriseManquante(session, session.enrollments);
+  if (refus !== null) return { error: refus.motif };
+  if (session.interEntreprises && stagiairesDuClient.length === 0) {
+    return { error: refusAucunSalarie(session.client?.raisonSociale ?? "ce client").motif };
+  }
+  // Le dossier et la convention peuvent porter l'une ou l'autre des fiches fusionnées.
+  const fichesDuMandant = [
+    ...new Set([
+      clientId,
+      ...[session.clientId, ...session.enrollments.map((e) => e.clientId)].filter(
+        (id): id is string => estLeMandant(id),
+      ),
+    ]),
+  ];
+  const duMandant = fichesDuMandant.length > 1 ? { in: fichesDuMandant } : clientId;
 
   // Le mandat désigne UN OPCO : sans dossier OPCO ou mixte ouvert, il n'a pas
   // d'objet. Le dossier le plus récent est celui en instruction (jamais
@@ -1057,7 +1094,7 @@ export async function genererMandatOpcoAction(input: {
       trainingSessionId: sessionId,
       type: { in: ["opco", "mixte"] },
       statut: { not: "clos" },
-      OR: [{ clientId }, { clientId: null }],
+      OR: [{ clientId: duMandant }, { clientId: null }],
     },
     orderBy: { createdAt: "desc" },
     select: { financeurNom: true },
@@ -1099,7 +1136,7 @@ export async function genererMandatOpcoAction(input: {
       expiresAt: { gt: maintenant },
       documentGenere: {
         sessionId,
-        clientId,
+        clientId: duMandant,
         type: { in: typesConvention },
         annuleeAt: null,
         signatures: { none: { partie: "client", revokedAt: null } },
@@ -1119,7 +1156,7 @@ export async function genererMandatOpcoAction(input: {
   const derniereConvention =
     jetonConvention === null
       ? await prisma.documentGenere.findFirst({
-          where: { sessionId, clientId, type: { in: typesConvention }, annuleeAt: null },
+          where: { sessionId, clientId: duMandant, type: { in: typesConvention }, annuleeAt: null },
           orderBy: { createdAt: "desc" },
           select: { numero: true },
         })

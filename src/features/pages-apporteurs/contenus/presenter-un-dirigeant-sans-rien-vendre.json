@@ -1,9 +1,10 @@
 {
   "slug": "presenter-un-dirigeant-sans-rien-vendre",
-  "titre": "Comment présenter un dirigeant sans rien vendre ?",
+  "titre": "Apporteur d'affaires : présenter sans rien vendre",
   "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission.",
   "h1": "Comment présenter un dirigeant sans rien vendre ?",
   "h1Accent": "présenter",
+  "accroche": "La peur de devoir vendre vous retient : ici, vous faites les présentations et Axion-IA.com explique la suite.",
   "reponse": "Vous déclarez son entreprise et vous faites les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite.",
   "fil": "Présenter sans vendre",
   "misAJour": "2026-12-27",
@@ -37,9 +38,10 @@
           }
         ],
         "paragraphes": [
-          "Vous avez une conversation avec un responsable que vous connaissez. Vous lui demandez si vous pouvez transmettre ses coordonnées, puis vous saisissez sa fiche depuis votre lien personnel.",
-          "La fiche demande l'établissement et son SIRET, la personne rencontrée, son adresse électronique, son numéro et la date de votre échange. Rien sur son budget, rien sur ses projets."
-        ]
+          "Vous parlez avec un responsable que vous connaissez et demandez à transmettre ses coordonnées.",
+          "Puis vous saisissez sa fiche depuis votre lien personnel : établissement, SIRET, personne rencontrée, contact et date de l'échange."
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -67,7 +69,7 @@
         ],
         "points": [
           "Dire que vous avez simplement pensé à lui, et pourquoi.",
-          "Annoncer un tarif, une remise ou un échéancier.",
+          "Commenter ou négocier un tarif, une remise ou un échéancier.",
           "Promettre un délai, un résultat ou une prise en charge financière.",
           "Vous présenter comme salarié ou mandataire d'Axion-IA.com."
         ],
@@ -171,11 +173,11 @@
           },
           {
             "titre": "Premier message",
-            "texte": "Axion-IA.com écrit à la personne et lui dit que ses coordonnées viennent de vous, avec votre prénom et votre nom."
+            "texte": "Un message d'Axion-IA.com part vers votre contact, en précisant qui le recommande : vous, nom et prénom."
           },
           {
             "titre": "Attribution",
-            "texte": "Si l'entreprise réserve elle-même un rendez-vous dans ce délai, elle vous est attribuée 6 mois."
+            "texte": "Quand l'entreprise réserve un rendez-vous dans ce délai et s'y rend, elle vous est attribuée 6 mois."
           }
         ]
       }
@@ -199,9 +201,10 @@
           }
         ],
         "paragraphes": [
-          "Non. Le dirigeant n'attend pas de vous une démonstration. Vous n'avez ni outil à montrer ni question technique à trancher.",
-          "Si une question vous dépasse, ou même si vous pensez connaître la réponse, renvoyez-la à Axion-IA.com : c'est le seul à pouvoir répondre sur son offre."
-        ]
+          "Non. Le dirigeant n'attend pas de vous une démonstration.",
+          "Si une question vous dépasse, renvoyez-la à Axion-IA.com, qui répond sur son offre."
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -225,18 +228,21 @@
           {
             "titre": "Un fabricant d'emballages",
             "texte": "Vous croisez son directeur de site aux mêmes salons, et il se plaint des bons de commande recopiés.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une mutuelle régionale",
             "texte": "Un administrateur que vous connaissez vous parle des courriers d'adhérents qui s'accumulent.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un garage de centre-bourg",
             "texte": "Le gérant vous raconte ses soirées passées à préparer des devis.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "atelier"
           }
         ]
       }
@@ -265,17 +271,76 @@
           }
         ],
         "paragraphes": [
-          "En une phrase, sans détour : « Si cela aboutit, Axion-IA.com me rémunère. Vous, vous ne me payez rien. »",
-          "Le contrat vous interdit de recevoir quoi que ce soit du dirigeant pour cette présentation. Signalez aussi à Axion-IA.com tout lien d'affaires ou d'intérêt avec lui."
-        ]
+          "Une phrase suffit : « Si cela aboutit, Axion-IA.com me rémunère. Vous, vous ne me payez rien. »",
+          "Signalez aussi à Axion-IA.com tout lien d'affaires ou d'intérêt avec le dirigeant."
+        ],
+        "dessin": "accord"
       }
     }
   ],
-  "questionsIntertitre": "Quelles questions reviennent sur ce rôle ?",
+  "vitrine": {
+    "intertitre": "Et si présenter suffisait, sans vendre ?",
+    "accent": "sans vendre",
+    "espace": "Depuis l'espace à votre nom, vous saisissez la fiche du dirigeant rencontré, puis vous laissez la société prendre le relais.",
+    "pageWeb": "Plutôt que de réciter un argumentaire, envoyez votre page web : le dirigeant y découvre qui lui parle.",
+    "carte": "Tendre une carte à imprimer suffit à ouvrir la conversation, et son code QR mène le dirigeant vers vous."
+  },
+  "premierClient": {
+    "intertitre": "Le flyer peut-il parler à votre place ?",
+    "accent": "à votre place",
+    "connaissances": "Oui. Vous donnez le flyer à un dirigeant que vous connaissez et vous lui demandez seulement si le sujet l'intéresse.",
+    "visites": "Oui, même dans une entreprise inconnue. Vous vous présentez, vous laissez le document, et l'équipe d'Axion-IA.com s'occupe des explications."
+  },
+  "questionsIntertitre": "Vendre ou présenter, où s'arrête votre rôle ?",
   "questions": [
     {
-      "question": "Puis-je assister au rendez-vous ?",
-      "reponse": "Seulement sur invitation écrite d'Axion-IA.com, que vous restez libre de refuser, et pour présenter les personnes entre elles.",
+      "question": "Quelle est la différence entre présenter un dirigeant et lui vendre une prestation ?",
+      "reponse": "Présenter, c'est obtenir l'accord du dirigeant et déclarer son entreprise. Vendre, avec le prix, le devis et les conditions, revient à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je être apporteur d'affaires sans avoir l'âme d'un commercial ?",
+      "reponse": "Oui. Un dirigeant vous écoute parce qu'il vous connaît : avec son accord, vous déclarez son entreprise, puis nos équipes prennent la suite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Comment demander à un dirigeant s'il accepte d'être contacté ?",
+      "reponse": "Demandez simplement : « Voulez-vous que je donne vos coordonnées à une équipe qui passe une journée sur l'IA dans les entreprises ? ».",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je accompagner le dirigeant jusqu'à la signature du devis ?",
+      "reponse": "Non. Une fois l'entreprise déclarée, l'échange, la proposition écrite et la facturation reviennent à Axion-IA.com, sans relance ni négociation de votre part.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je assister à l'échange entre Axion-IA.com et le dirigeant que j'ai présenté ?",
+      "reponse": "Seulement sur invitation écrite d'Axion-IA.com, que vous restez libre de refuser, et uniquement pour présenter les personnes les unes aux autres.",
       "sources": [
         {
           "type": "plan12A",
@@ -289,8 +354,8 @@
       ]
     },
     {
-      "question": "Puis-je envoyer mon propre argumentaire ?",
-      "reponse": "Transmettez plutôt la page de La Journée IA telle qu'elle est, sans la commenter.",
+      "question": "Quel document transmettre à un dirigeant qui veut en savoir plus ?",
+      "reponse": "Envoyez-lui la page de La Journée IA telle qu'elle est, sans argumentaire de votre main : l'équipe répond ensuite à ses questions.",
       "sources": [
         {
           "type": "plan12A",
@@ -300,6 +365,30 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Que touche-t-on pour avoir seulement présenté un dirigeant ?",
+      "reponse": "Si son entreprise paie sa Journée IA : {{commission}} HT, à titre indicatif, selon le contrat, plus {{taux}} sur les frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Que répondre si le dirigeant pose une question technique ?",
+      "reponse": "Dites simplement que vous ne connaissez pas la réponse et que l'équipe la lui donnera. Encouragez-le à la poser dès le premier échange : c'est là qu'elle trouve sa réponse.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }
@@ -322,6 +411,11 @@
   "appel": {
     "intertitre": "Voulez-vous voir comment déclarer une première entreprise ?",
     "accent": "déclarer",
-    "texte": "Un rendez-vous permet de parcourir la fiche à remplir et le contrat avant de vous engager."
+    "texte": "Prenez rendez-vous pour voir la fiche à remplir et lire le contrat."
+  },
+  "challenges": {
+    "intertitre": "Présenter sans vendre, et toucher une prime ?",
+    "accent": "prime",
+    "texte": "Présenter suffit aussi pour participer à un challenge : chaque Journée IA facturée puis réglée pendant la période peut compter, et la prime vient en plus de la commission."
   }
 }

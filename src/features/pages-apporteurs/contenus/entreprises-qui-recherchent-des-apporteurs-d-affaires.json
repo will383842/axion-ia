@@ -1,9 +1,10 @@
 {
   "slug": "entreprises-qui-recherchent-des-apporteurs-d-affaires",
-  "titre": "Quelles entreprises recherchent des apporteurs d'affaires ?",
+  "titre": "Quelles entreprises cherchent un apporteur d'affaires ?",
   "description": "Reconnaître une entreprise qui cherche des apporteurs d'affaires, savoir où lire ses offres et ce qu'Axion-IA.com propose partout en France.",
   "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
   "h1Accent": "recherchent",
+  "accroche": "Beaucoup d'annonces cherchent des apporteurs sans rien fournir, et vous repartez avec une offre impossible à expliquer.",
   "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
   "fil": "Qui recherche des apporteurs",
   "misAJour": "2026-12-27",
@@ -16,7 +17,6 @@
     {
       "id": "genre",
       "intertitre": "Quel genre d'entreprise fait appel à des apporteurs ?",
-      "accent": "genre",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -31,16 +31,16 @@
           }
         ],
         "paragraphes": [
-          "Le modèle a du sens quand la vente demande une conversation : un besoin à comprendre, un devis à préparer, un responsable à convaincre. Un produit acheté en deux clics n'a guère besoin d'intermédiaire.",
-          "Il faut aussi que le vendeur sache qu'un inconnu passe moins facilement la porte qu'une personne recommandée. Il paie alors celui ou celle qui ouvre cette porte, quand la vente aboutit.",
-          "Vous ne trouverez ici aucune liste de noms ni aucun chiffre de marché : nous n'avons pas de source sérieuse à citer. Voici plutôt comment reconnaître une vraie recherche."
-        ]
-      }
+          "Le modèle sert quand la vente se discute : un besoin à comprendre, un devis à préparer.",
+          "Une personne recommandée est mieux reçue qu'un inconnu. Le vendeur paie celui qui ouvre la porte, quand la vente aboutit."
+        ],
+        "dessin": "accord"
+      },
+      "accent": "genre"
     },
     {
       "id": "signes",
       "intertitre": "À quoi reconnaît-on une recherche réelle ?",
-      "accent": "reconnaît",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -61,14 +61,14 @@
           "Elle accepte de montrer son contrat avant que vous vous engagiez.",
           "Elle répond à vos questions sans vous presser de signer."
         ]
-      }
+      },
+      "accent": "reconnaît"
     },
     {
       "id": "lieux",
       "intertitre": "Où ces offres se publient-elles ?",
-      "accent": "publient",
       "fond": "peche",
-      "chapo": "Inutile de tout parcourir. Quatre endroits suffisent pour commencer, et chacun apprend quelque chose de différent.",
+      "chapo": "Quatre endroits suffisent pour commencer.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -104,12 +104,12 @@
             "Qu'un écrit suive avant toute présentation"
           ]
         ]
-      }
+      },
+      "accent": "publient"
     },
     {
       "id": "annonce",
       "intertitre": "Comment lire une annonce avant de répondre ?",
-      "accent": "lire",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -147,12 +147,12 @@
             "croix": true
           }
         ]
-      }
+      },
+      "accent": "lire"
     },
     {
       "id": "ia",
       "intertitre": "Et les entreprises d'IA, qu'attendent-elles de vous ?",
-      "accent": "attendent-elles",
       "fond": "mocha",
       "bloc": {
         "type": "paragraphes",
@@ -173,15 +173,16 @@
           }
         ],
         "paragraphes": [
-          "Chez Axion-IA.com, on ne vous demande pas d'expliquer la technique. Vous signalez une organisation que vous connaissez, et nous prenons le relais pour l'échange, le devis et la facture.",
-          "Une autre société du secteur peut fonctionner autrement et vous confier la démonstration ou la négociation. Demandez-le avant de commencer, car le temps à y consacrer n'est pas le même."
-        ]
-      }
+          "Chez Axion-IA.com, vous signalez une organisation que vous connaissez, et nous prenons le relais pour l'échange, le devis et la facture.",
+          "Ailleurs, on peut vous confier la démonstration ou la négociation. Demandez-le avant de commencer."
+        ],
+        "dessin": "relais"
+      },
+      "accent": "attendent-elles"
     },
     {
       "id": "chez-nous",
       "intertitre": "Que propose Axion-IA.com à ses apporteurs ?",
-      "accent": "propose",
       "fond": "sable",
       "bloc": {
         "type": "offre",
@@ -201,14 +202,15 @@
           }
         ],
         "paragraphes": [
-          "L'offre à faire connaître en premier est La Journée IA : audit le matin, équipes formées l'après-midi, dans les locaux de l'organisation. Elle s'adresse aux entreprises, associations, collectivités et administrations."
+          "Une offre claire à faire connaître : La Journée IA, audit le matin et équipes formées l'après-midi, chez le client.",
+          "Aucun frais d'entrée, aucune exclusivité, un espace personnel et des documents de présentation."
         ]
-      }
+      },
+      "accent": "propose"
     },
     {
       "id": "remuneration",
       "intertitre": "Et pour la rémunération ?",
-      "accent": "rémunération",
       "fond": "peche",
       "bloc": {
         "type": "formule",
@@ -233,12 +235,12 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "rémunération"
     },
     {
       "id": "publics",
       "intertitre": "Quelles organisations pouvez-vous avoir en tête ?",
-      "accent": "organisations",
       "fond": "ivoire",
       "bloc": {
         "type": "exemples",
@@ -252,22 +254,69 @@
           {
             "titre": "Un éditeur de logiciels de gestion",
             "texte": "Support, commerce et développement : des réponses écrites à la chaîne et une documentation à tenir.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une fédération professionnelle",
             "texte": "Elle informe ses adhérents, prépare des notes et répond à beaucoup de questions semblables.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
-      }
+      },
+      "accent": "organisations"
     }
   ],
-  "questionsIntertitre": "Quelles questions se posent avant de répondre à une offre ?",
+  "vitrine": {
+    "intertitre": "Que met Axion-IA.com entre vos mains ?",
+    "accent": "entre vos mains",
+    "espace": "Regardez d'abord l'espace personnel proposé, où déclarations, supports et commissions se retrouvent au même endroit pour vous.",
+    "pageWeb": "Toute entreprise sérieuse doit vous aider à vous présenter : ici, une page web porte votre nom et votre rôle.",
+    "carte": "Vous recevez aussi un modèle de carte à imprimer, avec un QR qui amène vos interlocuteurs directement sur votre page."
+  },
+  "premierClient": {
+    "intertitre": "Que vous donne-t-on pour démarrer ?",
+    "accent": "démarrer",
+    "connaissances": "Axion-IA.com met à votre disposition des flyers à montrer à vos relations. Vous ne partez pas d'une page blanche.",
+    "visites": "Pour juger une offre, essayez de l'expliquer debout, à l'accueil d'une entreprise. Un bon flyer doit suffire à lancer l'échange."
+  },
+  "questionsIntertitre": "Entreprises et apporteurs : que demandent les candidats ?",
   "questions": [
     {
-      "question": "Faut-il envoyer un curriculum vitae pour être retenu ?",
-      "reponse": "Chez nous, non : le premier échange se réserve en ligne, sans CV. Ailleurs, chaque société fixe sa propre entrée.",
+      "question": "Comment trouver une entreprise qui cherche des apporteurs d'affaires ?",
+      "reponse": "Lisez les sites d'entreprises, les annonces d'indépendants et vos relations. Gardez celles qui disent ce qu'elles vendent, ce qui déclenche le paiement et qui montrent leur contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.2"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Une société d'IA recrute-t-elle des apporteurs sans expérience commerciale ?",
+      "reponse": "Axion-IA.com, oui : vous présentez une entreprise que vous connaissez, sans vendre. Il faut un SIREN actif pour signer le contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il envoyer un CV à une entreprise qui cherche des apporteurs ?",
+      "reponse": "Chez Axion-IA.com, non : le premier échange se réserve en ligne, sans CV. Ailleurs, chaque société fixe sa propre entrée.",
       "sources": [
         {
           "type": "site",
@@ -277,17 +326,40 @@
       ]
     },
     {
-      "question": "Peut-on répondre à plusieurs offres à la fois ?",
-      "reponse": "Notre contrat ne demande aucune exclusivité. Relisez toutefois les autres contrats que vous avez signés, qui peuvent en prévoir une.",
+      "question": "Peut-on travailler avec plusieurs entreprises à la fois ?",
+      "reponse": "Avec Axion-IA.com, oui, puisque aucune exclusivité n'est demandée. Relisez les autres contrats que vous avez signés, qui peuvent en prévoir une.",
       "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.8"
-        },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Que demander à une entreprise avant de lui présenter des contacts ?",
+      "reponse": "Demandez ce qu'elle vend, ce qui déclenche le paiement, qui mène la vente et le contrat à lire. Chez nous, vous présentez et Axion-IA.com mène la vente.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer pour rejoindre le réseau d'une entreprise ?",
+      "reponse": "Chez Axion-IA.com aucun droit d'entrée n'est demandé. Ailleurs, une somme réclamée pour entrer dans un réseau doit vous alerter avant de signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
         }
       ]
     }
@@ -314,7 +386,12 @@
   "appel": {
     "intertitre": "Comment prendre contact avec nous ?",
     "accent": "contact",
-    "texte": "Réservez un premier échange en ligne et dites-nous quel genre d'organisations vous côtoyez."
+    "texte": "Prenez un rendez-vous et dites-nous quel genre d'organisations vous côtoyez."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Des challenges chez Axion-IA.com ?",
+    "accent": "challenges",
+    "texte": "Chez Axion-IA.com, chaque challenge a son règlement et ses dates dans l'espace apporteur. Des Journées IA facturées puis payées peuvent alors ajouter une prime à votre commission. Aucun objectif imposé."
+  }
 }

@@ -159,7 +159,7 @@ describe("accueil v2027 : valeurs interdites", () => {
     const t = texteVisible(html.slice(bloc, suivante)).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
     expect(t).toContain(
-      "Mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
+      "Mis à votre disposition dès la fin de votre Journée IA, pour vous faire gagner des heures chaque semaine",
     );
     expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     const { INTERDITS_BRAS_DROIT_IA } = await import("@/content/bras-droit-ia");
@@ -286,6 +286,15 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(lu(ecran)).toContain(
       "Chaque offre se prend seule, ou avec les autres. Vous pouvez aussi commencer directement par un audit, une formation ou une automatisation.",
     );
+    // accord du 28/12 : le parcours est celui de La Journée IA, les autres offres se prennent seules
+    const visible = lu(html).replace(/[\u202f\u00a0]/g, " ");
+    expect(visible).toContain("Après La Journée IA : seul ou avec nous");
+    expect(visible).toContain("sur devis ; chaque offre se prend aussi seule");
+    expect(visible).toContain(
+      "Lors d’un premier échange, gratuit et sans engagement, nous voyons avec vous par quelle tâche commencer et si cela vaut la peine.",
+    );
+    expect(visible).not.toContain("Après le rapport :");
+    expect(visible).not.toContain("La Journée IA mesure d’abord");
     // la FAQ et la description : textes validés
     const { FAQ, DESCRIPTION_META, resoudre } = await import("../contenu-2027");
     const plat = (t: string) => t.replace(/[\u202f\u00a0]/g, " ");

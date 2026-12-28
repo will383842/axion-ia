@@ -93,7 +93,7 @@ beforeEach(() => {
 describe("la fiche personne rapproche sans fusionner", () => {
   it("réunit les traces des deux mondes et le DIT", async () => {
     personneDesDeuxCotes();
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.traces).toHaveLength(2);
     expect(f.compte.apporteur).toBe(1);
     expect(f.compte.emploi).toBe(1);
@@ -105,7 +105,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
     // Le franchissement le plus probable : afficher `rejected` ou `hired` sur
     // la ligne apporteur « par cohérence de colonne ».
     personneDesDeuxCotes();
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     const apporteur = f.traces.filter((t) => t.monde === "apporteur");
     expect(apporteur).toHaveLength(1);
 
@@ -127,7 +127,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
 
   it("chaque trace garde le VOCABULAIRE de son monde", async () => {
     personneDesDeuxCotes();
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     const parMonde = Object.fromEntries(f.traces.map((t) => [t.monde, t.intitule]));
     // Côté apporteur : « premier contact », jamais « candidature ».
     expect(parMonde["apporteur"]).toBe("Premier contact apporteur");
@@ -140,7 +140,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
     // Une file commune est le second franchissement : traiter les deux dans le
     // même écran finit par leur donner les mêmes gestes.
     personneDesDeuxCotes();
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     const chemins = Object.fromEntries(f.traces.map((t) => [t.monde, t.chemin]));
     expect(chemins["apporteur"]).toContain("contacts/commercial/");
     expect(chemins["emploi"]).toContain("contacts/candidatures/");
@@ -150,7 +150,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
   it("interroge les DEUX tables par l'EMPREINTE, jamais par l'adresse", async () => {
     // Une requête par adresse en clair ne rendrait JAMAIS rien — colonnes
     // chiffrées à IV aléatoire — et la fiche paraîtrait simplement vide.
-    await lireFichePersonne(EMPREINTE);
+    await lireFichePersonne(EMPREINTE, true);
     const w1 = (chercherSubmissions.mock.calls[0]?.[0] as { where: Record<string, unknown> })
       ?.where;
     const w2 = (chercherCandidatures.mock.calls[0]?.[0] as { where: Record<string, unknown> })
@@ -164,7 +164,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
     // paramètre vient de l'extérieur, il n'est jamais de confiance.
     for (const mauvaise of ["", "pas-une-empreinte", "a".repeat(63), "../../etc"]) {
       chercherSubmissions.mockClear();
-      const f = await lireFichePersonne(mauvaise);
+      const f = await lireFichePersonne(mauvaise, true);
       expect(f.traces).toEqual([]);
       expect(f.adresses, "sans lecture, aucune adresse à donner").toEqual([]);
       expect(chercherSubmissions, `« ${mauvaise} » ne doit rien interroger`).not.toHaveBeenCalled();
@@ -183,7 +183,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
         contactName: "chiffre(Seul)",
       },
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.desDeuxCotes).toBe(false);
     expect(f.compte.emploi).toBe(0);
   });
@@ -209,7 +209,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
         contactName: "chiffre(Nadia)",
       },
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.compte.apporteur, "un message public n'ouvre aucun dossier apporteur").toBe(0);
     expect(f.traces[0]?.monde).toBe("autre");
     expect(f.traces[0]?.intitule).toBe("Message reçu");
@@ -244,7 +244,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
         contactName: "chiffre(Camille)",
       },
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.compte.apporteur).toBe(2);
     expect(f.compte.autre).toBe(0);
     const parId = Object.fromEntries(f.traces.map((t) => [t.id, t]));
@@ -268,7 +268,7 @@ describe("la fiche personne donne les adresses connues, déchiffrées", () => {
     // Le tunnel a écrit « Camille@Exemple.test », le dossier « camille@exemple.test » :
     // c'est la MÊME personne, et une seule adresse à interroger.
     personneDesDeuxCotes();
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.adresses).toEqual(["camille@exemple.test"]);
   });
 
@@ -296,7 +296,7 @@ describe("la fiche personne donne les adresses connues, déchiffrées", () => {
         email: "chiffre(nouvelle@exemple.test)",
       },
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.adresses).toEqual(["ancienne@exemple.test", "nouvelle@exemple.test"]);
   });
 
@@ -322,7 +322,7 @@ describe("la fiche personne donne les adresses connues, déchiffrées", () => {
         contactEmail: "pas-une-adresse",
       },
     ]);
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.adresses).toEqual([]);
     // Les traces, elles, restent là : une adresse qu'on ne sait pas relire ne
     // rend pas la fiche muette.
@@ -330,7 +330,7 @@ describe("la fiche personne donne les adresses connues, déchiffrées", () => {
   });
 
   it("demande les colonnes chiffrées : sans elles, la liste serait vide sans erreur", async () => {
-    await lireFichePersonne(EMPREINTE);
+    await lireFichePersonne(EMPREINTE, true);
     const s1 = chercherSubmissions.mock.calls[0]?.[0] as { select: Record<string, unknown> };
     const s2 = chercherCandidatures.mock.calls[0]?.[0] as { select: Record<string, unknown> };
     expect(s1.select).toHaveProperty("contactEmail");
@@ -338,7 +338,7 @@ describe("la fiche personne donne les adresses connues, déchiffrées", () => {
   });
 
   it("aucune trace : aucune adresse, et surtout aucune adresse inventée", async () => {
-    const f = await lireFichePersonne(EMPREINTE);
+    const f = await lireFichePersonne(EMPREINTE, true);
     expect(f.adresses).toEqual([]);
   });
 });

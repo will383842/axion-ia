@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-transporteur",
-  "titre": "Comment recommander La Journée IA à un transporteur ?",
+  "titre": "Apporteur d'affaires : La Journée IA chez un transporteur",
   "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
   "h1": "Comment recommander La Journée IA à un transporteur ?",
   "h1Accent": "transporteur",
+  "accroche": "Vous croisez des transporteurs sans savoir quoi leur proposer : partez de l'attente à quai, qu'ils connaissent bien.",
   "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
   "fil": "Auprès d'un transporteur",
   "misAJour": "2026-12-27",
@@ -123,17 +124,20 @@
           {
             "titre": "Un transporteur avec bureau d'exploitation",
             "texte": "Plusieurs personnes affectent les camions, répondent aux clients et préparent la facturation de fin de mois.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un entrepôt qui reçoit et réexpédie",
             "texte": "Palettes, délais des fournisseurs et litiges à l'arrivée occupent une équipe entière.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "relais"
           },
           {
             "titre": "Une petite société de déménagement",
             "texte": "Le gérant chiffre chaque trajet, conduit parfois et relance les règlements le week-end.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "fiche"
           }
         ]
       }
@@ -144,7 +148,7 @@
       "accent": "entrepôt",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -167,17 +171,29 @@
             "citation": "Le client prévenu quand sa livraison prend du retard"
           }
         ],
-        "paragraphes": [
-          "En entrepôt, la main-d'œuvre de renfort pèse lourd pendant les pics. Un exemple type suit les missions demandées à plusieurs agences, les relevés d'heures ramassés le vendredi et la facture d'intérim comparée aux heures faites.",
-          "Un second décrit le renfort commandé le vendredi pour le lundi, faute d'avoir vu un congé posé de longue date. Les absences prévues y sont mises en face de la charge des semaines suivantes.",
-          "Chez un déménageur, évoquez plutôt le bon de livraison introuvable le jour où quelqu'un conteste, ou le camion en retard que personne n'annonce. Deux fiches portent sur la preuve gardée dans le téléphone et le message d'information."
+        "cartes": [
+          {
+            "titre": "Les renforts de pic",
+            "texte": "Une fiche suit les missions demandées à plusieurs agences, les relevés d'heures du vendredi et la facture d'intérim comparée aux heures faites.",
+            "dessin": "quai"
+          },
+          {
+            "titre": "Les absences prévues",
+            "texte": "Une autre met les congés posés en face de la charge des semaines suivantes, avant de commander un renfort.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Le déménageur",
+            "texte": "Bon de livraison gardé dans le téléphone, message au client quand le camion a du retard : deux fiches en parlent.",
+            "dessin": "telephone"
+          }
         ]
       }
     },
     {
       "id": "prudence",
-      "intertitre": "Quelles promesses éviter avec un exploitant ?",
-      "accent": "éviter",
+      "intertitre": "Qu'est-ce qui reste du ressort d'Axion-IA.com ?",
+      "accent": "ressort",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -196,11 +212,11 @@
           }
         ],
         "points": [
-          "Pas de litres de gazole économisés ni de tournées raccourcies : rien ne permet de les annoncer.",
-          "Aucun mot sur la surveillance des chauffeurs. Ce sujet demande des précautions qui ne sont pas de votre ressort.",
-          "Vous travaillez déjà avec ce transporteur ? Ne mêlez pas cette suggestion à vos propres tarifs ni à vos chargements."
-        ],
-        "croixDes": 0
+          "Les réponses sur le gazole et les tournées.",
+          "Les précautions autour des données des chauffeurs.",
+          "Le déroulé, le prix et les conditions de la journée.",
+          "Le rendez-vous et la proposition écrite."
+        ]
       }
     },
     {
@@ -251,6 +267,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Du quai au rendez-vous, quels appuis ?",
+    "accent": "appuis",
+    "espace": "Depuis l'espace qui vous est réservé, déclarez l'entreprise de transport dès que l'exploitant veut creuser la question.",
+    "pageWeb": "L'exploitant lit entre deux plannings une page portant votre nom, puis vous écrit quand ses camions sont partis.",
+    "carte": "Au dépôt, tendez une carte à imprimer : le code QR mène le responsable logistique droit vers votre présentation."
+  },
   "liens": [
     {
       "type": "cas",
@@ -264,10 +287,22 @@
       "type": "cas",
       "id": "SP-35"
     },
-    { "type": "cas", "id": "TR-11" },
-    { "type": "cas", "id": "NV-11" },
-    { "type": "cas", "id": "ME-26" },
-    { "type": "cas", "id": "ME-41" },
+    {
+      "type": "cas",
+      "id": "TR-11"
+    },
+    {
+      "type": "cas",
+      "id": "NV-11"
+    },
+    {
+      "type": "cas",
+      "id": "ME-26"
+    },
+    {
+      "type": "cas",
+      "id": "ME-41"
+    },
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-industriel"
@@ -283,8 +318,94 @@
     }
   ],
   "appel": {
-    "intertitre": "Un transporteur vous a-t-il déjà confié un souci ?",
+    "intertitre": "Un transporteur vous a-t-il confié un souci ?",
     "accent": "souci",
-    "texte": "Prenez un créneau pour le décrire. Vous verrez avec nous s'il relève de cette journée."
-  }
+    "texte": "Prenez rendez-vous pour le décrire. Vous verrez avec nous s'il relève de cette journée."
+  },
+  "challenges": {
+    "intertitre": "Un challenge sur la route des transporteurs ?",
+    "accent": "transporteurs",
+    "texte": "Les challenges mensuels ajoutent un but à vos présentations : des exploitants qui paient leur Journée IA, une période connue d'avance et une prime en plus de vos commissions."
+  },
+  "premierClient": {
+    "intertitre": "Comment joindre un transporteur sur place ?",
+    "accent": "sur place",
+    "connaissances": "Vous expédiez des marchandises ? Votre transporteur vous connaît. Demandez l'exploitant, puis le dirigeant, et donnez le flyer.",
+    "visites": "Les transporteurs se regroupent près des axes routiers. Passez au bureau d'exploitation après le départ des camions, un flyer à la main."
+  },
+  "questionsIntertitre": "Que demander avant de voir un exploitant ?",
+  "questions": [
+    {
+      "question": "Comment parler d'intelligence artificielle à un chef d'entreprise de transport ?",
+      "reponse": "Demandez-lui quelle ligne lui coûte le plus une fois le retour et l'attente comptés, puis proposez de le faire connaître à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un courtier en fret peut-il recommander La Journée IA aux transporteurs qu'il affrète ?",
+      "reponse": "Oui, avec leur accord. Signalez votre relation d'affaires à Axion-IA.com et présentez La Journée IA sans la rattacher à vos affrètements.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que touche-t-on pour avoir recommandé une société de logistique ?",
+      "reponse": "{{formuleCourte}} La société paie sa facture en entier, puis la commission est due.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un ancien chauffeur ou exploitant peut-il devenir apporteur d'affaires ?",
+      "reponse": "Oui, avec un SIREN actif et sans frais d'entrée. Vos anciens contacts du métier sont un bon point de départ, si vos engagements passés le permettent.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA peut-elle se tenir dans un entrepôt ?",
+      "reponse": "Elle a lieu dans les locaux du client : l'audit du matin porte sur les tâches réelles, et l'équipe est formée l'après-midi.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître les logiciels de tournées pour présenter un transporteur ?",
+      "reponse": "Non. Il suffit d'avoir rencontré ou joint un responsable qui accepte d'être contacté. Axion-IA.com se charge de tout ce qui touche à l'offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }

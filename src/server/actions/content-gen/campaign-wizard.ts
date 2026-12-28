@@ -19,6 +19,16 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { campagneDejaCreee } from "@/features/console-contenus/campagnes/garde-envoi";
+import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";
+import { controlerActivation } from "@/server/content-gen/campaigns/controle-lancement-pur";
+import { avecVerrouLancement } from "@/server/content-gen/campaigns/lancement";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  messageConfirmation,
+  type AvertissementDepense,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 
 import { requireAdminWriteRateLimited } from "./_auth";
 
@@ -139,6 +149,11 @@ const WizardInputSchema = z
     // Axe 8 — durée fixe ou illimitée.
     durationMode: z.enum(["fixed", "unlimited"]).default("fixed"),
     action: z.enum(["draft", "launch"]),
+    // Case « Je confirme cette dépense » et montants montrés (lancement seulement).
+    confirmationDepense: z
+      .object({ confirmee: z.boolean(), montants: z.string().max(200) })
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((input, ctx) => {
@@ -169,7 +184,12 @@ export type CampaignWizardResult =
       readonly campaignId: string;
       readonly status: "draft" | "running" | "scheduled";
     }
-  | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly message: string;
+      /** Dépense à confirmer avant de recommencer. */
+      readonly confirmation?: AvertissementDepense | null;
+    };
 
 /** Types qui n'ont de sens qu'ancrés sur une ville précise. */
 const TYPES_PUREMENT_LOCAUX: ReadonlySet<string> = new Set(["case_study_local", "faq_geo"]);
@@ -217,7 +237,48 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
     input.action === "launch" && debut !== null && debut.getTime() > maintenant.getTime();
   const statutCree = input.action === "draft" ? "draft" : programmee ? "scheduled" : "running";
 
-  try {
+  // Campagne créée par cet appel, et journal déjà écrit ou non (sert si la transaction échoue).
+  let creee: { id: string; status: string } | undefined;
+  let journalEcrit = false;
+  const journaliser = async (id: string, status: string): Promise<void> => {
+    await logActivity({
+      session,
+      action:
+        input.action === "launch" ? "content-gen.campaign.launch" : "content-gen.campaign.draft",
+      targetType: "CoverageCampaign",
+      targetId: id,
+      changes: {
+        name: input.name,
+        serviceSector: input.serviceSector,
+        dailyArticles: input.dailyArticles,
+        villeScopeMode: input.villeScopeMode,
+        customSubsetSize: input.customVilleSlugs.length,
+        mixMode: input.mixMode,
+        // Axes multi-axes activés (traçabilité).
+        serviceSectorMixKeys: input.serviceSectorWeights
+          ? Object.keys(input.serviceSectorWeights).length
+          : 0,
+        targetSecteurMixKeys: input.targetSecteurWeights
+          ? Object.keys(input.targetSecteurWeights).length
+          : 0,
+        searchIntentMixKeys: input.searchIntentMix ? Object.keys(input.searchIntentMix).length : 0,
+        audienceMixKeys: input.audienceMix ? Object.keys(input.audienceMix).length : 0,
+        villeSurroundingMode: input.villeSurroundingMode,
+        durationMode: input.durationMode,
+        status,
+        ...journalConfirmation(confirme),
+      },
+    });
+    journalEcrit = true;
+  };
+  const reponse = (id: string, status: string): CampaignWizardResult => ({
+    ok: true,
+    campaignId: id,
+    status: status === "running" ? "running" : status === "scheduled" ? "scheduled" : "draft",
+  });
+
+  let confirme: AvertissementDepense | null = null;
+  const creer = async (): Promise<CampaignWizardResult> => {
     const totalTargetCount = input.totalTargetCount ?? input.dailyArticles * 30;
     // Axe 5 — audience pilotée par la campagne si fournie, sinon défaut historique.
     const audienceMix =
@@ -266,51 +327,68 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
       select: { id: true, status: true },
     });
 
+    creee = campaign;
+
     revalidatePath(adminBase());
     revalidatePath(`${adminBase()}/${campaign.id}`);
+    await journaliser(campaign.id, campaign.status);
+    return reponse(campaign.id, campaign.status);
+  };
 
-    await logActivity({
-      session,
-      action:
-        input.action === "launch" ? "content-gen.campaign.launch" : "content-gen.campaign.draft",
-      targetType: "CoverageCampaign",
-      targetId: campaign.id,
-      changes: {
-        name: input.name,
-        serviceSector: input.serviceSector,
-        dailyArticles: input.dailyArticles,
-        villeScopeMode: input.villeScopeMode,
-        customSubsetSize: input.customVilleSlugs.length,
-        mixMode: input.mixMode,
-        // Axes multi-axes activés (traçabilité).
-        serviceSectorMixKeys: input.serviceSectorWeights
-          ? Object.keys(input.serviceSectorWeights).length
-          : 0,
-        targetSecteurMixKeys: input.targetSecteurWeights
-          ? Object.keys(input.targetSecteurWeights).length
-          : 0,
-        searchIntentMixKeys: input.searchIntentMix ? Object.keys(input.searchIntentMix).length : 0,
-        audienceMixKeys: input.audienceMix ? Object.keys(input.audienceMix).length : 0,
-        villeSurroundingMode: input.villeSurroundingMode,
-        durationMode: input.durationMode,
-        status: campaign.status,
-      },
+  try {
+    // Brouillon : SANS verrou (le formulaire court l'appelle déjà sous ce verrou).
+    if (input.action === "draft") return await creer();
+    return await avecVerrouLancement(async (tx) => {
+      if (await campagneDejaCreee(tx, [input], maintenant)) {
+        return {
+          ok: false as const,
+          message:
+            "Une campagne du même nom et de la même date de début vient d'être créée : rien n'a été recréé. Vérifiez la liste des campagnes.",
+        };
+      }
+      const controle = controlerActivation(
+        {
+          status: "draft",
+          dailyArticles: input.dailyArticles,
+          totalTargetCount: input.totalTargetCount ?? input.dailyArticles * 30,
+          generatedCount: 0,
+          nonEcrits: 0,
+          durationMode: input.durationMode,
+        },
+        await lireContexteNouvelle(maintenant, tx),
+      );
+      if (!controle.ok) {
+        return {
+          ok: false as const,
+          message: `Campagne non lancée : ${controle.message} Vous pouvez cliquer « Enregistrer en brouillon ».`,
+        };
+      }
+      const verdict = jugerConfirmation(controle.avertissement, input.confirmationDepense);
+      if (verdict !== "ok") {
+        return {
+          ok: false as const,
+          message: messageConfirmation(verdict),
+          confirmation: controle.avertissement,
+        };
+      }
+      confirme = controle.avertissement;
+      return creer();
     });
-
-    return {
-      ok: true,
-      campaignId: campaign.id,
-      status:
-        campaign.status === "running"
-          ? "running"
-          : campaign.status === "scheduled"
-            ? "scheduled"
-            : "draft",
-    };
   } catch (e) {
     Sentry.captureException(e, {
       tags: { area: "content-gen", action: "createCampaignFromWizard" },
     });
+    // La création passe hors transaction : si la campagne existe, c'est un succès.
+    if (creee) {
+      const reelle = await prisma.coverageCampaign.findUnique({
+        where: { id: creee.id },
+        select: { id: true, status: true },
+      });
+      if (reelle) {
+        if (!journalEcrit) await journaliser(reelle.id, reelle.status);
+        return reponse(reelle.id, reelle.status);
+      }
+    }
     throw e;
   }
 }

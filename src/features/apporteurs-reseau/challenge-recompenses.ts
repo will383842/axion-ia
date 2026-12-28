@@ -227,6 +227,12 @@ export async function marquerLotCommande(
       return refus("prime_non_validee");
     const statut = await statutCommission(tx, prime.commissionId);
     if (!statut || !STATUTS_REGLABLES.includes(statut)) return refus("commission");
+    // Le niveau a pu baisser depuis le choix : le lot doit valoir la prime d'AUJOURD'HUI.
+    const reglee = await tx.commissionApporteur.findUnique({
+      where: { id: prime.commissionId },
+      select: { montantCents: true },
+    });
+    if (reglee?.montantCents !== lot.valeurHtCents) return refus("valeur");
     const { count } = await tx.challengeRemiseLot.updateMany({
       where: { id, statut: "lot_a_commander" },
       data: { statut: "commande", fournisseur, commandeLe, modifiePar: adminId },

@@ -59,16 +59,26 @@ export const SEUILS: Readonly<Record<Famille, { ressemblance: number; propre: nu
 export const PHRASES_COMMUNES_MAX = 3;
 export const PART_COMMUNE_MAX = 0.25;
 export const MOTS_PAR_PARAGRAPHE_MAX = 40;
+/** Accroche et vitrine exigées sur les pages datées. */
+export const ENVIE_EXIGEE: boolean = true;
+/** La consigne de rédaction (lot D) demandait 14 à 24 mots. */
+export const ACCROCHE_MOTS = [8, 24] as const;
+export const LEGENDE_MOTS = [16, 30] as const;
+/** Les légendes de la vitrine et le mot que chacune doit dire. */
+const LEGENDES = [
+  ["espace", /espace/i],
+  ["pageWeb", /page/i],
+  ["carte", /carte/i],
+] as const;
+/** Questions par page : visibilité dans la recherche et les réponses des IA (Will, 27/12/2026). */
+export const QUESTIONS_MIN = 6;
+export const QUESTIONS_MAX = 9;
+/** Deux questions de deux pages qui partagent plus de cette part de leurs mots disent la même chose. */
+export const QUESTIONS_PROCHES_MAX = 0.75;
 
 /** Suite des blocs imposée par famille (B.4) : présents, dans cet ordre (d'autres blocs peuvent s'intercaler). */
 export const SUITES: Readonly<Record<Famille, ReadonlyArray<ReadonlyArray<TypeBloc>>>> = {
-  argent: [
-    ["formule"],
-    ["tableau-commission", "simulateur"],
-    ["exemple-contrat"],
-    ["frise"],
-    ["cas-commission"],
-  ],
+  argent: [["formule"], ["tableau-commission", "simulateur"], ["exemple-contrat"], ["frise"]],
   guide: [["frise"], ["colonnes"], ["offre"]],
   question: [["paragraphes"], ["coches"]],
   comparatif: [["tableau"], ["paragraphes"], ["sites-officiels"]],
@@ -88,6 +98,7 @@ export interface Options {
   casPublie: CasPublie;
   droitVerifie?: ReadonlyArray<RelectureDroit>;
   chiffres?: ChiffresPages;
+  envieExigee?: boolean;
 }
 
 export interface Rapport {
@@ -205,10 +216,71 @@ function controlerSeule(
   if (deux.length !== 2) e.push(`réponse : ${deux.length} phrase(s) au lieu de deux`);
   if (page.publieLe && page.misAJour < page.publieLe) e.push("misAJour antérieur à publieLe");
 
+  if ((o.envieExigee ?? ENVIE_EXIGEE) && page.publieLe) {
+    if (page.accroche === undefined) e.push("accroche absente");
+    if (page.vitrine === undefined) e.push("vitrine absente");
+  }
+  if (page.accroche !== undefined) {
+    const n = mots(page.accroche).length;
+    const [min, max] = ACCROCHE_MOTS;
+    if (n < min || n > max) e.push(`accroche : ${n} mots (${min} à ${max})`);
+    if (page.accroche.includes("?")) e.push("accroche : pas de question");
+    // Les jetons sont développés dans `page` : le chiffre tapé se lit dans le fichier brut.
+    if (/\d/.test((brut as { accroche?: string }).accroche ?? ""))
+      e.push("accroche : chiffre tapé");
+    if (/offert/i.test(page.accroche)) e.push("accroche : « offert » refusé");
+  }
+  if (page.vitrine) {
+    const [min, max] = LEGENDE_MOTS;
+    for (const [champ, mot] of LEGENDES) {
+      const t = page.vitrine[champ];
+      const n = mots(t).length;
+      if (n < min || n > max) e.push(`vitrine : ${champ}, ${n} mots (${min} à ${max})`);
+      if (!mot.test(t)) e.push(`vitrine : ${champ} ne dit pas son aperçu (${mot.source})`);
+    }
+    const v = page.vitrine;
+    if ([v.intertitre, v.espace, v.pageWeb, v.carte].some((t) => /offert/i.test(t))) {
+      e.push("vitrine : « offert » refusé (on écrit « à imprimer »)");
+    }
+  }
+
   const titres: Array<[string, string | undefined]> = [
     ...page.sections.map((s): [string, string | undefined] => [s.intertitre, s.accent]),
+    ...(page.challenges
+      ? [[page.challenges.intertitre, page.challenges.accent] as [string, string | undefined]]
+      : []),
+    ...(page.vitrine
+      ? [[page.vitrine.intertitre, page.vitrine.accent] as [string, string | undefined]]
+      : []),
+    ...(page.premierClient
+      ? [[page.premierClient.intertitre, page.premierClient.accent] as [string, string | undefined]]
+      : []),
     [page.appel.intertitre, page.appel.accent],
   ];
+  if (!page.challenges) e.push("bloc « challenges » absent");
+  else {
+    const n = mots(page.challenges.texte).length;
+    if (n < 18) e.push(`challenges : ${n} mots (18 à 40)`);
+    if (!/challenge/i.test(page.challenges.texte) || !/prime/i.test(page.challenges.texte)) {
+      e.push("challenges : le texte parle des challenges et des primes");
+    }
+  }
+  if (!page.premierClient) e.push("bloc « premierClient » absent");
+  else {
+    for (const champ of ["connaissances", "visites"] as const) {
+      const n = mots(page.premierClient[champ]).length;
+      if (n < 12 || n > 32) e.push(`premierClient : ${champ}, ${n} mots (12 à 32)`);
+    }
+    if (!/flyer/i.test(`${page.premierClient.connaissances} ${page.premierClient.visites}`)) {
+      e.push("premierClient : le texte parle des flyers");
+    }
+    if (/t[ée]l[ée]phon|appel/i.test(page.premierClient.visites)) {
+      e.push("premierClient : on remet un flyer, on ne démarche pas par téléphone");
+    }
+  }
+  if (page.questions.length < QUESTIONS_MIN || page.questions.length > QUESTIONS_MAX) {
+    e.push(`${page.questions.length} question(s) (${QUESTIONS_MIN} à ${QUESTIONS_MAX})`);
+  }
   if (page.questions.length > 0) {
     if (!page.questionsIntertitre) e.push("questions sans intertitre");
     else titres.push([page.questionsIntertitre, undefined]);
@@ -229,7 +301,14 @@ function controlerSeule(
       e.push(`paragraphe de ${nb} mots (40 au plus) : « ${t.slice(0, 60)}… »`);
     }
   }
-  const visibles = [page.titre, page.description, page.fil, ...z.flatMap((x) => x.textes)];
+  // Les constantes d'aperçu et la ligne de parrainage sont retirées une fois de leur zone : un contenu qui écrirait
+  // les mêmes mots reste contrôlé.
+  const lus = z.flatMap((x) => {
+    const reste = [...x.textes];
+    for (const t of x.exemptes ?? []) reste.splice(reste.lastIndexOf(t), 1);
+    return reste;
+  });
+  const visibles = [page.titre, page.description, page.fil, ...lus];
   for (const t of visibles) {
     for (const nom of tournuresInterditesApporteurs(t, entree)) {
       e.push(`tournure interdite « ${nom} » : « ${t.slice(0, 80)} »`);
@@ -477,11 +556,49 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     if (d.r.partCommune > PART_COMMUNE_MAX) {
       d.r.erreurs.push(`avantages et formule : ${pc(d.r.partCommune)} du texte (un quart au plus)`);
     }
+    d.page.questions.forEach((q, i) => {
+      if (d.page.questions.slice(0, i).some((y) => proches(q.question, y.question))) {
+        d.r.erreurs.push(`question « ${q.question} » posée deux fois dans la page`);
+      }
+    });
     for (const x of donnees) {
       if (x === d) continue;
+      for (const q of d.page.questions) {
+        const jumelle = x.page.questions.find((y) => proches(q.question, y.question));
+        if (jumelle) {
+          d.r.erreurs.push(`question « ${q.question} » déjà posée par ${x.r.slug}`);
+        }
+      }
       const n = communes(d.phrases, x.phrases);
       if (n.length > PHRASES_COMMUNES_MAX) {
         d.r.erreurs.push(`${n.length} phrases identiques avec ${x.r.slug} (3 au plus)`);
+      }
+      const [ici, la] = [d.page.challenges, x.page.challenges];
+      if (ici && la) {
+        for (const champ of ["intertitre", "texte"] as const) {
+          if (proches(ici[champ], la[champ])) {
+            d.r.erreurs.push(`challenges : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
+      }
+      if (d.page.accroche && x.page.accroche && proches(d.page.accroche, x.page.accroche)) {
+        d.r.erreurs.push(`accroche trop proche de ${x.r.slug}`);
+      }
+      const [ma, sa] = [d.page.vitrine, x.page.vitrine];
+      if (ma && sa) {
+        for (const [champ] of LEGENDES) {
+          if (proches(ma[champ], sa[champ])) {
+            d.r.erreurs.push(`vitrine : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
+      }
+      const [mien, sien] = [d.page.premierClient, x.page.premierClient];
+      if (mien && sien) {
+        for (const champ of ["intertitre", "connaissances", "visites"] as const) {
+          if (proches(mien[champ], sien[champ])) {
+            d.r.erreurs.push(`premierClient : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
       }
       for (const champ of ["titre", "description", "h1", "reponse"] as const) {
         if (normaliser(d.page[champ]) === normaliser(x.page[champ])) {
@@ -491,6 +608,15 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     }
   }
   return rapports;
+}
+
+/** Même question à quelques mots près (les petits mots ne comptent pas). */
+export function proches(a: string, b: string): boolean {
+  const sens = (t: string) => new Set(mots(normaliser(t)).filter((m) => m.length > 3));
+  const [x, y] = [sens(a), sens(b)];
+  const communs = [...x].filter((m) => y.has(m)).length;
+  const total = new Set([...x, ...y]).size;
+  return total > 0 && communs / total > QUESTIONS_PROCHES_MAX;
 }
 
 export const pc = (n: number): string => `${Math.round(n * 100)} %`;

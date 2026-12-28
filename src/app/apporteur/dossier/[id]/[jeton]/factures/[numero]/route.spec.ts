@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -54,6 +56,16 @@ describe("factures/[numero]/route.ts", () => {
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("X-Robots-Tag")).toContain("noindex");
     expect(r.headers.get("Content-Disposition")).toContain("attachment");
+  });
+
+  it("une pièce déjà émise est servie telle qu'elle est stockée, jamais refaite (R1)", async () => {
+    const emise = Buffer.from("%PDF- palier formation-metier-2j");
+    h.getObjectBufferR2.mockResolvedValue(emise);
+    const r = await appel("AXI-APP-2026-0014");
+    expect(Buffer.from(await r.arrayBuffer()).equals(emise)).toBe(true);
+    expect(readFileSync(join(__dirname, "route.ts"), "utf8")).not.toMatch(
+      /autofacture-donnees|genererPdf|designationCommission/,
+    );
   });
 
   it("IDOR : numéro d'un autre apporteur → 404, R2 jamais appelé", async () => {

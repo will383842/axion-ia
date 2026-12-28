@@ -108,7 +108,7 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   });
   it("l'appel à l'action est le premier échange gratuit, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
     if (f.cle === "formation") return;
-    expect(texte).toContain("premier échange");
+    expect(texte).toContain("personne de l’équipe");
     expect(texte).toContain("gratuit");
     expect(texte).toMatch(/sans engagement/i);
   });
@@ -284,14 +284,16 @@ describe("la prochaine étape (S10, A5)", () => {
   it("format A5 ; textes de la maquette validée par Will (S10-prochaine-etape)", () => {
     expect(f.format).toBe("A5");
     expect(f.hero.avant + f.hero.accent).toBe("Merci pour notre échange");
-    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un premier échange gratuit.");
+    expect(f.hero.chapo).toBe(
+      "La suite, si vous le souhaitez : un échange avec une personne de l’équipe.",
+    );
     expect(f.appel).toMatchObject({
       grand: "Gratuit",
-      titre: "Premier échange gratuit",
+      titre: "Un échange gratuit",
       texte: "En visio ou au téléphone. Sans engagement.",
     });
     expect(f.phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre premier échange gratuit.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez un appel gratuit.",
     );
   });
   it("trois lignes à remplir à la main sous « Ce dont nous avons parlé »", () => {

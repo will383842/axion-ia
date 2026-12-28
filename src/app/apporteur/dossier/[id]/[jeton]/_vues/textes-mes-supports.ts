@@ -55,15 +55,15 @@ export const MES_SUPPORTS = {
   conseilsTitre: "Conseils",
   imprimerChezMoiTitre: "Imprimer chez moi",
   imprimerChezMoi:
-    "Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, « taille réelle » (pas « ajuster à la page »). Prenez « Télécharger le PDF ».",
+    "Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, «\u00a0taille réelle\u00a0» (pas «\u00a0ajuster à la page\u00a0»). Prenez «\u00a0Télécharger le PDF\u00a0».",
   /** Lien d'ancre sous chaque « PDF pour l'imprimeur » : mène au guide ci-dessous (bloc « Conseils », ouvert). */
-  commentCommander: "Comment commander ?",
+  commentCommander: "Comment commander\u00a0?",
   /** Le guide « Commander mes fiches » : une fiche = un fichier = un flyer. Aucun prix, aucune promesse de couleur. */
   commanderFichesTitre: "Commander mes fiches",
   commanderFichesIntro: "Cinq étapes, avec n'importe quel imprimeur en ligne.",
   commanderFichesEtapes: [
     "Une fiche, un fichier, un flyer : commandez un flyer par fiche, au format de la fiche (A4, 210 × 297 mm, ou A5, 148 × 210 mm). Le format est écrit sous son titre.",
-    "Importez le « PDF pour l'imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 1,5 mm de fond perdu de chaque côté, et aucun trait de coupe.",
+    "Importez le «\u00a0PDF pour l'imprimeur\u00a0» tel quel, sans le redimensionner ni le recadrer : il porte déjà 1,5 mm de fond perdu de chaque côté, et aucun trait de coupe.",
     "Une seule fiche par fichier : ne réunissez pas plusieurs fiches sur une même feuille. Commandez chaque fiche séparément.",
     "Regardez bien l'aperçu avant de payer : nom, téléphone, QR code, rien ne doit être coupé.",
     "Scannez le QR code d'une épreuve avant de commander en nombre.",
@@ -71,9 +71,9 @@ export const MES_SUPPORTS = {
   /** Ajouté à l'étape 1 seulement quand l'affiche Journée IA est allumée : éteinte, elle ne se mentionne nulle part. */
   commanderFichesJourneeIa: "La fiche La Journée IA a deux pages : commandez-la en recto-verso.",
   vide: (q: string) =>
-    `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,
+    `Aucune fiche ne correspond à «\u00a0${q}\u00a0». Essayez «\u00a0journée\u00a0», «\u00a0formation\u00a0» ou «\u00a0audit\u00a0».`,
   voirToutes: "Voir toutes les fiches",
   aucuneFiche: "Aucune fiche n'est encore disponible. Revenez dans quelques jours.",
-  aide: "Une question ? Écrivez-nous depuis « Aide ».",
+  aide: "Une question\u00a0? Écrivez-nous depuis «\u00a0Aide\u00a0».",
   bientot: { titre: "Mes supports", texte: "Bientôt disponible. Revenez dans quelques jours." },
 } as const;

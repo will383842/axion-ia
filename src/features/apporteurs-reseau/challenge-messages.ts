@@ -7,10 +7,23 @@
  */
 export const MESSAGES_RETOUR = {
   brouillon: "Brouillon enregistré. Rien n'est visible des apporteurs.",
-  publie: "Challenge publié. Son règlement ne peut plus être modifié.",
+  publie:
+    "Challenge publié. Tant qu'aucun apporteur ne l'a vu, vous pouvez encore le modifier ou le dépublier ; ensuite, son règlement ne change plus.",
+  deja_publie: "Ce challenge est publié (par un autre clic ou une autre personne).",
+  deja_suspendu: "Ce challenge est suspendu (par un autre clic ou une autre personne).",
+  deja_repris: "Ce challenge est repris (par un autre clic ou une autre personne).",
+  programmation_a_refaire:
+    "Modification enregistrée. La publication programmée n'aura PAS lieu : l'accord portait sur l'ancien texte. Reprogrammez-la depuis le calendrier.",
   archive: "Challenge archivé.",
   annonce_decidee:
     "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",
+  modifie: "Challenge modifié.",
+  depublie: "Challenge dépublié : il est revenu en brouillon, les apporteurs ne le voient pas.",
+  remplace:
+    "Ancien challenge revenu en brouillon. Voici le nouveau brouillon : corrigez-le puis publiez-le.",
+  suspendu:
+    "Challenge suspendu : plus aucune annonce. Seul ce qui a été facturé et payé avant la suspension compte pour les primes.",
+  repris: "Challenge repris.",
   cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
 } as const;
 
@@ -35,6 +48,8 @@ export const MESSAGES_ERREUR = {
   cartes_trop_recent:
     "Ce challenge a été publié avec la fonction « cartes de l'affiche » : ses cartes se posent à la publication.",
   cartes_reglement: "Le règlement publié ne contient pas ce que dit la carte : rien n'est ajouté.",
+  montant_prime:
+    "Le montant de la prime n'est pas celui du règlement : corrigez l'un ou l'autre, puis enregistrez.",
   prix_non_lu:
     "Le règlement parle d'un prix que le calcul ne sait pas lire. Écrivez : « son prix net facturé est d'au moins … € HT », ou retirez la phrase.",
   prix_minimum_non_regle:
@@ -45,6 +60,14 @@ export const MESSAGES_ERREUR = {
     "Ce challenge a plusieurs niveaux, mais les niveaux sont éteints sur le serveur : il ne paierait que le premier. Faites-les allumer avant de publier.",
   paliers_non_lus:
     "Les niveaux de ce challenge ne se lisent pas (absents, en double, non croissants, ou premier niveau différent du seuil et de la prime). Corrigez-les avant de publier.",
+  niveau_pas_pret:
+    "Ce type de challenge ne peut pas encore être publié : l'outil ne sait pas encore le compter comme son règlement le promet.",
+  regle_propre_differente:
+    "Le règlement ne dit pas la même chose que les réglages de ce challenge (durée, dates, nombre de mois ou de personnes). Générez-le de nouveau, relisez-le, puis enregistrez.",
+  presentation_trop_tot:
+    "Ce règlement compte les contrats signés à partir du jour de la publication : publiez-le le premier jour du challenge, ou après.",
+  annonce_regle_propre:
+    "Ce type de challenge ne s'annonce pas par e-mail : sa règle est propre à chacun.",
   accord_non_lu:
     "Le règlement parle de son acceptation d'une façon que l'outil ne sait pas lire. Écrivez : « Vous acceptez ce règlement dans votre espace avant le versement d'une prime », sans « sans inscription », ou retirez la phrase.",
   accord_eteint:
