@@ -196,11 +196,11 @@ function mapDepuisRouting(pathname: string): string | null {
  * `/actualites`, `/connaissances`, etc.).
  */
 export function mapEnToFr(pathname: string): string {
-  // Cas concrets éteints (2026-11-08) : un seul saut vers /fr/methodologie, jamais vers
-  // /fr/cas-concrets (qui redirigerait à son tour : chaîne, voire 404). Pas de table de
-  // préfixes ici : elle recolle le reste du chemin.
+  // Cas concrets : la liste française est en ligne, un seul saut vers elle. Les anciennes
+  // adresses anglaises n'ont pas d'équivalent fiche à fiche : pas de table de préfixes ici,
+  // elle recollerait le reste du chemin et mènerait à une page absente.
   if (pathname === "/en/case-studies" || pathname.startsWith("/en/case-studies/")) {
-    return "/fr/methodologie";
+    return "/fr/cas-concrets";
   }
   // S1 (404) : d'abord la table DÉRIVÉE de `routing.pathnames` (source de vérité), puis
   // la table écrite à la main pour les slugs EN retirés. Aucun accès base, aucun réseau.
