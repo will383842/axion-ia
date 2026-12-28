@@ -18,7 +18,7 @@ import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutEcrire, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { validerDepense } from "./depenses";
 
 const PAGE = (): string => adminPath("fr", "tunnels/apporteurs");
@@ -37,7 +37,7 @@ async function sessionEcriture(): Promise<{ email: string | null }> {
   const session = await auth();
   if (!session?.user) redirect(adminPath("fr", "login"));
   const role = (session.user as { role?: string }).role;
-  if (!peutEcrire(role)) {
+  if (!peutEcrire(role) || !peutOuvrirRubriqueApporteurs(role)) {
     redirect(
       `${PAGE()}?erreur=${encodeURIComponent("Votre rôle ne permet pas de saisir une dépense.")}`,
     );

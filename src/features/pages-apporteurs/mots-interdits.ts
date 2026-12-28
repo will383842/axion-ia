@@ -68,6 +68,22 @@ const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
   { nom: "prénom", motif: new RegExp(`(?<!\\p{L}|-)(${PRENOMS})(?!\\p{L}|-)`, "u") },
 ];
 
+/** Liste fermée : un simple mot à majuscule (« Bref, Grenoble, Nous… ») ne compte pas comme une ville. */
+const AUTRES_VILLES = [
+  "Paris|Boulogne-Billancourt|Saint-Denis|Versailles|Lyon|Saint-Étienne|Clermont-Ferrand|Annecy",
+  "Marseille|Nice|Toulon|Avignon|Toulouse|Montpellier|Nîmes|Perpignan",
+  "Bordeaux|Limoges|Poitiers|La Rochelle|Lille|Amiens|Dunkerque|Valenciennes",
+  "Strasbourg|Reims|Metz|Nancy|Nantes|Angers|Le Mans|Cholet|Rennes|Brest|Quimper|Vannes",
+  "Rouen|Caen|Le Havre|Cherbourg|Dijon|Besançon|Belfort|Chalon-sur-Saône",
+  "Tours|Orléans|Blois|Chartres|Ajaccio|Bastia|Porto-Vecchio|Corte",
+].join("|");
+
+/** « Grenoble » entre deux autres villes d'une liste : « Lyon, Grenoble, Annecy ». */
+const VILLE_DANS_UNE_LISTE = new RegExp(
+  `(?<=(?<![\\p{L}-])(?:${AUTRES_VILLES}), )Grenoble(?=(?:, | et )(?:${AUTRES_VILLES})(?![\\p{L}-]))`,
+  "gu",
+);
+
 /**
  * Noms des tournures interdites d'un texte (un paragraphe à la fois, jetons compris ou remplacés).
  * `entree` donne le contexte : « agent commercial » n'est permis que sur la page n° 13.
@@ -78,8 +94,11 @@ export function tournuresInterditesApporteurs(texte: string, entree?: EntreeRegi
     .join(" ")
     .replace(/[\u00a0\u202f]/g, " ");
   const noms = new Set<string>();
+  // « Grenoble » est permis comme une ville parmi d'autres, dans une liste de villes (Will, 28/12/2026 : on y
+  // intervient, sans insister). Seul ou mis en avant, le mot reste refusé.
+  const sansListe = t.replace(VILLE_DANS_UNE_LISTE, "");
   for (const { nom, motif } of [...TOURNURES_INTERDITES, ...SUPPLEMENT]) {
-    if (motif.test(t)) noms.add(nom);
+    if (motif.test(nom === "Grenoble" ? sansListe : t)) noms.add(nom);
   }
   if (entree?.numero !== "13" && /agents? commercia/i.test(t)) noms.add("agent commercial");
   return [...noms];

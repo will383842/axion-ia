@@ -602,7 +602,7 @@ describe("synchroniserAlertes", () => {
     const result = await synchroniserAlertes();
     expect(result.resolues).toBe(1);
     expect(mp.alerteSysteme.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: { in: ["alert-to-resolve"] } } }),
+      expect.objectContaining({ where: { id: { in: ["alert-to-resolve"] }, resolue: false } }),
     );
   });
 
@@ -1158,7 +1158,11 @@ describe("🔴 synchroniserAlertes ferme les alertes ouvertes d'un essai", () =>
     expect(r.resolues).toBe(1);
     expect(mp.alerteSysteme.updateMany).toHaveBeenCalledWith({
       where: { id: { in: ["a-essai"] }, resolue: false },
-      data: { resolue: true, resolueAt: expect.any(Date) },
+      data: {
+        resolue: true,
+        resolueAt: expect.any(Date),
+        metadata: { motifResolution: expect.stringContaining("essai") },
+      },
     });
   });
 
