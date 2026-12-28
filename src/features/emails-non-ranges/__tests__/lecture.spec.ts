@@ -7,7 +7,9 @@ const m = vi.hoisted(() => ({
   groupBy: vi.fn(),
   findMany: vi.fn(),
   setting: vi.fn(),
+  alerte: vi.fn(),
 }));
+vi.mock("@sentry/nextjs", () => ({ captureMessage: m.alerte, captureException: m.alerte }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailNonRange: { count: m.count, groupBy: m.groupBy, findMany: m.findMany },
@@ -68,10 +70,14 @@ describe("pastille", () => {
     await compterEmailsNonRanges("admin");
     expect(m.count.mock.calls[1]![0].where).not.toHaveProperty("categorie");
   });
-  it("table absente ou base en panne : 0", async () => {
-    m.count.mockRejectedValueOnce(absente).mockRejectedValueOnce(new Error("panne"));
+  it("table absente : 0, sans alerte ; base en panne : 0, signalée sans contenu", async () => {
+    m.count.mockRejectedValueOnce(absente);
     expect(await compterEmailsNonRanges("admin")).toBe(0);
+    expect(m.alerte).not.toHaveBeenCalled();
+    m.count.mockRejectedValueOnce(new Error("panne camille@exemple-fictif.fr"));
     expect(await compterEmailsNonRanges("admin")).toBe(0);
+    expect(m.alerte).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(m.alerte.mock.calls)).not.toContain("camille");
   });
 });
 
@@ -106,7 +112,7 @@ describe("liste", () => {
   });
   it("un texte illisible n'emporte pas la page ; un texte non gardé est dit", async () => {
     m.findMany.mockResolvedValue([
-      ligne({ objetChiffre: "abime", nomChiffre: "abime" }),
+      ligne({ objetChiffre: "abime", nomChiffre: "abime", extraitChiffre: "abime" }),
       ligne({ objetChiffre: null, extraitChiffre: null }),
       ligne({ objetChiffre: "[clé absente]" }),
       ligne({ objetChiffre: null }),
@@ -119,16 +125,35 @@ describe("liste", () => {
       "Objet illisible",
       "Sans objet",
     ]);
-    expect(r.lignes[0]!.nom).toBeNull();
+    expect(r.lignes[0]).toMatchObject({ nom: "Nom illisible", extrait: "Extrait illisible" });
+    // Une seule alerte par page, avec un nombre et aucun texte.
+    expect(m.alerte).toHaveBeenCalledTimes(1);
+    expect(m.alerte.mock.calls[0]![1]).toMatchObject({ extra: { nombre: 4 } });
+    expect(JSON.stringify(m.alerte.mock.calls)).not.toMatch(/abime|exemple-fictif|Bonjour/);
     expect(r.lignes[1]!.texteNonGarde).toBe(true);
     expect(r.lignes[0]!.texteNonGarde).toBe(false);
     expect(r.lignes[3]!.texteNonGarde).toBe(false);
+  });
+  it("rien d'illisible : aucune alerte ; libellés et motifs du relevé", async () => {
+    const rangeLe = new Date("2026-12-21T08:00:00Z");
+    m.findMany.mockResolvedValue([
+      ligne({ rangeLe, rangeMotif: "message-range", categorie: "candidature" }),
+      ligne({ rangeLe, rangeMotif: "motif-a-venir", categorie: "a-venir" }),
+    ]);
+    const r = await lireEmailsNonRanges({ ...demande, onglet: "ranges" }, "admin");
+    if (r.etat !== "ok") throw new Error("attendu : ok");
+    expect(r.lignes.map((l) => [l.categorie, l.rangement?.motif])).toEqual([
+      ["Candidature", "Message rangé dans un dossier"],
+      ["Autre", "Raison non précisée"],
+    ]);
+    expect(m.alerte).not.toHaveBeenCalled();
   });
   it("un compte rendu en panne ne prive pas de la liste", async () => {
     m.setting.mockRejectedValue(new Error("panne"));
     expect(await lireEmailsNonRanges(demande, "admin")).toMatchObject({
       etat: "ok",
-      releve: { etat: "illisible" },
+      releve: null,
     });
+    expect(m.alerte).toHaveBeenCalledTimes(1);
   });
 });

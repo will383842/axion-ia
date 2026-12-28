@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { conditionJournal } from "@/features/emails-non-ranges/acces";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 
 import { masquerChanges } from "./masquage";
@@ -34,7 +35,8 @@ export type ListActivityLogsInput = z.infer<typeof listSchema>;
 export async function listActivityLogsAction(input: Partial<ListActivityLogsInput> = {}) {
   const role = await requireAdminRead();
   const parsed = listSchema.parse(input);
-  const where: Record<string, unknown> = {};
+  // Posée à part (`AND`) : ni le filtre par cible ni la recherche ne peuvent la remplacer.
+  const where: Record<string, unknown> = { AND: [conditionJournal(role)] };
   if (parsed.adminUserId) where.adminUserId = parsed.adminUserId;
   if (parsed.action) where.action = { contains: parsed.action, mode: "insensitive" };
   if (parsed.targetType) where.targetType = parsed.targetType;
@@ -93,9 +95,10 @@ export async function listAdminUsersOptionsAction() {
 export async function getActivityLogStatsAction(): Promise<
   Array<{ action: string; count: number }>
 > {
-  await requireAdminRead();
+  const role = await requireAdminRead();
   const grouped = await prisma.activityLog.groupBy({
     by: ["action"],
+    where: conditionJournal(role),
     _count: { _all: true },
     orderBy: { _count: { action: "desc" } },
     take: 20,

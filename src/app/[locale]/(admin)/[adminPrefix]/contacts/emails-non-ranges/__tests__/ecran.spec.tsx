@@ -21,6 +21,7 @@ vi.mock("@/features/emails-non-ranges/actions", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
+import { compteRenduVide, jourDeParis } from "@/features/emails-non-ranges/compte-rendu";
 import Page from "../page";
 
 const ligne = (n: number, plus: Record<string, unknown> = {}) => ({
@@ -47,10 +48,10 @@ const donnees = (plus: Record<string, unknown> = {}) => ({
   pages: 1,
   parOnglet: { "a-traiter": 2, traites: 5, ranges: 1, spam: 3 },
   parCategorie: [
-    { valeur: "client-prospect", libelle: "Clients et prospects", nombre: 2 },
-    { valeur: "autre", libelle: "Autres", nombre: 0 },
+    { valeur: "client-prospect", libelle: "Client ou prospect", nombre: 2 },
+    { valeur: "autre", libelle: "Autre", nombre: 0 },
   ],
-  releve: { etat: "aucun" },
+  releve: compteRenduVide(),
   ...plus,
 });
 const afficher = async (sp: Record<string, string> = {}) =>
@@ -80,32 +81,46 @@ describe("accès et états", () => {
     await afficher();
     expect(screen.getByText("Pas encore disponible")).toBeTruthy();
   });
-  it("aucun passage ; passage de plus d'une heure ; compte rendu illisible", async () => {
+  it("aucun passage ; compte rendu illisible", async () => {
     const vue = await afficher();
     expect(screen.getByText(/Aucun passage pour l'instant/)).toBeTruthy();
     vue.unmount();
+    m.lire.mockResolvedValue(donnees({ releve: null }));
+    await afficher();
+    expect(screen.getByText(/n'a pas pu être lu/)).toBeTruthy();
+  });
+  it("compte rendu du relevé : passage en retard, blocage, exclusions du dossier de l'onglet", async () => {
+    const jour = jourDeParis(new Date());
+    const etat = {
+      passeLe: "2026-12-20T08:00:00Z",
+      curseur: "2026-12-20T07:00:00Z",
+      complet: true,
+      plafond: false,
+      bloque: true,
+      illisibles: 2,
+      enAttente: 0,
+    };
     m.lire.mockResolvedValue(
       donnees({
         releve: {
-          etat: "lu",
-          termineLe: new Date("2026-12-28T08:00:00Z"),
-          enRetard: true,
-          curseurBloque: false,
-          spamIncomplet: false,
-          exclus: [{ libelle: "Messages automatiques", nombre: 2 }],
-          totalExclus: 2,
-          spamNonGarde: 0,
+          reception: etat,
+          spam: { ...etat, passeLe: new Date().toISOString(), bloque: false, complet: false },
+          exclusions: { [jour]: { reception: { robot: 2 }, spam: { "spam-autre": 7 } } },
         },
       }),
     );
-    const v2 = await afficher();
-    expect(screen.getByText(/28\/12\/2026 à 09:00/)).toBeTruthy();
+    const vue = await afficher();
+    expect(screen.getByText(/20\/12\/2026 à 09:00/)).toBeTruthy();
     expect(screen.getByText(/plus d'une heure/)).toBeTruthy();
-    expect(screen.getByText(/Messages automatiques/)).toBeTruthy();
-    v2.unmount();
-    m.lire.mockResolvedValue(donnees({ releve: { etat: "illisible" } }));
-    await afficher();
-    expect(screen.getByText(/n'a pas pu être lu/)).toBeTruthy();
+    expect(screen.getByText(/n'avance plus pour la boîte de réception/)).toBeTruthy();
+    expect(screen.getByText(/2 messages n'ont pas pu être lus/)).toBeTruthy();
+    expect(screen.getByText("Messages automatiques : 2")).toBeTruthy();
+    expect(vue.container.textContent).not.toContain("Autres messages du dossier Spam");
+    vue.unmount();
+    const spam = await afficher({ onglet: "spam" });
+    expect(screen.getByText("Autres messages du dossier Spam : 7")).toBeTruthy();
+    expect(screen.getByText(/Tout n'a pas encore été lu dans le dossier spam/)).toBeTruthy();
+    expect(spam.container.textContent).not.toMatch(/plus d'une heure|n'avance plus|automatiques/);
   });
   it("les boîtes réservées ne sont citées qu'aux administrateurs", async () => {
     const vue = await afficher();
@@ -130,6 +145,18 @@ describe("liste", () => {
     expect(lien.getAttribute("href")).toBe("/fr/p/contacts/emails-non-ranges/id-2/ouvrir");
     expect(lien.getAttribute("rel")).toContain("noreferrer");
   });
+  it("pagination : les liens gardent l'onglet et la catégorie", async () => {
+    m.lire.mockResolvedValue(donnees({ page: 2, pages: 3, total: 120 }));
+    await afficher({ onglet: "spam", categorie: "candidature", page: "2" });
+    const cible = (nom: RegExp): [string, Record<string, string>] => {
+      const u = new URL(screen.getByRole("link", { name: nom }).getAttribute("href")!, "http://x");
+      return [u.pathname, Object.fromEntries(u.searchParams)];
+    };
+    const base = "/fr/p/contacts/emails-non-ranges";
+    const garde = { onglet: "spam", categorie: "candidature" };
+    expect(cible(/Précédent/)).toEqual([base, { ...garde, page: "1" }]);
+    expect(cible(/Suivant/)).toEqual([base, { ...garde, page: "3" }]);
+  });
   it("ni « Répondre » ni « Créer une fiche »", async () => {
     const { container } = await afficher();
     expect(screen.queryByRole("button", { name: /répondre|créer/i })).toBeNull();
@@ -149,19 +176,23 @@ describe("liste", () => {
     expect(screen.getByRole("link", { name: /^Traités/ }).getAttribute("aria-current")).toBe(
       "page",
     );
-    expect(screen.getByRole("link", { name: /Clients et prospects/ }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Client ou prospect/ }).getAttribute("href")).toBe(
       "/fr/p/contacts/emails-non-ranges?onglet=traites&categorie=client-prospect",
     );
   });
 });
 
 describe("gestes", () => {
-  it("« Traité » à l'unité : résultat annoncé, et le focus ne se perd pas", async () => {
+  it("« Traité » à l'unité : résultat annoncé et visible sur place, sans remonter la page", async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
     await afficher();
     fireEvent.click(screen.getByRole("button", { name: "Traité : Objet 1" }));
     await waitFor(() => expect(m.traiter).toHaveBeenCalledWith(["id-1"]));
     const statut = await screen.findByText(/1 message marqué comme traité/);
     await waitFor(() => expect(document.activeElement?.contains(statut)).toBe(true));
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    expect(document.activeElement?.className).toContain("sticky");
+    focus.mockRestore();
   });
   it("« Traité » par sélection", async () => {
     await afficher();
@@ -201,20 +232,20 @@ describe("gestes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rouvrir : Objet 1" }));
     await waitFor(() => expect(m.rouvrir).toHaveBeenCalledWith("id-1"));
   });
-  it("Rangés : « Remettre à traiter », sauf si le message est déjà dans une fiche", async () => {
+  it("Rangés : « Remettre à traiter » et le motif, quel que soit ce motif", async () => {
     m.remettre.mockResolvedValue({ ok: true, nombre: 1, message: "Message remis à traiter." });
     m.lire.mockResolvedValue(
       donnees({
         lignes: [
-          ligne(1, { rangement: { le: "21/12/2026 à 09:00", dansUneFiche: false } }),
-          ligne(2, { rangement: { le: "21/12/2026 à 09:00", dansUneFiche: true } }),
+          ligne(1, { rangement: { le: "21/12/2026 à 09:00", motif: "Une fiche existe" } }),
+          ligne(2, { rangement: { le: "21/12/2026 à 09:00", motif: "Message rangé" } }),
         ],
       }),
     );
     await afficher({ onglet: "ranges" });
     fireEvent.click(screen.getByRole("button", { name: "Remettre à traiter : Objet 1" }));
     await waitFor(() => expect(m.remettre).toHaveBeenCalledWith("id-1"));
-    expect(screen.queryByRole("button", { name: "Remettre à traiter : Objet 2" })).toBeNull();
-    expect(screen.getByText(/est maintenant dans une fiche/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remettre à traiter : Objet 2" })).toBeTruthy();
+    expect(screen.getByText("Rangé le 21/12/2026 à 09:00. Message rangé.")).toBeTruthy();
   });
 });

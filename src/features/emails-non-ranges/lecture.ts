@@ -4,18 +4,21 @@
  */
 import * as Sentry from "@sentry/nextjs";
 
+import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { estTableOuColonneAbsente } from "@/lib/commercial-application/reponse-entrante";
 import { formatDateFrShort, formatTimeFr } from "@/lib/format-date-fr";
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { categoriesVisibles, conditionRole, peutVoirEmailsNonRanges } from "./acces";
 import {
-  CATEGORIES,
-  categoriesVisibles,
-  conditionRole,
-  peutVoirEmailsNonRanges,
-  type CategorieEmail,
-} from "./acces";
-import { CLE_COMPTE_RENDU, lireCompteRendu, type EtatReleve } from "./compte-rendu";
+  LIBELLES_CATEGORIES,
+  LIBELLES_MOTIFS,
+  MOTIFS_RANGEMENT,
+  estCategorie,
+  type Categorie,
+} from "./categories";
+import type { CompteRendu } from "./compte-rendu";
+import { chargerCompteRendu } from "./compte-rendu-lecture";
 import { ONGLETS, conditionOnglet, ordreOnglet, type Onglet } from "./onglets";
 
 export const PAR_PAGE = 50;
@@ -37,7 +40,7 @@ export interface LigneEmail {
   readonly dejaConnu: boolean;
   readonly pieceJointe: boolean;
   readonly traiteLe: string | null;
-  readonly rangement: { readonly le: string; readonly dansUneFiche: boolean } | null;
+  readonly rangement: { readonly le: string; readonly motif: string } | null;
 }
 
 export interface ListeEmails {
@@ -48,11 +51,12 @@ export interface ListeEmails {
   readonly pages: number;
   readonly parOnglet: Readonly<Record<Onglet, number>>;
   readonly parCategorie: ReadonlyArray<{
-    readonly valeur: CategorieEmail;
+    readonly valeur: Categorie;
     readonly libelle: string;
     readonly nombre: number;
   }>;
-  readonly releve: EtatReleve;
+  /** Compte rendu du relevé ; `null` : la lecture a échoué. */
+  readonly releve: CompteRendu | null;
 }
 
 export type ResultatLecture =
@@ -70,23 +74,33 @@ function lire(valeur: string | null): string | null | undefined {
 
 const quand = (d: Date): string => `${formatDateFrShort(d)} à ${formatTimeFr(d)}`;
 
-async function lireReleve(): Promise<EtatReleve> {
+/** Une panne se signale sans contenu : le nom de l'erreur et des nombres, jamais un message ni une adresse. */
+function signaler(quoi: string, etape: string, extra: Record<string, unknown>): void {
+  Sentry.captureMessage(`[emails-non-ranges] ${quoi}`, {
+    level: "error",
+    tags: { ecran: "emails-non-ranges", etape },
+    extra,
+  });
+}
+
+async function lireReleve(): Promise<CompteRendu | null> {
   try {
-    const ligne = await prisma.setting.findUnique({
-      where: { key: CLE_COMPTE_RENDU },
-      select: { value: true },
-    });
-    return lireCompteRendu(ligne?.value ?? null, new Date());
+    return await chargerCompteRendu();
   } catch (err) {
-    Sentry.captureException(err, { tags: { ecran: "emails-non-ranges", etape: "compte-rendu" } });
-    return { etat: "illisible" };
+    signaler("compte rendu illisible", "compte-rendu", { erreur: nomErreurNeutre(err) });
+    return null;
   }
 }
+
+const libelleMotif = (motif: string | null): string => {
+  const connu = MOTIFS_RANGEMENT.find((m) => m === motif);
+  return connu ? LIBELLES_MOTIFS[connu] : "Raison non précisée";
+};
 
 export async function lireEmailsNonRanges(
   demande: {
     readonly onglet: Onglet;
-    readonly categorie: CategorieEmail | null;
+    readonly categorie: Categorie | null;
     readonly page: number;
   },
   role: Role,
@@ -139,6 +153,36 @@ export async function lireEmailsNonRanges(
       },
     });
 
+    let illisibles = 0;
+    /** `siIllisible` s'affiche à la place : une valeur illisible ne disparaît jamais sans mention. */
+    const texte = (valeur: string | null, siIllisible: string): string | null => {
+      const clair = lire(valeur);
+      if (clair !== undefined) return clair || null;
+      illisibles += 1;
+      return siIllisible;
+    };
+    const affichees = lignes.map((l) => {
+      const texteNonGarde = l.objetChiffre === null && l.extraitChiffre === null;
+      return {
+        id: l.id,
+        spam: l.dossier === "spam",
+        recuLe: quand(l.recuLe),
+        adresse: texte(l.adresseChiffree, "Adresse illisible") ?? "Adresse illisible",
+        nom: texte(l.nomChiffre, "Nom illisible"),
+        objet:
+          texte(l.objetChiffre, "Objet illisible") ??
+          (texteNonGarde ? "Objet non affiché" : "Sans objet"),
+        extrait: texte(l.extraitChiffre, "Extrait illisible"),
+        texteNonGarde,
+        categorie: LIBELLES_CATEGORIES[estCategorie(l.categorie) ? l.categorie : "autre"],
+        dejaConnu: l.situation === "connu",
+        pieceJointe: l.aPieceJointe,
+        traiteLe: l.traiteLe ? quand(l.traiteLe) : null,
+        rangement: l.rangeLe ? { le: quand(l.rangeLe), motif: libelleMotif(l.rangeMotif) } : null,
+      };
+    });
+    if (illisibles > 0) signaler("textes indéchiffrables", "dechiffrement", { nombre: illisibles });
+
     return {
       etat: "ok",
       total,
@@ -151,31 +195,10 @@ export async function lireEmailsNonRanges(
       >,
       parCategorie: visibles.map((c) => ({
         valeur: c,
-        libelle: CATEGORIES[c].filtre,
+        libelle: LIBELLES_CATEGORIES[c],
         nombre: nombreDe(c),
       })),
-      lignes: lignes.map((l) => {
-        const objet = lire(l.objetChiffre);
-        const texteNonGarde = l.objetChiffre === null && l.extraitChiffre === null;
-        const sansObjet = texteNonGarde ? "Objet non affiché" : "Sans objet";
-        return {
-          id: l.id,
-          spam: l.dossier === "spam",
-          recuLe: quand(l.recuLe),
-          adresse: lire(l.adresseChiffree) ?? "Adresse illisible",
-          nom: lire(l.nomChiffre) || null,
-          objet: objet === undefined ? "Objet illisible" : objet || sansObjet,
-          extrait: lire(l.extraitChiffre) || null,
-          texteNonGarde,
-          categorie: (CATEGORIES[l.categorie as CategorieEmail] ?? CATEGORIES.autre).une,
-          dejaConnu: l.situation === "connu",
-          pieceJointe: l.aPieceJointe,
-          traiteLe: l.traiteLe ? quand(l.traiteLe) : null,
-          rangement: l.rangeLe
-            ? { le: quand(l.rangeLe), dansUneFiche: l.rangeMotif === "message-range" }
-            : null,
-        };
-      }),
+      lignes: affichees,
     };
   } catch (err) {
     // Fenêtre de mise en ligne : la migration n'est pas encore passée.
@@ -184,14 +207,20 @@ export async function lireEmailsNonRanges(
   }
 }
 
-/** La pastille du menu : le compte de l'onglet « À traiter » pour ce rôle. Ne lève jamais. */
+/**
+ * La pastille du menu : le compte de l'onglet « À traiter » pour ce rôle. Ne lève jamais : une panne rend 0,
+ * comme « rien à traiter », donc elle est signalée (sauf table absente, normal pendant une mise en ligne).
+ */
 export async function compterEmailsNonRanges(role: Role): Promise<number> {
   if (!peutVoirEmailsNonRanges(role)) return 0;
   try {
     return await prisma.emailNonRange.count({
       where: { ...conditionOnglet("a-traiter"), ...conditionRole(role) },
     });
-  } catch {
+  } catch (err) {
+    if (!estTableOuColonneAbsente(err)) {
+      signaler("pastille illisible", "pastille", { erreur: nomErreurNeutre(err) });
+    }
     return 0;
   }
 }

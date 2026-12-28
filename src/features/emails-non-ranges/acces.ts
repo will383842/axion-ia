@@ -7,23 +7,13 @@
  */
 import type { Prisma } from "../../../prisma/generated/client";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
-import { CATEGORIES_NON_RANGES } from "./valeurs";
+import type { Categorie } from "./categories";
+import { CATEGORIES_NON_RANGES, CATEGORIE_SANS_TEXTE } from "./valeurs";
 
-export type CategorieEmail = (typeof CATEGORIES_NON_RANGES)[number];
+export const CATEGORIE_RESERVEE = CATEGORIE_SANS_TEXTE;
 
-export const CATEGORIE_RESERVEE = "dpo-handicap" satisfies CategorieEmail;
-
-/** Dans l'ordre du filtre. */
-export const CATEGORIES = {
-  "client-prospect": { une: "Client ou prospect", filtre: "Clients et prospects" },
-  candidature: { une: "Candidature", filtre: "Candidatures" },
-  "partenaire-presse": { une: "Partenaire ou presse", filtre: "Partenaires et presse" },
-  [CATEGORIE_RESERVEE]: {
-    une: "Données personnelles ou handicap",
-    filtre: "Données personnelles et handicap",
-  },
-  autre: { une: "Autre", filtre: "Autres" },
-} as const satisfies Record<CategorieEmail, { une: string; filtre: string }>;
+/** `targetType` des traces de cet écran au journal d'activité. */
+export const CIBLE_JOURNAL = "EmailNonRange";
 
 type Role = string | null | undefined;
 
@@ -35,14 +25,15 @@ export function peutVoirCategorieReservee(role: Role): boolean {
   return role === "super_admin" || role === "admin";
 }
 
-export function categoriesVisibles(role: Role): CategorieEmail[] {
+export function categoriesVisibles(role: Role): Categorie[] {
   if (!peutVoirEmailsNonRanges(role)) return [];
-  const toutes = Object.keys(CATEGORIES) as CategorieEmail[];
-  return peutVoirCategorieReservee(role) ? toutes : toutes.filter((c) => c !== CATEGORIE_RESERVEE);
+  return CATEGORIES_NON_RANGES.filter(
+    (c) => c !== CATEGORIE_RESERVEE || peutVoirCategorieReservee(role),
+  );
 }
 
 /** La catégorie demandée dans l'adresse ; `null` (aucun filtre) si elle est inconnue ou réservée. */
-export function lireCategorie(brut: string | undefined, role: Role): CategorieEmail | null {
+export function lireCategorie(brut: string | undefined, role: Role): Categorie | null {
   return categoriesVisibles(role).find((c) => c === brut) ?? null;
 }
 
@@ -52,4 +43,16 @@ export function lireCategorie(brut: string | undefined, role: Role): CategorieEm
  */
 export function conditionRole(role: Role): Prisma.EmailNonRangeWhereInput {
   return peutVoirCategorieReservee(role) ? {} : { categorie: { in: categoriesVisibles(role) } };
+}
+
+/**
+ * Condition à poser dans toute lecture d'ensemble du journal d'activité (liste, total, statistiques, activité
+ * récente). Une ligne sur un message absent de ses onglets apprendrait à un rôle restreint qu'un message
+ * réservé existe : seuls super_admin et admin lisent les traces de cet écran.
+ * ⚠️ `targetType` peut être vide : un simple `not` écarterait aussi ces lignes-là.
+ */
+export function conditionJournal(role: Role): Prisma.ActivityLogWhereInput {
+  return peutVoirCategorieReservee(role)
+    ? {}
+    : { OR: [{ targetType: null }, { targetType: { not: CIBLE_JOURNAL } }] };
 }

@@ -7,7 +7,7 @@
 
 import { signOut } from "@/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { lireActiviteRecente } from "@/features/admin-activity-logs/activite-recente";
 import { getPilotageDashboard, type PeriodePilotage } from "@/server/admin/pilotage-dashboard";
 import { lireTuileGuideLettre } from "@/server/newsletter/console";
 import { lireEtatServeur } from "@/server/admin/etat-serveur";
@@ -54,40 +54,6 @@ async function logoutAction(): Promise<void> {
   redirect(`/fr/${prefix}/login`);
 }
 
-/** Journal d'activité récent — stub-safe (build sans DB → liste vide). */
-async function lireActiviteRecente(): Promise<
-  {
-    id: string;
-    action: string;
-    targetType: string | null;
-    createdAt: Date;
-    adminEmail: string | null;
-  }[]
-> {
-  try {
-    const rows = await prisma.activityLog.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      select: {
-        id: true,
-        action: true,
-        targetType: true,
-        createdAt: true,
-        adminUser: { select: { email: true } },
-      },
-    });
-    return rows.map((a) => ({
-      id: a.id,
-      action: a.action,
-      targetType: a.targetType,
-      createdAt: a.createdAt,
-      adminEmail: a.adminUser?.email ?? null,
-    }));
-  } catch {
-    return [];
-  }
-}
-
 export async function DashboardV2Wrapper({
   adminPrefix,
   role,
@@ -95,7 +61,7 @@ export async function DashboardV2Wrapper({
 }: DashboardV2WrapperProps): Promise<React.ReactElement> {
   const [dashboard, activityRows, guideLettre, etatServeur, avisAValider] = await Promise.all([
     getPilotageDashboard(periode, adminPrefix),
-    lireActiviteRecente(),
+    lireActiviteRecente(role),
     // Ne lève jamais (repli à zéro) : une tuile ne fait pas tomber l'accueil.
     lireTuileGuideLettre(),
     // Ne lève jamais non plus (repli à `null`) : disque du VPS, incident du 10/10.

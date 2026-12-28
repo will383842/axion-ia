@@ -89,6 +89,7 @@ function headingFor(group: AdminNavGroup, subGroup?: AdminNavItem["subGroup"]): 
 export function AdminCommandPalette({
   adminPrefix,
   apporteursV10,
+  emailsNonRanges,
 }: {
   adminPrefix: string;
   /**
@@ -97,6 +98,8 @@ export function AdminCommandPalette({
    * rail gardent leur ligne (rattachés par `parent`).
    */
   apporteursV10?: EntreesApporteursNav | undefined;
+  /** Le rôle peut ouvrir « E-mails non rangés » (même valeur que le rail). Absent = présent. */
+  emailsNonRanges?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(false);
   // Recherche « Données » (2026-08) : saisie contrôlée + résultats serveur.
@@ -111,14 +114,14 @@ export function AdminCommandPalette({
   // Items dérivés du SSOT — mémoïsés (recalcul uniquement si adminPrefix change).
   const items = useMemo<PaletteItem[]>(
     () =>
-      buildAdminNav(adminPrefix, { apporteursV10 })
+      buildAdminNav(adminPrefix, { apporteursV10, emailsNonRanges })
         // N3 résolus par breadcrumbs uniquement (jamais en sidebar) : on les
         // expose tout de même dans la palette pour ne perdre aucune route.
         .map((item) => ({
           ...item,
           groupLabel: headingFor(item.group, item.subGroup),
         })),
-    [adminPrefix, apporteursV10],
+    [adminPrefix, apporteursV10, emailsNonRanges],
   );
 
   // Raccourci global Cmd+K / Ctrl+K

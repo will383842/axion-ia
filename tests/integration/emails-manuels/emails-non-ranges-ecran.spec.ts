@@ -22,13 +22,20 @@ import {
   compterEmailsNonRanges,
   lireEmailsNonRanges,
 } from "../../../src/features/emails-non-ranges/lecture";
+import { REMETTRE_A_TRAITER } from "../../../src/features/emails-non-ranges/categories";
 import type { Onglet } from "../../../src/features/emails-non-ranges/onglets";
+import {
+  getActivityLogStatsAction,
+  listActivityLogsAction,
+} from "../../../src/features/admin-activity-logs/actions";
+import { lireActiviteRecente } from "../../../src/features/admin-activity-logs/activite-recente";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 
 const db = new PrismaClient();
 const PREFIXE = `ecran-${randomUUID().slice(0, 8)}`;
 const compte = randomUUID();
+const collegue = randomUUID();
 const LE = new Date("2026-12-21T10:00:00Z");
 let ids: Record<string, string> = {};
 
@@ -81,8 +88,13 @@ beforeAll(async () => {
     throw new Error("base non locale : ce test écrit des lignes");
   }
   if ((await db.emailNonRange.count()) > 0) throw new Error("table non vide : comptes faussés");
-  await db.adminUser.create({
-    data: { id: compte, name: "Test", email: `${PREFIXE}@exemple-fictif.fr`, passwordHash: "x" },
+  await db.adminUser.createMany({
+    data: [compte, collegue].map((c, i) => ({
+      id: c,
+      name: "Test",
+      email: `${PREFIXE}-${i}@exemple-fictif.fr`,
+      passwordHash: "x",
+    })),
   });
 });
 beforeEach(async () => {
@@ -91,8 +103,8 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   await vider();
-  await db.activityLog.deleteMany({ where: { adminUserId: compte } });
-  await db.adminUser.deleteMany({ where: { id: compte } });
+  await db.activityLog.deleteMany({ where: { adminUserId: { in: [compte, collegue] } } });
+  await db.adminUser.deleteMany({ where: { id: { in: [compte, collegue] } } });
   await db.$disconnect();
 });
 
@@ -122,7 +134,11 @@ describe("gestes", () => {
     expect(await noms("a-traiter", "secretaire")).toEqual([]);
     expect(await marquerTraitesAction([id("recent")])).toMatchObject({ ok: false });
     expect(await rouvrirAction(id("recent"))).toMatchObject({ ok: true });
-    expect(await etat("recent")).toMatchObject({ traiteLe: null, traitePar: null });
+    expect(await etat("recent")).toMatchObject({
+      traiteLe: null,
+      traitePar: null,
+      rangeMotif: "repris-a-la-main",
+    });
     const traces = await db.activityLog.findMany({
       where: { adminUserId: compte, targetId: id("recent") },
       orderBy: { createdAt: "asc" },
@@ -140,16 +156,34 @@ describe("gestes", () => {
     en("admin");
     expect(await marquerTraitesAction([id("reserve")])).toMatchObject({ ok: true });
   });
-  it("remettre à traiter : « connu » pour ne plus être rangé ; refusé si le message est dans une fiche", async () => {
+  it("remettre à traiter : quel que soit le motif du rangement", async () => {
     en("admin");
-    expect(await remettreATraiterAction(id("fiche"))).toMatchObject({ ok: true });
-    expect(await etat("fiche")).toMatchObject({
-      rangeLe: null,
-      rangeMotif: null,
-      situation: "connu",
-    });
-    expect(await remettreATraiterAction(id("message"))).toMatchObject({ ok: false });
-    expect(await etat("message")).toMatchObject({ rangeMotif: "message-range" });
+    for (const nom of ["fiche", "message"]) {
+      expect(await remettreATraiterAction(id(nom))).toMatchObject({ ok: true });
+      expect(await etat(nom)).toMatchObject(REMETTRE_A_TRAITER);
+    }
+  });
+  it("deux sélections simultanées qui se recoupent : chaque message n'a qu'une trace, de son auteur", async () => {
+    const deux = [id("recent"), id("ancien"), id("reserve")];
+    for (let tour = 0; tour < 15; tour++) {
+      await db.emailNonRange.updateMany({
+        where: { id: { in: deux } },
+        data: { traiteLe: null, traitePar: null },
+      });
+      await db.activityLog.deleteMany({ where: { targetId: { in: deux } } });
+      en("admin");
+      const a = marquerTraitesAction(deux);
+      m.session = { user: { id: collegue, role: "admin" } };
+      const b = marquerTraitesAction([...deux].reverse());
+      const nombres = (await Promise.all([a, b])).map((r) => (r.ok ? r.nombre : 0));
+      expect(nombres[0]! + nombres[1]!).toBe(3);
+      const traces = await db.activityLog.findMany({ where: { targetId: { in: deux } } });
+      expect(traces).toHaveLength(3);
+      const auteur = new Map(traces.map((t) => [t.targetId, t.adminUserId]));
+      for (const l of await db.emailNonRange.findMany({ where: { id: { in: deux } } })) {
+        expect(auteur.get(l.id)).toBe(l.traitePar);
+      }
+    }
   });
   it("une ligne mise à l'écart ne revient par aucun geste", async () => {
     en("super_admin");
@@ -157,4 +191,46 @@ describe("gestes", () => {
     expect(await rouvrirAction(id("ecarteTraite"))).toMatchObject({ ok: false });
     expect((await etat("ecarteTraite")).traiteLe).toEqual(LE);
   });
+});
+
+describe("journal d'activité : les traces de l'écran", () => {
+  const SANS_CIBLE = `${PREFIXE}.sans-cible`;
+  const lire = async (role: string) => {
+    en(role);
+    const filtre = { adminUserId: compte };
+    const [tout, parCible, parIdentifiant, stats, recente] = await Promise.all([
+      listActivityLogsAction(filtre),
+      listActivityLogsAction({ ...filtre, targetType: "EmailNonRange" }),
+      listActivityLogsAction({ search: id("reserve") }),
+      getActivityLogStatsAction(),
+      lireActiviteRecente(role),
+    ]);
+    return { tout, parCible, parIdentifiant, stats, recente };
+  };
+  beforeEach(async () => {
+    await db.activityLog.deleteMany({ where: { adminUserId: { in: [compte, collegue] } } });
+    en("admin");
+    await marquerTraitesAction([id("reserve")]);
+    // Sans `targetType` : une ligne que tout le monde doit continuer à voir.
+    await db.activityLog.create({ data: { adminUserId: compte, action: SANS_CIBLE } });
+  });
+
+  it.each(["super_admin", "admin"])("%s : les lit partout", async (role) => {
+    const r = await lire(role);
+    expect(r.tout.total).toBe(2);
+    expect([r.parCible.total, r.parIdentifiant.total]).toEqual([1, 1]);
+    expect(r.stats.map((s) => s.action)).toContain("emails_non_ranges.traite");
+    expect(r.recente.map((l) => l.action)).toContain("emails_non_ranges.traite");
+  });
+  it.each(["responsable_qualite", "secretaire", "editor", "reader"])(
+    "%s : ni liste, ni total, ni statistiques, ni activité récente",
+    async (role) => {
+      const r = await lire(role);
+      expect(r.tout.items.map((l) => l.action)).toEqual([SANS_CIBLE]);
+      expect(r.tout.total).toBe(1);
+      for (const l of [r.parCible, r.parIdentifiant]) expect([l.total, l.items]).toEqual([0, []]);
+      expect(JSON.stringify([r.stats, r.recente])).not.toContain("emails_non_ranges");
+      expect(r.recente.map((l) => l.action)).toContain(SANS_CIBLE);
+    },
+  );
 });

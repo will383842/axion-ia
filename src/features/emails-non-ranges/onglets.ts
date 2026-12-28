@@ -16,6 +16,11 @@ export function lireOnglet(brut: string | undefined): Onglet {
 
 const OUVERTE = { traiteLe: null, rangeLe: null, ecarteLe: null } as const;
 
+/** L'onglet où arrive un message rouvert ou remis à traiter. */
+export function ongletOuvert(dossier: string): Onglet {
+  return dossier === "spam" ? "spam" : "a-traiter";
+}
+
 /** Une ligne mise à l'écart (`ecarteLe`) n'est dans aucun onglet. */
 export function conditionOnglet(onglet: Onglet): Prisma.EmailNonRangeWhereInput {
   switch (onglet) {

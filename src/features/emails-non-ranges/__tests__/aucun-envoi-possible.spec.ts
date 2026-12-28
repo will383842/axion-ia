@@ -55,14 +55,19 @@ function graphe(entrees: readonly string[]): {
   return { fichiers: [...fichiers].sort(), paquets: [...paquets].sort(), importsCalcules };
 }
 
-const modules = readdirSync(join(RACINE, DOSSIER))
-  .filter((n) => n.endsWith(".ts"))
-  .map((n) => `${DOSSIER}/${n}`)
-  .sort();
+/** Ce que le worker charge : tout part du relevé. */
+const g = graphe([`${DOSSIER}/releve.ts`]);
+const modules = g.fichiers.filter((f) => f.startsWith(`${DOSSIER}/`));
+const ecritures = (code: string): string[] =>
+  [
+    ...new Set(
+      [...code.matchAll(/\.(\w+)\s*\.\s*(create|createMany|update|updateMany|upsert)\(/g)].map(
+        (x) => x[1]!,
+      ),
+    ),
+  ].sort();
 
 describe("graphe d'imports du relevé", () => {
-  const g = graphe(modules);
-
   it("n'atteint que ces fichiers, hors du dossier du lot", () => {
     expect(g.fichiers.filter((f) => !f.startsWith(`${DOSSIER}/`))).toEqual([
       "prisma/generated/client/index.js",
@@ -102,10 +107,50 @@ describe("graphe d'imports du relevé", () => {
     const brut = modules.map((f) => readFileSync(join(RACINE, f), "utf8")).join("\n");
     expect(brut.split(verrou)).toHaveLength(2);
     const code = brut.replace(verrou, "");
-    const ecrits = [
-      ...code.matchAll(/\.(\w+)\s*\.\s*(create|createMany|update|updateMany|upsert)\(/g),
-    ].map((x) => x[1]);
-    expect([...new Set(ecrits)].sort()).toEqual(["emailNonRange", "setting"]);
+    expect(ecritures(code)).toEqual(["emailNonRange", "setting"]);
     expect(code).not.toMatch(/\.(delete|deleteMany)\(\s*\{|\$executeRaw|\$queryRaw|\bfetch\(/);
+  });
+});
+
+// L'écran ouvre une session de console (`@/auth`) : son graphe entier est celui de la console. On ferme donc
+// la liste de ses imports DIRECTS et de ce qu'il écrit.
+describe("modules de l'écran, dans le même dossier", () => {
+  const ecran = readdirSync(join(RACINE, DOSSIER))
+    .filter((n) => n.endsWith(".ts"))
+    .map((n) => `${DOSSIER}/${n}`)
+    .filter((f) => !modules.includes(f))
+    .sort();
+  const lus = ecran.map((f) => readFileSync(join(RACINE, f), "utf8"));
+
+  it("la liste des modules et de leurs imports est fermée : ni envoi, ni notification, ni file, ni Zoho", () => {
+    expect(ecran.map((f) => f.slice(DOSSIER.length + 1))).toEqual([
+      "acces.ts",
+      "actions.ts",
+      "lecture.ts",
+      "onglets.ts",
+    ]);
+    const imports = lus.flatMap((t) =>
+      ts.preProcessFile(t, true, true).importedFiles.map((i) => i.fileName),
+    );
+    expect([...new Set(imports)].filter((i) => !i.startsWith("./")).sort()).toEqual([
+      "../../../prisma/generated/client",
+      "@/auth",
+      "@/features/apporteurs-reseau/nom-erreur-neutre",
+      "@/lib/admin-path",
+      "@/lib/commercial-application/reponse-entrante",
+      "@/lib/format-date-fr",
+      "@/lib/pii-crypto",
+      "@/lib/prisma",
+      "@/server/auth/habilitations",
+      "@sentry/nextjs",
+      "next/cache",
+      "zod",
+    ]);
+  });
+
+  it("n'écrit que le message et sa trace, et ne supprime rien", () => {
+    const code = lus.join("\n");
+    expect(ecritures(code)).toEqual(["activityLog", "emailNonRange"]);
+    expect(code).not.toMatch(/\.(delete|deleteMany)\(|\$executeRaw|\bfetch\(/);
   });
 });

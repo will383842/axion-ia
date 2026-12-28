@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
   findMany: vi.fn(),
   createMany: vi.fn(),
+  verrou: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 vi.mock("@/auth", () => ({ auth: async () => m.session }));
@@ -16,10 +17,12 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     emailNonRange: { updateMany: m.updateMany, findMany: m.findMany },
     activityLog: { createMany: m.createMany },
+    $queryRaw: m.verrou,
   };
   return { prisma: { ...tx, $transaction: (f: (t: typeof tx) => unknown) => f(tx) } };
 });
 
+import { REMETTRE_A_TRAITER, ROUVRIR } from "../categories";
 import { marquerTraitesAction, remettreATraiterAction, rouvrirAction } from "../actions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -35,7 +38,7 @@ const connecte = (role: string) => (m.session = { user: { id: MOI, role } });
 beforeEach(() => {
   vi.clearAllMocks();
   m.session = null;
-  m.findMany.mockResolvedValue([{ id: ID }]);
+  m.findMany.mockResolvedValue([{ id: ID, dossier: "reception" }]);
   m.updateMany.mockResolvedValue({ count: 1 });
 });
 
@@ -61,6 +64,16 @@ describe.each(ACTIONS)("action « %s »", (_nom, appeler) => {
     connecte("admin");
     await appeler();
     expect(m.updateMany.mock.calls[0]?.[0].where).not.toHaveProperty("categorie");
+  });
+  it("verrouille les lignes, triées, AVANT de les lire", async () => {
+    connecte("admin");
+    await appeler();
+    const [sql, ids] = m.verrou.mock.calls[0]!;
+    expect((sql as string[]).join("?")).toMatch(/ORDER BY id FOR UPDATE/);
+    expect(ids).toEqual([ID]);
+    expect(m.verrou.mock.invocationCallOrder[0]!).toBeLessThan(
+      m.findMany.mock.invocationCallOrder[0]!,
+    );
   });
   it("trace le geste, sans aucun texte du message", async () => {
     connecte("secretaire");
@@ -96,29 +109,36 @@ describe("ce que chaque geste écrit", () => {
   beforeEach(() => connecte("admin"));
 
   it("traité : date et auteur, seulement sur les lignes encore ouvertes", async () => {
-    m.findMany.mockResolvedValue([{ id: ID }, { id: ID2 }]);
+    m.findMany.mockResolvedValue([
+      { id: ID, dossier: "reception" },
+      { id: ID2, dossier: "reception" },
+    ]);
     m.updateMany.mockResolvedValue({ count: 2 });
     expect(await marquerTraitesAction([ID, ID2, ID])).toMatchObject({ ok: true, nombre: 2 });
     const { where, data } = m.updateMany.mock.calls[0]![0];
     expect(where).toMatchObject({ id: { in: [ID, ID2] }, traiteLe: null, rangeLe: null });
     expect(data).toEqual({ traiteLe: expect.any(Date), traitePar: MOI });
   });
-  it("rouvrir : efface la date et l'auteur du traitement, rien d'autre", async () => {
+  it("rouvrir : la reprise à la main du relevé, pour qu'il ne range plus jamais le message", async () => {
     await rouvrirAction(ID);
     expect(m.updateMany.mock.calls[0]![0].where).toMatchObject({ traiteLe: { not: null } });
-    expect(m.updateMany.mock.calls[0]![0].data).toEqual({ traiteLe: null, traitePar: null });
+    expect(m.updateMany.mock.calls[0]![0].data).toEqual(ROUVRIR);
   });
-  it("remettre à traiter : passe l'expéditeur à « connu » ; pas pour un message déjà dans une fiche", async () => {
+  it("remettre à traiter : quel que soit le motif du rangement", async () => {
     await remettreATraiterAction(ID);
-    expect(m.updateMany.mock.calls[0]![0].where).toMatchObject({
-      rangeLe: { not: null },
-      OR: [{ rangeMotif: null }, { rangeMotif: { not: "message-range" } }],
-    });
-    expect(m.updateMany.mock.calls[0]![0].data).toEqual({
-      rangeLe: null,
-      rangeMotif: null,
-      situation: "connu",
-    });
+    const { where, data } = m.updateMany.mock.calls[0]![0];
+    expect(where).toMatchObject({ rangeLe: { not: null }, traiteLe: null });
+    expect(JSON.stringify(where)).not.toContain("rangeMotif");
+    expect(data).toEqual(REMETTRE_A_TRAITER);
+  });
+  it.each([
+    ["reception", "À traiter"],
+    ["spam", "Spam à vérifier"],
+  ])("un message de « %s » repris : le résultat nomme l'onglet « %s »", async (dossier, onglet) => {
+    m.findMany.mockResolvedValue([{ id: ID, dossier }]);
+    for (const r of [await rouvrirAction(ID), await remettreATraiterAction(ID)]) {
+      expect(r).toMatchObject({ ok: true, message: expect.stringContaining(`« ${onglet} »`) });
+    }
   });
   it("identifiants invalides, liste vide ou trop longue : refusés avant la base", async () => {
     for (const ids of [

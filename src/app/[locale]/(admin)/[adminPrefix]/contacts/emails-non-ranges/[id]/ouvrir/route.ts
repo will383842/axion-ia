@@ -5,7 +5,11 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-import { conditionRole, peutVoirEmailsNonRanges } from "@/features/emails-non-ranges/acces";
+import {
+  CIBLE_JOURNAL,
+  conditionRole,
+  peutVoirEmailsNonRanges,
+} from "@/features/emails-non-ranges/acces";
 import { getClientIp } from "@/lib/client-ip";
 import { lienZoho } from "@/lib/commercial-application/reponse-entrante";
 import { prisma } from "@/lib/prisma";
@@ -54,7 +58,7 @@ export async function GET(
       data: {
         adminUserId: session.user.id,
         action: "emails_non_ranges.ouvert",
-        targetType: "EmailNonRange",
+        targetType: CIBLE_JOURNAL,
         targetId: id,
         ipAddress: await getClientIp(),
       },

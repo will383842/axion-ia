@@ -511,9 +511,15 @@ export function buildAdminNav(
      * trouve toujours toutes les anciennes pages : celles sorties du rail gardent leur ligne.
      */
     readonly apporteursV10?: EntreesApporteursNav | undefined;
+    /** « E-mails non rangés » : `false` pour un rôle qui ne peut pas ouvrir l'écran. Absent = présent. */
+    readonly emailsNonRanges?: boolean | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
-  const socle = buildAdminNavSocle(adminPrefix);
+  const complet = buildAdminNavSocle(adminPrefix);
+  const socle =
+    options.emailsNonRanges === false
+      ? complet.filter((i) => i.href !== `/fr/${adminPrefix}/contacts/emails-non-ranges`)
+      : complet;
   const items = options.apporteursV10
     ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
     : socle;

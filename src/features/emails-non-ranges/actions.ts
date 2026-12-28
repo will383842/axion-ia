@@ -13,7 +13,9 @@ import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEcrire } from "@/server/auth/habilitations";
-import { conditionRole, peutVoirEmailsNonRanges } from "./acces";
+import { CIBLE_JOURNAL, conditionRole, peutVoirEmailsNonRanges } from "./acces";
+import { REMETTRE_A_TRAITER, ROUVRIR } from "./categories";
+import { ONGLETS, ongletOuvert } from "./onglets";
 
 export type ResultatGeste =
   | { readonly ok: true; readonly nombre: number; readonly message: string }
@@ -27,8 +29,14 @@ interface Geste {
   /** L'état exigé AVANT le geste : un message déjà changé par quelqu'un d'autre n'est pas repris. */
   readonly condition: Prisma.EmailNonRangeWhereInput;
   readonly ecrire: (auteur: string) => Prisma.EmailNonRangeUpdateManyMutationInput;
-  readonly message: (nombre: number, demandes: number) => string;
+  /** `dossier` : celui du message, pour dire dans quel onglet il arrive. */
+  readonly message: (nombre: number, demandes: number, dossier: string) => string;
 }
+
+const RIEN = { nombre: 0, dossier: "" } as const;
+
+const arrivee = (dossier: string): string =>
+  `Il est dans l'onglet « ${ONGLETS[ongletOuvert(dossier)]} ».`;
 
 async function executer(brut: unknown, geste: Geste): Promise<ResultatGeste> {
   const session = await auth();
@@ -49,27 +57,31 @@ async function executer(brut: unknown, geste: Geste): Promise<ResultatGeste> {
 
   try {
     // Le geste et sa trace vont ensemble : l'un ne s'écrit pas sans l'autre.
-    const nombre = await prisma.$transaction(async (tx) => {
+    const { nombre, dossier } = await prisma.$transaction(async (tx) => {
+      // Lignes verrouillées AVANT d'être lues : deux gestes simultanés passent l'un après l'autre, et le second
+      // ne trouve (donc ne trace) que ce qui reste à faire. Triées : deux sélections ne se bloquent pas.
+      await tx.$queryRaw`
+        SELECT id FROM emails_non_ranges WHERE id = ANY(${demandes}::uuid[]) ORDER BY id FOR UPDATE`;
       const lignes = await tx.emailNonRange.findMany({
         where: { id: { in: demandes }, ...condition },
-        select: { id: true },
+        select: { id: true, dossier: true },
       });
-      if (lignes.length === 0) return 0;
+      if (lignes.length === 0) return RIEN;
       const ids = lignes.map((l) => l.id);
       const { count } = await tx.emailNonRange.updateMany({
         where: { id: { in: ids }, ...condition },
         data: geste.ecrire(auteur),
       });
-      if (count === 0) return 0;
+      if (count === 0) return RIEN;
       await tx.activityLog.createMany({
         data: ids.map((targetId) => ({
           adminUserId: auteur,
           action: geste.trace,
-          targetType: "EmailNonRange",
+          targetType: CIBLE_JOURNAL,
           targetId,
         })),
       });
-      return count;
+      return { nombre: count, dossier: lignes[0]!.dossier };
     });
     revalidatePath(adminPath("fr", "contacts/emails-non-ranges"));
     if (nombre === 0) {
@@ -78,7 +90,7 @@ async function executer(brut: unknown, geste: Geste): Promise<ResultatGeste> {
         erreur: "Ce message a déjà changé, ou n'est plus disponible. Rien n'a été modifié.",
       };
     }
-    return { ok: true, nombre, message: geste.message(nombre, demandes.length) };
+    return { ok: true, nombre, message: geste.message(nombre, demandes.length, dossier) };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: geste.trace } });
     return { ok: false, erreur: "Une erreur est survenue. Rien n'a été modifié." };
@@ -101,24 +113,17 @@ export async function rouvrirAction(id: string): Promise<ResultatGeste> {
   return executer([id], {
     trace: "emails_non_ranges.rouvert",
     condition: { traiteLe: { not: null } },
-    ecrire: () => ({ traiteLe: null, traitePar: null }),
-    message: () => "Message rouvert.",
+    ecrire: () => ROUVRIR,
+    message: (_n, _demandes, dossier) => `Message rouvert. ${arrivee(dossier)}`,
   });
 }
 
-/**
- * `situation: "connu"` : le relevé ne le rangera plus au seul motif que l'expéditeur a une fiche.
- * Refusé pour `message-range` : le message EST dans une fiche, le passage suivant le rangerait à nouveau.
- */
+/** Tient quel que soit le motif du rangement : le relevé ne reprend plus un message repris à la main. */
 export async function remettreATraiterAction(id: string): Promise<ResultatGeste> {
   return executer([id], {
     trace: "emails_non_ranges.remis_a_traiter",
-    condition: {
-      rangeLe: { not: null },
-      traiteLe: null,
-      OR: [{ rangeMotif: null }, { rangeMotif: { not: "message-range" } }],
-    },
-    ecrire: () => ({ rangeLe: null, rangeMotif: null, situation: "connu" }),
-    message: () => "Message remis à traiter.",
+    condition: { rangeLe: { not: null }, traiteLe: null },
+    ecrire: () => REMETTRE_A_TRAITER,
+    message: (_n, _demandes, dossier) => `Message remis à traiter. ${arrivee(dossier)}`,
   });
 }

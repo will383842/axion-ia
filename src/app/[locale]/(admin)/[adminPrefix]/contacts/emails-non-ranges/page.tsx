@@ -93,8 +93,9 @@ export default async function EmailsNonRangesPage({
     <>
       {entete}
       <EtatDuReleve
-        releve={donnees.releve}
-        spam={onglet === "spam"}
+        compteRendu={donnees.releve}
+        dossier={onglet === "spam" ? "spam" : "reception"}
+        maintenant={new Date()}
         boitesReservees={peutVoirCategorieReservee(acces.role)}
       />
       <nav aria-label="État des messages" className="mb-[var(--space-admin-5)]">

@@ -36,9 +36,10 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
   const selection = lignes.filter((l) => coches.has(l.id)).map((l) => l.id);
   const tout = lignes.length > 0 && selection.length === lignes.length;
 
-  // Le bouton actionné disparaît avec sa ligne : le focus va au résultat, pas en haut de page.
+  // Le bouton actionné disparaît avec sa ligne : le focus va au résultat, qui reste collé sous la barre du haut.
+  // Sans `preventScroll`, la page remonterait en tête à chaque message traité.
   useEffect(() => {
-    if (resultat !== null) zoneResultat.current?.focus();
+    if (resultat !== null) zoneResultat.current?.focus({ preventScroll: true });
   }, [resultat]);
 
   const lancer = (geste: () => Promise<ResultatGeste>): void => {
@@ -73,7 +74,11 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
       <div
         ref={zoneResultat}
         tabIndex={-1}
-        className={resultat !== null ? "mb-[var(--space-admin-5)] outline-none" : "outline-none"}
+        className={
+          resultat !== null
+            ? "sticky top-[calc(var(--admin-topbar-h)+var(--space-admin-3))] z-[calc(var(--z-admin-sticky)-1)] mb-[var(--space-admin-5)] outline-none"
+            : "outline-none"
+        }
       >
         {resultat !== null ? (
           <p
@@ -136,13 +141,7 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
               ) : null}
               {l.traiteLe !== null ? <p>{`Traité le ${l.traiteLe}`}</p> : null}
               {l.rangement !== null && onglet === "ranges" ? (
-                <p>
-                  {`Rangé le ${l.rangement.le} : ${
-                    l.rangement.dansUneFiche
-                      ? "ce message est maintenant dans une fiche."
-                      : "l'expéditeur a maintenant une fiche."
-                  }`}
-                </p>
+                <p>{`Rangé le ${l.rangement.le}. ${l.rangement.motif}.`}</p>
               ) : null}
               {l.spam ? (
                 <p id={`avis-${l.id}`} className="admin-alert admin-alert-warning">
@@ -178,7 +177,7 @@ export function ListeEmails({ lignes, onglet, base, titre, vide }: Props): React
                     agir={() => lancer(() => rouvrirAction(l.id))}
                   />
                 ) : null}
-                {onglet === "ranges" && l.rangement?.dansUneFiche === false ? (
+                {onglet === "ranges" ? (
                   <Geste
                     libelle="Remettre à traiter"
                     objet={l.objet}
