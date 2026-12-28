@@ -27,6 +27,7 @@ const piece = (plus: Partial<PieceVue> = {}): PieceVue => ({
   numero: "DOC-1",
   // 31 décembre à 23 h 30 en temps universel : déjà le 1er janvier à Paris.
   date: new Date("2026-12-31T23:30:00Z"),
+  format: "PDF",
   servable: true,
   statut: null,
   signature: null,
@@ -52,10 +53,10 @@ describe("familles", () => {
   it("celles de chaque rôle ; une famille interdite vaut une valeur inconnue", () => {
     const parRole = Object.fromEntries(ROLES_ESPACE_CLIENT.map((r) => [r, famillesVisibles(r)]));
     expect(parRole).toEqual({
-      responsable: ["devis", "factures", "conventions", "attestations"],
+      responsable: ["devis", "factures", "conventions", "attestations", "livrables"],
       facturation: ["devis", "factures", "conventions"],
-      formation_rh: ["conventions", "attestations"],
-      lecteur: [],
+      formation_rh: ["conventions", "attestations", "livrables"],
+      lecteur: ["livrables"],
     });
     expect(familleDemandee("facturation", "factures")).toBe("factures");
     for (const v of ["attestations", "livrables", "constructor", undefined, ["factures"]]) {
@@ -72,9 +73,33 @@ describe("document", () => {
       titre: "Convention de formation N°\u00a0DOC-1",
       titreAvecArticle: "la convention de formation N°\u00a0DOC-1",
       date: "1 janvier 2027",
+      format: "PDF",
       prestation: "Formations IA",
       hrefLecture: `/fr/espace-client/pieces/document/${ID}`,
       hrefTelechargement: `/fr/espace-client/pieces/document/${ID}?dl=1`,
+    });
+  });
+
+  it("document de projet : « Compte rendu », sa date d'envoi, son vrai format, et pas de numéro", () => {
+    const d = versDocumentClient(
+      piece({
+        genre: "document_projet",
+        type: "document_projet",
+        famille: "livrables",
+        numero: "",
+        date: new Date("2027-01-05T00:00:00Z"),
+        format: "Word",
+      }),
+    );
+    expect(d).toEqual({
+      cle: `document_projet:${ID}`,
+      famille: "livrables",
+      titre: "Compte rendu du 5 janvier 2027",
+      titreAvecArticle: "le compte rendu du 5 janvier 2027",
+      format: "Word",
+      prestation: "Formations IA",
+      hrefLecture: `/fr/espace-client/pieces/document_projet/${ID}`,
+      hrefTelechargement: `/fr/espace-client/pieces/document_projet/${ID}?dl=1`,
     });
   });
 

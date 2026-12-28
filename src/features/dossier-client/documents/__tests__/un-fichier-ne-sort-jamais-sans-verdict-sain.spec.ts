@@ -92,6 +92,33 @@ describe("à l'ajout : rien n'est enregistré sans verdict sain", () => {
   });
 });
 
+describe("la date d'envoi : jamais à venir, au jour de Paris", () => {
+  // 22 h 30 UTC le 30 : déjà le 1er octobre à Paris.
+  const maintenant = new Date("2026-09-30T22:30:00Z");
+  const ajouter = async (envoyeLe: string) => {
+    const { db, compteurs } = baseEnMemoire([{ id: PROJET, clientId: CLIENT }]);
+    const e = await ajouterFichier(
+      db as never,
+      { ...entree(), envoyeLe, maintenant },
+      verdict({ issue: "sain" }),
+    ).catch((x: unknown) => x);
+    return { e, ecritures: compteurs.ecritures };
+  };
+
+  it("demain → refus, rien d'écrit", async () => {
+    const { e, ecritures } = await ajouter("2026-10-02");
+    expect(e).toBeInstanceOf(ErreurDocument);
+    expect((e as Error).message).toMatch(/dans le futur/);
+    expect(ecritures).toBe(0);
+  });
+
+  it("aujourd'hui → enregistré", async () => {
+    const { e, ecritures } = await ajouter("2026-10-01");
+    expect(e).not.toBeInstanceOf(Error);
+    expect(ecritures).toBeGreaterThan(0);
+  });
+});
+
 describe("au téléchargement : un `non_analyse` est analysé avant de sortir", () => {
   function sceneNonAnalyse() {
     const s = baseEnMemoire([{ id: PROJET, clientId: CLIENT }]);

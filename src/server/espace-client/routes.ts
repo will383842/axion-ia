@@ -41,6 +41,14 @@ export function exigeSessionEspaceClient(pathname: string): boolean {
   return /^\/fr\/espace-client(?:\/|$)/.test(pathname) && !SANS_SESSION.test(pathname);
 }
 
+/**
+ * La réponse d'une pièce n'exécute et n'affiche rien, même ouverte de force dans le navigateur. Posée par le
+ * proxy : un en-tête du proxy l'emporte sur celui de la route.
+ */
+export const CSP_PIECE = "default-src 'none'; sandbox";
+export const estPieceEspaceClient = (pathname: string): boolean =>
+  /^\/fr\/espace-client\/pieces\//.test(pathname);
+
 /** En-têtes de TOUTE réponse de l'espace client. */
 export const ENTETES_ESPACE_CLIENT: Readonly<Record<string, string>> = {
   "Cache-Control": "private, no-store",

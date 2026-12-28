@@ -102,7 +102,7 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <a
               className="dlc"
               href={d.hrefTelechargement}
-              aria-label={`Télécharger ${d.titreAvecArticle}, PDF`}
+              aria-label={`Télécharger ${d.titreAvecArticle}, ${d.format}`}
             >
               <Picto nom="dl" />
             </a>
@@ -212,15 +212,13 @@ export function Prestation({
           <Bloc id="ec-documents" titre="Documents de cette prestation">
             <div className="card">
               {documents.length > 0 ? (
-                <>
-                  <ListeCourte documents={documents} />
-                  {tronque ? (
-                    <p className="m">Des documents plus anciens peuvent manquer.</p>
-                  ) : null}
-                </>
-              ) : (
+                <ListeCourte documents={documents} />
+              ) : documentsFinaux.length > 0 ? null : (
                 <p className="m">{phraseVide("Aucun document", tronque)}</p>
               )}
+              {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
+                <p className="m">Des documents plus anciens peuvent manquer.</p>
+              ) : null}
               <p className="tous">
                 <a className="lnk" href={cadre.liens.documents}>
                   Voir tous les documents

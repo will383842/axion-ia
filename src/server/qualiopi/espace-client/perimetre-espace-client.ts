@@ -20,18 +20,37 @@
  * session. Elle ne doit JAMAIS servir ici (garde : `__tests__/gardes-statiques.spec.ts`).
  */
 
+import type { TypePrestation } from "@/features/dossier-client/prestations";
+import { HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { financementTypeEffectif } from "@/server/qualiopi/financements/inter-entreprises";
 
 import type {
+  ActiviteFacturation,
   ClientType,
   DevisStatut,
   DocumentType,
   FactureFormationStatut,
   FinancementType,
+  FormatFichierDocument,
+  NatureDocumentProjet,
   Prisma,
 } from "../../../../prisma/generated/client";
 
 export type TypeDocument = DocumentType;
+
+/**
+ * Depuis cette date, la trace d'un changement de type s'écrit dans sa transaction : pour une fiche créée
+ * après, l'absence de trace est une preuve. Mise en ligne, arrondie vers le tard. Un projet plus ancien ne
+ * montre aucun document : rien ne prouve que la fiche était déjà cette entreprise.
+ */
+export const TRACE_SURE_DEPUIS = new Date("2026-12-27T20:00:00Z");
+
+/**
+ * Un document de projet plus ancien n'est jamais montré : « envoyé au client » était coché d'office, et ne
+ * prouvait rien. Lendemain 00:00 UTC de la mise en ligne de la PR 5419, qui coche « interne ». À REVOIR si
+ * elle sort plus tard.
+ */
+export const DOCUMENTS_SURS_DEPUIS = new Date("2026-12-29T00:00:00Z");
 
 // ── 1. Les fiches ────────────────────────────────────────────────────────────
 
@@ -290,8 +309,10 @@ export function certificatEstVisible(perimetre: PerimetreClient, i: InscriptionL
 
 // ── 3. Les objets ────────────────────────────────────────────────────────────
 
+/** Les séances du banc d'essai ne sont jamais des prestations. */
 export function sessionsVisiblesPar(perimetre: PerimetreClient): Prisma.TrainingSessionWhereInput {
   return {
+    ...HORS_ESSAI,
     OR: [
       ...clientEtDate(perimetre).map((c) => ({ interEntreprises: false, ...c })),
       { interEntreprises: true, enrollments: { some: inscriptionsVisiblesPar(perimetre) } },
@@ -359,13 +380,14 @@ function bornePlusTardive(perimetre: PerimetreClient): { gte: Date } | undefined
     : { gte: new Date(Math.max(...bornes.map((d) => d.getTime()))) };
 }
 
-/** Factures d'origine (jamais un avoir) adressées à l'entreprise. */
+/** Factures d'origine (jamais un avoir) adressées à l'entreprise. Jamais celle d'une séance d'essai. */
 function facturesDOrigine(perimetre: PerimetreClient): Prisma.FactureFormationWhereInput {
   const emise = (depuis: { gte: Date } | undefined) => (depuis ? { emiseAt: depuis } : {});
   return {
     avoirDeId: null,
     destinataire: "entreprise",
     statut: { in: STATUTS_FACTURE_VISIBLES },
+    AND: [{ OR: [{ sessionId: null }, { session: HORS_ESSAI }] }],
     OR: [
       ...parFiche<Prisma.FactureFormationWhereInput>(perimetre, (clientId, depuis) => ({
         clientId,
@@ -413,12 +435,13 @@ const aucunAutreEmployeur = (p: PerimetreClient) => ({
 /**
  * Les sessions dont une pièce peut nommer TOUS les inscrits sans nommer le salarié d'une autre entreprise :
  * jamais inter, d'après la même preuve que pour les certificats, et aucun inscrit d'un autre employeur.
- * Vaut pour les conventions, et pour la facture émise au niveau de la session.
+ * Vaut pour les conventions, et pour la facture émise au niveau de la session. Jamais une séance d'essai.
  */
 export function sessionsSansAutreEntreprise(
   perimetre: PerimetreClient,
 ): Prisma.TrainingSessionWhereInput {
   return {
+    ...HORS_ESSAI,
     interEntreprises: false,
     clientId: { in: idsDe(perimetre) },
     id: { notIn: [...perimetre.sessionsJadisInter] },
@@ -502,15 +525,126 @@ export function documentsNominatifsVisiblesPar(
   };
 }
 
-/** Documents de projet envoyés au client, non archivés, déclarés sains par l'antivirus. */
+// ── 5. Les documents de projet ───────────────────────────────────────────────
+
+/**
+ * Le compte rendu, et lui seul. Exhaustif : une nature ajoutée demain ne compile pas tant qu'elle n'est pas
+ * classée. `pdf` et `autre` restent dehors : un devis dont on a laissé deviner la nature devient `pdf`.
+ * En ouvrir une autre demande aussi son titre dans `espace-client/lecture/presentation.ts`.
+ */
+const NATURES_MONTREES = clesVraies<NatureDocumentProjet>({
+  compte_rendu: true,
+  pdf: false,
+  autre: false,
+  devis: false,
+  email: false,
+  note: false,
+  page_en_ligne: false,
+});
+
+/** Ni page, ni e-mail, ni texte : un `.eml` peut contenir un échange interne. */
+const FORMATS_MONTRES = clesVraies<FormatFichierDocument>({
+  pdf: true,
+  docx: true,
+  xlsx: true,
+  pptx: true,
+  png: true,
+  jpg: true,
+  html: false,
+  eml: false,
+  txt: false,
+  md: false,
+  csv: false,
+});
+
+/** Un coaching est l'affaire d'une personne : rien n'en sort vers son entreprise. */
+const TYPES_DE_PROJET_MONTRES = clesVraies<TypePrestation>({
+  formation: true,
+  audit: true,
+  coaching: false,
+  integration_automatisation: true,
+  site_internet: true,
+  conference: true,
+  autre: true,
+});
+const ACTIVITES_DE_PROJET_MONTREES = clesVraies<ActiviteFacturation>({
+  formation: true,
+  un_a_un: false,
+  audit: true,
+  implementation: true,
+  site_web: true,
+});
+
+/** Tout ce qui décide si un projet peut montrer ses documents. Ni titre, ni montant. */
+export const SELECT_PROJET_A_DOCUMENTS = {
+  id: true,
+  clientId: true,
+  createdAt: true,
+  activite: true,
+  suivi: { select: { type: true } },
+} satisfies Prisma.ProjetSelect;
+
+export type ProjetADocuments = Prisma.ProjetGetPayload<{
+  select: typeof SELECT_PROJET_A_DOCUMENTS;
+}> & {
+  /**
+   * Un de ses devis est celui d'un coaching. Aucune clé ne relie un projet à un contrat de coaching : le
+   * devis est le seul chemin. Sans valeur par défaut : l'oublier montrerait un coaching.
+   */
+  readonly devisDeCoaching: boolean;
+};
+
+/** Un devis qui fait du projet un coaching : facturé en un à un, ou dont une séance de coaching est née. */
+export const DEVIS_DE_COACHING = {
+  OR: [{ activite: "un_a_un" }, { coachingSessions: { some: {} } }],
+} satisfies Prisma.DevisWhereInput;
+
+/** Un projet sans suivi n'a pas de type connu : aucun de ses documents ne sort. */
+export function projetsADocuments(perimetre: PerimetreClient): Prisma.ProjetWhereInput {
+  return {
+    AND: [
+      projetsVisiblesPar(perimetre),
+      { createdAt: { gte: TRACE_SURE_DEPUIS } },
+      { suivi: { type: { in: TYPES_DE_PROJET_MONTRES } } },
+      { OR: [{ activite: null }, { activite: { in: ACTIVITES_DE_PROJET_MONTREES } }] },
+    ],
+  };
+}
+
+/** Le même contrat que `projetsADocuments`, sur une ligne déjà lue, plus le devis (équivalence testée). */
+export function projetMontreSesDocuments(perimetre: PerimetreClient, p: ProjetADocuments): boolean {
+  return (
+    !perimetre.projetsExclus.includes(p.id) &&
+    appartientAuPerimetre(perimetre, p.clientId, p.createdAt) &&
+    p.createdAt >= TRACE_SURE_DEPUIS &&
+    p.suivi !== null &&
+    (TYPES_DE_PROJET_MONTRES as readonly string[]).includes(p.suivi.type) &&
+    (p.activite === null || ACTIVITES_DE_PROJET_MONTREES.includes(p.activite)) &&
+    !p.devisDeCoaching
+  );
+}
+
+/**
+ * LA clause des documents de projet, pour lister, trouver et servir : un compte rendu déclaré envoyé au
+ * client, en fichier, sain, non archivé, assez récent, d'un projet qui montre ses documents. Les projets
+ * sont REVÉRIFIÉS ici, quelle que soit la requête qui les a lus.
+ */
 export function documentsProjetVisiblesPar(
   perimetre: PerimetreClient,
+  projets: readonly ProjetADocuments[],
 ): Prisma.DocumentProjetWhereInput {
+  const ids = projets.filter((p) => projetMontreSesDocuments(perimetre, p)).map((p) => p.id);
+  if (ids.length === 0) return AUCUNE_LIGNE;
   return {
     cote: "envoye_au_client",
+    envoyeLe: { not: null },
+    nature: { in: NATURES_MONTREES },
+    lienUrl: null,
+    fichierFormat: { in: FORMATS_MONTRES },
     archiveLe: null,
     analyseAntivirus: "sain",
-    projetId: { notIn: [...perimetre.projetsExclus] },
+    projetId: { in: ids },
+    createdAt: { gte: DOCUMENTS_SURS_DEPUIS },
     OR: clientEtDate(perimetre),
   };
 }

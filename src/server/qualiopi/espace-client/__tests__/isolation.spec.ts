@@ -45,6 +45,7 @@ import {
   MISSIONS,
   PASSAGE,
   PROJETS,
+  PROJETS_A_DOCUMENTS,
   REPASSEE,
   SESSIONS,
 } from "./jeu-d-essai.spec-util";
@@ -81,7 +82,9 @@ const LECTURES: Record<string, (p: PerimetreClient) => string[]> = {
   // Reçoit TOUTES les inscriptions, y compris celles des autres : elle doit les écarter seule.
   documentsNominatifsVisiblesPar: (p) =>
     lire(DOCUMENTS, documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)),
-  documentsProjetVisiblesPar: (p) => lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p)),
+  // Même chose : reçoit les projets de tout le monde.
+  documentsProjetVisiblesPar: (p) =>
+    lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p, PROJETS_A_DOCUMENTS)),
 };
 
 const certificats = (...ids: string[]) => ids.map((i) => `certificat-${i}`);
@@ -371,14 +374,18 @@ describe("facture d'une place : le SIREN à qui elle est adressée, jamais l'ins
       expect(LECTURES.facturesVisiblesPar!(P_B)).not.toContain(id);
   });
 
-  it.each(["place-sans-siret", "orpheline-adressee-a-b", "historique-repassee"])(
-    "%s : personne",
-    (id) => {
-      for (const p of [P_A, P_B, P_E, P_A_FUSIONS]) {
-        for (const f of facture(id)) expect(LECTURES.facturesVisiblesPar!(p)).not.toContain(f);
-      }
-    },
-  );
+  it.each([
+    "place-sans-siret",
+    "orpheline-adressee-a-b",
+    "historique-repassee",
+    "essai-a",
+    "essai-historique-a",
+    "essai-place-a",
+  ])("%s : personne", (id) => {
+    for (const p of [P_A, P_B, P_E, P_A_FUSIONS]) {
+      for (const f of facture(id)) expect(LECTURES.facturesVisiblesPar!(p)).not.toContain(f);
+    }
+  });
 
   it.each([null, "", "1", "11111111", "1111111110"])(
     "fiche au SIREN « %s » : aucune place",
