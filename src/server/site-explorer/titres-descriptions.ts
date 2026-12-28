@@ -17,6 +17,8 @@
  * à ce qu'on n'a pas lu. Aucune donnée de trafic : des chemins publics, des nombres, des gabarits.
  */
 
+import { FIN_TELECHARGEMENT } from "./raisons-hors-index";
+
 /** Longueurs conseillées (caractères) : au-delà, Google tronque ou réécrit souvent ; en deçà, trop pauvre. */
 export const TITRE_MIN = 25;
 export const TITRE_MAX = 65;
@@ -433,6 +435,8 @@ export async function releverTitresDescriptions(
   const lignes = await prisma.siteRoute.findMany({
     where: {
       visibility: "public",
+      removedAt: null,
+      NOT: { pathPattern: { endsWith: FIN_TELECHARGEMENT } },
       status: "live",
       httpStatus: 200,
       lastInspectedAt: { not: null },
