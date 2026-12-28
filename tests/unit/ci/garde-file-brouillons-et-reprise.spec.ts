@@ -25,15 +25,20 @@ const jobsEnFile = (n: number) => ({
 });
 const ouvertes = (draft: boolean) => huit("sha").map((r) => ({ draft, head: { sha: r.head_sha } }));
 
+const ilYA = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+/** Huit runs de brouillons, avec leur état et leur âge. */
+const ages = (status: string, minutes: number) =>
+  huit("sha").map((r) => ({ ...r, status, run_started_at: ilYA(minutes) }));
+
 const ENV = { REPO: "o/r", SEUIL: "8", MAX_CI_LOURDES: "8" };
 
 /** Garde : huit runs de ci.yml en cours, aucun job en file ; `prs` = réponse de `pulls?state=open`. */
-function garde(prs: unknown) {
+function garde(prs: unknown, enCours: unknown[] = huit("sha")) {
   const routes: Route[] = [
     ["/pulls/7$", { labels: [] }],
     ["/pulls\\?state=open", prs],
     ["head_sha=moi", runs([run(99, "moi")].map((r) => ({ ...r, status: "queued" })))],
-    ["ci\\.yml/runs\\?status=in_progress", runs(huit("sha"))],
+    ["ci\\.yml/runs\\?status=in_progress", runs(enCours)],
     ["ci\\.yml/runs\\?status=queued", runs([])],
     ["actions/runs\\?status=", runs([])],
     ["/comments", []],
@@ -62,6 +67,12 @@ describe("garde : une PR en brouillon n'est pas une CI lourde", () => {
     expect(r.journal).toContain("8 CI lourdes");
   });
 
+  it("remise en brouillon pendant sa CI : le run en cours depuis plus de 10 min compte", () => {
+    expect(garde(ouvertes(true), ages("in_progress", 30)).journal).toContain("8 CI lourdes");
+    expect(garde(ouvertes(true), ages("in_progress", 2)).journal).toContain("0 CI lourdes");
+    expect(garde(ouvertes(true), ages("queued", 30)).journal).toContain("0 CI lourdes");
+  });
+
   it("API des PR muette : tout compte, comme avant", () => {
     const r = garde(null);
     expect(r.code, r.journal).toBe(0);
@@ -76,6 +87,7 @@ function reprise(o: {
   enFile?: unknown[];
   taches?: number | null;
   prs?: unknown;
+  autresEnFile?: unknown[];
 }) {
   const routes: Route[] = [
     ["/pulls\\?state=open", o.prs ?? []],
@@ -88,7 +100,7 @@ function reprise(o: {
     ["ci\\.yml/runs\\?status=in_progress", runs(o.enCours ?? [])],
     ["ci\\.yml/runs\\?status=queued", runs(o.enFile ?? [])],
     ["actions/runs\\?status=in_progress", o.taches === null ? null : runs([run(1, "x")])],
-    ["actions/runs\\?status=queued", runs([])],
+    ["actions/runs\\?status=queued", runs(o.autresEnFile ?? [])],
     ["/jobs", jobsEnFile(o.taches ?? 0)],
   ];
   return jouer(REPRISE(), routes, { ...ENV, FINI: "900" });
@@ -105,6 +117,19 @@ describe("reprise : même seuil de jobs en file que le garde", () => {
 
     const vide = reprise({ enCours: [run(1, "a")], taches: 7 });
     expect(vide.appels).toContain(RELANCE);
+  });
+
+  it("arrête de compter dès le seuil : un seul run interrogé, même décision", () => {
+    const autresEnFile = [run(2, "y"), run(3, "z")];
+    const r = reprise({ enCours: [run(1, "a")], taches: 8, autresEnFile });
+    expect(r.appels.filter((a) => a.includes("/jobs"))).toHaveLength(1);
+    expect(r.appels.some((a) => a.includes("actions/runs?status=in_progress"))).toBe(false);
+    expect(r.appels).not.toContain(RELANCE);
+  });
+
+  it("la reprise compte aussi le run lourd d'une PR remise en brouillon", () => {
+    const prs = ouvertes(true);
+    expect(reprise({ enCours: ages("in_progress", 30), prs }).appels).not.toContain(RELANCE);
   });
 
   it("jamais bloquée : sans CI lourde en cours, la file pleine n'empêche pas la relance", () => {

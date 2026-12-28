@@ -44,6 +44,8 @@
 # (2) la reprise applique le même seuil de jobs en file que le garde, MAIS seulement tant qu'une CI
 # lourde est EN COURS : sa fin (workflow_run) relancera la reprise. Sans CI en cours, aucun événement
 # sûr ne suivrait : la reprise relance alors sans regarder la file, pour ne bloquer personne.
+# 2026-12-28 : un run de brouillon `in_progress` depuis plus de 10 min compte (PR remise en brouillon
+# pendant sa CI). Dans ses 10 premières minutes, il n'est pas encore compté.
 name: Garde de file (PR prête)
 
 on:
@@ -77,8 +79,8 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SEUIL: '8'
-          MAX_CI_LOURDES: '8'
+          SEUIL: "8"
+          MAX_CI_LOURDES: "8"
         run: |
           set -uo pipefail
           # Runs fantômes : on ne compte que les runs créés depuis moins de 6 h.
@@ -117,11 +119,16 @@ jobs:
                -q '([.[] | select(.draft == false) | .head.sha]) as $pretes
                    | ([.[] | select(.draft) | .head.sha] - $pretes) | join(" ")') || BROUILLONS=""
           export BROUILLONS
+          # Une PR remise en brouillon pendant sa CI : son run lourd continue. Un run né en brouillon
+          # s'annule en quelques minutes : au-delà de 10 min en cours, c'est un run lourd (sans appel de plus).
+          DEPUIS=$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          export DEPUIS
           lourdes=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
                  -q '[.workflow_runs[] | select(.head_sha != $ENV.HEAD_SHA and .created_at > $ENV.LIMITE)
-                      | select(.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)] | length'); then
+                      | select((.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)
+                               or (.status == "in_progress" and (.run_started_at // .created_at) < $ENV.DEPUIS))] | length'); then
               echo "Mesure impossible : on laisse passer."
               exit 0
             fi
@@ -169,8 +176,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          SEUIL: '8'
-          MAX_CI_LOURDES: '8'
+          SEUIL: "8"
+          MAX_CI_LOURDES: "8"
           FINI: ${{ github.event.workflow_run.id }}
         run: |
           set -uo pipefail
@@ -183,12 +190,17 @@ jobs:
                -q '([.[] | select(.draft == false) | .head.sha]) as $pretes
                    | ([.[] | select(.draft) | .head.sha] - $pretes) | join(" ")') || BROUILLONS=""
           export BROUILLONS
+          # Une PR remise en brouillon pendant sa CI : son run lourd continue. Un run né en brouillon
+          # s'annule en quelques minutes : au-delà de 10 min en cours, c'est un run lourd (sans appel de plus).
+          DEPUIS=$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          export DEPUIS
           lourdes=0
           en_cours=0
           for etat in queued in_progress; do
             if ! n=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?status=$etat&event=pull_request&per_page=100" \
                  -q '[.workflow_runs[] | select(.created_at > $ENV.LIMITE and (.id | tostring) != $ENV.FINI)
-                      | select(.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)] | length'); then
+                      | select((.head_sha as $s | $ENV.BROUILLONS | split(" ") | index($s) | not)
+                               or (.status == "in_progress" and (.run_started_at // .created_at) < $ENV.DEPUIS))] | length'); then
               echo "Mesure impossible : on ne relance rien."
               exit 0
             fi
@@ -233,6 +245,8 @@ jobs:
                     -q '[.jobs[] | select(.status == "queued")] | length' 2>/dev/null) || n=1
                 [[ "$n" =~ ^[0-9]+$ ]] || n=1
                 taches=$((taches + n))
+                # Seuil atteint : la décision est prise, inutile d'interroger les runs suivants.
+                [ "$taches" -lt "$SEUIL" ] || break 2
               done
             done
             echo "$taches jobs en file d'attente GitHub (seuil $SEUIL)."
