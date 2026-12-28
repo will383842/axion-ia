@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   examen: [] as unknown[],
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
+  echeanceFigee: null as Date | null,
   motifGel: null as string | null,
   prime: false,
   palier: "",
@@ -95,6 +96,7 @@ vi.mock("@/features/apporteurs-reseau/facturation", () => ({
       emissionAt: new Date("2026-11-20"),
       paiementIntegralAt: new Date("2026-11-18"),
       ...(h.nonCouvertes ? { facturesNonCouvertes: h.nonCouvertes } : {}),
+      ...(h.echeanceFigee ? { echeanceFigee: h.echeanceFigee } : {}),
     },
   ],
 }));
@@ -204,6 +206,14 @@ describe("page des commissions", () => {
     expect(html).toMatch(/href="[^"]*\/autofacture\?numero=AXI-APP-1"/);
     expect(html).toContain("Ouvrir le RIB à virer");
     expect(html).toContain("Virement fait");
+  });
+
+  it("échéance figée sur la pièce : l'écran dit d'où vient la date", async () => {
+    expect(await rendre("super_admin")).not.toContain("date écrite sur la facture");
+    h.echeanceFigee = new Date("2027-01-10T00:00:00.000Z");
+    const html = await rendre("super_admin");
+    h.echeanceFigee = null;
+    expect(html).toContain("date écrite sur la facture");
   });
 
   it("encaissement non enregistré : la raison est affichée, plus de RIB ni de « Virement fait »", async () => {

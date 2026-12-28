@@ -23,10 +23,10 @@ export type NiveauChallenge = (typeof NIVEAUX_CHALLENGE)[number];
 
 /**
  * Les niveaux que le calcul sait compter comme leur règlement le promet. Chaque lot ajoute le sien :
- * `annuel` (5-E4, versement en cours d'année), `demarrage` (5-B6 et 5-E2, période de chacun),
+ * `annuel` (5-E4, publié seulement réglage des niveaux allumé), `demarrage` (5-B6 et 5-E2, période de chacun),
  * `cooptation` (5-F3, Journées de la personne présentée).
  */
-export const NIVEAUX_PUBLIABLES: ReadonlySet<string> = new Set(["mensuel", "temps_fort"]);
+export const NIVEAUX_PUBLIABLES: ReadonlySet<string> = new Set(["mensuel", "temps_fort", "annuel"]);
 
 /** Seule lecture du niveau : un challenge d'avant les niveaux (nul) est mensuel. */
 export function niveauDe(c: { niveau?: string | null }): NiveauChallenge {

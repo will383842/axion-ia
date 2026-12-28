@@ -125,7 +125,13 @@ describe("publication", () => {
     expect(r).toMatchObject({ ok: false, code: "sans_date_limite" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
-  it.each(["demarrage", "annuel", "cooptation"])(
+  it("🔴 annuel, réglage des niveaux éteint : refusé, rien n'est écrit", async () => {
+    h.ligne = { ...brouillon(), niveau: "annuel" } as never;
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toMatchObject({ ok: false, code: "paliers_eteints" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it.each(["demarrage", "cooptation"])(
     "🔴 %s : refusé tant que le calcul ne sait pas le compter comme promis",
     async (niveau) => {
       h.ligne = { ...brouillon(), niveau } as never;
