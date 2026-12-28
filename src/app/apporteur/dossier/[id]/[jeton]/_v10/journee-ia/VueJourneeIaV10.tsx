@@ -22,14 +22,15 @@ import { CadreV10 } from "../CadreV10";
 import { Icone, type NomIcone } from "../icones";
 import { VUE_JOURNEE_IA } from "./lien";
 import { Moments } from "./Moments";
+import { Trace } from "./Trace";
 import { Bulle, Pli } from "./Replis";
 import { TEXTES_JOURNEE_IA as T } from "./textes";
 
 const H2 = "mt-2 text-[22px] leading-tight font-extrabold";
 
 const GAINS = [
-  ["marges", "commissions"],
-  ["chiffre", "activite"],
+  ["marges", "marges"],
+  ["chiffre", "chiffre"],
   ["productivite", "horloge"],
   ["rentabilite", "compte"],
   ["charges", "clients"],
@@ -37,7 +38,7 @@ const GAINS = [
 
 const FONDS_QUESTIONS = ["pechevif", "jaune", "vertdoux"] as const;
 
-type Support = { libelle: string; icone: NomIcone; href: string; onglet?: string };
+type Support = { libelle: string; icone: NomIcone; href: string };
 
 export async function VueJourneeIaV10(
   id: string,
@@ -65,9 +66,7 @@ export async function VueJourneeIaV10(
     slug === null ? T.message.pagePublique(page) : T.message.maPage(`${site}/equipe/${slug}`),
   );
   // Cet écran ne montre aucun montant : ni vignette des fiches, ni affiche (elle reste dans « Mes supports »).
-  const supports: Support[] = [
-    { libelle: T.supports.page, icone: "globe", href: page, onglet: "noopener noreferrer" },
-  ];
+  const supports: Support[] = [];
   if (fiches || carteVisiteActive())
     supports.push({ libelle: T.supports.tous, icone: "carte", href: `${base}/supports` });
   if (kitReseauxActif())
@@ -101,7 +100,11 @@ export async function VueJourneeIaV10(
                     className="flex flex-col items-center gap-2 leading-tight font-extrabold [overflow-wrap:anywhere] last:col-span-2 min-[1100px]:last:col-span-1"
                   >
                     <span className="bg-terracotta text-paper grid size-[52px] shrink-0 place-items-center rounded-full">
-                      <Icone nom={icone} taille={26} />
+                      {icone === "marges" || icone === "chiffre" ? (
+                        <Trace nom={icone} />
+                      ) : (
+                        <Icone nom={icone} taille={26} />
+                      )}
                     </span>
                     {T.but[cle]}
                   </li>
@@ -169,28 +172,29 @@ export async function VueJourneeIaV10(
               </Pli>
             </Bloc>
           </Case>
-          <Case largeur={8}>
-            <Bloc fond="safran">
-              <h2>{T.supports.titre}</h2>
-              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
-                {supports.map((x) => (
-                  <li key={x.href} className="flex">
-                    <a
-                      className="bg-paper text-fg focus-visible:outline-mocha flex min-h-[132px] w-full flex-col justify-between gap-3 rounded-2xl p-4 leading-tight font-extrabold [overflow-wrap:anywhere] underline-offset-4 hover:underline"
-                      href={x.href}
-                      {...(x.onglet ? { target: "_blank", rel: x.onglet } : {})}
-                    >
-                      <span className="bg-mocha grid size-[52px] place-items-center rounded-2xl text-[var(--color-pep-safran)]">
-                        <Icone nom={x.icone} taille={28} />
-                      </span>
-                      {x.libelle}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Bloc>
-          </Case>
-          <Case largeur={4}>
+          {supports.length === 0 ? null : (
+            <Case largeur={8}>
+              <Bloc fond="safran">
+                <h2>{T.supports.titre}</h2>
+                <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+                  {supports.map((x) => (
+                    <li key={x.href} className="flex">
+                      <a
+                        className="bg-paper text-fg focus-visible:outline-mocha flex min-h-[132px] w-full flex-col justify-between gap-3 rounded-2xl p-4 leading-tight font-extrabold [overflow-wrap:anywhere] underline-offset-4 hover:underline"
+                        href={x.href}
+                      >
+                        <span className="bg-mocha grid size-[52px] place-items-center rounded-2xl text-[var(--color-pep-safran)]">
+                          <Icone nom={x.icone} taille={28} />
+                        </span>
+                        {x.libelle}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Bloc>
+            </Case>
+          )}
+          <Case largeur={supports.length === 0 ? 12 : 4}>
             <Bloc fond="encre" href={`${base}/entreprises#declarer`} decor={<Vitrine />}>
               <span className="max-w-[60%] text-[length:var(--sb-carte)] leading-tight font-extrabold">
                 {T.declarer}
