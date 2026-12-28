@@ -359,13 +359,13 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(groupe(await vue(), "Terminées"))).not.toMatch(/€/);
   });
 
-  it("seules les déclarations terminées font lire des commissions ; les autres groupes n'affichent aucun montant", async () => {
+  it("« Réservées et confirmées » et « Terminées » font lire des commissions ; « À suivre » n'affiche aucun montant", async () => {
     h.commissions = new Map([
       ["a", [commission({ montantCents: 77700 })]],
       ["f", [commission({ montantCents: 12345 })]],
     ]);
     const html = await vue();
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
     expect(texte(groupe(html, "À suivre en ce moment"))).not.toMatch(/€/);
   });
 
@@ -454,7 +454,7 @@ describe("accès et isolation", () => {
       await EntreprisesPage({ params: Promise.resolve({ id: ID, jeton: JETON }) }),
     );
     expect(texte(html)).toContain("Pas disponible");
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
   });
 });
 

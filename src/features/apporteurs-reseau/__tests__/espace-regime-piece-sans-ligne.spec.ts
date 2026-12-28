@@ -43,6 +43,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async () => [],
     },
     apporteurAvenant: { findMany: async () => [] },
+    apporteurChangementIban: { findMany: async () => [] },
     apporteurRegimeTvaChangement: {
       findFirst: async ({ where }: { where: { effetAu: { lte: Date } } }) => {
         h.lectures.push("findFirst");

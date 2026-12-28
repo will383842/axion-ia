@@ -412,6 +412,17 @@ describe("Accueil V10 : mêmes lignes « À faire maintenant » que l'ancien acc
   });
 });
 
+async function sansVirement(): Promise<void> {
+  const { lireEspaceCommissions } = await import("@/features/apporteurs-reseau/espace-commissions");
+  vi.mocked(lireEspaceCommissions).mockResolvedValueOnce({
+    entreprises: [],
+    horsEntreprise: [],
+    virements: [],
+    pieces: [],
+    tronque: false,
+  } as never);
+}
+
 describe("Accueil V10 : le contenu", () => {
   beforeEach(() => {
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
@@ -509,6 +520,7 @@ describe("Accueil V10 : le contenu", () => {
 
   it("aucune entreprise : phrase vide de l'ancien accueil", async () => {
     h.declarations = [];
+    await sansVirement();
     expect(texte(principal(await rendre()))).toContain(
       "Vous n'avez encore déclaré aucune entreprise.",
     );
@@ -770,7 +782,15 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
   });
 
-  it("premier jour, interrupteur éteint : aucun montant", async () => {
+  it("toutes les entreprises terminées : « Aucune entreprise en cours », jamais « aucune déclarée »", async () => {
+    h.declarations = [{ id: "t", denomination: "Scierie Fictive", etat: "terminee" }];
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("Aucune entreprise en cours.");
+    expect(t).not.toContain("Vous n'avez encore déclaré aucune entreprise");
+  });
+
+  it("premier jour sans versement, interrupteur éteint : aucun montant", async () => {
+    await sansVirement();
     h.declarations = [];
     const html = await rendre();
     expect(html).not.toContain("data-prime-du-mois");

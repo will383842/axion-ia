@@ -170,6 +170,7 @@ vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
   enrichirVirements: async () => new Map(),
+  gelDe: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/suivi", () => ({
   lirePayesViaTelegram: async () => new Set<string>(),
