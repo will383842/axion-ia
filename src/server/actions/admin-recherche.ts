@@ -31,7 +31,9 @@
 "use server";
 
 import { z } from "zod";
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { rechercherApporteurs } from "@/features/apporteurs-reseau/requetes-console";
 import { requireAdminPublish } from "@/server/actions/qualiopi/_guards";
 
 export interface ResultatRecherche {
@@ -142,7 +144,30 @@ export async function rechercheGlobaleAction(
         }),
       ]);
 
+    // Apporteurs : noms chiffrés, donc la recherche de la liste (la même règle). Réservée aux
+    // administrateurs, comme toute cette action. En panne, les autres groupes restent.
+    const apporteurs = await rechercherApporteurs({ q: terme })
+      .then(async ({ ids }) =>
+        ids.length === 0
+          ? []
+          : prisma.apporteurReseau.findMany({
+              where: { id: { in: ids.slice(0, TAKE) } },
+              select: { id: true, prenom: true, nom: true, denomination: true },
+            }),
+      )
+      .catch(() => []);
+
     const groupes: GroupeResultats[] = [
+      {
+        type: "apporteurs",
+        label: "Apporteurs",
+        items: apporteurs.map((a) => ({
+          id: a.id,
+          titre: `${decryptPii(a.prenom) ?? ""} ${decryptPii(a.nom) ?? ""}`.trim() || "(sans nom)",
+          sous: a.denomination ?? "",
+          href: `${base}/apporteurs/${a.id}`,
+        })),
+      },
       {
         type: "clients",
         label: "Fiches clients",

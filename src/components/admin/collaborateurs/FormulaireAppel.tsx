@@ -17,6 +17,8 @@ interface Props {
   readonly reessayer: Action;
   /** Faux : « Enregistrer l'appel » est un bouton cerclé (l'action attendue est ailleurs sur la fiche). Vrai par défaut. */
   readonly principal?: boolean;
+  /** Correction d'une ligne notée : son identifiant. « Ne plus être contacté » n'est alors pas proposé. */
+  readonly ligneId?: string;
 }
 
 const REPONSE: [string, string][] = [
@@ -67,7 +69,10 @@ export function FormulaireAppel({
   action,
   reessayer,
   principal = true,
+  ligneId,
 }: Props) {
+  // Plusieurs formulaires sur la même fiche : chaque identifiant de champ porte la ligne corrigée.
+  const idc = (nom: string) => (ligneId ? `${nom}-${ligneId}` : nom);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
   const [r, ro, ropt] = useActionState(reessayer, null);
@@ -108,7 +113,8 @@ export function FormulaireAppel({
   }, [etat, code, router]);
   const invalide = (c: string) => code === c;
   useEffect(() => {
-    if (code) document.getElementById(CIBLE[code] ?? "appel-erreur")?.focus();
+    if (code) document.getElementById(idc(CIBLE[code] ?? "appel-erreur"))?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
   }, [etat, code]);
   const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
     new Date(),
@@ -123,6 +129,7 @@ export function FormulaireAppel({
         onChange={() => setModifie(true)}
       >
         <input type="hidden" name="demandeId" value={demandeId} />
+        {ligneId ? <input type="hidden" name="ligneId" value={ligneId} /> : null}
         <input type="hidden" name="cleEnvoi" value={cle} />
         <input type="hidden" name="derniereLigneId" value={derniere} />
         <label className="block">
@@ -157,7 +164,7 @@ export function FormulaireAppel({
         <label className="block">
           Que souhaite le client ?
           <select
-            id="appel-souhait"
+            id={idc("appel-souhait")}
             name="souhait"
             aria-required={parle}
             aria-invalid={invalide("motif_manquant")}
@@ -171,7 +178,7 @@ export function FormulaireAppel({
             }}
           >
             <option value="">Choisir…</option>
-            <Choix liste={SOUHAITS} />
+            <Choix liste={ligneId ? SOUHAITS.filter(([v]) => v !== "opposition") : SOUHAITS} />
           </select>
         </label>
         {parle && souhait === "rien" && (
@@ -192,7 +199,7 @@ export function FormulaireAppel({
           <label className="flex min-h-11 items-start gap-2">
             <input
               type="checkbox"
-              id="appel-confirme"
+              id={idc("appel-confirme")}
               aria-invalid={invalide("confirmation_manquante")}
               name="confirmeOpposition"
               className="mt-1 size-5"
@@ -206,7 +213,7 @@ export function FormulaireAppel({
           Rappeler le (facultatif)
           <input
             type="date"
-            id="appel-rappel"
+            id={idc("appel-rappel")}
             min={aujourdhui}
             aria-invalid={invalide("date_invalide")}
             name="rappelLe"
@@ -222,11 +229,11 @@ export function FormulaireAppel({
             rows={4}
             maxLength={500}
             className={CHAMP}
-            aria-describedby="aide-resume"
+            aria-describedby={idc("aide-resume")}
             value={resume}
             onChange={(e) => setResume(e.target.value)}
           />
-          <span id="aide-resume" className="text-sm">
+          <span id={idc("aide-resume")} className="text-sm">
             {"Pas d'information de santé ni d'avis personnel"}
           </span>
         </label>
@@ -237,12 +244,12 @@ export function FormulaireAppel({
             principal ? "bg-[var(--color-terracotta)] text-white" : "border border-current"
           }`}
         >
-          {enCours ? "Un instant…" : "Enregistrer l'appel"}
+          {enCours ? "Un instant…" : ligneId ? "Enregistrer la correction" : "Enregistrer l'appel"}
         </button>
       </form>
       <div role="alert" className="min-h-12">
         {sortie && !sortie.ok && (
-          <p id="appel-erreur" tabIndex={-1}>
+          <p id={idc("appel-erreur")} tabIndex={-1}>
             {sortie.message}
           </p>
         )}

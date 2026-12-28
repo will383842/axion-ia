@@ -4,6 +4,7 @@
  * le rend que si `equipe.console_appels` est allumé. Ne demande jamais au client de confirmer l'appel.
  */
 import {
+  corrigerAppel,
   enregistrerAppelEquipe,
   reessayerOppositionAppel,
 } from "@/server/actions/equipe/appel-equipe";
@@ -75,6 +76,9 @@ export function BlocAppel({
       ((l.controle === "doute" && l.controleAt !== null) ||
         ((l.controle === "coherent" || l.controle === "a_controler") && l.controleAt === null)),
   );
+  // Se corrige : une ligne de l'équipe, ni examinée ni déjà remplacée (mêmes règles que le serveur).
+  const corrigeable = (l: LigneJournal) =>
+    l.auteur === "societe" && !l.remplacee && l.controle === "coherent" && l.controleAt === null;
   return (
     <section id="appel" className="mb-6 scroll-mt-4 space-y-6" aria-labelledby="appel-titre">
       <h2 id="appel-titre" className="text-lg font-semibold">
@@ -89,7 +93,23 @@ export function BlocAppel({
         ) : (
           <ul className="space-y-1">
             {d.lignes.map((l) => (
-              <li key={l.id}>{phrase(l)}</li>
+              <li key={l.id}>
+                {phrase(l)}
+                {corrigeable(l) ? (
+                  <details>
+                    <summary className="min-h-11 cursor-pointer py-2 underline">Corriger</summary>
+                    <FormulaireAppel
+                      demandeId={d.demandeId}
+                      ligneId={l.id}
+                      cleEnvoi={nouvelleCleEnvoi()}
+                      derniereLigneId={d.derniereLigneId}
+                      action={corrigerAppel}
+                      reessayer={reessayerOppositionAppel}
+                      principal={false}
+                    />
+                  </details>
+                ) : null}
+              </li>
             ))}
           </ul>
         )}

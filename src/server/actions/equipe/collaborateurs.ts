@@ -14,6 +14,7 @@ import { revaliderFicheEquipe, revaliderFichesEquipe } from "@/lib/equipe/revali
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 import { prisma } from "@/lib/prisma";
+import { alerteInterne } from "@/features/apporteurs-reseau/alerte-interne";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
 import { aEteEnLigne, estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
@@ -854,6 +855,7 @@ export async function depublierCollaborateur(
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   let aRevalider: string | null = null;
   let extras: string[] = [];
+  let apporteurId: string | null = null;
   const res = await prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({
       where: { id: idOk.data },
@@ -867,6 +869,7 @@ export async function depublierCollaborateur(
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
+        apporteurReseauId: true,
       },
     });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
@@ -882,6 +885,7 @@ export async function depublierCollaborateur(
     });
     if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
+    apporteurId = m.apporteurReseauId;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };
   });
@@ -890,6 +894,20 @@ export async function depublierCollaborateur(
     // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
     // B3 : annoncé dès que la mise en ligne l'a été, quel que soit l'interrupteur `equipe.signalement_moteurs`.
     await signalerRetraitAuxMoteurs(aRevalider, extras).catch(() => false);
+  }
+  // La personne n'est pas prévenue par e-mail : on le rappelle à Williams, sans rien lui envoyer à elle.
+  if (res.ok && apporteurId) {
+    await alerteInterne({
+      jobId: `page-depubliee-${idOk.data}-${Date.now()}`,
+      code: "apporteur_page_depubliee",
+      titre: "Page web d'un apporteur dépubliée",
+      message:
+        "Aucun e-mail n'a prévenu la personne. Écrivez-lui depuis sa fiche : son QR code mène encore vers la page retirée.",
+      cibleType: "ApporteurReseau",
+      cibleId: apporteurId,
+      chemin: `apporteurs/${apporteurId}`,
+      maintenant: new Date(),
+    });
   }
   return res;
 }

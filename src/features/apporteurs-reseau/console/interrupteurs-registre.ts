@@ -170,6 +170,27 @@ export const LIBELLE_CONTENEUR: Readonly<Record<Conteneur, string>> = {
 };
 
 /**
+ * Réglages utiles qui ne sont pas des interrupteurs de l'espace : l'écran dit seulement « posé » ou
+ * « absent », jamais la valeur (identifiants et montants). `booleen` : posé = exactement « true ».
+ */
+export const AUTRES_REGLAGES: readonly { nom: string; libelle: string; booleen?: boolean }[] = [
+  {
+    nom: "APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS",
+    libelle: "Challenges : prix minimum d'une Journée",
+  },
+  { nom: "APPORTEUR_VERIFIER_PLAFOND", libelle: "Vérifier une entreprise : plafond" },
+  { nom: "APPORTEUR_ANNUAIRE_PLAFOND", libelle: "Annuaire des entreprises : plafond" },
+  { nom: "APPORTEUR_PAIEMENT_TELEGRAM_ADMINS", libelle: "Paiement Telegram : comptes autorisés" },
+  { nom: "TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS", libelle: "Paiement Telegram : salon" },
+  { nom: "CRM_SYNC_ENABLED", libelle: "Synchronisation vers le CRM (générale)", booleen: true },
+  {
+    nom: "CRM_SYNC_RESEAU_ENABLED",
+    libelle: "Synchronisation du réseau d'apporteurs vers le CRM",
+    booleen: true,
+  },
+];
+
+/**
  * Variables `APPORTEUR_*` et `APPORTEURS_*` : vraies seulement si la valeur est exactement « true ». Lecture seule.
  */
 export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
@@ -193,6 +214,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CARTE_VISITE_ENABLED",
     libelle: "Carte de visite",
     effet: "L'apporteur accède à sa carte de visite.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_SUPPORTS_FICHES_ENABLED",
@@ -220,6 +242,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Ma liste et carnet",
     effet:
       "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CARNET_TRANSMISSION_ENABLED",
@@ -234,6 +257,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Compléter une entreprise",
     effet:
       "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_COMPLETER_ENVOI_ENABLED",
@@ -252,7 +276,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_ANNUAIRE_ENABLED",
     libelle: "Annuaire des entreprises",
-    effet: "L'espace peut lire l'annuaire des entreprises ; aucun écran ne l'utilise encore.",
+    effet:
+      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs sous contrat.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
@@ -263,6 +288,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
     libelle: "Challenges : espace apporteur",
     effet: "Les challenges publiés sont visibles dans l'espace apporteur.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PRIMES_ENABLED",
@@ -313,6 +339,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       ? "Une prime peut être réglée par un lot acheté au nom de l'apporteur."
       : "Rien pour l'instant : les lots restent fermés tant que le virement ne sait pas les déduire.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
@@ -331,6 +358,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Changement de compte bancaire",
     effet: "L'apporteur peut demander à changer le compte sur lequel il est payé.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_COMMISSION_TEST_ENABLED",
@@ -359,6 +387,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Paiement : annonce Telegram",
     effet: "Les paiements sont annoncés sur Telegram.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED",
