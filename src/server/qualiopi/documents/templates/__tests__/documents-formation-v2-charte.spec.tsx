@@ -25,6 +25,8 @@ import { collectPdfText } from "../../collect-pdf-text";
 import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
 import { QualiopiPage } from "../../base-layout";
 import { PageCharte } from "../../charte/v1";
+import { ESPACE_CLIENT_CONVOCATION } from "@/content/information-espace-client";
+
 import { gabaritArchiveFormation } from "../archives";
 import { GABARIT_VERSIONS_FORMATION, type TypeGabaritFormation } from "../gabarit-versions";
 import { ProgrammeFormationPdf } from "../programme-formation";
@@ -102,9 +104,23 @@ describe("v2 (charte 2027) : le texte est celui de la v1 archivée, à l'espace 
       const t1 = sansEspace(texteCorps(v1, QualiopiPage as never, numero));
       const t2 = sansEspace(texteCorps(v2, PageCharte as never, numero));
       expect(t1.length).toBeGreaterThan(200);
-      expect(t2).toBe(t1);
+      // Convocation v3 (28/12/2026) : la v1, PLUS la phrase d'information, une seule fois.
+      const ajout = cas.gabarit === "convocation" ? sansEspace(ESPACE_CLIENT_CONVOCATION) : "";
+      if (ajout !== "") expect(t2.split(ajout)).toHaveLength(2);
+      expect(t2.replace(ajout, "")).toBe(t1);
     });
   }
+
+  it("la convocation v2 archivée porte exactement le texte de la v1", () => {
+    for (const cas of CAS_DOCUMENTS.filter((c) => c.gabarit === "convocation")) {
+      const v1 = cas.rendre(gabaritArchiveFormation("convocation", 1) as never);
+      const v2 = cas.rendre(gabaritArchiveFormation("convocation", 2) as never);
+      const numero = numeroDe(v2);
+      expect(sansEspace(texteCorps(v2, PageCharte as never, numero))).toBe(
+        sansEspace(texteCorps(v1, QualiopiPage as never, numero)),
+      );
+    }
+  });
 });
 
 describe("v2 : aucune mention perdue dans l'en-tête allégé", () => {
@@ -177,11 +193,13 @@ describe("v2 : pièces d'essai, copie, spécimen et pages", () => {
 });
 
 describe("registre des versions", () => {
-  it("v2 courante, v1 archivée pour chacun des cinq gabarits", () => {
+  it("convocation en v3, les quatre autres en v2 ; toute version antérieure est archivée", () => {
     for (const [type, version] of Object.entries(GABARIT_VERSIONS_FORMATION)) {
-      expect(version, type).toBe(2);
-      expect(gabaritArchiveFormation(type as TypeGabaritFormation, 1), type).not.toBeNull();
-      expect(gabaritArchiveFormation(type as TypeGabaritFormation, 2), type).toBeNull();
+      expect(version, type).toBe(type === "convocation" ? 3 : 2);
+      for (let v = 1; v < version; v += 1) {
+        expect(gabaritArchiveFormation(type as TypeGabaritFormation, v), type).not.toBeNull();
+      }
+      expect(gabaritArchiveFormation(type as TypeGabaritFormation, version), type).toBeNull();
     }
   });
 

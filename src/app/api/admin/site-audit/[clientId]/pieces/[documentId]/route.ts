@@ -39,7 +39,7 @@ export async function GET(
   const r = await telechargerDocument(
     prisma,
     { id: doc.id, projetId: g.projetId, clientId: g.clientId, parAdminId: g.userId },
-    (o) => analyserOctets(o, 30_000),
+    (o) => analyserOctets(o, 30_000, "pièce du site d'audit"),
   );
   if (r.issue === "antivirus_indisponible") {
     return refus(503, "La vérification antivirus est momentanément indisponible. Réessayez.");

@@ -533,6 +533,29 @@ export function assemblerEspaceCommissions(e: {
             ...(c.statut === "en_attente_vigilance" ? { piecesAttendues: true as const } : {}),
           }),
         );
+      // Avec mandat : validée, l'autofacture attend les pièces ou une information. L'argent est dû, il se montre.
+      else if (
+        c.autofactureNumero === null &&
+        (c.statut === "en_attente_vigilance" ||
+          (c.statut === "due" && c.autofactureAttenteMotif !== null))
+      )
+        hors.push(
+          suivie(c, {
+            ...vueLigne(
+              c,
+              etat !== "suspendue"
+                ? etat
+                : c.geleeParRecompte
+                  ? "suspendue_recompte"
+                  : c.rejetBancaire
+                    ? "suspendue_paiement"
+                    : etat,
+              `h${hors.length}`,
+            ),
+            nature: "Prime exceptionnelle",
+            prime: true,
+          }),
+        );
       else if (c.autofactureNumero && (c.statut === "due" || c.statut === "versee"))
         hors.push(
           suivie(c, {

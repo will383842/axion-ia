@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
 import {
   viderOriginesVentes,
   viderOriginesVentesClients,
@@ -402,13 +403,19 @@ export interface EraseSignatureTokensResult {
 export async function eraseSignatureTokensForEmail(
   email: string,
 ): Promise<EraseSignatureTokensResult> {
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { revoques: 0, pseudonymises: 0 };
+  // Le seul émetteur (`creerTokenDocument`) écrit l'adresse élaguée et en minuscules : égalité
+  // exacte sur ces formes, jamais `mode: "insensitive"` (ILIKE, `_` et `%` non échappés).
+  const formes = [...new Set([email, cible])];
+
   const revocation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email, revokedAt: null, usedAt: null },
+    where: { signataireEmail: { in: formes }, revokedAt: null, usedAt: null },
     data: { revokedAt: new Date(), revokedMotif: "Effacement RGPD (art. 17)" },
   });
 
   const pseudonymisation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email },
+    where: { signataireEmail: { in: formes } },
     data: {
       signataireEmail: `erased:${hashEmail(email)}@erased.local`,
       destinataireEmailSha256: null,
@@ -631,6 +638,153 @@ export async function neutraliserEnvoisZohoParEmpreintes(
   return prisma.$transaction((tx) => neutraliser(tx));
 }
 
+/** Même contrôle que `tableEnvoisZohoPresente`, pour `emails_non_ranges`. */
+async function tableEmailsNonRangesPresente(
+  db: Pick<Prisma.TransactionClient, "$queryRaw">,
+): Promise<boolean> {
+  const r = await db.$queryRaw<Array<{ ok: boolean | null }>>`
+    SELECT to_regclass('public.emails_non_ranges') IS NOT NULL AS ok`;
+  return r[0]?.ok === true;
+}
+
+/**
+ * E-mails reçus « non rangés » (`emails_non_ranges`, 2026-12-28) : MIS À L'ÉCART par l'empreinte de
+ * l'expéditeur, JAMAIS supprimés ni vidés. La ligne quitte les écrans et les compteurs ; ses textes restent
+ * chiffrés. `ecarteLe: null` : la date du premier écart est gardée (idempotent). Table absente : rien.
+ */
+export async function ecarterEmailsNonRangesParEmpreintes(
+  empreintes: readonly string[],
+  tx: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw"> = prisma,
+  maintenant: Date = new Date(),
+): Promise<{ readonly ecartes: number }> {
+  const liste = [...new Set(empreintes.filter((h) => h !== ""))];
+  if (liste.length === 0 || !(await tableEmailsNonRangesPresente(tx))) return { ecartes: 0 };
+  const r = await tx.emailNonRange.updateMany({
+    where: { fromEmailHash: { in: liste }, ecarteLe: null },
+    data: { ecarteLe: maintenant },
+  });
+  return { ecartes: r.count };
+}
+
+/** Par l'adresse : appelée par la demande d'effacement (`ecarter-au-lieu-d-effacer.ts`). */
+export async function ecarterEmailsNonRangesPour(
+  email: string,
+  maintenant: Date = new Date(),
+): Promise<{ readonly ecartes: number }> {
+  const empreinte = hashEmailForLookup(email);
+  return ecarterEmailsNonRangesParEmpreintes(empreinte ? [empreinte] : [], prisma, maintenant);
+}
+
+/** Origine de la trace posée par `effacerCibleParAdresses`. */
+const ORIGINE_CIBLE_ADRESSES = "cible_adresses";
+
+/**
+ * Origines de trace (`empreintes_interdites`) qui PROUVENT une demande d'effacement ayant écarté les e-mails
+ * « non rangés ». Liste de ce qui est permis : les autres gestes (suppression d'une candidature, d'une demande,
+ * d'un stagiaire, ménage…) laissent la même nature `effacement` sans toucher à ces e-mails.
+ */
+const ORIGINES_QUI_ECARTENT: ReadonlySet<string> = new Set([ORIGINE_CIBLE_ADRESSES]);
+
+interface EmpreintesDEffacement {
+  /** Empreinte → date de la demande d'effacement (la plus récente). */
+  readonly demandes: ReadonlyMap<string, Date>;
+  /** Toutes les empreintes lues, y compris celles des traces qui ne prouvent pas une demande. */
+  readonly toutes: readonly string[];
+}
+
+/**
+ * Rejeu : les empreintes dont les e-mails « non rangés » doivent être à l'écart, et depuis quand. Trois sources,
+ * lues seulement :
+ *   · les adresses des personnes effacées du journal ;
+ *   · `email_oppositions`, marque « effacement demandé » : la demande normale passe par là, avec ou sans
+ *     fiche, et ne laisse rien au journal des effacements ;
+ *   · `empreintes_interdites`, nature `effacement`, trace non levée, d'une origine de `ORIGINES_QUI_ECARTENT`.
+ * Une opposition simple ou une trace levée n'écarte rien. Lecture impossible : LÈVE (jamais un faux zéro).
+ */
+async function empreintesDEffacement(
+  db: Pick<
+    Prisma.TransactionClient,
+    "clientContactAdresse" | "emailOpposition" | "empreinteInterdite"
+  >,
+  contactsEffaces: ReadonlyMap<string, Date>,
+): Promise<EmpreintesDEffacement> {
+  const adresses =
+    contactsEffaces.size === 0
+      ? []
+      : await db.clientContactAdresse.findMany({
+          where: { contactId: { in: [...contactsEffaces.keys()] } },
+          select: { contactId: true, emailHash: true },
+        });
+  const demandes = await db.emailOpposition.findMany({
+    where: { effacementDemandeLe: { not: null } },
+    select: { emailHash: true, effacementDemandeLe: true },
+  });
+  const traces = await db.empreinteInterdite.findMany({
+    where: { nature: "effacement", leveeLe: null },
+    select: { empreinte: true, origine: true, creeLe: true },
+  });
+  const dates = new Map<string, Date>();
+  const demander = (empreinte: string, le: Date | null | undefined): void => {
+    const deja = dates.get(empreinte);
+    if (empreinte !== "" && le && (!deja || le > deja)) dates.set(empreinte, le);
+  };
+  for (const a of adresses) demander(a.emailHash, contactsEffaces.get(a.contactId));
+  for (const d of demandes) demander(d.emailHash, d.effacementDemandeLe);
+  for (const t of traces) if (ORIGINES_QUI_ECARTENT.has(t.origine)) demander(t.empreinte, t.creeLe);
+  const toutes = new Set([...dates.keys(), ...traces.map((t) => t.empreinte)]);
+  return { demandes: dates, toutes: [...toutes].filter((h) => h !== "") };
+}
+
+const TAILLE_LOT_EMPREINTES = 1000;
+
+/** Rejeu : seulement les messages reçus AVANT la demande ; un message écrit après elle est un nouveau message. */
+function emailsNonRangesARejouer(
+  demandes: ReadonlyMap<string, Date>,
+): Prisma.EmailNonRangeWhereInput[] {
+  const parLigne = [...demandes].map(([fromEmailHash, le]) => ({
+    fromEmailHash,
+    recuLe: { lt: le },
+  }));
+  const lots: Prisma.EmailNonRangeWhereInput[] = [];
+  for (let i = 0; i < parLigne.length; i += TAILLE_LOT_EMPREINTES) {
+    lots.push({ ecarteLe: null, OR: parLigne.slice(i, i + TAILLE_LOT_EMPREINTES) });
+  }
+  return lots;
+}
+
+/**
+ * Rejeu : lignes `emails_non_ranges` à remettre à l'écart, et lignes de ces mêmes empreintes laissées VISIBLES
+ * (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient été écartés).
+ */
+async function compterEmailsNonRangesDuRejeu(
+  db: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw">,
+  empreintes: EmpreintesDEffacement,
+): Promise<{ readonly aEcarter: number; readonly aVerifier: number }> {
+  if (empreintes.toutes.length === 0 || !(await tableEmailsNonRangesPresente(db))) {
+    return { aEcarter: 0, aVerifier: 0 };
+  }
+  let aEcarter = 0;
+  for (const where of emailsNonRangesARejouer(empreintes.demandes)) {
+    aEcarter += await db.emailNonRange.count({ where });
+  }
+  const presents = await db.emailNonRange.count({
+    where: { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null },
+  });
+  return { aEcarter, aVerifier: presents - aEcarter };
+}
+
+/** Rejeu : l'écriture, sur les mêmes conditions que le compte. Jamais de suppression. */
+async function rejouerEcartEmailsNonRanges(
+  tx: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw">,
+  demandes: ReadonlyMap<string, Date>,
+): Promise<void> {
+  if (demandes.size === 0 || !(await tableEmailsNonRangesPresente(tx))) return;
+  const ecarteLe = new Date();
+  for (const where of emailsNonRangesARejouer(demandes)) {
+    await tx.emailNonRange.updateMany({ where, data: { ecarteLe } });
+  }
+}
+
 /**
  * Rejeu : lignes `emails_zoho_envoyes` encore à neutraliser pour les personnes effacées (adresses
  * lues avant leur retrait ; une fois retirées, plus rien à compter — idempotent).
@@ -822,6 +976,8 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
     }),
     // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
     neutraliserEnvoisZohoPour(email),
+    // 2026-12-28 : ses messages « non rangés » (mis à l'écart, jamais supprimés).
+    ecarterEmailsNonRangesPour(email),
   ]);
 
   return {
@@ -1227,8 +1383,20 @@ export async function eraseCoachingSignaturesForEmail(
 ): Promise<EraseCoachingSignaturesResult> {
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
+  // Ici l'adresse était écrite telle que saisie sur la fiche. `contains` ne fait que présélectionner
+  // (ILIKE : `_` et `%` y sont des jokers) ; l'égalité se décide dans le code, l'écriture par id.
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { anonymises: 0 };
+  const candidats = await prisma.coachingSeanceSignature.findMany({
+    where: { signataireEmail: { contains: cible, mode: "insensitive" } },
+    select: { id: true, signataireEmail: true },
+  });
+  const ids = candidats
+    .filter((c) => c.signataireEmail?.trim().toLowerCase() === cible)
+    .map((c) => c.id);
+
   const maj = await prisma.coachingSeanceSignature.updateMany({
-    where: { signataireEmail: email },
+    where: { id: { in: ids } },
     data: { signataireEmail: hashedEmail, signataireNom: "Personne effacée" },
   });
 
@@ -2221,7 +2389,7 @@ export async function effacerCibleParAdresses(
   emails: readonly string[],
   options: { readonly parAdminId?: string | null; readonly motif?: MotifEffacement } = {},
 ): Promise<EffacementCibleResultat> {
-  await tracerAvantEffacement(emails, "cible_adresses");
+  await tracerAvantEffacement(emails, ORIGINE_CIBLE_ADRESSES);
   const motif = options.motif ?? "art17_cible";
   const parAdminId = options.parAdminId ?? null;
   const empreintes = [
@@ -2235,6 +2403,8 @@ export async function effacerCibleParAdresses(
   // Envois Zoho écrits à la main : neutralisés (jamais supprimés) AUSSI quand l'adresse n'a ni fiche
   // ni participation (sortie à vide plus bas) — ils se retrouvent par l'empreinte seule.
   await neutraliserEnvoisZohoParEmpreintes(empreintes, prisma, { motif });
+  // E-mails reçus « non rangés » : mis à l'écart, même raison (la plupart n'ont aucune fiche).
+  await ecarterEmailsNonRangesParEmpreintes(empreintes);
 
   // La personne, puis TOUTES ses adresses (une adresse pro, une perso…).
   const trouvees = await prisma.clientContactAdresse.findMany({
@@ -2397,6 +2567,7 @@ export async function effacerCibleParAdresses(
   // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
+  await ecarterEmailsNonRangesParEmpreintes(toutesEmpreintes);
 
   return resultat;
 }
@@ -3483,6 +3654,15 @@ export interface RejeuResultat {
   readonly lues: number;
   /** Cibles encore présentes (restaurées) : ré-effacées, ou à ré-effacer à blanc. */
   readonly reappliquees: number;
+  /** E-mails reçus « non rangés » à remettre à l'écart (compris dans `reappliquees`). */
+  readonly emailsNonRangesAEcarter: number;
+  /**
+   * E-mails « non rangés » de ces mêmes empreintes, laissés VISIBLES : reçus après la demande, ou trace dont
+   * l'origine ne prouve pas qu'ils avaient été écartés. À regarder à la main ; hors `reappliquees`.
+   */
+  readonly emailsNonRangesAVerifier: number;
+  /** Empreintes d'effacement lues (journal, marques, traces) : à 0, un « 0 cible revenue » ne prouve rien. */
+  readonly empreintesEffacementLues: number;
   /** E-mails écrits à la main dont l'adresse est indéchiffrable : non touchés, à traiter à la main. */
   readonly emailsManuelsIllisibles: number;
   /** Personnes d'essai gardées par le rejeu (visées par un e-mail écrit à la main). */
@@ -3527,7 +3707,20 @@ const MOTIFS_SUPPRESSION_COMPTE_RENDU: ReadonlySet<MotifEffacement> = new Set<Mo
  * inscrites dans `clients_test_interne` (faits par fiche ET par rencontre,
  * questionnaires par fiche, preuves d'accord par rencontre).
  *
+ * E-mails reçus « non rangés » (`emails_non_ranges`) : remis à l'écart aussi pour une personne SANS fiche,
+ * d'après `email_oppositions` et `empreintes_interdites` (`empreintesDEffacement`). Ces deux tables vivent
+ * dans la base restaurée : R33 les fait réinjecter AVANT le rejeu, et `empreintesEffacementLues` dit
+ * combien d'empreintes ont été lues. Seuls les messages reçus AVANT la demande sont écartés, et seulement pour
+ * une demande prouvée (`ORIGINES_QUI_ECARTENT`) ; les autres restent visibles, comptés à part.
+ *
  * ANGLES MORTS DÉCLARÉS (repris dans R33) :
+ *   · `eraseEmailTracesForEmail` (sans appelant dans le site) écarte les e-mails « non rangés » sans poser de
+ *     trace à elle : lancée seule, son écart n'est pas rejoué ;
+ *   · une adresse effacée une SECONDE fois par `effacerCibleParAdresses` garde la date de sa première trace :
+ *     les messages reçus entre les deux restent visibles et sont comptés « à vérifier » ;
+ *   · les AUTRES mises à l'écart d'une demande (`ecarter-au-lieu-d-effacer.ts` : lettre, contacts de la page
+ *     guide, rapports avant audit, espace client, « présenté par ») ne passent pas par ce journal et ne sont
+ *     pas rejouées : refaire le geste « Mettre une adresse à l'écart » de la console ;
  *   · un texte libre qui nommerait la personne (titre de projet, note de
  *     fiche `client_notes`, intitulé d'une tâche qui n'est pas rattachée à
  *     elle) n'est pas réécrit : une note ou un intitulé de tâche, Will le
@@ -3554,7 +3747,7 @@ export async function rejouerEffacements(
 ): Promise<RejeuResultat> {
   const lignes = await prisma.effacementJournal.findMany({
     orderBy: { le: "asc" },
-    select: { tableCible: true, ligneId: true, motif: true },
+    select: { tableCible: true, ligneId: true, motif: true, le: true },
   });
   const ids = (cible: CibleEffacement): string[] => [
     ...new Set(lignes.filter((l) => l.tableCible === cible).map((l) => l.ligneId)),
@@ -3591,6 +3784,12 @@ export async function rejouerEffacements(
   const documentsPilote = ids("documents_projet").filter((id) => pilote.has(id));
   const contactsPilote = contacts.filter((id) => pilote.has(id));
   const contactsEffaces = contacts.filter((id) => !pilote.has(id));
+  // Date du dernier effacement de chaque personne (les lignes sont lues de la plus ancienne à la plus récente).
+  const contactsEffacesLe = new Map(
+    lignes
+      .filter((l) => l.tableCible === "client_contacts" && !pilote.has(l.ligneId))
+      .map((l) => [l.ligneId, l.le] as const),
+  );
   // Fiche F1b : e-mails écrits à la main neutralisés (`<id>` = adresse, `<id>:contenu` = contenu seul).
   const emailsManuelsJournalises = ids("emails_manuels");
   const emailsManuelsDestinataire = emailsManuelsJournalises.filter((i) => !i.endsWith(":contenu"));
@@ -3626,6 +3825,9 @@ export async function rejouerEffacements(
     | "espaceClientMembre"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
+    | "emailNonRange"
+    | "emailOpposition"
+    | "empreinteInterdite"
     | "emailOutbox"
     | "effacementJournal"
     | "$queryRaw"
@@ -3705,7 +3907,14 @@ export async function rejouerEffacements(
     };
   };
 
-  const compter = async (db: Lecteur): Promise<number> => {
+  const compter = async (
+    db: Lecteur,
+  ): Promise<{
+    readonly reappliquees: number;
+    readonly emailsNonRanges: { readonly aEcarter: number; readonly aVerifier: number };
+    /** Le même ensemble sert au compte et à l'écriture. */
+    readonly empreintes: EmpreintesDEffacement;
+  }> => {
     const cr = await trierComptesRendus(db);
     const p = await perimetrePilote(db);
     const gardees = await personnesGardees(db);
@@ -3722,6 +3931,8 @@ export async function rejouerEffacements(
       contactsEffaces,
       envoisZohoJournalises,
     );
+    const empreintes = await empreintesDEffacement(db, contactsEffacesLe);
+    const emailsNonRanges = await compterEmailsNonRangesDuRejeu(db, empreintes);
     const nombres = await Promise.all([
       db.fait.count({ where: { id: { in: faits }, statut: { not: "efface" } } }),
       db.fait.count({
@@ -3781,19 +3992,27 @@ export async function rejouerEffacements(
         where: { contactId: { in: contactsEffaces }, effaceLe: null },
       }),
     ]);
-    return (
-      nombres.reduce((a, b) => a + b, 0) +
-      emails.destinataire.length +
-      emails.contenu.length +
-      envoisZoho
-    );
+    return {
+      reappliquees:
+        nombres.reduce((a, b) => a + b, 0) +
+        emails.destinataire.length +
+        emails.contenu.length +
+        envoisZoho +
+        emailsNonRanges.aEcarter,
+      emailsNonRanges,
+      empreintes,
+    };
   };
 
   if (!options.appliquer) {
     const emails = await emailsManuelsANeutraliser(prisma);
+    const bilan = await compter(prisma);
     return {
       lues: lignes.length,
-      reappliquees: await compter(prisma),
+      reappliquees: bilan.reappliquees,
+      emailsNonRangesAEcarter: bilan.emailsNonRanges.aEcarter,
+      emailsNonRangesAVerifier: bilan.emailsNonRanges.aVerifier,
+      empreintesEffacementLues: bilan.empreintes.toutes.length,
       emailsManuelsIllisibles: emails.illisibles,
       personnesPiloteGardees: (await personnesGardees(prisma)).size,
       projetsPiloteGardes: (await projetsGardes(prisma)).size,
@@ -3803,7 +4022,7 @@ export async function rejouerEffacements(
   return executerSousDrapeauEffacement(prisma, async (tx) => {
     // Toutes les fiches, une seule fois, avant le reste (ADR 0086).
     await verrouillerFichesDesPersonnes(tx, contacts);
-    const reappliquees = await compter(tx);
+    const bilan = await compter(tx);
     const cr = await trierComptesRendus(tx);
     const perimetre = await perimetrePilote(tx);
     const participantIds = await participationsEffacees(tx);
@@ -3853,6 +4072,8 @@ export async function rejouerEffacements(
         data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
       });
     }
+    // E-mails reçus « non rangés » : remis à l'écart, avec ou sans fiche (`empreintesDEffacement`).
+    await rejouerEcartEmailsNonRanges(tx, bilan.empreintes.demandes);
     // Corbeille d'envoi (39-3) : lignes journalisées rejouées (fonction hors section conservation).
     await rejouerNeutralisationCorbeille(tx, outboxJournalises);
     await neutraliserAdressesDe(tx, contactsEffaces);
@@ -3892,7 +4113,10 @@ export async function rejouerEffacements(
     }
     return {
       lues: lignes.length,
-      reappliquees,
+      reappliquees: bilan.reappliquees,
+      emailsNonRangesAEcarter: bilan.emailsNonRanges.aEcarter,
+      emailsNonRangesAVerifier: bilan.emailsNonRanges.aVerifier,
+      empreintesEffacementLues: bilan.empreintes.toutes.length,
       emailsManuelsIllisibles: emails.illisibles,
       personnesPiloteGardees: (await personnesGardees(tx)).size,
       projetsPiloteGardes: (await projetsGardes(tx)).size,
@@ -3977,6 +4201,48 @@ async function copiesPortant(emailHash: string): Promise<string[]> {
   }
 }
 
+/** Les apporteurs qui gardent une copie transmise portant cette adresse. Lecture seule. */
+export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]> {
+  const ids = await copiesPortant(emailHash);
+  if (ids.length === 0) return [];
+  const lignes = await prisma.apporteurTransmission.findMany({
+    where: { id: { in: ids } },
+    select: { apporteurId: true },
+  });
+  return [...new Set(lignes.map((l) => l.apporteurId))];
+}
+
+/**
+ * Effacement par ADRESSE : la même personne peut être notée ailleurs avec son seul numéro. Une fois ses
+ * fiches vidées, plus rien ne relierait ce numéro à sa demande, et le contact partirait au CRM. Ces
+ * autres fiches sont donc DATÉES « bloquées » avant : rien n'y est effacé, rien n'en partira.
+ */
+async function bloquerAuMemeNumero(
+  fiches: readonly {
+    id: string;
+    nom: string | null;
+    prenom: string | null;
+    phoneHash: string | null;
+    effaceLe: Date | null;
+  }[],
+  bloqueLe: Date,
+): Promise<void> {
+  for (const f of fiches) {
+    if (!f.phoneHash || f.effaceLe) continue;
+    const autres = await prisma.apporteurListeInterlocuteur.findMany({
+      where: { phoneHash: f.phoneHash, id: { not: f.id }, bloqueLe: null, effaceLe: null },
+      select: { id: true, nom: true, prenom: true, modifieLe: true },
+    });
+    for (const a of autres.filter((x) => peutEtreLaMeme(f, x))) {
+      // `modifieLe` ne dit que les saisies de l'apporteur : le blocage ne le déplace pas.
+      await prisma.apporteurListeInterlocuteur.updateMany({
+        where: { id: a.id, bloqueLe: null, effaceLe: null },
+        data: { bloqueLe, modifieLe: a.modifieLe },
+      });
+    }
+  }
+}
+
 /**
  * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
@@ -4006,9 +4272,10 @@ export async function viderListeEtCarnet(
       "emailHash" in cible || "phoneHash" in cible
         ? await prisma.apporteurListeInterlocuteur.findMany({
             where: cible,
-            select: { id: true },
+            select: { id: true, nom: true, prenom: true, phoneHash: true, effaceLe: true },
           })
         : null;
+    if ("emailHash" in cible) await bloquerAuMemeNumero(fiches ?? [], effaceLe);
     // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
     const transmissions =
       "emailHash" in cible || "phoneHash" in cible

@@ -1,9 +1,10 @@
 {
   "slug": "impot-sur-les-commissions-d-apporteur-d-affaires",
-  "titre": "Quel impôt sur une commission d'apporteur d'affaires ?",
+  "titre": "Impôt sur les commissions d'apporteur d'affaires",
   "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire.",
   "h1": "Quel impôt sur une commission d'apporteur d'affaires ?",
   "h1Accent": "impôt",
+  "accroche": "Une commission brute peut réserver une mauvaise surprise quand on a oublié de prévoir l'impôt et les cotisations.",
   "reponse": "La commission vous est payée brute et hors taxes, et l'impôt comme les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
   "chapo": "Recevoir l'argent n'est pas la dernière étape. Voici qui déclare quoi, selon votre situation.",
   "fil": "Impôt sur la commission",
@@ -249,6 +250,13 @@
       "accent": "question"
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment garder vos commissions sous les yeux ?",
+    "accent": "sous les yeux",
+    "espace": "Pour préparer votre déclaration, comparez vos propres comptes avec les commissions affichées dans votre espace personnel.",
+    "pageWeb": "Cette page web à votre nom ne traite pas de fiscalité : elle sert à présenter l'offre aux dirigeants.",
+    "carte": "Côté prospection, la carte à imprimer reste simple, avec un QR vers votre page et aucun calcul à faire."
+  },
   "premierClient": {
     "intertitre": "Et avant l'impôt, le premier client ?",
     "accent": "premier client",

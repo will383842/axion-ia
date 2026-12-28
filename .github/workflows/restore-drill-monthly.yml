@@ -12,6 +12,20 @@ on:
   schedule:
     - cron: "0 4 1 * *" # 1er du mois 04:00 UTC
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Test à lancer (« tous » par défaut)"
+        type: choice
+        default: tous
+        options:
+          - tous
+          - postgres
+          - secrets
+          - docuseal
+          - plausible-postgres
+          - plausible-clickhouse
+          - fichiers-deposes
+          - pieces-legales
 
 permissions:
   contents: read
@@ -21,7 +35,7 @@ jobs:
     name: Drill restore Postgres (R2 → PG éphémère)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'postgres') }}
     services:
       postgres:
         # pgvector/pgvector:pg16 (pas postgres:16-alpine) : le dump prod contient
@@ -82,7 +96,7 @@ jobs:
     name: Drill restore Secrets (R2 → déchiffrement réel)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'secrets') }}
     steps:
       - uses: actions/checkout@v6
       - name: Install aws-cli
@@ -147,7 +161,7 @@ jobs:
     name: Drill restore Docuseal (R2 → SQLite éphémère)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' }}
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'docuseal') }}
     steps:
       - uses: actions/checkout@v6
       - name: Install aws-cli + sqlite3
@@ -184,10 +198,136 @@ jobs:
             exit "$RC"
           fi
 
+  # ══════════════════════════════════════════════════════════════════════════
+  # Les quatre composants « jamais testés » (ajoutés le 2026-12-28)
+  # ══════════════════════════════════════════════════════════════════════════
+  #
+  # Journaux PUBLICS : des comptes et des verdicts, jamais un nom de fichier. R2 n'est que lu.
+  # `drill-compte-rendu.sh <composant> <étiquette> <référence> <limite en s> <commande>` enregistre le
+  # résultat ; sa limite est plus courte que celle du job, sinon GitHub couperait avant l'envoi.
+  restore-plausible-postgres:
+    name: Drill restore Plausible Postgres (R2 → PG éphémère)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'plausible-postgres') }}
+    services:
+      postgres:
+        # Même version que `infra/plausible/docker-compose.yml`. Base vide, jetée à la fin.
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: plausible_drill
+          POSTGRES_PASSWORD: drill
+          POSTGRES_DB: plausible_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer, contrôler, rendre compte
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          DRILL_PG_URL: postgresql://plausible_drill:drill@localhost:5432/plausible_drill
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+        run: >-
+          bash scripts/ci/drill-compte-rendu.sh plausible_pg PLAUSIBLE-PG-DRILL latest-daily 900
+          bash scripts/restore-plausible-pg-test-r2.sh
+
+  restore-plausible-clickhouse:
+    name: Drill restore Plausible ClickHouse (R2 → ClickHouse éphémère)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'plausible-clickhouse') }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer, contrôler, rendre compte
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+        run: >-
+          bash scripts/ci/drill-compte-rendu.sh plausible_clickhouse PLAUSIBLE-CH-DRILL latest-daily 1500
+          bash scripts/restore-plausible-clickhouse-test-r2.sh
+
+  restore-fichiers-deposes:
+    name: Drill restore fichiers déposés (R2 → lecture en flux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'fichiers-deposes') }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer, contrôler, rendre compte
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+        run: >-
+          bash scripts/ci/drill-compte-rendu.sh files_utilisateurs FICHIERS-DRILL latest-daily 4200
+          bash scripts/restore-files-test-r2.sh
+
+  restore-pieces-legales:
+    name: Drill restore pièces légales (20 copies comparées à la source)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'pieces-legales') }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer, contrôler, rendre compte
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_BUCKET_IMMUTABLE: axion-ia-backups-immutable # nom public : scripts/vps/run-documents-mirror.sh
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+        run: >-
+          bash scripts/ci/drill-compte-rendu.sh files_documents PIECES-LEGALES-DRILL echantillon-20 900
+          bash scripts/restore-documents-test-r2.sh
+
   notify-failure:
     name: Notify drill failure
     runs-on: ubuntu-latest
-    needs: [restore-postgres, restore-docuseal, secrets-restore]
+    needs:
+      - restore-postgres
+      - restore-docuseal
+      - secrets-restore
+      - restore-plausible-postgres
+      - restore-plausible-clickhouse
+      - restore-fichiers-deposes
+      - restore-pieces-legales
     if: failure()
     steps:
       - name: Post Telegram alert

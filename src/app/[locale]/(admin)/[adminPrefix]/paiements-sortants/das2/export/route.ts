@@ -8,13 +8,14 @@
  *
  * Route Handler (un fichier à télécharger, rien n'est modifié hors le journal).
  * Gardée : session, rôle habilité à facturer ET à rémunérer un formateur, et
- * interrupteur `formateurs.das2_commun`. Coupé : 404, et l'export des apporteurs
+ * interrupteur `formateurs.das2_commun`. Coupé : une page qui le dit (aucun fichier), et l'export des apporteurs
  * (`/apporteurs/commissions/export`) reste en place, inchangé.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/auth";
+import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 import { journaliser } from "@/server/journal/journaliser";
@@ -24,6 +25,10 @@ import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/in
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
 export const dynamic = "force-dynamic";
+
+function pageExportEteint(): string {
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Export pas encore activé</title><body style="font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem"><h1>Export pas encore activé</h1><p>L'export commun des paiements sortants (DAS2) n'est pas encore activé. Aucun fichier n'a été créé.</p><p>Pour l'activer : interrupteur « ${INTERRUPTEURS_SIGNATURE.das2_commun.libelle} », écran Interrupteurs (Formateurs).</p><p><a href="${adminPath("fr", "apporteurs/commissions")}">Retour aux commissions, où reste l'export des apporteurs seuls</a></p></body></html>`;
+}
 
 export async function GET(
   req: NextRequest,
@@ -38,10 +43,11 @@ export async function GET(
     return new NextResponse("Accès refusé.", { status: 403 });
   }
   if (!(await interrupteurAllume("das2_commun"))) {
-    return new NextResponse(
-      `Export non disponible : allumez l'interrupteur « ${INTERRUPTEURS_SIGNATURE.das2_commun.libelle} » dans l'écran Interrupteurs (Formateurs).`,
-      { status: 404 },
-    );
+    // L'onglet de la console mène ici : une page qui explique, jamais une erreur.
+    return new NextResponse(pageExportEteint(), {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 
   const brut = req.nextUrl.searchParams.get("annee") ?? "";

@@ -173,7 +173,7 @@ function majusculeInitiale(s: string): string {
  * Rend null si le premier contenu du corps n'est pas une salutation (rien n'est alors modifié).
  * Parcourt les enfants en profondeur jusqu'au premier texte, sans rien lire au-delà.
  */
-function extraireSalutation(node: ReactNode): { salut: string; reste: ReactNode[] } | null {
+export function extraireSalutation(node: ReactNode): { salut: string; reste: ReactNode[] } | null {
   const enfants = Children.toArray(node);
   const i = enfants.findIndex((e) => !(typeof e === "string" && e.trim() === ""));
   if (i === -1) return null;
@@ -804,7 +804,7 @@ export interface EmailLayoutProps {
   unsubscribeHref?: string;
   /**
    * Alerte INTERNE (destinataire : l'équipe) : ni ligne « répondez à cet e-mail », ni lien
-   * d'opposition ou de désabonnement. Le châssis 2027 le tient par la famille « alertes ».
+   * d'opposition ou de désabonnement. Le châssis 2027 lit la même propriété.
    */
   interne?: boolean;
   /**

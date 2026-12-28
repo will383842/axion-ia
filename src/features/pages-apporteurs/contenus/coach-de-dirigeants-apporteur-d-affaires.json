@@ -1,10 +1,11 @@
 {
   "slug": "coach-de-dirigeants-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Coach de dirigeants : recommander La Journée IA ?",
+  "titre": "Coach de dirigeants : devenir apporteur d'affaires ?",
   "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré.",
   "h1": "Coach de dirigeants : recommander La Journée IA ?",
   "h1Accent": "recommander",
+  "accroche": "Parler d'une offre payée à une personne accompagnée vous met mal à l'aise : la transparence règle la question.",
   "reponse": "Oui, à condition de le dire clairement à la personne accompagnée. Vous présentez, et la décision reste entièrement la sienne.",
   "chapo": "Une recommandation payée ne se glisse pas dans une séance : elle se dit à voix haute.",
   "fil": "Coach de dirigeants",
@@ -253,6 +254,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment recommander sans fragiliser votre accompagnement ?",
+    "accent": "accompagnement",
+    "espace": "Hors séance, déclarez dans votre espace la personne qui accepte, tandis que le contenu de vos échanges reste entre vous.",
+    "pageWeb": "La page web, séparée de votre pratique, permet à la personne accompagnée de regarder cette activité à tête reposée.",
+    "carte": "Remettre une carte à imprimer en fin de rendez-vous marque clairement que ce sujet sort de votre coaching."
+  },
   "premierClient": {
     "intertitre": "Quel dirigeant est prêt à en parler ?",
     "accent": "prêt",

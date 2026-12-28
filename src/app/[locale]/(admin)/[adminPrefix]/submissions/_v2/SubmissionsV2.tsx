@@ -6,7 +6,6 @@
 // propre écran (`contacts/commercial/_liste/`). Ce composant ne sert plus que
 // les listes de messages.
 
-import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import {
   Archive,
@@ -415,9 +414,10 @@ export async function SubmissionsV2({
         description={`${result.total} message${result.total > 1 ? "s" : ""} · page ${result.page}/${result.totalPages}`}
         actions={
           <>
-            <Link href={csvUrl} className="admin-button-ghost" download>
+            {/* Pas de <Link> : le préchargement lancerait l'export à chaque affichage. */}
+            <a href={csvUrl} className="admin-button-ghost" download>
               Exporter CSV
-            </Link>
+            </a>
           </>
         }
       />

@@ -465,7 +465,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
             pieces={pretADeposer.pieces.map((p) => ({
               libelle: p.libelle,
               presente: p.presente,
-              detail: p.detail,
+              detail: p.raisonEquipe ?? p.detail,
             }))}
           />
         </section>

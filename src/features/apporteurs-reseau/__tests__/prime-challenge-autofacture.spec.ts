@@ -79,7 +79,8 @@ import * as h from "./simulateur-tva";
 import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
 import { facturerApporteur, facturerCommissionsDues, marquerVerse } from "../facturation";
 import { oublierPiecesFigeesDisponible } from "../tva-pieces";
-import { oublierLitigeDisponible } from "../litige";
+import { leverSuspension, oublierLitigeDisponible, suspendreCommission } from "../litige";
+import { envoyer, envoyerConfirmationVirement } from "../envois";
 import { enqueueEmail } from "@/server/queue/queues";
 
 const { etat, ligne } = h;
@@ -259,5 +260,47 @@ describe("prime due sans mandat : aucune autofacture ne la prend", () => {
       autofactureNumero: null,
       autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
     });
+  });
+});
+
+describe("les e-mails d'argent disent « prime » seulement quand il n'y a que des primes", () => {
+  const factures = () =>
+    vi
+      .mocked(envoyer)
+      .mock.calls.filter(([e]) => e.gabarit === "apporteur-releve")
+      .map(([e]) => e.payload["prime"] ?? false);
+  const virements = () =>
+    vi.mocked(envoyerConfirmationVirement).mock.calls.map(([e]) => e.prime ?? false);
+
+  beforeEach(() => {
+    vi.mocked(envoyer).mockClear();
+    vi.mocked(envoyerConfirmationVirement).mockClear();
+  });
+
+  it.each([
+    ["une prime seule", () => [prime("p1", 30_000)], true],
+    ["une prime et une commission", () => [prime("p1", 30_000), ligne("c1", "due", 40_000)], false],
+    ["une commission seule", () => [ligne("c1", "due", 40_000)], false],
+  ])("facture puis virement : %s", async (_nom, lignes, attendu) => {
+    etat.lignes = lignes();
+    const r = await facturerApporteur("APP1", MARDI);
+    if (!r.ok) throw new Error(r.message);
+    expect(factures()).toEqual([attendu]);
+    expect(await marquerVerse("APP1", MARDI, r.numero)).toMatchObject({ ok: true });
+    expect(virements()).toEqual([attendu]);
+  });
+
+  it("suspension : la prime est dite « prime », la commission reste une commission", async () => {
+    etat.lignes = [prime("p1", 30_000), ligne("c1", "due", 40_000)];
+    await suspendreCommission("p1", "contestation écrite", MARDI, "admin-1");
+    await suspendreCommission("c1", "contestation écrite", MARDI, "admin-1");
+    await leverSuspension("c1", "admin-1", MARDI);
+    expect(
+      vi.mocked(envoyer).mock.calls.map(([e]) => [e.payload["etat"], e.payload["prime"] ?? false]),
+    ).toEqual([
+      ["suspendue", true],
+      ["suspendue", false],
+      ["levee", false],
+    ]);
   });
 });

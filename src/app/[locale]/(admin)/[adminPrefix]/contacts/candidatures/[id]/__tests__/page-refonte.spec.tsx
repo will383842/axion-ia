@@ -16,6 +16,14 @@ vi.mock("next/navigation", () => ({
   notFound: vi.fn(),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
+// Un lien de Next se précharge : on le marque, pour le distinguer d'un simple <a>.
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href} data-lien-next="">
+      {children}
+    </a>
+  ),
+}));
 vi.mock("@/features/admin-inbox/reads", () => ({ markInboxRead: async () => undefined }));
 vi.mock("@/features/admin-job-applications/actions", () => ({
   getApplicationDetailAction: (...a: unknown[]) => detail(...a),
@@ -156,6 +164,27 @@ describe("fiche candidature — refonte branchée", () => {
     expect(screen.getByRole("button", { name: /consigner un fait/i })).toBeTruthy();
     expect(screen.getByText(/aucun entretien/i)).toBeTruthy();
     expect(screen.getByText(/n.a encore été consigné/i)).toBeTruthy();
+  });
+
+  it("CV : simple lien, sans préchargement ni `download`, pour qu'un refus se lise", async () => {
+    const c = await rendre({ hasCv: true, cvOriginalName: "cv.pdf" });
+    const liens = c.querySelectorAll('a[href$="/cv"]');
+    expect(liens).toHaveLength(1);
+    expect(liens[0]!.hasAttribute("download")).toBe(false);
+    expect(liens[0]!.hasAttribute("data-lien-next")).toBe(false);
+  });
+
+  it.each([
+    ["affichable", "image/jpeg", 2],
+    ["non affichable", "image/heic", 1],
+  ])("photo %s : simples liens, sans préchargement", async (_nom, photoMimeType, nombre) => {
+    const c = await rendre({ hasPhoto: true, photoMimeType, photoOriginalName: "moi" });
+    const liens = [...c.querySelectorAll('a[href$="/photo"]')];
+    expect(liens).toHaveLength(nombre);
+    for (const lien of liens) {
+      expect(lien.hasAttribute("data-lien-next")).toBe(false);
+      expect(lien.hasAttribute("download")).toBe(false);
+    }
   });
 
   it("garde le formulaire de suivi et ses champs", async () => {

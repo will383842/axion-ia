@@ -11,6 +11,9 @@
  */
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { CLE_MOTIF, enObjet, MOTIF_BLOCAGE_LEVE } from "@/lib/alertes/motif-fermeture";
+import { sauterSiAbsente } from "@/lib/alertes/sauter-si-absente";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import {
   BOUNCE_TYPE_LEVE,
   estAdresseDuDomaineDEnvoi,
@@ -148,5 +151,65 @@ export async function leverBlocageAdresse(input: {
           where: { destinataireHash: empreinte, statut: "rebondi", rebondType: "hard" },
           data: { rebondType: "soft", motif: `Blocage levé par ${input.parUserId} le ${le}` },
         });
-  return r.count + manuels.count;
+  const total = r.count + manuels.count;
+  if (total > 0 && empreinte !== null) await fermerAlerteDeRebond(adresse, empreinte);
+  return total;
+}
+
+/**
+ * Blocage levé : l'alerte « cette personne ne recevra plus rien » n'est plus vraie. Le message est
+ * daté, sinon un nouveau rebond au même motif passerait pour « déjà traité » (`creerOuDedup`).
+ * L'alerte d'envoi RETENU (`email_retenu_rebond_dur`) reste : cet envoi-là est encore à refaire.
+ */
+async function fermerAlerteDeRebond(adresse: string, empreinte: string): Promise<void> {
+  try {
+    // Un nouveau rebond arrivé entre-temps garde l'alerte.
+    if ((await lireRebondDur(adresse)) !== null) return;
+    const ouvertes = await prisma.alerteSysteme.findMany({
+      where: {
+        code: "email_rebond_dur",
+        resolue: false,
+        cibleId: cibleIdAlerteDepuisEmpreinte(empreinte),
+      },
+      select: { id: true, message: true, metadata: true },
+    });
+    const maintenant = new Date();
+    const quand = maintenant.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+    for (const a of ouvertes) {
+      // `resolue: false` : une fermeture à la main au même instant garde sa date et son motif.
+      await sauterSiAbsente(
+        prisma.alerteSysteme.update({
+          where: { id: a.id, resolue: false },
+          data: {
+            resolue: true,
+            resolueAt: maintenant,
+            message: `${a.message} Blocage levé le ${quand}.`,
+            metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: MOTIF_BLOCAGE_LEVE } as never,
+          },
+        }),
+      );
+    }
+    // Les alertes déjà résolues à la main sont datées aussi : sinon un nouveau rebond au même motif
+    // passerait pour « déjà traité ». Seul le texte change.
+    const resolues = await prisma.alerteSysteme.findMany({
+      where: {
+        code: "email_rebond_dur",
+        resolue: true,
+        cibleId: cibleIdAlerteDepuisEmpreinte(empreinte),
+        NOT: { message: { contains: "Blocage levé le" } },
+      },
+      select: { id: true, message: true },
+    });
+    for (const a of resolues) {
+      await prisma.alerteSysteme.update({
+        where: { id: a.id },
+        data: { message: `${a.message} Blocage levé le ${quand}.` },
+      });
+    }
+  } catch (e) {
+    console.error(
+      "[rebond-dur] fermeture de l'alerte impossible :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+  }
 }

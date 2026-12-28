@@ -12,6 +12,9 @@ vi.mock("@/server/auth/garde-page", () => ({
 vi.mock("@/server/actions/qualiopi/interrupteurs-qualiopi", () => ({
   basculerInterrupteurQualiopiAction: vi.fn(),
 }));
+vi.mock("@/server/actions/qualiopi/interrupteur-espace-client", () => ({
+  basculerEspaceClientAction: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     setting: {
@@ -39,5 +42,16 @@ describe("page Interrupteurs Qualiopi", () => {
     expect(html.match(/Éteint<\/span>|>Éteint</g)?.length ?? 0).toBeGreaterThanOrEqual(
       LOTS_INTERRUPTEURS.length,
     );
+  });
+
+  it("montre la carte « Espace client », fermée, hors du tableau des lots", async () => {
+    const el = await Page({ params: Promise.resolve({ locale: "fr", adminPrefix: "p" }) });
+    const html = renderToStaticMarkup(el);
+    const carte = html.slice(html.indexOf("</table>"));
+    expect(carte).toContain("Espace client");
+    expect(carte).toContain("Ouvrir n&#x27;invite personne tout seul.");
+    expect(carte).toContain("personne n&#x27;entre");
+    expect(html.slice(0, html.indexOf("</table>"))).not.toContain("Espace client");
+    expect(LOTS_INTERRUPTEURS.some((l) => /espace/.test(l.lot))).toBe(false);
   });
 });

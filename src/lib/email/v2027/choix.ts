@@ -2,7 +2,7 @@
  * Quel châssis pour ce nom d'envoi ? (lot E0)
  *
  * Deux sources, jamais d'autre :
- *   1. l'interrupteur de la famille (`EMAILS_2027`), tout « ancienne » aujourd'hui ;
+ *   1. l'interrupteur de la famille (`EMAILS_2027`), tout « v2027 » depuis le 28/12/2026 ;
  *   2. l'aperçu de la console (`apercu`), posé par une page d'administration qui a vérifié le
  *      rôle (`lireApercu()`, décision D6 : UN seul interrupteur d'aperçu). Le worker ne le pose jamais.
  *
@@ -14,7 +14,7 @@
 import { famille2027 } from "./familles";
 import { EMAILS_2027, type ChoixChassis, type FamilleEmail2027 } from "./interrupteur";
 
-/** L'interrupteur lu comme une table large (sa valeur littérale « ancienne » ne se compare pas). */
+/** L'interrupteur lu comme une table large (sa valeur littérale « v2027 » ne se compare pas). */
 const INTERRUPTEUR: Readonly<Record<FamilleEmail2027, ChoixChassis>> = EMAILS_2027;
 
 export function chassisPour(nom: string, options: { apercu: boolean }): ChoixChassis {

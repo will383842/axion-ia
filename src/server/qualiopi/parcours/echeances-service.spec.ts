@@ -283,6 +283,16 @@ describe("🔴 le balayage ciblé — ce qui rend la colonne « Dossier » possi
     const where = (sessionFindMany.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
     expect(JSON.stringify(where)).toContain("realisee");
   });
+
+  it("🔴 le périmètre complet écarte les sessions d'essai, et elles seules", async () => {
+    sessionFindMany.mockResolvedValue([]);
+    await prochainesEcheances({ maintenant: MAINTENANT });
+    const where = (sessionFindMany.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    expect(where["estTestInterne"]).toBe(false);
+    // Le reste du périmètre est intact : une session réelle y entre comme avant.
+    expect(where["OR"]).toHaveLength(2);
+    expect(Object.keys(where).sort()).toEqual(["OR", "estTestInterne"]);
+  });
 });
 
 describe("🔴 D2-5-01 — la filiation d'un report", () => {

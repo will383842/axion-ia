@@ -125,7 +125,9 @@ export default async function FaqCategoryPage({ params }: Props) {
   // l'interrupteur, cf. `affirmations-en-base.ts`.
   // Les réponses peuvent porter un jeton `{{price:…}}` : résolu ici (SSOT
   // pricing.ts), sinon il sortirait en clair dans le HTML et le JSON-LD.
-  const faqs = resolvePriceTokensDeep(neutraliserSelonInterrupteur(faqsBrutes), loc);
+  const faqs = resolvePriceTokensDeep(neutraliserSelonInterrupteur(faqsBrutes), loc, {
+    public: true,
+  });
   const visible = visibleCategoryFaqs(faqs);
   const items = visible.map((entry) => ({
     id: entry.slug,

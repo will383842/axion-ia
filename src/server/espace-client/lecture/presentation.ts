@@ -7,6 +7,7 @@ import type { DocumentClient } from "@/components/espace-client/v2027/types";
 import { lienTelechargement } from "@/lib/content-disposition";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 import { peutVoir, type FamillePiece } from "@/server/qualiopi/espace-client/pieces-visibles";
+import type { PrestationVue } from "@/server/qualiopi/espace-client/vue-prestations";
 
 import {
   cheminPiece,
@@ -44,6 +45,14 @@ export const famillesVisibles: FamillesVisibles = (role: RoleEspaceClient) =>
 
 export const familleDemandee: FamilleDemandee = (role, valeur) =>
   famillesVisibles(role).find((f) => f === valeur) ?? null;
+
+/** Ce rôle verrait des pièces de session, et l'une de ces sessions garde les siennes fermées. */
+export const documentsRemisAutrement = (
+  role: RoleEspaceClient,
+  prestations: readonly Pick<PrestationVue, "sessions">[],
+): boolean =>
+  (peutVoir(role, "conventions") || peutVoir(role, "certificats")) &&
+  prestations.some((p) => p.sessions.some((s) => !s.nomsOuverts));
 
 // ── Prestations ──────────────────────────────────────────────────────────────
 

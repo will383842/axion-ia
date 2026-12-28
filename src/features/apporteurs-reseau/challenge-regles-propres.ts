@@ -27,6 +27,8 @@ import {
   prixCiteSansEtreLu,
   reglementExclutLAutoAchat,
 } from "./challenge-regles";
+import { DEFINITIONS_REGLAGES } from "./challenge-reglages-defaut";
+import { PARRAINAGE_BPS } from "./regles";
 
 /** Tout ce qui décide d'un droit ou d'un montant dans un challenge à niveaux. */
 export interface RegleComplete {
@@ -43,13 +45,25 @@ export interface RegleComplete {
 /** Le règlement de « Présenter un contact » est écrit pour ce nombre de Journées, et lui seul. */
 const JOURNEES_PRESENTATION = 2;
 
+/** Bornes de la durée de chacun, celles du réglage. */
+const { min: DUREE_MIN_JOURS, max: DUREE_MAX_JOURS } =
+  DEFINITIONS_REGLAGES.duree_premiers_pas_jours;
+/** Jours pour payer une facture reçue de l'apporteur (contrat), comme dans le règlement à paliers. */
+const JOURS_POUR_PAYER = 30;
+
 const estPropre = (niveau: string): boolean => niveau === "demarrage" || niveau === "cooptation";
 
 function erreursDemarrage(d: RegleComplete): string[] {
   const { dureeIndividuelleJours: duree, departAuPlusTotLe: depart, entrantsJusquAu } = d.propres;
-  if (duree === null || duree < 1 || duree > 366 || depart === null || entrantsJusquAu === null)
+  if (
+    duree === null ||
+    duree < DUREE_MIN_JOURS ||
+    duree > DUREE_MAX_JOURS ||
+    depart === null ||
+    entrantsJusquAu === null
+  )
     return [
-      "Premiers pas : indiquez la durée pour chacun (1 à 366 jours), le départ au plus tôt et la dernière signature.",
+      `Premiers pas : indiquez la durée pour chacun (${DUREE_MIN_JOURS} à ${DUREE_MAX_JOURS} jours), le départ au plus tôt et la dernière signature.`,
     ];
   const erreurs: string[] = [];
   if (depart < d.debutLe)
@@ -144,13 +158,13 @@ function reglementPresentation(d: RegleComplete): string {
     `La personne présentée : ${p.lien}. Avant d’utiliser ce lien ou ce code, elle n’avait ni contrat avec Axion-IA.com, ni candidature déposée. ${p.signature}. Si plusieurs apporteurs la présentent, le premier lien enregistré compte. Il n’y a qu’un seul niveau : vous ne recevez rien pour les personnes qu’elle présente à son tour.`,
     `Ce qui compte : deux Journées IA que la personne présentée a apportées elle-même, ${p.commandes}. Une Journée trouvée par Axion-IA.com ne compte pas. Une Journée commandée par vous ou par votre propre entreprise non plus, ni une Journée commandée par la personne présentée ou par son entreprise. Les Journées de la personne présentée ne comptent pas pour vos propres challenges.`,
     `Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins ${prix}. Pour une commande de plusieurs Journées, le prix net de la commande est divisé par le nombre de Journées. Si la commande contient aussi une autre prestation, seule la part des Journées est prise en compte.`,
-    `Combien : ${p.combien}. ${p.plafond}. Au-delà, la personne présentée reçoit toujours la sienne. Votre part de 10 % prévue par votre contrat ne change pas : elle est versée à part, selon votre contrat.`,
+    `Combien : ${p.combien}. ${p.plafond}. Au-delà, la personne présentée reçoit toujours la sienne. Votre part de ${PARRAINAGE_BPS / 100} % prévue par votre contrat ne change pas : elle est versée à part, selon votre contrat.`,
     `Remboursement avant le versement : une Journée remboursée en entier ne compte plus. Après un remboursement partiel, le prix net restant de la commande est divisé par le nombre de Journées. S’il reste au moins ${prix} par Journée, toutes les Journées de la commande comptent ; en dessous, aucune ne compte. S’il reste moins de deux Journées, il n’y a pas de prime, sauf si une autre Journée remplit les conditions.`,
     `Vérification : ces primes ne sont pas automatiques. Une personne d’Axion-IA.com vérifie chaque condition avant chaque versement, et attend ${d.carenceJours} jours après la remise du rapport de chacune des deux Journées. Si un client conteste par écrit une de ces Journées ou sa facture, le versement attend la fin de la contestation.`,
     `Quand : rien n’est versé avant que les clients aient payé. Chaque prime est versée ${p.versement}. Le jour du paiement et celui de la remise ne comptent pas. Les Journées se comptent dans l’ordre où elles sont payées en entier. Exemple : deuxième Journée payée le ${payee}, dernier rapport remis le ${rapport} : les primes sont versées au plus tard le ${versement}. Si l’un de vous accepte l’avenant après cette date, les primes sont versées dans les cinq jours ouvrés qui suivent sa prise d’effet.`,
     "Ce que chacun peut savoir : si vous recevez cette prime, vous comprenez que la personne présentée a apporté deux Journées. Nous ne vous donnons ni montant, ni nom d’entreprise, ni date. La personne présentée est informée de cette règle par le présent règlement.",
     "Facture : nous établissons la facture pour chacun de vous, comme le prévoient vos contrats.",
-    "Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les 30 jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.",
+    `Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les ${JOURS_POUR_PAYER} jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.`,
     "Somme versée : elle reste acquise à celui qui l’a reçue, même si une Journée est remboursée ensuite, sauf fraude, erreur de calcul ou somme versée deux fois.",
     "Évolution : une règle déjà publiée n’est jamais durcie en cours de challenge, sauf si la loi l’impose.",
   ].join("\n\n");

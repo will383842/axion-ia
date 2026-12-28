@@ -56,7 +56,7 @@ test.describe("portail stagiaire par lien personnel", () => {
     expect([...reponses], "la réponse ne dit pas si l'adresse existe").toHaveLength(1);
   });
 
-  test("lien d'accès inconnu, expiré ou révoqué : aucun cookie, écran « lien invalide » avec une issue", async ({
+  test("lien d'accès inconnu, expiré ou révoqué : aucun cookie, écran « lien hors service » avec une issue", async ({
     page,
     request,
   }) => {
@@ -74,8 +74,8 @@ test.describe("portail stagiaire par lien personnel", () => {
       expect(r.headers()["set-cookie"] ?? "", cas).not.toContain("portail_session");
     }
     await page.goto("/fr/portail/acces-invalide", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Lien invalide ou expiré")).toBeVisible();
-    await page.getByRole("link", { name: "Recevoir un nouveau lien d'accès" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ce lien ne fonctionne plus");
+    await page.getByRole("link", { name: "Recevoir un nouveau lien" }).click();
     await expect(page).toHaveURL(/\/fr\/portail\/demander-acces$/);
   });
 

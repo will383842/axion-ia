@@ -227,7 +227,13 @@ report_backup_run() {
 }
 
 # report_restore_drill <status> <rowsChecked|null> <durationSec|null> <source> <backupRef|""> [failReason|""]
+# Dans GitHub Actions, n'envoie que depuis `main` : un essai lancé sur une branche ne doit pas changer
+# l'état affiché par la console. Les tâches du serveur (hors Actions) ne sont pas concernées.
 report_restore_drill() {
+  if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
+    echo "::warning::Essai hors de main : résultat non envoyé à la console"
+    return 0
+  fi
   [ -z "${BACKUP_REPORT_URL:-}" ] && return 0
   [ -z "${BACKUP_INGEST_SECRET:-}" ] && return 0
   local status="$1" rows="${2:-null}" dur="${3:-null}" src="$4" ref="${5:-}" reason="${6:-}"
@@ -242,4 +248,18 @@ report_restore_drill() {
     -H "X-Backup-Signature: $(_hmac_hex "${body}")" \
     -H "X-Idempotency-Key: $(_uuid_v4)" \
     --data "${body}" >/dev/null 2>&1 || true
+}
+
+# ─── Lignes attendues d'une table ClickHouse ─────────────────────────────────
+# requete_compte_clickhouse <moteur> <base.table> → la requête, ou rien pour un dictionnaire ou une vue.
+# Une seule définition pour la sauvegarde (compte attendu) et le test de restauration (compte relu).
+# ClickHouse fusionne des lignes en arrière-plan : un `count()` simple baisserait entre le compte et
+# l'export. On prend ce qu'une fusion ne change pas : la somme des signes (Collapsing), les lignes une
+# fois fusionnées (Summing et autres), le nombre de lignes ailleurs.
+requete_compte_clickhouse() {
+  case "${1#Replicated}" in
+    *CollapsingMergeTree) echo "SELECT sum(sign) FROM $2" ;;
+    MergeTree | *Log) echo "SELECT count() FROM $2" ;;
+    *MergeTree) echo "SELECT count() FROM $2 FINAL" ;;
+  esac
 }

@@ -247,3 +247,22 @@ describe("publication", () => {
     expect(regleProprePourChacun({ niveau: null })).toBe(false);
   });
 });
+
+describe("phrases dont le nombre vient d'une constante", () => {
+  it("restent identiques au caractère près", () => {
+    const durees = erreursDesReglesPropres({
+      ...PAS,
+      propres: { ...PAS.propres, dureeIndividuelleJours: null },
+    });
+    expect(durees).toEqual([
+      "Premiers pas : indiquez la durée pour chacun (1 à 366 jours), le départ au plus tôt et la dernière signature.",
+    ]);
+    const paragraphes = ecrireReglement(CONTACT).split("\n\n");
+    expect(paragraphes.find((p) => p.startsWith("Combien : "))).toContain(
+      "Votre part de 10 % prévue par votre contrat ne change pas : elle est versée à part, selon votre contrat.",
+    );
+    expect(paragraphes).toContain(
+      "Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les 30 jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.",
+    );
+  });
+});
