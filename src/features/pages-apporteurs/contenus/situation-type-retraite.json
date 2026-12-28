@@ -1,9 +1,10 @@
 {
   "slug": "situation-type-retraite",
-  "titre": "Que fait un retraité de son réseau de dirigeants ?",
+  "titre": "Apporteur d'affaires : l'exemple d'un retraité",
   "description": "Exemple type : un retraité reste en contact avec d'anciens confrères dirigeants et en présente un à Axion-IA.com, à son rythme.",
   "h1": "Que fait un retraité de son réseau de dirigeants ?",
   "h1Accent": "réseau",
+  "accroche": "Les anciens confrères vous parlent encore de leurs tracas ; sans rien à proposer, la conversation s'arrête là.",
   "reponse": "Il peut reprendre des nouvelles, écouter les préoccupations et, avec l'accord du dirigeant, déclarer son entreprise. Rien ne l'oblige ensuite à assister aux rendez-vous ni à tenir un calendrier de relances.",
   "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage. Avant de commencer, vérifiez auprès de votre caisse de retraite les règles de cumul.",
   "fil": "Un retraité et son réseau",
@@ -187,6 +188,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que faire une fois rentré chez vous ?",
+    "accent": "chez vous",
+    "espace": "Chez vous, au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
+    "pageWeb": "Si la réponse tarde, votre ancien confrère garde une page à votre nom pour revenir vers vous quand il veut.",
+    "carte": "Lors d'un déjeuner entre anciens, la carte à imprimer évite de griffonner vos coordonnées sur la nappe."
+  },
   "premierClient": {
     "intertitre": "Comment renouer autour d'un flyer ?",
     "accent": "renouer",

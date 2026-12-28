@@ -5,6 +5,7 @@
   "description": "Téléprospecteur salarié ou indépendant : ce qui vous est ouvert chez Axion-IA.com, sans campagne d'appels et sans les fichiers de votre employeur.",
   "h1": "Téléprospecteur : devenir apporteur d'affaires ?",
   "h1Accent": "Téléprospecteur",
+  "accroche": "Les listes froides et les refus usent vite : ici, seuls comptent vos contacts personnels réellement rencontrés.",
   "reponse": "Oui, avec un SIREN actif, et si votre contrat de travail le permet quand vous êtes salarié. Aucune campagne d'appels pour Axion-IA.com, aucun contact tiré des fichiers de votre employeur.",
   "chapo": "Vous savez ouvrir une conversation avec un dirigeant. Ici, ce savoir-faire sert autrement : peu de contacts, choisis, et chacun d'accord.",
   "fil": "Téléprospecteur et apport d'affaires",
@@ -265,6 +266,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Loin du casque, que vous reste-t-il ?",
+    "accent": "casque",
+    "espace": "Avec votre matériel, hors temps de travail, déclarez dans votre espace un responsable que vous connaissez personnellement.",
+    "pageWeb": "Au lieu d'un argumentaire récité, partagez une page à votre nom qu'une relation lit quand elle le souhaite.",
+    "carte": "Glissée de main à main, votre carte à imprimer reste loin des campagnes d'envoi et des fichiers d'un donneur d'ordre."
+  },
   "premierClient": {
     "intertitre": "Comment avancer sans passer d'appels ?",
     "accent": "sans passer d'appels",

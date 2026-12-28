@@ -1,9 +1,10 @@
 {
   "slug": "situation-type-commercial",
-  "titre": "Comment un commercial présente-t-il un client ?",
+  "titre": "Apporteur d'affaires : l'exemple d'un commercial",
   "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
   "h1": "Comment un commercial présente-t-il un client ?",
   "h1Accent": "présente-t-il",
+  "accroche": "Vos clients vous confient leurs soucis, mais chiffrer une prestation d'IA vous dépasse : présentez, nous détaillons.",
   "reponse": "Un commercial indépendant présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
   "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
   "fil": "Un commercial présente un client",
@@ -195,6 +196,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que garder après la visite client ?",
+    "accent": "visite",
+    "espace": "Le soir même, saisissez dans votre espace le fabricant ou le grossiste qui a donné son feu vert.",
+    "pageWeb": "Votre client relit à tête reposée une page à votre nom, distincte des gammes que vous défendez habituellement.",
+    "carte": "En quittant le bureau d'études, remettez une carte à imprimer qui permettra de revenir sur le sujet."
+  },
   "premierClient": {
     "intertitre": "Quel flyer glisser après un rendez-vous ?",
     "accent": "glisser",

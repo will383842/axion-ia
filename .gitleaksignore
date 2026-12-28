@@ -153,3 +153,6 @@ e8ac31a378f4ae9d4ad1d89e46f496ebf20b51a5:scripts/cas-concrets/repetition-ouvertu
 # Faux positifs du 25/12/2026 : textes factices des tests de la garde des envois chiffrés (#4988).
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte.spec.ts:generic-api-key:120
 73154f661afc1aa7e54ced3f5508e41ed9523ed2:src/server/queue/workers/__tests__/email-worker.garde-texte-rendu.spec.ts:generic-api-key:106
+
+# Faux positif du 28/12/2026 : clé factice d'un essai du carnet (TRAIN 107).
+01b21f0e92918a00c9516c21a59e47a1f3d6adfb:src/app/apporteur/dossier/[id]/[jeton]/_v10/carnet/__tests__/carnet.spec.tsx:generic-api-key:428

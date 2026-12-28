@@ -1,9 +1,10 @@
 {
   "slug": "contrat-apporteur-d-affaires-clause-par-clause",
-  "titre": "Que contient le contrat d'apporteur d'affaires ?",
+  "titre": "Contrat d'apporteur d'affaires : que contient-il ?",
   "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter.",
   "h1": "Que contient le contrat d'apporteur d'affaires ?",
   "h1Accent": "contrat",
+  "accroche": "Un contrat flou laisse toujours la même inquiétude, celle de présenter un client sans savoir ce qui vous revient.",
   "reponse": "Il écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom, et comment arrêter. Il se lit en entier avant de signer.",
   "chapo": "Voici dans quel ordre le parcourir, article par article, et ce que chaque passage change pour vous.",
   "fil": "Le contrat, clause par clause",
@@ -405,6 +406,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Que retrouvez-vous une fois le contrat signé ?",
+    "accent": "contrat signé",
+    "espace": "Après signature, votre espace personnel rassemble les entreprises déclarées et les commissions, pour relire votre situation face au texte.",
+    "pageWeb": "La page web à votre nom vous présente comme apporteur d'affaires indépendant, un rôle que le contrat écrit précisément.",
+    "carte": "Sur votre carte à imprimer, un QR renvoie vers votre page, tandis que les engagements restent écrits dans le contrat."
+  },
   "premierClient": {
     "intertitre": "Contrat signé : par où commencer ?",
     "accent": "par où commencer",

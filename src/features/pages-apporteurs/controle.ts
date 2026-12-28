@@ -59,12 +59,10 @@ export const SEUILS: Readonly<Record<Famille, { ressemblance: number; propre: nu
 export const PHRASES_COMMUNES_MAX = 3;
 export const PART_COMMUNE_MAX = 0.25;
 export const MOTS_PAR_PARAGRAPHE_MAX = 40;
-/**
- * Accroche et vitrine exigées sur les pages datées. Éteint tant que les textes (lot D) ne sont pas écrits ; le script
- * de migration (lot F) l'allume.
- */
-export const ENVIE_EXIGEE: boolean = false;
-export const ACCROCHE_MOTS = [8, 20] as const;
+/** Accroche et vitrine exigées sur les pages datées. */
+export const ENVIE_EXIGEE: boolean = true;
+/** La consigne de rédaction (lot D) demandait 14 à 24 mots. */
+export const ACCROCHE_MOTS = [8, 24] as const;
 export const LEGENDE_MOTS = [16, 30] as const;
 /** Les légendes de la vitrine et le mot que chacune doit dire. */
 const LEGENDES = [
