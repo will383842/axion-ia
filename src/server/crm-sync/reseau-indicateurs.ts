@@ -13,7 +13,7 @@
  *  · `refus:<jour>:<contenu>` après un 422 ou un 409 (pas de nouvel essai ce jour-là pour ce contenu).
  * Aucune ligne n'est créée ni supprimée ; les colonnes de la photo ne sont jamais écrites.
  *
- * Ne part que pour un apporteur contresigné, non écarté, dont la photo est acquittée par le CRM.
+ * Ne part que pour un apporteur contresigné, non écarté, hors dossiers d'essai, dont la photo est acquittée par le CRM.
  * Passe APRÈS la photo et les déclarations. Ne lève JAMAIS. Journal et alertes : compteurs et
  * codes seulement, jamais une valeur, un identifiant ni le secret.
  *
@@ -23,6 +23,7 @@
 import { createHash } from "node:crypto";
 
 import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
 
 import { alertCrmSync } from "./alerts";
@@ -156,8 +157,11 @@ async function eligibles(apres: string | null, seul?: string) {
       select: { apporteurId: true, empreinteIndicateurs: true },
     });
     const ecartes = await lireEcartes(ids);
+    // Lu aussi juste avant chaque envoi (`seul`). Une lecture en échec lève : rien ne part.
+    const horsEssai = await idsApporteursHorsEssai(photos.map((p) => p.apporteurId));
     for (const p of photos)
-      if (!ecartes.has(p.apporteurId)) notes.set(p.apporteurId, p.empreinteIndicateurs);
+      if (!ecartes.has(p.apporteurId) && horsEssai.has(p.apporteurId))
+        notes.set(p.apporteurId, p.empreinteIndicateurs);
   }
   return { notes, suivant: lignes.length < PAGE ? null : ids[ids.length - 1]! };
 }

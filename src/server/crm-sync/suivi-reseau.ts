@@ -5,6 +5,7 @@
  * Ne lève JAMAIS : table absente (P2021, fenêtre app/worker) ou panne rendent `non_disponible`.
  */
 
+import { idsDossiersEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { lireIdsContresignes } from "@/features/apporteurs-reseau/ids-contresignes";
 import { prisma } from "@/lib/prisma";
 
@@ -97,7 +98,10 @@ export async function lireSuiviReseau(apporteurId: string): Promise<SuiviReseau 
 export async function compterSuiviReseau(): Promise<CompteursReseau | "non_disponible" | null> {
   if (!isCrmSyncReseauEnabled()) return null;
   try {
-    const ids = await lireIdsContresignes();
+    // Les dossiers d'essai ne partent pas au CRM : ils ne sont pas « jamais reçus ».
+    const contresignes = await lireIdsContresignes();
+    const essais = await idsDossiersEssai(contresignes);
+    const ids = contresignes.filter((id) => !essais.has(id));
     const bilan = { contresignes: ids.length, recus: 0, refuses: 0, ignores: 0, recusAnciens: 0 };
     let ignoresSansAccuse = 0;
     const limite = Date.now() - ANCIEN_APRES_MS;

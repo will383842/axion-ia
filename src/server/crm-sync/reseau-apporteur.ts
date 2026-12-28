@@ -5,6 +5,9 @@
  * relit les apporteurs, compare l'empreinte de leur photo à la dernière acquittée
  * (`crm_reseau_synchro`) et renvoie ce qui a changé ou date de plus de 7 jours.
  *
+ * Dossiers d'essai : jamais envoyés. Lus avant la préparation puis relus juste avant chaque envoi
+ * (lecture en échec : rien ne part). Déjà acquitté : retrait. Illisible : ni envoi, ni retrait.
+ *
  * Demande d'effacement : la marque durable `email_oppositions.effacement_demande_le` est relue
  * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
  * actuel part (« suspendu », ou « termine » si résilié).
@@ -13,6 +16,7 @@
  * un identifiant d'apporteur ni le secret.
  */
 
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
 
 import { alertCrmSync } from "./alerts";
@@ -296,7 +300,17 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     });
     const parId = new Map(suivis.map((s) => [s.apporteurId, s]));
     const ecartes = await lireEcartes(ids);
+    const illisibles = new Set<string>();
+    const horsEssai = await idsApporteursHorsEssai(ids, illisibles);
     for (const l of lignes) {
+      // Illisible : on ne sait pas si c'est un essai. Candidat quand même, pour ne pas le retirer.
+      if (illisibles.has(l.id)) {
+        candidats.add(l.id);
+        anomalies += 1;
+        continue;
+      }
+      // Dossier d'essai : pas candidat. S'il a été acquitté, la seconde boucle le retire.
+      if (!horsEssai.has(l.id)) continue;
       candidats.add(l.id);
       const suivi = parId.get(l.id);
       if (emiseDepuis(suivi, maintenant)) continue;
@@ -385,6 +399,8 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     bilan.anomalies = anomalies;
 
     for (const item of file.slice(0, PLAFOND_ENVOIS)) {
+      // Marqué essai (ou devenu illisible) depuis la préparation : rien ne part.
+      if (!item.retrait && !(await idsApporteursHorsEssai([item.id])).has(item.id)) continue;
       const essai = new Date();
       await prisma.crmReseauSynchro.upsert({
         where: { apporteurId: item.id },

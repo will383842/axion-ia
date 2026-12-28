@@ -55,6 +55,9 @@ const h = vi.hoisted(() => {
   const prisma = {
     apporteurReseau: {
       findMany: vi.fn(async (a: Record<string, unknown>) => {
+        // La lecture du caractère d'essai est la seule à demander la note interne.
+        if ((a["select"] as Record<string, true>)["noteInterne"])
+          return lireEcart("dossiers", etat.apporteurs, a, "id");
         if (!(a["select"] as Record<string, true>)["emailHash"])
           return lire(etat.apporteurs, a, "id");
         etat.empreintesLues += 1;
@@ -801,5 +804,59 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(h.etat.empreintesLues).toBe(0);
     expect(h.prisma.emailOpposition.findMany).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("dossiers d'essai : jamais envoyés au CRM", () => {
+  const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
+
+  it.each([
+    ["note posée par l'équipe", ESSAI],
+    ["SIREN de la Société", { siren: "108018631" }],
+    ["nom ESSAI et adresse +essai@", { nom: "ESSAI", email: "a+essai@exemple.invalid" }],
+  ])("%s : aucun envoi, aucun suivi créé", async (_cas, x) => {
+    h.etat.apporteurs = [apporteur(1, x), apporteur(2)];
+    await passage();
+    expect(corpsEnvoyes().map((c) => c["reference_externe"])).toEqual([`site:apporteur:${id(2)}`]);
+    expect(h.etat.suivis.map((s) => s["apporteurId"])).toEqual([id(2)]);
+  });
+
+  it("marqué essai après un acquittement : le retrait part, une seule fois", async () => {
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
+    await passage(HEURE);
+    await passage(2 * HEURE);
+    await passage(9 * JOUR);
+    expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["actif", "termine"]);
+  });
+
+  it("marqué essai entre la préparation et l'envoi : rien ne part", async () => {
+    h.etat.apporteurs = [apporteur(1), apporteur(2)];
+    fetchMock.mockImplementationOnce(async () => {
+      Object.assign(h.etat.apporteurs[1]!, ESSAI);
+      return cree();
+    });
+    const bilan = await passage();
+    expect(bilan.envoyes).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(h.etat.suivis.map((s) => s["apporteurId"])).toEqual([id(1)]);
+  });
+
+  it("caractère d'essai illisible (lecture en échec) : rien ne part", async () => {
+    h.etat.panne = {
+      table: "dossiers",
+      erreur: Object.assign(new Error("panne"), { code: "P1001" }),
+    };
+    const bilan = await passage();
+    expect(bilan.arret).toBe("P1001");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("identité indéchiffrable : ni envoi ni retrait d'un dossier déjà acquitté", async () => {
+    await passage();
+    h.etat.apporteurs[0]!["nom"] = `enc:v2:${"0".repeat(24)}:00:${"0".repeat(32)}`;
+    const bilan = await passage(8 * JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bilan.anomalies).toBe(1);
   });
 });
