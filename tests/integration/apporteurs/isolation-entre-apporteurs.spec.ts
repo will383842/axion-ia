@@ -1992,6 +1992,7 @@ const ACTIONS: Action[] = [
     appel: async (c) => {
       process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"] = "true";
       process.env["SITE_SYNC_HMAC_SECRET"] = "z".repeat(40);
+      process.env["CRM_INBOUND_RESEAU_ENABLED"] = "true";
       try {
         return await gesteCarnet(c, "transmettreContactAction", {
           personne: "fiche-inexistante",
@@ -2000,6 +2001,7 @@ const ACTIONS: Action[] = [
       } finally {
         delete process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"];
         delete process.env["SITE_SYNC_HMAC_SECRET"];
+        delete process.env["CRM_INBOUND_RESEAU_ENABLED"];
       }
     },
     attendu: (i) =>

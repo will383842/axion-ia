@@ -53,15 +53,34 @@ const correspond = (chiffre: string | null, empreinte: string): string | null =>
   return h === empreinte ? adresse : null;
 };
 
+/** L'adresse de la copie figée, `null` si la copie est vidée ou illisible. */
+function emailFige(charge: string | undefined): string | null {
+  try {
+    const lu = JSON.parse(decryptPii(charge) ?? "") as { personne?: { email?: unknown } };
+    return typeof lu.personne?.email === "string" ? lu.personne.email : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function trouverPersonneTransmise(
   transmissionId: string,
   empreinte: string | null,
 ): Promise<PersonneTransmise> {
   const transmission = await prisma.apporteurTransmission.findUnique({
     where: { id: transmissionId },
-    select: { id: true, apporteurId: true, interlocuteurId: true, creeLe: true },
+    select: {
+      id: true,
+      apporteurId: true,
+      interlocuteurId: true,
+      creeLe: true,
+      chargeChiffree: true,
+    },
   });
   if (!empreinte) return { transmission, adresse: null };
+  // La copie figée d'abord : elle porte l'adresse envoyée, même si la fiche a changé depuis.
+  const figee = correspond(emailFige(transmission?.chargeChiffree), empreinte);
+  if (figee) return { transmission, adresse: figee };
 
   if (transmission?.interlocuteurId) {
     const fiche = await prisma.apporteurListeInterlocuteur.findFirst({

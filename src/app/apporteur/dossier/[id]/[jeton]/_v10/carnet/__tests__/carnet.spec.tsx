@@ -259,6 +259,7 @@ describe("transmettre (10-E2)", () => {
   const allumer = () => {
     vi.stubEnv("APPORTEUR_CARNET_TRANSMISSION_ENABLED", "true");
     vi.stubEnv("SITE_SYNC_HMAC_SECRET", "z".repeat(40));
+    vi.stubEnv("CRM_INBOUND_RESEAU_ENABLED", "true");
   };
 
   it("éteint, ou sans réception des retours : aucun bouton, aucun suivi", async () => {
@@ -297,6 +298,26 @@ describe("transmettre (10-E2)", () => {
     const html = await rendre(A);
     expect(html).toContain(attendu);
     expect(html).not.toContain('name="informee"');
+  });
+
+  it.each([
+    ["rien n'est parti : pas de mise en garde", "attente", false],
+    ["une copie est partie : mise en garde", "attente", true],
+  ])("%s", async (_cas, etat, dejaParti) => {
+    allumer();
+    h.suivis = new Map([["p-A", { etat, le: new Date(), identique: true, dejaParti }]]);
+    const html = (await rendre(A)).replaceAll("&#x27;", "'");
+    expect(html.includes(T.copieGardee)).toBe(dejaParti);
+  });
+
+  it("envoi refusé : l'écran le dit, sans « en attente » sans fin", async () => {
+    allumer();
+    h.suivis = new Map([
+      ["p-A", { etat: "echec", le: new Date(), identique: true, dejaParti: false }],
+    ]);
+    const html = (await rendre(A)).replaceAll("&#x27;", "'");
+    expect(html).toContain(T.echec);
+    expect(html).not.toContain(T.attente);
   });
 
   it("le geste transmet le contact de l'apporteur du lien, avec l'état de la case", async () => {

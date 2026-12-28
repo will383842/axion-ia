@@ -3951,6 +3951,32 @@ async function mettreALEcartLesComplements(
 /** Marqueur d'une copie de contact effacée : la colonne n'admet pas le vide. */
 const CHARGE_EFFACEE = "[effacé]";
 
+/** Les copies transmises dont l'adresse figée a cette empreinte, lues par lots. */
+async function copiesPortant(emailHash: string): Promise<string[]> {
+  const trouvees: string[] = [];
+  for (let apres: string | undefined; ;) {
+    const lot = await prisma.apporteurTransmission.findMany({
+      where: { effaceLe: null, NOT: { chargeChiffree: CHARGE_EFFACEE } },
+      orderBy: { id: "asc" },
+      take: 500,
+      ...(apres ? { cursor: { id: apres }, skip: 1 } : {}),
+      select: { id: true, chargeChiffree: true },
+    });
+    for (const t of lot) {
+      try {
+        const lu = JSON.parse(decryptPii(t.chargeChiffree)) as { personne?: { email?: unknown } };
+        const email = lu.personne?.email;
+        if (typeof email === "string" && hashEmailForLookup(email) === emailHash)
+          trouvees.push(t.id);
+      } catch {
+        // Copie illisible : rien à y reconnaître.
+      }
+    }
+    if (lot.length < 500) return trouvees;
+    apres = lot.at(-1)!.id;
+  }
+}
+
 /**
  * « Ma liste » et carnet : CHAQUE colonne saisie est vidée et la ligne datée, aucune ligne ne disparaît.
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
@@ -3983,7 +4009,6 @@ export async function viderListeEtCarnet(
             select: { id: true },
           })
         : null;
-    if (fiches?.length === 0) return;
     // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
     const transmissions =
       "emailHash" in cible || "phoneHash" in cible
@@ -3991,16 +4016,21 @@ export async function viderListeEtCarnet(
         : "id" in cible
           ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
           : cible;
-    await prisma.apporteurTransmission.updateMany({
-      where: { ...transmissions, effaceLe: null },
-      data: {
-        chargeChiffree: CHARGE_EFFACEE,
-        empreinte: "0".repeat(64),
-        dernierCode: null,
-        etat: "retiree",
-        effaceLe,
-      },
-    });
+    const viderCopies = (where: Prisma.ApporteurTransmissionWhereInput) =>
+      prisma.apporteurTransmission.updateMany({
+        where: { ...where, effaceLe: null },
+        data: {
+          chargeChiffree: CHARGE_EFFACEE,
+          empreinte: "0".repeat(64),
+          dernierCode: null,
+          etat: "retiree",
+          effaceLe,
+        },
+      });
+    await viderCopies(transmissions);
+    if ("emailHash" in cible)
+      // L'adresse a pu changer sur la fiche après l'envoi : la copie figée porte encore l'ancienne.
+      await viderCopies({ id: { in: await copiesPortant(cible.emailHash) } });
     await prisma.apporteurListeInterlocuteur.updateMany({
       where: { ...cible, effaceLe: null },
       data: {
@@ -4014,6 +4044,8 @@ export async function viderListeEtCarnet(
         effaceLe,
       },
     });
+    // Une seconde fois, fiches vidées : une copie figée pendant l'effacement est vidée aussi.
+    await viderCopies(transmissions);
   } catch (err) {
     tolerer(err);
   }

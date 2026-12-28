@@ -20,3 +20,11 @@ export function transmissionPossible(): boolean {
     Boolean(process.env.SITE_SYNC_HMAC_SECRET?.trim())
   );
 }
+
+/**
+ * Le BOUTON et le geste, sur le site : il faut en plus que la réception du réseau soit ouverte, sinon
+ * l'accusé du CRM est refusé (503). Réglage posé sur le site seulement : l'envoi (worker) ne le lit pas.
+ */
+export function gesteTransmissionOuvert(): boolean {
+  return transmissionPossible() && process.env.CRM_INBOUND_RESEAU_ENABLED === "true";
+}

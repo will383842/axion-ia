@@ -21,6 +21,7 @@ import {
   marquerEnvoyee,
   noterEssai,
   reserverEnvoi,
+  RETENUE,
   transmissionsAEnvoyer,
   type TransmissionAEnvoyer,
 } from "@/features/apporteurs-reseau/carnet/transmission";
@@ -135,7 +136,7 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
     const prise = await reserverEnvoi(ligne, new Date());
     if (!prise) continue;
     if (prise === "bloquee" || (await opposee(corps))) {
-      await marquerEnvoyee(ligne.id, "opposee", new Date());
+      await marquerEnvoyee(ligne.id, RETENUE, new Date());
       bilan.retenues += 1;
       continue;
     }

@@ -21,7 +21,7 @@ import {
   suiviDesTransmissions,
   type SuiviTransmission,
 } from "@/features/apporteurs-reseau/carnet/transmission";
-import { transmissionPossible } from "@/features/apporteurs-reseau/interrupteur-carnet";
+import { gesteTransmissionOuvert } from "@/features/apporteurs-reseau/interrupteur-carnet";
 import { LONGUEUR_NOM, LONGUEUR_VILLE } from "@/features/apporteurs-reseau/ma-liste";
 
 import { EtatVide } from "../blocs/EtatVide";
@@ -167,15 +167,17 @@ function Transmettre({
     ? null
     : suivi.etat === "attente"
       ? T.attente
-      : suivi.etat === "pris"
-        ? T.prisEnCompte
-        : `${T.transmisLe} ${JOUR.format(suivi.le)}`;
+      : suivi.etat === "echec"
+        ? T.echec
+        : suivi.etat === "pris"
+          ? T.prisEnCompte
+          : `${T.transmisLe} ${JOUR.format(suivi.le)}`;
   return (
     <>
       {ligneSuivi ? (
         <>
           <p className="bg-sand rounded-xl px-3 py-1 font-bold">{ligneSuivi}</p>
-          <p className="text-fg-soft">{T.copieGardee}</p>
+          {suivi?.dejaParti ? <p className="text-fg-soft">{T.copieGardee}</p> : null}
         </>
       ) : null}
       {suivi?.identique ? null : !contenu ? (
@@ -245,7 +247,7 @@ export async function VueCarnet({
   }
   // Éteint : aucune lecture, et l'écran reste celui du carnet seul.
   let suivis: Map<string, SuiviTransmission> | null = null;
-  if (carnet && transmissionPossible()) {
+  if (carnet && gesteTransmissionOuvert()) {
     try {
       suivis = await suiviDesTransmissions(
         id,

@@ -15,13 +15,15 @@ import { prisma } from "@/lib/prisma";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
 import { idsApporteursHorsEssai } from "../dossiers-essai-lecture";
-import { transmissionPossible } from "../interrupteur-carnet";
+import { gesteTransmissionOuvert } from "../interrupteur-carnet";
 
 import { contenuATransmettre, type ContenuTransmis } from "./contenu-transmis";
 import { PREFIXE_SUJET } from "./retours-crm";
 import { lireCarnet } from "./service";
 
 export const PLAFOND_PAR_JOUR = 50;
+/** Sous ce délai, la même copie redemandée est le même geste (double clic) : même réponse. */
+export const DOUBLE_CLIC_MS = 10_000;
 export const VERSION_INFORMATION = "information-article-14/v5";
 
 export type RefusTransmission =
@@ -44,7 +46,7 @@ export async function transmettreContact(
   atteste: boolean,
   maintenant: Date = new Date(),
 ): Promise<Transmission> {
-  if (!transmissionPossible()) return "indisponible";
+  if (!gesteTransmissionOuvert()) return "indisponible";
   if (!atteste) return "attestation";
   // Uniquement SON carnet, lignes actives : la personne d'un autre est introuvable.
   for (const e of await lireCarnet(apporteurId)) {
@@ -84,17 +86,25 @@ async function figer(
   return prisma.$transaction(async (tx) => {
     // Un geste à la fois par apporteur : le plafond et le doublon se comptent sans course.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteur-transmission:${apporteurId}`}))`;
+    // Fiche verrouillée : un effacement en même temps attend, puis vide aussi cette copie.
+    await tx.$queryRaw`SELECT id FROM apporteur_liste_interlocuteurs WHERE id = ${personneId}::uuid FOR UPDATE`;
     const fiche = await tx.apporteurListeInterlocuteur.findFirst({
       where: { id: personneId, apporteurId, effaceLe: null },
       select: { bloqueLe: true },
     });
     if (!fiche) return "indisponible";
     if (fiche.bloqueLe) return "bloque";
-    const meme = await tx.apporteurTransmission.findFirst({
-      where: { apporteurId, interlocuteurId: personneId, empreinte, effaceLe: null },
-      select: { id: true },
+    // Comparée à la DERNIÈRE seulement : une correction annulée (A, puis B, puis A) doit pouvoir repartir.
+    const derniere = await tx.apporteurTransmission.findFirst({
+      where: { apporteurId, interlocuteurId: personneId, effaceLe: null, etat: { not: "retiree" } },
+      orderBy: [{ creeLe: "desc" }, { id: "desc" }],
+      select: { empreinte: true, creeLe: true },
     });
-    if (meme) return "dejaTransmis";
+    if (derniere?.empreinte === empreinte) {
+      return maintenant.getTime() - derniere.creeLe.getTime() < DOUBLE_CLIC_MS
+        ? "transmis"
+        : "dejaTransmis";
+    }
     // Les transmissions effacées comptent aussi : effacer ne rend pas de place.
     const duJour = await tx.apporteurTransmission.count({
       where: { apporteurId, creeLe: { gt: new Date(maintenant.getTime() - 86_400_000) } },
@@ -119,16 +129,35 @@ async function figer(
 }
 
 export interface SuiviTransmission {
-  readonly etat: "attente" | "transmis" | "pris";
+  /** `echec` : refus définitif du canal (jamais une opposition), la ligne ne repart plus. */
+  readonly etat: "attente" | "echec" | "transmis" | "pris";
   readonly le: Date;
   /** La fiche n'a pas changé depuis : rien à retransmettre. */
   readonly identique: boolean;
+  /** Une copie de cette personne est déjà partie : effacer ici ne la retire pas. */
+  readonly dejaParti: boolean;
 }
+
+const JOUR_PARIS = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" });
+const HEURE_PARIS = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Paris",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+/**
+ * Transmission retenue par le site : le CRM ne l'a pas reçue, son accusé ne viendra jamais. Elle se lit
+ * « pris en compte » au moment où il serait venu (le lendemain matin, comme toutes les autres).
+ */
+const accuseSerait = (envoyeeLe: Date, maintenant: Date) =>
+  JOUR_PARIS.format(maintenant) > JOUR_PARIS.format(envoyeeLe) &&
+  (Number(HEURE_PARIS.format(maintenant)) >= 7 ||
+    maintenant.getTime() - envoyeeLe.getTime() > 2 * 86_400_000);
 
 /** La dernière transmission de chaque personne du carnet de CET apporteur. */
 export async function suiviDesTransmissions(
   apporteurId: string,
   contenus: ReadonlyMap<string, ContenuTransmis | null>,
+  maintenant: Date = new Date(),
 ): Promise<Map<string, SuiviTransmission>> {
   const lignes = await prisma.apporteurTransmission.findMany({
     where: { apporteurId, effaceLe: null, etat: { not: "retiree" } },
@@ -139,16 +168,27 @@ export async function suiviDesTransmissions(
       etat: true,
       creeLe: true,
       envoyeeLe: true,
+      dernierCode: true,
     },
   });
   const suivi = new Map<string, SuiviTransmission>();
   for (const l of lignes) {
     if (!l.interlocuteurId) continue;
     const contenu = contenus.get(l.interlocuteurId);
+    const pris =
+      l.etat === "prise_en_compte" ||
+      (l.dernierCode === RETENUE && l.envoyeeLe !== null && accuseSerait(l.envoyeeLe, maintenant));
     suivi.set(l.interlocuteurId, {
-      etat: l.etat === "prise_en_compte" ? "pris" : l.etat === "envoyee" ? "transmis" : "attente",
+      etat: pris
+        ? "pris"
+        : l.etat === "envoyee"
+          ? "transmis"
+          : l.dernierCode?.startsWith(FIGEE)
+            ? "echec"
+            : "attente",
       le: l.envoyeeLe ?? l.creeLe,
       identique: Boolean(contenu) && empreinteDe(contenu!) === l.empreinte,
+      dejaParti: l.envoyeeLe !== null || (suivi.get(l.interlocuteurId)?.dejaParti ?? false),
     });
   }
   return suivi;
@@ -168,6 +208,8 @@ export interface TransmissionAEnvoyer {
 export const ATTENTE_PLAFOND_MS = 60 * 60 * 1000;
 /** Préfixe d'un `dernier_code` définitif : la ligne ne repart plus. */
 export const FIGEE = "fige_";
+/** `dernier_code` d'une ligne close sans envoi : la personne s'est opposée avant. */
+export const RETENUE = "retenue";
 
 /**
  * Les transmissions qui peuvent partir : apporteur contresigné, ni résilié, ni effacé, hors dossiers
@@ -255,7 +297,13 @@ export async function reserverEnvoi(
 export async function marquerEnvoyee(id: string, code: string, maintenant: Date): Promise<void> {
   await prisma.apporteurTransmission.updateMany({
     where: { id, etat: "a_envoyer", effaceLe: null },
-    data: { etat: "envoyee", envoyeeLe: maintenant, dernierCode: code.slice(0, 32) },
+    data: {
+      etat: "envoyee",
+      envoyeeLe: maintenant,
+      dernierCode: code.slice(0, 32),
+      // Personne opposée : le contrat du CRM (§ 4) demande de ne plus garder que le strict nécessaire.
+      ...(code === RETENUE || code === "opposee" ? { chargeChiffree: "[effacé]" } : {}),
+    },
   });
 }
 

@@ -6,7 +6,7 @@
  */
 // @vitest-environment node
 
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,13 +37,16 @@ import {
 } from "@/features/apporteurs-reseau/carnet/service";
 import { lireSujetTransmission } from "@/features/apporteurs-reseau/carnet/retours-crm";
 import {
+  DOUBLE_CLIC_MS,
   PLAFOND_PAR_JOUR,
+  suiviDesTransmissions,
   transmettreContact,
 } from "@/features/apporteurs-reseau/carnet/transmission";
+import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { parseInboundPayload } from "@/server/crm-sync/inbound";
+import { parseInboundPayload, processInboundEvent } from "@/server/crm-sync/inbound";
 import { balayerTransmissionsReseau } from "@/server/crm-sync/reseau-transmission";
 
 const essai = randomUUID().slice(0, 8);
@@ -53,6 +56,7 @@ const REGLAGES = {
   CRM_SYNC_ENABLED: "true",
   CRM_SYNC_RESEAU_ENABLED: "true",
   SITE_SYNC_HMAC_SECRET: "z".repeat(40),
+  CRM_INBOUND_RESEAU_ENABLED: "true",
 } as const;
 
 interface Envoi {
@@ -104,6 +108,10 @@ const lignes = (interlocuteurId: string) =>
 
 const passer = () => balayerTransmissionsReseau(new Date());
 
+/** Le même geste refait plus tard, hors de la fenêtre du double clic. */
+const redemander = (apporteurId: string, personneId: string) =>
+  transmettreContact(apporteurId, personneId, true, new Date(Date.now() + DOUBLE_CLIC_MS + 1000));
+
 beforeAll(async () => {
   a = await apporteur("Alpha");
   b = await apporteur("Beta");
@@ -148,7 +156,10 @@ describe("le geste", () => {
     const email = `p2-${essai}@exemple.test`;
     const p = await contact(a, { nom: "Figée", email, telephone: "06 11 22 33 44" });
     expect(await transmettreContact(a, p, true)).toBe("transmis");
-    expect(await transmettreContact(a, p, true)).toBe("dejaTransmis");
+    // Double clic : même réponse, rien de plus ; plus tard : déjà transmis.
+    expect(await transmettreContact(a, p, true)).toBe("transmis");
+    expect(await redemander(a, p)).toBe("dejaTransmis");
+    expect(await lignes(p)).toHaveLength(1);
     const [t] = await lignes(p);
     expect(t!.chargeChiffree).not.toContain(email);
     await modifierPersonne(a, p, { nom: "Autre", email: "autre@exemple.test" });
@@ -286,6 +297,11 @@ describe("l'envoi", () => {
     await passer();
     expect(envois).toHaveLength(1);
     expect((await lignes(p))[0]).toMatchObject({ etat: "a_envoyer", dernierCode: "fige_422" });
+    // L'écran ne dit pas « en attente » sans fin, ni que quelque chose est parti.
+    expect((await suiviDesTransmissions(a, new Map())).get(p)).toMatchObject({
+      etat: "echec",
+      dejaParti: false,
+    });
     const q = await contact(b, { nom: "Attend", email: `q-${essai}@exemple.test` });
     await transmettreContact(b, q, true);
     reponse = () => new Response(JSON.stringify({ erreur: "plafond" }), { status: 429 });
@@ -304,7 +320,11 @@ describe("l'envoi", () => {
     });
     await passer();
     expect(envois).toHaveLength(0);
-    expect((await lignes(p))[0]).toMatchObject({ etat: "envoyee", dernierCode: "opposee" });
+    expect((await lignes(p))[0]).toMatchObject({
+      etat: "envoyee",
+      dernierCode: "retenue",
+      chargeChiffree: "[effacé]",
+    });
   });
 
   it("apporteur résilié, ou fiche effacée : rien ne part", async () => {
@@ -323,5 +343,135 @@ describe("l'envoi", () => {
     await passer();
     expect(parti).toBe(0);
     expect((await lignes(q))[0]).toMatchObject({ chargeChiffree: "[effacé]", etat: "retiree" });
+  });
+});
+
+describe("relecture 5443-A", () => {
+  const sha = (v: string) => createHash("sha256").update(v).digest("hex");
+
+  it("huit clics en même temps : une seule copie, un seul envoi", async () => {
+    const p = await contact(a, { nom: "Clics", email: `cl-${essai}@exemple.test` });
+    const r = await Promise.all(Array.from({ length: 8 }, () => transmettreContact(a, p, true)));
+    expect(r.filter((x) => x === "transmis")).toHaveLength(8);
+    expect(await lignes(p)).toHaveLength(1);
+    await passer();
+    expect(envois).toHaveLength(1);
+  });
+
+  it("rafale : jamais plus de 50, même en parallèle", async () => {
+    const x = await apporteur("Rafale");
+    const ps = [];
+    for (let i = 0; i < 55; i++)
+      ps.push(await contact(x, { nom: `R${i}`, email: `ra${i}-${essai}@exemple.test` }));
+    const r = await Promise.all(ps.map((p) => transmettreContact(x, p, true)));
+    expect(r.filter((v) => v === "transmis")).toHaveLength(PLAFOND_PAR_JOUR);
+    await prisma.apporteurTransmission.updateMany({
+      where: { apporteurId: x },
+      data: { etat: "retiree" },
+    });
+  });
+
+  it("effacer pendant le geste : aucune copie ne survit", async () => {
+    for (let i = 0; i < 100; i++) {
+      const p = await contact(a, { nom: "Course", email: `co${i}-${essai}@exemple.test` });
+      await prisma.apporteurTransmission.updateMany({
+        where: { apporteurId: a },
+        data: { creeLe: new Date(0) },
+      });
+      await Promise.all([
+        transmettreContact(a, p, true),
+        new Promise((r) => setTimeout(r, i % 12)).then(() => effacerPersonne(a, p)),
+      ]);
+      expect((await lignes(p)).filter((t) => t.effaceLe === null)).toHaveLength(0);
+    }
+  }, 60_000);
+
+  it("correction annulée (A, B, puis A) : la dernière version repart", async () => {
+    const [un, deux] = [`ab1-${essai}@exemple.test`, `ab2-${essai}@exemple.test`];
+    const p = await contact(b, { nom: "Retour", email: un });
+    expect(await transmettreContact(b, p, true)).toBe("transmis");
+    await modifierPersonne(b, p, { nom: "Retour", email: deux });
+    expect(await transmettreContact(b, p, true)).toBe("transmis");
+    await modifierPersonne(b, p, { nom: "Retour", email: un });
+    expect(await transmettreContact(b, p, true)).toBe("transmis");
+    expect(await redemander(b, p)).toBe("dejaTransmis");
+  });
+
+  it("réponse « opposee » : la copie est vidée, l'écran ne change pas", async () => {
+    const p = await contact(a, { nom: "Refus", email: `re-${essai}@exemple.test` });
+    await transmettreContact(a, p, true);
+    reponse = recu("opposee");
+    await passer();
+    expect((await lignes(p))[0]).toMatchObject({ etat: "envoyee", chargeChiffree: "[effacé]" });
+    expect((await suiviDesTransmissions(a, new Map())).get(p)?.etat).toBe("transmis");
+  });
+
+  it("retenue par le site (registre) : se lit « pris en compte » le lendemain, comme les autres", async () => {
+    const email = `rg-${essai}@exemple.test`;
+    const p = await contact(a, { nom: "Registre", email });
+    await transmettreContact(a, p, true);
+    await prisma.emailOpposition.create({
+      data: { emailHash: hashEmailForLookup(email)!, source: "essai" } as never,
+    });
+    await passer();
+    expect(envois).toHaveLength(0);
+    const { envoyeeLe } = (await lignes(p))[0]!;
+    const lire = async (le: Date) => (await suiviDesTransmissions(a, new Map(), le)).get(p)?.etat;
+    expect(await lire(envoyeeLe!)).toBe("transmis");
+    expect(await lire(new Date(envoyeeLe!.getTime() + 3 * 86_400_000))).toBe("pris");
+  });
+
+  it("adresse changée après l'envoi : le refus et l'effacement suivent la copie", async () => {
+    const [avant, apres] = [`av-${essai}@exemple.test`, `ap-${essai}@exemple.test`];
+    const p = await contact(a, { nom: "Change", email: avant });
+    await transmettreContact(a, p, true);
+    await passer();
+    await modifierPersonne(a, p, { nom: "Change", email: apres });
+    await processInboundEvent({
+      event_id: randomUUID(),
+      event_type: "consent_optout",
+      email_hash: sha(avant),
+      subject_ref: `site:transmission:${(await lignes(p))[0]!.id}`,
+      scope: "business",
+      origin: "crm",
+      occurred_at: new Date().toISOString(),
+    });
+    expect(
+      await prisma.emailOpposition.count({ where: { emailHash: hashEmailForLookup(avant)! } }),
+    ).toBe(1);
+    await viderListeEtCarnet({ emailHash: hashEmailForLookup(avant)! });
+    expect((await lignes(p))[0]).toMatchObject({ chargeChiffree: "[effacé]", etat: "retiree" });
+  });
+
+  it("effacement demandé par l'apporteur : rien de lui ne part", async () => {
+    const x = await apporteur("Ecarte");
+    const p = await contact(x, { nom: "N", email: `ec-${essai}@exemple.test` });
+    await transmettreContact(x, p, true);
+    await prisma.emailOpposition.create({
+      data: {
+        emailHash: hashEmailForLookup(`tr-Ecarte-${essai}@exemple.test`)!,
+        source: "essai",
+        effacementDemandeLe: new Date(),
+      } as never,
+    });
+    let parti = 0;
+    vi.stubGlobal("fetch", async (_u: string, init: RequestInit) => {
+      if (String(init.body).includes(x)) parti++;
+      return recu("queued")();
+    });
+    await passer();
+    expect(parti).toBe(0);
+    expect((await lignes(p))[0]).toMatchObject({ etat: "a_envoyer", essais: 0 });
+  });
+
+  it("non contresigné : rien ne part ; réception fermée : aucun geste", async () => {
+    const x = await apporteur("Attente");
+    const p = await contact(x, { nom: "N", email: `nc-${essai}@exemple.test` });
+    await transmettreContact(x, p, true);
+    await prisma.apporteurReseau.update({ where: { id: x }, data: { signeParSocieteAt: null } });
+    await passer();
+    expect((await lignes(p))[0]).toMatchObject({ etat: "a_envoyer", essais: 0 });
+    delete process.env["CRM_INBOUND_RESEAU_ENABLED"];
+    expect(await transmettreContact(x, p, true)).toBe("indisponible");
   });
 });

@@ -52,13 +52,14 @@ export const TEXTES_CARNET = {
   confirmerTransmission: "Transmettre",
   sansMoyen: "Pour transmettre cette personne, ajoutez son e-mail ou son téléphone.",
   attente: "Envoi en attente, rien à refaire.",
+  echec: "L'envoi n'a pas abouti. Notre équipe est prévenue.",
   transmisLe: "Transmis le",
   prisEnCompte: "Pris en compte",
   copieGardee:
     "Retirer ou effacer cette fiche ici ne retire pas ce que vous avez déjà transmis à Axion-IA.com.",
 
   reponses: {
-    transmis: "Contact transmis.",
+    transmis: "C'est noté : ce contact va partir.",
     attestation: "Cochez la case avant de transmettre.",
     sansMoyen: "Ajoutez un e-mail ou un téléphone avant de transmettre.",
     bloque: "Ce contact ne peut plus être transmis.",
