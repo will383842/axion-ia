@@ -30,7 +30,7 @@ describe("palette ⌘K et console V10 (IMP-17)", () => {
     const { join } = await import("node:path");
     const racine = join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]");
     expect(readFileSync(join(racine, "AdminCommandPalette.tsx"), "utf8")).toMatch(
-      /buildAdminNav\(adminPrefix, \{ apporteursV10 \}\)/,
+      /buildAdminNav\(adminPrefix, \{ apporteursV10, emailsNonRanges \}\)/,
     );
     // Lot 6-D : le layout ajoute au passage ce que le rôle peut ouvrir ; la même valeur sert au rail.
     const layout = readFileSync(join(racine, "layout.tsx"), "utf8");
