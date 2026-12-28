@@ -80,6 +80,7 @@
   border-radius: 50%;
   background: currentColor;
   color: transparent;
+  overflow-wrap: anywhere;
 }
 .p27 .aa .aa-ap-menu .aa-ap-ici {
   background: var(--color-terracotta-on-mocha);

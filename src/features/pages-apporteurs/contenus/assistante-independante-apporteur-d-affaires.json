@@ -5,6 +5,7 @@
   "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com.",
   "h1": "Assistante indépendante : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
+  "accroche": "Vous voyez de près les tâches qui débordent chez vos clients, sans pouvoir leur proposer de vraie solution jusqu'ici.",
   "reponse": "Oui, avec un SIREN actif. Vous voyez de près les tâches qui reviennent chaque semaine : c'est un bon point de départ pour présenter une entreprise.",
   "chapo": "La page s'adresse à vous, assistante ou assistant, secrétaire externalisée, office manager en mission.",
   "fil": "Assistante indépendante",
@@ -226,6 +227,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et si vos observations ouvraient une porte ?",
+    "accent": "une porte",
+    "espace": "Entre deux comptes rendus, votre espace permet de déclarer le dirigeant d'accord, avec l'établissement que vous connaissez de près.",
+    "pageWeb": "Avec une page web à votre nom, cette recommandation se distingue clairement de vos prestations d'assistance facturées au même dirigeant.",
+    "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter cette journée dédiée."
+  },
   "premierClient": {
     "intertitre": "Lequel de vos clients choisir d'abord ?",
     "accent": "vos clients",

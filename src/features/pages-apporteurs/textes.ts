@@ -6,7 +6,6 @@ import {
   LIGNE_LIEU,
   MENTION_EXEMPLE,
   PASTILLES,
-  REASSURANCES,
   SOUS_BOUTON,
   motsDesApercus,
 } from "./apercus/mots";
@@ -21,12 +20,9 @@ import {
   ligneParrainage,
   mentionPaliers,
   mentionReperes,
-  reperes,
   ETAPES_DU_FLYER,
   ETIQUETTES_FORMULE,
-  FLYERS,
   NOTE_DES_FLYERS,
-  PISTES,
   TEMPS_DU_CHALLENGE,
   textePalier,
 } from "./formules";
@@ -37,14 +33,6 @@ export interface Zone {
   textes: string[];
   /** Constantes de la zone que le contrôle des mots ne lit pas (elles ne viennent d'aucun contenu). */
   exemptes?: string[];
-}
-
-/**
- * La page a reçu les textes de la nouvelle trame (lot D) : ses zones portent les blocs neufs. Sans eux, les zones
- * restent celles de la trame en ligne. La branche « sans » tombe avec le lot C et la migration.
- */
-export function trameEnvie(page: PageApporteur): boolean {
-  return page.accroche !== undefined || page.vitrine !== undefined;
 }
 
 /** Champs qui ne s'affichent pas. */
@@ -73,35 +61,22 @@ function chaines(v: unknown, sortie: string[]): void {
   }
 }
 
-function textesReperes(c: ChiffresPages): string[] {
-  return [...reperes(c).map((r) => `${r.fort} ${r.texte}`), mentionReperes(c)];
-}
-
-/** Les flyers : trame en ligne (titres et pistes affichés), ou nouvelle trame (étapes et note seules). */
-function textesDesFlyers(envie: boolean): string[] {
-  const commun = [...ETAPES_DU_FLYER, NOTE_DES_FLYERS];
-  return envie ? commun : [...FLYERS.map((f) => f.titre), ...PISTES, ...commun];
-}
-
 /** Phrases communes retirées même au milieu d'un texte. */
 function communs(c: ChiffresPages): string[] {
-  return [
-    ...textesReperes(c),
-    formuleLongue(c),
-    formuleCourte(c),
-    ...conditions(c),
-    ...TEMPS_DU_CHALLENGE,
-  ].sort((a, b) => b.length - a.length); // les plus longs d'abord : un repère est un morceau de la formule
+  return [formuleLongue(c), formuleCourte(c), ...conditions(c), ...TEMPS_DU_CHALLENGE].sort(
+    (a, b) => b.length - a.length,
+  ); // les plus longs d'abord : un repère est un morceau de la formule
 }
 
 /** Textes communs comptés seulement quand ils sont un texte entier : trop courts pour être découpés dans une phrase. */
 function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
   return new Set([
-    ...textesDesFlyers(false),
+    ...ETAPES_DU_FLYER,
+    NOTE_DES_FLYERS,
+    mentionReperes(c),
     ...PASTILLES(c),
     SOUS_BOUTON,
     LIGNE_LIEU,
-    ...REASSURANCES,
     ...motsDesApercus(),
     MENTION_EXEMPLE,
     ligneParrainage(),
@@ -110,17 +85,18 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
 }
 
 export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
-  const envie = trameEnvie(page);
   const haut = [
     page.h1,
     ...(page.accroche ? [page.accroche] : []),
     page.reponse,
     ...(page.chapo ? [page.chapo] : []),
     ...(page.illustration.mots ?? []),
-    ...(envie ? [...PASTILLES(c), mentionReperes(c), SOUS_BOUTON, LIGNE_LIEU] : []),
+    ...PASTILLES(c),
+    mentionReperes(c),
+    SOUS_BOUTON,
+    LIGNE_LIEU,
   ];
   const z: Zone[] = [{ nom: "haut", textes: haut }];
-  if (!envie) z.push({ nom: "reperes", textes: textesReperes(c) });
   for (const s of page.sections) {
     const t: string[] = [s.intertitre, ...(s.chapo ? [s.chapo] : [])];
     const b = s.bloc;
@@ -158,7 +134,7 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     });
   }
   if (page.challenges) {
-    const parrainage = envie && PARRAINAGE_AFFICHE ? [ligneParrainage()] : [];
+    const parrainage = PARRAINAGE_AFFICHE ? [ligneParrainage()] : [];
     z.push({
       nom: "challenges",
       textes: [
@@ -174,7 +150,7 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     const p = page.premierClient;
     z.push({
       nom: "premier-client",
-      textes: [p.intertitre, p.connaissances, p.visites, ...textesDesFlyers(envie)],
+      textes: [p.intertitre, p.connaissances, p.visites, ...ETAPES_DU_FLYER, NOTE_DES_FLYERS],
     });
   }
   if (page.faitMetier) z.push({ nom: "fait-metier", textes: [page.faitMetier.texte] });
@@ -189,7 +165,7 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
   }
   z.push({
     nom: "appel",
-    textes: [page.appel.intertitre, page.appel.texte, ...(envie ? REASSURANCES : [])],
+    textes: [page.appel.intertitre, page.appel.texte],
   });
   return z;
 }
