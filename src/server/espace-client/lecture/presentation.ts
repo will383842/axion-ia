@@ -29,8 +29,15 @@ const DROIT: Readonly<Record<FamilleVisible, FamillePiece>> = {
   factures: "devis_factures",
   conventions: "conventions",
   attestations: "certificats",
+  livrables: "documents_projet",
 };
-const ORDRE: readonly FamilleVisible[] = ["devis", "factures", "conventions", "attestations"];
+const ORDRE: readonly FamilleVisible[] = [
+  "devis",
+  "factures",
+  "conventions",
+  "attestations",
+  "livrables",
+];
 
 export const famillesVisibles: FamillesVisibles = (role: RoleEspaceClient) =>
   ORDRE.filter((f) => peutVoir(role, DROIT[f]));
@@ -73,6 +80,7 @@ const TITRES: Readonly<Record<TypePiece, { readonly nu: string; readonly article
     nu: "Certificat de réalisation",
     article: "le certificat de réalisation",
   },
+  document_projet: { nu: "Compte rendu", article: "le compte rendu" },
 };
 
 const JOUR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
@@ -90,15 +98,19 @@ function etatDe(p: PieceVue): DocumentClient["etat"] {
 export const versDocumentClient: VersDocumentClient = (p) => {
   const { nu, article } = TITRES[p.type];
   const annulee = p.type === "facture" && p.statut === "annulee" ? ", annulée" : "";
-  const numero = `N°\u00a0${p.numero}${annulee}`;
+  const date = JOUR.format(p.date);
+  // Un document de projet n'a pas de numéro : sa date d'envoi le distingue.
+  const projet = p.type === "document_projet";
+  const suite = projet ? `du ${date}` : `N°\u00a0${p.numero}${annulee}`;
   const etat = etatDe(p);
   const href = cheminPiece(p);
   return {
     cle: `${p.genre}:${p.id}`,
     famille: p.famille,
-    titre: `${nu} ${numero}`,
-    titreAvecArticle: `${article} ${numero}`,
-    date: JOUR.format(p.date),
+    titre: `${nu} ${suite}`,
+    titreAvecArticle: `${article} ${suite}`,
+    format: p.format,
+    ...(projet ? {} : { date }),
     ...(p.prestation ? { prestation: p.prestation.libelle } : {}),
     ...(etat ? { etat } : {}),
     ...(p.servable ? { hrefLecture: href, hrefTelechargement: lienTelechargement(href) } : {}),

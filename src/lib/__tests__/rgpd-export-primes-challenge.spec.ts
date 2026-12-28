@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   versements: [] as Array<Record<string, unknown>>,
   lots: [] as Array<Record<string, unknown>>,
   accords: [] as Array<Record<string, unknown>>,
+  decisions: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -54,6 +55,10 @@ vi.mock("@/lib/prisma", () => ({
         m.accords.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => a.select[k]))),
     },
     challengeApporteur: { findMany: async () => [{ id: "ch-1", titre: "Essai de mars" }] },
+    challengeDecisionJournee: {
+      findMany: async ({ where }: { where: { apporteurId: string } }) =>
+        where.apporteurId ? m.decisions : [],
+    },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -106,6 +111,36 @@ describe("export : primes de challenge", () => {
     ]);
   });
 
+  it("une prime de présentation le dit, sans identifier l'autre personne", async () => {
+    const autre = "22222222-2222-4222-8222-222222222222";
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      const ligne = { ...ancienne, presenteId: autre };
+      return [Object.fromEntries(Object.entries(ligne).filter(([k]) => a.select[k]))];
+    });
+    const lues = await primes();
+    expect(lues).toEqual([
+      {
+        statut: "a_valider",
+        creeLe: le,
+        nature: "prime de présentation",
+      },
+    ]);
+    expect(JSON.stringify(lues)).not.toContain(autre);
+  });
+
+  it("une prime corrigée à la main rend son montant, la nature, le motif et la date", async () => {
+    const correction = {
+      montantCorrigeHtCents: 15_000,
+      correctionCode: "erreur_calcul",
+      correctionMotif: "Motif d'essai",
+    };
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      const ligne = { ...ancienne, ...correction, corrigeeAt: le };
+      return [Object.fromEntries(Object.entries(ligne).filter(([k]) => a.select[k]))];
+    });
+    expect(await primes()).toEqual([expect.objectContaining({ ...correction, corrigeeLe: le })]);
+  });
+
   it("ses versements : niveau, montant, statut et date ; absents quand il n'y en a aucun", async () => {
     m.primes.mockResolvedValue([ancienne]);
     const lire = async () =>
@@ -128,6 +163,16 @@ describe("export : primes de challenge", () => {
       expect.objectContaining({ adresseLivraison: "1 rue d'Essai", preuveRemise: "bon 12" }),
     ]);
     m.lots = [];
+  });
+
+  it("ses Journées décidées à la main ; absentes quand il n'y en a aucune", async () => {
+    m.primes.mockResolvedValue([ancienne]);
+    const lire = async () =>
+      (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.decisionsJourneesChallenge;
+    expect(await lire()).toBeUndefined();
+    m.decisions = [{ decision: "ecarter", journees: 1, motif: "Motif d'essai", decideeAt: le }];
+    expect(await lire()).toEqual(m.decisions);
+    m.decisions = [];
   });
 
   it("colonnes des paliers absentes de la base (P2022) : les primes sortent sans elles", async () => {

@@ -22,6 +22,7 @@ import {
   titresDesPrimes,
 } from "./prime-challenge";
 import {
+  echeancesFigees,
   piecesFigees,
   piecesFigeesDisponible,
   regimeApplicableAu,
@@ -769,6 +770,8 @@ export interface CommissionVue {
    * et l'alerte « à virer ») : le délai de 30 jours en part. Lu pour les lignes facturées.
    */
   paiementIntegralAt: Date | null;
+  /** Échéance figée sur la pièce (art. 5.4), sinon `null`. */
+  echeanceFigee?: Date | null;
   /** Date d'émission de l'autofacture (`autofactureEmiseAt`, repli sur la dernière écriture). */
   emissionAt: Date;
 }
@@ -810,6 +813,9 @@ export async function lireCommissions(
   const integral = aIntegrer.length
     ? await paiementsIntegrauxParFacture(aIntegrer)
     : new Map<string, Date | null>();
+  const figees = await echeancesFigees(
+    lignes.map((l) => l.autofactureNumero).filter((n): n is string => !!n),
+  );
   return lignes.map((l) => ({
     id: l.id,
     apporteurId: l.apporteurId,
@@ -839,6 +845,9 @@ export async function lireCommissions(
     creeAt: l.creeAt,
     encaisseeAt: paye.get(l.factureId) ?? l.creeAt,
     paiementIntegralAt: integral.get(l.factureId) ?? null,
+    ...(figees.has(l.autofactureNumero ?? "")
+      ? { echeanceFigee: figees.get(l.autofactureNumero ?? "")! }
+      : {}),
     emissionAt: l.autofactureEmiseAt ?? l.majAt,
   }));
 }
@@ -1033,6 +1042,8 @@ export async function genererPdfAutofacture(e: {
    * PDF du vainqueur (PR 2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
    */
   tentative?: string;
+  /** Échéance figée d'une facture retardée (art. 5.4) ; absente : calcul habituel. */
+  echeanceFigee?: Date | null;
 }): Promise<{
   r2Key: string;
   /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
@@ -1102,6 +1113,7 @@ export async function genererPdfAutofacture(e: {
       dateEmission: e.maintenant ?? new Date(),
       // L'échéance part du paiement intégral le plus ancien ; la date de prestation, de chaque commande.
       paiementIntegral: dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null,
+      ...(e.echeanceFigee ? { echeanceFigee: e.echeanceFigee } : {}),
       apporteur: {
         nom: [decryptPii(apporteur.prenom), decryptPii(apporteur.nom)].filter(Boolean).join(" "),
         denomination: apporteur.denomination,

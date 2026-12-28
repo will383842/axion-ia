@@ -85,7 +85,10 @@ export function DepotPiece({
   moisAnnee,
   photosMobile = false,
   corps18 = false,
+  attenteLisible = false,
 }: {
+  /** Le dépôt en attente garde un contraste lisible (sans `opacity`), texte à la taille d'origine. */
+  attenteLisible?: boolean;
   /** Nouvel espace apporteur : textes en 18 px, et un dépôt en attente qui ne pâlit pas. */
   corps18?: boolean;
   action: ActionDepotPiece;
@@ -131,7 +134,7 @@ export function DepotPiece({
   // Nouvel espace : les boutons seuls disent l'attente (bordure et texte neutres), l'aide reste lisible.
   const enAttente = !bloque
     ? ""
-    : corps18
+    : corps18 || attenteLisible
       ? "pointer-events-none [&_label]:border-border-strong [&_label]:text-fg-soft"
       : "pointer-events-none opacity-60";
 

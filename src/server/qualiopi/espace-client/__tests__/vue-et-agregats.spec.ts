@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { moyenneAgregee, restituerPresence, SEUIL_AGREGAT } from "../agregats";
+import {
+  moyenneAgregee,
+  restituerPresence,
+  restituerSatisfaction,
+  SEUIL_AGREGAT,
+  type LigneFigee,
+} from "../agregats";
 import { construirePerimetre } from "../perimetre-espace-client";
 import {
   assemblerPrestations,
@@ -15,12 +21,15 @@ import {
   APRES,
   AVANT,
   B,
+  E,
+  FUSION_C,
   FUSION_D,
   FUSION_F,
   inscription,
   INSCRIPTIONS,
   INTER,
   INTRA_A,
+  INTRA_E_APRES,
   type SessionJeu,
 } from "./jeu-d-essai.spec-util";
 
@@ -37,14 +46,53 @@ describe("seuil d'agrégat", () => {
   it("5 inscrits dont 4 mesurés : rien", () => {
     expect(moyenneAgregee([80, 80, 80, 80, null])).toEqual({ publiable: false });
   });
+});
 
-  it("présence : phrase seule sous le seuil, taux au-dessus, rien avant la fin", () => {
-    expect(restituerPresence("realisee", [100, 0])).toEqual({
+const ligne = (plus: Partial<LigneFigee> = {}): LigneFigee => ({
+  clientId: "A",
+  presencePct: 87,
+  presenceEffectif: 6,
+  satisfactionDixiemes: 43,
+  satisfactionEffectif: 5,
+  publieLe: APRES,
+  ...plus,
+});
+
+describe("chiffres figés", () => {
+  it("publiés : ceux de la ligne, sans calcul", () => {
+    expect(restituerPresence("realisee", ligne())).toEqual({
       phrase: "Formation réalisée",
-      tauxPct: null,
+      taux: { valeur: 87, effectif: 6 },
     });
-    expect(restituerPresence("realisee", [100, 100, 100, 100, 50])?.tauxPct).toBe(90);
-    expect(restituerPresence("en_cours", [100, 100, 100, 100, 50])).toBeNull();
+    expect(restituerSatisfaction("realisee", ligne())).toEqual({ valeur: 4.3, effectif: 5 });
+  });
+
+  it("pas encore publiés : la phrase seule, et rien sur la satisfaction", () => {
+    expect(restituerPresence("realisee", null)).toEqual({
+      phrase: "Formation réalisée",
+      taux: null,
+    });
+    expect(restituerSatisfaction("realisee", null)).toBeUndefined();
+  });
+
+  it("masqués : aucun chiffre, et la satisfaction le dit", () => {
+    const masquee = ligne({
+      presencePct: null,
+      presenceEffectif: null,
+      satisfactionDixiemes: null,
+      satisfactionEffectif: null,
+    });
+    expect(restituerPresence("realisee", masquee)?.taux).toBeNull();
+    expect(restituerSatisfaction("realisee", masquee)).toBeNull();
+    // Une ligne fautive, sous le seuil, ne passe pas non plus.
+    const fautive = ligne({ presenceEffectif: 4, satisfactionEffectif: 4 });
+    expect(restituerPresence("realisee", fautive)?.taux).toBeNull();
+    expect(restituerSatisfaction("realisee", fautive)).toBeNull();
+  });
+
+  it.each(["planifiee", "en_cours", "annulee", "reportee"])("session %s : rien", (statut) => {
+    expect(restituerPresence(statut, ligne())).toBeNull();
+    expect(restituerSatisfaction(statut, ligne())).toBeUndefined();
   });
 });
 
@@ -92,6 +140,7 @@ const session = (s: SessionJeu, plus: Partial<SessionLue> = {}): SessionLue => (
   dateDebut: AVANT,
   dateFin: AVANT,
   inscriptions: INSCRIPTIONS.filter((i) => i.sessionId === s.id),
+  restitutions: [],
   ...plus,
 });
 
@@ -120,14 +169,40 @@ describe("vue prestation", () => {
     expect(assemblerPrestations(P_A, "responsable", sources)).toEqual([]);
   });
 
-  it("le seuil porte sur les inscrits de l'entreprise, pas sur ceux de la session", () => {
-    const deA = Array.from({ length: 4 }, (_, n) => inscription(`a${n}`, INTER, "A"));
-    const deB = Array.from({ length: 5 }, (_, n) => inscription(`b${n}`, INTER, "B"));
-    const sources = { ...VIDE, sessions: [session(INTER, { inscriptions: [...deA, ...deB] })] };
-    const presence = (p: typeof P_A) =>
-      assemblerPrestations(p, "responsable", sources)[0]!.sessions[0]!.presence;
-    expect(presence(P_A)?.tauxPct).toBeNull();
-    expect(presence(P_B)?.tauxPct).toBe(100);
+  it("chaque entreprise ne lit que sa ligne figée ; les taux des inscrits n'y font rien", () => {
+    const restitutions = [ligne(), ligne({ clientId: "B", presencePct: 60 })];
+    const inscriptions = Array.from({ length: 6 }, (_, n) => inscription(`a${n}`, INTER, "A"));
+    const sources = (plus: Partial<SessionLue>) => ({ ...VIDE, sessions: [session(INTER, plus)] });
+    const taux = (p: typeof P_A, plus: Partial<SessionLue>) =>
+      assemblerPrestations(p, "lecteur", sources(plus))[0]!.sessions[0]!.presence?.taux ?? null;
+    expect(taux(P_A, { restitutions })?.valeur).toBe(87);
+    expect(taux(P_B, { restitutions })?.valeur).toBe(60);
+    expect(taux(P_A, { restitutions: restitutions.slice(1) })).toBeNull();
+    expect(taux(P_A, { inscriptions })).toBeNull();
+  });
+
+  it("deux lignes dans le périmètre (fiches fusionnées) : aucun chiffre", () => {
+    const p = construirePerimetre(A, [FUSION_C], null, [])!;
+    const de = (restitutions: LigneFigee[]) =>
+      assemblerPrestations(p, "lecteur", {
+        ...VIDE,
+        sessions: [session(INTRA_A, { restitutions })],
+      })[0]!.sessions[0]!;
+    expect(de([ligne({ clientId: "C" })]).presence?.taux?.valeur).toBe(87);
+    const deux = de([ligne(), ligne({ clientId: "C" })]);
+    expect(deux.presence?.taux).toBeNull();
+    expect(deux.satisfaction).toBeUndefined();
+  });
+
+  it("ligne publiée avant que la fiche soit cette entreprise : aucun chiffre", () => {
+    const p = construirePerimetre(E, [], null, [])!;
+    const de = (publieLe: Date) =>
+      assemblerPrestations(p, "lecteur", {
+        ...VIDE,
+        sessions: [session(INTRA_E_APRES, { restitutions: [ligne({ clientId: "E", publieLe })] })],
+      })[0]!.sessions[0]!.presence?.taux ?? null;
+    expect(de(AVANT)).toBeNull();
+    expect(de(APRES)?.valeur).toBe(87);
   });
 
   it("le devis et le projet d'une autre entreprise ne passent pas par une session inter", () => {
@@ -193,7 +268,7 @@ describe("vue prestation", () => {
     const sources = {
       ...VIDE,
       devis: [devis("d", { statut: "accepte" })],
-      sessions: [session(INTRA_A, { devisId: "d" })],
+      sessions: [session(INTRA_A, { devisId: "d", restitutions: [ligne()] })],
     };
     const lecteur = assemblerPrestations(P_A, "lecteur", sources)[0]!;
     expect(lecteur.devis).toEqual([]);
@@ -201,5 +276,6 @@ describe("vue prestation", () => {
     const facturation = assemblerPrestations(P_A, "facturation", sources)[0]!;
     expect(facturation.devis).toHaveLength(1);
     expect(facturation.sessions[0]!.presence).toBeNull();
+    expect(facturation.sessions[0]!.satisfaction).toBeUndefined();
   });
 });

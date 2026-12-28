@@ -11,7 +11,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 
 import { Coquille } from "../Coquille";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
-import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
+import { PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
@@ -69,7 +69,7 @@ export function VueMesCommissionsV10({
     ...vue.entreprises.flatMap((e) =>
       e.commissions.map((c) => ({ c, cle: `${e.cle}-${c.cle}`, entreprise: e })),
     ),
-    // Une ligne de prime n'existe que facturée et due ou versée : de l'argent réel, toujours montré.
+    // Une ligne de prime n'existe que validée : de l'argent réel, toujours montré.
     ...horsEntreprise.map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
@@ -103,8 +103,12 @@ export function VueMesCommissionsV10({
     if (xs.length <= LIGNES_MONTREES) return cartes(xs);
     const quand = (l: Ligne) =>
       (l.c.verseeLe ?? l.c.factureLe ?? l.entreprise?.presenteeLe)?.getTime() ?? 0;
-    // Jamais repliées : une facture bientôt versée et un montant à déduire, même anciens.
-    const aVoir = (l: Ligne) => l.c.etat === "facturee" || l.c.etat === "reprise_a_deduire";
+    // Jamais repliées : une facture bientôt versée, un montant à déduire, une prime qui attend sa facture.
+    const aVoir = (l: Ligne) =>
+      l.c.etat === "facturee" ||
+      l.c.etat === "reprise_a_deduire" ||
+      l.c.etat === "facture_a_envoyer" ||
+      l.c.etat === "facture_a_controler";
     const tri = [...xs].sort((a, b) => Number(aVoir(b)) - Number(aVoir(a)) || quand(b) - quand(a));
     const recentes = new Set(tri.filter((l, i) => i < LIGNES_MONTREES || aVoir(l)));
     if (recentes.size === xs.length) return cartes(xs);
@@ -225,7 +229,6 @@ export function VueMesCommissionsV10({
           </p>
         ))}
         {releves.length > 0 ? <p className="mt-2 text-[18px]">{A.relevesPhrase}</p> : null}
-        {resilie ? <LienGrille contexte={contexte} /> : null}
       </section>
     </>
   );

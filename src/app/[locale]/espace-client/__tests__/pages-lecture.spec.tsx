@@ -17,6 +17,8 @@ const d = vi.hoisted(() => ({
   maPrestation: vi.fn(),
   compte: vi.fn(),
   cookie: undefined as string | undefined,
+  rencontres: vi.fn(),
+  personnes: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -38,7 +40,12 @@ vi.mock("@/server/espace-client/lecture/pieces", () => ({
   lireMesPieces: d.pieces,
   lireMaPrestation: d.maPrestation,
 }));
+vi.mock("@/server/espace-client/lecture/rencontres", () => ({
+  lireMesRencontres: d.rencontres,
+}));
 vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compte }));
+
+vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
 import { plage } from "../_v2027/Espace";
 import Compte from "../compte/page";
@@ -107,6 +114,7 @@ const piece = (plus: Partial<PieceVue> = {}): PieceVue => ({
   famille: "conventions",
   numero: "CONV-EXEMPLE-0001",
   date: new Date("2027-01-02T10:00:00Z"),
+  format: "PDF",
   servable: true,
   statut: null,
   signature: { etat: "signee" },
@@ -122,6 +130,17 @@ const facture = piece({
   statut: "emise",
   signature: null,
 });
+const compteRendu = (plus: Partial<PieceVue> = {}) =>
+  piece({
+    genre: "document_projet",
+    type: "document_projet",
+    famille: "livrables",
+    numero: "",
+    date: new Date("2027-01-05T00:00:00Z"),
+    format: "Word",
+    signature: null,
+    ...plus,
+  });
 const mesPieces = (pieces: PieceVue[], tronque = false) =>
   d.pieces.mockResolvedValue({ pieces, tronque });
 const mesPrestations = (prestations: Prestation[], tronque = false) =>
@@ -145,6 +164,8 @@ beforeEach(() => {
     email: "camille@example.org",
     role: "responsable",
   });
+  d.rencontres.mockReset().mockResolvedValue([]);
+  d.personnes.mockReset().mockResolvedValue(null);
   mesPrestations([prestation()]);
   mesPieces([piece(), facture]);
   maPrestation();
@@ -244,7 +265,11 @@ describe.each(PAGES)("%s", (nom, page, lecture, adresse) => {
       /garanti|abonnement|qualiopi|certifi|diagnostic|attestation|bras droit|—/i,
     );
     expect(t).not.toMatch(/(?<!\p{L})(?:tu|ton|ta|tes|toi)(?!\p{L})/iu);
-    expect(t).not.toMatch(/Axion-IA(?!\.com)|jours ouvrés|rendez-vous|livrable|satisfaction/i);
+    // « Livrables » : le nom du filtre, sur la page des documents seulement.
+    const horsFiltre = nom === "documents" ? t.replace(/ Livrables /, " ") : t;
+    expect(horsFiltre).not.toMatch(
+      /Axion-IA(?!\.com)|jours ouvrés|rendez-vous|livrable|satisfaction/i,
+    );
   });
 });
 
@@ -285,6 +310,88 @@ describe("accueil", () => {
     const t = texte(await html(Accueil as Page));
     expect(t).not.toMatch(/2099|2020/);
     expect(t).toContain("Aucun document à signer");
+  });
+
+  describe("dates", () => {
+    const section = (h: string) =>
+      /<section class="bloc" aria-labelledby="ec-dates">[\s\S]*?<\/section>/.exec(h)?.[0] ?? "";
+    const seance = (n: number, debut: string, statut = "planifiee") => ({
+      ...prestation().sessions[0]!,
+      id: `s${n}`,
+      numero: `SES-${n}`,
+      statut,
+      dateDebut: new Date(debut),
+      dateFin: new Date(debut),
+    });
+    const avec = (...sessions: ReturnType<typeof seance>[]) =>
+      mesPrestations([prestation(1, { sessions })]);
+    afterEach(() => vi.useRealTimers());
+
+    it("la séance du matin même reste visible jusqu'à minuit à Paris, même passée en cours", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      for (const statut of ["planifiee", "en_cours"]) {
+        avec(seance(1, "2027-01-18T08:00:00Z", statut));
+        vi.setSystemTime("2027-01-18T22:59:59Z");
+        const h = await html(Accueil as Page);
+        expect(texte(h).match(/18 janvier 2027/g)).toHaveLength(2);
+        expect(texte(h)).toContain("À venir");
+        vi.setSystemTime("2027-01-18T23:00:00Z");
+        expect(texte(await html(Accueil as Page))).not.toMatch(/18 janvier|Prochaines dates/);
+      }
+    });
+
+    it("cinq au plus, la plus proche d'abord, avec le nom de l'offre et le numéro", async () => {
+      avec(...[6, 2, 5, 1, 4, 3].map((n) => seance(n, `2099-01-0${n}T08:00:00Z`)));
+      const s = section(await html(Accueil as Page));
+      expect([...s.matchAll(/<b>(\d) janvier 2099<\/b>/g)].map((m) => m[1])).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+      ]);
+      expect(texte(s)).toContain("Formations IA, N° SES-1");
+    });
+
+    it("absente si rien n'est prévu : ni titre, ni phrase", async () => {
+      avec(seance(1, "2020-01-01T08:00:00Z"));
+      expect(texte(await html(Accueil as Page))).not.toContain("Prochaines dates");
+    });
+
+    it("sous une signature à faire, qui garde la carte", async () => {
+      mesPieces([aSigner(true)]);
+      const t = texte(await html(Accueil as Page));
+      expect(t).toMatch(/Signer la convention.*Prochaines dates.*Du 18 au 19 janvier 2099/);
+    });
+
+    it("rencontre : la phrase et le jour, rien d'autre, même si le reste arrivait", async () => {
+      avec();
+      const indiscrete = { objet: "INTERDIT", lieu: "INTERDIT", titre: "INTERDIT" };
+      d.rencontres.mockResolvedValue([{ id: "r", debutPrevu: LOIN, ...indiscrete }]);
+      const h = await html(Accueil as Page);
+      expect(texte(section(h)).trim()).toBe(
+        "Prochaines dates 18 janvier 2099 Rencontre avec l’équipe Axion-IA.com",
+      );
+      expect(h).not.toContain("INTERDIT");
+      expect(texte(h)).not.toMatch(/\d ?h(?:\d|\b)|\d:\d/);
+    });
+
+    it("espace sans prestation : la rencontre prévue s'affiche quand même", async () => {
+      mesPrestations([]);
+      d.rencontres.mockResolvedValue([{ id: "r", debutPrevu: LOIN }]);
+      expect(texte(await html(Accueil as Page))).toMatch(
+        /Votre espace est prêt\..*Prochaines dates.*18 janvier 2099/,
+      );
+    });
+
+    it("rencontres illisibles : l'écran de panne ; accès retiré : la sortie", async () => {
+      d.rencontres.mockRejectedValue(new Error("SECRET"));
+      const h = await html(Accueil as Page);
+      expect(h).toContain("L’affichage n’a pas abouti.");
+      expect(h).not.toMatch(/Prochaines dates|SECRET/);
+      d.rencontres.mockResolvedValue(null);
+      await expect((Accueil as Page)(args())).rejects.toThrow(SORTIE);
+    });
   });
 
   it("rien à signer n'est affirmé ni sur une liste tronquée, ni à un rôle sans documents", async () => {
@@ -332,14 +439,26 @@ describe("documents", () => {
   });
 
   it.each([
-    ["responsable", ["devis", "factures", "conventions", "attestations"]],
+    ["responsable", ["devis", "factures", "conventions", "attestations", "livrables"]],
     ["facturation", ["devis", "factures", "conventions"]],
-    ["formation_rh", ["conventions", "attestations"]],
-    ["lecteur", []],
+    ["formation_rh", ["conventions", "attestations", "livrables"]],
+    ["lecteur", ["livrables"]],
   ])("%s : ses familles, et pas une de plus", async (role, familles) => {
     d.session.mockResolvedValue(membre(role));
     const h = await html(Documents as Page);
     expect([...h.matchAll(/\?famille=(\w+)"/g)].map((m) => m[1])).toEqual(familles);
+  });
+
+  it("filtre « Livrables » : le compte rendu, sa date, son vrai format, rien d'interne", async () => {
+    const interne = { titre: "INTERDIT", fichierNom: "INTERDIT.docx", fichierSha256: "INTERDIT" };
+    mesPieces([piece(), { ...compteRendu(), ...interne }]);
+    const h = await html(Documents as Page, { famille: "livrables" });
+    expect(texte(h)).toContain("Compte rendu du 5 janvier 2027");
+    expect(h).toContain('aria-label="Télécharger le compte rendu du 5 janvier 2027, Word"');
+    expect(h).toContain(`href="/fr/espace-client/pieces/document_projet/${ID}?dl=1"`);
+    expect(h).not.toMatch(/CONV-EXEMPLE|INTERDIT|N°/);
+    const vide = texte(await html(Documents as Page, { famille: "devis" }));
+    expect(vide).toContain("Aucun devis");
   });
 
   it("famille interdite au rôle : comme une valeur inconnue", async () => {
@@ -419,6 +538,18 @@ describe("prestation", () => {
     expect(h).toContain(phrase);
   });
 
+  it("compte rendu : dans la liste, puis dans les documents finaux une fois terminée, jamais deux fois", async () => {
+    maPrestation({ pieces: [compteRendu()] });
+    const enCours = texte(await html(Prestation as Page));
+    expect(enCours).not.toContain("Vos documents finaux");
+    expect(enCours.match(/Compte rendu du 5 janvier 2027/g)).toHaveLength(1);
+    maPrestation({ prestation: prestation(1, { etape: "terminee" }), pieces: [compteRendu()] });
+    const finie = texte(await html(Prestation as Page));
+    expect(finie).toMatch(/Vos documents finaux.*Compte rendu du 5 janvier 2027/);
+    expect(finie.match(/Compte rendu du 5 janvier 2027/g)).toHaveLength(1);
+    expect(finie).not.toContain("Aucun document");
+  });
+
   it("rien de prouvé : aucune frise", async () => {
     maPrestation({ prestation: prestation(1, { devis: [], sessions: [] }) });
     expect(await html(Prestation as Page)).not.toContain('aria-label="Les étapes"');
@@ -437,24 +568,55 @@ describe("prestation", () => {
     expect(texte(await html(Prestation as Page))).not.toContain("2099");
   });
 
-  it("présence : la phrase, jamais un taux même s'il arrivait, ni un nombre d'inscrits", async () => {
-    const s = prestation().sessions[0]!;
-    maPrestation({
-      prestation: prestation(1, {
-        etape: "terminee",
-        sessions: [
-          {
-            ...s,
-            statut: "realisee",
-            nbInscrits: 37,
-            presence: { phrase: "Formation réalisée", tauxPct: 93 },
-          },
-        ],
-      }),
-    });
+  const realisee = (plus: Partial<Prestation["sessions"][number]> = {}) => ({
+    ...prestation().sessions[0]!,
+    statut: "realisee",
+    nbInscrits: 37,
+    presence: { phrase: "Formation réalisée", taux: null },
+    ...plus,
+  });
+  const terminee = (...sessions: ReturnType<typeof realisee>[]) =>
+    maPrestation({ prestation: prestation(1, { etape: "terminee", sessions }) });
+
+  it("rien de publié : la phrase seule, ni taux, ni satisfaction, ni nombre d'inscrits", async () => {
+    terminee(realisee());
     const t = texte(await html(Prestation as Page));
     expect(t).toContain("Formation réalisée");
-    expect(t).not.toMatch(/93|37|%/);
+    expect(t).not.toMatch(/37|%|Satisfaction/);
+  });
+
+  it("publié : les deux moyennes, jamais un effectif", async () => {
+    terminee(
+      realisee({
+        presence: { phrase: "Formation réalisée", taux: { valeur: 87, effectif: 23 } },
+        satisfaction: { valeur: 4.3, effectif: 19 },
+      }),
+    );
+    const t = texte(await html(Prestation as Page));
+    expect(t).toMatch(/Formation réalisée\s+87.% de présence en moyenne/);
+    expect(t).toMatch(/4,3\s+sur 5 en moyenne/);
+    expect(t).not.toMatch(/37|23|19 (?!janvier)/);
+  });
+
+  it("deux sessions : chacune ses dates et ses chiffres, dans l'ordre, jamais de moyenne", async () => {
+    const taux = (valeur: number) => ({
+      phrase: "Formation réalisée",
+      taux: { valeur, effectif: 6 },
+    });
+    const dates = (jour: string) => ({
+      dateDebut: new Date(`${jour}T08:00:00Z`),
+      dateFin: new Date(`${jour}T16:00:00Z`),
+    });
+    terminee(
+      realisee({ id: "s2", ...dates("2027-03-08"), presence: taux(60), satisfaction: null }),
+      realisee({ id: "s1", ...dates("2027-02-01"), presence: taux(80) }),
+    );
+    const t = texte(await html(Prestation as Page));
+    const bloc = t.slice(t.indexOf("En résumé"));
+    expect(bloc).toMatch(
+      /1 février 2027.*80.%.*8 mars 2027.*60.%.*Effectif insuffisant pour restituer/s,
+    );
+    expect(bloc).not.toMatch(/70.%/);
   });
 
   it("à signer : la tâche, et l'étiquette « À faire »", async () => {
@@ -467,7 +629,8 @@ describe("prestation", () => {
 });
 
 describe("compte", () => {
-  it.each(["responsable", "facturation", "formation_rh", "lecteur"])(
+  // La vue du Responsable : `compte-acces.spec.tsx`.
+  it.each(["facturation", "formation_rh", "lecteur"])(
     "%s : son rôle, la phrase commune, et aucune autre personne",
     async (role) => {
       d.compte.mockResolvedValue({
@@ -482,7 +645,13 @@ describe("compte", () => {
       expect(t).toMatch(/Vous suivez une autre entreprise ?\? Demandez un lien\./);
       expect(h).toContain('href="/fr/espace-client/demander-acces"');
       expect(t).toContain("Mon rôle");
-      expect(t).not.toMatch(/Inviter|Les personnes de l’espace|Collègue|retire/);
+      // « Qui peut faire quoi ? » le dit du Responsable, et de lui seul.
+      const droits = "Responsable : voit les prestations et tous les documents, invite et retire.";
+      expect(t.split(droits)).toHaveLength(2);
+      expect(t.replace(droits, "")).not.toMatch(
+        /Inviter|Les personnes de l’espace|Collègue|retire/i,
+      );
+      expect(h).not.toContain("/compte/acces/");
     },
   );
 

@@ -569,6 +569,7 @@ export async function essaiABlanc() {
           seuil: c.seuil,
           reglement: c.reglement,
           statut: "publie",
+          suspenduLe: null,
           produit: c.produit ?? "journee-ia",
           produitsEligibles: c.produitsEligibles,
         },

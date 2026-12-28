@@ -55,6 +55,7 @@ import {
   type ClientFacturable,
 } from "@/server/qualiopi/financements/destinataire-facture";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import { facturesAvantReport } from "@/server/qualiopi/sessions/reaffectation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bornes
@@ -160,6 +161,8 @@ export interface SessionFactureAuto {
   dateFin: Date;
   clientId?: string | null;
   devisId?: string | null;
+  /** La session que celle-ci remplace après un report. */
+  sessionReporteeId?: string | null;
   montantHtCents: number;
   interEntreprises: boolean;
   financementType: string | null;
@@ -169,7 +172,7 @@ export interface SessionFactureAuto {
   facturesFormation: Array<{
     statut: string;
     montantHtCents: number;
-    avoirs: Array<{ statut: string; montantHtCents: number }>;
+    avoirs: Array<{ statut: string; montantHtCents: number; gesteCommercial?: boolean }>;
   }>;
   /** Même lecture que l'émission : le PREMIER dossier, ses créances. */
   dossiersFinancement: Array<{
@@ -182,7 +185,8 @@ export interface SessionFactureAuto {
   }>;
   /**
    * Factures vivantes NON rattachées à la session qui pourraient couvrir la
-   * prestation (même devis, même dossier, ou même client sur la période).
+   * prestation (même devis, même dossier, ou même client sur la période, ou
+   * émise avant un report).
    * Rempli par `chargerSessionsFactureAuto` ; absent = aucune.
    */
   facturesHorsSession?: Array<{ numero: string }>;
@@ -200,6 +204,7 @@ export const SESSION_FACTURE_AUTO_SELECT = {
   dateFin: true,
   clientId: true,
   devisId: true,
+  sessionReporteeId: true,
   montantHtCents: true,
   interEntreprises: true,
   financementType: true,
@@ -210,7 +215,7 @@ export const SESSION_FACTURE_AUTO_SELECT = {
     select: {
       statut: true,
       montantHtCents: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   },
   // ⚠️ `orderBy` + `take: 1` : EXACTEMENT la lecture de l'émission
@@ -279,6 +284,10 @@ export async function chargerSessionFactureAuto(id: string): Promise<SessionFact
  *     d'historique qui n'en porte pas —, d'activité formation ou non renseignée,
  *     émise depuis 90 jours avant le début de la session.
  *
+ * S'y ajoutent les factures vivantes des sessions que celle-ci remplace après un
+ * report, et de leurs devis (`facturesAvantReport`) : l'émission les refuserait
+ * en silence, l'alerte les nomme.
+ *
  * ⚠️ Volontairement LARGE : un faux positif coûte une alerte et un clic ; un
  * faux négatif coûte une facture en double sur un registre légal.
  */
@@ -317,10 +326,18 @@ async function attacherFacturesHorsSession(
       activite: true,
       emiseAt: true,
       createdAt: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
   const vivantes = candidates.filter((f) => factureVivante(f));
+  const avantReport = new Map(
+    await Promise.all(
+      sessions.map(
+        async (s) =>
+          [s.id, await facturesAvantReport(prisma, s.sessionReporteeId ?? null)] as const,
+      ),
+    ),
+  );
 
   return sessions.map((s) => {
     const dossiers = new Set(
@@ -339,7 +356,8 @@ async function attacherFacturesHorsSession(
       if (f.activite !== null && f.activite !== "formation") return false;
       return (f.emiseAt ?? f.createdAt).getTime() >= plancher;
     });
-    return { ...s, facturesHorsSession: suspectes.map((f) => ({ numero: f.numero })) };
+    const numeros = new Set([...suspectes, ...(avantReport.get(s.id) ?? [])].map((f) => f.numero));
+    return { ...s, facturesHorsSession: [...numeros].map((numero) => ({ numero })) };
   });
 }
 
@@ -718,7 +736,7 @@ export async function facturesSessionIncompletes(
       statut: true,
       montantHtCents: true,
       createdAt: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
   const vivantes = lignes.filter((f) => factureVivante(f) && f.sessionId !== null);

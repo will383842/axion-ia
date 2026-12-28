@@ -86,6 +86,8 @@ export interface DocumentClient {
   readonly titreAvecArticle: string;
   readonly prestation?: string;
   readonly date?: string;
+  /** Format du fichier, en clair (« PDF », « Word ») : lu par les lecteurs d'écran avec « Télécharger ». */
+  readonly format: string;
   readonly etat?: EtatDocument;
   /** Absents : la ligne seule est montrée (facture adressée à l'OPCO, Q5). */
   readonly hrefLecture?: string;

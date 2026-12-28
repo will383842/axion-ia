@@ -366,6 +366,25 @@ describe("aiguillage de l'Accueil V10", () => {
   });
 });
 
+describe("résilié à qui l'on doit de l'argent : son contrat", () => {
+  const lien = `href="${BASE}/contrat?dl=1"`;
+  it.each([
+    ["contrat signé en fichier", { statut: "resilie" }, "true", true],
+    [
+      "contrat signé sans fichier : pas de lien mort",
+      { statut: "resilie", aContratSigne: false },
+      "true",
+      false,
+    ],
+    ["retiré du réseau", { statut: "signe" }, "true", false],
+    ["nouvel espace éteint", { statut: "resilie" }, "", false],
+  ])("%s", async (_n, plus, allume, attendu) => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = allume;
+    h.dossier = { ...SIGNE, restreint: true, ...plus };
+    expect((await rendre()).includes(lien)).toBe(attendu);
+  });
+});
+
 describe("Accueil V10 : mêmes lignes « À faire maintenant » que l'ancien accueil", () => {
   for (const [nom, pose] of JEUX) {
     it(`jeu « ${nom} »`, async () => {
@@ -819,6 +838,15 @@ describe("Accueil V10 : « Vos challenges » (lots 5-E5 et 5-E6)", () => {
     const html = principal(await rendre());
     expect(html).not.toContain("data-vos-challenges");
     expect(html).toContain("Challenge essai");
+  });
+
+  it("premier jour, paliers allumés : la carte de la prime reste", async () => {
+    h.declarations = [];
+    vos.lire.mockResolvedValue([]);
+    const html = principal(await rendre());
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).toContain("Challenge essai");
+    expect(html).not.toContain("data-vos-challenges");
   });
 
   it("le challenge à venir déjà en carte n'est pas annoncé une seconde fois", async () => {

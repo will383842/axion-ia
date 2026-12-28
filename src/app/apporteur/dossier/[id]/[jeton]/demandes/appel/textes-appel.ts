@@ -96,7 +96,8 @@ export const TEXTES_APPEL = {
       `Vous pourrez noter un autre essai à partir de ${finInitiale}.`,
     essaisEpuises: (fin: string) =>
       `Vos deux essais sont notés. Axion-IA.com appelle le client après ${fin}.`,
-    saisie: "Il manque une réponse. Répondez à toutes les questions, puis envoyez.",
+    saisie:
+      "Une réponse manque, ou la date choisie n'est pas possible (avant la prise de la demande, ou dans le futur). Vérifiez, puis envoyez.",
     emprunt: "Vous ne pouvez pas faire cela ici.",
     indisponible: "Cela n'a pas été enregistré. Réessayez dans un instant.",
     debit: "Beaucoup de clics en peu de temps. Réessayez dans quelques minutes.",

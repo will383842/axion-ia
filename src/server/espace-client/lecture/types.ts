@@ -57,7 +57,7 @@ export const MAX_AFFICHES = 200;
 // ── Pièces ───────────────────────────────────────────────────────────────────
 
 /** Le genre dit QUELLE table l'identifiant désigne. Liste fermée, lue dans l'adresse. */
-export const GENRES_PIECE = ["devis", "facture", "document"] as const;
+export const GENRES_PIECE = ["devis", "facture", "document", "document_projet"] as const;
 export type GenrePiece = (typeof GENRES_PIECE)[number];
 
 /** Aucune attestation en V1 : elle imprime la réussite et le score du salarié. */
@@ -68,18 +68,24 @@ export type TypePiece =
   | "convention"
   | "convention_tripartite"
   | "programme"
-  | "certificat_realisation";
+  | "certificat_realisation"
+  /** Un compte rendu envoyé : la seule nature montrée (`perimetre-espace-client.ts`). */
+  | "document_projet";
 
-/** `livrables` : pas avant le lot L9. `attestations` ne contient que des certificats de réalisation. */
-export type FamilleVisible = Exclude<FamilleDocument, "livrables">;
+/** `attestations` ne contient que des certificats de réalisation, `livrables` que des documents de projet. */
+export type FamilleVisible = FamilleDocument;
 
 export interface PieceVue {
   readonly genre: GenrePiece;
   readonly id: string;
   readonly type: TypePiece;
   readonly famille: FamilleVisible;
+  /** Vide pour un document de projet : il n'en a pas. Ni son titre interne, ni son nom de fichier ne sont lus. */
   readonly numero: string;
+  /** Pour un document de projet, la date d'envoi DÉCLARÉE par l'équipe. */
   readonly date: Date;
+  /** Ce qui se télécharge, en clair : « PDF », « Word ». */
+  readonly format: string;
   /**
    * Un fichier existe, et peut lui être donné. `false` : la ligne se montre sans bouton. C'est aussi le cas
    * d'une facture de session dont le fichier nomme les salariés d'une autre entreprise.
@@ -106,7 +112,8 @@ export interface MesPieces {
 
 export interface MesPrestations {
   /**
-   * La plus récente d'abord. En V1, `presence.tauxPct` vaut TOUJOURS `null` : seule la phrase s'affiche.
+   * La plus récente d'abord. `presence.taux` et `satisfaction` ne viennent que des chiffres figés (lot L8) :
+   * rien n'est calculé à la lecture. Pas encore publiés, seule la phrase s'affiche.
    * Absents : un projet perdu ou abandonné (jugement interne), un devis seul refusé ou expiré, des
    * exécutions toutes annulées sans devis vivant (leurs pièces restent dans les documents).
    */
@@ -170,7 +177,9 @@ export type ResultatPiece =
   /** Débit dépassé, base, stockage ou journal en panne, fichier absent ou changé : retour à la liste. */
   | { readonly etat: "echec" }
   /** Adresse signée, courte. La trace est déjà écrite. */
-  | { readonly etat: "servie"; readonly url: string };
+  | { readonly etat: "servie"; readonly url: string }
+  /** Document de projet : ses octets, vérifiés. `nom` est neutre. La trace est déjà écrite. */
+  | { readonly etat: "octets"; readonly octets: Uint8Array; readonly nom: string };
 
 export type ServirPiece = (
   /** `sessionId` : la session d'accès est relue juste avant de servir. */

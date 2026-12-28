@@ -267,4 +267,11 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     dossiers: ["signe"],
     note: "Sur le nouvel espace, la pièce et le relevé sont sur « Mes factures » (sous-onglet).",
   },
+  {
+    manque: "mes-commissions | lien | ~/commissions",
+    ligne: "FORME",
+    depuis: "2026-12-27",
+    dossiers: ["resilie"],
+    note: "La grille est réservée aux apporteurs du réseau : le résilié n'y est plus envoyé (recette R4).",
+  },
 ];

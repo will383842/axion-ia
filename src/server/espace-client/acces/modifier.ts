@@ -24,7 +24,7 @@ import {
   type RaisonDeDoute,
 } from "./confirmation-adresse";
 import { retirerPuisRecreer } from "./inviter";
-import { acteurConsole, tracerAcces } from "./journal";
+import { acteurConsole, tracerAcces, type ActeurAcces } from "./journal";
 import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
@@ -139,35 +139,42 @@ async function refusDEnvoi(tx: Tx, membre: MembreComplet): Promise<RefusModifica
   return ficheOuvrable(membre.client) ? null : "fiche_sans_espace";
 }
 
-export async function renvoyerLien(e: Geste): Promise<({ readonly ok: true } & Remise) | Refus> {
-  const cree = await prisma.$transaction(async (tx) => {
-    const membre = await membreVivant(tx, e);
-    if (estRefus(membre)) return membre;
-    const maintenant = new Date();
-    const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
-      where: { id: membre.id },
-      select: { contactId: true },
-    });
-    const refus =
-      (await refusDEnvoi(tx, membre)) ??
-      (await refusDeLien(tx, { clientId: e.clientId, contactId }, maintenant, true));
-    if (refus) return non(refus);
-    const adresse = await adresseInvitee(tx, membre.id, membre.emailHash);
-    if (adresse === null) return non("adresse_introuvable");
-    // La marque vaut pour la personne : toutes ses adresses, pas seulement l'invitée.
-    const portees = await empreintesDeLaPersonne(tx, contactId);
-    if (await effacementDemande(tx, [membre.emailHash, ...portees])) {
-      return non("effacement_demande");
-    }
-    const jeton = await creerLien(tx, membre.id, "invitation", maintenant);
-    await tracerAcces(tx, {
-      action: "lien_envoye",
-      clientId: e.clientId,
-      membreId: membre.id,
-      acteur: acteurConsole(e.acteurId),
-    });
-    return { ok: true, membre, jeton, adresse } as const;
+/** Le nouveau lien, DANS la transaction de l'appelant. L'e-mail part APRÈS la validation, jamais ici. */
+export async function renvoyerDansTransaction(tx: Tx, e: Vise & { readonly acteur: ActeurAcces }) {
+  const membre = await membreVivant(tx, e);
+  if (estRefus(membre)) return membre;
+  const maintenant = new Date();
+  const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
+    where: { id: membre.id },
+    select: { contactId: true },
   });
+  const refus =
+    (await refusDEnvoi(tx, membre)) ??
+    (await refusDeLien(tx, { clientId: e.clientId, contactId }, maintenant, true));
+  if (refus) return non(refus);
+  const adresse = await adresseInvitee(tx, membre.id, membre.emailHash);
+  if (adresse === null) return non("adresse_introuvable");
+  // La marque vaut pour la personne : toutes ses adresses, pas seulement l'invitée.
+  const portees = await empreintesDeLaPersonne(tx, contactId);
+  if (await effacementDemande(tx, [membre.emailHash, ...portees])) {
+    return non("effacement_demande");
+  }
+  const jeton = await creerLien(tx, membre.id, "invitation", maintenant);
+  await tracerAcces(tx, {
+    action: "lien_envoye",
+    clientId: e.clientId,
+    membreId: membre.id,
+    acteur: e.acteur,
+  });
+  return { ok: true, membre, jeton, adresse } as const;
+}
+
+export async function renvoyerLien(e: Geste): Promise<({ readonly ok: true } & Remise) | Refus> {
+  const { clientId, membreId } = e;
+  const acteur = acteurConsole(e.acteurId);
+  const cree = await prisma.$transaction((tx) =>
+    renvoyerDansTransaction(tx, { clientId, membreId, acteur }),
+  );
   if (!cree.ok) return cree;
   return { ok: true, ...(await envoyerOuEteindre(cree)) };
 }
@@ -227,9 +234,10 @@ interface AConfirmer {
 /**
  * Une demande d'effacement a pu arriver entre la lecture de la marque et l'écriture d'une adresse NOUVELLE :
  * elle n'a alors trouvé personne à cette adresse, et n'attend aucun verrou. La marque est posée avant cette
- * recherche : relue une fois l'adresse visible, elle ne peut plus nous échapper.
+ * recherche : relue une fois l'adresse visible, elle ne peut plus nous échapper. Exportée pour l'invitation
+ * par un Responsable (L10) : aucun appelant hors de ce fichier avant elle.
  */
-async function refermerSiEffacementDemande(
+export async function refermerSiEffacementDemande(
   membre: MembreComplet,
   contactId: string,
 ): Promise<boolean> {
@@ -360,7 +368,7 @@ export async function changerAdresse(
       contactId,
       emailHash: empreinte,
       role,
-      invitePar: e.acteurId,
+      acteur: { type: "console", id: e.acteurId },
       ancienId: vivant ? ancien.id : null,
     });
     const trace = {

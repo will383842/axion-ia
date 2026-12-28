@@ -185,7 +185,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(t).toContain("Axion-IA.com reçoit votre message et vous répond");
     expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
     expect(t).toContain(
-      "Thomas transmet votre demande ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
+      "Thomas transmet votre demande\u00a0; Axion-IA.com fait la proposition et réalise l'accompagnement.",
     );
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);

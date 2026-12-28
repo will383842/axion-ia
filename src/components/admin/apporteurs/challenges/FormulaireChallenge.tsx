@@ -15,8 +15,11 @@ import {
 } from "@/features/apporteurs-reseau/challenge-affiche-cartes";
 import {
   enregistrerBrouillonAction,
+  modifierChallengePublieAction,
   type EtatFormulaireChallenge,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
+
+import { ConfirmationModification } from "./ConfirmationModification";
 
 export interface ValeursChallenge {
   id?: string;
@@ -35,9 +38,32 @@ export interface ValeursChallenge {
   virementRepere?: string;
 }
 
-export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) {
+/** Modifier un challenge que personne n'a vu (brouillon ou publié non annoncé). */
+export interface Modification {
+  version: string;
+  publie: boolean;
+  cartes: boolean;
+}
+
+async function modifier(
+  _prev: EtatFormulaireChallenge,
+  fd: FormData,
+): Promise<EtatFormulaireChallenge> {
+  const r = await modifierChallengePublieAction({ etat: "initial" }, fd);
+  if (r.etat !== "erreur") return { etat: "initial" };
+  const valeurs = Object.fromEntries([...fd.entries()].map(([k, x]) => [k, String(x)]));
+  return { etat: "erreur", message: r.message, valeurs };
+}
+
+export function FormulaireChallenge({
+  initial,
+  modification,
+}: {
+  initial: ValeursChallenge;
+  modification?: Modification;
+}) {
   const [etat, action, enCours] = useActionState<EtatFormulaireChallenge, FormData>(
-    enregistrerBrouillonAction,
+    modification ? modifier : enregistrerBrouillonAction,
     { etat: "initial" },
   );
   const v = (k: string): string =>
@@ -47,6 +73,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-4)]">
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
+      {modification ? <input type="hidden" name="version" value={modification.version} /> : null}
       {etat.etat === "erreur" ? (
         <p role="alert" className="text-[color:var(--color-admin-danger)]">
           {etat.message}
@@ -132,7 +159,11 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
         </p>
         {CARTES_SAISISSABLES.map((cle) => (
           <div key={cle} className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2">
+            <label
+              className={
+                modification ? "flex min-h-[44px] items-center gap-3" : "flex items-center gap-2"
+              }
+            >
               <input
                 type="checkbox"
                 name={`carte_${cle}`}
@@ -170,9 +201,16 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
           </div>
         ))}
       </fieldset>
+      {modification ? (
+        <ConfirmationModification publie={modification.publie} cartes={modification.cartes} />
+      ) : null}
       <div>
-        <button type="submit" disabled={enCours} className="admin-button">
-          {enCours ? "Enregistrement…" : "Enregistrer le brouillon"}
+        <button type="submit" disabled={enCours} className="admin-button min-h-[44px]">
+          {enCours
+            ? "Enregistrement…"
+            : modification
+              ? "Enregistrer les modifications"
+              : "Enregistrer le brouillon"}
         </button>
       </div>
     </form>

@@ -3263,6 +3263,7 @@ jobs:
           pnpm test:integration tests/integration/apporteurs/verifier-disponibilite.spec.ts
           pnpm test:integration tests/integration/apporteurs/completer-entreprise-postgres.spec.ts
           pnpm test:integration tests/integration/apporteurs/presentation-contact-postgres.spec.ts
+          pnpm test:integration tests/integration/apporteurs/echeance-figee-postgres.spec.ts
 
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #

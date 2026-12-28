@@ -10,11 +10,13 @@ import { describe, expect, it } from "vitest";
 
 import { Compte } from "@/components/espace-client/v2027/Compte";
 import { Documents } from "@/components/espace-client/v2027/Documents";
-import type { PrestationProps } from "@/components/espace-client/v2027/Prestation";
 import {
+  BORNES_PRESENCE,
+  BORNES_SATISFACTION,
   PHRASE_MASQUEE,
   SEUIL_AFFICHAGE,
   valeurAffichable,
+  type RestitutionSession,
 } from "@/components/espace-client/v2027/Restitution";
 import {
   LIBELLE_ROLE,
@@ -24,7 +26,7 @@ import {
 } from "@/components/espace-client/v2027/types";
 
 import { doublons, feuillesDe } from "../refonte/outils/eteint-allume";
-import { cadre, ETATS, formationTerminee } from "./jeu-visuel";
+import { cadre, ETATS, formationTerminee, sessionRealisee } from "./jeu-visuel";
 
 const RACINE = resolve(__dirname, "../../..");
 const DOSSIER = "src/components/espace-client/v2027";
@@ -99,55 +101,66 @@ describe("chaque état", () => {
 });
 
 describe("seuil de 5 personnes", () => {
+  const seule = (p: Partial<RestitutionSession>, plus: object = {}) =>
+    lu(formationTerminee({ restitutions: [sessionRealisee(p)], ...plus }));
   const avec = (effectif: number, plus: object = {}) =>
-    lu(
-      formationTerminee({
-        restitution: {
-          presence: "Formation réalisée",
-          satisfactionSur5: { effectif, valeur: 2.75 },
-        },
-        ...plus,
-      } as Partial<PrestationProps>),
+    seule(
+      { tauxPresence: { effectif, valeur: 62 }, satisfactionSur5: { effectif, valeur: 2.8 } },
+      plus,
     );
 
   it.each([0, 1, 2, 3, 4, Number.NaN])("%s personne(s) : aucun chiffre, la phrase", (n) => {
     const texte = avec(n);
     expect(texte).toContain("Formation réalisée");
     expect(texte).toContain(PHRASE_MASQUEE);
-    expect(texte).not.toMatch(/2,8|2\.75|%|sur 5/);
+    expect(texte).not.toMatch(/2,8|2\.8|62|%|sur 5/);
   });
 
-  it("à partir de 5 : la satisfaction, jamais l'effectif ; la présence reste une phrase, sans taux", () => {
+  it("à partir de 5 : les deux moyennes, jamais l'effectif", () => {
     const texte = avec(5);
-    expect(texte).toContain("Formation réalisée");
-    expect(texte).not.toContain("%");
-    expect(texte).toContain("2,8");
+    expect(texte).toMatch(/Formation réalisée\s+62\u00a0% de présence en moyenne/);
+    expect(texte).toMatch(/2,8\s+sur 5 en moyenne/);
     expect(texte).not.toContain(PHRASE_MASQUEE);
     expect(avec(17)).not.toMatch(/\b17\b/);
   });
 
-  it("un nom de participant glissé par erreur dans les données n'est jamais rendu", () => {
-    const participants = [{ nom: "NOM-INTERDIT", email: "interdit@example.org", tauxPct: 12 }];
-    const texte = avec(4, { participants, inscrits: participants });
-    expect(texte).not.toMatch(/INTERDIT|interdit@/);
-    const dansLaMesure = lu(
-      formationTerminee({
-        restitution: {
-          presence: "Formation réalisée",
-          tauxPct: 73,
-          satisfactionSur5: null,
-          participants,
-        },
-      } as unknown as Partial<PrestationProps>),
-    );
-    expect(dansLaMesure).not.toMatch(/INTERDIT|interdit@|73/);
+  it("à la borne : « ou plus », « ou moins », jamais un résultat parfait", () => {
+    const de = (taux: number, note: number) =>
+      seule({
+        tauxPresence: { effectif: 6, valeur: taux },
+        satisfactionSur5: { effectif: 6, valeur: note },
+      });
+    // 100 et 5 ne peuvent pas être en base : s'ils arrivaient, l'écran ne les dirait pas.
+    for (const haut of [de(95, 4.8), de(100, 5)]) {
+      expect(haut).toMatch(/95\u00a0% ou plus de présence en moyenne/);
+      expect(haut).toMatch(/4,8 ou plus\s+sur 5 en moyenne/);
+      expect(haut).not.toMatch(/100|5,0/);
+    }
+    expect(de(5, 1.2)).toMatch(/ 5\u00a0% ou moins de présence.*1,2 ou moins/s);
+    expect(de(94, 4.7)).not.toMatch(/ou plus|ou moins/);
   });
 
-  it("une mesure absente est masquée, une collecte ouverte n'est pas annoncée", () => {
+  it("deux sessions : leurs dates et leurs chiffres ; une seule : pas de dates en double", () => {
+    const deux = lu(etat("prestation-formation-deux-sessions"));
+    const bloc = deux.slice(deux.indexOf("En résumé"));
+    expect(bloc).toMatch(/95\u00a0% ou plus.*Du 8 au 9 février 2027/s);
+    expect(bloc.match(/Formation réalisée/g)).toHaveLength(2);
+    const une = seule({ dates: "DATES-DE-LA-SESSION" });
+    expect(une).not.toContain("DATES-DE-LA-SESSION");
+  });
+
+  it("un nom de participant glissé par erreur dans les données n'est jamais rendu", () => {
+    const participants = [{ nom: "NOM-INTERDIT", email: "interdit@example.org", tauxPct: 12 }];
+    expect(avec(4, { participants, inscrits: participants })).not.toMatch(/INTERDIT|interdit@/);
+    const dansLaSession = seule({ participants, tauxPresence: null, tauxPct: 73 } as object);
+    expect(dansLaSession).not.toMatch(/INTERDIT|interdit@|73/);
+  });
+
+  it("une mesure absente est masquée, une satisfaction pas encore publiée n'est pas annoncée", () => {
     expect(valeurAffichable(null)).toBeNull();
-    const texte = lu(formationTerminee({ restitution: { presence: "Formation réalisée" } }));
+    const texte = seule({ tauxPresence: null, satisfactionSur5: undefined });
     expect(texte).toContain("Formation réalisée");
-    expect(texte).not.toContain("Satisfaction");
+    expect(texte).not.toMatch(/Satisfaction|%/);
   });
 
   it("rien avant la fin de la formation, rien pour la facturation, rien pour un coaching", () => {
@@ -183,9 +196,12 @@ describe("ce que chaque rôle voit", () => {
         {...compte.props}
         cadre={cadre(role)}
         confirmation={{ genre: "retrait", nom: "Prénom2 N." }}
+        avis={{ ton: "err", titre: "AVIS-RESERVE" }}
+        actionRevue={<button type="submit">La liste est à jour</button>}
       />,
     );
     expect(texte).not.toMatch(/Prénom2|prenom3@|Dernière connexion|Inviter un collègue|Garder/);
+    expect(texte).not.toMatch(/AVIS-RESERVE|La liste est à jour/);
     expect(texte).toContain(LIBELLE_ROLE[role]);
   });
 
@@ -229,6 +245,20 @@ describe("feuilles et documents", () => {
     expect(html).toContain('aria-describedby="ec-email-erreur"');
   });
 
+  it("quitter soi-même : la feuille parle à la personne ; un seul Responsable déjà entré ne suffit pas", () => {
+    const partir = lu(etat("compte-partir"));
+    expect(partir).toContain("Quitter cet espace\u00a0?");
+    expect(partir).toContain("Votre lien cesse de fonctionner");
+    expect(partir).not.toMatch(/Retirer Prénom|Son lien|Ses signatures/);
+  });
+
+  it("invitation à renvoyer : un mot et un picto, pas la couleur seule ; le refus propose d'écrire", () => {
+    const html = corps(etat("compte-a-renvoyer"));
+    expect(lu(etat("compte-a-renvoyer"))).toContain("Invitation à renvoyer");
+    expect(html).toMatch(/role="alert"[\s\S]*?L’invitation n’a pas pu partir\.[\s\S]*?Nous écrire/);
+    expect(lu(etat("compte-contact-parti"))).toContain("L’accès est retiré.");
+  });
+
   it("facture adressée à l'OPCO : la ligne, sans fichier ; pièce annulée : barrée et remplacée", () => {
     const html = corps(etat("documents-pieces-particulieres"));
     expect(html).toContain("Facturé à l’OPCO");
@@ -244,12 +274,35 @@ describe("feuilles et documents", () => {
       famille: "conventions" as const,
       titre: "Convention de formation",
       titreAvecArticle: "la convention de formation",
+      format: "PDF",
       remplaceePar: "CONV-EXEMPLE-0002",
     };
     const html = corps(formationTerminee({ documents: [annulee] }));
     expect(html).toContain("<s>Convention de formation</s>");
     expect(html).toContain("Pièce annulée");
     expect(html).toContain("Remplacée par N°\u00a0CONV-EXEMPLE-0002");
+  });
+
+  it("le vrai format est lu avec « Télécharger », dans la liste et sur la prestation", () => {
+    const nom = 'aria-label="Télécharger le compte rendu du 21 janvier 2027, Word"';
+    for (const cle of [
+      "documents-livrables",
+      "prestation-compte-rendu",
+      "prestation-comptes-rendus-finaux",
+    ]) {
+      expect(corps(etat(cle)), cle).toContain(nom);
+    }
+    for (const f of FICHIERS) expect(lire(`${DOSSIER}/${f}`), f).not.toMatch(/, PDF[`"]/);
+  });
+
+  it("prochaines dates : absentes si vides, même sans autre étape", () => {
+    expect(lu(etat("accueil-dates-sans-etape"))).toContain("Prochaines dates");
+    expect(lu(etat("accueil-dates-sans-prestation"))).toContain("Prochaines dates");
+    expect(lu(etat("accueil-signature"))).not.toContain("Prochaines dates");
+    // Ni le nom de la marque, ni un numéro ne se coupe à un tiret.
+    const html = corps(etat("accueil-dates"));
+    expect(html).toContain('<span class="ref">Axion-IA.com</span>');
+    expect(html).toContain('<span class="ref">N°\u00a0SES-EXEMPLE-0001</span>');
   });
 
   it("au-delà de quatre prestations ouvertes, un lien vers toutes", () => {
@@ -276,6 +329,9 @@ describe("feuilles et documents", () => {
       "Aucune facture parmi les 200 documents les plus récents.",
     );
     expect(lu(etat("prestation-v1"))).toContain("Aucun document parmi les 200");
+    const manque = "Des documents plus anciens peuvent manquer.";
+    expect(lu(formationTerminee({ documents: [], tronque: true }))).toContain(manque);
+    expect(lu(formationTerminee({ documents: [] }))).not.toContain(manque);
   });
 
   it("un numéro de pièce ne se coupe pas à un tiret", () => {
@@ -332,7 +388,8 @@ describe("code et feuille de style", () => {
     const fautives = pages
       .filter((f) => /\.tsx?$/.test(f))
       .filter((f) => lire(`src/app/${f}`).includes("components/espace-client/"));
-    expect(fautives.map((f) => f.split("\\").join("/"))).toEqual([
+    expect(fautives.map((f) => f.split("\\").join("/")).sort()).toEqual([
+      "[locale]/espace-client/_v2027/CompteEspace.tsx",
       "[locale]/espace-client/_v2027/Espace.tsx",
     ]);
   });
@@ -368,7 +425,7 @@ describe("code et feuille de style", () => {
     }
   });
 
-  it("rôles, seuil et phrase : les mêmes que la règle du serveur", () => {
+  it("rôles, seuil, bornes et phrase : les mêmes que la règle du serveur", () => {
     const serveur = "src/server/qualiopi/espace-client";
     const acces = lire(`${serveur}/acces-membre.ts`);
     const liste = /ROLES_ESPACE_CLIENT = \[([^\]]+)\]/.exec(acces)?.[1] ?? "";
@@ -377,6 +434,9 @@ describe("code et feuille de style", () => {
     const agregats = lire(`${serveur}/agregats.ts`);
     expect(agregats).toContain(`SEUIL_AGREGAT = ${SEUIL_AFFICHAGE};`);
     expect(agregats).toContain(`"${PHRASE_MASQUEE}"`);
+    expect(agregats).toContain(`BORNES_PRESENCE_PCT = [${BORNES_PRESENCE.join(", ")}] as const`);
+    const dixiemes = BORNES_SATISFACTION.map((n) => Math.round(n * 10)).join(", ");
+    expect(agregats).toContain(`BORNES_SATISFACTION_DIXIEMES = [${dixiemes}] as const`);
   });
 
   it("feuille : jetons seulement, aucun bleu, tout sous .esp, aucune animation", () => {

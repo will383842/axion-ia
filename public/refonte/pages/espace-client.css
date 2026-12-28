@@ -167,6 +167,9 @@
 .esp .pers .tag{margin-top:4px}
 .esp .pers .sub{margin-top:4px}
 .esp .pers .chev{margin-left:auto;color:var(--fg-soft)}
+.esp .bande b,.esp .ec-feuille h2,.esp .card .dl dd{overflow-wrap:anywhere}
+.esp .bande>div{min-width:0}
+.esp .bande form{margin-top:12px}
 .esp .ini{width:44px;height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center;background:var(--peche);color:var(--tc-deep);font-weight:800;font-size:.9375rem;flex:none}
 .esp .ini.gr{background:var(--sand);color:var(--mocha)}
 .esp .sec .det{margin-top:14px;border:0}

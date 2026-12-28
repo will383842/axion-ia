@@ -27,6 +27,7 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 import { produireKitOpco } from "@/server/qualiopi/documents/production/producteurs";
+import { MARQUE_KIT_SALARIES_DU_CLIENT } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { assertDossierOuvertSiRegeneration } from "@/server/qualiopi/sessions/verrou-dossier-garde";
 import type {
   PayloadSuiviOpco,
@@ -94,26 +95,70 @@ async function journal(
   }
 }
 
+type KitPourEnvoi =
+  | { ok: true; kit: { type: "kit_opco"; numero: string; createdAt: Date } }
+  /** `motif` : pour l'écran, peut nommer des personnes. `motifJournal` : jamais. */
+  | { ok: false; motif: string; motifJournal: string };
+
+const KIT_NON_EMIS = "Le kit OPCO n'a pas pu être émis.";
+
+/** Un kit inter sans la marque des producteurs peut nommer les salariés d'une autre entreprise. */
+function kitRemisable(interEntreprises: boolean, metadata: unknown): boolean {
+  if (!interEntreprises) return true;
+  return (
+    typeof metadata === "object" &&
+    metadata !== null &&
+    (metadata as Record<string, unknown>)[MARQUE_KIT_SALARIES_DU_CLIENT] === true
+  );
+}
+
+/** Suffixe des ZIP composés depuis que le kit inter est limité au client (cf. `zipRemisable`). */
+const SUFFIXE_ZIP = "-salaries-du-client.zip";
+
+/** Le ZIP déjà déposé peut-il être proposé de nouveau ? Même règle que `kitRemisable`. */
+function zipRemisable(c: ContexteSuivi): boolean {
+  const cle = c.brut.suiviEntreprise?.zipKey ?? null;
+  if (cle === null) return false;
+  return c.brut.trainingSession?.interEntreprises !== true || cle.endsWith(SUFFIXE_ZIP);
+}
+
 /** Kit OPCO à remettre : émis maintenant, ou le dernier en vigueur si le dossier est verrouillé. */
-async function kitPourEnvoi(
-  sessionId: string,
-): Promise<{ type: "kit_opco"; numero: string; createdAt: Date } | null> {
+async function kitPourEnvoi(sessionId: string, interEntreprises: boolean): Promise<KitPourEnvoi> {
+  const absent = { ok: false, motif: KIT_NON_EMIS, motifJournal: "kit OPCO absent" } as const;
   const verrou = await assertDossierOuvertSiRegeneration({ sessionId }, "kit_opco");
   if (verrou.ok) {
     const r = await produireKitOpco(sessionId, { metadata: { genereParSuiviEntreprise: true } });
-    if (!r.ok) return null;
+    if (!r.ok) {
+      return {
+        ok: false,
+        motif: `${KIT_NON_EMIS} ${r.motif}`,
+        motifJournal: r.motifJournal ?? "kit OPCO refusé",
+      };
+    }
     const doc = await prisma.documentGenere.findUnique({
       where: { id: r.documentId },
       select: { numero: true, createdAt: true },
     });
-    return doc ? { type: "kit_opco", ...doc } : null;
+    return doc ? { ok: true, kit: { type: "kit_opco", ...doc } } : absent;
   }
   const dernier = await prisma.documentGenere.findFirst({
     where: { sessionId, type: "kit_opco", annuleeAt: null },
     orderBy: { createdAt: "desc" },
-    select: { numero: true, createdAt: true },
+    select: { numero: true, createdAt: true, metadata: true },
   });
-  return dernier ? { type: "kit_opco", ...dernier } : null;
+  if (!dernier) return absent;
+  if (!kitRemisable(interEntreprises, dernier.metadata)) {
+    return {
+      ok: false,
+      motif:
+        `Le kit OPCO ${dernier.numero} est ancien : il peut nommer les salariés d'une autre ` +
+        "entreprise de cette session. Rouvrez le dossier de la session, régénérez le kit, puis " +
+        "renvoyez le dossier.",
+      motifJournal: "kit OPCO inter-entreprises antérieur à la limitation aux salariés du client",
+    };
+  }
+  const { numero, createdAt } = dernier;
+  return { ok: true, kit: { type: "kit_opco", numero, createdAt } };
 }
 
 function payloadDe(
@@ -267,12 +312,21 @@ export async function envoyerDossierEntreprise(input: {
     return { ok: false, motif: "stockage", message: "Stockage indisponible : dossier non déposé." };
   }
 
-  const kit = await kitPourEnvoi(c.sessionId);
-  if (!kit) return { ok: false, motif: "kit", message: "Le kit OPCO n'a pas pu être émis." };
+  const issueKit = await kitPourEnvoi(
+    c.sessionId,
+    c.brut.trainingSession?.interEntreprises === true,
+  );
+  if (!issueKit.ok) {
+    if (input.mode === "manuel") return { ok: false, motif: "kit", message: issueKit.motif };
+    // Passage automatique : ni le journal ni le résultat ne portent de nom de personne.
+    console.warn(`[suivi-entreprise-opco] kit refusé (${c.brut.id}) : ${issueKit.motifJournal}`);
+    return { ok: false, motif: "kit", message: issueKit.motifJournal };
+  }
+  const { kit } = issueKit;
   // Relu APRÈS l'émission du kit : le ZIP et le kit disent la même chose.
   const dossierZip = (await chargerDossierPretADeposer(c.sessionId)) ?? pret;
   const zip = await construireZipPretADeposer({ kit, dossier: dossierZip });
-  const zipKey = `opco-suivi/${c.brut.id}/${now.getTime()}.zip`;
+  const zipKey = `opco-suivi/${c.brut.id}/${now.getTime()}${SUFFIXE_ZIP}`;
   await uploadToR2(zipKey, Buffer.from(zip.base64, "base64"), "application/zip");
 
   // Le suivi : créé au premier envoi (clé unique sur le dossier), le ZIP
@@ -362,6 +416,15 @@ export async function envoyerRelance(
   const email = c.entreprise?.contactEmail?.trim();
   if (!email) return "sans_contact";
   const question: QuestionMessage = relance.etape === "relance_depot" ? "depot" : "reponse";
+  const dossierAProposer =
+    relance.etape === "relance_depot" && c.brut.suiviEntreprise?.zipKey != null;
+  const avecDossier = dossierAProposer && zipRemisable(c);
+  if (dossierAProposer && !avecDossier) {
+    console.warn(
+      `[suivi-entreprise-opco] relance sans lien (${c.brut.id}) : dossier inter-entreprises ` +
+        "antérieur à la limitation aux salariés du client, à renvoyer depuis la console",
+    );
+  }
   const pose = await poserEtEnfiler({
     c,
     suiviId: c.suivi.id,
@@ -370,7 +433,7 @@ export async function envoyerRelance(
     question,
     variante: relance.etape,
     // Le dossier reste téléchargeable tant que le dépôt n'est pas fait.
-    avecDossier: relance.etape === "relance_depot" && c.brut.suiviEntreprise?.zipKey != null,
+    avecDossier,
     portailUrl: null,
     now,
   });

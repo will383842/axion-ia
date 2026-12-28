@@ -146,6 +146,7 @@ export function AjouterDocument({
             name="envoyeLe"
             type="date"
             defaultValue={aujourdhui}
+            max={aujourdhui}
             className={champCls}
             aria-describedby="document-date-aide"
           />

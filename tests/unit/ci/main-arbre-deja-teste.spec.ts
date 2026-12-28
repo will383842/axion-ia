@@ -33,7 +33,9 @@ const journal = (sha: string) =>
 function joue(o: {
   jobs?: unknown[] | null;
   arbreTeste?: string | undefined;
-  journal?: string | null;
+  journal?: unknown;
+  /** Commit lu dans le journal du seul morceau 3. */
+  commitDuMorceau3?: string;
   verts?: unknown;
   event?: string;
 }) {
@@ -44,6 +46,8 @@ function joue(o: {
     [`commits/${MAIN}/pulls`, [{ head: { sha: TETE } }]],
     ["ci\\.yml/runs\\?head_sha=", { workflow_runs: [{ id: 77, status: "completed" }] }],
     ["runs/77/jobs", o.jobs === null ? null : { jobs: o.jobs ?? [VERDICT, ...MORCEAUX] }],
+    [`git/commits/${AUTRE}`, { tree: { sha: AUTRE } }],
+    ["jobs/13/logs", journal(o.commitDuMorceau3 ?? FUSION!)],
     ["jobs/\\d+/logs", o.journal === undefined ? journal(FUSION!) : o.journal],
   ];
   const script = scriptDeLEtape(
@@ -102,6 +106,8 @@ describe("deja-teste : la preuve par l'arbre", () => {
     ["API des jobs muette", { jobs: null }],
     ["journal indisponible (expiré)", { journal: null }],
     ["journal sans checkout lisible", { journal: "rien\n" }],
+    ["le morceau 3 a testé un autre commit, d'un autre arbre", { commitDuMorceau3: AUTRE! }],
+    ["journal coupé en route (délai dépassé)", { journal: { coupe: journal(FUSION!) } }],
   ];
   it.each(doutes)("%s : on teste", (_nom, cas) => {
     const r = joue(cas);
@@ -123,6 +129,21 @@ describe("deja-teste : la preuve par l'arbre", () => {
     const deja = joue({ verts: { total_count: 1 }, event: "schedule" });
     expect(deja.sorties.a_tester).toBe("false");
     expect(joue({ verts: null, event: "schedule" }).sorties.a_tester).toBe("true");
+  });
+
+  it("chaque appel `gh api` est borné par `timeout 30`", () => {
+    const job =
+      corpsDuJob(codeYaml(".github/workflows/main-tests-unitaires.yml"), "deja-teste") ?? "";
+    const appels = job.match(/\bgh api\b/g) ?? [];
+    expect(appels.length).toBeGreaterThan(0);
+    expect(job.match(/\btimeout 30 gh api\b/g)).toHaveLength(appels.length);
+  });
+
+  it("`deja-teste` en échec ou expiré : les morceaux tournent quand même", () => {
+    const job = corpsDuJob(codeYaml(".github/workflows/main-tests-unitaires.yml"), "morceau") ?? "";
+    expect(job).toContain(
+      "if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.deja-teste.outputs.a_tester != 'false' }}",
+    );
   });
 
   it("le job lit sans rien écrire, et le nom d'étape exigé est bien celui de ci.yml", () => {

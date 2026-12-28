@@ -80,3 +80,19 @@ export async function lireEcheancesRecues(
   }
   return out;
 }
+
+/**
+ * Les lignes de CET apporteur couvertes par une facture reçue et pas encore contrôlée : on ne la redemande pas.
+ * Table absente ou illisible : rien (la page demande la facture, comme sans elle).
+ */
+export async function lireLignesAControler(apporteurId: string): Promise<Set<string>> {
+  try {
+    const l = await prisma.apporteurFactureRecue.findMany({
+      where: { apporteurId, genre: "facture", statut: "a_controler" },
+      select: { commissionIds: true },
+    });
+    return new Set(l.flatMap((f) => f.commissionIds));
+  } catch {
+    return new Set();
+  }
+}

@@ -33,6 +33,8 @@ vi.mock("@/lib/prisma", () => ({
           (c) => c["statut"] === "publie" && c["annonceDecision"] === "a_envoyer",
         );
       },
+      findUnique: async (a: { where: { id: string } }) =>
+        h.challenges.find((c) => c["id"] === a.where.id) ?? null,
       updateMany: async (a: { where: Ligne; data: Ligne }) => {
         let count = 0;
         for (const c of h.challenges)
@@ -271,6 +273,18 @@ describe("jamais d'annonce sans décision", () => {
     h.apporteurs.push(apporteur(1));
     await etapeAnnonceChallenge(JOUR_J);
     expect(h.envois).toEqual([]);
+  });
+});
+
+describe("suspension pendant la vague", () => {
+  it("suspendu pendant le passage : plus aucun envoi", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.pendantLePassage = () => {
+      h.challenges[0]!["suspenduLe"] = new Date();
+    };
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toHaveLength(0);
   });
 });
 

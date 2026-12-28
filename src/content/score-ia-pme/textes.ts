@@ -3,7 +3,7 @@
 // Aucun chiffre en dur hors 4 (minutes), 15, 5, 30, 45 ; les autres viennent des constantes
 // ou de `formule.ts` (test T-7). Aucun mot interdit (Qualiopi, OPCO, financement…).
 
-import { PREMIER_CONTACT } from "@/content/offre";
+import { PREMIER_CONTACT } from "@/content/premier-contact";
 import { NB_CARACTERES } from "@/lib/score-ia-pme/code-retrait";
 import {
   CONSENT_VERSION,

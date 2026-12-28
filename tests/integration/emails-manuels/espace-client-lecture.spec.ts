@@ -1,9 +1,9 @@
 /**
- * Espace client (ADR 0086, lot L7) : lire et télécharger, contre un vrai Postgres migré, par la VRAIE route
+ * Espace client (ADR 0086, lots L7 et L9) : lire et télécharger, contre un vrai Postgres migré, par la VRAIE route
  * et les vrais services. Seuls sont doublés le stockage des fichiers, le compteur de débit et la panne du
  * journal, qui se commandent. Sans `DATABASE_URL`, il ÉCHOUE. Rangé ici, car Gate D joue ce dossier.
  */
-import { randomInt, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 
 import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,12 +73,13 @@ const { lireMesPrestations } =
 const { lireMonCompte } = await import("../../../src/server/espace-client/lecture/compte");
 const { CODE_ALERTE_PERIMETRE } =
   await import("../../../src/server/espace-client/lecture/alerte-perimetre");
+const Bornes = await import("../../../src/server/qualiopi/espace-client/perimetre-espace-client");
 const { GET } = await import(
   /* @vite-ignore */ "../../../src/app/[locale]/espace-client/pieces/[genre]/[id]/route"
 );
 
 type Role = "responsable" | "facturation" | "formation_rh" | "lecteur";
-type Genre = "devis" | "facture" | "document";
+type Genre = "devis" | "facture" | "document" | "document_projet";
 interface Piece {
   readonly genre: Genre;
   readonly id: string;
@@ -233,7 +234,7 @@ async function ouvrir(m: Membre, p: { genre: string; id: string }, suite = "", l
     statut: reponse.status,
     vers: reponse.headers.get("location"),
     entetes: Object.fromEntries(reponse.headers),
-    corps: await reponse.text(),
+    corps: Buffer.from(await reponse.arrayBuffer()).toString("latin1"),
   };
 }
 const ECHEC = `${SITE_URL}${T.CHEMIN_DOCUMENTS_ECHEC}`;
@@ -249,8 +250,10 @@ async function servies(m: Membre, candidates: readonly Piece[]): Promise<string[
   const out: string[] = [];
   for (const p of candidates) {
     const r = await ouvrir(m, p);
-    expect([302, 404], `${cle(p)} : ${r.statut} ${r.vers}`).toContain(r.statut);
-    if (r.statut === 302) out.push(cle(p));
+    // 200 : les octets d'un document de projet ; 302 : l'adresse signée de toute autre pièce.
+    const servie = p.genre === "document_projet" ? 200 : 302;
+    expect([servie, 404], `${cle(p)} : ${r.statut} ${r.vers}`).toContain(r.statut);
+    if (r.statut === servie) out.push(cle(p));
   }
   return out.sort();
 }
@@ -328,6 +331,12 @@ afterAll(async () => {
     await tx.factureFormation.deleteMany({ where: { numero: marque } });
     await tx.enrollment.deleteMany({ where: { sessionId: { in: sessions } } });
     await tx.projetDevis.deleteMany({ where: dans });
+    const documents = await tx.documentProjet.findMany({ where: dans, select: { id: true } });
+    const deCesDocuments = { documentId: { in: documents.map((x) => x.id) } };
+    await tx.documentProjetContenu.deleteMany({ where: deCesDocuments });
+    await tx.documentProjet.deleteMany({ where: dans });
+    await tx.projetSuivi.deleteMany({ where: { projet: dans } });
+    await tx.coachingSession.deleteMany({ where: { devis: { numero: marque } } });
     await tx.devis.deleteMany({ where: { numero: marque } });
     await tx.documentGenere.deleteMany({ where: { numero: marque } });
     await tx.trainingSession.deleteMany({ where: { id: { in: sessions } } });
@@ -473,7 +482,8 @@ describe("deux entreprises, une session inter commune", () => {
       const lues = await lireMesPrestations(m);
       const vues = lues!.prestations.flatMap((p) => p.sessions);
       expect(vues.map((s) => s.nbInscrits)).toEqual([1, 1]);
-      expect(vues.map((s) => s.presence?.tauxPct ?? null)).toEqual([null, null]);
+      expect(vues.map((s) => s.presence?.taux ?? null)).toEqual([null, null]);
+      expect(vues.map((s) => s.satisfaction)).toEqual([undefined, undefined]);
       expect(vues.some((s) => s.presence?.phrase === "Formation réalisée")).toBe(true);
     }
   });
@@ -682,6 +692,33 @@ describe("l'état d'une pièce", () => {
       expect([r.statut, r.vers]).toEqual(servie ? [302, URL_SIGNEE] : [303, ECHEC]);
     }
     expect(await ouvertures(m)).toHaveLength(servie ? 2 : 0);
+  });
+
+  it("les pièces d'une séance du banc d'essai ne sortent pas", async () => {
+    const sA = siren();
+    const a = await fiche({ siren: sA });
+    const [vraie, essai] = [
+      await session({ clientId: a }),
+      await session({ clientId: a, estTestInterne: true }),
+    ];
+    const dela = await convention(a, { sessionId: vraie });
+    const programme = await document("programme", { clientId: a, sessionId: essai });
+    const deEssai = await convention(a, { sessionId: essai });
+    const { id: enrollmentId, certificat } = await inscrire(essai, a);
+    // Facturée à la main, avec son avoir : au client, puis à la place.
+    const global = { clientId: a, sessionId: essai };
+    const place = { sessionId: essai, enrollmentId, destinataireSiret: `${sA}00011` };
+    const factures: Piece[] = [];
+    for (const de of [global, place]) {
+      const f = await facture(de);
+      factures.push(f, await facture({ ...de, avoirDeId: f.id }));
+    }
+    const sansSeance = await facture({ clientId: a });
+    const m = await membre(a);
+    expect(await listees(m)).toEqual([dela, sansSeance].map(cle).sort());
+    for (const p of [programme, deEssai, certificat, ...factures]) {
+      expect((await ouvrir(m, p)).statut).toBe(404);
+    }
   });
 
   it("un fichier d'un autre type rattaché par erreur n'est pas servi", async () => {
@@ -1212,5 +1249,352 @@ describe("prestations", () => {
       role: "responsable",
     });
     expect(JSON.stringify(lu)).not.toContain(autre.email);
+  });
+});
+
+// ── Les documents de projet (L9) ─────────────────────────────────────────────
+
+describe("documents de projet", () => {
+  const { DOCUMENTS_SURS_DEPUIS, TRACE_SURE_DEPUIS } = Bornes;
+  const SUR = new Date("2027-01-10T09:00:00Z");
+  const JOUR_D_ENVOI = new Date("2027-01-12T00:00:00Z");
+  /** Des octets qui ne sont pas du texte : rien ne doit les réécrire. */
+  const OCTETS = Buffer.from([0x25, 0x50, 0x44, 0x46, 0x2d, 0x00, 0xff, 0xfe, 0x80, 0x0a]);
+  const INTERNE = "TITRE-INTERNE-DE-L-EQUIPE";
+  const avant = (t: Date) => new Date(t.getTime() - 1);
+  const ROLES: Role[] = ["responsable", "facturation", "formation_rh", "lecteur"];
+  const ONT_DROIT: Role[] = ["responsable", "formation_rh", "lecteur"];
+
+  async function projet(
+    clientId: string,
+    plus: Record<string, unknown> = {},
+    type: string | null = "formation",
+  ): Promise<string> {
+    const { id } = await prisma.projet.create({
+      data: {
+        numero: numero().slice(-40),
+        clientId,
+        titre: INTERNE,
+        createdAt: SUR,
+        ...(type === null ? {} : { suivi: { create: { type } } }),
+        ...plus,
+      } as never,
+    });
+    return id;
+  }
+
+  async function documentDe(
+    clientId: string,
+    projetId: string,
+    plus: Record<string, unknown> = {},
+  ): Promise<Piece> {
+    const data = {
+      clientId,
+      projetId,
+      cote: "envoye_au_client",
+      nature: "compte_rendu",
+      titre: INTERNE,
+      envoyeLe: JOUR_D_ENVOI,
+      fichierNom: `${INTERNE}.pdf`,
+      fichierFormat: "pdf",
+      fichierTailleOctets: OCTETS.length,
+      fichierSha256: createHash("sha256").update(OCTETS).digest("hex"),
+      analyseAntivirus: "sain",
+      analyseLe: SUR,
+      createdAt: SUR,
+      ...plus,
+    };
+    const { id } = await prisma.documentProjet.create({
+      data: {
+        ...data,
+        ...(data.fichierNom === null ? {} : { contenu: { create: { octets: OCTETS } } }),
+      } as never,
+    });
+    return { genre: "document_projet", id };
+  }
+
+  const LIEN = {
+    lienUrl: "https://exemple.invalid/x",
+    fichierNom: null,
+    fichierFormat: null,
+    fichierTailleOctets: null,
+    fichierSha256: null,
+    analyseAntivirus: null,
+    analyseLe: null,
+  };
+
+  /** Chaque cas ne diffère du document montré que par une chose. */
+  async function casInterdits(a: string): Promise<Record<string, Piece>> {
+    const bon = await projet(a);
+    const nature = (n: string) => documentDe(a, bon, { nature: n });
+    const format = (f: string) => documentDe(a, bon, { fichierFormat: f });
+    const deProjet = async (plus: Record<string, unknown>, type?: string | null) =>
+      documentDe(a, await projet(a, plus, type));
+    const parDevis = async (plus: Record<string, unknown>, avecSeance: boolean) => {
+      const projetId = await projet(a);
+      const { id: devisId } = await devis(a, { statut: "brouillon", ...plus });
+      await prisma.projetDevis.create({ data: { devisId, projetId, clientId: a } });
+      if (avecSeance) {
+        await prisma.$transaction(async (tx) => {
+          // Sans formateur en base : seul le devis compte ici.
+          await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+          await tx.coachingSession.create({
+            data: {
+              devisId,
+              trainerId: randomUUID(),
+              interventionSlug: "essai",
+              dateSeance: SUR,
+            } as never,
+          });
+        });
+      }
+      return documentDe(a, projetId);
+    };
+    const chezB = await fiche();
+    return {
+      "d'une autre fiche": await documentDe(chezB, await projet(chezB)),
+      interne: await documentDe(a, bon, { cote: "interne", envoyeLe: null }),
+      archivé: await documentDe(a, bon, { archiveLe: SUR }),
+      infecté: await documentDe(a, bon, { analyseAntivirus: "infecte", archiveLe: SUR }),
+      "non analysé": await documentDe(a, bon, { analyseAntivirus: "non_analyse", analyseLe: null }),
+      lien: await documentDe(a, bon, LIEN),
+      "d'avant sa date sûre": await documentDe(a, bon, { createdAt: avant(DOCUMENTS_SURS_DEPUIS) }),
+      "d'un projet d'avant sa date sûre": await deProjet({ createdAt: avant(TRACE_SURE_DEPUIS) }),
+      "PDF de devis « deviné »": await nature("pdf"),
+      "nature autre": await nature("autre"),
+      "nature devis": await nature("devis"),
+      "nature email": await nature("email"),
+      "nature note": await nature("note"),
+      "nature page_en_ligne": await nature("page_en_ligne"),
+      eml: await format("eml"),
+      html: await format("html"),
+      txt: await format("txt"),
+      md: await format("md"),
+      csv: await format("csv"),
+      "projet de coaching": await deProjet({}, "coaching"),
+      "projet sans suivi": await deProjet({}, null),
+      "projet facturé en un à un": await deProjet({ activite: "un_a_un" }),
+      "projet dont le devis est en un à un": await parDevis({ activite: "un_a_un" }, false),
+      "projet dont le devis a une séance de coaching": await parDevis({}, true),
+    };
+  }
+
+  let a = "";
+  let montre: Piece;
+  let interdits: Record<string, Piece> = {};
+  beforeAll(async () => {
+    a = await fiche();
+    montre = await documentDe(a, await projet(a));
+    interdits = await casInterdits(a);
+  });
+
+  it.each(ROLES)(
+    "%s : chaque cas interdit est absent de la liste ET rend le même 404",
+    async (role) => {
+      const m = await membre(a, role);
+      const droit = ONT_DROIT.includes(role);
+      const absente = await ouvrir(m, { genre: "document_projet", id: randomUUID() });
+      expect(absente.statut).toBe(404);
+      const vues = (await listees(m)).filter((c) => c.startsWith("document_projet/"));
+      expect(vues).toEqual(droit ? [cle(montre)] : []);
+      for (const [cas, p] of Object.entries(interdits)) {
+        expect(await ouvrir(m, p), cas).toEqual(absente);
+      }
+      if (!droit) expect(await ouvrir(m, montre)).toEqual(absente);
+      expect(await ouvertures(m)).toEqual([]);
+      expect(await servies(m, [montre])).toEqual(droit ? [cle(montre)] : []);
+    },
+  );
+
+  it.each(ROLES)("%s d'une AUTRE fiche : rien de A, ni en liste ni par adresse", async (role) => {
+    const m = await membre(await fiche(), role);
+    expect(await listees(m)).toEqual([]);
+    expect(await servies(m, [montre, ...Object.values(interdits)])).toEqual([]);
+  });
+
+  it("le mauvais genre pour un bon identifiant : 404", async () => {
+    const m = await membre(a);
+    for (const genre of ["document", "devis", "facture", "documents_projet"]) {
+      expect((await ouvrir(m, { genre, id: montre.id })).statut, genre).toBe(404);
+    }
+  });
+
+  it("aux bornes exactes, le document et son projet se montrent", async () => {
+    const autre = await fiche();
+    const p = await projet(autre, { createdAt: TRACE_SURE_DEPUIS });
+    const piece = await documentDe(autre, p, { createdAt: DOCUMENTS_SURS_DEPUIS });
+    const m = await membre(autre);
+    expect(await listees(m)).toEqual([cle(piece)]);
+    expect(await servies(m, [piece])).toEqual([cle(piece)]);
+  });
+
+  it("fusion : un projet venu d'une fiche refusée reste caché ; d'une fiche au même SIREN, montré", async () => {
+    const commun = siren();
+    const [absorbante, meme, sans] = [
+      await fiche({ siren: commun }),
+      await fiche({ siren: commun }),
+      await fiche({ siren: commun }),
+    ];
+    const pieces: Piece[] = [];
+    for (const [absorbeId, sirenAbsorbeAvant] of [
+      [meme, commun],
+      [sans, null],
+    ] as const) {
+      const p = await projet(absorbeId);
+      pieces.push(await documentDe(absorbeId, p));
+      const f = await prisma.clientFusion.create({
+        data: {
+          absorbeId,
+          absorbantId: absorbante,
+          parAdminId: randomUUID(),
+          motif: "essai",
+          sirenAbsorbeAvant,
+        },
+      });
+      await prisma.clientFusionElement.create({
+        data: { fusionId: f.id, type: "projet", elementId: p },
+      });
+      await prisma.projet.update({ where: { id: p }, data: { clientId: absorbante } });
+    }
+    const m = await membre(absorbante);
+    expect(await listees(m)).toEqual([cle(pieces[0]!)]);
+    expect(await servies(m, pieces)).toEqual([cle(pieces[0]!)]);
+  });
+
+  it("ouvert : les octets exacts, en pièce jointe même si l'adresse demande l'affichage, et une trace", async () => {
+    const m = await membre(a);
+    for (const suite of ["", "?dl=0", "?dl=1"]) {
+      const r = await ouvrir(m, montre, suite);
+      expect([r.statut, r.corps]).toEqual([200, OCTETS.toString("latin1")]);
+      const nom = "document-axion-ia-2027-01-12.pdf";
+      expect(r.entetes).toEqual({
+        "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="${nom}"; filename*=UTF-8''${nom}`,
+        "content-length": String(OCTETS.length),
+        "content-security-policy": "default-src 'none'; sandbox",
+        "content-type": "application/octet-stream",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex, nofollow",
+      });
+    }
+    const ligne = {
+      pieceType: "document_projet",
+      pieceId: montre.id,
+      clientId: a,
+      acteurType: "membre",
+      acteurId: m.membreId,
+    };
+    expect(await ouvertures(m)).toEqual([ligne, ligne, ligne]);
+    // Ni le stockage de fichiers, ni le journal de la console.
+    expect(d.existe).not.toHaveBeenCalled();
+    expect(d.signer).not.toHaveBeenCalled();
+    expect(await prisma.projetEvenement.count({ where: { documentId: montre.id } })).toBe(0);
+  });
+
+  it("en liste : ni titre interne, ni nom de fichier, ni empreinte, ni nom de projet", async () => {
+    const lues = await lireMesPieces(await membre(a));
+    const vue = lues!.pieces.find((p) => p.id === montre.id);
+    expect(vue).toEqual({
+      genre: "document_projet",
+      id: montre.id,
+      type: "document_projet",
+      famille: "livrables",
+      numero: "",
+      date: JOUR_D_ENVOI,
+      format: "PDF",
+      servable: true,
+      statut: null,
+      signature: null,
+      prestation: null,
+    });
+    expect(JSON.stringify(lues)).not.toMatch(new RegExp(`${INTERNE}|[0-9a-f]{64}`));
+  });
+
+  it("rattaché à sa prestation quand elle est montrée", async () => {
+    const autre = await fiche();
+    const p = await projet(autre);
+    await session({ clientId: autre, projetId: p });
+    const piece = await documentDe(autre, p);
+    const m = await membre(autre, "lecteur");
+    const ma = await lireMaPrestation(m, `projet-${p}`);
+    expect(ma?.pieces.map(cle)).toEqual([cle(piece)]);
+    expect(ma?.pieces[0]?.prestation?.libelle).toBe("Formations IA");
+    expect(JSON.stringify(ma)).not.toContain(INTERNE);
+  });
+
+  describe("rien n'est servi, rien n'est tracé", () => {
+    /** La base refuse d'elle-même un contenu qui ne va pas : on fait taire ses gardes. */
+    const forcer = (sql: string, id: string) =>
+      prisma.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+        await tx.$executeRawUnsafe(sql, id);
+      });
+    const TABLE = "documents_projet_contenus";
+    it.each([
+      [
+        "un octet changé",
+        `UPDATE ${TABLE} SET octets = set_byte(octets, 3, 1) WHERE document_id = $1::uuid`,
+      ],
+      [
+        "un octet de plus",
+        `UPDATE ${TABLE} SET octets = octets || '\\x00'::bytea WHERE document_id = $1::uuid`,
+      ],
+      ["contenu absent", `DELETE FROM ${TABLE} WHERE document_id = $1::uuid`],
+      [
+        "taille annoncée fausse",
+        "UPDATE documents_projet SET fichier_taille_octets = 9 WHERE id = $1::uuid",
+      ],
+      [
+        "empreinte annoncée fausse",
+        "UPDATE documents_projet SET fichier_sha256 = repeat('0', 64) WHERE id = $1::uuid",
+      ],
+    ])("%s", async (_cas, sql) => {
+      const autre = await fiche();
+      const piece = await documentDe(autre, await projet(autre));
+      const m = await membre(autre);
+      await forcer(sql, piece.id);
+      const r = await ouvrir(m, piece);
+      expect([r.statut, r.vers, r.corps]).toEqual([303, ECHEC, ""]);
+      expect(await ouvertures(m)).toEqual([]);
+      expect(erreurs.mock.calls).toHaveLength(1);
+      expect(JSON.stringify(erreurs.mock.calls)).not.toMatch(new RegExp(`${INTERNE}|[0-9a-f]{64}`));
+    });
+
+    it("journal en panne", async () => {
+      const m = await membre(a);
+      d.journalEnPanne = true;
+      const r = await ouvrir(m, montre);
+      expect([r.statut, r.vers, r.corps]).toEqual([303, ECHEC, ""]);
+      expect(await ouvertures(m)).toEqual([]);
+    });
+
+    it("débit dépassé", async () => {
+      const m = await membre(a);
+      d.debit.mockResolvedValue({ allowed: false });
+      expect((await ouvrir(m, montre)).vers).toBe(ECHEC);
+      expect(await ouvertures(m)).toEqual([]);
+    });
+
+    it("archivé entre la liste et le clic, ou rôle changé pendant la requête : 404", async () => {
+      const autre = await fiche();
+      const piece = await documentDe(autre, await projet(autre));
+      const m = await membre(autre);
+      expect(await listees(m)).toEqual([cle(piece)]);
+      // La session est déjà lue quand le débit se compte : seul le contrôle de la transaction peut refuser.
+      d.debit.mockImplementationOnce(async () => {
+        await prisma.espaceClientMembre.update({
+          where: { id: m.membreId },
+          data: { role: "facturation" },
+        });
+        return { allowed: true };
+      });
+      expect((await ouvrir(m, piece)).statut).toBe(404);
+      const autreMembre = await membre(autre);
+      await prisma.documentProjet.update({ where: { id: piece.id }, data: { archiveLe: SUR } });
+      expect((await ouvrir(autreMembre, piece)).statut).toBe(404);
+      expect(await ouvertures(m)).toEqual([]);
+      expect(await ouvertures(autreMembre)).toEqual([]);
+    });
   });
 });

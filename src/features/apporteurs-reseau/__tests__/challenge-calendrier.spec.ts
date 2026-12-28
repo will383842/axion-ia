@@ -643,6 +643,30 @@ describe("publication programmée (R06)", () => {
     expect((await programmerPublication(await demande(c))).ok).toBe(false);
   });
 
+  it.each([
+    [
+      "illisible",
+      "Vous devez accepter le règlement du challenge.",
+      "true",
+      "d'une façon que l'outil",
+    ],
+    [
+      "demandé, espace éteint",
+      "Vous acceptez ce règlement dans votre espace avant le versement d'une prime.",
+      "false",
+      "l'espace ne permet pas encore",
+    ],
+  ])("accord %s : ne se programme pas", async (_, phrase, espace, raison) => {
+    allumer();
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", espace);
+    const c = await brouillon();
+    c["reglement"] = phrase;
+    expect(await programmerPublication(await demande(c))).toEqual({
+      ok: false,
+      message: expect.stringContaining(raison),
+    });
+  });
+
   it("le passage quotidien la lance, avant l'annonce", () => {
     const code = readFileSync("src/features/apporteurs-reseau/passage-quotidien.ts", "utf8");
     const ici = code.indexOf('["publication-programmee", async () => void (await etapePublication');

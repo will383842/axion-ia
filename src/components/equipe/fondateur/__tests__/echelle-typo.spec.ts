@@ -11,8 +11,8 @@ describe("échelle typographique de la page fondateur", () => {
     expect(page).toContain("STYLE_TYPO");
     expect(page).toContain("leading-[1.6]");
     expect(JETONS_TYPO["--fs-body"]).toBe("clamp(1.125rem,1.05rem + 0.3vw,1.25rem)");
-    expect(JETONS_TYPO["--fs-h1"]).toBe("clamp(2.25rem,5vw,3.5rem)");
-    expect(JETONS_TYPO["--fs-h2"]).toBe("clamp(1.625rem,3vw,2.25rem)");
+    expect(JETONS_TYPO["--fs-h1"]).toBe("clamp(2.25rem, 1rem + 5vw, 5rem)");
+    expect(JETONS_TYPO["--fs-h2"]).toBe("clamp(1.85rem, 1rem + 3vw, 3.5rem)");
   });
   it("le titre SEO ancre la personne, pas la marque", async () => {
     const { FONDATEUR_V8 } = await import("@/content/equipe/fondateur-v8");

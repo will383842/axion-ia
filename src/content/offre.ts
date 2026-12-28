@@ -147,12 +147,11 @@ export const DUREE_RDV_COURTE = "45 min";
 export const EFFECTIF_CIBLE = "de 2 à 250 salariés";
 
 /**
- * Le premier contact, dit au public : « un échange, en visio ou par téléphone, gratuit, sans engagement ».
- * Décision de Williams (10/12/2026, mémo Journée IA n° 7) : JAMAIS de durée dans un texte public.
- * `dureeMinutes` / `DUREE_RDV` restent la durée réelle du créneau (Calendly), pour la logique de
- * réservation ; ils ne s'écrivent plus dans une phrase lue par le public.
+ * Le premier contact, dit au public (jamais de durée) : écrit dans `premier-contact.ts`, module sans
+ * import, pour rester léger côté navigateur. `DUREE_RDV` reste la durée réelle du créneau (Calendly),
+ * pour la logique de réservation ; elle ne s'écrit plus dans une phrase lue par le public.
  */
-export const PREMIER_CONTACT = "un échange, en visio ou par téléphone, gratuit, sans engagement";
+export { PREMIER_CONTACT } from "@/content/premier-contact";
 
 /** « Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement » (aucune durée) */
 export const MICRO_TEXTE_RDV = `Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement`;

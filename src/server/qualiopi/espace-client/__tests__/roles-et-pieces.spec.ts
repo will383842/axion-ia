@@ -15,6 +15,7 @@ import {
   DOCUMENTS_PROJET,
   FACTURES,
   INSCRIPTIONS,
+  PROJETS_A_DOCUMENTS,
 } from "./jeu-d-essai.spec-util";
 
 const P_A = construirePerimetre(A, [], null, [])!;
@@ -45,8 +46,22 @@ describe("matrice des rôles", () => {
     expect(ROLES_ESPACE_CLIENT.map((r) => peutVoir(r, famille as FamillePiece))).toEqual(attendu);
   });
 
+  it("la page « Compte » annonce les comptes rendus aux rôles qui les voient, et à eux seuls", () => {
+    const ecran = readFileSync(
+      path.join(process.cwd(), "src/components/espace-client/v2027/Compte.tsx"),
+      "utf8",
+    );
+    const droits = /const DROITS[^=]*= \{([\s\S]*?)\n\};/.exec(ecran)?.[1] ?? "";
+    const phrases = new Map([...droits.matchAll(/(\w+):\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    expect([...phrases.keys()].sort()).toEqual([...ROLES_ESPACE_CLIENT].sort());
+    for (const role of ROLES_ESPACE_CLIENT) {
+      const annonce = /comptes rendus|tous les documents/.test(phrases.get(role)!);
+      expect(annonce, role).toBe(peutVoir(role, "documents_projet"));
+    }
+  });
+
   it.each(ROLES_ESPACE_CLIENT)("%s : les clauses suivent la matrice, pièce par pièce", (role) => {
-    const c = clausesPiecesPour(P_A, role, INSCRIPTIONS);
+    const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS);
     const vues = {
       devis: lire(DEVIS, c.devis).length > 0,
       factures: lire(FACTURES, c.factures).length > 0,
@@ -64,14 +79,14 @@ describe("matrice des rôles", () => {
   });
 
   it("le Lecteur ne voit ni facture, ni devis, ni certificat", () => {
-    const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS);
+    const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS, PROJETS_A_DOCUMENTS);
     expect(lire(FACTURES, c.factures)).toEqual([]);
     expect(lire(DEVIS, c.devis)).toEqual([]);
     expect(lire(DOCUMENTS, c.certificats)).toEqual([]);
   });
 
   it("hors liste blanche, aucun type ne sort, même pour le Responsable", () => {
-    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS);
+    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS, PROJETS_A_DOCUMENTS);
     const vus = [...lire(DOCUMENTS, c.conventions), ...lire(DOCUMENTS, c.certificats)];
     const types = new Set(DOCUMENTS.filter((d) => vus.includes(d.id)).map((d) => d.type));
     expect([...types].sort()).toEqual(["certificat_realisation", "convention", "programme"]);
@@ -88,7 +103,7 @@ describe("aucune attestation en V1", () => {
         type: "attestation_partielle",
       }));
       const tous = [...DOCUMENTS, ...partielles];
-      const c = clausesPiecesPour(P_A, role, INSCRIPTIONS);
+      const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS);
       const vus = [...lire(tous, c.conventions), ...lire(tous, c.certificats)];
       expect(partielles.length).toBeGreaterThan(5);
       expect(vus.filter((id) => id.includes("attestation"))).toEqual([]);

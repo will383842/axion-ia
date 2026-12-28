@@ -28,7 +28,7 @@ export function libelleEtatAnnonce(
     case "expiree":
       return "Annonce expirée : rien n'est parti.";
     case "annulee":
-      return "Annonce annulée : le challenge a été archivé.";
+      return "Annonce annulée.";
     default:
       return "Aucune annonce.";
   }

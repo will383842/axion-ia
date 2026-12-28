@@ -27,7 +27,7 @@ export const REPERES_WILLIAMS = [
     unite: "offres",
     libelle: "Journée IA, formation, intégration, coaching",
   },
-  { valeur: "3", unite: "", libelle: "étapes : repérer, mettre en place, faire durer" },
+  { valeur: "3", unite: "", libelle: "étapes\u00a0: repérer, mettre en place, faire durer" },
   { valeur: "UE", unite: "", libelle: "Données hébergées dans l’Union européenne" },
 ] as const;
 
@@ -60,13 +60,13 @@ export const CHANGEMENTS_WILLIAMS = [
   {
     ill: "ill-coach",
     titre: "Plus de rentabilité",
-    texte: "Nous chiffrons d’abord ; vous décidez ensuite.",
+    texte: "Nous chiffrons d’abord\u00a0; vous décidez ensuite.",
   },
 ] as const;
 
 /** « Où nous intervenons ». */
 export const ZONE_WILLIAMS = {
-  titre: "Où nous intervenons : partout en France",
+  titre: "Où nous intervenons\u00a0: partout en France",
   pastilles: ["Partout en France", "Données dans l’UE", "Siège à Grenoble"],
   chapeau: "Axion-IA.com répond aux demandes partout en France.",
   liens: [

@@ -38,9 +38,7 @@ describe("libelleEtatAnnonce : ligne d'état en lecture seule", () => {
     expect(libelleEtatAnnonce({ ...base, annonceDecision: "expiree" }, 0)).toBe(
       "Annonce expirée : rien n'est parti.",
     );
-    expect(libelleEtatAnnonce({ ...base, annonceDecision: "annulee" }, 0)).toBe(
-      "Annonce annulée : le challenge a été archivé.",
-    );
+    expect(libelleEtatAnnonce({ ...base, annonceDecision: "annulee" }, 0)).toBe("Annonce annulée.");
   });
   it("valeur inconnue : « Aucune annonce » (jamais un faux envoi)", () => {
     expect(libelleEtatAnnonce({ ...base, annonceDecision: "autre" }, 3)).toBe("Aucune annonce.");

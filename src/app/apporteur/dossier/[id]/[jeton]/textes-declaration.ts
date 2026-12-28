@@ -28,6 +28,7 @@ export const TEXTES_DECLARATION = {
   adresseAideSaisie: "Écrivez l'adresse de l'établissement visité.",
   dateContact: "Date du contact",
   // Lot 4 : l'e-mail automatique à l'entreprise ne part que si l'apporteur l'a prévenue.
+  sansScript: "Pour envoyer ce formulaire, activez JavaScript dans votre navigateur.",
   prevenue: "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part",
   prevenueObligatoire: "Cochez la case : prévenez la personne qu'Axion-IA.com va lui écrire.",
   envoyer: "Déclarer cette entreprise",

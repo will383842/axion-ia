@@ -7,7 +7,7 @@ import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
 import { phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
-import { Restitution, type RestitutionFormation } from "./Restitution";
+import { Restitution, type RestitutionSession } from "./Restitution";
 import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
 
 export interface EtapeFrise {
@@ -30,7 +30,8 @@ export interface PrestationProps {
   tache?: { readonly titre: string; readonly texte?: string; readonly action?: Lien };
   ensuite?: readonly string[];
   documentsFinaux?: readonly DocumentClient[];
-  restitution?: RestitutionFormation;
+  /** Une par session réalisée, dans l’ordre des dates. */
+  restitutions?: readonly RestitutionSession[];
   /** Aucune source vérifiée en V1 : absent, la page propose seulement « Nous écrire ». */
   contact?: { readonly nom: string; readonly initiales: string };
   documents: readonly DocumentClient[];
@@ -102,7 +103,7 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <a
               className="dlc"
               href={d.hrefTelechargement}
-              aria-label={`Télécharger ${d.titreAvecArticle}, PDF`}
+              aria-label={`Télécharger ${d.titreAvecArticle}, ${d.format}`}
             >
               <Picto nom="dl" />
             </a>
@@ -123,7 +124,7 @@ export function Prestation({
   tache,
   ensuite = [],
   documentsFinaux = [],
-  restitution,
+  restitutions = [],
   contact,
   documents,
   tronque = false,
@@ -169,7 +170,9 @@ export function Prestation({
               </ul>
             </Bloc>
           ) : null}
-          {avecRestitution && restitution ? <Restitution {...restitution} /> : null}
+          {avecRestitution && restitutions.length > 0 ? (
+            <Restitution sessions={restitutions} />
+          ) : null}
           {terminee ? (
             <>
               {documentsFinaux.length > 0 ? (
@@ -212,15 +215,13 @@ export function Prestation({
           <Bloc id="ec-documents" titre="Documents de cette prestation">
             <div className="card">
               {documents.length > 0 ? (
-                <>
-                  <ListeCourte documents={documents} />
-                  {tronque ? (
-                    <p className="m">Des documents plus anciens peuvent manquer.</p>
-                  ) : null}
-                </>
-              ) : (
+                <ListeCourte documents={documents} />
+              ) : documentsFinaux.length > 0 ? null : (
                 <p className="m">{phraseVide("Aucun document", tronque)}</p>
               )}
+              {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
+                <p className="m">Des documents plus anciens peuvent manquer.</p>
+              ) : null}
               <p className="tous">
                 <a className="lnk" href={cadre.liens.documents}>
                   Voir tous les documents

@@ -18,6 +18,7 @@ import { listInbox } from "@/features/admin-inbox/queries";
 import { clientsParEmail } from "@/server/qualiopi/crm/entrees";
 import { etatCommercial } from "@/features/dossier-client/etat-commercial";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { LIBELLE_CRENEAU_MASQUE } from "@/features/admin-calendly/candidats";
 
 import {
   INBOX_CHANNEL_LABELS,
@@ -237,7 +238,9 @@ export default async function InboxPage({
             ) : null}
           </span>
         ) : (
-          <span className="text-[color:var(--color-admin-fg-muted)]">à compléter</span>
+          <span className="text-[color:var(--color-admin-fg-muted)]">
+            {r.masque ? LIBELLE_CRENEAU_MASQUE : "à compléter"}
+          </span>
         ),
     },
     {

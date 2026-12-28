@@ -2,14 +2,16 @@
  * Espace client (ADR 0086, lot L7) : des lectures du contrat (`lecture/types.ts`) aux écrans. Présentation seulement,
  * côté serveur : aucune requête. Tout ce qui est affirmé ici est prouvé par une donnée reçue ; sinon, rien n'est écrit.
  */
-import { Accueil, type ProchaineEtape } from "@/components/espace-client/v2027/Accueil";
-import { Compte } from "@/components/espace-client/v2027/Compte";
+import {
+  Accueil,
+  type ProchaineDate,
+  type ProchaineEtape,
+} from "@/components/espace-client/v2027/Accueil";
 import {
   Documents,
   PHRASE_LIEN_ENVOYE,
   type DocumentASigner,
 } from "@/components/espace-client/v2027/Documents";
-import { BoutonAction } from "@/components/espace-client/v2027/Elements";
 import { EcranErreur } from "@/components/espace-client/v2027/Etats";
 import { Picto } from "@/components/espace-client/v2027/Pictos";
 import { Prestation, type EtapeFrise } from "@/components/espace-client/v2027/Prestation";
@@ -19,6 +21,11 @@ import type {
   PageEspace,
 } from "@/components/espace-client/v2027/types";
 import type { MembreConnecte } from "@/server/espace-client/acces/session";
+import {
+  datesAVenir,
+  type DateAVenir,
+  type RencontreVue,
+} from "@/server/espace-client/lecture/dates";
 import {
   documentsASigner,
   famillesVisibles,
@@ -33,15 +40,9 @@ import {
   type MaPrestation,
   type MesPieces,
   type MesPrestations,
-  type MonCompte,
   type PieceVue,
 } from "@/server/espace-client/lecture/types";
-import {
-  CHEMIN_DEMANDER,
-  CHEMIN_ESPACE_CLIENT,
-  CHEMIN_QUITTER,
-  CHEMIN_QUITTER_PARTOUT,
-} from "@/server/espace-client/routes";
+import { CHEMIN_ESPACE_CLIENT, CHEMIN_QUITTER } from "@/server/espace-client/routes";
 
 type PrestationLue = MesPrestations["prestations"][number];
 
@@ -90,7 +91,7 @@ const quitter = (
 );
 
 /** Liste tronquée : le nombre à signer serait peut-être trop bas, donc aucune pastille. */
-function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
+export function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
   return {
     personne: membre.personne,
     entreprise: membre.entreprise,
@@ -130,11 +131,27 @@ const enDocument = (p: PieceVue): DocumentClient => ({
 const nomEtNumero = (libelle: string, numero: string): string =>
   numero ? `${libelle}, N°\u00a0${numero}` : libelle;
 
+/** Une rencontre n'a ni heure, ni lieu, ni objet : seulement le fait qu'elle ait lieu, et son jour. */
+function versDate(d: DateAVenir, prestations: readonly PrestationLue[]): ProchaineDate {
+  const cle = `${d.genre}:${d.id}`;
+  if (d.genre === "rencontre") {
+    return { cle, date: LONG.format(d.dateDebut), texte: "Rencontre avec l’équipe Axion-IA.com" };
+  }
+  const p = prestations.find((x) => x.cle === d.prestation.cle);
+  const numero = [...(p?.sessions ?? []), ...(p?.missions ?? [])].find(
+    (x) => x.id === d.id,
+  )?.numero;
+  return {
+    cle,
+    date: plage(d.dateDebut, d.dateFin),
+    texte: nomEtNumero(d.prestation.libelle, numero ?? ""),
+  };
+}
+
 function prochaineEtape(
-  prestations: readonly PrestationLue[],
   { pieces, tronque }: MesPieces,
   role: MembreConnecte["role"],
-  maintenant: Date,
+  premiereDate: ProchaineDate | undefined,
 ): ProchaineEtape | null {
   const aSigner = documentsASigner(pieces);
   const premier = aSigner[0];
@@ -147,19 +164,11 @@ function prochaineEtape(
       ...(tronque ? {} : { autres: { total: aSigner.length, href: CHEMIN_DOCUMENTS } }),
     };
   }
-  const aVenir = prestations
-    .flatMap((p) => [...p.sessions, ...p.missions].map((x) => ({ p, x })))
-    .filter(({ x }) => x.statut === "planifiee" && x.dateDebut > maintenant)
-    .sort((a, b) => a.x.dateDebut.getTime() - b.x.dateDebut.getTime())[0];
-  if (aVenir) {
-    return {
-      etat: "a_venir",
-      titre: plage(aVenir.x.dateDebut, aVenir.x.dateFin),
-      texte: nomEtNumero(aVenir.p.libelle, aVenir.x.numero),
-    };
+  if (premiereDate) {
+    return { etat: "a_venir", titre: premiereDate.date, texte: premiereDate.texte };
   }
-  // Une liste tronquée, ou un rôle sans documents, ne prouve pas qu'il n'y a rien à signer.
-  if (tronque || famillesVisibles(role).length === 0) return null;
+  // Une liste tronquée, ou un rôle qui ne voit aucune pièce à signer, ne prouve pas qu'il n'y a rien à signer.
+  if (tronque || !famillesVisibles(role).includes("conventions")) return null;
   return { etat: "a_jour", titre: "Aucun document à signer" };
 }
 
@@ -167,21 +176,28 @@ export function AccueilEspace2027({
   membre,
   mesPrestations: { prestations, tronque },
   mesPieces,
+  mesRencontres,
   toutes,
-  maintenant = new Date(),
+  maintenant,
 }: {
   membre: MembreConnecte;
   mesPrestations: MesPrestations;
   mesPieces: MesPieces;
+  mesRencontres: readonly RencontreVue[];
   toutes: boolean;
-  maintenant?: Date;
+  /** Le même instant que la lecture des rencontres. */
+  maintenant: Date;
 }) {
+  const dates = datesAVenir(prestations, mesRencontres, maintenant).map((d) =>
+    versDate(d, prestations),
+  );
   const cartes = prestations.map((p) => versPrestationResumee(p, mesPieces.pieces));
   return (
     <Accueil
       cadre={cadreDe(membre, mesPieces)}
       prenom={membre.personne}
-      prochaineEtape={prochaineEtape(prestations, mesPieces, membre.role, maintenant)}
+      prochaineEtape={prochaineEtape(mesPieces, membre.role, dates[0])}
+      prochainesDates={dates}
       ouvertes={cartes.filter((c) => c.statut !== "terminee")}
       terminees={cartes.filter((c) => c.statut === "terminee")}
       toutesHref={CHEMIN_TOUTES}
@@ -284,19 +300,31 @@ export function PrestationEspace2027({
   mesPieces: MesPieces;
 }) {
   const resume = versPrestationResumee(prestation, pieces);
+  const statut = statutDePrestation(prestation, pieces);
   const aSigner = documentsASigner(pieces)[0];
-  const presence = prestation.sessions.find((s) => s.presence !== null)?.presence?.phrase;
+  // Prestation terminée : ses documents de projet sont ses documents finaux.
+  const finaux = statut === "terminee" ? pieces.filter((p) => p.famille === "livrables") : [];
+  const realisees = prestation.sessions
+    .flatMap(({ presence, ...s }) => (presence === null ? [] : [{ ...s, presence }]))
+    .sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime());
   return (
     <Prestation
       cadre={cadreDe(membre, mesPieces)}
       type={resume.type}
       libelle={resume.libelle}
       numero={resume.numero}
-      statut={statutDePrestation(prestation, pieces)}
+      statut={statut}
       etapes={etapesProuvees(prestation, pieces)}
-      documents={pieces.map(enDocument)}
+      documentsFinaux={finaux.map(enDocument)}
+      documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
-      {...(presence ? { restitution: { presence } } : {})}
+      restitutions={realisees.map((s) => ({
+        cle: s.id,
+        dates: plage(s.dateDebut, s.dateFin),
+        presence: s.presence.phrase,
+        tauxPresence: s.presence.taux,
+        satisfactionSur5: s.satisfaction,
+      }))}
       {...(aSigner
         ? {
             tache: {
@@ -310,39 +338,6 @@ export function PrestationEspace2027({
             },
           }
         : {})}
-    />
-  );
-}
-
-/* Compte */
-
-export function CompteEspace2027({
-  membre,
-  compte,
-}: {
-  membre: MembreConnecte;
-  compte: MonCompte;
-}) {
-  return (
-    <Compte
-      cadre={{ ...cadreDe(membre), entreprise: compte.entreprise, role: compte.role }}
-      adresseEntreprise={compte.adresse}
-      profil={{ nom: compte.personne, email: compte.email }}
-      demanderLienHref={CHEMIN_DEMANDER}
-      actionDeconnexion={
-        <form method="post" action={CHEMIN_QUITTER}>
-          <BoutonAction allure="contour" large>
-            Me déconnecter
-          </BoutonAction>
-        </form>
-      }
-      actionDeconnexionPartout={
-        <form method="post" action={CHEMIN_QUITTER_PARTOUT}>
-          <BoutonAction allure="texte">
-            Me déconnecter de tous mes appareils, pour cette entreprise
-          </BoutonAction>
-        </form>
-      }
     />
   );
 }

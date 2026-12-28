@@ -38,7 +38,7 @@ export function EquipePartoutEnFrance({
             Votre interlocuteur Axion-IA.com près de chez vous
           </h2>
           <p className="text-fg-soft mt-4 max-w-xl text-lg leading-relaxed">
-            Touchez un point : voici la personne près de chez vous.
+            Touchez un point&nbsp;: voici la personne près de chez vous.
           </p>
         </div>
         <CarteFranceUnique usage="collaborateurs" fiches={fiches} idTitre={ID_TITRE} />

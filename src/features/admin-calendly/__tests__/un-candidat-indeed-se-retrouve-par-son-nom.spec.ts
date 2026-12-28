@@ -77,6 +77,7 @@ describe("listerFichesRattachables — même nom, autre adresse", () => {
       ]);
 
     const fiches = await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: "marienoelmafo1@exemple.fr",
       inviteeName: "Marie Mafo",
       linkedSubmissionId: null,
@@ -90,6 +91,7 @@ describe("listerFichesRattachables — même nom, autre adresse", () => {
   it("ne cherche aucun nom pour un appel client", async () => {
     findMany.mockResolvedValue([]);
     await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: "a@b.fr",
       inviteeName: "Marie Mafo",
       linkedSubmissionId: null,
@@ -103,6 +105,7 @@ describe("listerFichesRattachables — même nom, autre adresse", () => {
     const f = ligne("x", "Marie", "marienoelmafo1@exemple.fr");
     findMany.mockResolvedValueOnce([f]).mockResolvedValueOnce([]).mockResolvedValueOnce([f]);
     const fiches = await listerFichesRattachables({
+      voitCandidats: true,
       inviteeEmail: "marienoelmafo1@exemple.fr",
       inviteeName: "Marie Mafo",
       linkedSubmissionId: null,
