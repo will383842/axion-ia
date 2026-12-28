@@ -1,16 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { CLE_MOTIF, enObjet } from "@/lib/alertes/motif-fermeture";
-
-/** `update` filtré sur `resolue: false` : déjà fermée ailleurs (P2025), on la laisse telle quelle. */
-export async function sauterSiAbsente(ecriture: PromiseLike<unknown>): Promise<boolean> {
-  try {
-    await ecriture;
-    return true;
-  } catch (e) {
-    if ((e as { code?: string } | null)?.code === "P2025") return false;
-    throw e;
-  }
-}
+import { sauterSiAbsente } from "@/lib/alertes/sauter-si-absente";
 
 /**
  * Ferme des alertes en écrivant pourquoi. Une seule commande pour celles sans métadonnées (le cas

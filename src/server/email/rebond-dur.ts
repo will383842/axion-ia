@@ -12,8 +12,8 @@
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { CLE_MOTIF, enObjet, MOTIF_BLOCAGE_LEVE } from "@/lib/alertes/motif-fermeture";
+import { sauterSiAbsente } from "@/lib/alertes/sauter-si-absente";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
-import { sauterSiAbsente } from "@/server/qualiopi/alertes/fermer-avec-motif";
 import {
   BOUNCE_TYPE_LEVE,
   estAdresseDuDomaineDEnvoi,
