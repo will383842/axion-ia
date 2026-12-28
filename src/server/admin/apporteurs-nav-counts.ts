@@ -12,6 +12,7 @@
 
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { origineEnBaseGroupee } from "@/features/apporteurs-reseau/expiration-lien";
+import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
 import { lireAppelsListe } from "@/features/commercial-application/appels-relance-lecture";
 import { AUCUN_APPEL, estAAppeler } from "@/lib/commercial-application/a-appeler";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
@@ -56,11 +57,7 @@ export async function compterApporteursNav(
     prisma.pieceApporteur
       .count({
         where: {
-          type: { in: ["vigilance", "immatriculation"] },
-          statut: "deposee",
-          remplaceeAt: null,
-          purgeeAt: null,
-          apporteur: { effaceLe: null },
+          ...WHERE_PIECE_A_JUGER,
           ...(retires.size > 0 ? { apporteurId: { notIn: [...retires] } } : {}),
         },
       })

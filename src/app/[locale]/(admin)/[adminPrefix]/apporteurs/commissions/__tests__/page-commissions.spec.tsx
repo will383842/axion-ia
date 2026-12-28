@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   examen: [] as unknown[],
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
+  motifGel: null as string | null,
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -130,8 +131,8 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         encaisseeAt: new Date("2026-11-18"),
         prestationRealiseeAt: new Date("2026-11-19"),
         prestationRealiseePar: null,
-        litigeDepuis: null,
-        litigeMotif: null,
+        litigeDepuis: h.motifGel ? new Date("2026-11-22") : null,
+        litigeMotif: h.motifGel,
       },
     ];
   },
@@ -158,6 +159,7 @@ beforeEach(() => {
   h.gel = false;
   h.examen = [];
   h.attente = null;
+  h.motifGel = null;
 });
 
 describe("page des commissions", () => {
@@ -286,5 +288,22 @@ describe("prime sans autofacture", () => {
   it("un autre motif garde sa phrase", async () => {
     h.attente = "le SIRET";
     expect(await rendre("super_admin")).not.toContain("Prime sans autofacture");
+  });
+});
+
+describe("pourquoi une commission est gelée (M5)", () => {
+  it.each([
+    ["[prime à reprendre] seuil non atteint", "la prime est à reprendre"],
+    ["[niveau à vérifier] niveau 1", "le niveau atteint a baissé"],
+  ])("gel posé par l'outil « %s » : aucune contestation du client", async (motif, phrase) => {
+    h.motifGel = motif;
+    const html = await rendre("super_admin");
+    expect(html).toContain(phrase);
+    expect(html).not.toContain("contestation écrite du client");
+    expect(html).toContain("Pas versée.");
+  });
+  it("contestation du client : dite avec son motif", async () => {
+    h.motifGel = "courrier reçu";
+    expect(await rendre("super_admin")).toContain("contestation écrite du client (courrier reçu)");
   });
 });
