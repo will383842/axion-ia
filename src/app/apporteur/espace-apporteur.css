@@ -296,6 +296,95 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-pep-vert-soft);
 }
 
+/*
+ * « Mes supports » (nouvel espace, style B) : onglets sans JavaScript, mur de vraies vignettes.
+ * L'onglet ouvert est celui qui contient l'ancre de l'adresse ; sans ancre, « Fiches ». Sans `:has`, tout reste
+ * affiché, l'un sous l'autre : aucune fonction n'est perdue.
+ */
+[data-cadre-v10] .sb-onglets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  [data-cadre-v10] .sb-onglets {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+[data-cadre-v10] .sb-onglet {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+[data-cadre-v10] .sb-ancre {
+  scroll-margin-top: 9rem;
+}
+/* Chaque règle porte `:has` : un navigateur qui l'ignore écarte la règle entière, rien n'est donc masqué. */
+[data-cadre-v10] [data-onglets]:has([data-onglet] :target) > [data-onglet]:not(:has(:target)),
+[data-cadre-v10]
+  [data-onglets]:not(:has([data-onglet] :target))
+  > [data-onglet]:not([data-onglet="fiches"]) {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:not(:has([data-onglet] :target)) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="fiches"] :target) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="carte"] :target) .sb-onglet[href="#ma-carte"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="moi"] :target) .sb-onglet[href="#pour-moi"],
+[data-cadre-v10]
+  [data-onglets]:has([data-onglet="imprimer"] :target)
+  .sb-onglet[href="#bien-imprimer"] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+[data-cadre-v10] .sb-mur {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.875rem;
+}
+@media (max-width: 339px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.625rem 1.25rem;
+  }
+}
+[data-cadre-v10] .sb-miniature {
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-vignette-carte {
+  display: flex;
+  aspect-ratio: 85 / 55;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+
+/* « Mes outils » dans le nouvel espace : le même écran, au corps de 18 px et aux formes du style B. */
+[data-cadre-v10] [data-outils-v10] :is(p, button, a, label, legend, li) {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-outils-v10] :is(li, fieldset label, section) .rounded-2xl,
+[data-cadre-v10] [data-outils-v10] .rounded-2xl {
+  border-radius: var(--sb-rayon);
+}
+[data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
+  border-radius: var(--radius-full, 9999px);
+  min-height: 56px;
+}
+
 /* Le bloc de tête. */
 [data-cadre-v10] .sb-titre-page {
   font-size: var(--sb-page);
@@ -574,95 +663,4 @@ header.h-14[class*="bg-mocha"] > :last-child {
   [data-cadre-v10] .sb-case[data-moitie] {
     grid-column: span 12;
   }
-}
-
-/*
- * « Mes supports » (nouvel espace, style B) : onglets sans JavaScript, mur de vraies vignettes.
- * L'onglet ouvert est celui qui contient l'ancre de l'adresse ; sans ancre, « Fiches ». Sans `:has`, tout reste
- * affiché, l'un sous l'autre : aucune fonction n'est perdue.
- */
-[data-cadre-v10] .sb-onglets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-@media (min-width: 640px) {
-  [data-cadre-v10] .sb-onglets {
-    display: flex;
-    flex-wrap: wrap;
-  }
-}
-[data-cadre-v10] .sb-onglet {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1.125rem;
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-sand);
-  color: var(--color-fg);
-}
-[data-cadre-v10] .sb-ancre {
-  scroll-margin-top: 9rem;
-}
-@supports selector(:has(*)) {
-  [data-cadre-v10] [data-onglets] > [data-onglet] {
-    display: none;
-  }
-  [data-cadre-v10] [data-onglets] > [data-onglet]:has(:target),
-  [data-cadre-v10] [data-onglets]:not(:has([data-onglet] :target)) > [data-onglet="fiches"] {
-    display: block;
-  }
-  [data-cadre-v10] [data-onglets]:not(:has([data-onglet] :target)) .sb-onglet[href="#fiches"],
-  [data-cadre-v10] [data-onglets]:has([data-onglet="fiches"] :target) .sb-onglet[href="#fiches"],
-  [data-cadre-v10] [data-onglets]:has([data-onglet="carte"] :target) .sb-onglet[href="#ma-carte"],
-  [data-cadre-v10] [data-onglets]:has([data-onglet="moi"] :target) .sb-onglet[href="#pour-moi"],
-  [data-cadre-v10]
-    [data-onglets]:has([data-onglet="imprimer"] :target)
-    .sb-onglet[href="#bien-imprimer"] {
-    background: var(--color-mocha);
-    color: var(--color-mocha-fg);
-  }
-}
-[data-cadre-v10] .sb-mur {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 0.875rem;
-}
-@media (max-width: 339px) {
-  [data-cadre-v10] .sb-mur {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (min-width: 900px) {
-  [data-cadre-v10] .sb-mur {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.625rem 1.25rem;
-  }
-}
-[data-cadre-v10] .sb-miniature {
-  box-shadow: var(--sb-ombre);
-}
-[data-cadre-v10] .sb-vignette-carte {
-  display: flex;
-  aspect-ratio: 85 / 55;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--sb-rayon-petit);
-  background: var(--color-terracotta);
-  color: var(--color-paper);
-  box-shadow: var(--sb-ombre);
-}
-
-/* « Mes outils » dans le nouvel espace : le même écran, au corps de 18 px et aux formes du style B. */
-[data-cadre-v10] [data-outils-v10] :is(p, button, a, label, legend, li) {
-  font-size: 1.125rem;
-}
-[data-cadre-v10] [data-outils-v10] :is(li, fieldset label, section) .rounded-2xl,
-[data-cadre-v10] [data-outils-v10] .rounded-2xl {
-  border-radius: var(--sb-rayon);
-}
-[data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
-  border-radius: var(--radius-full, 9999px);
-  min-height: 56px;
 }

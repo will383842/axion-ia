@@ -117,6 +117,11 @@ export async function VuePourMesClientsV10({
             {T.ancres.pourMoi}
           </a>
         ) : null}
+        {montreKit ? (
+          <a href="#kit-reseaux" className={PILULE}>
+            {T.ancres.reseaux}
+          </a>
+        ) : null}
         <a href="#bien-imprimer" className={PILULE}>
           {T.ancres.imprimer}
         </a>

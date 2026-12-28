@@ -29,6 +29,7 @@ const AIGUILLAGE = new Set([
     "photo/recentes",
     "stats",
     "supports",
+    "supports/kit-reseaux",
   ].map((d) => `${J}/${d}/page.tsx`),
 ]);
 
@@ -88,7 +89,7 @@ describe("l'espace actuel n'importe pas _v10", () => {
   }, 60_000);
 
   it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+    expect(AIGUILLAGE.size).toBe(17);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

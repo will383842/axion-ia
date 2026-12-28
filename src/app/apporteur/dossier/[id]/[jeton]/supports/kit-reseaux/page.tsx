@@ -19,7 +19,7 @@ import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat
 import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
-import { VueKitReseauxV10 } from "../../_v10/supports/VueKitReseauxV10";
+import { VueKitReseauxV10 } from "../../_v10/VueKitReseauxV10";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import { casReserveSupports } from "../../_vues/cas-reserve-supports";
@@ -92,7 +92,6 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
           raison={raison}
           sansPage={sansPage}
           reseauDemande={reseau}
-          v10={espaceV10Pour(dossier.id)}
         />
       )}
     </EspaceCadre>

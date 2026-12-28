@@ -6,7 +6,7 @@ vi.mock("server-only", () => ({}));
 
 import { kitDe } from "@/features/apporteurs-reseau/supports/reseaux";
 
-import { VueKitReseauxV10 } from "../supports/VueKitReseauxV10";
+import { VueKitReseauxV10 } from "../VueKitReseauxV10";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ctx = { mode: "apporteur", id: ID, jeton: "j", base: `/apporteur/dossier/${ID}/j` } as const;

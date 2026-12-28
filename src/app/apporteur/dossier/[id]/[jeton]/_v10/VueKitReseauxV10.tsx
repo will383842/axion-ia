@@ -8,12 +8,12 @@ import {
 } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
-import { lienOnglet, type ContexteEspace } from "../../_vues/contexte";
-import { EcranReseauKit } from "../../_vues/EcranReseauKit";
-import { reseauxMontres, VisuelsReseaux } from "../../_vues/VisuelsReseaux";
-import { Bloc, type Fond } from "../blocs/Bloc";
-import { Icone } from "../icones";
-import { TEXTES_SUPPORTS } from "../textes-v10/supports";
+import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
+import { EcranReseauKit } from "../_vues/EcranReseauKit";
+import { reseauxMontres, VisuelsReseaux } from "../_vues/VisuelsReseaux";
+import { Bloc, type Fond } from "./blocs/Bloc";
+import { Icone } from "./icones";
+import { TEXTES_SUPPORTS } from "./textes-v10/supports";
 
 const FONDS: Record<string, Fond> = {
   linkedin: "encre",
