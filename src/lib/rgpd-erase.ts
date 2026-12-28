@@ -402,13 +402,17 @@ export interface EraseSignatureTokensResult {
 export async function eraseSignatureTokensForEmail(
   email: string,
 ): Promise<EraseSignatureTokensResult> {
+  // Le seul émetteur (`creerTokenDocument`) écrit l'adresse élaguée et en minuscules : égalité
+  // exacte sur ces formes, jamais `mode: "insensitive"` (ILIKE, `_` et `%` non échappés).
+  const formes = [...new Set([email, email.trim().toLowerCase()])];
+
   const revocation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email, revokedAt: null, usedAt: null },
+    where: { signataireEmail: { in: formes }, revokedAt: null, usedAt: null },
     data: { revokedAt: new Date(), revokedMotif: "Effacement RGPD (art. 17)" },
   });
 
   const pseudonymisation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email },
+    where: { signataireEmail: { in: formes } },
     data: {
       signataireEmail: `erased:${hashEmail(email)}@erased.local`,
       destinataireEmailSha256: null,
@@ -1376,8 +1380,19 @@ export async function eraseCoachingSignaturesForEmail(
 ): Promise<EraseCoachingSignaturesResult> {
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
+  // Ici l'adresse était écrite telle que saisie sur la fiche. `contains` ne fait que présélectionner
+  // (ILIKE : `_` et `%` y sont des jokers) ; l'égalité se décide dans le code, l'écriture par id.
+  const cible = email.trim().toLowerCase();
+  const candidats = await prisma.coachingSeanceSignature.findMany({
+    where: { signataireEmail: { contains: cible, mode: "insensitive" } },
+    select: { id: true, signataireEmail: true },
+  });
+  const ids = candidats
+    .filter((c) => c.signataireEmail?.trim().toLowerCase() === cible)
+    .map((c) => c.id);
+
   const maj = await prisma.coachingSeanceSignature.updateMany({
-    where: { signataireEmail: email },
+    where: { id: { in: ids } },
     data: { signataireEmail: hashedEmail, signataireNom: "Personne effacée" },
   });
 
