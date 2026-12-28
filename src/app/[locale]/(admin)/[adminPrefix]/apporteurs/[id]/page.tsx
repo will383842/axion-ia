@@ -372,6 +372,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         statut: statutAffiche,
         retire: Boolean(retireAt),
         voitPii,
+        peutAgir,
         lienPhoto: photo ? `${base}/${d.id}/pieces/${photo.id}` : null,
         peutPhoto,
         voitEspace,

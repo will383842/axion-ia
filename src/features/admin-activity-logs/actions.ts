@@ -9,11 +9,14 @@
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
+
+import { masquerChanges } from "./masquage";
 
 async function requireAdminRead() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
-  return session.user.id;
+  return (session.user as { role?: string }).role;
 }
 
 const listSchema = z.object({
@@ -29,7 +32,7 @@ const listSchema = z.object({
 export type ListActivityLogsInput = z.infer<typeof listSchema>;
 
 export async function listActivityLogsAction(input: Partial<ListActivityLogsInput> = {}) {
-  await requireAdminRead();
+  const role = await requireAdminRead();
   const parsed = listSchema.parse(input);
   const where: Record<string, unknown> = {};
   if (parsed.adminUserId) where.adminUserId = parsed.adminUserId;
@@ -66,7 +69,10 @@ export async function listActivityLogsAction(input: Partial<ListActivityLogsInpu
     }),
   ]);
   return {
-    items,
+    // Qui n'ouvre pas les dossiers de personnes ne lit pas le texte saisi (refus par défaut).
+    items: peutOuvrirDossierCandidat(role)
+      ? items
+      : items.map((l) => ({ ...l, changes: masquerChanges(l.changes) as typeof l.changes })),
     total,
     page: parsed.page,
     pageSize: parsed.pageSize,

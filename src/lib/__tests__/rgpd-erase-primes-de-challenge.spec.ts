@@ -51,6 +51,12 @@ const table = vi.hoisted(() => (lignes: () => Array<Record<string, unknown>>) =>
 
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
+    apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurListeInterlocuteur: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMemberDemandeAppel: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },

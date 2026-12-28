@@ -26,6 +26,7 @@ import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
 import { ANNEXES, type Annexe } from "./annexes-2027";
+import { FAQ_FACEBOOK } from "./contenu-2027";
 import { CorpsCommunApporteurs2027 } from "./CorpsCommun";
 import { jsonLdAnnexeFacebook2027 } from "./jsonld-2027";
 
@@ -64,6 +65,7 @@ export function PageAnnexeApporteurs2027({
     <>
       <CorpsCommunApporteurs2027
         depuis={depuis}
+        {...(annexe === "facebook" ? { questions: FAQ_FACEBOOK } : {})}
         donnees={annexe === "facebook" && locale === "fr" ? <DonneesFacebook /> : null}
       />
       <Mesure landing={landing} />

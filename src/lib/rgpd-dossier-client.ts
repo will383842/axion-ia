@@ -336,16 +336,16 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ApporteurListe",
     motif:
-      "liste d'entreprises de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+      "liste d'entreprises de l'apporteur : rendue par l'export du réseau d'apporteurs, qui déchiffre sa note.",
   },
   {
     modele: "ApporteurListeInterlocuteur",
-    motif: "carnet de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+    motif: "carnet de l'apporteur : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
   },
   {
     modele: "ApporteurTransmission",
     motif:
-      "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
+      "contacts transmis depuis le carnet : rendus par l'export du réseau d'apporteurs, qui les déchiffre.",
   },
   {
     // Espace client entreprise (ADR 0086, lot L2) : la fusion de fiches peut RETIRER un accès, aucun
@@ -396,7 +396,7 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengeDecisionJournee",
   // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
-  // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
+  // « Ma liste » et carnet : éteints ; à retirer d'ici à l'allumage de `APPORTEUR_CARNET_ENABLED`.
   "ApporteurListe",
   "ApporteurListeInterlocuteur",
   "ApporteurTransmission",

@@ -227,7 +227,12 @@ export async function updateSubmissionAction(
         action: "submission.updated",
         targetType: "submission",
         targetId: parsed.data.id,
-        changes: data as Record<string, string | null>,
+        // La note n'est jamais recopiée au journal : il dit seulement qu'elle a changé.
+        changes: {
+          ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
+          ...(parsed.data.assignedTo !== undefined ? { assignedTo: parsed.data.assignedTo } : {}),
+          ...(parsed.data.internalNotes !== undefined ? { internalNotesModifiees: true } : {}),
+        },
         ipAddress: ip,
       },
     }),

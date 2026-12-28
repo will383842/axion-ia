@@ -135,7 +135,7 @@ describe("le bloc « Votre commission »", () => {
     expect(c.titre).toBe("Votre commission");
     expect(`${c.montant} ${c.apres}`).toBe("500 €\u00a0HT par journée de formation facturée");
     expect(c.sousLigne).toBe(
-      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %, réduite au prorata en cas de remise.",
+      "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
     );
   });
 
