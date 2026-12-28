@@ -27,7 +27,11 @@
 import { normalizeSiret } from "@/lib/siret";
 import { conventionNomme } from "@/server/qualiopi/documents/stagiaires-nommes";
 import { euroDepuisCentimes } from "@/server/qualiopi/financements/condition-suspensive";
-import { factureVivante, htFactureNetCents } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEncaissee,
+  factureVivante,
+  htFactureNetCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { STATUTS_SORTIS } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import type {
   DocumentType,
@@ -134,15 +138,12 @@ async function nommeParUneConvention(
   );
 }
 
-/**
- * Les factures VIVANTES parmi celles que `where` désigne (`factureVivante`, la définition partagée du
- * dépôt). Une seule réponse pour toutes les questions de ce module.
- */
-async function facturesVivantes(
+/** Les factures que `where` désigne, avec leurs avoirs et leurs encaissements. */
+async function lireFactures(
   tx: Pick<Tx, "factureFormation">,
   where: Prisma.FactureFormationWhereInput,
 ) {
-  const factures = await tx.factureFormation.findMany({
+  return tx.factureFormation.findMany({
     where: { ...where, avoirDeId: null },
     orderBy: { createdAt: "asc" },
     select: {
@@ -158,10 +159,17 @@ async function facturesVivantes(
       destinataireSiret: true,
       dossierPayeurs: { select: { payeurType: true, payeurNom: true } },
       avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+      payments: { select: { status: true } },
     },
   });
-  return factures.filter(factureVivante);
 }
+
+/**
+ * Les factures VIVANTES parmi celles que `where` désigne (`factureVivante`, la définition partagée du
+ * dépôt). Une seule réponse pour toutes les questions de ce module.
+ */
+const facturesVivantes = async (...a: Parameters<typeof lireFactures>) =>
+  (await lireFactures(...a)).filter(factureVivante);
 
 /** Celles d'une place : peut-on changer son employeur, peut-on la refacturer. */
 export const facturesVivantesDeLaPlace = (tx: Pick<Tx, "factureFormation">, enrollmentId: string) =>
@@ -271,27 +279,32 @@ export async function refusDevisPlacesFacturees(
   );
 }
 
-/** Les factures globales vivantes des sessions d'un devis : le solde du devis les déduit. */
-export const facturesDesSessions = (tx: Pick<Tx, "factureFormation">, sessions: string[]) =>
-  facturesVivantes(tx, { enrollmentId: null, sessionId: { in: sessions } });
+/**
+ * Les factures globales des sessions d'un devis : les vivantes, que le solde du devis déduit, et celles
+ * encaissées puis annulées en entier, qui comptent encore dans le plafond d'un particulier.
+ */
+export const facturesDesSessions = async (tx: Pick<Tx, "factureFormation">, sessions: string[]) =>
+  (await lireFactures(tx, { enrollmentId: null, sessionId: { in: sessions } })).filter(
+    (f) => factureVivante(f) || (f.statut !== "annulee" && factureEncaissee(f)),
+  );
 
 /**
  * Peut-on facturer `aEmettreHtCents` sur ce devis, dont des sessions ont des factures GLOBALES (sans
  * inscription) ? Pas si l'entreprise a déjà reçu la facture de toute la prestation, ni si le total
- * facturé, net des avoirs, dépassait celui du devis. La part d'un financeur laisse donc facturer le
- * reste. Un devis de plusieurs sessions n'est pas couvert par la facture d'une seule.
+ * facturé dépassait celui du devis : `dejaSurDevisHtCents` (`htCompteSurDevisCents`) plus les
+ * factures de session, nettes de leurs avoirs. La part d'un financeur laisse donc facturer le reste.
+ * Un devis de plusieurs sessions n'est pas couvert par la facture d'une seule.
  */
 export async function refusDevisSessionsFacturees(
   tx: Pick<Tx, "trainingSession" | "factureFormation">,
   sessions: string[],
-  devis: { id: string; totalHtCents: number; aEmettreHtCents: number },
+  devis: { totalHtCents: number; dejaSurDevisHtCents: number; aEmettreHtCents: number },
 ): Promise<string | null> {
   if (sessions.length === 0) return null;
-  const vivantes = await facturesVivantes(tx, {
+  const globales = await facturesVivantes(tx, {
     enrollmentId: null,
-    OR: [{ sessionId: { in: sessions } }, { sessionId: null, devisId: devis.id }],
+    sessionId: { in: sessions },
   });
-  const globales = vivantes.filter((f) => f.sessionId !== null);
   if (globales.length === 0) return null;
   const numeros = globales.map((f) => f.numero).join(", ");
   const annuler =
@@ -309,7 +322,10 @@ export async function refusDevisSessionsFacturees(
       `payer deux fois. Pour facturer depuis le devis, ${annuler}`
     );
   }
-  const reste = vivantes.reduce((r, f) => r - htFactureNetCents(f), devis.totalHtCents);
+  const reste = globales.reduce(
+    (r, f) => r - htFactureNetCents(f),
+    devis.totalHtCents - devis.dejaSurDevisHtCents,
+  );
   if (devis.aEmettreHtCents <= reste) return null;
   return (
     `Une partie de ce devis est déjà facturée depuis sa session (${numeros}). ` +
