@@ -31,6 +31,8 @@ const h = vi.hoisted(() => {
                 emailHash: "e",
                 // Lus par le filtre des dossiers d'essai : une fiche ordinaire.
                 siren: null,
+                // « Connu actif » (ADR 0051 § m) : émis après la contresignature.
+                signeParSocieteAt: new Date("2026-03-02T10:00:00Z"),
                 noteInterne: null,
                 nom: "SENTINELLE_NOM",
                 email: "sentinelle@exemple.invalid",
@@ -71,7 +73,14 @@ const h = vi.hoisted(() => {
     },
     devis: { findMany: lignes<unknown>([]) },
     crmReseauSynchro: {
-      findMany: lignes([{ ...piege, apporteurId: APPORTEUR, empreinteIndicateurs: null }]),
+      findMany: lignes([
+        {
+          ...piege,
+          apporteurId: APPORTEUR,
+          empreinteIndicateurs: null,
+          emisLe: new Date("2026-04-01T00:00:00Z"),
+        },
+      ]),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
   };

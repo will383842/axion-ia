@@ -24,6 +24,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { getCrmSyncHealth } from "@/server/crm-sync/health";
+import { etatEtapesReseau } from "@/server/crm-sync/config";
 import { compterSuiviReseau } from "@/server/crm-sync/suivi-reseau";
 import { lireEtatTableReseau, type EtatTableReseau } from "@/server/crm-sync/table-reseau";
 import { rejouerLigneCrmSyncAction } from "@/server/actions/crm-sync/replay";
@@ -79,6 +80,7 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
   // pour les rôles qui ouvrent un dossier (ni lecteur ni rédacteur).
   const voitDonnees = peutOuvrirDossierCandidat(acces.role);
 
+  const etapes = etatEtapesReseau();
   const [sante, etatTableReseau, arrivees] = await Promise.all([
     getCrmSyncHealth({ avecDonnees: voitDonnees }),
     lireEtatTableReseau(),
@@ -130,6 +132,12 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
             <span className="font-semibold">Suivi des apporteurs : </span>
             {LIBELLE_TABLE_RESEAU[etatTableReseau]}
           </p>
+          {etapes !== null && (
+            <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+              <span className="font-semibold">Étapes des contrats : </span>
+              {etapes}
+            </p>
+          )}
           {arrivees !== null && (
             <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
               {arrivees === "non_disponible"
