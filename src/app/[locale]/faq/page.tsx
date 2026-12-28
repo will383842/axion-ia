@@ -105,7 +105,9 @@ export default async function FaqPage({ params }: Props) {
   // Audit Qualiopi du 16/10/2026 — certaines FAQ EN BASE (extraites des articles)
   // nient ou affirment la certification : neutralisées au rendu selon
   // l'interrupteur, cf. `affirmations-en-base.ts`.
-  const faqs = resolvePriceTokensDeep(neutraliserSelonInterrupteur(await listFaqs()), loc);
+  const faqs = resolvePriceTokensDeep(neutraliserSelonInterrupteur(await listFaqs()), loc, {
+    public: true,
+  });
   const items = faqs.map((entry) => ({
     id: entry.slug,
     question: isFr ? entry.questionFr : entry.questionEn,
