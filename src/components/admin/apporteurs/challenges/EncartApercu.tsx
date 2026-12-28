@@ -88,6 +88,8 @@ function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: Ap
       : { demandee: false as const },
     aAccepter: accueil.acceptationDemandee,
     replie: false,
+    // Brouillon relu avant publication : aucun lot n'est encore enregistré.
+    recompenses: [],
   };
   const carte = (c: ChallengeVu, titre: string, note: string) => (
     <section aria-label={titre} className="max-w-[390px] rounded-lg border p-3">

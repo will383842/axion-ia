@@ -29,6 +29,10 @@ export const TEXTES_CHALLENGE_V10 = {
   niveauAtteint: "Niveau atteint",
   aVerser: (le: string) => premierDuMois(`À verser au plus tard le ${le}`),
   versee: (le: string) => premierDuMois(`Versée le ${le}`),
+  recompense: (libelle: string) => `Récompense enregistrée : ${libelle}, remise par Axion-IA.com`,
+  recompenseRegle:
+    "Cette récompense règle votre prime hors taxes : ce montant n'est pas versé en plus.",
+  remise: (le: string) => premierDuMois(`Remise le ${le}`),
   total: (montant: string) => `Prime en tout : ${montant} HT`,
   refusee: "Prime non retenue. Une question ? Écrivez-nous.",
   enVerification: "Prime en cours de vérification",

@@ -12,12 +12,18 @@ const h = vi.hoisted(() => ({
   aAccepter: vi.fn(),
   avancement: vi.fn(),
   primes: vi.fn(),
+  lots: vi.fn(),
+  nature: false,
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-nature", () => ({
+  challengesNatureActifs: () => h.nature,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: { findMany: h.findMany },
     challengePrime: { findMany: h.primes },
+    challengeRemiseLot: { findMany: h.lots },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
@@ -155,6 +161,8 @@ beforeEach(() => {
   h.etat.mockResolvedValue({ demandee: false });
   h.aAccepter.mockResolvedValue([]);
   h.primes.mockResolvedValue([]);
+  h.lots.mockResolvedValue([]);
+  h.nature = false;
   releves({});
 });
 afterEach(() => {
@@ -469,6 +477,130 @@ describe("deux apporteurs", () => {
     expect(a).not.toContain("Client de B");
     expect(b).toContain("Client de B");
     expect(h.etat.mock.calls.map((c) => c[1])).toEqual([A, B]);
+  });
+});
+
+describe("récompense enregistrée (lot 5-G2)", () => {
+  const PRIME = { id: "p-a", challengeId: "c-jan", apporteurId: A, statut: "validee" };
+  const lot = (p: Record<string, unknown> = {}) => ({
+    primeId: "p-a",
+    libelle: "Coffret d'essai",
+    statut: "lot_a_commander",
+    remisLe: null,
+    ...p,
+  });
+  /** Les primes filtrées comme en base : par apporteur, challenge et statut. */
+  const semer = (primes = [PRIME]) =>
+    h.primes.mockImplementation(async ({ where }) =>
+      primes.filter(
+        (p) =>
+          p.apporteurId === where.apporteurId &&
+          where.challengeId.in.includes(p.challengeId) &&
+          (typeof where.statut === "string"
+            ? p.statut === where.statut
+            : where.statut.in.includes(p.statut)),
+      ),
+    );
+  beforeEach(() => {
+    h.nature = true;
+    h.lignes = [JANVIER];
+    semer();
+    h.lots.mockResolvedValue([lot()]);
+    releves({
+      "c-jan": ligne({
+        marches: [marche({ etat: "atteinte" })],
+        prime: { etat: "validee", montantHtCents: 11100 },
+      }),
+    });
+  });
+
+  it("éteint : rien n'est lu, et le rendu est identique", async () => {
+    h.nature = false;
+    const eteint = await html();
+    expect(h.lots).not.toHaveBeenCalled();
+    expect(h.primes).not.toHaveBeenCalled();
+    h.lots.mockResolvedValue([]);
+    expect(await html()).toBe(eteint);
+    expect(eteint).not.toContain("data-recompense");
+    expect(texte(eteint)).toContain("À verser au plus tard le 21 avril 2027");
+  });
+
+  it("enregistrée puis remise : le libellé et la date, aucune valeur, aucune date de virement", async () => {
+    let t = texte(await html());
+    expect(t).toContain("Récompense enregistrée : Coffret d'essai, remise par Axion-IA.com");
+    expect(t).not.toMatch(/Remise le|À verser/);
+    h.lots.mockResolvedValue([lot({ statut: "remis", remisLe: new Date("2027-04-01") })]);
+    releves({
+      "c-jan": ligne({
+        marches: [marche({ etat: "atteinte", verseeLe: "2027-03-02" })],
+        prime: { etat: "versee", montantHtCents: 11100 },
+      }),
+    });
+    t = texte(await html());
+    expect(t).toContain("Remise le 1ᵉʳ avril 2027");
+    expect(t).not.toContain("Versée le");
+    for (const [nom, r] of INTERDITS_V10_TEXTES) expect(t, nom).not.toMatch(r);
+    expect(t).not.toMatch(INTERDITS_ESPACE);
+  });
+
+  it("lot refusé : jamais demandé à la base ; la prime suit son affichage ordinaire", async () => {
+    h.lots.mockResolvedValue([]);
+    const t = texte(await html());
+    expect(h.lots.mock.calls[0]![0].where.statut.in).not.toContain("refuse");
+    expect(t).not.toContain("Récompense");
+    expect(t).toContain("À verser au plus tard le 21 avril 2027");
+  });
+
+  it.each(["non_retenue", "en_verification"] as const)(
+    "prime %s : aucun lot annoncé",
+    async (etat) => {
+      releves({ "c-jan": ligne({ prime: { etat, montantHtCents: 11100 } }) });
+      expect(texte(await html())).not.toContain("Récompense");
+    },
+  );
+
+  it("relevé illisible : aucun lot annoncé, la prime a pu être annulée", async () => {
+    h.avancement.mockResolvedValue({ etat: "indisponible" });
+    const t = texte(await html());
+    expect(t).toContain("Mise à jour en cours");
+    expect(t).not.toContain("Récompense");
+  });
+
+  it("lot annoncé : la carte dit que la prime hors taxes n'est pas versée en plus", async () => {
+    expect(texte(await html())).toContain("ce montant n'est pas versé en plus");
+  });
+
+  it("prime annulée, challenge fini depuis longtemps : le lot jamais refusé ne retient pas la carte", async () => {
+    h.lignes = [DECEMBRE];
+    semer([{ ...PRIME, challengeId: "c-dec" }]);
+    releves({ "c-dec": ligne({ prime: { etat: "non_retenue", montantHtCents: 11100 } }) });
+    expect(await lireVosChallenges(A, new Date("2027-05-20T10:00:00Z"))).toEqual([]);
+  });
+
+  it("lecture en panne : la carte reste, sans lot ni date de virement", async () => {
+    h.lots.mockRejectedValue(new Error("panne"));
+    const t = texte(await html());
+    expect(t).toContain("Prime enregistrée");
+    expect(t).not.toMatch(/Récompense|À verser/);
+  });
+
+  it("challenge fini depuis longtemps, lot pas encore remis : la carte reste, ouverte", async () => {
+    h.lignes = [DECEMBRE];
+    semer([{ ...PRIME, challengeId: "c-dec" }]);
+    releves({ "c-dec": ligne({ prime: { etat: "versee", montantHtCents: 11100 } }) });
+    const tard = new Date("2027-05-20T10:00:00Z");
+    const t = texte(await html(A, contexte(A), tard));
+    expect(t).toContain("Récompense enregistrée");
+    expect(t).not.toContain("Challenges terminés");
+    h.lots.mockResolvedValue([lot({ statut: "remis", remisLe: new Date("2027-04-01") })]);
+    expect(await lireVosChallenges(A, tard)).toEqual([]);
+  });
+
+  it("deux apporteurs : B ne voit rien du lot de A", async () => {
+    expect(await html(A)).toContain("data-recompense");
+    h.lots.mockClear();
+    expect(await html(B)).not.toContain("data-recompense");
+    expect(h.lots).not.toHaveBeenCalled();
   });
 });
 
